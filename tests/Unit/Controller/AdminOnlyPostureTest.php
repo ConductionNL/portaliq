@@ -93,6 +93,7 @@ class AdminOnlyPostureTest extends TestCase {
 		'->can(',
 		'isAdmin(',
 		'mayAdminister(',
+		'mayAdministerSlug(',
 	];
 
 	/**

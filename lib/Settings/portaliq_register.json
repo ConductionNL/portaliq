@@ -2628,7 +2628,7 @@
             "portal": {
                 "slug": "portal",
                 "icon": "Web",
-                "version": "0.29.0",
+                "version": "0.28.0",
                 "title": "Portal",
                 "authorization": {
                     "read": [
