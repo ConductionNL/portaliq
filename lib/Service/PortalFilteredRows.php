@@ -192,8 +192,11 @@ class PortalFilteredRows {
 	/**
 	 * A forward (`match: id`) read asks OpenRegister for its targets by id
 	 * first, so a target past the first page of a large schema is still read.
-	 * An OpenRegister that does not select on a plain `id` filter answers no
-	 * row; the caller then reads the schema as before and keeps the targets.
+	 * The ids go in findAll()'s `ids` selection: OpenRegister does not select
+	 * on a plain `id` filter (it answers no row, and the unfiltered fallback
+	 * then reads only the first `limit` rows, so a student past them was
+	 * never shown). An OpenRegister without the selection answers no row; the
+	 * caller then reads the schema as before and keeps the targets.
 	 *
 	 * @param object          $objectService OpenRegister's ObjectService.
 	 * @param OuterRowsQuery  $query         The read.
@@ -207,10 +210,13 @@ class PortalFilteredRows {
 			return [];
 		}
 
-		$filters       = $this->filters(filter: $query->filter, scopeField: '', value: '');
-		$filters['id'] = array_map('strval', array_keys($query->targets));
-		$config        = ['filters' => $filters, 'limit' => $query->limit, 'offset' => 0];
-		$page          = $objectService->findAll(config: $config, _rbac: false, _multitenancy: false);
+		$config = [
+			'filters' => $this->filters(filter: $query->filter, scopeField: '', value: ''),
+			'ids'     => array_map('strval', array_keys($query->targets)),
+			'limit'   => $query->limit,
+			'offset'  => 0,
+		];
+		$page   = $objectService->findAll(config: $config, _rbac: false, _multitenancy: false);
 
 		return $this->withoutDuplicates(rows: [], page: (array)$page);
 	}//end rowsById()
