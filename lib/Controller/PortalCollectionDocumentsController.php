@@ -159,7 +159,7 @@ class PortalCollectionDocumentsController extends Controller implements PortalPr
 	 *
 	 * @return JSONResponse `{terms}`, or 401 / 404.
 	 *
-	 * @spec openspec/changes/document-download-terms/tasks.md#task-2
+	 * @spec openspec/changes/archive/2026-11-28-document-download-terms/tasks.md#task-2
 	 */
 	#[PublicPage]
 	#[NoCSRFRequired]
@@ -188,7 +188,7 @@ class PortalCollectionDocumentsController extends Controller implements PortalPr
 	 *
 	 * @return JSONResponse `{accepted: true}`, or 401 / 404 / 409.
 	 *
-	 * @spec openspec/changes/document-download-terms/tasks.md#task-2
+	 * @spec openspec/changes/archive/2026-11-28-document-download-terms/tasks.md#task-2
 	 */
 	#[PublicPage]
 	#[NoCSRFRequired]

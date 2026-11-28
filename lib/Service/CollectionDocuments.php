@@ -156,7 +156,7 @@ class CollectionDocuments implements CollectionDocumentsInterface {
 	 *
 	 * @return array<string, mixed>|null The conditions, or null.
 	 *
-	 * @spec openspec/changes/document-download-terms/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-11-28-document-download-terms/tasks.md#task-1
 	 */
 	public function terms(DocumentOpening $opening): ?array {
 		$provider = $this->listedHookProvider(run: $opening, hook: 'terms');
@@ -193,7 +193,7 @@ class CollectionDocuments implements CollectionDocumentsInterface {
 	 *
 	 * @return bool True when the document may now be opened.
 	 *
-	 * @spec openspec/changes/document-download-terms/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-11-28-document-download-terms/tasks.md#task-1
 	 */
 	public function accept(DocumentOpening $opening, string $version): bool {
 		$provider = $this->listedHookProvider(run: $opening, hook: 'accept');

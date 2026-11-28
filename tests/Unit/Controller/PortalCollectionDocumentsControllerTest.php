@@ -151,7 +151,7 @@ class PortalCollectionDocumentsControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/document-download-terms/tasks.md#task-2
+	 * @spec openspec/changes/archive/2026-11-28-document-download-terms/tasks.md#task-2
 	 */
 	public function testTheTermsAreProvenLikeAPaper(): void {
 		$noSession = $this->controller(subject: null, collections: [$this->collection()]);
@@ -170,7 +170,7 @@ class PortalCollectionDocumentsControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/document-download-terms/tasks.md#task-2
+	 * @spec openspec/changes/archive/2026-11-28-document-download-terms/tasks.md#task-2
 	 */
 	public function testTheOwnerReadsTheTerms(): void {
 		$controller = $this->controller(subject: ['subjectRef' => 'p', 'trust' => 'substantial'], collections: [$this->collection()]);
@@ -193,7 +193,7 @@ class PortalCollectionDocumentsControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/document-download-terms/tasks.md#task-2
+	 * @spec openspec/changes/archive/2026-11-28-document-download-terms/tasks.md#task-2
 	 */
 	public function testAcceptingAnswersWhetherItWasRecorded(): void {
 		$controller = $this->controller(subject: ['subjectRef' => 'p', 'trust' => 'substantial'], collections: [$this->collection()]);
@@ -212,7 +212,7 @@ class PortalCollectionDocumentsControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/document-download-terms/tasks.md#task-2
+	 * @spec openspec/changes/archive/2026-11-28-document-download-terms/tasks.md#task-2
 	 */
 	public function testAnAcceptanceOutsideTheScopeIsNotFound(): void {
 		$other   = ['subjectRef' => 'other', 'trust' => 'substantial'];

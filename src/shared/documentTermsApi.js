@@ -25,7 +25,7 @@ function termsPath(collection, id, entry) {
  *
  * @param {{request: (method: string, path: string, body?: object) => Promise<object>}} api The portal api.
  * @return {object} `{ fetchTerms, acceptTerms }`.
- * @spec openspec/changes/document-download-terms/tasks.md#task-3
+ * @spec openspec/changes/archive/2026-11-28-document-download-terms/tasks.md#task-3
  */
 export function documentTermsApi(api) {
 	return {
@@ -37,7 +37,7 @@ export function documentTermsApi(api) {
 		 * @param {string} id The object id.
 		 * @param {object} entry The listed entry.
 		 * @return {Promise<object|null>} `{ mayDownload, message, agreement }` or null.
-		 * @spec openspec/changes/document-download-terms/tasks.md#task-3
+		 * @spec openspec/changes/archive/2026-11-28-document-download-terms/tasks.md#task-3
 		 */
 		async fetchTerms(collection, id, entry) {
 			const answer = await api.request('GET', termsPath(collection, id, entry))
@@ -53,7 +53,7 @@ export function documentTermsApi(api) {
 		 * @param {object} entry The listed entry.
 		 * @param {string} version The version shown.
 		 * @return {Promise<object>} `{ ok }`, or `{ ok: false, message }`.
-		 * @spec openspec/changes/document-download-terms/tasks.md#task-3
+		 * @spec openspec/changes/archive/2026-11-28-document-download-terms/tasks.md#task-3
 		 */
 		async acceptTerms(collection, id, entry, version) {
 			const answer = await api.request('POST', termsPath(collection, id, entry), { version })
