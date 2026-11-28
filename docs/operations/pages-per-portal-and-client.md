@@ -19,6 +19,8 @@ Nothing changes until someone chooses. A portal without a choice and an account 
 5. Use the up and down buttons to move a page.
 6. Choose **Save**.
 
+![The Navigation section of a portal: the pages per audience, each with a Show in this portal switch and up and down buttons](/screenshots/operations/pages-per-portal-navigation.png)
+
 A page installed after you saved a choice is listed after the pages you placed, and it is shown until you hide it. So a new app is never hidden by an older choice.
 
 ### Hiding a page on a portal is not access control
@@ -31,6 +33,8 @@ A page you hide on a portal is only left out of that portal's menu. The same cli
 2. Go to **Pages hidden for this client**.
 3. The pages the installed apps contribute for the account's audience are listed. Switch on **Hide for this client** for each page this client must not see.
 4. Choose **Save**.
+
+![The account page of a business client with the invoices page switched to Hide for this client](/screenshots/operations/pages-hidden-for-a-client.png)
 
 For that account:
 

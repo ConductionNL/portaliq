@@ -18,6 +18,8 @@ A shared block belongs to an organisation, not to a portal. Only the portals of 
 4. Build the block the same way you build a page: drag widgets from the palette into the grid and fill them in.
 5. Save, and publish the block by setting its status to **published**.
 
+![The Shared blocks list with one published block, its organisation and status](/screenshots/operations/shared-blocks-list.png)
+
 Only a published block is shown on the site. A draft block is kept, but a page that places it shows nothing in its place until the block is published.
 
 ## Place a block on a page
@@ -26,6 +28,8 @@ Only a published block is shown on the site. A draft block is kept, but a page t
 2. Drag **Gedeeld blok** (Shared block) from the palette into the grid.
 3. Under **Shared block** in the inspector, choose the block. The list holds the published blocks of the portal's organisation.
 4. Save and publish the page.
+
+![The page designer with a Gedeeld blok cell selected and the block chosen under Shared block in the inspector](/screenshots/operations/shared-block-placed-on-a-page.png)
 
 The block takes the size of the cell you gave it. Its own widgets are laid out inside that cell as you placed them in the block.
 
