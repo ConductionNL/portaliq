@@ -12,11 +12,12 @@ A browser sends no `Origin` header on an iframe's document request. The frame ro
 - **THEN** the frame renders the form's fields
 - @e2e tests/e2e/embedded-intake-form.spec.ts ("the frame actually renders the form, not just a div for it")
 
-#### Scenario: A frame on another site gets a message
+#### Scenario: A frame on another site shows no field
 - **GIVEN** the same form
 - **WHEN** a page on `https://www.elders.nl` frames it, without Origin
-- **THEN** the frame renders a message and no form field, and no schema is read
-- @e2e tests/e2e/embedded-intake-form.spec.ts ("a frame on a page of another origin gets words, judged by its Referer")
+- **THEN** the visitor sees no form field, and no schema is read
+- **AND** the refusal answer is a message, not the form, and keeps the form's own `frame-ancestors`, so a browser on that other site may show the frame blank (decided 28 Nov 2026: a refusal framable by any site adds clickjacking surface for no gain)
+- @e2e tests/e2e/embedded-intake-form.spec.ts ("a frame on a page of another origin gets words, judged by its Referer"; "a page on the allowed origin frames the form in a real browser, and a page elsewhere gets no field")
 
 #### Scenario: No Origin and no Referer serves nobody
 - **GIVEN** the same form

@@ -255,7 +255,7 @@ class PortalEmbedController extends Controller {
 	 *
 	 * @return string `scheme://host[:port]`, or '' when the request names no origin.
 	 *
-	 * @spec openspec/changes/embed-frame-reads-the-referer-origin/specs/embedded-intake-form/spec.md
+	 * @spec openspec/changes/archive/2026-11-28-embed-frame-reads-the-referer-origin/specs/embedded-intake-form/spec.md
 	 */
 	private function framingOrigin(): string {
 		$origin = trim((string)$this->request->getHeader('Origin'));
