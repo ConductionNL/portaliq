@@ -93,7 +93,7 @@ class BoardKeysTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/case-outcome-block/specs/citizen-writes-on-their-own-case/spec.md#requirement-a-case-page-may-place-the-outcome-as-its-own-block-req-coc-003
+	 * @spec openspec/specs/citizen-writes-on-their-own-case/spec.md#requirement-a-case-page-may-place-the-outcome-as-its-own-block-req-coc-003
 	 */
 	public function testACaseScreenMayBeTheOutcomeOnly(): void {
 		$keys = new BoardKeys();

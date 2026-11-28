@@ -293,7 +293,7 @@ class BoardKeys {
 	 * @return array<string, mixed>
 	 *
 	 * @spec openspec/changes/zuiddrecht-resident-pages-match-the-boards/specs/portal-contribution-contract/spec.md#requirement-a-contribution-may-declare-the-board-displays
-	 * @spec openspec/changes/case-outcome-block/specs/citizen-writes-on-their-own-case/spec.md#requirement-a-case-page-may-place-the-outcome-as-its-own-block-req-coc-003
+	 * @spec openspec/specs/citizen-writes-on-their-own-case/spec.md#requirement-a-case-page-may-place-the-outcome-as-its-own-block-req-coc-003
 	 */
 	public function citizenCaseKeys(array $block): array {
 		$display = ($block['display'] ?? null);

@@ -614,7 +614,7 @@ export default {
 		 * page can place it above its steps (board ZaakAfgerond).
 		 *
 		 * @return {boolean}
-		 * @spec openspec/changes/case-outcome-block/specs/citizen-writes-on-their-own-case/spec.md#requirement-a-case-page-may-place-the-outcome-as-its-own-block-req-coc-003
+		 * @spec openspec/specs/citizen-writes-on-their-own-case/spec.md#requirement-a-case-page-may-place-the-outcome-as-its-own-block-req-coc-003
 		 */
 		outcomeOnly() {
 			return this.block?.display === 'outcome'
