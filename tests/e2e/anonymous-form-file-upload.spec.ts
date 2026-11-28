@@ -153,9 +153,9 @@ test.describe('anonymous-form-file-upload', () => {
 		const entries = (Array.isArray(listed) ? listed : (listed.results ?? [])) as Array<Record<string, any>>
 		const photo = entries.find((entry) => String(entry.name ?? entry.title ?? '').endsWith('foto.png'))
 		expect(photo, JSON.stringify(entries)).toBeDefined()
-		// The field tag (portaliq-form-field:photo) is not asserted here: OpenRegister's
-		// file list answers `labels: []` even for a tagged file, and an anonymous upload
-		// cannot create a tag that does not exist yet (see tasks.md T7).
+		// The field tag is not asserted yet. OpenRegister's list shows a `key:value` tag as a
+		// field (`'portaliq-form-field': 'photo'`), but an anonymous upload cannot create a tag
+		// that does not exist yet, so on a fresh instance the first file is untagged (tasks.md T7).
 	})
 
 	test('a token takes one file per field', async ({ request: anonymous }) => {
