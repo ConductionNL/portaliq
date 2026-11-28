@@ -9,6 +9,7 @@
  *
  * The form is seeded here (status active, destination e2efixture/signup, the
  * destination tests/e2e/fixtures/seed-cms.sh imports) and removed afterwards.
+ * It asks a name and an e-mail address because the signup schema requires both.
  *
  *     NEXTCLOUD_URL=http://localhost:8080 npx playwright test anonymous-form-file-upload
  *
@@ -72,6 +73,8 @@ async function send(anonymous: APIRequestContext, token: string, field: string, 
 test.describe('anonymous-form-file-upload', () => {
 	let admin: APIRequestContext
 	let formId = ''
+	/** The destination object the last submission became. */
+	let target: { register: string, schema: string, id: string } = { register: '', schema: '', id: '' }
 
 	test.beforeAll(async () => {
 		admin = await adminApi()
@@ -79,11 +82,14 @@ test.describe('anonymous-form-file-upload', () => {
 			data: {
 				title: 'E2E file upload',
 				portal: 'open-tilburg',
+				// Required by the form schema: the app the form relays its submissions to.
+				sourceApp: 'e2eFixture',
 				pageRoute: `/campagne/e2e-file-${Date.now()}`,
 				status: 'active',
 				submitLabel: 'Versturen',
 				fields: [
 					{ id: 'name', type: 'text', label: 'Naam' },
+					{ id: 'email', type: 'email', label: 'E-mail' },
 					{ id: 'photo', type: 'file', label: 'Foto', accept: '.png', maxSizeMb: 1 },
 				],
 				destination: { register: 'e2efixture', schema: 'signup' },
@@ -109,11 +115,13 @@ test.describe('anonymous-form-file-upload', () => {
 	 */
 	async function submitted(anonymous: APIRequestContext): Promise<string> {
 		const response = await anonymous.post(SUBMIT_ADDRESS, {
-			data: { actionId: `submit-${formId}`, name: `Bestand ${Date.now()}`, photo: 'someone-elses-file' },
+			data: { actionId: `submit-${formId}`, name: `Bestand ${Date.now()}`, email: 'bestand@example.org', photo: 'someone-elses-file' },
 		})
 		expect(response.status(), await response.text()).toBe(200)
-		const token = (await response.json()).uploadToken
+		const answer = await response.json()
+		const token = answer.uploadToken
 		expect(typeof token).toBe('string')
+		target = answer.object.objects[0]
 		return token as string
 	}
 
@@ -127,6 +135,18 @@ test.describe('anonymous-form-file-upload', () => {
 		const body = await uploaded.json()
 		expect(body.field).toBe('photo')
 		expect(String(body.file.id)).not.toBe('')
+
+		// The destination object holds the file, tagged with its field. OpenRegister
+		// answers a `key:value` label as a field of the file's metadata.
+		const files = await admin.get(`${OBJECTS}/${target.register}/${target.schema}/${target.id}/files`)
+		expect(files.status(), await files.text()).toBe(200)
+		const file = ((await files.json()).results as Array<Record<string, unknown>>)
+			.find((entry) => String(entry.id) === String(body.file.id))
+		expect(file, 'the destination object holds the uploaded file').toBeTruthy()
+		expect(
+			file?.['portaliq-form-field'] ?? ((file?.labels as string[] | undefined) ?? []).find((label) => label === 'portaliq-form-field:photo'),
+			'the file is tagged with the field it was sent for',
+		).toBeTruthy()
 	})
 
 	// @e2e landing-page-provisioning::a-token-takes-one-file-per-field
