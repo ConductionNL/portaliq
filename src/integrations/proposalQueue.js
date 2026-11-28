@@ -43,6 +43,18 @@ function idOf(proposal) {
 }
 
 /**
+ * Whether a proposable field from the context read names a property.
+ *
+ * @param {object} field One entry of the context's `proposable` list.
+ * @return {boolean}
+ *
+ * @spec openspec/changes/change-proposals-reach-the-case-page/specs/change-proposal-queue/spec.md#requirement-a-colleague-who-may-read-a-record-proposes-from-the-queue-widget-req-cpc-001
+ */
+function isProposableField(field) {
+	return typeof field?.property === 'string' && field.property !== ''
+}
+
+/**
  * An ISO date as the reader's locale writes it; an unreadable one as given.
  *
  * @param {string} value An ISO date.
@@ -258,11 +270,7 @@ export function createProposalQueue({ get, post, url }) {
 				})
 				const data = response?.data || {}
 				const fields = Array.isArray(data.proposable)
-					? data.proposable.filter(
-							(field) =>
-								typeof field?.property === 'string'
-								&& field.property !== '',
-						)
+					? data.proposable.filter(isProposableField)
 					: []
 				return {
 					view: data.mayReview === true ? 'review' : 'propose',
