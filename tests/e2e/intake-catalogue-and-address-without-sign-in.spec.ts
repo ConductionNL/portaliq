@@ -10,7 +10,7 @@
  *
  *     NEXTCLOUD_URL=http://localhost:8080 npx playwright test intake-catalogue-and-address-without-sign-in
  *
- * @spec openspec/changes/intake-catalogue-and-address-without-sign-in/specs/portal-intake-form/spec.md
+ * @spec openspec/changes/archive/2026-11-28-intake-catalogue-and-address-without-sign-in/specs/portal-intake-form/spec.md
  */
 
 import { expect, test } from '@playwright/test'

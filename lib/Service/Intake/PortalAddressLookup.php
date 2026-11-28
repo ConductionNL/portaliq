@@ -159,10 +159,14 @@ class PortalAddressLookup implements PortalAddressLookupInterface {
 	 * @param array<string, mixed> $row The row.
 	 *
 	 * @return array{street: string, town: string}|null
+	 *
+	 * @spec openspec/changes/archive/2026-11-28-intake-catalogue-and-address-without-sign-in/specs/portal-intake-form/spec.md#requirement-the-intake-catalogue-and-the-address-lookup-answer-without-a-sign-in-req-pifo-009
 	 */
 	private function streetAndTown(array $row): ?array {
 		$street = $this->streetOf(row: $row);
-		$town   = trim((string)($row['woonplaats'] ?? ''));
+		// OpenRegister's BAG register names the town `woonplaatsNaam`; a
+		// row in the older shape names it `woonplaats`.
+		$town = trim((string)($row['woonplaatsNaam'] ?? $row['woonplaats'] ?? ''));
 		if ($street === '' || $town === '') {
 			return null;
 		}
@@ -171,14 +175,18 @@ class PortalAddressLookup implements PortalAddressLookupInterface {
 	}//end streetAndTown()
 
 	/**
-	 * A row's street: its public space name, else its street.
+	 * A row's street: its public space name as OpenRegister's BAG register
+	 * names it (`openbareRuimteNaam`), else as an older row names it
+	 * (`openbareRuimte`), else its street.
 	 *
 	 * @param array<string, mixed> $row The row.
 	 *
 	 * @return string
+	 *
+	 * @spec openspec/changes/archive/2026-11-28-intake-catalogue-and-address-without-sign-in/specs/portal-intake-form/spec.md#requirement-the-intake-catalogue-and-the-address-lookup-answer-without-a-sign-in-req-pifo-009
 	 */
 	private function streetOf(array $row): string {
-		return trim((string)($row['openbareRuimte'] ?? $row['straat'] ?? ''));
+		return trim((string)($row['openbareRuimteNaam'] ?? $row['openbareRuimte'] ?? $row['straat'] ?? ''));
 	}//end streetOf()
 
 	/**
