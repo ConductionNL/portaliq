@@ -61,7 +61,10 @@ export function confirmationView(confirmation, fallbackText, values, defaultTitl
  * @return {boolean} Whether it has a title or a text with words.
  */
 function hasWords(step) {
-	return Boolean(step) && Boolean(String(step.title || '').trim() || String(step.text || '').trim())
+	return (
+		Boolean(step)
+		&& Boolean(String(step.title || '').trim() || String(step.text || '').trim())
+	)
 }
 
 /**
@@ -172,7 +175,8 @@ export function momentLines(moments, text) {
 	}
 	const received = say(moments?.receivedAt, text.receivedOn)
 	const starts = say(moments?.termStartsAt, text.termStartsOn)
-	const explained = starts !== ''
+	const explained =
+		starts !== ''
 		&& moments?.receivedOutsideWorkingHours === true
 		&& String(text.firstWorkingDay || '') !== ''
 	return [

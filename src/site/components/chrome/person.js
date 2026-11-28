@@ -15,7 +15,11 @@
  * @return {boolean} True when the chip may show it.
  */
 function isShownName(name, session) {
-	return name !== '' && name !== String(session.subjectRef || '') && !/^\d+$/.test(name)
+	return (
+		name !== ''
+		&& name !== String(session.subjectRef || '')
+		&& !/^\d+$/.test(name)
+	)
 }
 
 /**

@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: EUPL-1.2
 const path = require('path')
-const { LibraryStylesheetCopy, withLeanBundles } = require('@conduction/nextcloud-vue/webpack')
+const {
+	LibraryStylesheetCopy,
+	withLeanBundles,
+} = require('@conduction/nextcloud-vue/webpack')
 const fs = require('fs')
 const webpack = require('webpack')
 const webpackConfig = require('@nextcloud/webpack-vue-config')

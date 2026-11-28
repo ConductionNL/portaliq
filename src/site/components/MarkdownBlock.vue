@@ -185,7 +185,11 @@ export default {
 				if (isSiteRoute(href)) {
 					link.setAttribute(
 						'href',
-						addressOfRoute(href, window.location.href, runtimeConfig()).toString(),
+						addressOfRoute(
+							href,
+							window.location.href,
+							runtimeConfig(),
+						).toString(),
 					)
 				}
 			}

@@ -31,7 +31,10 @@ const ADMIN_USER = process.env.ADMIN_USER ?? process.env.NC_ADMIN_USER ?? 'admin
 const ADMIN_PASS = process.env.ADMIN_PASSWORD ?? process.env.NC_ADMIN_PASS ?? 'admin'
 
 /** A 1x1 transparent PNG. */
-const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==', 'base64')
+const PNG = Buffer.from(
+	'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==',
+	'base64',
+)
 
 /** The smallest PDF a type check reads as one. */
 const PDF = Buffer.from('%PDF-1.4\n1 0 obj<<>>endobj\ntrailer<<>>\n%%EOF\n')
@@ -45,7 +48,10 @@ async function adminApi(): Promise<APIRequestContext> {
 	const basic = Buffer.from(`${ADMIN_USER}:${ADMIN_PASS}`).toString('base64')
 	return await request.newContext({
 		baseURL: BASE,
-		extraHTTPHeaders: { 'OCS-APIRequest': 'true', Authorization: `Basic ${basic}` },
+		extraHTTPHeaders: {
+			'OCS-APIRequest': 'true',
+			Authorization: `Basic ${basic}`,
+		},
 	})
 }
 
@@ -61,12 +67,20 @@ async function adminApi(): Promise<APIRequestContext> {
  * @param file.buffer its bytes
  * @return the response
  */
-async function send(anonymous: APIRequestContext, token: string, field: string, file: { name: string, mimeType: string, buffer: Buffer }) {
+async function send(
+	anonymous: APIRequestContext,
+	token: string,
+	field: string,
+	file: { name: string; mimeType: string; buffer: Buffer },
+) {
 	const headers: Record<string, string> = {}
 	if (token !== '') {
 		headers[TOKEN_HEADER] = token
 	}
-	return await anonymous.post(`${UPLOAD}/${field}`, { headers, multipart: { file } })
+	return await anonymous.post(`${UPLOAD}/${field}`, {
+		headers,
+		multipart: { file },
+	})
 }
 
 test.describe('anonymous-form-file-upload', () => {
@@ -88,12 +102,21 @@ test.describe('anonymous-form-file-upload', () => {
 					{ id: 'name', type: 'text', label: 'Naam' },
 					// The signup destination requires an e-mail address.
 					{ id: 'email', type: 'email', label: 'E-mail' },
-					{ id: 'photo', type: 'file', label: 'Foto', accept: '.png', maxSizeMb: 1 },
+					{
+						id: 'photo',
+						type: 'file',
+						label: 'Foto',
+						accept: '.png',
+						maxSizeMb: 1,
+					},
 				],
 				destination: { register: 'e2efixture', schema: 'signup' },
 			},
 		})
-		expect(created.ok(), `the form must be created: ${await created.text()}`).toBeTruthy()
+		expect(
+			created.ok(),
+			`the form must be created: ${await created.text()}`,
+		).toBeTruthy()
 		const body = await created.json()
 		formId = String(body['@self']?.id ?? body.id)
 	})
@@ -112,9 +135,17 @@ test.describe('anonymous-form-file-upload', () => {
 	 * @param name the name the visitor fills in
 	 * @return the token
 	 */
-	async function submitted(anonymous: APIRequestContext, name = `Bestand ${Date.now()}`): Promise<string> {
+	async function submitted(
+		anonymous: APIRequestContext,
+		name = `Bestand ${Date.now()}`,
+	): Promise<string> {
 		const response = await anonymous.post(SUBMIT_ADDRESS, {
-			data: { actionId: `submit-${formId}`, name, email: 'bezoeker@example.org', photo: 'someone-elses-file' },
+			data: {
+				actionId: `submit-${formId}`,
+				name,
+				email: 'bezoeker@example.org',
+				photo: 'someone-elses-file',
+			},
 		})
 		expect(response.status(), await response.text()).toBe(200)
 		const token = (await response.json()).uploadToken
@@ -123,10 +154,16 @@ test.describe('anonymous-form-file-upload', () => {
 	}
 
 	// @e2e landing-page-provisioning::a-visitor-sends-a-file-with-a-landing-page-form
-	test('a visitor sends a file with a landing-page form', async ({ request: anonymous }) => {
+	test('a visitor sends a file with a landing-page form', async ({
+		request: anonymous,
+	}) => {
 		const token = await submitted(anonymous)
 
-		const uploaded = await send(anonymous, token, 'photo', { name: 'foto.png', mimeType: 'image/png', buffer: PNG })
+		const uploaded = await send(anonymous, token, 'photo', {
+			name: 'foto.png',
+			mimeType: 'image/png',
+			buffer: PNG,
+		})
 
 		expect(uploaded.status(), await uploaded.text()).toBe(200)
 		const body = await uploaded.json()
@@ -139,19 +176,37 @@ test.describe('anonymous-form-file-upload', () => {
 	test('the destination object holds the file', async ({ request: anonymous }) => {
 		const name = `Bestand met foto ${Date.now()}`
 		const token = await submitted(anonymous, name)
-		expect((await send(anonymous, token, 'photo', { name: 'foto.png', mimeType: 'image/png', buffer: PNG })).status()).toBe(200)
+		expect(
+			(
+				await send(anonymous, token, 'photo', {
+					name: 'foto.png',
+					mimeType: 'image/png',
+					buffer: PNG,
+				})
+			).status(),
+		).toBe(200)
 
-		const found = await admin.get(`${OBJECTS}/e2efixture/signup`, { params: { name, _limit: '5' } })
+		const found = await admin.get(`${OBJECTS}/e2efixture/signup`, {
+			params: { name, _limit: '5' },
+		})
 		expect(found.ok(), await found.text()).toBeTruthy()
-		const rows = ((await found.json()).results ?? []) as Array<Record<string, any>>
+		const rows = ((await found.json()).results ?? []) as Array<
+			Record<string, any>
+		>
 		expect(rows.length).toBe(1)
 		const objectId = String(rows[0]['@self']?.id ?? rows[0].id)
 
-		const files = await admin.get(`${OBJECTS}/e2efixture/signup/${objectId}/files`)
+		const files = await admin.get(
+			`${OBJECTS}/e2efixture/signup/${objectId}/files`,
+		)
 		expect(files.ok(), await files.text()).toBeTruthy()
 		const listed = await files.json()
-		const entries = (Array.isArray(listed) ? listed : (listed.results ?? [])) as Array<Record<string, any>>
-		const photo = entries.find((entry) => String(entry.name ?? entry.title ?? '').endsWith('foto.png'))
+		const entries = (
+			Array.isArray(listed) ? listed : (listed.results ?? [])
+		) as Array<Record<string, any>>
+		const photo = entries.find((entry) =>
+			String(entry.name ?? entry.title ?? '').endsWith('foto.png'),
+		)
 		expect(photo, JSON.stringify(entries)).toBeDefined()
 		// The field tag is not asserted yet. OpenRegister's list shows a `key:value` tag as a
 		// field (`'portaliq-form-field': 'photo'`), but an anonymous upload cannot create a tag
@@ -160,28 +215,60 @@ test.describe('anonymous-form-file-upload', () => {
 
 	test('a token takes one file per field', async ({ request: anonymous }) => {
 		const token = await submitted(anonymous)
-		expect((await send(anonymous, token, 'photo', { name: 'een.png', mimeType: 'image/png', buffer: PNG })).status()).toBe(200)
+		expect(
+			(
+				await send(anonymous, token, 'photo', {
+					name: 'een.png',
+					mimeType: 'image/png',
+					buffer: PNG,
+				})
+			).status(),
+		).toBe(200)
 
-		const again = await send(anonymous, token, 'photo', { name: 'twee.png', mimeType: 'image/png', buffer: PNG })
+		const again = await send(anonymous, token, 'photo', {
+			name: 'twee.png',
+			mimeType: 'image/png',
+			buffer: PNG,
+		})
 
 		expect(again.status()).toBe(403)
 	})
 
 	// @e2e landing-page-provisioning::a-file-the-field-does-not-take-is-refused-before-it-is-written
-	test('a file the field does not take is refused before it is written', async ({ request: anonymous }) => {
+	test('a file the field does not take is refused before it is written', async ({
+		request: anonymous,
+	}) => {
 		const token = await submitted(anonymous)
 
-		const refused = await send(anonymous, token, 'photo', { name: 'brief.pdf', mimeType: 'application/pdf', buffer: PDF })
+		const refused = await send(anonymous, token, 'photo', {
+			name: 'brief.pdf',
+			mimeType: 'application/pdf',
+			buffer: PDF,
+		})
 		expect(refused.status()).toBe(415)
 
 		// The refusal did not use the upload.
-		expect((await send(anonymous, token, 'photo', { name: 'foto.png', mimeType: 'image/png', buffer: PNG })).status()).toBe(200)
+		expect(
+			(
+				await send(anonymous, token, 'photo', {
+					name: 'foto.png',
+					mimeType: 'image/png',
+					buffer: PNG,
+				})
+			).status(),
+		).toBe(200)
 	})
 
 	// @e2e landing-page-provisioning::an-upload-without-a-valid-token-is-refused
-	test('an upload without a valid token is refused', async ({ request: anonymous }) => {
+	test('an upload without a valid token is refused', async ({
+		request: anonymous,
+	}) => {
 		for (const token of ['', 'nobody-minted-this-token']) {
-			const response = await send(anonymous, token, 'photo', { name: 'foto.png', mimeType: 'image/png', buffer: PNG })
+			const response = await send(anonymous, token, 'photo', {
+				name: 'foto.png',
+				mimeType: 'image/png',
+				buffer: PNG,
+			})
 			expect(response.status()).toBe(403)
 			expect(await response.json()).toEqual({ error: 'upload_not_allowed' })
 		}

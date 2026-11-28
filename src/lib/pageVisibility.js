@@ -30,7 +30,13 @@ function idOf(row) {
  * @return {{takePageBackToDraft: (payload: {item: object}) => Promise<boolean>}} The handlers.
  * @spec openspec/changes/archive/2026-11-24-page-public-on-purpose/tasks.md#1.2
  */
-export function createPageVisibilityHandlers({ saver, translate, notify, notifyError, reload }) {
+export function createPageVisibilityHandlers({
+	saver,
+	translate,
+	notify,
+	notifyError,
+	reload,
+}) {
 	return {
 		/**
 		 * Take a published page back to a draft, refusing when it changed
@@ -48,10 +54,18 @@ export function createPageVisibilityHandlers({ saver, translate, notify, notifyE
 				const { page, version } = await saver.load(id)
 				await saver.save(id, draftStatusPayload(page), version)
 			} catch {
-				notifyError(translate('The page could not be taken back to a draft. Try again.'))
+				notifyError(
+					translate(
+						'The page could not be taken back to a draft. Try again.',
+					),
+				)
 				return false
 			}
-			notify(translate('The page is a draft again. Nobody can read it without signing in.'))
+			notify(
+				translate(
+					'The page is a draft again. Nobody can read it without signing in.',
+				),
+			)
 			reload()
 			return true
 		},

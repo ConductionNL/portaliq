@@ -283,7 +283,9 @@ export default {
 				get: (url) => axios.get(url),
 				put: (url, payload, config) => axios.put(url, payload, config),
 				url: (id) =>
-					generateUrl(`/apps/openregister/api/objects/portaliq/form/${encodeURIComponent(id)}`),
+					generateUrl(
+						`/apps/openregister/api/objects/portaliq/form/${encodeURIComponent(id)}`,
+					),
 			}),
 
 			paletteOpen: false,

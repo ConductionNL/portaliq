@@ -69,7 +69,11 @@ const PUBLICATION = {
  * @param diwoo Whether the read carries a DiWoo record for it.
  * @return The row.
  */
-function attachment(documentId: string, title: string, diwoo: boolean): Record<string, unknown> {
+function attachment(
+	documentId: string,
+	title: string,
+	diwoo: boolean,
+): Record<string, unknown> {
 	return {
 		documentId,
 		title,
@@ -117,40 +121,71 @@ async function routeTheCatalogue(page: Page): Promise<string[]> {
 		if (path.endsWith(`/${DRAFT_ID}/attachments`)) {
 			// Never reached when the page reads as it should; answered so a
 			// page that did read it would show the document and fail below.
-			await route.fulfill({ json: { results: [attachment('9001', 'concept-besluit.pdf', false)], total: 1 } })
+			await route.fulfill({
+				json: {
+					results: [attachment('9001', 'concept-besluit.pdf', false)],
+					total: 1,
+				},
+			})
 			return
 		}
 		await route.fulfill({ status: 404, json: { error: 'not_found' } })
 	})
-	await page.route(THEMES, (route) => route.fulfill({ json: { results: [], total: 0 } }))
+	await page.route(THEMES, (route) =>
+		route.fulfill({ json: { results: [], total: 0 } }),
+	)
 	return asked
 }
 
 test.describe('publication-detail-page-complete: the document page', () => {
 	// @e2e portal-federated-search::from-a-document-back-to-its-publication
-	test('REQ-PDC-002: a public document\'s page shows its metadata and links back to its publication', async ({ page }) => {
+	test("REQ-PDC-002: a public document's page shows its metadata and links back to its publication", async ({
+		page,
+	}) => {
 		await routeTheCatalogue(page)
 		await page.goto(siteAddress(`/document/${PUBLIC_ID}/4711`))
 
-		await expect(page.getByTestId('document-page-title')).toHaveText('besluit.pdf', { timeout: 30_000 })
+		await expect(page.getByTestId('document-page-title')).toHaveText(
+			'besluit.pdf',
+			{ timeout: 30_000 },
+		)
 		const facts = page.getByTestId('document-page-facts')
 		await expect(facts).toContainText('PDF')
 		await expect(facts).toContainText('120 kB')
-		await expect(facts).toContainText(/2 november 2026|November 2, 2026|2 November 2026/)
+		await expect(facts).toContainText(
+			/2 november 2026|November 2, 2026|2 November 2026/,
+		)
 		await expect(facts).toContainText('besluit')
-		await expect(page.getByTestId('document-page-download')).toHaveAttribute('href', '/index.php/s/Pdc4711/download')
-		await expect(page.getByTestId('document-page-metadata')).toHaveAttribute('href', `${DOCUMENTS_BASE}/4711`)
-		await expect(page.getByTestId('document-page-diwoo')).toHaveAttribute('href', `${DOCUMENTS_BASE}/4711/diwoo`)
+		await expect(page.getByTestId('document-page-download')).toHaveAttribute(
+			'href',
+			'/index.php/s/Pdc4711/download',
+		)
+		await expect(page.getByTestId('document-page-metadata')).toHaveAttribute(
+			'href',
+			`${DOCUMENTS_BASE}/4711`,
+		)
+		await expect(page.getByTestId('document-page-diwoo')).toHaveAttribute(
+			'href',
+			`${DOCUMENTS_BASE}/4711/diwoo`,
+		)
 
 		const back = page.getByTestId('document-page-publication')
 		await expect(back).toHaveText(PUBLICATION_TITLE)
 		await back.click()
-		await expect(page.getByTestId('publication-detail-title')).toHaveText(PUBLICATION_TITLE, { timeout: 30_000 })
-		expect(decodeURIComponent(page.url()), 'the link leads to the publication\'s own page').toContain(`/publicatie/${PUBLIC_ID}`)
+		await expect(page.getByTestId('publication-detail-title')).toHaveText(
+			PUBLICATION_TITLE,
+			{ timeout: 30_000 },
+		)
+		expect(
+			decodeURIComponent(page.url()),
+			"the link leads to the publication's own page",
+		).toContain(`/publicatie/${PUBLIC_ID}`)
 	})
 
 	// @e2e portal-federated-search::a-document-of-a-draft-is-not-found
-	test('REQ-PDC-002: a document of a draft publication renders the not-found page and nothing of the document', async ({ page }) => {
+	test('REQ-PDC-002: a document of a draft publication renders the not-found page and nothing of the document', async ({
+		page,
+	}) => {
 		const asked = await routeTheCatalogue(page)
 		await page.goto(siteAddress(`/document/${DRAFT_ID}/9001`))
 
@@ -159,37 +194,64 @@ test.describe('publication-detail-page-complete: the document page', () => {
 		await expect(page.getByTestId('not-found-code')).toContainText('404')
 		await expect(page.getByTestId('document-page-title')).toHaveCount(0)
 		await expect(page.locator('body')).not.toContainText('concept-besluit.pdf')
-		expect(asked.some((path) => path.endsWith(`/${DRAFT_ID}`)), 'the publication was read').toBe(true)
-		expect(asked.some((path) => path.endsWith(`/${DRAFT_ID}/attachments`)), 'a draft\'s attachments are never read').toBe(false)
+		expect(
+			asked.some((path) => path.endsWith(`/${DRAFT_ID}`)),
+			'the publication was read',
+		).toBe(true)
+		expect(
+			asked.some((path) => path.endsWith(`/${DRAFT_ID}/attachments`)),
+			"a draft's attachments are never read",
+		).toBe(false)
 	})
 
 	// @e2e portal-federated-search::download-alles
-	test('REQ-PDC-003: the publication page offers every document as one archive, with the count', async ({ page }) => {
+	test('REQ-PDC-003: the publication page offers every document as one archive, with the count', async ({
+		page,
+	}) => {
 		await routeTheCatalogue(page)
 		await page.goto(siteAddress(`/publicatie/${PUBLIC_ID}`))
 
 		const all = page.getByTestId('publication-download-all')
-		await expect(all).toHaveText(/Download alles \(3 documenten\)|Download all \(3 documents\)/, { timeout: 30_000 })
+		await expect(all).toHaveText(
+			/Download alles \(3 documenten\)|Download all \(3 documents\)/,
+			{ timeout: 30_000 },
+		)
 		// The seeded page names no catalogue, so the archive is the ZIP route
 		// beside the read the page used (`downloadAllLink()`); with a
 		// `catalogSlug` it is `/index.php/apps/opencatalogi/api/<slug>/<id>/download`.
-		await expect(all).toHaveAttribute('href', new RegExp(`^/index\\.php/apps/opencatalogi/api/.+/${PUBLIC_ID}/download$`))
+		await expect(all).toHaveAttribute(
+			'href',
+			new RegExp(
+				`^/index\\.php/apps/opencatalogi/api/.+/${PUBLIC_ID}/download$`,
+			),
+		)
 	})
 
 	// @e2e portal-federated-search::json-beside-each-file
-	test('REQ-PDC-004: each document has its metadata as JSON, and only the one the read carries it for has DiWoo XML', async ({ page }) => {
+	test('REQ-PDC-004: each document has its metadata as JSON, and only the one the read carries it for has DiWoo XML', async ({
+		page,
+	}) => {
 		await routeTheCatalogue(page)
 		await page.goto(siteAddress(`/publicatie/${PUBLIC_ID}`))
 
 		const rows = page.getByTestId('publication-document')
 		await expect(rows).toHaveCount(3, { timeout: 30_000 })
 		for (const [index, documentId] of ['4711', '4712', '4713'].entries()) {
-			await expect(rows.nth(index).getByTestId('publication-document-metadata')).toHaveAttribute('href', `${DOCUMENTS_BASE}/${documentId}`)
+			await expect(
+				rows.nth(index).getByTestId('publication-document-metadata'),
+			).toHaveAttribute('href', `${DOCUMENTS_BASE}/${documentId}`)
 		}
 		await expect(page.getByTestId('publication-document-diwoo')).toHaveCount(1)
-		await expect(rows.nth(0).getByTestId('publication-document-diwoo')).toHaveAttribute('href', `${DOCUMENTS_BASE}/4711/diwoo`)
+		await expect(
+			rows.nth(0).getByTestId('publication-document-diwoo'),
+		).toHaveAttribute('href', `${DOCUMENTS_BASE}/4711/diwoo`)
 
 		// The publication page links each document to its own page.
-		await expect(rows.nth(1).getByTestId('publication-document-page')).toHaveAttribute('href', new RegExp(`document(/|%2F)${PUBLIC_ID}(/|%2F)4712`))
+		await expect(
+			rows.nth(1).getByTestId('publication-document-page'),
+		).toHaveAttribute(
+			'href',
+			new RegExp(`document(/|%2F)${PUBLIC_ID}(/|%2F)4712`),
+		)
 	})
 })

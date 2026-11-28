@@ -81,7 +81,10 @@ async function seed(
 		headers: ADMIN_HEADERS,
 		data,
 	})
-	expect(res.ok(), `OpenRegister objects#create must be reachable for ${schema}`).toBeTruthy()
+	expect(
+		res.ok(),
+		`OpenRegister objects#create must be reachable for ${schema}`,
+	).toBeTruthy()
 	const body = await res.json()
 	const id = (body.id ?? body['@self']?.id) as string
 	expect(id).toBeTruthy()
@@ -96,7 +99,11 @@ async function seed(
  * @param slug The portal's slug.
  * @param theme The theme it names.
  */
-async function seedPortal(request: APIRequestContext, slug: string, theme: string): Promise<void> {
+async function seedPortal(
+	request: APIRequestContext,
+	slug: string,
+	theme: string,
+): Promise<void> {
 	await seed(request, 'portal', {
 		title: `Thema ${slug}`,
 		slug,
@@ -166,7 +173,10 @@ async function colours(page: Page): Promise<string[]> {
  */
 async function rootToken(page: Page, name: string): Promise<string> {
 	return page.evaluate(
-		(property) => getComputedStyle(document.documentElement).getPropertyValue(property).trim(),
+		(property) =>
+			getComputedStyle(document.documentElement)
+				.getPropertyValue(property)
+				.trim(),
 		name,
 	)
 }
@@ -179,7 +189,9 @@ async function rootToken(page: Page, name: string): Promise<string> {
  */
 async function linkColour(page: Page): Promise<string> {
 	return page.evaluate(
-		() => getComputedStyle(document.querySelector('.pq-markdown a') as Element).color,
+		() =>
+			getComputedStyle(document.querySelector('.pq-markdown a') as Element)
+				.color,
 	)
 }
 
@@ -215,11 +227,19 @@ test.describe('portal-theme-application', () => {
 		const b = await colours(second)
 		await second.close()
 
-		expect(a.every((value) => value !== ''), 'every inspected element rendered').toBe(true)
-		expect(a, `${THEME_A} and ${THEME_B} must not render the page identically`).not.toEqual(b)
+		expect(
+			a.every((value) => value !== ''),
+			'every inspected element rendered',
+		).toBe(true)
+		expect(
+			a,
+			`${THEME_A} and ${THEME_B} must not render the page identically`,
+		).not.toEqual(b)
 	})
 
-	test('a theme token resolves, and not to the component fallback', async ({ browser }) => {
+	test('a theme token resolves, and not to the component fallback', async ({
+		browser,
+	}) => {
 		// The fallback is what the same link computes where no theme applies.
 		const unthemed = await browser.newPage()
 		await open(unthemed, SLUGS.missing)
@@ -230,22 +250,33 @@ test.describe('portal-theme-application', () => {
 		await open(page, SLUGS.a)
 		const primary = await rootToken(page, '--nldesign-color-primary')
 		expect(primary, `${THEME_A} defines --nldesign-color-primary`).not.toBe('')
-		expect(await linkColour(page), 'the link takes its colour from the theme').not.toBe(fallback)
+		expect(
+			await linkColour(page),
+			'the link takes its colour from the theme',
+		).not.toBe(fallback)
 		await page.close()
 	})
 
 	test("only the active theme's token set is fetched", async ({ page }) => {
 		const sheets = await open(page, SLUGS.a)
 
-		expect(sheets.some((url) => url.includes(`/css/tokens/${THEME_A}.css`))).toBe(true)
-		expect(sheets.filter((url) => url.includes(`/css/tokens/${THEME_B}.css`))).toEqual([])
+		expect(
+			sheets.some((url) => url.includes(`/css/tokens/${THEME_A}.css`)),
+		).toBe(true)
+		expect(
+			sheets.filter((url) => url.includes(`/css/tokens/${THEME_B}.css`)),
+		).toEqual([])
 	})
 
-	test('a theme that does not resolve leaves the page visibly unthemed', async ({ page }) => {
+	test('a theme that does not resolve leaves the page visibly unthemed', async ({
+		page,
+	}) => {
 		const sheets = await open(page, SLUGS.missing)
 
 		expect(sheets.filter((url) => url.includes('/bestaat-niet-'))).toEqual([])
-		expect(sheets.filter((url) => url.includes(`/css/tokens/${THEME_A}.css`))).toEqual([])
+		expect(
+			sheets.filter((url) => url.includes(`/css/tokens/${THEME_A}.css`)),
+		).toEqual([])
 		// No token set applies, so no theme's primary colour is defined: the
 		// page shows the neutral fallbacks, not a brand that looks right.
 		expect(await rootToken(page, '--nldesign-color-primary')).toBe('')
@@ -261,7 +292,9 @@ test.describe('portal-theme-application', () => {
 		await expect(markdown.locator('p.utrecht-paragraph').first()).toBeVisible()
 		await expect(markdown.locator('a.utrecht-link')).toHaveCount(1)
 		await expect(markdown.locator('table.utrecht-table')).toHaveCount(1)
-		await expect(markdown.locator('th.utrecht-table__header-cell')).toHaveCount(2)
+		await expect(markdown.locator('th.utrecht-table__header-cell')).toHaveCount(
+			2,
+		)
 		await expect(markdown.locator('td.utrecht-table__cell')).toHaveCount(4)
 
 		const count = await page.evaluate(

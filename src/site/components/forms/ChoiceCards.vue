@@ -28,7 +28,9 @@
 				<span class="pq-choice-card__label">{{ option.label }}</span>
 				<span
 					v-if="option.description"
-					class="pq-choice-card__description">{{ option.description }}</span>
+					class="pq-choice-card__description"
+					>{{ option.description }}</span
+				>
 			</span>
 		</label>
 		<label

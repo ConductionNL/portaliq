@@ -76,9 +76,19 @@ test.describe.configure({ mode: 'serial' })
  * @param data The object.
  * @return The id.
  */
-async function seed(request: APIRequestContext, schema: string, data: Record<string, unknown>): Promise<string> {
-	const res = await request.post(`${OBJECTS}/${schema}`, { headers: HEADERS, data })
-	expect(res.ok(), `seeding ${schema}: ${res.status()} ${(await res.text()).slice(0, 200)}`).toBeTruthy()
+async function seed(
+	request: APIRequestContext,
+	schema: string,
+	data: Record<string, unknown>,
+): Promise<string> {
+	const res = await request.post(`${OBJECTS}/${schema}`, {
+		headers: HEADERS,
+		data,
+	})
+	expect(
+		res.ok(),
+		`seeding ${schema}: ${res.status()} ${(await res.text()).slice(0, 200)}`,
+	).toBeTruthy()
 	const body = await res.json()
 	const id = String(body.id ?? body.uuid ?? body['@self']?.id)
 	created.push([schema, id])
@@ -96,8 +106,26 @@ function homeBody(intro: string, block: string): Record<string, unknown> {
 	return {
 		type: 'grid',
 		widgets: [
-			{ id: 'intro', widgetKey: 'markdown', slot: 'body', gridX: 0, gridY: 0, gridWidth: 12, gridHeight: 2, props: { markdown: intro } },
-			{ id: 'contact-block', widgetKey: 'sharedBlock', slot: 'body', gridX: 0, gridY: 2, gridWidth: 12, gridHeight: 3, props: { block } },
+			{
+				id: 'intro',
+				widgetKey: 'markdown',
+				slot: 'body',
+				gridX: 0,
+				gridY: 0,
+				gridWidth: 12,
+				gridHeight: 2,
+				props: { markdown: intro },
+			},
+			{
+				id: 'contact-block',
+				widgetKey: 'sharedBlock',
+				slot: 'body',
+				gridX: 0,
+				gridY: 2,
+				gridWidth: 12,
+				gridHeight: 3,
+				props: { block },
+			},
 		],
 	}
 }
@@ -110,12 +138,26 @@ function homeBody(intro: string, block: string): Record<string, unknown> {
  * @param portal The portal slug.
  * @return The placement's props: `block`, `widgets`, `unavailable`.
  */
-async function placementOn(request: APIRequestContext, portal: string): Promise<{ block: string, widgets: Array<{ props: Record<string, unknown> }>, unavailable: boolean }> {
-	const res = await request.get(`${APP_BASE}/api/content/page?portal=${encodeURIComponent(portal)}&route=/`)
+async function placementOn(
+	request: APIRequestContext,
+	portal: string,
+): Promise<{
+	block: string
+	widgets: Array<{ props: Record<string, unknown> }>
+	unavailable: boolean
+}> {
+	const res = await request.get(
+		`${APP_BASE}/api/content/page?portal=${encodeURIComponent(portal)}&route=/`,
+	)
 	expect(res.status(), `the home page of ${portal}`).toBe(200)
 	const page = await res.json()
-	const placement = (page.body?.widgets ?? []).find((widget: { widgetKey: string }) => widget.widgetKey === 'sharedBlock')
-	expect(placement, `the home page of ${portal} carries the placement`).toBeTruthy()
+	const placement = (page.body?.widgets ?? []).find(
+		(widget: { widgetKey: string }) => widget.widgetKey === 'sharedBlock',
+	)
+	expect(
+		placement,
+		`the home page of ${portal} carries the placement`,
+	).toBeTruthy()
 	return placement.props
 }
 
@@ -143,11 +185,18 @@ async function signIn(page: Page): Promise<void> {
  */
 async function openDesigner(page: Page, path: string): Promise<void> {
 	await page.goto(`${APP_BASE}${path}`)
-	const modal = page.locator('[data-testid="cn-modal"], .modal-container, [data-testid="cn-tour"]').first()
+	const modal = page
+		.locator(
+			'[data-testid="cn-modal"], .modal-container, [data-testid="cn-tour"]',
+		)
+		.first()
 	if (await modal.isVisible({ timeout: 3_000 }).catch(() => false)) {
 		await page.keyboard.press('Escape')
 	}
-	await expect(page, 'the designer must be the page on screen, not the dashboard').toHaveURL(new RegExp(path))
+	await expect(
+		page,
+		'the designer must be the page on screen, not the dashboard',
+	).toHaveURL(new RegExp(path))
 	await expect(page.getByTestId('designer-title')).toBeVisible({ timeout: 30_000 })
 }
 
@@ -161,7 +210,10 @@ async function openDesigner(page: Page, path: string): Promise<void> {
 async function drawnBlock(page: Page, portal: string): Promise<Locator> {
 	await page.goto(`${SITE_PATH}?portal=${encodeURIComponent(portal)}`)
 	const block = page.getByTestId('shared-block')
-	await expect(block, `the block is drawn on the home page of ${portal}`).toBeVisible({ timeout: 30_000 })
+	await expect(
+		block,
+		`the block is drawn on the home page of ${portal}`,
+	).toBeVisible({ timeout: 30_000 })
 	await expect(block).toHaveAttribute('data-block', blockId)
 	return block
 }
@@ -174,7 +226,16 @@ test.describe('site-shared-page-blocks', () => {
 			organisation: ORGANISATION,
 			status: 'published',
 			widgets: [
-				{ id: HOURS_WIDGET, widgetKey: 'markdown', slot: 'body', gridX: 0, gridY: 0, gridWidth: 12, gridHeight: 2, props: { markdown: OLD_HOURS } },
+				{
+					id: HOURS_WIDGET,
+					widgetKey: 'markdown',
+					slot: 'body',
+					gridX: 0,
+					gridY: 0,
+					gridWidth: 12,
+					gridHeight: 2,
+					props: { markdown: OLD_HOURS },
+				},
 			],
 		})
 		for (const [index, slug] of PORTALS.entries()) {
@@ -201,15 +262,22 @@ test.describe('site-shared-page-blocks', () => {
 	})
 
 	// @e2e portal-shared-page-blocks::a-resident-sees-the-block-on-two-portals
-	test('REQ-SPB-002: a resident sees the block on the home page of both portals', async ({ browser, playwright }) => {
-		const anonymous = await playwright.request.newContext({ storageState: EMPTY })
+	test('REQ-SPB-002: a resident sees the block on the home page of both portals', async ({
+		browser,
+		playwright,
+	}) => {
+		const anonymous = await playwright.request.newContext({
+			storageState: EMPTY,
+		})
 		const context = await browser.newContext({ storageState: EMPTY })
 		const page = await context.newPage()
 		for (const portal of PORTALS) {
 			const placement = await placementOn(anonymous, portal)
 			expect(placement.block).toBe(blockId)
 			expect(placement.unavailable).toBe(false)
-			expect(placement.widgets.map((widget) => widget.props.markdown)).toEqual([OLD_HOURS])
+			expect(placement.widgets.map((widget) => widget.props.markdown)).toEqual(
+				[OLD_HOURS],
+			)
 
 			await expect(await drawnBlock(page, portal)).toContainText(OLD_HOURS)
 		}
@@ -218,9 +286,16 @@ test.describe('site-shared-page-blocks', () => {
 	})
 
 	// @e2e portal-shared-page-blocks::one-edit-shows-everywhere
-	test('REQ-SPB-002: one edit in the designer shows on both portals after the next read', async ({ browser, page, playwright, request }) => {
+	test('REQ-SPB-002: one edit in the designer shows on both portals after the next read', async ({
+		browser,
+		page,
+		playwright,
+		request,
+	}) => {
 		// Read both pages first, so a cached copy exists that the edit must clear.
-		const anonymous = await playwright.request.newContext({ storageState: EMPTY })
+		const anonymous = await playwright.request.newContext({
+			storageState: EMPTY,
+		})
 		for (const portal of PORTALS) {
 			await placementOn(anonymous, portal)
 		}
@@ -231,18 +306,31 @@ test.describe('site-shared-page-blocks', () => {
 		await page.getByTestId(`designer-widget-${HOURS_WIDGET}`).click()
 		await page.getByTestId('designer-field-markdown').fill(NEW_HOURS)
 		await page.getByTestId('designer-publish').click()
-		await expect(page.getByTestId('designer-notice')).toBeVisible({ timeout: 30_000 })
+		await expect(page.getByTestId('designer-notice')).toBeVisible({
+			timeout: 30_000,
+		})
 
-		await expect.poll(async () => {
-			const res = await request.get(`${OBJECTS}/sharedBlock/${blockId}`, { headers: HEADERS })
-			return (await res.json()).widgets?.[0]?.props?.markdown
-		}, { message: 'the published block carries the new hours' }).toBe(NEW_HOURS)
+		await expect
+			.poll(
+				async () => {
+					const res = await request.get(
+						`${OBJECTS}/sharedBlock/${blockId}`,
+						{ headers: HEADERS },
+					)
+					return (await res.json()).widgets?.[0]?.props?.markdown
+				},
+				{ message: 'the published block carries the new hours' },
+			)
+			.toBe(NEW_HOURS)
 
 		const context = await browser.newContext({ storageState: EMPTY })
 		const visitor = await context.newPage()
 		for (const portal of PORTALS) {
 			const placement = await placementOn(anonymous, portal)
-			expect(placement.widgets.map((widget) => widget.props.markdown), `the next read of ${portal}`).toEqual([NEW_HOURS])
+			expect(
+				placement.widgets.map((widget) => widget.props.markdown),
+				`the next read of ${portal}`,
+			).toEqual([NEW_HOURS])
 
 			const block = await drawnBlock(visitor, portal)
 			await expect(block).toContainText(NEW_HOURS)
@@ -253,7 +341,10 @@ test.describe('site-shared-page-blocks', () => {
 	})
 
 	// @e2e portal-shared-page-blocks::an-editor-places-a-block-on-a-page
-	test('REQ-SPB-005: an editor places the block from the palette, and the block\'s page lists the page once published', async ({ page, request }) => {
+	test("REQ-SPB-005: an editor places the block from the palette, and the block's page lists the page once published", async ({
+		page,
+		request,
+	}) => {
 		contactPageId = await seed(request, 'page', {
 			title: CONTACT_TITLE,
 			route: CONTACT_ROUTE,
@@ -271,24 +362,56 @@ test.describe('site-shared-page-blocks', () => {
 		await page.getByTestId('widget-palette-tile-sharedBlock').press('Enter')
 		await expect(page.getByTestId('widget-palette')).toBeHidden()
 
-		await page.getByTestId('designer-canvas').locator('[data-widget-key="sharedBlock"]').click()
-		await page.getByTestId('designer-field-block').selectOption({ label: BLOCK_TITLE })
+		await page
+			.getByTestId('designer-canvas')
+			.locator('[data-widget-key="sharedBlock"]')
+			.click()
+		await page
+			.getByTestId('designer-field-block')
+			.selectOption({ label: BLOCK_TITLE })
 		await page.getByTestId('designer-save-draft').click()
 
-		const stored = async () => (await (await request.get(`${OBJECTS}/page/${contactPageId}`, { headers: HEADERS })).json())
-		await expect.poll(async () => {
-			const draft = (await stored()).draftBody?.widgets ?? []
-			return draft.filter((widget: { widgetKey: string }) => widget.widgetKey === 'sharedBlock')
-				.map((widget: { props: { block?: string } }) => widget.props.block)
-		}, { message: 'the page\'s draft carries a placement of the block' }).toEqual([blockId])
+		const stored = async () =>
+			await (
+				await request.get(`${OBJECTS}/page/${contactPageId}`, {
+					headers: HEADERS,
+				})
+			).json()
+		await expect
+			.poll(
+				async () => {
+					const draft = (await stored()).draftBody?.widgets ?? []
+					return draft
+						.filter(
+							(widget: { widgetKey: string }) =>
+								widget.widgetKey === 'sharedBlock',
+						)
+						.map(
+							(widget: { props: { block?: string } }) =>
+								widget.props.block,
+						)
+				},
+				{ message: "the page's draft carries a placement of the block" },
+			)
+			.toEqual([blockId])
 
 		// A draft placement is not listed yet (SharedBlockPlacements reads the published body).
 		const listed = async () => {
-			const res = await request.get(`${APP_BASE}/api/shared-blocks/${blockId}/pages`, { headers: HEADERS })
+			const res = await request.get(
+				`${APP_BASE}/api/shared-blocks/${blockId}/pages`,
+				{ headers: HEADERS },
+			)
 			expect(res.status()).toBe(200)
-			return ((await res.json()).results as Array<{ title: string, route: string, portal: string }>)
+			return (await res.json()).results as Array<{
+				title: string
+				route: string
+				portal: string
+			}>
 		}
-		expect((await listed()).map((row) => row.route), 'a draft placement is not listed').not.toContain(CONTACT_ROUTE)
+		expect(
+			(await listed()).map((row) => row.route),
+			'a draft placement is not listed',
+		).not.toContain(CONTACT_ROUTE)
 
 		// Publish the draft: its body becomes the published body, as the
 		// designer's Publish writes it after its confirmation dialog, which
@@ -298,17 +421,25 @@ test.describe('site-shared-page-blocks', () => {
 			headers: HEADERS,
 			data: { status: 'published', body: draft.draftBody },
 		})
-		expect(published.ok(), `publishing the page: ${published.status()}`).toBeTruthy()
+		expect(
+			published.ok(),
+			`publishing the page: ${published.status()}`,
+		).toBeTruthy()
 
 		const rows = await listed()
-		expect(rows.map((row) => `${row.portal} ${row.route}`)).toEqual(expect.arrayContaining([
-			`${PORTALS[0]} ${CONTACT_ROUTE}`,
-			`${PORTALS[0]} /`,
-			`${PORTALS[1]} /`,
-		]))
+		expect(rows.map((row) => `${row.portal} ${row.route}`)).toEqual(
+			expect.arrayContaining([
+				`${PORTALS[0]} ${CONTACT_ROUTE}`,
+				`${PORTALS[0]} /`,
+				`${PORTALS[1]} /`,
+			]),
+		)
 
 		await page.goto(`${APP_BASE}/shared-blocks/${blockId}`)
-		await page.getByRole('tab', { name: 'Pagina\'s' }).click()
-		await expect(page.getByText(CONTACT_TITLE), 'the block\'s page lists the page that places it').toBeVisible({ timeout: 30_000 })
+		await page.getByRole('tab', { name: "Pagina's" }).click()
+		await expect(
+			page.getByText(CONTACT_TITLE),
+			"the block's page lists the page that places it",
+		).toBeVisible({ timeout: 30_000 })
 	})
 })

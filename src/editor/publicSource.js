@@ -29,7 +29,9 @@ function listOf(value) {
  * @return {object} The value, or an empty object.
  */
 function objectOf(value) {
-	return value !== null && typeof value === 'object' && !Array.isArray(value) ? value : {}
+	return value !== null && typeof value === 'object' && !Array.isArray(value)
+		? value
+		: {}
 }
 
 /**
@@ -42,16 +44,27 @@ function objectOf(value) {
 export function kindsFrom(answer) {
 	const kinds = Array.isArray(answer) ? answer : listOf(answer?.kinds)
 	return kinds
-		.filter((kind) => typeof kind?.app === 'string' && kind.app !== '' && typeof kind?.type === 'string' && kind.type !== '')
+		.filter(
+			(kind) =>
+				typeof kind?.app === 'string'
+				&& kind.app !== ''
+				&& typeof kind?.type === 'string'
+				&& kind.type !== '',
+		)
 		.map((kind) => ({
 			app: kind.app,
 			type: kind.type,
 			label: String(kind.label || kind.type),
 			categories: listOf(kind.categories).map(String),
 			filters: Object.fromEntries(
-				Object.entries(objectOf(kind.filters)).map(([label, values]) => [label, listOf(values).map(String)]),
+				Object.entries(objectOf(kind.filters)).map(([label, values]) => [
+					label,
+					listOf(values).map(String),
+				]),
 			),
-			columns: listOf(kind.columns).filter((column) => typeof column?.key === 'string' && column.key !== ''),
+			columns: listOf(kind.columns).filter(
+				(column) => typeof column?.key === 'string' && column.key !== '',
+			),
 		}))
 }
 
@@ -93,7 +106,9 @@ export function kindFor(kinds, source) {
  */
 export function withKind(source, kinds, value) {
 	const current = objectOf(source)
-	const kind = listOf(kinds).find((entry) => `${entry.app}/${entry.type}` === value)
+	const kind = listOf(kinds).find(
+		(entry) => `${entry.app}/${entry.type}` === value,
+	)
 	if (!kind) {
 		return current.app ? undefined : source
 	}
@@ -103,13 +118,18 @@ export function withKind(source, kinds, value) {
 			next[key] = current[key]
 		}
 	}
-	const categories = listOf(current.categories).filter((category) => kind.categories.includes(category))
+	const categories = listOf(current.categories).filter((category) =>
+		kind.categories.includes(category),
+	)
 	if (categories.length > 0) {
 		next.categories = categories
 	}
 	const filters = {}
 	for (const [label, values] of Object.entries(objectOf(current.filters))) {
-		const kept = listOf(values).filter((entry) => entry === VISITOR || listOf(kind.filters[label]).includes(entry))
+		const kept = listOf(values).filter(
+			(entry) =>
+				entry === VISITOR || listOf(kind.filters[label]).includes(entry),
+		)
 		if (Object.hasOwn(kind.filters, label) && kept.length > 0) {
 			filters[label] = kept
 		}
@@ -174,7 +194,10 @@ export function withFilter(source, kind, label, value) {
 	const next = { ...objectOf(source) }
 	const filters = { ...objectOf(next.filters) }
 	const declared = listOf(kind.filters[label])
-	if (Object.hasOwn(kind.filters, label) && (value === VISITOR || declared.includes(value))) {
+	if (
+		Object.hasOwn(kind.filters, label)
+		&& (value === VISITOR || declared.includes(value))
+	) {
 		filters[label] = [value]
 	} else {
 		delete filters[label]

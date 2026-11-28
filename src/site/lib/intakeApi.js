@@ -93,7 +93,10 @@ function fetcher(fetchImpl) {
 function postIntake(conn, request) {
 	// One key per filled-in form: a retry after an answer that got lost
 	// creates no second case (REQ-FGV-003).
-	const headers = { ...headersFor(conn.token, true), ...submissionHeaders({ submissionKey: request.idempotencyKey }) }
+	const headers = {
+		...headersFor(conn.token, true),
+		...submissionHeaders({ submissionKey: request.idempotencyKey }),
+	}
 	return fetcher(conn.fetchImpl)(intakeUrl(conn.base, request.path), {
 		method: 'POST',
 		headers,
@@ -382,11 +385,20 @@ export async function submitIntake(conn, submission) {
 	// 409: the form closed, filled up or went into maintenance after it was
 	// opened (REQ-FGV-001); nothing was stored and the answers stay.
 	if (response.status === 409 && parsed?.unavailable) {
-		return { reference: '', confirmationText: '', errors: {}, unavailable: parsed.unavailable }
+		return {
+			reference: '',
+			confirmationText: '',
+			errors: {},
+			unavailable: parsed.unavailable,
+		}
 	}
 
 	if (!response.ok || !parsed?.reference) {
-		throw intakeError('intake submit', response, typeof parsed?.code === 'string' ? parsed.code : '')
+		throw intakeError(
+			'intake submit',
+			response,
+			typeof parsed?.code === 'string' ? parsed.code : '',
+		)
 	}
 
 	return submittedOutcome(parsed)
@@ -400,7 +412,17 @@ export async function submitIntake(conn, submission) {
  * @param {string} [portal] The portal slug, or ''.
  * @return {object} The body.
  */
-function submissionBody({ route, answers, statements = [], verifiedEmails = {}, onBehalf = null, proof = null }, portal) {
+function submissionBody(
+	{
+		route,
+		answers,
+		statements = [],
+		verifiedEmails = {},
+		onBehalf = null,
+		proof = null,
+	},
+	portal,
+) {
 	const body = { route, answers: answers || {} }
 	// The solved challenge the form was issued with, checked by the submit route.
 	if (proof && typeof proof.nonce === 'string' && proof.nonce !== '') {
@@ -410,7 +432,11 @@ function submissionBody({ route, answers, statements = [], verifiedEmails = {}, 
 		body.verifiedEmails = verifiedEmails
 	}
 	// The applicant a desk employee fills the form in for (resident-identity-in-forms T06).
-	if (onBehalf && typeof onBehalf.kind === 'string' && typeof onBehalf.value === 'string') {
+	if (
+		onBehalf
+		&& typeof onBehalf.kind === 'string'
+		&& typeof onBehalf.value === 'string'
+	) {
 		body.onBehalf = { kind: onBehalf.kind, value: onBehalf.value }
 	}
 	withPortal(body, portal)
@@ -466,7 +492,10 @@ export async function lookUpStatus(conn, reference) {
 	}
 
 	const response = await fetcher(conn.fetchImpl)(
-		intakeUrl(conn.base, '/intake/status', { reference: trimmed, portal: conn.portal }),
+		intakeUrl(conn.base, '/intake/status', {
+			reference: trimmed,
+			portal: conn.portal,
+		}),
 		{
 			headers: headersFor(conn.token || ''),
 		},
@@ -705,7 +734,10 @@ export async function decideStep(conn, { route, step, answers }) {
 export async function fetchStep(conn, { route, step, fetch, answers }) {
 	const response = await postIntake(conn, {
 		path: '/intake/fetch',
-		body: withPortal({ route, step, fetch, answers: answers || {} }, conn.portal),
+		body: withPortal(
+			{ route, step, fetch, answers: answers || {} },
+			conn.portal,
+		),
 	})
 	const parsed = await response.json().catch(() => ({}))
 	if (!response.ok) {
@@ -713,7 +745,8 @@ export async function fetchStep(conn, { route, step, fetch, answers }) {
 	}
 
 	return {
-		values: parsed.values && typeof parsed.values === 'object' ? parsed.values : {},
+		values:
+			parsed.values && typeof parsed.values === 'object' ? parsed.values : {},
 		check: typeof parsed.check === 'string' ? parsed.check : '',
 	}
 }
@@ -797,7 +830,9 @@ export function cosignWaiting(answer) {
 	}
 	const name = String(answer.cosign?.name || '').trim()
 	const day = readableDate(answer.cosign?.deadline)
-	const waits = name ? `Wacht op mede-ondertekening door ${name}.` : 'Wacht op mede-ondertekening.'
+	const waits = name
+		? `Wacht op mede-ondertekening door ${name}.`
+		: 'Wacht op mede-ondertekening.'
 	return day ? `${waits} Dit kan tot ${day}.` : waits
 }
 
@@ -892,11 +927,21 @@ export async function lookUpApplicant(conn, { route, kind, value }) {
 			error: response.ok ? '' : String(parsed?.error || 'failed'),
 			applicant: response.ok ? parsed?.applicant || null : null,
 			available: parsed?.available === true,
-			prefill: parsed?.prefill && typeof parsed.prefill === 'object' ? parsed.prefill : {},
+			prefill:
+				parsed?.prefill && typeof parsed.prefill === 'object'
+					? parsed.prefill
+					: {},
 			reason: String(parsed?.reason || ''),
 		}
 	} catch {
-		return { ok: false, error: 'failed', applicant: null, available: false, prefill: {}, reason: '' }
+		return {
+			ok: false,
+			error: 'failed',
+			applicant: null,
+			available: false,
+			prefill: {},
+			reason: '',
+		}
 	}
 }
 
@@ -941,4 +986,3 @@ export async function challengeProof(challenge, subtle = globalThis.crypto?.subt
 		signature: String(challenge.signature || ''),
 	}
 }
-

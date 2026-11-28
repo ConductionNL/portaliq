@@ -19,7 +19,9 @@ export const COLUMN_RENDERS = ['text', 'link', 'qr', 'date']
 export function columnsUrl(target, generateUrl) {
 	const slug = encodeURIComponent(target.slug)
 	const typeId = encodeURIComponent(target.typeId)
-	return generateUrl(`/apps/portaliq/api/portals/${slug}/case-types/${typeId}/columns`)
+	return generateUrl(
+		`/apps/portaliq/api/portals/${slug}/case-types/${typeId}/columns`,
+	)
 }
 
 /**

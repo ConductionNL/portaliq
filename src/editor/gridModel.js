@@ -139,7 +139,13 @@ function withPlacement(widgets, placed) {
 		id,
 		widgets: [
 			...cloneWidgets(widgets),
-			{ id, widgetKey: placed.key, slot: 'body', ...placed.geometry, props: {} },
+			{
+				id,
+				widgetKey: placed.key,
+				slot: 'body',
+				...placed.geometry,
+				props: {},
+			},
 		],
 	}
 }

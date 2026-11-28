@@ -154,8 +154,7 @@ function stubbedAnswer(question: string): Record<string, unknown> {
 	if (/parkeervergunning/i.test(question)) {
 		return {
 			status: 'answered',
-			answer:
-				'Ik kan niets voor u aanvragen. U vraagt een parkeervergunning aan met het formulier op de pagina hieronder.',
+			answer: 'Ik kan niets voor u aanvragen. U vraagt een parkeervergunning aan met het formulier op de pagina hieronder.',
 			sources: [{ title: 'Parkeervergunning aanvragen', url: FORM_ROUTE }],
 			conversationId: 'e2e-conversation',
 		}
@@ -230,7 +229,10 @@ test.beforeAll(async () => {
 	const api = await adminApi()
 	await removeFixture(api)
 	await createPage(api, SOURCE_TITLE, SOURCE_ROUTE, [
-		markdown('e2e-afval', 'Met Koningsdag wordt het afval een dag later opgehaald.'),
+		markdown(
+			'e2e-afval',
+			'Met Koningsdag wordt het afval een dag later opgehaald.',
+		),
 	])
 	await createPage(api, 'Parkeervergunning aanvragen', FORM_ROUTE, [
 		markdown('e2e-parkeren', 'Vraag hier uw parkeervergunning aan.'),
@@ -244,7 +246,11 @@ test.beforeAll(async () => {
 			gridY: 0,
 			gridWidth: 12,
 			gridHeight: 6,
-			props: { title: 'Ask a question', locale: 'en', contactRoute: '/contact' },
+			props: {
+				title: 'Ask a question',
+				locale: 'en',
+				contactRoute: '/contact',
+			},
 		},
 	])
 	await api.dispose()
@@ -271,7 +277,9 @@ test.describe('the public assistant answers from published content', () => {
 	})
 
 	// @e2e openspec/changes/search-assistant-from-public-content/specs/portal-public-assistant/spec.md#scenario-a-visitor-asks-about-waste-collection
-	test('a visitor asks about waste collection and gets the source', async ({ page }) => {
+	test('a visitor asks about waste collection and gets the source', async ({
+		page,
+	}) => {
 		const { asks } = await stubAssistant(page)
 		await openAssistantPage(page)
 
@@ -281,10 +289,9 @@ test.describe('the public assistant answers from published content', () => {
 		await expect(answer).toBeVisible({ timeout: 30_000 })
 		await expect(answer).toContainText('Met Koningsdag')
 		await expect(answer.getByRole('heading', { name: 'Sources' })).toBeVisible()
-		await expect(answer.getByRole('link', { name: SOURCE_TITLE })).toHaveAttribute(
-			'href',
-			SOURCE_ROUTE,
-		)
+		await expect(
+			answer.getByRole('link', { name: SOURCE_TITLE }),
+		).toHaveAttribute('href', SOURCE_ROUTE)
 
 		// One ask, with the question, and no session carried along.
 		expect(asks).toHaveLength(1)
@@ -306,7 +313,10 @@ test.describe('the public assistant answers from published content', () => {
 		await expect(abstained).toHaveText(
 			'I could not find this in our information. You can contact us.',
 		)
-		await expect(page.getByTestId('assistant-contact')).toHaveAttribute('href', '/contact')
+		await expect(page.getByTestId('assistant-contact')).toHaveAttribute(
+			'href',
+			'/contact',
+		)
 		await expect(page.getByTestId('assistant-answer')).toHaveCount(0)
 	})
 

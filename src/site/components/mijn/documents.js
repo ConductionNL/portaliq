@@ -138,8 +138,8 @@ export function fileLine(entry, tr, locale = 'nl', kind = '') {
 		entry?.kind === 'yours'
 			? tr('From you')
 			: tr('From {organisation}', {
-				organisation: organisationKind(kind, locale),
-			})
+					organisation: organisationKind(kind, locale),
+				})
 	const day = fullDay(entry?.date, locale)
 	const who = day ? `${from}, ${day}` : from
 	const facts = [fileType(entry), sizeInWords(entry?.size, locale)]

@@ -102,9 +102,7 @@ function ownIdOf(row) {
  * @return {boolean}
  */
 function onlyIdentifiers(objects, field) {
-	const filled = objects
-		.flatMap((row) => valuesIn(row, field))
-		.filter(isFilled)
+	const filled = objects.flatMap((row) => valuesIn(row, field)).filter(isFilled)
 	return filled.length > 0 && filled.every((item) => isIdentifier(item))
 }
 
@@ -351,7 +349,11 @@ export function fieldConfigOf(collection, field) {
  * @return {boolean}
  */
 function hasOwnConfig(configs, field) {
-	return Boolean(configs) && typeof configs === 'object' && Object.hasOwn(configs, field)
+	return (
+		Boolean(configs)
+		&& typeof configs === 'object'
+		&& Object.hasOwn(configs, field)
+	)
 }
 
 /**

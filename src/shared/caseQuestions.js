@@ -45,15 +45,29 @@ export function caseQuestions(data) {
  * @return {Array<{name: string, label: string, maxLength: number|null, required: boolean}>} The fields.
  */
 export function questionFields(action, t) {
-	const names = Array.isArray(action?.fields) ? action.fields.filter((name) => typeof name === 'string' && name !== '') : []
-	const required = Array.isArray(action?.requiredFields) ? action.requiredFields : []
-	const configs = action?.fieldConfigs && typeof action.fieldConfigs === 'object' ? action.fieldConfigs : {}
+	const names = Array.isArray(action?.fields)
+		? action.fields.filter((name) => typeof name === 'string' && name !== '')
+		: []
+	const required = Array.isArray(action?.requiredFields)
+		? action.requiredFields
+		: []
+	const configs =
+		action?.fieldConfigs && typeof action.fieldConfigs === 'object'
+			? action.fieldConfigs
+			: {}
 	return names.map((name) => {
-		const config = configs[name] && typeof configs[name] === 'object' ? configs[name] : {}
+		const config =
+			configs[name] && typeof configs[name] === 'object' ? configs[name] : {}
 		return {
 			name,
-			label: typeof config.label === 'string' && config.label.trim() !== '' ? config.label : t('Your reply'),
-			maxLength: Number.isInteger(config.maxLength) && config.maxLength > 0 ? config.maxLength : null,
+			label:
+				typeof config.label === 'string' && config.label.trim() !== ''
+					? config.label
+					: t('Your reply'),
+			maxLength:
+				Number.isInteger(config.maxLength) && config.maxLength > 0
+					? config.maxLength
+					: null,
 			required: required.includes(name),
 		}
 	})
@@ -67,8 +81,12 @@ export function questionFields(action, t) {
  * @return {boolean} True when the answer may be sent.
  */
 export function questionComplete(action, values) {
-	const required = Array.isArray(action?.requiredFields) ? action.requiredFields : []
-	return required.every((name) => typeof values?.[name] === 'string' && values[name].trim() !== '')
+	const required = Array.isArray(action?.requiredFields)
+		? action.requiredFields
+		: []
+	return required.every(
+		(name) => typeof values?.[name] === 'string' && values[name].trim() !== '',
+	)
 }
 
 /**
@@ -103,15 +121,32 @@ export async function answerQuestion(api, question, values, files = []) {
 		return QUESTION_FAILED
 	}
 	const answers = {}
-	for (const field of Array.isArray(question.action.fields) ? question.action.fields : []) {
+	for (const field of Array.isArray(question.action.fields)
+		? question.action.fields
+		: []) {
 		if (typeof values?.[field] === 'string') {
 			answers[field] = values[field].trim()
 		}
 	}
 	const field = question.action.files?.field
-	const upload = typeof field === 'string' && field !== '' && files.length > 0 ? { field, files } : null
+	const upload =
+		typeof field === 'string' && field !== '' && files.length > 0
+			? { field, files }
+			: null
 	const result = upload
-		? await api.forwardRowAction(question.collection, question.id, question.action.id, answers, '', upload)
-		: await api.forwardRowAction(question.collection, question.id, question.action.id, answers)
+		? await api.forwardRowAction(
+				question.collection,
+				question.id,
+				question.action.id,
+				answers,
+				'',
+				upload,
+			)
+		: await api.forwardRowAction(
+				question.collection,
+				question.id,
+				question.action.id,
+				answers,
+			)
 	return questionOutcome(result)
 }

@@ -227,9 +227,7 @@ function writeBaseline(uncovered) {
 		BASELINE,
 		JSON.stringify({ uncovered: uncovered.length }, null, 2) + '\n',
 	)
-	console.log(
-		`baseline written: ${uncovered.length} uncovered schema string(s)`,
-	)
+	console.log(`baseline written: ${uncovered.length} uncovered schema string(s)`)
 }
 
 /**

@@ -133,9 +133,7 @@ const STRINGS = {
  * @return {(body: object) => Promise<object>} The asker.
  */
 function askerOf(assistant) {
-	return (
-		assistant.askOverride || ((body) => askAssistant(resolveApiBase(), body))
-	)
+	return assistant.askOverride || ((body) => askAssistant(resolveApiBase(), body))
 }
 
 /**

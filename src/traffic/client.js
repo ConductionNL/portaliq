@@ -63,37 +63,37 @@ const FLUSH_AT = 20
  * @return {object} The state.
  */
 function newClientState(win) {
-return {
-	traffic: null,
-	collector: '',
-	consent: false,
-	disabled: false,
-	sequence: 0,
-	queue: [],
-	timer: null,
-	clientId: '',
-	sessionId: '',
-	scrolled: false,
-	location: '',
-	// Form analytics (portal-traffic-outcomes): the forms started on
-	// this page, by id, each with the field in focus and when it got
-	// it. Ids and times only; no field's value is ever read.
-	forms: {},
-	// Custom dimensions the page set, by id, attached to what is sent.
-	dimensions: {},
-	notFound: false,
-	// Page experiments (portal-traffic-experiments): the experiment
-	// and variant this session was put on, once, and the random half
-	// of the seed that makes a cookieless pick sticky for the page
-	// load. Stored nowhere: a cookieless client writes nothing.
-	experiment: null,
-	loadId: randomId(win.crypto),
-	changes: null,
-	// Heatmaps: the deepest scroll of the current page view.
-	heatDepth: 0,
-	// Session recording: whether the recorder script was asked for.
-	recorderLoaded: false,
-}
+	return {
+		traffic: null,
+		collector: '',
+		consent: false,
+		disabled: false,
+		sequence: 0,
+		queue: [],
+		timer: null,
+		clientId: '',
+		sessionId: '',
+		scrolled: false,
+		location: '',
+		// Form analytics (portal-traffic-outcomes): the forms started on
+		// this page, by id, each with the field in focus and when it got
+		// it. Ids and times only; no field's value is ever read.
+		forms: {},
+		// Custom dimensions the page set, by id, attached to what is sent.
+		dimensions: {},
+		notFound: false,
+		// Page experiments (portal-traffic-experiments): the experiment
+		// and variant this session was put on, once, and the random half
+		// of the seed that makes a cookieless pick sticky for the page
+		// load. Stored nowhere: a cookieless client writes nothing.
+		experiment: null,
+		loadId: randomId(win.crypto),
+		changes: null,
+		// Heatmaps: the deepest scroll of the current page view.
+		heatDepth: 0,
+		// Session recording: whether the recorder script was asked for.
+		recorderLoaded: false,
+	}
 }
 
 /**

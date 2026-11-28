@@ -281,11 +281,15 @@ async function ensureSubjectPage(api: APIRequestContext): Promise<void> {
 	const existing = await pagesAt(api, SUBJECT_ROUTE)
 	if (existing.length === 0) {
 		await createPage(api, 'Onderwerp', SUBJECT_ROUTE, [
-			widget('e2e-subject', 'nlSubjectLanding', { backLabel: 'Alle onderwerpen' }),
+			widget('e2e-subject', 'nlSubjectLanding', {
+				backLabel: 'Alle onderwerpen',
+			}),
 		])
 		return
 	}
-	const placed = JSON.stringify(existing[0].body ?? {}).includes('nlSubjectLanding')
+	const placed = JSON.stringify(existing[0].body ?? {}).includes(
+		'nlSubjectLanding',
+	)
 	expect(
 		placed,
 		`${PORTAL} already has a ${SUBJECT_ROUTE} page, and it does not place nlSubjectLanding`,
@@ -351,11 +355,13 @@ function searchAnswer(url: URL, withKinds: boolean): Row {
 		.filter(
 			(row) =>
 				categories.length === 0
-				|| (row.categories as string[] | undefined ?? []).some((c) =>
+				|| ((row.categories as string[] | undefined) ?? []).some((c) =>
 					categories.includes(c),
 				),
 		)
-		.filter((row) => kinds.length === 0 || kinds.includes(String(row.resultType)))
+		.filter(
+			(row) => kinds.length === 0 || kinds.includes(String(row.resultType)),
+		)
 
 	const facets: Row = {}
 	if (params.has('_facets[categories][type]')) {
@@ -365,7 +371,10 @@ function searchAnswer(url: URL, withKinds: boolean): Row {
 		// The kinds in OpenCatalogi's virtual-facet dialect.
 		const counted = new Map<string, number>()
 		for (const row of found) {
-			counted.set(String(row.resultType), (counted.get(String(row.resultType)) ?? 0) + 1)
+			counted.set(
+				String(row.resultType),
+				(counted.get(String(row.resultType)) ?? 0) + 1,
+			)
 		}
 		facets.resultType = {
 			buckets: [...counted].map(([key, results]) => ({ key, results })),
@@ -424,8 +433,12 @@ async function stubCatalogue(page: Page, withKinds = true): Promise<Request[]> {
  */
 async function openSearchPage(page: Page): Promise<void> {
 	await page.goto(`${SITE}${SEARCH_ROUTE}?portal=${PORTAL}`)
-	await expect(page.getByTestId('federated-search')).toBeVisible({ timeout: 60_000 })
-	await expect(page.getByTestId('federated-search-count')).toBeVisible({ timeout: 30_000 })
+	await expect(page.getByTestId('federated-search')).toBeVisible({
+		timeout: 60_000,
+	})
+	await expect(page.getByTestId('federated-search-count')).toBeVisible({
+		timeout: 30_000,
+	})
 }
 
 /**
@@ -515,9 +528,13 @@ test.describe('an anonymous visitor searches federated publications', () => {
 		const card = resultCard(page, String(LOCAL_PARKING.name))
 		await expect(card).toBeVisible()
 		const link = card.getByTestId('federated-search-result-link')
-		await expect(link).toHaveAccessibleName(`Lees meer over ${LOCAL_PARKING.name}`)
+		await expect(link).toHaveAccessibleName(
+			`Lees meer over ${LOCAL_PARKING.name}`,
+		)
 		await expect(link).toHaveAttribute('href', /publicatie(%2F|\/)e2e-pfs-local/)
-		await expect(page.getByTestId('federated-search-count')).toHaveText('1 resultaat')
+		await expect(page.getByTestId('federated-search-count')).toHaveText(
+			'1 resultaat',
+		)
 		// The search is in the address, so the link can be shared.
 		expect(new URL(page.url()).searchParams.get('_search')).toBe('binnenstad')
 	})
@@ -538,7 +555,9 @@ test.describe('an anonymous visitor searches federated publications', () => {
 			expect(headers.requesttoken).toBeUndefined()
 			expect(headers.authorization).toBeUndefined()
 		}
-		await expect(page.getByTestId('federated-search-result').first()).toBeVisible()
+		await expect(
+			page.getByTestId('federated-search-result').first(),
+		).toBeVisible()
 	})
 
 	// @e2e openspec/specs/portal-federated-search/spec.md#scenario-a-federated-row-names-its-peer
@@ -553,7 +572,9 @@ test.describe('an anonymous visitor searches federated publications', () => {
 
 		await expect(page.getByTestId('federated-search-result')).toHaveCount(3)
 		await expect(
-			resultCard(page, String(PEER_PARKING.name)).getByTestId('federated-search-source'),
+			resultCard(page, String(PEER_PARKING.name)).getByTestId(
+				'federated-search-source',
+			),
 		).toHaveText('Bron: venray.example.org')
 		await expect(
 			resultCard(page, String(OTHER_PEER_PARKING.name)).getByTestId(
@@ -561,7 +582,9 @@ test.describe('an anonymous visitor searches federated publications', () => {
 			),
 		).toHaveText('Bron: horst.example.org')
 		await expect(
-			resultCard(page, String(LOCAL_PARKING.name)).getByTestId('federated-search-source'),
+			resultCard(page, String(LOCAL_PARKING.name)).getByTestId(
+				'federated-search-source',
+			),
 		).toHaveCount(0)
 	})
 
@@ -577,17 +600,21 @@ test.describe('an anonymous visitor searches federated publications', () => {
 		expect(lastSearch(searches).get('_facets[categories][type]')).toBe('terms')
 		const group = page.getByTestId('federated-search-facet-group-categories')
 		await expect(group).toBeVisible()
-		await expect(group.locator('label').filter({ hasText: 'verkeer' })).toContainText('(2)')
-		await expect(group.locator('label').filter({ hasText: 'vergunningen' })).toContainText(
-			'(1)',
-		)
+		await expect(
+			group.locator('label').filter({ hasText: 'verkeer' }),
+		).toContainText('(2)')
+		await expect(
+			group.locator('label').filter({ hasText: 'vergunningen' }),
+		).toContainText('(1)')
 
 		await page.getByTestId('federated-search-facet-vergunningen').check()
 
 		await expect(page.getByTestId('federated-search-result')).toHaveCount(1)
 		await expect(resultCard(page, String(PEER_PARKING.name))).toBeVisible()
 		expect(lastSearch(searches).getAll('categories')).toEqual(['vergunningen'])
-		expect(new URL(page.url()).searchParams.get('f.categories')).toBe('vergunningen')
+		expect(new URL(page.url()).searchParams.get('f.categories')).toBe(
+			'vergunningen',
+		)
 	})
 
 	// REQ-PFS-CONTENT-001, scenario "A word in the body of a document finds it", portaliq's half;
@@ -603,10 +630,9 @@ test.describe('an anonymous visitor searches federated publications', () => {
 		expect(lastSearch(searches).get('_content')).toBe('true')
 		const card = resultCard(page, String(DOCUMENT_HIT.name))
 		await expect(card).toBeVisible()
-		await expect(card.getByTestId('federated-search-result-link')).toHaveAttribute(
-			'href',
-			/document(%2F|\/)d-42/,
-		)
+		await expect(
+			card.getByTestId('federated-search-result-link'),
+		).toHaveAttribute('href', /document(%2F|\/)d-42/)
 		await expect(card.getByTestId('federated-search-publication')).toHaveText(
 			'Onderdeel van Besluit Stationsweg',
 		)
@@ -631,9 +657,15 @@ test.describe('the results filter by kind (search-filter-by-kind)', () => {
 
 		const kinds = page.getByTestId('federated-search-facet-group-resultType')
 		await expect(kinds.locator('legend')).toHaveText('Soort')
-		await expect(kinds.locator('label').filter({ hasText: 'Publicatie' })).toContainText('(3)')
-		await expect(kinds.locator('label').filter({ hasText: 'Document' })).toContainText('(1)')
-		await expect(kinds.locator('label').filter({ hasText: 'Onderwerp' })).toContainText('(1)')
+		await expect(
+			kinds.locator('label').filter({ hasText: 'Publicatie' }),
+		).toContainText('(3)')
+		await expect(
+			kinds.locator('label').filter({ hasText: 'Document' }),
+		).toContainText('(1)')
+		await expect(
+			kinds.locator('label').filter({ hasText: 'Onderwerp' }),
+		).toContainText('(1)')
 		// No kind chosen, no kind sent.
 		expect(lastSearch(searches).has('resultType')).toBe(false)
 
@@ -644,9 +676,9 @@ test.describe('the results filter by kind (search-filter-by-kind)', () => {
 		expect(new URL(page.url()).searchParams.get('f.resultType')).toBe('subject')
 
 		const card = resultCard(page, 'Parkeren')
-		await expect(card.getByTestId('federated-search-publication-count')).toHaveText(
-			'14 publicaties',
-		)
+		await expect(
+			card.getByTestId('federated-search-publication-count'),
+		).toHaveText('14 publicaties')
 		const link = card.getByTestId('federated-search-result-link')
 		await expect(link).toHaveAttribute('href', /onderwerp(%2F|\/)parkeren/)
 
@@ -661,13 +693,21 @@ test.describe('the results filter by kind (search-filter-by-kind)', () => {
 	})
 
 	// REQ-SFK-001, scenario "An older catalogue gets no dead filter".
-	test('an endpoint that does not count the kinds gets no "Soort" filter', async ({ page }) => {
+	test('an endpoint that does not count the kinds gets no "Soort" filter', async ({
+		page,
+	}) => {
 		await stubCatalogue(page, false)
 		await openSearchPage(page)
 		await search(page, 'parkeer')
 
-		await expect(page.getByTestId('federated-search-result').first()).toBeVisible()
-		await expect(page.getByTestId('federated-search-facet-group-resultType')).toHaveCount(0)
-		await expect(page.getByTestId('federated-search-facet-subject')).toHaveCount(0)
+		await expect(
+			page.getByTestId('federated-search-result').first(),
+		).toBeVisible()
+		await expect(
+			page.getByTestId('federated-search-facet-group-resultType'),
+		).toHaveCount(0)
+		await expect(page.getByTestId('federated-search-facet-subject')).toHaveCount(
+			0,
+		)
 	})
 })

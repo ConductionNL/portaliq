@@ -64,7 +64,7 @@ const DESTINATION = `e2e-embed-${Date.now()}`
 
 /** What this run created, to remove afterwards. */
 const created: string[] = []
-const destinationIds: { schema?: number, register?: number } = {}
+const destinationIds: { schema?: number; register?: number } = {}
 
 /**
  * Create one object through OpenRegister's own object API, as the dev admin.
@@ -113,12 +113,17 @@ async function seedRegistrationForm(
 		headers: ADMIN_HEADERS,
 		data: form,
 	})
-	expect(saved.ok(), `buildiq must store the form: ${await saved.text()}`).toBeTruthy()
+	expect(
+		saved.ok(),
+		`buildiq must store the form: ${await saved.text()}`,
+	).toBeTruthy()
 	const found = await request.get(`${OR_OBJECTS_BASE}/buildiq/registrationForm`, {
 		headers: ADMIN_HEADERS,
 		params: { name: String(form.name), _limit: '1' },
 	})
-	const rows = ((await found.json()).results ?? []) as Array<Record<string, unknown>>
+	const rows = ((await found.json()).results ?? []) as Array<
+		Record<string, unknown>
+	>
 	const id = String(rows[0]?.id ?? '')
 	expect(id, `the stored form ${String(form.name)} is listed`).not.toBe('')
 	created.push(`buildiq/registrationForm/${id}`)
@@ -134,18 +139,32 @@ async function seedDestination(request: APIRequestContext): Promise<void> {
 		data: {
 			title: `E2E embed ${DESTINATION}`,
 			slug: DESTINATION,
-			properties: { caseType: { type: 'string' }, postcode: { type: 'string' }, origin: { type: 'string' } },
+			properties: {
+				caseType: { type: 'string' },
+				postcode: { type: 'string' },
+				origin: { type: 'string' },
+			},
 			required: ['postcode'],
 			authorization: { create: ['public'], read: ['admin'] },
 		},
 	})
-	expect(schema.ok(), `the destination schema must be created: ${await schema.text()}`).toBeTruthy()
+	expect(
+		schema.ok(),
+		`the destination schema must be created: ${await schema.text()}`,
+	).toBeTruthy()
 	destinationIds.schema = (await schema.json()).id
 	const register = await request.post(`${OR_API}/registers`, {
 		headers: ADMIN_HEADERS,
-		data: { title: `E2E embed ${DESTINATION}`, slug: DESTINATION, schemas: [destinationIds.schema] },
+		data: {
+			title: `E2E embed ${DESTINATION}`,
+			slug: DESTINATION,
+			schemas: [destinationIds.schema],
+		},
 	})
-	expect(register.ok(), `the destination register must be created: ${await register.text()}`).toBeTruthy()
+	expect(
+		register.ok(),
+		`the destination register must be created: ${await register.text()}`,
+	).toBeTruthy()
 	destinationIds.register = (await register.json()).id
 }
 
@@ -189,19 +208,33 @@ async function seedEmbeddableForm(
 test.describe('embedded-intake-form', () => {
 	test.afterAll(async ({ request }) => {
 		for (const ref of created.splice(0).reverse()) {
-			await request.delete(`${OR_OBJECTS_BASE}/${ref}`, { headers: ADMIN_HEADERS })
+			await request.delete(`${OR_OBJECTS_BASE}/${ref}`, {
+				headers: ADMIN_HEADERS,
+			})
 		}
-		const sent = await request.get(`${OR_OBJECTS_BASE}/${DESTINATION}/${DESTINATION}?_limit=100`, { headers: ADMIN_HEADERS })
+		const sent = await request.get(
+			`${OR_OBJECTS_BASE}/${DESTINATION}/${DESTINATION}?_limit=100`,
+			{ headers: ADMIN_HEADERS },
+		)
 		if (sent.ok()) {
-			for (const row of ((await sent.json()).results ?? []) as Array<{ id?: string }>) {
-				await request.delete(`${OR_OBJECTS_BASE}/${DESTINATION}/${DESTINATION}/${row.id}`, { headers: ADMIN_HEADERS })
+			for (const row of ((await sent.json()).results ?? []) as Array<{
+				id?: string
+			}>) {
+				await request.delete(
+					`${OR_OBJECTS_BASE}/${DESTINATION}/${DESTINATION}/${row.id}`,
+					{ headers: ADMIN_HEADERS },
+				)
 			}
 		}
 		if (destinationIds.register) {
-			await request.delete(`${OR_API}/registers/${destinationIds.register}`, { headers: ADMIN_HEADERS })
+			await request.delete(`${OR_API}/registers/${destinationIds.register}`, {
+				headers: ADMIN_HEADERS,
+			})
 		}
 		if (destinationIds.schema) {
-			await request.delete(`${OR_API}/schemas/${destinationIds.schema}`, { headers: ADMIN_HEADERS })
+			await request.delete(`${OR_API}/schemas/${destinationIds.schema}`, {
+				headers: ADMIN_HEADERS,
+			})
 		}
 	})
 
@@ -286,18 +319,27 @@ test.describe('embedded-intake-form', () => {
 	 *
 	 * @return The site's origin and a function that stops it.
 	 */
-	async function framingSite(): Promise<{ origin: string, close: () => Promise<void> }> {
+	async function framingSite(): Promise<{
+		origin: string
+		close: () => Promise<void>
+	}> {
 		const server = createServer((req, res) => {
-			const embed = new URL(req.url ?? '/', 'http://site.invalid').searchParams.get('embed') ?? ''
+			const embed =
+				new URL(req.url ?? '/', 'http://site.invalid').searchParams.get(
+					'embed',
+				) ?? ''
 			const src = embed.replace(/&/g, '&amp;').replace(/"/g, '&quot;')
 			res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' })
-			res.end(`<!doctype html><html lang="nl"><head><title>Verhuizen</title></head><body><h1>Verhuizen</h1><iframe title="Verhuizing doorgeven" src="${src}" width="800" height="600"></iframe></body></html>`)
+			res.end(
+				`<!doctype html><html lang="nl"><head><title>Verhuizen</title></head><body><h1>Verhuizen</h1><iframe title="Verhuizing doorgeven" src="${src}" width="800" height="600"></iframe></body></html>`,
+			)
 		})
 		await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve))
 		const { port } = server.address() as AddressInfo
 		return {
 			origin: `http://127.0.0.1:${port}`,
-			close: () => new Promise<void>((resolve) => server.close(() => resolve())),
+			close: () =>
+				new Promise<void>((resolve) => server.close(() => resolve())),
 		}
 	}
 
@@ -312,14 +354,19 @@ test.describe('embedded-intake-form', () => {
 		try {
 			const route = `aanvragen/embed-framed-${Date.now()}`
 			await seedEmbeddableForm(request, route, [allowedSite.origin])
-			const embed = new URL(`${EMBED_PATH}?route=${encodeURIComponent(route)}`, baseURL).toString()
+			const embed = new URL(
+				`${EMBED_PATH}?route=${encodeURIComponent(route)}`,
+				baseURL,
+			).toString()
 			const page1 = `/loket/verhuizen?${new URLSearchParams({ embed }).toString()}`
 
 			// The browser sends the frame's document request itself, with the
 			// Referer its own policy gives it and no Origin (REQ-EIF-006).
 			await page.goto(`${allowedSite.origin}${page1}`)
 			const allowed = page.frameLocator('iframe[title="Verhuizing doorgeven"]')
-			await expect(allowed.getByTestId('embed-form')).toBeVisible({ timeout: 30_000 })
+			await expect(allowed.getByTestId('embed-form')).toBeVisible({
+				timeout: 30_000,
+			})
 			await expect(allowed.getByTestId('embed-field-postcode')).toBeVisible()
 			await expect(allowed.getByTestId('embed-submit')).toBeVisible()
 
@@ -328,7 +375,9 @@ test.describe('embedded-intake-form', () => {
 			// does not show the refusal's words inside the foreign page either;
 			// whether it should (the scenario says "renders a message") is an
 			// open question about that header, so only the field is asserted.
-			const refused = page.waitForResponse((response) => response.url().startsWith(embed))
+			const refused = page.waitForResponse((response) =>
+				response.url().startsWith(embed),
+			)
 			await page.goto(`${otherSite.origin}${page1}`)
 			expect((await refused).status()).toBe(200)
 			const other = page.frameLocator('iframe[title="Verhuizing doorgeven"]')
@@ -356,29 +405,43 @@ test.describe('embedded-intake-form', () => {
 	})
 
 	// @e2e embedded-intake-form::no-origin-and-no-referer-serves-nobody
-	test('without Origin or Referer the frame serves nobody', async ({ request }) => {
+	test('without Origin or Referer the frame serves nobody', async ({
+		request,
+	}) => {
 		const route = `aanvragen/embed-no-origin-${Date.now()}`
 		await seedEmbeddableForm(request, route, [ALLOWED_ORIGIN])
 
-		const res = await request.get(`${EMBED_PATH}?route=${encodeURIComponent(route)}`)
+		const res = await request.get(
+			`${EMBED_PATH}?route=${encodeURIComponent(route)}`,
+		)
 
 		expect(await res.text()).not.toContain('"postcode"')
 	})
 
 	// @e2e embedded-intake-form::an-origin-header-wins-over-the-referer
-	test('an Origin header that is sent wins over an allowed Referer', async ({ request }) => {
+	test('an Origin header that is sent wins over an allowed Referer', async ({
+		request,
+	}) => {
 		const route = `aanvragen/embed-origin-wins-${Date.now()}`
 		await seedEmbeddableForm(request, route, [ALLOWED_ORIGIN])
 
-		const res = await request.get(`${EMBED_PATH}?route=${encodeURIComponent(route)}`, {
-			headers: { Origin: OTHER_ORIGIN, Referer: `${ALLOWED_ORIGIN}/loket/verhuizen` },
-		})
+		const res = await request.get(
+			`${EMBED_PATH}?route=${encodeURIComponent(route)}`,
+			{
+				headers: {
+					Origin: OTHER_ORIGIN,
+					Referer: `${ALLOWED_ORIGIN}/loket/verhuizen`,
+				},
+			},
+		)
 
 		expect(await res.text()).not.toContain('"postcode"')
 	})
 
 	// @e2e embedded-intake-form::a-submission-records-the-origin-not-the-page
-	test('a submission without Origin records the Referer origin, not the page', async ({ request }) => {
+	test('a submission without Origin records the Referer origin, not the page', async ({
+		request,
+	}) => {
 		const route = `aanvragen/embed-referer-submit-${Date.now()}`
 		await seedEmbeddableForm(request, route, [ALLOWED_ORIGIN])
 		const postcode = `${1000 + Math.floor(Math.random() * 8999)} RF`
@@ -389,8 +452,14 @@ test.describe('embedded-intake-form', () => {
 		})
 		expect(accepted.ok(), await accepted.text()).toBeTruthy()
 
-		const sent = await request.get(`${OR_OBJECTS_BASE}/${DESTINATION}/${DESTINATION}?_limit=100`, { headers: ADMIN_HEADERS })
-		const rows = ((await sent.json()).results ?? []) as Array<{ postcode?: string, origin?: string }>
+		const sent = await request.get(
+			`${OR_OBJECTS_BASE}/${DESTINATION}/${DESTINATION}?_limit=100`,
+			{ headers: ADMIN_HEADERS },
+		)
+		const rows = ((await sent.json()).results ?? []) as Array<{
+			postcode?: string
+			origin?: string
+		}>
 		const row = rows.find((candidate) => candidate.postcode === postcode)
 		expect(row?.origin).toBe(ALLOWED_ORIGIN)
 	})

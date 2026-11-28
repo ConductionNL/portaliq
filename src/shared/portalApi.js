@@ -367,7 +367,10 @@ function objectsIn(body, orNull) {
  * @spec openspec/specs/site-forms/spec.md#requirement-a-choice-card-may-carry-a-second-line
  */
 export function optionOf(row, provider) {
-	const option = { value: optionValue(row, provider), label: optionLabel(row, provider) }
+	const option = {
+		value: optionValue(row, provider),
+		label: optionLabel(row, provider),
+	}
 	const description = descriptionOf(row, provider.descriptionField)
 	return description ? { ...option, description } : option
 }
@@ -557,7 +560,10 @@ export function createPortalApi(config, store = {}) {
 			})
 			if (res.ok) {
 				const json = await res.json().catch(() => ({}))
-				return { retry: false, result: { ok: true, file: json.file || json } }
+				return {
+					retry: false,
+					result: { ok: true, file: json.file || json },
+				}
 			}
 			return {
 				retry: [502, 503, 504].includes(res.status),
@@ -834,7 +840,10 @@ export function createPortalApi(config, store = {}) {
 		 * @spec openspec/specs/supplier-portal/spec.md#requirement-a-submission-receipt-offers-the-answers-as-a-pdf-req-crg-005
 		 */
 		async downloadReceiptPdf(receipt) {
-			return saveDownload(`${base}/receipts/${encodeURIComponent(receipt.id)}/pdf`, receipt.name)
+			return saveDownload(
+				`${base}/receipts/${encodeURIComponent(receipt.id)}/pdf`,
+				receipt.name,
+			)
 		},
 
 		/**
@@ -869,7 +878,8 @@ export function createPortalApi(config, store = {}) {
 				return { ok: false, status: res.status, message: null }
 			}
 			const body = await res.json().catch(() => null)
-			const message = body && typeof body.message === 'object' ? body.message : null
+			const message =
+				body && typeof body.message === 'object' ? body.message : null
 			return { ok: message !== null, status: res.status, message }
 		},
 
@@ -1459,7 +1469,10 @@ export function createPortalApi(config, store = {}) {
 		 */
 		async saveDraft(app, actionId, draft) {
 			try {
-				const res = await fetch(draftUrl(app, actionId), jsonInit('PUT', draft))
+				const res = await fetch(
+					draftUrl(app, actionId),
+					jsonInit('PUT', draft),
+				)
 				if (res.ok) {
 					return await res.json()
 				}
@@ -1511,7 +1524,11 @@ export function createPortalApi(config, store = {}) {
 		async listHeldRequests() {
 			try {
 				const res = await fetch(`${base}/cosign/held`, {
-					headers: { Accept: 'application/json', ...portalHeader, ...authHeaders() },
+					headers: {
+						Accept: 'application/json',
+						...portalHeader,
+						...authHeaders(),
+					},
 				})
 				if (!res.ok) {
 					return []
@@ -1696,7 +1713,10 @@ export function createPortalApi(config, store = {}) {
 		 * @spec openspec/specs/citizen-writes-on-their-own-case/spec.md
 		 */
 		async amendCitizenCase(collection, id, fields) {
-			const res = await fetch(citizenCaseUrl(collection, id), jsonInit('PATCH', { fields }))
+			const res = await fetch(
+				citizenCaseUrl(collection, id),
+				jsonInit('PATCH', { fields }),
+			)
 			const json = await res.json().catch(() => ({}))
 			if (!res.ok) {
 				return caseRefusal(res.status, json)
@@ -1907,7 +1927,9 @@ export function createPortalApi(config, store = {}) {
 					{
 						method: 'POST',
 						headers: {
-							...(multipart ? {} : { 'Content-Type': 'application/json' }),
+							...(multipart
+								? {}
+								: { 'Content-Type': 'application/json' }),
 							Accept: 'application/json',
 							...authHeaders(),
 							...submissionHeaders(options),

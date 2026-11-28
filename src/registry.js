@@ -244,7 +244,7 @@ export default {
 		maxSize: { w: 12, h: 10 },
 		allowedSlots: ['body'],
 		propsSchema: null,
-		_note: 'The pages hidden for one client account (operate-pages-per-portal-and-client REQ-PGC-002). Custom because the list is the contributed pages of the account\'s audience, read and saved through PortalAccountPagesController behind portal.provision.',
+		_note: "The pages hidden for one client account (operate-pages-per-portal-and-client REQ-PGC-002). Custom because the list is the contributed pages of the account's audience, read and saved through PortalAccountPagesController behind portal.provision.",
 	},
 	// @custom-widget-ratchet exclude the button shows only on a pending account and asks a required reason before posting the guarded void route, which no built-in widget or detail header action can do in nc-vue 2.57
 	PortalAccountWithdraw: {

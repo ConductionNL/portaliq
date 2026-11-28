@@ -52,7 +52,9 @@
 					class="pq-dataset-view__tick"
 					:x="box.left - 6"
 					:y="box.top + 4"
-					text-anchor="end">{{ cellText(bars.max) }}</text>
+					text-anchor="end">
+					{{ cellText(bars.max) }}
+				</text>
 				<g v-for="(bar, index) in bars.bars" :key="index">
 					<rect
 						class="pq-dataset-view__bar"
@@ -67,7 +69,9 @@
 						class="pq-dataset-view__tick"
 						:x="bar.x + bar.width / 2"
 						:y="box.height - box.bottom + 16"
-						text-anchor="middle">{{ shortLabel(bar.label) }}</text>
+						text-anchor="middle">
+						{{ shortLabel(bar.label) }}
+					</text>
 				</g>
 			</svg>
 
@@ -88,7 +92,9 @@
 					class="pq-dataset-view__tick"
 					:x="box.left - 6"
 					:y="box.top + 4"
-					text-anchor="end">{{ cellText(line.max) }}</text>
+					text-anchor="end">
+					{{ cellText(line.max) }}
+				</text>
 				<path class="pq-dataset-view__line" :d="line.path" />
 				<g v-for="(dot, index) in line.dots" :key="index">
 					<circle
@@ -103,7 +109,9 @@
 						class="pq-dataset-view__tick"
 						:x="dot.x"
 						:y="box.height - box.bottom + 16"
-						text-anchor="middle">{{ shortLabel(dot.label) }}</text>
+						text-anchor="middle">
+						{{ shortLabel(dot.label) }}
+					</text>
 				</g>
 			</svg>
 
@@ -157,14 +165,22 @@
 			<p v-if="data && data.truncated" class="pq-dataset-view__note">
 				{{ t('Only the first part of the data is shown.') }}
 			</p>
-			<p v-if="view.kind === 'map' && data && data.skipped > 0" class="pq-dataset-view__note">
-				{{ t('{count} rows without a location are not on the map.', { count: data.skipped }) }}
+			<p
+				v-if="view.kind === 'map' && data && data.skipped > 0"
+				class="pq-dataset-view__note">
+				{{
+					t('{count} rows without a location are not on the map.', {
+						count: data.skipped,
+					})
+				}}
 			</p>
 
 			<nav
 				v-if="view.kind === 'table' && pages > 1"
 				class="pq-dataset-view__pages"
-				:aria-label="t('Pages of {title}', { title: view.title || t('Data') })">
+				:aria-label="
+					t('Pages of {title}', { title: view.title || t('Data') })
+				">
 				<button
 					type="button"
 					class="utrecht-button utrecht-button--subtle"
@@ -173,7 +189,9 @@
 					@click="goTo(page - 1)">
 					{{ t('Previous') }}
 				</button>
-				<span aria-live="polite">{{ t('Page {page} of {pages}', { page, pages }) }}</span>
+				<span aria-live="polite">{{
+					t('Page {page} of {pages}', { page, pages })
+				}}</span>
 				<button
 					type="button"
 					class="utrecht-button utrecht-button--subtle"
@@ -212,7 +230,9 @@ export default {
 	name: 'PublicationDatasetView',
 
 	components: {
-		NlLocationMap: defineAsyncComponent(() => import('../widgets/nlLocationMap/NlLocationMap.vue')),
+		NlLocationMap: defineAsyncComponent(
+			() => import('../widgets/nlLocationMap/NlLocationMap.vue'),
+		),
 	},
 
 	props: {
@@ -249,7 +269,10 @@ export default {
 		 * @spec openspec/changes/dataset-views-on-the-public-page/specs/open-data-tables/spec.md#requirement-the-public-page-draws-each-view-and-offers-its-data-as-a-table-req-dsv-003
 		 */
 		table() {
-			return viewTable(this.view, this.data, { t: this.t, locale: this.locale })
+			return viewTable(this.view, this.data, {
+				t: this.t,
+				locale: this.locale,
+			})
 		},
 
 		/**
@@ -301,18 +324,22 @@ export default {
 			this.loading = true
 			this.error = false
 			try {
-				const response = await fetch(new URL(address, window.location.origin).toString(), {
-					headers: { Accept: 'application/json' },
-				})
+				const response = await fetch(
+					new URL(address, window.location.origin).toString(),
+					{
+						headers: { Accept: 'application/json' },
+					},
+				)
 				if (response.ok === false) {
 					throw new Error(`HTTP ${response.status}`)
 				}
 				const body = await response.json()
 				// A later page comes from the rows endpoint, which answers every
 				// column: keep the view's own columns.
-				this.data = this.view.kind === 'table' && this.data
-					? { ...body, columns: this.data.columns }
-					: body
+				this.data =
+					this.view.kind === 'table' && this.data
+						? { ...body, columns: this.data.columns }
+						: body
 			} catch {
 				// No reason surfaced at a public origin.
 				this.error = true
@@ -329,7 +356,10 @@ export default {
 		 * @spec openspec/changes/dataset-views-on-the-public-page/specs/open-data-tables/spec.md#requirement-the-public-page-draws-each-view-and-offers-its-data-as-a-table-req-dsv-003
 		 */
 		async goTo(page) {
-			const address = page === 1 ? this.view.dataUrl : pageUrl(this.rowsUrl, page, window.location.origin)
+			const address =
+				page === 1
+					? this.view.dataUrl
+					: pageUrl(this.rowsUrl, page, window.location.origin)
 			if (!address) {
 				return
 			}

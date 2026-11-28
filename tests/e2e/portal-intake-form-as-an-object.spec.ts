@@ -66,7 +66,7 @@ const DESTINATION = `e2e-intake-${Date.now()}`
 
 /** What this run created, to remove afterwards. */
 const created: string[] = []
-const destinationIds: { schema?: number, register?: number } = {}
+const destinationIds: { schema?: number; register?: number } = {}
 
 /** The destination register and schema, made once for the run. */
 async function seedDestination(request: APIRequestContext): Promise<void> {
@@ -91,13 +91,23 @@ async function seedDestination(request: APIRequestContext): Promise<void> {
 			authorization: { create: ['public'], read: ['admin'] },
 		},
 	})
-	expect(schema.ok(), `the destination schema must be created: ${await schema.text()}`).toBeTruthy()
+	expect(
+		schema.ok(),
+		`the destination schema must be created: ${await schema.text()}`,
+	).toBeTruthy()
 	destinationIds.schema = (await schema.json()).id
 	const register = await request.post(`${OR_API}/registers`, {
 		headers: ADMIN_HEADERS,
-		data: { title: `E2E intake ${DESTINATION}`, slug: DESTINATION, schemas: [destinationIds.schema] },
+		data: {
+			title: `E2E intake ${DESTINATION}`,
+			slug: DESTINATION,
+			schemas: [destinationIds.schema],
+		},
 	})
-	expect(register.ok(), `the destination register must be created: ${await register.text()}`).toBeTruthy()
+	expect(
+		register.ok(),
+		`the destination register must be created: ${await register.text()}`,
+	).toBeTruthy()
 	destinationIds.register = (await register.json()).id
 }
 
@@ -111,15 +121,26 @@ let sharedToken = ''
  * @param subjectRef The resident, or a fresh one.
  * @return The bearer.
  */
-async function residentToken(request: APIRequestContext, subjectRef = ''): Promise<string> {
+async function residentToken(
+	request: APIRequestContext,
+	subjectRef = '',
+): Promise<string> {
 	// One shared resident for the run: dev-login allows ten sign-ins a minute.
 	if (subjectRef === '' && sharedToken !== '') {
 		return sharedToken
 	}
 	const login = await request.post(`${API_BASE}/session/dev-login`, {
-		data: { subjectRef: subjectRef !== '' ? subjectRef : `e2e-resident-${Date.now()}`, audience: 'client', organisation: ORGANISATION },
+		data: {
+			subjectRef:
+				subjectRef !== '' ? subjectRef : `e2e-resident-${Date.now()}`,
+			audience: 'client',
+			organisation: ORGANISATION,
+		},
 	})
-	expect(login.ok(), 'dev-login must be enabled (app config portaliq dev_login_enabled = yes)').toBeTruthy()
+	expect(
+		login.ok(),
+		'dev-login must be enabled (app config portaliq dev_login_enabled = yes)',
+	).toBeTruthy()
 	const token = (await login.json()).token as string
 	if (subjectRef === '') {
 		sharedToken = token
@@ -193,7 +214,11 @@ async function seedBinding(
 		audience,
 		formRegister: 'buildiq',
 		formSchema: 'registrationForm',
-		destination: { register: DESTINATION, schema: DESTINATION, subjectField: 'subjectRef' },
+		destination: {
+			register: DESTINATION,
+			schema: DESTINATION,
+			subjectField: 'subjectRef',
+		},
 		intakeKind: 'hosted',
 		status: 'published',
 		...extra,
@@ -220,19 +245,33 @@ async function renderOf(
 test.describe('portal-intake-form-as-an-object', () => {
 	test.afterAll(async ({ request }) => {
 		for (const ref of created.splice(0).reverse()) {
-			await request.delete(`${OR_OBJECTS_BASE}/${ref}`, { headers: ADMIN_HEADERS })
+			await request.delete(`${OR_OBJECTS_BASE}/${ref}`, {
+				headers: ADMIN_HEADERS,
+			})
 		}
-		const sent = await request.get(`${OR_OBJECTS_BASE}/${DESTINATION}/${DESTINATION}?_limit=100`, { headers: ADMIN_HEADERS })
+		const sent = await request.get(
+			`${OR_OBJECTS_BASE}/${DESTINATION}/${DESTINATION}?_limit=100`,
+			{ headers: ADMIN_HEADERS },
+		)
 		if (sent.ok()) {
-			for (const row of ((await sent.json()).results ?? []) as Array<{ id?: string }>) {
-				await request.delete(`${OR_OBJECTS_BASE}/${DESTINATION}/${DESTINATION}/${row.id}`, { headers: ADMIN_HEADERS })
+			for (const row of ((await sent.json()).results ?? []) as Array<{
+				id?: string
+			}>) {
+				await request.delete(
+					`${OR_OBJECTS_BASE}/${DESTINATION}/${DESTINATION}/${row.id}`,
+					{ headers: ADMIN_HEADERS },
+				)
 			}
 		}
 		if (destinationIds.register) {
-			await request.delete(`${OR_API}/registers/${destinationIds.register}`, { headers: ADMIN_HEADERS })
+			await request.delete(`${OR_API}/registers/${destinationIds.register}`, {
+				headers: ADMIN_HEADERS,
+			})
 		}
 		if (destinationIds.schema) {
-			await request.delete(`${OR_API}/schemas/${destinationIds.schema}`, { headers: ADMIN_HEADERS })
+			await request.delete(`${OR_API}/schemas/${destinationIds.schema}`, {
+				headers: ADMIN_HEADERS,
+			})
 		}
 	})
 
@@ -308,17 +347,26 @@ test.describe('portal-intake-form-as-an-object', () => {
 		// A portal submit comes from a resident's session, like every intake route.
 		const token = await residentToken(request)
 		const asResident = { Authorization: `Bearer ${token}` }
-		const refused = await request.post(`${API_BASE}/intake/submit?portal=${encodeURIComponent(SITE_PORTAL)}`, {
-			headers: asResident,
-			data: { route, answers: { toelichting: 'Er ligt afval op straat.' } },
-		})
+		const refused = await request.post(
+			`${API_BASE}/intake/submit?portal=${encodeURIComponent(SITE_PORTAL)}`,
+			{
+				headers: asResident,
+				data: {
+					route,
+					answers: { toelichting: 'Er ligt afval op straat.' },
+				},
+			},
+		)
 		expect(refused.status()).toBe(400)
 		expect((await refused.json()).errors).toHaveProperty('postcode')
 
-		const accepted = await request.post(`${API_BASE}/intake/submit?portal=${encodeURIComponent(SITE_PORTAL)}`, {
-			headers: asResident,
-			data: { route, answers: { postcode: '1234 AB' } },
-		})
+		const accepted = await request.post(
+			`${API_BASE}/intake/submit?portal=${encodeURIComponent(SITE_PORTAL)}`,
+			{
+				headers: asResident,
+				data: { route, answers: { postcode: '1234 AB' } },
+			},
+		)
 		expect(accepted.ok()).toBeTruthy()
 		const body = await accepted.json()
 		expect(body.reference).toBeTruthy()
@@ -428,16 +476,25 @@ test.describe('portal-intake-form-as-an-object', () => {
 		})
 		// A publication starts as a draft and is reviewed before it is published.
 		for (const status of ['in_review', 'approved', 'published']) {
-			const moved = await request.patch(`${OR_OBJECTS_BASE}/opencatalogi/publication/${publication}`, {
-				headers: ADMIN_HEADERS,
-				data: { status },
-			})
-			expect(moved.ok(), `the publication moves to ${status}: ${await moved.text()}`).toBeTruthy()
+			const moved = await request.patch(
+				`${OR_OBJECTS_BASE}/opencatalogi/publication/${publication}`,
+				{
+					headers: ADMIN_HEADERS,
+					data: { status },
+				},
+			)
+			expect(
+				moved.ok(),
+				`the publication moves to ${status}: ${await moved.text()}`,
+			).toBeTruthy()
 		}
 
-		const res = await request.get(`${API_BASE}/intake/catalogue?portal=${encodeURIComponent(SITE_PORTAL)}`, {
-			headers: { Authorization: `Bearer ${await residentToken(request)}` },
-		})
+		const res = await request.get(
+			`${API_BASE}/intake/catalogue?portal=${encodeURIComponent(SITE_PORTAL)}`,
+			{
+				headers: { Authorization: `Bearer ${await residentToken(request)}` },
+			},
+		)
 		expect(res.ok()).toBeTruthy()
 		const topics = (await res.json()).topics as Array<Record<string, never>>
 		const mine = topics.find(

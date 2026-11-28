@@ -56,7 +56,8 @@ const FEDERATION = '**/apps/opencatalogi/api/federation/publications**'
 
 /** The scenario's category and its name on the site, in Dutch or English. */
 const CATEGORY = 'infocat008'
-const CATEGORY_NAME = /Vergaderstukken decentrale overheden|Meeting documents of local and regional governments/
+const CATEGORY_NAME =
+	/Vergaderstukken decentrale overheden|Meeting documents of local and regional governments/
 const OTHER_NAME = /Organisatie en werkwijze|Organisation and working methods/
 
 /** What the public sees, and what a session would see with its drafts. */
@@ -157,7 +158,10 @@ function categoryFacet(withDrafts: boolean): Row {
 		wooCategory: {
 			data: {
 				buckets: [
-					{ value: CATEGORY, count: withDrafts ? WITH_DRAFTS : PUBLIC_COUNT },
+					{
+						value: CATEGORY,
+						count: withDrafts ? WITH_DRAFTS : PUBLIC_COUNT,
+					},
 					{ value: 'infocat004', count: 7 },
 					{ value: 'infocat001', count: 0 },
 				],
@@ -229,8 +233,12 @@ async function stubCatalogue(
  */
 async function openCountsPage(page: Page): Promise<void> {
 	await page.goto(`${SITE}?portal=${PORTAL}&route=${COUNTS_ROUTE}`)
-	await expect(page.getByTestId('nl-portal-counts')).toBeVisible({ timeout: 60_000 })
-	await expect(page.getByTestId('nl-portal-count').first()).toBeVisible({ timeout: 30_000 })
+	await expect(page.getByTestId('nl-portal-counts')).toBeVisible({
+		timeout: 60_000,
+	})
+	await expect(page.getByTestId('nl-portal-count').first()).toBeVisible({
+		timeout: 30_000,
+	})
 }
 
 /**
@@ -284,7 +292,10 @@ test.describe('the portal shows live counts, as an anonymous visitor would see t
 		const link = countLink(page, CATEGORY_NAME)
 		await expect(link).toContainText(String(PUBLIC_COUNT))
 		await expect(link).toHaveAttribute('href', /e2e-portal-counts-zoeken/)
-		await expect(link).toHaveAttribute('href', new RegExp(`f\\.wooCategory=${CATEGORY}`))
+		await expect(link).toHaveAttribute(
+			'href',
+			new RegExp(`f\\.wooCategory=${CATEGORY}`),
+		)
 		await expect(countLink(page, OTHER_NAME)).toContainText('7')
 		// A category that answered 0 is left out, never shown as 0.
 		await expect(page.getByTestId('nl-portal-count')).toHaveCount(2)
@@ -308,7 +319,10 @@ test.describe('the portal shows live counts, as an anonymous visitor would see t
 
 		expect(counts).toHaveLength(1)
 		const headers = await counts[0].allHeaders()
-		expect(headers.cookie, 'the counts are read without the session').toBeUndefined()
+		expect(
+			headers.cookie,
+			'the counts are read without the session',
+		).toBeUndefined()
 		expect(headers.authorization).toBeUndefined()
 		expect(headers.requesttoken).toBeUndefined()
 

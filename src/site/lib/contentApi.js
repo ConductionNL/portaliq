@@ -52,7 +52,9 @@ export function runtimeConfig() {
 	//
 	// So ask each channel directly, in the order they can exist; the third, a
 	// plain global, is for a genuinely external host that sets one.
-	return shellConfig() ?? initialStateConfig() ?? (window.PORTALIQ_SITE_CONFIG || {})
+	return (
+		shellConfig() ?? initialStateConfig() ?? (window.PORTALIQ_SITE_CONFIG || {})
+	)
 }
 
 /**

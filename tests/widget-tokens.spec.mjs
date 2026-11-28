@@ -124,7 +124,7 @@ test('a token fallback is another token or a system colour, never a literal', ()
 		for (const match of withoutComments(styles(source)).matchAll(
 			/var\(\s*(--[a-z0-9-]+)\s*,([^)]*)\)/gi,
 		)) {
-			const fallback = match[2].trim()
+			const fallback = match[2].trim().replace(/^var\(\s+/, 'var(')
 			if (fallback === '') {
 				continue
 			}

@@ -61,9 +61,7 @@ export function writerOf(message, tr) {
 		return tr('You wrote')
 	}
 	const name = String(message?.senderName || '').trim()
-	return name
-		? tr('{name} wrote', { name })
-		: tr('The organisation wrote')
+	return name ? tr('{name} wrote', { name }) : tr('The organisation wrote')
 }
 
 /**

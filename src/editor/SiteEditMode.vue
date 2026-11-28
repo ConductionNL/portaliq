@@ -256,7 +256,9 @@ export default {
 				get: (url) => axios.get(url),
 				put: (url, payload, config) => axios.put(url, payload, config),
 				url: (id) =>
-					instanceUrl(`/apps/openregister/api/objects/portaliq/form/${encodeURIComponent(id)}`),
+					instanceUrl(
+						`/apps/openregister/api/objects/portaliq/form/${encodeURIComponent(id)}`,
+					),
 			}),
 
 			editor: createPageEditor({

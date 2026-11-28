@@ -112,4 +112,3 @@ export function sectionOf(entry, isHome = false) {
 	const special = entry?.special
 	return Object.hasOwn(SECTIONS, special) ? SECTIONS[special] : ''
 }
-

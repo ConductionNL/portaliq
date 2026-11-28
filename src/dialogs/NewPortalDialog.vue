@@ -32,19 +32,29 @@
 				v-model="fields.slug"
 				:label="t('portaliq', 'Slug')"
 				:helperText="
-					t('portaliq', 'Lower case letters, digits and hyphens. It names the portal in links.')
+					t(
+						'portaliq',
+						'Lower case letters, digits and hyphens. It names the portal in links.',
+					)
 				"
 				data-testid="new-portal-slug"
 				@update:modelValue="slugTouched = true" />
 			<NcTextField
 				v-model="fields.organisation"
 				:label="t('portaliq', 'Organisation')"
-				:helperText="t('portaliq', 'The organisation the portal and its data belong to.')"
+				:helperText="
+					t(
+						'portaliq',
+						'The organisation the portal and its data belong to.',
+					)
+				"
 				data-testid="new-portal-organisation" />
 			<NcTextField
 				v-model="fields.host"
 				:label="t('portaliq', 'Web address')"
-				:helperText="t('portaliq', 'Without https://, for example mijn.zeist.nl.')"
+				:helperText="
+					t('portaliq', 'Without https://, for example mijn.zeist.nl.')
+				"
 				data-testid="new-portal-host" />
 			<NcNoteCard type="info" class="new-portal__note">
 				{{
@@ -66,12 +76,23 @@
 			<p data-testid="new-portal-created">
 				{{ created }}
 			</p>
-			<p>{{ t('portaliq', 'Publish this DNS TXT record to verify the web address:') }}</p>
+			<p>
+				{{
+					t(
+						'portaliq',
+						'Publish this DNS TXT record to verify the web address:',
+					)
+				}}
+			</p>
 			<dl class="new-portal__record" data-testid="new-portal-dns">
 				<dt>{{ t('portaliq', 'Name') }}</dt>
-				<dd><code>{{ dns.name }}</code></dd>
+				<dd>
+					<code>{{ dns.name }}</code>
+				</dd>
 				<dt>{{ t('portaliq', 'Value') }}</dt>
-				<dd><code>{{ dns.value }}</code></dd>
+				<dd>
+					<code>{{ dns.value }}</code>
+				</dd>
 			</dl>
 		</template>
 

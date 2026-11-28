@@ -33,8 +33,7 @@ const REFUSALS = {
 	reason_required: 'Give a reason.',
 	mail_not_sent:
 		'The invitation mail could not be sent, so nobody was invited. Try again.',
-	withdrawn:
-		'This invitation was withdrawn. Invite the address again instead.',
+	withdrawn: 'This invitation was withdrawn. Invite the address again instead.',
 }
 
 /**
@@ -213,10 +212,13 @@ export function createStaffAccountActions({
 	function invitedOutcome(email, data) {
 		return {
 			ok: true,
-			message: translate('Invitation sent to {email}. It is valid until {date}.', {
-				email,
-				date: formatDate(String(data.expiresAt || '')),
-			}),
+			message: translate(
+				'Invitation sent to {email}. It is valid until {date}.',
+				{
+					email,
+					date: formatDate(String(data.expiresAt || '')),
+				},
+			),
 		}
 	}
 
@@ -416,7 +418,10 @@ export function createStaffAccountHandlers({
 		 * @spec openspec/specs/portal-account-administration/spec.md#requirement-staff-issue-and-withdraw-accounts-through-the-validated-actions-req-isa-003
 		 */
 		async issueAccount() {
-			return closed(await openIssue((fields) => actions.issue(fields)), ACCOUNT_LIST)
+			return closed(
+				await openIssue((fields) => actions.issue(fields)),
+				ACCOUNT_LIST,
+			)
 		},
 
 		/**
@@ -426,7 +431,10 @@ export function createStaffAccountHandlers({
 		 * @spec openspec/specs/portal-account-administration/spec.md#requirement-staff-invite-an-address-and-portaliq-mails-it-req-isa-001
 		 */
 		async inviteSomeone() {
-			return closed(await openInvite((fields) => actions.invite(fields)), INVITATION_LIST)
+			return closed(
+				await openInvite((fields) => actions.invite(fields)),
+				INVITATION_LIST,
+			)
 		},
 
 		/**

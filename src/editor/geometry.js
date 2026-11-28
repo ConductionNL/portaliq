@@ -26,10 +26,7 @@ export const GRID_COLUMNS = 12
  * @spec openspec/specs/portal-in-place-editing/spec.md#requirement-the-editor-and-the-public-page-must-place-widgets-identically-req-pie-008
  */
 export function cellOf(widget) {
-	const gridX = Math.max(
-		0,
-		Math.min(GRID_COLUMNS - 1, wholeOr(widget?.gridX, 0)),
-	)
+	const gridX = Math.max(0, Math.min(GRID_COLUMNS - 1, wholeOr(widget?.gridX, 0)))
 	const gridWidth = Math.max(
 		1,
 		Math.min(GRID_COLUMNS - gridX, wholeOr(widget?.gridWidth, GRID_COLUMNS)),

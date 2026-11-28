@@ -122,7 +122,7 @@ export default {
 		'Read the conditions and accept them before you download this document.':
 			'Lees de voorwaarden en ga ermee akkoord voordat u dit document downloadt.',
 		'Accept and download': 'Akkoord en downloaden',
-		'Cancel': 'Annuleren',
+		Cancel: 'Annuleren',
 		'The conditions could not be accepted. Try again.':
 			'De voorwaarden konden niet worden geaccepteerd. Probeer het opnieuw.',
 		'On whose behalf you act': 'Namens wie u werkt',
@@ -240,7 +240,7 @@ export default {
 		'Read the conditions and accept them before you download this document.':
 			'Read the conditions and accept them before you download this document.',
 		'Accept and download': 'Accept and download',
-		'Cancel': 'Cancel',
+		Cancel: 'Cancel',
 		'The conditions could not be accepted. Try again.':
 			'The conditions could not be accepted. Try again.',
 		'On whose behalf you act': 'On whose behalf you act',

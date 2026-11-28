@@ -33,7 +33,9 @@ export function auditContrast(root) {
 	// `rgb()` / `rgba()` to [r, g, b, a]. The ALPHA is the part that matters
 	// and the part an obvious implementation drops.
 	const parse = (colour) => {
-		const n = (String(colour || '').match(/[\d.]+/g) || ['0', '0', '0']).map(Number)
+		const n = (String(colour || '').match(/[\d.]+/g) || ['0', '0', '0']).map(
+			Number,
+		)
 		return [n[0] || 0, n[1] || 0, n[2] || 0, n.length > 3 ? n[3] : 1]
 	}
 
@@ -76,7 +78,9 @@ export function auditContrast(root) {
 	const failures = []
 	let measured = 0
 
-	for (const el of scope.querySelectorAll('h1,h2,h3,h4,h5,h6,p,a,span,button,li,dt,dd,label')) {
+	for (const el of scope.querySelectorAll(
+		'h1,h2,h3,h4,h5,h6,p,a,span,button,li,dt,dd,label',
+	)) {
 		// Decoration is exempt: it carries no text a reader has to make out.
 		if (el.closest('[aria-hidden="true"]')) {
 			continue
@@ -95,7 +99,9 @@ export function auditContrast(root) {
 		const style = getComputedStyle(el)
 		const behind = backdrop(el)
 		const front = composite(parse(style.color), behind)
-		const [lighter, darker] = [luminance(front), luminance(behind)].sort((a, b) => b - a)
+		const [lighter, darker] = [luminance(front), luminance(behind)].sort(
+			(a, b) => b - a,
+		)
 		const ratio = (lighter + 0.05) / (darker + 0.05)
 		const required = isLarge(style) ? 3 : 4.5
 		measured++

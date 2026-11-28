@@ -201,7 +201,12 @@ function detailQuery(block) {
  * @return {{chosenDate: string, count: number}|object} The fields to restore, or none.
  */
 function keptChoice(detail) {
-	const kept = takeChoice(sessionStore(), pagePath(), detail.dates, detail.action?.countMax)
+	const kept = takeChoice(
+		sessionStore(),
+		pagePath(),
+		detail.dates,
+		detail.action?.countMax,
+	)
 	return kept ? { chosenDate: kept.date, count: kept.count } : {}
 }
 
@@ -356,7 +361,11 @@ export default {
 					this.state = 'missing'
 					return
 				}
-				Object.assign(this, { item: found.item, detail: found.detail, state: 'ready' })
+				Object.assign(this, {
+					item: found.item,
+					detail: found.detail,
+					state: 'ready',
+				})
 				Object.assign(this, keptChoice(found.detail))
 			} catch {
 				this.state = 'failed'

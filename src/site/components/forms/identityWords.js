@@ -46,7 +46,8 @@ const WORDS = {
 		deskFillingFor: 'U vult dit formulier in voor {applicant}.',
 		deskChange: 'Andere aanvrager kiezen',
 		deskInvalid: 'Vul een geldig BSN, KvK-nummer of een naam in.',
-		deskNotFound: 'Bij dit nummer zijn geen gegevens gevonden. Vul de gegevens zelf in.',
+		deskNotFound:
+			'Bij dit nummer zijn geen gegevens gevonden. Vul de gegevens zelf in.',
 		deskUnavailable:
 			'De gegevens konden niet worden opgehaald. Vul de gegevens zelf in.',
 		deskRefused: 'U mag dit formulier niet invullen voor een inwoner.',
@@ -93,8 +94,10 @@ const WORDS = {
 		deskFillingFor: 'You fill in this form for {applicant}.',
 		deskChange: 'Choose another applicant',
 		deskInvalid: 'Fill in a valid BSN, KvK number or a name.',
-		deskNotFound: 'No details were found for this number. Fill in the details yourself.',
-		deskUnavailable: 'The details could not be fetched. Fill in the details yourself.',
+		deskNotFound:
+			'No details were found for this number. Fill in the details yourself.',
+		deskUnavailable:
+			'The details could not be fetched. Fill in the details yourself.',
 		deskRefused: 'You may not fill in this form for a resident.',
 		deskChooseFirst: 'First choose whom you fill in this form for.',
 		yiviAsks: 'With Yivi you share only this for this form:',

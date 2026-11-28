@@ -143,9 +143,22 @@ export async function uploadFormFiles(token, uploads, send = fetch) {
 		const body = new FormData()
 		body.append('file', upload.file, upload.file.name)
 		const ok = await send(
-			new URL(`${resolvePortalApiRoot()}/portal/api/form-upload/${encodeURIComponent(upload.field)}`, window.location.origin).toString(),
-			{ method: 'POST', headers: { [UPLOAD_TOKEN_HEADER]: token, Accept: 'application/json' }, body },
-		).then((response) => response.ok, () => false)
+			new URL(
+				`${resolvePortalApiRoot()}/portal/api/form-upload/${encodeURIComponent(upload.field)}`,
+				window.location.origin,
+			).toString(),
+			{
+				method: 'POST',
+				headers: {
+					[UPLOAD_TOKEN_HEADER]: token,
+					Accept: 'application/json',
+				},
+				body,
+			},
+		).then(
+			(response) => response.ok,
+			() => false,
+		)
 		outcome[ok ? 'sent' : 'failed'].push(upload.file.name)
 	}
 	return outcome

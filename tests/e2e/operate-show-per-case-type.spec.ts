@@ -18,7 +18,14 @@
 import type { APIRequestContext } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
-import { ADMIN_HEADERS, APP, ENABLED, login, OR_OBJECTS, portalRecord } from './lib/traffic.ts'
+import {
+	ADMIN_HEADERS,
+	APP,
+	ENABLED,
+	login,
+	OR_OBJECTS,
+	portalRecord,
+} from './lib/traffic.ts'
 
 const OTHER = 'open-venray'
 const HIDDEN = process.env.E2E_CASE_TYPE_HIDDEN ?? ''
@@ -89,7 +96,10 @@ test.describe('operate-show-per-case-type', () => {
 				typeId: 'e2e-internal',
 			},
 		})
-		expect(res.ok(), `the binding must be stored: ${await res.text()}`).toBeTruthy()
+		expect(
+			res.ok(),
+			`the binding must be stored: ${await res.text()}`,
+		).toBeTruthy()
 		const body = await res.json()
 		bindingId = String(body.id ?? body.uuid ?? body['@self']?.id ?? '')
 	})
@@ -118,7 +128,9 @@ test.describe('operate-show-per-case-type', () => {
 		await login(page)
 		await page.goto(`${APP}/portals/${id}`)
 		// The case types sit on the portal page's settings tab.
-		const settingsTab = page.getByRole('tab', { name: /^\s*(Instellingen|Settings)\s*$/ })
+		const settingsTab = page.getByRole('tab', {
+			name: /^\s*(Instellingen|Settings)\s*$/,
+		})
 		await settingsTab.click()
 		const toggle = page
 			.getByTestId('case-type-e2e-internal')

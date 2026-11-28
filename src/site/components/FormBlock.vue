@@ -46,7 +46,11 @@
 			<component
 				:is="section.group ? 'fieldset' : 'div'"
 				v-for="(section, sectionIndex) in sections"
-				:key="section.group ? `group-${section.group.id}` : `part-${sectionIndex}`"
+				:key="
+					section.group
+						? `group-${section.group.id}`
+						: `part-${sectionIndex}`
+				"
 				:class="
 					section.group
 						? 'utrecht-form-fieldset utrecht-form-fieldset--html-fieldset pq-form__part pq-form__group'
@@ -57,7 +61,9 @@
 						? `${fieldElementId(section.group)}-help`
 						: undefined
 				"
-				:data-testid="section.group ? `form-group-${section.group.id}` : undefined">
+				:data-testid="
+					section.group ? `form-group-${section.group.id}` : undefined
+				">
 				<legend
 					v-if="section.group"
 					class="utrecht-form-fieldset__legend utrecht-form-fieldset__legend--html-legend pq-form__group-legend">
@@ -112,7 +118,9 @@
 						:testid="`form-field-${field.id}`" />
 
 					<SelectCombobox
-						v-else-if="field.type === 'select' && field.searchable === true"
+						v-else-if="
+							field.type === 'select' && field.searchable === true
+						"
 						:id="fieldElementId(field)"
 						v-model="values[field.id]"
 						:options="field.options || []"
@@ -151,7 +159,9 @@
 						@spec openspec/changes/site-nlds-widget-palette/specs/portal-page-designer/spec.md#requirement-form-fields-must-be-added-inside-a-form-widget-req-snw-003
 					-->
 					<div
-						v-else-if="field.type === 'radio' || field.type === 'checkboxes'"
+						v-else-if="
+							field.type === 'radio' || field.type === 'checkboxes'
+						"
 						class="pq-form__choices"
 						:data-testid="`form-field-${field.id}`">
 						<div
@@ -177,7 +187,9 @@
 								:aria-invalid="errors[field.id] ? 'true' : undefined"
 								:aria-describedby="describedBy"
 								:data-testid="`form-field-${field.id}-${index}`"
-								@change="choose(field, option, $event.target.checked)" />
+								@change="
+									choose(field, option, $event.target.checked)
+								" />
 							<label
 								:for="`${fieldElementId(field)}-${index}`"
 								class="utrecht-form-label pq-form__choice-label">
@@ -188,7 +200,9 @@
 
 					<!-- One box, one statement: "ja" when ticked, nothing when not, so "required" means "must be ticked". -->
 					<input
-						v-else-if="field.type === 'checkbox' || field.type === 'switch'"
+						v-else-if="
+							field.type === 'checkbox' || field.type === 'switch'
+						"
 						:id="fieldElementId(field)"
 						type="checkbox"
 						:role="field.type === 'switch' ? 'switch' : undefined"
@@ -203,13 +217,20 @@
 						:aria-invalid="errors[field.id] ? 'true' : undefined"
 						:aria-describedby="describedBy"
 						:data-testid="`form-field-${field.id}`"
-						@change="values[field.id] = $event.target.checked ? 'ja' : ''" />
+						@change="
+							values[field.id] = $event.target.checked ? 'ja' : ''
+						" />
 
 					<!-- A prefix or suffix ("€", "m²") reads with the input: it is in the label's description, not only beside the box. -->
 					<div
 						v-else-if="field.type === 'textAffixed'"
 						class="pq-form__affixed">
-						<span v-if="field.prefix" class="pq-form__affix" aria-hidden="true">{{ field.prefix }}</span>
+						<span
+							v-if="field.prefix"
+							class="pq-form__affix"
+							aria-hidden="true"
+							>{{ field.prefix }}</span
+						>
 						<input
 							:id="fieldElementId(field)"
 							v-model="values[field.id]"
@@ -220,7 +241,12 @@
 							:aria-labelledby="`${fieldElementId(field)}-label`"
 							:aria-describedby="describedBy"
 							:data-testid="`form-field-${field.id}`" />
-						<span v-if="field.suffix" class="pq-form__affix" aria-hidden="true">{{ field.suffix }}</span>
+						<span
+							v-if="field.suffix"
+							class="pq-form__affix"
+							aria-hidden="true"
+							>{{ field.suffix }}</span
+						>
 					</div>
 
 					<input
@@ -249,7 +275,7 @@
 						:aria-labelledby="`${fieldElementId(field)}-label`"
 						:aria-describedby="describedBy"
 						:data-testid="`form-field-${field.id}`"
-						@change="pickFiles(field, $event)">
+						@change="pickFiles(field, $event)" />
 
 					<textarea
 						v-else-if="field.type === 'textarea'"
@@ -269,9 +295,21 @@
 						v-model="values[field.id]"
 						class="utrecht-textbox"
 						:type="inputType(field)"
-						:min="field.type === 'number' ? numberOr(field.min, undefined) : undefined"
-						:max="field.type === 'number' ? numberOr(field.max, undefined) : undefined"
-						:step="field.type === 'number' ? numberOr(field.step, undefined) : undefined"
+						:min="
+							field.type === 'number'
+								? numberOr(field.min, undefined)
+								: undefined
+						"
+						:max="
+							field.type === 'number'
+								? numberOr(field.max, undefined)
+								: undefined
+						"
+						:step="
+							field.type === 'number'
+								? numberOr(field.step, undefined)
+								: undefined
+						"
 						:autocomplete="field.autocomplete || undefined"
 						:aria-required="field.required ? 'true' : undefined"
 						:aria-invalid="errors[field.id] ? 'true' : undefined"
@@ -339,7 +377,13 @@ import {
 	dateRangeErrors,
 	minimumErrors,
 } from '../lib/formFieldValues.js'
-import { acceptList, FILE_TEXT, fileErrors, isFileField, pendingUploads } from '../lib/formFiles.js'
+import {
+	acceptList,
+	FILE_TEXT,
+	fileErrors,
+	isFileField,
+	pendingUploads,
+} from '../lib/formFiles.js'
 import { submitLandingPageForm, uploadFormFiles } from '../lib/formSubmission.js'
 import { hasHelp, mergeHelp } from '../lib/help.js'
 import {
@@ -358,12 +402,14 @@ import {
  */
 function fieldRules(fields) {
 	// A file field's answer is a file, checked by fileErrors().
-	return fields.filter((field) => !isFileField(field)).map((field) => ({
-		name: field.id,
-		label: field.label,
-		required: !!field.required,
-		date: field.type === 'date',
-	}))
+	return fields
+		.filter((field) => !isFileField(field))
+		.map((field) => ({
+			name: field.id,
+			label: field.label,
+			required: !!field.required,
+			date: field.type === 'date',
+		}))
 }
 
 /**
@@ -401,7 +447,8 @@ async function filesNotSentAfter(fields, files, created) {
 	if (uploads.length === 0) {
 		return false
 	}
-	const token = created && typeof created.uploadToken === 'string' ? created.uploadToken : ''
+	const token =
+		created && typeof created.uploadToken === 'string' ? created.uploadToken : ''
 	if (token === '') {
 		return true
 	}
@@ -647,17 +694,21 @@ export default {
 		 * @spec openspec/changes/site-nlds-widget-palette/specs/portal-page-designer/spec.md#requirement-form-fields-must-be-added-inside-a-form-widget-req-snw-003
 		 */
 		helpOf(field) {
-			const own = typeof field.description === 'string' ? field.description.trim() : ''
-			const affix = field.type === 'textAffixed'
-				? [field.prefix, field.suffix].filter(Boolean).join(' – ')
-				: ''
+			const own =
+				typeof field.description === 'string' ? field.description.trim() : ''
+			const affix =
+				field.type === 'textAffixed'
+					? [field.prefix, field.suffix].filter(Boolean).join(' – ')
+					: ''
 			if (own !== '') {
 				return affix ? `${own} (${affix})` : own
 			}
 			if (affix) {
 				return affix
 			}
-			return field.type === 'date' && !this.isDatePicker(field) ? this.text.dateHint : ''
+			return field.type === 'date' && !this.isDatePicker(field)
+				? this.text.dateHint
+				: ''
 		},
 
 		dateLimit,
@@ -671,7 +722,9 @@ export default {
 		 * @spec openspec/changes/site-nlds-widget-palette/specs/portal-page-designer/spec.md#requirement-form-fields-must-be-added-inside-a-form-widget-req-snw-003
 		 */
 		groupHelp(group) {
-			return typeof group.description === 'string' ? group.description.trim() : ''
+			return typeof group.description === 'string'
+				? group.description.trim()
+				: ''
 		},
 
 		/**
@@ -710,7 +763,9 @@ export default {
 		 * @spec openspec/changes/site-nlds-widget-palette/specs/portal-page-designer/spec.md#requirement-form-fields-must-be-added-inside-a-form-widget-req-snw-003
 		 */
 		numberOr(value, fallback) {
-			return typeof value === 'number' && Number.isFinite(value) ? value : fallback
+			return typeof value === 'number' && Number.isFinite(value)
+				? value
+				: fallback
 		},
 
 		/**
@@ -735,7 +790,12 @@ export default {
 		 * @spec openspec/changes/site-nlds-widget-palette/specs/portal-page-designer/spec.md#requirement-form-fields-must-be-added-inside-a-form-widget-req-snw-003
 		 */
 		choose(field, option, checked) {
-			this.values[field.id] = chosenValue(field, this.values[field.id], option, checked)
+			this.values[field.id] = chosenValue(
+				field,
+				this.values[field.id],
+				option,
+				checked,
+			)
 		},
 
 		/**
@@ -773,7 +833,10 @@ export default {
 		 * @spec openspec/changes/anonymous-form-file-upload/specs/landing-page-provisioning/spec.md
 		 */
 		pickFiles(field, event) {
-			this.files = { ...this.files, [field.id]: Array.from(event.target.files || []) }
+			this.files = {
+				...this.files,
+				[field.id]: Array.from(event.target.files || []),
+			}
 		},
 
 		/**
@@ -788,7 +851,11 @@ export default {
 		async submit() {
 			this.status = null
 			this.filesNotSent = false
-			this.errors = formErrors(answerFields(this.fields), this.values, this.files)
+			this.errors = formErrors(
+				answerFields(this.fields),
+				this.values,
+				this.files,
+			)
 			if (Object.keys(this.errors).length > 0) {
 				this.$nextTick(() => {
 					if (this.$refs.summary) {
@@ -801,8 +868,16 @@ export default {
 			this.submitting = true
 
 			try {
-				const created = await submitLandingPageForm(this.values, campaignOf(this.portal), this.formId)
-				this.filesNotSent = await filesNotSentAfter(answerFields(this.fields), this.files || {}, created)
+				const created = await submitLandingPageForm(
+					this.values,
+					campaignOf(this.portal),
+					this.formId,
+				)
+				this.filesNotSent = await filesNotSentAfter(
+					answerFields(this.fields),
+					this.files || {},
+					created,
+				)
 				this.status = 'success'
 				this.values = {}
 				this.files = {}

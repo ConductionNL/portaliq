@@ -22,7 +22,7 @@ const STAFF_HEADERS = {
 }
 
 /** The seeded portal's sign-in settings as they were, to put back. */
-let restoreAuthentication: { id: string, authentication: unknown } | null = null
+let restoreAuthentication: { id: string; authentication: unknown } | null = null
 
 test.describe('identity-staff-account-screens', () => {
 	test.afterAll(async ({ request }) => {
@@ -56,16 +56,12 @@ test.describe('identity-staff-account-screens', () => {
 		// routes by path, not by hash.
 		await page.goto('/apps/portaliq/accounts')
 		await page.getByTestId('cn-index-header-button-issue-account').click()
-		await page
-			.getByTestId('issue-account-organisation')
-			.fill('dev-org')
+		await page.getByTestId('issue-account-organisation').fill('dev-org')
 		// Issuing for an identity reference needs its sign-in service: the
 		// provision call refuses a reference without an identity type.
 		await page.getByTestId('issue-account-identity-type').click()
 		await page.getByRole('option', { name: 'DigiD' }).click()
-		await page
-			.getByTestId('issue-account-identity-ref')
-			.fill(ref)
+		await page.getByTestId('issue-account-identity-ref').fill(ref)
 		await page.getByTestId('issue-account-confirm').click()
 		// The confirmation shows as a toast and in the live region; one is enough.
 		await expect(
@@ -73,16 +69,12 @@ test.describe('identity-staff-account-screens', () => {
 		).toBeVisible()
 
 		await page.getByTestId('cn-index-header-button-issue-account').click()
-		await page
-			.getByTestId('issue-account-organisation')
-			.fill('dev-org')
+		await page.getByTestId('issue-account-organisation').fill('dev-org')
 		// Issuing for an identity reference needs its sign-in service: the
 		// provision call refuses a reference without an identity type.
 		await page.getByTestId('issue-account-identity-type').click()
 		await page.getByRole('option', { name: 'DigiD' }).click()
-		await page
-			.getByTestId('issue-account-identity-ref')
-			.fill(ref)
+		await page.getByTestId('issue-account-identity-ref').fill(ref)
 		await page.getByTestId('issue-account-confirm').click()
 		await expect(page.getByTestId('issue-account-refusal')).toHaveText(
 			'An account for this identity already exists, so no second account was made.',
@@ -136,9 +128,7 @@ test.describe('identity-staff-account-screens', () => {
 
 		await page.goto(`/apps/portaliq/accounts/${id}`)
 		await page.getByTestId('portal-account-withdraw-button').click()
-		await page
-			.getByTestId('void-account-reason')
-			.fill('Wrong address')
+		await page.getByTestId('void-account-reason').fill('Wrong address')
 		await page.getByTestId('void-account-confirm').click()
 		await expect(page.getByTestId('portal-account-withdraw-button')).toHaveCount(
 			0,
@@ -158,12 +148,17 @@ test.describe('identity-staff-account-screens', () => {
 		// The policy this test opens is put back afterwards: an open
 		// registration on the seeded portal is read by later specs
 		// (portal-identity-and-the-organisations-cases expects it off).
-		restoreAuthentication = { id: String(portal.id), authentication: portal.authentication ?? {} }
+		restoreAuthentication = {
+			id: String(portal.id),
+			authentication: portal.authentication ?? {},
+		}
 
 		await page.goto(`/apps/portaliq/portals/${portal.id}`)
 		// The Registration widget is on the portal page's settings tab
 		// (PortalDetail: portal-settings-registration), as the board draws it.
-		await page.getByRole('tab', { name: /^\s*(Instellingen|Settings)\s*$/ }).click()
+		await page
+			.getByRole('tab', { name: /^\s*(Instellingen|Settings)\s*$/ })
+			.click()
 		await page.getByText('Anyone, after a staff member approves').click()
 		await page.getByTestId('portal-registration-save').click()
 		await expect(page.getByText('Your choices are saved.')).toBeVisible()
@@ -180,7 +175,9 @@ test.describe('identity-staff-account-screens', () => {
 		).toBeTruthy()
 
 		await page.reload()
-		await page.getByRole('tab', { name: /^\s*(Instellingen|Settings)\s*$/ }).click()
+		await page
+			.getByRole('tab', { name: /^\s*(Instellingen|Settings)\s*$/ })
+			.click()
 		const row = page.getByTestId('portal-registration-waiting').getByText(email)
 		await expect(row).toBeVisible()
 		// This registration's own row: others may be waiting as well.

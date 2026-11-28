@@ -93,9 +93,21 @@ export function createFormRowFields({ get, put, url }) {
 	async function load(formId) {
 		try {
 			const { page, version } = await saver.load(formId)
-			return { state: 'ready', formId, row: page, version, fields: fieldList(page.fields) }
+			return {
+				state: 'ready',
+				formId,
+				row: page,
+				version,
+				fields: fieldList(page.fields),
+			}
 		} catch (error) {
-			return { state: refusalOf(error), formId, row: null, version: '', fields: [] }
+			return {
+				state: refusalOf(error),
+				formId,
+				row: null,
+				version: '',
+				fields: [],
+			}
 		}
 	}
 
@@ -112,7 +124,11 @@ export function createFormRowFields({ get, put, url }) {
 			return current
 		}
 		try {
-			await saver.save(current.formId, { ...current.row, fields: fieldList(fields) }, current.version)
+			await saver.save(
+				current.formId,
+				{ ...current.row, fields: fieldList(fields) },
+				current.version,
+			)
 		} catch (error) {
 			return { ...current, state: refusalOf(error) }
 		}

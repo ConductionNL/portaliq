@@ -199,7 +199,10 @@ const DAY = Object.freeze({ weekday: 'short', day: 'numeric', month: 'short' })
  */
 function clockTime(date, locale) {
 	try {
-		return date.toLocaleTimeString(locale || 'nl', { hour: '2-digit', minute: '2-digit' })
+		return date.toLocaleTimeString(locale || 'nl', {
+			hour: '2-digit',
+			minute: '2-digit',
+		})
 	} catch {
 		return ''
 	}
@@ -307,7 +310,9 @@ export default {
 			}
 			const from = `${this.format(item.start, DAY)} ${clockTime(item.start, this.locale)}`
 			if (sameDay) {
-				return item.end > item.start ? `${from}–${clockTime(item.end, this.locale)}` : from
+				return item.end > item.start
+					? `${from}–${clockTime(item.end, this.locale)}`
+					: from
 			}
 			return this.t('{from} to {to}', {
 				from,

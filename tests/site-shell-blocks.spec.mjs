@@ -620,7 +620,7 @@ test('a hero without its own image uses the portal\'s', () => {
 	assert.deepEqual(heroWithPortalImage({ title: 'Welkom' }, ''), { title: 'Welkom' })
 
 	const grid = readFileSync(join(ROOT, 'src/site/components/WidgetGrid.vue'), 'utf8')
-	assert.match(grid, /widgetKey === 'hero'\) \{\s*return \{ \.\.\.heroWithPortalImage\(props, this\.heroImage\)/)
+	assert.match(grid, /widgetKey === 'hero'\) \{\s*return \{\s*\.\.\.heroWithPortalImage\(props, this\.heroImage\)/)
 	const app = readFileSync(join(ROOT, 'src/site/App.vue'), 'utf8')
 	assert.match(app, /heroImage: this\.site\.heroImage \|\| ''/, 'the shell hands the site payload\'s hero image to every grid')
 })

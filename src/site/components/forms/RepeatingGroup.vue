@@ -349,8 +349,13 @@ export default {
 	grid-template-columns: 1fr auto;
 	column-gap: var(--utrecht-space-inline-md, 1rem);
 	align-items: center;
-	padding: var(--utrecht-space-block-sm, 0.75rem) var(--utrecht-space-inline-md, 1rem);
-	border: 1px solid var(--nldesign-website-card-border-color, var(--nldesign-color-border, currentcolor));
+	padding: var(--utrecht-space-block-sm, 0.75rem)
+		var(--utrecht-space-inline-md, 1rem);
+	border: 1px solid
+		var(
+			--nldesign-website-card-border-color,
+			var(--nldesign-color-border, currentcolor)
+		);
 	border-radius: var(--nldesign-website-border-radius, 4px);
 }
 

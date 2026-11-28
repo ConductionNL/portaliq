@@ -30,7 +30,9 @@
 			<h3 class="utrecht-heading-3">
 				{{ t('Outcome') }}
 			</h3>
-			<p class="utrecht-paragraph pq-case-outcome-label" data-testid="case-outcome-label">
+			<p
+				class="utrecht-paragraph pq-case-outcome-label"
+				data-testid="case-outcome-label">
 				<strong>{{ outcome.label }}</strong>
 			</p>
 			<p
@@ -86,12 +88,18 @@
 				:key="question.id"
 				class="utrecht-alert utrecht-alert--warning pq-case-question"
 				data-testid="case-question">
-				<p class="utrecht-paragraph pq-case-question__summary">{{ question.summary }}</p>
+				<p class="utrecht-paragraph pq-case-question__summary">
+					{{ question.summary }}
+				</p>
 				<p
 					v-if="question.hersteltermijn"
 					class="utrecht-paragraph pq-case-question__term"
 					data-testid="case-question-term">
-					{{ t('Please answer before {date}', { date: questionTerm(question) }) }}
+					{{
+						t('Please answer before {date}', {
+							date: questionTerm(question),
+						})
+					}}
 				</p>
 				<p
 					v-if="questionStates[question.id] === 'sent'"
@@ -109,9 +117,11 @@
 						v-for="field in questionFieldsOf(question)"
 						:key="field.name"
 						class="utrecht-form-field">
-						<label class="utrecht-form-label" :for="questionInputId(question, field)">{{
-							field.label
-						}}</label>
+						<label
+							class="utrecht-form-label"
+							:for="questionInputId(question, field)"
+							>{{ field.label }}</label
+						>
 						<textarea
 							:id="questionInputId(question, field)"
 							class="utrecht-textarea"
@@ -120,18 +130,30 @@
 							:required="field.required"
 							:value="questionValue(question, field)"
 							:data-testid="`case-question-input-${field.name}`"
-							@input="setQuestionValue(question, field, $event.target.value)" />
+							@input="
+								setQuestionValue(
+									question,
+									field,
+									$event.target.value,
+								)
+							" />
 					</div>
-					<div v-if="question.action.files && question.action.files.field" class="utrecht-form-field">
-						<label class="utrecht-form-label" :for="questionInputId(question, { name: 'files' })">{{
-							t('Add documents')
-						}}</label>
+					<div
+						v-if="question.action.files && question.action.files.field"
+						class="utrecht-form-field">
+						<label
+							class="utrecht-form-label"
+							:for="questionInputId(question, { name: 'files' })"
+							>{{ t('Add documents') }}</label
+						>
 						<input
 							:id="questionInputId(question, { name: 'files' })"
 							type="file"
 							multiple
 							data-testid="case-question-files"
-							@change="setQuestionFiles(question, $event.target.files)">
+							@change="
+								setQuestionFiles(question, $event.target.files)
+							" />
 					</div>
 					<p
 						v-if="questionStates[question.id] === 'failed'"
@@ -185,7 +207,9 @@
 			<h3 class="utrecht-heading-3">
 				{{ t('Outcome') }}
 			</h3>
-			<p class="utrecht-paragraph pq-case-outcome-label" data-testid="case-outcome-label">
+			<p
+				class="utrecht-paragraph pq-case-outcome-label"
+				data-testid="case-outcome-label">
 				<strong>{{ outcome.label }}</strong>
 			</p>
 			<p
@@ -226,9 +250,12 @@
 			v-if="!actionsOnly && resultLink"
 			class="utrecht-paragraph pq-case-result"
 			data-testid="case-result-link">
-			<a class="utrecht-link" :href="resultLink.url" rel="noopener noreferrer">{{
-				resultLink.label
-			}}</a>
+			<a
+				class="utrecht-link"
+				:href="resultLink.url"
+				rel="noopener noreferrer"
+				>{{ resultLink.label }}</a
+			>
 		</p>
 
 		<dl
@@ -295,7 +322,10 @@
 					v-else
 					class="utrecht-paragraph pq-case-reason"
 					:data-testid="`case-action-closed-${entry.key}`">
-					{{ entry.closedText || t('You can no longer do this on this case.') }}
+					{{
+						entry.closedText
+						|| t('You can no longer do this on this case.')
+					}}
 				</p>
 			</template>
 		</div>
@@ -554,7 +584,11 @@ export default {
 		 * @return {object|null}
 		 */
 		openCaseActionEntry() {
-			return this.caseActions.find((entry) => entry.open && entry.key === this.openCaseAction) || null
+			return (
+				this.caseActions.find(
+					(entry) => entry.open && entry.key === this.openCaseAction,
+				) || null
+			)
 		},
 
 		/**
@@ -796,7 +830,10 @@ export default {
 		setQuestionValue(question, field, value) {
 			this.questionValues = {
 				...this.questionValues,
-				[question.id]: { ...(this.questionValues[question.id] || {}), [field.name]: value },
+				[question.id]: {
+					...(this.questionValues[question.id] || {}),
+					[field.name]: value,
+				},
 			}
 		},
 
@@ -805,7 +842,10 @@ export default {
 		 * @param {FileList|null} files The chosen files.
 		 */
 		setQuestionFiles(question, files) {
-			this.questionFiles = { ...this.questionFiles, [question.id]: Array.from(files || []) }
+			this.questionFiles = {
+				...this.questionFiles,
+				[question.id]: Array.from(files || []),
+			}
 		},
 
 		/**
@@ -820,7 +860,10 @@ export default {
 		 */
 		async sendAnswer(question) {
 			const values = this.questionValues[question.id] || {}
-			if (this.questionBusy !== '' || !questionComplete(question.action, values)) {
+			if (
+				this.questionBusy !== ''
+				|| !questionComplete(question.action, values)
+			) {
 				return
 			}
 			this.questionBusy = question.id
@@ -829,7 +872,9 @@ export default {
 			const state = await answerQuestion(this.api, question, values, files)
 			this.questionBusy = ''
 			if (state === QUESTION_CLOSED) {
-				this.questionNotice = this.t('This question has already been dealt with.')
+				this.questionNotice = this.t(
+					'This question has already been dealt with.',
+				)
 				await this.load()
 				return
 			}

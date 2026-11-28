@@ -170,7 +170,11 @@ export default {
 				? [{ key: 'page', label: 'Deze pagina bewerken', emit: 'edit' }]
 				: []
 			const links = LINK_ACTIONS.filter((link) => context[link.field]).map(
-				(link) => ({ key: link.key, label: link.label, href: context[link.field] }),
+				(link) => ({
+					key: link.key,
+					label: link.label,
+					href: context[link.field],
+				}),
 			)
 			return [...inPlace, ...links]
 		},

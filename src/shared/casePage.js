@@ -260,7 +260,13 @@ export function decisionDateRows(caseRow, t, locale) {
 			rows.push({ key, label: t(label), value })
 		}
 	}
-	return rows.concat(termNoteRows(caseRow, t, rows.some((row) => row.key === 'legalDecisionDate')))
+	return rows.concat(
+		termNoteRows(
+			caseRow,
+			t,
+			rows.some((row) => row.key === 'legalDecisionDate'),
+		),
+	)
 }
 
 /**
@@ -275,7 +281,10 @@ export function decisionDateRows(caseRow, t, locale) {
  * @spec openspec/changes/archive/2026-11-24-woo-dossier-in-my-cases/specs/citizen-writes-on-their-own-case/spec.md#requirement-the-case-shows-the-sentence-the-case-app-wrote-about-the-term-req-wdm-002
  */
 export function termNoteRows(caseRow, t, underDate) {
-	const note = typeof caseRow?.termNote === 'string' ? caseRow.termNote.trim().slice(0, 200) : ''
+	const note =
+		typeof caseRow?.termNote === 'string'
+			? caseRow.termNote.trim().slice(0, 200)
+			: ''
 	if (note === '') {
 		return []
 	}
@@ -298,7 +307,8 @@ export function resultLinkOf(caseRow, t) {
 	if (!/^https:\/\/[^\s/]+/i.test(url)) {
 		return null
 	}
-	const label = typeof link.label === 'string' ? link.label.trim().slice(0, 80) : ''
+	const label =
+		typeof link.label === 'string' ? link.label.trim().slice(0, 80) : ''
 	return { label: label || t('See the result'), url }
 }
 

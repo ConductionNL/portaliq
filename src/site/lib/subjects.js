@@ -220,10 +220,7 @@ function isFeatured(subject) {
  * @return {number} The order.
  */
 function byFeaturedOrder(a, b) {
-	return (
-		a.featuredOrder - b.featuredOrder
-		|| a.title.localeCompare(b.title, 'nl')
-	)
+	return a.featuredOrder - b.featuredOrder || a.title.localeCompare(b.title, 'nl')
 }
 
 /**

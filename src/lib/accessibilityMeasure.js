@@ -42,7 +42,8 @@ const AUDIT_YEARS = 3
  */
 export function axeVersionOf(source) {
 	const text = String(source || '')
-	const match = /axe v(\d+\.\d+\.\d+)/.exec(text.slice(0, 200))
+	const match =
+		/axe v(\d+\.\d+\.\d+)/.exec(text.slice(0, 200))
 		|| /\.version\s*=\s*"(\d+\.\d+\.\d+)"/.exec(text.slice(0, 5000))
 	return match ? match[1] : ''
 }
@@ -114,7 +115,10 @@ export async function measurePage(route, { open, run }) {
 	try {
 		root = await open(route)
 	} catch (error) {
-		return unmeasured(route, String(error?.message || 'The page could not be loaded.'))
+		return unmeasured(
+			route,
+			String(error?.message || 'The page could not be loaded.'),
+		)
 	}
 	if (!root) {
 		return unmeasured(route, 'The page showed no site content.')

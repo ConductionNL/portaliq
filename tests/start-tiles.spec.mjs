@@ -16,6 +16,20 @@ import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { fetchStartTiles, tilesToTasks } from '../src/site/lib/startTiles.js'
 import { loaders, metas } from '../src/site/widgets/index.js'
+import { loadSfc } from './support/render-sfc.mjs'
+
+// The library's public entry imports `.vue` files node cannot load; the grid
+// needs only these names from it.
+const LIBRARY_STUB = {
+	'@conduction/nextcloud-vue/public': [
+		'export const siteBlockIsBand = () => false',
+		'export const siteBlockRegistry = {}',
+		'export const CnSiteIcon = {}',
+		'export const CnSiteSearch = {}',
+		'export const CnSiteSection = {}',
+	].join('\n'),
+	'@conduction/nextcloud-vue': "export const cnRenderMarkdown = () => ''\n",
+}
 
 const TILES = [
 	{
@@ -77,4 +91,19 @@ test('the widget is registered once, public, in the navigation group', () => {
 		'utf8',
 	)
 	assert.match(grid, /'nlStartTiles'/, 'the grid hands the widget its portal')
+})
+
+test('the grid hands the start tiles, the finder and the assistant this portal, after the authored props', async () => {
+	const grid = await loadSfc('src/site/components/WidgetGrid.vue', LIBRARY_STUB)
+	for (const widgetKey of ['nlStartTiles', 'nlProductFinder', 'assistant']) {
+		const props = grid.methods.propsFor.call(
+			{ portal: 'zuiddrecht' },
+			{ widgetKey, props: { title: 'Direct regelen', portal: 'elders' } },
+		)
+		assert.deepEqual(
+			props,
+			{ title: 'Direct regelen', portal: 'zuiddrecht' },
+			`${widgetKey} reads the host's portal, not one a placement names`,
+		)
+	}
 })

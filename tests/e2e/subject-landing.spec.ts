@@ -69,12 +69,14 @@ const PARKEREN = {
 	slug: 'parkeren',
 	title: 'Parkeren',
 	summary: 'Vergunningen en tarieven',
-	description: 'Alles over parkeren in de gemeente: vergunningen, tarieven en zones.',
+	description:
+		'Alles over parkeren in de gemeente: vergunningen, tarieven en zones.',
 	image: {
 		url: '/index.php/apps/opencatalogi/api/e2e-files/parkeren.png',
 		alt: 'Een parkeerplaats',
 	},
-	publicationsUrl: '/index.php/apps/opencatalogi/api/themes/th-parkeren/publications',
+	publicationsUrl:
+		'/index.php/apps/opencatalogi/api/themes/th-parkeren/publications',
 	publicationCount: 2,
 }
 
@@ -152,7 +154,9 @@ async function ensureSubjectPage(api: APIRequestContext): Promise<void> {
 	expect(listed.ok(), await listed.text()).toBe(true)
 	const body = await listed.json()
 	const rows: Row[] = Array.isArray(body) ? body : (body.results ?? [])
-	const existing = rows.find((row) => row.route === SUBJECT_ROUTE && row.portal === PORTAL)
+	const existing = rows.find(
+		(row) => row.route === SUBJECT_ROUTE && row.portal === PORTAL,
+	)
 	if (existing) {
 		expect(
 			JSON.stringify(existing.body ?? {}).includes('nlSubjectLanding'),
@@ -230,7 +234,12 @@ async function stubCatalogue(
 				pages: 1,
 				facets: {
 					// The catalogue would count subjects too; the page must not offer them.
-					themes: { buckets: [{ key: 'th-parkeren', results: 2 }, { key: 'th-afval', results: 1 }] },
+					themes: {
+						buckets: [
+							{ key: 'th-parkeren', results: 2 },
+							{ key: 'th-afval', results: 1 },
+						],
+					},
 				},
 			},
 		})
@@ -285,7 +294,9 @@ test.describe('a subject has a public landing page', () => {
 		)
 
 		// The subject was read by its slug, as an anonymous visitor.
-		expect(new URL(subjects[0].url()).pathname).toMatch(/\/api\/themes\/parkeren$/)
+		expect(new URL(subjects[0].url()).pathname).toMatch(
+			/\/api\/themes\/parkeren$/,
+		)
 		expect((await subjects[0].allHeaders()).cookie).toBeUndefined()
 
 		// Its publications, and only those.
@@ -298,12 +309,22 @@ test.describe('a subject has a public landing page', () => {
 		// Locked to the subject on every request (REQ-HTL-001): shown as a
 		// fixed chip, not offered as a facet, not written to the address.
 		for (const sent of searches) {
-			expect(new URL(sent.url()).searchParams.getAll('themes')).toEqual([PARKEREN.id])
-			expect(new URL(sent.url()).searchParams.has('_facets[themes][type]')).toBe(false)
+			expect(new URL(sent.url()).searchParams.getAll('themes')).toEqual([
+				PARKEREN.id,
+			])
+			expect(
+				new URL(sent.url()).searchParams.has('_facets[themes][type]'),
+			).toBe(false)
 		}
-		await expect(landing.getByTestId('federated-search-locked-chip')).toHaveText('Parkeren')
-		await expect(landing.locator('[data-testid="federated-search-locked-chip"] button')).toHaveCount(0)
-		await expect(landing.getByTestId('federated-search-facet-group-themes')).toHaveCount(0)
+		await expect(landing.getByTestId('federated-search-locked-chip')).toHaveText(
+			'Parkeren',
+		)
+		await expect(
+			landing.locator('[data-testid="federated-search-locked-chip"] button'),
+		).toHaveCount(0)
+		await expect(
+			landing.getByTestId('federated-search-facet-group-themes'),
+		).toHaveCount(0)
 		expect(new URL(page.url()).searchParams.has('f.themes')).toBe(false)
 	})
 

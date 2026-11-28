@@ -62,7 +62,10 @@ export function keepContactInvitation(location, history, storage) {
  * @spec openspec/changes/archive/2026-11-25-own-contacts-and-invitations/tasks.md#t05
  */
 export async function redeemKeptContactInvitation({ api, session, t, storage }) {
-	const { secret, notice } = heldInvitation({ session, t, storage }, CONTACT_INVITATION_KEY)
+	const { secret, notice } = heldInvitation(
+		{ session, t, storage },
+		CONTACT_INVITATION_KEY,
+	)
 	if (notice !== false) {
 		return notice
 	}

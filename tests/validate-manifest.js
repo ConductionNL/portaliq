@@ -233,8 +233,21 @@ const RENDERABLE_WIDGET_TYPES = new Set([
  * @param {string} [libraryRoot] The nextcloud-vue package directory.
  * @return {string[]} The registered keys.
  */
-function libraryWidgetKeys(libraryRoot = path.join(REPO_ROOT, 'node_modules', '@conduction', 'nextcloud-vue')) {
-	const entry = path.join(libraryRoot, 'src', 'components', 'CnWidgetGrid', 'registerDashboardWidgets.js')
+function libraryWidgetKeys(
+	libraryRoot = path.join(
+		REPO_ROOT,
+		'node_modules',
+		'@conduction',
+		'nextcloud-vue',
+	),
+) {
+	const entry = path.join(
+		libraryRoot,
+		'src',
+		'components',
+		'CnWidgetGrid',
+		'registerDashboardWidgets.js',
+	)
 	if (!fs.existsSync(entry)) {
 		return []
 	}
@@ -503,7 +516,9 @@ function detailPlacedIds(page) {
 		addSectionChildren(widget, placed)
 	}
 
-	const sideColumn = Array.isArray(page.config.sideColumn) ? page.config.sideColumn : []
+	const sideColumn = Array.isArray(page.config.sideColumn)
+		? page.config.sideColumn
+		: []
 	for (const entry of sideColumn) {
 		placed.add(typeof entry === 'string' ? entry : entry && entry.id)
 	}
@@ -511,7 +526,11 @@ function detailPlacedIds(page) {
 	// A band entry is a widget id, `{ widgetId, span, chrome }` or a widget definition.
 	const band = Array.isArray(page.config.band) ? page.config.band : []
 	for (const entry of band) {
-		placed.add(typeof entry === 'string' ? entry : entry && (entry.widgetId || entry.id))
+		placed.add(
+			typeof entry === 'string'
+				? entry
+				: entry && (entry.widgetId || entry.id),
+		)
 	}
 
 	return placed

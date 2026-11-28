@@ -204,8 +204,18 @@ const CALCULATIONS = new Map([
 	['count', countOf],
 	['addDays', addDays],
 	['diffDays', diffDays],
-	['sum', overNumbers((numbers) => numbers.reduce((total, number) => total + number, 0))],
-	['multiply', overNumbers((numbers) => numbers.reduce((total, number) => total * number, 1))],
+	[
+		'sum',
+		overNumbers((numbers) =>
+			numbers.reduce((total, number) => total + number, 0),
+		),
+	],
+	[
+		'multiply',
+		overNumbers((numbers) =>
+			numbers.reduce((total, number) => total * number, 1),
+		),
+	],
 	[
 		'subtract',
 		overNumbers((numbers) =>

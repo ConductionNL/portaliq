@@ -77,388 +77,405 @@
 			</div>
 
 			<div class="pq-plan__body">
-			<div class="pq-plan__main">
-			<section aria-labelledby="pq-plan-goal">
-				<h2 id="pq-plan-goal" class="utrecht-heading-3">
-					{{ words.goal }}
-				</h2>
-				<template v-if="editing === 'goal'">
-					<textarea
-						v-model="draft"
-						class="utrecht-textarea"
-						:aria-label="words.goal"
-						data-testid="plan-goal-input" />
-					<button
-						type="button"
-						class="utrecht-button utrecht-button--primary-action"
-						data-testid="plan-goal-save"
-						@click="saveField('goal')">
-						{{ words.save }}
-					</button>
-					<button
-						type="button"
-						class="utrecht-button utrecht-button--secondary-action"
-						@click="editing = ''">
-						{{ words.cancel }}
-					</button>
-				</template>
-				<template v-else>
-					<p class="utrecht-paragraph" data-testid="plan-goal">
-						{{ plan.goal }}
-					</p>
-					<button
-						v-if="plan.canEdit"
-						type="button"
-						class="utrecht-button utrecht-button--subtle"
-						data-testid="plan-goal-edit"
-						@click="edit('goal', plan.goal)">
-						{{ words.editGoal }}
-					</button>
-				</template>
-			</section>
+				<div class="pq-plan__main">
+					<section aria-labelledby="pq-plan-goal">
+						<h2 id="pq-plan-goal" class="utrecht-heading-3">
+							{{ words.goal }}
+						</h2>
+						<template v-if="editing === 'goal'">
+							<textarea
+								v-model="draft"
+								class="utrecht-textarea"
+								:aria-label="words.goal"
+								data-testid="plan-goal-input" />
+							<button
+								type="button"
+								class="utrecht-button utrecht-button--primary-action"
+								data-testid="plan-goal-save"
+								@click="saveField('goal')">
+								{{ words.save }}
+							</button>
+							<button
+								type="button"
+								class="utrecht-button utrecht-button--secondary-action"
+								@click="editing = ''">
+								{{ words.cancel }}
+							</button>
+						</template>
+						<template v-else>
+							<p class="utrecht-paragraph" data-testid="plan-goal">
+								{{ plan.goal }}
+							</p>
+							<button
+								v-if="plan.canEdit"
+								type="button"
+								class="utrecht-button utrecht-button--subtle"
+								data-testid="plan-goal-edit"
+								@click="edit('goal', plan.goal)">
+								{{ words.editGoal }}
+							</button>
+						</template>
+					</section>
 
-			<section aria-labelledby="pq-plan-actions">
-				<div class="pq-plan__section-head">
-					<h2 id="pq-plan-actions" class="utrecht-heading-3">
-						{{ words.actions }}
-					</h2>
-					<button
-						v-if="plan.canEdit"
-						type="button"
-						class="utrecht-button utrecht-button--secondary-action"
-						data-testid="plan-add-action"
-						@click="openAction(null)">
-						{{ words.addAction }}
-					</button>
-				</div>
-				<p class="utrecht-paragraph">
-					{{
-						fill(words.actionsProgress, {
-							done: plan.doneActions,
-							total: plan.totalActions,
-						})
-					}}
-					<template v-if="plan.canEdit">
-						{{ words.pencilHint }}
-					</template>
-				</p>
-				<table
-					v-if="plan.actions.length > 0"
-					class="utrecht-table pq-plan__actions"
-					data-testid="plan-actions">
-					<caption class="pq-plan__sr">
-						{{
-							fill(words.actionsCaption, { plan: plan.title })
-						}}
-					</caption>
-					<thead>
-						<tr>
-							<th scope="col">{{ words.actionColumn }}</th>
-							<th scope="col">{{ words.status }}</th>
-							<th scope="col">{{ words.actionDate }}</th>
-							<th scope="col">{{ words.actionWho }}</th>
-							<th scope="col">
-								<span class="pq-plan__sr">{{
-									words.editAction
-								}}</span>
-							</th>
-						</tr>
-					</thead>
-					<tbody>
-						<tr
-							v-for="action in plan.actions"
-							:key="action.id"
-							data-testid="plan-action">
-							<td>
-								<span
-									class="pq-plan__action-title"
-									:data-done="
-										action.status === 'done' ? 'true' : undefined
-									">
-									{{ action.title }}
-								</span>
-								<span class="pq-plan__action-sub">{{
-									actionLine(action)
-								}}</span>
-							</td>
-							<td>
-								<span
-									class="pq-plan__status"
-									:data-status="action.status"
-									data-testid="plan-action-status">
-									{{ statusWord(action.status) }}
-								</span>
-							</td>
-							<td>
+					<section aria-labelledby="pq-plan-actions">
+						<div class="pq-plan__section-head">
+							<h2 id="pq-plan-actions" class="utrecht-heading-3">
+								{{ words.actions }}
+							</h2>
+							<button
+								v-if="plan.canEdit"
+								type="button"
+								class="utrecht-button utrecht-button--secondary-action"
+								data-testid="plan-add-action"
+								@click="openAction(null)">
+								{{ words.addAction }}
+							</button>
+						</div>
+						<p class="utrecht-paragraph">
+							{{
+								fill(words.actionsProgress, {
+									done: plan.doneActions,
+									total: plan.totalActions,
+								})
+							}}
+							<template v-if="plan.canEdit">
+								{{ words.pencilHint }}
+							</template>
+						</p>
+						<table
+							v-if="plan.actions.length > 0"
+							class="utrecht-table pq-plan__actions"
+							data-testid="plan-actions">
+							<caption class="pq-plan__sr">
 								{{
-									dayText(
-										action.endDate,
-										locale || pageLocale,
-										false,
-									)
+									fill(words.actionsCaption, { plan: plan.title })
 								}}
-							</td>
-							<td>{{ whoName(action) }}</td>
-							<td>
+							</caption>
+							<thead>
+								<tr>
+									<th scope="col">{{ words.actionColumn }}</th>
+									<th scope="col">{{ words.status }}</th>
+									<th scope="col">{{ words.actionDate }}</th>
+									<th scope="col">{{ words.actionWho }}</th>
+									<th scope="col">
+										<span class="pq-plan__sr">{{
+											words.editAction
+										}}</span>
+									</th>
+								</tr>
+							</thead>
+							<tbody>
+								<tr
+									v-for="action in plan.actions"
+									:key="action.id"
+									data-testid="plan-action">
+									<td>
+										<span
+											class="pq-plan__action-title"
+											:data-done="
+												action.status === 'done'
+													? 'true'
+													: undefined
+											">
+											{{ action.title }}
+										</span>
+										<span class="pq-plan__action-sub">{{
+											actionLine(action)
+										}}</span>
+									</td>
+									<td>
+										<span
+											class="pq-plan__status"
+											:data-status="action.status"
+											data-testid="plan-action-status">
+											{{ statusWord(action.status) }}
+										</span>
+									</td>
+									<td>
+										{{
+											dayText(
+												action.endDate,
+												locale || pageLocale,
+												false,
+											)
+										}}
+									</td>
+									<td>{{ whoName(action) }}</td>
+									<td>
+										<button
+											v-if="plan.canEdit"
+											type="button"
+											class="utrecht-button utrecht-button--subtle"
+											:aria-label="`${words.editAction}: ${action.title}`"
+											data-testid="plan-action-edit"
+											@click="openAction(action)">
+											<span aria-hidden="true">✎</span>
+										</button>
+									</td>
+								</tr>
+							</tbody>
+						</table>
+						<ActionEditModal
+							v-if="actionOpen !== null"
+							:api="api"
+							:action="actionOpen.action"
+							:assignees="assignees"
+							:planId="planId"
+							:planTitle="plan.title"
+							:viewer="viewer"
+							:locale="locale"
+							@saved="actionClosed"
+							@deleted="actionClosed"
+							@cancel="actionOpen = null" />
+					</section>
+
+					<section aria-labelledby="pq-plan-notes">
+						<h2 id="pq-plan-notes" class="utrecht-heading-3">
+							{{ words.notes }}
+						</h2>
+						<template v-if="editing === 'note'">
+							<textarea
+								v-model="draft"
+								class="utrecht-textarea"
+								:aria-label="words.notes"
+								data-testid="plan-note-input" />
+							<button
+								type="button"
+								class="utrecht-button utrecht-button--primary-action"
+								data-testid="plan-note-save"
+								@click="saveField('note')">
+								{{ words.save }}
+							</button>
+							<button
+								type="button"
+								class="utrecht-button utrecht-button--secondary-action"
+								@click="editing = ''">
+								{{ words.cancel }}
+							</button>
+						</template>
+						<template v-else>
+							<p class="utrecht-paragraph" data-testid="plan-note">
+								{{ plan.note.text }}
+							</p>
+							<p v-if="plan.note.editedBy" class="utrecht-paragraph">
+								{{ plan.note.editedBy }},
+								{{ plan.note.editedAt.slice(0, 10) }}
+							</p>
+							<button
+								v-if="plan.canEdit"
+								type="button"
+								class="utrecht-button utrecht-button--subtle"
+								data-testid="plan-note-edit"
+								@click="edit('note', plan.note.text)">
+								{{ words.editNote }}
+							</button>
+						</template>
+					</section>
+
+					<section
+						aria-labelledby="pq-plan-files"
+						data-testid="plan-files">
+						<h2 id="pq-plan-files" class="utrecht-heading-3">
+							{{ words.files }}
+						</h2>
+						<input
+							ref="fileInput"
+							type="file"
+							class="pq-plan__file-input"
+							tabindex="-1"
+							aria-hidden="true"
+							data-testid="plan-file-input"
+							@change="upload" />
+						<p
+							v-if="!plan.files || plan.files.length === 0"
+							class="utrecht-paragraph"
+							data-testid="plan-no-files">
+							{{ words.noFiles }}
+						</p>
+						<ul v-else class="pq-plan__files">
+							<li
+								v-for="file in plan.files"
+								:key="file.series"
+								class="pq-plan__file"
+								data-testid="plan-file">
+								<button
+									type="button"
+									class="utrecht-link utrecht-link--button pq-plan__file-name"
+									data-testid="plan-file-open"
+									@click="openFile(file.current)">
+									{{ file.current.name }}
+								</button>
+								<span class="pq-plan__file-meta">
+									{{ versionLine(file.current, true, words) }} ·
+									{{ addedLine(file.current) }}
+								</span>
 								<button
 									v-if="plan.canEdit"
 									type="button"
 									class="utrecht-button utrecht-button--subtle"
-									:aria-label="`${words.editAction}: ${action.title}`"
-									data-testid="plan-action-edit"
-									@click="openAction(action)">
-									<span aria-hidden="true">✎</span>
+									data-testid="plan-file-new-version"
+									@click="chooseFile(file.current.id)">
+									{{ words.newVersion }}
 								</button>
-							</td>
-						</tr>
-					</tbody>
-				</table>
-				<ActionEditModal
-					v-if="actionOpen !== null"
-					:api="api"
-					:action="actionOpen.action"
-					:assignees="assignees"
-					:planId="planId"
-					:planTitle="plan.title"
-					:viewer="viewer"
-					:locale="locale"
-					@saved="actionClosed"
-					@deleted="actionClosed"
-					@cancel="actionOpen = null" />
-			</section>
+								<details v-if="file.earlier.length > 0">
+									<summary data-testid="plan-file-earlier">
+										{{
+											fill(words.earlier, {
+												count: file.earlier.length,
+											})
+										}}
+									</summary>
+									<ul class="utrecht-unordered-list">
+										<li
+											v-for="older in file.earlier"
+											:key="older.id">
+											<button
+												type="button"
+												class="utrecht-link utrecht-link--button pq-plan__file-name"
+												@click="openFile(older)">
+												{{ older.name }}
+											</button>
+											{{ versionLine(older, false, words) }} ·
+											{{ addedLine(older) }}
+										</li>
+									</ul>
+								</details>
+							</li>
+						</ul>
+						<template v-if="plan.canEdit">
+							<button
+								type="button"
+								class="utrecht-button utrecht-button--secondary-action"
+								data-testid="plan-file-add"
+								@click="chooseFile('')">
+								{{ words.addFile }}
+							</button>
+							<p class="utrecht-paragraph">
+								{{ words.versionNote }}
+							</p>
+						</template>
+					</section>
+				</div>
+				<aside class="pq-plan__side">
+					<section aria-labelledby="pq-plan-people" class="pq-plan__panel">
+						<h2 id="pq-plan-people" class="utrecht-heading-3">
+							{{ words.participants }}
+						</h2>
+						<ul class="utrecht-unordered-list">
+							<li
+								v-for="person in plan.participants"
+								:key="person.ref"
+								data-testid="plan-person">
+								{{ personName(person) }}
+								<button
+									v-if="
+										plan.isOwner
+										&& plan.canEdit
+										&& !person.isOwner
+									"
+									type="button"
+									class="utrecht-button utrecht-button--subtle"
+									data-testid="plan-person-remove"
+									@click="removePerson(person)">
+									{{ words.remove }}: {{ person.displayName }}
+								</button>
+							</li>
+						</ul>
+						<div
+							v-if="plan.isOwner && plan.canEdit && addable.length > 0"
+							class="pq-plan__add">
+							<label
+								for="pq-plan-add-person"
+								class="utrecht-form-label"
+								>{{ words.addParticipant }}</label
+							>
+							<select
+								id="pq-plan-add-person"
+								v-model="newPerson"
+								data-testid="plan-add-person">
+								<option value="">-</option>
+								<option
+									v-for="contact in addable"
+									:key="contact.id"
+									:value="contact.id">
+									{{ contact.displayName }}
+								</option>
+							</select>
+							<button
+								type="button"
+								class="utrecht-button utrecht-button--secondary-action"
+								data-testid="plan-add-person-submit"
+								@click="addPerson">
+								{{ words.addParticipant }}
+							</button>
+						</div>
+					</section>
 
-			<section aria-labelledby="pq-plan-notes">
-				<h2 id="pq-plan-notes" class="utrecht-heading-3">
-					{{ words.notes }}
-				</h2>
-				<template v-if="editing === 'note'">
-					<textarea
-						v-model="draft"
-						class="utrecht-textarea"
-						:aria-label="words.notes"
-						data-testid="plan-note-input" />
-					<button
-						type="button"
-						class="utrecht-button utrecht-button--primary-action"
-						data-testid="plan-note-save"
-						@click="saveField('note')">
-						{{ words.save }}
-					</button>
-					<button
-						type="button"
-						class="utrecht-button utrecht-button--secondary-action"
-						@click="editing = ''">
-						{{ words.cancel }}
-					</button>
-				</template>
-				<template v-else>
-					<p class="utrecht-paragraph" data-testid="plan-note">
-						{{ plan.note.text }}
-					</p>
-					<p v-if="plan.note.editedBy" class="utrecht-paragraph">
-						{{ plan.note.editedBy }},
-						{{ plan.note.editedAt.slice(0, 10) }}
-					</p>
-					<button
-						v-if="plan.canEdit"
-						type="button"
-						class="utrecht-button utrecht-button--subtle"
-						data-testid="plan-note-edit"
-						@click="edit('note', plan.note.text)">
-						{{ words.editNote }}
-					</button>
-				</template>
-			</section>
+					<section aria-labelledby="pq-plan-end" class="pq-plan__panel">
+						<h2 id="pq-plan-end" class="utrecht-heading-3">
+							{{ words.endDate }}
+						</h2>
+						<p class="utrecht-paragraph" data-testid="plan-end">
+							<strong class="pq-plan__end-date">{{ endText }}</strong>
+							<span v-if="daysText" class="pq-plan__ending">{{
+								daysText
+							}}</span>
+						</p>
+						<div
+							v-if="plan.isOwner && plan.canEdit"
+							class="pq-plan__add">
+							<input
+								v-model="endDraft"
+								class="utrecht-textbox"
+								type="date"
+								:aria-label="words.endDate"
+								data-testid="plan-end-input" />
+							<button
+								type="button"
+								class="utrecht-button utrecht-button--secondary-action"
+								data-testid="plan-end-save"
+								@click="saveEnd">
+								{{ words.save }}
+							</button>
+						</div>
+					</section>
 
-			<section aria-labelledby="pq-plan-files" data-testid="plan-files">
-				<h2 id="pq-plan-files" class="utrecht-heading-3">
-					{{ words.files }}
-				</h2>
-				<input
-					ref="fileInput"
-					type="file"
-					class="pq-plan__file-input"
-					tabindex="-1"
-					aria-hidden="true"
-					data-testid="plan-file-input"
-					@change="upload" />
-				<p
-					v-if="!plan.files || plan.files.length === 0"
-					class="utrecht-paragraph"
-					data-testid="plan-no-files">
-					{{ words.noFiles }}
-				</p>
-				<ul v-else class="pq-plan__files">
-					<li
-						v-for="file in plan.files"
-						:key="file.series"
-						class="pq-plan__file"
-						data-testid="plan-file">
+					<section
+						v-if="plan.isOwner && plan.canEdit"
+						class="pq-plan__owner pq-plan__panel">
 						<button
 							type="button"
-							class="utrecht-link utrecht-link--button pq-plan__file-name"
-							data-testid="plan-file-open"
-							@click="openFile(file.current)">
-							{{ file.current.name }}
+							class="utrecht-button utrecht-button--secondary-action"
+							data-testid="plan-done"
+							@click="finish">
+							{{ words.markDone }}
 						</button>
-						<span class="pq-plan__file-meta">
-							{{ versionLine(file.current, true, words) }} ·
-							{{ addedLine(file.current) }}
-						</span>
 						<button
-							v-if="plan.canEdit"
+							v-if="!confirming"
 							type="button"
 							class="utrecht-button utrecht-button--subtle"
-							data-testid="plan-file-new-version"
-							@click="chooseFile(file.current.id)">
-							{{ words.newVersion }}
+							data-testid="plan-delete"
+							@click="confirming = true">
+							{{ words.deletePlan }}
 						</button>
-						<details v-if="file.earlier.length > 0">
-							<summary data-testid="plan-file-earlier">
-								{{
-									fill(words.earlier, {
-										count: file.earlier.length,
-									})
-								}}
-							</summary>
-							<ul class="utrecht-unordered-list">
-								<li v-for="older in file.earlier" :key="older.id">
-									<button
-										type="button"
-										class="utrecht-link utrecht-link--button pq-plan__file-name"
-										@click="openFile(older)">
-										{{ older.name }}
-									</button>
-									{{ versionLine(older, false, words) }} ·
-									{{ addedLine(older) }}
-								</li>
-							</ul>
-						</details>
-					</li>
-				</ul>
-				<template v-if="plan.canEdit">
-					<button
-						type="button"
-						class="utrecht-button utrecht-button--secondary-action"
-						data-testid="plan-file-add"
-						@click="chooseFile('')">
-						{{ words.addFile }}
-					</button>
-					<p class="utrecht-paragraph">
-						{{ words.versionNote }}
-					</p>
-				</template>
-			</section>
-
-			</div>
-			<aside class="pq-plan__side">
-			<section aria-labelledby="pq-plan-people" class="pq-plan__panel">
-				<h2 id="pq-plan-people" class="utrecht-heading-3">
-					{{ words.participants }}
-				</h2>
-				<ul class="utrecht-unordered-list">
-					<li
-						v-for="person in plan.participants"
-						:key="person.ref"
-						data-testid="plan-person">
-						{{ personName(person) }}
-						<button
-							v-if="plan.isOwner && plan.canEdit && !person.isOwner"
-							type="button"
-							class="utrecht-button utrecht-button--subtle"
-							data-testid="plan-person-remove"
-							@click="removePerson(person)">
-							{{ words.remove }}: {{ person.displayName }}
-						</button>
-					</li>
-				</ul>
-				<div
-					v-if="plan.isOwner && plan.canEdit && addable.length > 0"
-					class="pq-plan__add">
-					<label for="pq-plan-add-person" class="utrecht-form-label">{{
-						words.addParticipant
-					}}</label>
-					<select
-						id="pq-plan-add-person"
-						v-model="newPerson"
-						data-testid="plan-add-person">
-						<option value="">-</option>
-						<option
-							v-for="contact in addable"
-							:key="contact.id"
-							:value="contact.id">
-							{{ contact.displayName }}
-						</option>
-					</select>
-					<button
-						type="button"
-						class="utrecht-button utrecht-button--secondary-action"
-						data-testid="plan-add-person-submit"
-						@click="addPerson">
-						{{ words.addParticipant }}
-					</button>
-				</div>
-			</section>
-
-			<section aria-labelledby="pq-plan-end" class="pq-plan__panel">
-				<h2 id="pq-plan-end" class="utrecht-heading-3">
-					{{ words.endDate }}
-				</h2>
-				<p class="utrecht-paragraph" data-testid="plan-end">
-					<strong class="pq-plan__end-date">{{ endText }}</strong>
-					<span v-if="daysText" class="pq-plan__ending">{{ daysText }}</span>
-				</p>
-				<div v-if="plan.isOwner && plan.canEdit" class="pq-plan__add">
-					<input
-						v-model="endDraft"
-						class="utrecht-textbox"
-						type="date"
-						:aria-label="words.endDate"
-						data-testid="plan-end-input" />
-					<button
-						type="button"
-						class="utrecht-button utrecht-button--secondary-action"
-						data-testid="plan-end-save"
-						@click="saveEnd">
-						{{ words.save }}
-					</button>
-				</div>
-			</section>
-
-			<section v-if="plan.isOwner && plan.canEdit" class="pq-plan__owner pq-plan__panel">
-				<button
-					type="button"
-					class="utrecht-button utrecht-button--secondary-action"
-					data-testid="plan-done"
-					@click="finish">
-					{{ words.markDone }}
-				</button>
-				<button
-					v-if="!confirming"
-					type="button"
-					class="utrecht-button utrecht-button--subtle"
-					data-testid="plan-delete"
-					@click="confirming = true">
-					{{ words.deletePlan }}
-				</button>
-				<template v-else>
-					<span>{{ words.sure }}</span>
-					<button
-						type="button"
-						class="utrecht-button utrecht-button--primary-action"
-						data-testid="plan-delete-confirm"
-						@click="destroy">
-						{{ words.deletePlan }}
-					</button>
-					<button
-						type="button"
-						class="utrecht-button utrecht-button--secondary-action"
-						@click="confirming = false">
-						{{ words.cancel }}
-					</button>
-				</template>
-			</section>
-			</aside>
+						<template v-else>
+							<span>{{ words.sure }}</span>
+							<button
+								type="button"
+								class="utrecht-button utrecht-button--primary-action"
+								data-testid="plan-delete-confirm"
+								@click="destroy">
+								{{ words.deletePlan }}
+							</button>
+							<button
+								type="button"
+								class="utrecht-button utrecht-button--secondary-action"
+								@click="confirming = false">
+								{{ words.cancel }}
+							</button>
+						</template>
+					</section>
+				</aside>
 			</div>
 		</template>
 	</article>
@@ -576,7 +593,14 @@ export default {
 		 * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t10
 		 */
 		endText() {
-			return longDate(this.plan.endDate, readerLocale(this.locale || this.pageLocale)) || this.plan.endDate || ''
+			return (
+				longDate(
+					this.plan.endDate,
+					readerLocale(this.locale || this.pageLocale),
+				)
+				|| this.plan.endDate
+				|| ''
+			)
 		},
 
 		/**
@@ -990,12 +1014,19 @@ export default {
 	display: inline-block;
 	padding: 0.125rem 0.5rem;
 	border-radius: 999px;
-	background: var(--nldesign-color-primary-light, var(--utrecht-color-grey-95, transparent));
-	font-size: 0.875em;	white-space: nowrap;
+	background: var(
+		--nldesign-color-primary-light,
+		var(--utrecht-color-grey-95, transparent)
+	);
+	font-size: 0.875em;
+	white-space: nowrap;
 }
 
 .pq-plan__status[data-status='done'] {
-	background: var(--utrecht-feedback-success-background-color, var(--nldesign-color-success-light, transparent));
+	background: var(
+		--utrecht-feedback-success-background-color,
+		var(--nldesign-color-success-light, transparent)
+	);
 }
 
 /*
@@ -1023,7 +1054,14 @@ export default {
 
 .pq-plan__panel {
 	padding: var(--utrecht-space-block-md, 1rem);
-	border: 1px solid var(--nldesign-color-border-light, var(--utrecht-color-grey-80, color-mix(in srgb, currentcolor 18%, transparent)));
+	border: 1px solid
+		var(
+			--nldesign-color-border-light,
+			var(
+				--utrecht-color-grey-80,
+				color-mix(in srgb, currentcolor 18%, transparent)
+			)
+		);
 	border-radius: var(--utrecht-border-radius-md, 0.375rem);
 }
 
@@ -1042,7 +1080,10 @@ export default {
 	margin-block-start: 0.25rem;
 	padding: 0.125rem 0.5rem;
 	border-radius: 999px;
-	background: var(--utrecht-feedback-danger-background-color, var(--nldesign-color-error-light, transparent));
+	background: var(
+		--utrecht-feedback-danger-background-color,
+		var(--nldesign-color-error-light, transparent)
+	);
 	color: var(--utrecht-feedback-danger-color, currentcolor);
 	font-size: 0.875em;
 }

@@ -31,7 +31,7 @@ const STAFF_HEADERS = {
 	requesttoken: 'x',
 }
 
-type Account = { token: string, subjectRef: string }
+type Account = { token: string; subjectRef: string }
 
 /**
  * A provisioned resident signed in through dev-login.
@@ -65,7 +65,10 @@ async function signedInResident(
 	const login = await request.post(`${API_BASE}/session/dev-login`, {
 		data: { subjectRef, audience: 'citizen', organisation: 'dev-org' },
 	})
-	expect(login.ok(), 'dev-login must be enabled (see tests/e2e/ci-seed.sh)').toBeTruthy()
+	expect(
+		login.ok(),
+		'dev-login must be enabled (see tests/e2e/ci-seed.sh)',
+	).toBeTruthy()
 	const { token } = await login.json()
 	return { token, subjectRef }
 }
@@ -113,22 +116,36 @@ async function invite(
  * @param email The invitee's address.
  * @return The secret from the `#mandate-invitation=` link.
  */
-async function mailedSecret(request: APIRequestContext, email: string): Promise<string> {
+async function mailedSecret(
+	request: APIRequestContext,
+	email: string,
+): Promise<string> {
 	let secret = ''
-	await expect.poll(async () => {
-		const search = await request.get(`${MAILPIT}/api/v1/search`, { params: { query: `to:"${email}"` } })
-		if (!search.ok()) {
-			return ''
-		}
-		const [newest] = (await search.json()).messages || []
-		if (!newest) {
-			return ''
-		}
-		const message = await (await request.get(`${MAILPIT}/api/v1/message/${newest.ID}`)).json()
-		const match = /#mandate-invitation=([^\s"'&<>]+)/.exec(`${message.HTML || ''} ${message.Text || ''}`)
-		secret = match ? decodeURIComponent(match[1]) : ''
-		return secret
-	}, { message: `a mandate invitation mailed to ${email}`, timeout: 30_000 }).not.toBe('')
+	await expect
+		.poll(
+			async () => {
+				const search = await request.get(`${MAILPIT}/api/v1/search`, {
+					params: { query: `to:"${email}"` },
+				})
+				if (!search.ok()) {
+					return ''
+				}
+				const [newest] = (await search.json()).messages || []
+				if (!newest) {
+					return ''
+				}
+				const message = await (
+					await request.get(`${MAILPIT}/api/v1/message/${newest.ID}`)
+				).json()
+				const match = /#mandate-invitation=([^\s"'&<>]+)/.exec(
+					`${message.HTML || ''} ${message.Text || ''}`,
+				)
+				secret = match ? decodeURIComponent(match[1]) : ''
+				return secret
+			},
+			{ message: `a mandate invitation mailed to ${email}`, timeout: 30_000 },
+		)
+		.not.toBe('')
 	return secret
 }
 
@@ -139,8 +156,13 @@ async function mailedSecret(request: APIRequestContext, email: string): Promise<
  * @param party The represented party's account.
  * @return The rows.
  */
-async function given(request: APIRequestContext, party: Account): Promise<Array<Record<string, unknown>>> {
-	const res = await request.get(`${API_BASE}/mandates/given`, { headers: as(party) })
+async function given(
+	request: APIRequestContext,
+	party: Account,
+): Promise<Array<Record<string, unknown>>> {
+	const res = await request.get(`${API_BASE}/mandates/given`, {
+		headers: as(party),
+	})
 	expect(res.ok()).toBeTruthy()
 	return (await res.json()).items
 }
@@ -152,38 +174,72 @@ async function given(request: APIRequestContext, party: Account): Promise<Array<
  * @param holder The holder's account.
  * @return The rows.
  */
-async function held(request: APIRequestContext, holder: Account): Promise<Array<Record<string, unknown>>> {
-	const res = await request.get(`${API_BASE}/mandates/held`, { headers: as(holder) })
+async function held(
+	request: APIRequestContext,
+	holder: Account,
+): Promise<Array<Record<string, unknown>>> {
+	const res = await request.get(`${API_BASE}/mandates/held`, {
+		headers: as(holder),
+	})
 	expect(res.ok()).toBeTruthy()
 	return (await res.json()).items
 }
 
 test.describe('site-mandates-the-represented-manage', () => {
 	// @e2e portal-mandates::an-end-date-in-the-past-is-refused
-	test('an end date in the past is refused and no invitation is sent', async ({ request }) => {
+	test('an end date in the past is refused and no invitation is sent', async ({
+		request,
+	}) => {
 		const stamp = Date.now()
-		const bakker = await signedInResident(request, `e2e-bakker-past-${stamp}`, 'H. Bakker', `bakker-past-${stamp}@example.nl`)
+		const bakker = await signedInResident(
+			request,
+			`e2e-bakker-past-${stamp}`,
+			'H. Bakker',
+			`bakker-past-${stamp}@example.nl`,
+		)
 
 		const res = await request.post(`${API_BASE}/mandates/invitations`, {
 			headers: as(bakker),
-			data: { email: `linda-past-${stamp}@example.nl`, caseTypes: [], label: '', expiresAt: '2026-01-01' },
+			data: {
+				email: `linda-past-${stamp}@example.nl`,
+				caseTypes: [],
+				label: '',
+				expiresAt: '2026-01-01',
+			},
 		})
 		expect(res.status()).toBe(400)
 		expect(await given(request, bakker)).toEqual([])
 	})
 
 	// @e2e portal-mandates::another-companys-mandate-is-not-found
-	test("another party's mandate or invitation is not found", async ({ request }) => {
+	test("another party's mandate or invitation is not found", async ({
+		request,
+	}) => {
 		const stamp = Date.now()
-		const bakker = await signedInResident(request, `e2e-bakker-idor-${stamp}`, 'H. Bakker', `bakker-idor-${stamp}@example.nl`)
-		const stranger = await signedInResident(request, `e2e-stranger-${stamp}`, 'Iemand Anders', `stranger-${stamp}@example.nl`)
+		const bakker = await signedInResident(
+			request,
+			`e2e-bakker-idor-${stamp}`,
+			'H. Bakker',
+			`bakker-idor-${stamp}@example.nl`,
+		)
+		const stranger = await signedInResident(
+			request,
+			`e2e-stranger-${stamp}`,
+			'Iemand Anders',
+			`stranger-${stamp}@example.nl`,
+		)
 		await invite(request, bakker, `linda-idor-${stamp}@example.nl`, '')
 		const [invitation] = await given(request, bakker)
 		expect(invitation.kind).toBe('invitation')
 
-		const revoke = await request.delete(`${API_BASE}/mandates/invitations/${invitation.id}`, { headers: as(stranger) })
+		const revoke = await request.delete(
+			`${API_BASE}/mandates/invitations/${invitation.id}`,
+			{ headers: as(stranger) },
+		)
 		expect(revoke.status()).toBe(404)
-		expect((await given(request, bakker)).map((row) => row.state)).toEqual(['pending'])
+		expect((await given(request, bakker)).map((row) => row.state)).toEqual([
+			'pending',
+		])
 	})
 
 	// @e2e portal-mandates::the-invitation-form
@@ -192,25 +248,48 @@ test.describe('site-mandates-the-represented-manage', () => {
 	// @e2e portal-mandates::pending-to-active
 	// @e2e portal-mandates::active-to-revoked
 	test('invite, accept as a second account, revoke', async ({ request }) => {
-		test.skip(MAILPIT === '', 'set E2E_MAILPIT_URL to the mail catcher the instance sends to: the secret is only mailed')
+		test.skip(
+			MAILPIT === '',
+			'set E2E_MAILPIT_URL to the mail catcher the instance sends to: the secret is only mailed',
+		)
 		const stamp = Date.now()
 		const lindaEmail = `linda-${stamp}@example.nl`
-		const bakker = await signedInResident(request, `e2e-bakker-${stamp}`, 'H. Bakker', `bakker-${stamp}@example.nl`)
-		const linda = await signedInResident(request, `e2e-linda-${stamp}`, 'Linda Bakker', lindaEmail)
+		const bakker = await signedInResident(
+			request,
+			`e2e-bakker-${stamp}`,
+			'H. Bakker',
+			`bakker-${stamp}@example.nl`,
+		)
+		const linda = await signedInResident(
+			request,
+			`e2e-linda-${stamp}`,
+			'Linda Bakker',
+			lindaEmail,
+		)
 
 		await invite(request, bakker, lindaEmail, '', '2027-06-30')
 		const pending = await given(request, bakker)
 		expect(pending).toHaveLength(1)
-		expect(pending[0]).toMatchObject({ kind: 'invitation', state: 'pending', email: lindaEmail })
+		expect(pending[0]).toMatchObject({
+			kind: 'invitation',
+			state: 'pending',
+			email: lindaEmail,
+		})
 
 		const secret = await mailedSecret(request, lindaEmail)
 
 		// The inviter opens their own link: nothing is written.
-		const own = await request.post(`${API_BASE}/mandates/invitations/accept`, { headers: as(bakker), data: { token: secret } })
+		const own = await request.post(`${API_BASE}/mandates/invitations/accept`, {
+			headers: as(bakker),
+			data: { token: secret },
+		})
 		expect(own.status()).toBe(409)
 		expect((await own.json()).error).toBe('own_invitation')
 
-		const accepted = await request.post(`${API_BASE}/mandates/invitations/accept`, { headers: as(linda), data: { token: secret } })
+		const accepted = await request.post(
+			`${API_BASE}/mandates/invitations/accept`,
+			{ headers: as(linda), data: { token: secret } },
+		)
 		expect(accepted.status()).toBe(200)
 		expect((await accepted.json()).holder).toBe(`subject:${linda.subjectRef}`)
 
@@ -220,10 +299,16 @@ test.describe('site-mandates-the-represented-manage', () => {
 		expect(await held(request, linda)).toHaveLength(1)
 
 		// A spent invitation cannot be accepted again.
-		const again = await request.post(`${API_BASE}/mandates/invitations/accept`, { headers: as(linda), data: { token: secret } })
+		const again = await request.post(`${API_BASE}/mandates/invitations/accept`, {
+			headers: as(linda),
+			data: { token: secret },
+		})
 		expect(again.status()).toBe(404)
 
-		const revoked = await request.post(`${API_BASE}/mandates/${active[0].id}/revoke`, { headers: as(bakker) })
+		const revoked = await request.post(
+			`${API_BASE}/mandates/${active[0].id}/revoke`,
+			{ headers: as(bakker) },
+		)
 		expect(revoked.status()).toBe(204)
 		expect(await given(request, bakker)).toEqual([])
 		expect(await held(request, linda)).toEqual([])
@@ -231,19 +316,37 @@ test.describe('site-mandates-the-represented-manage', () => {
 
 	// @e2e portal-mandates::linda-stops-acting-for-her-father
 	test('the holder stops their own mandate', async ({ request }) => {
-		test.skip(MAILPIT === '', 'set E2E_MAILPIT_URL to the mail catcher the instance sends to: the secret is only mailed')
+		test.skip(
+			MAILPIT === '',
+			'set E2E_MAILPIT_URL to the mail catcher the instance sends to: the secret is only mailed',
+		)
 		const stamp = Date.now()
 		const lindaEmail = `linda-stop-${stamp}@example.nl`
-		const bakker = await signedInResident(request, `e2e-bakker-stop-${stamp}`, 'H. Bakker', `bakker-stop-${stamp}@example.nl`)
-		const linda = await signedInResident(request, `e2e-linda-stop-${stamp}`, 'Linda Bakker', lindaEmail)
+		const bakker = await signedInResident(
+			request,
+			`e2e-bakker-stop-${stamp}`,
+			'H. Bakker',
+			`bakker-stop-${stamp}@example.nl`,
+		)
+		const linda = await signedInResident(
+			request,
+			`e2e-linda-stop-${stamp}`,
+			'Linda Bakker',
+			lindaEmail,
+		)
 
 		await invite(request, bakker, lindaEmail, '')
 		const secret = await mailedSecret(request, lindaEmail)
-		const accepted = await request.post(`${API_BASE}/mandates/invitations/accept`, { headers: as(linda), data: { token: secret } })
+		const accepted = await request.post(
+			`${API_BASE}/mandates/invitations/accept`,
+			{ headers: as(linda), data: { token: secret } },
+		)
 		expect(accepted.status()).toBe(200)
 		const { id } = await accepted.json()
 
-		const stopped = await request.post(`${API_BASE}/mandates/held/${id}/stop`, { headers: as(linda) })
+		const stopped = await request.post(`${API_BASE}/mandates/held/${id}/stop`, {
+			headers: as(linda),
+		})
 		expect(stopped.status()).toBe(204)
 		expect(await held(request, linda)).toEqual([])
 		expect(await given(request, bakker)).toEqual([])

@@ -271,7 +271,8 @@ export default {
 			const text = this.t(wayInRefusalText(error || 'link_not_valid'))
 			if (error === 'address_needed' || error === 'address_wrong') {
 				this.emailLink = { ...this.emailLink, sameBrowser: false }
-				this.result = error === 'address_wrong' ? { role: 'alert', text } : null
+				this.result =
+					error === 'address_wrong' ? { role: 'alert', text } : null
 				return
 			}
 			this.emailLink = null

@@ -224,11 +224,16 @@ test.describe('Integrations over the connection registry', () => {
 		// opens its link-a-source dialog and drops the flag from the address,
 		// so the navigation request is what proves where the button sends.
 		await Promise.all([
-			page.waitForRequest(/\/apps\/integriq\/connections\?app=portaliq&link=1$/, {
-				timeout: 30_000,
-			}),
+			page.waitForRequest(
+				/\/apps\/integriq\/connections\?app=portaliq&link=1$/,
+				{
+					timeout: 30_000,
+				},
+			),
 			page.getByTestId('cn-index-header-button-add-integration').click(),
 		])
-		await page.waitForURL(/\/apps\/integriq\/connections\?app=portaliq/, { timeout: 30_000 })
+		await page.waitForURL(/\/apps\/integriq\/connections\?app=portaliq/, {
+			timeout: 30_000,
+		})
 	})
 })

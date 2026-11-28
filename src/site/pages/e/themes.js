@@ -108,7 +108,9 @@ function metaParts(row, collection) {
 	return (collection?.metaFields || [])
 		.map((field) => {
 			const value = String(row?.[field] ?? '').trim()
-			return value === '' ? '' : `${metaLabel(collection, field)} ${value}`.trim()
+			return value === ''
+				? ''
+				: `${metaLabel(collection, field)} ${value}`.trim()
 		})
 		.filter(Boolean)
 }
@@ -146,7 +148,9 @@ export function productView(row, reading) {
 function productIdentity(row, collection) {
 	return {
 		id: String(row?.id ?? row?.uuid ?? ''),
-		title: String(row?.[collection?.titleField] ?? row?.title ?? row?.name ?? ''),
+		title: String(
+			row?.[collection?.titleField] ?? row?.title ?? row?.name ?? '',
+		),
 	}
 }
 

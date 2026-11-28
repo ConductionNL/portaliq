@@ -28,7 +28,14 @@
 import type { APIRequestContext } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
-import { devLogin, PORTAL_API, seedSiteSession, SITE_PORTAL, siteAddress, someOf } from './portal-nav.ts'
+import {
+	devLogin,
+	PORTAL_API,
+	seedSiteSession,
+	SITE_PORTAL,
+	siteAddress,
+	someOf,
+} from './portal-nav.ts'
 
 const OR_OBJECTS_BASE = '/apps/openregister/api/objects'
 const ADMIN = Buffer.from(process.env.PORTALIQ_E2E_ADMIN || 'admin:admin').toString(
@@ -75,7 +82,10 @@ async function seed(
 		headers: ADMIN_HEADERS,
 		data,
 	})
-	expect(res.ok(), `OpenRegister objects#create must be reachable for ${schema}: ${await res.text()}`).toBeTruthy()
+	expect(
+		res.ok(),
+		`OpenRegister objects#create must be reachable for ${schema}: ${await res.text()}`,
+	).toBeTruthy()
 	const body = await res.json()
 	const id = (body.id ?? body['@self']?.id) as string
 	expect(id).toBeTruthy()
@@ -100,12 +110,17 @@ async function seedRegistrationForm(
 		headers: ADMIN_HEADERS,
 		data: form,
 	})
-	expect(saved.ok(), `buildiq must store the form: ${await saved.text()}`).toBeTruthy()
+	expect(
+		saved.ok(),
+		`buildiq must store the form: ${await saved.text()}`,
+	).toBeTruthy()
 	const found = await request.get(`${OR_OBJECTS_BASE}/buildiq/registrationForm`, {
 		headers: ADMIN_HEADERS,
 		params: { name: String(form.name), _limit: '1' },
 	})
-	const rows = ((await found.json()).results ?? []) as Array<Record<string, unknown>>
+	const rows = ((await found.json()).results ?? []) as Array<
+		Record<string, unknown>
+	>
 	const id = String(rows[0]?.id ?? '')
 	expect(id, `the stored form ${String(form.name)} is listed`).not.toBe('')
 	created.push(`buildiq/registrationForm/${id}`)
@@ -119,7 +134,7 @@ async function seedRegistrationForm(
  * counts the objects in this destination.
  */
 const DESTINATION = `e2e-voortuin-${Date.now()}`
-const destinationIds: { schema?: number, register?: number } = {}
+const destinationIds: { schema?: number; register?: number } = {}
 
 /**
  * Create the destination register and schema, once for the run.
@@ -144,13 +159,23 @@ async function seedDestination(request: APIRequestContext): Promise<void> {
 			authorization: { create: ['public'], read: ['admin'] },
 		},
 	})
-	expect(schema.ok(), `the destination schema must be created: ${await schema.text()}`).toBeTruthy()
+	expect(
+		schema.ok(),
+		`the destination schema must be created: ${await schema.text()}`,
+	).toBeTruthy()
 	destinationIds.schema = (await schema.json()).id
 	const register = await request.post('/apps/openregister/api/registers', {
 		headers: ADMIN_HEADERS,
-		data: { title: `E2E ${DESTINATION}`, slug: DESTINATION, schemas: [destinationIds.schema] },
+		data: {
+			title: `E2E ${DESTINATION}`,
+			slug: DESTINATION,
+			schemas: [destinationIds.schema],
+		},
 	})
-	expect(register.ok(), `the destination register must be created: ${await register.text()}`).toBeTruthy()
+	expect(
+		register.ok(),
+		`the destination register must be created: ${await register.text()}`,
+	).toBeTruthy()
 	destinationIds.register = (await register.json()).id
 }
 
@@ -200,13 +225,25 @@ async function seedFullForm(
 		},
 	})
 	// One destination object, so the limit of one is reached.
-	const filled = await request.post(`${OR_OBJECTS_BASE}/${DESTINATION}/${DESTINATION}`, {
-		headers: ADMIN_HEADERS,
-		data: { caseType, omschrijving: `Voortuinsubsidie ${stamp}`, subjectRef: `e2e-voortuin-${stamp}` },
-	})
-	expect(filled.ok(), `the destination must take one object: ${await filled.text()}`).toBeTruthy()
+	const filled = await request.post(
+		`${OR_OBJECTS_BASE}/${DESTINATION}/${DESTINATION}`,
+		{
+			headers: ADMIN_HEADERS,
+			data: {
+				caseType,
+				omschrijving: `Voortuinsubsidie ${stamp}`,
+				subjectRef: `e2e-voortuin-${stamp}`,
+			},
+		},
+	)
+	expect(
+		filled.ok(),
+		`the destination must take one object: ${await filled.text()}`,
+	).toBeTruthy()
 	const filledBody = await filled.json()
-	created.push(`${DESTINATION}/${DESTINATION}/${String(filledBody.id ?? filledBody['@self']?.id)}`)
+	created.push(
+		`${DESTINATION}/${DESTINATION}/${String(filledBody.id ?? filledBody['@self']?.id)}`,
+	)
 	await seed(request, 'page', {
 		title: `Voortuinsubsidie ${stamp}`,
 		route: pageRoute,
@@ -242,10 +279,16 @@ test.describe('form-governance: a form at its limit', () => {
 			})
 		}
 		if (destinationIds.register) {
-			await request.delete(`/apps/openregister/api/registers/${destinationIds.register}`, { headers: ADMIN_HEADERS })
+			await request.delete(
+				`/apps/openregister/api/registers/${destinationIds.register}`,
+				{ headers: ADMIN_HEADERS },
+			)
 		}
 		if (destinationIds.schema) {
-			await request.delete(`/apps/openregister/api/schemas/${destinationIds.schema}`, { headers: ADMIN_HEADERS })
+			await request.delete(
+				`/apps/openregister/api/schemas/${destinationIds.schema}`,
+				{ headers: ADMIN_HEADERS },
+			)
 		}
 	})
 
@@ -284,9 +327,15 @@ test.describe('form-governance: a form at its limit', () => {
 		)
 		// The reopening date, with its weekday worked out from the date.
 		await expect(unavailable).toContainText(
-			someOf('dinsdag 5 januari 2027', 'Tuesday 5 January 2027', 'Tuesday, 5 January 2027'),
+			someOf(
+				'dinsdag 5 januari 2027',
+				'Tuesday 5 January 2027',
+				'Tuesday, 5 January 2027',
+			),
 		)
-		await expect(page.getByTestId('widget-aanvraag').locator('form')).toHaveCount(0)
+		await expect(
+			page.getByTestId('widget-aanvraag').locator('form'),
+		).toHaveCount(0)
 	})
 
 	// @e2e portal-form-governance::the-150-places-are-taken
@@ -296,7 +345,11 @@ test.describe('form-governance: a form at its limit', () => {
 
 		const res = await request.post(`${PORTAL_API}/intake/submit`, {
 			headers: { Authorization: `Bearer ${token}` },
-			data: { route, portal: SITE_PORTAL, answers: { omschrijving: 'Een voortuin vol planten' } },
+			data: {
+				route,
+				portal: SITE_PORTAL,
+				answers: { omschrijving: 'Een voortuin vol planten' },
+			},
 		})
 		expect(res.status()).toBe(409)
 		const body = await res.json()

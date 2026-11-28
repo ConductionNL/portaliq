@@ -335,7 +335,8 @@ function downloadBase(slug, endpoint) {
  */
 export function downloadAllLink({ id, count, catalogSlug, endpoint }) {
 	const total = Number(count)
-	const base = isDocumentCount(total) === true ? downloadBase(catalogSlug, endpoint) : ''
+	const base =
+		isDocumentCount(total) === true ? downloadBase(catalogSlug, endpoint) : ''
 	if (isId(id) === false || base === '') {
 		return null
 	}
@@ -356,7 +357,9 @@ function periodWords(period) {
 		return null
 	}
 	const state = String(period.state || '')
-	return Object.hasOwn(PERIOD_LINES, state) ? { state, ...PERIOD_LINES[state] } : null
+	return Object.hasOwn(PERIOD_LINES, state)
+		? { state, ...PERIOD_LINES[state] }
+		: null
 }
 
 /**
@@ -575,7 +578,11 @@ function detailItem(value) {
  * @spec openspec/changes/publication-page-all-details/specs/portal-federated-search/spec.md#requirement-the-publication-page-must-end-with-an-all-details-table-of-every-stored-property
  */
 export function allDetailRows(publication) {
-	if (!publication || typeof publication !== 'object' || Array.isArray(publication)) {
+	if (
+		!publication
+		|| typeof publication !== 'object'
+		|| Array.isArray(publication)
+	) {
 		return []
 	}
 
@@ -629,8 +636,12 @@ export function withdrawalFrom(status, body, publications) {
  */
 export function withdrawalLines(withdrawal, locale) {
 	const english = locale === 'en'
-	const date = withdrawal?.withdrawnAt ? readableDate(withdrawal.withdrawnAt, locale) : ''
-	let sentence = english ? 'This publication was withdrawn.' : 'Deze publicatie is ingetrokken.'
+	const date = withdrawal?.withdrawnAt
+		? readableDate(withdrawal.withdrawnAt, locale)
+		: ''
+	let sentence = english
+		? 'This publication was withdrawn.'
+		: 'Deze publicatie is ingetrokken.'
 	if (date !== '') {
 		sentence = english
 			? `This publication was withdrawn on ${date}`
@@ -676,7 +687,10 @@ export function withheldDocumentsOf(publication, publications, locale = 'nl') {
 
 	return rows
 		.filter((row) => row && typeof row === 'object')
-		.map((row) => ({ reference: withheldReference(row, locale), grounds: withheldGrounds(row) }))
+		.map((row) => ({
+			reference: withheldReference(row, locale),
+			grounds: withheldGrounds(row),
+		}))
 		.filter((row) => row.reference !== '')
 }
 
@@ -705,7 +719,8 @@ function withheldGrounds(row) {
 	const labels = {}
 	for (const detail of details) {
 		if (detail && typeof detail.code === 'string') {
-			labels[detail.code.trim()] = typeof detail.label === 'string' ? detail.label.trim() : ''
+			labels[detail.code.trim()] =
+				typeof detail.label === 'string' ? detail.label.trim() : ''
 		}
 	}
 

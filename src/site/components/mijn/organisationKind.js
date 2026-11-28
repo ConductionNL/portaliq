@@ -27,8 +27,14 @@ const HET = ['waterschap', 'ministerie']
  * @spec openspec/specs/portaliq-cms/spec.md#requirement-the-portal-names-its-organisation-type-from-tooi-req-pia-003
  */
 export function organisationKind(label = '', locale = 'nl') {
-	const noun = String(label || '').trim().toLowerCase()
-	if (!String(locale || 'nl').toLowerCase().startsWith('nl')) {
+	const noun = String(label || '')
+		.trim()
+		.toLowerCase()
+	if (
+		!String(locale || 'nl')
+			.toLowerCase()
+			.startsWith('nl')
+	) {
 		return 'the organisation'
 	}
 	if (noun === '') {
