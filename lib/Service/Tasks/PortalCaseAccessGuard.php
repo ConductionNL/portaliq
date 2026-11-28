@@ -139,9 +139,12 @@ class PortalCaseAccessGuard implements PortalCaseAccessGuardInterface {
 
 		try {
 			// RBAC and multitenancy ON: this read is judged against the user's
-			// own rights, unlike every other read portaliq makes.
+			// own rights, unlike every other read portaliq makes. The record is
+			// named in `ids`: OpenRegister reads `filters.id` as a property
+			// filter, which no record carries, so that read answered nothing and
+			// every reviewer was refused the proposal queue.
 			$rows = $objectService->findAll(
-				config: ['filters' => ['register' => $register, 'schema' => $schema, 'id' => $id], 'limit' => 1, 'offset' => 0],
+				config: ['filters' => ['register' => $register, 'schema' => $schema], 'ids' => [$id], 'limit' => 1, 'offset' => 0],
 				_rbac: true,
 				_multitenancy: true
 			);

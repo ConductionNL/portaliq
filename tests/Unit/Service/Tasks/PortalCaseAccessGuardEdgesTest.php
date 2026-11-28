@@ -57,7 +57,8 @@ class PortalCaseAccessGuardEdgesTest extends TestCase {
 	}//end testActingChecksTheGivenAction()
 
 	/**
-	 * The read asks OpenRegister's object service for exactly the one record.
+	 * The read asks OpenRegister's object service for exactly the one record,
+	 * named in `ids` (a `filters.id` is a property filter and matches nothing).
 	 *
 	 * @return void
 	 */
@@ -73,7 +74,7 @@ class PortalCaseAccessGuardEdgesTest extends TestCase {
 
 		$this->assertTrue($guard->mayRead(register: 'reg-3', schema: 'melding', id: 'zaak-7'));
 		$this->assertSame(
-			['filters' => ['register' => 'reg-3', 'schema' => 'melding', 'id' => 'zaak-7'], 'limit' => 1, 'offset' => 0],
+			['filters' => ['register' => 'reg-3', 'schema' => 'melding'], 'ids' => ['zaak-7'], 'limit' => 1, 'offset' => 0],
 			$service->config
 		);
 	}//end testTheReadAsksForExactlyTheOneRecord()
