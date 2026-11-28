@@ -448,11 +448,16 @@ function submittedOutcome(parsed) {
 /**
  * The state behind a reference, or null when there is none.
  *
- * @param {IntakeConnection} conn The connection (`base`, `portal`, `fetchImpl`).
+ * The resident's bearer goes along when the connection carries one: the
+ * status route answers only to a session, and reads the payment of the
+ * resident's own request (intake-pay-on-submit REQ-IPS-005).
+ *
+ * @param {IntakeConnection} conn The connection (`base`, `portal`, `token`, `fetchImpl`).
  * @param {string} reference The reference the visitor was given.
  * @return {Promise<object|null>} The status, or null.
  *
  * @spec openspec/specs/portal-intake-form/spec.md#requirement-the-case-is-created-asynchronously-and-the-citizen-gets-a-reference-at-once-req-pifo-005
+ * @spec openspec/changes/intake-pay-on-submit/tasks.md#t05
  */
 export async function lookUpStatus(conn, reference) {
 	const trimmed = String(reference || '').trim()
@@ -463,7 +468,7 @@ export async function lookUpStatus(conn, reference) {
 	const response = await fetcher(conn.fetchImpl)(
 		intakeUrl(conn.base, '/intake/status', { reference: trimmed, portal: conn.portal }),
 		{
-			headers: headersFor(''),
+			headers: headersFor(conn.token || ''),
 		},
 	)
 	if (!response.ok) {
