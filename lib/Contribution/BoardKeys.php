@@ -286,17 +286,19 @@ class BoardKeys {
 
 
 	/**
-	 * A citizenCase block's board key: `display: actions`.
+	 * A citizenCase block's board key: `display: actions` or `display: outcome`.
 	 *
 	 * @param array<string, mixed> $block The declared block.
 	 *
 	 * @return array<string, mixed>
 	 *
 	 * @spec openspec/changes/zuiddrecht-resident-pages-match-the-boards/specs/portal-contribution-contract/spec.md#requirement-a-contribution-may-declare-the-board-displays
+	 * @spec openspec/changes/case-outcome-block/specs/citizen-writes-on-their-own-case/spec.md#requirement-a-case-page-may-place-the-outcome-as-its-own-block-req-coc-003
 	 */
 	public function citizenCaseKeys(array $block): array {
-		if (($block['display'] ?? null) === 'actions') {
-			return ['display' => 'actions'];
+		$display = ($block['display'] ?? null);
+		if ($display === 'actions' || $display === 'outcome') {
+			return ['display' => $display];
 		}
 
 		return [];

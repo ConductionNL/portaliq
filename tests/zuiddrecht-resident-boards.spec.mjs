@@ -529,6 +529,11 @@ test('the case screen with display outcome: only the ended case outcome, nothing
 	const base = { collection: ZAKEN, row: WOO, api: {}, t: nl, block }
 	const html = await renderComponent(CitizenCase, { ...base, initialData: ended })
 	assert.match(html, /data-testid="case-outcome"/)
+	// The site bundle carries the heading: on a contributed page the case
+	// screen gets the collections translator, which does not read the
+	// account pages' own strings (a live pass read "Outcome" on nl).
+	assert.equal(bundle('nl').Outcome, 'Uitkomst')
+	assert.match(html, />\s*Uitkomst\s*</)
 	assert.match(html, /data-testid="case-outcome-label"><strong>Deels openbaar gemaakt<\/strong>/)
 	assert.match(html, /data-testid="case-outcome-description"[^>]*>\s*In het besluit leest u waarom\./)
 	// Nothing else of the case screen: the page's own blocks carry those.
