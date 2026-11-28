@@ -6,7 +6,7 @@
  * before the form is sent (anonymous-form-file-upload). The server checks
  * them again on the upload: these checks only spare the visitor a refusal.
  *
- * @spec openspec/changes/anonymous-form-file-upload/specs/landing-page-provisioning/spec.md
+ * @spec openspec/changes/archive/2026-11-28-anonymous-form-file-upload/specs/landing-page-provisioning/spec.md
  */
 
 /** The size a file field allows without `maxSizeMb`, as the server does. */

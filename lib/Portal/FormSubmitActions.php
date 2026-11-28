@@ -154,7 +154,7 @@ final class FormSubmitActions {
 	 *
 	 * @return array<string, array<string, mixed>>
 	 *
-	 * @spec openspec/changes/anonymous-form-file-upload/specs/landing-page-provisioning/spec.md
+	 * @spec openspec/changes/archive/2026-11-28-anonymous-form-file-upload/specs/landing-page-provisioning/spec.md
 	 */
 	private function fileFieldConfigs(array $fields, bool $inGroup): array {
 		$configs = [];
@@ -185,7 +185,7 @@ final class FormSubmitActions {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/anonymous-form-file-upload/specs/landing-page-provisioning/spec.md
+	 * @spec openspec/changes/archive/2026-11-28-anonymous-form-file-upload/specs/landing-page-provisioning/spec.md
 	 */
 	private function withAcceptList(array $field): array {
 		if (is_string($field['accept'] ?? null) === true) {

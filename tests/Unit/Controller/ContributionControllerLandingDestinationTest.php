@@ -164,7 +164,7 @@ class ContributionControllerLandingDestinationTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/anonymous-form-file-upload/specs/landing-page-provisioning/spec.md
+	 * @spec openspec/changes/archive/2026-11-28-anonymous-form-file-upload/specs/landing-page-provisioning/spec.md
 	 */
 	public function testAFormWithAFileFieldAnswersAnUploadToken(): void {
 		$action = self::ACTION;
@@ -199,7 +199,7 @@ class ContributionControllerLandingDestinationTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/anonymous-form-file-upload/specs/landing-page-provisioning/spec.md
+	 * @spec openspec/changes/archive/2026-11-28-anonymous-form-file-upload/specs/landing-page-provisioning/spec.md
 	 */
 	public function testAFormWithoutAFileFieldMintsNoToken(): void {
 		$grants = $this->createMock(originalClassName: FormUploadGrantsInterface::class);

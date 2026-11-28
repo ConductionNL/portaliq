@@ -18,7 +18,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/anonymous-form-file-upload/specs/landing-page-provisioning/spec.md
+ * @spec openspec/changes/archive/2026-11-28-anonymous-form-file-upload/specs/landing-page-provisioning/spec.md
  */
 
 declare(strict_types=1);
@@ -38,7 +38,7 @@ use OCP\Security\ISecureRandom;
  * ten when it allows several. The token itself is never stored: a cache dump
  * gives nobody a way to upload.
  *
- * @spec openspec/changes/anonymous-form-file-upload/specs/landing-page-provisioning/spec.md
+ * @spec openspec/changes/archive/2026-11-28-anonymous-form-file-upload/specs/landing-page-provisioning/spec.md
  */
 final class FormUploadGrants implements FormUploadGrantsInterface {
 	/**
@@ -80,7 +80,7 @@ final class FormUploadGrants implements FormUploadGrantsInterface {
 	 *
 	 * @return string The token, '' when there is nothing to upload or no object.
 	 *
-	 * @spec openspec/changes/anonymous-form-file-upload/specs/landing-page-provisioning/spec.md
+	 * @spec openspec/changes/archive/2026-11-28-anonymous-form-file-upload/specs/landing-page-provisioning/spec.md
 	 */
 	public function mint(array $target, array $uploads): string {
 		if ($uploads === [] || $target['register'] === '' || $target['schema'] === '' || $target['id'] === '') {
@@ -106,7 +106,7 @@ final class FormUploadGrants implements FormUploadGrantsInterface {
 	 *
 	 * @return array{target: array{register: string, schema: string, id: string}, config: array<string, mixed>}|null
 	 *
-	 * @spec openspec/changes/anonymous-form-file-upload/specs/landing-page-provisioning/spec.md
+	 * @spec openspec/changes/archive/2026-11-28-anonymous-form-file-upload/specs/landing-page-provisioning/spec.md
 	 */
 	public function grantFor(string $token, string $field): ?array {
 		$grant = $this->stored(token: $token);
@@ -125,7 +125,7 @@ final class FormUploadGrants implements FormUploadGrantsInterface {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/anonymous-form-file-upload/specs/landing-page-provisioning/spec.md
+	 * @spec openspec/changes/archive/2026-11-28-anonymous-form-file-upload/specs/landing-page-provisioning/spec.md
 	 */
 	public function use(string $token, string $field): bool {
 		$grant = $this->stored(token: $token);

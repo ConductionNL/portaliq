@@ -440,7 +440,7 @@ function formErrors(fields, values, files = {}) {
  * @param {object} created What the submit answered.
  * @return {Promise<boolean>} True when a file was not sent.
  *
- * @spec openspec/changes/anonymous-form-file-upload/specs/landing-page-provisioning/spec.md
+ * @spec openspec/changes/archive/2026-11-28-anonymous-form-file-upload/specs/landing-page-provisioning/spec.md
  */
 async function filesNotSentAfter(fields, files, created) {
 	const uploads = pendingUploads(fields, files)
@@ -634,7 +634,7 @@ export default {
 		 *
 		 * @return {object} The words.
 		 *
-		 * @spec openspec/changes/anonymous-form-file-upload/specs/landing-page-provisioning/spec.md
+		 * @spec openspec/changes/archive/2026-11-28-anonymous-form-file-upload/specs/landing-page-provisioning/spec.md
 		 */
 		fileText() {
 			return FILE_TEXT
@@ -817,7 +817,7 @@ export default {
 		 * @param {object} field The file field.
 		 * @return {string|undefined} The entries, or undefined for any file.
 		 *
-		 * @spec openspec/changes/anonymous-form-file-upload/specs/landing-page-provisioning/spec.md
+		 * @spec openspec/changes/archive/2026-11-28-anonymous-form-file-upload/specs/landing-page-provisioning/spec.md
 		 */
 		acceptOf(field) {
 			return acceptList(field.accept).join(',') || undefined
@@ -830,7 +830,7 @@ export default {
 		 * @param {Event} event The change event.
 		 * @return {void}
 		 *
-		 * @spec openspec/changes/anonymous-form-file-upload/specs/landing-page-provisioning/spec.md
+		 * @spec openspec/changes/archive/2026-11-28-anonymous-form-file-upload/specs/landing-page-provisioning/spec.md
 		 */
 		pickFiles(field, event) {
 			this.files = {
