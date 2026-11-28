@@ -19,6 +19,7 @@
 				:action="resolved"
 				:api="api"
 				:t="t"
+				:app="(contribution && contribution.app) || ''"
 				:send="isForm ? null : sendForward"
 				cancellable
 				:portalHelp="portalHelp"
@@ -54,6 +55,7 @@
 					:action="resolved"
 					:api="api"
 					:t="t"
+					:app="(contribution && contribution.app) || ''"
 					:preset="recordPreset"
 					:send="!isRecordForm && endpoint ? sendForward : null"
 					cancellable
