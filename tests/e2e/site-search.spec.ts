@@ -26,7 +26,10 @@
  * scenario (S27) needs a fixture with an attached file whose extracted text
  * holds a term found nowhere else; the change names
  * `tests/e2e/fixtures/seed-search.sh` for it, so that test reads the term
- * from PORTALIQ_E2E_FILE_TERM and is skipped without it.
+ * from PORTALIQ_E2E_FILE_TERM and is skipped without it. The same script
+ * puts a second term in a file on a draft page (PORTALIQ_E2E_HIDDEN_FILE_TERM),
+ * which a visitor must not find: file text must not route around object
+ * visibility. Seed with `eval "$(tests/e2e/fixtures/seed-search.sh)"`.
  *
  * @spec openspec/changes/portal-public-search/specs/portal-public-search/spec.md#requirement-an-anonymous-visitor-must-be-able-to-search-a-portals-public-content
  * @spec openspec/changes/portal-public-search/specs/portal-public-search/spec.md#requirement-search-must-not-return-what-the-caller-may-not-read
@@ -55,6 +58,9 @@ const NO_PORTAL = `e2e-geen-portaal-${Date.now()}`
 
 /** A term held only by the extracted text of a seeded attachment (S27). */
 const FILE_TERM = process.env.PORTALIQ_E2E_FILE_TERM ?? ''
+
+/** A term held only by a file attached to a draft page (S27, the refusal half). */
+const HIDDEN_FILE_TERM = process.env.PORTALIQ_E2E_HIDDEN_FILE_TERM ?? ''
 
 /** Nextcloud admin, as exported by the shared quality.yml Playwright step. */
 const ADMIN_USER = process.env.ADMIN_USER ?? process.env.NC_ADMIN_USER ?? 'admin'
@@ -312,6 +318,24 @@ test.describe.fixme('portal public search (endpoint not built yet)', () => {
 		for (const row of answer.results ?? []) {
 			expect(String(row.route ?? '')).toMatch(/^\//)
 		}
+		await visitor.dispose()
+	})
+
+	test('a file on a page the visitor may not read yields no hit', async () => {
+		// @e2e portal-public-search::a-term-that-appears-only-inside-an-attached-pdf-is-found (S27, refusal)
+		test.skip(
+			HIDDEN_FILE_TERM === '',
+			'set PORTALIQ_E2E_HIDDEN_FILE_TERM to the draft-page term tests/e2e/fixtures/seed-search.sh prints',
+		)
+		const visitor = await request.newContext()
+		const params = new URLSearchParams({
+			portal: SITE_PORTAL,
+			_search: HIDDEN_FILE_TERM,
+		})
+		const response = await visitor.get(`${SEARCH}?${params.toString()}`)
+		expect(response.status()).toBe(200)
+		const answer = (await response.json()) as SearchAnswer
+		expect(answer.results ?? []).toHaveLength(0)
 		await visitor.dispose()
 	})
 
