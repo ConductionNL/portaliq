@@ -2,7 +2,8 @@
 
 ## Before any code
 
-- [ ] **T01**: On a live instance with integriq's `log` payment provider, create a payment and read the `payment_intent` object by id through OpenRegister with RBAC off, as `PortalObjectReader` does. Record the register and schema slugs. Verification: the call and result in the PR body. — not run: needs a live instance; `PortalPaymentIntents` assumes register `openconnector`, schema `payment_intent`, field `paymentStatus` as the design states
+- [x] **T01**: On a live instance with integriq's `log` payment provider, create a payment and read the `payment_intent` object by id through OpenRegister with RBAC off, as `PortalObjectReader` does. Record the register and schema slugs. Verification: the call and result in the PR body.
+  > Run 28 Nov 2026 (Nextcloud 34 on MariaDB, OpenRegister main, integriq development, a `type: payment` source with `configuration.provider: log`): `POST /apps/integriq/api/payments` answered `paymentIntentId`, `paymentStatus: open` and a sandbox `checkoutUrl`; `ObjectService::find()` with RBAC and multitenancy off read it at register **`integriq`**, schema **`payment_intent`**, field `paymentStatus` (`open`). Register `openconnector` does not exist, so `PortalPaymentIntents::REGISTER` now names `integriq`. Since decision 181 the pay route reads the case's `destination.paymentField` and stores no intent, so this reader is not wired today.
 
 ## Declarations
 
