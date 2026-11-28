@@ -99,8 +99,8 @@ class PortalCaseAccessGuardTest extends TestCase {
 
 		$guard->mayRead(register: 'dossiq', schema: 'zaak', id: 'zaak-1');
 
-		$this->assertSame(['zaak-1'], $this->readFlags['config']['ids']);
-		$this->assertSame(['register' => 'dossiq', 'schema' => 'zaak'], $this->readFlags['config']['filters']);
+		$this->assertSame(expected: ['zaak-1'], actual: $this->readFlags['config']['ids']);
+		$this->assertSame(expected: ['register' => 'dossiq', 'schema' => 'zaak'], actual: $this->readFlags['config']['filters']);
 
 	}//end testTheReadNamesTheRecordInIds()
 
