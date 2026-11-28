@@ -30,7 +30,9 @@
 			<h3 class="utrecht-heading-3">
 				{{ t('Outcome') }}
 			</h3>
-			<p class="utrecht-paragraph pq-case-outcome-label" data-testid="case-outcome-label">
+			<p
+				class="utrecht-paragraph pq-case-outcome-label"
+				data-testid="case-outcome-label">
 				<strong>{{ outcome.label }}</strong>
 			</p>
 			<p
