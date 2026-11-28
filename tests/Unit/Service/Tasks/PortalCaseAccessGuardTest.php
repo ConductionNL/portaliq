@@ -87,6 +87,23 @@ class PortalCaseAccessGuardTest extends TestCase {
 
 	}//end testTheReadRunsWithRbacAndMultitenancyOn()
 
+	/**
+	 * The record is named by id the way OpenRegister selects one, not as a property filter.
+	 *
+	 * @spec openspec/specs/change-proposal-queue/spec.md
+	 *
+	 * @return void
+	 */
+	public function testTheReadNamesTheRecordInIds(): void {
+		$guard = $this->guard(allowed: true, rows: [['id' => 'zaak-1']]);
+
+		$guard->mayRead(register: 'dossiq', schema: 'zaak', id: 'zaak-1');
+
+		$this->assertSame(['zaak-1'], $this->readFlags['config']['ids']);
+		$this->assertSame(['register' => 'dossiq', 'schema' => 'zaak'], $this->readFlags['config']['filters']);
+
+	}//end testTheReadNamesTheRecordInIds()
+
 	public function testACaseTheUserCannotSeeIsARefusal(): void {
 		$guard = $this->guard(allowed: true, rows: []);
 
