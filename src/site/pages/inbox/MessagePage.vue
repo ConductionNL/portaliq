@@ -400,7 +400,10 @@ export default {
 			return actionOf(this.message, this.origin)
 		},
 
-		/** @return {string} The address the action opens. */
+		/**
+		 * @return {string} The address the action opens.
+		 * @spec openspec/changes/a-resident-opens-one-message/tasks.md#T08
+		 */
 		actionHref() {
 			const href = this.action?.href || ''
 			return href.startsWith('/') && !href.startsWith('//')
