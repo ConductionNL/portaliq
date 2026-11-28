@@ -17,7 +17,31 @@
 	listed under a mandate is read under that mandate.
 -->
 <template>
-	<template v-if="!caseId">
+	<!-- With `display: outcome` this block is the ended case's outcome and
+	     nothing else, so a contributed case page can place it above its own
+	     steps block as board ZaakAfgerond draws it (case-outcome-block).
+	     A running case, a case still loading or one that is not the
+	     resident's renders nothing here: the page's other blocks say it. -->
+	<template v-if="outcomeOnly">
+		<div
+			v-if="outcome"
+			class="pq-case-outcome pq-case-outcome--block"
+			data-testid="case-outcome">
+			<h3 class="utrecht-heading-3">
+				{{ t('Outcome') }}
+			</h3>
+			<p class="utrecht-paragraph pq-case-outcome-label" data-testid="case-outcome-label">
+				<strong>{{ outcome.label }}</strong>
+			</p>
+			<p
+				v-if="outcome.description"
+				class="utrecht-paragraph"
+				data-testid="case-outcome-description">
+				{{ outcome.description }}
+			</p>
+		</div>
+	</template>
+	<template v-else-if="!caseId">
 		<!-- Under a detail card on the same collection, the card says it. -->
 		<p v-if="!quietWhenEmpty" class="utrecht-paragraph pq-empty">
 			<em>{{ t('Select a case.') }}</em>
@@ -583,6 +607,17 @@ export default {
 		 */
 		actionsOnly() {
 			return this.block?.display === 'actions'
+		},
+
+		/**
+		 * Whether this block shows only the ended case's outcome, so the
+		 * page can place it above its steps (board ZaakAfgerond).
+		 *
+		 * @return {boolean}
+		 * @spec openspec/specs/citizen-writes-on-their-own-case/spec.md#requirement-a-case-page-may-place-the-outcome-as-its-own-block-req-coc-003
+		 */
+		outcomeOnly() {
+			return this.block?.display === 'outcome'
 		},
 
 		documentsOpen() {
