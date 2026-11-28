@@ -41,11 +41,18 @@ export function layoutPaths(result, measures = {}) {
 	const m = { ...LAYOUT, ...measures }
 	const columns = (result && Array.isArray(result.columns) && result.columns) || []
 	const view = drawingView(result, { m, columns })
-	const laid = columns.map((column, index) => layoutColumn(column, { ...view, index }))
+	const laid = columns.map((column, index) =>
+		layoutColumn(column, { ...view, index }),
+	)
 	const outUsed = {}
 	const links = layoutLinks(result, { laid, view, outUsed })
 	placeDropOffs(laid, { view, outUsed })
-	return { ...drawingSize(columns, { laid, m }), scale: view.scale, columns: laid, links }
+	return {
+		...drawingSize(columns, { laid, m }),
+		scale: view.scale,
+		columns: laid,
+		links,
+	}
 }
 
 /**

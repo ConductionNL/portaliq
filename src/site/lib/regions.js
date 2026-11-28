@@ -68,7 +68,8 @@ export function pageRegionsOf(body) {
 	}
 
 	const served = body.regions && !Array.isArray(body.regions) ? body.regions : null
-	const page = served !== null ? statedRegions(served) : regionsBySlot(body.widgets)
+	const page =
+		served !== null ? statedRegions(served) : regionsBySlot(body.widgets)
 	addClearedRegions(page, body.clearedRegions)
 	return page
 }

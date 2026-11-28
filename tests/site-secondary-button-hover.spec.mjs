@@ -38,7 +38,7 @@ function withoutComments(css) {
  */
 function ruleWith(css, selector) {
 	for (const match of css.matchAll(/([^{}]+){([^}]*)}/g)) {
-		const selectors = match[1].split(/,(?![^(]*\))/).map((s) => s.replace(/\s+/g, ' ').trim())
+		const selectors = match[1].split(/,(?![^(]*\))/).map((s) => s.replace(/\s+/g, ' ').replace(/\(\s+/g, '(').replace(/\s+\)/g, ')').trim())
 		if (selectors.includes(selector)) {
 			return match[2].replace(/\s+/g, ' ').trim()
 		}

@@ -156,8 +156,7 @@ export default {
 		}
 	},
 
-	computed: {
-	},
+	computed: {},
 
 	/**
 	 * @spec openspec/specs/portal-broker-envelope-login/spec.md#requirement-the-organisation-chooses-the-login-route-per-provider-req-bel-001

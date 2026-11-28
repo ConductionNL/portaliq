@@ -549,7 +549,10 @@ export default {
 			this.loading = true
 			this.failed = false
 			try {
-				this.result = await fetchCatalogue(this.portal, pageQuery(this, page))
+				this.result = await fetchCatalogue(
+					this.portal,
+					pageQuery(this, page),
+				)
 			} catch {
 				// Unavailable is not "nothing found".
 				this.failed = true

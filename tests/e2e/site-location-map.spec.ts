@@ -36,12 +36,17 @@ test.use({ storageState: { cookies: [], origins: [] } })
  * @return the address
  */
 function locationsPage(): string {
-	const params = new URLSearchParams({ portal: PORTAL, route: '/contact/locaties' })
+	const params = new URLSearchParams({
+		portal: PORTAL,
+		route: '/contact/locaties',
+	})
 	return `${SITE_PATH}?${params.toString()}`
 }
 
 // @e2e portaliq-cms::three-places-of-the-municipality
-test('Three places of the municipality, and the Afval chip narrows list and map', async ({ page }) => {
+test('Three places of the municipality, and the Afval chip narrows list and map', async ({
+	page,
+}) => {
 	const foreign: string[] = []
 	page.on('request', (request) => {
 		const url = new URL(request.url())
@@ -53,19 +58,38 @@ test('Three places of the municipality, and the Afval chip narrows list and map'
 
 	await page.goto(locationsPage())
 	const block = page.getByTestId('nl-location-map')
-	await expect(block.getByRole('heading', { level: 2, name: '3 locaties' })).toBeVisible()
-	const map = block.getByRole('img', { name: 'Kaart met de genummerde locaties uit de lijst' })
+	await expect(
+		block.getByRole('heading', { level: 2, name: '3 locaties' }),
+	).toBeVisible()
+	const map = block.getByRole('img', {
+		name: 'Kaart met de genummerde locaties uit de lijst',
+	})
 	await expect(map).toBeVisible()
 	for (const number of ['1', '2', '3']) {
-		await expect(map.locator('text', { hasText: new RegExp(`^\\s*${number}\\s*$`) })).toHaveCount(1)
+		await expect(
+			map.locator('text', { hasText: new RegExp(`^\\s*${number}\\s*$`) }),
+		).toHaveCount(1)
 	}
-	await expect(map.locator('.nl-location-map__marker-name')).toHaveText(['Stadskantoor', 'Milieustraat', 'Bibliotheek'])
-	await expect(block.getByText('Kaart: schets, geen echte kaartgegevens')).toBeVisible()
+	await expect(map.locator('.nl-location-map__marker-name')).toHaveText([
+		'Stadskantoor',
+		'Milieustraat',
+		'Bibliotheek',
+	])
+	await expect(
+		block.getByText('Kaart: schets, geen echte kaartgegevens'),
+	).toBeVisible()
 
 	await block.getByRole('button', { name: 'Afval' }).click()
-	await expect(block.getByRole('button', { name: 'Afval' })).toHaveAttribute('aria-pressed', 'true')
-	await expect(block.getByRole('heading', { level: 2, name: '1 locaties' })).toBeVisible()
-	await expect(block.getByRole('heading', { level: 3 })).toHaveText(['Milieustraat'])
+	await expect(block.getByRole('button', { name: 'Afval' })).toHaveAttribute(
+		'aria-pressed',
+		'true',
+	)
+	await expect(
+		block.getByRole('heading', { level: 2, name: '1 locaties' }),
+	).toBeVisible()
+	await expect(block.getByRole('heading', { level: 3 })).toHaveText([
+		'Milieustraat',
+	])
 	await expect(map.locator('.nl-location-map__marker')).toHaveCount(1)
 
 	// Route is a button link that opens the route planner in a new window.
@@ -81,11 +105,20 @@ test('A place says whether it is open now', async ({ page }) => {
 	// Monday 23 November 2026, 10.15 in the visitor's clock.
 	await page.clock.setFixedTime(new Date(2026, 10, 23, 10, 15))
 	await page.goto(locationsPage())
-	const kantoor = page.getByTestId('nl-location-map').getByRole('listitem').filter({ has: page.getByRole('heading', { level: 3, name: 'Stadskantoor' }) })
-	await expect(kantoor.getByTestId('nl-location-map-open-now')).toHaveText('Nu open tot 17:00 uur')
+	const kantoor = page
+		.getByTestId('nl-location-map')
+		.getByRole('listitem')
+		.filter({
+			has: page.getByRole('heading', { level: 3, name: 'Stadskantoor' }),
+		})
+	await expect(kantoor.getByTestId('nl-location-map-open-now')).toHaveText(
+		'Nu open tot 17:00 uur',
+	)
 
 	// Sunday 29 November 2026: the Stadskantoor has no hours on a Sunday.
 	await page.clock.setFixedTime(new Date(2026, 10, 29, 10, 15))
 	await page.reload()
-	await expect(kantoor.getByTestId('nl-location-map-open-now')).toHaveText('Nu gesloten')
+	await expect(kantoor.getByTestId('nl-location-map-open-now')).toHaveText(
+		'Nu gesloten',
+	)
 })

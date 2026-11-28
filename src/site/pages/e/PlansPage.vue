@@ -88,9 +88,11 @@
 							<span class="pq-plans__tag" :data-state="plan.state">{{
 								words[plan.state]
 							}}</span>
-							<span v-if="daysText(plan)" class="pq-plans__tag pq-plans__tag--ending">{{
-								daysText(plan)
-							}}</span>
+							<span
+								v-if="daysText(plan)"
+								class="pq-plans__tag pq-plans__tag--ending"
+								>{{ daysText(plan) }}</span
+							>
 						</div>
 						<p v-if="plan.goal" class="utrecht-paragraph pq-plans__goal">
 							<strong>{{ words.goal }}:</strong> {{ plan.goal }}
@@ -115,11 +117,17 @@
 									<span
 										v-for="person in plan.participants"
 										:key="person.ref"
-										class="pq-plans__initials">{{ initials(person.displayName) }}</span>
+										class="pq-plans__initials"
+										>{{ initials(person.displayName) }}</span
+									>
 								</span>
-								<span class="pq-plans__names">{{ peopleText(plan) }}</span>
+								<span class="pq-plans__names">{{
+									peopleText(plan)
+								}}</span>
 							</span>
-							<span v-if="plan.totalActions > 0" class="pq-plans__progress">
+							<span
+								v-if="plan.totalActions > 0"
+								class="pq-plans__progress">
 								<span>{{
 									fill(words.progress, {
 										done: plan.doneActions,
@@ -267,10 +275,15 @@ export default {
 		 * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t10
 		 */
 		peopleText(plan) {
-			const viewer = this.session?.subjectRef || this.session?.subject?.subjectRef || ''
+			const viewer =
+				this.session?.subjectRef || this.session?.subject?.subjectRef || ''
 			return (plan.participants || [])
 				.filter((person) => person.displayName)
-				.map((person) => (person.ref === viewer ? `${person.displayName} (${this.words.you.toLocaleLowerCase()})` : person.displayName))
+				.map((person) =>
+					person.ref === viewer
+						? `${person.displayName} (${this.words.you.toLocaleLowerCase()})`
+						: person.displayName,
+				)
 				.join(', ')
 		},
 
@@ -370,7 +383,13 @@ export default {
 	gap: 0.5rem;
 	padding: var(--utrecht-space-block-md, 1rem);
 	border: var(--utrecht-border-width-sm, 1px) solid
-		var(--nldesign-color-border-light, var(--utrecht-color-grey-80, color-mix(in srgb, currentcolor 18%, transparent)));
+		var(
+			--nldesign-color-border-light,
+			var(
+				--utrecht-color-grey-80,
+				color-mix(in srgb, currentcolor 18%, transparent)
+			)
+		);
 	border-radius: var(--utrecht-border-radius-md, 0.375rem);
 }
 
@@ -392,16 +411,25 @@ export default {
 .pq-plans__tag {
 	padding: 0.125rem 0.5rem;
 	border-radius: 999px;
-	background: var(--nldesign-color-primary-light, var(--utrecht-color-grey-90, Canvas));
+	background: var(
+		--nldesign-color-primary-light,
+		var(--utrecht-color-grey-90, Canvas)
+	);
 	font-size: 0.75em;
 }
 
 .pq-plans__tag[data-state='action'] {
-	background: var(--utrecht-feedback-warning-background-color, var(--nldesign-color-warning-light, Canvas));
+	background: var(
+		--utrecht-feedback-warning-background-color,
+		var(--nldesign-color-warning-light, Canvas)
+	);
 }
 
 .pq-plans__tag--ending {
-	background: var(--utrecht-feedback-danger-background-color, var(--nldesign-color-error-light, Canvas));
+	background: var(
+		--utrecht-feedback-danger-background-color,
+		var(--nldesign-color-error-light, Canvas)
+	);
 	color: var(--utrecht-feedback-danger-color, currentcolor);
 }
 
@@ -439,7 +467,13 @@ export default {
 	gap: 0.5rem 1.5rem;
 	padding-block-start: 0.5rem;
 	border-block-start: 1px solid
-		var(--nldesign-color-border-light, var(--utrecht-color-grey-80, color-mix(in srgb, currentcolor 18%, transparent)));
+		var(
+			--nldesign-color-border-light,
+			var(
+				--utrecht-color-grey-80,
+				color-mix(in srgb, currentcolor 18%, transparent)
+			)
+		);
 }
 
 .pq-plans__faces {
@@ -457,7 +491,10 @@ export default {
 	block-size: 2rem;
 	border: 2px solid var(--utrecht-document-background-color, Canvas);
 	border-radius: 50%;
-	background: var(--nldesign-color-primary-light, var(--utrecht-color-grey-90, Canvas));
+	background: var(
+		--nldesign-color-primary-light,
+		var(--utrecht-color-grey-90, Canvas)
+	);
 	font-size: 0.75em;
 	font-weight: var(--utrecht-typography-weight-scale-bold-font-weight, bold);
 }
@@ -477,7 +514,10 @@ export default {
 .pq-plans__bar {
 	inline-size: 100%;
 	block-size: 0.375rem;
-	accent-color: var(--utrecht-feedback-success-color, var(--nldesign-color-success, currentcolor));
+	accent-color: var(
+		--utrecht-feedback-success-color,
+		var(--nldesign-color-success, currentcolor)
+	);
 }
 
 .pq-plans__chips .utrecht-button {

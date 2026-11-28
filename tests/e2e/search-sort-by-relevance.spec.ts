@@ -74,7 +74,8 @@ const CORPUS: Row[] = [
 	{
 		id: 'e2e-ssr-jaarverslag',
 		name: 'Jaarverslag 2025',
-		summary: 'Het jaarverslag over 2025, met een paragraaf over de parkeervergunning.',
+		summary:
+			'Het jaarverslag over 2025, met een paragraaf over de parkeervergunning.',
 		publicationDate: new Date(Date.now() - 7 * 86_400_000).toISOString(),
 		'@self': { id: 'e2e-ssr-jaarverslag', schema: 'publication' },
 	},
@@ -178,20 +179,22 @@ function searchAnswer(url: URL): Row {
 	const params = url.searchParams
 	const term = (params.get('_search') ?? '').trim().toLowerCase()
 	const fuzzy = params.get('_fuzzy') === 'true'
-	const ranked = params.get('_order[_relevance]') === 'DESC' && fuzzy && term !== ''
+	const ranked =
+		params.get('_order[_relevance]') === 'DESC' && fuzzy && term !== ''
 
-	const found = CORPUS.filter((row) => term === '' || matches(row, term, fuzzy)).map(
-		(row) => {
-			const self = { ...(row['@self'] as Row) }
-			if (ranked) {
-				self.relevance = similarity(String(row.name), term)
-			}
-			return { ...row, '@self': self }
-		},
-	)
+	const found = CORPUS.filter(
+		(row) => term === '' || matches(row, term, fuzzy),
+	).map((row) => {
+		const self = { ...(row['@self'] as Row) }
+		if (ranked) {
+			self.relevance = similarity(String(row.name), term)
+		}
+		return { ...row, '@self': self }
+	})
 	found.sort((a, b) =>
 		ranked
-			? Number((b['@self'] as Row).relevance) - Number((a['@self'] as Row).relevance)
+			? Number((b['@self'] as Row).relevance)
+				- Number((a['@self'] as Row).relevance)
 			: String(b.publicationDate).localeCompare(String(a.publicationDate)),
 	)
 
@@ -272,8 +275,12 @@ async function removePage(api: APIRequestContext): Promise<void> {
  */
 async function openSearchPage(page: Page): Promise<void> {
 	await page.goto(`${SITE}?portal=${PORTAL}&route=${ROUTE}`)
-	await expect(page.getByTestId('federated-search')).toBeVisible({ timeout: 60_000 })
-	await expect(page.getByTestId('federated-search-count')).toBeVisible({ timeout: 30_000 })
+	await expect(page.getByTestId('federated-search')).toBeVisible({
+		timeout: 60_000,
+	})
+	await expect(page.getByTestId('federated-search-count')).toBeVisible({
+		timeout: 30_000,
+	})
 }
 
 /**
@@ -390,7 +397,9 @@ test.describe('a search with a term can be sorted by relevance', () => {
 	})
 
 	// @e2e openspec/changes/search-sort-by-relevance/specs/portal-federated-search/spec.md#scenario-no-term-no-relevance-option
-	test('REQ-SSR-001: without a term "Beste match" is not among the options', async ({ page }) => {
+	test('REQ-SSR-001: without a term "Beste match" is not among the options', async ({
+		page,
+	}) => {
 		const searches = await stubCatalogue(page)
 		await openSearchPage(page)
 
@@ -419,11 +428,13 @@ test.describe('a search with a term can be sorted by relevance', () => {
 
 		const first = page.getByTestId('federated-search-result').first()
 		const score = similarity('Parkeervergunning aanvragen', 'parkeervergunning')
-		await expect(first.getByTestId('federated-search-result-link')).toHaveAccessibleDescription(
-			`Overeenkomst: ${score} procent`,
-		)
+		await expect(
+			first.getByTestId('federated-search-result-link'),
+		).toHaveAccessibleDescription(`Overeenkomst: ${score} procent`)
 		// For assistive technology only: the words sit in a visually hidden span.
-		await expect(first.getByTestId('federated-search-match')).toHaveClass(/\bsr-only\b/)
+		await expect(first.getByTestId('federated-search-match')).toHaveClass(
+			/\bsr-only\b/,
+		)
 	})
 })
 
@@ -464,7 +475,10 @@ test.describe('a misspelt search still finds, and a correction is offered', () =
 		page,
 		request: api,
 	}) => {
-		test.skip(CONTAINER === '', 'set E2E_CONTAINER: the word list is built by a background job')
+		test.skip(
+			CONTAINER === '',
+			'set E2E_CONTAINER: the word list is built by a background job',
+		)
 		const catalogue = await api.get(`${FEDERATION_API}?_limit=1`)
 		test.skip(
 			!catalogue.ok(),
@@ -493,10 +507,13 @@ test.describe('a misspelt search still finds, and a correction is offered', () =
 			// (lifecycle-invalid-initial); with review required it reaches "published" only through
 			// the lifecycle: submit, approve, publish (opencatalogi publication-lifecycle-on-or).
 			for (const action of ['submit', 'approve', 'publish']) {
-				const moved = await api.post(`${OBJECTS}/${publicationId}/transition`, {
-					headers,
-					data: { action },
-				})
+				const moved = await api.post(
+					`${OBJECTS}/${publicationId}/transition`,
+					{
+						headers,
+						data: { action },
+					},
+				)
 				expect(moved.ok(), `${action}: ${await moved.text()}`).toBe(true)
 			}
 
@@ -511,17 +528,25 @@ test.describe('a misspelt search still finds, and a correction is offered', () =
 			})
 			// Inside the live region, so it is announced with the count.
 			await expect(
-				page.getByTestId('federated-search-status').getByTestId('federated-search-did-you-mean'),
+				page
+					.getByTestId('federated-search-status')
+					.getByTestId('federated-search-did-you-mean'),
 			).toBeVisible()
 
 			await suggestion.click()
 
-			await expect(page.locator('#pq-federated-search')).toHaveValue('hondenbelasting')
-			await expect(page.getByTestId('federated-search-result').first()).toBeVisible({
+			await expect(page.locator('#pq-federated-search')).toHaveValue(
+				'hondenbelasting',
+			)
+			await expect(
+				page.getByTestId('federated-search-result').first(),
+			).toBeVisible({
 				timeout: 30_000,
 			})
 		} finally {
-			await api.delete(`${OBJECTS}/publication/publication/${publicationId}`, { headers })
+			await api.delete(`${OBJECTS}/publication/publication/${publicationId}`, {
+				headers,
+			})
 		}
 	})
 })

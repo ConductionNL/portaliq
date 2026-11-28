@@ -21,7 +21,9 @@ const API_BASE = '/apps/portaliq/portal/api'
 test.describe('intake-catalogue-and-address-without-sign-in', () => {
 	// @e2e portal-intake-form::a-signed-out-visitor-reads-the-catalogue
 	test('a signed-out visitor reads the catalogue', async ({ request }) => {
-		const res = await request.get(`${API_BASE}/intake/catalogue?portal=${encodeURIComponent(SITE_PORTAL)}`)
+		const res = await request.get(
+			`${API_BASE}/intake/catalogue?portal=${encodeURIComponent(SITE_PORTAL)}`,
+		)
 
 		expect(res.status(), await res.text()).toBe(200)
 		expect(Array.isArray((await res.json()).topics)).toBeTruthy()
@@ -29,7 +31,9 @@ test.describe('intake-catalogue-and-address-without-sign-in', () => {
 
 	// @e2e portal-intake-form::a-signed-out-visitor-looks-up-an-address
 	test('a signed-out visitor looks up an address', async ({ request }) => {
-		const res = await request.get(`${API_BASE}/intake/address?postcode=9999ZZ&number=1`)
+		const res = await request.get(
+			`${API_BASE}/intake/address?postcode=9999ZZ&number=1`,
+		)
 
 		// No address register answers this one: a 404 the form falls back
 		// from, never the bearer gate's 401.
@@ -39,7 +43,9 @@ test.describe('intake-catalogue-and-address-without-sign-in', () => {
 
 	// @e2e portal-intake-form::the-other-intake-routes-still-need-a-session
 	test('the other intake routes still need a session', async ({ request }) => {
-		const res = await request.get(`${API_BASE}/intake/form?route=${encodeURIComponent('aanvragen/verhuizing')}&portal=${encodeURIComponent(SITE_PORTAL)}`)
+		const res = await request.get(
+			`${API_BASE}/intake/form?route=${encodeURIComponent('aanvragen/verhuizing')}&portal=${encodeURIComponent(SITE_PORTAL)}`,
+		)
 
 		expect(res.status()).toBe(401)
 	})

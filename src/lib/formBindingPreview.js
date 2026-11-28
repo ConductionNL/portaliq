@@ -121,7 +121,10 @@ function resolvedAnnouncement(answer, translate) {
 			),
 		}
 	}
-	return { warn: false, text: translate('This entry opens "{form}" today.', { form }) }
+	return {
+		warn: false,
+		text: translate('This entry opens "{form}" today.', { form }),
+	}
 }
 
 /**
@@ -174,7 +177,9 @@ export function createFormBindingPreview(deps) {
 				path: '/apps/portaliq/api/form-bindings/preview',
 				item,
 				failure: (translate) =>
-					translate('Could not check which form this entry opens. Try again.'),
+					translate(
+						'Could not check which form this entry opens. Try again.',
+					),
 			})
 			if (answer === null) {
 				return false

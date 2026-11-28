@@ -427,7 +427,10 @@ const UNREPORTED_INPUT_TYPES = ['hidden', 'submit', 'button']
 function isReportedField(tag, field) {
 	return (
 		REPORTED_FIELD_TAGS.includes(tag)
-		&& !(tag === 'INPUT' && UNREPORTED_INPUT_TYPES.includes(String(field.type).toLowerCase()))
+		&& !(
+			tag === 'INPUT'
+			&& UNREPORTED_INPUT_TYPES.includes(String(field.type).toLowerCase())
+		)
 	)
 }
 
@@ -573,7 +576,9 @@ function sourceOf(url) {
 	if (url === '') {
 		return ''
 	}
-	return withoutQuery(url).replace(/^[a-z]+:\/\//i, '').substring(0, 256)
+	return withoutQuery(url)
+		.replace(/^[a-z]+:\/\//i, '')
+		.substring(0, 256)
 }
 
 /**
@@ -930,7 +935,10 @@ export function variantUrl(location, pageRoute) {
 	const pairs = queryPairs(url)
 	if (pairs.some(isRoutePair)) {
 		const routed = 'route=' + encodeURIComponent(pageRoute)
-		return withQuery(base, pairs.map((pair) => (isRoutePair(pair) ? routed : pair)))
+		return withQuery(
+			base,
+			pairs.map((pair) => (isRoutePair(pair) ? routed : pair)),
+		)
 	}
 	const origin = /^([a-z]+:\/\/[^/?#]+)/i.exec(base)
 	return withQuery(origin ? origin[1] + pageRoute : pageRoute, pairs)

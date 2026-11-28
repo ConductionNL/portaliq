@@ -37,14 +37,18 @@ const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD ?? 'admin'
  *
  * @return {{limit: number, period: number}} The limit and its period in seconds.
  */
-function contentRateLimit(): { limit: number, period: number } {
+function contentRateLimit(): { limit: number; period: number } {
 	const source = readFileSync(
 		join(__dirname, '..', '..', 'lib', 'Controller', 'ContentController.php'),
 		'utf8',
 	)
-	const match = source.match(/#\[AnonRateLimit\(limit:\s*(\d+),\s*period:\s*(\d+)\)\]/)
+	const match = source.match(
+		/#\[AnonRateLimit\(limit:\s*(\d+),\s*period:\s*(\d+)\)\]/,
+	)
 	if (match === null) {
-		throw new Error('ContentController.php declares no #[AnonRateLimit(limit: n, period: n)]; the throttle test cannot read its limit.')
+		throw new Error(
+			'ContentController.php declares no #[AnonRateLimit(limit: n, period: n)]; the throttle test cannot read its limit.',
+		)
 	}
 	return { limit: Number(match[1]), period: Number(match[2]) }
 }
@@ -55,14 +59,21 @@ function contentRateLimit(): { limit: number, period: number } {
  * @param {APIRequestContext} admin A context signed in as an admin.
  * @return {Promise<{hit: number, miss: number}>} The counters.
  */
-async function cacheCounters(admin: APIRequestContext): Promise<{ hit: number, miss: number }> {
+async function cacheCounters(
+	admin: APIRequestContext,
+): Promise<{ hit: number; miss: number }> {
 	const res = await admin.get(`${BASE}/index.php/apps/portaliq/api/metrics`, {
 		headers: { 'OCS-APIRequest': 'true' },
 	})
 	expect(res.status(), 'the metrics route answers the admin').toBe(200)
 	const text = await res.text()
 	const read = (outcome: string): number => {
-		const m = text.match(new RegExp(`^portaliq_content_cache_total\\{outcome="${outcome}"\\}\\s+(\\d+)`, 'm'))
+		const m = text.match(
+			new RegExp(
+				`^portaliq_content_cache_total\\{outcome="${outcome}"\\}\\s+(\\d+)`,
+				'm',
+			),
+		)
 		return m === null ? Number.NaN : Number(m[1])
 	}
 	return { hit: read('hit'), miss: read('miss') }
@@ -74,14 +85,18 @@ async function cacheCounters(admin: APIRequestContext): Promise<{ hit: number, m
  * @param {Array<object>} items Menu items with `link` and nested `items`.
  * @return {string[]} The in-site routes.
  */
-function menuRoutes(items: Array<{ link?: string, items?: unknown[] }>): string[] {
+function menuRoutes(items: Array<{ link?: string; items?: unknown[] }>): string[] {
 	const routes: string[] = []
 	for (const item of items ?? []) {
 		const link = typeof item.link === 'string' ? item.link : ''
 		if (link.startsWith('/') && !link.startsWith('//')) {
 			routes.push(link.split('#')[0].split('?')[0] || '/')
 		}
-		routes.push(...menuRoutes((item.items ?? []) as Array<{ link?: string, items?: unknown[] }>))
+		routes.push(
+			...menuRoutes(
+				(item.items ?? []) as Array<{ link?: string; items?: unknown[] }>,
+			),
+		)
 	}
 	return routes
 }
@@ -97,24 +112,36 @@ test.describe('headless content API — live', () => {
 
 		const menusRes = await anon.get(`${API}/menus?portal=${PORTAL}`)
 		expect(menusRes.status()).toBe(200)
-		const menus = (await menusRes.json()).menus as Array<{ title: string, items: Array<{ link?: string, items?: unknown[] }> }>
+		const menus = (await menusRes.json()).menus as Array<{
+			title: string
+			items: Array<{ link?: string; items?: unknown[] }>
+		}>
 		expect(menus.length, 'the portal has at least one menu').toBeGreaterThan(0)
 
 		const routes = [...new Set(menus.flatMap((menu) => menuRoutes(menu.items)))]
-		expect(routes.length, 'the menus link at least one in-site page').toBeGreaterThan(0)
+		expect(
+			routes.length,
+			'the menus link at least one in-site page',
+		).toBeGreaterThan(0)
 
 		// Every page the navigation links is served by the API with a title and
 		// a body. A route that answers 404 here is a page only the built-in
 		// renderer could reach, named in the failure.
 		const unreachable: string[] = []
 		for (const route of routes) {
-			const res = await anon.get(`${API}/page?portal=${PORTAL}&route=${encodeURIComponent(route)}`)
+			const res = await anon.get(
+				`${API}/page?portal=${PORTAL}&route=${encodeURIComponent(route)}`,
+			)
 			if (res.status() !== 200) {
 				unreachable.push(`${route} (${res.status()})`)
 				continue
 			}
 			const page = await res.json()
-			if (typeof page.title !== 'string' || page.title === '' || page.body === undefined) {
+			if (
+				typeof page.title !== 'string'
+				|| page.title === ''
+				|| page.body === undefined
+			) {
 				unreachable.push(`${route} (no title or body)`)
 			}
 		}
@@ -166,7 +193,9 @@ test.describe('headless content API — live', () => {
 			} else if (res.status() === 429) {
 				refused++
 			} else {
-				throw new Error(`unexpected status ${res.status()} while spending the window`)
+				throw new Error(
+					`unexpected status ${res.status()} while spending the window`,
+				)
 			}
 		}
 		// Discriminator 1: the server answers 429 Too Many Requests, after at

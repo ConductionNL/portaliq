@@ -123,7 +123,10 @@ async function openRows(request: APIRequestContext, page: Page): Promise<void> {
 						type: 'static',
 						options: [
 							{ value: 'too-expensive', label: 'Too expensive' },
-							{ value: 'switched-provider', label: 'Switched provider' },
+							{
+								value: 'switched-provider',
+								label: 'Switched provider',
+							},
 						],
 					},
 				},
@@ -184,7 +187,7 @@ async function openRows(request: APIRequestContext, page: Page): Promise<void> {
  */
 async function stubForward(
 	page: Page,
-	reply: (n: number) => { status: number, body: Record<string, unknown> },
+	reply: (n: number) => { status: number; body: Record<string, unknown> },
 ): Promise<Array<Record<string, unknown>>> {
 	const sent: Array<Record<string, unknown>> = []
 	await page.route('**/actions/cancel-subscription?**', async (route: Route) => {
@@ -203,7 +206,10 @@ test.describe('case-actions-row-inputs-and-conditions', () => {
 	test.afterEach(async ({ request }) => {
 		for (const ref of created.splice(0).reverse()) {
 			await request.delete(`${OR_OBJECTS_BASE}/portaliq/${ref}`, {
-				headers: { Authorization: `Basic ${ADMIN}`, 'OCS-APIRequest': 'true' },
+				headers: {
+					Authorization: `Basic ${ADMIN}`,
+					'OCS-APIRequest': 'true',
+				},
 			})
 		}
 	})
@@ -260,7 +266,13 @@ test.describe('case-actions-row-inputs-and-conditions', () => {
 		await openRows(request, page)
 		const sent = await stubForward(page, (n) =>
 			n === 1
-				? { status: 422, body: { error: 'invalid', errors: { endDate: 'This date has passed.' } } }
+				? {
+						status: 422,
+						body: {
+							error: 'invalid',
+							errors: { endDate: 'This date has passed.' },
+						},
+					}
 				: { status: 200, body: {} },
 		)
 

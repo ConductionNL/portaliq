@@ -152,7 +152,9 @@ export default {
 		 * @spec openspec/changes/documents-grouped-per-record/tasks.md#task-3
 		 */
 		async loadGroups() {
-			const declared = Array.isArray(this.block?.extraGroups) ? this.block.extraGroups : []
+			const declared = Array.isArray(this.block?.extraGroups)
+				? this.block.extraGroups
+				: []
 			if (declared.length === 0 || !this.api) {
 				return
 			}
@@ -164,7 +166,10 @@ export default {
 					} catch {
 						entries = null
 					}
-					return { ...group, entries: Array.isArray(entries) ? entries : [] }
+					return {
+						...group,
+						entries: Array.isArray(entries) ? entries : [],
+					}
 				}),
 			)
 		},
@@ -190,7 +195,9 @@ export default {
 		async openMedia(group, index, entry) {
 			this.busy = `${index}:${entry.id}`
 			this.failed = false
-			const result = await this.attempt(async () => (await this.calls()).downloadMediaGroupFile(group, entry))
+			const result = await this.attempt(async () =>
+				(await this.calls()).downloadMediaGroupFile(group, entry),
+			)
 			this.busy = false
 			this.failed = result?.ok !== true
 		},
@@ -205,7 +212,11 @@ export default {
 			this.busy = true
 			this.failed = false
 			const result = await this.attempt(async () =>
-				(await this.calls()).downloadDocumentsBundle(this.collection, this.recordId(), this.block.bulkDownload.label),
+				(await this.calls()).downloadDocumentsBundle(
+					this.collection,
+					this.recordId(),
+					this.block.bulkDownload.label,
+				),
 			)
 			this.busy = false
 			this.failed = result?.ok !== true
@@ -231,7 +242,8 @@ export default {
 			if (typeof this.api?.request !== 'function') {
 				return this.api
 			}
-			const { documentsExtrasApi } = await import('../../../shared/documentsExtrasApi.js')
+			const { documentsExtrasApi } =
+				await import('../../../shared/documentsExtrasApi.js')
 			return documentsExtrasApi(this.api)
 		},
 

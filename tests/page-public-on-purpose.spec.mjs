@@ -35,7 +35,7 @@ describe('publishing makes the page public (1.1)', () => {
 		assert.match(dialog, /t\('portaliq', 'Anyone can read this page, without signing in\.'\)/)
 		assert.match(dialog, /:href="address"/)
 		assert.match(dialog, /data-testid="publish-page-confirm"\s+@click="\$emit\('close', true\)"/)
-		assert.match(dialog, /data-testid="publish-page-cancel" @click="\$emit\('close', false\)"/)
+		assert.match(dialog, /data-testid="publish-page-cancel"\s+@click="\$emit\('close', false\)"/)
 		assert.match(dialog, /@closing="\$emit\('close', false\)"/)
 	})
 

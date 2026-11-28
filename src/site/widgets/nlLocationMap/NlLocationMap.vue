@@ -12,11 +12,18 @@
 	service. "Route" opens a route planner in a new window.
 -->
 <template>
-	<section class="nl-location-map" :aria-labelledby="headingId" data-testid="nl-location-map">
+	<section
+		class="nl-location-map"
+		:aria-labelledby="headingId"
+		data-testid="nl-location-map">
 		<p v-if="intro" class="utrecht-paragraph nl-location-map__intro">
 			{{ intro }}
 		</p>
-		<div v-if="chips.length > 0" class="nl-location-map__chips" role="group" :aria-label="filterLabel">
+		<div
+			v-if="chips.length > 0"
+			class="nl-location-map__chips"
+			role="group"
+			:aria-label="filterLabel">
 			<button
 				v-for="chip in chips"
 				:key="chip.value"
@@ -36,7 +43,10 @@
 					:aria-label="mapLabel"
 					class="nl-location-map__sketch"
 					focusable="false">
-					<rect :width="box.width" :height="box.height" class="nl-location-map__ground" />
+					<rect
+						:width="box.width"
+						:height="box.height"
+						class="nl-location-map__ground" />
 					<rect
 						:x="ground.park.x"
 						:y="ground.park.y"
@@ -50,9 +60,15 @@
 						:key="`street-${index}`"
 						:d="street"
 						class="nl-location-map__street" />
-					<g v-for="marker in markers" :key="marker.number" :transform="`translate(${marker.x} ${marker.y})`">
+					<g
+						v-for="marker in markers"
+						:key="marker.number"
+						:transform="`translate(${marker.x} ${marker.y})`">
 						<circle r="16" class="nl-location-map__marker" />
-						<text text-anchor="middle" dominant-baseline="central" class="nl-location-map__marker-number">
+						<text
+							text-anchor="middle"
+							dominant-baseline="central"
+							class="nl-location-map__marker-number">
 							{{ marker.number }}
 						</text>
 					</g>
@@ -71,10 +87,20 @@
 					{{ sketchCaption }}
 				</p>
 				<div class="nl-location-map__zoom">
-					<button type="button" class="utrecht-button" :aria-label="zoomInLabel" :disabled="zoom >= 3" @click="zoom += 1">
+					<button
+						type="button"
+						class="utrecht-button"
+						:aria-label="zoomInLabel"
+						:disabled="zoom >= 3"
+						@click="zoom += 1">
 						+
 					</button>
-					<button type="button" class="utrecht-button" :aria-label="zoomOutLabel" :disabled="zoom <= 1" @click="zoom -= 1">
+					<button
+						type="button"
+						class="utrecht-button"
+						:aria-label="zoomOutLabel"
+						:disabled="zoom <= 1"
+						@click="zoom -= 1">
 						−
 					</button>
 				</div>
@@ -84,8 +110,13 @@
 					{{ headingText }}
 				</h2>
 				<ol class="nl-location-map__places">
-					<li v-for="place in shown" :key="place.number" class="nl-location-map__place">
-						<span class="nl-location-map__number" aria-hidden="true">{{ place.number }}</span>
+					<li
+						v-for="place in shown"
+						:key="place.number"
+						class="nl-location-map__place">
+						<span class="nl-location-map__number" aria-hidden="true">{{
+							place.number
+						}}</span>
 						<div>
 							<h3 class="utrecht-heading-3">
 								{{ place.name }}
@@ -93,13 +124,18 @@
 							<p v-if="place.address" class="utrecht-paragraph">
 								{{ place.address }}
 							</p>
-							<p v-if="place.opening" class="utrecht-paragraph nl-location-map__opening">
+							<p
+								v-if="place.opening"
+								class="utrecht-paragraph nl-location-map__opening">
 								{{ place.opening }}
 							</p>
 							<p
 								v-if="openLine(place)"
 								class="utrecht-paragraph nl-location-map__open-now"
-								:class="{ 'nl-location-map__open-now--closed': !isOpen(place) }"
+								:class="{
+									'nl-location-map__open-now--closed':
+										!isOpen(place),
+								}"
 								data-testid="nl-location-map-open-now">
 								{{ openLine(place) }}
 							</p>
@@ -116,13 +152,26 @@
 									focusable="false">
 									<circle cx="6" cy="18" r="2.5" />
 									<circle cx="18" cy="6" r="2.5" />
-									<path d="M8.5 18H15a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h6.5" />
+									<path
+										d="M8.5 18H15a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h6.5" />
 								</svg>
-								{{ routeLabel }}<span class="nl-location-map__hidden">, {{ place.name }}, {{ newWindowLabel }}</span>
+								{{ routeLabel
+								}}<span class="nl-location-map__hidden"
+									>, {{ place.name }}, {{ newWindowLabel }}</span
+								>
 							</a>
-							<ul v-if="place.links.length > 0" class="utrecht-link-list nl-location-map__links">
-								<li v-for="link in place.links" :key="link.href" class="utrecht-link-list__item">
-									<a class="utrecht-link" :href="addressFor(link.href)">{{ link.label }}</a>
+							<ul
+								v-if="place.links.length > 0"
+								class="utrecht-link-list nl-location-map__links">
+								<li
+									v-for="link in place.links"
+									:key="link.href"
+									class="utrecht-link-list__item">
+									<a
+										class="utrecht-link"
+										:href="addressFor(link.href)"
+										>{{ link.label }}</a
+									>
 								</li>
 							</ul>
 						</div>
@@ -176,14 +225,26 @@ export default {
 		allLabel: { type: String, default: 'Alle locaties' },
 		/** The words the block reads out, for a portal in another language. */
 		filterLabel: { type: String, default: 'Soort locatie' },
-		mapLabel: { type: String, default: 'Kaart met de genummerde locaties uit de lijst' },
+		mapLabel: {
+			type: String,
+			default: 'Kaart met de genummerde locaties uit de lijst',
+		},
+
 		zoomInLabel: { type: String, default: 'Inzoomen' },
 		zoomOutLabel: { type: String, default: 'Uitzoomen' },
 		routeLabel: { type: String, default: 'Route' },
 		newWindowLabel: { type: String, default: 'opent in een nieuw venster' },
-		routeNote: { type: String, default: 'Route opent een routeplanner in een nieuw venster.' },
+		routeNote: {
+			type: String,
+			default: 'Route opent een routeplanner in een nieuw venster.',
+		},
+
 		/** The line under the sketch: it is no real map. */
-		sketchCaption: { type: String, default: 'Kaart: schets, geen echte kaartgegevens' },
+		sketchCaption: {
+			type: String,
+			default: 'Kaart: schets, geen echte kaartgegevens',
+		},
+
 		/** The open-now line; `{time}` becomes the closing time. */
 		openUntilLabel: { type: String, default: 'Nu open tot {time} uur' },
 		closedLabel: { type: String, default: 'Nu gesloten' },
@@ -200,7 +261,12 @@ export default {
 	 */
 	data() {
 		instances += 1
-		return { headingId: `nl-location-map-${instances}`, chosen: '', zoom: 1, now: null }
+		return {
+			headingId: `nl-location-map-${instances}`,
+			chosen: '',
+			zoom: 1,
+			now: null,
+		}
 	},
 
 	computed: {
@@ -217,7 +283,9 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-26-site-location-map/specs/portaliq-cms/spec.md#requirement-a-page-can-show-the-organisations-locations-on-a-map-req-slm-001
 		 */
 		shown() {
-			return this.chosen === '' ? this.places : this.places.filter((place) => place.category === this.chosen)
+			return this.chosen === ''
+				? this.places
+				: this.places.filter((place) => place.category === this.chosen)
 		},
 
 		/**
@@ -234,7 +302,9 @@ export default {
 		 */
 		markers() {
 			const shown = new Set(this.shown.map((place) => place.number))
-			return markerPositions(this.places).filter((marker) => shown.has(marker.number))
+			return markerPositions(this.places).filter((marker) =>
+				shown.has(marker.number),
+			)
 		},
 
 		/**
@@ -308,7 +378,10 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-26-site-location-map/tasks.md#t04
 		 */
 		isOpen(place) {
-			return this.now !== null && typeof openUntil(place.hours, this.now) === 'string'
+			return (
+				this.now !== null
+				&& typeof openUntil(place.hours, this.now) === 'string'
+			)
 		},
 
 		/**
@@ -324,7 +397,9 @@ export default {
 			if (until === null) {
 				return ''
 			}
-			return until === false ? this.closedLabel : this.openUntilLabel.replace('{time}', until)
+			return until === false
+				? this.closedLabel
+				: this.openUntilLabel.replace('{time}', until)
 		},
 
 		/**
@@ -404,7 +479,10 @@ export default {
 	display: block;
 	inline-size: 100%;
 	block-size: auto;
-	border-radius: var(--nldesign-website-border-radius-large, var(--utrecht-border-radius-md, 0.75rem));
+	border-radius: var(
+		--nldesign-website-border-radius-large,
+		var(--utrecht-border-radius-md, 0.75rem)
+	);
 }
 
 .nl-location-map__ground {
@@ -487,8 +565,15 @@ export default {
 	grid-template-columns: 2rem minmax(0, 1fr);
 	gap: 0.75rem;
 	padding: 1rem;
-	border: 1px solid var(--nldesign-color-border-light, var(--utrecht-color-grey-80, currentcolor));
-	border-radius: var(--nldesign-website-border-radius-large, var(--utrecht-border-radius-md, 0.75rem));
+	border: 1px solid
+		var(
+			--nldesign-color-border-light,
+			var(--utrecht-color-grey-80, currentcolor)
+		);
+	border-radius: var(
+		--nldesign-website-border-radius-large,
+		var(--utrecht-border-radius-md, 0.75rem)
+	);
 	background: var(--utrecht-document-background-color, Canvas);
 }
 

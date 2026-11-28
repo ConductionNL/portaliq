@@ -146,7 +146,10 @@ export default {
 	 * @spec openspec/specs/portal-federated-search/spec.md#requirement-the-save-actions-must-show-only-to-a-signed-in-resident-who-is-offered-them-req-wje-001
 	 */
 	async mounted() {
-		this.offered = offersSave(await residentManifest(), { app: this.app, actionId: this.actionId })
+		this.offered = offersSave(await residentManifest(), {
+			app: this.app,
+			actionId: this.actionId,
+		})
 	},
 
 	methods: {
@@ -159,11 +162,14 @@ export default {
 		 */
 		async submit() {
 			this.busy = true
-			const result = await postSave(this, saveSearchBody({
-				title: this.title,
-				frequency: this.frequency,
-				query: this.query,
-			}))
+			const result = await postSave(
+				this,
+				saveSearchBody({
+					title: this.title,
+					frequency: this.frequency,
+					query: this.query,
+				}),
+			)
 			this.busy = false
 
 			if (result.ok === true) {

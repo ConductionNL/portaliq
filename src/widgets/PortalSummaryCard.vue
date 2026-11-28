@@ -12,12 +12,16 @@
 		<h4 class="portal-summary__title">
 			{{ title }}
 		</h4>
-		<dl v-if="kind === 'domain' && terms.length > 0" class="portal-summary__terms">
+		<dl
+			v-if="kind === 'domain' && terms.length > 0"
+			class="portal-summary__terms">
 			<template v-for="term in terms" :key="`${term.label}-${term.value}`">
 				<dt class="portal-summary__label">
 					{{ term.label }}
 				</dt>
-				<dd class="portal-summary__value" :class="{ 'portal-summary__value--strong': term.strong }">
+				<dd
+					class="portal-summary__value"
+					:class="{ 'portal-summary__value--strong': term.strong }">
 					{{ term.value }}
 				</dd>
 			</template>
@@ -27,7 +31,9 @@
 				<span class="portal-summary__swatch" aria-hidden="true" />
 				<span class="portal-summary__person-text">
 					<strong class="portal-summary__name">{{ themeName }}</strong>
-					<span class="portal-summary__muted">{{ t('portaliq', 'House style') }}</span>
+					<span class="portal-summary__muted">{{
+						t('portaliq', 'House style')
+					}}</span>
 				</span>
 			</div>
 			<router-link class="portal-summary__link" :to="{ name: 'Themes' }">
@@ -35,12 +41,27 @@
 			</router-link>
 		</template>
 		<template v-else-if="kind === 'status' && status.pill">
-			<CnStatusBadge class="portal-summary__pill" :label="status.pill.label" :variant="status.pill.tone" />
-			<span v-for="line in statusLines" :key="line" class="portal-summary__muted portal-summary__line">{{ line }}</span>
+			<CnStatusBadge
+				class="portal-summary__pill"
+				:label="status.pill.label"
+				:variant="status.pill.tone" />
+			<span
+				v-for="line in statusLines"
+				:key="line"
+				class="portal-summary__muted portal-summary__line"
+				>{{ line }}</span
+			>
 		</template>
-		<ul v-else-if="kind === 'editors' && people.length > 0" class="portal-summary__people">
-			<li v-for="person in people" :key="person.key" class="portal-summary__person">
-				<span class="portal-summary__initials" aria-hidden="true">{{ person.initials }}</span>
+		<ul
+			v-else-if="kind === 'editors' && people.length > 0"
+			class="portal-summary__people">
+			<li
+				v-for="person in people"
+				:key="person.key"
+				class="portal-summary__person">
+				<span class="portal-summary__initials" aria-hidden="true">{{
+					person.initials
+				}}</span>
 				<span class="portal-summary__person-text">
 					<strong class="portal-summary__name">{{ person.name }}</strong>
 					<span class="portal-summary__muted">{{ person.role }}</span>
@@ -56,7 +77,11 @@
 <script>
 import { CnStatusBadge } from '@conduction/nextcloud-vue'
 import axios from '@nextcloud/axios'
-import { getCanonicalLocale, translatePlural as n, translate as t } from '@nextcloud/l10n'
+import {
+	getCanonicalLocale,
+	translatePlural as n,
+	translate as t,
+} from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
 import { domainTerms, editorPeople, statusSummary } from '../lib/portalSummary.js'
 
@@ -68,8 +93,12 @@ import { domainTerms, editorPeople, statusSummary } from '../lib/portalSummary.j
  * @return {Promise<string>} The name.
  */
 async function themeNameOf(slug, themeId) {
-	const { data } = await axios.get(generateUrl('/apps/portaliq/api/portals/{slug}/theme', { slug }))
-	const set = (Array.isArray(data?.sets) ? data.sets : []).find((s) => s.id === themeId)
+	const { data } = await axios.get(
+		generateUrl('/apps/portaliq/api/portals/{slug}/theme', { slug }),
+	)
+	const set = (Array.isArray(data?.sets) ? data.sets : []).find(
+		(s) => s.id === themeId,
+	)
 	return set?.name || themeId
 }
 
@@ -80,7 +109,10 @@ async function themeNameOf(slug, themeId) {
  * @return {Promise<number>} The count.
  */
 async function draftPageCount(slug) {
-	const { data } = await axios.get(generateUrl('/apps/openregister/api/objects/portaliq/page'), { params: { portal: slug, status: 'draft', _limit: 1 } })
+	const { data } = await axios.get(
+		generateUrl('/apps/openregister/api/objects/portaliq/page'),
+		{ params: { portal: slug, status: 'draft', _limit: 1 } },
+	)
 	return Number(data?.total) || 0
 }
 
@@ -219,9 +251,17 @@ export default {
 		 * @return {string[]} The lines.
 		 */
 		statusLines() {
-			const waiting = this.waitingPages > 0
-				? [n('portaliq', '%n page waits to be published', '%n pages wait to be published', this.waitingPages)]
-				: []
+			const waiting =
+				this.waitingPages > 0
+					? [
+							n(
+								'portaliq',
+								'%n page waits to be published',
+								'%n pages wait to be published',
+								this.waitingPages,
+							),
+						]
+					: []
 			return [...this.status.lines, ...waiting]
 		},
 

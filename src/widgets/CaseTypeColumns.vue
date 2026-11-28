@@ -179,7 +179,10 @@ export default {
 		 * @spec openspec/specs/portal-case-type-visibility/spec.md#requirement-an-administrator-chooses-how-each-column-of-a-case-type-reads
 		 */
 		optionOf(render) {
-			return this.options.find((option) => option.id === render) || this.options[0]
+			return (
+				this.options.find((option) => option.id === render)
+				|| this.options[0]
+			)
 		},
 
 		/**
@@ -218,12 +221,20 @@ export default {
 			this.saving = true
 			this.error = ''
 			try {
-				const url = columnsUrl({ slug: this.slug, typeId: this.caseType.typeId }, generateUrl)
-				const { data } = await axios.put(url, { columns: columnsToSave(this.rows) })
+				const url = columnsUrl(
+					{ slug: this.slug, typeId: this.caseType.typeId },
+					generateUrl,
+				)
+				const { data } = await axios.put(url, {
+					columns: columnsToSave(this.rows),
+				})
 				this.$emit('saved', data.columns || {})
 				this.notice = t('portaliq', 'The columns are saved.')
 			} catch {
-				this.error = t('portaliq', 'The columns could not be saved. Try again.')
+				this.error = t(
+					'portaliq',
+					'The columns could not be saved. Try again.',
+				)
 			} finally {
 				this.saving = false
 			}

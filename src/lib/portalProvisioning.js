@@ -133,20 +133,43 @@ export function createPortalProvisioning({ post, generateUrl, translate }) {
 				return { ok: false, message: translate(missing) }
 			}
 			try {
-				const response = await post(generateUrl('/apps/portaliq/api/portals/provision'), body)
+				const response = await post(
+					generateUrl('/apps/portaliq/api/portals/provision'),
+					body,
+				)
 				const dns = response?.data?.dns
 				return {
 					ok: true,
-					message: translate('The draft portal {title} is created. It is not published.', { title: body.title }),
-					dns: dns && typeof dns === 'object' ? { name: String(dns.name ?? ''), value: String(dns.value ?? '') } : undefined,
+					message: translate(
+						'The draft portal {title} is created. It is not published.',
+						{ title: body.title },
+					),
+					dns:
+						dns && typeof dns === 'object'
+							? {
+									name: String(dns.name ?? ''),
+									value: String(dns.value ?? ''),
+								}
+							: undefined,
 				}
 			} catch (error) {
 				const status = error?.response?.status ?? 0
 				if (status === 403) {
-					return { ok: false, message: translate('Only an instance administrator can add a portal.') }
+					return {
+						ok: false,
+						message: translate(
+							'Only an instance administrator can add a portal.',
+						),
+					}
 				}
 				const code = String(error?.response?.data?.error || '')
-				return { ok: false, message: translate(REFUSALS[code] || 'The portal could not be written. Nothing else was created.') }
+				return {
+					ok: false,
+					message: translate(
+						REFUSALS[code]
+							|| 'The portal could not be written. Nothing else was created.',
+					),
+				}
 			}
 		},
 	}
@@ -163,7 +186,12 @@ export function createPortalProvisioning({ post, generateUrl, translate }) {
  * @return {{newPortal: () => Promise<boolean>}}
  * @spec openspec/changes/operate-portals-per-organisation/tasks.md#t07
  */
-export function createPortalProvisioningHandlers({ provisioning, openDialog, notify, reload }) {
+export function createPortalProvisioningHandlers({
+	provisioning,
+	openDialog,
+	notify,
+	reload,
+}) {
 	return {
 		/**
 		 * `New portal` on the Portals page.
@@ -171,7 +199,9 @@ export function createPortalProvisioningHandlers({ provisioning, openDialog, not
 		 * @return {Promise<boolean>} Whether a portal was created.
 		 */
 		async newPortal() {
-			const message = await openDialog((fields) => provisioning.provision(fields))
+			const message = await openDialog((fields) =>
+				provisioning.provision(fields),
+			)
 			if (typeof message !== 'string' || message === '') {
 				return false
 			}

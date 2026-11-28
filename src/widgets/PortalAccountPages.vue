@@ -34,7 +34,12 @@
 
 		<template v-else>
 			<p v-if="items.length === 0" class="account-pages__empty">
-				{{ t('portaliq', 'No installed app contributes pages for this account.') }}
+				{{
+					t(
+						'portaliq',
+						'No installed app contributes pages for this account.',
+					)
+				}}
 			</p>
 
 			<ul v-else class="page-choice__list">
@@ -46,7 +51,13 @@
 					<span :id="labelId(page)" class="page-choice__label">
 						{{ page.label }}
 						<span class="page-choice__app">
-							{{ page.contributed === false ? t('portaliq', '{app}, no longer installed', { app: page.appLabel }) : page.appLabel }}
+							{{
+								page.contributed === false
+									? t('portaliq', '{app}, no longer installed', {
+											app: page.appLabel,
+										})
+									: page.appLabel
+							}}
 						</span>
 					</span>
 					<NcCheckboxRadioSwitch
@@ -102,7 +113,8 @@ export default {
 			url: accountPagesUrl,
 			shape: hiddenPagesFrom,
 			copy: (pages) => pages.map((page) => ({ ...page })),
-			loadError: () => t('portaliq', 'The pages of this account could not be loaded.'),
+			loadError: () =>
+				t('portaliq', 'The pages of this account could not be loaded.'),
 		}),
 	],
 

@@ -39,7 +39,12 @@ import type {
 
 import { expect, test } from '@playwright/test'
 import { BASE_URL } from './base-url.ts'
-import { PORTAL_API, seedSiteSession, SITE_PORTAL, siteAddress } from './portal-nav.ts'
+import {
+	PORTAL_API,
+	seedSiteSession,
+	SITE_PORTAL,
+	siteAddress,
+} from './portal-nav.ts'
 
 const OR_API = '/apps/openregister/api'
 const OR_OBJECTS_BASE = `${OR_API}/objects`
@@ -128,19 +133,24 @@ async function seedRegistrationForm(
 		headers: ADMIN_HEADERS,
 		data: form,
 	})
-	expect(saved.ok(), `buildiq must store the form: ${await saved.text()}`).toBeTruthy()
+	expect(
+		saved.ok(),
+		`buildiq must store the form: ${await saved.text()}`,
+	).toBeTruthy()
 	const found = await request.get(`${OR_OBJECTS_BASE}/buildiq/registrationForm`, {
 		headers: ADMIN_HEADERS,
 		params: { name: String(form.name), _limit: '1' },
 	})
-	const rows = ((await found.json()).results ?? []) as Array<Record<string, unknown>>
+	const rows = ((await found.json()).results ?? []) as Array<
+		Record<string, unknown>
+	>
 	const id = String(rows[0]?.id ?? '')
 	expect(id, `the stored form ${String(form.name)} is listed`).not.toBe('')
 	created.push(`buildiq/registrationForm/${id}`)
 }
 
 /** The destination's schema and register ids, to delete afterwards. */
-const destinationIds: { schema?: number, register?: number } = {}
+const destinationIds: { schema?: number; register?: number } = {}
 
 /**
  * The register and schema the answers go to: a public visitor may create,
@@ -162,13 +172,23 @@ async function seedDestination(request: APIRequestContext): Promise<void> {
 			authorization: { create: ['public'], read: ['admin'] },
 		},
 	})
-	expect(schema.ok(), `the destination schema must be created: ${await schema.text()}`).toBeTruthy()
+	expect(
+		schema.ok(),
+		`the destination schema must be created: ${await schema.text()}`,
+	).toBeTruthy()
 	destinationIds.schema = (await schema.json()).id
 	const register = await request.post(`${OR_API}/registers`, {
 		headers: ADMIN_HEADERS,
-		data: { title: `E2E straatfeest ${STAMP}`, slug: DESTINATION, schemas: [destinationIds.schema] },
+		data: {
+			title: `E2E straatfeest ${STAMP}`,
+			slug: DESTINATION,
+			schemas: [destinationIds.schema],
+		},
 	})
-	expect(register.ok(), `the destination register must be created: ${await register.text()}`).toBeTruthy()
+	expect(
+		register.ok(),
+		`the destination register must be created: ${await register.text()}`,
+	).toBeTruthy()
 	destinationIds.register = (await register.json()).id
 }
 
@@ -274,9 +294,16 @@ async function openForm(browser: Browser): Promise<Page> {
 		storageState: EMPTY_STATE,
 	})
 	const login = await context.request.post(`${PORTAL_API}/session/dev-login`, {
-		data: { subjectRef: `e2e-straatfeest-${STAMP}`, audience: 'client', organisation: ORGANISATION },
+		data: {
+			subjectRef: `e2e-straatfeest-${STAMP}`,
+			audience: 'client',
+			organisation: ORGANISATION,
+		},
 	})
-	expect(login.ok(), 'dev-login must be enabled on the target instance (app config portaliq dev_login_enabled = yes)').toBeTruthy()
+	expect(
+		login.ok(),
+		'dev-login must be enabled on the target instance (app config portaliq dev_login_enabled = yes)',
+	).toBeTruthy()
 	const page = await context.newPage()
 	await seedSiteSession(page, (await login.json()).token as string)
 	await page.goto(siteAddress(PAGE_ROUTE))
@@ -347,17 +374,29 @@ test.describe('form-flow-repeating-groups-calculations-and-decisions', () => {
 				headers: ADMIN_HEADERS,
 			})
 		}
-		const sent = await request.get(`${OR_OBJECTS_BASE}/${DESTINATION}/${DESTINATION}?_limit=100`, { headers: ADMIN_HEADERS })
+		const sent = await request.get(
+			`${OR_OBJECTS_BASE}/${DESTINATION}/${DESTINATION}?_limit=100`,
+			{ headers: ADMIN_HEADERS },
+		)
 		if (sent.ok()) {
-			for (const row of ((await sent.json()).results ?? []) as Array<{ id?: string }>) {
-				await request.delete(`${OR_OBJECTS_BASE}/${DESTINATION}/${DESTINATION}/${row.id}`, { headers: ADMIN_HEADERS })
+			for (const row of ((await sent.json()).results ?? []) as Array<{
+				id?: string
+			}>) {
+				await request.delete(
+					`${OR_OBJECTS_BASE}/${DESTINATION}/${DESTINATION}/${row.id}`,
+					{ headers: ADMIN_HEADERS },
+				)
 			}
 		}
 		if (destinationIds.register) {
-			await request.delete(`${OR_API}/registers/${destinationIds.register}`, { headers: ADMIN_HEADERS })
+			await request.delete(`${OR_API}/registers/${destinationIds.register}`, {
+				headers: ADMIN_HEADERS,
+			})
 		}
 		if (destinationIds.schema) {
-			await request.delete(`${OR_API}/schemas/${destinationIds.schema}`, { headers: ADMIN_HEADERS })
+			await request.delete(`${OR_API}/schemas/${destinationIds.schema}`, {
+				headers: ADMIN_HEADERS,
+			})
 		}
 	})
 

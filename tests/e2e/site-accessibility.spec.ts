@@ -233,11 +233,16 @@ const SEARCH_ANSWER = {
 		{
 			id: PUBLICATION_ID,
 			name: 'Besluit op Woo-verzoek fietspad Reeshof',
-			summary: 'Het besluit en de documenten bij het Woo-verzoek over het fietspad.',
+			summary:
+				'Het besluit en de documenten bij het Woo-verzoek over het fietspad.',
 			wooCategory: 'besluit',
 			organization: 'Gemeente Tilburg',
 			published: '2026-10-01T09:00:00+00:00',
-			'@self': { id: PUBLICATION_ID, schema: 'publication', directory: 'opencatalogi.nl' },
+			'@self': {
+				id: PUBLICATION_ID,
+				schema: 'publication',
+				directory: 'opencatalogi.nl',
+			},
 		},
 		{
 			id: '7a1b2c3d-0000-4000-a000-00000000a12y',
@@ -321,7 +326,9 @@ async function routeTheCatalogue(page: Page): Promise<void> {
  * @param page The Playwright page.
  * @return The computed focus style and whether it shows.
  */
-async function focusIndicator(page: Page): Promise<{ shows: boolean, style: string }> {
+async function focusIndicator(
+	page: Page,
+): Promise<{ shows: boolean; style: string }> {
 	return page.evaluate(() => {
 		const el = document.activeElement as HTMLElement | null
 		if (!el) {
@@ -332,7 +339,10 @@ async function focusIndicator(page: Page): Promise<{ shows: boolean, style: stri
 		const shadow = cs.boxShadow !== 'none' && cs.boxShadow !== ''
 		return {
 			shows: outline || shadow,
-			style: JSON.stringify({ outline: `${cs.outlineStyle} ${cs.outlineWidth}`, boxShadow: cs.boxShadow }),
+			style: JSON.stringify({
+				outline: `${cs.outlineStyle} ${cs.outlineWidth}`,
+				boxShadow: cs.boxShadow,
+			}),
 		}
 	})
 }
@@ -353,7 +363,11 @@ test.describe('site renderer — the reading room', () => {
 			.getByTestId('federated-search-facets')
 			.getByRole('checkbox')
 			.all()) {
-			expect(await box.evaluate((el) => (el as HTMLInputElement).labels?.length ?? 0)).toBeGreaterThan(0)
+			expect(
+				await box.evaluate(
+					(el) => (el as HTMLInputElement).labels?.length ?? 0,
+				),
+			).toBeGreaterThan(0)
 		}
 		await expect(page.getByLabel('Sorteren')).toBeVisible()
 
@@ -384,7 +398,9 @@ test.describe('site renderer — the reading room', () => {
 
 		const detail = page.getByTestId('publication-detail')
 		const links = await detail.locator('a[href]').count()
-		expect(links, 'the publication page offers no link at all').toBeGreaterThan(0)
+		expect(links, 'the publication page offers no link at all').toBeGreaterThan(
+			0,
+		)
 
 		// Walk the page by Tab alone and record every control inside the block
 		// that takes focus. Deliberately not .focus(): an element that only a
@@ -394,7 +410,9 @@ test.describe('site renderer — the reading room', () => {
 			await page.keyboard.press('Tab')
 			const inside = await page.evaluate(() => {
 				const el = document.activeElement
-				const block = document.querySelector('[data-testid="publication-detail"]')
+				const block = document.querySelector(
+					'[data-testid="publication-detail"]',
+				)
 				if (!el || !block || !block.contains(el) || el.tagName !== 'A') {
 					return null
 				}
@@ -405,14 +423,23 @@ test.describe('site renderer — the reading room', () => {
 				continue
 			}
 			const indicator = await focusIndicator(page)
-			expect(indicator.shows, `link ${inside} shows no focus: ${indicator.style}`).toBe(true)
+			expect(
+				indicator.shows,
+				`link ${inside} shows no focus: ${indicator.style}`,
+			).toBe(true)
 			reached.add(inside)
 		}
-		expect(reached.size, `${reached.size} of ${links} links were reached by Tab`).toBe(links)
+		expect(
+			reached.size,
+			`${reached.size} of ${links} links were reached by Tab`,
+		).toBe(links)
 
 		// Enter on the download starts the download: a link that only answers a
 		// mouse click fails a keyboard visitor and passes a click-based test.
-		const download = detail.getByTestId('publication-document').locator('a[download]').first()
+		const download = detail
+			.getByTestId('publication-document')
+			.locator('a[download]')
+			.first()
 		await download.focus()
 		const started = page.waitForEvent('download')
 		await page.keyboard.press('Enter')

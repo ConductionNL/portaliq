@@ -137,7 +137,10 @@ function versionsViaIdentifier(text) {
 	const found = []
 	for (const m of text.matchAll(SEMVER_IDENTIFIER)) {
 		const name = m[1].replace(/\$/g, '\\$')
-		const assignment = new RegExp(`(?<![\\w$])${name}\\s*=\\s*["']([0-9][0-9A-Za-z.+-]*)["']`, 'g')
+		const assignment = new RegExp(
+			`(?<![\\w$])${name}\\s*=\\s*["']([0-9][0-9A-Za-z.+-]*)["']`,
+			'g',
+		)
 		for (const a of text.matchAll(assignment)) {
 			found.push(a[1])
 		}

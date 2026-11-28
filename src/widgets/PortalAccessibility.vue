@@ -351,7 +351,11 @@ export default {
 			const code = String(error).replace(/^audit_/, '')
 			const message = Object.hasOwn(AUDIT_MESSAGES, code)
 				? AUDIT_MESSAGES[code]
-				: () => t('portaliq', 'The accessibility settings could not be saved.')
+				: () =>
+						t(
+							'portaliq',
+							'The accessibility settings could not be saved.',
+						)
 			return message()
 		},
 
@@ -376,7 +380,11 @@ export default {
 			// The published file's text, not the source webpack's copy of
 			// axe-core rebuilds from a function that refers to the bundle's
 			// module wrapper, which does not exist inside the frame.
-			const source = (await import(/* webpackChunkName: "axe-source" */ 'axe-core/axe.min.js?raw')).default
+			const source = (
+				await import(
+					/* webpackChunkName: "axe-source" */ 'axe-core/axe.min.js?raw'
+				)
+			).default
 			const run = await measureRun(
 				this.pages,
 				{
@@ -419,9 +427,23 @@ export default {
 				const look = () => {
 					const state = frameState(frame, started)
 					if (state === 'refused') {
-						reject(new Error(t('portaliq', 'The page refused to load in a frame.')))
+						reject(
+							new Error(
+								t(
+									'portaliq',
+									'The page refused to load in a frame.',
+								),
+							),
+						)
 					} else if (state === 'timed-out') {
-						reject(new Error(t('portaliq', 'The page showed no site content within 20 seconds.')))
+						reject(
+							new Error(
+								t(
+									'portaliq',
+									'The page showed no site content within 20 seconds.',
+								),
+							),
+						)
 					} else if (state) {
 						resolve(state)
 					} else {
@@ -482,7 +504,13 @@ export default {
  */
 function storeNotice(stored) {
 	return stored
-		? ['success', t('portaliq', 'The measurement is stored. The statement now follows it.')]
+		? [
+				'success',
+				t(
+					'portaliq',
+					'The measurement is stored. The statement now follows it.',
+				),
+			]
 		: ['error', t('portaliq', 'The measurement could not be stored.')]
 }
 

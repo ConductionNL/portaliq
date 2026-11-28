@@ -29,7 +29,10 @@ export function weekDays(items, today) {
 	const list = Array.isArray(items) ? items : []
 	const days = []
 	for (let i = 0; i < 7; i++) {
-		const tile = dayTile(list, new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + i))
+		const tile = dayTile(
+			list,
+			new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + i),
+		)
 		if (i < 5 || tile.count > 0) {
 			days.push(tile)
 		}
@@ -57,7 +60,11 @@ function mondayOf(today) {
  */
 function dayTile(items, date) {
 	const key = dayKey(date)
-	return { key, date, count: items.filter((item) => dayKey(item.start) === key).length }
+	return {
+		key,
+		date,
+		count: items.filter((item) => dayKey(item.start) === key).length,
+	}
 }
 
 /**

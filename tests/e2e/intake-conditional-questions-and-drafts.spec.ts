@@ -71,7 +71,10 @@ async function seed(
 		headers: ADMIN_HEADERS,
 		data,
 	})
-	expect(res.ok(), `OpenRegister objects#create must be reachable for ${schema}`).toBeTruthy()
+	expect(
+		res.ok(),
+		`OpenRegister objects#create must be reachable for ${schema}`,
+	).toBeTruthy()
 	const body = await res.json()
 	const id = (body.id ?? body['@self']?.id) as string
 	expect(id).toBeTruthy()
@@ -136,7 +139,8 @@ async function seedConditionalForm(
 		portal: SITE_PORTAL,
 		status: 'published',
 		locale: 'nl',
-		summary: 'Testpagina met een aanvraagformulier met een voorwaardelijke vraag.',
+		summary:
+			'Testpagina met een aanvraagformulier met een voorwaardelijke vraag.',
 		body: {
 			type: 'grid',
 			widgets: [
@@ -164,7 +168,10 @@ async function seedConditionalForm(
  * @return The page.
  */
 async function anonymousPage(browser: Browser): Promise<Page> {
-	const context = await browser.newContext({ baseURL: BASE_URL, storageState: EMPTY_STATE })
+	const context = await browser.newContext({
+		baseURL: BASE_URL,
+		storageState: EMPTY_STATE,
+	})
 	return context.newPage()
 }
 
@@ -244,7 +251,10 @@ test.describe('intake-conditional-questions-and-drafts', () => {
 		await expect(page.getByTestId('intake-form-reference')).not.toBeEmpty()
 		await expect(page.getByTestId('intake-form-error')).toHaveCount(0)
 		await expect(page.getByTestId('intake-form-done')).not.toContainText(
-			oneOf('Naam van uw partner is verplicht', 'Name of your partner is required'),
+			oneOf(
+				'Naam van uw partner is verplicht',
+				'Name of your partner is required',
+			),
 		)
 
 		await page.context().close()

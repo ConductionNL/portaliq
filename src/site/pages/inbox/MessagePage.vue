@@ -18,7 +18,9 @@
 				class="utrecht-link"
 				:href="hrefOf(inboxRoute)"
 				data-testid="message-back"
-				@click="follow($event, inboxRoute)">{{ tr('Back to messages') }}</a>
+				@click="follow($event, inboxRoute)"
+				>{{ tr('Back to messages') }}</a
+			>
 		</p>
 
 		<BusyStatus v-if="state === 'loading'" :t="tr" />
@@ -42,16 +44,21 @@
 					data-testid="message-title">
 					{{ message.subject || '' }}
 				</h1>
-				<p v-if="received" class="utrecht-paragraph pq-message-page__received">
+				<p
+					v-if="received"
+					class="utrecht-paragraph pq-message-page__received">
 					{{ tr('Received on {date} at {time}', received) }}
 				</p>
 				<p v-if="sender" class="utrecht-paragraph pq-message-page__from">
 					<template v-if="caseNumber">
-						{{ fromLead }}<a
+						{{ fromLead
+						}}<a
 							v-if="caseRoute"
 							class="utrecht-link"
 							:href="hrefOf(caseRoute)"
-							@click="openCase($event)">{{ caseNumber }}</a><template v-else>{{ caseNumber }}</template>
+							@click="openCase($event)"
+							>{{ caseNumber }}</a
+						><template v-else>{{ caseNumber }}</template>
 					</template>
 					<template v-else>
 						{{ tr('From {sender}', { sender }) }}
@@ -73,16 +80,22 @@
 				<p class="utrecht-paragraph pq-message-page__case-title">
 					<strong>{{ caseTitle }}</strong>
 				</p>
-				<p v-if="caseNumber" class="utrecht-paragraph pq-message-page__case-number">
+				<p
+					v-if="caseNumber"
+					class="utrecht-paragraph pq-message-page__case-number">
 					{{ tr('Case {number}', { number: caseNumber }) }}
 				</p>
 				<a
 					class="utrecht-button-link utrecht-button-link--html-a utrecht-button-link--secondary-action"
 					:href="hrefOf(caseRoute)"
-					@click="openCase($event)">{{ tr('Go to your case') }}</a>
+					@click="openCase($event)"
+					>{{ tr('Go to your case') }}</a
+				>
 			</section>
 
-			<section class="pq-message-page__about" aria-labelledby="pq-message-about">
+			<section
+				class="pq-message-page__about"
+				aria-labelledby="pq-message-about">
 				<h2 id="pq-message-about" class="utrecht-heading-2">
 					{{ tr('About this message') }}
 				</h2>
@@ -151,7 +164,9 @@
 					class="utrecht-button-link utrecht-button-link--html-a utrecht-button-link--primary-action"
 					:href="actionHref"
 					data-testid="message-action"
-					@click="onAction($event)">{{ action.label }}</a>
+					@click="onAction($event)"
+					>{{ action.label }}</a
+				>
 				<a
 					v-if="caseRoute"
 					class="utrecht-button-link utrecht-button-link--html-a"
@@ -162,15 +177,21 @@
 					"
 					:href="hrefOf(caseRoute)"
 					data-testid="message-to-case"
-					@click="openCase($event)">{{ tr('Go to your case') }}</a>
+					@click="openCase($event)"
+					>{{ tr('Go to your case') }}</a
+				>
 			</div>
 		</template>
 
-		<p v-if="state !== 'loading'" class="utrecht-paragraph pq-message-page__back">
+		<p
+			v-if="state !== 'loading'"
+			class="utrecht-paragraph pq-message-page__back">
 			<a
 				class="utrecht-link"
 				:href="hrefOf(inboxRoute)"
-				@click="follow($event, inboxRoute)">{{ tr('Back to messages') }}</a>
+				@click="follow($event, inboxRoute)"
+				>{{ tr('Back to messages') }}</a
+			>
 		</p>
 	</article>
 </template>
@@ -319,7 +340,12 @@ export default {
 
 		/** @return {string} The case card's title. */
 		caseTitle() {
-			return String(this.message?.recordLink?.label || this.message?.recordLink?.title || this.caseNumber || '')
+			return String(
+				this.message?.recordLink?.label
+					|| this.message?.recordLink?.title
+					|| this.caseNumber
+					|| '',
+			)
 		},
 
 		/**
@@ -361,7 +387,9 @@ export default {
 		 */
 		reply() {
 			const reply = this.message?._source?.reply
-			return reply && reply.action && typeof reply.action.id === 'string' ? reply : null
+			return reply && reply.action && typeof reply.action.id === 'string'
+				? reply
+				: null
 		},
 
 		/**
@@ -375,7 +403,9 @@ export default {
 		/** @return {string} The address the action opens. */
 		actionHref() {
 			const href = this.action?.href || ''
-			return href.startsWith('/') && !href.startsWith('//') ? siteHref(href) : href
+			return href.startsWith('/') && !href.startsWith('//')
+				? siteHref(href)
+				: href
 		},
 	},
 
@@ -426,7 +456,10 @@ export default {
 			this.state = 'loading'
 			const result = await this.api.fetchMessage(source, this.opened.id)
 			if (!result?.ok) {
-				this.state = result?.status === 404 || result?.status === 403 ? 'missing' : 'failed'
+				this.state =
+					result?.status === 404 || result?.status === 403
+						? 'missing'
+						: 'failed'
 				return
 			}
 			this.message = result.message
@@ -524,7 +557,10 @@ export default {
 		 */
 		newTab(event) {
 			return Boolean(
-				event?.ctrlKey || event?.metaKey || event?.shiftKey || (event?.button ?? 0) !== 0,
+				event?.ctrlKey
+				|| event?.metaKey
+				|| event?.shiftKey
+				|| (event?.button ?? 0) !== 0,
 			)
 		},
 	},

@@ -57,9 +57,17 @@ function outcomeOf(answer) {
 function contactCalls(args) {
 	const id = segment(args.id)
 	return {
-		invite: ['POST', '/contacts/invite', { email: args.email, message: args.message }],
+		invite: [
+			'POST',
+			'/contacts/invite',
+			{ email: args.email, message: args.message },
+		],
 		accept: ['POST', '/contacts/accept-invitation', { token: args.token }],
-		respond: ['POST', `/contacts/${id}/respond`, { accept: args.accept === true }],
+		respond: [
+			'POST',
+			`/contacts/${id}/respond`,
+			{ accept: args.accept === true },
+		],
 		resend: ['POST', `/contacts/${id}/resend`, {}],
 		withdraw: ['POST', `/contacts/${id}/withdraw`, {}],
 		remove: ['DELETE', `/contacts/${id}`, null],
@@ -79,9 +87,17 @@ function planCalls(args) {
 		update: ['PATCH', `/plans/${id}`, dataOf(args)],
 		delete: ['DELETE', `/plans/${id}`, null],
 		addParticipants: ['POST', `/plans/${id}/participants`, dataOf(args)],
-		removeParticipant: ['DELETE', `/plans/${id}/participants/${segment(args.ref)}`, null],
+		removeParticipant: [
+			'DELETE',
+			`/plans/${id}/participants/${segment(args.ref)}`,
+			null,
+		],
 		addAction: ['POST', `/plans/${id}/actions`, dataOf(args)],
-		updateAction: ['PATCH', `/plans/${id}/actions/${segment(args.actionId)}`, dataOf(args)],
+		updateAction: [
+			'PATCH',
+			`/plans/${id}/actions/${segment(args.actionId)}`,
+			dataOf(args),
+		],
 	}
 }
 

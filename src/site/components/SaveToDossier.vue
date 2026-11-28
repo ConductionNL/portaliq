@@ -166,7 +166,10 @@ export default {
 	async mounted() {
 		const manifest = await residentManifest()
 		this.collection = dossierCollectionOf(manifest, this.app, this.dossierSchema)
-		this.offered = offersSave(manifest, { app: this.app, actionId: this.actionId })
+		this.offered = offersSave(manifest, {
+			app: this.app,
+			actionId: this.actionId,
+		})
 	},
 
 	methods: {
@@ -210,12 +213,15 @@ export default {
 			const chosen = this.dossiers.find(
 				(dossier) => dossier.id === this.target,
 			)
-			const result = await postSave(this, addToCollectionBody({
-				collection: this.target,
-				title: this.title,
-				publication: this.publication,
-				attachment: this.attachment,
-			}))
+			const result = await postSave(
+				this,
+				addToCollectionBody({
+					collection: this.target,
+					title: this.title,
+					publication: this.publication,
+					attachment: this.attachment,
+				}),
+			)
 			this.busy = false
 
 			if (result.ok === true) {

@@ -40,15 +40,21 @@ export function outcomeText(value) {
  * @return {{label: string, description: string}|null} The label with its explanation ('' when none), or null.
  */
 export function caseOutcome(caseRow, declaration, ended) {
-	if (ended !== true || !caseRow || !declaration || typeof declaration.labelField !== 'string') {
+	if (
+		ended !== true
+		|| !caseRow
+		|| !declaration
+		|| typeof declaration.labelField !== 'string'
+	) {
 		return null
 	}
 	const label = outcomeText(caseRow[declaration.labelField])
 	if (label === '') {
 		return null
 	}
-	const description = typeof declaration.descriptionField === 'string'
-		? outcomeText(caseRow[declaration.descriptionField])
-		: ''
+	const description =
+		typeof declaration.descriptionField === 'string'
+			? outcomeText(caseRow[declaration.descriptionField])
+			: ''
 	return { label, description }
 }

@@ -255,7 +255,11 @@ export function previewState(answer, strings) {
 
 	// The route wraps the app's own answer as `preview`; a bare answer
 	// (a 400 or 502 of the route itself) carries its message on top.
-	return { ...state, usable: false, reason: failureMessage(body) || strings.unusable }
+	return {
+		...state,
+		usable: false,
+		reason: failureMessage(body) || strings.unusable,
+	}
 }
 
 /**
@@ -337,7 +341,11 @@ function availability(body, strings) {
 		return { summary }
 	}
 
-	return { summary, usable: false, reason: text(preview.reason) || strings.unusable }
+	return {
+		summary,
+		usable: false,
+		reason: text(preview.reason) || strings.unusable,
+	}
 }
 
 /**
@@ -367,7 +375,10 @@ export function actOutcome(answer, declaration, strings) {
 			return { kind: 'redirect', url, message: strings.redirecting }
 		}
 
-		return { kind: 'done', message: doneMessage(body, declaration) || strings.done }
+		return {
+			kind: 'done',
+			message: doneMessage(body, declaration) || strings.done,
+		}
 	}
 
 	return { kind: 'refused', message: text(body.message) || strings.unusable }

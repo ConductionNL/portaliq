@@ -91,27 +91,43 @@ test.describe('Authored WOO site reaches parity with the bundle', () => {
 	test('the portal and every walked page exist as content', async () => {
 		const api = await anonymousApi()
 
-		const site = await api.get(`${APP}/api/content/site?portal=${encodeURIComponent(PORTAL)}`)
-		expect(site.status(), `portal ${PORTAL} is not served; ${INSTALL_HINT}`).toBe(200)
-		expect((await site.json()).slug, `portal ${PORTAL} is not served; ${INSTALL_HINT}`).toBe(PORTAL)
+		const site = await api.get(
+			`${APP}/api/content/site?portal=${encodeURIComponent(PORTAL)}`,
+		)
+		expect(
+			site.status(),
+			`portal ${PORTAL} is not served; ${INSTALL_HINT}`,
+		).toBe(200)
+		expect(
+			(await site.json()).slug,
+			`portal ${PORTAL} is not served; ${INSTALL_HINT}`,
+		).toBe(PORTAL)
 
 		for (const route of Object.keys(PAGES)) {
 			const answer = await api.get(
 				`${APP}/api/content/page?portal=${encodeURIComponent(PORTAL)}&route=${encodeURIComponent(route)}`,
 			)
-			expect(answer.status(), `page ${route} of ${PORTAL} is missing; ${INSTALL_HINT}`).toBe(200)
+			expect(
+				answer.status(),
+				`page ${route} of ${PORTAL} is missing; ${INSTALL_HINT}`,
+			).toBe(200)
 		}
 
 		await api.dispose()
 	})
 
 	for (const route of ['/', '/onderwerpen']) {
-		test(`${route} renders its authored blocks with content`, async ({ page }) => {
+		test(`${route} renders its authored blocks with content`, async ({
+			page,
+		}) => {
 			await openRoute(page, route)
 
 			for (const key of PAGES[route]) {
 				const block = page.locator(`[data-widget-key="${key}"]`).first()
-				await expect(block, `${route} must render a ${key} block`).toBeVisible()
+				await expect(
+					block,
+					`${route} must render a ${key} block`,
+				).toBeVisible()
 				expect(
 					((await block.innerText()) ?? '').trim().length,
 					`the ${key} block on ${route} rendered empty`,
@@ -121,11 +137,16 @@ test.describe('Authored WOO site reaches parity with the bundle', () => {
 	}
 
 	// @e2e portaliq-cms::search-returns-real-publications-with-facets
-	test('search returns real publications and one opens on its own page', async ({ page }) => {
+	test('search returns real publications and one opens on its own page', async ({
+		page,
+	}) => {
 		await openRoute(page, '/zoeken')
 
 		const search = page.getByTestId('federated-search')
-		await expect(search, '/zoeken must render the federated search block').toBeVisible()
+		await expect(
+			search,
+			'/zoeken must render the federated search block',
+		).toBeVisible()
 
 		// Run the empty search: every publication the register serves.
 		await page.locator('#pq-federated-search').fill('')
@@ -140,20 +161,41 @@ test.describe('Authored WOO site reaches parity with the bundle', () => {
 
 		// Record what "it works" was measured against.
 		const count = await results.count()
-		test.info().annotations.push({ type: 'publications on first page', description: String(count) })
-		const total = (await search.getByTestId('federated-search-count').innerText().catch(() => '')).trim()
+		test.info().annotations.push({
+			type: 'publications on first page',
+			description: String(count),
+		})
+		const total = (
+			await search
+				.getByTestId('federated-search-count')
+				.innerText()
+				.catch(() => '')
+		).trim()
 		if (total !== '') {
-			test.info().annotations.push({ type: 'publications found', description: total })
+			test.info().annotations.push({
+				type: 'publications found',
+				description: total,
+			})
 		}
 
-		await results.first().getByTestId('federated-search-result-link').first().click()
+		await results
+			.first()
+			.getByTestId('federated-search-result-link')
+			.first()
+			.click()
 
 		const detail = page.getByTestId('publication-detail')
-		await expect(detail, 'a search result must open the publication page').toBeVisible({ timeout: 60_000 })
+		await expect(
+			detail,
+			'a search result must open the publication page',
+		).toBeVisible({ timeout: 60_000 })
 		await expect(page.getByTestId('publication-detail-error')).toHaveCount(0)
 		const title = page.getByTestId('publication-detail-title')
 		await expect(title).toBeVisible()
-		expect((await title.innerText()).trim().length, 'the publication rendered without a title').toBeGreaterThan(0)
+		expect(
+			(await title.innerText()).trim().length,
+			'the publication rendered without a title',
+		).toBeGreaterThan(0)
 		await expect(page.getByTestId('publication-detail-fields')).toBeVisible()
 	})
 
@@ -161,7 +203,9 @@ test.describe('Authored WOO site reaches parity with the bundle', () => {
 	test('an unknown publication answers not found', async ({ page }) => {
 		await openRoute(page, '/publicatie/00000000-0000-4000-8000-000000000000')
 
-		await expect(page.getByTestId('publication-detail-error')).toBeVisible({ timeout: 60_000 })
+		await expect(page.getByTestId('publication-detail-error')).toBeVisible({
+			timeout: 60_000,
+		})
 		await expect(page.getByTestId('publication-detail-title')).toHaveCount(0)
 	})
 })

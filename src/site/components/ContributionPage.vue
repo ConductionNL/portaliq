@@ -50,16 +50,20 @@
 								v-for="field in fieldsOf(block.action)"
 								:key="field"
 								class="pq-action__field">
-								<label :for="fieldId(block.action, field)">{{ field }}</label>
+								<label :for="fieldId(block.action, field)">{{
+									field
+								}}</label>
 								<input
 									:id="fieldId(block.action, field)"
 									v-model="values[block.action + ':' + field]"
 									type="text"
-									:name="field">
+									:name="field" />
 							</div>
 
 							<button type="submit" :disabled="busy === block.action">
-								{{ busy === block.action ? t('Sending…') : t('Send') }}
+								{{
+									busy === block.action ? t('Sending…') : t('Send')
+								}}
 							</button>
 
 							<!-- Said before submitting, not after: an unowned
@@ -68,7 +72,11 @@
 								v-if="!session"
 								class="utrecht-paragraph pq-action__note"
 								data-testid="action-anonymous-note">
-								{{ t('You send this without an account. It is not linked to an account and cannot be found again later.') }}
+								{{
+									t(
+										'You send this without an account. It is not linked to an account and cannot be found again later.',
+									)
+								}}
 							</p>
 						</form>
 
@@ -320,7 +328,9 @@ export default {
 		 */
 		failedMessage(error) {
 			return error.status
-				? this.t('Sending did not work ({status}). Try again later.', { status: error.status })
+				? this.t('Sending did not work ({status}). Try again later.', {
+						status: error.status,
+					})
 				: this.t('Sending did not work. Try again later.')
 		},
 	},

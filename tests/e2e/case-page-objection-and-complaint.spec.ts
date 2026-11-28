@@ -188,7 +188,10 @@ test.describe('case-page-objection-and-complaint', () => {
 	test.afterEach(async ({ request }) => {
 		for (const ref of created.splice(0).reverse()) {
 			await request.delete(`${OR_OBJECTS_BASE}/portaliq/${ref}`, {
-				headers: { Authorization: `Basic ${ADMIN}`, 'OCS-APIRequest': 'true' },
+				headers: {
+					Authorization: `Basic ${ADMIN}`,
+					'OCS-APIRequest': 'true',
+				},
 			})
 		}
 	})
@@ -220,7 +223,9 @@ test.describe('case-page-objection-and-complaint', () => {
 			.first()
 			.fill('Het besluit is onjuist.')
 		// The submit names its action, as the board draws it ("Bezwaar maken").
-		await form.getByRole('button', { name: /bezwaar maken|verstuur|versturen|send/i }).click()
+		await form
+			.getByRole('button', { name: /bezwaar maken|verstuur|versturen|send/i })
+			.click()
 
 		await expect(page.getByTestId('case-action-receipt')).toContainText(
 			'Mijn zaken',

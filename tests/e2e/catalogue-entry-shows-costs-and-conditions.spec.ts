@@ -73,7 +73,11 @@ let api: APIRequestContext
  * @param data the object
  * @return the id, or '' when OpenRegister refused it
  */
-async function seed(register: string, schema: string, data: Record<string, unknown>): Promise<string> {
+async function seed(
+	register: string,
+	schema: string,
+	data: Record<string, unknown>,
+): Promise<string> {
 	const response = await api.post(`${OBJECTS}/${register}/${schema}`, { data })
 	if (!response.ok()) {
 		return ''
@@ -90,7 +94,10 @@ test.beforeAll(async () => {
 	const basic = Buffer.from(`${ADMIN_USER}:${ADMIN_PASS}`).toString('base64')
 	api = await request.newContext({
 		baseURL: BASE,
-		extraHTTPHeaders: { 'OCS-APIRequest': 'true', Authorization: `Basic ${basic}` },
+		extraHTTPHeaders: {
+			'OCS-APIRequest': 'true',
+			Authorization: `Basic ${basic}`,
+		},
 	})
 })
 
@@ -175,13 +182,22 @@ test.describe('catalogue-entry-shows-costs-and-conditions', () => {
 		})
 		expect(catalogue, 'the catalogue page must be created').not.toBe('')
 
-		const params = new URLSearchParams({ portal: SITE_PORTAL, route: CATALOGUE_PAGE })
+		const params = new URLSearchParams({
+			portal: SITE_PORTAL,
+			route: CATALOGUE_PAGE,
+		})
 		await page.goto(`${SITE_PATH}?${params.toString()}`)
 
-		const topic = page.getByTestId('intake-catalogue-topic').filter({ hasText: TOPIC })
+		const topic = page
+			.getByTestId('intake-catalogue-topic')
+			.filter({ hasText: TOPIC })
 		await expect(topic).toBeVisible({ timeout: 30_000 })
-		const entry = topic.locator('li', { has: page.getByTestId(`intake-entry-${FORM_ROUTE}`) })
-		await expect(entry.getByTestId(`intake-entry-${FORM_ROUTE}`)).toHaveText(TITLE)
+		const entry = topic.locator('li', {
+			has: page.getByTestId(`intake-entry-${FORM_ROUTE}`),
+		})
+		await expect(entry.getByTestId(`intake-entry-${FORM_ROUTE}`)).toHaveText(
+			TITLE,
+		)
 
 		// The server's fee in the portal's language; `\s` takes the
 		// non-breaking space Intl puts after the euro sign.
@@ -192,15 +208,19 @@ test.describe('catalogue-entry-shows-costs-and-conditions', () => {
 		const summary = entry.locator('.pq-intake-catalogue__summary')
 		await expect(summary).toHaveText(SUMMARY)
 		const below = await summary.evaluate(
-			(node, other) => Boolean(other && node.compareDocumentPosition(other) & Node.DOCUMENT_POSITION_FOLLOWING),
+			(node, other) =>
+				Boolean(
+					other
+					&& node.compareDocumentPosition(other)
+						& Node.DOCUMENT_POSITION_FOLLOWING,
+				),
 			await cost.elementHandle(),
 		)
 		expect(below, 'the cost line comes after the summary').toBe(true)
 
 		// The fee changes nothing about which form the entry starts.
-		await expect(entry.getByTestId(`intake-entry-${FORM_ROUTE}`)).toHaveAttribute(
-			'href',
-			new RegExp(`parkeervergunning-${STAMP}`),
-		)
+		await expect(
+			entry.getByTestId(`intake-entry-${FORM_ROUTE}`),
+		).toHaveAttribute('href', new RegExp(`parkeervergunning-${STAMP}`))
 	})
 })

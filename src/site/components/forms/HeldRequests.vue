@@ -22,7 +22,9 @@
 			data-testid="held-request">
 			<span class="pq-held__kind">{{ t('Waiting for co-signature') }}</span>
 			<span class="pq-held__name">{{ line.title }}</span>
-			<span class="pq-held__line" data-testid="held-request-line">{{ line.sentence }}</span>
+			<span class="pq-held__line" data-testid="held-request-line">{{
+				line.sentence
+			}}</span>
 		</li>
 	</ul>
 </template>
@@ -61,7 +63,10 @@ export default {
 	},
 
 	async mounted() {
-		if (this.initialRequests !== null || typeof this.api.listHeldRequests !== 'function') {
+		if (
+			this.initialRequests !== null
+			|| typeof this.api.listHeldRequests !== 'function'
+		) {
 			return
 		}
 		this.requests = await this.api.listHeldRequests()
@@ -83,7 +88,11 @@ export default {
 	flex-direction: column;
 	gap: 0.25rem;
 	padding: 1rem 1.25rem;
-	border: 1px solid var(--nldesign-website-attention-border-color, var(--nldesign-color-border, currentcolor));
+	border: 1px solid
+		var(
+			--nldesign-website-attention-border-color,
+			var(--nldesign-color-border, currentcolor)
+		);
 	border-radius: var(--nldesign-website-border-radius-large, 6px);
 	background: var(--nldesign-website-attention-background-color, transparent);
 }

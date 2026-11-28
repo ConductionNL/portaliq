@@ -143,7 +143,10 @@ test.describe('cases-documents-on-the-case', () => {
 	test.afterEach(async ({ request }) => {
 		for (const ref of created.splice(0).reverse()) {
 			await request.delete(`${OR_OBJECTS_BASE}/portaliq/${ref}`, {
-				headers: { Authorization: `Basic ${ADMIN}`, 'OCS-APIRequest': 'true' },
+				headers: {
+					Authorization: `Basic ${ADMIN}`,
+					'OCS-APIRequest': 'true',
+				},
 			})
 		}
 	})

@@ -42,7 +42,9 @@
 			:ariaLabel="t('portaliq', 'Text')"
 			:variables="variables"
 			:insertVariableText="t('portaliq', 'Insert variable')"
-			:unknownVariableText="t('portaliq', 'Unknown variable: {names}. Not saved.')"
+			:unknownVariableText="
+				t('portaliq', 'Unknown variable: {names}. Not saved.')
+			"
 			:hint="allowedLine"
 			:rows="10"
 			data-testid="mail-template-body"
@@ -55,21 +57,39 @@
 			{{ t('portaliq', 'Active') }}
 		</NcCheckboxRadioSwitch>
 		<NcNoteCard type="info">
-			{{ t('portaliq', 'The mail only names what kind of change it is and links to the case. What the case or its documents hold does not belong in it; the resident reads that after signing in.') }}
+			{{
+				t(
+					'portaliq',
+					'The mail only names what kind of change it is and links to the case. What the case or its documents hold does not belong in it; the resident reads that after signing in.',
+				)
+			}}
 		</NcNoteCard>
-		<section v-if="preview" class="mail-template__preview" data-testid="mail-template-preview">
+		<section
+			v-if="preview"
+			class="mail-template__preview"
+			data-testid="mail-template-preview">
 			<h3>{{ preview.subject }}</h3>
 			<p>{{ preview.body }}</p>
 		</section>
-		<p v-if="notice" :class="noticeClass" role="alert" data-testid="mail-template-notice">
+		<p
+			v-if="notice"
+			:class="noticeClass"
+			role="alert"
+			data-testid="mail-template-notice">
 			{{ notice }}
 		</p>
 
 		<template #actions>
-			<NcButton :disabled="busy" data-testid="mail-template-test" @click="run('sendTest')">
+			<NcButton
+				:disabled="busy"
+				data-testid="mail-template-test"
+				@click="run('sendTest')">
 				{{ t('portaliq', 'Send test mail') }}
 			</NcButton>
-			<NcButton :disabled="busy" data-testid="mail-template-show-preview" @click="run('preview')">
+			<NcButton
+				:disabled="busy"
+				data-testid="mail-template-show-preview"
+				@click="run('preview')">
 				{{ t('portaliq', 'Preview') }}
 			</NcButton>
 			<NcButton
@@ -87,7 +107,13 @@
 import { CnDialog } from '@conduction/nextcloud-vue'
 import { CnMarkdownEditor } from '@conduction/nextcloud-vue'
 import { translate as t } from '@nextcloud/l10n'
-import { NcButton, NcCheckboxRadioSwitch, NcNoteCard, NcSelect, NcTextField } from '@nextcloud/vue'
+import {
+	NcButton,
+	NcCheckboxRadioSwitch,
+	NcNoteCard,
+	NcSelect,
+	NcTextField,
+} from '@nextcloud/vue'
 import { variablesOf } from '../lib/mailTemplateEditing.js'
 
 export default {
@@ -142,7 +168,9 @@ export default {
 		/** @return {string} The dialog's title, with the kind's name. */
 		title() {
 			return this.kind
-				? t('portaliq', 'Edit template "{kind}"', { kind: t('portaliq', this.kind.label) })
+				? t('portaliq', 'Edit template "{kind}"', {
+						kind: t('portaliq', this.kind.label),
+					})
 				: t('portaliq', 'New mail text')
 		},
 
@@ -154,22 +182,34 @@ export default {
 		/** @return {string} The variables this kind allows, under the text. */
 		allowedLine() {
 			const names = this.variables.map((variable) => variable.label).join(', ')
-			return names === '' ? '' : t('portaliq', 'Allowed in this template: {names}.', { names })
+			return names === ''
+				? ''
+				: t('portaliq', 'Allowed in this template: {names}.', { names })
 		},
 
 		/** @return {Array<{id: string, label: string}>} The kinds as options. */
 		kindOptions() {
-			return this.kinds.map((kind) => ({ id: kind.key, label: t('portaliq', kind.label) }))
+			return this.kinds.map((kind) => ({
+				id: kind.key,
+				label: t('portaliq', kind.label),
+			}))
 		},
 
 		/** @return {Array<{id: string, label: string}>} The portals as options. */
 		portalOptions() {
-			return this.portals.map((portal) => ({ id: portal.slug, label: portal.title || portal.slug }))
+			return this.portals.map((portal) => ({
+				id: portal.slug,
+				label: portal.title || portal.slug,
+			}))
 		},
 
 		kindChoice: {
 			get() {
-				return this.kindOptions.find((option) => option.id === this.fields.templateKey) || null
+				return (
+					this.kindOptions.find(
+						(option) => option.id === this.fields.templateKey,
+					) || null
+				)
 			},
 
 			set(option) {
@@ -179,7 +219,11 @@ export default {
 
 		portalChoice: {
 			get() {
-				return this.portalOptions.find((option) => option.id === this.fields.portal) || null
+				return (
+					this.portalOptions.find(
+						(option) => option.id === this.fields.portal,
+					) || null
+				)
 			},
 
 			set(option) {

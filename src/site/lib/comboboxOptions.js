@@ -39,7 +39,9 @@ function fold(text) {
  * @spec openspec/changes/site-nlds-widget-palette/specs/portal-page-designer/spec.md#requirement-form-fields-must-be-added-inside-a-form-widget-req-snw-003
  */
 export function filterOptions(options, labelOf, query) {
-	const list = Array.isArray(options) ? options.filter((option) => typeof option === 'string') : []
+	const list = Array.isArray(options)
+		? options.filter((option) => typeof option === 'string')
+		: []
 	const wanted = fold(query)
 	if (wanted === '') {
 		return list
@@ -84,7 +86,11 @@ export function optionNamed(options, labelOf, text) {
 		return null
 	}
 	const list = Array.isArray(options) ? options : []
-	return list.find((option) => fold(labelOf(option)) === wanted || fold(option) === wanted) ?? null
+	return (
+		list.find(
+			(option) => fold(labelOf(option)) === wanted || fold(option) === wanted,
+		) ?? null
+	)
 }
 
 /**

@@ -599,7 +599,9 @@ export default {
 					generateUrl('/apps/portaliq/api/settings'),
 				)
 				this.groupOptions = data.availableGroups || []
-				this.editorGroups = (data.editor_groups || []).map(this.editorGroupChoice)
+				this.editorGroups = (data.editor_groups || []).map(
+					this.editorGroupChoice,
+				)
 			} catch {
 				this.groupsError = t(
 					'portaliq',

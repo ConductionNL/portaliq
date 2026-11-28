@@ -82,7 +82,10 @@ let counter = 0
  */
 function titleOf(item) {
 	if (hasTranslatedTitle(item?.translation)) {
-		return { title: item.translation.title, lang: item.translation.targetLanguage || '' }
+		return {
+			title: item.translation.title,
+			lang: item.translation.targetLanguage || '',
+		}
 	}
 	return { title: String(item?.title || ''), lang: '' }
 }
@@ -149,7 +152,10 @@ export default {
 			return this.items.map((item, index) => ({
 				key: String(item?.id || item?.['@self']?.id || index),
 				who: String(item?.audienceLabel || '').trim(),
-				when: longDate(String(item?.publishedAt || '').slice(0, 10), this.locale),
+				when: longDate(
+					String(item?.publishedAt || '').slice(0, 10),
+					this.locale,
+				),
 				...titleOf(item),
 			}))
 		},

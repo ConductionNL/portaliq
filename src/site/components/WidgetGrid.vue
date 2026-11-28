@@ -75,7 +75,11 @@ import { defineAsyncComponent } from 'vue'
 import HeroBlock from './HeroBlock.vue'
 import MarkdownBlock from './MarkdownBlock.vue'
 import { assistantAvailable } from '../lib/assistantAvailable.js'
-import { heroWithPortalImage, languageNavProps, withoutStyling } from '../lib/blockProps.js'
+import {
+	heroWithPortalImage,
+	languageNavProps,
+	withoutStyling,
+} from '../lib/blockProps.js'
 import {
 	asideCellStyle,
 	cellStyle,
@@ -815,7 +819,10 @@ export default {
 			// A hero without its own image shows the portal's
 			// (portal-identity-from-the-admin REQ-PIA-002).
 			if (widget.widgetKey === 'hero') {
-				return { ...heroWithPortalImage(props, this.heroImage), portal: this.portal }
+				return {
+					...heroWithPortalImage(props, this.heroImage),
+					portal: this.portal,
+				}
 			}
 
 			// The host names the portal, the session and the ways in; the

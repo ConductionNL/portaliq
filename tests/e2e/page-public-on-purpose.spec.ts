@@ -88,7 +88,10 @@ async function signInAsEditor(page: Page): Promise<void> {
 	await page.locator('input[name="password"]').fill(ADMIN_PASS)
 	await page.locator('button[type="submit"], input[type="submit"]').first().click()
 	await page.waitForSelector('#header, header.header', { timeout: 60_000 })
-	expect(/\/login(\?|$|\/)/.test(page.url()), `login failed — still on ${page.url()}`).toBe(false)
+	expect(
+		/\/login(\?|$|\/)/.test(page.url()),
+		`login failed — still on ${page.url()}`,
+	).toBe(false)
 }
 
 /**
@@ -100,7 +103,9 @@ async function signInAsEditor(page: Page): Promise<void> {
  */
 async function spaBase(page: Page): Promise<string> {
 	await page.goto(`${BASE}/index.php/apps/portaliq/`)
-	await expect(page.locator('#content > *').first()).toBeVisible({ timeout: 60_000 })
+	await expect(page.locator('#content > *').first()).toBeVisible({
+		timeout: 60_000,
+	})
 	const settled = new URL(page.url()).pathname
 	expect(settled).toContain('/apps/portaliq')
 	return settled.replace(/\/+$/, '')
@@ -115,7 +120,9 @@ async function spaBase(page: Page): Promise<string> {
 async function choosePublish(page: Page) {
 	const app = await spaBase(page)
 	await page.goto(`${BASE}${app}/pages/${pageId}/layout`)
-	await expect(page.getByTestId('designer-title')).toHaveText(TITLE, { timeout: 30_000 })
+	await expect(page.getByTestId('designer-title')).toHaveText(TITLE, {
+		timeout: 30_000,
+	})
 	await page.getByTestId('designer-publish').click()
 	const dialog = page.getByTestId('publish-page-dialog')
 	await expect(dialog).toBeVisible()
@@ -142,7 +149,9 @@ async function pageRow(page: Page) {
  * @param route the in-site route
  * @return the status and the raw body
  */
-async function readSignedOut(route: string): Promise<{ status: number, body: string }> {
+async function readSignedOut(
+	route: string,
+): Promise<{ status: number; body: string }> {
 	const anonymous = await request.newContext({ baseURL: BASE })
 	const response = await anonymous.get(
 		`${CONTENT}/page?route=${encodeURIComponent(route)}&portal=${encodeURIComponent(SITE_PORTAL)}`,
@@ -160,7 +169,9 @@ async function readSignedOut(route: string): Promise<{ status: number, body: str
  * @return the page (the caller closes its context) and the context
  */
 async function visitSignedOut(browser: Browser, route: string) {
-	const context = await browser.newContext({ storageState: { cookies: [], origins: [] } })
+	const context = await browser.newContext({
+		storageState: { cookies: [], origins: [] },
+	})
 	const visitor = await context.newPage()
 	const params = new URLSearchParams({ portal: SITE_PORTAL, route })
 	await visitor.goto(`${BASE}${SITE_PATH}?${params.toString()}`)
@@ -193,7 +204,9 @@ test.beforeAll(async () => {
 			},
 		},
 	})
-	expect(created.ok(), `creating the draft page failed: ${created.status()}`).toBe(true)
+	expect(created.ok(), `creating the draft page failed: ${created.status()}`).toBe(
+		true,
+	)
 	const row = await created.json()
 	pageId = row['@self']?.id ?? row.id
 	expect(pageId, 'the created page must report an id').toBeTruthy()
@@ -216,17 +229,24 @@ test.describe.serial('page-public-on-purpose', () => {
 
 	// Requirement: Publishing a page is the act that makes it public, and the editor is told so
 	// Scenario: An editor who does not confirm leaves the page private
-	test('a draft page answers as absent, and cancelling Publish leaves it a draft', async ({ page }) => {
+	test('a draft page answers as absent, and cancelling Publish leaves it a draft', async ({
+		page,
+	}) => {
 		const unknown = await readSignedOut(UNKNOWN_ROUTE)
 		expect(unknown.status).toBe(404)
-		expect(await readSignedOut(ROUTE), 'a draft answers exactly as an unknown route').toEqual(unknown)
+		expect(
+			await readSignedOut(ROUTE),
+			'a draft answers exactly as an unknown route',
+		).toEqual(unknown)
 
 		await signInAsEditor(page)
 		const dialog = await choosePublish(page)
 		await dialog.getByTestId('publish-page-cancel').click()
 		await expect(page.getByTestId('publish-page-dialog')).toHaveCount(0)
 
-		expect(await readSignedOut(ROUTE), 'cancel must not publish').toEqual(unknown)
+		expect(await readSignedOut(ROUTE), 'cancel must not publish').toEqual(
+			unknown,
+		)
 		const row = await pageRow(page)
 		await expect(row).toContainText(/Draft|Concept/)
 	})
@@ -243,13 +263,21 @@ test.describe.serial('page-public-on-purpose', () => {
 			/Anyone can read this page, without signing in\.|Iedereen kan deze pagina lezen, zonder in te loggen/,
 		)
 		const address = dialog.getByTestId('publish-page-address')
-		await expect(address).toHaveAttribute('href', new RegExp(`route=${encodeURIComponent(ROUTE)}`))
-		await expect(address).toHaveAttribute('href', new RegExp(`portal=${encodeURIComponent(SITE_PORTAL)}`))
+		await expect(address).toHaveAttribute(
+			'href',
+			new RegExp(`route=${encodeURIComponent(ROUTE)}`),
+		)
+		await expect(address).toHaveAttribute(
+			'href',
+			new RegExp(`portal=${encodeURIComponent(SITE_PORTAL)}`),
+		)
 		await dialog.getByTestId('publish-page-confirm').click()
 		await expect(page.getByTestId('designer-notice')).toBeVisible()
 
 		const read = await readSignedOut(ROUTE)
-		expect(read.status, 'a published page is readable without signing in').toBe(200)
+		expect(read.status, 'a published page is readable without signing in').toBe(
+			200,
+		)
 		expect(read.body).toContain(TITLE)
 
 		const { context, visitor } = await visitSignedOut(browser, ROUTE)
@@ -271,16 +299,26 @@ test.describe.serial('page-public-on-purpose', () => {
 		const row = await pageRow(page)
 		await row.getByTestId('cn-row-actions').getByRole('button').first().click()
 		// CnRowActions slugifies the (translated) label into the test id.
-		await page.getByTestId(/^cn-action-item-(take-back-to-draft|terugzetten-naar-concept)$/).click()
+		await page
+			.getByTestId(
+				/^cn-action-item-(take-back-to-draft|terugzetten-naar-concept)$/,
+			)
+			.click()
 
-		await expect(page.locator('tr', { hasText: ROUTE }).first()).toContainText(/Draft|Concept/, {
-			timeout: 30_000,
-		})
+		await expect(page.locator('tr', { hasText: ROUTE }).first()).toContainText(
+			/Draft|Concept/,
+			{
+				timeout: 30_000,
+			},
+		)
 
 		const unknown = await readSignedOut(UNKNOWN_ROUTE)
 		const takenBack = await readSignedOut(ROUTE)
 		expect(takenBack.status).toBe(404)
-		expect(takenBack, 'same status and body as a route that never existed').toEqual(unknown)
+		expect(
+			takenBack,
+			'same status and body as a route that never existed',
+		).toEqual(unknown)
 
 		// And the site draws the same not-found page for both.
 		const gone = await visitSignedOut(browser, ROUTE)
@@ -289,7 +327,9 @@ test.describe.serial('page-public-on-purpose', () => {
 		await gone.context.close()
 
 		const never = await visitSignedOut(browser, UNKNOWN_ROUTE)
-		await expect(never.visitor.getByTestId('not-found-code')).toContainText('404')
+		await expect(never.visitor.getByTestId('not-found-code')).toContainText(
+			'404',
+		)
 		await never.context.close()
 	})
 })

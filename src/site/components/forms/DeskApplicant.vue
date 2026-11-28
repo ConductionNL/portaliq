@@ -12,7 +12,10 @@
 	checks the desk group again on every call.
 -->
 <template>
-	<section class="pq-desk-applicant" data-testid="desk-applicant" :aria-labelledby="`${id}-heading`">
+	<section
+		class="pq-desk-applicant"
+		data-testid="desk-applicant"
+		:aria-labelledby="`${id}-heading`">
 		<h2 :id="`${id}-heading`" class="utrecht-heading-3">
 			{{ words.deskHeading }}
 		</h2>
@@ -31,14 +34,23 @@
 
 		<template v-else>
 			<p class="utrecht-paragraph" data-testid="desk-signed-in">
-				{{ words.deskSignedInAs.replace('{name}', staff.displayName || staff.uid || '') }}
+				{{
+					words.deskSignedInAs.replace(
+						'{name}',
+						staff.displayName || staff.uid || '',
+					)
+				}}
 			</p>
 
 			<div v-if="chosen" data-testid="desk-chosen">
 				<p class="utrecht-paragraph" role="status">
 					{{ words.deskFillingFor.replace('{applicant}', chosenText) }}
 				</p>
-				<p v-if="problem" class="utrecht-paragraph" role="status" data-testid="desk-problem">
+				<p
+					v-if="problem"
+					class="utrecht-paragraph"
+					role="status"
+					data-testid="desk-problem">
 					{{ problem }}
 				</p>
 				<button
@@ -56,7 +68,10 @@
 					<legend class="utrecht-form-fieldset__legend">
 						{{ words.deskContinueAs }}
 					</legend>
-					<div v-for="option in options" :key="option.kind" class="utrecht-form-field utrecht-form-field--radio">
+					<div
+						v-for="option in options"
+						:key="option.kind"
+						class="utrecht-form-field utrecht-form-field--radio">
 						<input
 							:id="`${id}-${option.kind}`"
 							v-model="kind"
@@ -64,8 +79,10 @@
 							type="radio"
 							:name="`${id}-kind`"
 							:value="option.kind"
-							:data-testid="`desk-kind-${option.kind}`">
-						<label class="utrecht-form-label utrecht-form-label--radio" :for="`${id}-${option.kind}`">
+							:data-testid="`desk-kind-${option.kind}`" />
+						<label
+							class="utrecht-form-label utrecht-form-label--radio"
+							:for="`${id}-${option.kind}`">
 							{{ option.label }}
 						</label>
 					</div>
@@ -83,7 +100,7 @@
 					:aria-invalid="problem ? 'true' : 'false'"
 					:aria-describedby="problem ? `${id}-problem` : undefined"
 					data-testid="desk-value"
-					@keydown.enter.prevent="choose">
+					@keydown.enter.prevent="choose" />
 				<p
 					v-if="problem"
 					:id="`${id}-problem`"
@@ -210,8 +227,14 @@ export default {
 			if (!outcome.available) {
 				this.problem = deskProblem(this.words, outcome.reason)
 			}
-			this.chosen = { applicant: outcome.applicant, name: String(outcome.prefill?.applicantName || '') }
-			this.$emit('applicant', { applicant: outcome.applicant, prefill: outcome.prefill || {} })
+			this.chosen = {
+				applicant: outcome.applicant,
+				name: String(outcome.prefill?.applicantName || ''),
+			}
+			this.$emit('applicant', {
+				applicant: outcome.applicant,
+				prefill: outcome.prefill || {},
+			})
 		},
 
 		/**

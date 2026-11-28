@@ -60,7 +60,10 @@ export function pageChoiceEditor({ key, field, url, shape, copy, loadError }) {
 			 * @return {boolean}
 			 */
 			dirty() {
-				return JSON.stringify(shape(this.items)) !== JSON.stringify(shape(this.saved))
+				return (
+					JSON.stringify(shape(this.items))
+					!== JSON.stringify(shape(this.saved))
+				)
 			},
 		},
 
@@ -139,7 +142,10 @@ export function pageChoiceEditor({ key, field, url, shape, copy, loadError }) {
 					this.accept(data[key] || [])
 					this.notice = t('portaliq', 'Your choices are saved.')
 				} catch {
-					this.error = t('portaliq', 'Your choices could not be saved. Try again.')
+					this.error = t(
+						'portaliq',
+						'Your choices could not be saved. Try again.',
+					)
 				} finally {
 					this.saving = false
 				}

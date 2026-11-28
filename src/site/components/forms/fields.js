@@ -232,7 +232,8 @@ export const DUTCH = Object.freeze({
 	statementRequired: 'Vink deze verklaring aan voordat u verstuurt.',
 	decisionDown: 'Er is een storing bij een koppeling. Uw antwoorden zijn bewaard.',
 	retry: 'Opnieuw proberen',
-	sendFailed: 'Het versturen is niet gelukt. Uw antwoorden staan nog in dit formulier.',
+	sendFailed:
+		'Het versturen is niet gelukt. Uw antwoorden staan nog in dit formulier.',
 	errorCode: 'Foutcode: {code}. Noem deze code als u ons belt.',
 	fetchDownTitle: 'Er is een storing',
 	fetchDown:
@@ -250,7 +251,8 @@ export const DUTCH = Object.freeze({
 	signInFirst: 'Log eerst in.',
 	receivedOn: 'Ontvangen op {date}.',
 	termStartsOn: 'De termijn begint op {date}.',
-	firstWorkingDay: 'Uw aanvraag kwam binnen buiten onze openingstijden, daarom start de termijn op de eerstvolgende werkdag.',
+	firstWorkingDay:
+		'Uw aanvraag kwam binnen buiten onze openingstijden, daarom start de termijn op de eerstvolgende werkdag.',
 	decisionBy: 'U krijgt uiterlijk {date} een besluit.',
 })
 
@@ -307,7 +309,9 @@ export function plainFieldErrors(fields, values, text = DUTCH) {
  */
 function plainFieldProblem(field, check) {
 	if (check.value === '') {
-		return field.required === true ? withField(check.text.required, field.label) : ''
+		return field.required === true
+			? withField(check.text.required, field.label)
+			: ''
 	}
 	if (field.date === true && dateProblem(check.value)) {
 		return withField(check.text.date, field.label)
@@ -356,7 +360,9 @@ function localIso(date) {
  */
 export function namedDays(now, ask = {}) {
 	const today = new Date(now.getFullYear(), now.getMonth(), now.getDate())
-	return workingDaysFrom(today, dayCount(ask.count)).map((date) => namedDay(date, { today, ask }))
+	return workingDaysFrom(today, dayCount(ask.count)).map((date) =>
+		namedDay(date, { today, ask }),
+	)
 }
 
 /**
@@ -405,7 +411,11 @@ function namedDay(date, { today, ask }) {
 		return { value: localIso(date), label: full, description: '' }
 	}
 	const allDay = offset === 0 ? `, ${words.allDay}` : ''
-	return { value: localIso(date), label: words.names[offset], description: full + allDay }
+	return {
+		value: localIso(date),
+		label: words.names[offset],
+		description: full + allDay,
+	}
 }
 
 /**
@@ -431,7 +441,11 @@ function dayWords(ask) {
  * @return {string}
  */
 function fullDate(date, locale) {
-	const text = new Intl.DateTimeFormat(locale || 'nl', { weekday: 'long', day: 'numeric', month: 'long' }).format(date)
+	const text = new Intl.DateTimeFormat(locale || 'nl', {
+		weekday: 'long',
+		day: 'numeric',
+		month: 'long',
+	}).format(date)
 	return text.charAt(0).toUpperCase() + text.slice(1)
 }
 
@@ -518,5 +532,7 @@ export function countLine(value, unit, priceLabel) {
  */
 export function optionLabel(field, option) {
 	const labels = field && field.optionLabels
-	return labels && typeof labels[option] === 'string' && labels[option] !== '' ? labels[option] : option
+	return labels && typeof labels[option] === 'string' && labels[option] !== ''
+		? labels[option]
+		: option
 }

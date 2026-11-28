@@ -90,7 +90,9 @@ export function addressLine(block) {
  * @return {string} The message, or ''.
  */
 export function addressProblem(block) {
-	return isWholeAddress(block) ? '' : 'Vul postcode, huisnummer, straat en plaats in.'
+	return isWholeAddress(block)
+		? ''
+		: 'Vul postcode, huisnummer, straat en plaats in.'
 }
 
 /**

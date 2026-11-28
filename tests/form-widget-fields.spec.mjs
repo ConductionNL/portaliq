@@ -264,7 +264,7 @@ test("the inspector edits a form's fields as a list and the palette adds to it",
 	// A field from the palette goes through the same write as an inspector
 	// edit: onto the bound form row when there is one, else onto the widget
 	// (T11b, tests/form-row-fields.spec.mjs).
-	assert.match(editor, /this\.writeFormFields\(addField\(this\.formFieldsShown, type, this\.formFieldInto\)\)/)
+	assert.match(editor, /this\.writeFormFields\(\s*addField\(this\.formFieldsShown, type, this\.formFieldInto\),?\s*\)/)
 	assert.match(editor, /if \(!this\.formRow\) \{\s*this\.editor\.setProp\('fields', list\)/)
 	const catalogue = source('src/lib/pageWidgetCatalogue.js')
 	assert.match(
@@ -304,7 +304,7 @@ test('FormBlock draws every declared type, choice groups under one legend', () =
 		/return \['date', 'radio', 'checkboxes'\]\.includes\(field\.type\)/,
 	)
 	assert.match(block, /:role="field\.type === 'switch' \? 'switch' : undefined"/)
-	assert.match(block, /formErrors\(answerFields\(this\.fields\), this\.values, this\.files\)/)
+	assert.match(block, /formErrors\(\s*answerFields\(this\.fields\),\s*this\.values,\s*this\.files,?\s*\)/)
 })
 
 test('a date field offers the picker and its earliest and latest date (D1 rows 22, 23)', () => {
@@ -421,7 +421,7 @@ test('a select answer that is not one of its options is refused, in words', () =
 
 test('FormBlock draws a searchable select as the combobox, on Utrecht CSS', () => {
 	const block = source('src/site/components/FormBlock.vue')
-	assert.match(block, /<SelectCombobox\s+v-else-if="field\.type === 'select' && field\.searchable === true"/)
+	assert.match(block, /<SelectCombobox\s+v-else-if="\s*field\.type === 'select' && field\.searchable === true\s*"/)
 	assert.match(block, /:labelledby="`\$\{fieldElementId\(field\)\}-label`"/)
 	assert.match(block, /\.\.\.choiceErrors\(fields, values\)/)
 	const combobox = source('src/site/components/forms/SelectCombobox.vue')

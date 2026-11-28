@@ -256,7 +256,10 @@ export function inboxRows(messages, block, app) {
 	const wanted = block?.collection || ''
 	return (Array.isArray(messages) ? messages : [])
 		.filter(Boolean)
-		.filter((message) => !wanted || isFromInbox(message, { collection: wanted, app }))
+		.filter(
+			(message) =>
+				!wanted || isFromInbox(message, { collection: wanted, app }),
+		)
 		.map((message, index) => ({ message, index }))
 		.sort(
 			(a, b) =>
@@ -351,7 +354,9 @@ export function decidedInWords(note, context) {
 	if (!moment) {
 		return note.who
 	}
-	return note.who ? `${note.who}, ${moment}` : moment.charAt(0).toUpperCase() + moment.slice(1)
+	return note.who
+		? `${note.who}, ${moment}`
+		: moment.charAt(0).toUpperCase() + moment.slice(1)
 }
 
 /**
@@ -377,7 +382,9 @@ export function statusNoteInWords(note, context) {
 	const at = day ? new Date(note.at) : null
 	const vars = {
 		name: note.who,
-		date: day ? dayInWords(day, localDay(context.today || new Date()), context.locale) : '',
+		date: day
+			? dayInWords(day, localDay(context.today || new Date()), context.locale)
+			: '',
 		time: at ? shortClockTime(at, context.locale) : '',
 	}
 	let text = note.template
@@ -397,7 +404,10 @@ export function statusNoteInWords(note, context) {
 function shortClockTime(at, locale) {
 	const english = pageLanguage(locale) === 'en'
 	return at
-		.toLocaleTimeString(english ? 'en-GB' : 'nl-NL', { hour: 'numeric', minute: '2-digit' })
+		.toLocaleTimeString(english ? 'en-GB' : 'nl-NL', {
+			hour: 'numeric',
+			minute: '2-digit',
+		})
 		.replace(':', english ? ':' : '.')
 }
 
@@ -413,7 +423,10 @@ function momentInWords(value, { today, tr, locale }) {
 	if (!day) {
 		return ''
 	}
-	const time = new Date(value).toLocaleTimeString(pageLanguage(locale) === 'en' ? 'en-GB' : 'nl-NL', { hour: 'numeric', minute: '2-digit' })
+	const time = new Date(value).toLocaleTimeString(
+		pageLanguage(locale) === 'en' ? 'en-GB' : 'nl-NL',
+		{ hour: 'numeric', minute: '2-digit' },
+	)
 	const now = localDay(today || new Date())
 	return day.getTime() === now.getTime()
 		? tr('today {time}', { time })

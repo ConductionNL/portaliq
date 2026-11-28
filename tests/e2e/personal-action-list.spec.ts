@@ -32,7 +32,11 @@ const STAFF_HEADERS = {
 }
 
 /** A signed-in resident: their subject reference and bearer. */
-type Resident = { subjectRef: string, headers: Record<string, string>, token: string }
+type Resident = {
+	subjectRef: string
+	headers: Record<string, string>
+	token: string
+}
 
 /**
  * A fresh resident account with a display name, signed in on the portal.
@@ -41,7 +45,10 @@ type Resident = { subjectRef: string, headers: Record<string, string>, token: st
  * @param displayName The name the history and the Wie column show.
  * @return The resident.
  */
-async function resident(request: APIRequestContext, displayName: string): Promise<Resident> {
+async function resident(
+	request: APIRequestContext,
+	displayName: string,
+): Promise<Resident> {
 	const provisioned = await request.post('/apps/portaliq/api/accounts/provision', {
 		headers: STAFF_HEADERS,
 		data: {
@@ -94,7 +101,10 @@ async function approve(
 			organisation: ORGANISATION,
 		},
 	})
-	expect(res.ok(), 'OpenRegister objects#create must be reachable for portalContact').toBeTruthy()
+	expect(
+		res.ok(),
+		'OpenRegister objects#create must be reachable for portalContact',
+	).toBeTruthy()
 }
 
 /**
@@ -125,7 +135,11 @@ async function add(
 async function overview(
 	request: APIRequestContext,
 	who: Resident,
-): Promise<{ actions: Array<Record<string, unknown>>, done: number, total: number }> {
+): Promise<{
+	actions: Array<Record<string, unknown>>
+	done: number
+	total: number
+}> {
 	const res = await request.get(ACTIONS, { headers: who.headers })
 	expect(res.ok()).toBeTruthy()
 	return res.json()
@@ -153,7 +167,9 @@ test.describe('personal-action-list', () => {
 	// @e2e resident-actions::adding-an-action
 	test('without a bearer no action is read or written', async ({ request }) => {
 		expect((await request.get(ACTIONS)).status()).toBe(401)
-		expect((await request.post(ACTIONS, { data: { title: 'x' } })).status()).toBe(401)
+		expect(
+			(await request.post(ACTIONS, { data: { title: 'x' } })).status(),
+		).toBe(401)
 	})
 
 	// @e2e resident-actions::adding-an-action
@@ -168,16 +184,24 @@ test.describe('personal-action-list', () => {
 		await page.getByTestId('actions-add').click()
 		const dialog = page.getByTestId('action-edit')
 		await expect(dialog).toBeVisible()
-		await dialog.getByTestId('action-edit-title').fill('Bankafschriften van drie maanden uploaden')
+		await dialog
+			.getByTestId('action-edit-title')
+			.fill('Bankafschriften van drie maanden uploaden')
 		await dialog.getByTestId('action-edit-end').fill(nextYear('10-14'))
 		await dialog.getByTestId('action-edit-status-todo').check()
 		await dialog.getByTestId('action-edit-save').click()
 
 		const rows = page.getByTestId('actions-row')
 		await expect(rows).toHaveCount(1)
-		await expect(rows.first()).toContainText('Bankafschriften van drie maanden uploaden')
-		await expect(rows.first().locator('.pq-actions__status')).toHaveText(oneOf('Te doen', 'To do'))
-		await expect(page.getByTestId('actions-progress')).toContainText(oneOf('0 van 1 klaar', '0 of 1 done'))
+		await expect(rows.first()).toContainText(
+			'Bankafschriften van drie maanden uploaden',
+		)
+		await expect(rows.first().locator('.pq-actions__status')).toHaveText(
+			oneOf('Te doen', 'To do'),
+		)
+		await expect(page.getByTestId('actions-progress')).toContainText(
+			oneOf('0 van 1 klaar', '0 of 1 done'),
+		)
 
 		const listed = await overview(request, sanne)
 		expect(listed.total).toBe(1)
@@ -190,9 +214,15 @@ test.describe('personal-action-list', () => {
 	})
 
 	// @e2e resident-actions::a-file-too-large
-	test('the dialog refuses a 12 MB PDF with the file rule', async ({ page, request }) => {
+	test('the dialog refuses a 12 MB PDF with the file rule', async ({
+		page,
+		request,
+	}) => {
 		const sanne = await resident(request, 'Sanne de Vries')
-		await add(request, sanne, { title: 'Loonstrook uploaden', endDate: nextYear('10-14') })
+		await add(request, sanne, {
+			title: 'Loonstrook uploaden',
+			endDate: nextYear('10-14'),
+		})
 		await openActions(page, sanne)
 
 		await page.getByTestId('actions-edit').first().click()
@@ -206,10 +236,12 @@ test.describe('personal-action-list', () => {
 
 		const rule = dialog.getByTestId('action-edit-file-rule')
 		await expect(rule).toHaveAttribute('role', 'alert')
-		await expect(rule).toContainText(oneOf(
-			'Eén bestand per actie. PDF, JPG of PNG, maximaal 10 MB.',
-			'One file per action. PDF, JPG or PNG, at most 10 MB.',
-		))
+		await expect(rule).toContainText(
+			oneOf(
+				'Eén bestand per actie. PDF, JPG of PNG, maximaal 10 MB.',
+				'One file per action. PDF, JPG or PNG, at most 10 MB.',
+			),
+		)
 		await expect(dialog.getByTestId('action-edit-file')).toHaveCount(0)
 	})
 
@@ -221,8 +253,12 @@ test.describe('personal-action-list', () => {
 		const mark = await resident(request, 'Mark Jansen')
 		await approve(request, sanne, mark, 'Mark Jansen')
 
-		const people = (await overview(request, sanne)) as unknown as { assignees: Array<{ ref: string }> }
-		expect(people.assignees.map((person) => person.ref)).toContain(mark.subjectRef)
+		const people = (await overview(request, sanne)) as unknown as {
+			assignees: Array<{ ref: string }>
+		}
+		expect(people.assignees.map((person) => person.ref)).toContain(
+			mark.subjectRef,
+		)
 
 		const id = await add(request, sanne, {
 			title: 'Aanvraag schuldhulpverlening indienen',
@@ -233,7 +269,11 @@ test.describe('personal-action-list', () => {
 		const marks = await overview(request, mark)
 		const shared = marks.actions.find((action) => action.id === id)
 		expect(shared, 'the assignee sees the action shared with them').toBeTruthy()
-		expect(shared).toMatchObject({ role: 'assignee', mayDelete: false, readOnly: false })
+		expect(shared).toMatchObject({
+			role: 'assignee',
+			mayDelete: false,
+			readOnly: false,
+		})
 
 		const changed = await request.patch(`${ACTIONS}/${id}`, {
 			headers: mark.headers,
@@ -245,16 +285,27 @@ test.describe('personal-action-list', () => {
 		const mine = await overview(request, sanne)
 		expect(mine.actions.find((action) => action.id === id)?.status).toBe('doing')
 
-		const history = await request.get(`${ACTIONS}/${id}/history`, { headers: sanne.headers })
+		const history = await request.get(`${ACTIONS}/${id}/history`, {
+			headers: sanne.headers,
+		})
 		expect(history.ok()).toBeTruthy()
 		const { history: lines } = await history.json()
-		expect(lines).toEqual(expect.arrayContaining([
-			expect.objectContaining({ who: 'Mark Jansen', field: 'status', from: 'todo', to: 'doing' }),
-		]))
+		expect(lines).toEqual(
+			expect.arrayContaining([
+				expect.objectContaining({
+					who: 'Mark Jansen',
+					field: 'status',
+					from: 'todo',
+					to: 'doing',
+				}),
+			]),
+		)
 	})
 
 	// @e2e resident-actions::an-assignee-cannot-delete
-	test('the assignee may not change the assignee or delete the action', async ({ request }) => {
+	test('the assignee may not change the assignee or delete the action', async ({
+		request,
+	}) => {
 		const sanne = await resident(request, 'Sanne de Vries')
 		const mark = await resident(request, 'Mark Jansen')
 		await approve(request, sanne, mark, 'Mark Jansen')
@@ -269,7 +320,9 @@ test.describe('personal-action-list', () => {
 		})
 		expect(reassigned.status()).toBe(403)
 
-		const deleted = await request.delete(`${ACTIONS}/${id}`, { headers: mark.headers })
+		const deleted = await request.delete(`${ACTIONS}/${id}`, {
+			headers: mark.headers,
+		})
 		expect(deleted.status()).toBe(403)
 
 		const mine = await overview(request, sanne)
@@ -280,7 +333,9 @@ test.describe('personal-action-list', () => {
 	})
 
 	// @e2e resident-actions::adding-an-action
-	test('a stranger reads none of the actions and cannot change one', async ({ request }) => {
+	test('a stranger reads none of the actions and cannot change one', async ({
+		request,
+	}) => {
 		const sanne = await resident(request, 'Sanne de Vries')
 		const stranger = await resident(request, 'Iemand Anders')
 		const id = await add(request, sanne, { title: 'Huurcontract opzoeken' })
@@ -293,6 +348,12 @@ test.describe('personal-action-list', () => {
 			data: { status: 'done' },
 		})
 		expect(changed.status()).toBe(404)
-		expect((await request.delete(`${ACTIONS}/${id}`, { headers: stranger.headers })).status()).toBe(404)
+		expect(
+			(
+				await request.delete(`${ACTIONS}/${id}`, {
+					headers: stranger.headers,
+				})
+			).status(),
+		).toBe(404)
 	})
 })

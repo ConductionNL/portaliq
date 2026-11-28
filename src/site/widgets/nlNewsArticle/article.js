@@ -112,14 +112,18 @@ function addMarkdown(parts, block) {
  */
 export function articleParts(body) {
 	const parts = []
-	const blocks = String(body ?? '').split(/\n\s*\n/).map((raw) => raw.trim())
-	blocks.filter((block) => block !== '').forEach((block) => {
-		const items = factsOf(block)
-		if (items) {
-			parts.push({ kind: 'facts', items })
-		} else {
-			addMarkdown(parts, block)
-		}
-	})
+	const blocks = String(body ?? '')
+		.split(/\n\s*\n/)
+		.map((raw) => raw.trim())
+	blocks
+		.filter((block) => block !== '')
+		.forEach((block) => {
+			const items = factsOf(block)
+			if (items) {
+				parts.push({ kind: 'facts', items })
+			} else {
+				addMarkdown(parts, block)
+			}
+		})
 	return parts
 }

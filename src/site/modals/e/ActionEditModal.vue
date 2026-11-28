@@ -20,16 +20,16 @@
 		<form method="dialog" novalidate @submit.prevent="submit">
 			<div class="pq-action-edit__head">
 				<div>
-				<p v-if="overline" class="pq-action-edit__overline">
-					{{ overline }}
-				</p>
-				<h2
-					id="pq-action-edit-title"
-					ref="heading"
-					class="utrecht-heading-3"
-					tabindex="-1">
-					{{ isNew ? words.newAction : words.editAction }}
-				</h2>
+					<p v-if="overline" class="pq-action-edit__overline">
+						{{ overline }}
+					</p>
+					<h2
+						id="pq-action-edit-title"
+						ref="heading"
+						class="utrecht-heading-3"
+						tabindex="-1">
+						{{ isNew ? words.newAction : words.editAction }}
+					</h2>
 				</div>
 				<button
 					type="button"
@@ -702,7 +702,14 @@ export default {
 .pq-action-edit__history td {
 	padding-block: 0.5rem;
 	padding-inline-end: 1rem;
-	border-block-end: 1px solid var(--nldesign-color-border-light, var(--utrecht-color-grey-80, color-mix(in srgb, currentcolor 18%, transparent)));
+	border-block-end: 1px solid
+		var(
+			--nldesign-color-border-light,
+			var(
+				--utrecht-color-grey-80,
+				color-mix(in srgb, currentcolor 18%, transparent)
+			)
+		);
 }
 
 .pq-action-edit__buttons .pq-action-edit__danger {
@@ -763,7 +770,10 @@ export default {
 }
 
 .pq-action-edit__danger {
-	color: var(--utrecht-feedback-danger-color, var(--nldesign-color-error, currentcolor));
+	color: var(
+		--utrecht-feedback-danger-color,
+		var(--nldesign-color-error, currentcolor)
+	);
 }
 
 .pq-action-edit__error {

@@ -33,7 +33,12 @@
 
 		<template v-else>
 			<p v-if="items.length === 0" class="portal-navigation__empty">
-				{{ t('portaliq', 'No installed app contributes pages to the portal yet.') }}
+				{{
+					t(
+						'portaliq',
+						'No installed app contributes pages to the portal yet.',
+					)
+				}}
 			</p>
 
 			<section
@@ -42,7 +47,11 @@
 				class="portal-navigation__audience"
 				:data-testid="`portal-navigation-${group.audience}`">
 				<h3 class="portal-navigation__heading">
-					{{ t('portaliq', 'Pages for {audience}', { audience: group.audience }) }}
+					{{
+						t('portaliq', 'Pages for {audience}', {
+							audience: group.audience,
+						})
+					}}
 				</h3>
 				<p v-if="group.pages.length === 0" class="portal-navigation__empty">
 					{{ t('portaliq', 'No page for this audience.') }}
@@ -54,9 +63,7 @@
 						class="page-choice__row"
 						:class="{ 'page-choice__row--hidden': page.hidden }"
 						:data-testid="`portal-navigation-page-${page.page}`">
-						<span
-							:id="labelId(group, page)"
-							class="page-choice__label">
+						<span :id="labelId(group, page)" class="page-choice__label">
 							{{ page.label }}
 							<span class="page-choice__app">{{ page.appLabel }}</span>
 						</span>
@@ -71,7 +78,11 @@
 							<NcButton
 								variant="tertiary"
 								:disabled="index === 0"
-								:aria-label="t('portaliq', 'Move {page} up', { page: page.label })"
+								:aria-label="
+									t('portaliq', 'Move {page} up', {
+										page: page.label,
+									})
+								"
 								:data-testid="`portal-navigation-up-${page.page}`"
 								@click="move(group, index, -1)">
 								<template #icon>
@@ -81,7 +92,11 @@
 							<NcButton
 								variant="tertiary"
 								:disabled="index === group.pages.length - 1"
-								:aria-label="t('portaliq', 'Move {page} down', { page: page.label })"
+								:aria-label="
+									t('portaliq', 'Move {page} down', {
+										page: page.label,
+									})
+								"
 								:data-testid="`portal-navigation-down-${page.page}`"
 								@click="move(group, index, 1)">
 								<template #icon>
@@ -145,7 +160,8 @@ export default {
 			url: navigationUrl,
 			shape: navigationFrom,
 			copy: copyAudiences,
-			loadError: () => t('portaliq', 'The pages of this portal could not be loaded.'),
+			loadError: () =>
+				t('portaliq', 'The pages of this portal could not be loaded.'),
 		}),
 	],
 
@@ -171,7 +187,10 @@ export default {
 		 * @spec openspec/changes/operate-pages-per-portal-and-client/specs/portal-page-choice/spec.md#requirement-the-administrator-makes-the-portal-choice-on-the-portals-page-req-pgc-003
 		 */
 		labelId(group, page) {
-			return `portal-navigation-label-${group.audience}-${page.page}`.replace(/[^A-Za-z0-9_-]/g, '-')
+			return `portal-navigation-label-${group.audience}-${page.page}`.replace(
+				/[^A-Za-z0-9_-]/g,
+				'-',
+			)
 		},
 
 		/**

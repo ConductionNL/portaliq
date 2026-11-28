@@ -132,7 +132,9 @@ function keepTabInside(banner, event) {
 		return
 	}
 	const active = banner.win?.document?.activeElement
-	const wraps = event.shiftKey ? active === first || active === dialog : active === last
+	const wraps = event.shiftKey
+		? active === first || active === dialog
+		: active === last
 	if (wraps) {
 		event.preventDefault()
 		;(event.shiftKey ? last : first).focus()

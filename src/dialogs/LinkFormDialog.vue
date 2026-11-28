@@ -19,7 +19,9 @@
 		data-testid="link-form"
 		@closing="$emit('close', null)">
 		<p class="link-form__intro">
-			{{ t('portaliq', 'Choose the request form this submission came through') }}
+			{{
+				t('portaliq', 'Choose the request form this submission came through')
+			}}
 		</p>
 		<NcSelect
 			v-model="chosen"
@@ -84,7 +86,9 @@ export default {
 
 	data() {
 		return {
-			chosen: this.options.find((option) => option.id === this.current) || null,
+			chosen:
+				this.options.find((option) => option.id === this.current) || null,
+
 			missing: false,
 		}
 	},

@@ -232,7 +232,9 @@ export default {
 		 */
 		recordPreset() {
 			return this.isRecordForm
-				? Object.fromEntries([[this.resolved.recordField, this.block.record]])
+				? Object.fromEntries([
+						[this.resolved.recordField, this.block.record],
+					])
 				: undefined
 		},
 

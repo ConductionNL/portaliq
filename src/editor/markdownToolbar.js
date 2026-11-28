@@ -248,7 +248,12 @@ export function applyList(selection) {
 	const from = lineStart(value, start)
 	const to = lineEnd(value, lastSelected(value, { start, end }))
 	const block = toggledList(value.slice(from, to).split('\n')).join('\n')
-	const edit = { value: value.slice(0, from) + block + value.slice(to), block, from, to }
+	const edit = {
+		value: value.slice(0, from) + block + value.slice(to),
+		block,
+		from,
+		to,
+	}
 	return listSelection(edit, { start, end })
 }
 

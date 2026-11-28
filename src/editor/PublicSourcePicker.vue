@@ -9,9 +9,13 @@
   field stays below it for what the choices do not cover.
 -->
 <template>
-	<fieldset class="public-source-picker" :data-testid="`designer-picker-${picker}`">
+	<fieldset
+		class="public-source-picker"
+		:data-testid="`designer-picker-${picker}`">
 		<template v-if="picker === 'source'">
-			<label :for="`${idPrefix}-kind`">{{ t('portaliq', 'App and kind') }}</label>
+			<label :for="`${idPrefix}-kind`">{{
+				t('portaliq', 'App and kind')
+			}}</label>
 			<select
 				:id="`${idPrefix}-kind`"
 				class="page-grid-editor__input"
@@ -28,7 +32,10 @@
 				</option>
 			</select>
 
-			<template v-if="kind && widgetKey === 'nlEventList' && kind.categories.length > 0">
+			<template
+				v-if="
+					kind && widgetKey === 'nlEventList' && kind.categories.length > 0
+				">
 				<fieldset class="public-source-picker__group">
 					<legend class="public-source-picker__legend">
 						{{ t('portaliq', 'Categories') }}
@@ -40,7 +47,16 @@
 						<input
 							type="checkbox"
 							:checked="(source.categories || []).includes(category)"
-							@change="emitSource(withCategory(source, kind, category, $event.target.checked))">
+							@change="
+								emitSource(
+									withCategory(
+										source,
+										kind,
+										category,
+										$event.target.checked,
+									),
+								)
+							" />
 						{{ category }}
 					</label>
 				</fieldset>
@@ -56,17 +72,18 @@
 						:id="`${idPrefix}-filter-${index}`"
 						class="page-grid-editor__input"
 						:value="filterValue(source, label)"
-						@change="emitSource(withFilter(source, kind, label, $event.target.value))">
+						@change="
+							emitSource(
+								withFilter(source, kind, label, $event.target.value),
+							)
+						">
 						<option value="">
 							{{ t('portaliq', 'Any') }}
 						</option>
 						<option :value="visitor">
-							{{ t('portaliq', 'The visitor\'s own') }}
+							{{ t('portaliq', "The visitor's own") }}
 						</option>
-						<option
-							v-for="value in values"
-							:key="value"
-							:value="value">
+						<option v-for="value in values" :key="value" :value="value">
 							{{ value }}
 						</option>
 					</select>
@@ -74,7 +91,8 @@
 			</template>
 		</template>
 
-		<template v-else-if="picker === 'columns' && kind && kind.columns.length > 0">
+		<template
+			v-else-if="picker === 'columns' && kind && kind.columns.length > 0">
 			<fieldset class="public-source-picker__group">
 				<legend class="public-source-picker__legend">
 					{{ t('portaliq', 'Columns') }}
@@ -86,7 +104,18 @@
 					<input
 						type="checkbox"
 						:checked="hasColumn(blockProps.columns, column.key)"
-						@change="$emit('set', 'columns', withColumn(blockProps.columns, kind, column.key, $event.target.checked))">
+						@change="
+							$emit(
+								'set',
+								'columns',
+								withColumn(
+									blockProps.columns,
+									kind,
+									column.key,
+									$event.target.checked,
+								),
+							)
+						" />
 					{{ column.label }}
 				</label>
 			</fieldset>
@@ -135,7 +164,9 @@ export default {
 		 */
 		source() {
 			const source = this.blockProps.source
-			return source && typeof source === 'object' && !Array.isArray(source) ? source : {}
+			return source && typeof source === 'object' && !Array.isArray(source)
+				? source
+				: {}
 		},
 
 		/**

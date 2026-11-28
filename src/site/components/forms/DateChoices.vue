@@ -28,9 +28,7 @@
 				@change="choose(day.value)" />
 			<span :id="`${id}-${index}-text`" class="pq-choice-card__text">
 				<span class="pq-choice-card__label">{{ day.label }}</span>
-				<span
-					v-if="day.description"
-					class="pq-choice-card__description">{{
+				<span v-if="day.description" class="pq-choice-card__description">{{
 					day.description
 				}}</span>
 			</span>

@@ -409,7 +409,9 @@ export function chosenContact(options, target) {
 	if (!target?.recordRef) {
 		return ''
 	}
-	const exact = options.find((o) => o.value === `${target.recordRef}|${target.staffRef}`)
+	const exact = options.find(
+		(o) => o.value === `${target.recordRef}|${target.staffRef}`,
+	)
 	const ofRecord = options.filter((o) => o.recordRef === target.recordRef)
 	return exact?.value || (ofRecord.length === 1 ? ofRecord[0].value : '')
 }

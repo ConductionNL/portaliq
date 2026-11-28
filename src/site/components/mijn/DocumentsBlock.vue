@@ -73,7 +73,9 @@
 			@retry="load" />
 		<EmptyState
 			v-else-if="documents.length === 0"
-			:text="block.emptyLabel || tr('There are no documents on this case yet.')" />
+			:text="
+				block.emptyLabel || tr('There are no documents on this case yet.')
+			" />
 		<template v-else>
 			<section
 				v-for="(group, g) in groups"
@@ -112,9 +114,18 @@
 				v-if="pendingTerms"
 				class="pq-documents-block__terms"
 				data-testid="mijn-documents-terms"
-				:aria-label="tr('Conditions for {name}', { name: pendingTerms.entry.title || pendingTerms.entry.id })">
+				:aria-label="
+					tr('Conditions for {name}', {
+						name: pendingTerms.entry.title || pendingTerms.entry.id,
+					})
+				">
 				<p class="utrecht-paragraph">
-					{{ pendingTerms.message || tr('Read the conditions and accept them before you download this document.') }}
+					{{
+						pendingTerms.message
+						|| tr(
+							'Read the conditions and accept them before you download this document.',
+						)
+					}}
 				</p>
 				<p class="utrecht-paragraph pq-documents-block__terms-text">
 					{{ pendingTerms.text }}
@@ -374,22 +385,38 @@ export default {
 		async openDocument(entry) {
 			this.openFailed = false
 			this.termsNotice = ''
-			if (!this.isCase && this.collection?.documents?.terms && this.api?.request) {
+			if (
+				!this.isCase
+				&& this.collection?.documents?.terms
+				&& this.api?.request
+			) {
 				this.busyId = entry.id
 				let terms
 				try {
-					terms = await documentTermsApi(this.api).fetchTerms(this.collection, this.recordId, entry)
+					terms = await documentTermsApi(this.api).fetchTerms(
+						this.collection,
+						this.recordId,
+						entry,
+					)
 				} catch {
 					terms = null
 				}
 				this.busyId = null
 				const agreement = terms?.agreement
-				if (terms?.mayDownload === false && agreement && typeof agreement.version === 'string' && agreement.version !== '') {
+				if (
+					terms?.mayDownload === false
+					&& agreement
+					&& typeof agreement.version === 'string'
+					&& agreement.version !== ''
+				) {
 					this.pendingTerms = {
 						entry,
 						version: agreement.version,
-						text: typeof agreement.text === 'string' ? agreement.text : '',
-						message: typeof terms.message === 'string' ? terms.message : '',
+						text:
+							typeof agreement.text === 'string' ? agreement.text : '',
+
+						message:
+							typeof terms.message === 'string' ? terms.message : '',
 					}
 					return
 				}
@@ -411,13 +438,20 @@ export default {
 			this.busyId = pending.entry.id
 			let result
 			try {
-				result = await documentTermsApi(this.api).acceptTerms(this.collection, this.recordId, pending.entry, pending.version)
+				result = await documentTermsApi(this.api).acceptTerms(
+					this.collection,
+					this.recordId,
+					pending.entry,
+					pending.version,
+				)
 			} catch {
 				result = null
 			}
 			this.busyId = null
 			if (result?.ok !== true) {
-				this.termsNotice = result?.message || this.tr('The conditions could not be accepted. Try again.')
+				this.termsNotice =
+					result?.message
+					|| this.tr('The conditions could not be accepted. Try again.')
 				return
 			}
 			this.pendingTerms = null

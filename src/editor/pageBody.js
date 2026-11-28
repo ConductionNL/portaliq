@@ -129,7 +129,10 @@ export function bodyFor(state) {
 	return {
 		...rest,
 		type: 'grid',
-		widgets: [...keptWidgets(source), ...(state.widgets || []).map(storedWidget)],
+		widgets: [
+			...keptWidgets(source),
+			...(state.widgets || []).map(storedWidget),
+		],
 	}
 }
 

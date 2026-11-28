@@ -314,9 +314,7 @@ export function outcomeKey(result) {
  * @return {string}
  */
 function doneKey(result) {
-	return refusedRedirect(result)
-		? 'The next page could not be opened.'
-		: 'Done.'
+	return refusedRedirect(result) ? 'The next page could not be opened.' : 'Done.'
 }
 
 /**
@@ -374,7 +372,12 @@ function sameOriginLink(link, origin) {
  * @return {string} The link, or ''.
  */
 function linkInAnswer(result) {
-	if (!result || !result.ok || !result.body || typeof result.body.link !== 'string') {
+	if (
+		!result
+		|| !result.ok
+		|| !result.body
+		|| typeof result.body.link !== 'string'
+	) {
 		return ''
 	}
 	return result.body.link.trim()
@@ -410,7 +413,10 @@ function onOrigin(link, origin) {
  * @param {Array<File>} [run.files] The files the resident chose, for an action that declares `files`.
  * @return {Promise<{redirect: string|null, messageKey: string, link: string}>}
  */
-export async function runRowAction(api, { collection, row, action, answers = {}, files = [] }) {
+export async function runRowAction(
+	api,
+	{ collection, row, action, answers = {}, files = [] },
+) {
 	const rowId = row && (row.id || row['@self']?.id)
 	if (!rowId || !api) {
 		return {
@@ -420,7 +426,14 @@ export async function runRowAction(api, { collection, row, action, answers = {},
 	}
 	const upload = uploadOf(action, files)
 	const result = upload
-		? await api.forwardRowAction(collection, rowId, action.id, answers, '', upload)
+		? await api.forwardRowAction(
+				collection,
+				rowId,
+				action.id,
+				answers,
+				'',
+				upload,
+			)
 		: await api.forwardRowAction(collection, rowId, action.id, answers)
 	return rowActionOutcome(result)
 }

@@ -56,7 +56,11 @@ export function documentTermsApi(api) {
 		 * @spec openspec/changes/document-download-terms/tasks.md#task-3
 		 */
 		async acceptTerms(collection, id, entry, version) {
-			const answer = await api.request('POST', termsPath(collection, id, entry), { version })
+			const answer = await api.request(
+				'POST',
+				termsPath(collection, id, entry),
+				{ version },
+			)
 			return answer?.ok && answer.json?.accepted === true
 				? { ok: true }
 				: { ok: false, message: answer?.json?.message || '' }

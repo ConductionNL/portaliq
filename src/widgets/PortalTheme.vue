@@ -179,8 +179,7 @@ export default {
 		}
 	},
 
-	computed: {
-	},
+	computed: {},
 
 	/**
 	 * @spec openspec/changes/nldesign-theme-integration/specs/nldesign-theme-integration/spec.md

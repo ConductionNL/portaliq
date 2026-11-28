@@ -22,7 +22,13 @@ export const MAP_BOX = { width: 640, height: 400, margin: 40 }
  */
 function coordinate(value, min, max) {
 	const number = Number(value)
-	return value !== '' && value !== null && Number.isFinite(number) && number >= min && number <= max ? number : null
+	return value !== ''
+		&& value !== null
+		&& Number.isFinite(number)
+		&& number >= min
+		&& number <= max
+		? number
+		: null
 }
 
 /**
@@ -34,8 +40,15 @@ function coordinate(value, min, max) {
  */
 function safeLinks(links) {
 	return (Array.isArray(links) ? links : [])
-		.map((link) => ({ label: String(link?.label || '').trim(), href: String(link?.href || '').trim() }))
-		.filter((link) => link.label !== '' && /^(\/(?!\/)|https?:\/\/|mailto:|tel:)/i.test(link.href))
+		.map((link) => ({
+			label: String(link?.label || '').trim(),
+			href: String(link?.href || '').trim(),
+		}))
+		.filter(
+			(link) =>
+				link.label !== ''
+				&& /^(\/(?!\/)|https?:\/\/|mailto:|tel:)/i.test(link.href),
+		)
 }
 
 /**
@@ -43,13 +56,34 @@ function safeLinks(links) {
  * English, each to its JavaScript day number (0 is Sunday).
  */
 const WEEKDAYS = {
-	zo: 0, zondag: 0, sun: 0, sunday: 0,
-	ma: 1, maandag: 1, mon: 1, monday: 1,
-	di: 2, dinsdag: 2, tue: 2, tuesday: 2,
-	wo: 3, woensdag: 3, wed: 3, wednesday: 3,
-	do: 4, donderdag: 4, thu: 4, thursday: 4,
-	vr: 5, vrijdag: 5, fri: 5, friday: 5,
-	za: 6, zaterdag: 6, sat: 6, saturday: 6,
+	zo: 0,
+	zondag: 0,
+	sun: 0,
+	sunday: 0,
+	ma: 1,
+	maandag: 1,
+	mon: 1,
+	monday: 1,
+	di: 2,
+	dinsdag: 2,
+	tue: 2,
+	tuesday: 2,
+	wo: 3,
+	woensdag: 3,
+	wed: 3,
+	wednesday: 3,
+	do: 4,
+	donderdag: 4,
+	thu: 4,
+	thursday: 4,
+	vr: 5,
+	vrijdag: 5,
+	fri: 5,
+	friday: 5,
+	za: 6,
+	zaterdag: 6,
+	sat: 6,
+	saturday: 6,
 }
 
 /**
@@ -63,7 +97,7 @@ function minutesOf(text) {
 	if (match === null) {
 		return null
 	}
-	const total = (Number(match[1]) * 60) + Number(match[2] || 0)
+	const total = Number(match[1]) * 60 + Number(match[2] || 0)
 	return Number(match[2] || 0) < 60 && total <= 1440 ? total : null
 }
 
@@ -87,11 +121,20 @@ export function normaliseHours(hours) {
 		if (day === undefined || typeof value !== 'string') {
 			continue
 		}
-		const ranges = value.split(',')
+		const ranges = value
+			.split(',')
 			.map((range) => range.split(/[-–]/))
 			.filter((parts) => parts.length === 2)
-			.map(([open, close]) => ({ open: minutesOf(open), close: minutesOf(close) }))
-			.filter((range) => range.open !== null && range.close !== null && range.open < range.close)
+			.map(([open, close]) => ({
+				open: minutesOf(open),
+				close: minutesOf(close),
+			}))
+			.filter(
+				(range) =>
+					range.open !== null
+					&& range.close !== null
+					&& range.open < range.close,
+			)
 		if (ranges.length > 0) {
 			days[day] = ranges
 		}
@@ -113,8 +156,10 @@ export function openUntil(hours, moment) {
 	if (Object.keys(hours).length === 0) {
 		return null
 	}
-	const minute = (moment.getHours() * 60) + moment.getMinutes()
-	const range = (hours[moment.getDay()] || []).find((candidate) => minute >= candidate.open && minute < candidate.close)
+	const minute = moment.getHours() * 60 + moment.getMinutes()
+	const range = (hours[moment.getDay()] || []).find(
+		(candidate) => minute >= candidate.open && minute < candidate.close,
+	)
 	if (range === undefined) {
 		return false
 	}
@@ -157,11 +202,20 @@ export function normaliseLocations(locations) {
  * @spec openspec/changes/archive/2026-11-26-site-location-map/specs/portaliq-cms/spec.md#requirement-a-page-can-show-the-organisations-locations-on-a-map-req-slm-001
  */
 export function categoryChips(locations, allLabel) {
-	const categories = [...new Set(locations.map((location) => location.category).filter((category) => category !== ''))]
+	const categories = [
+		...new Set(
+			locations
+				.map((location) => location.category)
+				.filter((category) => category !== ''),
+		),
+	]
 	if (categories.length < 2) {
 		return []
 	}
-	return [{ value: '', label: allLabel }, ...categories.map((category) => ({ value: category, label: category }))]
+	return [
+		{ value: '', label: allLabel },
+		...categories.map((category) => ({ value: category, label: category })),
+	]
 }
 
 /**
@@ -174,20 +228,38 @@ export function categoryChips(locations, allLabel) {
  * @spec openspec/changes/archive/2026-11-26-site-location-map/specs/portaliq-cms/spec.md#requirement-a-page-can-show-the-organisations-locations-on-a-map-req-slm-001
  */
 export function markerPositions(locations) {
-	const located = locations.filter((location) => location.lat !== null && location.lon !== null)
+	const located = locations.filter(
+		(location) => location.lat !== null && location.lon !== null,
+	)
 	if (located.length === 0) {
 		return []
 	}
 	const lats = located.map((location) => location.lat)
 	const lons = located.map((location) => location.lon)
-	const [south, north, west, east] = [Math.min(...lats), Math.max(...lats), Math.min(...lons), Math.max(...lons)]
-	const innerWidth = MAP_BOX.width - (2 * MAP_BOX.margin)
-	const innerHeight = MAP_BOX.height - (2 * MAP_BOX.margin)
-	const span = (low, high) => (high - low) || 1
+	const [south, north, west, east] = [
+		Math.min(...lats),
+		Math.max(...lats),
+		Math.min(...lons),
+		Math.max(...lons),
+	]
+	const innerWidth = MAP_BOX.width - 2 * MAP_BOX.margin
+	const innerHeight = MAP_BOX.height - 2 * MAP_BOX.margin
+	const span = (low, high) => high - low || 1
 	return located.map((location) => ({
 		number: location.number,
-		x: Math.round(east === west ? MAP_BOX.width / 2 : MAP_BOX.margin + (((location.lon - west) / span(west, east)) * innerWidth)),
-		y: Math.round(north === south ? MAP_BOX.height / 2 : MAP_BOX.margin + (((north - location.lat) / span(south, north)) * innerHeight)),
+		x: Math.round(
+			east === west
+				? MAP_BOX.width / 2
+				: MAP_BOX.margin
+						+ ((location.lon - west) / span(west, east)) * innerWidth,
+		),
+		y: Math.round(
+			north === south
+				? MAP_BOX.height / 2
+				: MAP_BOX.margin
+						+ ((north - location.lat) / span(south, north))
+							* innerHeight,
+		),
 	}))
 }
 
@@ -202,7 +274,9 @@ export function markerPositions(locations) {
  * @spec openspec/changes/archive/2026-11-26-site-location-map/tasks.md#t04
  */
 export function markerLabels(markers, locations) {
-	const names = new Map(locations.map((location) => [location.number, location.name]))
+	const names = new Map(
+		locations.map((location) => [location.number, location.name]),
+	)
 	const gap = 22
 	return markers.map((marker) => {
 		const left = marker.x > MAP_BOX.width * 0.6
@@ -229,7 +303,12 @@ export function sketchGround() {
 	const { width, height } = MAP_BOX
 	return {
 		water: `M0 ${height * 0.78} C ${width * 0.25} ${height * 0.7}, ${width * 0.5} ${height * 0.9}, ${width} ${height * 0.8} L ${width} ${height * 0.9} C ${width * 0.5} ${height}, ${width * 0.25} ${height * 0.8}, 0 ${height * 0.88} Z`,
-		park: { x: width * 0.08, y: height * 0.1, width: width * 0.2, height: height * 0.24 },
+		park: {
+			x: width * 0.08,
+			y: height * 0.1,
+			width: width * 0.2,
+			height: height * 0.24,
+		},
 		streets: [
 			`M0 ${height * 0.45} L ${width} ${height * 0.4}`,
 			`M${width * 0.38} 0 L ${width * 0.42} ${height}`,

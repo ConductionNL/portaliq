@@ -85,10 +85,16 @@ test.describe('app chrome (ADR-114)', () => {
 		await expect(footer).toBeAttached({ timeout: 15_000 })
 		await expect(footer.locator('[data-testid="cn-nav-help"]')).toBeAttached()
 		await expect(
-			footer.locator('[data-testid="cn-nav-help"]').locator('svg, .material-design-icon').first(),
+			footer
+				.locator('[data-testid="cn-nav-help"]')
+				.locator('svg, .material-design-icon')
+				.first(),
 		).toBeAttached()
 
-		await nav.getByRole('button', { name: /^\s*(Advanced|Geavanceerd)\s*$/ }).first().click()
+		await nav
+			.getByRole('button', { name: /^\s*(Advanced|Geavanceerd)\s*$/ })
+			.first()
+			.click()
 		const rows = nav.locator('[data-testid="cn-nav-settings"] li')
 		const texts = (await rows.allInnerTexts())
 			.map((t) => t.trim())
@@ -109,8 +115,12 @@ test.describe('app chrome (ADR-114)', () => {
 		// the unregistered-icon defect (ChartBoxOutline in src/icons.js).
 		for (const row of await rows.all()) {
 			const text = (await row.innerText()).trim()
-			if (/^(Documentation|Store|Marketplace|Features & roadmap)$/i.test(text)) {
-				await expect(row.locator('svg, .material-design-icon').first()).toBeAttached()
+			if (
+				/^(Documentation|Store|Marketplace|Features & roadmap)$/i.test(text)
+			) {
+				await expect(
+					row.locator('svg, .material-design-icon').first(),
+				).toBeAttached()
 			}
 		}
 	})
@@ -168,7 +178,10 @@ test.describe('app chrome (ADR-114)', () => {
 	}) => {
 		// The store entry sits under Advanced and reads "Marketplace" in the current shell.
 		const nav = page.locator('[data-testid="cn-nav"]')
-		await nav.getByRole('button', { name: /^\s*(Advanced|Geavanceerd)\s*$/ }).first().click()
+		await nav
+			.getByRole('button', { name: /^\s*(Advanced|Geavanceerd)\s*$/ })
+			.first()
+			.click()
 		await nav
 			.getByRole('link', { name: /^\s*(Store|Marketplace)\s*$/ })
 			.first()

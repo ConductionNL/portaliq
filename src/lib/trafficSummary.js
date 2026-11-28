@@ -146,10 +146,10 @@ export function segmentsOf(portal) {
 function isUsableSegment(s) {
 	return Boolean(
 		s
-			&& typeof s.id === 'string'
-			&& /^[A-Za-z0-9_-]{1,64}$/.test(s.id)
-			&& Array.isArray(s.conditions)
-			&& s.conditions.length > 0,
+		&& typeof s.id === 'string'
+		&& /^[A-Za-z0-9_-]{1,64}$/.test(s.id)
+		&& Array.isArray(s.conditions)
+		&& s.conditions.length > 0,
 	)
 }
 
@@ -1060,7 +1060,8 @@ function funnelView(funnel) {
 		steps: funnel.steps.map((step, index, steps) => ({
 			name: step.name,
 			sessions: step.sessions,
-			dropOff: index === 0 ? 0 : dropOff(steps[index - 1].sessions, step.sessions),
+			dropOff:
+				index === 0 ? 0 : dropOff(steps[index - 1].sessions, step.sessions),
 		})),
 	}
 }
