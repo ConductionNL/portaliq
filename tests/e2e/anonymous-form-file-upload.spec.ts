@@ -12,7 +12,7 @@
  *
  *     NEXTCLOUD_URL=http://localhost:8080 npx playwright test anonymous-form-file-upload
  *
- * @spec openspec/changes/anonymous-form-file-upload/specs/landing-page-provisioning/spec.md
+ * @spec openspec/changes/archive/2026-11-28-anonymous-form-file-upload/specs/landing-page-provisioning/spec.md
  */
 
 import type { APIRequestContext } from '@playwright/test'
@@ -208,9 +208,15 @@ test.describe('anonymous-form-file-upload', () => {
 			String(entry.name ?? entry.title ?? '').endsWith('foto.png'),
 		)
 		expect(photo, JSON.stringify(entries)).toBeDefined()
-		// The field tag is not asserted yet. OpenRegister's list shows a `key:value` tag as a
-		// field (`'portaliq-form-field': 'photo'`), but an anonymous upload cannot create a tag
-		// that does not exist yet, so on a fresh instance the first file is untagged (tasks.md T7).
+		// The file carries its field. OpenRegister lists a `key:value` tag as a field
+		// (`'portaliq-form-field': 'photo'`), and creates that tag for an anonymous upload
+		// as its file account (openregister anonymous-write-creates-allow-listed-tags).
+		const tags = [...(photo?.labels ?? []), ...(photo?.tags ?? [])].map(String)
+		expect(
+			photo?.['portaliq-form-field'] === 'photo'
+				|| tags.includes('portaliq-form-field:photo'),
+			JSON.stringify(photo),
+		).toBe(true)
 	})
 
 	test('a token takes one file per field', async ({ request: anonymous }) => {

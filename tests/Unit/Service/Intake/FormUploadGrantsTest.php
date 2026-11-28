@@ -20,7 +20,7 @@ use PHPUnit\Framework\TestCase;
  * object and its form's file fields, one file per field (ten for a field that
  * takes several), kept by its hash for thirty minutes.
  *
- * @spec openspec/changes/anonymous-form-file-upload/specs/landing-page-provisioning/spec.md
+ * @spec openspec/changes/archive/2026-11-28-anonymous-form-file-upload/specs/landing-page-provisioning/spec.md
  */
 class FormUploadGrantsTest extends TestCase {
 	/**

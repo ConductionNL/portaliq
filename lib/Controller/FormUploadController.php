@@ -19,7 +19,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/anonymous-form-file-upload/specs/landing-page-provisioning/spec.md
+ * @spec openspec/changes/archive/2026-11-28-anonymous-form-file-upload/specs/landing-page-provisioning/spec.md
  */
 
 declare(strict_types=1);
@@ -49,7 +49,7 @@ use OCP\IRequest;
  * Nextcloud's antivirus app, when installed, scans that write like any other
  * and its refusal answers 502 with nothing kept.
  *
- * @spec openspec/changes/anonymous-form-file-upload/specs/landing-page-provisioning/spec.md
+ * @spec openspec/changes/archive/2026-11-28-anonymous-form-file-upload/specs/landing-page-provisioning/spec.md
  */
 class FormUploadController extends Controller {
 	/**
@@ -88,7 +88,7 @@ class FormUploadController extends Controller {
 	 *
 	 * @return JSONResponse `{file, field}`, or 400 / 403 / 413 / 415 / 502.
 	 *
-	 * @spec openspec/changes/anonymous-form-file-upload/specs/landing-page-provisioning/spec.md
+	 * @spec openspec/changes/archive/2026-11-28-anonymous-form-file-upload/specs/landing-page-provisioning/spec.md
 	 */
 	#[PublicPage]
 	#[NoCSRFRequired]
@@ -129,7 +129,7 @@ class FormUploadController extends Controller {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/anonymous-form-file-upload/specs/landing-page-provisioning/spec.md
+	 * @spec openspec/changes/archive/2026-11-28-anonymous-form-file-upload/specs/landing-page-provisioning/spec.md
 	 */
 	private function attached(array $target, string $field, array $upload): JSONResponse {
 		$file = $this->fileWriter->attachFile(

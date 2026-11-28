@@ -23,7 +23,7 @@ use PHPUnit\Framework\TestCase;
  * authorisation, the field's limits are checked before anything is written,
  * and a file lands on the submission's own object, tagged with its field.
  *
- * @spec openspec/changes/anonymous-form-file-upload/specs/landing-page-provisioning/spec.md
+ * @spec openspec/changes/archive/2026-11-28-anonymous-form-file-upload/specs/landing-page-provisioning/spec.md
  */
 class FormUploadControllerTest extends TestCase {
 	/**

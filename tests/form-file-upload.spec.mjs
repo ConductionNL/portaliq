@@ -11,7 +11,7 @@
 // Usage:
 //   node --test tests/form-file-upload.spec.mjs
 //
-// @spec openspec/changes/anonymous-form-file-upload/specs/landing-page-provisioning/spec.md
+// @spec openspec/changes/archive/2026-11-28-anonymous-form-file-upload/specs/landing-page-provisioning/spec.md
 
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'

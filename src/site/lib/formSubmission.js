@@ -135,7 +135,7 @@ export const UPLOAD_TOKEN_HEADER = 'X-Portaliq-Upload-Token'
  * @param {Array<{field: string, file: File}>} uploads The files, per field.
  * @param {(url: string, init: object) => Promise<{ok: boolean}>} [send] The fetch to use.
  * @return {Promise<{sent: Array<string>, failed: Array<string>}>} The names sent and not sent.
- * @spec openspec/changes/anonymous-form-file-upload/specs/landing-page-provisioning/spec.md
+ * @spec openspec/changes/archive/2026-11-28-anonymous-form-file-upload/specs/landing-page-provisioning/spec.md
  */
 export async function uploadFormFiles(token, uploads, send = fetch) {
 	const outcome = { sent: [], failed: [] }
