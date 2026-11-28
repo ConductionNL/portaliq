@@ -68,9 +68,9 @@ class PortalAddressLookupTest extends TestCase {
 	 * @return void
 	 */
 	public function testARowOfTheBagRegisterGivesStreetAndTown(): void {
-		$lookup = $this->lookup([['openbareRuimteNaam' => 'Boterdiep', 'woonplaatsNaam' => 'Rotterdam', 'postcode' => '3077AW', 'huisnummer' => 31]]);
+		$lookup = $this->lookup(rows: [['openbareRuimteNaam' => 'Boterdiep', 'woonplaatsNaam' => 'Rotterdam', 'postcode' => '3077AW', 'huisnummer' => 31]]);
 
-		$this->assertSame(['street' => 'Boterdiep', 'town' => 'Rotterdam'], $lookup->find('3077 AW', '31'));
+		$this->assertSame(expected: ['street' => 'Boterdiep', 'town' => 'Rotterdam'], actual: $lookup->find(postcode: '3077 AW', number: '31'));
 	}//end testARowOfTheBagRegisterGivesStreetAndTown()
 
 	public function testABadPostcodeOrNumberNeverReachesTheRegister(): void {
