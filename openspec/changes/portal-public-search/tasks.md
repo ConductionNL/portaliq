@@ -52,6 +52,7 @@
   - A file attached to an object the caller may not read yields no hit — file text must not route around object visibility
 - [ ] Implement
 - [ ] Test
+- **written 28 Nov**: `tests/e2e/fixtures/seed-search.sh` makes a published and a draft page on the portal, attaches a text file to each with a term found nowhere else, asks OpenRegister to extract both, and prints `PORTALIQ_E2E_FILE_TERM` and `PORTALIQ_E2E_HIDDEN_FILE_TERM`; `site-search.spec.ts` gains the refusal half (the draft page's term finds nothing). Not run: the endpoint (task 2) is not built, and the task stays blocked on OpenRegister's `rbac-default-authenticated`.
 
 ### Task 5: The search UI in the site renderer
 - **spec_ref**: `openspec/changes/portal-public-search/specs/portal-public-search/spec.md#requirement-search-results-must-carry-facets-discovered-from-the-result-set`
