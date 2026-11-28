@@ -500,6 +500,59 @@ test('the case screen with display actions: the closed window as an ok notice, n
 	assert.doesNotMatch(plain, /pq-citizen-case--actions|pq-case-ok/)
 })
 
+// case-outcome-block REQ-COC-003: board ZaakAfgerond draws the outcome above
+// the steps, so a contributed case page mounts the case screen with
+// `display: outcome` there; the block is the outcome and nothing else.
+test('the case screen with display outcome: only the ended case outcome, nothing for a running case', async () => {
+	const ended = {
+		case: {
+			id: 'c-76',
+			title: 'Verlichting fietspad Lindelaan',
+			resultPublicLabel: 'Deels openbaar gemaakt',
+			resultPublicDescription: 'In het besluit leest u waarom.',
+		},
+		outcome: {
+			labelField: 'resultPublicLabel',
+			descriptionField: 'resultPublicDescription',
+		},
+		writableSet: {
+			ended: true,
+			status: { label: 'Afgehandeld', description: 'Uw verzoek is afgehandeld.' },
+			window: { open: false, reason: 'Afgehandeld.' },
+			fields: {},
+			documents: { open: true },
+		},
+		documents: [],
+		withdrawal: { declared: true, open: false },
+	}
+	const block = { type: 'citizenCase', collection: 'mijnZaken', display: 'outcome' }
+	const base = { collection: ZAKEN, row: WOO, api: {}, t: nl, block }
+	const html = await renderComponent(CitizenCase, { ...base, initialData: ended })
+	assert.match(html, /data-testid="case-outcome"/)
+	assert.match(html, /data-testid="case-outcome-label"><strong>Deels openbaar gemaakt<\/strong>/)
+	assert.match(html, /data-testid="case-outcome-description"[^>]*>\s*In het besluit leest u waarom\./)
+	// Nothing else of the case screen: the page's own blocks carry those.
+	assert.doesNotMatch(
+		html,
+		/data-testid="citizen-case"|data-testid="case-status"|data-testid="case-documents"|data-testid="case-withdraw"|data-testid="case-window-closed"/,
+	)
+	const running = await renderComponent(CitizenCase, {
+		...base,
+		initialData: { ...ended, writableSet: { ...ended.writableSet, ended: false } },
+	})
+	assert.doesNotMatch(running, /data-testid="case-outcome"|data-testid="citizen-case"|case-loading|case-unavailable/)
+	// The full screen still draws its own outcome; actions-only draws none.
+	const plain = await renderComponent(CitizenCase, { ...base, block: undefined, initialData: ended })
+	assert.match(plain, /data-testid="citizen-case"/)
+	assert.match(plain, /data-testid="case-outcome"/)
+	const actions = await renderComponent(CitizenCase, {
+		...base,
+		block: { ...block, display: 'actions' },
+		initialData: ended,
+	})
+	assert.doesNotMatch(actions, /data-testid="case-outcome"/)
+})
+
 test('a page whose record is its heading owns the h1, and passes through Mijn zaken in the breadcrumb', () => {
 	const entry = {
 		key: 'dossiq:mijnZaken',
