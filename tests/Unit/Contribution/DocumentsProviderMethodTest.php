@@ -111,7 +111,7 @@ class DocumentsProviderMethodTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/document-download-terms/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-11-28-document-download-terms/tasks.md#task-1
 	 */
 	public function testTheTermsAndAcceptHooksAreKeptOrDroppedAlone(): void {
 		$declared = ['provider' => 'releasedDocuments', 'terms' => 'releasedDocumentTerms', 'accept' => 'releasedDocumentAccept'];

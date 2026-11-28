@@ -369,7 +369,7 @@ export default {
 		 * @param {object} entry A document.
 		 * @return {Promise<void>}
 		 * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-a-cases-documents-and-history-must-render-as-file-items-and-a-contact-timeline-req-smo-005
-		 * @spec openspec/changes/document-download-terms/tasks.md#task-3
+		 * @spec openspec/changes/archive/2026-11-28-document-download-terms/tasks.md#task-3
 		 */
 		async openDocument(entry) {
 			this.openFailed = false
@@ -401,7 +401,7 @@ export default {
 		 * Accept the conditions shown, then download the document.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/document-download-terms/tasks.md#task-3
+		 * @spec openspec/changes/archive/2026-11-28-document-download-terms/tasks.md#task-3
 		 */
 		async acceptAndOpen() {
 			const pending = this.pendingTerms
