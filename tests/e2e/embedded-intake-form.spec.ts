@@ -35,8 +35,10 @@
  */
 
 import type { APIRequestContext } from '@playwright/test'
+import type { AddressInfo } from 'node:net'
 
 import { expect, test } from '@playwright/test'
+import { createServer } from 'node:http'
 import { SITE_PORTAL } from './portal-nav.ts'
 
 const EMBED_PATH = '/apps/portaliq/portal/embed'
@@ -273,6 +275,69 @@ test.describe('embedded-intake-form', () => {
 
 		await expect(page.getByTestId('embed-refusal')).toBeVisible()
 		await expect(page.getByTestId('embed-field-postcode')).toHaveCount(0)
+	})
+
+	/**
+	 * A site on its own local origin whose page `/loket/verhuizen` frames the
+	 * address in its `embed` query parameter. A real server, not a routed
+	 * response: a browser lets a page frame a private address such as the test
+	 * instance only when the page itself is served from one (Local Network
+	 * Access), and a routed response has no address at all.
+	 *
+	 * @return The site's origin and a function that stops it.
+	 */
+	async function framingSite(): Promise<{ origin: string, close: () => Promise<void> }> {
+		const server = createServer((req, res) => {
+			const embed = new URL(req.url ?? '/', 'http://site.invalid').searchParams.get('embed') ?? ''
+			const src = embed.replace(/&/g, '&amp;').replace(/"/g, '&quot;')
+			res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' })
+			res.end(`<!doctype html><html lang="nl"><head><title>Verhuizen</title></head><body><h1>Verhuizen</h1><iframe title="Verhuizing doorgeven" src="${src}" width="800" height="600"></iframe></body></html>`)
+		})
+		await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve))
+		const { port } = server.address() as AddressInfo
+		return {
+			origin: `http://127.0.0.1:${port}`,
+			close: () => new Promise<void>((resolve) => server.close(() => resolve())),
+		}
+	}
+
+	// @e2e embedded-intake-form::a-municipality-frames-the-form-on-its-own-site
+	test('a page on the allowed origin frames the form in a real browser, and a page elsewhere gets no field', async ({
+		page,
+		request,
+		baseURL,
+	}) => {
+		const allowedSite = await framingSite()
+		const otherSite = await framingSite()
+		try {
+			const route = `aanvragen/embed-framed-${Date.now()}`
+			await seedEmbeddableForm(request, route, [allowedSite.origin])
+			const embed = new URL(`${EMBED_PATH}?route=${encodeURIComponent(route)}`, baseURL).toString()
+			const page1 = `/loket/verhuizen?${new URLSearchParams({ embed }).toString()}`
+
+			// The browser sends the frame's document request itself, with the
+			// Referer its own policy gives it and no Origin (REQ-EIF-006).
+			await page.goto(`${allowedSite.origin}${page1}`)
+			const allowed = page.frameLocator('iframe[title="Verhuizing doorgeven"]')
+			await expect(allowed.getByTestId('embed-form')).toBeVisible({ timeout: 30_000 })
+			await expect(allowed.getByTestId('embed-field-postcode')).toBeVisible()
+			await expect(allowed.getByTestId('embed-submit')).toBeVisible()
+
+			// A page elsewhere: no form field reaches the visitor. The refusal is
+			// answered with this form's own `frame-ancestors`, so the browser
+			// does not show the refusal's words inside the foreign page either;
+			// whether it should (the scenario says "renders a message") is an
+			// open question about that header, so only the field is asserted.
+			const refused = page.waitForResponse((response) => response.url().startsWith(embed))
+			await page.goto(`${otherSite.origin}${page1}`)
+			expect((await refused).status()).toBe(200)
+			const other = page.frameLocator('iframe[title="Verhuizing doorgeven"]')
+			await expect(other.getByTestId('embed-field-postcode')).toHaveCount(0)
+			await expect(other.getByTestId('embed-form')).toHaveCount(0)
+		} finally {
+			await allowedSite.close()
+			await otherSite.close()
+		}
 	})
 
 	test('a refused frame renders words, not a blank rectangle', async ({
