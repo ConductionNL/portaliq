@@ -141,7 +141,7 @@ class PortalEmbedControllerTest extends TestCase {
 	 * A browser sends no Origin on an iframe's document GET, only a Referer:
 	 * the Referer's origin is judged by the same list.
 	 *
-	 * @spec openspec/changes/embed-frame-reads-the-referer-origin/specs/embedded-intake-form/spec.md
+	 * @spec openspec/changes/archive/2026-11-28-embed-frame-reads-the-referer-origin/specs/embedded-intake-form/spec.md
 	 *
 	 * @return void
 	 */
@@ -156,7 +156,7 @@ class PortalEmbedControllerTest extends TestCase {
 	}//end testAFrameWithoutOriginIsJudgedByItsReferersOrigin()
 
 	/**
-	 * @spec openspec/changes/embed-frame-reads-the-referer-origin/specs/embedded-intake-form/spec.md
+	 * @spec openspec/changes/archive/2026-11-28-embed-frame-reads-the-referer-origin/specs/embedded-intake-form/spec.md
 	 *
 	 * @return void
 	 */
@@ -172,7 +172,7 @@ class PortalEmbedControllerTest extends TestCase {
 	}//end testARefererOnAnotherOriginIsRefusedBeforeTheFormIsRead()
 
 	/**
-	 * @spec openspec/changes/embed-frame-reads-the-referer-origin/specs/embedded-intake-form/spec.md
+	 * @spec openspec/changes/archive/2026-11-28-embed-frame-reads-the-referer-origin/specs/embedded-intake-form/spec.md
 	 *
 	 * @return void
 	 */
@@ -192,7 +192,7 @@ class PortalEmbedControllerTest extends TestCase {
 	 * The Origin header, when sent, decides on its own: an allowed Referer
 	 * does not rescue a disallowed Origin.
 	 *
-	 * @spec openspec/changes/embed-frame-reads-the-referer-origin/specs/embedded-intake-form/spec.md
+	 * @spec openspec/changes/archive/2026-11-28-embed-frame-reads-the-referer-origin/specs/embedded-intake-form/spec.md
 	 *
 	 * @return void
 	 */
@@ -208,7 +208,7 @@ class PortalEmbedControllerTest extends TestCase {
 	/**
 	 * A submission without Origin records the Referer's origin, never its path.
 	 *
-	 * @spec openspec/changes/embed-frame-reads-the-referer-origin/specs/embedded-intake-form/spec.md
+	 * @spec openspec/changes/archive/2026-11-28-embed-frame-reads-the-referer-origin/specs/embedded-intake-form/spec.md
 	 *
 	 * @return void
 	 */
