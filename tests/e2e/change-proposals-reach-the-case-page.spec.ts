@@ -83,7 +83,10 @@ const API_HEADERS = { 'OCS-APIRequest': 'true', requesttoken: 'x' }
  * @param password Their password.
  * @return the context; dispose it after use
  */
-async function apiAs(username: string, password: string): Promise<APIRequestContext> {
+async function apiAs(
+	username: string,
+	password: string,
+): Promise<APIRequestContext> {
 	return playwrightRequest.newContext({
 		baseURL: BASE_URL,
 		storageState: EMPTY_STATE,
@@ -100,8 +103,15 @@ async function apiAs(username: string, password: string): Promise<APIRequestCont
  * @param password Their password.
  * @return the page
  */
-async function pageAs(browser: Browser, username: string, password: string): Promise<Page> {
-	const context = await browser.newContext({ baseURL: BASE_URL, storageState: EMPTY_STATE })
+async function pageAs(
+	browser: Browser,
+	username: string,
+	password: string,
+): Promise<Page> {
+	const context = await browser.newContext({
+		baseURL: BASE_URL,
+		storageState: EMPTY_STATE,
+	})
 	const page = await context.newPage()
 	await page.goto('/login')
 	await page.fill('#user', username)
@@ -119,13 +129,17 @@ function idOf(body: Record<string, unknown>): string {
 }
 
 /** The proposals in a `{proposals}` answer. */
-async function proposalsIn(answer: { json: () => Promise<unknown> }): Promise<Array<Record<string, unknown>>> {
-	const body = (await answer.json()) as { proposals?: Array<Record<string, unknown>> }
+async function proposalsIn(answer: {
+	json: () => Promise<unknown>
+}): Promise<Array<Record<string, unknown>>> {
+	const body = (await answer.json()) as {
+		proposals?: Array<Record<string, unknown>>
+	}
 	return body.proposals ?? []
 }
 
-function recordQuery (id: string): string {
-  return `register=${REGISTER}&schema=${SCHEMA}&id=${encodeURIComponent(id)}`
+function recordQuery(id: string): string {
+	return `register=${REGISTER}&schema=${SCHEMA}&id=${encodeURIComponent(id)}`
 }
 
 test.describe('change proposals reach the case page', () => {
@@ -140,18 +154,26 @@ test.describe('change proposals reach the case page', () => {
 	test.beforeAll(async () => {
 		admin = await apiAs(ADMIN_USER, ADMIN_PASSWORD)
 
-		const apps = await admin.get('/ocs/v2.php/cloud/apps?filter=enabled&format=json')
+		const apps = await admin.get(
+			'/ocs/v2.php/cloud/apps?filter=enabled&format=json',
+		)
 		const enabled = apps.ok()
 			? (((await apps.json()).ocs?.data?.apps ?? []) as string[])
 			: []
-		test.skip(!enabled.includes('dossiq'), 'dossiq is not enabled on this instance: it declares the proposable fields and places the widget')
+		test.skip(
+			!enabled.includes('dossiq'),
+			'dossiq is not enabled on this instance: it declares the proposable fields and places the widget',
+		)
 
 		// The colleague: an ordinary account with no group, so it may read
 		// what OpenRegister lets any user read and review nothing.
 		const created = await admin.post(`${OCS_USERS}?format=json`, {
 			form: { userid: COLLEAGUE, password: COLLEAGUE_PASSWORD },
 		})
-		expect(created.ok(), 'the admin may create the colleague account').toBeTruthy()
+		expect(
+			created.ok(),
+			'the admin may create the colleague account',
+		).toBeTruthy()
 		colleague = await apiAs(COLLEAGUE, COLLEAGUE_PASSWORD)
 
 		if (process.env.E2E_DOSSIQ_CASE_ID) {
@@ -164,12 +186,17 @@ test.describe('change proposals reach the case page', () => {
 		// Any case type will do; E2E_DOSSIQ_CASE_TYPE names one.
 		let caseType = process.env.E2E_DOSSIQ_CASE_TYPE ?? ''
 		if (caseType === '') {
-			const types = await admin.get(`${OR_OBJECTS_BASE}/${REGISTER}/caseType?_limit=1`)
+			const types = await admin.get(
+				`${OR_OBJECTS_BASE}/${REGISTER}/caseType?_limit=1`,
+			)
 			expect(types.ok(), 'the admin may list dossiq case types').toBeTruthy()
 			const first = ((await types.json()).results ?? [])[0] ?? {}
 			caseType = String(first.id ?? first['@self']?.id ?? '')
 		}
-		expect(caseType, 'dossiq must have a case type to open a case with').not.toBe('')
+		expect(
+			caseType,
+			'dossiq must have a case type to open a case with',
+		).not.toBe('')
 
 		const seeded = await admin.post(`${OR_OBJECTS_BASE}/${REGISTER}/${SCHEMA}`, {
 			data: {
@@ -182,7 +209,10 @@ test.describe('change proposals reach the case page', () => {
 				[PROPERTY]: 'Oorspronkelijke omschrijving',
 			},
 		})
-		expect(seeded.ok(), `OpenRegister objects#create must accept a dossiq case: ${await seeded.text()}`).toBeTruthy()
+		expect(
+			seeded.ok(),
+			`OpenRegister objects#create must accept a dossiq case: ${await seeded.text()}`,
+		).toBeTruthy()
 		caseId = idOf(await seeded.json())
 		expect(caseId).toBeTruthy()
 	})
@@ -198,14 +228,23 @@ test.describe('change proposals reach the case page', () => {
 	})
 
 	test('the colleague gets the form over the declared properties, the handler the queue', async () => {
-		const asColleague = await colleague.get(`${APP_API_BASE}/proposals/context?${recordQuery(caseId)}`)
-		expect(asColleague.ok(), 'a colleague who may read the case gets its context').toBeTruthy()
+		const asColleague = await colleague.get(
+			`${APP_API_BASE}/proposals/context?${recordQuery(caseId)}`,
+		)
+		expect(
+			asColleague.ok(),
+			'a colleague who may read the case gets its context',
+		).toBeTruthy()
 		const colleagueContext = await asColleague.json()
 		expect(colleagueContext.mayReview).toBe(false)
-		const properties = (colleagueContext.proposable as Array<{ property: string }>).map((field) => field.property)
+		const properties = (
+			colleagueContext.proposable as Array<{ property: string }>
+		).map((field) => field.property)
 		expect(properties).toContain(PROPERTY)
 
-		const asHandler = await admin.get(`${APP_API_BASE}/proposals/context?${recordQuery(caseId)}`)
+		const asHandler = await admin.get(
+			`${APP_API_BASE}/proposals/context?${recordQuery(caseId)}`,
+		)
 		expect(asHandler.ok()).toBeTruthy()
 		expect((await asHandler.json()).mayReview).toBe(true)
 	})
@@ -222,47 +261,78 @@ test.describe('change proposals reach the case page', () => {
 				proposable: ['status'],
 			},
 		})
-		expect(proposed.ok(), 'a colleague may propose a declared property').toBeTruthy()
+		expect(
+			proposed.ok(),
+			'a colleague may propose a declared property',
+		).toBeTruthy()
 		const proposal = (await proposed.json()) as Record<string, unknown>
 		proposalId = idOf(proposal)
 		expect(proposalId).toBeTruthy()
 
 		const mine = await proposalsIn(
-			await colleague.get(`${APP_API_BASE}/proposals/mine?${recordQuery(caseId)}`),
+			await colleague.get(
+				`${APP_API_BASE}/proposals/mine?${recordQuery(caseId)}`,
+			),
 		)
 		const own = mine.find((row) => idOf(row) === proposalId)
-		expect(own, 'the proposal is listed under the colleague\'s own proposals').toBeTruthy()
+		expect(
+			own,
+			"the proposal is listed under the colleague's own proposals",
+		).toBeTruthy()
 		expect(own?.channel).toBe('staff')
 		expect(own?.proposedBy).toBe(COLLEAGUE)
 		const changes = (own?.changes ?? []) as Array<Record<string, unknown>>
 		expect(changes.map((change) => change.property)).toEqual([PROPERTY])
 
 		// The proposer does not decide their own proposal.
-		const selfAccept = await colleague.post(`${APP_API_BASE}/proposals/${encodeURIComponent(proposalId)}/accept`, { data: {} })
+		const selfAccept = await colleague.post(
+			`${APP_API_BASE}/proposals/${encodeURIComponent(proposalId)}/accept`,
+			{ data: {} },
+		)
 		expect(selfAccept.status()).toBe(403)
 	})
 
-	test('the widget shows the colleague the form and their proposal with a withdraw button', async ({ browser }) => {
+	test('the widget shows the colleague the form and their proposal with a withdraw button', async ({
+		browser,
+	}) => {
 		const page = await pageAs(browser, COLLEAGUE, COLLEAGUE_PASSWORD)
 		await page.goto(CASE_PATH.replace('{id}', encodeURIComponent(caseId)))
 
 		const widget = page.locator('.portaliq-proposal-queue')
-		await expect(widget.getByRole('heading', { name: /Propose a change|Wijziging voorstellen/ })).toBeVisible()
-		await expect(widget.locator(`#portaliq-propose-${caseId}-${PROPERTY}`)).toBeVisible()
+		await expect(
+			widget.getByRole('heading', {
+				name: /Propose a change|Wijziging voorstellen/,
+			}),
+		).toBeVisible()
+		await expect(
+			widget.locator(`#portaliq-propose-${caseId}-${PROPERTY}`),
+		).toBeVisible()
 		await expect(widget.getByText(proposedValue)).toBeVisible()
-		await expect(widget.getByRole('button', { name: /Withdraw|Intrekken/ })).toBeVisible()
+		await expect(
+			widget.getByRole('button', { name: /Withdraw|Intrekken/ }),
+		).toBeVisible()
 		await page.context().close()
 	})
 
-	test('the handler sees the queued proposal with accept and reject', async ({ browser }) => {
+	test('the handler sees the queued proposal with accept and reject', async ({
+		browser,
+	}) => {
 		const page = await pageAs(browser, ADMIN_USER, ADMIN_PASSWORD)
 		await page.goto(CASE_PATH.replace('{id}', encodeURIComponent(caseId)))
 
 		const widget = page.locator('.portaliq-proposal-queue')
 		await expect(widget.getByText(proposedValue)).toBeVisible()
-		await expect(widget.getByRole('button', { name: /^(Accept|Accepteren)$/ })).toBeVisible()
-		await expect(widget.getByRole('button', { name: /^(Reject|Afwijzen)$/ })).toBeVisible()
-		await expect(widget.getByRole('heading', { name: /Propose a change|Wijziging voorstellen/ })).toHaveCount(0)
+		await expect(
+			widget.getByRole('button', { name: /^(Accept|Accepteren)$/ }),
+		).toBeVisible()
+		await expect(
+			widget.getByRole('button', { name: /^(Reject|Afwijzen)$/ }),
+		).toBeVisible()
+		await expect(
+			widget.getByRole('heading', {
+				name: /Propose a change|Wijziging voorstellen/,
+			}),
+		).toHaveCount(0)
 		await page.context().close()
 	})
 
@@ -270,25 +340,44 @@ test.describe('change proposals reach the case page', () => {
 		const queue = await proposalsIn(
 			await admin.get(`${APP_API_BASE}/proposals?${recordQuery(caseId)}`),
 		)
-		expect(queue.some((row) => idOf(row) === proposalId), 'the proposal waits in the handler\'s queue').toBeTruthy()
+		expect(
+			queue.some((row) => idOf(row) === proposalId),
+			"the proposal waits in the handler's queue",
+		).toBeTruthy()
 
-		const accepted = await admin.post(`${APP_API_BASE}/proposals/${encodeURIComponent(proposalId)}/accept`, { data: {} })
-		expect(accepted.ok(), `a handler with the review right may accept: ${accepted.status()} ${await accepted.text()}`).toBeTruthy()
+		const accepted = await admin.post(
+			`${APP_API_BASE}/proposals/${encodeURIComponent(proposalId)}/accept`,
+			{ data: {} },
+		)
+		expect(
+			accepted.ok(),
+			`a handler with the review right may accept: ${accepted.status()} ${await accepted.text()}`,
+		).toBeTruthy()
 
-		const after = await admin.get(`${OR_OBJECTS_BASE}/${REGISTER}/${SCHEMA}/${encodeURIComponent(caseId)}`)
+		const after = await admin.get(
+			`${OR_OBJECTS_BASE}/${REGISTER}/${SCHEMA}/${encodeURIComponent(caseId)}`,
+		)
 		expect(after.ok()).toBeTruthy()
 		expect((await after.json())[PROPERTY]).toBe(proposedValue)
 
-		const trail = await admin.get(`${OR_OBJECTS_BASE}/${REGISTER}/${SCHEMA}/${encodeURIComponent(caseId)}/audit-trails`)
+		const trail = await admin.get(
+			`${OR_OBJECTS_BASE}/${REGISTER}/${SCHEMA}/${encodeURIComponent(caseId)}/audit-trails`,
+		)
 		expect(trail.ok()).toBeTruthy()
 		const body = await trail.json()
-		const entries = (Array.isArray(body) ? body : (body.results ?? [])) as Array<Record<string, unknown>>
-		const write = entries.find((entry) => JSON.stringify(entry.changed ?? {}).includes(proposedValue))
-		expect(write, 'the accepted value is in the case\'s audit trail').toBeTruthy()
+		const entries = (Array.isArray(body) ? body : (body.results ?? [])) as Array<
+			Record<string, unknown>
+		>
+		const write = entries.find((entry) =>
+			JSON.stringify(entry.changed ?? {}).includes(proposedValue),
+		)
+		expect(write, "the accepted value is in the case's audit trail").toBeTruthy()
 		expect(write?.user).toBe(ADMIN_USER)
 
 		const mine = await proposalsIn(
-			await colleague.get(`${APP_API_BASE}/proposals/mine?${recordQuery(caseId)}`),
+			await colleague.get(
+				`${APP_API_BASE}/proposals/mine?${recordQuery(caseId)}`,
+			),
 		)
 		expect(mine.find((row) => idOf(row) === proposalId)?.state).toBe('accepted')
 	})

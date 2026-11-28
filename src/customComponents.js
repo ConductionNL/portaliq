@@ -58,11 +58,17 @@ import { spawnLookDialog } from './lib/dialogLook.js'
 import { createFormBindingEmbed } from './lib/formBindingEmbed.js'
 import { createFormBindingPreview } from './lib/formBindingPreview.js'
 import { refreshList } from './lib/listRefresh.js'
-import { createMailTemplateApi, createMailTemplateHandlers } from './lib/mailTemplateEditing.js'
+import {
+	createMailTemplateApi,
+	createMailTemplateHandlers,
+} from './lib/mailTemplateEditing.js'
 import { createNewsApi, createNewsHandlers, NEWS_LIST } from './lib/newsAuthoring.js'
 import { createOpenPortalSite } from './lib/openPortalSite.js'
 import { createPageVisibilityHandlers } from './lib/pageVisibility.js'
-import { createPortalProvisioning, createPortalProvisioningHandlers } from './lib/portalProvisioning.js'
+import {
+	createPortalProvisioning,
+	createPortalProvisioningHandlers,
+} from './lib/portalProvisioning.js'
 import { createPublicationReportHandlers } from './lib/publicationReportActions.js'
 import { createRevealHandlers } from './lib/revealActions.js'
 import { createSessionHandlers } from './lib/sessionActions.js'
@@ -197,7 +203,10 @@ const sessionHandlers = createSessionHandlers({
 	confirmRevoke: () =>
 		showConfirmation({
 			name: t('portaliq', 'Revoke this session?'),
-			text: t('portaliq', 'The device signed in with it is signed out at once.'),
+			text: t(
+				'portaliq',
+				'The device signed in with it is signed out at once.',
+			),
 			labelConfirm: t('portaliq', 'Revoke session'),
 			labelReject: t('portaliq', 'Cancel'),
 		}),
@@ -219,11 +228,13 @@ const submissionHandlers = createSubmissionHandlers({
 	patch: (url, body) => axios.patch(url, body),
 	generateUrl,
 	open: (url) => window.open(url, '_blank', 'noopener'),
-	chooseForm: (options, current) => spawnLookDialog(LinkFormDialog, { options, current }),
+	chooseForm: (options, current) =>
+		spawnLookDialog(LinkFormDialog, { options, current }),
 	notify: showSuccess,
 	notifyError: showError,
 	translate: (text) => t('portaliq', text),
-	reload: () => refreshList('portaliq-portalSubmission') || window.location.reload(),
+	reload: () =>
+		refreshList('portaliq-portalSubmission') || window.location.reload(),
 })
 /**
  * `Toestaan` and `Weigeren` on the Reveal requests page
@@ -273,7 +284,9 @@ const pageVisibilityHandlers = createPageVisibilityHandlers({
 		get: (url) => axios.get(url),
 		put: (url, payload, config) => axios.put(url, payload, config),
 		url: (id) =>
-			generateUrl(`/apps/openregister/api/objects/portaliq/page/${encodeURIComponent(id)}`),
+			generateUrl(
+				`/apps/openregister/api/objects/portaliq/page/${encodeURIComponent(id)}`,
+			),
 	}),
 	translate: (text) => t('portaliq', text),
 	notify: showSuccess,
@@ -315,7 +328,10 @@ const mailTemplateHandlers = createMailTemplateHandlers({
 	confirmReset: () =>
 		showConfirmation({
 			name: t('portaliq', 'Put the default text back?'),
-			text: t('portaliq', 'This portal sends the default text of this mail again.'),
+			text: t(
+				'portaliq',
+				'This portal sends the default text of this mail again.',
+			),
 			labelConfirm: t('portaliq', 'Put the default text back'),
 			labelReject: t('portaliq', 'Cancel'),
 		}),

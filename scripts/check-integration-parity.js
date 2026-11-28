@@ -155,7 +155,10 @@ function walkDirectory(walk, at) {
 	for (const ent of directoryEntries(at.dir)) {
 		if (ent.isDirectory() === true) {
 			if (SKIPPED_DIRECTORIES.has(ent.name) === false) {
-				walkDirectory(walk, { dir: path.join(at.dir, ent.name), depth: at.depth + 1 })
+				walkDirectory(walk, {
+					dir: path.join(at.dir, ent.name),
+					depth: at.depth + 1,
+				})
 			}
 		} else if (ent.isFile() === true && walk.test(ent.name) === true) {
 			walk.out.push(path.join(at.dir, ent.name))
@@ -437,7 +440,10 @@ function resolvedMembers(expr, resolve) {
 function leafDescriptorArgs(src, open) {
 	const out = []
 	for (const arg of splitTopLevel(balanced(src, open))) {
-		const group = /^\s*(?:identity|availability|rendering)\s*:\s*new\s+Leaf(?:Identity|Availability|Rendering)\s*\(/.exec(arg)
+		const group =
+			/^\s*(?:identity|availability|rendering)\s*:\s*new\s+Leaf(?:Identity|Availability|Rendering)\s*\(/.exec(
+				arg,
+			)
 		if (group === null) {
 			out.push(arg)
 			continue
@@ -592,7 +598,9 @@ function constTable(src, dialect) {
 	while ((m = re.exec(src)) !== null) {
 		const start = m.index + m[0].length
 		const expr =
-			src[start] === '[' ? arrayLiteralAt(src, start) : dialect.scalarAt(src, start)
+			src[start] === '['
+				? arrayLiteralAt(src, start)
+				: dialect.scalarAt(src, start)
 		const v = dialect.resolve(expr, table)
 		if (v !== null) {
 			table[m[1]] = v
@@ -720,7 +728,11 @@ function descriptorFaces(php) {
  * @return {object} The face.
  */
 function descriptorFace(php, open) {
-	const face = { kind: 'LeafDescriptor', file: php.rel, fields: namedArguments(php, open) }
+	const face = {
+		kind: 'LeafDescriptor',
+		file: php.rel,
+		fields: namedArguments(php, open),
+	}
 	face.id = stringOrNull(face.fields.id)
 	const kinds = Array.isArray(face.fields.kinds) ? face.fields.kinds : []
 	face.renderSurface = kinds.includes('render-surface')
@@ -818,7 +830,9 @@ function providerFace(php) {
  * @return {string|string[]|null} The value.
  */
 function getterReturn(php, method) {
-	const sig = new RegExp(`function\\s+${method}\\s*\\([^)]*\\)[^{;]*\\{`).exec(php.src)
+	const sig = new RegExp(`function\\s+${method}\\s*\\([^)]*\\)[^{;]*\\{`).exec(
+		php.src,
+	)
 	if (sig === null) {
 		return null
 	}
@@ -835,7 +849,11 @@ function getterReturn(php, method) {
  *
  * @type {RegExp[]}
  */
-const JS_LITERALS = [/^'((?:[^'\\]|\\.)*)'$/, /^"((?:[^"\\]|\\.)*)"$/, /^`([^`$]*)`$/]
+const JS_LITERALS = [
+	/^'((?:[^'\\]|\\.)*)'$/,
+	/^"((?:[^"\\]|\\.)*)"$/,
+	/^`([^`$]*)`$/,
+]
 
 /**
  * `t('appid', 'Label')` / `t('Label')` — the translated literal.
@@ -946,7 +964,9 @@ const JS_CONSTS = {
 	declaration: /\bconst\s+([A-Za-z_$][A-Za-z0-9_$]*)\s*=\s*/,
 	scalarAt: (src, start) => {
 		const nl = src.indexOf('\n', start)
-		return nl === -1 ? src.slice(start) : src.slice(start, nl).replace(/,\s*$/, '')
+		return nl === -1
+			? src.slice(start)
+			: src.slice(start, nl).replace(/,\s*$/, '')
 	},
 	resolve: resolveJs,
 }
@@ -993,7 +1013,9 @@ function isScriptFile(name) {
  * @return {boolean} True when the file may register a leaf.
  */
 function mentionsRegistration(src) {
-	return src.includes('registerIntegration') || src.includes('integrations.register')
+	return (
+		src.includes('registerIntegration') || src.includes('integrations.register')
+	)
 }
 
 /**
@@ -1026,7 +1048,8 @@ function collectJsRegistrations() {
  *
  * @type {RegExp}
  */
-const REGISTRATION_CALL = /(?:\bregisterIntegration|\bintegrations\s*\.\s*register)\s*\(/
+const REGISTRATION_CALL =
+	/(?:\bregisterIntegration|\bintegrations\s*\.\s*register)\s*\(/
 
 /**
  * Every registration call in one file.
@@ -1111,7 +1134,8 @@ const KEYED_MEMBER =
  *
  * @type {RegExp}
  */
-const CONFIG_ENTRY = /^(?:'([^']+)'|"([^"]+)"|([A-Za-z_$][A-Za-z0-9_$]*))\s*:\s*([\s\S]+)$/
+const CONFIG_ENTRY =
+	/^(?:'([^']+)'|"([^"]+)"|([A-Za-z_$][A-Za-z0-9_$]*))\s*:\s*([\s\S]+)$/
 
 /**
  * The key of a matched member, whichever quoting it used.
@@ -1220,7 +1244,10 @@ function importSourceOf(src, symbol) {
 	let m
 	while ((m = re.exec(src)) !== null) {
 		const clause = m[1]
-		if (namedBindings(clause).includes(symbol) === true || defaultBinding(clause) === symbol) {
+		if (
+			namedBindings(clause).includes(symbol) === true
+			|| defaultBinding(clause) === symbol
+		) {
 			return m[2]
 		}
 	}

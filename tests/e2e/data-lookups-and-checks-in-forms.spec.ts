@@ -113,12 +113,17 @@ async function seedRegistrationForm(
 		headers: ADMIN_HEADERS,
 		data: form,
 	})
-	expect(saved.ok(), `buildiq must store the form: ${await saved.text()}`).toBeTruthy()
+	expect(
+		saved.ok(),
+		`buildiq must store the form: ${await saved.text()}`,
+	).toBeTruthy()
 	const found = await request.get(`${OR_OBJECTS_BASE}/buildiq/registrationForm`, {
 		headers: ADMIN_HEADERS,
 		params: { name: String(form.name), _limit: '1' },
 	})
-	const rows = ((await found.json()).results ?? []) as Array<Record<string, unknown>>
+	const rows = ((await found.json()).results ?? []) as Array<
+		Record<string, unknown>
+	>
 	const id = String(rows[0]?.id ?? '')
 	expect(id, `the stored form ${String(form.name)} is listed`).not.toBe('')
 	created.push(`buildiq/registrationForm/${id}`)
@@ -132,7 +137,7 @@ async function seedRegistrationForm(
  * itself, so they cannot point at portalCase, which requires a subject.)
  */
 const DESTINATION = `e2e-verhuizing-${STAMP}`
-const destinationIds: { schema?: number, register?: number } = {}
+const destinationIds: { schema?: number; register?: number } = {}
 
 /**
  * Create the destination register and schema, once for the run.
@@ -160,13 +165,23 @@ async function seedDestination(request: APIRequestContext): Promise<void> {
 			authorization: { create: ['public'], read: ['admin'] },
 		},
 	})
-	expect(schema.ok(), `the destination schema must be created: ${await schema.text()}`).toBeTruthy()
+	expect(
+		schema.ok(),
+		`the destination schema must be created: ${await schema.text()}`,
+	).toBeTruthy()
 	destinationIds.schema = (await schema.json()).id
 	const register = await request.post('/apps/openregister/api/registers', {
 		headers: ADMIN_HEADERS,
-		data: { title: `E2E ${DESTINATION}`, slug: DESTINATION, schemas: [destinationIds.schema] },
+		data: {
+			title: `E2E ${DESTINATION}`,
+			slug: DESTINATION,
+			schemas: [destinationIds.schema],
+		},
 	})
-	expect(register.ok(), `the destination register must be created: ${await register.text()}`).toBeTruthy()
+	expect(
+		register.ok(),
+		`the destination register must be created: ${await register.text()}`,
+	).toBeTruthy()
 	destinationIds.register = (await register.json()).id
 }
 
@@ -223,7 +238,11 @@ async function seedForm(request: APIRequestContext): Promise<void> {
 		audience: 'client',
 		formRegister: 'buildiq',
 		formSchema: 'registrationForm',
-		destination: { register: DESTINATION, schema: DESTINATION, subjectField: 'subjectRef' },
+		destination: {
+			register: DESTINATION,
+			schema: DESTINATION,
+			subjectField: 'subjectRef',
+		},
 		intakeKind: 'hosted',
 		addressLookup: true,
 		status: 'published',
@@ -355,10 +374,16 @@ test.describe('data-lookups-and-checks-in-forms', () => {
 			})
 		}
 		if (destinationIds.register) {
-			await request.delete(`/apps/openregister/api/registers/${destinationIds.register}`, { headers: ADMIN_HEADERS })
+			await request.delete(
+				`/apps/openregister/api/registers/${destinationIds.register}`,
+				{ headers: ADMIN_HEADERS },
+			)
 		}
 		if (destinationIds.schema) {
-			await request.delete(`/apps/openregister/api/schemas/${destinationIds.schema}`, { headers: ADMIN_HEADERS })
+			await request.delete(
+				`/apps/openregister/api/schemas/${destinationIds.schema}`,
+				{ headers: ADMIN_HEADERS },
+			)
 		}
 	})
 

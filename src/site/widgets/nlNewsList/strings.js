@@ -31,7 +31,8 @@ export default {
 		answerFull: 'Er zijn niet genoeg stoelen meer vrij voor dit aantal.',
 		answerClosed: 'Aanmelden is inmiddels gesloten.',
 		answerSeats: 'Kies 1 tot {count} stoelen.',
-		answerFailed: 'Je antwoord kon niet worden verstuurd. Probeer het later opnieuw.',
+		answerFailed:
+			'Je antwoord kon niet worden verstuurd. Probeer het later opnieuw.',
 	},
 	en: {
 		loading: 'Loading the news.',

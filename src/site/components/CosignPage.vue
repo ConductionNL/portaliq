@@ -12,11 +12,17 @@
 			<h1 class="utrecht-heading-1">
 				{{ t('Check and co-sign') }}
 			</h1>
-			<p v-if="request.reference" class="utrecht-paragraph" data-testid="cosign-reference">
+			<p
+				v-if="request.reference"
+				class="utrecht-paragraph"
+				data-testid="cosign-reference">
 				{{ t('Request {reference}', { reference: request.reference }) }}
 			</p>
 			<dl class="pq-cosign__summary" data-testid="cosign-summary">
-				<div v-for="line in request.lines" :key="line.label" class="pq-cosign__line">
+				<div
+					v-for="line in request.lines"
+					:key="line.label"
+					class="pq-cosign__line">
 					<dt>{{ line.label }}</dt>
 					<dd>{{ line.value }}</dd>
 				</div>
@@ -24,7 +30,10 @@
 			<p class="utrecht-paragraph">
 				{{ t('You cannot change the request.') }}
 			</p>
-			<p v-if="request.deadline" class="utrecht-paragraph" data-testid="cosign-deadline">
+			<p
+				v-if="request.deadline"
+				class="utrecht-paragraph"
+				data-testid="cosign-deadline">
 				{{ t('Do this before {date}.', { date: request.deadline }) }}
 			</p>
 			<p class="pq-cosign__check">
@@ -32,10 +41,16 @@
 					id="pq-cosign-confirm"
 					v-model="confirmed"
 					type="checkbox"
-					data-testid="cosign-confirm">
-				<label for="pq-cosign-confirm">{{ t('I have read the request and co-sign it.') }}</label>
+					data-testid="cosign-confirm" />
+				<label for="pq-cosign-confirm">{{
+					t('I have read the request and co-sign it.')
+				}}</label>
 			</p>
-			<p v-if="problem" class="utrecht-paragraph pq-cosign__problem" role="alert" data-testid="cosign-problem">
+			<p
+				v-if="problem"
+				class="utrecht-paragraph pq-cosign__problem"
+				role="alert"
+				data-testid="cosign-problem">
 				{{ problem }}
 			</p>
 			<div class="pq-cosign__actions">
@@ -63,9 +78,11 @@
 				{{ t('Co-sign a request') }}
 			</h1>
 			<p class="utrecht-paragraph">
-				{{ outcome === 'signed'
-					? t('Thank you. You co-signed the request.')
-					: t('You refused to co-sign. The applicant is told.') }}
+				{{
+					outcome === 'signed'
+						? t('Thank you. You co-signed the request.')
+						: t('You refused to co-sign. The applicant is told.')
+				}}
 			</p>
 		</div>
 
@@ -74,10 +91,16 @@
 				{{ t('Co-sign a request') }}
 			</h1>
 			<p class="utrecht-paragraph">
-				{{ t('Enter the code from the e-mail. You then sign in with your own DigiD and read the request before you decide.') }}
+				{{
+					t(
+						'Enter the code from the e-mail. You then sign in with your own DigiD and read the request before you decide.',
+					)
+				}}
 			</p>
 			<p class="pq-cosign__field">
-				<label class="utrecht-form-label" for="pq-cosign-code">{{ t('Your code') }}</label>
+				<label class="utrecht-form-label" for="pq-cosign-code">{{
+					t('Your code')
+				}}</label>
 				<input
 					id="pq-cosign-code"
 					v-model="typed"
@@ -88,7 +111,7 @@
 					spellcheck="false"
 					:aria-invalid="problem ? 'true' : undefined"
 					:aria-describedby="problem ? 'pq-cosign-problem' : undefined"
-					data-testid="cosign-code">
+					data-testid="cosign-code" />
 			</p>
 			<p
 				v-if="problem"
@@ -167,7 +190,12 @@ export default {
 		 * @return {object}
 		 */
 		conn() {
-			return { base: this.authBase, portal: this.portal, token: this.token, fetchImpl: this.fetchImpl }
+			return {
+				base: this.authBase,
+				portal: this.portal,
+				token: this.token,
+				fetchImpl: this.fetchImpl,
+			}
 		},
 	},
 
@@ -212,7 +240,9 @@ export default {
 		start() {
 			const code = normaliseCode(this.typed)
 			if (!code) {
-				this.problem = this.t('Enter the code from the e-mail, for example 7RQ-K2M.')
+				this.problem = this.t(
+					'Enter the code from the e-mail, for example 7RQ-K2M.',
+				)
 				return
 			}
 			this.code = code
@@ -256,7 +286,11 @@ export default {
 				return
 			}
 			this.busy = true
-			const answered = await answerCosign(this.conn, { code: this.code, action, confirmed: this.confirmed })
+			const answered = await answerCosign(this.conn, {
+				code: this.code,
+				action,
+				confirmed: this.confirmed,
+			})
 			this.busy = false
 			if (answered.status === 'signed' || answered.status === 'refused') {
 				forgetCode(this.storage)
@@ -276,12 +310,17 @@ export default {
 		problemFor(status) {
 			const problems = {
 				signIn: this.t('Log in with your own DigiD to co-sign.'),
-				notFound: this.t('This code is unknown. Check the code in the e-mail.'),
+				notFound: this.t(
+					'This code is unknown. Check the code in the e-mail.',
+				),
+
 				expired: this.t('The time to co-sign has passed.'),
 				sameSubject: this.t('You cannot co-sign your own request.'),
 				notConfirmed: this.t('Tick that you have read the request.'),
 			}
-			return problems[status] || this.t('Something went wrong. Try again later.')
+			return (
+				problems[status] || this.t('Something went wrong. Try again later.')
+			)
 		},
 	},
 }

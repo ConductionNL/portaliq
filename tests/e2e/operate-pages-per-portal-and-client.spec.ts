@@ -95,7 +95,10 @@ test.describe.configure({ mode: 'serial' })
  * @param label The menu label.
  * @return The page and its collection.
  */
-function contributedPage(id: string, label: string): { page: Record<string, unknown>, collection: Record<string, unknown> } {
+function contributedPage(
+	id: string,
+	label: string,
+): { page: Record<string, unknown>; collection: Record<string, unknown> } {
 	return {
 		page: { id, label, blocks: [{ type: 'collection', collection: id }] },
 		collection: {
@@ -136,9 +139,19 @@ function contribution(pages: Array<[string, string]>): Record<string, unknown> {
  * @param data The object.
  * @return The id.
  */
-async function seed(request: APIRequestContext, schema: string, data: Record<string, unknown>): Promise<string> {
-	const res = await request.post(`${OBJECTS}/${schema}`, { headers: HEADERS, data })
-	expect(res.ok(), `seeding ${schema}: ${res.status()} ${(await res.text()).slice(0, 200)}`).toBeTruthy()
+async function seed(
+	request: APIRequestContext,
+	schema: string,
+	data: Record<string, unknown>,
+): Promise<string> {
+	const res = await request.post(`${OBJECTS}/${schema}`, {
+		headers: HEADERS,
+		data,
+	})
+	expect(
+		res.ok(),
+		`seeding ${schema}: ${res.status()} ${(await res.text()).slice(0, 200)}`,
+	).toBeTruthy()
 	const body = await res.json()
 	const id = String(body.id ?? body.uuid ?? body['@self']?.id)
 	created.push([schema, id])
@@ -153,7 +166,10 @@ async function seed(request: APIRequestContext, schema: string, data: Record<str
  * @param slug The portal slug.
  * @return The portal's object id.
  */
-async function seedPortal(request: APIRequestContext, slug: string): Promise<string> {
+async function seedPortal(
+	request: APIRequestContext,
+	slug: string,
+): Promise<string> {
 	const id = await seed(request, 'portal', {
 		title: `Ondernemersloket ${slug}`,
 		slug,
@@ -192,7 +208,11 @@ async function signIn(page: Page): Promise<void> {
  * @return Nothing.
  */
 async function dismissOverlay(page: Page): Promise<void> {
-	const modal = page.locator('[data-testid="cn-modal"], .modal-container, [data-testid="cn-tour"]').first()
+	const modal = page
+		.locator(
+			'[data-testid="cn-modal"], .modal-container, [data-testid="cn-tour"]',
+		)
+		.first()
 	if (await modal.isVisible({ timeout: 3_000 }).catch(() => false)) {
 		await page.keyboard.press('Escape')
 	}
@@ -211,7 +231,10 @@ async function openNavigation(page: Page, portalId: string): Promise<Locator> {
 	await dismissOverlay(page)
 	await page.getByRole('tab', { name: 'Instellingen' }).click()
 	const group = page.getByTestId(`portal-navigation-${AUDIENCE}`)
-	await expect(group, 'the Navigation section lists this run\'s audience').toBeVisible({ timeout: 30_000 })
+	await expect(
+		group,
+		"the Navigation section lists this run's audience",
+	).toBeVisible({ timeout: 30_000 })
 	return group
 }
 
@@ -225,11 +248,20 @@ async function openNavigation(page: Page, portalId: string): Promise<Locator> {
  * @param portal The portal slug the site is served as.
  * @return Nothing.
  */
-async function openArea(page: Page, request: APIRequestContext, subjectRef: string, portal: string): Promise<void> {
+async function openArea(
+	page: Page,
+	request: APIRequestContext,
+	subjectRef: string,
+	portal: string,
+): Promise<void> {
 	const token = await devLogin(request, subjectRef, AUDIENCE, ORGANISATION)
 	await seedSiteSession(page, token)
-	await page.goto(`${SITE_PATH}?${new URLSearchParams({ portal, route: '/mijn' }).toString()}`)
-	await expect(page.getByTestId('site-resident-menu')).toBeVisible({ timeout: 30_000 })
+	await page.goto(
+		`${SITE_PATH}?${new URLSearchParams({ portal, route: '/mijn' }).toString()}`,
+	)
+	await expect(page.getByTestId('site-resident-menu')).toBeVisible({
+		timeout: 30_000,
+	})
 }
 
 /**
@@ -246,7 +278,8 @@ async function menuPages(page: Page): Promise<string[]> {
 		.evaluateAll((links) => links.map((link) => link.getAttribute('href') ?? ''))
 	const ids: string[] = []
 	for (const href of hrefs) {
-		const route = new URL(href, 'http://site.invalid').searchParams.get('route') ?? ''
+		const route =
+			new URL(href, 'http://site.invalid').searchParams.get('route') ?? ''
 		const match = route.match(/^\/mijn\/portaliq\/([^/?#]+)$/)
 		if (match && !ids.includes(match[1])) {
 			ids.push(match[1])
@@ -264,14 +297,22 @@ async function menuPages(page: Page): Promise<string[]> {
  * @param portal The portal slug.
  * @return The page ids of Portaliq's contribution, in order.
  */
-async function contributedPages(request: APIRequestContext, subjectRef: string, portal: string): Promise<string[]> {
+async function contributedPages(
+	request: APIRequestContext,
+	subjectRef: string,
+	portal: string,
+): Promise<string[]> {
 	const token = await devLogin(request, subjectRef, AUDIENCE, ORGANISATION)
 	const res = await request.get(`${PORTAL_API}/contributions`, {
 		headers: { Authorization: `Bearer ${token}`, 'X-Portaliq-Portal': portal },
 	})
 	expect(res.status()).toBe(200)
-	const { contributions } = await res.json() as { contributions: Array<{ app: string, pages: Array<{ id: string }> }> }
-	return (contributions.find((entry) => entry.app === 'portaliq')?.pages ?? []).map((entry) => entry.id)
+	const { contributions } = (await res.json()) as {
+		contributions: Array<{ app: string; pages: Array<{ id: string }> }>
+	}
+	return (
+		contributions.find((entry) => entry.app === 'portaliq')?.pages ?? []
+	).map((entry) => entry.id)
 }
 
 /**
@@ -283,7 +324,11 @@ async function contributedPages(request: APIRequestContext, subjectRef: string, 
  * @param entries The `{page, hidden}` list, in menu order.
  * @return Nothing.
  */
-async function saveNavigation(request: APIRequestContext, slug: string, entries: Array<{ page: string, hidden: boolean }>): Promise<void> {
+async function saveNavigation(
+	request: APIRequestContext,
+	slug: string,
+	entries: Array<{ page: string; hidden: boolean }>,
+): Promise<void> {
 	const res = await request.put(`${APP_BASE}/api/portals/${slug}/navigation`, {
 		headers: HEADERS,
 		data: { navigation: { [AUDIENCE]: entries } },
@@ -296,11 +341,15 @@ let bakeryAccountId = ''
 
 test.describe('operate-pages-per-portal-and-client', () => {
 	test.beforeAll(async ({ request }) => {
-		contributionId = await seed(request, 'portalPage', contribution([
-			['invoices', 'Invoices'],
-			['my-cases', 'My cases'],
-			['quotes', 'Quotes'],
-		]))
+		contributionId = await seed(
+			request,
+			'portalPage',
+			contribution([
+				['invoices', 'Invoices'],
+				['my-cases', 'My cases'],
+				['quotes', 'Quotes'],
+			]),
+		)
 		chosenId = await seedPortal(request, CHOSEN)
 		await seedPortal(request, OTHER)
 		bakeryAccountId = await seed(request, 'portalAccount', {
@@ -326,7 +375,10 @@ test.describe('operate-pages-per-portal-and-client', () => {
 	})
 
 	// @e2e portal-page-choice::the-quotes-page-is-left-out-of-one-portal
-	test('REQ-PGC-001: the quotes page is left out of one portal, and kept on the other', async ({ page, request }) => {
+	test('REQ-PGC-001: the quotes page is left out of one portal, and kept on the other', async ({
+		page,
+		request,
+	}) => {
 		await saveNavigation(request, CHOSEN, [
 			{ page: KEY.invoices, hidden: false },
 			{ page: KEY.cases, hidden: false },
@@ -335,8 +387,12 @@ test.describe('operate-pages-per-portal-and-client', () => {
 
 		await openArea(page, request, NEIGHBOUR, CHOSEN)
 		const chosen = await menuPages(page)
-		expect(chosen, 'control: the portal still shows its other pages').toEqual(expect.arrayContaining(['invoices', 'my-cases']))
-		expect(chosen, 'the hidden quotes page is not in the menu').not.toContain('quotes')
+		expect(chosen, 'control: the portal still shows its other pages').toEqual(
+			expect.arrayContaining(['invoices', 'my-cases']),
+		)
+		expect(chosen, 'the hidden quotes page is not in the menu').not.toContain(
+			'quotes',
+		)
 
 		// The same client on the organisation's other portal, which made no choice.
 		await openArea(page, request, NEIGHBOUR, OTHER)
@@ -344,7 +400,10 @@ test.describe('operate-pages-per-portal-and-client', () => {
 	})
 
 	// @e2e portal-page-choice::a-newly-installed-app-stays-visible
-	test('REQ-PGC-001: a page contributed after the choice was made stays visible, after the listed ones', async ({ page, request }) => {
+	test('REQ-PGC-001: a page contributed after the choice was made stays visible, after the listed ones', async ({
+		page,
+		request,
+	}) => {
 		// The choice lists three pages. A page the contribution gains later
 		// stands in for an app installed after the choice was made: neither is
 		// in the stored list, and both are arranged by the same rule.
@@ -359,47 +418,80 @@ test.describe('operate-pages-per-portal-and-client', () => {
 		})
 		expect(res.ok(), `adding the Documents page: ${res.status()}`).toBeTruthy()
 
-		expect(await contributedPages(request, NEIGHBOUR, CHOSEN)).toEqual(['invoices', 'my-cases', 'documents'])
+		expect(await contributedPages(request, NEIGHBOUR, CHOSEN)).toEqual([
+			'invoices',
+			'my-cases',
+			'documents',
+		])
 
 		await openArea(page, request, NEIGHBOUR, CHOSEN)
 		const menu = await menuPages(page)
 		expect(menu, '"Documents" is in the menu').toContain('documents')
-		expect(menu.indexOf('documents'), '"Documents" comes after the pages the choice lists')
-			.toBeGreaterThan(menu.indexOf('my-cases'))
+		expect(
+			menu.indexOf('documents'),
+			'"Documents" comes after the pages the choice lists',
+		).toBeGreaterThan(menu.indexOf('my-cases'))
 	})
 
 	// @e2e portal-page-choice::an-administrator-reorders-the-menu
-	test('REQ-PGC-003: an administrator moves "My cases" above "Invoices" and the client\'s menu follows', async ({ page, request }) => {
+	test('REQ-PGC-003: an administrator moves "My cases" above "Invoices" and the client\'s menu follows', async ({
+		page,
+		request,
+	}) => {
 		await openArea(page, request, NEIGHBOUR, CHOSEN)
 		let menu = await menuPages(page)
-		expect(menu.indexOf('invoices'), 'control: "Invoices" starts above "My cases"').toBeLessThan(menu.indexOf('my-cases'))
+		expect(
+			menu.indexOf('invoices'),
+			'control: "Invoices" starts above "My cases"',
+		).toBeLessThan(menu.indexOf('my-cases'))
 
 		await signIn(page)
 		const group = await openNavigation(page, chosenId)
 		await expect(page.getByTestId('portal-navigation')).toContainText(
 			/Hidden pages are left out of this portal's menu\.|Verborgen pagina's/,
 		)
-		await expect(group.getByTestId(`portal-navigation-page-${KEY.quotes}`).getByRole('switch'))
-			.not.toBeChecked()
+		await expect(
+			group
+				.getByTestId(`portal-navigation-page-${KEY.quotes}`)
+				.getByRole('switch'),
+		).not.toBeChecked()
 		await group.getByTestId(`portal-navigation-up-${KEY.cases}`).click()
 		await page.getByTestId('portal-navigation-save').click()
 		await expect(page.getByTestId('portal-navigation')).toContainText(SAVED)
 
-		const stored = await request.get(`${APP_BASE}/api/portals/${CHOSEN}/navigation`, { headers: HEADERS })
-		const audiences = (await stored.json()).audiences as Array<{ audience: string, pages: Array<{ page: string }> }>
-		const order = audiences.find((entry) => entry.audience === AUDIENCE)?.pages.map((entry) => entry.page) ?? []
+		const stored = await request.get(
+			`${APP_BASE}/api/portals/${CHOSEN}/navigation`,
+			{ headers: HEADERS },
+		)
+		const audiences = (await stored.json()).audiences as Array<{
+			audience: string
+			pages: Array<{ page: string }>
+		}>
+		const order =
+			audiences
+				.find((entry) => entry.audience === AUDIENCE)
+				?.pages.map((entry) => entry.page) ?? []
 		expect(order.indexOf(KEY.cases)).toBeLessThan(order.indexOf(KEY.invoices))
 
-		const resident = await page.context().browser()!.newContext({ storageState: EMPTY })
+		const resident = await page
+			.context()
+			.browser()!
+			.newContext({ storageState: EMPTY })
 		const residentPage = await resident.newPage()
 		await openArea(residentPage, request, NEIGHBOUR, CHOSEN)
 		menu = await menuPages(residentPage)
-		expect(menu.indexOf('my-cases'), 'the client\'s menu lists "My cases" before "Invoices"').toBeLessThan(menu.indexOf('invoices'))
+		expect(
+			menu.indexOf('my-cases'),
+			'the client\'s menu lists "My cases" before "Invoices"',
+		).toBeLessThan(menu.indexOf('invoices'))
 		await resident.close()
 	})
 
 	// @e2e portal-page-choice::one-business-client-does-not-see-its-invoices (the menu half)
-	test('REQ-PGC-002: a clerk hides the invoices page for one client, and another client keeps it', async ({ page, request }) => {
+	test('REQ-PGC-002: a clerk hides the invoices page for one client, and another client keeps it', async ({
+		page,
+		request,
+	}) => {
 		await signIn(page)
 		await page.goto(`${APP_BASE}/accounts/${bakeryAccountId}`)
 		await dismissOverlay(page)
@@ -414,23 +506,43 @@ test.describe('operate-pages-per-portal-and-client', () => {
 		await page.getByTestId('account-pages-save').click()
 		await expect(field).toContainText(SAVED)
 
-		const stored = await request.get(`${APP_BASE}/api/accounts/${BAKERY}/pages`, { headers: HEADERS })
+		const stored = await request.get(
+			`${APP_BASE}/api/accounts/${BAKERY}/pages`,
+			{ headers: HEADERS },
+		)
 		expect(stored.status()).toBe(200)
-		const pages = (await stored.json()).pages as Array<{ page: string, hidden: boolean }>
+		const pages = (await stored.json()).pages as Array<{
+			page: string
+			hidden: boolean
+		}>
 		expect(pages.find((entry) => entry.page === KEY.invoices)?.hidden).toBe(true)
 
-		const bakery = await page.context().browser()!.newContext({ storageState: EMPTY })
+		const bakery = await page
+			.context()
+			.browser()!
+			.newContext({ storageState: EMPTY })
 		const bakeryPage = await bakery.newPage()
 		await openArea(bakeryPage, request, BAKERY, OTHER)
 		const bakeryMenu = await menuPages(bakeryPage)
-		expect(bakeryMenu, 'control: the bakery still has its other pages').toContain('my-cases')
-		expect(bakeryMenu, 'the bakery\'s menu has no invoices page').not.toContain('invoices')
+		expect(
+			bakeryMenu,
+			'control: the bakery still has its other pages',
+		).toContain('my-cases')
+		expect(bakeryMenu, "the bakery's menu has no invoices page").not.toContain(
+			'invoices',
+		)
 		await bakery.close()
 
-		const neighbour = await page.context().browser()!.newContext({ storageState: EMPTY })
+		const neighbour = await page
+			.context()
+			.browser()!
+			.newContext({ storageState: EMPTY })
 		const neighbourPage = await neighbour.newPage()
 		await openArea(neighbourPage, request, NEIGHBOUR, OTHER)
-		expect(await menuPages(neighbourPage), 'another client still sees its invoices').toContain('invoices')
+		expect(
+			await menuPages(neighbourPage),
+			'another client still sees its invoices',
+		).toContain('invoices')
 		await neighbour.close()
 	})
 })

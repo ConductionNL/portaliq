@@ -557,7 +557,16 @@ export default {
 			if (VOID.includes(tag)) {
 				return '<' + tag + attributes + '>'
 			}
-			return '<' + tag + attributes + '>' + this.innerOf(node, tag) + '</' + tag + '>'
+			return (
+				'<'
+				+ tag
+				+ attributes
+				+ '>'
+				+ this.innerOf(node, tag)
+				+ '</'
+				+ tag
+				+ '>'
+			)
 		},
 
 		/**

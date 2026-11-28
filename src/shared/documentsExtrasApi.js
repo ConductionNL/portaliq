@@ -65,8 +65,13 @@ export function documentsExtrasApi(api) {
 		 * @spec openspec/changes/documents-grouped-per-record/tasks.md#task-3
 		 */
 		async fetchMediaGroup(group) {
-			const answer = await api.request('GET', `/media-groups/${seg(group.register)}/${seg(group.schema)}`)
-			return answer.ok && Array.isArray(answer.json?.documents) ? answer.json.documents : null
+			const answer = await api.request(
+				'GET',
+				`/media-groups/${seg(group.register)}/${seg(group.schema)}`,
+			)
+			return answer.ok && Array.isArray(answer.json?.documents)
+				? answer.json.documents
+				: null
 		},
 
 		/**
@@ -79,7 +84,10 @@ export function documentsExtrasApi(api) {
 		 * @spec openspec/changes/documents-grouped-per-record/tasks.md#task-3
 		 */
 		downloadMediaGroupFile(group, entry) {
-			return save(`/media-groups/${seg(group.register)}/${seg(group.schema)}/${seg(entry.id)}`, entry.title)
+			return save(
+				`/media-groups/${seg(group.register)}/${seg(group.schema)}/${seg(entry.id)}`,
+				entry.title,
+			)
 		},
 	}
 }

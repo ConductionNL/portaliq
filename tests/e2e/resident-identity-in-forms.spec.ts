@@ -76,7 +76,10 @@ async function seed(
 		headers: { Authorization: `Basic ${ADMIN}`, 'OCS-APIRequest': 'true' },
 		data,
 	})
-	expect(res.ok(), `OpenRegister objects#create must be reachable for ${schema}`).toBeTruthy()
+	expect(
+		res.ok(),
+		`OpenRegister objects#create must be reachable for ${schema}`,
+	).toBeTruthy()
 	const body = await res.json()
 	const id = (body.id ?? body['@self']?.id) as string
 	expect(id).toBeTruthy()
@@ -122,10 +125,17 @@ async function seedFormOnRoute(
 }
 
 /** A resident's portal session at level low, minted through dev-login. */
-async function residentToken(request: APIRequestContext, name: string): Promise<string> {
+async function residentToken(
+	request: APIRequestContext,
+	name: string,
+): Promise<string> {
 	const stamp = Date.now()
 	const provisioned = await request.post('/apps/portaliq/api/accounts/provision', {
-		headers: { Authorization: `Basic ${ADMIN}`, 'OCS-APIRequest': 'true', requesttoken: 'x' },
+		headers: {
+			Authorization: `Basic ${ADMIN}`,
+			'OCS-APIRequest': 'true',
+			requesttoken: 'x',
+		},
 		data: {
 			audience: 'client',
 			organisation: 'dev-org',
@@ -140,7 +150,10 @@ async function residentToken(request: APIRequestContext, name: string): Promise<
 	const login = await request.post(`${API_BASE}/session/dev-login`, {
 		data: { subjectRef, audience: 'client', organisation: 'dev-org' },
 	})
-	expect(login.ok(), 'dev-login must be enabled (see tests/e2e/ci-seed.sh)').toBeTruthy()
+	expect(
+		login.ok(),
+		'dev-login must be enabled (see tests/e2e/ci-seed.sh)',
+	).toBeTruthy()
 	return (await login.json()).token as string
 }
 
@@ -181,7 +194,9 @@ test.describe('resident-identity-in-forms', () => {
 			},
 		})
 		expect(notAnImage.status()).toBe(400)
-		expect((await notAnImage.json()).errors.handtekening).toBe('The signature must be an image.')
+		expect((await notAnImage.json()).errors.handtekening).toBe(
+			'The signature must be an image.',
+		)
 
 		// A drawn signature and a typed name both reach the server as a PNG.
 		const signed = await submit(request, {
@@ -202,7 +217,10 @@ test.describe('resident-identity-in-forms', () => {
 		const address = `sanne-${Date.now()}@example.org`
 
 		// An unverified address: the server refuses it and names the field.
-		const unverified = await submit(request, { route, answers: { email: address } })
+		const unverified = await submit(request, {
+			route,
+			answers: { email: address },
+		})
 		expect(unverified.status()).toBe(400)
 		expect((await unverified.json()).errors).toHaveProperty('email')
 
@@ -234,7 +252,9 @@ test.describe('resident-identity-in-forms', () => {
 		expect((await forged.json()).errors).toHaveProperty('email')
 	})
 
-	test('a form without a verified e-mail field sends no code', async ({ request }) => {
+	test('a form without a verified e-mail field sends no code', async ({
+		request,
+	}) => {
 		const route = await seedFormOnRoute(request, 'zonder-code', [
 			{ name: 'email', order: 1, type: 'email' },
 		])
@@ -253,7 +273,13 @@ test.describe('resident-identity-in-forms', () => {
 			'woo-cosign',
 			[
 				{ name: 'onderwerp', order: 1, required: true },
-				{ name: 'partner', order: 2, type: 'email', cosigner: true, required: true },
+				{
+					name: 'partner',
+					order: 2,
+					type: 'email',
+					cosigner: true,
+					required: true,
+				},
 				{ name: 'partnerNaam', order: 3, cosignerName: true },
 			],
 			{ cosign: { required: true, deadlineDays: 7 } },
@@ -263,7 +289,13 @@ test.describe('resident-identity-in-forms', () => {
 		// Without a co-signer address the request is not held: the field is named.
 		const noCosigner = await submit(
 			request,
-			{ route, answers: { onderwerp: 'Besluiten over de Dorpsstraat', partner: 'geen-adres' } },
+			{
+				route,
+				answers: {
+					onderwerp: 'Besluiten over de Dorpsstraat',
+					partner: 'geen-adres',
+				},
+			},
 			sanne,
 		)
 		expect(noCosigner.status()).toBe(400)
@@ -300,7 +332,9 @@ test.describe('resident-identity-in-forms', () => {
 			headers: { Authorization: `Bearer ${sanne}` },
 		})
 		expect(mine.ok()).toBeTruthy()
-		const requests = (await mine.json()).requests as Array<Record<string, unknown>>
+		const requests = (await mine.json()).requests as Array<
+			Record<string, unknown>
+		>
 		expect(requests.map((row) => row.reference)).toContain(ack.reference)
 
 		const other = await residentToken(request, 'Ans Jansen')
@@ -309,7 +343,9 @@ test.describe('resident-identity-in-forms', () => {
 		})
 		expect(theirs.ok()).toBeTruthy()
 		expect(
-			((await theirs.json()).requests as Array<Record<string, unknown>>).map((row) => row.reference),
+			((await theirs.json()).requests as Array<Record<string, unknown>>).map(
+				(row) => row.reference,
+			),
 		).not.toContain(ack.reference)
 
 		const anonymous = await request.get(`${API_BASE}/cosign/held`)
@@ -318,11 +354,17 @@ test.describe('resident-identity-in-forms', () => {
 		// A co-signer without a DigiD session is sent to sign in at substantial,
 		// and sees nothing of the request.
 		for (const token of ['', other]) {
-			const headers: Record<string, string> = token === '' ? {} : { Authorization: `Bearer ${token}` }
-			const opened = await request.get(`${API_BASE}/cosign?code=ABC-DEF`, { headers })
+			const headers: Record<string, string> =
+				token === '' ? {} : { Authorization: `Bearer ${token}` }
+			const opened = await request.get(`${API_BASE}/cosign?code=ABC-DEF`, {
+				headers,
+			})
 			expect(opened.status()).toBe(401)
 			const body = await opened.json()
-			expect(body).toEqual({ error: 'sign_in_required', minTrust: 'substantial' })
+			expect(body).toEqual({
+				error: 'sign_in_required',
+				minTrust: 'substantial',
+			})
 		}
 	})
 
@@ -339,7 +381,10 @@ test.describe('resident-identity-in-forms', () => {
 			{
 				minTrust: 'substantial',
 				yiviAttributes: [
-					{ attribute: 'pbdf.gemeente.personalData.fullname', field: 'applicantName' },
+					{
+						attribute: 'pbdf.gemeente.personalData.fullname',
+						field: 'applicantName',
+					},
 					{ attribute: 'pbdf.sidn-pbdf.email.email', field: 'email' },
 				],
 			},
@@ -370,7 +415,11 @@ test.describe('resident-identity-in-forms', () => {
 		expect(refused.minTrust).toBe('substantial')
 		expect(refused.fields).toBeUndefined()
 
-		const sent = await submit(request, { route, answers: { applicantName: 'Sanne' } }, low)
+		const sent = await submit(
+			request,
+			{ route, answers: { applicantName: 'Sanne' } },
+			low,
+		)
 		expect(sent.status()).toBe(403)
 	})
 
@@ -399,7 +448,10 @@ test.describe('resident-identity-in-forms', () => {
 			headers: { Authorization: `Basic ${ADMIN}`, 'OCS-APIRequest': 'true' },
 			form: { userid: uid, password },
 		})
-		expect(created.ok(), 'the Nextcloud user API must accept a new user').toBeTruthy()
+		expect(
+			created.ok(),
+			'the Nextcloud user API must accept a new user',
+		).toBeTruthy()
 
 		try {
 			const desk = await request.get(
@@ -415,7 +467,10 @@ test.describe('resident-identity-in-forms', () => {
 			expect(await desk.json()).toEqual({ error: 'not_desk_staff' })
 		} finally {
 			await request.delete(`/ocs/v2.php/cloud/users/${uid}?format=json`, {
-				headers: { Authorization: `Basic ${ADMIN}`, 'OCS-APIRequest': 'true' },
+				headers: {
+					Authorization: `Basic ${ADMIN}`,
+					'OCS-APIRequest': 'true',
+				},
 			})
 		}
 

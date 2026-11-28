@@ -22,17 +22,25 @@
 			class="pq-detail__withdrawn"
 			data-testid="publication-withdrawn">
 			<h1 class="utrecht-heading-1">{{ withdrawn.heading }}</h1>
-			<p class="utrecht-paragraph" data-testid="publication-withdrawn-sentence">
+			<p
+				class="utrecht-paragraph"
+				data-testid="publication-withdrawn-sentence">
 				{{ withdrawn.sentence }}
 			</p>
 			<dl class="pq-detail__fields">
-				<div v-if="withdrawn.title" class="pq-detail__field" data-testid="publication-withdrawn-title">
+				<div
+					v-if="withdrawn.title"
+					class="pq-detail__field"
+					data-testid="publication-withdrawn-title">
 					<dt class="pq-detail__label">
 						<strong>{{ withdrawn.titleLabel }}:</strong>
 					</dt>
 					<dd class="pq-detail__value">{{ withdrawn.title }}</dd>
 				</div>
-				<div v-if="withdrawn.reason" class="pq-detail__field" data-testid="publication-withdrawn-reason">
+				<div
+					v-if="withdrawn.reason"
+					class="pq-detail__field"
+					data-testid="publication-withdrawn-reason">
 					<dt class="pq-detail__label">
 						<strong>{{ withdrawn.reasonLabel }}:</strong>
 					</dt>
@@ -100,7 +108,9 @@
 					<!-- The cards variant sets the labels in a column of their
 					     own, without the colon (board Publicatie). -->
 					<dt class="pq-detail__label">
-						<strong>{{ cards ? field.label : `${field.label}:` }}</strong>
+						<strong>{{
+							cards ? field.label : `${field.label}:`
+						}}</strong>
 					</dt>
 					<dd class="pq-detail__value">
 						<ul v-if="field.kind === 'list'" class="pq-detail__list">
@@ -223,9 +233,13 @@
 								class="utrecht-link"
 								:href="documentHref(document)"
 								data-testid="publication-document-page"
-								@click.prevent="$emit('navigate', documentPage(document))">
+								@click.prevent="
+									$emit('navigate', documentPage(document))
+								">
 								{{ t('Details')
-								}}<span class="sr-only">{{ ` ${document.title}` }}</span>
+								}}<span class="sr-only">{{
+									` ${document.title}`
+								}}</span>
 							</a>
 							<!-- Opens in the browser's viewer (REQ-PDC-001). -->
 							<a
@@ -310,9 +324,13 @@
 								class="utrecht-link"
 								:href="documentHref(document)"
 								data-testid="publication-document-page"
-								@click.prevent="$emit('navigate', documentPage(document))">
+								@click.prevent="
+									$emit('navigate', documentPage(document))
+								">
 								{{ t('Details')
-								}}<span class="sr-only">{{ ` ${document.title}` }}</span>
+								}}<span class="sr-only">{{
+									` ${document.title}`
+								}}</span>
 							</a>
 							<!-- Opens in the browser's viewer (REQ-PDC-001). -->
 							<a
@@ -400,13 +418,19 @@
 								{{ row.label }}
 							</th>
 							<td class="utrecht-table__cell">
-								<ul v-if="row.items.length > 1" class="pq-detail__list">
-									<li v-for="(item, index) in row.items" :key="index">
+								<ul
+									v-if="row.items.length > 1"
+									class="pq-detail__list">
+									<li
+										v-for="(item, index) in row.items"
+										:key="index">
 										<a
 											v-if="item.href"
 											class="utrecht-link"
 											:href="item.href"
-											rel="noopener noreferrer">{{ item.text }}</a>
+											rel="noopener noreferrer"
+											>{{ item.text }}</a
+										>
 										<span v-else>{{ item.text }}</span>
 									</li>
 								</ul>
@@ -415,7 +439,9 @@
 										v-if="row.items[0].href"
 										class="utrecht-link"
 										:href="row.items[0].href"
-										rel="noopener noreferrer">{{ row.items[0].text }}</a>
+										rel="noopener noreferrer"
+										>{{ row.items[0].text }}</a
+									>
 									<span v-else>{{ row.items[0].text }}</span>
 								</template>
 							</td>
@@ -430,16 +456,26 @@
 				v-if="withheld.length > 0"
 				class="pq-detail__withheld"
 				data-testid="publication-withheld">
-				<h2 class="utrecht-heading-2">{{ withdrawnWords.withheldHeading }}</h2>
+				<h2 class="utrecht-heading-2">
+					{{ withdrawnWords.withheldHeading }}
+				</h2>
 				<ul class="pq-detail__list">
 					<li
 						v-for="document in withheld"
 						:key="document.reference"
 						data-testid="publication-withheld-document">
 						<strong>{{ document.reference }}</strong>
-						<ul v-if="document.grounds.length > 0" class="pq-detail__list">
-							<li v-for="ground in document.grounds" :key="ground.code">
-								{{ ground.label ? `${ground.code}: ${ground.label}` : ground.code }}
+						<ul
+							v-if="document.grounds.length > 0"
+							class="pq-detail__list">
+							<li
+								v-for="ground in document.grounds"
+								:key="ground.code">
+								{{
+									ground.label
+										? `${ground.code}: ${ground.label}`
+										: ground.code
+								}}
 							</li>
 						</ul>
 					</li>
@@ -514,8 +550,13 @@ export default {
 
 	components: {
 		SaveToDossier: defineAsyncComponent(() => import('./SaveToDossier.vue')),
-		PublicationReport: defineAsyncComponent(() => import('./PublicationReport.vue')),
-		PublicationDatasetViews: defineAsyncComponent(() => import('./PublicationDatasetViews.vue')),
+		PublicationReport: defineAsyncComponent(
+			() => import('./PublicationReport.vue'),
+		),
+
+		PublicationDatasetViews: defineAsyncComponent(
+			() => import('./PublicationDatasetViews.vue'),
+		),
 	},
 
 	props: {
@@ -713,7 +754,11 @@ export default {
 		 * @spec openspec/changes/publication-error-reports-and-withheld-notices/specs/portal-federated-search/spec.md#requirement-a-publication-lists-what-was-held-back-with-the-ground-req-per-005
 		 */
 		withheld() {
-			return withheldDocumentsOf(this.publication, this.publications, this.locale)
+			return withheldDocumentsOf(
+				this.publication,
+				this.publications,
+				this.locale,
+			)
 		},
 
 		/**
@@ -722,7 +767,10 @@ export default {
 		 */
 		withdrawnWords() {
 			return {
-				withheldHeading: this.locale === 'en' ? 'Not made public' : 'Niet openbaar gemaakt',
+				withheldHeading:
+					this.locale === 'en'
+						? 'Not made public'
+						: 'Niet openbaar gemaakt',
 			}
 		},
 
@@ -746,7 +794,12 @@ export default {
 		 */
 		hasDatasetViews() {
 			const tables = this.publication?.tables
-			return Array.isArray(tables) && tables.some((table) => Array.isArray(table?.views) && table.views.length > 0)
+			return (
+				Array.isArray(tables)
+				&& tables.some(
+					(table) => Array.isArray(table?.views) && table.views.length > 0,
+				)
+			)
 		},
 
 		fields() {
@@ -942,7 +995,11 @@ export default {
 				return route
 			}
 
-			return addressOfRoute(route, window.location.href, runtimeConfig()).toString()
+			return addressOfRoute(
+				route,
+				window.location.href,
+				runtimeConfig(),
+			).toString()
 		},
 
 		/**

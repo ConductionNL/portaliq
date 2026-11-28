@@ -85,7 +85,8 @@ function bearer(token: string): Record<string, string> {
 function collectionPairs(aggregate: Aggregate): string[] {
 	return (aggregate.contributions ?? []).flatMap((contribution) =>
 		(contribution.collections ?? []).map(
-			(collection: Record<string, string>) => `${collection.register}/${collection.schema}`,
+			(collection: Record<string, string>) =>
+				`${collection.register}/${collection.schema}`,
 		),
 	)
 }
@@ -98,7 +99,10 @@ function collectionPairs(aggregate: Aggregate): string[] {
  * @param token the subject's bearer
  * @return the titles
  */
-async function titlesOf(request: APIRequestContext, token: string): Promise<string[]> {
+async function titlesOf(
+	request: APIRequestContext,
+	token: string,
+): Promise<string[]> {
 	const response = await request.get(
 		`${PORTAL_API}/collections/${REGISTER}/${SCHEMA}?collection=${COLLECTION}`,
 		{ headers: bearer(token) },
@@ -116,7 +120,9 @@ test.describe('portal-supplier-flow', () => {
 		const subjectRef = freshSubject('session')
 		const token = await devLogin(request, subjectRef, AUDIENCE, ORGANISATION)
 
-		const session = await request.get(`${PORTAL_API}/session`, { headers: bearer(token) })
+		const session = await request.get(`${PORTAL_API}/session`, {
+			headers: bearer(token),
+		})
 		expect(session.status()).toBe(200)
 		expect(await session.json()).toMatchObject({
 			authenticated: true,
@@ -129,17 +135,25 @@ test.describe('portal-supplier-flow', () => {
 		const anonymous = await request.get(`${PORTAL_API}/session`)
 		expect((await anonymous.json()).authenticated).toBe(false)
 
-		const contributions = await request.get(`${PORTAL_API}/contributions`, { headers: bearer(token) })
+		const contributions = await request.get(`${PORTAL_API}/contributions`, {
+			headers: bearer(token),
+		})
 		expect(contributions.status()).toBe(200)
 		const aggregate = (await contributions.json()) as Aggregate
 		const demo = (aggregate.contributions ?? []).find((contribution) =>
-			(contribution.collections ?? []).some((collection: Record<string, string>) => collection.id === COLLECTION),
+			(contribution.collections ?? []).some(
+				(collection: Record<string, string>) => collection.id === COLLECTION,
+			),
 		)
-		expect(demo, 'the aggregate lists the demo "Voorbeeld" contribution').toBeTruthy()
+		expect(
+			demo,
+			'the aggregate lists the demo "Voorbeeld" contribution',
+		).toBeTruthy()
 		expect(demo?.app).toBe('portaliq')
 		expect(
 			(demo?.actions ?? []).some(
-				(action: Record<string, string>) => action.id === CREATE_ACTION && action.type === 'create',
+				(action: Record<string, string>) =>
+					action.id === CREATE_ACTION && action.type === 'create',
 			),
 		).toBe(true)
 	})
@@ -178,29 +192,45 @@ test.describe('portal-supplier-flow', () => {
 	})
 
 	// Task 4.3 — Scenario: IDOR guard is regression-tested (a non-entitled combination is refused).
-	test('a (register, schema) outside the subject\'s contributions is refused with 403, read or write', async ({
+	test("a (register, schema) outside the subject's contributions is refused with 403, read or write", async ({
 		request,
 	}) => {
-		const token = await devLogin(request, freshSubject('idor'), AUDIENCE, ORGANISATION)
+		const token = await devLogin(
+			request,
+			freshSubject('idor'),
+			AUDIENCE,
+			ORGANISATION,
+		)
 
 		const aggregate = (await (
-			await request.get(`${PORTAL_API}/contributions`, { headers: bearer(token) })
+			await request.get(`${PORTAL_API}/contributions`, {
+				headers: bearer(token),
+			})
 		).json()) as Aggregate
 		const pairs = collectionPairs(aggregate)
-		expect(pairs, 'the subject is entitled to the demo collection').toContain(`${REGISTER}/${SCHEMA}`)
+		expect(pairs, 'the subject is entitled to the demo collection').toContain(
+			`${REGISTER}/${SCHEMA}`,
+		)
 
 		// The spec's own example, and a real portaliq schema that no
 		// contribution of this subject lists: both are refused.
-		const foreign = [FOREIGN, { register: 'portaliq', schema: 'portalFormBinding' }]
+		const foreign = [
+			FOREIGN,
+			{ register: 'portaliq', schema: 'portalFormBinding' },
+		]
 		for (const target of foreign) {
-			expect(pairs, `${target.register}/${target.schema} must not be entitled`).not.toContain(
-				`${target.register}/${target.schema}`,
-			)
+			expect(
+				pairs,
+				`${target.register}/${target.schema} must not be entitled`,
+			).not.toContain(`${target.register}/${target.schema}`)
 			const read = await request.get(
 				`${PORTAL_API}/collections/${target.register}/${target.schema}`,
 				{ headers: bearer(token) },
 			)
-			expect(read.status(), `reading ${target.register}/${target.schema}`).toBe(403)
+			expect(
+				read.status(),
+				`reading ${target.register}/${target.schema}`,
+			).toBe(403)
 			expect(await read.json()).toEqual({ error: 'forbidden' })
 		}
 
@@ -217,7 +247,12 @@ test.describe('portal-supplier-flow', () => {
 		page,
 		request,
 	}) => {
-		const token = await devLogin(request, freshSubject('create'), AUDIENCE, ORGANISATION)
+		const token = await devLogin(
+			request,
+			freshSubject('create'),
+			AUDIENCE,
+			ORGANISATION,
+		)
 		await seedSiteSession(page, token)
 		await page.goto(siteAddress())
 		await openPortaliqDemoPage(page)
@@ -226,7 +261,9 @@ test.describe('portal-supplier-flow', () => {
 		const posted = page.waitForResponse(
 			(response) =>
 				response.request().method() === 'POST'
-				&& response.url().includes(`/portal/api/collections/${REGISTER}/${SCHEMA}`),
+				&& response
+					.url()
+					.includes(`/portal/api/collections/${REGISTER}/${SCHEMA}`),
 		)
 		await page.getByLabel('Onderwerp').fill(title)
 		await page.getByRole('button', { name: 'Aanmaken' }).click()
@@ -234,7 +271,9 @@ test.describe('portal-supplier-flow', () => {
 		expect(response.ok(), `the create answered ${response.status()}`).toBe(true)
 		expect(response.url()).toContain(`actionId=${CREATE_ACTION}`)
 
-		await expect(page.getByText('Voorbeeld aangemaakt')).toBeVisible({ timeout: 20_000 })
+		await expect(page.getByText('Voorbeeld aangemaakt')).toBeVisible({
+			timeout: 20_000,
+		})
 		await expect(
 			page.getByTestId('collection-table-row').filter({ hasText: title }),
 		).toBeVisible({ timeout: 20_000 })

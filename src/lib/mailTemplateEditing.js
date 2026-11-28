@@ -20,7 +20,8 @@
 export const KINDS_PATH = '/apps/portaliq/api/mail-templates'
 export const PREVIEW_PATH = '/apps/portaliq/api/mail-templates/preview'
 export const TEST_PATH = '/apps/portaliq/api/mail-templates/test'
-export const TEMPLATES_PATH = '/apps/openregister/api/objects/portaliq/portalMailTemplate'
+export const TEMPLATES_PATH =
+	'/apps/openregister/api/objects/portaliq/portalMailTemplate'
 export const PORTALS_PATH = '/apps/openregister/api/objects/portaliq/portal'
 
 const REQUIRED = ['templateKey', 'portal', 'subject', 'body']
@@ -52,7 +53,10 @@ export function variablesOf(kind) {
 export function formFromRow(row) {
 	const source = row || {}
 	return {
-		id: source.stored === false ? '' : fieldOf(source, 'id') || fieldOf(source, 'uuid'),
+		id:
+			source.stored === false
+				? ''
+				: fieldOf(source, 'id') || fieldOf(source, 'uuid'),
 		templateKey: fieldOf(source, 'templateKey'),
 		portal: fieldOf(source, 'portal'),
 		subject: fieldOf(source, 'subject'),
@@ -117,12 +121,17 @@ export function createMailTemplateApi({ get, post, put, del, generateUrl }) {
 	const rowUrl = (id) => generateUrl(`${TEMPLATES_PATH}/{id}`, { id })
 	return {
 		kinds: async () => (await get(generateUrl(KINDS_PATH)))?.data?.kinds || [],
-		portals: async () => (await get(generateUrl(PORTALS_PATH) + '?_limit=200'))?.data?.results || [],
-		check: async (form) => (await post(generateUrl(PREVIEW_PATH), textOf(form)))?.data || {},
+		portals: async () =>
+			(await get(generateUrl(PORTALS_PATH) + '?_limit=200'))?.data?.results
+			|| [],
+		check: async (form) =>
+			(await post(generateUrl(PREVIEW_PATH), textOf(form)))?.data || {},
 		sendTest: (form) => post(generateUrl(TEST_PATH), textOf(form)),
 		save: (form) => {
 			const { id, ...fields } = form
-			return id === '' ? post(generateUrl(TEMPLATES_PATH), fields) : put(rowUrl(id), fields)
+			return id === ''
+				? post(generateUrl(TEMPLATES_PATH), fields)
+				: put(rowUrl(id), fields)
 		},
 		remove: (id) => del(rowUrl(id)),
 	}
@@ -149,11 +158,17 @@ function refused(ctx, message) {
  */
 async function submitText(ctx, form) {
 	if (missingFields(form).length > 0) {
-		return refused(ctx, 'Fill in the kind of mail, the portal, the subject line and the text.')
+		return refused(
+			ctx,
+			'Fill in the kind of mail, the portal, the subject line and the text.',
+		)
 	}
 	const answer = await ctx.api.check(form)
 	if (answer.ok !== true) {
-		return { ok: false, message: unknownMessage(answer.unknownVariables || [], ctx.translate) }
+		return {
+			ok: false,
+			message: unknownMessage(answer.unknownVariables || [], ctx.translate),
+		}
 	}
 	await ctx.api.save(form)
 	return { ok: true, message: ctx.translate('The mail text is saved.') }
@@ -169,7 +184,10 @@ async function submitText(ctx, form) {
  */
 async function sendTestText(ctx, form) {
 	await ctx.api.sendTest(form)
-	return { ok: true, message: ctx.translate('The test mail went to your own address.') }
+	return {
+		ok: true,
+		message: ctx.translate('The test mail went to your own address.'),
+	}
 }
 
 /**
@@ -184,10 +202,16 @@ async function sendTestText(ctx, form) {
  */
 export function createEditorActions(api, translate) {
 	const ctx = { api, translate }
-	const attempt = (work) => work().catch(() => refused(ctx, 'The change could not be saved. Try again.'))
+	const attempt = (work) =>
+		work().catch(() => refused(ctx, 'The change could not be saved. Try again.'))
 	return {
 		submit: (form) => attempt(() => submitText(ctx, form)),
-		preview: (form) => attempt(async () => ({ ok: true, message: '', preview: await api.check(form) })),
+		preview: (form) =>
+			attempt(async () => ({
+				ok: true,
+				message: '',
+				preview: await api.check(form),
+			})),
 		sendTest: (form) => attempt(() => sendTestText(ctx, form)),
 	}
 }
@@ -219,12 +243,20 @@ function finish(deps, message) {
 async function editText(deps, form) {
 	let options
 	try {
-		options = { kinds: await deps.api.kinds(), portals: form.id === '' ? await deps.api.portals() : [] }
+		options = {
+			kinds: await deps.api.kinds(),
+			portals: form.id === '' ? await deps.api.portals() : [],
+		}
 	} catch {
-		deps.notifyError(deps.translate('The kinds of mail could not be loaded. Try again.'))
+		deps.notifyError(
+			deps.translate('The kinds of mail could not be loaded. Try again.'),
+		)
 		return false
 	}
-	return finish(deps, await deps.openEditor({ form, ...options, actions: deps.actions }))
+	return finish(
+		deps,
+		await deps.openEditor({ form, ...options, actions: deps.actions }),
+	)
 }
 
 /**
@@ -243,7 +275,9 @@ async function resetText(deps, item) {
 	try {
 		await deps.api.remove(id)
 	} catch {
-		deps.notifyError(deps.translate('The default text could not be put back. Try again.'))
+		deps.notifyError(
+			deps.translate('The default text could not be put back. Try again.'),
+		)
 		return false
 	}
 	return finish(deps, deps.translate('The default text is sent again.'))

@@ -64,7 +64,10 @@ async function seed(
 		headers: ADMIN_HEADERS,
 		data,
 	})
-	expect(res.ok(), `OpenRegister objects#create must be reachable for ${schema}`).toBeTruthy()
+	expect(
+		res.ok(),
+		`OpenRegister objects#create must be reachable for ${schema}`,
+	).toBeTruthy()
 	const body = await res.json()
 	const id = (body.id ?? body['@self']?.id) as string
 	expect(id).toBeTruthy()
@@ -79,7 +82,11 @@ async function seed(
  * @param id The message id.
  * @param name The file name.
  */
-async function attach(request: APIRequestContext, id: string, name: string): Promise<void> {
+async function attach(
+	request: APIRequestContext,
+	id: string,
+	name: string,
+): Promise<void> {
 	const res = await request.post(
 		`${OR_OBJECTS_BASE}/portaliq/portalMessage/${id}/files-multipart`,
 		{
@@ -161,7 +168,12 @@ async function signIn(
 		nature: 'Besluit op uw Woo-verzoek',
 		rechtsgevolg: 'Dit is een besluit van de gemeente.',
 		term: 'Bezwaar maken kan binnen zes weken',
-		recordLink: { app: 'portaliq', collection: cases, id: caseId, label: CASE_TITLE },
+		recordLink: {
+			app: 'portaliq',
+			collection: cases,
+			id: caseId,
+			label: CASE_TITLE,
+		},
 	})
 	for (const name of FILES) {
 		await attach(request, message, name)
@@ -200,7 +212,9 @@ test.describe('a-resident-opens-one-message', () => {
 		// The href carries the in-site route URL-encoded, so match the two
 		// parts that name this message rather than the slash between them.
 		const link = page
-			.locator(`a[data-testid="inbox-row-title"][href*="${inbox}"][href*="${message}"]`)
+			.locator(
+				`a[data-testid="inbox-row-title"][href*="${inbox}"][href*="${message}"]`,
+			)
 			.first()
 		await expect(link).toContainText(TITLE)
 		await link.click()
@@ -208,7 +222,9 @@ test.describe('a-resident-opens-one-message', () => {
 		const detail = page.getByTestId('message-page')
 		await expect(detail).toBeVisible()
 		await expect(page.getByTestId('message-title')).toHaveText(TITLE)
-		expect(decodeURIComponent(page.url())).toContain(`/mijn/inbox/${inbox}/${message}`)
+		expect(decodeURIComponent(page.url())).toContain(
+			`/mijn/inbox/${inbox}/${message}`,
+		)
 
 		// Opening an unread message marks it read: the badge says so in words.
 		await expect(page.getByTestId('message-read-badge')).toContainText(
@@ -223,9 +239,13 @@ test.describe('a-resident-opens-one-message', () => {
 		// Both attachments, by name.
 		const files = page.getByTestId('message-files')
 		// oneOf() matches a whole text, so it is held against the heading, not the section.
-		await expect(files.getByRole('heading', { level: 2 })).toHaveText(oneOf('Bijlagen', 'Attachments'))
+		await expect(files.getByRole('heading', { level: 2 })).toHaveText(
+			oneOf('Bijlagen', 'Attachments'),
+		)
 		for (const name of FILES) {
-			await expect(files.getByTestId('message-download').filter({ hasText: name })).toBeVisible()
+			await expect(
+				files.getByTestId('message-download').filter({ hasText: name }),
+			).toBeVisible()
 		}
 
 		// The case card names the case; "Naar uw zaak" leaves the message page

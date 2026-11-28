@@ -100,8 +100,10 @@ function tenant(letter: string): Tenant {
  */
 type Mode = 'read' | 'cross' | 'crossWrite' | `own: ${string}` | `session: ${string}`
 
-const SKIP_SESSION: Mode = 'session: starts, refreshes or ends a sign-in and returns no records'
-const OWN: Mode = 'own: writes a record of the caller\'s own organisation and takes no id of another'
+const SKIP_SESSION: Mode =
+	'session: starts, refreshes or ends a sign-in and returns no records'
+const OWN: Mode =
+	"own: writes a record of the caller's own organisation and takes no id of another"
 
 /** Every `/portal/api/` route of appinfo/routes.php, as `VERB url`. */
 const ROUTES: Record<string, Mode> = {
@@ -204,15 +206,18 @@ const ROUTES: Record<string, Mode> = {
 	'GET /portal/api/collections/{register}/{schema}/{id}/export.pdf': 'cross',
 	'GET /portal/api/collections/{register}/{schema}/{id}': 'cross',
 	'GET /portal/api/collections/{register}/{schema}/{id}/documents': 'cross',
-	'GET /portal/api/collections/{register}/{schema}/{id}/documents/{documentId}': 'cross',
+	'GET /portal/api/collections/{register}/{schema}/{id}/documents/{documentId}':
+		'cross',
 	'GET /portal/api/collections/{register}/{schema}/{id}/timeline': 'cross',
 	'GET /portal/api/collections/{register}/{schema}/{id}/steps': 'cross',
 	'GET /portal/api/collections/{register}/{schema}/{id}/messages': 'cross',
 	'GET /portal/api/collections/{register}/{schema}/{id}/items': 'cross',
 	'PATCH /portal/api/collections/{register}/{schema}/{id}': 'crossWrite',
 	'POST /portal/api/collections/{register}/{schema}/{id}/files': 'crossWrite',
-	'POST /portal/api/collections/{register}/{schema}/{id}/fields/{field}': 'crossWrite',
-	'POST /portal/api/collections/{register}/{schema}/{id}/actions/{actionId}': 'crossWrite',
+	'POST /portal/api/collections/{register}/{schema}/{id}/fields/{field}':
+		'crossWrite',
+	'POST /portal/api/collections/{register}/{schema}/{id}/actions/{actionId}':
+		'crossWrite',
 	'GET /portal/api/mandates/given': 'read',
 	'GET /portal/api/mandates/case-types': 'read',
 	'POST /portal/api/mandates/invitations': OWN,
@@ -238,17 +243,22 @@ const ROUTES: Record<string, Mode> = {
 	'POST /portal/api/tasks/{uuid}/complete': 'crossWrite',
 	'GET /portal/api/citizen/cases/{register}/{schema}/{id}': 'cross',
 	'PATCH /portal/api/citizen/cases/{register}/{schema}/{id}': 'crossWrite',
-	'POST /portal/api/citizen/cases/{register}/{schema}/{id}/documents': 'crossWrite',
-	'GET /portal/api/citizen/cases/{register}/{schema}/{id}/documents/{documentId}': 'cross',
+	'POST /portal/api/citizen/cases/{register}/{schema}/{id}/documents':
+		'crossWrite',
+	'GET /portal/api/citizen/cases/{register}/{schema}/{id}/documents/{documentId}':
+		'cross',
 	'POST /portal/api/citizen/cases/{register}/{schema}/{id}/withdraw': 'crossWrite',
 	'GET /portal/api/inbox/{register}/{schema}/{id}': 'cross',
-	'POST /portal/api/intake/fetch': 'own: looks up data for a step of the caller\'s own form and reads no stored record',
+	'POST /portal/api/intake/fetch':
+		"own: looks up data for a step of the caller's own form and reads no stored record",
 	'GET /portal/api/receipts/{id}/pdf': 'cross',
 	'GET /portal/api/media-groups/{register}/{schema}': 'cross',
 	'GET /portal/api/media-groups/{register}/{schema}/{id}': 'cross',
 	'GET /portal/api/collections/{register}/{schema}/{id}/documents-bundle': 'cross',
-	'GET /portal/api/collections/{register}/{schema}/{id}/documents/{documentId}/terms': 'cross',
-	'POST /portal/api/collections/{register}/{schema}/{id}/documents/{documentId}/terms': 'crossWrite',
+	'GET /portal/api/collections/{register}/{schema}/{id}/documents/{documentId}/terms':
+		'cross',
+	'POST /portal/api/collections/{register}/{schema}/{id}/documents/{documentId}/terms':
+		'crossWrite',
 }
 
 /**
@@ -259,9 +269,19 @@ const ROUTES: Record<string, Mode> = {
  * @param data The object.
  * @return The id.
  */
-async function seed(request: APIRequestContext, schema: string, data: Record<string, unknown>): Promise<string> {
-	const res = await request.post(`${OBJECTS}/${schema}`, { headers: ADMIN_HEADERS, data })
-	expect(res.ok(), `seeding ${schema}: ${res.status()} ${(await res.text()).slice(0, 800)}`).toBeTruthy()
+async function seed(
+	request: APIRequestContext,
+	schema: string,
+	data: Record<string, unknown>,
+): Promise<string> {
+	const res = await request.post(`${OBJECTS}/${schema}`, {
+		headers: ADMIN_HEADERS,
+		data,
+	})
+	expect(
+		res.ok(),
+		`seeding ${schema}: ${res.status()} ${(await res.text()).slice(0, 800)}`,
+	).toBeTruthy()
 	const body = await res.json()
 	return String(body.id ?? body.uuid ?? body['@self']?.id)
 }
@@ -273,8 +293,14 @@ async function seed(request: APIRequestContext, schema: string, data: Record<str
  * @param who The tenant whose group and member to create.
  */
 async function member(request: APIRequestContext, who: Tenant): Promise<void> {
-	const groups = await request.post('/ocs/v2.php/cloud/groups', { headers: ADMIN_HEADERS, form: { groupid: who.group } })
-	expect(groups.ok(), `creating group ${who.group}: ${groups.status()}`).toBeTruthy()
+	const groups = await request.post('/ocs/v2.php/cloud/groups', {
+		headers: ADMIN_HEADERS,
+		form: { groupid: who.group },
+	})
+	expect(
+		groups.ok(),
+		`creating group ${who.group}: ${groups.status()}`,
+	).toBeTruthy()
 	const users = await request.post('/ocs/v2.php/cloud/users', {
 		headers: ADMIN_HEADERS,
 		form: { userid: who.member, password: who.password, 'groups[]': who.group },
@@ -296,13 +322,30 @@ async function member(request: APIRequestContext, who: Tenant): Promise<void> {
  * @param who The tenant.
  */
 async function organisation(request: APIRequestContext, who: Tenant): Promise<void> {
-	const created = await request.post('/apps/openregister/api/organisations', { headers: ADMIN_HEADERS, data: { name: who.organisation } })
-	expect(created.ok(), `creating organisation ${who.organisation}: ${created.status()} ${(await created.text()).slice(0, 300)}`).toBeTruthy()
-	const { organisation: row } = await created.json() as { organisation: { uuid: string, slug: string } }
-	expect(row.slug, 'OpenRegister derives the organisation slug from its name').toBe(who.organisation)
+	const created = await request.post('/apps/openregister/api/organisations', {
+		headers: ADMIN_HEADERS,
+		data: { name: who.organisation },
+	})
+	expect(
+		created.ok(),
+		`creating organisation ${who.organisation}: ${created.status()} ${(await created.text()).slice(0, 300)}`,
+	).toBeTruthy()
+	const { organisation: row } = (await created.json()) as {
+		organisation: { uuid: string; slug: string }
+	}
+	expect(
+		row.slug,
+		'OpenRegister derives the organisation slug from its name',
+	).toBe(who.organisation)
 	who.organisationUuid = row.uuid
-	const active = await request.post(`/apps/openregister/api/organisations/${row.uuid}/set-active`, { headers: ADMIN_HEADERS })
-	expect(active.ok(), `making ${who.organisation} active: ${active.status()}`).toBeTruthy()
+	const active = await request.post(
+		`/apps/openregister/api/organisations/${row.uuid}/set-active`,
+		{ headers: ADMIN_HEADERS },
+	)
+	expect(
+		active.ok(),
+		`making ${who.organisation} active: ${active.status()}`,
+	).toBeTruthy()
 }
 
 /**
@@ -395,17 +438,32 @@ function filled(url: string): string {
 		id: inbox ? B.ids.message : B.ids.case,
 		uuid: B.ids.case,
 	}
-	return '/apps/portaliq' + url.replace(/\{(\w+)\}/g, (_, name: string) => values[name] ?? 'opo-none')
+	return (
+		'/apps/portaliq'
+		+ url.replace(/\{(\w+)\}/g, (_, name: string) => values[name] ?? 'opo-none')
+	)
 }
 
 // Runs without an instance: it reads only appinfo/routes.php.
 test('the route table names every portal API route', () => {
-	const php = readFileSync(join(__dirname, '..', '..', 'appinfo', 'routes.php'), 'utf8')
-	const declared = [...php.matchAll(/'url'\s*=>\s*'(\/portal\/api\/[^']*)'\s*,\s*'verb'\s*=>\s*'([A-Z]+)'/g)]
-		.map(([, url, verb]) => `${verb} ${url}`)
-	expect(declared.length, 'no /portal/api/ route found in appinfo/routes.php').toBeGreaterThan(0)
+	const php = readFileSync(
+		join(__dirname, '..', '..', 'appinfo', 'routes.php'),
+		'utf8',
+	)
+	const declared = [
+		...php.matchAll(
+			/'url'\s*=>\s*'(\/portal\/api\/[^']*)'\s*,\s*'verb'\s*=>\s*'([A-Z]+)'/g,
+		),
+	].map(([, url, verb]) => `${verb} ${url}`)
+	expect(
+		declared.length,
+		'no /portal/api/ route found in appinfo/routes.php',
+	).toBeGreaterThan(0)
 	const unlisted = declared.filter((route) => !(route in ROUTES))
-	expect(unlisted, 'routes without a line in ROUTES: decide what this spec does with them').toEqual([])
+	expect(
+		unlisted,
+		'routes without a line in ROUTES: decide what this spec does with them',
+	).toEqual([])
 	const stale = Object.keys(ROUTES).filter((route) => !declared.includes(route))
 	expect(stale, 'ROUTES lines for routes that no longer exist').toEqual([])
 })
@@ -421,17 +479,31 @@ test.describe.configure({ mode: 'serial' })
 test.describe('operate-portals-per-organisation', () => {
 	test.beforeAll(async ({ playwright }) => {
 		admin = await playwright.request.newContext({ baseURL: BASE_URL })
-		resident = await playwright.request.newContext({ baseURL: BASE_URL, storageState: EMPTY_STATE })
-		anonymous = await playwright.request.newContext({ baseURL: BASE_URL, storageState: EMPTY_STATE })
-		const before = await admin.get('/apps/openregister/api/organisations/active', { headers: ADMIN_HEADERS })
-		previousActive = before.ok() ? String((await before.json()).activeOrganisation?.uuid ?? '') : ''
+		resident = await playwright.request.newContext({
+			baseURL: BASE_URL,
+			storageState: EMPTY_STATE,
+		})
+		anonymous = await playwright.request.newContext({
+			baseURL: BASE_URL,
+			storageState: EMPTY_STATE,
+		})
+		const before = await admin.get(
+			'/apps/openregister/api/organisations/active',
+			{ headers: ADMIN_HEADERS },
+		)
+		previousActive = before.ok()
+			? String((await before.json()).activeOrganisation?.uuid ?? '')
+			: ''
 		for (const who of [A, B]) {
 			await member(admin, who)
 			await organisation(admin, who)
 			await seedTenant(admin, who)
 		}
 		if (previousActive !== '') {
-			await admin.post(`/apps/openregister/api/organisations/${previousActive}/set-active`, { headers: ADMIN_HEADERS })
+			await admin.post(
+				`/apps/openregister/api/organisations/${previousActive}/set-active`,
+				{ headers: ADMIN_HEADERS },
+			)
 		}
 		token = await devLogin(resident, SUBJECT, 'client', A.organisation)
 	})
@@ -439,27 +511,44 @@ test.describe('operate-portals-per-organisation', () => {
 	test.afterAll(async () => {
 		for (const who of [A, B]) {
 			for (const [schema, id] of [
-				['portalSubmission', who.ids.submission], ['portalCase', who.ids.case],
-				['portalMessage', who.ids.message], ['newsItem', who.ids.news],
-				['menu', who.ids.menu], ['page', who.ids.page], ['portal', who.ids.portal],
+				['portalSubmission', who.ids.submission],
+				['portalCase', who.ids.case],
+				['portalMessage', who.ids.message],
+				['newsItem', who.ids.news],
+				['menu', who.ids.menu],
+				['page', who.ids.page],
+				['portal', who.ids.portal],
 			]) {
 				if (id) {
-					await admin.delete(`${OBJECTS}/${schema}/${id}`, { headers: ADMIN_HEADERS })
+					await admin.delete(`${OBJECTS}/${schema}/${id}`, {
+						headers: ADMIN_HEADERS,
+					})
 				}
 			}
-			await admin.delete(`/ocs/v2.php/cloud/users/${who.member}`, { headers: ADMIN_HEADERS })
-			await admin.delete(`/ocs/v2.php/cloud/groups/${who.group}`, { headers: ADMIN_HEADERS })
+			await admin.delete(`/ocs/v2.php/cloud/users/${who.member}`, {
+				headers: ADMIN_HEADERS,
+			})
+			await admin.delete(`/ocs/v2.php/cloud/groups/${who.group}`, {
+				headers: ADMIN_HEADERS,
+			})
 		}
-		await Promise.all([admin, resident, anonymous].map((context) => context?.dispose()))
+		await Promise.all(
+			[admin, resident, anonymous].map((context) => context?.dispose()),
+		)
 	})
 
 	// e2e: portal-tenancy::a-resident-of-one-municipality-sees-only-their-own
 	test('A resident of one municipality sees only their own', async () => {
 		const headers = { Authorization: `Bearer ${token}` }
-		const inbox = await resident.get(`${PORTAL_API}/inbox?portal=${A.slug}`, { headers })
+		const inbox = await resident.get(`${PORTAL_API}/inbox?portal=${A.slug}`, {
+			headers,
+		})
 		const inboxText = await inbox.text()
 		expect(inbox.ok(), `inbox answered ${inbox.status()}`).toBeTruthy()
-		expect(inboxText, 'control: the resident\'s own message is in the inbox').toContain(A.ids.message)
+		expect(
+			inboxText,
+			"control: the resident's own message is in the inbox",
+		).toContain(A.ids.message)
 
 		const leaks: string[] = []
 		for (const [route, mode] of Object.entries(ROUTES)) {
@@ -468,52 +557,95 @@ test.describe('operate-portals-per-organisation', () => {
 			}
 			const [verb, url] = route.split(' ')
 			const path = mode === 'read' ? '/apps/portaliq' + url : filled(url)
-			const res = await resident.fetch(`${path}?portal=${A.slug}`, { method: verb, headers, data: verb === 'GET' ? undefined : {} })
+			const res = await resident.fetch(`${path}?portal=${A.slug}`, {
+				method: verb,
+				headers,
+				data: verb === 'GET' ? undefined : {},
+			})
 			// An id the request itself carried may come back in a refusal (an
 			// RFC 9457 problem names its `instance`, the URL asked for): that is
 			// the caller's own input, not org-b's record. The record's strings
 			// still count wherever they appear.
-			const found = leaked(await res.text()).filter((marker) => !path.includes(marker))
+			const found = leaked(await res.text()).filter(
+				(marker) => !path.includes(marker),
+			)
 			if (found.length > 0) {
 				leaks.push(`${route} (${res.status()}): ${found.join(', ')}`)
 			}
 			if (mode === 'crossWrite') {
-				expect(res.status(), `${route} with org-b's ids must be refused`).toBeGreaterThanOrEqual(400)
+				expect(
+					res.status(),
+					`${route} with org-b's ids must be refused`,
+				).toBeGreaterThanOrEqual(400)
 			}
 		}
 		expect(leaks, 'responses that carried an org-b record').toEqual([])
 
 		// The refused writes changed nothing of org-b.
-		for (const [schema, id] of [['portalMessage', B.ids.message], ['portalCase', B.ids.case]]) {
-			const still = await admin.get(`${OBJECTS}/${schema}/${id}`, { headers: ADMIN_HEADERS })
-			expect(still.ok(), `org-b's ${schema} must survive the org-a resident's writes`).toBeTruthy()
+		for (const [schema, id] of [
+			['portalMessage', B.ids.message],
+			['portalCase', B.ids.case],
+		]) {
+			const still = await admin.get(`${OBJECTS}/${schema}/${id}`, {
+				headers: ADMIN_HEADERS,
+			})
+			expect(
+				still.ok(),
+				`org-b's ${schema} must survive the org-a resident's writes`,
+			).toBeTruthy()
 		}
 	})
 
 	// e2e: portal-tenancy::an-anonymous-visitor-sees-only-that-portals-content
-	test('An anonymous visitor sees only that portal\'s content', async ({ browser }) => {
+	test("An anonymous visitor sees only that portal's content", async ({
+		browser,
+	}) => {
 		const news = await anonymous.get(`${APP_API}/content/news?portal=${A.slug}`)
-		expect(await news.text(), 'control: org-a\'s own news item is listed').toContain(`Nieuws-${A.slug}`)
+		expect(
+			await news.text(),
+			"control: org-a's own news item is listed",
+		).toContain(`Nieuws-${A.slug}`)
 
 		const leaks: string[] = []
-		for (const path of ['site', 'pages', 'menus', 'news', 'glossary', 'faq', 'finder', 'start-tiles', 'catalogue', 'accessibility']) {
-			const res = await anonymous.get(`${APP_API}/content/${path}?portal=${A.slug}`)
+		for (const path of [
+			'site',
+			'pages',
+			'menus',
+			'news',
+			'glossary',
+			'faq',
+			'finder',
+			'start-tiles',
+			'catalogue',
+			'accessibility',
+		]) {
+			const res = await anonymous.get(
+				`${APP_API}/content/${path}?portal=${A.slug}`,
+			)
 			const found = leaked(await res.text())
 			if (found.length > 0) {
 				leaks.push(`/api/content/${path}: ${found.join(', ')}`)
 			}
 		}
-		const other = await anonymous.get(`${APP_API}/content/news/${B.ids.news}?portal=${A.slug}`)
+		const other = await anonymous.get(
+			`${APP_API}/content/news/${B.ids.news}?portal=${A.slug}`,
+		)
 		if (leaked(await other.text()).length > 0) {
-			leaks.push('/api/content/news/{id} with org-b\'s item')
+			leaks.push("/api/content/news/{id} with org-b's item")
 		}
 		expect(leaks, 'org-a content routes that carried org-b').toEqual([])
 
-		const context = await browser.newContext({ baseURL: BASE_URL, storageState: EMPTY_STATE })
+		const context = await browser.newContext({
+			baseURL: BASE_URL,
+			storageState: EMPTY_STATE,
+		})
 		const page = await context.newPage()
 		await page.goto(`${SITE_PATH}?portal=${A.slug}`)
 		await expect(page.locator('body')).toContainText(A.title)
-		expect(leaked(await page.content()), 'the org-a site page shows org-b').toEqual([])
+		expect(
+			leaked(await page.content()),
+			'the org-a site page shows org-b',
+		).toEqual([])
 		await context.close()
 	})
 
@@ -522,48 +654,119 @@ test.describe('operate-portals-per-organisation', () => {
 		const host = `mijn.opo-${STAMP}.example`
 		const first = await admin.post(`${APP_API}/portals/provision`, {
 			headers: ADMIN_HEADERS,
-			data: { organisation: B.organisation, slug: `opo-host-b-${STAMP}`, title: 'OPO host B', host },
+			data: {
+				organisation: B.organisation,
+				slug: `opo-host-b-${STAMP}`,
+				title: 'OPO host B',
+				host,
+			},
 		})
-		expect(first.status(), `provisioning the first portal: ${(await first.text()).slice(0, 200)}`).toBe(201)
+		expect(
+			first.status(),
+			`provisioning the first portal: ${(await first.text()).slice(0, 200)}`,
+		).toBe(201)
 
 		const second = await admin.post(`${APP_API}/portals/provision`, {
 			headers: ADMIN_HEADERS,
-			data: { organisation: `opo-org-c-${STAMP}`, slug: `opo-host-c-${STAMP}`, title: 'OPO host C', host },
+			data: {
+				organisation: `opo-org-c-${STAMP}`,
+				slug: `opo-host-c-${STAMP}`,
+				title: 'OPO host C',
+				host,
+			},
 		})
 		expect(second.status()).toBe(409)
-		expect((await second.json()).message).toBe('This web address is already used by another portal.')
+		expect((await second.json()).message).toBe(
+			'This web address is already used by another portal.',
+		)
 
-		const written = await admin.get(`${OBJECTS}/portal?slug=opo-host-c-${STAMP}`, { headers: ADMIN_HEADERS })
+		const written = await admin.get(
+			`${OBJECTS}/portal?slug=opo-host-c-${STAMP}`,
+			{ headers: ADMIN_HEADERS },
+		)
 		// The list echoes the slug filter in `@self.query`, so count the rows.
-		expect(((await written.json()).results || []).length, 'the refused portal must not be written').toBe(0)
+		expect(
+			((await written.json()).results || []).length,
+			'the refused portal must not be written',
+		).toBe(0)
 
-		const created = await admin.get(`${OBJECTS}/portal?slug=opo-host-b-${STAMP}`, { headers: ADMIN_HEADERS })
-		for (const row of ((await created.json()).results || []) as Array<Record<string, unknown>>) {
-			await admin.delete(`${OBJECTS}/portal/${String(row.id ?? (row['@self'] as Record<string, unknown>)?.id)}`, { headers: ADMIN_HEADERS })
+		const created = await admin.get(
+			`${OBJECTS}/portal?slug=opo-host-b-${STAMP}`,
+			{ headers: ADMIN_HEADERS },
+		)
+		for (const row of ((await created.json()).results || []) as Array<
+			Record<string, unknown>
+		>) {
+			await admin.delete(
+				`${OBJECTS}/portal/${String(row.id ?? (row['@self'] as Record<string, unknown>)?.id)}`,
+				{ headers: ADMIN_HEADERS },
+			)
 		}
 	})
 
 	// e2e: portal-tenancy::a-municipality-changes-its-own-theme
-	test('A municipality changes its own theme, and only its own', async ({ playwright }) => {
-		for (const [own, other] of [[A, B], [B, A]]) {
-			const basic = Buffer.from(`${own.member}:${own.password}`).toString('base64')
-			const headers = { Authorization: `Basic ${basic}`, 'OCS-APIRequest': 'true' }
-			const context = await playwright.request.newContext({ baseURL: BASE_URL, storageState: EMPTY_STATE })
+	test('A municipality changes its own theme, and only its own', async ({
+		playwright,
+	}) => {
+		for (const [own, other] of [
+			[A, B],
+			[B, A],
+		]) {
+			const basic = Buffer.from(`${own.member}:${own.password}`).toString(
+				'base64',
+			)
+			const headers = {
+				Authorization: `Basic ${basic}`,
+				'OCS-APIRequest': 'true',
+			}
+			const context = await playwright.request.newContext({
+				baseURL: BASE_URL,
+				storageState: EMPTY_STATE,
+			})
 
-			const list = await context.get(`${APP_API}/portals/${own.slug}/theme`, { headers })
-			expect(list.status(), `${own.member} reads the theme of their own portal`).toBe(200)
-			const { current, sets } = await list.json() as { current: string, sets: Array<{ id: string }> }
-			expect(sets.length, 'the instance offers no theme set to choose').toBeGreaterThan(0)
+			const list = await context.get(`${APP_API}/portals/${own.slug}/theme`, {
+				headers,
+			})
+			expect(
+				list.status(),
+				`${own.member} reads the theme of their own portal`,
+			).toBe(200)
+			const { current, sets } = (await list.json()) as {
+				current: string
+				sets: Array<{ id: string }>
+			}
+			expect(
+				sets.length,
+				'the instance offers no theme set to choose',
+			).toBeGreaterThan(0)
 			const choice = sets.find((set) => set.id !== current)?.id ?? sets[0].id
 
-			const save = await context.put(`${APP_API}/portals/${own.slug}/theme`, { headers, data: { theme: choice, acceptFindings: true } })
-			expect(save.status(), `${own.member} saves the theme of their own portal`).toBe(200)
+			const save = await context.put(`${APP_API}/portals/${own.slug}/theme`, {
+				headers,
+				data: { theme: choice, acceptFindings: true },
+			})
+			expect(
+				save.status(),
+				`${own.member} saves the theme of their own portal`,
+			).toBe(200)
 			expect((await save.json()).current).toBe(choice)
 
-			const closed = await context.get(`${APP_API}/portals/${other.slug}/theme`, { headers })
-			expect(closed.status(), `${own.member} must not see the other organisation's portal`).toBe(404)
-			const refused = await context.put(`${APP_API}/portals/${other.slug}/theme`, { headers, data: { theme: choice, acceptFindings: true } })
-			expect(refused.status(), `${own.member} must not change the other organisation's theme`).toBe(404)
+			const closed = await context.get(
+				`${APP_API}/portals/${other.slug}/theme`,
+				{ headers },
+			)
+			expect(
+				closed.status(),
+				`${own.member} must not see the other organisation's portal`,
+			).toBe(404)
+			const refused = await context.put(
+				`${APP_API}/portals/${other.slug}/theme`,
+				{ headers, data: { theme: choice, acceptFindings: true } },
+			)
+			expect(
+				refused.status(),
+				`${own.member} must not change the other organisation's theme`,
+			).toBe(404)
 			await context.dispose()
 		}
 	})

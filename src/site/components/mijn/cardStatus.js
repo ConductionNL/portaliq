@@ -139,5 +139,8 @@ export function cardStatus(card, status, lookup, now = new Date()) {
 		return null
 	}
 	const check = { cardId, status, today }
-	return chipOf(status, rowsOf(lookup).some((row) => covers(row, check)))
+	return chipOf(
+		status,
+		rowsOf(lookup).some((row) => covers(row, check)),
+	)
 }

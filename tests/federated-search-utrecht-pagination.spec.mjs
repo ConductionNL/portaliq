@@ -79,6 +79,6 @@ test("the block's own fallbacks are token-first, never a bare colour", () => {
 		style.indexOf('.pq-search__page-list'),
 		style.indexOf('.pq-search__page-gap'),
 	)
-	assert.match(rules, /var\(--utrecht-pagination-page-link-color,/)
+	assert.match(rules, /var\(\s*--utrecht-pagination-page-link-color,/)
 	assert.doesNotMatch(rules, /#[0-9a-f]{3,8}\b|\brgba?\(/i)
 })

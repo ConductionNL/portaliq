@@ -116,7 +116,10 @@ export function heroPopularLinks(links) {
  * @spec openspec/specs/portaliq-cms/spec.md#requirement-the-site-head-and-the-hero-use-the-portals-images-req-pia-002
  */
 export function heroWithPortalImage(props, heroImage) {
-	const own = typeof props?.backgroundImage === 'string' ? props.backgroundImage.trim() : ''
+	const own =
+		typeof props?.backgroundImage === 'string'
+			? props.backgroundImage.trim()
+			: ''
 	if (own !== '' || typeof heroImage !== 'string' || heroImage === '') {
 		return props
 	}

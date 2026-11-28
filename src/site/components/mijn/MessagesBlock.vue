@@ -37,17 +37,19 @@
 				v-for="(message, index) in messages"
 				:key="message.id || index"
 				class="pq-messages-block__item"
-				:class="{ 'pq-messages-block__item--own': message.fromResident === true }"
+				:class="{
+					'pq-messages-block__item--own': message.fromResident === true,
+				}"
 				data-testid="case-message">
 				<p class="utrecht-paragraph pq-messages-block__meta">
 					<span>{{ writerOf(message, tr) }}</span>
-					<time
-						v-if="message.receivedAt"
-						:datetime="message.receivedAt">
+					<time v-if="message.receivedAt" :datetime="message.receivedAt">
 						{{ dateOf(message.receivedAt) }}
 					</time>
 					<span
-						v-if="message.fromResident !== true && message.read === false"
+						v-if="
+							message.fromResident !== true && message.read === false
+						"
 						class="pq-messages-block__unread"
 						data-testid="case-message-unread">
 						{{ tr('Unread') }}
@@ -58,7 +60,9 @@
 					class="utrecht-paragraph pq-messages-block__subject">
 					<strong>{{ message.subject }}</strong>
 				</p>
-				<p v-if="message.body" class="utrecht-paragraph pq-messages-block__body">
+				<p
+					v-if="message.body"
+					class="utrecht-paragraph pq-messages-block__body">
 					{{ message.body }}
 				</p>
 			</li>
@@ -207,7 +211,11 @@ export default {
 		 * @spec openspec/changes/capability-rows-said-and-planned/tasks.md#t07
 		 */
 		load() {
-			return loadRecordAnswer(this, { api: this.api, fetch: 'fetchCaseMessages', list: 'messages' })
+			return loadRecordAnswer(this, {
+				api: this.api,
+				fetch: 'fetchCaseMessages',
+				list: 'messages',
+			})
 		},
 	},
 }

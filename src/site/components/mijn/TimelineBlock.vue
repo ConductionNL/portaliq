@@ -151,7 +151,11 @@ export default {
 		 * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-a-cases-documents-and-history-must-render-as-file-items-and-a-contact-timeline-req-smo-005
 		 */
 		load() {
-			return loadRecordAnswer(this, { api: this.api, fetch: 'fetchTimeline', list: 'entries' })
+			return loadRecordAnswer(this, {
+				api: this.api,
+				fetch: 'fetchTimeline',
+				list: 'entries',
+			})
 		},
 	},
 }

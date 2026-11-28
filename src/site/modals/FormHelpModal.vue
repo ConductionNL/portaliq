@@ -21,7 +21,11 @@
 				<p v-if="title" class="pq-form-help-modal__overline">
 					{{ title }}
 				</p>
-				<h2 :id="headingId" ref="heading" class="utrecht-heading-3" tabindex="-1">
+				<h2
+					:id="headingId"
+					ref="heading"
+					class="utrecht-heading-3"
+					tabindex="-1">
 					{{ say('title') }}
 				</h2>
 			</div>
@@ -34,7 +38,9 @@
 				<span aria-hidden="true">×</span>
 			</button>
 		</div>
-		<div class="pq-form-help-modal__intro" :class="{ 'pq-form-help-modal__intro--image': help.image }">
+		<div
+			class="pq-form-help-modal__intro"
+			:class="{ 'pq-form-help-modal__intro--image': help.image }">
 			<img
 				v-if="help.image"
 				class="pq-form-help-modal__image"
@@ -76,7 +82,9 @@
 				v-if="mailto"
 				class="utrecht-button utrecht-button--primary-action pq-form-help-modal__mail"
 				:href="mailto"
-				data-testid="form-help-email">{{ say('email') }}</a>
+				data-testid="form-help-email"
+				>{{ say('email') }}</a
+			>
 		</div>
 	</dialog>
 </template>
@@ -234,7 +242,14 @@ export default {
 
 .pq-form-help-modal__details {
 	margin-block-end: 0;
-	border-block-start: 1px solid var(--nldesign-color-border-light, var(--utrecht-color-grey-80, color-mix(in srgb, currentcolor 18%, transparent)));
+	border-block-start: 1px solid
+		var(
+			--nldesign-color-border-light,
+			var(
+				--utrecht-color-grey-80,
+				color-mix(in srgb, currentcolor 18%, transparent)
+			)
+		);
 }
 
 .pq-form-help-modal__details > div {
@@ -242,7 +257,14 @@ export default {
 	grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
 	gap: 1rem;
 	padding-block: 0.75rem;
-	border-block-end: 1px solid var(--nldesign-color-border-light, var(--utrecht-color-grey-80, color-mix(in srgb, currentcolor 18%, transparent)));
+	border-block-end: 1px solid
+		var(
+			--nldesign-color-border-light,
+			var(
+				--utrecht-color-grey-80,
+				color-mix(in srgb, currentcolor 18%, transparent)
+			)
+		);
 	font-size: 0.875em;
 }
 

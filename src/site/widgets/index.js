@@ -189,7 +189,9 @@ export const WIDGET_GROUPS = [
  * @return {Array<string>} A problem when its key is not the registered one.
  */
 function keyProblems(meta, key) {
-	return meta.key === key ? [] : [`${key}: meta.key is ${JSON.stringify(meta.key)}`]
+	return meta.key === key
+		? []
+		: [`${key}: meta.key is ${JSON.stringify(meta.key)}`]
 }
 
 /**
@@ -210,7 +212,9 @@ function groupProblems(meta, key) {
  */
 function textProblems(meta, key) {
 	return ['label', 'nlds']
-		.filter((field) => typeof meta[field] !== 'string' || meta[field].trim() === '')
+		.filter(
+			(field) => typeof meta[field] !== 'string' || meta[field].trim() === '',
+		)
 		.map((field) => `${key}: ${field} is empty`)
 }
 
@@ -247,7 +251,9 @@ function sizeProblems(meta, key) {
 function scopeProblems(meta, key) {
 	return ['public', 'signedIn'].includes(meta.scope)
 		? []
-		: [`${key}: scope ${JSON.stringify(meta.scope)} is neither public nor signedIn`]
+		: [
+				`${key}: scope ${JSON.stringify(meta.scope)} is neither public nor signedIn`,
+			]
 }
 
 /** The checks of a meta, in the order their problems are reported. */

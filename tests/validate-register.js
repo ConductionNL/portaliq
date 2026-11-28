@@ -250,9 +250,7 @@ function lintSchemaSlug(at, name, s, slugSeen, errors) {
 		return
 	}
 	if (slugSeen.has(s.slug))
-		errors.push(
-			`${at}: slug "${s.slug}" duplicates ${slugSeen.get(s.slug)}`,
-		)
+		errors.push(`${at}: slug "${s.slug}" duplicates ${slugSeen.get(s.slug)}`)
 	slugSeen.set(s.slug, name)
 }
 

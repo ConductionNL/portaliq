@@ -185,9 +185,7 @@ function isOrdered(value) {
  */
 function isMatched(value) {
 	return (
-		value !== null
-		&& typeof value === 'object'
-		&& Object.keys(value).length > 0
+		value !== null && typeof value === 'object' && Object.keys(value).length > 0
 	)
 }
 
@@ -435,7 +433,11 @@ function startRefusal(result) {
  */
 export async function startAttempt(actions, start) {
 	const body = startBody(start)
-	const result = await actions.api.forwardAction(actions.app, actions.block.start, body)
+	const result = await actions.api.forwardAction(
+		actions.app,
+		actions.block.start,
+		body,
+	)
 	const attempt = result.ok ? normaliseAttempt(result.body) : null
 	if (!attempt) {
 		return startRefusal(result)
@@ -452,9 +454,13 @@ export async function startAttempt(actions, start) {
  */
 export async function submitAttempt(actions, handIn) {
 	const allSaved = await handIn.queue.flush()
-	const result = await actions.api.forwardAction(actions.app, actions.block.submit, {
-		attemptId: handIn.attemptId,
-	})
+	const result = await actions.api.forwardAction(
+		actions.app,
+		actions.block.submit,
+		{
+			attemptId: handIn.attemptId,
+		},
+	)
 	// Already handed in (by the deadline, or another tab) is handed in.
 	return { ok: result.ok || result.status === 409, allSaved }
 }

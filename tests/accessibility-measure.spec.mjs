@@ -219,7 +219,7 @@ test('the calls name the portal and report a refusal in its own words', async ()
 
 test('axe-core is a lazy admin chunk and never enters the site', () => {
 	const widget = read('src/widgets/PortalAccessibility.vue')
-	assert.match(widget, /import\([^)]*'axe-core\/axe\.min\.js\?raw'\)/, 'the widget loads axe-core lazily, as the published file text')
+	assert.match(widget, /import\([^)]*'axe-core\/axe\.min\.js\?raw'\s*\)/, 'the widget loads axe-core lazily, as the published file text')
 	assert.doesNotMatch(
 		widget,
 		/^import [^\n]*axe-core/m,

@@ -24,110 +24,122 @@
 <template>
 	<div v-if="!summarised" class="portaliq-proposal-queue">
 		<template v-if="view === 'review'">
-		<p
-			v-if="state === 'loading'"
-			class="portaliq-proposal-queue__state"
-			role="status">
-			{{ t('portaliq', 'Loading proposals…') }}
-		</p>
-		<p v-else-if="state === 'forbidden'" class="portaliq-proposal-queue__state">
-			{{ t('portaliq', 'You cannot review proposals on this record.') }}
-		</p>
-		<p
-			v-else-if="state === 'error'"
-			class="portaliq-proposal-queue__state portaliq-proposal-queue__state--error"
-			role="alert">
-			{{ t('portaliq', 'The proposals could not be loaded.') }}
-		</p>
-		<p v-else-if="proposals.length === 0 && !carded" class="portaliq-proposal-queue__state">
-			{{ t('portaliq', 'No proposals are waiting on this record.') }}
-		</p>
-		<ul v-else-if="proposals.length > 0" class="portaliq-proposal-queue__list">
-			<li
-				v-for="proposal in proposals"
-				:key="proposal.uuid || proposal.id"
-				class="portaliq-proposal-queue__item">
-				<ProposalSummary
-					:label="channelLabel(proposal)"
-					:proposedAt="proposal.proposedAt || ''"
-					:note="proposal.note || ''"
-					:changes="proposal.changes || []"
-					showCurrent />
+			<p
+				v-if="state === 'loading'"
+				class="portaliq-proposal-queue__state"
+				role="status">
+				{{ t('portaliq', 'Loading proposals…') }}
+			</p>
+			<p
+				v-else-if="state === 'forbidden'"
+				class="portaliq-proposal-queue__state">
+				{{ t('portaliq', 'You cannot review proposals on this record.') }}
+			</p>
+			<p
+				v-else-if="state === 'error'"
+				class="portaliq-proposal-queue__state portaliq-proposal-queue__state--error"
+				role="alert">
+				{{ t('portaliq', 'The proposals could not be loaded.') }}
+			</p>
+			<p
+				v-else-if="proposals.length === 0 && !carded"
+				class="portaliq-proposal-queue__state">
+				{{ t('portaliq', 'No proposals are waiting on this record.') }}
+			</p>
+			<ul
+				v-else-if="proposals.length > 0"
+				class="portaliq-proposal-queue__list">
+				<li
+					v-for="proposal in proposals"
+					:key="proposal.uuid || proposal.id"
+					class="portaliq-proposal-queue__item">
+					<ProposalSummary
+						:label="channelLabel(proposal)"
+						:proposedAt="proposal.proposedAt || ''"
+						:note="proposal.note || ''"
+						:changes="proposal.changes || []"
+						showCurrent />
 
-				<div
-					v-if="driftFor(proposal).length > 0"
-					class="portaliq-proposal-queue__drift"
-					role="alert">
-					<p>
-						{{
-							t(
-								'portaliq',
-								'This record changed after the proposal was made.',
-							)
-						}}
-					</p>
-					<ul>
-						<li
-							v-for="moved in driftFor(proposal)"
-							:key="moved.property">
+					<div
+						v-if="driftFor(proposal).length > 0"
+						class="portaliq-proposal-queue__drift"
+						role="alert">
+						<p>
 							{{
 								t(
 									'portaliq',
-									'{field} was {snapshot} and is now {current}.',
-									{
-										field: moved.property,
-										snapshot: formatValue(moved.snapshot),
-										current: formatValue(moved.current),
-									},
+									'This record changed after the proposal was made.',
 								)
 							}}
-						</li>
-					</ul>
-					<button
-						type="button"
-						class="primary"
-						:disabled="busy"
-						@click="acceptAnyway(proposal)">
-						{{ t('portaliq', 'Accept anyway') }}
-					</button>
-				</div>
+						</p>
+						<ul>
+							<li
+								v-for="moved in driftFor(proposal)"
+								:key="moved.property">
+								{{
+									t(
+										'portaliq',
+										'{field} was {snapshot} and is now {current}.',
+										{
+											field: moved.property,
+											snapshot: formatValue(moved.snapshot),
+											current: formatValue(moved.current),
+										},
+									)
+								}}
+							</li>
+						</ul>
+						<button
+							type="button"
+							class="primary"
+							:disabled="busy"
+							@click="acceptAnyway(proposal)">
+							{{ t('portaliq', 'Accept anyway') }}
+						</button>
+					</div>
 
-				<div
-					v-if="rejecting === idOf(proposal)"
-					class="portaliq-proposal-queue__reject">
-					<label :for="'portaliq-reject-' + idOf(proposal)">{{
-						t('portaliq', 'Reason for rejecting')
-					}}</label>
-					<textarea
-						:id="'portaliq-reject-' + idOf(proposal)"
-						v-model="reason"
-						rows="2" />
-					<button type="button" :disabled="busy" @click="reject(proposal)">
-						{{ t('portaliq', 'Reject with this reason') }}
-					</button>
-					<button type="button" :disabled="busy" @click="rejecting = ''">
-						{{ t('portaliq', 'Cancel') }}
-					</button>
-				</div>
-				<div
-					v-else-if="driftFor(proposal).length === 0"
-					class="portaliq-proposal-queue__actions">
-					<button
-						type="button"
-						class="primary"
-						:disabled="busy"
-						@click="accept(proposal)">
-						{{ t('portaliq', 'Accept') }}
-					</button>
-					<button
-						type="button"
-						:disabled="busy"
-						@click="startRejecting(proposal)">
-						{{ t('portaliq', 'Reject') }}
-					</button>
-				</div>
-			</li>
-		</ul>
+					<div
+						v-if="rejecting === idOf(proposal)"
+						class="portaliq-proposal-queue__reject">
+						<label :for="'portaliq-reject-' + idOf(proposal)">{{
+							t('portaliq', 'Reason for rejecting')
+						}}</label>
+						<textarea
+							:id="'portaliq-reject-' + idOf(proposal)"
+							v-model="reason"
+							rows="2" />
+						<button
+							type="button"
+							:disabled="busy"
+							@click="reject(proposal)">
+							{{ t('portaliq', 'Reject with this reason') }}
+						</button>
+						<button
+							type="button"
+							:disabled="busy"
+							@click="rejecting = ''">
+							{{ t('portaliq', 'Cancel') }}
+						</button>
+					</div>
+					<div
+						v-else-if="driftFor(proposal).length === 0"
+						class="portaliq-proposal-queue__actions">
+						<button
+							type="button"
+							class="primary"
+							:disabled="busy"
+							@click="accept(proposal)">
+							{{ t('portaliq', 'Accept') }}
+						</button>
+						<button
+							type="button"
+							:disabled="busy"
+							@click="startRejecting(proposal)">
+							{{ t('portaliq', 'Reject') }}
+						</button>
+					</div>
+				</li>
+			</ul>
 		</template>
 		<p
 			v-else-if="view === 'loading'"
@@ -154,18 +166,19 @@
 						v-for="field in fields"
 						:key="field.property"
 						class="portaliq-proposal-queue__field">
-						<label :for="inputId(field.property)">{{ field.property }}</label>
+						<label :for="inputId(field.property)">{{
+							field.property
+						}}</label>
 						<input
 							:id="inputId(field.property)"
 							v-model="values[field.property]"
-							type="text">
+							type="text" />
 					</div>
 					<div class="portaliq-proposal-queue__field">
-						<label :for="inputId('note')">{{ t('portaliq', 'Note for the reviewer') }}</label>
-						<textarea
-							:id="inputId('note')"
-							v-model="note"
-							rows="2" />
+						<label :for="inputId('note')">{{
+							t('portaliq', 'Note for the reviewer')
+						}}</label>
+						<textarea :id="inputId('note')" v-model="note" rows="2" />
 					</div>
 					<button type="submit" class="primary" :disabled="busy">
 						{{ t('portaliq', 'Send proposal') }}
@@ -197,7 +210,10 @@
 					<div
 						v-if="proposal.state === 'queued'"
 						class="portaliq-proposal-queue__actions">
-						<button type="button" :disabled="busy" @click="withdraw(proposal)">
+						<button
+							type="button"
+							:disabled="busy"
+							@click="withdraw(proposal)">
 							{{ t('portaliq', 'Withdraw') }}
 						</button>
 					</div>
@@ -219,7 +235,12 @@ import { translate as t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
 import ProposalSummary from './ProposalSummary.vue'
 import { leafReportMixin } from './leafReport.js'
-import { createProposalQueue, formatDate, formatValue, inputValue } from './proposalQueue.js'
+import {
+	createProposalQueue,
+	formatDate,
+	formatValue,
+	inputValue,
+} from './proposalQueue.js'
 
 export default {
 	name: 'ProposalQueueWidget',
@@ -262,7 +283,10 @@ export default {
 			if (this.view === 'propose') {
 				return this.mineState === 'loading'
 			}
-			return this.view === 'loading' || (this.view === 'review' && this.state === 'loading')
+			return (
+				this.view === 'loading'
+				|| (this.view === 'review' && this.state === 'loading')
+			)
 		},
 
 		/** @return {string} Why the queue could not be read, or ''. */
@@ -276,7 +300,9 @@ export default {
 			if (this.view === 'propose') {
 				return this.mineState === 'error' ? 'error' : ''
 			}
-			return this.state === 'forbidden' || this.state === 'error' ? this.state : ''
+			return this.state === 'forbidden' || this.state === 'error'
+				? this.state
+				: ''
 		},
 
 		/**
@@ -289,22 +315,36 @@ export default {
 			if (this.view === 'propose') {
 				return {
 					count: this.mine.length,
-					emptyLabel: t('portaliq', 'You have made no proposals on this record.'),
+					emptyLabel: t(
+						'portaliq',
+						'You have made no proposals on this record.',
+					),
+
 					noun: t('portaliq', 'change proposals'),
 					rows: this.mine.map((proposal) => ({
-						label: this.stateLabel(proposal.state)
-							+ (proposal.proposedAt ? ` · ${this.dateOf(proposal.proposedAt)}` : ''),
+						label:
+							this.stateLabel(proposal.state)
+							+ (proposal.proposedAt
+								? ` · ${this.dateOf(proposal.proposedAt)}`
+								: ''),
 						icon: 'FileDocumentEditOutline',
 					})),
 				}
 			}
 			return {
 				count: this.proposals.length,
-				emptyLabel: t('portaliq', 'No proposals are waiting on this record.'),
+				emptyLabel: t(
+					'portaliq',
+					'No proposals are waiting on this record.',
+				),
+
 				noun: t('portaliq', 'change proposals'),
 				rows: this.proposals.map((proposal) => ({
-					label: this.channelLabel(proposal)
-						+ (proposal.proposedAt ? ` · ${this.dateOf(proposal.proposedAt)}` : ''),
+					label:
+						this.channelLabel(proposal)
+						+ (proposal.proposedAt
+							? ` · ${this.dateOf(proposal.proposedAt)}`
+							: ''),
 					icon: 'FileDocumentEditOutline',
 				})),
 			}
@@ -386,7 +426,11 @@ export default {
 		 * @spec openspec/changes/change-proposals-reach-the-case-page/specs/change-proposal-queue/spec.md#requirement-a-colleague-who-may-read-a-record-proposes-from-the-queue-widget-req-cpc-001
 		 */
 		host() {
-			return { register: this.register, schema: this.schema, objectId: this.objectId }
+			return {
+				register: this.register,
+				schema: this.schema,
+				objectId: this.objectId,
+			}
 		},
 
 		/**
@@ -447,11 +491,19 @@ export default {
 		 */
 		async propose() {
 			this.busy = true
-			const result = await this.queue.propose(this.host(), this.fields, this.values, this.note)
+			const result = await this.queue.propose(
+				this.host(),
+				this.fields,
+				this.values,
+				this.note,
+			)
 			this.busy = false
 			this.noticeIsError = result.outcome !== 'proposed'
 			if (result.outcome === 'nothingChanged') {
-				this.notice = t('portaliq', 'Change a value before sending the proposal.')
+				this.notice = t(
+					'portaliq',
+					'Change a value before sending the proposal.',
+				)
 				return
 			}
 			if (result.outcome === 'refused') {
@@ -475,9 +527,10 @@ export default {
 			const result = await this.queue.withdraw(proposal)
 			this.busy = false
 			this.noticeIsError = result.outcome !== 'withdrawn'
-			this.notice = result.outcome === 'withdrawn'
-				? t('portaliq', 'The proposal is withdrawn.')
-				: t('portaliq', 'The proposal was refused.')
+			this.notice =
+				result.outcome === 'withdrawn'
+					? t('portaliq', 'The proposal is withdrawn.')
+					: t('portaliq', 'The proposal was refused.')
 			if (result.outcome === 'withdrawn') {
 				await this.loadMine()
 			}

@@ -171,7 +171,6 @@ export function normaliseFormat(format, value) {
 	return check ? check(String(value ?? '').trim()) : null
 }
 
-
 /** The sentence per format, in Dutch. */
 export const FORMAT_MESSAGES = Object.freeze({
 	bsn: 'Dit burgerservicenummer klopt niet. Controleer de cijfers.',

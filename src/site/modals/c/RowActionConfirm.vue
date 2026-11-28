@@ -342,7 +342,12 @@ export default {
 			}
 			// A required declared field left empty is said under it, and
 			// nothing is sent (REQ-RAI-001).
-			const missing = fieldErrors(this.fieldAction, this.fieldValues, {}, this.t)
+			const missing = fieldErrors(
+				this.fieldAction,
+				this.fieldValues,
+				{},
+				this.t,
+			)
 			if (Object.keys(missing).length > 0) {
 				this.errors = missing
 				return
@@ -420,10 +425,15 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-24-case-actions-row-inputs-and-conditions/specs/portal-row-action-inputs/spec.md#requirement-a-row-action-collects-the-fields-it-declares-req-rai-001
 		 */
 		fieldAnswers() {
-			const body = formBody(this.fieldAction, this.fieldValues, this.fieldOptions)
+			const body = formBody(
+				this.fieldAction,
+				this.fieldValues,
+				this.fieldOptions,
+			)
 			return Object.fromEntries(
 				Object.entries(body).filter(
-					([, value]) => !(typeof value === 'string' && value.trim() === ''),
+					([, value]) =>
+						!(typeof value === 'string' && value.trim() === ''),
 				),
 			)
 		},

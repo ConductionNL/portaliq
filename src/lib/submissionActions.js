@@ -13,13 +13,15 @@
  */
 
 /** One submission in OpenRegister. */
-export const SUBMISSION_PATH = '/apps/openregister/api/objects/portaliq/portalSubmission/'
+export const SUBMISSION_PATH =
+	'/apps/openregister/api/objects/portaliq/portalSubmission/'
 
 /** The portals, to find the submission's portals by organisation. */
 export const PORTALS_PATH = '/apps/openregister/api/objects/portaliq/portal'
 
 /** The request forms. */
-export const FORM_BINDINGS_PATH = '/apps/openregister/api/objects/portaliq/portalFormBinding'
+export const FORM_BINDINGS_PATH =
+	'/apps/openregister/api/objects/portaliq/portalFormBinding'
 
 /** Talk's room type for an invite-only group room, as nc-vue's CnTalkRoomCreate sends. */
 const GROUP_ROOM = 2
@@ -32,7 +34,9 @@ const GROUP_ROOM = 2
  */
 function rowsOf(data) {
 	const rows = Array.isArray(data) ? data : (data?.results ?? data?.items)
-	return Array.isArray(rows) ? rows.filter((row) => row && typeof row === 'object') : []
+	return Array.isArray(rows)
+		? rows.filter((row) => row && typeof row === 'object')
+		: []
 }
 
 /**
@@ -54,7 +58,9 @@ function idOf(row) {
  * @spec openspec/changes/submission-row-actions/specs/supplier-portal/spec.md#requirement-an-employee-can-start-a-talk-conversation-about-a-submission
  */
 export function conversationName(submission) {
-	const action = String(submission?.actionTitle || submission?.actionId || '').trim()
+	const action = String(
+		submission?.actionTitle || submission?.actionId || '',
+	).trim()
 	const reference = String(submission?.receiptMessageRef || '').trim()
 	return [action, reference].filter((part) => part !== '').join(' ')
 }
@@ -85,9 +91,16 @@ export function roomAddress(room) {
  * @spec openspec/changes/submission-row-actions/specs/supplier-portal/spec.md#requirement-an-employee-can-link-a-submission-to-the-request-form-it-came-through
  */
 export function formOptions(portals, bindings) {
-	const slugs = new Set(portals.map((portal) => String(portal?.slug ?? '')).filter((slug) => slug !== ''))
+	const slugs = new Set(
+		portals
+			.map((portal) => String(portal?.slug ?? ''))
+			.filter((slug) => slug !== ''),
+	)
 	return bindings
-		.filter((binding) => slugs.has(String(binding?.portal ?? '')) && idOf(binding) !== '')
+		.filter(
+			(binding) =>
+				slugs.has(String(binding?.portal ?? '')) && idOf(binding) !== '',
+		)
 		.map((binding) => ({
 			id: idOf(binding),
 			label: String(binding.formName || binding.route || idOf(binding)),
@@ -112,7 +125,18 @@ export function formOptions(portals, bindings) {
  * @return {{startSubmissionConversation: Function, linkSubmissionForm: Function}}
  * @spec openspec/changes/submission-row-actions/specs/supplier-portal/spec.md
  */
-export function createSubmissionHandlers({ get, post, patch, generateUrl, open, chooseForm, notify, notifyError, translate, reload }) {
+export function createSubmissionHandlers({
+	get,
+	post,
+	patch,
+	generateUrl,
+	open,
+	chooseForm,
+	notify,
+	notifyError,
+	translate,
+	reload,
+}) {
 	return {
 		/**
 		 * `Gesprek in Talk`: open the submission's linked room, or start one
@@ -128,9 +152,13 @@ export function createSubmissionHandlers({ get, post, patch, generateUrl, open, 
 				notifyError(translate('The conversation could not be started.'))
 				return false
 			}
-			const links = generateUrl(SUBMISSION_PATH + encodeURIComponent(id) + '/talk')
+			const links = generateUrl(
+				SUBMISSION_PATH + encodeURIComponent(id) + '/talk',
+			)
 			try {
-				const linked = rowsOf((await get(links))?.data).map(roomAddress).find((address) => address !== '')
+				const linked = rowsOf((await get(links))?.data)
+					.map(roomAddress)
+					.find((address) => address !== '')
 				if (linked) {
 					open(linked)
 					return true
@@ -140,8 +168,11 @@ export function createSubmissionHandlers({ get, post, patch, generateUrl, open, 
 					description: '',
 					type: GROUP_ROOM,
 				})
-				const created = roomAddress(data?.link ?? data)
-					|| rowsOf((await get(links))?.data).map(roomAddress).find((address) => address !== '')
+				const created =
+					roomAddress(data?.link ?? data)
+					|| rowsOf((await get(links))?.data)
+						.map(roomAddress)
+						.find((address) => address !== '')
 				if (!created) {
 					notifyError(translate('The conversation could not be started.'))
 					return false
@@ -168,8 +199,29 @@ export function createSubmissionHandlers({ get, post, patch, generateUrl, open, 
 			let options = []
 			try {
 				if (id !== '' && organisation !== '') {
-					const portals = rowsOf((await get(generateUrl(PORTALS_PATH) + '?' + new URLSearchParams({ organisation, _limit: '100' }).toString()))?.data)
-					const bindings = rowsOf((await get(generateUrl(FORM_BINDINGS_PATH) + '?' + new URLSearchParams({ _limit: '500' }).toString()))?.data)
+					const portals = rowsOf(
+						(
+							await get(
+								generateUrl(PORTALS_PATH)
+									+ '?'
+									+ new URLSearchParams({
+										organisation,
+										_limit: '100',
+									}).toString(),
+							)
+						)?.data,
+					)
+					const bindings = rowsOf(
+						(
+							await get(
+								generateUrl(FORM_BINDINGS_PATH)
+									+ '?'
+									+ new URLSearchParams({
+										_limit: '500',
+									}).toString(),
+							)
+						)?.data,
+					)
 					options = formOptions(portals, bindings)
 				}
 			} catch {
@@ -185,7 +237,9 @@ export function createSubmissionHandlers({ get, post, patch, generateUrl, open, 
 				return false
 			}
 			try {
-				await patch(generateUrl(SUBMISSION_PATH + encodeURIComponent(id)), { formBinding: chosen })
+				await patch(generateUrl(SUBMISSION_PATH + encodeURIComponent(id)), {
+					formBinding: chosen,
+				})
 			} catch {
 				notifyError(translate('The form could not be linked.'))
 				return false

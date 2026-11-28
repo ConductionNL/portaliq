@@ -46,9 +46,21 @@ const COLUMNS = [
 ]
 
 const ENTRIES = [
-	{ id: 'sanne-mulder', title: 'Sanne Mulder', subtitle: 'Raadslid, GroenLinks Zuiddrecht' },
-	{ id: 'joost-van-dalen', title: 'Joost van Dalen', subtitle: 'Raadslid, Lokaal Zuiddrecht' },
-	{ id: 'pieter-bos', title: 'Pieter Bos', subtitle: 'Fractievoorzitter, VVD Zuiddrecht' },
+	{
+		id: 'sanne-mulder',
+		title: 'Sanne Mulder',
+		subtitle: 'Raadslid, GroenLinks Zuiddrecht',
+	},
+	{
+		id: 'joost-van-dalen',
+		title: 'Joost van Dalen',
+		subtitle: 'Raadslid, Lokaal Zuiddrecht',
+	},
+	{
+		id: 'pieter-bos',
+		title: 'Pieter Bos',
+		subtitle: 'Fractievoorzitter, VVD Zuiddrecht',
+	},
 ]
 
 const SANNE = {
@@ -62,7 +74,12 @@ const SANNE = {
 	],
 	columns: COLUMNS,
 	rows: [
-		{ date: '1 okt 2026', subject: 'Groen dak op het stadhuis', choice: 'Voor', result: 'Aangenomen' },
+		{
+			date: '1 okt 2026',
+			subject: 'Groen dak op het stadhuis',
+			choice: 'Voor',
+			result: 'Aangenomen',
+		},
 	],
 	note: 'Alleen openbare stemmingen.',
 }
@@ -111,11 +128,16 @@ const RECORDS: Record<string, unknown> = {
  * @return The page.
  */
 async function visitor(browser: Browser): Promise<Page> {
-	const context = await browser.newContext({ baseURL: BASE_URL, storageState: EMPTY_STATE })
+	const context = await browser.newContext({
+		baseURL: BASE_URL,
+		storageState: EMPTY_STATE,
+	})
 	const page = await context.newPage()
 	await page.route(LIST, (route) => route.fulfill({ json: { entries: ENTRIES } }))
 	await page.route(`${LIST}/*`, (route) => {
-		const id = decodeURIComponent(new URL(route.request().url()).pathname.split('/').pop() || '')
+		const id = decodeURIComponent(
+			new URL(route.request().url()).pathname.split('/').pop() || '',
+		)
 		const record = RECORDS[id]
 		return record
 			? route.fulfill({ json: record })
@@ -140,7 +162,9 @@ function councilPage(record = ''): string {
 
 test.describe('site-member-voting-record', () => {
 	// e2e: site-council-records::the-communications-officer-builds-the-council-page
-	test('The communications officer builds the council page', async ({ browser }) => {
+	test('The communications officer builds the council page', async ({
+		browser,
+	}) => {
 		const page = await visitor(browser)
 		await page.goto(councilPage())
 		const list = page.getByTestId('public-records-list')
@@ -160,7 +184,10 @@ test.describe('site-member-voting-record', () => {
 	test('A resident checks how her councillor voted', async ({ browser }) => {
 		const page = await visitor(browser)
 		await page.goto(councilPage())
-		await page.getByTestId('public-records-list').getByRole('link', { name: 'Sanne Mulder' }).click()
+		await page
+			.getByTestId('public-records-list')
+			.getByRole('link', { name: 'Sanne Mulder' })
+			.click()
 		await expect(page).toHaveURL(/record=sanne-mulder/)
 
 		const record = page.getByTestId('public-record')
@@ -169,23 +196,33 @@ test.describe('site-member-voting-record', () => {
 		for (const card of ['Deelname', 'Voor', 'Tegen', 'Onthouden']) {
 			await expect(side).toContainText(card)
 		}
-		const row = record.getByRole('row').filter({ hasText: 'Groen dak op het stadhuis' })
+		const row = record
+			.getByRole('row')
+			.filter({ hasText: 'Groen dak op het stadhuis' })
 		await expect(row).toHaveCount(1)
 		await expect(row).toContainText('Voor')
 		await expect(row).toContainText('Aangenomen')
 		for (const header of ['Datum', 'Onderwerp', 'Stem', 'Uitslag']) {
-			await expect(record.getByRole('columnheader', { name: header })).toBeVisible()
+			await expect(
+				record.getByRole('columnheader', { name: header }),
+			).toBeVisible()
 		}
-		await expect(page.getByTestId('public-record-note')).toHaveText('Alleen openbare stemmingen.')
+		await expect(page.getByTestId('public-record-note')).toHaveText(
+			'Alleen openbare stemmingen.',
+		)
 		await page.context().close()
 	})
 
 	// e2e: site-council-records::a-resident-narrows-a-voting-record-to-one-meeting
-	test('A resident narrows a voting record to one meeting', async ({ browser }) => {
+	test('A resident narrows a voting record to one meeting', async ({
+		browser,
+	}) => {
 		const page = await visitor(browser)
 		await page.goto(councilPage('joost-van-dalen'))
 		const record = page.getByTestId('public-record')
-		await expect(record.getByRole('heading', { name: 'Stemgedrag van Joost van Dalen' })).toBeVisible()
+		await expect(
+			record.getByRole('heading', { name: 'Stemgedrag van Joost van Dalen' }),
+		).toBeVisible()
 
 		const rows = record.getByRole('row').filter({ hasText: 'Voorstel' })
 		await expect(rows).toHaveCount(5)
@@ -198,20 +235,28 @@ test.describe('site-member-voting-record', () => {
 		await expect(side).toContainText('JD')
 		await expect(side).toContainText('Lokaal Zuiddrecht')
 		await expect(side).toContainText('36')
-		await expect(page.getByTestId('public-record-back')).toHaveText('Alle raadsleden')
+		await expect(page.getByTestId('public-record-back')).toHaveText(
+			'Alle raadsleden',
+		)
 
 		// A later page first, so the filter is seen to start again at page one.
 		await page.getByTestId('public-record-page-next').click()
 		await expect(rows.first()).toContainText('Voorstel 6')
 
-		await page.getByTestId('public-record-filter-date').selectOption('1 okt 2026')
+		await page
+			.getByTestId('public-record-filter-date')
+			.selectOption('1 okt 2026')
 		await page.getByTestId('public-record-filter-apply').click()
-		await expect(page.getByTestId('public-record-count')).toContainText('12 stemmingen')
+		await expect(page.getByTestId('public-record-count')).toContainText(
+			'12 stemmingen',
+		)
 		await expect(rows).toHaveCount(5)
 		await expect(rows.first()).toContainText('Voorstel 1')
 		await expect(pager).toContainText('1 tot 5 van 12')
 		for (const other of MEETINGS.slice(1)) {
-			await expect(record.getByRole('row').filter({ hasText: other })).toHaveCount(0)
+			await expect(
+				record.getByRole('row').filter({ hasText: other }),
+			).toHaveCount(0)
 		}
 		await page.context().close()
 	})

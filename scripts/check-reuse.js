@@ -458,9 +458,7 @@ function reportNewFiles(key, added) {
 	console.error(`${added.length} new file(s) with no ${what}:`)
 	for (const file of added) console.error(`  ${file}`)
 	console.error('')
-	console.error(
-		'The likely cause is an extension REUSE.toml does not list —',
-	)
+	console.error('The likely cause is an extension REUSE.toml does not list —')
 	console.error('it lists extensions rather than using a blanket, so an')
 	console.error('unlisted one falls through silently.')
 	console.error('')

@@ -58,7 +58,6 @@ async function seed(
 	return id
 }
 
-
 /**
  * A case type, a contribution showing the cases with the case screen, and one
  * case of that type for a signed-in resident.
@@ -165,7 +164,10 @@ test.describe('case-actions-withdraw-screen', () => {
 	test.afterEach(async ({ request }) => {
 		for (const ref of created.splice(0).reverse()) {
 			await request.delete(`${OR_OBJECTS_BASE}/portaliq/${ref}`, {
-				headers: { Authorization: `Basic ${ADMIN}`, 'OCS-APIRequest': 'true' },
+				headers: {
+					Authorization: `Basic ${ADMIN}`,
+					'OCS-APIRequest': 'true',
+				},
 			})
 		}
 	})

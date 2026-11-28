@@ -34,8 +34,10 @@ const WORDS = {
 		replacedLink: 'Go to the new form',
 		fullTitle: 'No more applications can be made right now',
 		fullTotal: 'All {count} places have been taken.',
-		fullMonth: 'The maximum of {count} applications for this month has been reached.',
-		fullYear: 'The maximum of {count} applications for this year has been reached.',
+		fullMonth:
+			'The maximum of {count} applications for this month has been reached.',
+		fullYear:
+			'The maximum of {count} applications for this year has been reached.',
 		reopens: 'From {date} you can apply again.',
 		notYetOpenTitle: 'This form is not available yet',
 		opensOn: 'This form opens on {date}.',
@@ -52,7 +54,10 @@ const WORDS = {
  * @return {string}
  */
 function fill(text, vars) {
-	return Object.keys(vars).reduce((out, key) => out.split(`{${key}}`).join(String(vars[key])), text)
+	return Object.keys(vars).reduce(
+		(out, key) => out.split(`{${key}}`).join(String(vars[key])),
+		text,
+	)
 }
 
 /**
@@ -79,7 +84,9 @@ export function longDay(day, locale = 'nl') {
 		return ''
 	}
 	// Noon UTC lands on the same calendar day in Amsterdam all year.
-	const moment = new Date(Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3]), 12))
+	const moment = new Date(
+		Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3]), 12),
+	)
 	return new Intl.DateTimeFormat(intlLocale(locale), {
 		weekday: 'long',
 		day: 'numeric',
@@ -115,7 +122,11 @@ function windowLine(unavailable, words, locale) {
 		return ''
 	}
 	if (from.day === until.day) {
-		return fill(words.window, { day: longDay(from.day, locale), from: from.time, until: until.time })
+		return fill(words.window, {
+			day: longDay(from.day, locale),
+			from: from.time,
+			until: until.time,
+		})
 	}
 	return fill(words.windowSpan, {
 		from: `${longDay(from.day, locale)} ${from.time}`,
@@ -131,7 +142,9 @@ function windowLine(unavailable, words, locale) {
  */
 function inSiteRoute(route) {
 	const value = String(route || '').trim()
-	return value.startsWith('/') && !value.startsWith('//') && !value.includes('\\') ? value : ''
+	return value.startsWith('/') && !value.startsWith('//') && !value.includes('\\')
+		? value
+		: ''
 }
 
 /**
@@ -146,7 +159,9 @@ function fullLine(unavailable, words) {
 	if (count < 1) {
 		return ''
 	}
-	const text = { month: words.fullMonth, year: words.fullYear }[unavailable.per] || words.fullTotal
+	const text =
+		{ month: words.fullMonth, year: words.fullYear }[unavailable.per]
+		|| words.fullTotal
 	return fill(text, { count })
 }
 
@@ -172,7 +187,11 @@ export function unavailableView(unavailable, locale = 'nl') {
 		return {
 			situation,
 			title: words.maintenanceTitle,
-			lines: keep([windowLine(unavailable, words, lang), String(unavailable.text || '').trim(), words.draftKept]),
+			lines: keep([
+				windowLine(unavailable, words, lang),
+				String(unavailable.text || '').trim(),
+				words.draftKept,
+			]),
 			link: null,
 		}
 	}
@@ -192,7 +211,10 @@ export function unavailableView(unavailable, locale = 'nl') {
 		return {
 			situation,
 			title: words.fullTitle,
-			lines: keep([fullLine(unavailable, words), reopens ? fill(words.reopens, { date: reopens }) : '']),
+			lines: keep([
+				fullLine(unavailable, words),
+				reopens ? fill(words.reopens, { date: reopens }) : '',
+			]),
 			link: null,
 		}
 	}
@@ -207,5 +229,10 @@ export function unavailableView(unavailable, locale = 'nl') {
 		}
 	}
 
-	return { situation: 'closed', title: words.closedTitle, lines: [words.contact], link: null }
+	return {
+		situation: 'closed',
+		title: words.closedTitle,
+		lines: [words.contact],
+		link: null,
+	}
 }

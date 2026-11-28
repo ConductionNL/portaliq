@@ -40,7 +40,9 @@
 			role="listbox"
 			:aria-labelledby="labelledby || undefined"
 			class="utrecht-combobox__popover utrecht-combobox__popover--block-end utrecht-listbox utrecht-listbox--html-div"
-			:class="{ 'utrecht-combobox__popover--hidden': !open || shown.length === 0 }">
+			:class="{
+				'utrecht-combobox__popover--hidden': !open || shown.length === 0,
+			}">
 			<ul class="utrecht-listbox__list">
 				<li
 					v-for="(option, index) in shown"
@@ -59,7 +61,9 @@
 				</li>
 			</ul>
 		</div>
-		<span class="pq-combobox__status" role="status" aria-live="polite">{{ status }}</span>
+		<span class="pq-combobox__status" role="status" aria-live="polite">{{
+			status
+		}}</span>
 	</div>
 </template>
 
@@ -131,7 +135,9 @@ export default {
 			if (count === 0) {
 				return 'Geen keuzes gevonden.'
 			}
-			return count === 1 ? '1 keuze beschikbaar.' : `${count} keuzes beschikbaar.`
+			return count === 1
+				? '1 keuze beschikbaar.'
+				: `${count} keuzes beschikbaar.`
 		},
 	},
 
@@ -219,7 +225,11 @@ export default {
 			if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
 				event.preventDefault()
 				this.open = true
-				this.active = moveActive(this.active, this.shown.length, event.key === 'ArrowDown' ? 1 : -1)
+				this.active = moveActive(
+					this.active,
+					this.shown.length,
+					event.key === 'ArrowDown' ? 1 : -1,
+				)
 			} else if (event.key === 'Enter' && this.open && this.active >= 0) {
 				event.preventDefault()
 				this.pick(this.shown[this.active])
@@ -236,7 +246,9 @@ export default {
  * @return {string} It trimmed and in lower case.
  */
 function fold(text) {
-	return String(text ?? '').trim().toLowerCase()
+	return String(text ?? '')
+		.trim()
+		.toLowerCase()
 }
 </script>
 

@@ -146,7 +146,9 @@
 										:t="tr"
 										:locale="lang" />
 									<p
-										v-if="isOwn(message) && readOf(message, thread)"
+										v-if="
+											isOwn(message) && readOf(message, thread)
+										"
 										class="pq-message__read"
 										data-testid="messages-read">
 										{{ readOf(message, thread) }}
@@ -635,7 +637,11 @@ export default {
 		 * @spec openspec/specs/guardian-direct-messaging/spec.md#requirement-the-sender-sees-when-her-message-was-read
 		 */
 		readOf(message, thread) {
-			return readLine(message, { who: this.cardOf(thread).who, locale: this.lang, tr: this.ct })
+			return readLine(message, {
+				who: this.cardOf(thread).who,
+				locale: this.lang,
+				tr: this.ct,
+			})
 		},
 
 		/**

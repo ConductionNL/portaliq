@@ -75,7 +75,11 @@ import { defineAsyncComponent } from 'vue'
 import HeroBlock from './HeroBlock.vue'
 import MarkdownBlock from './MarkdownBlock.vue'
 import { assistantAvailable } from '../lib/assistantAvailable.js'
-import { heroWithPortalImage, languageNavProps, withoutStyling } from '../lib/blockProps.js'
+import {
+	heroWithPortalImage,
+	languageNavProps,
+	withoutStyling,
+} from '../lib/blockProps.js'
 import {
 	asideCellStyle,
 	cellStyle,
@@ -122,6 +126,13 @@ const FederatedSearchBlock = defineAsyncComponent(
  * the visitor who reads any other page paid for both, and the public
  * first-load budget (S18, 400 KiB) is what noticed.
  */
+/**
+ * The blocks whose props are the authored ones plus this portal's slug.
+ *
+ * @spec openspec/changes/site-nlds-widget-palette/specs/portaliq-cms/spec.md
+ */
+const PORTAL_ONLY_WIDGETS = new Set(['nlStartTiles', 'nlProductFinder', 'assistant'])
+
 const FormBlock = defineAsyncComponent(() => import('./FormBlock.vue'))
 
 /**
@@ -801,12 +812,9 @@ export default {
 				}
 			}
 
-			// site-nlds-widget-palette T10: the start tiles of THIS portal.
-			if (widget.widgetKey === 'nlStartTiles') {
-				return { ...props, portal: this.portal }
-			}
-
-			if (widget.widgetKey === 'nlProductFinder') {
+			// The start tiles (site-nlds-widget-palette T10), the product
+			// finder and the assistant read THIS portal and nothing else.
+			if (PORTAL_ONLY_WIDGETS.has(widget.widgetKey)) {
 				return { ...props, portal: this.portal }
 			}
 
@@ -815,7 +823,10 @@ export default {
 			// A hero without its own image shows the portal's
 			// (portal-identity-from-the-admin REQ-PIA-002).
 			if (widget.widgetKey === 'hero') {
-				return { ...heroWithPortalImage(props, this.heroImage), portal: this.portal }
+				return {
+					...heroWithPortalImage(props, this.heroImage),
+					portal: this.portal,
+				}
 			}
 
 			// The host names the portal, the session and the ways in; the
@@ -833,16 +844,11 @@ export default {
 				}
 			}
 
-			// The assistant asks THIS portal's route; the portal comes from the host.
 			// The report blocks file and read on THIS portal's report routes.
 			if (
 				widget.widgetKey === 'report'
 				|| widget.widgetKey === 'reportThread'
 			) {
-				return { ...props, portal: this.portal }
-			}
-
-			if (widget.widgetKey === 'assistant') {
 				return { ...props, portal: this.portal }
 			}
 

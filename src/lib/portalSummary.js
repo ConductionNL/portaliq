@@ -53,15 +53,27 @@ export function domainTerms(portal, t, locale) {
 	const domains = (Array.isArray(portal.domains) ? portal.domains : [])
 		.map((d) => (typeof d === 'string' ? { hostname: d } : d))
 		.filter((d) => d?.hostname)
-	const out = domains.map((d, i) => ({ label: t('Domain'), value: d.hostname, strong: i === 0 }))
+	const out = domains.map((d, i) => ({
+		label: t('Domain'),
+		value: d.hostname,
+		strong: i === 0,
+	}))
 	const first = domains.find((d) => d.verified === true) || domains[0]
 	const end = first ? certificateEnd(first, (d) => shortDate(d, locale)) : null
 	if (end) {
-		out.push({ label: t('Certificate'), value: t('valid until {date}', { date: end }), strong: false })
+		out.push({
+			label: t('Certificate'),
+			value: t('valid until {date}', { date: end }),
+			strong: false,
+		})
 	}
 	const locales = Array.isArray(portal.locales) ? portal.locales : []
 	if (locales.length > 0) {
-		out.push({ label: t('Language'), value: locales.map((code) => languageName(code, locale)).join(', '), strong: false })
+		out.push({
+			label: t('Language'),
+			value: locales.map((code) => languageName(code, locale)).join(', '),
+			strong: false,
+		})
 	}
 	return out
 }
@@ -77,10 +89,15 @@ export function domainTerms(portal, t, locale) {
  */
 export function statusSummary(portal, t, locale) {
 	const pill = portal.status
-		? { label: portal.status === 'published' ? t('Published') : t('Draft'), tone: portal.status === 'published' ? 'success' : 'warning' }
+		? {
+				label: portal.status === 'published' ? t('Published') : t('Draft'),
+				tone: portal.status === 'published' ? 'success' : 'warning',
+			}
 		: null
 	const updated = portal['@self']?.updated
-	const lines = updated ? [t('Last changed {date}', { date: shortDate(new Date(updated), locale) })] : []
+	const lines = updated
+		? [t('Last changed {date}', { date: shortDate(new Date(updated), locale) })]
+		: []
 	return { pill, lines }
 }
 
@@ -97,6 +114,11 @@ export function editorPeople(portal, t) {
 		.filter((e) => e?.userId)
 		.map((e) => {
 			const name = e.displayName || e.userId
-			return { key: e.userId, initials: initials(name), name, role: e.role === 'chief-editor' ? t('Chief editor') : t('Editor') }
+			return {
+				key: e.userId,
+				initials: initials(name),
+				name,
+				role: e.role === 'chief-editor' ? t('Chief editor') : t('Editor'),
+			}
 		})
 }

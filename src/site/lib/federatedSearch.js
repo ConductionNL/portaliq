@@ -361,7 +361,11 @@ export function withAddressFields(fields, search) {
 	const own = Array.isArray(fields) ? [...fields] : []
 	for (const key of new URLSearchParams(search || '').keys()) {
 		const field = key.startsWith('f.') ? key.slice(2) : ''
-		if (/^[A-Za-z][A-Za-z0-9_]{0,63}$/.test(field) && field !== KIND_FIELD && !own.includes(field)) {
+		if (
+			/^[A-Za-z][A-Za-z0-9_]{0,63}$/.test(field)
+			&& field !== KIND_FIELD
+			&& !own.includes(field)
+		) {
 			own.push(field)
 		}
 	}
@@ -464,9 +468,7 @@ export function toBuckets(facets, facetField) {
 	const facet = (facets || {})[facetField] || {}
 	const raw = (facet.data || {}).buckets || facet.buckets || []
 
-	return raw
-		.map(toBucket)
-		.filter((bucket) => bucket.value !== '')
+	return raw.map(toBucket).filter((bucket) => bucket.value !== '')
 }
 
 /**
@@ -558,9 +560,7 @@ function shownPages(page, pages) {
 		shown.add(index)
 	}
 
-	return [...shown]
-		.filter((n) => n >= 1 && n <= pages)
-		.sort((a, b) => a - b)
+	return [...shown].filter((n) => n >= 1 && n <= pages).sort((a, b) => a - b)
 }
 
 /**
@@ -819,7 +819,10 @@ function queryFilters(state) {
 	const facets = state.facets || {}
 
 	return {
-		informatiecategorie: copyOfFirst(facets.wooCategory, facets.informatiecategorie),
+		informatiecategorie: copyOfFirst(
+			facets.wooCategory,
+			facets.informatiecategorie,
+		),
 		organisation: copyOfFirst(facets.organization, facets.organisation),
 		periodFrom: validDate(state.periodFrom),
 		periodTo: validDate(state.periodTo),
@@ -933,9 +936,13 @@ const FIELD_SENTENCES = {
 export function rankingExplanation(ranking = RANKING, translate = (text) => text) {
 	const sentences = []
 	if (ranking.termOrder === RELEVANCE_SORT) {
-		sentences.push('A search with a search term shows the best matches first. The best match is the result whose title is most like the search term.')
+		sentences.push(
+			'A search with a search term shows the best matches first. The best match is the result whose title is most like the search term.',
+		)
 	} else {
-		sentences.push('A search with a search term keeps the order the visitor chose.')
+		sentences.push(
+			'A search with a search term keeps the order the visitor chose.',
+		)
 	}
 	const fuzzy = ranking.fuzzy === true ? ranking.fuzzyFields || [] : []
 	for (const field of fuzzy) {
@@ -943,14 +950,19 @@ export function rankingExplanation(ranking = RANKING, translate = (text) => text
 			sentences.push(FIELD_SENTENCES[field].fuzzy)
 		}
 	}
-	const exact = [...(ranking.exactFields || []), ...(ranking.fuzzy === true ? [] : ranking.fuzzyFields || [])]
+	const exact = [
+		...(ranking.exactFields || []),
+		...(ranking.fuzzy === true ? [] : ranking.fuzzyFields || []),
+	]
 	for (const field of exact) {
 		if (FIELD_SENTENCES[field]) {
 			sentences.push(FIELD_SENTENCES[field].exact)
 		}
 	}
 	if (ranking.federatedWithoutScore === 'after') {
-		sentences.push('Results from other catalogues that carry no score come after the scored results, in the order their catalogue gave them.')
+		sentences.push(
+			'Results from other catalogues that carry no score come after the scored results, in the order their catalogue gave them.',
+		)
 	}
 	return sentences.map((sentence) => translate(sentence))
 }
@@ -983,7 +995,10 @@ export function asksForSuggestion(query, total) {
  */
 export function suggestUrl(apiBase, portal, term) {
 	const base = String(apiBase || '').replace(/\/api\/content\/?$/, '')
-	const params = new URLSearchParams({ portal: portal || '', q: String(term || '').trim() })
+	const params = new URLSearchParams({
+		portal: portal || '',
+		q: String(term || '').trim(),
+	})
 	return `${base}/api/site/search/suggest?${params.toString()}`
 }
 
@@ -1007,7 +1022,8 @@ export async function fetchSuggestion(url, fetcher) {
 			return null
 		}
 		const body = await response.json()
-		const suggestion = typeof body?.suggestion === 'string' ? body.suggestion.trim() : ''
+		const suggestion =
+			typeof body?.suggestion === 'string' ? body.suggestion.trim() : ''
 		const results = Number(body?.results) || 0
 		return suggestion !== '' && results > 0 ? { suggestion, results } : null
 	} catch {

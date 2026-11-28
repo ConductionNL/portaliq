@@ -24,11 +24,19 @@
 		</p>
 		<p v-if="address" class="publish-page__address">
 			{{ t('portaliq', 'Its address:') }}
-			<a :href="address" target="_blank" rel="noopener" data-testid="publish-page-address">{{ address }}</a>
+			<a
+				:href="address"
+				target="_blank"
+				rel="noopener"
+				data-testid="publish-page-address"
+				>{{ address }}</a
+			>
 		</p>
 
 		<template #actions>
-			<NcButton data-testid="publish-page-cancel" @click="$emit('close', false)">
+			<NcButton
+				data-testid="publish-page-cancel"
+				@click="$emit('close', false)">
 				{{ t('portaliq', 'Cancel') }}
 			</NcButton>
 			<NcButton

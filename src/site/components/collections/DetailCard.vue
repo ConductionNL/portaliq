@@ -375,12 +375,16 @@ export default {
 				return
 			}
 			this.upload = { busy: true, message: '' }
-			const name = addedName(await this.api.uploadFile(this.collection, id, file), file)
+			const name = addedName(
+				await this.api.uploadFile(this.collection, id, file),
+				file,
+			)
 			this.upload = {
 				busy: false,
-				message: name === null
-					? this.t('The upload did not work.')
-					: this.t('File added: {name}', { name }),
+				message:
+					name === null
+						? this.t('The upload did not work.')
+						: this.t('File added: {name}', { name }),
 			}
 			if (this.$refs.upload) {
 				this.$refs.upload.value = ''

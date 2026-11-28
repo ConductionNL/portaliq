@@ -72,9 +72,8 @@ export function resolveContributionPage(contributions, route) {
 	const contribution = (Array.isArray(contributions) ? contributions : []).find(
 		(c) => c && c.app === ref.appId,
 	)
-	const pages = contribution && Array.isArray(contribution.pages)
-		? contribution.pages
-		: []
+	const pages =
+		contribution && Array.isArray(contribution.pages) ? contribution.pages : []
 	const page = pages.find((pg) => pg && pg.id === ref.pageId)
 
 	return page ? { page, contribution } : null
@@ -91,7 +90,8 @@ export function resolveContributionPage(contributions, route) {
  * @spec openspec/changes/portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-a-contributed-page-must-be-reachable-at-its-own-route-req-ptb-011
  */
 export function entryRoute(contribution, entry) {
-	const pages = contribution && Array.isArray(contribution.pages) ? contribution.pages : []
+	const pages =
+		contribution && Array.isArray(contribution.pages) ? contribution.pages : []
 	const id = (entry && entry.id) || ''
 	if (id === '') {
 		return null
@@ -123,9 +123,11 @@ export function entryRoute(contribution, entry) {
  * @return {boolean} Whether a signed-out visitor can submit it.
  */
 export function isAnonymouslySubmittable(action) {
-	return Boolean(action)
+	return (
+		Boolean(action)
 		&& (action.type || '') === 'create'
 		&& action.anonymous === true
+	)
 }
 
 /**

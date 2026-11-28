@@ -84,13 +84,25 @@
 				</h3>
 				<ol class="utrecht-ordered-list">
 					<li class="utrecht-ordered-list__item">
-						{{ t('The person gets an e-mail with a link. The link works for 14 days.') }}
+						{{
+							t(
+								'The person gets an e-mail with a link. The link works for 14 days.',
+							)
+						}}
 					</li>
 					<li class="utrecht-ordered-list__item">
-						{{ t('With the link they create an account. The e-mail address is already filled in.') }}
+						{{
+							t(
+								'With the link they create an account. The e-mail address is already filled in.',
+							)
+						}}
 					</li>
 					<li class="utrecht-ordered-list__item">
-						{{ t('Once the account is made you are contacts of each other. You do not have to approve anything else.') }}
+						{{
+							t(
+								'Once the account is made you are contacts of each other. You do not have to approve anything else.',
+							)
+						}}
 					</li>
 				</ol>
 			</div>
@@ -265,9 +277,19 @@ export default {
 
 .pq-invite-contact__steps {
 	padding: 0.75rem 1rem;
-	border: 1px solid var(--nldesign-color-border-light, var(--utrecht-color-grey-80, color-mix(in srgb, currentcolor 18%, transparent)));
+	border: 1px solid
+		var(
+			--nldesign-color-border-light,
+			var(
+				--utrecht-color-grey-80,
+				color-mix(in srgb, currentcolor 18%, transparent)
+			)
+		);
 	border-radius: var(--utrecht-border-radius-md, 0.375rem);
-	background: var(--nldesign-color-primary-light, var(--utrecht-color-grey-90, Canvas));
+	background: var(
+		--nldesign-color-primary-light,
+		var(--utrecht-color-grey-90, Canvas)
+	);
 }
 
 .pq-invite-contact__steps h3 {
@@ -290,6 +312,13 @@ export default {
 	justify-content: flex-end;
 	gap: var(--utrecht-space-inline-sm, 0.5rem);
 	padding-block-start: var(--utrecht-space-block-md, 1rem);
-	border-block-start: 1px solid var(--nldesign-color-border-light, var(--utrecht-color-grey-80, color-mix(in srgb, currentcolor 18%, transparent)));
+	border-block-start: 1px solid
+		var(
+			--nldesign-color-border-light,
+			var(
+				--utrecht-color-grey-80,
+				color-mix(in srgb, currentcolor 18%, transparent)
+			)
+		);
 }
 </style>

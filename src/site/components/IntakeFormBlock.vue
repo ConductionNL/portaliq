@@ -35,17 +35,24 @@
 				{{ feeAmountText ? text.signInFirst : signInLabel }}
 			</p>
 			<!-- What a Yivi sign-in shares, listed before the Yivi app opens (REQ-RIF-004). -->
-			<div v-if="yiviAttributes.length" data-testid="intake-form-yivi-attributes">
+			<div
+				v-if="yiviAttributes.length"
+				data-testid="intake-form-yivi-attributes">
 				<p class="utrecht-paragraph">
 					{{ identity.yiviAsks }}
 				</p>
 				<ul class="utrecht-unordered-list">
-					<li v-for="attribute in yiviAttributes" :key="attribute" class="utrecht-unordered-list__item">
+					<li
+						v-for="attribute in yiviAttributes"
+						:key="attribute"
+						class="utrecht-unordered-list__item">
 						{{ yiviAttributeName(attribute) }}
 					</li>
 				</ul>
 			</div>
-			<DeskApplicant v-if="render.staffMayFill === true" :signInHref="deskSignInHref" />
+			<DeskApplicant
+				v-if="render.staffMayFill === true"
+				:signInHref="deskSignInHref" />
 		</div>
 
 		<div v-else-if="state === 'external'" data-testid="intake-form-external">
@@ -217,7 +224,9 @@
 					:key="check.id"
 					class="pq-intake-form__check"
 					:data-testid="`intake-form-check-${check.id}`">
-					<p v-if="check.label" class="utrecht-paragraph pq-intake-form__check-label">
+					<p
+						v-if="check.label"
+						class="utrecht-paragraph pq-intake-form__check-label">
 						{{ check.label }}
 					</p>
 					<p class="utrecht-paragraph" role="status">
@@ -902,7 +911,11 @@ export default {
 		 * @spec openspec/changes/resident-identity-in-forms/tasks.md#T06
 		 */
 		identity() {
-			return identityWords(typeof document !== 'undefined' ? document.documentElement?.lang : '')
+			return identityWords(
+				typeof document !== 'undefined'
+					? document.documentElement?.lang
+					: '',
+			)
 		},
 
 		/**
@@ -911,7 +924,9 @@ export default {
 		 */
 		yiviAttributes() {
 			const asked = this.render?.yiviAttributes
-			return Array.isArray(asked) ? asked.filter((id) => typeof id === 'string' && id !== '') : []
+			return Array.isArray(asked)
+				? asked.filter((id) => typeof id === 'string' && id !== '')
+				: []
 		},
 
 		/**
@@ -1223,7 +1238,10 @@ export default {
 		 */
 		summaryHeading() {
 			return summaryHeadingOf(
-				{ count: this.summary.length, step: this.hasSteps && !this.onReview },
+				{
+					count: this.summary.length,
+					step: this.hasSteps && !this.onReview,
+				},
 				this.text,
 			)
 		},
@@ -1319,7 +1337,10 @@ export default {
 		onApplicant({ applicant, prefill }) {
 			this.onBehalf = applicant
 			for (const [name, value] of Object.entries(prefill || {})) {
-				if (Object.hasOwn(this.values, name) && (this.values[name] === '' || this.values[name] === undefined)) {
+				if (
+					Object.hasOwn(this.values, name)
+					&& (this.values[name] === '' || this.values[name] === undefined)
+				) {
 					this.values[name] = String(value)
 				}
 			}
@@ -1343,7 +1364,10 @@ export default {
 			}
 
 			try {
-				const view = await loadForm(intakeConnection(this.portal), this.bindingRoute)
+				const view = await loadForm(
+					intakeConnection(this.portal),
+					this.bindingRoute,
+				)
 				this.render = view.render
 				this.values = initialValues(view.render.fields, view.render.prefill)
 				this.state =
@@ -1402,7 +1426,10 @@ export default {
 					verifiedEmails: this.verifiedEmails,
 				})
 				if (outcome.unavailable) {
-					this.render = { ...this.render, unavailable: outcome.unavailable }
+					this.render = {
+						...this.render,
+						unavailable: outcome.unavailable,
+					}
 					this.state = 'unavailable'
 					return
 				}
@@ -1436,7 +1463,8 @@ export default {
 				})
 			} catch (failure) {
 				this.sendFailed = true
-				this.failureCode = typeof failure?.code === 'string' ? failure.code : ''
+				this.failureCode =
+					typeof failure?.code === 'string' ? failure.code : ''
 			} finally {
 				this.submitting = false
 			}
@@ -1523,7 +1551,10 @@ export default {
 		async pay() {
 			this.payFailed = false
 			this.paying = true
-			const result = await payIntake(intakeConnection(this.portal), this.reference)
+			const result = await payIntake(
+				intakeConnection(this.portal),
+				this.reference,
+			)
 			this.paying = false
 			if (!result.ok) {
 				this.payFailed = true
@@ -1593,7 +1624,9 @@ export default {
 			const asked = this.fields.filter((field) => names.includes(field.name))
 			const errors = this.checkPlainFields(names)
 			Object.assign(errors, groupCountErrors(asked, this.values))
-			for (const field of asked.filter((entry) => entry.type === 'addressNL')) {
+			for (const field of asked.filter(
+				(entry) => entry.type === 'addressNL',
+			)) {
 				this.checkAddress(field, errors)
 			}
 			this.checkVerifications(asked, errors)
@@ -1649,7 +1682,11 @@ export default {
 				return false
 			}
 			const address = addressKey(this.values[field.name])
-			return address !== '' && !errors[field.name] && !this.verifiedEmails[address]
+			return (
+				address !== ''
+				&& !errors[field.name]
+				&& !this.verifiedEmails[address]
+			)
 		},
 
 		/**
@@ -1744,7 +1781,9 @@ export default {
 			if (option !== undefined) {
 				return optionLabel(option)
 			}
-			return this.isDate(field) && ISO_DAY.test(value) ? dutchDay(value) : value
+			return this.isDate(field) && ISO_DAY.test(value)
+				? dutchDay(value)
+				: value
 		},
 
 		/**

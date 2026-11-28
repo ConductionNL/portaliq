@@ -79,9 +79,19 @@ test.describe.configure({ mode: 'serial' })
  * @param data The object.
  * @return The id.
  */
-async function seed(request: APIRequestContext, schema: string, data: Record<string, unknown>): Promise<string> {
-	const res = await request.post(`${OR_OBJECTS}/${schema}`, { headers: HEADERS, data })
-	expect(res.ok(), `seeding ${schema}: ${res.status()} ${(await res.text()).slice(0, 200)}`).toBeTruthy()
+async function seed(
+	request: APIRequestContext,
+	schema: string,
+	data: Record<string, unknown>,
+): Promise<string> {
+	const res = await request.post(`${OR_OBJECTS}/${schema}`, {
+		headers: HEADERS,
+		data,
+	})
+	expect(
+		res.ok(),
+		`seeding ${schema}: ${res.status()} ${(await res.text()).slice(0, 200)}`,
+	).toBeTruthy()
 	const body = await res.json()
 	const id = String(body.id ?? body.uuid ?? body['@self']?.id)
 	created.push([schema, id])
@@ -99,13 +109,28 @@ async function seed(request: APIRequestContext, schema: string, data: Record<str
  * @param content The file's content.
  * @return The media item's id.
  */
-async function mediaImage(request: APIRequestContext, portal: string, title: string, name: string, content: string): Promise<string> {
-	const id = await seed(request, 'media', { portal, title, kind: 'image', status: 'published', alt: title })
+async function mediaImage(
+	request: APIRequestContext,
+	portal: string,
+	title: string,
+	name: string,
+	content: string,
+): Promise<string> {
+	const id = await seed(request, 'media', {
+		portal,
+		title,
+		kind: 'image',
+		status: 'published',
+		alt: title,
+	})
 	const file = await request.post(`${OR_OBJECTS}/media/${id}/files`, {
 		headers: HEADERS,
 		data: { name, content, share: false },
 	})
-	expect(file.ok(), `attaching ${name}: ${file.status()} ${(await file.text()).slice(0, 200)}`).toBeTruthy()
+	expect(
+		file.ok(),
+		`attaching ${name}: ${file.status()} ${(await file.text()).slice(0, 200)}`,
+	).toBeTruthy()
 	return id
 }
 
@@ -117,8 +142,14 @@ async function mediaImage(request: APIRequestContext, portal: string, title: str
  * @param data The fields to change.
  * @return The answer's status and body text.
  */
-async function savePortal(request: APIRequestContext, data: Record<string, unknown>): Promise<{ ok: boolean, status: number, text: string }> {
-	const res = await request.patch(`${OR_OBJECTS}/portal/${ids.portal}`, { headers: HEADERS, data })
+async function savePortal(
+	request: APIRequestContext,
+	data: Record<string, unknown>,
+): Promise<{ ok: boolean; status: number; text: string }> {
+	const res = await request.patch(`${OR_OBJECTS}/portal/${ids.portal}`, {
+		headers: HEADERS,
+		data,
+	})
 	return { ok: res.ok(), status: res.status(), text: await res.text() }
 }
 
@@ -128,21 +159,63 @@ async function savePortal(request: APIRequestContext, data: Record<string, unkno
  * @param request The request fixture.
  * @return The portal object.
  */
-async function storedPortal(request: APIRequestContext): Promise<Record<string, unknown>> {
-	const res = await request.get(`${OR_OBJECTS}/portal/${ids.portal}`, { headers: HEADERS })
+async function storedPortal(
+	request: APIRequestContext,
+): Promise<Record<string, unknown>> {
+	const res = await request.get(`${OR_OBJECTS}/portal/${ids.portal}`, {
+		headers: HEADERS,
+	})
 	expect(res.ok()).toBeTruthy()
 	return res.json()
 }
 
 test.describe('portal-identity-from-the-admin', () => {
 	test.beforeAll(async ({ request }) => {
-		ids.portal = await seed(request, 'portal', { title: `Waterschap Voorbeeld ${STAMP}`, slug: SLUG, status: 'published' })
-		await seed(request, 'portal', { title: `Ander portaal ${STAMP}`, slug: OTHER_SLUG, status: 'published' })
-		ids.favicon = await mediaImage(request, SLUG, 'Tabblad-icoon', 'favicon.svg', svg('#0b5394'))
-		ids.logo = await mediaImage(request, SLUG, 'Logo van het waterschap', 'logo.svg', svg('#38761d'))
-		ids.hero = await mediaImage(request, SLUG, 'Dijk bij zonsopgang', 'dijk.svg', svg('#e69138'))
-		ids.jpeg = await mediaImage(request, SLUG, 'Foto van het gemaal', 'gemaal.jpg', 'ÿØÿà not really a jpeg')
-		ids.foreign = await mediaImage(request, OTHER_SLUG, 'Icoon van een ander portaal', 'ander.svg', svg('#990000'))
+		ids.portal = await seed(request, 'portal', {
+			title: `Waterschap Voorbeeld ${STAMP}`,
+			slug: SLUG,
+			status: 'published',
+		})
+		await seed(request, 'portal', {
+			title: `Ander portaal ${STAMP}`,
+			slug: OTHER_SLUG,
+			status: 'published',
+		})
+		ids.favicon = await mediaImage(
+			request,
+			SLUG,
+			'Tabblad-icoon',
+			'favicon.svg',
+			svg('#0b5394'),
+		)
+		ids.logo = await mediaImage(
+			request,
+			SLUG,
+			'Logo van het waterschap',
+			'logo.svg',
+			svg('#38761d'),
+		)
+		ids.hero = await mediaImage(
+			request,
+			SLUG,
+			'Dijk bij zonsopgang',
+			'dijk.svg',
+			svg('#e69138'),
+		)
+		ids.jpeg = await mediaImage(
+			request,
+			SLUG,
+			'Foto van het gemaal',
+			'gemaal.jpg',
+			'ÿØÿà not really a jpeg',
+		)
+		ids.foreign = await mediaImage(
+			request,
+			OTHER_SLUG,
+			'Icoon van een ander portaal',
+			'ander.svg',
+			svg('#990000'),
+		)
 		await seed(request, 'page', {
 			title: 'Welkom',
 			route: '/',
@@ -152,8 +225,26 @@ test.describe('portal-identity-from-the-admin', () => {
 				type: 'grid',
 				widgets: [
 					// A hero with no backgroundImage of its own.
-					{ id: 'pia-hero', widgetKey: 'hero', slot: 'hero', gridX: 0, gridY: 0, gridWidth: 12, gridHeight: 4, props: { title: 'Welkom bij het waterschap' } },
-					{ id: 'pia-intro', widgetKey: 'markdown', slot: 'body', gridX: 0, gridY: 4, gridWidth: 12, gridHeight: 2, props: { markdown: 'Droge voeten en schoon water.' } },
+					{
+						id: 'pia-hero',
+						widgetKey: 'hero',
+						slot: 'hero',
+						gridX: 0,
+						gridY: 0,
+						gridWidth: 12,
+						gridHeight: 4,
+						props: { title: 'Welkom bij het waterschap' },
+					},
+					{
+						id: 'pia-intro',
+						widgetKey: 'markdown',
+						slot: 'body',
+						gridX: 0,
+						gridY: 4,
+						gridWidth: 12,
+						gridHeight: 2,
+						props: { markdown: 'Droge voeten en schoon water.' },
+					},
 				],
 			},
 		})
@@ -161,18 +252,25 @@ test.describe('portal-identity-from-the-admin', () => {
 
 	test.afterAll(async ({ request }) => {
 		for (const [schema, id] of created.splice(0).reverse()) {
-			await request.delete(`${OR_OBJECTS}/${schema}/${id}`, { headers: HEADERS })
+			await request.delete(`${OR_OBJECTS}/${schema}/${id}`, {
+				headers: HEADERS,
+			})
 		}
 	})
 
 	// @e2e portaliq-cms::an-administrator-sets-the-three-images
-	test('REQ-PIA-001: the favicon, logo and hero image are stored as references to this portal\'s media', async ({ request }) => {
+	test("REQ-PIA-001: the favicon, logo and hero image are stored as references to this portal's media", async ({
+		request,
+	}) => {
 		const saved = await savePortal(request, {
 			favicon: `media:${ids.favicon}`,
 			logo: `media:${ids.logo}`,
 			heroImage: `media:${ids.hero}`,
 		})
-		expect(saved.ok, `saving the three images: ${saved.status} ${saved.text.slice(0, 200)}`).toBe(true)
+		expect(
+			saved.ok,
+			`saving the three images: ${saved.status} ${saved.text.slice(0, 200)}`,
+		).toBe(true)
 
 		const portal = await storedPortal(request)
 		expect(portal.favicon).toBe(`media:${ids.favicon}`)
@@ -181,20 +279,32 @@ test.describe('portal-identity-from-the-admin', () => {
 	})
 
 	// @e2e portaliq-cms::a-jpeg-is-not-a-favicon
-	test('REQ-PIA-001: a JPEG is not a favicon, and another portal\'s media is refused', async ({ request }) => {
+	test("REQ-PIA-001: a JPEG is not a favicon, and another portal's media is refused", async ({
+		request,
+	}) => {
 		const jpeg = await savePortal(request, { favicon: `media:${ids.jpeg}` })
 		expect(jpeg.ok, 'a JPEG favicon must be refused').toBe(false)
-		expect(jpeg.text, 'the refusal names the accepted types').toMatch(/PNG, SVG or ICO/)
+		expect(jpeg.text, 'the refusal names the accepted types').toMatch(
+			/PNG, SVG or ICO/,
+		)
 
 		// The requirement's last sentence: a reference to another portal's library.
-		const foreign = await savePortal(request, { favicon: `media:${ids.foreign}` })
-		expect(foreign.ok, 'another portal\'s media must be refused').toBe(false)
+		const foreign = await savePortal(request, {
+			favicon: `media:${ids.foreign}`,
+		})
+		expect(foreign.ok, "another portal's media must be refused").toBe(false)
 
-		expect((await storedPortal(request)).favicon, 'the refused saves changed nothing').toBe(`media:${ids.favicon}`)
+		expect(
+			(await storedPortal(request)).favicon,
+			'the refused saves changed nothing',
+		).toBe(`media:${ids.favicon}`)
 	})
 
 	// @e2e portaliq-cms::the-favicon-is-the-portals-own
-	test('REQ-PIA-002: the head carries one icon link, to the favicon, which answers without a session', async ({ browser, playwright }) => {
+	test('REQ-PIA-002: the head carries one icon link, to the favicon, which answers without a session', async ({
+		browser,
+		playwright,
+	}) => {
 		const context = await browser.newContext({ storageState: EMPTY })
 		const page = await context.newPage()
 		await page.goto(`${SITE_PATH}?portal=${SLUG}`)
@@ -202,11 +312,15 @@ test.describe('portal-identity-from-the-admin', () => {
 		const icons = page.locator('head link[rel="icon"]')
 		await expect(icons).toHaveCount(1)
 		const href = (await icons.getAttribute('href')) ?? ''
-		expect(href, 'the icon is the favicon\'s public address').toContain(`/content/media/${ids.favicon}`)
+		expect(href, "the icon is the favicon's public address").toContain(
+			`/content/media/${ids.favicon}`,
+		)
 		expect(href, 'the favicon wins over the logo').not.toContain(ids.logo)
 		await context.close()
 
-		const anonymous = await playwright.request.newContext({ storageState: EMPTY })
+		const anonymous = await playwright.request.newContext({
+			storageState: EMPTY,
+		})
 		const res = await anonymous.get(href)
 		expect(res.status(), 'the favicon answers without a session').toBe(200)
 		expect(await res.text()).toContain('<svg')
@@ -214,14 +328,30 @@ test.describe('portal-identity-from-the-admin', () => {
 	})
 
 	// @e2e portaliq-cms::a-hero-without-its-own-image-uses-the-portals
-	test('REQ-PIA-002: a hero without its own image shows the portal\'s hero image', async ({ browser, playwright }) => {
-		const anonymous = await playwright.request.newContext({ storageState: EMPTY })
-		const site = await anonymous.get(`${APP_BASE}/api/content/site?portal=${SLUG}`)
+	test("REQ-PIA-002: a hero without its own image shows the portal's hero image", async ({
+		browser,
+		playwright,
+	}) => {
+		const anonymous = await playwright.request.newContext({
+			storageState: EMPTY,
+		})
+		const site = await anonymous.get(
+			`${APP_BASE}/api/content/site?portal=${SLUG}`,
+		)
 		expect(site.status()).toBe(200)
-		const { heroImage, logo } = await site.json() as { heroImage: string, logo: string }
-		expect(heroImage, 'the site read sends a public address, never the reference').toContain(`/content/media/${ids.hero}`)
+		const { heroImage, logo } = (await site.json()) as {
+			heroImage: string
+			logo: string
+		}
+		expect(
+			heroImage,
+			'the site read sends a public address, never the reference',
+		).toContain(`/content/media/${ids.hero}`)
 		expect(logo).toContain(`/content/media/${ids.logo}`)
-		expect((await anonymous.get(heroImage)).status(), 'the hero image answers without a session').toBe(200)
+		expect(
+			(await anonymous.get(heroImage)).status(),
+			'the hero image answers without a session',
+		).toBe(200)
 		await anonymous.dispose()
 
 		const context = await browser.newContext({ storageState: EMPTY })
@@ -229,7 +359,10 @@ test.describe('portal-identity-from-the-admin', () => {
 		await page.goto(`${SITE_PATH}?portal=${SLUG}`)
 		const hero = page.getByTestId('site-region-hero').locator('section').first()
 		await expect(hero).toBeVisible({ timeout: 30_000 })
-		await expect(hero, 'the hero band paints the portal\'s hero image').toHaveAttribute('style', new RegExp(`content/media/${ids.hero}`))
+		await expect(
+			hero,
+			"the hero band paints the portal's hero image",
+		).toHaveAttribute('style', new RegExp(`content/media/${ids.hero}`))
 		await context.close()
 	})
 })

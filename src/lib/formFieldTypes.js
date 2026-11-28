@@ -114,7 +114,11 @@ export const FORM_FIELD_TYPES = Object.freeze([
 		settings: [
 			{ name: 'description', kind: 'text', label: 'Toelichting' },
 			{ name: 'picker', kind: 'boolean', label: 'Datumkiezer (kalender)' },
-			{ name: 'earliest', kind: 'string', label: 'Vroegste datum (jjjj-mm-dd)' },
+			{
+				name: 'earliest',
+				kind: 'string',
+				label: 'Vroegste datum (jjjj-mm-dd)',
+			},
 			{ name: 'latest', kind: 'string', label: 'Laatste datum (jjjj-mm-dd)' },
 		],
 	},
@@ -179,8 +183,16 @@ export const FORM_FIELD_TYPES = Object.freeze([
 		synonyms: ['upload', 'bijlage', 'document', 'foto', 'bestand kiezen'],
 		settings: [
 			{ name: 'description', kind: 'text', label: 'Toelichting' },
-			{ name: 'accept', kind: 'string', label: 'Soorten bestanden (bijvoorbeeld .pdf, image/*)' },
-			{ name: 'maxSizeMb', kind: 'number', label: 'Grootste bestand (MB, hoogstens 50)' },
+			{
+				name: 'accept',
+				kind: 'string',
+				label: 'Soorten bestanden (bijvoorbeeld .pdf, image/*)',
+			},
+			{
+				name: 'maxSizeMb',
+				kind: 'number',
+				label: 'Grootste bestand (MB, hoogstens 50)',
+			},
 			{ name: 'multiple', kind: 'boolean', label: 'Meer dan één bestand' },
 		],
 	},
@@ -439,9 +451,12 @@ export function addField(fields, type, into = '') {
 	if (declared.settings.some((setting) => setting.kind === 'options')) {
 		field.options = []
 	}
-	const group = type === GROUP_TYPE
-		? null
-		: list.find((candidate) => isFieldGroup(candidate) && candidate.id === into)
+	const group =
+		type === GROUP_TYPE
+			? null
+			: list.find(
+					(candidate) => isFieldGroup(candidate) && candidate.id === into,
+				)
 	if (group) {
 		return withSiblings(list, group, [...groupFields(group), field])
 	}

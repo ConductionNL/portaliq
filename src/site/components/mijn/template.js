@@ -60,7 +60,9 @@ export function fillTemplate(
 		.split(/(?<=[.!?])\s+/)
 		.map((sentence) => sentence.trim())
 		.filter(Boolean)
-		.map((sentence) => filledSentence(sentence, { record, whenEmpty, fields, locale }))
+		.map((sentence) =>
+			filledSentence(sentence, { record, whenEmpty, fields, locale }),
+		)
 		.filter((sentence) => sentence !== null)
 }
 
@@ -121,5 +123,8 @@ export function recordLabel(block, open) {
 	if (empty && block?.labelWhenEmpty) {
 		return block.labelWhenEmpty
 	}
-	return label.replace(PLACEHOLDER, (_, name) => words(open.record?.[name], 'nl')).replace(/\s+/g, ' ').trim()
+	return label
+		.replace(PLACEHOLDER, (_, name) => words(open.record?.[name], 'nl'))
+		.replace(/\s+/g, ' ')
+		.trim()
 }

@@ -16,8 +16,10 @@ export const DEFAULT_MAX_SIZE_MB = 20
 export const FILE_TEXT = Object.freeze({
 	required: '{field} is verplicht. Kies een bestand.',
 	tooLarge: '{field}: {name} is groter dan {size} MB.',
-	refusedType: '{field}: {name} is geen bestand van een soort die hier kan ({accept}).',
-	notSent: 'Uw formulier is verstuurd, maar niet elk bestand is meegekomen. Stuur het bestand ons apart, en noem uw formulier.',
+	refusedType:
+		'{field}: {name} is geen bestand van een soort die hier kan ({accept}).',
+	notSent:
+		'Uw formulier is verstuurd, maar niet elk bestand is meegekomen. Stuur het bestand ons apart, en noem uw formulier.',
 })
 
 /**
@@ -38,7 +40,9 @@ export function isFileField(field) {
  */
 export function acceptList(accept) {
 	const entries = Array.isArray(accept) ? accept : String(accept || '').split(',')
-	return entries.map((entry) => String(entry).trim().toLowerCase()).filter((entry) => entry !== '')
+	return entries
+		.map((entry) => String(entry).trim().toLowerCase())
+		.filter((entry) => entry !== '')
 }
 
 /**
@@ -73,7 +77,9 @@ export function fitsAccept(file, accept) {
  * @return {string} The filled message.
  */
 function filled(message, values) {
-	return message.replace(/\{(\w+)\}/g, (match, key) => (key in values ? String(values[key]) : match))
+	return message.replace(/\{(\w+)\}/g, (match, key) =>
+		key in values ? String(values[key]) : match,
+	)
 }
 
 /**
@@ -89,14 +95,19 @@ function fileProblem(field, chosen, text) {
 	if (chosen.length === 0) {
 		return field.required ? filled(text.required, { field: label }) : ''
 	}
-	const size = Number(field.maxSizeMb) > 0 ? Number(field.maxSizeMb) : DEFAULT_MAX_SIZE_MB
+	const size =
+		Number(field.maxSizeMb) > 0 ? Number(field.maxSizeMb) : DEFAULT_MAX_SIZE_MB
 	const accept = acceptList(field.accept)
 	for (const file of chosen) {
 		if (Number(file.size) > size * 1024 * 1024) {
 			return filled(text.tooLarge, { field: label, name: file.name, size })
 		}
 		if (!fitsAccept(file, accept)) {
-			return filled(text.refusedType, { field: label, name: file.name, accept: accept.join(', ') })
+			return filled(text.refusedType, {
+				field: label,
+				name: file.name,
+				accept: accept.join(', '),
+			})
 		}
 	}
 	return ''

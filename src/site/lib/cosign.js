@@ -44,7 +44,9 @@ const REFUSALS = {
  * @spec openspec/changes/resident-identity-in-forms/specs/portal-form-identity/spec.md#requirement-a-form-can-require-a-second-person-to-co-sign-req-rif-003
  */
 export function normaliseCode(typed) {
-	const bare = String(typed || '').toUpperCase().replace(/[^A-Z0-9]/g, '')
+	const bare = String(typed || '')
+		.toUpperCase()
+		.replace(/[^A-Z0-9]/g, '')
 	return CODE.test(bare) ? `${bare.slice(0, 3)}-${bare.slice(3)}` : ''
 }
 
@@ -59,7 +61,9 @@ function storageOf(storage) {
 		return storage
 	}
 	try {
-		return typeof window !== 'undefined' && window.sessionStorage ? window.sessionStorage : null
+		return typeof window !== 'undefined' && window.sessionStorage
+			? window.sessionStorage
+			: null
 	} catch {
 		return null
 	}
@@ -189,7 +193,10 @@ export async function openCosign(conn, code) {
 	}
 	try {
 		const { call, headers } = caller(conn, false)
-		const response = await call(`${String(conn.base || '').replace(/\/$/, '')}/cosign?${query.toString()}`, { headers })
+		const response = await call(
+			`${String(conn.base || '').replace(/\/$/, '')}/cosign?${query.toString()}`,
+			{ headers },
+		)
 		const parsed = await response.json().catch(() => ({}))
 		if (!response.ok) {
 			return { status: refusalOf(parsed), submission: null }
@@ -209,22 +216,29 @@ export async function openCosign(conn, code) {
  * @spec openspec/changes/resident-identity-in-forms/specs/portal-form-identity/spec.md#requirement-a-form-can-require-a-second-person-to-co-sign-req-rif-003
  */
 export async function answerCosign(conn, { code, action, confirmed = false }) {
-	const body = action === 'sign' ? { code, confirmed: confirmed === true } : { code }
+	const body =
+		action === 'sign' ? { code, confirmed: confirmed === true } : { code }
 	if (conn.portal) {
 		body.portal = conn.portal
 	}
 	try {
 		const { call, headers } = caller(conn, true)
-		const response = await call(`${String(conn.base || '').replace(/\/$/, '')}/cosign/${action === 'sign' ? 'sign' : 'refuse'}`, {
-			method: 'POST',
-			headers,
-			body: JSON.stringify(body),
-		})
+		const response = await call(
+			`${String(conn.base || '').replace(/\/$/, '')}/cosign/${action === 'sign' ? 'sign' : 'refuse'}`,
+			{
+				method: 'POST',
+				headers,
+				body: JSON.stringify(body),
+			},
+		)
 		const parsed = await response.json().catch(() => ({}))
 		if (!response.ok) {
 			return { status: refusalOf(parsed), reference: '' }
 		}
-		return { status: String(parsed?.state || ''), reference: String(parsed?.reference || '') }
+		return {
+			status: String(parsed?.state || ''),
+			reference: String(parsed?.reference || ''),
+		}
 	} catch {
 		return { status: 'error', reference: '' }
 	}
@@ -239,11 +253,18 @@ export async function answerCosign(conn, { code, action, confirmed = false }) {
  * @spec openspec/changes/resident-identity-in-forms/specs/portal-form-identity/spec.md#requirement-a-form-can-require-a-second-person-to-co-sign-req-rif-003
  */
 export function cosignView(submission) {
-	const answers = submission && typeof submission.answers === 'object' && submission.answers !== null
-		? submission.answers
-		: {}
+	const answers =
+		submission
+		&& typeof submission.answers === 'object'
+		&& submission.answers !== null
+			? submission.answers
+			: {}
 	const lines = Object.entries(answers)
-		.filter(([, value]) => ['string', 'number', 'boolean'].includes(typeof value) && String(value) !== '')
+		.filter(
+			([, value]) =>
+				['string', 'number', 'boolean'].includes(typeof value)
+				&& String(value) !== '',
+		)
 		.filter(([, value]) => !String(value).startsWith('data:'))
 		.map(([label, value]) => ({ label, value: String(value) }))
 	return {
@@ -289,7 +310,12 @@ export function heldLine(request, t, locale = 'nl') {
 	const reference = String(request?.reference || '')
 	const title = t('Request {reference}', { reference })
 	if (request?.state === 'not-cosigned') {
-		return { reference, tone: 'error', title, sentence: t('Not co-signed, so it was not sent.') }
+		return {
+			reference,
+			tone: 'error',
+			title,
+			sentence: t('Not co-signed, so it was not sent.'),
+		}
 	}
 	if (request?.state !== 'awaiting-cosign') {
 		return null
@@ -298,7 +324,12 @@ export function heldLine(request, t, locale = 'nl') {
 	const waits = name
 		? t('Waiting for co-signature by {name}.', { name })
 		: t('Waiting for co-signature.')
-	const day = readableDay(request.cosign?.deadline, String(locale).startsWith('nl') ? 'nl-NL' : 'en-GB')
-	const sentence = day ? `${waits} ${t('This is possible until {date}.', { date: day })}` : waits
+	const day = readableDay(
+		request.cosign?.deadline,
+		String(locale).startsWith('nl') ? 'nl-NL' : 'en-GB',
+	)
+	const sentence = day
+		? `${waits} ${t('This is possible until {date}.', { date: day })}`
+		: waits
 	return { reference, tone: 'info', title, sentence }
 }

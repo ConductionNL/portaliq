@@ -34,7 +34,8 @@ function rowOf(item, locale) {
 	return {
 		date: trimmed(item?.date),
 		endDate: trimmed(item?.endDate),
-		label: trimmed(item?.dateLabel) || dayLabel(item?.date, item?.endDate, locale),
+		label:
+			trimmed(item?.dateLabel) || dayLabel(item?.date, item?.endDate, locale),
 		title: trimmed(item?.title),
 		link: item?.href ? authoredLink(item.href) : null,
 		meta: trimmed(item?.meta),

@@ -40,7 +40,11 @@ function messageBoxDelivery(message) {
 	const deliveries = Array.isArray(message?._deliveries) ? message._deliveries : []
 	return (
 		deliveries.find(
-			(d) => d && d.channel === 'messageBox' && typeof d.label === 'string' && d.label !== '',
+			(d) =>
+				d
+				&& d.channel === 'messageBox'
+				&& typeof d.label === 'string'
+				&& d.label !== '',
 		) || null
 	)
 }
@@ -61,8 +65,17 @@ export function deliveryMoment(at, locale) {
 	const lang = locale || 'nl'
 	const zone = { timeZone: 'Europe/Amsterdam' }
 	return {
-		date: when.toLocaleDateString(lang, { ...zone, weekday: 'long', day: 'numeric', month: 'long' }),
-		time: when.toLocaleTimeString(lang, { ...zone, hour: '2-digit', minute: '2-digit' }),
+		date: when.toLocaleDateString(lang, {
+			...zone,
+			weekday: 'long',
+			day: 'numeric',
+			month: 'long',
+		}),
+		time: when.toLocaleTimeString(lang, {
+			...zone,
+			hour: '2-digit',
+			minute: '2-digit',
+		}),
 	}
 }
 

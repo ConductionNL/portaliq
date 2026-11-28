@@ -285,8 +285,25 @@ const NAMES = new WeakMap()
  * @spec openspec/specs/site-resident-menu/spec.md#requirement-a-portal-may-leave-items-out-of-the-resident-menu
  */
 export function residentMenuGroups(nav, menu) {
-	const { t, unread, hrefFor, recordRows = {}, layout = null, leaveOut = null, openTasks = 0 } = menu
-	const ctx = { entries: Array.isArray(nav) ? nav : [], t, unread, hrefFor, recordRows, openTasks, area: menu.area, themeCases: menu.themeCases || {} }
+	const {
+		t,
+		unread,
+		hrefFor,
+		recordRows = {},
+		layout = null,
+		leaveOut = null,
+		openTasks = 0,
+	} = menu
+	const ctx = {
+		entries: Array.isArray(nav) ? nav : [],
+		t,
+		unread,
+		hrefFor,
+		recordRows,
+		openTasks,
+		area: menu.area,
+		themeCases: menu.themeCases || {},
+	}
 	const groups = defaultGroups(ctx).filter((group) => group.items.length > 0)
 	withDistinctNames(groups, t)
 	return laidOut(withoutLeftOut(groups, leaveOut), { layout, t, hrefFor })
@@ -306,7 +323,11 @@ function defaultGroups(ctx) {
 	const { t } = ctx
 	const { appGroups, recordGroups } = contributedGroups(ctx)
 	const casesTitle = t('My cases and requests')
-	const cases = sectionGroup(ctx, [`group:${casesTitle.toLowerCase()}`, casesTitle, CASE_SECTIONS])
+	const cases = sectionGroup(ctx, [
+		`group:${casesTitle.toLowerCase()}`,
+		casesTitle,
+		CASE_SECTIONS,
+	])
 	return [
 		sectionGroup(ctx, ['area', ctx.area || t('My area'), MESSAGE_SECTIONS]),
 		themeGroup(ctx),
@@ -379,7 +400,9 @@ function themeGroup(ctx) {
 		title: ctx.t('Themes'),
 		items: ctx.entries
 			.filter((entry) => entry.theme)
-			.map((entry) => named(withRunningCases(itemFor(entry, ctx), entry, ctx), entry.key)),
+			.map((entry) =>
+				named(withRunningCases(itemFor(entry, ctx), entry, ctx), entry.key),
+			),
 	}
 }
 
@@ -427,7 +450,10 @@ function contributedGroups(ctx) {
 			const grouped =
 				typeof entry.page?.group === 'string'
 				&& entry.page.group.trim() !== ''
-			addPerRecordItems({ groups: grouped ? appGroups : recordGroups, entry, rows, grouped }, ctx)
+			addPerRecordItems(
+				{ groups: grouped ? appGroups : recordGroups, entry, rows, grouped },
+				ctx,
+			)
 			continue
 		}
 		groupIn(appGroups, pageGroupOf(entry)).items.push(
@@ -655,7 +681,8 @@ function pageCollections(page) {
  */
 function offersCases(contribution, names) {
 	return listOf(contribution.collections).some(
-		(collection) => collection?.kind === 'cases' && names.includes(collection.id),
+		(collection) =>
+			collection?.kind === 'cases' && names.includes(collection.id),
 	)
 }
 
@@ -706,7 +733,11 @@ export function laidOut(groups, { layout, t, hrefFor }) {
 	layout.forEach((group, index) => {
 		const items = declaredItems(group, { byName, placed, t, hrefFor })
 		if (items.length > 0) {
-			out.push({ key: `layout:${index}`, title: String(group?.title ?? '').trim(), items })
+			out.push({
+				key: `layout:${index}`,
+				title: String(group?.title ?? '').trim(),
+				items,
+			})
 		}
 	})
 	return withRestOf(out, { groups, placed })
@@ -757,10 +788,17 @@ function declaredItems(group, found) {
 	const items = []
 	for (const name of Array.isArray(group?.items) ? group.items : []) {
 		if (name === 'overview') {
-			items.push({ key: '__overview__', name: t('Overview'), link: ACCOUNT_ROUTE, href: hrefFor(ACCOUNT_ROUTE) })
+			items.push({
+				key: '__overview__',
+				name: t('Overview'),
+				link: ACCOUNT_ROUTE,
+				href: hrefFor(ACCOUNT_ROUTE),
+			})
 			continue
 		}
-		const fresh = (byName.get(String(name)) || []).filter((item) => !placed.has(item))
+		const fresh = (byName.get(String(name)) || []).filter(
+			(item) => !placed.has(item),
+		)
 		fresh.forEach((item) => placed.add(item))
 		items.push(...fresh.map(plainItem))
 	}
@@ -919,9 +957,14 @@ function rowId(row) {
  * @return {void}
  * @spec openspec/specs/site-resident-menu/spec.md#requirement-a-portals-layout-may-place-a-per-record-page-with-all-its-rows
  */
-function addRowItem({ groups, entry, grouped = false, row: { row, id, title } }, ctx) {
+function addRowItem(
+	{ groups, entry, grouped = false, row: { row, id, title } },
+	ctx,
+) {
 	const app = entry.contribution?.app || ''
-	const heading = grouped ? pageGroupOf(entry) : { key: `record:${app}:${entry.page.perRecord}:${id}`, title }
+	const heading = grouped
+		? pageGroupOf(entry)
+		: { key: `record:${app}:${entry.page.perRecord}:${id}`, title }
 	// A row's item never shows a page's `badge` count.
 	const item = itemFor(entry, { ...ctx, recordRows: {}, openTasks: 0 })
 	if (grouped) {
@@ -930,8 +973,16 @@ function addRowItem({ groups, entry, grouped = false, row: { row, id, title } },
 	const link = `${item.link}/${encodeURIComponent(id)}`
 	// One page per row reads the same under each row's heading on purpose;
 	// it never makes another item take its app's name.
-	const rowItem = { ...item, key: `${entry.key}:${id}`, link, href: ctx.hrefFor(link), perRecord: true }
-	groupIn(groups, heading).items.push(named(rowItem, `${app}:${entry.page?.id || ''}`))
+	const rowItem = {
+		...item,
+		key: `${entry.key}:${id}`,
+		link,
+		href: ctx.hrefFor(link),
+		perRecord: true,
+	}
+	groupIn(groups, heading).items.push(
+		named(rowItem, `${app}:${entry.page?.id || ''}`),
+	)
 }
 
 /**

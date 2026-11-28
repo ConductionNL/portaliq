@@ -236,7 +236,11 @@ export default {
 		 * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-process-steps-must-say-where-a-case-stands-in-order-req-smo-003
 		 */
 		load() {
-			return loadRecordAnswer(this, { api: this.api, fetch: 'fetchSteps', list: 'steps' })
+			return loadRecordAnswer(this, {
+				api: this.api,
+				fetch: 'fetchSteps',
+				list: 'steps',
+			})
 		},
 	},
 }

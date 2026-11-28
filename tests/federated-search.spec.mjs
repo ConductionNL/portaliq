@@ -971,7 +971,7 @@ console.log('suggestion and ranking (search-sort-by-relevance REQ-SSR-005, REQ-S
 	assertEqual('a placed field, an odd name and the kind are not added', withAddressFields(['wooCategory'], '?f.wooCategory=a&f.x-y=1&f.' + KIND_FIELD + '=document'), ['wooCategory'])
 	assertEqual('an address without filters adds nothing', withAddressFields(['wooCategory'], ''), ['wooCategory'])
 	const block = readFileSync(new URL('../src/site/components/FederatedSearchBlock.vue', import.meta.url), 'utf8')
-	assertTrue('the block reads its fields through withAddressFields', block.includes('withAddressFields(placed,'))
+	assertTrue('the block reads its fields through withAddressFields', /withAddressFields\(\s*placed,/.test(block))
 }
 
 if (failures > 0) {

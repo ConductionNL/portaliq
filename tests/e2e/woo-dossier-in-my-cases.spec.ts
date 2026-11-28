@@ -55,7 +55,8 @@ const ANSWER = 'De speeltuinen in Oosthaven, 2023 tot nu'
 const QUESTION_ID = 'vraag-2026-0087'
 
 /** The sentence the case app writes on a paused term. */
-const TERM_NOTE = 'De termijn staat stil sinds 6 oktober 2026. Hij loopt weer zodra wij uw antwoord hebben.'
+const TERM_NOTE =
+	'De termijn staat stil sinds 6 oktober 2026. Hij loopt weer zodra wij uw antwoord hebben.'
 
 /**
  * A host on the instance's `trusted_domains`: the one the suite reaches it on,
@@ -63,7 +64,8 @@ const TERM_NOTE = 'De termijn staat stil sinds 6 oktober 2026. Hij loopt weer zo
  * `zuiddrecht.nl` is not trusted on a test instance, so the server would drop
  * it — which is the allow-list doing its job, not what this test is about.
  */
-const TRUSTED_HOST = process.env.PORTALIQ_E2E_TRUSTED_HOST || new URL(BASE_URL).hostname
+const TRUSTED_HOST =
+	process.env.PORTALIQ_E2E_TRUSTED_HOST || new URL(BASE_URL).hostname
 const RESULT_LABEL = 'Bekijk wat openbaar is gemaakt'
 const RESULT_URL = `https://${TRUSTED_HOST}/woo/publicaties/${REFERENCE}`
 
@@ -97,7 +99,10 @@ async function seed(
 		headers: { Authorization: `Basic ${ADMIN}`, 'OCS-APIRequest': 'true' },
 		data,
 	})
-	expect(res.ok(), `OpenRegister objects#create must be reachable for ${schema}`).toBeTruthy()
+	expect(
+		res.ok(),
+		`OpenRegister objects#create must be reachable for ${schema}`,
+	).toBeTruthy()
 	const body = await res.json()
 	return (body.id ?? body['@self']?.id) as string
 }
@@ -174,38 +179,55 @@ async function openWooCase(
 
 test.describe('woo-dossier-in-my-cases', () => {
 	// REQ-WDM-001 — Scenario: The resident answers the question on the case
-	test('the resident answers the question on the case', async ({ page, request }) => {
+	test('the resident answers the question on the case', async ({
+		page,
+		request,
+	}) => {
 		// dossiq's open question on this case, added to the real case read
 		// the way CaseQuestions would answer it with dossiq installed. This
 		// fresh resident has one case, so every single-case read is hers.
-		await page.route('**/citizen/cases/portaliq/portalCase/**', async (route) => {
-			if (route.request().method() !== 'GET') {
-				await route.fallback()
-				return
-			}
-			const response = await route.fetch()
-			const body = await response.json()
-			body.questions = [
-				{
-					id: QUESTION_ID,
-					collection: { id: 'vragenAanU', register: 'dossiq', schema: 'aanvullingsverzoek' },
-					summary: QUESTION_SUMMARY,
-					hersteltermijn: '2026-11-28',
-					action: ANSWER_ACTION,
-				},
-			]
-			await route.fulfill({ response, json: body })
-		})
+		await page.route(
+			'**/citizen/cases/portaliq/portalCase/**',
+			async (route) => {
+				if (route.request().method() !== 'GET') {
+					await route.fallback()
+					return
+				}
+				const response = await route.fetch()
+				const body = await response.json()
+				body.questions = [
+					{
+						id: QUESTION_ID,
+						collection: {
+							id: 'vragenAanU',
+							register: 'dossiq',
+							schema: 'aanvullingsverzoek',
+						},
+						summary: QUESTION_SUMMARY,
+						hersteltermijn: '2026-11-28',
+						action: ANSWER_ACTION,
+					},
+				]
+				await route.fulfill({ response, json: body })
+			},
+		)
 
 		// dossiq's `beantwoordVraag`, reached through the portal's row forward.
-		const sent: Array<{ url: string, body: Record<string, unknown> }> = []
-		await page.route('**/collections/dossiq/aanvullingsverzoek/**/actions/beantwoordVraag**', async (route) => {
-			sent.push({
-				url: route.request().url(),
-				body: route.request().postDataJSON() as Record<string, unknown>,
-			})
-			await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true }) })
-		})
+		const sent: Array<{ url: string; body: Record<string, unknown> }> = []
+		await page.route(
+			'**/collections/dossiq/aanvullingsverzoek/**/actions/beantwoordVraag**',
+			async (route) => {
+				sent.push({
+					url: route.request().url(),
+					body: route.request().postDataJSON() as Record<string, unknown>,
+				})
+				await route.fulfill({
+					status: 200,
+					contentType: 'application/json',
+					body: JSON.stringify({ ok: true }),
+				})
+			},
+		)
 
 		await openWooCase(request, page, { termNote: TERM_NOTE })
 
@@ -218,7 +240,12 @@ test.describe('woo-dossier-in-my-cases', () => {
 		const status = page.locator('.pq-case-status')
 		if ((await status.count()) > 0) {
 			const above = await question.evaluate(
-				(node, other) => Boolean(other && node.compareDocumentPosition(other) & Node.DOCUMENT_POSITION_FOLLOWING),
+				(node, other) =>
+					Boolean(
+						other
+						&& node.compareDocumentPosition(other)
+							& Node.DOCUMENT_POSITION_FOLLOWING,
+					),
 				await status.first().elementHandle(),
 			)
 			expect(above, 'the question comes before the status steps').toBe(true)
@@ -234,7 +261,9 @@ test.describe('woo-dossier-in-my-cases', () => {
 		await expect(page.getByTestId('case-question-form')).toHaveCount(0)
 
 		expect(sent).toHaveLength(1)
-		expect(sent[0].url).toContain(`/collections/dossiq/aanvullingsverzoek/${QUESTION_ID}/actions/beantwoordVraag`)
+		expect(sent[0].url).toContain(
+			`/collections/dossiq/aanvullingsverzoek/${QUESTION_ID}/actions/beantwoordVraag`,
+		)
 		expect(sent[0].url).toContain('collection=vragenAanU')
 		expect(sent[0].body).toEqual({ antwoord: ANSWER })
 	})
@@ -257,7 +286,9 @@ test.describe('woo-dossier-in-my-cases', () => {
 			resultLink: { label: RESULT_LABEL, url: RESULT_URL },
 		})
 
-		const link = page.getByTestId('case-result-link').getByRole('link', { name: RESULT_LABEL })
+		const link = page
+			.getByTestId('case-result-link')
+			.getByRole('link', { name: RESULT_LABEL })
 		await expect(link).toBeVisible()
 		await expect(link).toHaveAttribute('href', RESULT_URL)
 	})

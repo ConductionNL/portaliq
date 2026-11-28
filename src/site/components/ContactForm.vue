@@ -25,7 +25,9 @@
 			</p>
 			<ul v-if="ways.length > 0">
 				<li v-for="way in ways" :key="way.id">
-					<a class="pq-contact-form__sign-in" :href="way.href">{{ way.label }}</a>
+					<a class="pq-contact-form__sign-in" :href="way.href">{{
+						way.label
+					}}</a>
 				</li>
 			</ul>
 		</div>
@@ -189,7 +191,11 @@ export default {
 				return this.questionsRoute
 			}
 			return linkAddress(this.questionsRoute, (route) =>
-				addressOfRoute(route, window.location.href, runtimeConfig()).toString(),
+				addressOfRoute(
+					route,
+					window.location.href,
+					runtimeConfig(),
+				).toString(),
 			)
 		},
 	},

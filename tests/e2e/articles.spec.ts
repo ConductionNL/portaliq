@@ -50,15 +50,21 @@ const ORGANISATION = process.env.PORTALIQ_E2E_ORG || 'dev-org'
 /** The three demo articles in lib/Settings/portaliq_register.json, with their seeded status. */
 const DEMO_ARTICLES = [
 	{ title: 'OpenRegister 3.0 is uit', status: /Published|Gepubliceerd/ },
-	{ title: 'Gemeente Rotterdam koppelt haar zaaksysteem in zes weken', status: /Published|Gepubliceerd/ },
-	{ title: 'Kom langs op de Common Ground meetup in november', status: /In review|Ter beoordeling/ },
+	{
+		title: 'Gemeente Rotterdam koppelt haar zaaksysteem in zes weken',
+		status: /Published|Gepubliceerd/,
+	},
+	{
+		title: 'Kom langs op de Common Ground meetup in november',
+		status: /In review|Ter beoordeling/,
+	},
 ]
 
 /** Unique per run, so a dead earlier run cannot hold the slugs. */
 const STAMP = Date.now()
 
 /** Ids to delete afterwards, per schema. */
-const created: Array<{ schema: string, id: string }> = []
+const created: Array<{ schema: string; id: string }> = []
 
 /** The admin API context, opened once. */
 let api: APIRequestContext
@@ -72,7 +78,13 @@ type Article = Record<string, any>
  * @return the id
  */
 function idOf(article: Article): string {
-	return String(article.uuid ?? article.id ?? article['@self']?.uuid ?? article['@self']?.id ?? '')
+	return String(
+		article.uuid
+			?? article.id
+			?? article['@self']?.uuid
+			?? article['@self']?.id
+			?? '',
+	)
 }
 
 /**
@@ -83,7 +95,10 @@ function idOf(article: Article): string {
  */
 async function createArticle(data: Record<string, unknown>): Promise<Article> {
 	const response = await api.post(ARTICLES, { data })
-	expect(response.status(), `creating the article failed: ${await response.text()}`).toBe(201)
+	expect(
+		response.status(),
+		`creating the article failed: ${await response.text()}`,
+	).toBe(201)
 	const { article } = await response.json()
 	created.push({ schema: 'article', id: idOf(article) })
 	return article as Article
@@ -100,7 +115,9 @@ async function move(id: string, move: string) {
 	if (move === 'publish' || move === 'archive') {
 		return await api.post(`${ARTICLES}/${id}/${move}`)
 	}
-	return await api.post(`${ARTICLES}/${id}/transition`, { data: { transition: move } })
+	return await api.post(`${ARTICLES}/${id}/transition`, {
+		data: { transition: move },
+	})
 }
 
 /**
@@ -127,7 +144,10 @@ async function signInAsEditor(page: Page): Promise<void> {
 	await page.locator('input[name="password"]').fill(ADMIN_PASS)
 	await page.locator('button[type="submit"], input[type="submit"]').first().click()
 	await page.waitForSelector('#header, header.header', { timeout: 60_000 })
-	expect(/\/login(\?|$|\/)/.test(page.url()), `login failed — still on ${page.url()}`).toBe(false)
+	expect(
+		/\/login(\?|$|\/)/.test(page.url()),
+		`login failed — still on ${page.url()}`,
+	).toBe(false)
 }
 
 /**
@@ -138,7 +158,9 @@ async function signInAsEditor(page: Page): Promise<void> {
  */
 async function spaBase(page: Page): Promise<string> {
 	await page.goto(`${BASE}/index.php/apps/portaliq/`)
-	await expect(page.locator('#content > *').first()).toBeVisible({ timeout: 60_000 })
+	await expect(page.locator('#content > *').first()).toBeVisible({
+		timeout: 60_000,
+	})
 	const settled = new URL(page.url()).pathname
 	expect(settled).toContain('/apps/portaliq')
 	return settled.replace(/\/+$/, '')
@@ -201,15 +223,24 @@ test.describe('marketing-articles: the write path', () => {
 		const slug = `nieuwe-release-najaar-tweede-${STAMP}`
 		await createArticle({ title: 'Eerste', slug, body: 'Een.' })
 
-		const response = await api.post(ARTICLES, { data: { title: 'Tweede', slug, body: 'Twee.' } })
+		const response = await api.post(ARTICLES, {
+			data: { title: 'Tweede', slug, body: 'Twee.' },
+		})
 		expect(response.status()).toBe(400)
-		expect(await response.json()).toMatchObject({ error: 'slug_taken', field: 'slug', slug })
+		expect(await response.json()).toMatchObject({
+			error: 'slug_taken',
+			field: 'slug',
+			slug,
+		})
 	})
 
 	// Requirement: An article moves through a declared lifecycle
 	// Scenario: Publishing twice keeps the first publication moment
 	test('publishing a second time keeps the first publication moment', async () => {
-		const article = await createArticle({ title: `Twee keer gepubliceerd ${STAMP}`, body: 'Tekst.' })
+		const article = await createArticle({
+			title: `Twee keer gepubliceerd ${STAMP}`,
+			body: 'Tekst.',
+		})
 		const id = idOf(article)
 
 		expect((await move(id, 'publish')).ok()).toBe(true)
@@ -234,20 +265,28 @@ test.describe('marketing-articles: the write path', () => {
 	// Requirement: An article moves through a declared lifecycle
 	// Scenario: A move the lifecycle does not declare is refused
 	test('publishing an archived article directly is refused and it stays archived', async () => {
-		const article = await createArticle({ title: `Gearchiveerd ${STAMP}`, body: 'Tekst.' })
+		const article = await createArticle({
+			title: `Gearchiveerd ${STAMP}`,
+			body: 'Tekst.',
+		})
 		const id = idOf(article)
 		expect((await move(id, 'archive')).ok()).toBe(true)
 
 		const refused = await move(id, 'publish')
 		expect(refused.status()).toBe(400)
-		expect(await refused.json()).toMatchObject({ error: 'transition_not_allowed' })
+		expect(await refused.json()).toMatchObject({
+			error: 'transition_not_allowed',
+		})
 		expect((await readArticle(id)).status).toBe('archived')
 	})
 
 	// Requirement: An article reports where it has been used
 	// Scenario: An unused article reports an empty list
 	test('an unused article reports an empty list, successfully', async () => {
-		const article = await createArticle({ title: `Nergens gebruikt ${STAMP}`, body: 'Tekst.' })
+		const article = await createArticle({
+			title: `Nergens gebruikt ${STAMP}`,
+			body: 'Tekst.',
+		})
 		const response = await api.get(`${ARTICLES}/${idOf(article)}/usages`)
 		expect(response.status()).toBe(200)
 		expect((await response.json()).data).toEqual([])
@@ -260,28 +299,44 @@ test.describe('marketing-articles: the screens', () => {
 
 	// Requirement: An article reports where it has been used
 	// Scenario: A pipelinq template shows up as a usage
-	test('a pipelinq campaign template shows up as a usage, marked as pipelinq, with a link', async ({ page }) => {
-		const article = await createArticle({ title: `Najaarsartikel ${STAMP}`, body: 'Tekst.' })
+	test('a pipelinq campaign template shows up as a usage, marked as pipelinq, with a link', async ({
+		page,
+	}) => {
+		const article = await createArticle({
+			title: `Najaarsartikel ${STAMP}`,
+			body: 'Tekst.',
+		})
 		const id = idOf(article)
 		const templateUrl = '/index.php/apps/pipelinq/templates/t-najaar'
 
 		// pipelinq's listener, which is not installed here, would add this.
-		await page.route(`**/apps/portaliq/api/articles/${id}/usages`, async (route) => {
-			const response = await route.fetch()
-			const body = await response.json()
-			body.data = [
-				...(body.data ?? []),
-				{ id: 't-najaar', title: 'Najaarsmailing', kind: 'campaignTemplate', app: 'pipelinq', url: templateUrl },
-			]
-			await route.fulfill({ response, json: body })
-		})
+		await page.route(
+			`**/apps/portaliq/api/articles/${id}/usages`,
+			async (route) => {
+				const response = await route.fetch()
+				const body = await response.json()
+				body.data = [
+					...(body.data ?? []),
+					{
+						id: 't-najaar',
+						title: 'Najaarsmailing',
+						kind: 'campaignTemplate',
+						app: 'pipelinq',
+						url: templateUrl,
+					},
+				]
+				await route.fulfill({ response, json: body })
+			},
+		)
 
 		await signInAsEditor(page)
 		const app = await spaBase(page)
 		await page.goto(`${BASE}${app}/articles/${id}`)
 
 		const usage = page.getByTestId('article-usage')
-		const group = usage.locator('section', { has: page.getByRole('heading', { name: /^\s*Marketing\s*$/ }) })
+		const group = usage.locator('section', {
+			has: page.getByRole('heading', { name: /^\s*Marketing\s*$/ }),
+		})
 		await expect(group).toBeVisible({ timeout: 30_000 })
 		const link = group.getByRole('link', { name: 'Najaarsmailing' })
 		await expect(link).toHaveAttribute('href', templateUrl)
@@ -290,43 +345,62 @@ test.describe('marketing-articles: the screens', () => {
 
 	// Requirement: A marketer writes and reads an article in portaliq
 	// Scenario: The Articles page lists the articles
-	test('Website, then Articles, lists the demo articles with title and status', async ({ page }) => {
+	test('Website, then Articles, lists the demo articles with title and status', async ({
+		page,
+	}) => {
 		await signInAsEditor(page)
 		await openArticlesFromMenu(page)
 
 		for (const demo of DEMO_ARTICLES) {
 			const row = page.locator('tr', { hasText: demo.title }).first()
-			await expect(row, `the demo article "${demo.title}" is listed`).toBeVisible({ timeout: 60_000 })
+			await expect(
+				row,
+				`the demo article "${demo.title}" is listed`,
+			).toBeVisible({ timeout: 60_000 })
 			await expect(row).toContainText(demo.status)
 		}
 	})
 
 	// Requirement: A marketer writes and reads an article in portaliq
 	// Scenario: A marketer writes an article and publishes it
-	test('a marketer writes an article, publishes it, and it is listed as published', async ({ page }) => {
+	test('a marketer writes an article, publishes it, and it is listed as published', async ({
+		page,
+	}) => {
 		const title = `Najaarsactie ${STAMP}`
 
 		await signInAsEditor(page)
 		await openArticlesFromMenu(page)
 		// Board PtArtikelen: "Nieuw artikel" beside the title. It goes to another page, so it is a link styled as the primary button.
 		const newArticle = /^\s*(New article|Nieuw artikel)\s*$/
-		await page.getByRole('link', { name: newArticle }).or(page.getByRole('button', { name: newArticle })).first().click()
+		await page
+			.getByRole('link', { name: newArticle })
+			.or(page.getByRole('button', { name: newArticle }))
+			.first()
+			.click()
 		await expect(page).toHaveURL(/\/articles\/new$/)
 
 		const dialog = page.getByRole('dialog')
 		await dialog.getByLabel(/^(Title|Titel)\*?$/).fill(title)
-		await dialog.getByTestId('cn-markdown-textarea').fill('## Najaar\n\nAlles over de **najaarsactie**.')
+		await dialog
+			.getByTestId('cn-markdown-textarea')
+			.fill('## Najaar\n\nAlles over de **najaarsactie**.')
 		await dialog.getByTestId('article-edit-save').click()
 
 		// Created: the article page opens, with its lifecycle moves.
-		await expect(page).toHaveURL(/\/articles\/(?!new)[^/]+$/, { timeout: 30_000 })
+		await expect(page).toHaveURL(/\/articles\/(?!new)[^/]+$/, {
+			timeout: 30_000,
+		})
 		const id = new URL(page.url()).pathname.split('/').pop() as string
 		created.push({ schema: 'article', id })
 		await expect(page.locator('.article-preview__title')).toHaveText(title)
-		await expect(page.locator('.article-preview__body strong')).toHaveText('najaarsactie')
+		await expect(page.locator('.article-preview__body strong')).toHaveText(
+			'najaarsactie',
+		)
 
 		await page.getByTestId('article-action-publish').click()
-		await expect(page.getByTestId('article-action-archive')).toBeVisible({ timeout: 30_000 })
+		await expect(page.getByTestId('article-action-archive')).toBeVisible({
+			timeout: 30_000,
+		})
 
 		await openArticlesFromMenu(page)
 		const row = page.locator('tr', { hasText: title }).first()
@@ -340,7 +414,9 @@ test.describe('marketing-articles: the public site', () => {
 
 	// Requirement: A page can show an article
 	// Scenario: A campaign page shows the article it names
-	test('a campaign page shows the title, hero image and formatted body of the article it names', async ({ page }) => {
+	test('a campaign page shows the title, hero image and formatted body of the article it names', async ({
+		page,
+	}) => {
 		const title = `Campagne najaar ${STAMP}`
 		const article = await createArticle({
 			title,
@@ -358,10 +434,17 @@ test.describe('marketing-articles: the public site', () => {
 				portal: SITE_PORTAL,
 				status: 'published',
 				locale: 'nl',
-				body: { type: 'markdown', markdown: 'Onze campagne.', articleRef: article.slug },
+				body: {
+					type: 'markdown',
+					markdown: 'Onze campagne.',
+					articleRef: article.slug,
+				},
 			},
 		})
-		expect(pageResponse.ok(), `creating the campaign page failed: ${pageResponse.status()}`).toBe(true)
+		expect(
+			pageResponse.ok(),
+			`creating the campaign page failed: ${pageResponse.status()}`,
+		).toBe(true)
 		const row = await pageResponse.json()
 		created.push({ schema: 'page', id: String(row['@self']?.id ?? row.id) })
 
@@ -370,11 +453,18 @@ test.describe('marketing-articles: the public site', () => {
 
 		const shown = page.getByTestId('page-article')
 		await expect(shown).toBeVisible({ timeout: 30_000 })
-		await expect(shown.getByRole('heading', { level: 2, name: title })).toBeVisible()
+		await expect(
+			shown.getByRole('heading', { level: 2, name: title }),
+		).toBeVisible()
 		const hero = shown.getByTestId('page-article-hero')
-		await expect(hero).toHaveAttribute('src', /\/apps\/portaliq\/img\/hero-default\.svg/)
+		await expect(hero).toHaveAttribute(
+			'src',
+			/\/apps\/portaliq\/img\/hero-default\.svg/,
+		)
 		await expect(hero).toHaveAttribute('alt', title)
-		await expect(shown.getByRole('heading', { name: 'Wat er nieuw is' })).toBeVisible()
+		await expect(
+			shown.getByRole('heading', { name: 'Wat er nieuw is' }),
+		).toBeVisible()
 		await expect(shown.locator('strong')).toHaveText('najaarscampagne')
 	})
 })

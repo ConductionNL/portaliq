@@ -76,7 +76,10 @@ const CLAIM_REFUSALS = new Map([
 		'invitation_conflict',
 		'Your account is already linked in another way. Contact the organisation that invited you.',
 	],
-	['invitation_not_valid', 'This invitation is no longer valid. Ask for a new one.'],
+	[
+		'invitation_not_valid',
+		'This invitation is no longer valid. Ask for a new one.',
+	],
 ])
 
 /**
@@ -168,7 +171,10 @@ function keepsTheSecret(answer) {
  * @spec openspec/specs/portal-identity-space/spec.md
  */
 export async function redeemKeptClaim({ api, session, t, storage }) {
-	const { secret, notice } = heldInvitation({ session, t, storage }, CLAIM_STORAGE_KEY)
+	const { secret, notice } = heldInvitation(
+		{ session, t, storage },
+		CLAIM_STORAGE_KEY,
+	)
 	if (notice !== false) {
 		return notice
 	}

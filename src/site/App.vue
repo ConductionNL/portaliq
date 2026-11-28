@@ -303,7 +303,9 @@
 				     of its publication (publication-detail-page-complete REQ-PDC-002).
 				     Nothing found renders the not-found page below. -->
 						<DocumentPage
-							v-else-if="documentRoute && !(error && error.status === 404)"
+							v-else-if="
+								documentRoute && !(error && error.status === 404)
+							"
 							:publicationId="documentRoute.publicationId"
 							:documentId="documentRoute.documentId"
 							:hrefForRoute="hrefForRoute"
@@ -704,9 +706,7 @@ const AccessibilityStatementPage = defineAsyncComponent(
 const DocumentPage = defineAsyncComponent(
 	() => import('./components/DocumentPage.vue'),
 )
-const CosignPage = defineAsyncComponent(
-	() => import('./components/CosignPage.vue'),
-)
+const CosignPage = defineAsyncComponent(() => import('./components/CosignPage.vue'))
 const SharedDossierPage = defineAsyncComponent(
 	() => import('./components/SharedDossierPage.vue'),
 )
@@ -1167,7 +1167,11 @@ export default {
 				layout: this.site?.residentMenu?.groups,
 				leaveOut: this.site?.residentMenu?.leaveOut,
 				openTasks: this.openTasks,
-				themeCases: themeCaseCounts(this.account?.contributions?.contributions, this.recordRows),
+				themeCases: themeCaseCounts(
+					this.account?.contributions?.contributions,
+					this.recordRows,
+				),
+
 				area: this.site?.accountLabel || '',
 			}
 		},
@@ -1906,11 +1910,15 @@ export default {
 			await this.handBackKeptClaim()
 			await this.redeemKeptInvitation(
 				'portaliq.contactInvitation',
-				async () => (await import('../shared/contactInvitation.js')).redeemKeptContactInvitation,
+				async () =>
+					(await import('../shared/contactInvitation.js'))
+						.redeemKeptContactInvitation,
 			)
 			await this.redeemKeptInvitation(
 				'portaliq.mandateInvitation',
-				async () => (await import('../shared/mandateInvitation.js')).redeemKeptMandateInvitation,
+				async () =>
+					(await import('../shared/mandateInvitation.js'))
+						.redeemKeptMandateInvitation,
 			)
 		},
 
@@ -2085,8 +2093,8 @@ export default {
 			)
 			// The count beside "My tasks", from the same read that page lists.
 			this.openTasks =
-				shellSections({ session: this.session, ...this.account }).tasks === true
-				&& typeof this.api.fetchTasks === 'function'
+				shellSections({ session: this.session, ...this.account }).tasks
+					=== true && typeof this.api.fetchTasks === 'function'
 					? openTaskCount(await this.api.fetchTasks().catch(() => null))
 					: 0
 			// The mandates the resident holds, so the acting-for bar can name
@@ -2512,9 +2520,19 @@ export default {
 		 */
 		ownRouteCrumbLabel() {
 			const own = [
-				{ on: this.statementRoute, label: () => this.t('Accessibility statement') },
-				{ on: this.documentRoute, label: () => (this.subject ? this.subject.title : this.t('Document')) },
-				{ on: this.sharedDossierRoute, label: () => this.sharedDossierTitle || this.t('Shared dossier') },
+				{
+					on: this.statementRoute,
+					label: () => this.t('Accessibility statement'),
+				},
+				{
+					on: this.documentRoute,
+					label: () =>
+						this.subject ? this.subject.title : this.t('Document'),
+				},
+				{
+					on: this.sharedDossierRoute,
+					label: () => this.sharedDossierTitle || this.t('Shared dossier'),
+				},
 			].find((row) => Boolean(row.on))
 			return own === undefined ? null : own.label()
 		},
@@ -2629,9 +2647,10 @@ export default {
 			// (REQ-PTB-011).
 			if (parseContributionRoute(route) !== null) {
 				this.openSharedDossierRoute()
-				this.error = resolveContributionPage(this.contributions, route) === null
-					? { status: 404 }
-					: null
+				this.error =
+					resolveContributionPage(this.contributions, route) === null
+						? { status: 404 }
+						: null
 				return true
 			}
 			return false

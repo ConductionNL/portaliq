@@ -553,7 +553,9 @@ export default {
 		 * @spec openspec/changes/endpoint-forward-draft-schema/tasks.md#T5
 		 */
 		draftApp() {
-			return String(this.action.appId || this.app || this.action.register || 'portal')
+			return String(
+				this.action.appId || this.app || this.action.register || 'portal',
+			)
 		},
 
 		translate() {

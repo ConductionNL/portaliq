@@ -611,7 +611,8 @@ export default {
 				this.$emit('unread', this.unread)
 				return
 			}
-			const before = this.lastUnread ?? Number(this.contributions?.unreadCount || 0)
+			const before =
+				this.lastUnread ?? Number(this.contributions?.unreadCount || 0)
 			this.lastUnread = Math.max(0, before - 1)
 			this.$emit('unread', this.lastUnread)
 		},
@@ -951,7 +952,9 @@ export default {
 			if (count === 1) {
 				return this.tr('The message is deleted.')
 			}
-			return count > 1 ? this.tr('{count} messages are deleted.', { count }) : ''
+			return count > 1
+				? this.tr('{count} messages are deleted.', { count })
+				: ''
 		},
 
 		/**

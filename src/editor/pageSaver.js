@@ -72,7 +72,9 @@ async function checkedHeaders(read, version) {
  */
 function asConflict(error) {
 	if (error?.response?.status === 409) {
-		return new PageConflictError(String(error.response.data?.currentUpdated || ''))
+		return new PageConflictError(
+			String(error.response.data?.currentUpdated || ''),
+		)
 	}
 	return error
 }

@@ -54,14 +54,20 @@
 					{{ t('Waiting for approval') }}
 				</h2>
 				<p class="utrecht-paragraph pq-contacts__hint">
-					{{ t('Someone only becomes your contact once you have both approved each other.') }}
+					{{
+						t(
+							'Someone only becomes your contact once you have both approved each other.',
+						)
+					}}
 				</p>
 				<ul class="pq-contacts__cards">
 					<li
 						v-for="row in waiting"
 						:key="row.id"
 						class="pq-contacts__card"
-						:class="{ 'pq-contacts__card--request': row.state === 'requested' }"
+						:class="{
+							'pq-contacts__card--request': row.state === 'requested',
+						}"
 						data-testid="contacts-waiting-row"
 						:data-state="row.state">
 						<span class="pq-contacts__initials" aria-hidden="true">{{
@@ -69,14 +75,22 @@
 						}}</span>
 						<span class="pq-contacts__who">
 							<strong v-if="row.state === 'requested'">{{
-								t('{name} wants to add you as a contact', { name: row.displayName || row.email })
+								t('{name} wants to add you as a contact', {
+									name: row.displayName || row.email,
+								})
 							}}</strong>
 							<strong v-else-if="row.state === 'invited'">{{
-								t('Invitation to {email}', { email: row.email || row.displayName })
+								t('Invitation to {email}', {
+									email: row.email || row.displayName,
+								})
 							}}</strong>
-							<strong v-else>{{ row.displayName || row.email }}</strong>
+							<strong v-else>{{
+								row.displayName || row.email
+							}}</strong>
 							<span class="pq-contacts__line">
-								<template v-if="row.state === 'declined'">{{ t('Not accepted') }}</template>
+								<template v-if="row.state === 'declined'">{{
+									t('Not accepted')
+								}}</template>
 								<template v-else-if="row.state === 'requested'">{{
 									waitingLine(row)
 								}}</template>
@@ -85,9 +99,11 @@
 								}}</template>
 							</span>
 						</span>
-						<span v-if="row.state === 'invited'" class="pq-contacts__badge pq-contacts__badge--waiting">{{
-							t('Waiting for a reply')
-						}}</span>
+						<span
+							v-if="row.state === 'invited'"
+							class="pq-contacts__badge pq-contacts__badge--waiting"
+							>{{ t('Waiting for a reply') }}</span
+						>
 						<span class="pq-contacts__buttons">
 							<template v-if="row.state === 'requested'">
 								<button
@@ -165,9 +181,15 @@
 						<span class="pq-contacts__who">
 							<span class="pq-contacts__name">
 								<strong>{{ row.displayName }}</strong>
-								<span class="pq-contacts__badge" :class="`pq-contacts__badge--${row.role}`">{{ t(label(row.role)) }}</span>
+								<span
+									class="pq-contacts__badge"
+									:class="`pq-contacts__badge--${row.role}`"
+									>{{ t(label(row.role)) }}</span
+								>
 							</span>
-							<span v-if="row.line" class="pq-contacts__line">{{ row.line }}</span>
+							<span v-if="row.line" class="pq-contacts__line">{{
+								row.line
+							}}</span>
 						</span>
 						<span class="pq-contacts__buttons">
 							<button
@@ -328,8 +350,13 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-25-own-contacts-and-invitations/tasks.md#t09
 		 */
 		waitingLine(row) {
-			const who = [this.t(this.label(row.role)), row.line].filter((part) => part).join(', ')
-			const asked = this.sent(row) !== '' ? this.t('Requested on {date}', { date: this.sent(row) }) : ''
+			const who = [this.t(this.label(row.role)), row.line]
+				.filter((part) => part)
+				.join(', ')
+			const asked =
+				this.sent(row) !== ''
+					? this.t('Requested on {date}', { date: this.sent(row) })
+					: ''
 			return [who, asked].filter((part) => part !== '').join('. ')
 		},
 
@@ -471,7 +498,14 @@ export default {
 
 .pq-contacts__card {
 	padding: 0.75rem 1rem;
-	border: 1px solid var(--nldesign-color-border-light, var(--utrecht-color-grey-80, color-mix(in srgb, currentcolor 18%, transparent)));
+	border: 1px solid
+		var(
+			--nldesign-color-border-light,
+			var(
+				--utrecht-color-grey-80,
+				color-mix(in srgb, currentcolor 18%, transparent)
+			)
+		);
 	border-radius: var(--utrecht-border-radius-md, 0.375rem);
 }
 
@@ -480,17 +514,37 @@ export default {
 }
 
 .pq-contacts__card--request {
-	border-color: var(--utrecht-feedback-warning-border-color, var(--nldesign-color-warning, Mark));
-	background: var(--utrecht-feedback-warning-background-color, var(--nldesign-color-warning-light, Canvas));
+	border-color: var(
+		--utrecht-feedback-warning-border-color,
+		var(--nldesign-color-warning, Mark)
+	);
+	background: var(
+		--utrecht-feedback-warning-background-color,
+		var(--nldesign-color-warning-light, Canvas)
+	);
 }
 
 .pq-contacts__row {
 	padding-block: 0.75rem;
-	border-block-end: 1px solid var(--nldesign-color-border-light, var(--utrecht-color-grey-80, color-mix(in srgb, currentcolor 18%, transparent)));
+	border-block-end: 1px solid
+		var(
+			--nldesign-color-border-light,
+			var(
+				--utrecht-color-grey-80,
+				color-mix(in srgb, currentcolor 18%, transparent)
+			)
+		);
 }
 
 .pq-contacts__rows {
-	border-block-start: 1px solid var(--nldesign-color-border-light, var(--utrecht-color-grey-80, color-mix(in srgb, currentcolor 18%, transparent)));
+	border-block-start: 1px solid
+		var(
+			--nldesign-color-border-light,
+			var(
+				--utrecht-color-grey-80,
+				color-mix(in srgb, currentcolor 18%, transparent)
+			)
+		);
 }
 
 .pq-contacts__who {
@@ -505,7 +559,10 @@ export default {
 	inline-size: 2.5rem;
 	block-size: 2.5rem;
 	border-radius: 50%;
-	background: var(--nldesign-color-primary-light, var(--utrecht-color-grey-90, Canvas));
+	background: var(
+		--nldesign-color-primary-light,
+		var(--utrecht-color-grey-90, Canvas)
+	);
 	font-size: 0.875em;
 	font-weight: var(--utrecht-typography-weight-scale-bold-font-weight, bold);
 }
@@ -515,12 +572,18 @@ export default {
 	align-items: center;
 	padding: 0.125rem 0.5rem;
 	border-radius: 999px;
-	background: var(--nldesign-color-primary-light, var(--utrecht-color-grey-90, Canvas));
+	background: var(
+		--nldesign-color-primary-light,
+		var(--utrecht-color-grey-90, Canvas)
+	);
 	font-size: 0.75em;
 }
 
 .pq-contacts__badge--waiting {
-	background: var(--utrecht-feedback-warning-background-color, var(--nldesign-color-warning-light, Canvas));
+	background: var(
+		--utrecht-feedback-warning-background-color,
+		var(--nldesign-color-warning-light, Canvas)
+	);
 }
 
 .pq-contacts__chip {
@@ -549,7 +612,10 @@ export default {
 	block-size: 1.5rem;
 	padding-inline: 0.25rem;
 	border-radius: 999px;
-	background: var(--nldesign-color-primary-light, var(--utrecht-color-grey-90, Canvas));
+	background: var(
+		--nldesign-color-primary-light,
+		var(--utrecht-color-grey-90, Canvas)
+	);
 	color: var(--nldesign-color-primary, LinkText);
 	font-size: 0.75em;
 }
@@ -566,13 +632,19 @@ export default {
 }
 
 .pq-contacts__link--danger {
-	color: var(--utrecht-feedback-danger-color, var(--nldesign-color-error, LinkText));
+	color: var(
+		--utrecht-feedback-danger-color,
+		var(--nldesign-color-error, LinkText)
+	);
 }
 
 .pq-contacts__callout {
 	padding: 1rem 1.25rem;
 	border-radius: var(--utrecht-border-radius-md, 0.375rem);
-	background: var(--nldesign-color-primary-light, var(--utrecht-color-grey-90, Canvas));
+	background: var(
+		--nldesign-color-primary-light,
+		var(--utrecht-color-grey-90, Canvas)
+	);
 }
 
 .pq-contacts .pq-contacts__callout h2 {

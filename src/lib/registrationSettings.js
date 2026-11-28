@@ -207,7 +207,10 @@ export function createRegistrationSettings({ get, put, post, url, translate }) {
 			)
 			const rows = Array.isArray(data) ? data : data?.results
 			return Array.isArray(rows)
-				? rows.filter((row) => String(row?.organisation ?? '') === String(organisation))
+				? rows.filter(
+						(row) =>
+							String(row?.organisation ?? '') === String(organisation),
+					)
 				: []
 		},
 

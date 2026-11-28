@@ -163,12 +163,16 @@ test.describe('contact-page-question-form-and-not-found', () => {
 		const form = page.getByTestId('schema-form')
 		await expect(form).toBeVisible()
 		await form.getByLabel('Onderwerp').fill('Afval')
-		await form.getByLabel('Uw vraag').fill('Wanneer wordt het grofvuil opgehaald?')
+		await form
+			.getByLabel('Uw vraag')
+			.fill('Wanneer wordt het grofvuil opgehaald?')
 		await form.getByTestId('schema-form-submit').click()
 
 		const done = page.getByTestId('contact-form-sent')
 		await expect(done).toBeVisible()
-		await expect(done).toContainText(/Wij hebben uw vraag ontvangen|We have received your question/)
+		await expect(done).toContainText(
+			/Wij hebben uw vraag ontvangen|We have received your question/,
+		)
 		await expect(page.getByTestId('contact-form-questions')).toHaveAttribute(
 			'href',
 			/mijn/,

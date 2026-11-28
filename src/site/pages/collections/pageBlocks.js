@@ -380,9 +380,10 @@ function resolveCollectionView(spot, contribution) {
  */
 function resolveMessages(spot, contribution) {
 	const view = resolveCollectionView(spot, contribution)
-	const ask = view.kind === 'messages' && spot.block.askAction
-		? findAction(contribution, spot.block.askAction)
-		: null
+	const ask =
+		view.kind === 'messages' && spot.block.askAction
+			? findAction(contribution, spot.block.askAction)
+			: null
 	return ask ? { ...view, action: ask } : view
 }
 

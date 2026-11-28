@@ -16,7 +16,14 @@
 export const VIEW_KINDS = ['table', 'bar', 'line', 'map']
 
 /** The chart's drawing box, in SVG units. */
-export const CHART_BOX = { width: 640, height: 320, left: 56, right: 16, top: 16, bottom: 48 }
+export const CHART_BOX = {
+	width: 640,
+	height: 320,
+	left: 56,
+	right: 16,
+	top: 16,
+	bottom: 48,
+}
 
 /** Rows per page of a table view. */
 export const TABLE_PAGE_SIZE = 20
@@ -39,13 +46,22 @@ export function tablesWithViews(publication) {
 			title: String(table.title || ''),
 			rowsUrl: typeof table.rowsUrl === 'string' ? table.rowsUrl : '',
 			views: (Array.isArray(table.views) ? table.views : [])
-				.filter((view) => view && typeof view === 'object' && String(view.id || '') !== '' && typeof view.dataUrl === 'string' && view.dataUrl !== '')
+				.filter(
+					(view) =>
+						view
+						&& typeof view === 'object'
+						&& String(view.id || '') !== ''
+						&& typeof view.dataUrl === 'string'
+						&& view.dataUrl !== '',
+				)
 				.map((view, index) => ({
 					...view,
 					id: String(view.id),
 					kind: VIEW_KINDS.includes(view.kind) ? view.kind : 'table',
 					title: String(view.title || ''),
-					order: Number.isFinite(Number(view.position)) ? Number(view.position) : index,
+					order: Number.isFinite(Number(view.position))
+						? Number(view.position)
+						: index,
 				}))
 				.sort((a, b) => a.order - b.order),
 		}))
@@ -64,7 +80,10 @@ export function cellText(value, locale = 'nl') {
 		return ''
 	}
 	if (typeof value === 'number' && Number.isFinite(value)) {
-		return value.toLocaleString(locale === 'en' ? 'en-GB' : 'nl-NL', { useGrouping: false, maximumFractionDigits: 6 })
+		return value.toLocaleString(locale === 'en' ? 'en-GB' : 'nl-NL', {
+			useGrouping: false,
+			maximumFractionDigits: 6,
+		})
 	}
 	if (typeof value === 'object') {
 		return JSON.stringify(value)
@@ -108,12 +127,14 @@ export function chartPoints(data) {
 export function viewTable(view, data, { t, locale = 'nl' }) {
 	const kind = view?.kind
 	if (kind === 'bar' || kind === 'line') {
-		const label = data?.aggregate === 'count' || !data?.y
-			? t('Number')
-			: String(data.y)
+		const label =
+			data?.aggregate === 'count' || !data?.y ? t('Number') : String(data.y)
 		return {
 			columns: [String(data?.x || view.x || ''), label],
-			rows: chartPoints(data).map((point) => [point.x, cellText(point.value, locale)]),
+			rows: chartPoints(data).map((point) => [
+				point.x,
+				cellText(point.value, locale),
+			]),
 		}
 	}
 
@@ -125,19 +146,28 @@ export function viewTable(view, data, { t, locale = 'nl' }) {
 				.filter((feature) => Array.isArray(feature?.geometry?.coordinates))
 				.map((feature) => {
 					const [lon, lat] = feature.geometry.coordinates
-					return [cellText(feature.properties?.label, locale), cellText(lat, locale), cellText(lon, locale)]
+					return [
+						cellText(feature.properties?.label, locale),
+						cellText(lat, locale),
+						cellText(lon, locale),
+					]
 				}),
 		}
 	}
 
-	const columns = Array.isArray(data?.columns) && data.columns.length > 0
-		? data.columns.map(String)
-		: (Array.isArray(view?.columns) ? view.columns.map(String) : [])
+	const columns =
+		Array.isArray(data?.columns) && data.columns.length > 0
+			? data.columns.map(String)
+			: Array.isArray(view?.columns)
+				? view.columns.map(String)
+				: []
 	const results = Array.isArray(data?.results) ? data.results : []
 
 	return {
 		columns,
-		rows: results.map((row) => columns.map((column) => cellText(row?.[column], locale))),
+		rows: results.map((row) =>
+			columns.map((column) => cellText(row?.[column], locale)),
+		),
 	}
 }
 
@@ -187,7 +217,9 @@ export function lineGeometry(points, box = CHART_BOX) {
 	const plotWidth = box.width - box.left - box.right
 	const step = points.length > 1 ? plotWidth / (points.length - 1) : 0
 	const dots = points.map((point, index) => ({
-		x: round(points.length > 1 ? box.left + index * step : box.left + plotWidth / 2),
+		x: round(
+			points.length > 1 ? box.left + index * step : box.left + plotWidth / 2,
+		),
 		y: round(scale(point.value)),
 		label: point.x,
 		value: point.value,
@@ -198,7 +230,9 @@ export function lineGeometry(points, box = CHART_BOX) {
 		min,
 		baseline,
 		dots,
-		path: dots.map((dot, index) => `${index === 0 ? 'M' : 'L'}${dot.x} ${dot.y}`).join(' '),
+		path: dots
+			.map((dot, index) => `${index === 0 ? 'M' : 'L'}${dot.x} ${dot.y}`)
+			.join(' '),
 	}
 }
 
@@ -219,9 +253,12 @@ export function mapPlaces(data, t) {
 			const [lon, lat] = feature.geometry.coordinates
 			const label = feature.properties?.label
 			return {
-				name: label === null || label === undefined || String(label).trim() === ''
-					? t('Point {number}', { number: index + 1 })
-					: String(label),
+				name:
+					label === null
+					|| label === undefined
+					|| String(label).trim() === ''
+						? t('Point {number}', { number: index + 1 })
+						: String(label),
 				lat: Number(lat),
 				lon: Number(lon),
 			}

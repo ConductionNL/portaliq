@@ -151,7 +151,14 @@ export function newPagePayload({ title, route, portal, parent = '' }, pages) {
  */
 function draftPage(page) {
 	const { title, route, portal, order } = page
-	return { title, route, portal, status: 'draft', order, body: { type: 'grid', widgets: [] } }
+	return {
+		title,
+		route,
+		portal,
+		status: 'draft',
+		order,
+		body: { type: 'grid', widgets: [] },
+	}
 }
 
 /**

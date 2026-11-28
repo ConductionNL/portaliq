@@ -10,10 +10,13 @@
 export default {
 	nl: {
 		'More actions for this case': 'Meer acties voor deze zaak',
-		'You can no longer do this on this case.': 'Dit kan niet meer bij deze zaak.',
+		'You can no longer do this on this case.':
+			'Dit kan niet meer bij deze zaak.',
 		'We have received it.': 'Wij hebben het ontvangen.',
-		'We have received it. Reference {reference}.': 'Wij hebben het ontvangen. Kenmerk {reference}.',
-		'You will find it as a case of its own in My cases.': 'U vindt het als eigen zaak in Mijn zaken.',
+		'We have received it. Reference {reference}.':
+			'Wij hebben het ontvangen. Kenmerk {reference}.',
+		'You will find it as a case of its own in My cases.':
+			'U vindt het als eigen zaak in Mijn zaken.',
 		'How you are signed in, how we reach you and what we let you know about.':
 			'Hoe u bent ingelogd, hoe wij u bereiken en waarover wij u laten weten.',
 		'Contact preferences': 'Contactvoorkeuren',
@@ -107,7 +110,8 @@ export default {
 		'{name} wants to add you as a contact': '{name} wil u toevoegen als contact',
 		'Invitation to {email}': 'Uitnodiging aan {email}',
 		'Waiting for a reply': 'Wacht op reactie',
-		'Someone only becomes your contact once you have both approved each other.': 'Iemand wordt pas uw contact als u elkaar allebei heeft goedgekeurd.',
+		'Someone only becomes your contact once you have both approved each other.':
+			'Iemand wordt pas uw contact als u elkaar allebei heeft goedgekeurd.',
 		'Requested on {date}': 'Gevraagd op {date}',
 		'Not accepted': 'Niet geaccepteerd',
 		'Sent on {date}': 'Verstuurd op {date}',
@@ -138,13 +142,19 @@ export default {
 		'E-mail address': 'E-mailadres',
 		'Message (optional)': 'Bericht (niet verplicht)',
 		'What happens after you send it?': 'Wat gebeurt er na het versturen?',
-		'Invite someone to become your contact, for example a family member or someone who helps you. We send an e-mail with a personal link.': 'Nodig iemand uit om uw contact te worden, bijvoorbeeld een familielid of iemand die u helpt. Wij sturen een e-mail met een persoonlijke link.',
+		'Invite someone to become your contact, for example a family member or someone who helps you. We send an e-mail with a personal link.':
+			'Nodig iemand uit om uw contact te worden, bijvoorbeeld een familielid of iemand die u helpt. Wij sturen een e-mail met een persoonlijke link.',
 		'Of the person you want to invite.': 'Van de persoon die u wilt uitnodigen.',
-		'This message is in the e-mail, below your name.': 'Dit bericht staat in de e-mail, onder uw naam.',
-		'The person gets an e-mail with a link. The link works for 14 days.': 'De persoon krijgt een e-mail met een link. De link werkt 14 dagen.',
-		'With the link they create an account. The e-mail address is already filled in.': 'Met de link maakt hij of zij een account. Het e-mailadres staat dan al ingevuld.',
-		'Once the account is made you are contacts of each other. You do not have to approve anything else.': 'Na het aanmaken van het account bent u elkaars contact. U hoeft niets meer goed te keuren.',
-		'Does this person already have an account? Then they get no invitation, but a request to approve you.': 'Heeft deze persoon al een account? Dan krijgt hij of zij geen uitnodiging, maar een verzoek om u goed te keuren.',
+		'This message is in the e-mail, below your name.':
+			'Dit bericht staat in de e-mail, onder uw naam.',
+		'The person gets an e-mail with a link. The link works for 14 days.':
+			'De persoon krijgt een e-mail met een link. De link werkt 14 dagen.',
+		'With the link they create an account. The e-mail address is already filled in.':
+			'Met de link maakt hij of zij een account. Het e-mailadres staat dan al ingevuld.',
+		'Once the account is made you are contacts of each other. You do not have to approve anything else.':
+			'Na het aanmaken van het account bent u elkaars contact. U hoeft niets meer goed te keuren.',
+		'Does this person already have an account? Then they get no invitation, but a request to approve you.':
+			'Heeft deze persoon al een account? Dan krijgt hij of zij geen uitnodiging, maar een verzoek om u goed te keuren.',
 		'The person receives your invitation.': 'De ander ontvangt uw uitnodiging.',
 		'If they have no account yet, they can create one with the link. It works for 14 days.':
 			'Heeft de ander nog geen account, dan kan die er met de link een aanmaken. De link werkt 14 dagen.',
@@ -296,12 +306,15 @@ export default {
 		'Ready by': 'Uiterlijk klaar op',
 		'See the result': 'Bekijk het resultaat',
 		'Please answer before {date}': 'Graag antwoord voor {date}',
-		'We have your answer. The handler is looking at it.': 'Wij hebben uw antwoord. De behandelaar kijkt ernaar.',
+		'We have your answer. The handler is looking at it.':
+			'Wij hebben uw antwoord. De behandelaar kijkt ernaar.',
 		'Send answer': 'Antwoord versturen',
 		'Your reply': 'Uw antwoord',
 		'Add documents': 'Documenten toevoegen',
-		'Your answer could not be sent. Please try again.': 'Uw antwoord kon niet worden verstuurd. Probeer het opnieuw.',
-		'This question has already been dealt with.': 'Deze vraag is al afgehandeld.',
+		'Your answer could not be sent. Please try again.':
+			'Uw antwoord kon niet worden verstuurd. Probeer het opnieuw.',
+		'This question has already been dealt with.':
+			'Deze vraag is al afgehandeld.',
 		'Next step: {step}': 'Volgende stap: {step}',
 		Outcome: 'Uitkomst',
 		'Yes, remove my account': 'Ja, verwijder mijn account',
@@ -335,10 +348,13 @@ export default {
 	},
 	en: {
 		'More actions for this case': 'More actions for this case',
-		'You can no longer do this on this case.': 'You can no longer do this on this case.',
+		'You can no longer do this on this case.':
+			'You can no longer do this on this case.',
 		'We have received it.': 'We have received it.',
-		'We have received it. Reference {reference}.': 'We have received it. Reference {reference}.',
-		'You will find it as a case of its own in My cases.': 'You will find it as a case of its own in My cases.',
+		'We have received it. Reference {reference}.':
+			'We have received it. Reference {reference}.',
+		'You will find it as a case of its own in My cases.':
+			'You will find it as a case of its own in My cases.',
 		'How you are signed in, how we reach you and what we let you know about.':
 			'How you are signed in, how we reach you and what we let you know about.',
 		'Contact preferences': 'Contact preferences',
@@ -429,10 +445,12 @@ export default {
 		'People and organisations you work with. With a contact you can send messages and make a plan together.':
 			'People and organisations you work with. With a contact you can send messages and make a plan together.',
 		'Waiting for approval': 'Waiting for approval',
-		'{name} wants to add you as a contact': '{name} wants to add you as a contact',
+		'{name} wants to add you as a contact':
+			'{name} wants to add you as a contact',
 		'Invitation to {email}': 'Invitation to {email}',
 		'Waiting for a reply': 'Waiting for a reply',
-		'Someone only becomes your contact once you have both approved each other.': 'Someone only becomes your contact once you have both approved each other.',
+		'Someone only becomes your contact once you have both approved each other.':
+			'Someone only becomes your contact once you have both approved each other.',
 		'Requested on {date}': 'Requested on {date}',
 		'Not accepted': 'Not accepted',
 		'Sent on {date}': 'Sent on {date}',
@@ -463,13 +481,19 @@ export default {
 		'E-mail address': 'E-mail address',
 		'Message (optional)': 'Message (optional)',
 		'What happens after you send it?': 'What happens after you send it?',
-		'Invite someone to become your contact, for example a family member or someone who helps you. We send an e-mail with a personal link.': 'Invite someone to become your contact, for example a family member or someone who helps you. We send an e-mail with a personal link.',
+		'Invite someone to become your contact, for example a family member or someone who helps you. We send an e-mail with a personal link.':
+			'Invite someone to become your contact, for example a family member or someone who helps you. We send an e-mail with a personal link.',
 		'Of the person you want to invite.': 'Of the person you want to invite.',
-		'This message is in the e-mail, below your name.': 'This message is in the e-mail, below your name.',
-		'The person gets an e-mail with a link. The link works for 14 days.': 'The person gets an e-mail with a link. The link works for 14 days.',
-		'With the link they create an account. The e-mail address is already filled in.': 'With the link they create an account. The e-mail address is already filled in.',
-		'Once the account is made you are contacts of each other. You do not have to approve anything else.': 'Once the account is made you are contacts of each other. You do not have to approve anything else.',
-		'Does this person already have an account? Then they get no invitation, but a request to approve you.': 'Does this person already have an account? Then they get no invitation, but a request to approve you.',
+		'This message is in the e-mail, below your name.':
+			'This message is in the e-mail, below your name.',
+		'The person gets an e-mail with a link. The link works for 14 days.':
+			'The person gets an e-mail with a link. The link works for 14 days.',
+		'With the link they create an account. The e-mail address is already filled in.':
+			'With the link they create an account. The e-mail address is already filled in.',
+		'Once the account is made you are contacts of each other. You do not have to approve anything else.':
+			'Once the account is made you are contacts of each other. You do not have to approve anything else.',
+		'Does this person already have an account? Then they get no invitation, but a request to approve you.':
+			'Does this person already have an account? Then they get no invitation, but a request to approve you.',
 		'The person receives your invitation.':
 			'The person receives your invitation.',
 		'If they have no account yet, they can create one with the link. It works for 14 days.':
@@ -619,12 +643,15 @@ export default {
 		'Ready by': 'Ready by',
 		'See the result': 'See the result',
 		'Please answer before {date}': 'Please answer before {date}',
-		'We have your answer. The handler is looking at it.': 'We have your answer. The handler is looking at it.',
+		'We have your answer. The handler is looking at it.':
+			'We have your answer. The handler is looking at it.',
 		'Send answer': 'Send answer',
 		'Your reply': 'Your reply',
 		'Add documents': 'Add documents',
-		'Your answer could not be sent. Please try again.': 'Your answer could not be sent. Please try again.',
-		'This question has already been dealt with.': 'This question has already been dealt with.',
+		'Your answer could not be sent. Please try again.':
+			'Your answer could not be sent. Please try again.',
+		'This question has already been dealt with.':
+			'This question has already been dealt with.',
 		'Next step: {step}': 'Next step: {step}',
 		Outcome: 'Outcome',
 		'Yes, remove my account': 'Yes, remove my account',

@@ -311,7 +311,10 @@ export function receiptPdfOf(message) {
 	) {
 		return null
 	}
-	return { id: String(id), name: `${reference.replace(/[^A-Za-z0-9-]+/g, '-')}.pdf` }
+	return {
+		id: String(id),
+		name: `${reference.replace(/[^A-Za-z0-9-]+/g, '-')}.pdf`,
+	}
 }
 
 /**
@@ -737,7 +740,11 @@ export function actionOf(message, origin = '') {
  * @return {boolean} Whether it has a label with words.
  */
 function hasLabel(action) {
-	return Boolean(action) && typeof action.label === 'string' && Boolean(action.label.trim())
+	return (
+		Boolean(action)
+		&& typeof action.label === 'string'
+		&& Boolean(action.label.trim())
+	)
 }
 
 /**

@@ -232,7 +232,9 @@
 								settings, added from the palette's Formulieren group.
 							-->
 							<template v-else-if="isFormFieldList(field)">
-								<label :for="`field-${field.name}`">{{ field.label }}</label>
+								<label :for="`field-${field.name}`">{{
+									field.label
+								}}</label>
 								<NcNoteCard
 									v-if="formRowNotice"
 									type="warning"
@@ -257,11 +259,14 @@
 								:widgetKey="selected.widgetKey"
 								:blockProps="selected.props || {}"
 								:kinds="catalogueKinds"
-								@set="(name, value) => editor.setProp(name, value)" />
+								@set="
+									(name, value) => editor.setProp(name, value)
+								" />
 							<textarea
 								v-if="
 									!isFormFieldList(field)
-									&& (field.kind === 'text' || field.kind === 'json')
+									&& (field.kind === 'text'
+										|| field.kind === 'json')
 								"
 								:id="`field-${field.name}`"
 								class="page-grid-editor__input"
@@ -319,7 +324,8 @@
 								" />
 							<input
 								v-else-if="
-									field.kind !== 'markdown' && !isFormFieldList(field)
+									field.kind !== 'markdown'
+									&& !isFormFieldList(field)
 								"
 								:id="`field-${field.name}`"
 								class="page-grid-editor__input"
@@ -596,7 +602,9 @@ export default {
 		 * @spec openspec/changes/site-nlds-widget-palette/specs/portal-page-designer/spec.md#requirement-form-fields-must-be-added-inside-a-form-widget-req-snw-003
 		 */
 		formFieldsShown() {
-			return this.formRow ? this.formRow.fields : this.selected?.props?.fields || []
+			return this.formRow
+				? this.formRow.fields
+				: this.selected?.props?.fields || []
 		},
 
 		/**
@@ -616,10 +624,25 @@ export default {
 		formRowNotice() {
 			const notices = {
 				loading: this.t('portaliq', 'Reading the fields of this form…'),
-				forbidden: this.t('portaliq', 'Only someone who may change this form can change its fields. What an anonymous visitor may send is set on the form, not on the page.'),
-				conflict: this.t('portaliq', 'Someone else changed this form in the meantime. Select the form again to read its latest fields.'),
-				missing: this.t('portaliq', 'The form this widget is bound to no longer exists.'),
-				failed: this.t('portaliq', 'The fields of this form could not be read or saved.'),
+				forbidden: this.t(
+					'portaliq',
+					'Only someone who may change this form can change its fields. What an anonymous visitor may send is set on the form, not on the page.',
+				),
+
+				conflict: this.t(
+					'portaliq',
+					'Someone else changed this form in the meantime. Select the form again to read its latest fields.',
+				),
+
+				missing: this.t(
+					'portaliq',
+					'The form this widget is bound to no longer exists.',
+				),
+
+				failed: this.t(
+					'portaliq',
+					'The fields of this form could not be read or saved.',
+				),
 			}
 			return this.formRow ? notices[this.formRow.state] || '' : ''
 		},
@@ -1016,7 +1039,9 @@ export default {
 			if (!this.formSelected) {
 				return
 			}
-			this.writeFormFields(addField(this.formFieldsShown, type, this.formFieldInto))
+			this.writeFormFields(
+				addField(this.formFieldsShown, type, this.formFieldInto),
+			)
 		},
 
 		/**
@@ -1047,7 +1072,13 @@ export default {
 				this.formRow = null
 				return
 			}
-			this.formRow = { state: 'loading', formId, row: null, version: '', fields: [] }
+			this.formRow = {
+				state: 'loading',
+				formId,
+				row: null,
+				version: '',
+				fields: [],
+			}
 			const next = await this.formRows.load(formId)
 			if (this.boundForm === formId) {
 				this.formRow = next

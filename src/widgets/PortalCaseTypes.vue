@@ -61,7 +61,9 @@
 					</NcCheckboxRadioSwitch>
 					<NcButton
 						variant="tertiary"
-						:aria-expanded="openColumns === row.typeId ? 'true' : 'false'"
+						:aria-expanded="
+							openColumns === row.typeId ? 'true' : 'false'
+						"
 						:data-testid="`case-type-columns-toggle-${row.typeId}`"
 						@click="toggleColumns(row)">
 						{{ t('portaliq', 'Columns in My cases') }}
@@ -252,7 +254,10 @@ export default {
 				this.columns = data.columns || {}
 				this.fields = data.fields || []
 			} catch {
-				this.error = t('portaliq', 'The case types of this portal could not be loaded.')
+				this.error = t(
+					'portaliq',
+					'The case types of this portal could not be loaded.',
+				)
 			} finally {
 				this.loading = false
 			}
@@ -308,7 +313,10 @@ export default {
 				this.accept(data.caseTypes || [])
 				this.notice = t('portaliq', 'Your choices are saved.')
 			} catch {
-				this.error = t('portaliq', 'Your choices could not be saved. Try again.')
+				this.error = t(
+					'portaliq',
+					'Your choices could not be saved. Try again.',
+				)
 			} finally {
 				this.saving = false
 			}

@@ -234,7 +234,7 @@ test('the owner-only controls show for the owner of a running plan only', () => 
 		const block = source.slice(source.lastIndexOf('<', source.indexOf(`data-testid="${control}"`)))
 		assert.ok(source.includes(`data-testid="${control}"`), control)
 		const around = source.slice(Math.max(0, source.indexOf(`data-testid="${control}"`) - 900), source.indexOf(`data-testid="${control}"`))
-		assert.match(around, /plan\.isOwner && plan\.canEdit/, `${control} is for the owner of a plan that is not done`)
+		assert.match(around, /plan\.isOwner\s*&&\s*plan\.canEdit/, `${control} is for the owner of a plan that is not done`)
 		assert.ok(block.length > 0)
 	}
 	assert.match(source, /v-if="plan\.canEdit"[\s\S]{0,200}data-testid="plan-add-action"/, 'a done plan takes no new action')

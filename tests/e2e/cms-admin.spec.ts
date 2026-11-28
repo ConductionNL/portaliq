@@ -105,7 +105,11 @@ async function signIn(page: Page): Promise<void> {
 async function publishCheck(
 	page: Page,
 	slug: string,
-): Promise<{ ok: boolean, blocking: Array<Record<string, string>>, warnings: Array<Record<string, string>> }> {
+): Promise<{
+	ok: boolean
+	blocking: Array<Record<string, string>>
+	warnings: Array<Record<string, string>>
+}> {
 	const res = await page.request.get(
 		`${APP_BASE}/api/cms/publish-check?portal=${encodeURIComponent(slug)}`,
 		{ headers: { 'OCS-APIRequest': 'true' } },
@@ -148,7 +152,9 @@ async function anonymous(browser: Browser): Promise<Page> {
 
 test.describe('portal-cms-admin-ui', () => {
 	// @e2e portaliq-cms::the-surfaces-are-the-shared-components
-	test('the four content surfaces are the shared index pages', async ({ page }) => {
+	test('the four content surfaces are the shared index pages', async ({
+		page,
+	}) => {
 		await signIn(page)
 		for (const route of ['portals', 'menus', 'pages', 'glossary']) {
 			await page.goto(`${APP_BASE}/${route}`)
@@ -163,7 +169,10 @@ test.describe('portal-cms-admin-ui', () => {
 	// @e2e portaliq-cms::a-menu-item-pointing-at-nothing-is-refused
 	// @e2e portaliq-cms::a-drafted-target-is-distinguished-from-a-missing-one
 	// @e2e portaliq-cms::a-site-with-no-root-page-is-refused
-	test('a site is checked, published, served and rendered', async ({ page, request }) => {
+	test('a site is checked, published, served and rendered', async ({
+		page,
+		request,
+	}) => {
 		const slug = `e2e-cms-${Date.now()}`
 		const portalId = await newPortal(request, slug)
 		await create(request, 'menu', {
@@ -197,7 +206,10 @@ test.describe('portal-cms-admin-ui', () => {
 			route: '/',
 			portal: slug,
 			status: 'published',
-			body: { type: 'markdown', markdown: '# Welkom\n\nDe e2e-site staat live.' },
+			body: {
+				type: 'markdown',
+				markdown: '# Welkom\n\nDe e2e-site staat live.',
+			},
 		})
 		await create(request, 'page', {
 			title: 'Over ons',
@@ -209,9 +221,9 @@ test.describe('portal-cms-admin-ui', () => {
 		check = await publishCheck(page, slug)
 		expect(check.blocking).toEqual([])
 		expect(check.ok).toBe(true)
-		expect(check.warnings.map((w) => `${w.code} ${w.route ?? ''}`.trim())).toContain(
-			'menu-link-draft-page /begrippen',
-		)
+		expect(
+			check.warnings.map((w) => `${w.code} ${w.route ?? ''}`.trim()),
+		).toContain('menu-link-draft-page /begrippen')
 
 		await create(request, 'glossaryTerm', {
 			term: 'Woo-verzoek',
@@ -230,18 +242,25 @@ test.describe('portal-cms-admin-ui', () => {
 		expect(served, 'a draft page is not served').not.toContain('Nog niet klaar.')
 		const menus = await visitor.request.get(`${APP_BASE}/api/content/menus?${q}`)
 		expect(JSON.stringify(await menus.json())).toContain('Over ons')
-		const glossary = await visitor.request.get(`${APP_BASE}/api/content/glossary?${q}`)
+		const glossary = await visitor.request.get(
+			`${APP_BASE}/api/content/glossary?${q}`,
+		)
 		expect(JSON.stringify(await glossary.json())).toContain('Woo-verzoek')
 
 		// And the site renders the front page.
 		await visitor.goto(`${SITE_PATH}?${q}`)
-		await expect(visitor.getByText('De e2e-site staat live.')).toBeVisible({ timeout: 30_000 })
+		await expect(visitor.getByText('De e2e-site staat live.')).toBeVisible({
+			timeout: 30_000,
+		})
 		await visitor.context().close()
 	})
 
 	// @e2e portaliq-cms::the-record-to-publish-is-shown
 	// @e2e portaliq-cms::verification-can-be-retried
-	test('a pending domain shows its record, and the check runs again without re-adding it', async ({ page, request }) => {
+	test('a pending domain shows its record, and the check runs again without re-adding it', async ({
+		page,
+		request,
+	}) => {
 		const slug = `e2e-dom-${Date.now()}`
 		const hostname = `${slug}.example.invalid`
 		await newPortal(request, slug, {
@@ -255,7 +274,12 @@ test.describe('portal-cms-admin-ui', () => {
 				{ headers: { 'OCS-APIRequest': 'true' } },
 			)
 			expect(res.status()).toBe(200)
-			return (await res.json()).domains as Array<{ hostname: string, name: string, value: string, verified: boolean }>
+			return (await res.json()).domains as Array<{
+				hostname: string
+				name: string
+				value: string
+				verified: boolean
+			}>
 		}
 		const before = await read()
 		expect(before).toHaveLength(1)
@@ -266,13 +290,21 @@ test.describe('portal-cms-admin-ui', () => {
 
 		// `.invalid` never resolves, so this is the normal first outcome.
 		const requestToken = await page.evaluate(
-			() => (window as unknown as { OC?: { requestToken?: string } }).OC?.requestToken ?? '',
+			() =>
+				(window as unknown as { OC?: { requestToken?: string } }).OC
+					?.requestToken ?? '',
 		)
 		for (let attempt = 0; attempt < 2; attempt++) {
-			const res = await page.request.post(`${APP_BASE}/api/cms/domains/verify`, {
-				headers: { 'OCS-APIRequest': 'true', requesttoken: requestToken },
-				data: { portal: slug, hostname },
-			})
+			const res = await page.request.post(
+				`${APP_BASE}/api/cms/domains/verify`,
+				{
+					headers: {
+						'OCS-APIRequest': 'true',
+						requesttoken: requestToken,
+					},
+					data: { portal: slug, hostname },
+				},
+			)
 			expect(res.status()).toBe(200)
 			expect((await res.json()).status).toBe('pending')
 		}

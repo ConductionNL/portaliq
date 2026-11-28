@@ -55,7 +55,9 @@
 					<a
 						v-if="routeFor(contribution, entry)"
 						:href="routeFor(contribution, entry)"
-						@click.prevent="$emit('navigate', routeFor(contribution, entry))">
+						@click.prevent="
+							$emit('navigate', routeFor(contribution, entry))
+						">
 						{{ entry.label || entry.id }}
 					</a>
 					<template v-else>

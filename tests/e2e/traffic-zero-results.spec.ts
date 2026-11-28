@@ -102,7 +102,10 @@ function searchEvent(
  * @param term  The term.
  * @return the entry
  */
-function zeroEntry(daily: Record<string, unknown>, term: string): TermCount | undefined {
+function zeroEntry(
+	daily: Record<string, unknown>,
+	term: string,
+): TermCount | undefined {
 	const rows = (daily.zeroResultSearches ?? []) as TermCount[]
 	return rows.find((row) => row.term === term)
 }
@@ -127,7 +130,8 @@ async function waitForStoredSearch(
 						e.name === 'search'
 						&& e.searchTerm === term
 						&& (results === undefined
-							|| (e.results ?? (e.params as Record<string, unknown>)?.results)
+							|| (e.results
+								?? (e.params as Record<string, unknown>)?.results)
 								=== results),
 				),
 			{ timeout: 20_000 },
@@ -142,7 +146,9 @@ async function waitForStoredSearch(
  */
 async function stubEmptyCatalogue(page: Page): Promise<void> {
 	await page.route(FEDERATION, (route: Route) =>
-		route.fulfill({ json: { results: [], total: 0, page: 1, pages: 1, facets: {} } }),
+		route.fulfill({
+			json: { results: [], total: 0, page: 1, pages: 1, facets: {} },
+		}),
 	)
 }
 
@@ -177,7 +183,9 @@ test.describe('searches that found nothing', () => {
 		expect(zeroEntry(daily, DOG_TAX)?.count).toBe(1)
 		expect(zeroEntry(daily, FOUND)).toBeUndefined()
 		// Sorted by count, most first.
-		const counts = ((daily.zeroResultSearches ?? []) as TermCount[]).map((row) => row.count)
+		const counts = ((daily.zeroResultSearches ?? []) as TermCount[]).map(
+			(row) => row.count,
+		)
 		expect(counts).toEqual([...counts].sort((a, b) => b - a))
 	})
 
@@ -187,9 +195,15 @@ test.describe('searches that found nothing', () => {
 		page,
 	}) => {
 		aggregate()
-		const before = Number((await todaysRollup(request)).searchesWithoutCount ?? 0)
+		const before = Number(
+			(await todaysRollup(request)).searchesWithoutCount ?? 0,
+		)
 
-		const res = await post(request, [searchEvent(0, UNCOUNTED)], visitor('uncounted'))
+		const res = await post(
+			request,
+			[searchEvent(0, UNCOUNTED)],
+			visitor('uncounted'),
+		)
 		expect(res.status()).toBe(204)
 		await waitForStoredSearch(request, UNCOUNTED)
 		aggregate()
@@ -202,7 +216,9 @@ test.describe('searches that found nothing', () => {
 		await page.goto(`${APP}/traffic`)
 		const sentence = page.getByTestId('traffic-searches-without-count').first()
 		await expect(sentence).toBeVisible({ timeout: 30_000 })
-		await expect(sentence).toContainText(/did not report how many results|meldd?en? niet hoeveel resultaten/)
+		await expect(sentence).toContainText(
+			/did not report how many results|meldd?en? niet hoeveel resultaten/,
+		)
 	})
 
 	// REQ-PZR-002, scenario "An editor sees the misspelling" (task 3.1: search a nonsense term on
@@ -213,7 +229,9 @@ test.describe('searches that found nothing', () => {
 	}) => {
 		await stubEmptyCatalogue(page)
 		await page.goto(`${APP}/site?portal=${ENABLED}&route=${SEARCH_ROUTE}`)
-		await expect(page.getByTestId('federated-search')).toBeVisible({ timeout: 60_000 })
+		await expect(page.getByTestId('federated-search')).toBeVisible({
+			timeout: 60_000,
+		})
 
 		// The address the block writes (`?_search=`) is itself reported as a
 		// search with no count by the client's page-view hook; the block's own
@@ -228,7 +246,9 @@ test.describe('searches that found nothing', () => {
 		)
 		await page.locator('#pq-federated-search').fill(NONSENSE)
 		await page.locator('#pq-federated-search').press('Enter')
-		await expect(page.getByTestId('federated-search-empty')).toBeVisible({ timeout: 30_000 })
+		await expect(page.getByTestId('federated-search-empty')).toBeVisible({
+			timeout: 30_000,
+		})
 
 		// What the site's client sent: the term and a result count of 0.
 		const batch = JSON.parse((await beacon).postData() ?? '{}')
@@ -237,10 +257,14 @@ test.describe('searches that found nothing', () => {
 				e.name === 'search'
 				&& (e.params as Record<string, unknown>)?.results === 0,
 		)
-		expect(sent, 'the block reported the search with its result count').toBeTruthy()
-		expect(sent!.searchTerm ?? (sent!.params as Record<string, unknown>)?.searchTerm).toBe(
-			NONSENSE,
-		)
+		expect(
+			sent,
+			'the block reported the search with its result count',
+		).toBeTruthy()
+		expect(
+			sent!.searchTerm
+				?? (sent!.params as Record<string, unknown>)?.searchTerm,
+		).toBe(NONSENSE)
 
 		await waitForStoredSearch(request, NONSENSE, 0)
 		aggregate()

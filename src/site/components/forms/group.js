@@ -188,7 +188,9 @@ export function itemErrors(field, item, template = GROUP_WORDS.required) {
  * @return {boolean} Whether it is required and the item leaves it empty.
  */
 function isLeftEmpty(sub, item) {
-	return sub.required === true && String((item || {})[sub.name] ?? '').trim() === ''
+	return (
+		sub.required === true && String((item || {})[sub.name] ?? '').trim() === ''
+	)
 }
 
 /**
@@ -204,7 +206,10 @@ function isLeftEmpty(sub, item) {
 export function groupCountErrors(fields, values, words = GROUP_WORDS) {
 	const errors = {}
 	for (const field of Array.isArray(fields) ? fields : []) {
-		const message = field && field.type === 'group' ? countError(field, { values, words }) : ''
+		const message =
+			field && field.type === 'group'
+				? countError(field, { values, words })
+				: ''
 		if (message !== '') {
 			errors[field.name] = message
 		}

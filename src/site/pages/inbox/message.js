@@ -18,7 +18,11 @@ export const INBOX_ROUTE = routeForNav({ special: 'inbox' })
  * Portaliq's own notices: an inbox source of every resident, declared or not
  * (PortalInboxReader::OWN_MESSAGES).
  */
-const OWN_SOURCE = { collection: 'portalMessages', register: 'portaliq', schema: 'portalMessage' }
+const OWN_SOURCE = {
+	collection: 'portalMessages',
+	register: 'portaliq',
+	schema: 'portalMessage',
+}
 
 /**
  * The route a message opens on: `/mijn/<inbox page>/<source>/<id>`, or ''
@@ -56,7 +60,10 @@ export function messageOfRoute(route, inboxRoute = INBOX_ROUTE) {
 		return null
 	}
 	try {
-		return { source: decodeURIComponent(parts[0]), id: decodeURIComponent(parts[1]) }
+		return {
+			source: decodeURIComponent(parts[0]),
+			id: decodeURIComponent(parts[1]),
+		}
 	} catch {
 		return null
 	}
@@ -76,16 +83,24 @@ export function inboxSource(contributions, sourceId) {
 	if (typeof sourceId !== 'string' || sourceId === '') {
 		return null
 	}
-	const list = Array.isArray(contributions?.contributions) ? contributions.contributions : []
+	const list = Array.isArray(contributions?.contributions)
+		? contributions.contributions
+		: []
 	for (const contribution of list) {
-		for (const collection of Array.isArray(contribution?.collections) ? contribution.collections : []) {
+		for (const collection of Array.isArray(contribution?.collections)
+			? contribution.collections
+			: []) {
 			if (
 				collection?.kind === 'inbox'
 				&& collection.id === sourceId
 				&& collection.register
 				&& collection.schema
 			) {
-				return { collection: sourceId, register: String(collection.register), schema: String(collection.schema) }
+				return {
+					collection: sourceId,
+					register: String(collection.register),
+					schema: String(collection.schema),
+				}
 			}
 		}
 	}
@@ -106,9 +121,17 @@ export function aboutRows(message, tr, locale) {
 	const rows = [
 		{ key: 'from', label: tr('From'), value: senderOf(message) },
 		{ key: 'case', label: tr('About case'), value: caseNumberOf(message) },
-		{ key: 'received', label: tr('Received'), value: formatDateTime(message?.receivedAt, locale) },
+		{
+			key: 'received',
+			label: tr('Received'),
+			value: formatDateTime(message?.receivedAt, locale),
+		},
 		{ key: 'nature', label: tr('Nature'), value: textOf(message?.nature) },
-		{ key: 'effect', label: tr('Legal effect'), value: textOf(message?.rechtsgevolg) },
+		{
+			key: 'effect',
+			label: tr('Legal effect'),
+			value: textOf(message?.rechtsgevolg),
+		},
 		{ key: 'term', label: tr('Deadline'), value: termOf(message?.term, locale) },
 	]
 	return rows.filter((row) => row.value !== '')
@@ -153,7 +176,11 @@ export function receivedParts(value, locale) {
 	}
 	const tag = locale === 'en' ? 'en-GB' : 'nl-NL'
 	return {
-		date: at.toLocaleDateString(tag, { day: 'numeric', month: 'long', year: 'numeric' }),
+		date: at.toLocaleDateString(tag, {
+			day: 'numeric',
+			month: 'long',
+			year: 'numeric',
+		}),
 		time: at.toLocaleTimeString(tag, { hour: '2-digit', minute: '2-digit' }),
 	}
 }
@@ -169,7 +196,8 @@ export function receivedParts(value, locale) {
 export function fileDetails(file) {
 	const name = textOf(file?.name)
 	const dot = name.lastIndexOf('.')
-	const type = dot > 0 && dot < name.length - 1 ? name.slice(dot + 1).toUpperCase() : ''
+	const type =
+		dot > 0 && dot < name.length - 1 ? name.slice(dot + 1).toUpperCase() : ''
 	const size = Number(file?.size)
 	const shown = Number.isFinite(size) && size > 0 ? sizeOf(size) : ''
 	return [type, shown].filter(Boolean).join(' · ')
@@ -212,7 +240,9 @@ export async function markOnOpen(api, message) {
  * @return {string} The text.
  */
 function textOf(value) {
-	return typeof value === 'string' || typeof value === 'number' ? String(value).trim() : ''
+	return typeof value === 'string' || typeof value === 'number'
+		? String(value).trim()
+		: ''
 }
 
 /**

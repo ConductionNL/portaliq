@@ -54,7 +54,10 @@ export function keepMandateInvitation(location, history, storage) {
  * @return {Promise<{role: string, text: string, claimed: boolean}|null>}
  */
 export async function redeemKeptMandateInvitation({ api, session, t, storage }) {
-	const { secret, notice } = heldInvitation({ session, t, storage }, MANDATE_INVITATION_KEY)
+	const { secret, notice } = heldInvitation(
+		{ session, t, storage },
+		MANDATE_INVITATION_KEY,
+	)
 	if (notice !== false) {
 		return notice
 	}
@@ -77,7 +80,9 @@ export async function redeemKeptMandateInvitation({ api, session, t, storage }) 
 function mandateOutcome(answer, t) {
 	if (answer.ok) {
 		return acceptedNotice(
-			t('You may now arrange matters on behalf of the person who invited you.'),
+			t(
+				'You may now arrange matters on behalf of the person who invited you.',
+			),
 		)
 	}
 	if (answer.status === 409) {
