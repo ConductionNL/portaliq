@@ -185,7 +185,7 @@ class SiteShell implements SiteShellInterface {
 	 *
 	 * @return string The address.
 	 *
-	 * @spec openspec/changes/site-honest-without-javascript/specs/site-without-javascript/spec.md#requirement-every-site-page-says-so-when-javascript-is-off-req-shj-001
+	 * @spec openspec/changes/archive/2026-11-28-site-honest-without-javascript/specs/site-without-javascript/spec.md#requirement-every-site-page-says-so-when-javascript-is-off-req-shj-001
 	 */
 	public function plainUrl(string $path = ''): string {
 		$route = trim($path, '/');
@@ -224,7 +224,7 @@ class SiteShell implements SiteShellInterface {
 	 *
 	 * @return array{portal: array<string, mixed>|null, route: string, locale: string, slug: string, query: string, page: int, record: string}
 	 *
-	 * @spec openspec/changes/site-honest-without-javascript/specs/site-without-javascript/spec.md#requirement-the-server-renders-a-plain-version-of-every-public-page-req-shj-002
+	 * @spec openspec/changes/archive/2026-11-28-site-honest-without-javascript/specs/site-without-javascript/spec.md#requirement-the-server-renders-a-plain-version-of-every-public-page-req-shj-002
 	 * @spec openspec/changes/site-member-voting-record-and-confidential-papers/tasks.md#t3
 	 */
 	public function plainRequest(): array {
@@ -259,7 +259,7 @@ class SiteShell implements SiteShellInterface {
 	 *
 	 * @return string The value, or ''.
 	 *
-	 * @spec openspec/changes/site-honest-without-javascript/specs/site-without-javascript/spec.md#requirement-every-site-page-says-so-when-javascript-is-off-req-shj-001
+	 * @spec openspec/changes/archive/2026-11-28-site-honest-without-javascript/specs/site-without-javascript/spec.md#requirement-every-site-page-says-so-when-javascript-is-off-req-shj-001
 	 */
 	private function stringParam(string $name): string {
 		$value = $this->request->getParam($name, '');

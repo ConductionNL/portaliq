@@ -27,7 +27,7 @@ namespace OCA\Portaliq\Service\Cms;
  * null when the widget is not one of them or has nothing to show here, so
  * the page says the widget needs JavaScript.
  *
- * @spec openspec/changes/site-honest-without-javascript/specs/site-without-javascript/spec.md#requirement-the-server-renders-a-plain-version-of-every-public-page-req-shj-002
+ * @spec openspec/changes/archive/2026-11-28-site-honest-without-javascript/specs/site-without-javascript/spec.md#requirement-the-server-renders-a-plain-version-of-every-public-page-req-shj-002
  */
 class PlainReadWidgets {
 

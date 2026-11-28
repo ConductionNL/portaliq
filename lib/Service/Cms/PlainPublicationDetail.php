@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/site-honest-without-javascript/tasks.md#3.3
+ * @spec openspec/changes/archive/2026-11-28-site-honest-without-javascript/tasks.md#3.3
  */
 
 declare(strict_types=1);
@@ -34,7 +34,7 @@ use OCP\IL10N;
  * both `not-found`, with the same words: the page answers 404 either way, and
  * nothing tells the two apart (REQ-SHJ-004).
  *
- * @spec openspec/changes/site-honest-without-javascript/specs/site-without-javascript/spec.md#requirement-a-publication-can-be-read-without-javascript-req-shj-004
+ * @spec openspec/changes/archive/2026-11-28-site-honest-without-javascript/specs/site-without-javascript/spec.md#requirement-a-publication-can-be-read-without-javascript-req-shj-004
  */
 class PlainPublicationDetail {
 
@@ -71,7 +71,7 @@ class PlainPublicationDetail {
 	 *
 	 * @return array<string, mixed> `state` is `ok`, `not-found` or `unavailable`.
 	 *
-	 * @spec openspec/changes/site-honest-without-javascript/tasks.md#3.3
+	 * @spec openspec/changes/archive/2026-11-28-site-honest-without-javascript/tasks.md#3.3
 	 */
 	public function build(array $props, string $id, string $fullUrl, string $locale): array {
 		$endpoint = $this->string(value: $props['endpoint'] ?? null, fallback: PlainPublicationSearch::DEFAULT_ENDPOINT);

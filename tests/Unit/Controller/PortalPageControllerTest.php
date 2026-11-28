@@ -193,7 +193,7 @@ class PortalPageControllerTest extends TestCase {
 	 * carried over, a slash left readable, and nothing it was not given
 	 * (site-honest-without-javascript REQ-SHJ-001).
 	 *
-	 * @spec openspec/changes/site-honest-without-javascript/specs/site-without-javascript/spec.md#requirement-every-site-page-says-so-when-javascript-is-off-req-shj-001
+	 * @spec openspec/changes/archive/2026-11-28-site-honest-without-javascript/specs/site-without-javascript/spec.md#requirement-every-site-page-says-so-when-javascript-is-off-req-shj-001
 	 */
 	public function testThePlainUrlCarriesTheRouteAndTheSearch(): void {
 		$search = $this->controller(orgSlug: '', route: '/zoeken', params: ['_search' => 'afval'])->site()->getParams();

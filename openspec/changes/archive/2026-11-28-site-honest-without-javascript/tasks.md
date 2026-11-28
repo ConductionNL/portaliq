@@ -98,9 +98,21 @@ each test carries the `@e2e portaliq site-without-javascript::<scenario>` tag of
   JavaScript gets, and axe needs scripting to run.
   - Written, runs in nightly: S13f and S13g in `tests/e2e/site-accessibility.spec.ts` (`site renderer — the plain
     version`), scope `html`, the same tags as S13.
-- [ ] 4.2 Live check after merge on the dev instance, in a browser with JavaScript disabled: open a portal's home,
+- [x] 4.2 Live check after merge on the dev instance, in a browser with JavaScript disabled: open a portal's home,
   follow the notice, search for a publication, open it and download a document. Record the addresses and what each
   page showed in the PR.
+  - Run live 28 Nov 2026 (b-portaliq; sandbox Nextcloud 34.0.6 on MariaDB + Redis, OpenRegister main, opencatalogi,
+    dossiq and portaliq development, Zuiddrecht example site and set), Chromium with JavaScript disabled:
+    1. `/site?portal=zuiddrecht`: only the notice, "This site uses JavaScript for its interactive parts, and JavaScript
+       is off in your browser." with "Open the plain version of this page".
+    2. Following it: `/site/plain?portal=zuiddrecht`, title "Home - Gemeente Zuiddrecht", the menu as links, the page
+       text, and each JavaScript-only block named ("This part of the page, \"Banner\", needs JavaScript.").
+    3. Menu "Woo-publicaties": `/site/plain?route=/zoeken&portal=zuiddrecht`, a search form; searching "fietspad" gives
+       `/site/plain?route=%2Fzoeken&portal=zuiddrecht&_search=fietspad`: "6 results", 6 publication links, no `<script>`.
+    4. The first hit: `/site/plain?route=/publicatie/<id>&portal=zuiddrecht`, "Overeenkomst levering en plaatsing
+       verlichting fietspad Lindelaan" with its details and documents.
+    5. Its first document downloads from a public share link: `01-gunningsbrief-installatiebedrijf-van-dam.pdf`
+       (1573 bytes).
 
 ## 5. Verify and deliver
 

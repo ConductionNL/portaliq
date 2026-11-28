@@ -17,7 +17,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/site-honest-without-javascript/tasks.md#2.3
+ * @spec openspec/changes/archive/2026-11-28-site-honest-without-javascript/tasks.md#2.3
  *
  * phpcs:disable CustomSniffs.Functions.NamedParameters
  */
@@ -79,7 +79,7 @@ class PlainMarkdownTest extends TestCase {
 	 * A pipe table renders as a table, with inline markup in its cells, and
 	 * ends at the first line without a pipe.
 	 *
-	 * @spec openspec/changes/site-honest-without-javascript/specs/site-without-javascript/spec.md#requirement-the-server-renders-a-plain-version-of-every-public-page-req-shj-002
+	 * @spec openspec/changes/archive/2026-11-28-site-honest-without-javascript/specs/site-without-javascript/spec.md#requirement-the-server-renders-a-plain-version-of-every-public-page-req-shj-002
 	 *
 	 * @return void
 	 */

@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/site-honest-without-javascript/tasks.md#2.4
+ * @spec openspec/changes/archive/2026-11-28-site-honest-without-javascript/tasks.md#2.4
  */
 
 declare(strict_types=1);
@@ -28,7 +28,7 @@ namespace OCA\Portaliq\Service\Cms;
  * (`src/site/widgets/<key>/`). Each answers null when the widget holds no
  * text, and the page then says the widget needs JavaScript instead.
  *
- * @spec openspec/changes/site-honest-without-javascript/specs/site-without-javascript/spec.md#requirement-the-server-renders-a-plain-version-of-every-public-page-req-shj-002
+ * @spec openspec/changes/archive/2026-11-28-site-honest-without-javascript/specs/site-without-javascript/spec.md#requirement-the-server-renders-a-plain-version-of-every-public-page-req-shj-002
  */
 class PlainTextBlocks {
 
@@ -49,7 +49,7 @@ class PlainTextBlocks {
 	 *
 	 * @return array<string, mixed>|null
 	 *
-	 * @spec openspec/changes/site-honest-without-javascript/tasks.md#2.4
+	 * @spec openspec/changes/archive/2026-11-28-site-honest-without-javascript/tasks.md#2.4
 	 */
 	public function markdownBlock(array $props): ?array {
 		$html = $this->markdown->render(markdown: $this->text(value: $props['markdown'] ?? null));
@@ -67,7 +67,7 @@ class PlainTextBlocks {
 	 *
 	 * @return array<string, mixed>|null
 	 *
-	 * @spec openspec/changes/site-honest-without-javascript/tasks.md#2.4
+	 * @spec openspec/changes/archive/2026-11-28-site-honest-without-javascript/tasks.md#2.4
 	 */
 	public function headingBlock(array $props): ?array {
 		$text = $this->text(value: $props['text'] ?? null);
@@ -90,7 +90,7 @@ class PlainTextBlocks {
 	 *
 	 * @return array<string, mixed>|null
 	 *
-	 * @spec openspec/changes/site-honest-without-javascript/tasks.md#2.4
+	 * @spec openspec/changes/archive/2026-11-28-site-honest-without-javascript/tasks.md#2.4
 	 */
 	public function paragraphBlock(array $props): ?array {
 		$text = $this->text(value: $props['text'] ?? null);
@@ -109,7 +109,7 @@ class PlainTextBlocks {
 	 *
 	 * @return array<string, mixed>|null
 	 *
-	 * @spec openspec/changes/site-honest-without-javascript/tasks.md#2.4
+	 * @spec openspec/changes/archive/2026-11-28-site-honest-without-javascript/tasks.md#2.4
 	 */
 	public function listBlock(array $props): ?array {
 		$items = [];
@@ -140,7 +140,7 @@ class PlainTextBlocks {
 	 *
 	 * @return array<string, mixed>|null
 	 *
-	 * @spec openspec/changes/site-honest-without-javascript/tasks.md#2.4
+	 * @spec openspec/changes/archive/2026-11-28-site-honest-without-javascript/tasks.md#2.4
 	 */
 	public function linksBlock(array $props, PlainAddress $address): ?array {
 		$links = [];
