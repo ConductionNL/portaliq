@@ -407,7 +407,10 @@ test.describe('operate-pages-per-portal-and-client', () => {
 		await expect(field).toBeVisible({ timeout: 30_000 })
 		const row = field.getByTestId(`account-page-${KEY.invoices}`)
 		await expect(row.getByRole('switch')).not.toBeChecked()
-		await row.getByRole('switch').click()
+		// NcCheckboxRadioSwitch draws its label over the native input, so a plain
+		// click on the input waits forever for the label to stop intercepting it.
+		// Check the switch itself: the same change a click on the label makes.
+		await row.getByRole('switch').check({ force: true })
 		await page.getByTestId('account-pages-save').click()
 		await expect(field).toContainText(SAVED)
 
