@@ -81,13 +81,14 @@ class PortalFilteredRowsGoldenTest extends TestCase {
 			[['id' => 'a'], ['id' => 'b']],
 			$rows->outerRows($forward, 'lesson', 'student', ['s1' => true, 's2' => true], 'id', 5, ['status' => 'open', '' => 'x', 3 => 'y', 'student' => 'z'])
 		);
-		$byId = ['filters' => ['status' => 'open', 'student' => 'z', 'id' => ['s1', 's2']], 'limit' => 5, 'offset' => 0];
+		// The ids go in OpenRegister's `ids` selection, not as an `id` filter it ignores.
+		$byId = ['filters' => ['status' => 'open', 'student' => 'z'], 'ids' => ['s1', 's2'], 'limit' => 5, 'offset' => 0];
 		$this->assertSame(
 			expected: [['config' => $byId, 'rbac' => false, 'mt' => false]],
 			actual: $forward->calls
 		);
 
-		// An OpenRegister that answers nothing for an id filter is read as before.
+		// An OpenRegister that answers nothing for the id selection is read as before.
 		$unfiltered = self::objects(pages: [[], [['id' => 'a'], ['id' => 'b']]]);
 		$this->assertSame(
 			expected: [['id' => 'a'], ['id' => 'b']],
@@ -95,7 +96,7 @@ class PortalFilteredRowsGoldenTest extends TestCase {
 		);
 		$this->assertSame(
 			expected: [
-				['filters' => ['status' => 'open', 'id' => ['s1']], 'limit' => 5, 'offset' => 0],
+				['filters' => ['status' => 'open'], 'ids' => ['s1'], 'limit' => 5, 'offset' => 0],
 				['filters' => ['status' => 'open'], 'limit' => 5, 'offset' => 0],
 			],
 			actual: array_column(array: $unfiltered->calls, column_key: 'config')

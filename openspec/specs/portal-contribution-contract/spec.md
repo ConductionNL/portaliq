@@ -2278,6 +2278,70 @@ A create action MAY declare `createdAtField`, a plain property name. When it doe
 - **WHEN** the client sends its own `occurredAt`
 - **THEN** the stored value is the moment of the create
 
+### Requirement: A dated row may say a different note per status
+
+A collection block with `display: rows` MAY declare `statusNotes`, a map from a stored status value to `{field, atField, template}`. A row whose `statusField` value has an entry MUST read the line under its status from that entry: the `field` value as `{name}`, the `atField` moment as `{date}` (the day in words) and `{time}` (the time of day, "8.12" in Dutch, "8:12" in English), filled into `template`, which the contributing app translates. When the entry's `field` is empty the line MUST be empty. A row whose status has no entry MUST keep the `statusNoteField`/`statusNoteAtField` line. The normaliser MUST keep `statusNotes` on rows only, keep an entry only when its `field` is a field the collection projects, keep `atField` only when projected and `template` only when it is at most 80 characters, and keep at most 20 entries.
+
+#### Scenario: A submitted report says who saw it
+- GIVEN Vera's absence report with status "submitted", `seenBy` "Juf Esra" and `seenAt` 5 October 2026 08:12
+- AND the rows block declares `statusNotes: {submitted: {field: seenBy, atField: seenAt, template: "Gezien door {name} om {time} uur"}}` beside `statusNoteField: decidedBy`
+- WHEN the guardian opens Afwezigheid
+- THEN the row reads "Ingediend" with "Gezien door Juf Esra om 8.12 uur" under it
+- AND an approved report still reads "Meester Daan, 1 oktober 8:20 uur"
+- @e2e exclude pure function, covered by `node --test tests/site-school-displays.spec.mjs` ("a status with its own note reads its own field, moment and template") and PHPUnit `DisplayKeysTest::testRowsKeepANotePerStatus`; the live run is learniq's wilgenboom.spec.ts
+
+#### Scenario: Nobody has seen the report yet
+- GIVEN a submitted report with an empty `seenBy`
+- WHEN the guardian opens Afwezigheid
+- THEN no line stands under "Ingediend"
+- @e2e exclude pure function, covered by `node --test tests/site-school-displays.spec.mjs`
+
+### Requirement: An update row action MUST be shown only on the rows its rowWhen names (REQ-URC-001)
+
+A `type: update` row action MAY declare `rowWhen`: `{field, in}` with `field` a
+field name and `in` a non-empty list of scalar values. The site SHALL show the
+action's button only on a row whose `field` holds one of the listed values. An
+update action without `rowWhen` SHALL be shown on every row.
+
+The condition is presentation only. It SHALL NOT be treated as authorisation:
+the update itself remains subject to the subject's scope, the action's
+`fields` and `set`, and the leaf app's own lifecycle checks, which refuse a
+transition the row does not allow whatever `rowWhen` says.
+
+#### Scenario: A guardian sees the cancel only on a time that can still be cancelled
+- **GIVEN** learniq's `cancelConferenceTime` with `rowWhen: {field: lifecycle, in: [booked, acknowledged]}`
+- **WHEN** the guardian's conference times hold a booked, an acknowledged, a completed, a cancelled and a declined time
+- **THEN** only the booked and the acknowledged row show "Cancel this time"
+- @e2e exclude pinned by `tests/row-action.spec.mjs` ("an update row action follows its rowWhen too" and "the table shows the cancel button only on a booked or acknowledged time", the site's CollectionTable rendered); live-checked as a guardian on the primary-school instance
+
+#### Scenario: The server is not asked for permission by the screen
+- **GIVEN** the same action and a cancelled time
+- **WHEN** a request to cancel that time is sent past the screen
+- **THEN** learniq refuses it as it did before; portaliq adds no check of its own
+- @e2e exclude The refusal is learniq's (ConferenceSlotBookingSync and its tests); portaliq only stops offering the button.
+
+### Requirement: A malformed row condition MUST be dropped with a warning (REQ-URC-002)
+
+Portaliq SHALL check every action's `rowWhen` before the manifest reaches a
+renderer. A key other than `field` and `in` SHALL be dropped and logged as a
+warning that names the app and the action. A `rowWhen` on a `type: update`
+action that is not an object, has no valid field name, or has an `in` that is
+not a non-empty list of scalars SHALL be dropped whole and logged, so the
+action is shown on every row as without a condition. On an endpoint row action
+a malformed `rowWhen` SHALL be left for the row-action resolver, which keeps the
+action from resolving as a row action.
+
+#### Scenario: An unknown operator is dropped and the rest stays
+- **GIVEN** `rowWhen: {field: lifecycle, in: [booked], before: bookingClosesAt}` on an update action
+- **WHEN** the contribution is normalised
+- **THEN** the action keeps `rowWhen: {field: lifecycle, in: [booked]}` and a warning names `before`
+- test: PHPUnit `tests/Unit/Contribution/RowWhenNormaliserTest.php` ("drops an unknown operator and keeps the rest")
+
+#### Scenario: A malformed condition on an update action is dropped
+- **GIVEN** `rowWhen: {field: lifecycle, in: []}` on an update action
+- **WHEN** the aggregate is built
+- **THEN** the action has no `rowWhen` and a warning is logged with the app
+- test: PHPUnit `tests/Unit/Contribution/RowWhenNormaliserTest.php` ("drops a malformed condition on an update action") and `tests/Unit/Contribution/PortalContributionRegistryTest.php` ("a malformed row condition is dropped from the aggregate")
 
 ### Requirement: A grouped collection MAY order its groups by its rows
 
@@ -2301,3 +2365,33 @@ A contribution collection that keeps `groupByField` MAY declare `groupOrder`. Wi
 - WHEN the manifest is normalised
 - THEN `groupOrder` is dropped
 - @e2e exclude pinned by `PortalManifestNormaliserTest::testAGroupOrderIsKeptOnlyAsRowsOrHeadingBesideAGroupField`
+
+
+### Requirement: An endpoint action MAY keep its draft on a declared schema
+
+An action that is not a `create`, names an `endpoint` and keeps a `draft` MAY declare `draftSchema` with a `register` and a `schema`. The normaliser MUST keep `draftSchema` only on such an action and only when both are slugs, and MUST drop it otherwise. portaliq MUST keep the resident's unfinished answers of that action on that schema through OpenRegister's drafts, under the same owner, retention and lookup as a create action's draft (REQ-SMF-021), stamped with the action's `subjectField`, else its `scopeField`, else `subjectRef`. The endpoint MUST receive only the final body. Once the endpoint answers 2xx, portaliq MUST discard the resident's draft of that action; a refused body MUST keep it; a discard that fails MUST NOT change the answer.
+
+#### Scenario: The trainer saves an assessment halfway
+- GIVEN learniq's `createWerkprocesAssessment` is endpoint-forward with `draft: {retentionDays: 30}` and `draftSchema: {register: learniq, schema: werkproces-assessment-draft}`
+- WHEN the trainer fills in the first step and chooses "Opslaan als concept"
+- THEN the answers are kept as a draft on `werkproces-assessment-draft`, stamped with her `practicalTrainerId`
+- AND learniq's endpoint receives nothing
+- @e2e exclude covered by PHPUnit `ActionDraftTest::testAnEndpointActionHoldsItsDraftOnItsDraftSchema` and `node --test tests/site-form-drafts.spec.mjs`; the live walk is learniq's mbo-trainer-flows spec
+
+#### Scenario: Sending the finished assessment ends the draft
+- GIVEN the trainer resumed her draft and sends the assessment
+- WHEN learniq's endpoint answers 201
+- THEN her draft on `werkproces-assessment-draft` is discarded
+- @e2e exclude covered by PHPUnit `ContributionControllerForwardDraftTest::testAnAcceptedBodyDiscardsTheDraft`
+
+#### Scenario: A refused assessment keeps the draft
+- GIVEN the trainer sends the assessment
+- WHEN learniq's endpoint answers 422
+- THEN her draft is kept
+- @e2e exclude covered by PHPUnit `ContributionControllerForwardDraftTest::testARefusedBodyOrAnActionWithoutADraftSchemaKeepsIt`
+
+#### Scenario: A draft schema on a create action is dropped
+- GIVEN a create action that declares `draftSchema`
+- WHEN the manifest is normalised
+- THEN `draftSchema` is dropped and the draft stays on the action's own schema
+- @e2e exclude covered by PHPUnit `EndpointDraftSchemaTest::testTheDraftSchemaIsDroppedWhereItCannotHold`

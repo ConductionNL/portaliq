@@ -353,7 +353,7 @@ class PortalAuthMiddlewareTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/intake-catalogue-and-address-without-sign-in/specs/portal-intake-form/spec.md
+	 * @spec openspec/changes/archive/2026-11-28-intake-catalogue-and-address-without-sign-in/specs/portal-intake-form/spec.md
 	 */
 	public function testTheIntakeCatalogueAndAddressLookupAnswerWithoutASession(): void {
 		$mw = $this->middleware(session: $this->session(subject: null), registry: $this->registry(aggregate: []));
@@ -371,7 +371,7 @@ class PortalAuthMiddlewareTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/intake-catalogue-and-address-without-sign-in/specs/portal-intake-form/spec.md
+	 * @spec openspec/changes/archive/2026-11-28-intake-catalogue-and-address-without-sign-in/specs/portal-intake-form/spec.md
 	 */
 	public function testTheOtherIntakeMethodsStillNeedASession(): void {
 		$mw = $this->middleware(session: $this->session(subject: null), registry: $this->registry(aggregate: []));
@@ -393,7 +393,7 @@ class PortalAuthMiddlewareTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/intake-catalogue-and-address-without-sign-in/specs/portal-intake-form/spec.md
+	 * @spec openspec/changes/archive/2026-11-28-intake-catalogue-and-address-without-sign-in/specs/portal-intake-form/spec.md
 	 */
 	public function testAnotherControllersMethodOfTheSameNameStillNeedsASession(): void {
 		$mw = $this->middleware(session: $this->session(subject: null), registry: $this->registry(aggregate: []));

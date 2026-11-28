@@ -403,6 +403,13 @@ export default {
 		/** The translator `t(key, vars)`. */
 		t: { type: Function, default: null },
 		/**
+		 * The app that contributes the action (`contribution.app`). A
+		 * normalised action carries no `appId`, and an endpoint action no
+		 * `register`, so this is what keys its draft
+		 * (endpoint-forward-draft-schema T5).
+		 */
+		app: { type: String, default: '' },
+		/**
 		 * Sends the body instead of creating a record, for an endpoint action
 		 * (an attached action): `(body) => Promise<{ok, object, errors?}>`.
 		 */
@@ -535,14 +542,18 @@ export default {
 		},
 
 		/**
-		 * The app part of the draft's key: the action's app, else its register.
+		 * The app part of the draft's key: the action's app, else the app that
+		 * contributes it, else its register. The server finds the action
+		 * under its contribution's app, so an endpoint action (no register)
+		 * keyed 'portal' was never found and its draft never kept.
 		 *
 		 * @return {string} The app.
 		 *
 		 * @spec openspec/changes/site-multi-step-forms/specs/portal-contribution-contract/spec.md#requirement-a-draft-of-a-create-action-must-be-the-record-itself-in-status-draft-and-only-its-residents-req-smf-021
+		 * @spec openspec/changes/endpoint-forward-draft-schema/tasks.md#T5
 		 */
 		draftApp() {
-			return String(this.action.appId || this.action.register || 'portal')
+			return String(this.action.appId || this.app || this.action.register || 'portal')
 		},
 
 		translate() {

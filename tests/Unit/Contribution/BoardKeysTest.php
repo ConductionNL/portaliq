@@ -88,6 +88,21 @@ class BoardKeysTest extends TestCase {
 
 
 	/**
+	 * A citizenCase block keeps `display: outcome`, so a contributed case page
+	 * can place the outcome above its steps (board ZaakAfgerond).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/citizen-writes-on-their-own-case/spec.md#requirement-a-case-page-may-place-the-outcome-as-its-own-block-req-coc-003
+	 */
+	public function testACaseScreenMayBeTheOutcomeOnly(): void {
+		$keys = new BoardKeys();
+		$this->assertSame(expected: ['display' => 'outcome'], actual: $keys->citizenCaseKeys(block: ['display' => 'outcome']));
+		$this->assertSame(expected: [], actual: $keys->citizenCaseKeys(block: ['display' => 'Outcome']));
+	}//end testACaseScreenMayBeTheOutcomeOnly()
+
+
+	/**
 	 * A detail block keeps a short label and the timeline switch.
 	 *
 	 * @return void
