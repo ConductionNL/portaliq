@@ -79,11 +79,15 @@ test.describe('anonymous-form-file-upload', () => {
 			data: {
 				title: 'E2E file upload',
 				portal: 'open-tilburg',
+				// Required on a form: the app a submission is relayed to.
+				sourceApp: 'portaliq',
 				pageRoute: `/campagne/e2e-file-${Date.now()}`,
 				status: 'active',
 				submitLabel: 'Versturen',
 				fields: [
 					{ id: 'name', type: 'text', label: 'Naam' },
+					// The signup destination requires an e-mail address.
+					{ id: 'email', type: 'email', label: 'E-mail' },
 					{ id: 'photo', type: 'file', label: 'Foto', accept: '.png', maxSizeMb: 1 },
 				],
 				destination: { register: 'e2efixture', schema: 'signup' },
@@ -105,11 +109,12 @@ test.describe('anonymous-form-file-upload', () => {
 	 * Submit the seeded form as a visitor and return its upload token.
 	 *
 	 * @param anonymous the visitor's context
+	 * @param name the name the visitor fills in
 	 * @return the token
 	 */
-	async function submitted(anonymous: APIRequestContext): Promise<string> {
+	async function submitted(anonymous: APIRequestContext, name = `Bestand ${Date.now()}`): Promise<string> {
 		const response = await anonymous.post(SUBMIT_ADDRESS, {
-			data: { actionId: `submit-${formId}`, name: `Bestand ${Date.now()}`, photo: 'someone-elses-file' },
+			data: { actionId: `submit-${formId}`, name, email: 'bezoeker@example.org', photo: 'someone-elses-file' },
 		})
 		expect(response.status(), await response.text()).toBe(200)
 		const token = (await response.json()).uploadToken
@@ -130,6 +135,29 @@ test.describe('anonymous-form-file-upload', () => {
 	})
 
 	// @e2e landing-page-provisioning::a-token-takes-one-file-per-field
+	// @e2e landing-page-provisioning::a-visitor-sends-a-file-with-a-landing-page-form
+	test('the destination object holds the file', async ({ request: anonymous }) => {
+		const name = `Bestand met foto ${Date.now()}`
+		const token = await submitted(anonymous, name)
+		expect((await send(anonymous, token, 'photo', { name: 'foto.png', mimeType: 'image/png', buffer: PNG })).status()).toBe(200)
+
+		const found = await admin.get(`${OBJECTS}/e2efixture/signup`, { params: { name, _limit: '5' } })
+		expect(found.ok(), await found.text()).toBeTruthy()
+		const rows = ((await found.json()).results ?? []) as Array<Record<string, any>>
+		expect(rows.length).toBe(1)
+		const objectId = String(rows[0]['@self']?.id ?? rows[0].id)
+
+		const files = await admin.get(`${OBJECTS}/e2efixture/signup/${objectId}/files`)
+		expect(files.ok(), await files.text()).toBeTruthy()
+		const listed = await files.json()
+		const entries = (Array.isArray(listed) ? listed : (listed.results ?? [])) as Array<Record<string, any>>
+		const photo = entries.find((entry) => String(entry.name ?? entry.title ?? '').endsWith('foto.png'))
+		expect(photo, JSON.stringify(entries)).toBeDefined()
+		// The field tag (portaliq-form-field:photo) is not asserted here: OpenRegister's
+		// file list answers `labels: []` even for a tagged file, and an anonymous upload
+		// cannot create a tag that does not exist yet (see tasks.md T7).
+	})
+
 	test('a token takes one file per field', async ({ request: anonymous }) => {
 		const token = await submitted(anonymous)
 		expect((await send(anonymous, token, 'photo', { name: 'een.png', mimeType: 'image/png', buffer: PNG })).status()).toBe(200)
