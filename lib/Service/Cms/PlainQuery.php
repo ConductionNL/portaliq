@@ -26,7 +26,7 @@ namespace OCA\Portaliq\Service\Cms;
  * The request's `_search`, `_page` (from 1) and `record` (the id a public
  * records block shows), and the same three as address parameters.
  *
- * @spec openspec/changes/site-honest-without-javascript/specs/site-without-javascript/spec.md#requirement-the-server-renders-a-plain-version-of-every-public-page-req-shj-002
+ * @spec openspec/changes/archive/2026-11-28-site-honest-without-javascript/specs/site-without-javascript/spec.md#requirement-the-server-renders-a-plain-version-of-every-public-page-req-shj-002
  */
 class PlainQuery {
 

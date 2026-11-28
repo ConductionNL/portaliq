@@ -18,7 +18,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/site-honest-without-javascript/tasks.md#3.2
+ * @spec openspec/changes/archive/2026-11-28-site-honest-without-javascript/tasks.md#3.2
  *
  * phpcs:disable CustomSniffs.Functions.NamedParameters
  */

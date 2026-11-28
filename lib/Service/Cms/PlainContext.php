@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/site-honest-without-javascript/tasks.md#2.4
+ * @spec openspec/changes/archive/2026-11-28-site-honest-without-javascript/tasks.md#2.4
  */
 
 declare(strict_types=1);
@@ -27,7 +27,7 @@ namespace OCA\Portaliq\Service\Cms;
  * page number, the language, the addresses and the record id of one plain
  * page request.
  *
- * @spec openspec/changes/site-honest-without-javascript/specs/site-without-javascript/spec.md#requirement-the-server-renders-a-plain-version-of-every-public-page-req-shj-002
+ * @spec openspec/changes/archive/2026-11-28-site-honest-without-javascript/specs/site-without-javascript/spec.md#requirement-the-server-renders-a-plain-version-of-every-public-page-req-shj-002
  */
 class PlainContext {
 
@@ -80,7 +80,7 @@ class PlainContext {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/site-honest-without-javascript/tasks.md#2.4
+	 * @spec openspec/changes/archive/2026-11-28-site-honest-without-javascript/tasks.md#2.4
 	 * @spec openspec/changes/site-member-voting-record-and-confidential-papers/tasks.md#t3
 	 */
 	public function fullUrl(): string {

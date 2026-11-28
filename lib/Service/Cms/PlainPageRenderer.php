@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/site-honest-without-javascript/tasks.md#2.4
+ * @spec openspec/changes/archive/2026-11-28-site-honest-without-javascript/tasks.md#2.4
  */
 
 declare(strict_types=1);
@@ -44,7 +44,7 @@ use OCP\IL10N;
  * then gets the trailing segment, exactly as `src/site/App.vue::parentRoute()`
  * does: `/publicatie/<id>` is the `/publicatie` page showing that id.
  *
- * @spec openspec/changes/site-honest-without-javascript/specs/site-without-javascript/spec.md#requirement-the-server-renders-a-plain-version-of-every-public-page-req-shj-002
+ * @spec openspec/changes/archive/2026-11-28-site-honest-without-javascript/specs/site-without-javascript/spec.md#requirement-the-server-renders-a-plain-version-of-every-public-page-req-shj-002
  */
 class PlainPageRenderer implements PlainPageRendererInterface {
 
@@ -107,7 +107,7 @@ class PlainPageRenderer implements PlainPageRendererInterface {
 	 *
 	 * @return array<string, mixed> `status` (200 or 404), `portalTitle`, `menu`, `title`, `summary`, `blocks`, `fullUrl`.
 	 *
-	 * @spec openspec/changes/site-honest-without-javascript/tasks.md#2.4
+	 * @spec openspec/changes/archive/2026-11-28-site-honest-without-javascript/tasks.md#2.4
 	 * @spec openspec/changes/site-member-voting-record-and-confidential-papers/tasks.md#t3
 	 */
 	public function render(?array $portal, string $route, string $locale, array $asked, PlainAddress $address): array {
@@ -303,7 +303,7 @@ class PlainPageRenderer implements PlainPageRendererInterface {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/site-honest-without-javascript/tasks.md#2.4
+	 * @spec openspec/changes/archive/2026-11-28-site-honest-without-javascript/tasks.md#2.4
 	 * @spec openspec/changes/site-member-voting-record-and-confidential-papers/tasks.md#t3
 	 */
 	public function widget(array $widget, PlainContext $context): array {

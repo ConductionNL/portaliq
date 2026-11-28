@@ -22,9 +22,9 @@
  * Every test carries the `@e2e site-without-javascript::<scenario>` tag of
  * the scenario it proves.
  *
- * @spec openspec/changes/site-honest-without-javascript/tasks.md#1.1
- * @spec openspec/changes/site-honest-without-javascript/tasks.md#2.4
- * @spec openspec/changes/site-honest-without-javascript/tasks.md#3.4
+ * @spec openspec/changes/archive/2026-11-28-site-honest-without-javascript/tasks.md#1.1
+ * @spec openspec/changes/archive/2026-11-28-site-honest-without-javascript/tasks.md#2.4
+ * @spec openspec/changes/archive/2026-11-28-site-honest-without-javascript/tasks.md#3.4
  */
 
 import type { APIRequestContext } from '@playwright/test'
