@@ -58,6 +58,21 @@ class PortalAddressLookupTest extends TestCase {
 		$this->assertSame(['postcode' => '1234AB', 'huisnummer' => 12, 'huisletter' => 'A', 'huisnummertoevoeging' => '2'], $service->filters);
 	}//end testAFoundAddressGivesStreetAndTown()
 
+	/**
+	 * A row of OpenRegister's BAG register (`openbareRuimteNaam`, `woonplaatsNaam`) gives its street and town.
+	 *
+	 * Live 28 Nov 2026: OpenRegister's own lookup found 3077AW 31 (Boterdiep, Rotterdam) and this one answered 404.
+	 *
+	 * @spec openspec/changes/archive/2026-11-28-intake-catalogue-and-address-without-sign-in/specs/portal-intake-form/spec.md#requirement-the-intake-catalogue-and-the-address-lookup-answer-without-a-sign-in-req-pifo-009
+	 *
+	 * @return void
+	 */
+	public function testARowOfTheBagRegisterGivesStreetAndTown(): void {
+		$lookup = $this->lookup([['openbareRuimteNaam' => 'Boterdiep', 'woonplaatsNaam' => 'Rotterdam', 'postcode' => '3077AW', 'huisnummer' => 31]]);
+
+		$this->assertSame(['street' => 'Boterdiep', 'town' => 'Rotterdam'], $lookup->find('3077 AW', '31'));
+	}//end testARowOfTheBagRegisterGivesStreetAndTown()
+
 	public function testABadPostcodeOrNumberNeverReachesTheRegister(): void {
 		$lookup = $this->lookup([['openbareRuimte' => 'X', 'woonplaats' => 'Y']], $service);
 

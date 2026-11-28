@@ -132,7 +132,7 @@ class PortalAuthMiddleware extends Middleware {
 	 *
 	 * @spec openspec/changes/supplier-portal/tasks.md#T02
 	 * @spec openspec/specs/portal-page-provisioning/spec.md#requirement-anonymous-submission-must-be-available-without-an-identity-provider
-	 * @spec openspec/changes/intake-catalogue-and-address-without-sign-in/specs/portal-intake-form/spec.md
+	 * @spec openspec/changes/archive/2026-11-28-intake-catalogue-and-address-without-sign-in/specs/portal-intake-form/spec.md
 	 */
 	public function beforeController($controller, $methodName): void {
 		if (($controller instanceof PortalProtected) === false) {
@@ -168,7 +168,7 @@ class PortalAuthMiddleware extends Middleware {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/intake-catalogue-and-address-without-sign-in/specs/portal-intake-form/spec.md
+	 * @spec openspec/changes/archive/2026-11-28-intake-catalogue-and-address-without-sign-in/specs/portal-intake-form/spec.md
 	 */
 	private function isPublicRead(object $controller, string $methodName): bool {
 		foreach (self::PUBLIC_READS as $class => $methods) {
