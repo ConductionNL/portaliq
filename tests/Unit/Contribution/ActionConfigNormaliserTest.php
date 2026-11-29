@@ -392,7 +392,7 @@ class ActionConfigNormaliserTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/action-summary-sentence/specs/portal-contribution-contract/spec.md#requirement-an-action-may-sum-up-the-answers-in-one-sentence
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-an-action-may-sum-up-the-answers-in-one-sentence
 	 */
 	public function testASummaryNamesOnlyTheActionsOwnFields(): void {
 		$create = $this->absenceAction(

@@ -23,7 +23,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/action-summary-sentence/specs/portal-contribution-contract/spec.md#requirement-an-action-may-sum-up-the-answers-in-one-sentence
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-an-action-may-sum-up-the-answers-in-one-sentence
  */
 
 declare(strict_types=1);
@@ -43,7 +43,7 @@ use Throwable;
 /**
  * Moves the old object `summary` of stored actions to `answerSummary`.
  *
- * @spec openspec/changes/action-summary-sentence/specs/portal-contribution-contract/spec.md#requirement-an-action-may-sum-up-the-answers-in-one-sentence
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-an-action-may-sum-up-the-answers-in-one-sentence
  */
 class MoveActionSummarySentence implements IRepairStep {
 	use PagedSchemaRead;
@@ -98,7 +98,7 @@ class MoveActionSummarySentence implements IRepairStep {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/action-summary-sentence/specs/portal-contribution-contract/spec.md#requirement-an-action-may-sum-up-the-answers-in-one-sentence
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-an-action-may-sum-up-the-answers-in-one-sentence
 	 */
 	public function getName(): string {
 		return 'Move the answer sentence of stored portal actions to answerSummary';
@@ -111,7 +111,7 @@ class MoveActionSummarySentence implements IRepairStep {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/action-summary-sentence/specs/portal-contribution-contract/spec.md#requirement-an-action-may-sum-up-the-answers-in-one-sentence
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-an-action-may-sum-up-the-answers-in-one-sentence
 	 */
 	public function run(IOutput $output): void {
 		$objectService = $this->objectService();
@@ -131,7 +131,7 @@ class MoveActionSummarySentence implements IRepairStep {
 	 *
 	 * @return int How many records were moved.
 	 *
-	 * @spec openspec/changes/action-summary-sentence/specs/portal-contribution-contract/spec.md#requirement-an-action-may-sum-up-the-answers-in-one-sentence
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-an-action-may-sum-up-the-answers-in-one-sentence
 	 */
 	private function moveEveryPage(object $objectService): int {
 		$moved  = 0;
@@ -156,7 +156,7 @@ class MoveActionSummarySentence implements IRepairStep {
 	 *
 	 * @return int How many records were moved.
 	 *
-	 * @spec openspec/changes/action-summary-sentence/specs/portal-contribution-contract/spec.md#requirement-an-action-may-sum-up-the-answers-in-one-sentence
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-an-action-may-sum-up-the-answers-in-one-sentence
 	 */
 	private function moveRows(object $objectService, array $rows): int {
 		$moved = 0;
@@ -177,7 +177,7 @@ class MoveActionSummarySentence implements IRepairStep {
 	 *
 	 * @return array<int, mixed>|null
 	 *
-	 * @spec openspec/changes/action-summary-sentence/specs/portal-contribution-contract/spec.md#requirement-an-action-may-sum-up-the-answers-in-one-sentence
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-an-action-may-sum-up-the-answers-in-one-sentence
 	 */
 	public function movedActions(array $row): ?array {
 		if (is_array(($row['actions'] ?? null)) === false) {
@@ -199,7 +199,7 @@ class MoveActionSummarySentence implements IRepairStep {
 	 *
 	 * @return array{0: array<int, mixed>, 1: bool}
 	 *
-	 * @spec openspec/changes/action-summary-sentence/specs/portal-contribution-contract/spec.md#requirement-an-action-may-sum-up-the-answers-in-one-sentence
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-an-action-may-sum-up-the-answers-in-one-sentence
 	 */
 	private function actionsWithSummariesMoved(array $actions): array {
 		$changed = false;
@@ -224,7 +224,7 @@ class MoveActionSummarySentence implements IRepairStep {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/action-summary-sentence/specs/portal-contribution-contract/spec.md#requirement-an-action-may-sum-up-the-answers-in-one-sentence
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-an-action-may-sum-up-the-answers-in-one-sentence
 	 */
 	private function summaryMoved(array $action): array {
 		if (array_key_exists('answerSummary', $action) === false) {
