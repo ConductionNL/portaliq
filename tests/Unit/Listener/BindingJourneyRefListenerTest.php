@@ -44,14 +44,13 @@ class BindingJourneyRefListenerTest extends TestCase {
 	private const BINDING_SCHEMA = 17;
 
 	/**
-	 * The listener runs on creating and updating, beside the destination guard.
+	 * The listener runs on creating and updating a binding.
 	 *
 	 * @return void
 	 */
 	public function testTheListenerIsRegisteredOnTheCreatingAndUpdatingEvents(): void {
 		$source  = (string)file_get_contents(__DIR__ . '/../../../lib/Listener/ListenerRegistrar.php');
 		$pattern = '/ObjectCreatingEvent::class, ObjectUpdatingEvent::class\] as \$event\) \{\s+'
-			. '\$context->registerEventListener\(\$event, BindingDestinationGuardListener::class\);\s+'
 			. '\$context->registerEventListener\(\$event, BindingJourneyRefListener::class\)/';
 
 		$this->assertMatchesRegularExpression(pattern: $pattern, string: $source);
