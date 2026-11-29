@@ -1991,9 +1991,9 @@ A `documents` block MAY declare `eachRecord: true`. Such a block MUST stay on an
 - AND a block with `eachRecord: "yes"` on the same page is dropped
 - @e2e exclude normaliser output, covered by PHPUnit `PortalBlockResolverTest::testADocumentsBlockForEachRecordStaysOnAnyPage` and `BoardKeysTest::testADocumentsBlockKeepsItsSubtitleAndEmptyWords`
 
-### Requirement: A documents entry may carry its own line, a new mark and a status
+### Requirement: A documents entry may carry its own line, a new mark, a status and its group
 
-The entry reader MUST keep an entry's `meta`, `status` and `statusTone` when each is a non-empty text of at most 200 characters, and `isNew` when it is a boolean. Any other key or value MUST be left out. The `file` reference MUST still never reach the browser.
+The entry reader MUST keep an entry's `meta`, `status`, `statusTone` and `group` when each is a non-empty text of at most 200 characters, and `isNew` when it is a boolean. Any other key or value MUST be left out. The `file` reference MUST still never reach the browser. A documents block that declares `groupBy: 'group'` heads its rows with that `group`.
 
 #### Scenario: A new report
 - GIVEN learniq answers a report with `isNew: true` and `meta: "Groep 6"`

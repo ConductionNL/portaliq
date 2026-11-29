@@ -227,7 +227,7 @@ class PortalCollectionDocumentsController extends Controller implements PortalPr
 	 *
 	 * @return Response The file, or 401 / 404.
 	 *
-	 * @spec openspec/changes/documents-grouped-per-record/tasks.md#task-2
+	 * @spec openspec/changes/archive/2026-11-29-documents-grouped-per-record/tasks.md#task-2
 	 */
 	#[PublicPage]
 	#[NoCSRFRequired]
