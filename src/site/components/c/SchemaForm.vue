@@ -482,7 +482,7 @@ export default {
 		 *
 		 * @return {string}
 		 *
-		 * @spec openspec/changes/action-summary-sentence/specs/portal-contribution-contract/spec.md#requirement-an-action-may-sum-up-the-answers-in-one-sentence
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-an-action-may-sum-up-the-answers-in-one-sentence
 		 */
 		summaryText() {
 			// A date answer reads in the page's language ("vandaag",
@@ -504,7 +504,7 @@ export default {
 		 *
 		 * @return {boolean}
 		 *
-		 * @spec openspec/changes/action-summary-sentence/specs/portal-contribution-contract/spec.md#requirement-an-action-may-sum-up-the-answers-in-one-sentence
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-an-action-may-sum-up-the-answers-in-one-sentence
 		 */
 		showsSummary() {
 			return this.summaryText !== '' && (!this.hasSteps || this.onReview)

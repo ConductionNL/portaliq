@@ -15,7 +15,7 @@
 //
 // Imports nothing, so node tests it.
 //
-// @spec openspec/changes/action-summary-sentence/specs/portal-contribution-contract/spec.md#requirement-an-action-may-sum-up-the-answers-in-one-sentence
+// @spec openspec/specs/portal-contribution-contract/spec.md#requirement-an-action-may-sum-up-the-answers-in-one-sentence
 
 /** A date-only answer. */
 const DAY = /^(\d{4})-(\d{2})-(\d{2})$/

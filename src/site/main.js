@@ -65,17 +65,13 @@ captureEmailLink(window.location, window.history)
 //      those classes since the header and footer became BrandHeader and
 //      FooterColumns: `grep` over `src/site`, `src/shared` and the
 //      component library's dist finds none. Their rules matched nothing.
-//      The other packages stay: the vendored `nlds-app.css` restates the
-//      heading and paragraph selectors with different values, and the
-//      injected rules, which come later, are what paints today, so dropping
-//      those needs a computed-style comparison in a browser first.
+//      Nor do heading-1/2/3, paragraph, link and article: the vendored
+//      `nlds-app.css` and the later rules already paint those selectors.
+//      MEASURED 29 Nov 2026 with `tests/shell-snapshot.mjs` (both example
+//      sites, 10 pages at 1440px and 390px, 3168 elements, 34 computed
+//      properties each): 0 differences without them, and the entry went from
+//      441,178 to 428,655 bytes. Only the skip link has no other source.
 import '@utrecht/skip-link-css/dist/index.css'
-import '@utrecht/heading-1-css/dist/index.css'
-import '@utrecht/heading-2-css/dist/index.css'
-import '@utrecht/heading-3-css/dist/index.css'
-import '@utrecht/paragraph-css/dist/index.css'
-import '@utrecht/link-css/dist/index.css'
-import '@utrecht/article-css/dist/index.css'
 
 const MOUNT_ID = 'portaliq-site'
 

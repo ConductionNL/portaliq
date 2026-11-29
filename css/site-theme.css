@@ -693,6 +693,18 @@ body:has(.pq-site__header--designed) .pq-site__skip {
 	font-family: var(--utrecht-document-font-family, inherit);
 }
 
+/*
+ * The page's own ground (REQ-PTB-001). The vendored sheet paints `html` and
+ * `body` white as a literal, so a theme whose document is not white still
+ * showed a white page around the site. Measured on the Zuiddrecht home page:
+ * changing only --utrecht-document-background-color left html and body at
+ * rgb(255, 255, 255).
+ */
+html:has(.pq-site),
+body:has(.pq-site) {
+	background-color: var(--utrecht-document-background-color, Canvas);
+}
+
 /* The vendored sheet names its own face on a bulleted list with !important,
    so only an !important rule puts the list in the set's face. */
 .pq-site:has(.pq-site__header--designed) .utrecht-unordered-list {

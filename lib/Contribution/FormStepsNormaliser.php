@@ -162,7 +162,7 @@ class FormStepsNormaliser implements FormStepsNormaliserInterface {
 	 *
 	 * @return mixed The declared sentence object, or null.
 	 *
-	 * @spec openspec/changes/action-summary-sentence/specs/portal-contribution-contract/spec.md#requirement-an-action-may-sum-up-the-answers-in-one-sentence
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-an-action-may-sum-up-the-answers-in-one-sentence
 	 */
 	private function declaredAnswerSummary(array $action): mixed {
 		if (array_key_exists('answerSummary', $action) === true) {
