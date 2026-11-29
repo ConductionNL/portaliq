@@ -1866,23 +1866,27 @@ export function createPortalApi(config, store = {}) {
 		 * @param {string} app The contributing app.
 		 * @param {string} actionId The endpoint action id.
 		 * @param {object} body The request body (only the action's `fields` are forwarded).
-		 * @param {{submissionKey?: string}} [options] The form's submission key (REQ-AFS-001).
+		 * @param {{submissionKey?: string, upload?: {field: string, files: Array<File>}}} [options] The form's submission key (REQ-AFS-001) and the files it carries.
 		 * @return {Promise<{ok: boolean, status: number, body: object}>} The relayed answer.
 		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-the-portal-must-let-a-subject-take-a-timed-task
+		 * @spec openspec/changes/an-endpoint-form-may-carry-files/specs/portal-contribution-contract/spec.md#requirement-an-endpoint-form-may-carry-the-files-the-resident-adds
 		 */
 		async forwardAction(app, actionId, body, options = {}) {
+			// Files an endpoint form carries go multipart beside its fields
+			// (an-endpoint-form-may-carry-files); without them it stays JSON.
+			const form = rowActionFormData(body, options.upload || null)
 			try {
 				const res = await fetch(
 					`${base}/actions/${encodeURIComponent(app)}/${encodeURIComponent(actionId)}`,
 					{
 						method: 'POST',
 						headers: {
-							'Content-Type': 'application/json',
+							...(form ? {} : { 'Content-Type': 'application/json' }),
 							Accept: 'application/json',
 							...authHeaders(),
 							...submissionHeaders(options),
 						},
-						body: JSON.stringify(body || {}),
+						body: form || JSON.stringify(body || {}),
 					},
 				)
 				const json = await res.json().catch(() => ({}))

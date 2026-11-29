@@ -1306,6 +1306,105 @@ class ContributionControllerTest extends TestCase {
 
 	}//end testActionWithDeclaredFieldsAlsoForwardsItsTaskField()
 
+	/**
+	 * An endpoint form that declares `files` forwards the picked file
+	 * multipart beside its fields (an-endpoint-form-may-carry-files).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/an-endpoint-form-may-carry-files/specs/portal-contribution-contract/spec.md#requirement-an-endpoint-form-may-carry-the-files-the-resident-adds
+	 */
+	public function testAnEndpointFormForwardsItsFileMultipart(): void {
+		$photo = (string)tempnam(sys_get_temp_dir(), 'pq');
+		file_put_contents($photo, 'jpeg');
+		$captured = [];
+		$controller = $this->controller(
+			aggregate: $this->aggregate(actions: [self::dayAction()]),
+			clientService: $this->capturingClient(captured: $captured),
+			uploads: ['photo' => ['name' => 'bord.jpg', 'type' => 'image/jpeg', 'tmp_name' => $photo, 'size' => 4, 'error' => UPLOAD_ERR_OK]]
+		);
+
+		$result = $controller->action(appId: 'portaliq', actionId: 'writeHourDay');
+		unlink($photo);
+
+		$this->assertSame(expected: 200, actual: $result->getStatus());
+		$this->assertArrayNotHasKey(key: 'body', array: $captured);
+		$this->assertSame(expected: ['title', 'photo[]'], actual: array_column($captured['multipart'], 'name'));
+		$this->assertSame(expected: 'bord.jpg', actual: $captured['multipart'][1]['filename']);
+	}//end testAnEndpointFormForwardsItsFileMultipart()
+
+	/**
+	 * More files than the form allows are refused with 422 before anything is forwarded.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/an-endpoint-form-may-carry-files/specs/portal-contribution-contract/spec.md#requirement-an-endpoint-form-may-carry-the-files-the-resident-adds
+	 */
+	public function testAnEndpointFormRefusesTooManyFilesBeforeTheForward(): void {
+		$captured = [];
+		$controller = $this->controller(
+			aggregate: $this->aggregate(actions: [self::dayAction()]),
+			clientService: $this->capturingClient(captured: $captured),
+			uploads: [
+				'photo' => [
+					'name' => ['a.jpg', 'b.jpg'],
+					'type' => ['image/jpeg', 'image/jpeg'],
+					'tmp_name' => ['/tmp/a', '/tmp/b'],
+					'size' => [1, 1],
+					'error' => [UPLOAD_ERR_OK, UPLOAD_ERR_OK],
+				],
+			]
+		);
+
+		$result = $controller->action(appId: 'portaliq', actionId: 'writeHourDay');
+
+		$this->assertSame(expected: 422, actual: $result->getStatus());
+		$this->assertSame(expected: ['error' => 'too_many_files'], actual: $result->getData());
+		$this->assertSame(expected: [], actual: $captured, message: 'nothing was forwarded');
+	}//end testAnEndpointFormRefusesTooManyFilesBeforeTheForward()
+
+	/**
+	 * The day-of-hours endpoint form with one photo.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function dayAction(): array {
+		return [
+			'id' => 'writeHourDay',
+			'type' => 'endpoint-forward',
+			'endpoint' => '/apps/demo/api/portal/hour-weeks/day',
+			'method' => 'POST',
+			'fields' => ['title'],
+			'files' => ['field' => 'photo', 'max' => 1, 'maxBytes' => 1000],
+		];
+	}//end dayAction()
+
+	/**
+	 * A client service whose post keeps its options and answers 200 `{}`.
+	 *
+	 * @param array<string, mixed> $captured The options of the last post, by reference.
+	 *
+	 * @return IClientService
+	 */
+	private function capturingClient(array &$captured): IClientService {
+		$response = $this->createMock(originalClassName: IResponse::class);
+		$response->method('getBody')->willReturn(value: '{}');
+		$response->method('getStatusCode')->willReturn(value: 200);
+
+		$client = $this->createMock(originalClassName: IClient::class);
+		$client->method('post')->willReturnCallback(
+			function (string $uri, array $options) use (&$captured, $response) {
+				$captured = $options;
+				return $response;
+			}
+		);
+
+		$clientService = $this->createMock(originalClassName: IClientService::class);
+		$clientService->method('newClient')->willReturn(value: $client);
+
+		return $clientService;
+	}//end capturingClient()
+
 	public function testActionWithoutDeclaredFieldsForwardsTheRawBodyUnchanged(): void {
 		// Backward compatible: an action with no `fields` declaration (e.g.
 		// the demo's GET-method actions) keeps relaying the raw request body.
@@ -2983,8 +3082,11 @@ class ContributionControllerTest extends TestCase {
 		?PortalResolver $portals = null,
 		?\OCA\Portaliq\Service\Identity\ContactConfirmationMailer $confirmation = null,
 		string $portalHeader = '',
+		array $uploads = [],
 	): ContributionController {
 		$request = $this->createMock(IRequest::class);
+		// The uploads a multipart request carries, by field (an-endpoint-form-may-carry-files).
+		$request->method('getUploadedFile')->willReturnCallback(static fn (string $key): mixed => ($uploads[$key] ?? null));
 		$request->method('getHeader')->willReturnMap([['Authorization', 'Bearer client-session-token'], ['X-Portaliq-Portal', $portalHeader], ['Idempotency-Key', '']]);
 		$request->method('getParam')->willReturnCallback(
 			function (string $key, $default = null) use ($params) {
