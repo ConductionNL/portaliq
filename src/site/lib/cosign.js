@@ -119,6 +119,20 @@ export function forgetCode(storage) {
 	}
 }
 
+/**
+ * A fragment value decoded, or '' when it is not valid percent-encoding.
+ *
+ * @param {string} value The raw value.
+ * @return {string}
+ */
+function decodedOrEmpty(value) {
+	try {
+		return decodeURIComponent(value)
+	} catch {
+		return ''
+	}
+}
+
 /** The fragment key the invitation link carries the code under. */
 export const CODE_FRAGMENT = 'cosign'
 
@@ -141,13 +155,7 @@ export function takeCodeFromLink(location, history, storage) {
 	if (!match) {
 		return ''
 	}
-	let raw = ''
-	try {
-		raw = decodeURIComponent(match[1])
-	} catch {
-		raw = ''
-	}
-	const code = normaliseCode(raw)
+	const code = normaliseCode(decodedOrEmpty(match[1]))
 	try {
 		const bare = `${location.pathname || ''}${location.search || ''}`
 		history?.replaceState?.(history.state ?? null, '', bare)
