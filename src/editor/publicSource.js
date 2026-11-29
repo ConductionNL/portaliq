@@ -39,7 +39,7 @@ function objectOf(value) {
  *
  * @param {unknown} answer The kinds endpoint's `kinds`, or its whole body.
  * @return {Array<{app: string, type: string, label: string, categories: Array<string>, filters: object, columns: Array<{key: string, label: string}>}>}
- * @spec openspec/changes/editor-blocks-read-public-app-data/tasks.md#task-4
+ * @spec openspec/changes/archive/2026-11-29-editor-blocks-read-public-app-data/tasks.md#task-4
  */
 export function kindsFrom(answer) {
 	const kinds = Array.isArray(answer) ? answer : listOf(answer?.kinds)
@@ -73,7 +73,7 @@ export function kindsFrom(answer) {
  *
  * @param {object|undefined} source The block's source.
  * @return {string} `app/kind`, or '' when the source names no app.
- * @spec openspec/changes/editor-blocks-read-public-app-data/tasks.md#task-4
+ * @spec openspec/changes/archive/2026-11-29-editor-blocks-read-public-app-data/tasks.md#task-4
  */
 export function kindValue(source) {
 	const { app, kind } = objectOf(source)
@@ -86,7 +86,7 @@ export function kindValue(source) {
  * @param {Array<object>} kinds The declared kinds.
  * @param {object|undefined} source The block's source.
  * @return {object|null} The kind.
- * @spec openspec/changes/editor-blocks-read-public-app-data/tasks.md#task-4
+ * @spec openspec/changes/archive/2026-11-29-editor-blocks-read-public-app-data/tasks.md#task-4
  */
 export function kindFor(kinds, source) {
 	const value = kindValue(source)
@@ -102,7 +102,7 @@ export function kindFor(kinds, source) {
  * @param {Array<object>} kinds The declared kinds.
  * @param {string} value `app/kind`, or ''.
  * @return {object|undefined} The new source.
- * @spec openspec/changes/editor-blocks-read-public-app-data/tasks.md#task-4
+ * @spec openspec/changes/archive/2026-11-29-editor-blocks-read-public-app-data/tasks.md#task-4
  */
 export function withKind(source, kinds, value) {
 	const current = objectOf(source)
@@ -148,7 +148,7 @@ export function withKind(source, kinds, value) {
  * @param {string} category The category.
  * @param {boolean} on Whether it is chosen.
  * @return {object} The new source.
- * @spec openspec/changes/editor-blocks-read-public-app-data/tasks.md#task-4
+ * @spec openspec/changes/archive/2026-11-29-editor-blocks-read-public-app-data/tasks.md#task-4
  */
 export function withCategory(source, kind, category, on) {
 	const chosen = new Set(listOf(objectOf(source).categories))
@@ -173,7 +173,7 @@ export function withCategory(source, kind, category, on) {
  * @param {object|undefined} source The block's source.
  * @param {string} label The filter's label.
  * @return {string} The value.
- * @spec openspec/changes/editor-blocks-read-public-app-data/tasks.md#task-4
+ * @spec openspec/changes/archive/2026-11-29-editor-blocks-read-public-app-data/tasks.md#task-4
  */
 export function filterValue(source, label) {
 	return String(listOf(objectOf(objectOf(source).filters)[label])[0] ?? '')
@@ -188,7 +188,7 @@ export function filterValue(source, label) {
  * @param {string} label The filter's label.
  * @param {string} value The value, `visitor`, or ''.
  * @return {object} The new source.
- * @spec openspec/changes/editor-blocks-read-public-app-data/tasks.md#task-4
+ * @spec openspec/changes/archive/2026-11-29-editor-blocks-read-public-app-data/tasks.md#task-4
  */
 export function withFilter(source, kind, label, value) {
 	const next = { ...objectOf(source) }
@@ -216,7 +216,7 @@ export function withFilter(source, kind, label, value) {
  * @param {Array<object>|undefined} columns The block's columns.
  * @param {string} key The column's key.
  * @return {boolean}
- * @spec openspec/changes/editor-blocks-read-public-app-data/tasks.md#task-4
+ * @spec openspec/changes/archive/2026-11-29-editor-blocks-read-public-app-data/tasks.md#task-4
  */
 export function hasColumn(columns, key) {
 	return listOf(columns).some((column) => column?.key === key)
@@ -231,7 +231,7 @@ export function hasColumn(columns, key) {
  * @param {string} key The column's key.
  * @param {boolean} on Whether it is shown.
  * @return {Array<{key: string, label: string}>|undefined} The columns, or undefined for none.
- * @spec openspec/changes/editor-blocks-read-public-app-data/tasks.md#task-4
+ * @spec openspec/changes/archive/2026-11-29-editor-blocks-read-public-app-data/tasks.md#task-4
  */
 export function withColumn(columns, kind, key, on) {
 	const chosen = new Set(listOf(columns).map((column) => column?.key))

@@ -87,7 +87,7 @@ interface CollectionDocumentsInterface {
 	 *
 	 * @return StreamResponse|null The stream, or null when there is no bundle.
 	 *
-	 * @spec openspec/changes/documents-grouped-per-record/tasks.md#task-2
+	 * @spec openspec/changes/archive/2026-11-29-documents-grouped-per-record/tasks.md#task-2
 	 */
 	public function bundle(array $subject, string $app, array $documents, array $object): ?StreamResponse;
 

@@ -4,7 +4,7 @@
 // Page blocks read an app's public index: the dated list with an app source,
 // and the public table (editor-blocks-read-public-app-data).
 //
-// @spec openspec/changes/editor-blocks-read-public-app-data/specs/portaliq-cms/spec.md
+// @spec openspec/changes/archive/2026-11-29-editor-blocks-read-public-app-data/specs/portaliq-cms/spec.md
 
 import assert from 'node:assert/strict'
 import { test } from 'node:test'

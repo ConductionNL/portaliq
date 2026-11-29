@@ -74,7 +74,7 @@ interface PublicCatalogueInterface {
 	 *
 	 * @return array<int, array<string, mixed>> The kinds.
 	 *
-	 * @spec openspec/changes/editor-blocks-read-public-app-data/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-11-29-editor-blocks-read-public-app-data/tasks.md#task-1
 	 */
 	public function kindsFor(string $portal): array;
 
@@ -89,7 +89,7 @@ interface PublicCatalogueInterface {
 	 *
 	 * @return array<string, array<int, string>> Filter label to values.
 	 *
-	 * @spec openspec/changes/editor-blocks-read-public-app-data/tasks.md#task-3
+	 * @spec openspec/changes/archive/2026-11-29-editor-blocks-read-public-app-data/tasks.md#task-3
 	 */
 	public function visitorValuesFor(string $portal, string $appId, array $subject): array;
 }//end interface
