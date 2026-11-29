@@ -53,12 +53,30 @@ class PortalObjectReaderOwnIdScopeTest extends TestCase {
 		$service = $this->service(rows: [['id' => 'org-1', 'uuid' => 'org-1']]);
 		$reader  = $this->reader(service: $service);
 
-		$page = $reader->readScopedPage(register: 'r', schema: 's', scopeField: 'uuid', scopeValue: 'org-1', organisation: '', filter: [], limit: 10, offset: 0);
+		$page = $reader->readScopedPage(
+			register: 'r',
+			schema: 's',
+			scopeField: 'uuid',
+			scopeValue: 'org-1',
+			organisation: '',
+			filter: [],
+			limit: 10,
+			offset: 0
+		);
 		$this->assertSame(expected: ['org-1'], actual: $service->received['ids']);
 		$this->assertSame(expected: [], actual: $service->received['filters']);
 		$this->assertCount(expectedCount: 1, haystack: $page['rows']);
 
-		$reader->readScopedPage(register: 'r', schema: 's', scopeField: 'learnerRef', scopeValue: 'l-1', organisation: '', filter: [], limit: 10, offset: 20);
+		$reader->readScopedPage(
+			register: 'r',
+			schema: 's',
+			scopeField: 'learnerRef',
+			scopeValue: 'l-1',
+			organisation: '',
+			filter: [],
+			limit: 10,
+			offset: 20
+		);
 		$this->assertArrayNotHasKey(key: 'ids', array: $service->received);
 		$this->assertSame(expected: ['learnerRef' => 'l-1'], actual: $service->received['filters']);
 		$this->assertSame(expected: 20, actual: $service->received['offset']);
