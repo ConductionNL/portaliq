@@ -34,7 +34,8 @@
  * and site page, and deletes them afterwards. The instance comes from the
  * environment (BASE_URL / PLAYWRIGHT_BASE_URL, see base-url.ts).
  *
- * Environment (optional): PORTALIQ_E2E_PORTAL, PORTALIQ_E2E_ADMIN.
+ * Environment (optional): PORTALIQ_E2E_PORTAL, PORTALIQ_E2E_ORGANISATION,
+ * PORTALIQ_E2E_ADMIN.
  *
  * @spec openspec/changes/intake-conditional-questions-and-drafts/specs/portal-intake-form/spec.md
  */
@@ -58,6 +59,8 @@ const ADMIN = Buffer.from(process.env.PORTALIQ_E2E_ADMIN || 'admin:admin').toStr
 )
 const ADMIN_HEADERS = { Authorization: `Basic ${ADMIN}`, 'OCS-APIRequest': 'true' }
 const EMPTY_STATE = { cookies: [], origins: [] }
+/** The organisation the dev login signs a resident in for (portal-nav.ts devLogin). */
+const ORGANISATION = process.env.PORTALIQ_E2E_ORGANISATION || 'dev-org'
 
 /** The condition under test: the partner's name only for those who live together. */
 const LIVES_TOGETHER = { field: 'samenwonen', op: 'eq', value: 'Ja' }
@@ -386,7 +389,12 @@ test.describe('intake-conditional-questions-and-drafts', () => {
 		const { route } = await seedConditionalForm(request)
 		const page = await anonymousPage(browser)
 
-		await page.goto(`${EMBED_PATH}?route=${encodeURIComponent(route)}`)
+		// A browser sends no Origin on an iframe's document GET, only the
+		// Referer of the framing page; the binding allows www.gemeente.nl
+		// (embed-frame-reads-the-referer-origin, REQ-EIF-006).
+		await page.goto(`${EMBED_PATH}?route=${encodeURIComponent(route)}`, {
+			referer: 'https://www.gemeente.nl/loket/samenwonen',
+		})
 		await expect(page.getByTestId('embed-form')).toBeVisible()
 		const livesTogether = page.getByTestId('embed-field-samenwonen')
 		const partner = page.getByTestId('embed-field-partnerNaam')
@@ -407,7 +415,11 @@ test.describe('intake-conditional-questions-and-drafts', () => {
 		request,
 	}) => {
 		const { pageRoute } = await seedConditionalForm(request)
+		// A site page sends a request for a signed-in resident; an anonymous
+		// visitor is asked to sign in first (POST /intake/submit answers 401).
+		const token = await devLogin(request, 'bsn:999993653', 'client', ORGANISATION)
 		const page = await anonymousPage(browser)
+		await seedSiteSession(page, token)
 
 		await page.goto(siteAddress(pageRoute))
 		await expect(page.getByTestId('intake-form')).toBeVisible()
@@ -480,7 +492,7 @@ test.describe('intake-conditional-questions-and-drafts', () => {
 	}) => {
 		const journeyRef = await seedJourney(request, 'authenticated')
 		const { pageRoute } = await seedConditionalForm(request, { journeyRef })
-		const token = await devLogin(request, 'bsn:999993653', 'client', SITE_PORTAL)
+		const token = await devLogin(request, 'bsn:999993653', 'client', ORGANISATION)
 
 		const first = await anonymousPage(browser)
 		await seedSiteSession(first, token)
