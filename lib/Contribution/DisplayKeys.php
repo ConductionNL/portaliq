@@ -91,8 +91,10 @@ class DisplayKeys {
 		$out = ['display' => $display] + $this->fieldKeys(block: $block, collection: $collection) + $this->textKeys(block: $block);
 		return $out + $this->lists(display: $display, block: $block, collection: $collection)
 			+ $this->numbers(display: $display, block: $block) + $this->tones(display: $display, block: $block)
-			+ $this->statusNotes(display: $display, block: $block, collection: $collection);
+			+ $this->statusNotes(display: $display, block: $block, collection: $collection)
+			+ (new RowTitleTemplate())->keys(display: $display, block: $block, collection: $collection);
 	}//end keys()
+
 
 	/**
 	 * The single-field keys of the block's display that name a field the
