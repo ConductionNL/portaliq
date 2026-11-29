@@ -149,7 +149,7 @@ class PortalFee implements PortalFeeInterface {
 	 * @return array{amount: string, currency: string, description: string, payAction: string, statusAction: string}|null
 	 *
 	 * @spec openspec/changes/archive/2026-11-29-intake-pay-on-submit/tasks.md#t03
-	 * @spec openspec/changes/pay-returns-to-the-form-page/tasks.md#t04
+	 * @spec openspec/changes/archive/2026-11-29-pay-returns-to-the-form-page/tasks.md#t04
 	 */
 	public function normalise(mixed $declared): ?array {
 		if (is_array($declared) === false) {
@@ -231,7 +231,7 @@ class PortalFee implements PortalFeeInterface {
 	 * @return string `paid`, `unpaid`, `failed` or `unknown`.
 	 *
 	 * @spec openspec/changes/archive/2026-11-29-intake-pay-on-submit/tasks.md#t05
-	 * @spec openspec/changes/pay-returns-to-the-form-page/tasks.md#t04
+	 * @spec openspec/changes/archive/2026-11-29-pay-returns-to-the-form-page/tasks.md#t04
 	 */
 	public function stateOf(string $status): string {
 		// A case app's `outstanding` is money owed and not yet arrived; its

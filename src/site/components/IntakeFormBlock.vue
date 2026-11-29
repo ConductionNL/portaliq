@@ -1655,7 +1655,7 @@ export default {
 		 * @return {Promise<void>} Resolves when navigating or when it failed.
 		 *
 		 * @spec openspec/changes/archive/2026-11-29-intake-pay-on-submit/tasks.md#t06
-		 * @spec openspec/changes/pay-returns-to-the-form-page/tasks.md#t02
+		 * @spec openspec/changes/archive/2026-11-29-pay-returns-to-the-form-page/tasks.md#t02
 		 */
 		async pay() {
 			this.payFailed = false
