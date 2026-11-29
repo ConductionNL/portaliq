@@ -64,7 +64,7 @@
 				v-for="action in view.actions"
 				:key="action.href + action.kind"
 				:class="actionClass(action)"
-				:href="action.href"
+				:href="siteHref(action.href)"
 				:data-testid="
 					action.kind === 'primary'
 						? 'form-unavailable-link'
@@ -80,6 +80,8 @@
 import { pageLocale } from '../../pages/inbox/translate.js'
 import { unavailableView } from './unavailable.js'
 
+import '@utrecht/button-link-css/dist/index.css'
+import '@utrecht/link-css/dist/index.css'
 import '@utrecht/paragraph-css/dist/index.css'
 
 /**
@@ -92,6 +94,7 @@ export default {
 	inject: {
 		siteAccountLabel: { default: () => () => '' },
 		siteContactRoute: { default: () => () => '' },
+		siteHref: { default: () => (route) => route },
 	},
 
 	props: {
@@ -143,7 +146,7 @@ export default {
 	flex-direction: column;
 	gap: var(--utrecht-space-block-lg, 1.5rem);
 	padding: var(--utrecht-space-block-md, 1rem) 0;
-	color: var(--utrecht-document-color, var(--color-main-text));
+	color: var(--nldesign-color-text, var(--utrecht-document-color, inherit));
 }
 
 .pq-form-unavailable__head {
@@ -162,28 +165,21 @@ export default {
 	border-radius: 24px;
 }
 
+/* The board's tints: warm for maintenance, grey for a form that is gone,
+   the primary tint for a full form or one not open yet. */
 .pq-form-unavailable__icon--warning {
-	background: var(
-		--utrecht-alert-warning-background-color,
-		var(--color-warning-hover)
-	);
-	color: var(--utrecht-alert-warning-color, var(--color-warning-text));
+	background: var(--nldesign-color-warning-light, #fff4de);
+	color: var(--nldesign-color-warning-text, #7a4f00);
 }
 
 .pq-form-unavailable__icon--neutral {
-	background: var(
-		--utrecht-document-subtle-background-color,
-		var(--color-background-dark)
-	);
-	color: var(--utrecht-document-color, var(--color-main-text));
+	background: var(--nldesign-color-background-dark, #f0f1f3);
+	color: var(--nldesign-color-text, #3d4047);
 }
 
 .pq-form-unavailable__icon--info {
-	background: var(
-		--utrecht-alert-info-background-color,
-		var(--color-primary-element-light)
-	);
-	color: var(--utrecht-alert-info-color, var(--color-primary-element-light-text));
+	background: var(--nldesign-color-primary-light, #eaf0f7);
+	color: var(--nldesign-color-primary-light-text, #234a78);
 }
 
 .pq-form-unavailable__text {
@@ -198,7 +194,7 @@ export default {
 }
 
 .pq-form-unavailable__lines {
-	color: var(--utrecht-document-subtle-color, var(--color-text-maxcontrast));
+	color: var(--nldesign-color-text-muted, #4a4a4a);
 }
 
 .pq-form-unavailable__note {
@@ -206,19 +202,15 @@ export default {
 	gap: 0.75rem;
 	align-items: flex-start;
 	padding: 1rem 1.25rem;
-	border: 1px solid
-		var(--utrecht-document-subtle-border-color, var(--color-border));
+	border: 1px solid var(--nldesign-color-border, #d3d8df);
 	border-radius: 4px;
-	background: var(
-		--utrecht-document-subtle-background-color,
-		var(--color-background-hover)
-	);
+	background: var(--nldesign-color-background-hover, #f4f6f9);
 }
 
 .pq-form-unavailable__note svg {
 	flex: none;
 	margin-top: 1px;
-	fill: var(--utrecht-document-subtle-color, var(--color-text-maxcontrast));
+	fill: var(--nldesign-color-text-muted, #4a4a4a);
 }
 
 .pq-form-unavailable__actions {

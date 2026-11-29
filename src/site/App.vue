@@ -773,8 +773,11 @@ export default {
 			siteOrganisationType: () => this.site?.organisationTypeLabel || '',
 			// The own area's name and the contact page's route, for the
 			// actions of a form that is not available (FormulierNietBeschikbaar).
-			siteAccountLabel: () => this.site?.accountLabel || '',
+			siteAccountLabel: () =>
+				this.site?.accountLabel || this.ownAreaLink?.label || '',
+
 			siteContactRoute: () => this.site?.contactRoute || '',
+			siteHref: (route) => this.hrefForRoute(route),
 		}
 	},
 
