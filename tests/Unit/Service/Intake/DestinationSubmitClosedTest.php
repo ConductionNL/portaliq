@@ -51,7 +51,7 @@ class DestinationSubmitClosedTest extends TestCase {
 			->willReturnCallback(static fn (string $portal, callable $operation): mixed => $operation());
 
 		$result = $this->submitter(fake: $fake, grant: ['create' => ['app:portaliq']], closed: $closed)
-			->submit(destination: self::DESTINATION, mapping: [], payload: ['title' => 'X'], portal: 'zuid');
+			->submit(destination: self::DESTINATION, mapping: [], payload: ['title' => 'X'], scope: 'zuid/melding');
 
 		$this->assertTrue($result['ok']);
 		$this->assertSame('Z-1', $result['answer']['reference']);
@@ -67,7 +67,7 @@ class DestinationSubmitClosedTest extends TestCase {
 		$logger->expects($this->once())->method('warning');
 
 		$result = $this->submitter(fake: $fake, grant: ['create' => ['app:portaliq']], closed: $closed, logger: $logger)
-			->submit(destination: self::DESTINATION, mapping: [], payload: [], portal: 'zuid');
+			->submit(destination: self::DESTINATION, mapping: [], payload: [], scope: 'zuid/melding');
 
 		$this->assertSame(403, $result['status']);
 		$this->assertSame([], $fake->calls);
@@ -79,7 +79,7 @@ class DestinationSubmitClosedTest extends TestCase {
 		$closed->method('run')->willThrowException(new CannotActAsApp('The portal names no organisation.'));
 
 		$result = $this->submitter(fake: $fake, grant: ['create' => ['app:portaliq']], closed: $closed)
-			->submit(destination: self::DESTINATION, mapping: [], payload: [], portal: '');
+			->submit(destination: self::DESTINATION, mapping: [], payload: [], scope: '');
 
 		$this->assertSame(403, $result['status']);
 		$this->assertSame([], $fake->calls);
@@ -91,7 +91,7 @@ class DestinationSubmitClosedTest extends TestCase {
 		$closed->expects($this->never())->method('run');
 
 		$result = $this->submitter(fake: $fake, grant: ['create' => ['public']], closed: $closed)
-			->submit(destination: self::DESTINATION, mapping: [], payload: [], portal: 'zuid');
+			->submit(destination: self::DESTINATION, mapping: [], payload: [], scope: 'zuid/melding');
 
 		$this->assertTrue($result['ok']);
 		$this->assertCount(1, $fake->calls);

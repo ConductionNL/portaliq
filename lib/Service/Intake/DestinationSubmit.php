@@ -95,8 +95,9 @@ class DestinationSubmit {
 	 * @param array<string, mixed>                    $mapping        `fields` and `fixed`.
 	 * @param array<string, mixed>                    $payload        The answers, by field name.
 	 * @param string                                  $idempotencyKey The client's Idempotency-Key, or ''.
-	 * @param string                                  $scope          What the key and upload tokens belong to.
-	 * @param string                                  $portal         The portal slug the submit came through, or ''.
+	 * @param string                                  $scope          What the key and upload tokens belong to:
+	 *                                                                  `<portal>/<route>`, so a closed destination is
+	 *                                                                  written for the organisation of that portal.
 	 *
 	 * @return array{ok: bool, status: int, answer: array<string, mixed>, message: string, findings: array<int, array<string, mixed>>}
 	 *         On success `answer` holds reference, id, receivedAt and confirmation.
@@ -105,14 +106,7 @@ class DestinationSubmit {
 	 * @spec openspec/changes/submit-creates-the-case-directly/specs/portal-intake-form/spec.md#requirement-the-case-is-created-in-the-request-and-the-citizen-gets-its-reference-at-once-req-pifo-005
 	 * @spec openspec/changes/submit-onto-a-closed-destination/specs/portal-intake-form/spec.md#requirement-a-closed-destination-is-written-as-portaliq-for-the-portals-organisation-req-pcd-001
 	 */
-	public function submit(
-		array $destination,
-		array $mapping,
-		array $payload,
-		string $idempotencyKey = '',
-		string $scope = '',
-		string $portal = '',
-	): array {
+	public function submit(array $destination, array $mapping, array $payload, string $idempotencyKey = '', string $scope = ''): array {
 		$service = $this->resolve(name: self::SUBMIT_SERVICE);
 		if ($service === null) {
 			return $this->refusal(status: 503, message: 'The destination cannot be reached.', findings: []);
@@ -135,7 +129,8 @@ class DestinationSubmit {
 
 		$run = $write;
 		if ($this->isClosed(destination: $destination) === true) {
-			$run = fn (): mixed => $this->closedWrite(portal: $portal, write: $write);
+			$portal = explode('/', $scope, 2)[0];
+			$run    = fn (): mixed => $this->closedWrite(portal: $portal, write: $write);
 		}
 
 		try {
@@ -143,7 +138,7 @@ class DestinationSubmit {
 		} catch (CannotActAsApp $exception) {
 			$this->logger->warning(
 				'Portaliq: a submit onto a closed destination could not run for the portal organisation',
-				['schema' => (string)($destination['schema'] ?? ''), 'portal' => $portal, 'reason' => $exception->getMessage()]
+				['schema' => (string)($destination['schema'] ?? ''), 'scope' => $scope, 'reason' => $exception->getMessage()]
 			);
 			return $this->refusal(status: 403, message: 'This form cannot be sent.', findings: []);
 		} catch (Throwable $exception) {

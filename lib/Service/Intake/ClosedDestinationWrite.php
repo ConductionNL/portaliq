@@ -95,17 +95,31 @@ class ClosedDestinationWrite {
 			return false;
 		}
 
-		$groups = array_map(
-			static fn ($entry): string => match (true) {
-				is_string($entry) === true => $entry,
-				is_array($entry) === true && is_string($entry['group'] ?? null) === true => $entry['group'],
-				default => '',
-			},
-			$create
-		);
-
+		$groups = $this->groupsOf(rule: $create);
 		return in_array('public', $groups, true) === false && in_array(self::PRINCIPAL, $groups, true) === true;
 	}//end grants()
+
+	/**
+	 * The groups a rule names: each entry as a string, or a rule's `group`.
+	 *
+	 * @param array<int|string, mixed> $rule The rule's entries.
+	 *
+	 * @return array<int, string>
+	 */
+	private function groupsOf(array $rule): array {
+		$groups = [];
+		foreach ($rule as $entry) {
+			if (is_array($entry) === true) {
+				$entry = ($entry['group'] ?? null);
+			}
+
+			if (is_string($entry) === true) {
+				$groups[] = $entry;
+			}
+		}
+
+		return $groups;
+	}//end groupsOf()
 
 	/**
 	 * Whether OpenRegister can write for an organisation with portaliq acting.

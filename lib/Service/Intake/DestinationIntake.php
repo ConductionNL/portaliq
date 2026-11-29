@@ -113,8 +113,7 @@ class DestinationIntake implements DestinationIntakeInterface {
 			mapping: $mapping,
 			payload: $answers,
 			idempotencyKey: $idempotencyKey,
-			scope: $scope,
-			portal: (string)($binding['portal'] ?? '')
+			scope: $scope
 		);
 
 		$errors = [];
