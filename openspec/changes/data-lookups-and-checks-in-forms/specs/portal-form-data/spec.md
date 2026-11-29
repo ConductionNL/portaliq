@@ -64,6 +64,16 @@ A step that declares `fetch` SHALL call the named integriq source from the serve
 
 A field of type `productVariant` SHALL offer the variants of its product from the portal's product catalogue with name and price. When the form is paid on submit, the amount SHALL be the chosen variant's catalogue price, read on the server. The server MUST ignore any amount the browser sends.
 
+The field names its product with `product` (the catalogue entry's uuid, id or route on the portal). A published catalogue entry MAY carry `variants`, a list of `{id, name, price, currency?, per?, description?}` (the Kosten block of board PtProduct); a variant without an id, a name or a positive price of at most two decimals is left out. The case type's fee stays the default and keeps its pay action; only a form with a `productVariant` field pays the chosen variant's price (decision 29 Nov 2026). A chosen variant the catalogue does not price SHALL charge nothing. A product without usable variants closes the field, so no value is accepted.
+
 #### Scenario: A parking permit for the first car
 - **WHEN** the resident picks "Eerste auto, € 62,40 per jaar"
 - **THEN** the pay step asks for € 62,40
+
+#### Scenario: An amount from the browser is ignored
+- **WHEN** the stored request carries an amount beside the chosen variant "Eerste auto"
+- **THEN** the pay step still asks for the catalogue's € 62,40
+
+#### Scenario: A variant the catalogue no longer prices
+- **WHEN** the chosen variant is gone from the catalogue entry
+- **THEN** the pay route refuses with `payment_unavailable` and charges nothing

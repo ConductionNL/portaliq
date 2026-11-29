@@ -6,6 +6,7 @@ namespace OCA\Portaliq\Tests\Unit\Service\Intake;
 
 use OCA\Portaliq\Service\Intake\PortalFormFields;
 use OCA\Portaliq\Service\Intake\PortalReferenceLists;
+use OCA\Portaliq\Service\Intake\ProductVariants;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
@@ -62,4 +63,33 @@ class PortalFormFieldsTest extends TestCase {
 		$none = (new PortalFormFields())->fieldsOf(['fields' => [['name' => 'e', 'options' => ['referenceList' => 'x']]]]);
 		$this->assertTrue($none[0]['referenceListEmpty']);
 	}//end testReferenceLists()
+	/**
+	 * A productVariant field gets its product's variants on the form's
+	 * portal as options; no variants, or no catalogue, close the field.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/data-lookups-and-checks-in-forms/tasks.md#t06
+	 */
+	public function testAProductVariantFieldOffersTheCataloguesVariants(): void {
+		$variants = $this->createMock(ProductVariants::class);
+		$variants->method('optionsOf')->willReturnCallback(
+			static fn (string $portal, string $product): array => ($portal === 'zuid' && $product === 'permit' ? [['value' => 'first-car', 'label' => 'Eerste auto, € 62,40 per jaar', 'description' => '']] : [])
+		);
+		$form = ['fields' => [
+			['name' => 'v', 'type' => 'productVariant', 'product' => 'permit', 'options' => [['value' => 'forged']]],
+			['name' => 'w', 'type' => 'productVariant', 'product' => 'unknown'],
+		]];
+
+		$out = (new PortalFormFields(variants: $variants))->fieldsOf($form, 'zuid');
+		$this->assertSame('first-car', $out[0]['options'][0]['value']);
+		$this->assertCount(1, $out[0]['options']);
+		$this->assertArrayNotHasKey('referenceListEmpty', $out[0]);
+		$this->assertSame([], $out[1]['options']);
+		$this->assertTrue($out[1]['referenceListEmpty']);
+
+		$none = (new PortalFormFields())->fieldsOf($form, 'zuid');
+		$this->assertTrue($none[0]['referenceListEmpty']);
+		$this->assertSame([], $none[0]['options']);
+	}//end testAProductVariantFieldOffersTheCataloguesVariants()
 }//end class

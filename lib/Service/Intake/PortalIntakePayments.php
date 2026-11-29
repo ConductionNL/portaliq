@@ -34,6 +34,7 @@ use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCA\Portaliq\Kernel\Contracts\DestinationLookupInterface;
 use OCA\Portaliq\Kernel\Contracts\PortalFeeInterface;
+use OCA\Portaliq\Kernel\Contracts\PortalFormBindingResolverInterface;
 
 /**
  * Forwards the case app's pay action for a created object and reports the state of the payment.
@@ -54,6 +55,10 @@ class PortalIntakePayments implements PortalIntakePaymentsInterface {
 	 * @param PortalContributionRegistryInterface|null $registry  Finds the case app's pay action in the subject's own manifest.
 	 * @param PortalActionForwarderInterface|null      $forwarder Forwards the pay action with a server-built body.
 	 * @param PortalDeepLinkBuilderInterface|null      $deepLinks Builds the address the resident returns to.
+	 * @param ProductVariants|null                     $variants  Prices the product variant a form's `productVariant` field chose.
+	 * @param PortalFormBindingResolverInterface|null  $forms     Finds the published form of a binding.
+	 *
+	 * @spec openspec/changes/data-lookups-and-checks-in-forms/tasks.md#t06
 	 */
 	public function __construct(
 		private readonly ?DestinationLookupInterface $lookup = null,
@@ -61,6 +66,8 @@ class PortalIntakePayments implements PortalIntakePaymentsInterface {
 		private readonly ?PortalContributionRegistryInterface $registry = null,
 		private readonly ?PortalActionForwarderInterface $forwarder = null,
 		private readonly ?PortalDeepLinkBuilderInterface $deepLinks = null,
+		private readonly ?ProductVariants $variants = null,
+		private readonly ?PortalFormBindingResolverInterface $forms = null,
 	) {
 	}//end __construct()
 
@@ -138,6 +145,13 @@ class PortalIntakePayments implements PortalIntakePaymentsInterface {
 			return new JSONResponse(['error' => 'nothing_to_pay'], Http::STATUS_CONFLICT);
 		}
 
+		$fee = $this->variantPriced(fee: $fee, found: $found);
+		if ($fee === null) {
+			// The form offers variants but the chosen one has no price in the
+			// catalogue: charge nothing rather than a guessed amount.
+			return new JSONResponse(['error' => 'payment_unavailable'], Http::STATUS_BAD_GATEWAY);
+		}
+
 		$action = $this->payAction(subject: $subject, actionId: $fee['payAction']);
 		if ($action === null) {
 			return new JSONResponse(['error' => 'forbidden'], Http::STATUS_FORBIDDEN);
@@ -173,6 +187,40 @@ class PortalIntakePayments implements PortalIntakePaymentsInterface {
 
 		return $fees->forBinding(binding: $found['binding']);
 	}//end feeToPay()
+
+	/**
+	 * The fee with the chosen product variant's catalogue price over its
+	 * amount when the binding's form has a `productVariant` field; the case
+	 * type's fee as it is otherwise (decision 29 Nov 2026, REQ-DIF-006). The
+	 * pay action stays the case type's. Never an amount from the browser.
+	 *
+	 * @param array<string, mixed>                                                        $fee   The case type's fee.
+	 * @param array{object: array<string, mixed>, binding: array<string, mixed>} $found The object.
+	 *
+	 * @return array<string, mixed>|null Null when the chosen variant cannot be priced.
+	 *
+	 * @spec openspec/changes/data-lookups-and-checks-in-forms/tasks.md#t06
+	 */
+	private function variantPriced(array $fee, array $found): ?array {
+		if ($this->variants === null || $this->forms === null) {
+			return $fee;
+		}
+
+		$priced = $this->variants->feeFor(
+			form: $this->forms->publishedForm(binding: $found['binding']),
+			binding: $found['binding'],
+			object: (array)($found['object'] ?? [])
+		);
+		if ($priced['applies'] === false) {
+			return $fee;
+		}
+
+		if ($priced['fee'] === null) {
+			return null;
+		}
+
+		return array_merge($fee, $priced['fee']);
+	}//end variantPriced()
 
 	/**
 	 * What the reference page says about the object behind a reference, with

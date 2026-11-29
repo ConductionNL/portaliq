@@ -11,6 +11,8 @@ use OCA\Portaliq\Service\CaseTypeReader;
 use OCA\Portaliq\Service\Intake\DestinationLookup;
 use OCA\Portaliq\Service\Intake\PortalFee;
 use OCA\Portaliq\Service\Intake\PortalIntakePayments;
+use OCA\Portaliq\Service\Intake\ProductVariants;
+use OCA\Portaliq\Service\ScopedCollectionReaderInterface;
 use OCA\Portaliq\Service\Intake\PublishedFormFee;
 use OCA\Portaliq\Service\PortalActionForwarder;
 use OCA\Portaliq\Service\PortalDeepLinkBuilder;
@@ -28,6 +30,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(PortalIntakePayments::class)]
 #[UsesClass(PortalFee::class)]
 #[UsesClass(\OCA\Portaliq\Service\Intake\PublishedFormFee::class)]
+#[UsesClass(ProductVariants::class)]
 class PortalIntakePaymentsTest extends TestCase {
 	private const SUBJECT = ['subjectRef' => 'abc'];
 
@@ -279,4 +282,89 @@ class PortalIntakePaymentsTest extends TestCase {
 
 		return $response;
 	}//end okResponse()
+	/**
+	 * A form with a productVariant field pays the chosen variant's catalogue
+	 * price, read on the server; the case type's pay action stays; an amount
+	 * the browser stored beside the answer is ignored (REQ-DIF-006).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/data-lookups-and-checks-in-forms/tasks.md#t06
+	 */
+	public function testAProductVariantPaysItsCataloguePriceNotTheBrowsersAmount(): void {
+		$found = $this->found();
+		$found['binding']['portal'] = 'zuid';
+		$found['object']['kenteken'] = 'first-car';
+		$found['object']['amount']   = '0.01';
+		$this->lookup->method('find')->willReturn($found);
+		$this->forwarder->method('decodeBody')->willReturn(['checkoutUrl' => 'https://pay.example/c']);
+		$this->fees->method('checkoutAllowed')->willReturn(true);
+
+		$charged = static fn (array $body): bool => $body['amount'] === '62.40' && $body['currency'] === 'EUR' && $body['description'] === 'Eerste auto';
+		$this->forwarder->expects($this->once())->method('forward')
+			->with(['id' => 'pay'], self::SUBJECT, $this->callback(callback: $charged))
+			->willReturn($this->okResponse());
+
+		$response = $this->variantPayments(form: ['fields' => [['name' => 'kenteken', 'type' => 'productVariant', 'product' => 'parkeervergunning']]])
+			->start(self::SUBJECT, self::SITE, '2026-0042');
+		$this->assertSame(200, $response->getStatus());
+	}//end testAProductVariantPaysItsCataloguePriceNotTheBrowsersAmount()
+
+	/**
+	 * A chosen variant the catalogue does not price charges nothing; a form
+	 * without a productVariant field pays the case type's fee as before.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/data-lookups-and-checks-in-forms/tasks.md#t06
+	 */
+	public function testAnUnpricedVariantChargesNothingAndAFormWithoutOnePaysTheFee(): void {
+		$found = $this->found();
+		$found['binding']['portal'] = 'zuid';
+		$found['object']['kenteken'] = 'gone';
+		$this->lookup->method('find')->willReturn($found);
+		$this->forwarder->method('decodeBody')->willReturn(['checkoutUrl' => 'https://pay.example/c']);
+		$this->fees->method('checkoutAllowed')->willReturn(true);
+		$charged = static fn (array $body): bool => (string)$body['amount'] === '10';
+		$this->forwarder->expects($this->once())->method('forward')
+			->with(['id' => 'pay'], self::SUBJECT, $this->callback(callback: $charged))
+			->willReturn($this->okResponse());
+
+		$variant = ['fields' => [['name' => 'kenteken', 'type' => 'productVariant', 'product' => 'parkeervergunning']]];
+		$this->assertSame(502, $this->variantPayments(form: $variant)->start(self::SUBJECT, self::SITE, '2026-0042')->getStatus());
+		$this->assertSame(200, $this->variantPayments(form: ['fields' => [['name' => 'kenteken']]])->start(self::SUBJECT, self::SITE, '2026-0042')->getStatus());
+	}//end testAnUnpricedVariantChargesNothingAndAFormWithoutOnePaysTheFee()
+
+	/**
+	 * The service over the doubles, with a catalogue that prices the parking permit.
+	 *
+	 * @param array<string, mixed> $form The binding's published form.
+	 *
+	 * @return PortalIntakePayments
+	 */
+	private function variantPayments(array $form): PortalIntakePayments {
+		$reader = $this->createMock(ScopedCollectionReaderInterface::class);
+		$reader->method('readCollection')->willReturn([
+			[
+				'route' => 'parkeervergunning',
+				'portal' => 'zuid',
+				'status' => 'published',
+				'variants' => [['id' => 'first-car', 'name' => 'Eerste auto', 'price' => '62.4', 'per' => 'per jaar']],
+			],
+		]);
+		$forms = $this->createMock(PortalFormBindingResolverInterface::class);
+		$forms->method('publishedForm')->willReturn($form);
+		$deepLinks = $this->createMock(PortalDeepLinkBuilder::class);
+		$deepLinks->method('forSite')->willReturn('https://portal.example/?portal=zuid');
+
+		return new PortalIntakePayments(
+			lookup: $this->lookup,
+			fees: $this->fees,
+			registry: $this->registry,
+			forwarder: $this->forwarder,
+			deepLinks: $deepLinks,
+			variants: new ProductVariants(reader: $reader),
+			forms: $forms
+		);
+	}//end variantPayments()
 }//end class

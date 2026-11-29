@@ -95,6 +95,8 @@ class PortalFormBindingResolver implements PortalFormBindingResolverInterface {
 	 *                                         closes it.
 	 * @param PortalFormCalculator $calculator Knows which `calculate` operations the server can repeat.
 	 * @param PortalFee|null $fees Reads the fee a case type declares. Absent means no form carries one.
+	 * @param ProductVariants|null $variants Offers a product's variants on a `productVariant` field.
+	 *                                       Absent closes such a field.
 	 */
 	public function __construct(
 		private readonly PortalObjectReader $reader,
@@ -104,8 +106,9 @@ class PortalFormBindingResolver implements PortalFormBindingResolverInterface {
 		?PortalReferenceLists $lists = null,
 		private readonly PortalFormCalculator $calculator = new PortalFormCalculator(),
 		private readonly ?PortalFee $fees = null,
+		?ProductVariants $variants = null,
 	) {
-		$this->fields = new PortalFormFields(lists: $lists);
+		$this->fields = new PortalFormFields(lists: $lists, variants: $variants);
 	}//end __construct()
 
 	/**
@@ -417,6 +420,7 @@ class PortalFormBindingResolver implements PortalFormBindingResolverInterface {
 	 * @return array<string, mixed>
 	 *
 	 * @spec openspec/specs/portal-intake-form/spec.md
+	 * @spec openspec/changes/data-lookups-and-checks-in-forms/tasks.md#t06
 	 */
 	private function hostedRender(array $binding, array $settings): array {
 		$form = $this->publishedForm(binding: $binding);
@@ -424,7 +428,7 @@ class PortalFormBindingResolver implements PortalFormBindingResolverInterface {
 			return $this->noForm(kind: self::KIND_HOSTED, reason: 'no_published_form_for_audience', settings: $settings);
 		}
 
-		$fields  = $this->fields->fieldsOf(form: $form);
+		$fields  = $this->fields->fieldsOf(form: $form, portal: (string)($binding['portal'] ?? ''));
 		$refusal = $this->refusalOf(fields: $fields);
 		if ($refusal !== null) {
 			return $this->noForm(kind: self::KIND_HOSTED, reason: $refusal, settings: $settings);
