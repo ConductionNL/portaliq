@@ -152,21 +152,36 @@
 				@retry="reload(item.collection)" />
 
 			<!-- Rows as cards with a progress figure (REQ-SMO-028), and the
-			     status, note and coming-up parts (site-school-blocks). -->
-			<ProgressCards
+			     status, note and coming-up parts (site-school-blocks), under
+			     the block's own heading ("Mijn kinderen") like any other
+			     collection block (REQ-SMO-028, a cards block keeps its heading). -->
+			<section
 				v-else-if="item.kind === 'table' && item.block.display === 'cards'"
-				:rows="tableWindow(item).rows"
-				:block="item.block"
-				:collection="item.collection"
-				:titleFields="item.collection.titleFields || []"
-				:statusRows="
-					item.block.status
-						? loadedOf({ id: item.block.status.collection })
-						: null
-				"
-				:today="today || undefined"
-				:t="tr"
-				:locale="lang" />
+				class="pq-contribution-page__cards"
+				:aria-labelledby="showsHeading(item) ? headingId(item) : undefined"
+				:data-collection="item.collection.id"
+				data-testid="contribution-page-cards">
+				<component
+					:is="`h${sectionLevel}`"
+					v-if="showsHeading(item)"
+					:id="headingId(item)"
+					class="utrecht-heading-3">
+					{{ headingOf(item) }}
+				</component>
+				<ProgressCards
+					:rows="tableWindow(item).rows"
+					:block="item.block"
+					:collection="item.collection"
+					:titleFields="item.collection.titleFields || []"
+					:statusRows="
+						item.block.status
+							? loadedOf({ id: item.block.status.collection })
+							: null
+					"
+					:today="today || undefined"
+					:t="tr"
+					:locale="lang" />
+			</section>
 
 			<!-- Dated rows, bars and mark chips (site-school-blocks). -->
 			<component
