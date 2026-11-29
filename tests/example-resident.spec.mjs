@@ -26,7 +26,7 @@
 // Usage:
 //   node --test tests/example-resident.spec.mjs
 //
-// @spec openspec/changes/resident-on-example-set/specs/example-resident/spec.md
+// @spec openspec/changes/archive/2026-11-29-resident-on-example-set/specs/example-resident/spec.md
 
 import assert from 'node:assert/strict'
 import { existsSync, readdirSync, readFileSync } from 'node:fs'

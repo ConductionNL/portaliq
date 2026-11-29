@@ -98,7 +98,7 @@ class ExampleResidentSignIn implements ExampleResidentSignInInterface {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/resident-on-example-set/specs/example-resident/spec.md#requirement-the-example-resident-comes-from-the-example-set
+	 * @spec openspec/changes/archive/2026-11-29-resident-on-example-set/specs/example-resident/spec.md#requirement-the-example-resident-comes-from-the-example-set
 	 */
 	public function open(): bool {
 		return $this->switchedOn() === true && $this->residents !== null && $this->residents->available() === true;

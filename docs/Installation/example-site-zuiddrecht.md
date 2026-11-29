@@ -122,6 +122,16 @@ occ openregister:example-set:remove zuiddrecht
 
 This removes the whole set, and exactly what its install recorded: the messages, the question, the portal account and the Nextcloud account. It takes the sign-in mode and its card off the portal again when the set added them. The cases are the exception. OpenRegister keeps a case as an archive record and refuses to delete it, and dossiq keeps a case whose legal term is running. The command names them and exits 2. They stay in dossiq and in the set's record, so a later install uses the same cases instead of writing new ones.
 
+What stays behind after a remove, and why:
+
+| What | Why it stays |
+|------|--------------|
+| The closed cases "Verlichting fietspad Lindelaan" and "Aanbesteding van het zaaksysteem" | Their retention period has not ended. dossiq refuses to delete a closed case inside its period, also for a demo. |
+| The case types omgevingsvergunning-regulier versions 1 to 3, and adviesaanvraag | They are published. dossiq refuses to delete a published case type. The set needs them published: versions 1 to 3 are the type's history, and the set's cases look up adviesaanvraag. |
+| The import jobs of the brp and kvk registers | OpenRegister keeps the import job of a register. |
+
+None of these blocks a new install: running `occ openregister:example-set:install zuiddrecht` again finds them and uses them, so the set is whole again without duplicates. The deletion guards are never bypassed for a demo. To get an instance with nothing of the set left, install Nextcloud again.
+
 Remove the set before you remove the site.
 
 ## What is and is not in the site
