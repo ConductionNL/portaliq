@@ -27,7 +27,7 @@ use RuntimeException;
  * A member of a portal's resident group starts on portaliq, so the
  * registration app's last step lands on the portal.
  *
- * @spec openspec/changes/resident-lands-on-the-portal/specs/portal-nextcloud-account-login/spec.md#requirement-a-residents-nextcloud-start-page-is-the-portal-req-ncl-007
+ * @spec openspec/specs/portal-nextcloud-account-login/spec.md#requirement-a-residents-nextcloud-start-page-is-the-portal-req-ncl-007
  */
 class ResidentLandingListenerTest extends TestCase {
 	/**
@@ -179,7 +179,7 @@ class ResidentLandingListenerTest extends TestCase {
 	/**
 	 * @return void
 	 *
-	 * @spec openspec/changes/resident-lands-on-the-portal/specs/portal-nextcloud-account-login/spec.md#requirement-a-residents-nextcloud-start-page-is-the-portal-req-ncl-007
+	 * @spec openspec/specs/portal-nextcloud-account-login/spec.md#requirement-a-residents-nextcloud-start-page-is-the-portal-req-ncl-007
 	 */
 	public function testANewResidentStartsOnPortaliq(): void {
 		$this->join(gid: 'inwoners', uid: 'sanne');
@@ -190,7 +190,7 @@ class ResidentLandingListenerTest extends TestCase {
 	/**
 	 * @return void
 	 *
-	 * @spec openspec/changes/resident-lands-on-the-portal/specs/portal-nextcloud-account-login/spec.md#requirement-a-residents-nextcloud-start-page-is-the-portal-req-ncl-007
+	 * @spec openspec/specs/portal-nextcloud-account-login/spec.md#requirement-a-residents-nextcloud-start-page-is-the-portal-req-ncl-007
 	 */
 	public function testAnotherGroupAnAdministratorOrAnOwnChoiceIsLeftAlone(): void {
 		$this->join(gid: 'zuiddrecht-medewerkers', uid: 'daan');
@@ -207,7 +207,7 @@ class ResidentLandingListenerTest extends TestCase {
 	/**
 	 * @return void
 	 *
-	 * @spec openspec/changes/resident-lands-on-the-portal/specs/portal-nextcloud-account-login/spec.md#requirement-a-residents-nextcloud-start-page-is-the-portal-req-ncl-007
+	 * @spec openspec/specs/portal-nextcloud-account-login/spec.md#requirement-a-residents-nextcloud-start-page-is-the-portal-req-ncl-007
 	 */
 	public function testLeavingTheResidentGroupTakesOnlyOurStartPageBack(): void {
 		$this->join(gid: 'inwoners', uid: 'sanne');
@@ -250,7 +250,7 @@ class ResidentLandingListenerTest extends TestCase {
 	/**
 	 * @return void
 	 *
-	 * @spec openspec/changes/resident-lands-on-the-portal/specs/portal-nextcloud-account-login/spec.md#requirement-a-residents-nextcloud-start-page-is-the-portal-req-ncl-007
+	 * @spec openspec/specs/portal-nextcloud-account-login/spec.md#requirement-a-residents-nextcloud-start-page-is-the-portal-req-ncl-007
 	 */
 	public function testAPortalReadThatFailsNeverStopsTheMembership(): void {
 		$this->portalsFail = true;

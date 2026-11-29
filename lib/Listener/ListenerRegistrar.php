@@ -91,7 +91,7 @@ final class ListenerRegistrar {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/resident-lands-on-the-portal/specs/portal-nextcloud-account-login/spec.md#requirement-a-residents-nextcloud-start-page-is-the-portal-req-ncl-007
+	 * @spec openspec/specs/portal-nextcloud-account-login/spec.md#requirement-a-residents-nextcloud-start-page-is-the-portal-req-ncl-007
 	 */
 	private function registerResidentLanding(IRegistrationContext $context): void {
 		$context->registerEventListener(UserAddedEvent::class, ResidentLandingListener::class);

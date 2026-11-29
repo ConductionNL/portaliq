@@ -37,7 +37,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/nextcloud-account-registration/specs/portal-nextcloud-account-login/spec.md#requirement-the-sign-in-page-leads-to-nextclouds-own-registration-req-ncl-005
+ * @spec openspec/specs/portal-nextcloud-account-login/spec.md#requirement-the-sign-in-page-leads-to-nextclouds-own-registration-req-ncl-005
  */
 
 declare(strict_types=1);
@@ -58,7 +58,7 @@ use OCP\IUser;
 /**
  * Decides the registration link and resident membership of a `nextcloud`-mode portal.
  *
- * @spec openspec/changes/nextcloud-account-registration/specs/portal-nextcloud-account-login/spec.md#requirement-the-sign-in-page-leads-to-nextclouds-own-registration-req-ncl-005
+ * @spec openspec/specs/portal-nextcloud-account-login/spec.md#requirement-the-sign-in-page-leads-to-nextclouds-own-registration-req-ncl-005
  */
 class NextcloudRegistrationDoor implements NextcloudRegistrationDoorInterface {
 
@@ -114,7 +114,7 @@ class NextcloudRegistrationDoor implements NextcloudRegistrationDoorInterface {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/nextcloud-account-registration/specs/portal-nextcloud-account-login/spec.md#requirement-the-sign-in-page-leads-to-nextclouds-own-registration-req-ncl-005
+	 * @spec openspec/specs/portal-nextcloud-account-login/spec.md#requirement-the-sign-in-page-leads-to-nextclouds-own-registration-req-ncl-005
 	 */
 	public function residentGroup(array $portal): string {
 		return $this->namedGroup(portal: $portal, key: 'residentGroup');
@@ -146,7 +146,7 @@ class NextcloudRegistrationDoor implements NextcloudRegistrationDoorInterface {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/nextcloud-account-registration/specs/portal-nextcloud-account-login/spec.md#requirement-only-an-existing-active-portal-account-gets-a-session-req-ncl-003
+	 * @spec openspec/specs/portal-nextcloud-account-login/spec.md#requirement-only-an-existing-active-portal-account-gets-a-session-req-ncl-003
 	 */
 	public function residentAudience(array $portal): string {
 		return $this->namedAudience(portal: $portal, key: 'residentAudience', default: self::DEFAULT_AUDIENCE);
@@ -232,7 +232,7 @@ class NextcloudRegistrationDoor implements NextcloudRegistrationDoorInterface {
 	 *
 	 * @return string The absolute address, or ''.
 	 *
-	 * @spec openspec/changes/nextcloud-account-registration/specs/portal-nextcloud-account-login/spec.md#requirement-the-sign-in-page-leads-to-nextclouds-own-registration-req-ncl-005
+	 * @spec openspec/specs/portal-nextcloud-account-login/spec.md#requirement-the-sign-in-page-leads-to-nextclouds-own-registration-req-ncl-005
 	 */
 	public function registerUrl(array $portal): string {
 		$group = $this->residentGroup(portal: $portal);
@@ -267,7 +267,7 @@ class NextcloudRegistrationDoor implements NextcloudRegistrationDoorInterface {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/nextcloud-account-registration/specs/portal-nextcloud-account-login/spec.md#requirement-only-an-existing-active-portal-account-gets-a-session-req-ncl-003
+	 * @spec openspec/specs/portal-nextcloud-account-login/spec.md#requirement-only-an-existing-active-portal-account-gets-a-session-req-ncl-003
 	 */
 	public function admitResident(array $portal, IUser $user): bool {
 		if ($this->provisioner === null) {
@@ -304,7 +304,7 @@ class NextcloudRegistrationDoor implements NextcloudRegistrationDoorInterface {
 	 *
 	 * @return array<string, mixed>|null
 	 *
-	 * @spec openspec/changes/nextcloud-account-registration/specs/portal-nextcloud-account-login/spec.md#requirement-a-resident-who-opens-the-workplace-is-sent-back-to-their-portal-req-ncl-006
+	 * @spec openspec/specs/portal-nextcloud-account-login/spec.md#requirement-a-resident-who-opens-the-workplace-is-sent-back-to-their-portal-req-ncl-006
 	 */
 	public function residentPortalOf(string $uid): ?array {
 		if ($uid === '' || $this->groups->isAdmin($uid) === true) {

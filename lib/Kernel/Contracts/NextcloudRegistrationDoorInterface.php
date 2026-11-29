@@ -76,7 +76,7 @@ interface NextcloudRegistrationDoorInterface {
 	 *
 	 * @return array<string, mixed>|null
 	 *
-	 * @spec openspec/changes/nextcloud-account-registration/specs/portal-nextcloud-account-login/spec.md#requirement-a-resident-who-opens-the-workplace-is-sent-back-to-their-portal-req-ncl-006
+	 * @spec openspec/specs/portal-nextcloud-account-login/spec.md#requirement-a-resident-who-opens-the-workplace-is-sent-back-to-their-portal-req-ncl-006
 	 */
 	public function residentPortalOf(string $uid): ?array;
 
@@ -93,7 +93,7 @@ interface NextcloudRegistrationDoorInterface {
 	 *
 	 * @return string The absolute address, or ''.
 	 *
-	 * @spec openspec/changes/nextcloud-account-registration/specs/portal-nextcloud-account-login/spec.md#requirement-the-sign-in-page-leads-to-nextclouds-own-registration-req-ncl-005
+	 * @spec openspec/specs/portal-nextcloud-account-login/spec.md#requirement-the-sign-in-page-leads-to-nextclouds-own-registration-req-ncl-005
 	 */
 	public function registerUrl(array $portal): string;
 
@@ -113,7 +113,7 @@ interface NextcloudRegistrationDoorInterface {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/nextcloud-account-registration/specs/portal-nextcloud-account-login/spec.md#requirement-only-an-existing-active-portal-account-gets-a-session-req-ncl-003
+	 * @spec openspec/specs/portal-nextcloud-account-login/spec.md#requirement-only-an-existing-active-portal-account-gets-a-session-req-ncl-003
 	 */
 	public function admitResident(array $portal, IUser $user): bool;
 }//end interface
