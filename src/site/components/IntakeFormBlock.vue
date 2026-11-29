@@ -187,6 +187,13 @@
 				:signInHref="deskSignInHref"
 				:lookUp="lookUpApplicant"
 				@applicant="onApplicant" />
+			<!-- Unsent answers, or a code kept from an earlier visit (REQ-ICQ-005). -->
+			<DraftResume
+				v-if="savesDrafts"
+				:conn="draftConnection"
+				:route="bindingRoute"
+				:signedIn="signedInForDrafts"
+				@restore="onDraftRestore" />
 			<!-- The form's title with "Hulp nodig?" to its right (board FormulierHulp). -->
 			<div
 				v-if="(render.formName && !hideFormName) || offersHelp"
@@ -410,6 +417,15 @@
 				</button>
 			</div>
 
+			<!-- Save and continue later: saving creates no case (REQ-ICQ-005). -->
+			<DraftSave
+				v-if="savesDrafts"
+				:conn="draftConnection"
+				:route="bindingRoute"
+				:values="values"
+				:signedIn="signedInForDrafts"
+				:initialCode="draftCode" />
+
 			<div
 				v-if="fetchDown"
 				class="pq-intake-form__error"
@@ -490,6 +506,8 @@ import { defineAsyncComponent } from 'vue'
 import AddressNL from './forms/AddressNL.vue'
 import DateInputGroup from './forms/DateInputGroup.vue'
 import DeskApplicant from './forms/DeskApplicant.vue'
+import DraftResume from './forms/DraftResume.vue'
+import DraftSave from './forms/DraftSave.vue'
 import EmailCodeField from './forms/EmailCodeField.vue'
 import ErrorSummary from './forms/ErrorSummary.vue'
 import FamilyMembers from './forms/FamilyMembers.vue'
@@ -504,6 +522,7 @@ import StatementsBlock from './forms/StatementsBlock.vue'
 import { newSubmissionKey } from '../../shared/submissionKey.js'
 import { adoptSessionToken, authBaseFrom } from '../lib/authApi.js'
 import { resolveApiBase, runtimeConfig } from '../lib/contentApi.js'
+import { restoredValues } from '../lib/formDrafts.js'
 import { hasHelp, mergeHelp } from '../lib/help.js'
 import {
 	bindingRouteFrom,
@@ -751,6 +770,8 @@ export default {
 		SignatureField,
 		EmailCodeField,
 		DeskApplicant,
+		DraftResume,
+		DraftSave,
 		FormHelp: defineAsyncComponent(() => import('./FormHelp.vue')),
 	},
 
@@ -875,6 +896,8 @@ export default {
 			state: 'loading',
 			render: {},
 			values: {},
+			// The code of a run this visit saved or resumed; never stored (REQ-ICQ-005).
+			draftCode: '',
 			errors: {},
 			submitting: false,
 			/** The check line each fetch of a step answered, by fetch id (data-lookups-and-checks-in-forms T05). */
@@ -904,6 +927,36 @@ export default {
 	},
 
 	computed: {
+		/**
+		 * Whether the form offers "Save and continue later": its binding names
+		 * a journey, and no employee fills it in for someone else.
+		 *
+		 * @return {boolean}
+		 *
+		 * @spec openspec/changes/intake-conditional-questions-and-drafts/specs/portal-intake-form/spec.md#requirement-a-resident-can-save-and-continue-later-req-icq-005
+		 */
+		savesDrafts() {
+			return this.render?.settings?.savesDrafts === true && !this.render?.staff
+		},
+
+		/**
+		 * Whether the resident's own session keeps the draft (no code).
+		 *
+		 * @return {boolean}
+		 */
+		signedInForDrafts() {
+			return Boolean(adoptSessionToken())
+		},
+
+		/**
+		 * The connection the draft routes use.
+		 *
+		 * @return {object}
+		 */
+		draftConnection() {
+			return intakeConnection(this.portal)
+		},
+
 		/**
 		 * The id the traffic client reports this form under (portal-traffic-outcomes:
 		 * form starts, submits, abandons and the field people leave on). Without it
@@ -1318,6 +1371,21 @@ export default {
 	},
 
 	methods: {
+		/**
+		 * Put saved answers back into the form, and keep the code they came with.
+		 *
+		 * @param {{answers: object, code: string}} restored The saved answers and the code.
+		 * @return {void}
+		 *
+		 * @spec openspec/changes/intake-conditional-questions-and-drafts/specs/portal-intake-form/spec.md#requirement-a-resident-can-save-and-continue-later-req-icq-005
+		 */
+		onDraftRestore({ answers, code }) {
+			this.values = restoredValues(this.values, answers)
+			if (code) {
+				this.draftCode = code
+			}
+		},
+
 		/**
 		 * The resident's bearer as it stands now, for the calls a field makes
 		 * itself (the address lookup); '' without a session.

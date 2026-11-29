@@ -43,6 +43,23 @@ class PortalFormBindingResolverTest extends TestCase {
 
 	}//end testOnlyTheBoundAudiencesFormIsRendered()
 
+	/**
+	 * The render says whether the form keeps drafts, and never names its journey.
+	 *
+	 * @spec openspec/changes/intake-conditional-questions-and-drafts/specs/portal-intake-form/spec.md#requirement-a-resident-can-save-and-continue-later-req-icq-005
+	 */
+	public function testTheRenderSaysWhetherTheFormKeepsDrafts(): void {
+		$this->seedForm(audience: 'client', fields: [['name' => 'postcode', 'order' => 1]]);
+		$resolver = $this->resolver();
+
+		$keeps = $resolver->render(binding: $this->binding(extra: ['journeyRef' => 'journey-1']));
+		$plain = $resolver->render(binding: $this->binding());
+
+		$this->assertTrue(condition: $keeps['settings']['savesDrafts']);
+		$this->assertFalse(condition: $plain['settings']['savesDrafts']);
+		$this->assertStringNotContainsString(needle: 'journey-1', haystack: (string)json_encode(value: $keeps));
+	}//end testTheRenderSaysWhetherTheFormKeepsDrafts()
+
 	public function testTheFieldsComeInTheFormsOwnOrder(): void {
 		$this->seedForm(audience: 'client', fields: [
 			['name' => 'toelichting', 'order' => 3],
