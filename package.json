@@ -284,7 +284,8 @@
     "check:submission-row-actions": "node --test tests/submission-row-actions.spec.mjs",
     "check:inbox-receipt-pdf": "node --test tests/inbox-receipt-pdf.spec.mjs",
     "check:publication-report": "node --test tests/publication-report.spec.mjs",
-    "check:publication-withdrawal": "node --test tests/publication-withdrawal.spec.mjs"
+    "check:publication-withdrawal": "node --test tests/publication-withdrawal.spec.mjs",
+    "check:app-object-sidebar-lazy": "node --test tests/app-object-sidebar-lazy.spec.mjs"
   },
   "browserslist": [
     "extends @nextcloud/browserslist-config"
