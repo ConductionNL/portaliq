@@ -108,6 +108,8 @@ export default {
 		 * The block's translator, in the frame's language.
 		 *
 		 * @return {(key: string, vars?: object) => string}
+		 *
+		 * @spec openspec/changes/intake-conditional-questions-and-drafts/specs/portal-intake-form/spec.md#requirement-a-resident-can-save-and-continue-later-req-icq-005
 		 */
 		t() {
 			return draftTranslator(this.locale)
@@ -134,6 +136,8 @@ export default {
 		 *
 		 * @param {string} code The code.
 		 * @return {void}
+		 *
+		 * @spec openspec/changes/intake-conditional-questions-and-drafts/specs/portal-intake-form/spec.md#requirement-a-resident-can-save-and-continue-later-req-icq-005
 		 */
 		initialCode(code) {
 			if (code) {

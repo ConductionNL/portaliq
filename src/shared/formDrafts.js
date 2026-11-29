@@ -11,6 +11,7 @@
  * @spec openspec/changes/intake-conditional-questions-and-drafts/specs/portal-intake-form/spec.md#requirement-a-resident-can-save-and-continue-later-req-icq-005
  */
 
+import { bearerHeaders as headersFor } from './bearerHeaders.js'
 import { intakeUrl } from './intakeUrl.js'
 
 /**
@@ -21,24 +22,6 @@ import { intakeUrl } from './intakeUrl.js'
  * @property {string} savedAt When it was last saved (ISO 8601).
  * @property {string|null} keptUntil The last day it is kept (`YYYY-MM-DD`), or null when it is kept.
  */
-
-/**
- * Request headers, with the bearer when the visitor is signed in.
- *
- * @param {string} token The portal bearer, or ''.
- * @param {boolean} json Whether a JSON body is sent.
- * @return {object} The headers.
- */
-function headersFor(token, json) {
-	const headers = { Accept: 'application/json' }
-	if (json) {
-		headers['Content-Type'] = 'application/json'
-	}
-	if (token) {
-		headers.Authorization = `Bearer ${token}`
-	}
-	return headers
-}
 
 /**
  * The fetch to use: the connection's, or the browser's.
