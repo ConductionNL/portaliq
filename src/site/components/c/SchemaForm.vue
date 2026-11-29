@@ -172,6 +172,19 @@
 				:t="t"
 				@update="(field, value) => (values[field] = value)"
 				@pick="pick" />
+			<!-- The files an endpoint form lets the resident add, on a
+			     one-page form (an-endpoint-form-may-carry-files). -->
+			<SchemaField
+				v-if="fileSlot && !hasSteps"
+				:id="`f-${action.id}-${fileSlot.field}`"
+				:field="fileSlot.field"
+				:label="fileSlot.label || translate('Add files')"
+				input="file"
+				:config="fileSlotConfig"
+				:files="files[fileSlot.field] || []"
+				:fileKey="fileKey"
+				:t="t"
+				@pick="(picked) => pick(fileSlot.field, picked)" />
 			<!-- What the resident may want to know before going on, after
 			     the step's questions (the step's `note`). -->
 			<div
@@ -323,6 +336,7 @@ import ErrorSummary from '../forms/ErrorSummary.vue'
 import FormProgress from '../forms/FormProgress.vue'
 import ReviewList from '../forms/ReviewList.vue'
 import ActionFields from './ActionFields.vue'
+import SchemaField from './SchemaField.vue'
 import {
 	oversizedFiles,
 	submitWithFiles,
@@ -346,8 +360,10 @@ import { summarySentence } from '../forms/summary.js'
 import { momentInWords } from '../mijn/documents.js'
 import {
 	collectionProviders,
+	endpointFileSlot,
 	fieldConfig,
 	fieldErrors,
+	fileSlotRefusal,
 	fieldInput,
 	fieldLabel,
 	formBody,
@@ -389,6 +405,7 @@ export default {
 		ReviewList,
 		SaveDraftModal,
 		ActionFields,
+		SchemaField,
 	},
 
 	mixins: [stepFlow],
@@ -601,6 +618,34 @@ export default {
 
 		fields() {
 			return formFields(this.action)
+		},
+
+		/**
+		 * The file input of an endpoint form, sent beside its fields; null
+		 * for any other form, which uploads its file fields after the create.
+		 *
+		 * @return {object|null} The `files` declaration.
+		 *
+		 * @spec openspec/changes/an-endpoint-form-may-carry-files/specs/portal-contribution-contract/spec.md#requirement-an-endpoint-form-may-carry-the-files-the-resident-adds
+		 */
+		fileSlot() {
+			return this.send ? endpointFileSlot(this.action) : null
+		},
+
+		/**
+		 * The file input's config: several files when the slot allows more
+		 * than one, and its size limit in MB.
+		 *
+		 * @return {object} The config.
+		 *
+		 * @spec openspec/changes/an-endpoint-form-may-carry-files/specs/portal-contribution-contract/spec.md#requirement-an-endpoint-form-may-carry-the-files-the-resident-adds
+		 */
+		fileSlotConfig() {
+			const slot = this.fileSlot || {}
+			return {
+				multiple: (slot.max || 1) > 1,
+				maxSizeMb: Math.round((slot.maxBytes || 10485760) / 1048576),
+			}
 		},
 
 		/**
@@ -1219,6 +1264,13 @@ export default {
 				return
 			}
 			this.errors = {}
+			const slotRefused = this.fileSlot
+				? fileSlotRefusal(this.fileSlot, this.files[this.fileSlot.field])
+				: null
+			if (slotRefused) {
+				this.error = this.translate(slotRefused.key, slotRefused.vars)
+				return
+			}
 			const tooLarge = oversizedFiles(this.action, this.files)
 			if (tooLarge.length > 0) {
 				this.error = this.translate('These files are too large: {files}', {
@@ -1287,8 +1339,14 @@ export default {
 		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-repeated-submission-carries-the-same-key-req-afs-001
 		 */
 		async sendBody(body) {
-			const answer =
-				(await this.send(body, { submissionKey: this.submissionKey })) || {}
+			const options = { submissionKey: this.submissionKey }
+			// The picked files of an endpoint form go beside its fields
+			// (an-endpoint-form-may-carry-files).
+			const picked = this.fileSlot ? this.files[this.fileSlot.field] || [] : []
+			if (picked.length > 0) {
+				options.upload = { field: this.fileSlot.field, files: picked }
+			}
+			const answer = (await this.send(body, options)) || {}
 			return {
 				ok: answer.ok === true,
 				status: answer.status || 0,
