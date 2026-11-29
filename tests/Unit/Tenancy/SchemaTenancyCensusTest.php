@@ -11,7 +11,7 @@ use PHPUnit\Framework\TestCase;
  * operate-portals-per-organisation REQ-OPO-001: every schema of the register
  * says how it is kept apart, and what it says is true of the schema.
  *
- * @spec openspec/changes/operate-portals-per-organisation/tasks.md#t01
+ * @spec openspec/changes/archive/2026-11-29-operate-portals-per-organisation/tasks.md#t01
  */
 class SchemaTenancyCensusTest extends TestCase {
 

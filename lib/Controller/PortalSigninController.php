@@ -66,7 +66,7 @@ class PortalSigninController extends Controller {
 	 *       `adminGroups`; any other caller gets the unknown-portal 404
 	 *       (PortalAdminScope).
 	 *
-	 * @spec openspec/changes/operate-portals-per-organisation/tasks.md#t11
+	 * @spec openspec/changes/archive/2026-11-29-operate-portals-per-organisation/tasks.md#t11
 	 *
 	 * @spec openspec/specs/portal-broker-envelope-login/spec.md#requirement-the-organisation-chooses-the-login-route-per-provider-req-bel-001
 	 */
@@ -99,7 +99,7 @@ class PortalSigninController extends Controller {
 	 *
 	 * @auth portal-admin As index(): instance administrator or the portal's own `adminGroups`.
 	 *
-	 * @spec openspec/changes/operate-portals-per-organisation/tasks.md#t11
+	 * @spec openspec/changes/archive/2026-11-29-operate-portals-per-organisation/tasks.md#t11
 	 *
 	 * @spec openspec/specs/portal-broker-envelope-login/spec.md#requirement-the-organisation-chooses-the-login-route-per-provider-req-bel-001
 	 */

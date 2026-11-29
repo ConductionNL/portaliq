@@ -69,7 +69,7 @@ export const ADMINISTRABLE_PORTALS_URL = '/apps/portaliq/api/portal-admin/portal
  * @param {Array<object>|undefined} pages The manifest's pages.
  * @param {object} access The normalised flags.
  * @return {Array<object>|undefined} The pages, the Portals page replaced for a non-administrator.
- * @spec openspec/changes/operate-portals-per-organisation/tasks.md#t12
+ * @spec openspec/changes/archive/2026-11-29-operate-portals-per-organisation/tasks.md#t12
  */
 export function scopedPortalList(pages, access) {
 	if (!Array.isArray(pages) || (access && access.admin === true)) {

@@ -17,7 +17,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/operate-portals-per-organisation/tasks.md#t06
+ * @spec openspec/changes/archive/2026-11-29-operate-portals-per-organisation/tasks.md#t06
  */
 
 declare(strict_types=1);
@@ -36,7 +36,7 @@ use Symfony\Component\Console\Output\OutputInterface;
  * Exit codes: 0 the portal was created, 1 it was refused (invalid input, a
  * slug or host that is taken) or could not be written.
  *
- * @spec openspec/changes/operate-portals-per-organisation/tasks.md#t06
+ * @spec openspec/changes/archive/2026-11-29-operate-portals-per-organisation/tasks.md#t06
  */
 class PortalProvision extends Command {
 
@@ -70,7 +70,7 @@ class PortalProvision extends Command {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/operate-portals-per-organisation/tasks.md#t06
+	 * @spec openspec/changes/archive/2026-11-29-operate-portals-per-organisation/tasks.md#t06
 	 */
 	protected function configure(): void {
 		$this->setName(name: 'portaliq:portal:provision');
@@ -89,7 +89,7 @@ class PortalProvision extends Command {
 	 *
 	 * @return int 0 or 1; see the class.
 	 *
-	 * @spec openspec/changes/operate-portals-per-organisation/tasks.md#t06
+	 * @spec openspec/changes/archive/2026-11-29-operate-portals-per-organisation/tasks.md#t06
 	 */
 	protected function execute(InputInterface $input, OutputInterface $output): int {
 		$result = $this->provisioning->provision(

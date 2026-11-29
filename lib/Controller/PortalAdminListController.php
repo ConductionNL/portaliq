@@ -18,7 +18,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/operate-portals-per-organisation/tasks.md#t12
+ * @spec openspec/changes/archive/2026-11-29-operate-portals-per-organisation/tasks.md#t12
  */
 
 declare(strict_types=1);
@@ -35,7 +35,7 @@ use OCP\IRequest;
 /**
  * Answers the Portals admin list with the portals the caller may administer.
  *
- * @spec openspec/changes/operate-portals-per-organisation/tasks.md#t12
+ * @spec openspec/changes/archive/2026-11-29-operate-portals-per-organisation/tasks.md#t12
  */
 class PortalAdminListController extends Controller {
 	/**
@@ -66,7 +66,7 @@ class PortalAdminListController extends Controller {
 	 * @no-admin-idor-exempt the route takes no caller-supplied id; it lists only
 	 *       the rows PortalAdminScope::mayAdminister allows the session user
 	 *
-	 * @spec openspec/changes/operate-portals-per-organisation/tasks.md#t12
+	 * @spec openspec/changes/archive/2026-11-29-operate-portals-per-organisation/tasks.md#t12
 	 */
 	#[NoAdminRequired]
 	#[NoCSRFRequired]

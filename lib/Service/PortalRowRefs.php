@@ -291,7 +291,7 @@ final class PortalRowRefs {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/operate-portals-per-organisation/specs/portal-tenancy/spec.md
+	 * @spec openspec/changes/archive/2026-11-29-operate-portals-per-organisation/specs/portal-tenancy/spec.md
 	 */
 	public function tenantMatches(array $row, string $organisation): bool {
 		if ($organisation === '') {

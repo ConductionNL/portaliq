@@ -62,7 +62,7 @@ interface PortalProvisioningServiceInterface {
 	 *
 	 * @return array{status: string, dns: array{name: string, value: string}|null} The outcome and, when created, the DNS record to publish.
 	 *
-	 * @spec openspec/changes/operate-portals-per-organisation/tasks.md#t06
+	 * @spec openspec/changes/archive/2026-11-29-operate-portals-per-organisation/tasks.md#t06
 	 */
 	public function provision(string $organisation, string $slug, string $title, string $host): array;
 }//end interface

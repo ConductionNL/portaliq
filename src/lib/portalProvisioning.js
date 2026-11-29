@@ -13,7 +13,7 @@
  * translator are handed in by `src/customComponents.js`, so
  * `tests/portal-provisioning.spec.mjs` runs it as a plain node script.
  *
- * @spec openspec/changes/operate-portals-per-organisation/specs/portal-tenancy/spec.md#requirement-a-hosting-party-can-add-an-organisations-portal-in-one-step-req-opo-004
+ * @spec openspec/changes/archive/2026-11-29-operate-portals-per-organisation/specs/portal-tenancy/spec.md#requirement-a-hosting-party-can-add-an-organisations-portal-in-one-step-req-opo-004
  */
 
 /**
@@ -42,7 +42,7 @@ function text(value) {
  *
  * @param {unknown} value What was typed.
  * @return {string}
- * @spec openspec/changes/operate-portals-per-organisation/tasks.md#t07
+ * @spec openspec/changes/archive/2026-11-29-operate-portals-per-organisation/tasks.md#t07
  */
 export function hostOf(value) {
 	return text(value)
@@ -57,7 +57,7 @@ export function hostOf(value) {
  *
  * @param {object|null} fields The dialog's fields.
  * @return {{organisation: string, slug: string, title: string, host: string}}
- * @spec openspec/changes/operate-portals-per-organisation/tasks.md#t07
+ * @spec openspec/changes/archive/2026-11-29-operate-portals-per-organisation/tasks.md#t07
  */
 export function provisionBody(fields) {
 	return {
@@ -73,7 +73,7 @@ export function provisionBody(fields) {
  *
  * @param {object} body The provision body.
  * @return {string} The English source sentence, or ''.
- * @spec openspec/changes/operate-portals-per-organisation/tasks.md#t07
+ * @spec openspec/changes/archive/2026-11-29-operate-portals-per-organisation/tasks.md#t07
  */
 export function missingForProvision(body) {
 	if (body.organisation === '') {
@@ -96,7 +96,7 @@ export function missingForProvision(body) {
  *
  * @param {unknown} title The title.
  * @return {string}
- * @spec openspec/changes/operate-portals-per-organisation/tasks.md#t07
+ * @spec openspec/changes/archive/2026-11-29-operate-portals-per-organisation/tasks.md#t07
  */
 export function slugFromTitle(title) {
 	return text(title)
@@ -116,7 +116,7 @@ export function slugFromTitle(title) {
  * @param {(path: string) => string} deps.generateUrl Nextcloud's URL generator.
  * @param {(text: string, vars?: object) => string} deps.translate Translator.
  * @return {{provision: (fields: object) => Promise<{ok: boolean, message: string, dns?: {name: string, value: string}}>}}
- * @spec openspec/changes/operate-portals-per-organisation/tasks.md#t07
+ * @spec openspec/changes/archive/2026-11-29-operate-portals-per-organisation/tasks.md#t07
  */
 export function createPortalProvisioning({ post, generateUrl, translate }) {
 	return {
@@ -184,7 +184,7 @@ export function createPortalProvisioning({ post, generateUrl, translate }) {
  * @param {(message: string) => void} deps.notify Shows a success.
  * @param {() => void} deps.reload Shows the new portal in the list.
  * @return {{newPortal: () => Promise<boolean>}}
- * @spec openspec/changes/operate-portals-per-organisation/tasks.md#t07
+ * @spec openspec/changes/archive/2026-11-29-operate-portals-per-organisation/tasks.md#t07
  */
 export function createPortalProvisioningHandlers({
 	provisioning,
