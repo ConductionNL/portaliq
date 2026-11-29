@@ -67,9 +67,20 @@ class ClosedDestinationWriteTest extends TestCase {
 	 */
 	public static function magicSchema(mixed $authorization): object {
 		return new class($authorization) {
+			/**
+			 * @param mixed $authorization The block.
+			 */
 			public function __construct(private mixed $authorization) {
 			}
 
+			/**
+			 * Answer getAuthorization() as an entity's magic getter does.
+			 *
+			 * @param string            $name      The method called.
+			 * @param array<int, mixed> $arguments Its arguments.
+			 *
+			 * @return mixed
+			 */
 			public function __call(string $name, array $arguments): mixed {
 				if ($name === 'getAuthorization') {
 					return $this->authorization;
@@ -93,8 +104,8 @@ class ClosedDestinationWriteTest extends TestCase {
 			'no create rule' => [self::schema(['read' => ['app:portaliq']]), false],
 			'empty create rule' => [self::schema(['create' => []]), false],
 			'no block' => [self::schema(null), false],
-			'create names the app, magic getter' => [self::magicSchema(['create' => ['dossiq-medewerkers', 'app:portaliq']]), true],
-			'another app, magic getter' => [self::magicSchema(['create' => ['dossiq-medewerkers']]), false],
+			'create names the app, magic getter' => [self::magicSchema(authorization: ['create' => ['dossiq-medewerkers', 'app:portaliq']]), true],
+			'another app, magic getter' => [self::magicSchema(authorization: ['create' => ['dossiq-medewerkers']]), false],
 			'no accessor' => [new \stdClass(), false],
 			'no schema' => [null, false],
 		];
