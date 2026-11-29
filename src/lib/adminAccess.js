@@ -48,8 +48,53 @@ export function normaliseAccess(raw) {
 export function withAccess(manifest, access) {
 	return {
 		...manifest,
+		pages: scopedPortalList(manifest.pages, access),
 		runtime: { ...(manifest.runtime || {}), access: { ...access } },
 	}
+}
+
+/** The Portals admin list page, and the endpoint that lists a non-administrator's portals. */
+export const PORTAL_LIST_PAGE = 'Portals'
+export const ADMINISTRABLE_PORTALS_URL = '/apps/portaliq/api/portal-admin/portals'
+
+/**
+ * The pages with the Portals admin list narrowed for a user who is not an
+ * instance administrator: that list reads its rows from portaliq's endpoint,
+ * which keeps only the portals the user may administer
+ * (`PortalAdminScope::mayAdminister`). An instance administrator keeps the
+ * list as declared, reading every portal from OpenRegister. Only this list
+ * narrows; the portal schema's read rule and other staff screens stay as
+ * they are (decision of 28 Nov 2026, option a).
+ *
+ * @param {Array<object>|undefined} pages The manifest's pages.
+ * @param {object} access The normalised flags.
+ * @return {Array<object>|undefined} The pages, the Portals page replaced for a non-administrator.
+ * @spec openspec/changes/operate-portals-per-organisation/tasks.md#t12
+ */
+export function scopedPortalList(pages, access) {
+	if (!Array.isArray(pages) || (access && access.admin === true)) {
+		return pages
+	}
+	return pages.map((page) => {
+		if (!page || page.id !== PORTAL_LIST_PAGE || page.type !== 'index') {
+			return page
+		}
+		const config = page.config || {}
+		return {
+			...page,
+			config: {
+				...config,
+				entitySource: 'endpoint',
+				sourceConfig: {
+					url: ADMINISTRABLE_PORTALS_URL,
+					rowsPath: 'results',
+					totalPath: 'total',
+					searchParam: '_search',
+				},
+				rowRoute: config.rowRoute || 'PortalDetail',
+			},
+		}
+	})
 }
 
 /**

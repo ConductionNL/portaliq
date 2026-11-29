@@ -274,6 +274,10 @@
         {
             "name": "portal-account-pages",
             "description": "The pages hidden for one client account."
+        },
+        {
+            "name": "portal-admin-list",
+            "description": "The Portals admin list, narrowed to the portals the caller may administer."
         }
     ],
     "paths": {
@@ -4568,6 +4572,54 @@
                     },
                     "403": {
                         "$ref": "#/components/responses/Problem403"
+                    }
+                }
+            }
+        },
+        "/portal-admin/portals": {
+            "get": {
+                "operationId": "portal-admin-list-index",
+                "summary": "The portals the caller may administer",
+                "description": "The rows of the Portals admin list for a user who is not an instance administrator: only the portals that user may administer (an instance administrator gets every portal). Narrowed by `status` and a search term `_search` on title, slug and organisation. Answers `{results, total}`.",
+                "tags": [
+                    "portal-admin-list"
+                ],
+                "parameters": [
+                    {
+                        "name": "status",
+                        "in": "query",
+                        "required": false,
+                        "description": "Keep only portals with this status (`published`, `draft`).",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "_search",
+                        "in": "query",
+                        "required": false,
+                        "description": "A term matched against title, slug and organisation, ignoring case.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
                     }
                 }
             }
