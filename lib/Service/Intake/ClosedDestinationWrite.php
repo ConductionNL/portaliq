@@ -74,6 +74,11 @@ class ClosedDestinationWrite {
 	 * A schema without a block, with `public: true`, or whose create rule
 	 * already admits `public`, is not closed: it takes the anonymous write.
 	 *
+	 * OpenRegister's Schema entity answers getAuthorization() through its
+	 * magic getter, so the accessor is looked up as callable: method_exists()
+	 * is false for it, and every closed destination read as not granting
+	 * (found live, 29 Nov 2026).
+	 *
 	 * @param object|null $schema The destination schema entity, or null.
 	 *
 	 * @return bool
@@ -81,7 +86,7 @@ class ClosedDestinationWrite {
 	 * @spec openspec/changes/submit-onto-a-closed-destination/specs/portal-intake-form/spec.md#requirement-only-a-destination-that-grants-portaliq-its-create-is-written-this-way-req-pcd-002
 	 */
 	public function grants(?object $schema): bool {
-		if ($schema === null || method_exists($schema, 'getAuthorization') === false) {
+		if ($schema === null || is_callable([$schema, 'getAuthorization']) === false) {
 			return false;
 		}
 
