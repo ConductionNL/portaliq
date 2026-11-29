@@ -73,7 +73,7 @@ test('without declared columns every field of the rows shows, minus the envelope
 })
 
 test('a derived column carries its field config value labels', () => {
-	// @spec openspec/changes/collection-column-labels/specs/portal-contribution-contract/spec.md#requirement-a-field-without-a-declared-column-must-read-its-value-labels
+	// @spec openspec/changes/archive/2026-11-29-collection-column-labels/specs/portal-contribution-contract/spec.md#requirement-a-field-without-a-declared-column-must-read-its-value-labels
 	const collection = {
 		fieldConfigs: {
 			status: { label: 'Status', valueLabels: { approved: 'Goedgekeurd' } },
