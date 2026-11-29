@@ -227,10 +227,12 @@ class PortalCosignControllerTest extends TestCase {
 	/**
 	 * The site names its portal in the X-Portaliq-Portal header, so held requests resolve that portal on any host.
 	 *
+	 * @return void
+	 *
 	 * @spec openspec/changes/resident-identity-in-forms/specs/portal-form-identity/spec.md#requirement-a-form-can-require-a-second-person-to-co-sign-req-rif-003
 	 */
 	public function testHeldReadsThePortalTheSiteNamesInItsHeader(): void {
-		$request = $this->createMock(IRequest::class);
+		$request = $this->createMock(originalClassName: IRequest::class);
 		$request->method('getHeader')->willReturnCallback(
 			static fn (string $name): string => match ($name) {
 				'X-Portaliq-Portal' => 'gemeente-x',
@@ -239,14 +241,14 @@ class PortalCosignControllerTest extends TestCase {
 			}
 		);
 		$asked   = [];
-		$portals = $this->createMock(PortalResolverInterface::class);
+		$portals = $this->createMock(originalClassName: PortalResolverInterface::class);
 		$portals->method('resolve')->willReturnCallback(
 			static function (IRequest $request, ?string $portalSlug) use (&$asked): array {
 				$asked[] = $portalSlug;
 				return self::SITE;
 			}
 		);
-		$session = $this->createMock(PortalSessionServiceInterface::class);
+		$session = $this->createMock(originalClassName: PortalSessionServiceInterface::class);
 		$session->method('resolveFromBearer')->willReturn(['subjectRef' => 'bsn-sanne', 'trust' => 'low']);
 		$this->cosign->method('heldBy')->willReturn([]);
 		$controller = new PortalCosignController(request: $request, portals: $portals, session: $session, cosign: $this->cosign, flow: $this->flow);
@@ -254,7 +256,7 @@ class PortalCosignControllerTest extends TestCase {
 		$controller->held();
 		$controller->held(portal: 'elders');
 
-		$this->assertSame(['gemeente-x', 'elders'], $asked, 'the header names the portal; a ?portal= parameter still wins');
+		$this->assertSame(expected: ['gemeente-x', 'elders'], actual: $asked, message: 'the header names the portal; a ?portal= parameter still wins');
 	}//end testHeldReadsThePortalTheSiteNamesInItsHeader()
 
 	/**

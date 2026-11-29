@@ -32,7 +32,6 @@ use OCA\Portaliq\Kernel\AppIdentity;
 use OCA\Portaliq\Kernel\Contracts\PortalCosignInterface;
 use OCA\Portaliq\Kernel\Contracts\PortalResolverInterface;
 use OCA\Portaliq\Kernel\Contracts\PortalSessionServiceInterface;
-use OCA\Portaliq\Kernel\Contracts\RequestedPortalInterface;
 use OCA\Portaliq\Kernel\Support\SessionTrust;
 use OCA\Portaliq\Service\Intake\PortalCosignFlow;
 use OCP\AppFramework\Controller;
@@ -66,6 +65,13 @@ class PortalCosignController extends Controller implements PortalProtected {
 		'expired' => Http::STATUS_GONE,
 		'same-subject' => Http::STATUS_FORBIDDEN,
 	];
+
+	/**
+	 * The header the site names its portal in (RequestedPortalInterface::HEADER).
+	 *
+	 * @var string
+	 */
+	private const PORTAL_HEADER = 'X-Portaliq-Portal';
 
 	/**
 	 * Constructor.
@@ -185,7 +191,7 @@ class PortalCosignController extends Controller implements PortalProtected {
 	public function held(string $portal = ''): JSONResponse {
 		// The site names its portal in the header, as for every other portal
 		// read; `?portal=` is the older spelling. Without either, the host decides.
-		$slug = trim($this->request->getHeader(RequestedPortalInterface::HEADER));
+		$slug = trim($this->request->getHeader(self::PORTAL_HEADER));
 		if ($portal !== '') {
 			$slug = $portal;
 		}
