@@ -119,3 +119,79 @@ test('an anonymous visitor may enter the code they kept', async () => {
 	assert.match(html, /data-testid="intake-draft-code-input"/)
 	assert.doesNotMatch(html, /intake-draft-code-not-found/)
 })
+
+/**
+ * The intake block's methods, bound to a stand-in with a step flow
+ * (site-multi-step-forms T8b, REQ-SMF-012).
+ *
+ * @param {object} state The data the stand-in starts with.
+ * @return {Promise<object>} The stand-in.
+ */
+async function blockWithSteps(state) {
+	globalThis.window ??= {
+		location: { hash: '', pathname: '/', search: '' },
+		localStorage: { getItem: () => null, setItem() {}, removeItem() {} },
+		sessionStorage: { getItem: () => null, setItem() {}, removeItem() {} },
+		history: { replaceState() {} },
+	}
+	globalThis.document ??= { getElementById: () => null, querySelector: () => null, documentElement: { lang: 'nl' } }
+	const { loadSfc } = await import('./support/render-sfc.mjs')
+	const block = await loadSfc('src/site/components/IntakeFormBlock.vue')
+	const vm = {
+		fields: [
+			{ name: 'a', required: true },
+			{ name: 'b', required: true },
+			{ name: 'c', required: true },
+		],
+		values: { a: '', b: '', c: '' },
+		errors: { a: 'old' },
+		verifiedEmails: {},
+		draftCode: '',
+		stepIndex: 0,
+		backToReview: true,
+		hasSteps: true,
+		flow: [
+			{ id: 's1', fields: ['a'] },
+			{ id: 's2', fields: ['b'] },
+			{ id: 's3', fields: ['c'] },
+			{ id: 'review', fields: [], review: true },
+		],
+		$refs: {},
+		$nextTick: (callback) => callback(),
+		...state,
+	}
+	const { default: stepFlow } = await import('../src/site/components/forms/stepFlow.js')
+	for (const [name, method] of Object.entries({ ...stepFlow.methods, ...block.methods })) {
+		vm[name] = method.bind(vm)
+	}
+	return vm
+}
+
+test('a resumed draft opens on the first step with a missing required answer (REQ-SMF-012)', async () => {
+	const vm = await blockWithSteps({})
+
+	vm.onDraftRestore({ answers: { a: 'een', b: 'twee' }, code: 'abc' })
+
+	assert.equal(vm.stepIndex, 2, 'steps 1 and 2 are complete, step 3 opens')
+	assert.deepEqual(vm.errors, {}, 'the resumed step shows no errors yet')
+	assert.equal(vm.backToReview, false)
+	assert.equal(vm.draftCode, 'abc')
+})
+
+test('a resumed draft with every answer opens on the review', async () => {
+	const vm = await blockWithSteps({})
+
+	vm.onDraftRestore({ answers: { a: 'een', b: 'twee', c: 'drie' }, code: '' })
+
+	assert.equal(vm.stepIndex, 3)
+})
+
+test('a resumed draft of a one-page form only fills the answers', async () => {
+	const vm = await blockWithSteps({ hasSteps: false, flow: [] })
+
+	vm.onDraftRestore({ answers: { a: 'een' }, code: '' })
+
+	assert.equal(vm.values.a, 'een')
+	assert.equal(vm.stepIndex, 0)
+	assert.deepEqual(vm.errors, { a: 'old' })
+})

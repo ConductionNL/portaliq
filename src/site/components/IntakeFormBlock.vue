@@ -415,16 +415,15 @@
 					data-testid="intake-form-submit">
 					{{ submitLabel }}
 				</button>
+				<!-- Save and continue later, in the step navigation after "Volgende stap"; saving creates no case (REQ-ICQ-005, REQ-SMF-012). -->
+				<DraftSave
+					v-if="savesDrafts"
+					:conn="draftConnection"
+					:route="bindingRoute"
+					:values="values"
+					:signedIn="signedInForDrafts"
+					:initialCode="draftCode" />
 			</div>
-
-			<!-- Save and continue later: saving creates no case (REQ-ICQ-005). -->
-			<DraftSave
-				v-if="savesDrafts"
-				:conn="draftConnection"
-				:route="bindingRoute"
-				:values="values"
-				:signedIn="signedInForDrafts"
-				:initialCode="draftCode" />
 
 			<div
 				v-if="fetchDown"
@@ -559,7 +558,7 @@ import { groupCountErrors, itemLines } from './forms/group.js'
 import { identityWords, yiviAttributeName } from './forms/identityWords.js'
 import { feeAmount, paymentView, returnedReference } from './forms/payment.js'
 import stepFlow from './forms/stepFlow.js'
-import { stepHeading } from './forms/steps.js'
+import { landingStep, stepHeading } from './forms/steps.js'
 
 // The start link of an external form is a button link.
 import '@utrecht/button-link-css/dist/index.css'
@@ -1377,17 +1376,32 @@ export default {
 	methods: {
 		/**
 		 * Put saved answers back into the form, and keep the code they came with.
+		 * A form with steps opens on the first step with a missing required
+		 * answer, or on the review when none is missing.
 		 *
 		 * @param {{answers: object, code: string}} restored The saved answers and the code.
 		 * @return {void}
 		 *
 		 * @spec openspec/changes/intake-conditional-questions-and-drafts/specs/portal-intake-form/spec.md#requirement-a-resident-can-save-and-continue-later-req-icq-005
+		 * @spec openspec/changes/site-multi-step-forms/specs/portal-intake-form/spec.md#requirement-save-and-resume-must-sit-in-the-step-navigation-req-smf-012
 		 */
 		onDraftRestore({ answers, code }) {
 			this.values = restoredValues(this.values, answers)
 			if (code) {
 				this.draftCode = code
 			}
+			if (!this.hasSteps) {
+				return
+			}
+			this.errors = {}
+			this.backToReview = false
+			this.openStep(
+				landingStep(
+					this.flow,
+					(names) => this.checkFields(names),
+					(name) => this.isShownField(name),
+				),
+			)
 		},
 
 		/**
