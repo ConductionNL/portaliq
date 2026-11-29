@@ -140,6 +140,35 @@ test('a product row offers the update actions of its own collection whose condit
 	assert.deepEqual(rowActions(ROWS[0], { app: 'wegiq', collection: PERMITS }, gathered.actions), [], 'another app\'s actions are not offered')
 })
 
+// dossiq's own shape (CitizenManifest): the plate change is an endpoint row
+// action the permit collection names in `rowActions`, not a `type: update`,
+// and the collection lists its first day among its meta fields.
+const ENDPOINT_PERMITS = {
+	...PERMITS,
+	metaFields: ['plate', 'street', 'start'],
+	rowActions: ['changePermitPlate'],
+}
+const ENDPOINT_PLATE = {
+	id: 'changePermitPlate', label: 'Kenteken wijzigen', summary: 'Rijdt u in een andere auto?',
+	endpoint: '/index.php/apps/dossiq/api/portal/vergunning/kenteken', method: 'POST', rowField: 'permitId',
+	theme: 'parkeren', when: { field: 'type', op: 'eq', value: 'bewoners' },
+}
+
+test('a product collection\'s own endpoint row action is offered on its rows and under what you can arrange', () => {
+	const product = { app: 'dossiq', collection: ENDPOINT_PERMITS, rows: [ROWS[0]] }
+	const actions = [{ app: 'dossiq', action: ENDPOINT_PLATE }]
+	assert.deepEqual(rowActions(ROWS[0], product, actions).map((a) => a.id), ['changePermitPlate'])
+	assert.deepEqual(rowActions({ ...ROWS[0], type: 'bezoekers' }, product, actions), [], 'its condition still holds per row')
+	assert.deepEqual(rowActions(ROWS[0], { app: 'wegiq', collection: ENDPOINT_PERMITS }, actions), [], 'only the collection\'s own app')
+	assert.deepEqual(offeredActions(actions, [product]).map((a) => a.action.id), ['changePermitPlate'])
+	assert.deepEqual(offeredActions(actions, [{ ...product, rows: [{ ...ROWS[0], type: 'bezoekers' }] }]), [], 'no held product meets its condition')
+})
+
+test('the meta line leaves the first and last day to the page, which writes them in words', () => {
+	const view = productView(ROWS[0], { collection: ENDPOINT_PERMITS, today: TODAY, format: (d) => `<${d}>`, t })
+	assert.equal(view.meta, 'Kenteken GZ-482-K · Lindelaan 12 · in effect since <2026-01-01>')
+})
+
 test('the menu lists a theme only when the server announced it, in a group of its own', () => {
 	const themes = [{ slug: 'parkeren', title: 'Parkeren', intro: 'Uw vergunningen.', productsLabel: 'parkeervergunningen' }]
 	const session = { subjectRef: 'a' }
