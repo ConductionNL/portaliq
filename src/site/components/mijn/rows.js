@@ -199,6 +199,72 @@ function localDate(day) {
 }
 
 /**
+ * The visitor's day when it is a valid date, else now.
+ *
+ * @param {Date} today The visitor's day.
+ * @return {Date}
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-task-may-hold-only-on-its-own-weekdays-until-it-is-done-for-the-day
+ */
+function validDay(today) {
+	return today instanceof Date && !Number.isNaN(today.getTime())
+		? today
+		: new Date()
+}
+
+/**
+ * A row's list field, or [] when it holds no list.
+ *
+ * @param {object} row The row.
+ * @param {string} field The field name.
+ * @return {Array}
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-task-may-hold-only-on-its-own-weekdays-until-it-is-done-for-the-day
+ */
+function listOf(row, field) {
+	return Array.isArray(row?.[field]) ? row[field] : []
+}
+
+/**
+ * Whether a day lies inside the row's own period, when the rule names it
+ * (`from`/`until`): a missing bound is open.
+ *
+ * @param {object} row The row.
+ * @param {object} rule The block's `today` rule.
+ * @param {string} date The day (YYYY-MM-DD).
+ * @return {boolean}
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-task-may-hold-only-on-its-own-weekdays-until-it-is-done-for-the-day
+ */
+function isInPeriod(row, rule, date) {
+	const from = dayOfField(row, rule.from)
+	const until = dayOfField(row, rule.until)
+	return !((from && date < from) || (until && date > until))
+}
+
+/**
+ * The day (YYYY-MM-DD) a row's date field holds, or '' when the field is not
+ * named or holds no text.
+ *
+ * @param {object} row The row.
+ * @param {string} field The field name, or ''.
+ * @return {string}
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-task-may-hold-only-on-its-own-weekdays-until-it-is-done-for-the-day
+ */
+function dayOfField(row, field) {
+	return field && typeof row?.[field] === 'string' ? row[field].slice(0, 10) : ''
+}
+
+/**
+ * Whether a listed date or date-time falls on a day (YYYY-MM-DD).
+ *
+ * @param {string|null} value The listed value.
+ * @param {string} date The day.
+ * @return {boolean}
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-task-may-hold-only-on-its-own-weekdays-until-it-is-done-for-the-day
+ */
+function isOnDay(value, date) {
+	return typeof value === 'string' && value.slice(0, 10) === date
+}
+
+/**
  * Whether a row is a task today under a block's `today: {weekdays,
  * doneDates, from?, until?}`: today's ISO weekday (1 Monday to 7 Sunday) is
  * listed in its weekdays field, today's date is not among its done dates (a
@@ -216,26 +282,16 @@ export function isTaskToday(row, block, today) {
 	if (!rule || !rule.weekdays || !rule.doneDates) {
 		return true
 	}
-	const day =
-		today instanceof Date && !Number.isNaN(today.getTime()) ? today : new Date()
+	const day = validDay(today)
 	const weekday = day.getDay() === 0 ? 7 : day.getDay()
-	const weekdays = Array.isArray(row?.[rule.weekdays]) ? row[rule.weekdays] : []
-	if (!weekdays.some((value) => Number(value) === weekday)) {
+	if (!listOf(row, rule.weekdays).some((value) => Number(value) === weekday)) {
 		return false
 	}
 	const date = localDate(day)
-	// The row's own period, when the block names it: a missing bound is open.
-	const bound = (field) =>
-		field && typeof row?.[field] === 'string' ? row[field].slice(0, 10) : ''
-	const from = bound(rule.from)
-	const until = bound(rule.until)
-	if ((from && date < from) || (until && date > until)) {
+	if (!isInPeriod(row, rule, date)) {
 		return false
 	}
-	const done = Array.isArray(row?.[rule.doneDates]) ? row[rule.doneDates] : []
-	return !done.some(
-		(value) => typeof value === 'string' && value.slice(0, 10) === date,
-	)
+	return !listOf(row, rule.doneDates).some((value) => isOnDay(value, date))
 }
 
 /**
