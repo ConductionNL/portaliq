@@ -328,13 +328,11 @@ import {
 	submitWithFiles,
 	uploadFiles,
 } from '../../../shared/fileFieldSubmit.js'
-import { ACCOUNT_ROUTE } from '../../../shared/portalNav.js'
 import {
 	mayStillBeProcessing,
 	newSubmissionKey,
 } from '../../../shared/submissionKey.js'
-import { runtimeConfig } from '../../lib/contentApi.js'
-import { addressOfRoute } from '../../lib/siteAddress.js'
+import { myCasesAddress } from '../../lib/myCasesAddress.js'
 import { explainsOptional, summaryEntries } from '../forms/fields.js'
 import { filledFields, prefillFields, withProfile } from '../forms/profilePrefill.js'
 import stepFlow from '../forms/stepFlow.js'
@@ -590,17 +588,15 @@ export default {
 			return at ? momentInWords(at, this.translate, this.pageLocale()) : ''
 		},
 
+		/**
+		 * The address of "Mijn zaken", for the still-processing notice.
+		 *
+		 * @return {string} The address.
+		 *
+		 * @spec openspec/changes/form-statements-intro-and-confirmation-mail/specs/portal-form-statements/spec.md#requirement-the-confirmation-page-and-mail-follow-the-forms-settings-req-fci-003
+		 */
 		myCasesHref() {
-			const route = `${ACCOUNT_ROUTE}/cases`
-			try {
-				return addressOfRoute(
-					route,
-					window.location.href,
-					runtimeConfig(),
-				).toString()
-			} catch {
-				return `?route=${encodeURIComponent(route)}`
-			}
+			return myCasesAddress()
 		},
 
 		fields() {

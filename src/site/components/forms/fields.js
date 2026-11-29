@@ -229,6 +229,7 @@ export const DUTCH = Object.freeze({
 		'Wij hebben een bevestiging gestuurd naar {email}, met een samenvatting van uw aanvraag. Geen mail gezien? Kijk ook bij uw ongewenste e-mail.',
 	whatNow: 'Wat gebeurt er nu?',
 	print: 'Deze pagina printen',
+	myCases: 'Naar mijn zaken',
 	statementRequired: 'Vink deze verklaring aan voordat u verstuurt.',
 	decisionDown: 'Er is een storing bij een koppeling. Uw antwoorden zijn bewaard.',
 	retry: 'Opnieuw proberen',
