@@ -61,9 +61,10 @@
   - An e2e walks the authored portal's home, themes, search and a publication detail, and asserts each renders its expected blocks with real content
   - The spec fails rather than skips when the portal content is absent, for the same reason the cross-app contribution spec does: a skip here would let the deletion proceed on silence
   - This task is the gate on Task 6; the deletion does not land while it is unticked
-- [ ] Implement
-- [ ] Test
+- [x] Implement
+- [x] Test
   - Spec written: `tests/e2e/woo-parity.spec.ts` walks `open-publicaties` anonymously (home, `/onderwerpen`, `/zoeken`, a publication opened from a search result, and an unknown publication id), and fails with what is missing when the portal, a page or the publications are absent. It records the number of publications the search showed as a test annotation. Left unticked until it has run against a live instance with a filled publication register.
+  - Run live 29 Nov 2026 on NC 34.0.6 + PostgreSQL 16 (OpenRegister main, opencatalogi and portaliq development, `occ portaliq:example-site:install open-publicaties`, publications from the zuiddrecht example set): `tests/e2e/woo-parity.spec.ts` 5 of 5 passed, no retries. Measured against: the empty search found 18 publications ("18 resultaten"), 10 on the first page; the first result opened on its own `/publicatie` page with title and fields; an unknown id showed the not-found state. This ticks the parity gate only: Task 1's facets and paging at a realistic row count are not asserted by this spec, and Task 6 still needs the municipality's sign-off.
 
 ### Task 6: Delete the bundle, the controller and the routes
 - **spec_ref**: `openspec/changes/retire-the-vendored-woo-bundle/specs/portaliq-cms/spec.md#requirement-the-vendored-bundle-must-leave-the-repository`

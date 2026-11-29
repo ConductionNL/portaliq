@@ -1138,16 +1138,24 @@ class CitizenCaseController extends Controller implements PortalProtected {
 	 * exactly as it was, so the write is recorded as their own. The entity may
 	 * be named in the mandate's typed form (`kvk:00001001`) or bare; it is
 	 * matched and recorded bare, as the party tree and the case apps name it.
+	 * A write that names a held mandate and no entity acts for the party the
+	 * mandate is held on behalf of, as the site's case page reads it: the
+	 * page sends `mandate=` only, so its writes named nobody (found live,
+	 * 29 Nov 2026).
 	 *
 	 * @param array<string, mixed> $subject The resolved subject.
 	 *
 	 * @return array<string, mixed>
 	 *
 	 * @spec openspec/specs/portal-visibility-and-the-party-tree/spec.md
-	 * @spec openspec/changes/write-record-names-the-mandate/tasks.md
+	 * @spec openspec/specs/portal-visibility-and-the-party-tree/spec.md#requirement-acting-for-an-entity-below-the-mandate-is-recorded-req-ptv-006
 	 */
 	private function actingAs(array $subject): array {
 		$entity = $this->mandateParties->untyped(value: (string)$this->request->getParam('actingFor', ''));
+		if ($entity === '') {
+			$entity = $this->mandateParty(subject: $subject);
+		}
+
 		if ($entity === '') {
 			return $subject;
 		}
@@ -1165,6 +1173,28 @@ class CitizenCaseController extends Controller implements PortalProtected {
 
 		return $subject;
 	}//end actingAs()
+
+	/**
+	 * The bare party the named held mandate is held on behalf of, or ''.
+	 *
+	 * @param array<string, mixed> $subject The resolved subject.
+	 *
+	 * @return string
+	 *
+	 * @spec openspec/specs/portal-visibility-and-the-party-tree/spec.md#requirement-acting-for-an-entity-below-the-mandate-is-recorded-req-ptv-006
+	 */
+	private function mandateParty(array $subject): string {
+		if ((string)$this->request->getParam('mandate', '') === '') {
+			return '';
+		}
+
+		$active = $this->heldMandate(subject: $subject);
+		if ($active === null) {
+			return '';
+		}
+
+		return $this->mandateParties->untyped(value: (string)($this->mandates->describe(mandate: $active)['onBehalfOf'] ?? ''));
+	}//end mandateParty()
 
 	/**
 	 * The described mandate the request names when the identity holds it and

@@ -25,3 +25,9 @@ to the person it represents.
 - **WHEN** a write is made while acting under it
 - **THEN** the write record's `mandate` block carries `actingForLabel` with that label
 - @e2e exclude a field on a server-side record; PHPUnit
+
+#### Scenario: A write that names only the mandate acts for its party
+- **GIVEN** an identity holding a mandate on behalf of "Slagerij Van der Berg"
+- **WHEN** they write on the slagerij's case from the case page, which names the mandate and no entity
+- **THEN** the write records the slagerij as the party acted for, with the mandate and its label
+- @e2e exclude a field on a server-side record; PHPUnit `CitizenCaseControllerTest::testAWriteNamingOnlyTheMandateActsForItsParty`

@@ -89,7 +89,7 @@ class CitizenWriteRecorder implements CitizenWriteRecorderInterface {
 	 * @return array<string, mixed>
 	 *
 	 * @spec openspec/specs/citizen-writes-on-their-own-case/spec.md
-	 * @spec openspec/changes/write-record-names-the-mandate/specs/portal-visibility-and-the-party-tree/spec.md
+	 * @spec openspec/specs/portal-visibility-and-the-party-tree/spec.md
 	 */
 	public function mandate(array $action, array $subject): array {
 		$mandate = [

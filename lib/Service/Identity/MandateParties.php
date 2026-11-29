@@ -117,7 +117,7 @@ class MandateParties implements MandatePartiesInterface {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/write-record-names-the-mandate/tasks.md
+	 * @spec openspec/specs/portal-visibility-and-the-party-tree/spec.md#requirement-acting-for-an-entity-below-the-mandate-is-recorded-req-ptv-006
 	 */
 	public function untyped(string $value): string {
 		$value = trim($value);

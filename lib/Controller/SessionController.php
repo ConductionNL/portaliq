@@ -1081,7 +1081,7 @@ class SessionController extends Controller {
 	 * @return Response A redirect carrying the bearer in the URL fragment.
 	 *
 	 * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-portal-must-offer-only-the-sign-in-routes-it-declares
-	 * @spec openspec/changes/nextcloud-account-registration/specs/portal-nextcloud-account-login/spec.md#requirement-only-an-existing-active-portal-account-gets-a-session-req-ncl-003
+	 * @spec openspec/specs/portal-nextcloud-account-login/spec.md#requirement-only-an-existing-active-portal-account-gets-a-session-req-ncl-003
 	 */
 	#[NoAdminRequired]
 	#[NoCSRFRequired]
@@ -1225,7 +1225,7 @@ class SessionController extends Controller {
 	 *
 	 * @return array<string, mixed>|null
 	 *
-	 * @spec openspec/changes/nextcloud-account-registration/specs/portal-nextcloud-account-login/spec.md#requirement-only-an-existing-active-portal-account-gets-a-session-req-ncl-003
+	 * @spec openspec/specs/portal-nextcloud-account-login/spec.md#requirement-only-an-existing-active-portal-account-gets-a-session-req-ncl-003
 	 */
 	private function accountOf(array $site, string $uid): ?array {
 		$account = $this->accounts->findBySubjectRef(subjectRef: $uid);
