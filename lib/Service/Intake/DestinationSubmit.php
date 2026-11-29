@@ -96,8 +96,8 @@ class DestinationSubmit {
 	 * @param array<string, mixed>                    $payload        The answers, by field name.
 	 * @param string                                  $idempotencyKey The client's Idempotency-Key, or ''.
 	 * @param string                                  $scope          What the key and upload tokens belong to:
-	 *                                                                  `<portal>/<route>`, so a closed destination is
-	 *                                                                  written for the organisation of that portal.
+	 *                                                                `<portal>/<route>`, so a closed destination is
+	 *                                                                written for the organisation of that portal.
 	 *
 	 * @return array{ok: bool, status: int, answer: array<string, mixed>, message: string, findings: array<int, array<string, mixed>>}
 	 *         On success `answer` holds reference, id, receivedAt and confirmation.
