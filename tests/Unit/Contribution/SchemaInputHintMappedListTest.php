@@ -64,14 +64,14 @@ class SchemaInputHintMappedListTest extends TestCase {
 			definition: $this->caseDefinition()
 		);
 
-		$this->assertSame('array', $out['fieldConfigs']['documentSoorten']['valueType']);
+		$this->assertSame(expected: 'array', actual: $out['fieldConfigs']['documentSoorten']['valueType']);
 		$this->assertSame(
-			['type' => 'static', 'options' => [['value' => 'besluiten', 'label' => 'Besluiten'], ['value' => 'rapporten', 'label' => 'Rapporten']]],
-			$out['optionsProviders']['documentSoorten']
+			expected: ['type' => 'static', 'options' => [['value' => 'besluiten', 'label' => 'Besluiten'], ['value' => 'rapporten', 'label' => 'Rapporten']]],
+			actual: $out['optionsProviders']['documentSoorten']
 		);
-		$this->assertSame('date', $out['fieldConfigs']['periodeVan']['input']);
-		$this->assertSame('integer', $out['fieldConfigs']['aantal']['valueType']);
-		$this->assertArrayNotHasKey('onderwerp', ($out['fieldConfigs'] ?? []), 'a plain string gets no hint');
+		$this->assertSame(expected: 'date', actual: $out['fieldConfigs']['periodeVan']['input']);
+		$this->assertSame(expected: 'integer', actual: $out['fieldConfigs']['aantal']['valueType']);
+		$this->assertArrayNotHasKey(key: 'onderwerp', array: ($out['fieldConfigs'] ?? []), message: 'a plain string gets no hint');
 	}//end testAMappedFieldReadsItsNestedProperty()
 
 	/**
@@ -86,9 +86,9 @@ class SchemaInputHintMappedListTest extends TestCase {
 		];
 		$out = (new SchemaInputHintNormaliser())->apply(action: $action, whitelist: ['tags', 'documentSoorten'], definition: $this->caseDefinition());
 
-		$this->assertSame('array', $out['fieldConfigs']['tags']['valueType']);
-		$this->assertArrayNotHasKey('tags', $out['optionsProviders'], 'a list without an enum offers no options');
-		$this->assertSame($action['optionsProviders']['documentSoorten'], $out['optionsProviders']['documentSoorten']);
+		$this->assertSame(expected: 'array', actual: $out['fieldConfigs']['tags']['valueType']);
+		$this->assertArrayNotHasKey(key: 'tags', array: $out['optionsProviders'], message: 'a list without an enum offers no options');
+		$this->assertSame(expected: $action['optionsProviders']['documentSoorten'], actual: $out['optionsProviders']['documentSoorten']);
 	}//end testATopLevelListIsAListAndTheAppsOptionsWin()
 
 	/**
@@ -100,6 +100,6 @@ class SchemaInputHintMappedListTest extends TestCase {
 		$action = ['fieldMap' => ['a' => 'wooRequest.missing', 'b' => 'title.deeper', 'c' => 7, 'd' => '']];
 		$out = (new SchemaInputHintNormaliser())->apply(action: $action, whitelist: ['a', 'b', 'c', 'd'], definition: $this->caseDefinition());
 
-		$this->assertSame($action, $out);
+		$this->assertSame(expected: $action, actual: $out);
 	}//end testAPathThatNamesNothingAddsNoHint()
 }//end class

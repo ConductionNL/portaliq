@@ -361,22 +361,39 @@ export function formBody(action, values, options = {}) {
 			continue
 		}
 		const input = fieldInput(action, field, options[field])
-		const text = sentValue(input, (values || {})[field])
-		const type = valueTypeOf(action, field)
-		if (UNANSWERED_LEFT_OUT.includes(input) && text.trim() === '') {
-			continue
-		}
-		if (type === 'string') {
-			body[field] = text
-		} else if (type === 'array') {
-			if (text.trim() !== '') {
-				body[field] = [text]
-			}
-		} else if (text.trim() !== '') {
-			body[field] = typedValue(type, text)
+		const value = sentAnswer(
+			valueTypeOf(action, field),
+			input,
+			sentValue(input, (values || {})[field]),
+		)
+		if (value !== undefined) {
+			body[field] = value
 		}
 	}
 	return body
+}
+
+/**
+ * One answer as the body carries it, or undefined when it is left out: text
+ * as typed, a list as a list of one, any other type typed; an unanswered
+ * date, choice, list, number or yes/no is left out.
+ *
+ * @param {string} type The value type.
+ * @param {string} input The input kind.
+ * @param {string} text The answer as typed.
+ * @return {string|number|boolean|Array<string>|undefined} The value.
+ *
+ * @spec openspec/changes/array-field-sent-as-a-list/specs/site-forms/spec.md#requirement-a-field-that-holds-a-list-must-be-sent-as-a-list
+ */
+function sentAnswer(type, input, text) {
+	const empty = text.trim() === ''
+	if (empty && (UNANSWERED_LEFT_OUT.includes(input) || type !== 'string')) {
+		return undefined
+	}
+	if (type === 'array') {
+		return [text]
+	}
+	return type === 'string' ? text : typedValue(type, text)
 }
 
 /**
