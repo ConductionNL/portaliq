@@ -58,13 +58,18 @@ interface PortalIntakePaymentsInterface {
 	 * object answers to it. The state is never read from the address the
 	 * resident returned on.
 	 *
-	 * @param string $reference  The reference.
-	 * @param string $portal     The portal's slug.
-	 * @param string $subjectRef The signed-in subject, or ''.
+	 * The signed-in owner's state is asked live from the case app when the
+	 * case type names a `portalFee.statusAction`.
+	 *
+	 * @param string                    $reference  The reference.
+	 * @param string                    $portal     The portal's slug.
+	 * @param string                    $subjectRef The signed-in subject, or ''.
+	 * @param array<string, mixed>|null $subject    The signed-in subject with its assertion data, or null.
 	 *
 	 * @return array<string, mixed>|null
 	 *
 	 * @spec openspec/changes/submit-creates-the-case-directly/tasks.md#3.3
+	 * @spec openspec/changes/pay-returns-to-the-form-page/tasks.md#t04
 	 */
-	public function statusWithPayment(string $reference, string $portal, string $subjectRef = ''): ?array;
+	public function statusWithPayment(string $reference, string $portal, string $subjectRef = '', ?array $subject = null): ?array;
 }//end interface

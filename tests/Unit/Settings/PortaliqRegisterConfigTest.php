@@ -461,8 +461,9 @@ class PortaliqRegisterConfigTest extends TestCase {
 		// 0.132.0 (portalPage 0.12.0): a rows block's `statusNotes` (rows-status-note-per-state).
 		// 0.133.0 (portalPage 0.13.0): an action may be `propose-change` with its `proposable` list (change-proposal-queue).
 		// 0.134.0 (portalFormBinding 0.8.0): destinationRules (form-governance REQ-FGV-002).
-		$this->assertSame(expected: '0.134.0', actual: self::$register['info']['version']);
-		$this->assertSame(expected: '0.134.0', actual: self::$register['components']['registers']['portaliq']['version']);
+		// 0.135.0 (portalCaseType 0.5.0): portalFee.statusAction, the live payment state (pay-returns-to-the-form-page T04).
+		$this->assertSame(expected: '0.135.0', actual: self::$register['info']['version']);
+		$this->assertSame(expected: '0.135.0', actual: self::$register['components']['registers']['portaliq']['version']);
 		$this->assertSame(expected: '0.5.0', actual: self::$register['components']['schemas']['portalSubmission']['version']);
 		$this->assertSame(expected: 'uuid', actual: self::$register['components']['schemas']['portalSubmission']['properties']['formBinding']['format']);
 		$this->assertNotContains(needle: 'formBinding', haystack: self::$register['components']['schemas']['portalSubmission']['required']);
@@ -504,8 +505,9 @@ class PortaliqRegisterConfigTest extends TestCase {
 		// 0.132.0 (portalPage 0.12.0): a rows block's `statusNotes` (rows-status-note-per-state).
 		// 0.133.0 (portalPage 0.13.0): an action may be `propose-change` with its `proposable` list (change-proposal-queue).
 		// 0.134.0 (portalFormBinding 0.8.0): destinationRules (form-governance REQ-FGV-002).
-		$this->assertSame(expected: '0.134.0', actual: self::$register['info']['version']);
-		$this->assertSame(expected: '0.134.0', actual: self::$register['components']['registers']['portaliq']['version']);
+		// 0.135.0 (portalCaseType 0.5.0): portalFee.statusAction, the live payment state (pay-returns-to-the-form-page T04).
+		$this->assertSame(expected: '0.135.0', actual: self::$register['info']['version']);
+		$this->assertSame(expected: '0.135.0', actual: self::$register['components']['registers']['portaliq']['version']);
 		$this->assertSame(expected: 'string', actual: self::$register['components']['schemas']['portalPage']['properties']['pages']['items']['properties']['blocks']['items']['properties']['messageTo']['type']);
 		$this->assertContains(needle: 'yivi', haystack: self::$register['components']['schemas']['portalAccount']['properties']['identityType']['enum']);
 		$this->assertSame(expected: 'date-time', actual: self::$register['components']['schemas']['guardianMessage']['properties']['readAt']['format']);
@@ -560,7 +562,8 @@ class PortaliqRegisterConfigTest extends TestCase {
 		$this->assertStringContainsString('title', self::$register['components']['schemas']['newsItem']['properties']['translations']['description']);
 		$this->assertArrayHasKey('translations', self::$register['components']['schemas']['newsItem']['properties']);
 		$this->assertSame('0.2.0', self::$register['components']['schemas']['portalReporterContact']['version']);
-		$this->assertSame('0.4.0', self::$register['components']['schemas']['portalCaseType']['version']);
+		$this->assertSame('0.5.0', self::$register['components']['schemas']['portalCaseType']['version']);
+		$this->assertSame('string', self::$register['components']['schemas']['portalCaseType']['properties']['portalFee']['properties']['statusAction']['type']);
 		$this->assertArrayHasKey('handlerGroup', self::$register['components']['schemas']['portalCaseType']['properties']['portalReportDeclaration']['properties']);
 		$this->assertSame('0.3.0', self::$register['components']['schemas']['guardianMessage']['version']);
 		$this->assertArrayHasKey('translations', self::$register['components']['schemas']['guardianMessage']['properties']);

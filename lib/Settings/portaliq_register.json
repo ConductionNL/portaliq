@@ -3,7 +3,7 @@
     "info": {
         "title": "Portaliq Register",
         "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry, traffic record, form and landing-page submission the app reads and writes.",
-        "version": "0.134.0"
+        "version": "0.135.0"
     },
     "x-openregister": {
         "type": "application",
@@ -20,7 +20,7 @@
                 "slug": "portaliq",
                 "title": "Portaliq Register",
                 "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry and traffic record the app reads and writes.",
-                "version": "0.134.0",
+                "version": "0.135.0",
                 "schemas": [
                     "exampleDocument",
                     "glossaryTerm",
@@ -7658,7 +7658,7 @@
                     ]
                 },
                 "icon": "FileTreeOutline",
-                "version": "0.4.0",
+                "version": "0.5.0",
                 "title": "Portal Case Type",
                 "description": "What a citizen may change on a case of this type, and until when. The flag lives on the field, so `portalWritable` carries one entry per field; the two windows say in which statuses an amendment and a document are still accepted; `portalStatusLabels` carries the words the citizen reads. A case app owns all four and the portal renders them without adding a vocabulary of its own.",
                 "type": "object",
@@ -7791,6 +7791,12 @@
                                 "type": "string",
                                 "description": "The id of the endpoint action in the case app's contribution that creates the payment and answers with the checkout address.",
                                 "example": "create-payment"
+                            },
+                            "statusAction": {
+                                "title": "Payment state action",
+                                "type": "string",
+                                "description": "Optional. The id of the endpoint action in the case app's contribution that answers {paymentState} for the resident's own request, read live when the resident comes back from paying. Absent means the page reads the state stored on the case.",
+                                "example": "feeStatus"
                             }
                         }
                     },

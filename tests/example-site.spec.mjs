@@ -866,7 +866,8 @@ test('the Zuiddrecht site lays out its own area as the MijnMenu and MijnZaken bo
 	// 0.132.0: portalPage 0.12.0, a rows block's statusNotes (rows-status-note-per-state).
 	// 0.133.0: portalPage 0.13.0, a propose-change action and its proposable list.
 	// 0.134.0: portalFormBinding 0.8.0 carries destinationRules (form-governance REQ-FGV-002).
-	assert.equal(register.info.version, '0.134.0')
+	// 0.135.0: portalCaseType 0.5.0 carries portalFee.statusAction (pay-returns-to-the-form-page T04).
+	assert.equal(register.info.version, '0.135.0')
 })
 
 // zuiddrecht-site-details: the portal names the organisation of the example
