@@ -196,17 +196,34 @@ test('a field that holds a list sends its answer as a list, and nothing when emp
 			documentSoorten: { widget: 'choices', valueType: 'array' },
 			verzoekerType: { widget: 'choices' },
 		},
+		optionsProviders: {
+			documentSoorten: { type: 'static', options: [{ value: 'besluiten', label: 'Besluiten en vergunningen' }] },
+			verzoekerType: { type: 'static', options: [{ value: 'burger', label: 'Inwoner' }] },
+		},
 	}
 	assert.equal(valueTypeOf(woo, 'documentSoorten'), 'array')
 	assert.deepEqual(
-		formBody(woo, { onderwerp: 'Zaaksysteem', documentSoorten: 'besluiten', verzoekerType: 'inwoner' }),
-		{ onderwerp: 'Zaaksysteem', documentSoorten: ['besluiten'], verzoekerType: 'inwoner' },
+		formBody(woo, { onderwerp: 'Zaaksysteem', documentSoorten: 'besluiten', verzoekerType: 'burger' }),
+		{ onderwerp: 'Zaaksysteem', documentSoorten: ['besluiten'], verzoekerType: 'burger' },
 		'the chosen option as a list of one',
 	)
 	assert.deepEqual(
 		formBody(woo, { onderwerp: 'Zaaksysteem', documentSoorten: '' }),
-		{ onderwerp: 'Zaaksysteem', verzoekerType: '' },
-		'an unanswered list is left out, never sent as an empty string',
+		{ onderwerp: 'Zaaksysteem' },
+		'an unanswered list or choice is left out, never sent as an empty string',
+	)
+	const dated = {
+		fields: ['periodeVan', 'tot', 'toelichting'],
+		fieldConfigs: { periodeVan: { input: 'date' }, tot: { input: 'datetime' } },
+	}
+	assert.deepEqual(
+		formBody(dated, { periodeVan: '', tot: '', toelichting: '' }),
+		{ toelichting: '' },
+		'an unanswered date is left out: an empty string is no date',
+	)
+	assert.deepEqual(
+		formBody(dated, { periodeVan: '2026-03-01' }),
+		{ periodeVan: '2026-03-01', toelichting: '' },
 	)
 	assert.deepEqual(
 		fieldErrors(woo, { onderwerp: 'Zaaksysteem', documentSoorten: 'besluiten' }, {}, t),

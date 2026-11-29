@@ -19,9 +19,12 @@ type, so the site sent every answer as text, including an empty `""` for a list.
   `valueType: array`, and its options come from the enum of its `items` (an app's own options
   provider still wins).
 - `src/site/components/c/forms.js`: `valueTypeOf()` knows `array`; `formBody()` sends the answer of
-  a list field as a list of one, and leaves an unanswered list field out.
+  a list field as a list of one, and leaves an unanswered list field out. An unanswered date or
+  date-time field is left out too: with the hints now reaching `wooRequest.periodeVan`, the same
+  request was refused next for `""` as a date (`{"invalid":{"wooRequest":"date"}}`).
 - Tests: `tests/Unit/Contribution/SchemaInputHintMappedListTest.php`,
-  `tests/site-action-forms.spec.mjs`.
+  `tests/site-action-forms.spec.mjs`; the `formBody` pins in `tests/Fixtures/Golden/site-units.json`
+  re-recorded (only the empty dates leave the body).
 
 ## Not in this change
 

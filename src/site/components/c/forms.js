@@ -334,11 +334,15 @@ export function typedValue(type, text) {
 	return value === null ? text : value
 }
 
+/** The inputs whose empty answer is no date, or no choice, and is left out of the body. */
+const UNANSWERED_LEFT_OUT = ['date', 'datetime-local', 'select']
+
 /**
  * The body a form sends: every whitelisted field that is not a file field,
  * each in the type its field declares. An empty text field sends ''; an empty
- * number, yes/no or list field is left out, since '' is no number and no
- * list. A list field sends its answer as a list of one.
+ * number, yes/no, list, date or choice field is left out, since '' is no
+ * number, no list, no date and none of the options. A list field sends its
+ * answer as a list of one.
  *
  * @param {object} action The action.
  * @param {Record<string, string>} values The typed values.
@@ -356,11 +360,12 @@ export function formBody(action, values, options = {}) {
 		if (files.includes(field)) {
 			continue
 		}
-		const text = sentValue(
-			fieldInput(action, field, options[field]),
-			(values || {})[field],
-		)
+		const input = fieldInput(action, field, options[field])
+		const text = sentValue(input, (values || {})[field])
 		const type = valueTypeOf(action, field)
+		if (UNANSWERED_LEFT_OUT.includes(input) && text.trim() === '') {
+			continue
+		}
 		if (type === 'string') {
 			body[field] = text
 		} else if (type === 'array') {
