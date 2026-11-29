@@ -72,6 +72,24 @@ test('without declared columns every field of the rows shows, minus the envelope
 	assert.deepEqual(deriveColumns({ columns: [] }, [{ leeg: '' }, { leeg: null }]).map((c) => c.field), ['leeg'], 'a field never filled holds no identifier, so it stays')
 })
 
+test('a derived column carries its field config value labels', () => {
+	// @spec openspec/changes/collection-column-labels/specs/portal-contribution-contract/spec.md#requirement-a-field-without-a-declared-column-must-read-its-value-labels
+	const collection = {
+		fieldConfigs: {
+			status: { label: 'Status', valueLabels: { approved: 'Goedgekeurd' } },
+			reason: { label: 'Reden' },
+		},
+	}
+	const rows = [{ status: 'approved', reason: 'illness', note: 'x' }]
+	assert.deepEqual(deriveColumns(collection, rows), [
+		{ field: 'status', label: 'Status', render: 'text', valueLabels: { approved: 'Goedgekeurd' } },
+		{ field: 'reason', label: 'Reden', render: 'text' },
+		{ field: 'note', label: 'Note', render: 'text' },
+	])
+	const [status] = deriveColumns(collection, rows)
+	assert.equal(valueLabel('approved', status.valueLabels), 'Goedgekeurd')
+})
+
 test('detail fields follow the declared list, else the row, with column or config labels', () => {
 	const collection = {
 		columns: [{ field: 'status', label: 'Stand', render: 'badge', valueLabels: { o: 'Open' } }, { label: 'x' }, null],

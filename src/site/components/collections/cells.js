@@ -149,14 +149,27 @@ export function deriveColumns(collection, objects) {
 	const rows = Array.isArray(objects) ? objects : []
 	return rowFields(rows)
 		.filter((field) => !onlyIdentifiers(rows, field))
-		.map((field) => ({
-			field,
-			label: columnLabel({
-				field,
-				label: fieldConfigOf(collection, field).label,
-			}),
-			render: 'text',
-		}))
+		.map((field) => derivedColumn(collection, field))
+}
+
+/**
+ * A column the rows carry but the app did not declare: its heading and its
+ * value labels come from the field's config (`fieldConfigs.<field>`), so a
+ * stored value such as "approved" reads as the app's word for it.
+ *
+ * @param {object} collection The collection.
+ * @param {string} field The field.
+ * @return {{field: string, label: string, render: string, valueLabels?: object}} The column.
+ * @spec openspec/changes/collection-column-labels/specs/portal-contribution-contract/spec.md#requirement-a-field-without-a-declared-column-must-read-its-value-labels
+ */
+function derivedColumn(collection, field) {
+	const config = fieldConfigOf(collection, field)
+	return {
+		field,
+		label: columnLabel({ field, label: config.label }),
+		render: 'text',
+		...(config.valueLabels ? { valueLabels: config.valueLabels } : {}),
+	}
 }
 
 /**
