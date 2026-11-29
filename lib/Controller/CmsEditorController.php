@@ -99,7 +99,7 @@ class CmsEditorController extends Controller {
 	 * @return JSONResponse `{canEdit}` always; the page and its editor only for an editor.
 	 *
 	 * @spec openspec/specs/portal-page-designer/spec.md#requirement-the-site-must-offer-an-editing-entry-point-only-to-a-visitor-who-may-edit
-	 * @spec openspec/changes/operate-portals-per-organisation/tasks.md#t11
+	 * @spec openspec/changes/archive/2026-11-29-operate-portals-per-organisation/tasks.md#t11
 	 */
 	#[NoAdminRequired]
 	#[NoCSRFRequired]
@@ -145,7 +145,7 @@ class CmsEditorController extends Controller {
 	 * @contract exclude the read-only check is covered by CmsPublishValidatorTest; the controller only adds the editor check and the header
 	 *
 	 * @spec openspec/changes/archive/2026-11-25-portal-cms-admin-ui/tasks.md#task-2
-	 * @spec openspec/changes/operate-portals-per-organisation/tasks.md#t11
+	 * @spec openspec/changes/archive/2026-11-29-operate-portals-per-organisation/tasks.md#t11
 	 */
 	#[NoAdminRequired]
 	#[NoCSRFRequired]

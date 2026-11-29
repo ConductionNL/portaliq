@@ -38,7 +38,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * @covers \OCA\Portaliq\Repair\StampMissingOrganisation
  * @uses \OCA\Portaliq\Service\Tenancy\SchemaTenancy
  *
- * @spec openspec/changes/operate-portals-per-organisation/tasks.md#t03
+ * @spec openspec/changes/archive/2026-11-29-operate-portals-per-organisation/tasks.md#t03
  */
 class StampMissingOrganisationTest extends TestCase {
 	/**

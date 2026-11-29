@@ -18,7 +18,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/operate-portals-per-organisation/tasks.md#t01
+ * @spec openspec/changes/archive/2026-11-29-operate-portals-per-organisation/tasks.md#t01
  */
 
 declare(strict_types=1);
@@ -33,7 +33,7 @@ use OCA\Portaliq\Kernel\Contracts\SchemaTenancyInterface;
  * fails for a schema without a line here, so a new schema cannot ship without
  * the decision.
  *
- * @spec openspec/changes/operate-portals-per-organisation/tasks.md#t01
+ * @spec openspec/changes/archive/2026-11-29-operate-portals-per-organisation/tasks.md#t01
  */
 final class SchemaTenancy implements SchemaTenancyInterface {
 
@@ -159,7 +159,7 @@ final class SchemaTenancy implements SchemaTenancyInterface {
 	 *
 	 * @return string|null One of the scope constants.
 	 *
-	 * @spec openspec/changes/operate-portals-per-organisation/tasks.md#t01
+	 * @spec openspec/changes/archive/2026-11-29-operate-portals-per-organisation/tasks.md#t01
 	 */
 	public static function scopeOf(string $schema): ?string {
 		return (self::MAP[$schema]['scope'] ?? null);
@@ -173,7 +173,7 @@ final class SchemaTenancy implements SchemaTenancyInterface {
 	 *
 	 * @return bool True for an organisation-scoped schema.
 	 *
-	 * @spec openspec/changes/operate-portals-per-organisation/tasks.md#t04
+	 * @spec openspec/changes/archive/2026-11-29-operate-portals-per-organisation/tasks.md#t04
 	 */
 	public static function isOrganisationScoped(string $schema): bool {
 		return self::scopeOf(schema: $schema) === self::ORGANISATION;
@@ -186,7 +186,7 @@ final class SchemaTenancy implements SchemaTenancyInterface {
 	 *
 	 * @return bool True for an organisation-scoped schema.
 	 *
-	 * @spec openspec/changes/operate-portals-per-organisation/tasks.md#t04
+	 * @spec openspec/changes/archive/2026-11-29-operate-portals-per-organisation/tasks.md#t04
 	 */
 	public function declaresOrganisation(string $schema): bool {
 		return self::isOrganisationScoped(schema: $schema);

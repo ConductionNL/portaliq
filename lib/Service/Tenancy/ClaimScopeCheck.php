@@ -19,7 +19,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/operate-portals-per-organisation/specs/portal-tenancy/spec.md
+ * @spec openspec/changes/archive/2026-11-29-operate-portals-per-organisation/specs/portal-tenancy/spec.md
  */
 
 declare(strict_types=1);
@@ -35,7 +35,7 @@ use Throwable;
 /**
  * Whether the owning app lets a claim scope for an organisation.
  *
- * @spec openspec/changes/operate-portals-per-organisation/specs/portal-tenancy/spec.md
+ * @spec openspec/changes/archive/2026-11-29-operate-portals-per-organisation/specs/portal-tenancy/spec.md
  */
 final class ClaimScopeCheck {
 
@@ -58,7 +58,7 @@ final class ClaimScopeCheck {
 	 *
 	 * @return bool False when a listener refused it or the event could not be dispatched.
 	 *
-	 * @spec openspec/changes/operate-portals-per-organisation/specs/portal-tenancy/spec.md
+	 * @spec openspec/changes/archive/2026-11-29-operate-portals-per-organisation/specs/portal-tenancy/spec.md
 	 */
 	public function admits(PortalClaimScopeEvent $event): bool {
 		try {

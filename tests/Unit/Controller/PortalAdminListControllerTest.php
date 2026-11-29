@@ -18,7 +18,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * The Portals admin list endpoint answers rows and their total.
  *
- * @spec openspec/changes/operate-portals-per-organisation/tasks.md#t12
+ * @spec openspec/changes/archive/2026-11-29-operate-portals-per-organisation/tasks.md#t12
  */
 #[CoversClass(PortalAdminListController::class)]
 class PortalAdminListControllerTest extends TestCase {

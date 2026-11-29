@@ -27,7 +27,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/card-status-today/specs/portal-contribution-contract/spec.md#requirement-a-card-may-say-where-its-record-stands-today
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-card-may-say-where-its-record-stands-today
  */
 
 declare(strict_types=1);
@@ -37,7 +37,7 @@ namespace OCA\Portaliq\Contribution;
 /**
  * Sanitises the `status` lookup of a `cards` collection block.
  *
- * @spec openspec/changes/card-status-today/specs/portal-contribution-contract/spec.md#requirement-a-card-may-say-where-its-record-stands-today
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-card-may-say-where-its-record-stands-today
  */
 class CardStatusKeys {
 	/**
@@ -71,7 +71,7 @@ class CardStatusKeys {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/card-status-today/specs/portal-contribution-contract/spec.md#requirement-a-card-may-say-where-its-record-stands-today
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-card-may-say-where-its-record-stands-today
 	 */
 	public function keys(array $block, array $collectionIds, array $collections): array {
 		$status = $this->declaredStatus(block: $block, collectionIds: $collectionIds);
@@ -99,7 +99,7 @@ class CardStatusKeys {
 	 *
 	 * @return array<string, mixed>|null
 	 *
-	 * @spec openspec/changes/card-status-today/specs/portal-contribution-contract/spec.md#requirement-a-card-may-say-where-its-record-stands-today
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-card-may-say-where-its-record-stands-today
 	 */
 	private function declaredStatus(array $block, array $collectionIds): array|null {
 		$status = ($block['status'] ?? null);
@@ -125,7 +125,7 @@ class CardStatusKeys {
 	 *
 	 * @return array<string, mixed>|null
 	 *
-	 * @spec openspec/changes/card-status-today/specs/portal-contribution-contract/spec.md#requirement-a-card-may-say-where-its-record-stands-today
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-card-may-say-where-its-record-stands-today
 	 */
 	private function requiredKeys(array $status, string $collection, array $collections): array|null {
 		$fields = $this->fields(status: $status, projected: $this->projected(collections: $collections, id: $collection));
@@ -151,7 +151,7 @@ class CardStatusKeys {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/card-status-today/specs/portal-contribution-contract/spec.md#requirement-a-card-may-say-where-its-record-stands-today
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-card-may-say-where-its-record-stands-today
 	 */
 	private function optionalKeys(array $out, array $status, array $collections, string $collection): array {
 		$other = $this->label(value: ($status['otherLabel'] ?? null));

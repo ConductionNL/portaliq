@@ -110,7 +110,7 @@ export default {
 
 		/**
 		 * @return {boolean} Whether the lines are drawn as compact numbered steps.
-		 * @spec openspec/changes/site-callouts-steps-and-tables-follow-the-boards/specs/site-look/spec.md#requirement-numbered-steps-may-be-compact-with-the-lead-in-bold
+		 * @spec openspec/changes/archive/2026-11-29-site-callouts-steps-and-tables-follow-the-boards/specs/site-look/spec.md#requirement-numbered-steps-may-be-compact-with-the-lead-in-bold
 		 */
 		numbered() {
 			return this.display === 'numbered'
@@ -121,7 +121,7 @@ export default {
 		/**
 		 * @param {{title: string, text: string}} item A line.
 		 * @return {{lead: string, rest: string}} Its bold lead and the rest.
-		 * @spec openspec/changes/site-callouts-steps-and-tables-follow-the-boards/specs/site-look/spec.md#requirement-numbered-steps-may-be-compact-with-the-lead-in-bold
+		 * @spec openspec/changes/archive/2026-11-29-site-callouts-steps-and-tables-follow-the-boards/specs/site-look/spec.md#requirement-numbered-steps-may-be-compact-with-the-lead-in-bold
 		 */
 		leadOf(item) {
 			return stepLead(item)
@@ -130,7 +130,7 @@ export default {
 		/**
 		 * @param {{title: string, text: string}} item A line.
 		 * @return {string} The words after the bold lead, with the space before them.
-		 * @spec openspec/changes/site-callouts-steps-and-tables-follow-the-boards/specs/site-look/spec.md#requirement-numbered-steps-may-be-compact-with-the-lead-in-bold
+		 * @spec openspec/changes/archive/2026-11-29-site-callouts-steps-and-tables-follow-the-boards/specs/site-look/spec.md#requirement-numbered-steps-may-be-compact-with-the-lead-in-bold
 		 */
 		restOf(item) {
 			const rest = stepLead(item).rest

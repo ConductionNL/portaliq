@@ -65,7 +65,8 @@ const BUCKETS: Record<string, number> = Object.fromEntries(
 		}),
 )
 
-const SEED_HINT = 'seed the register first: eval "$(NC_URL=<base> tests/e2e/fixtures/seed-woo-scale.sh)"'
+const SEED_HINT =
+	'seed the register first: eval "$(NC_URL=<base> tests/e2e/fixtures/seed-woo-scale.sh)"'
 
 // Anonymous visitors: no Nextcloud session may leak into these reads.
 test.use({ storageState: { cookies: [], origins: [] } })
@@ -92,11 +93,23 @@ async function anonymousApi(): Promise<APIRequestContext> {
 async function search(
 	api: APIRequestContext,
 	params: Record<string, string | number>,
-): Promise<{ total: number, pages: number, page: number, results: unknown[], facets?: Record<string, { data?: { buckets?: Array<{ value: string, count: number }> } }> }> {
+): Promise<{
+	total: number
+	pages: number
+	page: number
+	results: unknown[]
+	facets?: Record<
+		string,
+		{ data?: { buckets?: Array<{ value: string; count: number }> } }
+	>
+}> {
 	const answer = await api.get(ENDPOINT, {
 		params: { _search: TERM, _limit: PAGE_SIZE, _page: 1, ...params },
 	})
-	expect(answer.status(), 'the publication endpoint must answer an anonymous search').toBe(200)
+	expect(
+		answer.status(),
+		'the publication endpoint must answer an anonymous search',
+	).toBe(200)
 	return await answer.json()
 }
 
@@ -119,7 +132,9 @@ async function searchOnSite(page: Page): Promise<void> {
 	const response = await page.goto(siteUrl('/zoeken'))
 	expect(response?.status(), 'the site must answer /zoeken').toBeLessThan(400)
 	const input = page.locator('#pq-federated-search')
-	await expect(input, '/zoeken must render the search block').toBeVisible({ timeout: 60_000 })
+	await expect(input, '/zoeken must render the search block').toBeVisible({
+		timeout: 60_000,
+	})
 	await input.fill(TERM)
 	await input.press('Enter')
 }
@@ -128,7 +143,10 @@ test.describe('The WOO search at a realistic register size', () => {
 	test.beforeAll(() => {
 		expect(TERM, `no marker word; ${SEED_HINT}`).not.toBe('')
 		expect(TOTAL, `no seeded size; ${SEED_HINT}`).toBeGreaterThan(PAGE_SIZE * 2)
-		expect(Object.keys(BUCKETS).length, `no seeded spread; ${SEED_HINT}`).toBeGreaterThan(1)
+		expect(
+			Object.keys(BUCKETS).length,
+			`no seeded spread; ${SEED_HINT}`,
+		).toBeGreaterThan(1)
 	})
 
 	// @e2e portaliq-cms::search-returns-real-publications-with-facets
@@ -136,13 +154,23 @@ test.describe('The WOO search at a realistic register size', () => {
 		const api = await anonymousApi()
 		const answer = await search(api, { [`_facets[${FACET}][type]`]: 'terms' })
 
-		test.info().annotations.push({ type: 'published rows searched', description: String(answer.total) })
-		expect(answer.total, 'the total must be the published rows, no more (drafts) and no fewer').toBe(TOTAL)
+		test.info().annotations.push({
+			type: 'published rows searched',
+			description: String(answer.total),
+		})
+		expect(
+			answer.total,
+			'the total must be the published rows, no more (drafts) and no fewer',
+		).toBe(TOTAL)
 		expect(answer.pages).toBe(Math.ceil(TOTAL / PAGE_SIZE))
 
 		const buckets = answer.facets?.[FACET]?.data?.buckets ?? []
-		const counted = Object.fromEntries(buckets.map((bucket) => [bucket.value, bucket.count]))
-		expect(counted, 'every facet bucket must be its seeded count').toEqual(BUCKETS)
+		const counted = Object.fromEntries(
+			buckets.map((bucket) => [bucket.value, bucket.count]),
+		)
+		expect(counted, 'every facet bucket must be its seeded count').toEqual(
+			BUCKETS,
+		)
 		expect(
 			buckets.reduce((sum, bucket) => sum + bucket.count, 0),
 			'the buckets must add up to the total',
@@ -154,8 +182,14 @@ test.describe('The WOO search at a realistic register size', () => {
 	test('a ticked facet narrows the total to its bucket', async () => {
 		const api = await anonymousApi()
 		for (const [value, count] of Object.entries(BUCKETS)) {
-			const narrowed = await search(api, { [`_facets[${FACET}][type]`]: 'terms', [FACET]: value })
-			expect(narrowed.total, `${FACET}=${value} must narrow to its bucket`).toBe(count)
+			const narrowed = await search(api, {
+				[`_facets[${FACET}][type]`]: 'terms',
+				[FACET]: value,
+			})
+			expect(
+				narrowed.total,
+				`${FACET}=${value} must narrow to its bucket`,
+			).toBe(count)
 			expect(narrowed.total).toBeLessThan(TOTAL)
 		}
 		await api.dispose()
@@ -176,29 +210,46 @@ test.describe('The WOO search at a realistic register size', () => {
 		await searchOnSite(page)
 
 		const block = page.getByTestId('federated-search')
-		await expect(block.getByTestId('federated-search-count')).toHaveText(`${TOTAL} resultaten`, { timeout: 60_000 })
-		await expect(block.getByTestId('federated-search-result')).toHaveCount(PAGE_SIZE)
+		await expect(block.getByTestId('federated-search-count')).toHaveText(
+			`${TOTAL} resultaten`,
+			{ timeout: 60_000 },
+		)
+		await expect(block.getByTestId('federated-search-result')).toHaveCount(
+			PAGE_SIZE,
+		)
 
 		const pages = Math.ceil(TOTAL / PAGE_SIZE)
 		const lastLink = block.getByTestId(`federated-search-page-${pages}`)
-		await expect(lastLink, 'the pagination must offer the last page').toBeVisible()
+		await expect(
+			lastLink,
+			'the pagination must offer the last page',
+		).toBeVisible()
 		await lastLink.click()
 
 		await expect(lastLink).toHaveAttribute('aria-current', 'page')
-		await expect(block.getByTestId('federated-search-result')).toHaveCount(TOTAL - (pages - 1) * PAGE_SIZE)
+		await expect(block.getByTestId('federated-search-result')).toHaveCount(
+			TOTAL - (pages - 1) * PAGE_SIZE,
+		)
 		await expect(block.getByTestId('federated-search-page-next')).toHaveCount(0)
 	})
 
 	// @e2e portaliq-cms::an-absent-publication-reveals-nothing
-	test('an unpublished publication reads the same as one that never existed', async ({ page }) => {
+	test('an unpublished publication reads the same as one that never existed', async ({
+		page,
+	}) => {
 		expect(HIDDEN_ID, `no unpublished row; ${SEED_HINT}`).not.toBe('')
 
 		const api = await anonymousApi()
 		const hidden = await api.get(`${ENDPOINT}/${HIDDEN_ID}`)
 		const never = await api.get(`${ENDPOINT}/${NEVER_VALID_ID}`)
-		expect(hidden.status(), 'an unpublished publication must not be served').toBe(404)
+		expect(
+			hidden.status(),
+			'an unpublished publication must not be served',
+		).toBe(404)
 		expect(never.status()).toBe(404)
-		expect(await hidden.text(), 'the two refusals must be the same bytes').toBe(await never.text())
+		expect(await hidden.text(), 'the two refusals must be the same bytes').toBe(
+			await never.text(),
+		)
 		await api.dispose()
 
 		const shown: string[] = []
@@ -209,6 +260,9 @@ test.describe('The WOO search at a realistic register size', () => {
 			await expect(page.getByTestId('publication-detail-title')).toHaveCount(0)
 			shown.push((await error.innerText()).trim())
 		}
-		expect(shown[0], 'the page must not tell an unpublished id from a never-valid one').toBe(shown[1])
+		expect(
+			shown[0],
+			'the page must not tell an unpublished id from a never-valid one',
+		).toBe(shown[1])
 	})
 })

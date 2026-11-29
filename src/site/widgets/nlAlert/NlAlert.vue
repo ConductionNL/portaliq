@@ -106,7 +106,7 @@ export default {
 
 		/**
 		 * @return {Array<{text: string, strong: boolean}>} The text, its bold parts apart.
-		 * @spec openspec/changes/site-callouts-steps-and-tables-follow-the-boards/specs/site-look/spec.md#requirement-a-melding-may-carry-a-button-bold-words-and-a-plain-look
+		 * @spec openspec/changes/archive/2026-11-29-site-callouts-steps-and-tables-follow-the-boards/specs/site-look/spec.md#requirement-a-melding-may-carry-a-button-bold-words-and-a-plain-look
 		 */
 		parts() {
 			return boldParts(this.text)
@@ -114,7 +114,7 @@ export default {
 
 		/**
 		 * @return {{label: string, link: object}|null} The button, when declared.
-		 * @spec openspec/changes/site-callouts-steps-and-tables-follow-the-boards/specs/site-look/spec.md#requirement-a-melding-may-carry-a-button-bold-words-and-a-plain-look
+		 * @spec openspec/changes/archive/2026-11-29-site-callouts-steps-and-tables-follow-the-boards/specs/site-look/spec.md#requirement-a-melding-may-carry-a-button-bold-words-and-a-plain-look
 		 */
 		button() {
 			return alertAction(this.action)
@@ -126,7 +126,7 @@ export default {
 		 * other kinds.
 		 *
 		 * @return {string} An icon path, or ''.
-		 * @spec openspec/changes/site-callouts-steps-and-tables-follow-the-boards/specs/site-look/spec.md#requirement-a-melding-may-carry-a-button-bold-words-and-a-plain-look
+		 * @spec openspec/changes/archive/2026-11-29-site-callouts-steps-and-tables-follow-the-boards/specs/site-look/spec.md#requirement-a-melding-may-carry-a-button-bold-words-and-a-plain-look
 		 */
 		mark() {
 			return { warning: WARNING, error: ERROR }[this.safeKind] || ''
@@ -156,7 +156,7 @@ export default {
 		 *
 		 * @param {MouseEvent} event The click.
 		 * @return {void}
-		 * @spec openspec/changes/site-callouts-steps-and-tables-follow-the-boards/specs/site-look/spec.md#requirement-a-melding-may-carry-a-button-bold-words-and-a-plain-look
+		 * @spec openspec/changes/archive/2026-11-29-site-callouts-steps-and-tables-follow-the-boards/specs/site-look/spec.md#requirement-a-melding-may-carry-a-button-bold-words-and-a-plain-look
 		 */
 		open(event) {
 			if (staysInSite(event, this.button?.link)) {

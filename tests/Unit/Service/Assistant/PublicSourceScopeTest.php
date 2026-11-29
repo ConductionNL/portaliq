@@ -11,7 +11,7 @@ use PHPUnit\Framework\TestCase;
  * search-assistant-from-public-content REQ-SAP-002, REQ-SAP-006: public is a
  * declaration, and nothing but published public content is on it.
  *
- * @spec openspec/changes/search-assistant-from-public-content/tasks.md#t02
+ * @spec openspec/changes/archive/2026-11-29-search-assistant-from-public-content/tasks.md#t02
  */
 class PublicSourceScopeTest extends TestCase {
 

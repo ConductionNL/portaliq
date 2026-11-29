@@ -73,7 +73,7 @@ class CmsDomainController extends Controller {
 	 *       (PortalAdminScope)
 	 *
 	 * @spec openspec/changes/archive/2026-11-25-portal-cms-admin-ui/tasks.md#task-3
-	 * @spec openspec/changes/operate-portals-per-organisation/tasks.md#t11
+	 * @spec openspec/changes/archive/2026-11-29-operate-portals-per-organisation/tasks.md#t11
 	 */
 	#[NoAdminRequired]
 	#[NoCSRFRequired]
@@ -107,7 +107,7 @@ class CmsDomainController extends Controller {
 	 *       (PortalAdminScope)
 	 *
 	 * @spec openspec/changes/archive/2026-11-25-portal-cms-admin-ui/tasks.md#task-3
-	 * @spec openspec/changes/operate-portals-per-organisation/tasks.md#t11
+	 * @spec openspec/changes/archive/2026-11-29-operate-portals-per-organisation/tasks.md#t11
 	 */
 	#[NoAdminRequired]
 	public function verify(string $portal = '', string $hostname = ''): JSONResponse {

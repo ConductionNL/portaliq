@@ -18,7 +18,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/pay-returns-to-the-form-page/tasks.md#t04
+ * @spec openspec/changes/archive/2026-11-29-pay-returns-to-the-form-page/tasks.md#t04
  */
 
 declare(strict_types=1);
@@ -39,7 +39,7 @@ use OCA\Portaliq\Kernel\Contracts\PortalFeeInterface;
  * settled (`stale`), is no answer: the caller keeps the state the object
  * holds.
  *
- * @spec openspec/changes/pay-returns-to-the-form-page/tasks.md#t04
+ * @spec openspec/changes/archive/2026-11-29-pay-returns-to-the-form-page/tasks.md#t04
  */
 class CaseAppPaymentState {
 	/**
@@ -66,7 +66,7 @@ class CaseAppPaymentState {
 	 *
 	 * @return array{state: string}|null
 	 *
-	 * @spec openspec/changes/pay-returns-to-the-form-page/tasks.md#t04
+	 * @spec openspec/changes/archive/2026-11-29-pay-returns-to-the-form-page/tasks.md#t04
 	 */
 	public function read(array $found, ?array $subject, string $reference): ?array {
 		$action = $this->statusActionFor(found: $found, subject: $subject);
@@ -92,7 +92,7 @@ class CaseAppPaymentState {
 	 * @return array<string, mixed>|null
 	 *
 	 * @spec openspec/changes/archive/2026-11-29-intake-pay-on-submit/tasks.md#t04
-	 * @spec openspec/changes/pay-returns-to-the-form-page/tasks.md#t04
+	 * @spec openspec/changes/archive/2026-11-29-pay-returns-to-the-form-page/tasks.md#t04
 	 */
 	public function manifestAction(array $subject, string $actionId): ?array {
 		if ($actionId === '') {
@@ -119,7 +119,7 @@ class CaseAppPaymentState {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/pay-returns-to-the-form-page/tasks.md#t04
+	 * @spec openspec/changes/archive/2026-11-29-pay-returns-to-the-form-page/tasks.md#t04
 	 */
 	public function ownedBy(array $found, string $subjectRef): bool {
 		$field = trim((string)($found['binding']['destination']['subjectField'] ?? ''));
@@ -136,7 +136,7 @@ class CaseAppPaymentState {
 	 *
 	 * @return array<string, mixed>|null
 	 *
-	 * @spec openspec/changes/pay-returns-to-the-form-page/tasks.md#t04
+	 * @spec openspec/changes/archive/2026-11-29-pay-returns-to-the-form-page/tasks.md#t04
 	 */
 	private function statusActionFor(array $found, ?array $subject): ?array {
 		if ($subject === null || $this->fees === null || $this->forwarder === null
@@ -160,7 +160,7 @@ class CaseAppPaymentState {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/pay-returns-to-the-form-page/tasks.md#t04
+	 * @spec openspec/changes/archive/2026-11-29-pay-returns-to-the-form-page/tasks.md#t04
 	 */
 	private function askedState(array $action, array $subject, string $reference): string {
 		$response = $this->forwarder?->forward(action: $action, subject: $subject, whitelisted: ['reference' => $reference]);

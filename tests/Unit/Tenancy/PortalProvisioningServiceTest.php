@@ -16,7 +16,7 @@ use Symfony\Component\Console\Output\BufferedOutput;
  * operate-portals-per-organisation REQ-OPO-004: a draft portal in one step, and
  * a slug or host another portal holds is refused before anything is written.
  *
- * @spec openspec/changes/operate-portals-per-organisation/tasks.md#t06
+ * @spec openspec/changes/archive/2026-11-29-operate-portals-per-organisation/tasks.md#t06
  */
 class PortalProvisioningServiceTest extends TestCase {
 

@@ -16,8 +16,10 @@
  * @return {boolean}
  */
 export function showsRecordSwitcher(page, rows) {
-	return Boolean(page?.records)
+	return (
+		Boolean(page?.records)
 		&& !page?.perRecord
 		&& Array.isArray(rows)
 		&& rows.length > 0
+	)
 }

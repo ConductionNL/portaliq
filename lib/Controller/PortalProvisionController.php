@@ -21,7 +21,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/operate-portals-per-organisation/tasks.md#t07
+ * @spec openspec/changes/archive/2026-11-29-operate-portals-per-organisation/tasks.md#t07
  */
 
 declare(strict_types=1);
@@ -38,7 +38,7 @@ use OCP\IRequest;
 /**
  * Provisions an organisation's draft portal from the admin page.
  *
- * @spec openspec/changes/operate-portals-per-organisation/tasks.md#t07
+ * @spec openspec/changes/archive/2026-11-29-operate-portals-per-organisation/tasks.md#t07
  */
 class PortalProvisionController extends Controller {
 	/**
@@ -85,7 +85,7 @@ class PortalProvisionController extends Controller {
 	 *       admin + CSRF" as the absence of an opt-out attribute, so there is no
 	 *       attribute to add; this tag is the declaration.
 	 *
-	 * @spec openspec/changes/operate-portals-per-organisation/tasks.md#t07
+	 * @spec openspec/changes/archive/2026-11-29-operate-portals-per-organisation/tasks.md#t07
 	 */
 	public function provision(string $organisation = '', string $slug = '', string $title = '', string $host = ''): JSONResponse {
 		$result = $this->provisioning->provision(organisation: $organisation, slug: $slug, title: $title, host: $host);

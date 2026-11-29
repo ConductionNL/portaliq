@@ -44,7 +44,7 @@ interface PublicSourceScopeInterface {
 	 *
 	 * @return bool True when `assistant.enabled` is true.
 	 *
-	 * @spec openspec/changes/search-assistant-from-public-content/tasks.md#t02
+	 * @spec openspec/changes/archive/2026-11-29-search-assistant-from-public-content/tasks.md#t02
 	 */
 	public function enabledFor(?array $portal): bool;
 }//end interface

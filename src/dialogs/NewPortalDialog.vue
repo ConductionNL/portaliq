@@ -11,7 +11,7 @@
   administrator has to copy it. A refusal is shown here. It closes with the
   success sentence, or with null when cancelled.
 
-  @spec openspec/changes/operate-portals-per-organisation/specs/portal-tenancy/spec.md#requirement-a-hosting-party-can-add-an-organisations-portal-in-one-step-req-opo-004
+  @spec openspec/changes/archive/2026-11-29-operate-portals-per-organisation/specs/portal-tenancy/spec.md#requirement-a-hosting-party-can-add-an-organisations-portal-in-one-step-req-opo-004
 -->
 <template>
 	<CnDialog
@@ -187,7 +187,7 @@ export default {
 		 * Submit, then show the DNS record on success or the refusal.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/operate-portals-per-organisation/tasks.md#t07
+		 * @spec openspec/changes/archive/2026-11-29-operate-portals-per-organisation/tasks.md#t07
 		 */
 		async confirm() {
 			this.busy = true

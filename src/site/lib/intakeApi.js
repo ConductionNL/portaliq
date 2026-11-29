@@ -742,7 +742,7 @@ function decisionOf(parsed) {
  * @param {string} returnRoute The site route of the page the form is on, or ''.
  * @return {Promise<{ok: boolean, checkoutUrl: string, status: number}>} The checkout, or why not.
  * @spec openspec/changes/archive/2026-11-29-intake-pay-on-submit/tasks.md#t06
- * @spec openspec/changes/pay-returns-to-the-form-page/tasks.md#t02
+ * @spec openspec/changes/archive/2026-11-29-pay-returns-to-the-form-page/tasks.md#t02
  */
 export async function payIntake(conn, reference, returnRoute = '') {
 	const asked = { reference }

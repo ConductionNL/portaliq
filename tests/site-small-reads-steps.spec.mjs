@@ -25,7 +25,7 @@ function docWith(text) {
 	return { getElementById: (id) => (id === 'portaliq-embed-config' && text !== null ? { textContent: text } : null) }
 }
 
-const FALLBACK = { payload: { refused: 'form_not_found' }, submitUrl: '', locale: 'nl' }
+const FALLBACK = { payload: { refused: 'form_not_found' }, submitUrl: '', draftsUrl: '', locale: 'nl' }
 
 test('readEmbedConfig falls back on every broken block and keeps what is well-formed', () => {
 	assert.deepEqual(readEmbedConfig(null), FALLBACK)
@@ -38,14 +38,18 @@ test('readEmbedConfig falls back on every broken block and keeps what is well-fo
 	assert.deepEqual(readEmbedConfig(docWith('{"payload": {"a": 1}, "submitUrl": 5, "locale": ""}')), {
 		payload: { a: 1 },
 		submitUrl: '',
+		draftsUrl: '',
 		locale: 'nl',
 	})
 	assert.deepEqual(readEmbedConfig(docWith('{"payload": {"a": 1}, "submitUrl": "/s", "locale": "en"}')), {
 		payload: { a: 1 },
 		submitUrl: '/s',
+		draftsUrl: '',
 		locale: 'en',
 	})
 	assert.deepEqual(readEmbedConfig(docWith('{"payload": {}, "locale": 3}')).locale, 'nl')
+	assert.equal(readEmbedConfig(docWith('{"payload": {}, "draftsUrl": "/d"}')).draftsUrl, '/d')
+	assert.equal(readEmbedConfig(docWith('{"payload": {}, "draftsUrl": 7}')).draftsUrl, '')
 })
 
 test('initialAnswers keeps only named fields with a preset, as text', () => {

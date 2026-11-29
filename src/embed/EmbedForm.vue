@@ -100,7 +100,6 @@ import { initialAnswers } from './frame.js'
 export default {
 	name: 'EmbedForm',
 
-
 	props: {
 		/** The form's fields from the frame payload: `{name, label, required, preset}`. */
 		fields: {
