@@ -31,15 +31,17 @@ use Throwable;
  *
  * The id is the one portaliq stored when the case app answered the pay
  * forward; it never comes from the browser. The register and schema slugs
- * are integriq's (`openconnector` / `payment_intent`).
+ * are integriq's (`integriq` / `payment_intent`), as task T01 read them on a
+ * live instance; there is no `openconnector` register.
  *
  * @spec openspec/changes/intake-pay-on-submit/tasks.md#t05
+ * @spec openspec/changes/intake-pay-on-submit/tasks.md#t01
  */
 class PortalPaymentIntents {
 	/**
 	 * Where integriq keeps its payment intents.
 	 */
-	public const REGISTER = 'openconnector';
+	public const REGISTER = 'integriq';
 
 	/**
 	 * The payment intent schema.

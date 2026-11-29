@@ -1499,10 +1499,8 @@ export default {
 			if (reference === '') {
 				return
 			}
-			const status = await lookUpStatus(
-				{ base: authBaseFrom(resolveApiBase()), portal: this.portal },
-				reference,
-			)
+			// With the resident's bearer: the status route reads only their own request.
+			const status = await lookUpStatus(intakeConnection(this.portal), reference)
 			if (!status || !status.reference) {
 				return
 			}
