@@ -249,4 +249,22 @@ class DisplayKeysTest extends TestCase {
 
 		$this->assertCount(expectedCount: 20, haystack: $this->keys(block: ['display' => 'rows', 'statusNotes' => $notes])['statusNotes']);
 	}//end testStatusNotesAreCappedAtTwenty()
+	/**
+	 * A dated row keeps a `titleTemplate` whose names the collection projects,
+	 * and only a dated row does ("{givenName} {familyName}", learniq's supervisors).
+	 *
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-dated-row-may-be-titled-by-a-sentence-with-fields
+	 *
+	 * @return void
+	 */
+	public function testADatedRowKeepsATitleTemplateOverProjectedFields(): void {
+		$collection = ['fields' => ['givenName', 'familyName', 'trainingCompanyName']];
+		$keys       = (new DisplayKeys())->keys(block: ['display' => 'rows', 'titleTemplate' => ' {givenName} {familyName} '], collection: $collection);
+		$this->assertSame(expected: '{givenName} {familyName}', actual: $keys['titleTemplate']);
+
+		$unknown = (new DisplayKeys())->keys(block: ['display' => 'rows', 'titleTemplate' => '{givenName} {bsn}'], collection: $collection);
+		$this->assertArrayNotHasKey(key: 'titleTemplate', array: $unknown);
+		$cards = (new DisplayKeys())->keys(block: ['display' => 'cards', 'titleTemplate' => '{givenName}'], collection: $collection);
+		$this->assertArrayNotHasKey(key: 'titleTemplate', array: $cards);
+	}//end testADatedRowKeepsATitleTemplateOverProjectedFields()
 }//end class
