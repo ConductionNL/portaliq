@@ -359,7 +359,7 @@ class PortalObjectReader implements ScopedCollectionReaderInterface, PortalObjec
 		int $limit,
 		array $filter,
 	): array {
-		$filters = $this->rowRefs()->scopedFilters(filter: $filter, scopeField: $scopeField, scopeValue: $scopeValue);
+		$config = $this->directReadConfig(filter: $filter, scope: [$scopeField, $scopeValue], page: [$limit, 0]);
 
 		// NOTE: `organisation` is deliberately NOT an OR filter — it is a
 		// multitenancy field, not a queryable property, so filtering on it
@@ -378,7 +378,7 @@ class PortalObjectReader implements ScopedCollectionReaderInterface, PortalObjec
 			// the trusted intermediary — it authenticated the subject via the
 			// bearer and scopes by the scope-value filter + per-row verification
 			// below, which IS the security boundary.
-			$rows = $objectService->findAll(config: ['filters' => $filters, 'limit' => $limit, 'offset' => 0], _rbac: false, _multitenancy: false);
+			$rows = $objectService->findAll(config: $config, _rbac: false, _multitenancy: false);
 		} catch (Throwable $e) {
 			$this->logger->warning('Portaliq: OR read failed', ['schema' => $schema, 'reason' => $e->getMessage()]);
 			return [];
@@ -390,6 +390,34 @@ class PortalObjectReader implements ScopedCollectionReaderInterface, PortalObjec
 
 		return $this->verifyScope(rows: $rows, scopeField: $scopeField, subjectRef: $scopeValue, organisation: $organisation, schema: $schema);
 	}//end readDirectCollection()
+
+	/**
+	 * The OR query of a direct read. A scope on the row's own id selects the
+	 * row by id: OpenRegister ignores an `id` (or `uuid`) filter, so a
+	 * filter on it matched nothing and the collection read empty. Any other
+	 * scope field is a filter, as before. Either way the rows are verified
+	 * against the scope value afterwards.
+	 *
+	 * @param array                    $filter The declared narrowing filter.
+	 * @param array{0: string, 1: string} $scope  The row field carrying the scope value, and that value.
+	 * @param array{0: int, 1: int}       $page   The limit and the offset.
+	 *
+	 * @return array<string, mixed> The findAll config.
+	 *
+	 * @spec openspec/changes/event-sign-up-by-a-pupil-with-seats/specs/portaliq-cms/spec.md#requirement-a-collection-scoped-on-the-rows-own-id-reads-that-row
+	 */
+	private function directReadConfig(array $filter, array $scope, array $page): array {
+		[$scopeField, $scopeValue] = $scope;
+		$config = ['limit' => $page[0], 'offset' => $page[1]];
+		if (in_array($scopeField, ['id', 'uuid'], true) === true && $scopeValue !== '') {
+			return $config + [
+				'filters' => $this->rowRefs()->scopedFilters(filter: $filter, scopeField: '', scopeValue: ''),
+				'ids'     => [$scopeValue],
+			];
+		}
+
+		return $config + ['filters' => $this->rowRefs()->scopedFilters(filter: $filter, scopeField: $scopeField, scopeValue: $scopeValue)];
+	}//end directReadConfig()
 
 	/**
 	 * The rows the subject holds in any of several scope fields, once each:
@@ -574,11 +602,11 @@ class PortalObjectReader implements ScopedCollectionReaderInterface, PortalObjec
 			return null;
 		}
 
-		$filters = $this->rowRefs()->scopedFilters(filter: $filter, scopeField: $scopeField, scopeValue: $scopeValue);
+		$config = $this->directReadConfig(filter: $filter, scope: [$scopeField, $scopeValue], page: [$limit, $offset]);
 		try {
 			$objectService->setRegister(register: $register);
 			$objectService->setSchema(schema: $schema);
-			$rows = $objectService->findAll(config: ['filters' => $filters, 'limit' => $limit, 'offset' => $offset], _rbac: false, _multitenancy: false);
+			$rows = $objectService->findAll(config: $config, _rbac: false, _multitenancy: false);
 		} catch (Throwable $e) {
 			$this->logger->warning('Portaliq: OR page read failed', ['schema' => $schema, 'reason' => $e->getMessage()]);
 			return null;

@@ -48,3 +48,13 @@ A signed-in pupil who reaches nothing as a guardian MUST read the published even
 - **WHEN** she opens a group message thread of her group's guardians
 - **THEN** she is no participant: news, activities and group threads keep the guardian's audience
 - @e2e exclude asserted in PHPUnit (`EventFeedReaderTest::testAGuardiansAudienceDoesNotAskForTheLearnersOne`; the thread guard reads `GuardianAudienceFixtureReader` unchanged)
+
+### Requirement: A collection scoped on the row's own id reads that row
+
+A collection a contribution scopes on the row's own `id` (or `uuid`), without a join, MUST read the row whose id is the scope value: the read MUST select it by id, because OpenRegister ignores an `id` filter, and the row MUST still be verified against the scope value.
+
+#### Scenario: Her own profile by its id
+- **GIVEN** a collection on `learner-profile` scoped on `id` with the pupil's `learnerRef` claim
+- **WHEN** portaliq reads it for her
+- **THEN** her own profile is read, and no other profile
+- @e2e exclude asserted in PHPUnit (`PortalObjectReaderOwnIdScopeTest`) and live on 29 Nov 2026 (the read returned nothing before)
