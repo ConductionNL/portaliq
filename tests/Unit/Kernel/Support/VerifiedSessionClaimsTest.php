@@ -20,18 +20,30 @@ use PHPUnit\Framework\TestCase;
 class VerifiedSessionClaimsTest extends TestCase {
 
 	/**
-	 * A remembered company is answered for its own subject only.
+	 * Every test starts from a request that admitted no session.
+	 *
+	 * @return void
+	 */
+	protected function setUp(): void {
+		(new VerifiedSessionClaims())->forget();
+	}//end setUp()
+
+	/**
+	 * A remembered company is answered for its own subject only, by every holder in the request.
 	 *
 	 * @return void
 	 */
 	public function testARememberedCompanyIsAnsweredForItsOwnSubjectOnly(): void {
+		(new VerifiedSessionClaims())->remember(subject: ['subjectRef' => 's1', 'kvk' => '12345678']);
 		$claims = new VerifiedSessionClaims();
-		$claims->remember(subject: ['subjectRef' => 's1', 'kvk' => '12345678']);
 
-		$this->assertSame('12345678', $claims->valueFor(scopeClaim: 'session.kvk', subjectRef: 's1'));
-		$this->assertNull($claims->valueFor(scopeClaim: 'session.kvk', subjectRef: 's2'));
-		$this->assertNull($claims->valueFor(scopeClaim: 'session.kvk', subjectRef: ''));
-		$this->assertNull($claims->valueFor(scopeClaim: 'session.branch', subjectRef: 's1'));
+		$this->assertSame(expected: '12345678', actual: $claims->valueFor(scopeClaim: 'session.kvk', subjectRef: 's1'));
+		$this->assertNull(actual: $claims->valueFor(scopeClaim: 'session.kvk', subjectRef: 's2'));
+		$this->assertNull(actual: $claims->valueFor(scopeClaim: 'session.kvk', subjectRef: ''));
+		$this->assertNull(actual: $claims->valueFor(scopeClaim: 'session.branch', subjectRef: 's1'));
+
+		$claims->forget();
+		$this->assertNull(actual: $claims->valueFor(scopeClaim: 'session.kvk', subjectRef: 's1'));
 	}//end testARememberedCompanyIsAnsweredForItsOwnSubjectOnly()
 
 	/**
@@ -45,8 +57,8 @@ class VerifiedSessionClaimsTest extends TestCase {
 		$claims->remember(subject: ['subjectRef' => 's2', 'kvk' => 12345678]);
 		$claims->remember(subject: ['kvk' => '12345678']);
 
-		$this->assertNull($claims->valueFor(scopeClaim: 'session.kvk', subjectRef: 's1'));
-		$this->assertNull($claims->valueFor(scopeClaim: 'session.kvk', subjectRef: 's2'));
+		$this->assertNull(actual: $claims->valueFor(scopeClaim: 'session.kvk', subjectRef: 's1'));
+		$this->assertNull(actual: $claims->valueFor(scopeClaim: 'session.kvk', subjectRef: 's2'));
 	}//end testAMalformedNumberOrAMissingSubjectGivesNothing()
 
 	/**

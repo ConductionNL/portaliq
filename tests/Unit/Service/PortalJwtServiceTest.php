@@ -201,7 +201,7 @@ class PortalJwtServiceTest extends TestCase {
 	 * @spec openspec/changes/scope-by-the-session-company/tasks.md#3
 	 */
 	public function testASessionCompanyScopeAddsExactlyTheKvkClaim(): void {
-		$assertion = (new PortalJwtService(self::SECRET))->createAssertion(
+		$assertion = (new PortalJwtService(signingSecret: self::SECRET))->createAssertion(
 			subjectRef: 'emp-1',
 			audience: 'employer',
 			organisation: 'org-1',
@@ -211,9 +211,12 @@ class PortalJwtServiceTest extends TestCase {
 			scopeValue: '12345678'
 		);
 
-		$claims = json_decode($this->b64UrlDecode(explode('.', $assertion)[1]), true);
-		$this->assertSame(['sub', 'audience', 'organisation', 'trust', 'jti', 'use', 'iat', 'exp', 'iss', 'kvk'], array_keys($claims));
-		$this->assertSame('12345678', $claims['kvk']);
+		$claims = json_decode(json: $this->b64UrlDecode(encoded: explode(separator: '.', string: $assertion)[1]), associative: true);
+		$this->assertSame(
+			expected: ['sub', 'audience', 'organisation', 'trust', 'jti', 'use', 'iat', 'exp', 'iss', 'kvk'],
+			actual: array_keys(array: $claims)
+		);
+		$this->assertSame(expected: '12345678', actual: $claims['kvk']);
 
 	}//end testASessionCompanyScopeAddsExactlyTheKvkClaim()
 

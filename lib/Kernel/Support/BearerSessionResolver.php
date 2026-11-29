@@ -53,14 +53,12 @@ class BearerSessionResolver implements BearerSessionResolverInterface {
 	 * @param SessionRecords    $records    Tells a live session from a revoked one.
 	 * @param LoggerInterface   $logger     Records why a bearer was rejected (debug).
 	 * @param PortalSessionScope|null $scope Keeps a portal-bound session on its own portal.
-	 * @param VerifiedSessionClaims|null $verified Keeps the admitted session's claims for this request.
 	 */
 	public function __construct(
 		private readonly SessionSigningKey $signingKey,
 		private readonly SessionRecords $records,
 		private readonly LoggerInterface $logger,
 		private readonly ?PortalSessionScope $scope = null,
-		private readonly ?VerifiedSessionClaims $verified = null,
 	) {
 	}//end __construct()
 
@@ -109,7 +107,7 @@ class BearerSessionResolver implements BearerSessionResolverInterface {
 
 		// The readers that scope by a session claim ask for it per subject
 		// (scope-by-the-session-company D1); only an admitted session is kept.
-		$this->verified?->remember(subject: $subject);
+		(new VerifiedSessionClaims())->remember(subject: $subject);
 
 		return $subject;
 	}//end resolveFromBearer()

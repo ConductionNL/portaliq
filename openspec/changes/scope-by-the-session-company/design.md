@@ -5,7 +5,7 @@
 The bearer is resolved once per request in `BearerSessionResolver::resolveFromBearer()`, which validates the signature, the jti, the portal and the trust floor and returns the subject with its signed `kvk` ('' unless eight digits, `SessionClaims::kvk()`).
 
 - Actions: `PortalObjectReader::resolveScopeValue()` already receives that subject; `session.kvk` reads `subject['kvk']` there.
-- Reads: `readCollection()` and its ~95 callers pass only the subject reference, audience and tenant. Rather than threading a new parameter through every caller, the resolver records the admitted subject's KVK number in a request-scoped holder, `VerifiedSessionClaims` (one shared DI instance per request), keyed by the subject reference. The reader asks the holder for the KVK number of the subject reference it is reading for. A reference the holder never saw (a background job, a notification run, a reader called for another subject) answers nothing, so the read fails closed.
+- Reads: `readCollection()` and its ~95 callers pass only the subject reference, audience and tenant. Rather than threading a new parameter through every caller, the resolver records the admitted subject's KVK number in a request-scoped holder, `VerifiedSessionClaims`, keyed by the subject reference. It keeps them in static storage, which PHP holds for one request only, so neither the resolver nor the reader takes a new constructor dependency (hydra gate 122). The reader asks the holder for the KVK number of the subject reference it is reading for. A reference the holder never saw (a background job, a notification run, a reader called for another subject) answers nothing, so the read fails closed.
 
 ## D2. The address
 

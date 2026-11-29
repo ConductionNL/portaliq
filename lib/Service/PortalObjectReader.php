@@ -133,14 +133,12 @@ class PortalObjectReader implements ScopedCollectionReaderInterface, PortalObjec
 	 *                                        AFTER verification, so it never
 	 *                                        decides which rows return.
 	 * @param PortalFilteredRows $filteredRows The via outer query and the declared-filter check.
-	 * @param VerifiedSessionClaims $sessionClaims The claims of the sessions admitted in this request.
 	 */
 	public function __construct(
 		private readonly ContainerInterface $container,
 		private readonly LoggerInterface $logger,
 		private readonly PortalFieldProjector $projector,
 		private readonly PortalFilteredRows $filteredRows=new PortalFilteredRows(new \Psr\Log\NullLogger()),
-		private readonly VerifiedSessionClaims $sessionClaims=new VerifiedSessionClaims(),
 	) {
 	}//end __construct()
 
@@ -1045,8 +1043,9 @@ class PortalObjectReader implements ScopedCollectionReaderInterface, PortalObjec
 
 		// A session claim comes from the verified session itself, never from
 		// the account (scope-by-the-session-company D1).
-		if ($this->sessionClaims->names(scopeClaim: $scopeClaim) === true) {
-			return $this->sessionClaims->valueOf(scopeClaim: $scopeClaim, subject: $subject);
+		$sessionClaims = new VerifiedSessionClaims();
+		if ($sessionClaims->names(scopeClaim: $scopeClaim) === true) {
+			return $sessionClaims->valueOf(scopeClaim: $scopeClaim, subject: $subject);
 		}
 
 		$objectService = $this->actingObjectService(organisation: (string)($subject['organisation'] ?? ''));
@@ -1097,8 +1096,9 @@ class PortalObjectReader implements ScopedCollectionReaderInterface, PortalObjec
 		// A session claim is the admitted session's own value, never a stored
 		// account claim; a subject this request did not admit gets nothing
 		// (scope-by-the-session-company D1, D2).
-		if ($this->sessionClaims->names(scopeClaim: $scopeClaim) === true) {
-			return $this->sessionClaims->valueFor(scopeClaim: $scopeClaim, subjectRef: $subjectRef);
+		$sessionClaims = new VerifiedSessionClaims();
+		if ($sessionClaims->names(scopeClaim: $scopeClaim) === true) {
+			return $sessionClaims->valueFor(scopeClaim: $scopeClaim, subjectRef: $subjectRef);
 		}
 
 		$address = $this->claimAddressFor(scopeClaim: $scopeClaim, contributingApp: $contributingApp, subjectRef: $subjectRef);

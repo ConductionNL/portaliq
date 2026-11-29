@@ -29,20 +29,37 @@ class PortalObjectReaderSessionClaimTest extends TestCase {
 	private const OS = 'OCA\\OpenRegister\\Service\\ObjectService';
 
 	/**
+	 * Every test starts from a request that admitted no session.
+	 *
+	 * @return void
+	 */
+	protected function setUp(): void {
+		(new VerifiedSessionClaims())->forget();
+	}//end setUp()
+
+	/**
+	 * Leave no admitted session behind for the next test class.
+	 *
+	 * @return void
+	 */
+	protected function tearDown(): void {
+		(new VerifiedSessionClaims())->forget();
+	}//end tearDown()
+
+	/**
 	 * An employer session for 12345678 reads only that company's invoices.
 	 *
 	 * @return void
 	 */
 	public function testAnEmployerReadsTheInvoicesOfItsSessionCompany(): void {
 		$store = $this->store();
-		$claims = new VerifiedSessionClaims();
-		$claims->remember(subject: ['subjectRef' => 's1', 'kvk' => '12345678']);
+		(new VerifiedSessionClaims())->remember(subject: ['subjectRef' => 's1', 'kvk' => '12345678']);
 
-		$rows = $this->read(reader: $this->reader(store: $store, claims: $claims), subjectRef: 's1');
+		$rows = $this->read(reader: $this->reader(store: $store), subjectRef: 's1');
 
-		$this->assertSame(['Factuur A'], array_column($rows, 'title'));
-		$this->assertSame(['salesInvoice'], array_column($store->calls, 'schema'));
-		$this->assertSame('12345678', $store->calls[0]['config']['filters']['kvk']);
+		$this->assertSame(expected: ['Factuur A'], actual: array_column(array: $rows, column_key: 'title'));
+		$this->assertSame(expected: ['salesInvoice'], actual: array_column(array: $store->calls, column_key: 'schema'));
+		$this->assertSame(expected: '12345678', actual: $store->calls[0]['config']['filters']['kvk']);
 	}//end testAnEmployerReadsTheInvoicesOfItsSessionCompany()
 
 	/**
@@ -52,14 +69,13 @@ class PortalObjectReaderSessionClaimTest extends TestCase {
 	 */
 	public function testNoSessionCompanyReadsNothingAndQueriesNothing(): void {
 		$store = $this->store();
-		$claims = new VerifiedSessionClaims();
-		$claims->remember(subject: ['subjectRef' => 'digid-1', 'kvk' => '']);
+		(new VerifiedSessionClaims())->remember(subject: ['subjectRef' => 'digid-1', 'kvk' => '']);
 
-		$reader = $this->reader(store: $store, claims: $claims);
+		$reader = $this->reader(store: $store);
 
-		$this->assertSame([], $this->read(reader: $reader, subjectRef: 'digid-1'));
-		$this->assertSame([], $this->read(reader: $reader, subjectRef: 'never-admitted'));
-		$this->assertSame([], $store->calls);
+		$this->assertSame(expected: [], actual: $this->read(reader: $reader, subjectRef: 'digid-1'));
+		$this->assertSame(expected: [], actual: $this->read(reader: $reader, subjectRef: 'never-admitted'));
+		$this->assertSame(expected: [], actual: $store->calls);
 	}//end testNoSessionCompanyReadsNothingAndQueriesNothing()
 
 	/**
@@ -69,11 +85,10 @@ class PortalObjectReaderSessionClaimTest extends TestCase {
 	 */
 	public function testAStoredClaimNamedLikeTheSessionClaimIsNotRead(): void {
 		$store = $this->store();
-		$claims = new VerifiedSessionClaims();
-		$claims->remember(subject: ['subjectRef' => 's1']);
+		(new VerifiedSessionClaims())->remember(subject: ['subjectRef' => 's1']);
 
-		$this->assertSame([], $this->read(reader: $this->reader(store: $store, claims: $claims), subjectRef: 's1'));
-		$this->assertNotContains('portalAccount', array_column($store->calls, 'schema'));
+		$this->assertSame(expected: [], actual: $this->read(reader: $this->reader(store: $store), subjectRef: 's1'));
+		$this->assertNotContains(needle: 'portalAccount', haystack: array_column(array: $store->calls, column_key: 'schema'));
 	}//end testAStoredClaimNamedLikeTheSessionClaimIsNotRead()
 
 	/**
@@ -83,11 +98,10 @@ class PortalObjectReaderSessionClaimTest extends TestCase {
 	 */
 	public function testAnUndefinedSessionClaimReadsNothing(): void {
 		$store = $this->store();
-		$claims = new VerifiedSessionClaims();
-		$claims->remember(subject: ['subjectRef' => 's1', 'kvk' => '12345678']);
+		(new VerifiedSessionClaims())->remember(subject: ['subjectRef' => 's1', 'kvk' => '12345678']);
 
-		$this->assertSame([], $this->read(reader: $this->reader(store: $store, claims: $claims), subjectRef: 's1', scopeClaim: 'session.branch'));
-		$this->assertSame([], $store->calls);
+		$this->assertSame(expected: [], actual: $this->read(reader: $this->reader(store: $store), subjectRef: 's1', scopeClaim: 'session.branch'));
+		$this->assertSame(expected: [], actual: $store->calls);
 	}//end testAnUndefinedSessionClaimReadsNothing()
 
 	/**
@@ -97,15 +111,17 @@ class PortalObjectReaderSessionClaimTest extends TestCase {
 	 */
 	public function testAnActionResolvesTheCompanyFromTheVerifiedSubject(): void {
 		$store = $this->store();
-		$reader = $this->reader(store: $store, claims: new VerifiedSessionClaims());
+		$reader = $this->reader(store: $store);
 
 		$this->assertSame(
-			'12345678',
-			$reader->resolveScopeValue(scopeClaim: 'session.kvk', contributingApp: 'shillinq', subject: ['subjectRef' => 's1', 'kvk' => '12345678'])
+			expected: '12345678',
+			actual: $reader->resolveScopeValue(scopeClaim: 'session.kvk', contributingApp: 'shillinq', subject: ['subjectRef' => 's1', 'kvk' => '12345678'])
 		);
-		$this->assertNull($reader->resolveScopeValue(scopeClaim: 'session.kvk', contributingApp: 'shillinq', subject: ['subjectRef' => 's1']));
-		$this->assertNull($reader->resolveScopeValue(scopeClaim: 'session.kvk', contributingApp: 'shillinq', subject: ['subjectRef' => 's1', 'kvk' => '1234']));
-		$this->assertSame([], $store->calls);
+		$this->assertNull(actual: $reader->resolveScopeValue(scopeClaim: 'session.kvk', contributingApp: 'shillinq', subject: ['subjectRef' => 's1']));
+		$this->assertNull(
+			actual: $reader->resolveScopeValue(scopeClaim: 'session.kvk', contributingApp: 'shillinq', subject: ['subjectRef' => 's1', 'kvk' => '1234'])
+		);
+		$this->assertSame(expected: [], actual: $store->calls);
 	}//end testAnActionResolvesTheCompanyFromTheVerifiedSubject()
 
 	/**
@@ -133,19 +149,18 @@ class PortalObjectReaderSessionClaimTest extends TestCase {
 	}//end read()
 
 	/**
-	 * The reader over the given store and session claims.
+	 * The reader over the given store.
 	 *
-	 * @param object                $store  The fake object service.
-	 * @param VerifiedSessionClaims $claims The admitted sessions' claims.
+	 * @param object $store The fake object service.
 	 *
 	 * @return PortalObjectReader
 	 */
-	private function reader(object $store, VerifiedSessionClaims $claims): PortalObjectReader {
-		$logger = $this->createMock(LoggerInterface::class);
-		$dispatcher = $this->createMock(IEventDispatcher::class);
-		$container = $this->createMock(ContainerInterface::class);
-		$container->method('get')->willReturnCallback(
-			static function (string $id) use ($store, $dispatcher) {
+	private function reader(object $store): PortalObjectReader {
+		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$dispatcher = $this->createMock(originalClassName: IEventDispatcher::class);
+		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container->expects(matcher: $this->any())->method(constraint: 'get')->willReturnCallback(
+			callback: static function (string $id) use ($store, $dispatcher) {
 				if ($id === self::OS) {
 					return $store;
 				}
@@ -154,15 +169,14 @@ class PortalObjectReaderSessionClaimTest extends TestCase {
 					return $dispatcher;
 				}
 
-				throw new RuntimeException('no service: ' . $id);
+				throw new RuntimeException(message: 'no service: ' . $id);
 			}
 		);
 
 		return new PortalObjectReader(
 			container: $container,
 			logger: $logger,
-			projector: new PortalFieldProjector($logger),
-			sessionClaims: $claims
+			projector: new PortalFieldProjector(logger: $logger)
 		);
 	}//end reader()
 
@@ -180,6 +194,11 @@ class PortalObjectReaderSessionClaimTest extends TestCase {
 			 */
 			public array $calls = [];
 
+			/**
+			 * The selected schema.
+			 *
+			 * @var string
+			 */
 			private string $schema = '';
 
 			/**
@@ -231,11 +250,11 @@ class PortalObjectReaderSessionClaimTest extends TestCase {
 				$this->calls[] = ['schema' => $this->schema, 'config' => $config];
 				$filters = (array)($config['filters'] ?? []);
 				return array_values(
-					array_filter(
-						($this->rows[$this->schema] ?? []),
-						static function (array $row) use ($filters): bool {
+					array: array_filter(
+						array: ($this->rows[$this->schema] ?? []),
+						callback: static function (array $row) use ($filters): bool {
 							foreach ($filters as $field => $value) {
-								if (is_scalar($value) === true && ($row[$field] ?? null) !== $value) {
+								if (is_scalar(value: $value) === true && ($row[$field] ?? null) !== $value) {
 									return false;
 								}
 							}

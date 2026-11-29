@@ -28,7 +28,9 @@ declare(strict_types=1);
 namespace OCA\Portaliq\Kernel\Support;
 
 /**
- * Request-scoped: one shared instance per request, filled by BearerSessionResolver.
+ * Request-scoped: PHP keeps static state for one request only, so every
+ * instance in a request sees the sessions BearerSessionResolver admitted in
+ * that request and nothing from another.
  *
  * @spec openspec/changes/scope-by-the-session-company/tasks.md#1
  */
@@ -46,7 +48,7 @@ final class VerifiedSessionClaims {
 	 *
 	 * @var array<string, string>
 	 */
-	private array $kvk = [];
+	private static array $kvk = [];
 
 	/**
 	 * Record an admitted session's subject.
@@ -63,8 +65,19 @@ final class VerifiedSessionClaims {
 			return;
 		}
 
-		$this->kvk[$subjectRef] = self::kvkOf(subject: $subject);
+		self::$kvk[$subjectRef] = $this->kvkOf(subject: $subject);
 	}//end remember()
+
+	/**
+	 * Forget every admitted session (a worker that serves more than one request, and tests).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/scope-by-the-session-company/tasks.md#1
+	 */
+	public function forget(): void {
+		self::$kvk = [];
+	}//end forget()
 
 	/**
 	 * Whether a scope claim address names a session claim.
@@ -92,11 +105,11 @@ final class VerifiedSessionClaims {
 	 * @spec openspec/changes/scope-by-the-session-company/tasks.md#2
 	 */
 	public function valueFor(string $scopeClaim, string $subjectRef): ?string {
-		if ($subjectRef === '' || isset($this->kvk[$subjectRef]) === false) {
+		if ($subjectRef === '' || isset(self::$kvk[$subjectRef]) === false) {
 			return null;
 		}
 
-		return $this->valueOf(scopeClaim: $scopeClaim, subject: ['kvk' => $this->kvk[$subjectRef]]);
+		return $this->valueOf(scopeClaim: $scopeClaim, subject: ['kvk' => self::$kvk[$subjectRef]]);
 	}//end valueFor()
 
 	/**
@@ -114,7 +127,7 @@ final class VerifiedSessionClaims {
 			return null;
 		}
 
-		$kvk = self::kvkOf(subject: $subject);
+		$kvk = $this->kvkOf(subject: $subject);
 		if ($kvk === '') {
 			return null;
 		}
@@ -129,7 +142,7 @@ final class VerifiedSessionClaims {
 	 *
 	 * @return string
 	 */
-	private static function kvkOf(array $subject): string {
+	private function kvkOf(array $subject): string {
 		$kvk = ($subject['kvk'] ?? '');
 		if (is_string($kvk) === false || preg_match('/^\d{8}$/D', $kvk) !== 1) {
 			return '';
