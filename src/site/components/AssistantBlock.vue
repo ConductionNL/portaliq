@@ -124,7 +124,7 @@ const STRINGS = {
 }
 
 /**
- * @spec openspec/changes/search-assistant-from-public-content/tasks.md#t05
+ * @spec openspec/changes/archive/2026-11-29-search-assistant-from-public-content/tasks.md#t05
  */
 /**
  * How the block asks: its override, else the content API.
@@ -177,7 +177,7 @@ export default {
 
 	computed: {
 		/**
-		 * @spec openspec/changes/search-assistant-from-public-content/tasks.md#t05
+		 * @spec openspec/changes/archive/2026-11-29-search-assistant-from-public-content/tasks.md#t05
 		 */
 		words() {
 			return STRINGS[pageLocale(this.locale)] || STRINGS.nl
@@ -190,8 +190,8 @@ export default {
 		 * its text.
 		 *
 		 * @return {Promise<void>} Resolves when answered or failed.
-		 * @spec openspec/changes/search-assistant-from-public-content/tasks.md#t05
-		 * @spec openspec/changes/search-assistant-from-public-content/tasks.md#t06
+		 * @spec openspec/changes/archive/2026-11-29-search-assistant-from-public-content/tasks.md#t05
+		 * @spec openspec/changes/archive/2026-11-29-search-assistant-from-public-content/tasks.md#t06
 		 */
 		async ask() {
 			const question = String(this.question || '').trim()

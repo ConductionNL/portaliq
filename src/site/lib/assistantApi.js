@@ -15,7 +15,7 @@
  *
  * @param {string} apiBase The content API base, e.g. `/apps/portaliq/api/content`.
  * @return {string} The route's URL.
- * @spec openspec/changes/search-assistant-from-public-content/tasks.md#t05
+ * @spec openspec/changes/archive/2026-11-29-search-assistant-from-public-content/tasks.md#t05
  */
 export function assistantUrl(apiBase) {
 	return `${String(apiBase || '').replace(/\/api\/content\/?$/, '')}/api/assistant/ask`
@@ -29,7 +29,7 @@ export function assistantUrl(apiBase) {
  * @param {{portal: string, question: string, locale: string, conversationId: string}} ask What to ask.
  * @param {Function} [fetcher] The fetch to use; `window.fetch` by default.
  * @return {Promise<{status: string, answer: ?string, sources: Array<{title: string, url: string}>, removed: boolean, conversationId: string}>} The reply.
- * @spec openspec/changes/search-assistant-from-public-content/tasks.md#t05
+ * @spec openspec/changes/archive/2026-11-29-search-assistant-from-public-content/tasks.md#t05
  */
 export async function askAssistant(apiBase, ask, fetcher) {
 	const doFetch = fetcher || ((...args) => window.fetch(...args))
