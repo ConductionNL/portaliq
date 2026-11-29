@@ -12,6 +12,7 @@ use OCA\Portaliq\Service\Intake\DestinationLookup;
 use OCA\Portaliq\Service\Intake\PortalFee;
 use OCA\Portaliq\Service\Intake\PortalIntakePayments;
 use OCA\Portaliq\Service\Intake\ProductVariants;
+use OCA\Portaliq\Service\Intake\VariantFee;
 use OCA\Portaliq\Service\ScopedCollectionReaderInterface;
 use OCA\Portaliq\Service\Intake\PublishedFormFee;
 use OCA\Portaliq\Service\PortalActionForwarder;
@@ -31,6 +32,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(PortalFee::class)]
 #[UsesClass(\OCA\Portaliq\Service\Intake\PublishedFormFee::class)]
 #[UsesClass(ProductVariants::class)]
+#[UsesClass(VariantFee::class)]
 class PortalIntakePaymentsTest extends TestCase {
 	private const SUBJECT = ['subjectRef' => 'abc'];
 
@@ -363,8 +365,7 @@ class PortalIntakePaymentsTest extends TestCase {
 			registry: $this->registry,
 			forwarder: $this->forwarder,
 			deepLinks: $deepLinks,
-			variants: new ProductVariants(reader: $reader),
-			forms: $forms
+			variantFee: new VariantFee(variants: new ProductVariants(reader: $reader), forms: $forms)
 		);
 	}//end variantPayments()
 }//end class

@@ -65,8 +65,8 @@ use OCA\Portaliq\Service\Intake\PortalCosignFlow;
 use OCA\Portaliq\Service\Intake\PortalIntakeConfirmation;
 use OCA\Portaliq\Service\Intake\PortalIntakePayments;
 use OCA\Portaliq\Service\Intake\PortalSubmissionChecks;
-use OCA\Portaliq\Service\Intake\ProductVariants;
 use OCA\Portaliq\Service\Intake\PublishedFormFee;
+use OCA\Portaliq\Service\Intake\VariantFee;
 use OCA\Portaliq\Service\Intake\QueuedSubmission;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -141,7 +141,7 @@ class PortalIntakeController extends Controller implements PortalProtected {
 	 * @param OnBehalfFillingInterface|null $onBehalf The desk employee who fills a form in for a resident (resident-identity-in-forms T06).
 	 * @param PortalCosignFlow|null $cosign Holds a submission for its co-signer (resident-identity-in-forms T04).
 	 * @param PortalFormFetchInterface|null $fetches Runs the fetches a form step declares through integriq (data-lookups-and-checks-in-forms T05).
-	 * @param ProductVariants|null $variants Prices the product variant a form's `productVariant` field chose (data-lookups-and-checks-in-forms T06).
+	 * @param VariantFee|null $variantFee Prices the product variant a form's `productVariant` field chose (data-lookups-and-checks-in-forms T06).
 	 */
 	public function __construct(
 		IRequest $request,
@@ -171,7 +171,7 @@ class PortalIntakeController extends Controller implements PortalProtected {
 		private readonly ?OnBehalfFillingInterface $onBehalf = null,
 		private readonly ?PortalCosignFlow $cosign = null,
 		?PortalFormFetchInterface $fetches = null,
-		?ProductVariants $variants = null,
+		?VariantFee $variantFee = null,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 		$this->checks       = new PortalSubmissionChecks(
@@ -193,8 +193,7 @@ class PortalIntakeController extends Controller implements PortalProtected {
 			deepLinks: $deepLinks,
 			// A form with a productVariant field pays the chosen variant's
 			// catalogue price (data-lookups-and-checks-in-forms T06).
-			variants: $variants,
-			forms: $bindings
+			variantFee: $variantFee
 		);
 		$this->confirmation = new PortalIntakeConfirmation(confirmationMail: $confirmationMail);
 	}//end __construct()

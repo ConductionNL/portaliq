@@ -218,7 +218,8 @@ class ProductVariants {
 		$name     = trim(self::text(value: ($value['name'] ?? '')));
 		$price    = trim(self::text(value: ($value['price'] ?? '')));
 		$currency = strtoupper(trim(self::text(value: ($value['currency'] ?? 'EUR'))));
-		if ($id === '' || $name === '' || preg_match('/^\d{1,7}(\.\d{1,2})?$/', $price) !== 1 || (float)$price <= 0 || preg_match('/^[A-Z]{3}$/', $currency) !== 1) {
+		$priced = preg_match('/^\d{1,7}(\.\d{1,2})?$/', $price) === 1 && (float)$price > 0;
+		if ($id === '' || $name === '' || $priced === false || preg_match('/^[A-Z]{3}$/', $currency) !== 1) {
 			return null;
 		}
 
