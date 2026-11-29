@@ -20,7 +20,7 @@
 		     shows, as a radio group; the choice is the route
 		     (site-mijn-omgeving-components REQ-SMO-008). -->
 		<RecordSwitcher
-			v-if="switching && recordRows.length > 0"
+			v-if="showsSwitcher"
 			:rows="recordRows"
 			:chosen="recordId"
 			:titleFields="recordPage.titleFields || []"
@@ -618,7 +618,9 @@ import {
 	pickedRecord,
 	readUnderMandate,
 } from './collectionLoader.js'
+import { hiddenWhenEmpty } from './hiddenWhenEmpty.js'
 import { resolveBlocks, withoutRecordWrites } from './pageBlocks.js'
+import { showsRecordSwitcher } from './recordSwitcher.js'
 import { collectionsTranslator, pageLocale } from './translate.js'
 
 /**
@@ -817,6 +819,17 @@ export default {
 		},
 
 		/**
+		 * Whether the "for whom" switcher shows: not on a page the menu lists
+		 * once per record, whose switcher is the menu.
+		 *
+		 * @return {boolean}
+		 * @spec openspec/changes/site-school-blocks/specs/portal-contribution-contract/spec.md#requirement-a-per-record-page-draws-no-switcher-of-its-own
+		 */
+		showsSwitcher() {
+			return showsRecordSwitcher(this.currentPage, this.recordRows)
+		},
+
+		/**
 		 * @return {string} The switcher's name for a screen reader.
 		 * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-the-resident-must-see-and-switch-for-whom-they-act-req-smo-008
 		 */
@@ -946,8 +959,26 @@ export default {
 		 * @return {Array<object>}
 		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-page-may-be-the-record-page-of-a-collection
 		 * @spec openspec/specs/portal-my-cases/spec.md#requirement-a-case-read-under-a-mandate-offers-no-writes
+		 * @spec openspec/changes/site-school-blocks/specs/portal-contribution-contract/spec.md#requirement-a-collection-block-may-leave-the-page-while-it-is-empty
 		 */
 		visibleBlocks() {
+			return this.recordBlocks.filter(
+				(item) =>
+					item.kind !== 'table'
+					|| !hiddenWhenEmpty(item, {
+						loading: this.loadedOf(item.collection).loading,
+						rows: this.tableWindow(item).rows,
+					}),
+			)
+		},
+
+		/**
+		 * The blocks for the record on screen, or all of them on an ordinary page.
+		 *
+		 * @return {Array<object>}
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-page-may-be-the-record-page-of-a-collection
+		 */
+		recordBlocks() {
 			const record = this.recordPage
 			if (!record) {
 				return this.blocks

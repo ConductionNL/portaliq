@@ -35,7 +35,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/action-summary-sentence/specs/portal-contribution-contract/spec.md#requirement-an-action-may-sum-up-the-answers-in-one-sentence
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-an-action-may-sum-up-the-answers-in-one-sentence
  */
 
 declare(strict_types=1);
@@ -45,7 +45,7 @@ namespace OCA\Portaliq\Contribution;
 /**
  * Keeps a well-formed `summary` on an action.
  *
- * @spec openspec/changes/action-summary-sentence/specs/portal-contribution-contract/spec.md#requirement-an-action-may-sum-up-the-answers-in-one-sentence
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-an-action-may-sum-up-the-answers-in-one-sentence
  */
 class ActionSummaryNormaliser {
 	/**
@@ -66,7 +66,7 @@ class ActionSummaryNormaliser {
 	 *
 	 * @return array<string, mixed>|null
 	 *
-	 * @spec openspec/changes/action-summary-sentence/specs/portal-contribution-contract/spec.md#requirement-an-action-may-sum-up-the-answers-in-one-sentence
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-an-action-may-sum-up-the-answers-in-one-sentence
 	 */
 	public function summary(mixed $summary, array $whitelist): ?array {
 		$parts = $this->templateAndFields(summary: $summary, whitelist: $whitelist);
@@ -94,7 +94,7 @@ class ActionSummaryNormaliser {
 	 *
 	 * @return array{0: string, 1: array<int, string>}|null
 	 *
-	 * @spec openspec/changes/action-summary-sentence/specs/portal-contribution-contract/spec.md#requirement-an-action-may-sum-up-the-answers-in-one-sentence
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-an-action-may-sum-up-the-answers-in-one-sentence
 	 */
 	private function templateAndFields(mixed $summary, array $whitelist): array|null {
 		if (is_array($summary) === false) {

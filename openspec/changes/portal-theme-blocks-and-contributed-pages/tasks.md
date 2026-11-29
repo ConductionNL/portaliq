@@ -24,8 +24,8 @@ that touches the shell ends with `node tests/shell-snapshot.mjs compare <dir>`.
   - GIVEN both demo portals WHEN computed styles of header, cards, footer and headings are compared with the baseline THEN nothing differs
   - GIVEN `npm run build:site` WHEN it finishes THEN the entrypoint is reported and stays under 400 KiB
 - Reference: 076bd6e
-- [ ] Implement — not run: needs the shell baseline capture (`tests/shell-snapshot.mjs` lives on the unmerged reference branch) and a browser to compare computed styles
-- [ ] Test — not run: needs a browser
+- [ ] Implement (partly), 29 Nov live: `src/site/main.js` now imports only `@utrecht/skip-link-css` (heading-1/2/3, paragraph, link and article dropped); no `@conduction/nextcloud-vue` dist CSS reaches the site entry (its source map lists none; the site imports the library's `public` entry). Not met: the entry is 428,655 bytes (418.6 KiB, down from 441,178), still over the 400 KiB this task names; webpack.site.js's budget is 433 KiB.
+- [x] Test: `tests/shell-snapshot.mjs` (the reference branch's script is gone, so it is rewritten here): captured on development, compared after the change on Nextcloud 34.0.6 + PostgreSQL 16 with thematiq, both example sites (zuiddrecht 7 pages incl. /diensten/portaliq/meldingen, open-publicaties 3), 1440px and 390px, 3168 elements x 34 computed properties: 0 differences. Mutation check: one added `letter-spacing` rule on `.pq-site h2` reported 86 differences.
 
 ### Task 2: Link the theme layers and add a token-only site stylesheet
 
@@ -38,6 +38,7 @@ that touches the shell ends with `node tests/shell-snapshot.mjs compare <dir>`.
 - Reference: 03fdd5f, 93a0ecd, 46d7e9f, fd37778
 - [x] Implement
 - [ ] Test — partly: `css/site-theme.css` holds no hex or named colour and stylelint now enforces it (`stylelint.config.js` override, `npm run stylelint`); the computed-style scenario (only `--utrecht-document-background-color` changes) is not run: needs a browser
+  - Live run 29 Nov (NC 34.0.6 + PostgreSQL 16, thematiq development, example site zuiddrecht, home page at 1440px, only `--utrecht-document-background-color` set on `:root`): before this PR only the search box and the quick-task cards followed the token. `html`, `body` and `.pq-site` stayed rgb(255, 255, 255) from literals (the vendored `body, html { background: #fff }`, App.vue's `var(--nldesign-color-page-background, #fff)` and `.pq-site`'s `var(--pq-bg-color, #ffffff)`; neither token is defined anywhere). Fixed here: all three now follow the token. Still open: the two header bars and the primary navigation follow `--tilburg-header-background-color` / `--conduction-primary-top-nav-background-color`, which the zuiddrecht set names itself. That is the set choosing its header ground, so the scenario holds only for a set that does not name those; it stays unticked until the scenario says so or nldesign-theme-integration 2.6 gives the bands their own surface token.
 
 ### Task 3: Portal token overrides and theme inheritance
 
@@ -124,7 +125,8 @@ that touches the shell ends with `node tests/shell-snapshot.mjs compare <dir>`.
   - GIVEN an unknown page WHEN opened THEN the 404 state renders
 - Reference: 547fb33
 - [x] Implement (`src/site/lib/contributionApi.js` `resolveContributionPage()` / `entryRoute()`, `ContributionPage.vue` loaded on demand, `ContributionsBlock.vue` links only entries with a page, `App.vue` opens `/diensten/{app}/{page}` without a CMS request and shows the not-found page for an unknown one)
-- [ ] Test — partly: `tests/site-contribution.spec.mjs` (`npm run check:site-contribution`) pins the route, the resolution, the not-found case and the entry-is-text case; the rendered page in a browser (both blocks on La Franken) is not run: needs a browser and a provisioned portal
+- [x] Test (partly): `tests/site-contribution.spec.mjs` (`npm run check:site-contribution`) pins the route, the resolution, the not-found case and the entry-is-text case; the rendered page in a browser (both blocks on La Franken) is not run: needs a browser and a provisioned portal
+  - Run live 29 Nov in a browser (NC 34.0.6 + PostgreSQL 16, example site zuiddrecht; La Franken is not a shipped portal, so portaliq's own citizen contribution stands in, with the same two blocks): a page with the `contributions` widget lists "Meldingen" as text (no page) and "Melding indienen" as a link to `/diensten/portaliq/meldingen`. Following it renders the richText ("Meld een probleem") and the `publicIntake` action form, with no further `/api/content/` request after the click. `/diensten/portaliq/bestaat-niet` renders the 404 state ("Pagina niet gevonden"). Seen on the way, not this change's: the dev fixture `dev-citizen-intake` labels its action fields by key ("title", "status").
 
 ### Task 10: Contributed actions, anonymous ownership and the AA check
 
@@ -136,7 +138,8 @@ that touches the shell ends with `node tests/shell-snapshot.mjs compare <dir>`.
   - GIVEN `npm run check:surfaces` WHEN it runs on both demo portals at 1440px and 390px THEN it self-tests, then reports zero contrast failures, one `h1` per page, no skipped level and no overflow
 - Reference: 4200fd7, a485fad, f1b4294, 9901229
 - [x] Implement (`contributionApi.js` posts a create to its collection with `actionId` and every other type to the forward route; `PortalObjectWriter::createAnonymousObject()` passes `SaveActor(unowned: true)`, guarded on an OpenRegister whose save actor takes it; `src/site/lib/contrast.js` holds the one AA rule, 3:1 for large text; `tests/site-surfaces.spec.mjs` / `npm run check:surfaces` self-tests, then checks contrast, one `h1`, heading order and overflow at 1440px and 390px)
-- [ ] Test — partly: `tests/site-contribution.spec.mjs` (one request, no `Authorization` header, collection route), `PortalObjectWriterUnownedTest` (the actor asks for the system owner; a subject's create does not), `tests/site-contrast.spec.mjs` (compositing, backdrop, large text; mutation-checked); the surface check's self-test and findings were run against a static stand-in page. Not run: `npm run check:surfaces` on both demo portals, and the admin-cookie submission reading back `_owner`, both need a provisioned instance
+- [x] Test (partly): `tests/site-contribution.spec.mjs` (one request, no `Authorization` header, collection route), `PortalObjectWriterUnownedTest` (the actor asks for the system owner; a subject's create does not), `tests/site-contrast.spec.mjs` (compositing, backdrop, large text; mutation-checked); the surface check's self-test and findings were run against a static stand-in page. Not run: `npm run check:surfaces` on both demo portals, and the admin-cookie submission reading back `_owner`, both need a provisioned instance
+  - `npm run check:surfaces` run live 29 Nov on both shipped example sites (NC 34.0.6 + PostgreSQL 16, thematiq development). zuiddrecht (/, /afval, /contact, /contact/vraag, /bestuur, /onderwerpen at 1440px and 390px): self-test ok, then 11/12, because /contact at 390px scrolled 2px sideways (the boxed opening-hours table needed 376px in a 358px column). Fixed here (the table scrolls in its own box and boxed cells keep 0.5rem on their sides below 30rem), then 12/12. open-publicaties (/, /zoeken, /onderwerpen, /gemma): 8/8. Zero contrast failures, one `h1` per page, no skipped level. The admin-cookie submission, run live the same day: signed in to Nextcloud as admin in the browser, the anonymous `publicIntake` form on `/diensten/portaliq/meldingen` posted once to `/portal/api/collections/portaliq/exampleDocument?actionId=publicIntake` (200, "Anoniem verstuurd"), and the row reads `@self.owner` `__system__`, not `admin`.
 
 ## Verification
 

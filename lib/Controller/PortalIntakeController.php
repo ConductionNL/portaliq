@@ -940,6 +940,7 @@ class PortalIntakeController extends Controller implements PortalProtected {
 	 * @return JSONResponse The real state, including a create that failed.
 	 *
 	 * @spec openspec/specs/portal-intake-form/spec.md
+	 * @spec openspec/changes/pay-returns-to-the-form-page/tasks.md#t04
 	 */
 	#[PublicPage]
 	#[NoCSRFRequired]
@@ -953,9 +954,16 @@ class PortalIntakeController extends Controller implements PortalProtected {
 		// The object the request created, with the payment state it holds;
 		// an earlier reference the drain has not reached yet still answers
 		// from the queue, until the drain reports zero (task 4.3).
-		$slug   = (string)($site['slug'] ?? '');
-		$status = $this->payments->statusWithPayment(reference: $reference, portal: $slug, subjectRef: (string)($this->subject()['subjectRef'] ?? ''))
-			?? $this->queue->status(reference: $reference, portal: $slug);
+		// For the signed-in owner the case app is asked the payment state live
+		// (pay-returns-to-the-form-page T04).
+		$slug    = (string)($site['slug'] ?? '');
+		$subject = $this->subject();
+		$status  = $this->payments->statusWithPayment(
+			reference: $reference,
+			portal: $slug,
+			subjectRef: (string)($subject['subjectRef'] ?? ''),
+			subject: $subject
+		) ?? $this->queue->status(reference: $reference, portal: $slug);
 		if ($status === null) {
 			return new JSONResponse(['error' => 'reference_not_found'], Http::STATUS_NOT_FOUND);
 		}

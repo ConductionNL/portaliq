@@ -108,7 +108,7 @@ function addMarkdown(parts, block) {
  *
  * @param {string} body The markdown after the lead.
  * @return {Array<{kind: 'markdown', source: string}|{kind: 'facts', items: Array<{term: string, value: string}>}>} The parts, in order.
- * @spec openspec/changes/site-article-page-follows-the-board/specs/site-look/spec.md#requirement-a-news-article-reads-like-the-article-board
+ * @spec openspec/changes/archive/2026-11-29-site-article-page-follows-the-board/specs/site-look/spec.md#requirement-a-news-article-reads-like-the-article-board
  */
 export function articleParts(body) {
 	const parts = []

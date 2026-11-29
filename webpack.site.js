@@ -253,8 +253,14 @@ const embed = {
 		// grew 2.1 KB of source and visibleWhen gained the `@context.` condition
 		// read. The entry measured 168,024 B, 88 B over 164 KiB, with no portaliq
 		// module in it changed.
-		maxAssetSize: 166 * 1024,
-		maxEntrypointSize: 166 * 1024,
+		//
+		// 167 KiB, was 166 (29 Nov 2026, intake-conditional-questions-and-drafts
+		// T07): "Save and continue later" in the frame. The draft block, its
+		// client and its words load as their own 7 KiB chunk, fetched only by a
+		// form that keeps drafts; the entry grew 1,065 B for the connection, the
+		// lazy load and the restore (169,604 B on development, 170,669 B with it).
+		maxAssetSize: 167 * 1024,
+		maxEntrypointSize: 167 * 1024,
 	},
 }
 

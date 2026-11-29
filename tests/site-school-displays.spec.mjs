@@ -11,6 +11,7 @@
 // @spec openspec/changes/site-school-blocks/specs/portal-contribution-contract/spec.md
 
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { calendarItems } from '../src/shared/recordPage.js'
 import {
@@ -393,4 +394,30 @@ test('a home page with its own tasks block lists the tasks once, so the overview
 	assert.equal(homeListsTasks([bare]), false)
 	assert.equal(homeListsTasks([own, bare]), false, 'several home pages: the overview keeps its own list')
 	assert.equal(homeListsTasks([]), false)
+})
+
+test('a block that declares hideWhenEmpty leaves the page once it has loaded with no rows', async () => {
+	// Live on Wilgenboom: learniq's "Wacht op de school" declares hideWhenEmpty
+	// and still read "Hier staat nog niets."; the board draws no such block.
+	const { hiddenWhenEmpty } = await import(new URL('../src/site/pages/collections/hiddenWhenEmpty.js', import.meta.url))
+	const item = { kind: 'table', block: { hideWhenEmpty: true } }
+	assert.equal(hiddenWhenEmpty(item, { loading: false, rows: [] }), true)
+	assert.equal(hiddenWhenEmpty(item, { loading: true, rows: [] }), false, 'while loading it stays')
+	assert.equal(hiddenWhenEmpty(item, { loading: false, rows: [{ id: 1 }] }), false)
+	assert.equal(hiddenWhenEmpty({ kind: 'table', block: {} }, { loading: false, rows: [] }), false, 'without the key the empty text shows as before')
+	assert.equal(hiddenWhenEmpty({ kind: 'richText', block: { hideWhenEmpty: true } }, { loading: false, rows: [] }), false)
+	assert.match(readFileSync(new URL('../src/site/pages/collections/ContributionPage.vue', import.meta.url), 'utf8'), /hiddenWhenEmpty\(item, \{/)
+})
+
+test('a page the menu lists once per record draws no switcher of its own', async () => {
+	// Live on Wilgenboom: Fenna's page opened with "Kies voor wie" and all three
+	// children; board wilgenboom/Detail has none, the menu is the switcher.
+	const { showsRecordSwitcher } = await import(new URL('../src/site/pages/collections/recordSwitcher.js', import.meta.url))
+	const rows = [{ id: 'f1' }, { id: 'r1' }]
+	assert.equal(showsRecordSwitcher({ records: { collection: 'kids' } }, rows), true)
+	assert.equal(showsRecordSwitcher({ records: { collection: 'kids' }, perRecord: 'kids' }, rows), false)
+	assert.equal(showsRecordSwitcher({ records: { collection: 'kids' } }, []), false)
+	assert.equal(showsRecordSwitcher({ record: { collection: 'kids' } }, rows), false, 'a record page without records never switched')
+	assert.equal(showsRecordSwitcher(null, rows), false)
+	assert.match(readFileSync(new URL('../src/site/pages/collections/ContributionPage.vue', import.meta.url), 'utf8'), /<RecordSwitcher\s+v-if="showsSwitcher"/)
 })
