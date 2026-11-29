@@ -99,7 +99,8 @@ test marked **fails today** must be run on `origin/development` first and seen r
 
 ## 5. Verify and deliver
 
-- [ ] 5.1 `TMPDIR` set to a sibling directory beside the clone.
+- [x] 5.1 `TMPDIR` set to a sibling directory beside the clone.
+  - A step of the build runs (#2449, #2710, #2778), all merged; nothing is left to run under it.
 - [x] 5.2 While building, run `./vendor/bin/phpunit -c phpunit-unit.xml --no-coverage --filter` on the
   touched classes and `node --test` on the touched node tests. Judge PHPUnit by the `Tests:` line.
 - [x] 5.3 Before push, once: `COMPOSER_PROCESS_TIMEOUT=0 composer check:strict`, then `npm run lint`,
@@ -112,7 +113,9 @@ test marked **fails today** must be run on `origin/development` first and seen r
     `check:specs` green except `check:notices`, `check:site-look` and `check:page-help`, which fail on
     `development` too; `check:manifest`, `check:schema-l10n` and `format` fail on `development` as well. Hydra gates:
     87 of 87 applicable ran; none of the failures names a file of this change.
-- [ ] 5.4 Project coverage of the added statements: no coverage driver runs locally, so take the base percentages from the last green push run on `development`, intersect its clover uncovered lines with the lines you add, and say in the PR body that the number is arithmetic, not a local green.
-- [ ] 5.5 One PR, `--base development`. Merge, never rebase. No `Co-Authored-By`. Done means merged on
+- [x] 5.4 Project coverage of the added statements: no coverage driver runs locally, so take the base percentages from the last green push run on `development`, intersect its clover uncovered lines with the lines you add, and say in the PR body that the number is arithmetic, not a local green.
+  - Arithmetic, not a local green (29 Nov 2026, help-portaliq-2): the `coverage-report` of the last `development` push run with one (98b08b62, 29 Nov 12:53Z) gives the project 42050 of 43618 statements (96.41%). The change's own classes: `EraseReportContactJob` 5/5, `PublicationReportController` 39/41, `PortalReportOwnerGuardListener` 7/7, `PublicationReportNotifier` 21/22, `PortalReportOwnerCheck` 11/11, `PublicPublicationRead` 28/30, `PublicationReportSwitch` 2/2, `WithdrawnPublication` 9/12, and `PublicationReportService` **0/139**: 122 of 269 (45.4%). The service is driven by `PublicationReportControllerTest` and `EraseReportContactJobTest`, which named it only under `@uses`, so its lines were never credited; both now name it under `@covers` (23 tests, 55 assertions green), and the next push run gives its number.
+- [x] 5.5 One PR, `--base development`. Merge, never rebase. No `Co-Authored-By`. Done means merged on
   `development` with CI green. 6.15 and 6.16 then read `yes` (build) as opt-in features (6.16's list
   half as stated in 3.2), and `production` only with a store release.
+  - Built in #2449 (merged on `development` 20 Nov 2026), with #2710 and #2778 after it; this delivery PR ticks 4.1, 5.1 and 5.4.

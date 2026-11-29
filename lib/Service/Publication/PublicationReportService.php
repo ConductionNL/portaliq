@@ -22,7 +22,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/publication-error-reports-and-withheld-notices/tasks.md#2-error-reports
+ * @spec openspec/changes/archive/2026-11-29-publication-error-reports-and-withheld-notices/tasks.md#2-error-reports
  */
 
 declare(strict_types=1);
@@ -48,7 +48,7 @@ use Throwable;
  *
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects) -- one flow over storage, the public read, users, groups, notifications and a cache.
  *
- * @spec openspec/changes/publication-error-reports-and-withheld-notices/tasks.md#2-error-reports
+ * @spec openspec/changes/archive/2026-11-29-publication-error-reports-and-withheld-notices/tasks.md#2-error-reports
  */
 class PublicationReportService {
 	/**
@@ -131,7 +131,7 @@ class PublicationReportService {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/publication-error-reports-and-withheld-notices/specs/portal-federated-search/spec.md#requirement-error-reports-are-opt-in-and-need-a-named-owner-req-per-001
+	 * @spec openspec/changes/archive/2026-11-29-publication-error-reports-and-withheld-notices/specs/portal-federated-search/spec.md#requirement-error-reports-are-opt-in-and-need-a-named-owner-req-per-001
 	 */
 	public function isOn(array $portal): bool {
 		return (new PublicationReportSwitch())->isOn(portal: $portal);
@@ -150,7 +150,7 @@ class PublicationReportService {
 	 *
 	 * @return array{outcome: string, report?: array<string, mixed>}
 	 *
-	 * @spec openspec/changes/publication-error-reports-and-withheld-notices/specs/portal-federated-search/spec.md#requirement-a-report-reaches-the-named-owner-req-per-002
+	 * @spec openspec/changes/archive/2026-11-29-publication-error-reports-and-withheld-notices/specs/portal-federated-search/spec.md#requirement-a-report-reaches-the-named-owner-req-per-002
 	 */
 	public function submit(array $portal, array $input): array {
 		if ($this->isOn(portal: $portal) === false) {
@@ -211,7 +211,7 @@ class PublicationReportService {
 	 *
 	 * @return array<int, string>
 	 *
-	 * @spec openspec/changes/publication-error-reports-and-withheld-notices/specs/portal-federated-search/spec.md#requirement-a-report-reaches-the-named-owner-req-per-002
+	 * @spec openspec/changes/archive/2026-11-29-publication-error-reports-and-withheld-notices/specs/portal-federated-search/spec.md#requirement-a-report-reaches-the-named-owner-req-per-002
 	 */
 	public function recipients(array $portal): array {
 		$owner = $this->ownerOf(portal: $portal);
@@ -245,7 +245,7 @@ class PublicationReportService {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/publication-error-reports-and-withheld-notices/specs/portal-federated-search/spec.md#requirement-a-report-reaches-the-named-owner-req-per-002
+	 * @spec openspec/changes/archive/2026-11-29-publication-error-reports-and-withheld-notices/specs/portal-federated-search/spec.md#requirement-a-report-reaches-the-named-owner-req-per-002
 	 */
 	public function isOwner(array $portal, string $userId): bool {
 		$owner = $this->ownerOf(portal: $portal);
@@ -263,7 +263,7 @@ class PublicationReportService {
 	 *
 	 * @return array<int, array<string, mixed>>
 	 *
-	 * @spec openspec/changes/publication-error-reports-and-withheld-notices/specs/portal-federated-search/spec.md#requirement-a-report-reaches-the-named-owner-req-per-002
+	 * @spec openspec/changes/archive/2026-11-29-publication-error-reports-and-withheld-notices/specs/portal-federated-search/spec.md#requirement-a-report-reaches-the-named-owner-req-per-002
 	 */
 	public function reportsOf(array $portal): array {
 		$slug = self::text(value: ($portal['slug'] ?? ''));
@@ -292,7 +292,7 @@ class PublicationReportService {
 	 *
 	 * @return array{outcome: string, report?: array<string, mixed>}
 	 *
-	 * @spec openspec/changes/publication-error-reports-and-withheld-notices/specs/portal-federated-search/spec.md#requirement-a-report-reaches-the-named-owner-req-per-002
+	 * @spec openspec/changes/archive/2026-11-29-publication-error-reports-and-withheld-notices/specs/portal-federated-search/spec.md#requirement-a-report-reaches-the-named-owner-req-per-002
 	 */
 	public function close(array $portal, string $id, string $status, string $userId): array {
 		if ($this->isOwner(portal: $portal, userId: $userId) === false) {
@@ -333,7 +333,7 @@ class PublicationReportService {
 	 *
 	 * @return int How many addresses were erased.
 	 *
-	 * @spec openspec/changes/publication-error-reports-and-withheld-notices/specs/portal-federated-search/spec.md#requirement-a-report-reaches-the-named-owner-req-per-002
+	 * @spec openspec/changes/archive/2026-11-29-publication-error-reports-and-withheld-notices/specs/portal-federated-search/spec.md#requirement-a-report-reaches-the-named-owner-req-per-002
 	 */
 	public function eraseExpiredContacts(array $portal): int {
 		$slug   = self::text(value: ($portal['slug'] ?? ''));
