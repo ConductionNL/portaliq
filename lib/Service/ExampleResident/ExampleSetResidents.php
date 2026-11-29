@@ -92,7 +92,7 @@ class ExampleSetResidents {
 	 *         The set id, the resident's key (its cast key), the Nextcloud account id, the name on the
 	 *         portal account, and the demo card the fragment wrote.
 	 *
-	 * @spec openspec/changes/demo-sign-in-beside-the-account/specs/example-resident/spec.md#requirement-a-demo-may-sign-in-each-example-resident-with-one-click
+	 * @spec openspec/changes/archive/2026-11-29-demo-sign-in-beside-the-account/specs/example-resident/spec.md#requirement-a-demo-may-sign-in-each-example-resident-with-one-click
 	 */
 	public function residentsOf(string $portal): array {
 		$records = $this->recordService();
