@@ -116,7 +116,12 @@ import {
 	sessionStore,
 	TASKS_ROUTE,
 } from '../../pages/inbox/inbox.js'
-import { caseOverviewsOf, homeEntriesOf, homeGreets, homeListsTasks } from './home.js'
+import {
+	caseOverviewsOf,
+	homeEntriesOf,
+	homeGreets,
+	homeListsTasks,
+} from './home.js'
 import { deadlineBadge, mijnTranslator } from './rows.js'
 
 /**

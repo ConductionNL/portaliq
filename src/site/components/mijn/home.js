@@ -87,8 +87,6 @@ export function homeListsTasks(entries) {
 	return (
 		Array.isArray(entries)
 		&& entries.length === 1
-		&& (entries[0]?.page?.blocks || []).some(
-			(block) => block?.type === 'tasks',
-		)
+		&& (entries[0]?.page?.blocks || []).some((block) => block?.type === 'tasks')
 	)
 }

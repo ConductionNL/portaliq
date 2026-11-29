@@ -1037,7 +1037,7 @@ class ContentControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/search-assistant-from-public-content/tasks.md#t05
+	 * @spec openspec/changes/archive/2026-11-29-search-assistant-from-public-content/tasks.md#t05
 	 */
 	public function testTheSiteRecordOffersTheAssistantOnlyWhenEnabledAndAvailable(): void {
 		$portal                = $this->portal();
@@ -1059,7 +1059,7 @@ class ContentControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/search-assistant-from-public-content/tasks.md#t05
+	 * @spec openspec/changes/archive/2026-11-29-search-assistant-from-public-content/tasks.md#t05
 	 */
 	public function testAPortalThatDidNotEnableTheAssistantGetsNone(): void {
 		$this->resolver->method('resolve')->willReturn($this->portal());

@@ -17,7 +17,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/search-assistant-from-public-content/tasks.md#t02
+ * @spec openspec/changes/archive/2026-11-29-search-assistant-from-public-content/tasks.md#t02
  */
 
 declare(strict_types=1);
@@ -30,7 +30,7 @@ use OCA\Portaliq\Kernel\Contracts\PublicSourceScopeInterface;
  * Public is a declaration, not a guess: the sources are a constant list, and a
  * test pins it so no schema that holds a resident's data can be added by accident.
  *
- * @spec openspec/changes/search-assistant-from-public-content/tasks.md#t02
+ * @spec openspec/changes/archive/2026-11-29-search-assistant-from-public-content/tasks.md#t02
  */
 class PublicSourceScope implements PublicSourceScopeInterface {
 
@@ -66,8 +66,8 @@ class PublicSourceScope implements PublicSourceScopeInterface {
 	 *
 	 * @return array{portal: string, sources: array<int, array<string, mixed>>, excludedRoutes: string[]} The scope.
 	 *
-	 * @spec openspec/changes/search-assistant-from-public-content/tasks.md#t02
-	 * @spec openspec/changes/search-assistant-from-public-content/tasks.md#t01
+	 * @spec openspec/changes/archive/2026-11-29-search-assistant-from-public-content/tasks.md#t02
+	 * @spec openspec/changes/archive/2026-11-29-search-assistant-from-public-content/tasks.md#t01
 	 */
 	public function forPortal(string $portal, array $settings=[]): array {
 		return [
@@ -88,7 +88,7 @@ class PublicSourceScope implements PublicSourceScopeInterface {
 	 *
 	 * @return bool True when `assistant.enabled` is true.
 	 *
-	 * @spec openspec/changes/search-assistant-from-public-content/tasks.md#t02
+	 * @spec openspec/changes/archive/2026-11-29-search-assistant-from-public-content/tasks.md#t02
 	 */
 	public function enabledFor(?array $portal): bool {
 		$settings = $portal['assistant'] ?? null;
@@ -102,7 +102,7 @@ class PublicSourceScope implements PublicSourceScopeInterface {
 	 *
 	 * @return array<string, mixed> The `assistant` setting, or an empty one.
 	 *
-	 * @spec openspec/changes/search-assistant-from-public-content/tasks.md#t02
+	 * @spec openspec/changes/archive/2026-11-29-search-assistant-from-public-content/tasks.md#t02
 	 */
 	public function settingsFor(?array $portal): array {
 		$settings = $portal['assistant'] ?? null;
@@ -122,7 +122,7 @@ class PublicSourceScope implements PublicSourceScopeInterface {
 	 *
 	 * @return bool True when the source may be shown.
 	 *
-	 * @spec openspec/changes/search-assistant-from-public-content/tasks.md#t02
+	 * @spec openspec/changes/archive/2026-11-29-search-assistant-from-public-content/tasks.md#t02
 	 */
 	public function admits(array $source, array $scope): bool {
 		if (in_array(($source['schema'] ?? null), self::SCHEMAS, true) === false) {

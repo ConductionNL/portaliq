@@ -176,7 +176,7 @@ class PortalIntakePaymentsTest extends TestCase {
 	 * The payment returns to the site page the resident paid from, when the
 	 * browser names a plain site path; otherwise to the form's own route.
 	 *
-	 * @spec openspec/changes/pay-returns-to-the-form-page/tasks.md#t01
+	 * @spec openspec/changes/archive/2026-11-29-pay-returns-to-the-form-page/tasks.md#t01
 	 *
 	 * @return void
 	 */
@@ -208,7 +208,7 @@ class PortalIntakePaymentsTest extends TestCase {
 	/**
 	 * Only a plain site path is taken as the return route.
 	 *
-	 * @spec openspec/changes/pay-returns-to-the-form-page/tasks.md#t01
+	 * @spec openspec/changes/archive/2026-11-29-pay-returns-to-the-form-page/tasks.md#t01
 	 *
 	 * @return void
 	 */
@@ -302,7 +302,7 @@ class PortalIntakePaymentsTest extends TestCase {
 	 * `statusAction` with only the reference, and shows what it answers over
 	 * the stored projection.
 	 *
-	 * @spec openspec/changes/pay-returns-to-the-form-page/tasks.md#t04
+	 * @spec openspec/changes/archive/2026-11-29-pay-returns-to-the-form-page/tasks.md#t04
 	 *
 	 * @return void
 	 */
@@ -323,7 +323,7 @@ class PortalIntakePaymentsTest extends TestCase {
 	 * T04: nobody signed in, someone else's case, or no status action: the
 	 * case app is not asked and the stored state stands.
 	 *
-	 * @spec openspec/changes/pay-returns-to-the-form-page/tasks.md#t04
+	 * @spec openspec/changes/archive/2026-11-29-pay-returns-to-the-form-page/tasks.md#t04
 	 *
 	 * @return void
 	 */
@@ -350,7 +350,7 @@ class PortalIntakePaymentsTest extends TestCase {
 	 * T04: a failed call, an unreadable answer or `stale` is no news: the
 	 * stored state stands, and a stale ledger never reads as paid.
 	 *
-	 * @spec openspec/changes/pay-returns-to-the-form-page/tasks.md#t04
+	 * @spec openspec/changes/archive/2026-11-29-pay-returns-to-the-form-page/tasks.md#t04
 	 *
 	 * @return void
 	 */

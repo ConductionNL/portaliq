@@ -32,7 +32,7 @@ export function listLines(items) {
  *
  * @param {{title: string, text: string}} line One line from `listLines()`.
  * @return {{lead: string, rest: string}}
- * @spec openspec/changes/site-callouts-steps-and-tables-follow-the-boards/specs/site-look/spec.md#requirement-numbered-steps-may-be-compact-with-the-lead-in-bold
+ * @spec openspec/changes/archive/2026-11-29-site-callouts-steps-and-tables-follow-the-boards/specs/site-look/spec.md#requirement-numbered-steps-may-be-compact-with-the-lead-in-bold
  */
 export function stepLead(line) {
 	if (line.text) {

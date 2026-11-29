@@ -17,7 +17,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/search-assistant-from-public-content/tasks.md#t04
+ * @spec openspec/changes/archive/2026-11-29-search-assistant-from-public-content/tasks.md#t04
  */
 
 declare(strict_types=1);
@@ -39,7 +39,7 @@ use OCP\IRequest;
 /**
  * Answers a visitor's question from the portal's published content.
  *
- * @spec openspec/changes/search-assistant-from-public-content/tasks.md#t04
+ * @spec openspec/changes/archive/2026-11-29-search-assistant-from-public-content/tasks.md#t04
  */
 class PublicAssistantController extends Controller {
 
@@ -70,7 +70,7 @@ class PublicAssistantController extends Controller {
 	 *
 	 * @return JSONResponse `{status, answer, sources, removed, conversationId}`; 400 on a bearer.
 	 *
-	 * @spec openspec/changes/search-assistant-from-public-content/tasks.md#t04
+	 * @spec openspec/changes/archive/2026-11-29-search-assistant-from-public-content/tasks.md#t04
 	 *
 	 * @no-admin-idor-exempt Anonymous by design: it reads only the portal's published
 	 * pages, glossary and publications, forwards no identity, and is rate limited per client.
@@ -103,7 +103,7 @@ class PublicAssistantController extends Controller {
 	 *
 	 * @return array<string, mixed>|null
 	 *
-	 * @spec openspec/changes/search-assistant-from-public-content/tasks.md#t04
+	 * @spec openspec/changes/archive/2026-11-29-search-assistant-from-public-content/tasks.md#t04
 	 */
 	private function assistantSite(string $portal): array|null {
 		$slug = null;
@@ -129,7 +129,7 @@ class PublicAssistantController extends Controller {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/search-assistant-from-public-content/tasks.md#t04
+	 * @spec openspec/changes/archive/2026-11-29-search-assistant-from-public-content/tasks.md#t04
 	 */
 	private function answer(array $site, string $question, string $locale, string $conversationId): JSONResponse {
 		$answer = $this->channel->ask(portal: $site, question: $question, locale: $locale, conversationId: $conversationId);

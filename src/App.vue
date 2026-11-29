@@ -76,9 +76,10 @@ import NewsTargetCell from './cellRenderers/NewsTargetCell.vue'
  *
  * @spec openspec/specs/dashboard-page/spec.md#REQ-DASH-003
  */
-const CnObjectSidebar = defineAsyncComponent(
-	() => import('@conduction/nextcloud-vue/dist/esm/components/CnObjectSidebar/CnObjectSidebar.vue.js')
-		.then((m) => m.default),
+const CnObjectSidebar = defineAsyncComponent(() =>
+	import('@conduction/nextcloud-vue/dist/esm/components/CnObjectSidebar/CnObjectSidebar.vue.js').then(
+		(m) => m.default,
+	),
 )
 
 export default {

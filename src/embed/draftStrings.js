@@ -27,13 +27,17 @@ const STRINGS = {
 		'Save and continue later': 'Save and continue later',
 		'Saving…': 'Saving…',
 		'Your code': 'Your code',
-		'Keep this code to continue. We keep your answers until {date}.': 'Keep this code to continue. We keep your answers until {date}.',
+		'Keep this code to continue. We keep your answers until {date}.':
+			'Keep this code to continue. We keep your answers until {date}.',
 		'Keep this code to continue.': 'Keep this code to continue.',
-		'Saving did not work. Your answers are still in this form.': 'Saving did not work. Your answers are still in this form.',
-		'Did you save answers earlier? Enter your code.': 'Did you save answers earlier? Enter your code.',
-		'Code': 'Code',
+		'Saving did not work. Your answers are still in this form.':
+			'Saving did not work. Your answers are still in this form.',
+		'Did you save answers earlier? Enter your code.':
+			'Did you save answers earlier? Enter your code.',
+		Code: 'Code',
 		'Continue with this code': 'Continue with this code',
-		'We could not find answers for this code.': 'We could not find answers for this code.',
+		'We could not find answers for this code.':
+			'We could not find answers for this code.',
 	},
 }
 
@@ -46,7 +50,12 @@ const STRINGS = {
  * @spec openspec/changes/intake-conditional-questions-and-drafts/specs/portal-intake-form/spec.md#requirement-a-resident-can-save-and-continue-later-req-icq-005
  */
 export function draftTranslator(locale) {
-	const bundle = String(locale || 'nl').slice(0, 2).toLowerCase() === 'en' ? STRINGS.en : STRINGS.nl
+	const bundle =
+		String(locale || 'nl')
+			.slice(0, 2)
+			.toLowerCase() === 'en'
+			? STRINGS.en
+			: STRINGS.nl
 	return (key, vars = {}) =>
 		String(bundle[key] ?? key).replace(/\{(\w+)\}/g, (match, name) =>
 			Object.hasOwn(vars, name) ? String(vars[name]) : match,

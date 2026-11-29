@@ -13,8 +13,12 @@
 <template>
 	<div class="pq-embed-draft" data-testid="embed-draft">
 		<details v-if="mode === 'resume'" class="pq-embed-draft__resume">
-			<summary>{{ t('Did you save answers earlier? Enter your code.') }}</summary>
-			<label class="utrecht-form-label" for="embed-draft-code">{{ t('Code') }}</label>
+			<summary>
+				{{ t('Did you save answers earlier? Enter your code.') }}
+			</summary>
+			<label class="utrecht-form-label" for="embed-draft-code">{{
+				t('Code')
+			}}</label>
 			<input
 				id="embed-draft-code"
 				v-model="typed"
@@ -49,7 +53,9 @@
 			</button>
 			<div role="status" aria-live="polite">
 				<template v-if="saved">
-					<label class="utrecht-form-label" for="embed-draft-code-value">{{ t('Your code') }}</label>
+					<label class="utrecht-form-label" for="embed-draft-code-value">{{
+						t('Your code')
+					}}</label>
 					<input
 						id="embed-draft-code-value"
 						class="utrecht-textbox utrecht-textbox--html-input"
@@ -62,8 +68,15 @@
 						{{ savedText }}
 					</p>
 				</template>
-				<p v-else-if="failed" class="utrecht-paragraph" data-testid="embed-draft-save-failed">
-					{{ t('Saving did not work. Your answers are still in this form.') }}
+				<p
+					v-else-if="failed"
+					class="utrecht-paragraph"
+					data-testid="embed-draft-save-failed">
+					{{
+						t(
+							'Saving did not work. Your answers are still in this form.',
+						)
+					}}
 				</p>
 			</div>
 		</template>
@@ -71,7 +84,11 @@
 </template>
 
 <script>
-import { followResumedCode, resumeFormDraft, saveDraftInto } from '../shared/formDrafts.js'
+import {
+	followResumedCode,
+	resumeFormDraft,
+	saveDraftInto,
+} from '../shared/formDrafts.js'
 import { draftTranslator } from './draftStrings.js'
 
 /**
@@ -100,7 +117,14 @@ export default {
 	emits: ['restore'],
 
 	data() {
-		return { busy: false, saved: null, failed: false, notFound: false, typed: '', code: this.initialCode }
+		return {
+			busy: false,
+			saved: null,
+			failed: false,
+			notFound: false,
+			typed: '',
+			code: this.initialCode,
+		}
 	},
 
 	computed: {
@@ -125,7 +149,10 @@ export default {
 		savedText() {
 			const day = keptUntilWords(this.saved?.keptUntil, this.locale)
 			return day
-				? this.t('Keep this code to continue. We keep your answers until {date}.', { date: day })
+				? this.t(
+						'Keep this code to continue. We keep your answers until {date}.',
+						{ date: day },
+					)
 				: this.t('Keep this code to continue.')
 		},
 	},
@@ -155,7 +182,10 @@ export default {
 			this.busy = true
 			this.notFound = false
 			const code = this.typed.trim()
-			const draft = await resumeFormDraft(this.conn, { route: this.route, code })
+			const draft = await resumeFormDraft(this.conn, {
+				route: this.route,
+				code,
+			})
 			this.busy = false
 			if (draft === null) {
 				this.notFound = true
@@ -178,13 +208,18 @@ export function keptUntilWords(value, locale) {
 	if (!match) {
 		return ''
 	}
-	const day = new Date(Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3])))
-	return day.toLocaleDateString(String(locale || 'nl').slice(0, 2) === 'en' ? 'en-GB' : 'nl-NL', {
-		day: 'numeric',
-		month: 'long',
-		year: 'numeric',
-		timeZone: 'UTC',
-	})
+	const day = new Date(
+		Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3])),
+	)
+	return day.toLocaleDateString(
+		String(locale || 'nl').slice(0, 2) === 'en' ? 'en-GB' : 'nl-NL',
+		{
+			day: 'numeric',
+			month: 'long',
+			year: 'numeric',
+			timeZone: 'UTC',
+		},
+	)
 }
 </script>
 

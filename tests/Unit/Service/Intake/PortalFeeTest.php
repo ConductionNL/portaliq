@@ -137,7 +137,7 @@ class PortalFeeTest extends TestCase {
 	 * T04: the case type may name the action that answers the payment state
 	 * live; it is carried as declared, trimmed, and is never required.
 	 *
-	 * @spec openspec/changes/pay-returns-to-the-form-page/tasks.md#t04
+	 * @spec openspec/changes/archive/2026-11-29-pay-returns-to-the-form-page/tasks.md#t04
 	 *
 	 * @return void
 	 */
@@ -156,7 +156,7 @@ class PortalFeeTest extends TestCase {
 	 * T04: a case app's `outstanding` reads as unpaid; its `stale` (the
 	 * ledger could not be read) is unknown, never paid.
 	 *
-	 * @spec openspec/changes/pay-returns-to-the-form-page/tasks.md#t04
+	 * @spec openspec/changes/archive/2026-11-29-pay-returns-to-the-form-page/tasks.md#t04
 	 *
 	 * @return void
 	 */

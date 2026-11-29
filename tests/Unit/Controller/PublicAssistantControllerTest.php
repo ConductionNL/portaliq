@@ -16,7 +16,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * search-assistant-from-public-content REQ-SAP-001, REQ-SAP-002, REQ-SAP-006.
  *
- * @spec openspec/changes/search-assistant-from-public-content/tasks.md#t04
+ * @spec openspec/changes/archive/2026-11-29-search-assistant-from-public-content/tasks.md#t04
  */
 class PublicAssistantControllerTest extends TestCase {
 

@@ -149,7 +149,11 @@ export function accountCrumbs(entry, t, hrefFor, here = {}) {
 		const record = recordItemFor(route, here)
 		crumbs.push(
 			record
-				? { route: record.link, label: record.name, href: hrefFor(record.link) }
+				? {
+						route: record.link,
+						label: record.name,
+						href: hrefFor(record.link),
+					}
 				: { route, label: entry.label, href: hrefFor(route) },
 		)
 	}
@@ -166,14 +170,18 @@ export function accountCrumbs(entry, t, hrefFor, here = {}) {
  */
 function recordItemFor(pageRoute, here) {
 	const route = String(here?.route || '')
-	if (!route.startsWith(`${pageRoute}/`) || route.slice(pageRoute.length + 1).includes('/')) {
+	if (
+		!route.startsWith(`${pageRoute}/`)
+		|| route.slice(pageRoute.length + 1).includes('/')
+	) {
 		return null
 	}
 	const items = (Array.isArray(here?.groups) ? here.groups : []).flatMap(
 		(group) => (Array.isArray(group?.items) ? group.items : []),
 	)
 	const item = items.find(
-		(candidate) => candidate?.link === route && String(candidate?.name || '').trim() !== '',
+		(candidate) =>
+			candidate?.link === route && String(candidate?.name || '').trim() !== '',
 	)
 	return item ? { link: route, name: String(item.name).trim() } : null
 }

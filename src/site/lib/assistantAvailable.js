@@ -16,7 +16,7 @@ let available = false
  *
  * @param {boolean} enabled The site record's `assistantEnabled`.
  * @return {void}
- * @spec openspec/changes/search-assistant-from-public-content/tasks.md#t05
+ * @spec openspec/changes/archive/2026-11-29-search-assistant-from-public-content/tasks.md#t05
  */
 export function setAssistantAvailable(enabled) {
 	available = enabled === true
@@ -26,7 +26,7 @@ export function setAssistantAvailable(enabled) {
  * Whether the portal offers the assistant.
  *
  * @return {boolean} True only when the site record said so.
- * @spec openspec/changes/search-assistant-from-public-content/tasks.md#t05
+ * @spec openspec/changes/archive/2026-11-29-search-assistant-from-public-content/tasks.md#t05
  */
 export function assistantAvailable() {
 	return available
