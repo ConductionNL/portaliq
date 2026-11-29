@@ -98,7 +98,8 @@ class DateRangeKeysTest extends TestCase {
 	 */
 	public function testARangeEndThatIsNoFieldNameIsNotCopied(): void {
 		foreach ([null, '', 'date to', '1dateTo', ['dateTo'], 5] as $end) {
-			$entry = (new DateRangeKeys())->apply(entry: ['widget' => 'dateChoices'], source: ['rangeEnd' => $end, 'openEndWhen' => self::WHEN['openEndWhen']]);
+			$source = ['rangeEnd' => $end, 'openEndWhen' => self::WHEN['openEndWhen']];
+			$entry  = (new DateRangeKeys())->apply(entry: ['widget' => 'dateChoices'], source: $source);
 			$this->assertSame(expected: ['widget' => 'dateChoices'], actual: $entry);
 		}
 	}//end testARangeEndThatIsNoFieldNameIsNotCopied()

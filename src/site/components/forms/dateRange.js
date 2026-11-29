@@ -128,28 +128,38 @@ export function withRangeEnds(action, values, body) {
  *
  * @spec openspec/specs/site-forms/spec.md#requirement-a-date-question-may-fill-a-range-req-sdr-001
  */
-export function rangeErrors(action, values, errors, { translate, labelOf }) {
+export function rangeErrors(action, values, errors, words) {
 	const out = { ...errors }
 	for (const [end, start] of Object.entries(rangeStarts(action))) {
 		const own = out[end]
 		delete out[end]
-		if (out[start] !== undefined) {
-			continue
-		}
-		if (own !== undefined) {
-			out[start] = own
-			continue
-		}
-		const first = String((values || {})[start] ?? '')
-		const last = String((values || {})[end] ?? '')
-		if (ISO_DAY.test(first) && ISO_DAY.test(last) && last < first) {
-			out[start] = translate(
-				'{field}: the last day cannot be before the first day.',
-				{ field: labelOf(start) },
-			)
+		const error = out[start] ?? own ?? orderError(values, { start, end }, words)
+		if (error !== undefined) {
+			out[start] = error
 		}
 	}
 	return out
+}
+
+/**
+ * The refusal of a last day before the first day, or undefined.
+ *
+ * @param {Record<string, string>} values The typed values.
+ * @param {{start: string, end: string}} range The start and the end field.
+ * @param {{translate: (key: string, vars?: object) => string, labelOf: (field: string) => string}} words The translator and the label of a field.
+ * @return {string|undefined} The message.
+ *
+ * @spec openspec/specs/site-forms/spec.md#requirement-a-date-question-may-fill-a-range-req-sdr-001
+ */
+function orderError(values, { start, end }, { translate, labelOf }) {
+	const first = String((values || {})[start] ?? '')
+	const last = String((values || {})[end] ?? '')
+	if (!ISO_DAY.test(first) || !ISO_DAY.test(last) || last >= first) {
+		return undefined
+	}
+	return translate('{field}: the last day cannot be before the first day.', {
+		field: labelOf(start),
+	})
 }
 
 /**

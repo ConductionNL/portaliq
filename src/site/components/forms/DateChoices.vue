@@ -94,11 +94,7 @@
 				:id="`${id}-from`"
 				:modelValue="modelValue"
 				:required="required"
-				:invalid="invalid"
-				:disabled="disabled"
-				:dayLabel="dayLabel"
-				:monthLabel="monthLabel"
-				:yearLabel="yearLabel"
+				v-bind="boxes"
 				@update:modelValue="(value) => $emit('update:modelValue', value)" />
 			<span :id="`${id}-until-label`" class="pq-date-choices__day-label">{{
 				lastDayLabel
@@ -106,11 +102,7 @@
 			<DateInputGroup
 				:id="`${id}-until`"
 				:modelValue="endValue"
-				:invalid="invalid"
-				:disabled="disabled"
-				:dayLabel="dayLabel"
-				:monthLabel="monthLabel"
-				:yearLabel="yearLabel"
+				v-bind="boxes"
 				@update:modelValue="(value) => $emit('update:endValue', value)" />
 		</div>
 		<div v-if="otherOpen" class="pq-date-choices__other">
@@ -121,11 +113,7 @@
 				:id="`${id}-date`"
 				:modelValue="modelValue"
 				:required="required"
-				:invalid="invalid"
-				:disabled="disabled"
-				:dayLabel="dayLabel"
-				:monthLabel="monthLabel"
-				:yearLabel="yearLabel"
+				v-bind="boxes"
 				@update:modelValue="(value) => $emit('update:modelValue', value)" />
 		</div>
 	</div>
@@ -264,6 +252,23 @@ export default {
 				&& (this.severalChosen
 					|| (this.endValue !== '' && this.endValue !== this.modelValue))
 			)
+		},
+
+		/**
+		 * What every day, month and year group of this question shares.
+		 *
+		 * @return {object} The group's props.
+		 *
+		 * @spec openspec/specs/site-forms/spec.md#requirement-a-date-question-may-fill-a-range-req-sdr-001
+		 */
+		boxes() {
+			return {
+				invalid: this.invalid,
+				disabled: this.disabled,
+				dayLabel: this.dayLabel,
+				monthLabel: this.monthLabel,
+				yearLabel: this.yearLabel,
+			}
 		},
 
 		/**

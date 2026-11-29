@@ -146,19 +146,36 @@ class DateRangeKeys {
 			return null;
 		}
 
-		$values = [];
-		foreach ((is_array($value['values'] ?? null) === true ? $value['values'] : []) as $entry) {
-			if (is_string($entry) === true && $entry !== '' && mb_strlen($entry) <= self::MAX_VALUE_LENGTH && in_array($entry, $values, true) === false) {
-				$values[] = $entry;
-			}
-		}
-
+		$values = $this->distinctValues(value: ($value['values'] ?? null));
 		if ($values === []) {
 			return null;
 		}
 
-		return ['field' => $value['field'], 'values' => array_slice($values, 0, self::MAX_VALUES)];
+		return ['field' => $value['field'], 'values' => $values];
 	}//end openEndWhen()
+
+	/**
+	 * Distinct, non-empty short strings, capped.
+	 *
+	 * @param mixed $value The declared values.
+	 *
+	 * @return array<int, string>
+	 */
+	private function distinctValues(mixed $value): array {
+		if (is_array($value) === false) {
+			return [];
+		}
+
+		$values = [];
+		foreach ($value as $entry) {
+			$fits = is_string($entry) === true && $entry !== '' && mb_strlen($entry) <= self::MAX_VALUE_LENGTH;
+			if ($fits === true && in_array($entry, $values, true) === false) {
+				$values[] = $entry;
+			}
+		}
+
+		return array_slice($values, 0, self::MAX_VALUES);
+	}//end distinctValues()
 
 	/**
 	 * Whether a value is a field name.
