@@ -107,6 +107,15 @@ class PortalFamilyMembers implements PortalFamilyMembersInterface {
 			return null;
 		}
 
+		$provider = $this->provider();
+		if ($provider === null) {
+			return null;
+		}
+
+		if (method_exists($provider, 'lookupFamily') === true) {
+			return $this->fromFamilyLookup(provider: $provider, bsn: $bsn, subjectRef: $subjectRef, atHomeOnly: $atHomeOnly);
+		}
+
 		$person = $this->person(bsn: $bsn);
 		if ($person === null) {
 			return null;
@@ -248,11 +257,15 @@ class PortalFamilyMembers implements PortalFamilyMembersInterface {
 	 * @return array<string, mixed>|null
 	 */
 	private function person(string $bsn): ?array {
+		$provider = $this->provider();
+		if ($provider === null) {
+			return null;
+		}
+
 		try {
-			$provider = $this->container->get(self::PERSON_PROVIDER);
-			$answer   = (array)$provider->lookupByBsn($bsn);
+			$answer = (array)$provider->lookupByBsn($bsn);
 		} catch (Throwable $failure) {
-			$this->logger->warning('Portaliq: family members cannot be read', ['cause' => 'provider_missing']);
+			$this->logger->warning('Portaliq: family members cannot be read', ['cause' => 'upstream_service_down']);
 
 			return null;
 		}
@@ -265,6 +278,81 @@ class PortalFamilyMembers implements PortalFamilyMembersInterface {
 
 		return $answer['results'][0];
 	}//end person()
+
+	/**
+	 * OpenRegister's person lookup, or null when it is not there.
+	 *
+	 * @return object|null
+	 *
+	 * @spec openspec/changes/data-lookups-and-checks-in-forms/tasks.md#t08
+	 */
+	private function provider(): ?object {
+		try {
+			$provider = $this->container->get(self::PERSON_PROVIDER);
+		} catch (Throwable $failure) {
+			$provider = null;
+		}
+
+		if (is_object($provider) === false) {
+			$this->logger->warning('Portaliq: family members cannot be read', ['cause' => 'provider_missing']);
+
+			return null;
+		}
+
+		return $provider;
+	}//end provider()
+
+	/**
+	 * The family through OpenRegister's own family lookup: current partner and
+	 * living children, minimised by OpenRegister (no BSN, no address), and
+	 * answered from the mock BRP register on a demo instance, where the
+	 * person lookup has no source to ask.
+	 *
+	 * The reference keeps portaliq's shape and stays bound to the session's
+	 * subject: OpenRegister's reference is hashed with the subject, so a list
+	 * issued to one session is refused on another.
+	 *
+	 * @param object $provider   OpenRegister's person lookup.
+	 * @param string $bsn        The resident's BSN, from the account.
+	 * @param string $subjectRef The session's subject.
+	 * @param bool   $atHomeOnly Keep only members living at the resident's address.
+	 *
+	 * @return array<int, array{ref: string, name: string, relation: string, birthYear: string}>|null
+	 *
+	 * @spec openspec/changes/data-lookups-and-checks-in-forms/tasks.md#t08
+	 */
+	private function fromFamilyLookup(object $provider, string $bsn, string $subjectRef, bool $atHomeOnly): ?array {
+		try {
+			$answer = (array)$provider->lookupFamily($bsn, ['partner', 'child'], $atHomeOnly);
+		} catch (Throwable $failure) {
+			$answer = ['unavailable' => true, 'cause' => 'upstream_service_down'];
+		}
+
+		if (($answer['unavailable'] ?? false) === true || is_array($answer['results'] ?? null) === false) {
+			$this->logger->warning('Portaliq: family members cannot be read', ['cause' => (string)($answer['cause'] ?? 'unavailable')]);
+
+			return null;
+		}
+
+		$members = [];
+		foreach ($answer['results'] as $member) {
+			$relation  = (string)($member['relation'] ?? '');
+			$reference = (string)($member['reference'] ?? '');
+			$name      = trim((string)($member['name'] ?? ''));
+			if (in_array($relation, ['partner', 'child'], true) === false || $reference === '' || $name === '') {
+				continue;
+			}
+
+			$members[] = [
+				'ref' => $relation . '-' . substr(hash('sha256', $subjectRef . '|' . $relation . '|' . $reference), 0, 20),
+				'name' => $name,
+				'relation' => $relation,
+				'birthYear' => (string)($member['birthYear'] ?? ''),
+			];
+		}
+
+		return $members;
+	}//end fromFamilyLookup()
 
 	/**
 	 * A comparable key for where someone lives, or ''.
