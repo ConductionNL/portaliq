@@ -9,7 +9,7 @@
   with the chosen form's id, or with nothing when cancelled. Only the forms of
   the submission's portals are offered.
 
-  @spec openspec/changes/submission-row-actions/specs/supplier-portal/spec.md#requirement-an-employee-can-link-a-submission-to-the-request-form-it-came-through
+  @spec openspec/specs/supplier-portal/spec.md#requirement-an-employee-can-link-a-submission-to-the-request-form-it-came-through
 -->
 <template>
 	<CnDialog
@@ -99,7 +99,7 @@ export default {
 		/**
 		 * Close with the chosen form's id, or say that one is needed.
 		 *
-		 * @spec openspec/changes/submission-row-actions/specs/supplier-portal/spec.md#requirement-an-employee-can-link-a-submission-to-the-request-form-it-came-through
+		 * @spec openspec/specs/supplier-portal/spec.md#requirement-an-employee-can-link-a-submission-to-the-request-form-it-came-through
 		 *
 		 * @return {void}
 		 */
