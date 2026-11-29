@@ -52,7 +52,12 @@ class WilgenboomTopographyConversationTest extends TestCase {
 		$thread = '{{object:gesprek-fatima-daan-topografie.id}}';
 		$this->assertSame(
 			expected: [
-				[$thread, 'po-ouder-009', '2026-09-27T20:14:00+02:00', 'Moet Vera de topografie voor donderdag uit het hoofd kennen? Ze maakt zich er zorgen over.'],
+				[
+					$thread,
+					'po-ouder-009',
+					'2026-09-27T20:14:00+02:00',
+					'Moet Vera de topografie voor donderdag uit het hoofd kennen? Ze maakt zich er zorgen over.',
+				],
 				[$thread, 'po-leerkracht-09', '2026-09-28T08:02:00+02:00', 'Nee hoor. Oefenen met de kaart is genoeg. Zeg maar tegen Vera dat het goed komt.'],
 			],
 			actual: $messages
