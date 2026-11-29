@@ -575,7 +575,7 @@ class PortalIntakeQueue implements PortalIntakeQueueInterface {
 	 *
 	 * @return array<string, mixed>|null
 	 *
-	 * @spec openspec/changes/intake-pay-on-submit/tasks.md#t04
+	 * @spec openspec/changes/archive/2026-11-29-intake-pay-on-submit/tasks.md#t04
 	 */
 	public function find(string $reference, string $portal): ?array {
 		return $this->byReference(reference: $reference, portal: $portal);

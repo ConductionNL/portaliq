@@ -632,7 +632,7 @@
 			"area": "cases",
 			"overlay": null,
 			"specs": [
-				"intake-pay-on-submit",
+				"portal-intake-payment",
 				"life-domain-theme-pages"
 			]
 		},
@@ -5977,16 +5977,16 @@
 				"open-forms": "src/openforms/forms/models/form.py:132 payment_backend, :138 price_variable_key (price can follow from logic); src/openforms/payments/contrib/worldline/plugin.py:147 Worldline (payments/contrib/ogone holds only migrations at 4.0.1, the Ogone plugin is gone); sdk:src/routes/form.tsx:60 betalen step [reached on the form's pay step] [read 2026-10-08 at 4.0.1]"
 			},
 			"built": {
-				"state": "specified",
-				"evidence": "src/site/components/IntakeFormBlock.vue shows the payment step (intake-form-payment, intake-form-pay-error) over lib/Service/Intake/PortalFee.php and PortalIntakePayments.php (intake-pay-on-submit); that change's live check T01 is still open [evidence repointed 2026-10-30 from the retired src/portal React shell to src/site and src/shared]",
+				"state": "built",
+				"evidence": "src/site/components/IntakeFormBlock.vue shows the payment step (intake-form-payment, intake-form-pay-error) over lib/Service/Intake/PortalFee.php and PortalIntakePayments.php (intake-pay-on-submit, archived 2026-11-29; T01 run live 28 Nov) [evidence repointed 2026-10-30 from the retired src/portal React shell to src/site and src/shared]",
 				"reachedOn": "the intakeForm block on a site page, for a binding whose case type declares a fee",
 				"owner": "ConductionNL/portaliq",
-				"note": "Specified in openspec/changes/intake-pay-on-submit (OpenSpec pass 2026-09-27).",
+				"note": "Specified in openspec/changes/archive/2026-11-29-intake-pay-on-submit (OpenSpec pass 2026-09-27).",
 				"origin": "competitor",
-				"change": "intake-pay-on-submit",
+				"change": "2026-11-29-intake-pay-on-submit",
 				"requirement": [
-					"openspec/changes/intake-pay-on-submit/specs/portal-intake-payment/spec.md :: The fee comes from the case type (REQ-IPS-001)",
-					"openspec/changes/intake-pay-on-submit/specs/portal-intake-payment/spec.md :: The result is read from the payment record (REQ-IPS-005)"
+					"openspec/specs/portal-intake-payment/spec.md :: The fee comes from the case type (REQ-IPS-001)",
+					"openspec/specs/portal-intake-payment/spec.md :: The result is read from the payment record (REQ-IPS-005)"
 				]
 			},
 			"provider": "portaliq",

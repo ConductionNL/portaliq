@@ -275,7 +275,7 @@ class PortalCatalogueReader implements PortalCatalogueReaderInterface {
 	 *
 	 * @return array{amount: string, currency: string, description: string}|null
 	 *
-	 * @spec openspec/changes/intake-pay-on-submit/tasks.md#t09
+	 * @spec openspec/changes/archive/2026-11-29-intake-pay-on-submit/tasks.md#t09
 	 */
 	private function feeOf(PortalFee $fees, array $binding): array|null {
 		$bindings = $this->bindings;

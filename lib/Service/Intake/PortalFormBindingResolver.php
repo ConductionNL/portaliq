@@ -466,7 +466,7 @@ class PortalFormBindingResolver implements PortalFormBindingResolverInterface {
 	 *
 	 * @spec openspec/changes/site-multi-step-forms/specs/portal-intake-form/spec.md#requirement-a-published-form-with-steps-must-be-filled-in-one-step-at-a-time-with-visible-progress-req-smf-010
 	 * @spec openspec/changes/competitor-parity-2026-09/tasks.md#17
-	 * @spec openspec/changes/intake-pay-on-submit/tasks.md#t09
+	 * @spec openspec/changes/archive/2026-11-29-intake-pay-on-submit/tasks.md#t09
 	 */
 	private function hostedPayload(array $binding, array $form, array $fields, array $settings): array {
 		$fee = $this->fees?->forBinding(binding: $binding, form: $form);

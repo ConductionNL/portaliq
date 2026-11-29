@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/intake-pay-on-submit/tasks.md#t05
+ * @spec openspec/changes/archive/2026-11-29-intake-pay-on-submit/tasks.md#t05
  */
 
 declare(strict_types=1);
@@ -34,8 +34,8 @@ use Throwable;
  * are integriq's (`integriq` / `payment_intent`), as task T01 read them on a
  * live instance; there is no `openconnector` register.
  *
- * @spec openspec/changes/intake-pay-on-submit/tasks.md#t05
- * @spec openspec/changes/intake-pay-on-submit/tasks.md#t01
+ * @spec openspec/changes/archive/2026-11-29-intake-pay-on-submit/tasks.md#t05
+ * @spec openspec/changes/archive/2026-11-29-intake-pay-on-submit/tasks.md#t01
  */
 class PortalPaymentIntents {
 	/**
@@ -72,7 +72,7 @@ class PortalPaymentIntents {
 	 *
 	 * @return string|null
 	 *
-	 * @spec openspec/changes/intake-pay-on-submit/tasks.md#t05
+	 * @spec openspec/changes/archive/2026-11-29-intake-pay-on-submit/tasks.md#t05
 	 */
 	public function status(string $id): ?string {
 		if ($id === '') {

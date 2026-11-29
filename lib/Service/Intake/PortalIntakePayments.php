@@ -18,7 +18,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/intake-pay-on-submit/tasks.md#t04
+ * @spec openspec/changes/archive/2026-11-29-intake-pay-on-submit/tasks.md#t04
  * @spec openspec/changes/submit-creates-the-case-directly/tasks.md#3.3
  */
 
@@ -42,7 +42,7 @@ use OCA\Portaliq\Kernel\Contracts\PortalFeeInterface;
  * action keeps the payment intent, and the binding's
  * `destination.paymentField` names the property its state is read from.
  *
- * @spec openspec/changes/intake-pay-on-submit/tasks.md#t04
+ * @spec openspec/changes/archive/2026-11-29-intake-pay-on-submit/tasks.md#t04
  * @spec openspec/changes/submit-creates-the-case-directly/tasks.md#3.3
  */
 class PortalIntakePayments implements PortalIntakePaymentsInterface {
@@ -73,7 +73,7 @@ class PortalIntakePayments implements PortalIntakePaymentsInterface {
 	 *
 	 * @return JSONResponse `{checkoutUrl}` or the refusal.
 	 *
-	 * @spec openspec/changes/intake-pay-on-submit/tasks.md#t04
+	 * @spec openspec/changes/archive/2026-11-29-intake-pay-on-submit/tasks.md#t04
 	 */
 	public function start(array $subject, ?array $site, string $reference): JSONResponse {
 		if ($this->isWired(site: $site) === false) {
@@ -95,7 +95,7 @@ class PortalIntakePayments implements PortalIntakePaymentsInterface {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/intake-pay-on-submit/tasks.md#t04
+	 * @spec openspec/changes/archive/2026-11-29-intake-pay-on-submit/tasks.md#t04
 	 */
 	private function isWired(array|null $site): bool {
 		return $site !== null && $this->servicesWired() === true;
@@ -106,7 +106,7 @@ class PortalIntakePayments implements PortalIntakePaymentsInterface {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/intake-pay-on-submit/tasks.md#t04
+	 * @spec openspec/changes/archive/2026-11-29-intake-pay-on-submit/tasks.md#t04
 	 */
 	private function servicesWired(): bool {
 		if ($this->fees === null || $this->forwarder === null || $this->lookup === null || $this->registry === null) {
@@ -127,7 +127,7 @@ class PortalIntakePayments implements PortalIntakePaymentsInterface {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/intake-pay-on-submit/tasks.md#t04
+	 * @spec openspec/changes/archive/2026-11-29-intake-pay-on-submit/tasks.md#t04
 	 */
 	private function payFound(array $subject, array $site, array $found, string $reference): JSONResponse {
 		$fee = $this->feeToPay(fees: $this->fees, found: $found);

@@ -170,7 +170,7 @@ class PortalIntakePaymentsTest extends TestCase {
 	 * T09: the pay route charges the published form's own fee, with the case
 	 * type's pay action, so it forwards what the form page showed.
 	 *
-	 * @spec openspec/changes/intake-pay-on-submit/tasks.md#t09
+	 * @spec openspec/changes/archive/2026-11-29-intake-pay-on-submit/tasks.md#t09
 	 *
 	 * @return void
 	 */

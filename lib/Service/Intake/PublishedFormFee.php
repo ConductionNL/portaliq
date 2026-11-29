@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/intake-pay-on-submit/tasks.md#t09
+ * @spec openspec/changes/archive/2026-11-29-intake-pay-on-submit/tasks.md#t09
  */
 
 declare(strict_types=1);
@@ -31,7 +31,7 @@ use OCA\Portaliq\Kernel\Contracts\PortalFormBindingResolverInterface;
  * caller that only holds the binding (the pay route), so it charges the
  * same fee the form page showed.
  *
- * @spec openspec/changes/intake-pay-on-submit/tasks.md#t09
+ * @spec openspec/changes/archive/2026-11-29-intake-pay-on-submit/tasks.md#t09
  */
 class PublishedFormFee implements PortalFeeInterface {
 	/**
@@ -54,7 +54,7 @@ class PublishedFormFee implements PortalFeeInterface {
 	 *
 	 * @return array{amount: string, currency: string, description: string, payAction: string}|null
 	 *
-	 * @spec openspec/changes/intake-pay-on-submit/tasks.md#t09
+	 * @spec openspec/changes/archive/2026-11-29-intake-pay-on-submit/tasks.md#t09
 	 */
 	public function forBinding(array $binding, array|Closure|null $form = null): ?array {
 		if ($form === null) {
@@ -72,7 +72,7 @@ class PublishedFormFee implements PortalFeeInterface {
 	 *
 	 * @return string `paid`, `unpaid`, `failed` or `unknown`.
 	 *
-	 * @spec openspec/changes/intake-pay-on-submit/tasks.md#t09
+	 * @spec openspec/changes/archive/2026-11-29-intake-pay-on-submit/tasks.md#t09
 	 */
 	public function stateOf(string $status): string {
 		return $this->fees->stateOf(status: $status);
@@ -86,7 +86,7 @@ class PublishedFormFee implements PortalFeeInterface {
 	 *
 	 * @return bool True for https on a named host, nothing else.
 	 *
-	 * @spec openspec/changes/intake-pay-on-submit/tasks.md#t09
+	 * @spec openspec/changes/archive/2026-11-29-intake-pay-on-submit/tasks.md#t09
 	 */
 	public function checkoutAllowed(mixed $url, array $hosts): bool {
 		return $this->fees->checkoutAllowed(url: $url, hosts: $hosts);
