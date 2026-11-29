@@ -444,8 +444,8 @@ export function isEndpointAction(action) {
  * @return {Record<string, string>} The message per field; empty when all is well.
  *
  * @spec openspec/specs/site-portal-parity/spec.md#requirement-a-schema-form-must-render-only-whitelisted-fields-req-srp-022
- * @spec openspec/changes/site-multi-step-forms/specs/site-forms/spec.md#requirement-a-date-field-must-be-asked-as-day-month-and-year-req-smf-003
- * @spec openspec/changes/site-multi-step-forms/specs/site-forms/spec.md#requirement-an-action-field-may-word-its-own-error-req-smf-006
+ * @spec openspec/changes/archive/2026-11-29-site-multi-step-forms/specs/site-forms/spec.md#requirement-a-date-field-must-be-asked-as-day-month-and-year-req-smf-003
+ * @spec openspec/changes/archive/2026-11-29-site-multi-step-forms/specs/site-forms/spec.md#requirement-an-action-field-may-word-its-own-error-req-smf-006
  */
 export function fieldErrors(action, values, files, t) {
 	const ask = {
@@ -645,7 +645,7 @@ export function forwardResult(result) {
  * @param {(key: string, vars?: object) => string} t The translator.
  * @return {Record<string, string>} The message per field.
  *
- * @spec openspec/changes/site-multi-step-forms/specs/portal-contribution-contract/spec.md#requirement-the-server-must-refuse-a-submit-that-leaves-a-required-field-empty-req-smf-024
+ * @spec openspec/changes/archive/2026-11-29-site-multi-step-forms/specs/portal-contribution-contract/spec.md#requirement-the-server-must-refuse-a-submit-that-leaves-a-required-field-empty-req-smf-024
  */
 export function serverFieldErrors(action, errors, t) {
 	const translate = translatorOr(t)
@@ -748,4 +748,49 @@ export function proposalStateKey(state) {
 			withdrawn: 'Withdrawn',
 		}[state] || String(state || '')
 	)
+}
+
+/**
+ * The file input an endpoint form on a page offers: its `files` declaration
+ * `{field, max, maxBytes, label?}` on an `endpoint-forward` action, else
+ * null (an-endpoint-form-may-carry-files).
+ *
+ * @param {object} action The action.
+ * @return {{field: string, max: number, maxBytes: number, label?: string}|null} The slot.
+ *
+ * @spec openspec/changes/an-endpoint-form-may-carry-files/specs/portal-contribution-contract/spec.md#requirement-an-endpoint-form-may-carry-the-files-the-resident-adds
+ */
+export function endpointFileSlot(action) {
+	const files = action && action.files
+	if (!action || action.type !== 'endpoint-forward' || !files || typeof files.field !== 'string' || files.field === '') {
+		return null
+	}
+	return files
+}
+
+/**
+ * Why the files picked for an endpoint form are refused before sending:
+ * more than the slot allows, or one larger than its limit; null when they fit.
+ *
+ * @param {{max: number, maxBytes: number}} slot The slot.
+ * @param {Array<File>} files The picked files.
+ * @return {{key: string, vars: object}|null} The words to show, or null.
+ *
+ * @spec openspec/changes/an-endpoint-form-may-carry-files/specs/portal-contribution-contract/spec.md#requirement-an-endpoint-form-may-carry-the-files-the-resident-adds
+ */
+export function fileSlotRefusal(slot, files) {
+	const picked = Array.isArray(files) ? files : []
+	if (Number.isInteger(slot.max) && picked.length > slot.max) {
+		return { key: 'Add up to {max} files.', vars: { max: slot.max } }
+	}
+	const large = picked.filter(
+		(file) => Number.isInteger(slot.maxBytes) && file && file.size > slot.maxBytes,
+	)
+	if (large.length > 0) {
+		return {
+			key: 'These files are too large: {files}',
+			vars: { files: large.map((file) => file.name).join(', ') },
+		}
+	}
+	return null
 }

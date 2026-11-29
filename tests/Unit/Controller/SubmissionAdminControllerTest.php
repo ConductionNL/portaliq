@@ -28,7 +28,7 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\Portaliq\Middleware\Support\ApiPathAliases
  * @uses   \OCA\Portaliq\Middleware\Support\StandardProtocolPaths
  *
- * @spec openspec/changes/submission-row-actions/specs/supplier-portal/spec.md#requirement-an-employee-can-register-a-failed-receipt-again
+ * @spec openspec/specs/supplier-portal/spec.md#requirement-an-employee-can-register-a-failed-receipt-again
  */
 class SubmissionAdminControllerTest extends TestCase {
 

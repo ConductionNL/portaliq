@@ -46,7 +46,7 @@
  * under its question, grouped per step, with a "Wijzigen" button that
  * reopens that step. The button's name says which step ("Stap 2 wijzigen").
  *
- * @spec openspec/changes/site-multi-step-forms/specs/portal-intake-form/spec.md#requirement-a-form-with-steps-must-end-with-a-review-and-a-confirmation-req-smf-011
+ * @spec openspec/changes/archive/2026-11-29-site-multi-step-forms/specs/portal-intake-form/spec.md#requirement-a-form-with-steps-must-end-with-a-review-and-a-confirmation-req-smf-011
  */
 export default {
 	name: 'ReviewList',
@@ -71,7 +71,7 @@ export default {
 		 * @param {object} section The step's section.
 		 * @return {string} The name.
 		 *
-		 * @spec openspec/changes/site-multi-step-forms/specs/portal-intake-form/spec.md#requirement-a-form-with-steps-must-end-with-a-review-and-a-confirmation-req-smf-011
+		 * @spec openspec/changes/archive/2026-11-29-site-multi-step-forms/specs/portal-intake-form/spec.md#requirement-a-form-with-steps-must-end-with-a-review-and-a-confirmation-req-smf-011
 		 */
 		editAria(section) {
 			return this.editPattern

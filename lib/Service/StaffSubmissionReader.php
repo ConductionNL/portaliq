@@ -21,7 +21,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/submission-row-actions/specs/supplier-portal/spec.md#requirement-an-employee-can-register-a-failed-receipt-again
+ * @spec openspec/specs/supplier-portal/spec.md#requirement-an-employee-can-register-a-failed-receipt-again
  */
 
 declare(strict_types=1);
@@ -36,7 +36,7 @@ use Throwable;
 /**
  * One proof-log record, read as the caller.
  *
- * @spec openspec/changes/submission-row-actions/specs/supplier-portal/spec.md#requirement-an-employee-can-register-a-failed-receipt-again
+ * @spec openspec/specs/supplier-portal/spec.md#requirement-an-employee-can-register-a-failed-receipt-again
  */
 class StaffSubmissionReader {
 
@@ -76,7 +76,7 @@ class StaffSubmissionReader {
 	 *
 	 * @return array<string, mixed>|null The record, or null when it does not exist or the caller may not read it.
 	 *
-	 * @spec openspec/changes/submission-row-actions/specs/supplier-portal/spec.md#requirement-an-employee-can-register-a-failed-receipt-again
+	 * @spec openspec/specs/supplier-portal/spec.md#requirement-an-employee-can-register-a-failed-receipt-again
 	 */
 	public function find(string $id): ?array {
 		if (trim($id) === '') {

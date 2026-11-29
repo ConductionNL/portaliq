@@ -85,7 +85,7 @@ import '@utrecht/form-field-error-message-css/dist/index.css'
  * it in `aria-labelledby` as well as through `for`, so a static label check
  * that reads one file at a time sees the association too.
  *
- * @spec openspec/changes/site-multi-step-forms/specs/site-forms/spec.md#requirement-a-site-form-must-mark-the-fields-that-are-not-required-req-smf-001
+ * @spec openspec/changes/archive/2026-11-29-site-multi-step-forms/specs/site-forms/spec.md#requirement-a-site-form-must-mark-the-fields-that-are-not-required-req-smf-001
  */
 export default {
 	name: 'FieldShell',
@@ -117,7 +117,7 @@ export default {
 		 *
 		 * @return {string|undefined} The ids, or undefined when there are none.
 		 *
-		 * @spec openspec/changes/site-multi-step-forms/specs/site-forms/spec.md#requirement-a-failed-submit-must-show-an-error-summary-that-takes-focus-req-smf-002
+		 * @spec openspec/changes/archive/2026-11-29-site-multi-step-forms/specs/site-forms/spec.md#requirement-a-failed-submit-must-show-an-error-summary-that-takes-focus-req-smf-002
 		 */
 		describedBy() {
 			const ids = []

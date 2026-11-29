@@ -20,7 +20,7 @@
  * @param {string} words.pageTitle The page's own title, or ''.
  * @param {string} words.choice The portal's `breadcrumb`: `menu` or `page`.
  * @return {string}
- * @spec openspec/changes/site-breadcrumb-follows-the-school-boards/specs/site-look/spec.md#requirement-a-portal-chooses-the-words-of-the-last-crumb
+ * @spec openspec/changes/archive/2026-11-29-site-breadcrumb-follows-the-school-boards/specs/site-look/spec.md#requirement-a-portal-chooses-the-words-of-the-last-crumb
  */
 export function crumbLabel({ fromRoute, fromMenu, isLast, pageTitle, choice }) {
 	if (isLast && choice === 'page' && String(pageTitle || '').trim() !== '') {
@@ -37,7 +37,7 @@ export function crumbLabel({ fromRoute, fromMenu, isLast, pageTitle, choice }) {
  * @param {function(string): string} t The translator.
  * @param {function(string): string} hrefFor The address of a route.
  * @return {Array<{route: string, label: string, href: string}>}
- * @spec openspec/changes/site-breadcrumb-follows-the-school-boards/specs/site-look/spec.md#requirement-the-sign-in-page-is-named-sign-in-in-the-breadcrumb
+ * @spec openspec/changes/archive/2026-11-29-site-breadcrumb-follows-the-school-boards/specs/site-look/spec.md#requirement-the-sign-in-page-is-named-sign-in-in-the-breadcrumb
  */
 export function signInCrumbs(route, t, hrefFor) {
 	return [
