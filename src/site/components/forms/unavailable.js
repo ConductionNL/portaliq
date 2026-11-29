@@ -415,8 +415,8 @@ const VIEWS = {
  * @param {object} [site] The public site record: `accountLabel` and `contactRoute` give the actions.
  * @return {{situation: string, icon: {tone: string, path: string}, title: string, lines: Array<string>, note: string, actions: Array<{href: string, label: string, kind: string}>, link: {href: string, label: string}|null}|null}
  *
- * @spec openspec/changes/form-governance-availability-retention-and-routing/specs/portal-form-governance/spec.md#requirement-a-form-opens-and-closes-on-set-dates-and-after-a-set-number-of-submissions-req-fgv-001
- * @spec openspec/changes/form-governance-availability-retention-and-routing/tasks.md#t12
+ * @spec openspec/changes/archive/2026-11-29-form-governance-availability-retention-and-routing/specs/portal-form-governance/spec.md#requirement-a-form-opens-and-closes-on-set-dates-and-after-a-set-number-of-submissions-req-fgv-001
+ * @spec openspec/changes/archive/2026-11-29-form-governance-availability-retention-and-routing/tasks.md#t12
  */
 export function unavailableView(unavailable, locale = 'nl', site = {}) {
 	if (!unavailable || typeof unavailable !== 'object') {
