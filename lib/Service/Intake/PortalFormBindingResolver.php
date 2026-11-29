@@ -637,9 +637,9 @@ class PortalFormBindingResolver implements PortalFormBindingResolverInterface {
 	 *
 	 * @spec openspec/changes/data-lookups-and-checks-in-forms/tasks.md#t06
 	 */
-	public function variantFee(array $binding, array $object): array {
+	public function getVariantFee(array $binding, array $object): array {
 		return $this->variants->feeFor(form: $this->publishedForm(binding: $binding), binding: $binding, object: $object);
-	}//end variantFee()
+	}//end getVariantFee()
 
 	/**
 	 * The published form of a case type and audience that answers the binding.

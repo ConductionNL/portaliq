@@ -57,7 +57,7 @@ class ProductVariantsTest extends TestCase {
 	 */
 	private function variants(): ProductVariants {
 		$reader = $this->createMock(originalClassName: ScopedCollectionReaderInterface::class);
-		$reader->method(constraint: 'readCollection')->willReturn(value: self::rows());
+		$reader->expects(matcher: $this->any())->method(constraint: 'readCollection')->willReturn(value: self::rows());
 
 		return new ProductVariants(reader: $reader);
 	}//end variants()
@@ -89,7 +89,7 @@ class ProductVariantsTest extends TestCase {
 	 */
 	public function testAnUnreadableCatalogueOffersNothing(): void {
 		$reader = $this->createMock(originalClassName: ScopedCollectionReaderInterface::class);
-		$reader->method(constraint: 'readCollection')->willThrowException(exception: new RuntimeException(message: 'down'));
+		$reader->expects(matcher: $this->any())->method(constraint: 'readCollection')->willThrowException(exception: new RuntimeException(message: 'down'));
 
 		$this->assertSame(expected: [], actual: (new ProductVariants(reader: $reader))->optionsOf(portal: 'zuid', product: 'parkeervergunning'));
 	}//end testAnUnreadableCatalogueOffersNothing()

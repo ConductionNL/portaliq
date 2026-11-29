@@ -80,7 +80,7 @@ class PublishedFormFee implements PortalFeeInterface {
 	 * @spec openspec/changes/data-lookups-and-checks-in-forms/tasks.md#t06
 	 */
 	public function priced(array $fee, array $found): ?array {
-		$priced = $this->forms->variantFee(binding: $found['binding'], object: (array)($found['object'] ?? []));
+		$priced = $this->forms->getVariantFee(binding: $found['binding'], object: (array)($found['object'] ?? []));
 		if (($priced['applies'] ?? false) !== true) {
 			return $fee;
 		}

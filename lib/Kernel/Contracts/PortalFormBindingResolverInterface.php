@@ -150,5 +150,5 @@ interface PortalFormBindingResolverInterface {
 	 *
 	 * @spec openspec/changes/data-lookups-and-checks-in-forms/tasks.md#t06
 	 */
-	public function variantFee(array $binding, array $object): array;
+	public function getVariantFee(array $binding, array $object): array;
 }//end interface

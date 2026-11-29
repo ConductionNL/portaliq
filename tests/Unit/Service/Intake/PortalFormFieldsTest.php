@@ -74,7 +74,7 @@ class PortalFormFieldsTest extends TestCase {
 	public function testAProductVariantFieldOffersTheCataloguesVariants(): void {
 		$offered  = [['value' => 'first-car', 'label' => 'Eerste auto, € 62,40 per jaar', 'description' => '']];
 		$variants = $this->createMock(originalClassName: ProductVariants::class);
-		$variants->method(constraint: 'optionsOf')->willReturnCallback(
+		$variants->expects(matcher: $this->any())->method(constraint: 'optionsOf')->willReturnCallback(
 			callback: static function (string $portal, string $product) use ($offered): array {
 				if ($portal === 'zuid' && $product === 'permit') {
 					return $offered;

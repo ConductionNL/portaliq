@@ -296,13 +296,13 @@ class PortalIntakePaymentsTest extends TestCase {
 	public function testAProductVariantPaysItsCataloguePriceNotTheBrowsersAmount(): void {
 		$found = $this->variantFound(chosen: 'first-car');
 		$found['object']['amount'] = '0.01';
-		$this->lookup->method(constraint: 'find')->willReturn(value: $found);
+		$this->lookup->expects(matcher: $this->any())->method(constraint: 'find')->willReturn(value: $found);
 		$this->checkoutAnswers();
 
 		$charged = static function (array $body): bool {
 			return $body['amount'] === '62.40' && $body['currency'] === 'EUR' && $body['description'] === 'Eerste auto';
 		};
-		$this->forwarder->expects(invocationRule: $this->once())->method(constraint: 'forward')
+		$this->forwarder->expects(matcher: $this->once())->method(constraint: 'forward')
 			->with(['id' => 'pay'], self::SUBJECT, $this->callback(callback: $charged))
 			->willReturn(value: $this->okResponse());
 
@@ -319,10 +319,10 @@ class PortalIntakePaymentsTest extends TestCase {
 	 * @spec openspec/changes/data-lookups-and-checks-in-forms/tasks.md#t06
 	 */
 	public function testAnUnpricedVariantChargesNothingAndAFormWithoutOnePaysTheFee(): void {
-		$this->lookup->method(constraint: 'find')->willReturn(value: $this->variantFound(chosen: 'gone'));
+		$this->lookup->expects(matcher: $this->any())->method(constraint: 'find')->willReturn(value: $this->variantFound(chosen: 'gone'));
 		$this->checkoutAnswers();
 		$charged = static fn (array $body): bool => (string)$body['amount'] === '10';
-		$this->forwarder->expects(invocationRule: $this->once())->method(constraint: 'forward')
+		$this->forwarder->expects(matcher: $this->once())->method(constraint: 'forward')
 			->with(['id' => 'pay'], self::SUBJECT, $this->callback(callback: $charged))
 			->willReturn(value: $this->okResponse());
 
@@ -354,8 +354,8 @@ class PortalIntakePaymentsTest extends TestCase {
 	 * @return void
 	 */
 	private function checkoutAnswers(): void {
-		$this->forwarder->method(constraint: 'decodeBody')->willReturn(value: ['checkoutUrl' => 'https://pay.example/c']);
-		$this->fees->method(constraint: 'checkoutAllowed')->willReturn(value: true);
+		$this->forwarder->expects(matcher: $this->any())->method(constraint: 'decodeBody')->willReturn(value: ['checkoutUrl' => 'https://pay.example/c']);
+		$this->fees->expects(matcher: $this->any())->method(constraint: 'checkoutAllowed')->willReturn(value: true);
 	}//end checkoutAnswers()
 
 	/**
@@ -367,7 +367,7 @@ class PortalIntakePaymentsTest extends TestCase {
 	 */
 	private function variantPayments(array $form): PortalIntakePayments {
 		$reader = $this->createMock(originalClassName: ScopedCollectionReaderInterface::class);
-		$reader->method(constraint: 'readCollection')->willReturn(
+		$reader->expects(matcher: $this->any())->method(constraint: 'readCollection')->willReturn(
 			value: [
 				[
 					'route' => 'parkeervergunning',
@@ -379,11 +379,11 @@ class PortalIntakePaymentsTest extends TestCase {
 		);
 		$variants = new ProductVariants(reader: $reader);
 		$forms    = $this->createMock(originalClassName: PortalFormBindingResolverInterface::class);
-		$forms->method(constraint: 'variantFee')->willReturnCallback(
+		$forms->expects(matcher: $this->any())->method(constraint: 'getVariantFee')->willReturnCallback(
 			callback: static fn (array $binding, array $object): array => $variants->feeFor(form: $form, binding: $binding, object: $object)
 		);
 		$deepLinks = $this->createMock(originalClassName: PortalDeepLinkBuilder::class);
-		$deepLinks->method(constraint: 'forSite')->willReturn(value: 'https://portal.example/?portal=zuid');
+		$deepLinks->expects(matcher: $this->any())->method(constraint: 'forSite')->willReturn(value: 'https://portal.example/?portal=zuid');
 
 		return new PortalIntakePayments(
 			lookup: $this->lookup,
