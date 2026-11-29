@@ -81,7 +81,7 @@ OpenRegister holds the cast of the set; portaliq adds its own part from `lib/Set
 - A third card on the sign-in page, "Met een account", with the button "Inloggen met uw account", as on the Inloggen board. It opens Nextcloud's own sign-in form, with "Wachtwoord vergeten" and, when the registration app puts new users in `inwoners`, "Account aanmaken" under it. The portal gets the sign-in mode `nextcloud` for it.
 - Five cases in dossiq: a Woo request in treatment, a building permit that waits for a drawing, a report about a loose paving stone, and two finished cases. One open question ("Stuur de bouwtekening van uw dakkapel") and four messages belong to them. Every date is counted from the day you install, so the cases stay current.
 
-Open the site, press "Mijn Zuiddrecht", choose "Inloggen met uw account" and sign in as `sanne.devries`. You land on the overview with the question, three running cases and the newest messages. "Mijn zaken" lists them under Lopend and Afgerond. Open a case for its steps, details and messages.
+Open the site, press "Mijn Zuiddrecht", choose "Inloggen met uw account" and sign in as `sanne.devries`. You land on the overview with the question, her running cases and the newest messages. "Mijn zaken" lists them under Lopend and Afgerond. Open a case for its steps, details and messages.
 
 Check the set first, without writing any of it, with `--check`. The install reads everything back and exits 2 when something is missing or a key was not kept. Running it again writes nothing: every part is reported as "already there". Is `sanne.devries` an account you made yourself? The install refuses to touch it. Add `--adopt=sanne.devries` to let the set use it; remove then leaves it in place.
 

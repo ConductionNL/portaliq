@@ -21,7 +21,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/example-resident-zuiddrecht/specs/example-resident/spec.md#requirement-the-resident-must-sign-in-without-a-test-door
+ * @spec openspec/changes/archive/2026-11-29-example-resident-zuiddrecht/specs/example-resident/spec.md#requirement-the-resident-must-sign-in-without-a-test-door
  */
 
 declare(strict_types=1);
@@ -32,7 +32,7 @@ namespace OCA\Portaliq\Service\ExampleResident;
  * Reads and withdraws the portal account and the portal's sign-in mode. The
  * example set writes them (ExampleSetResidents); the remover takes them back.
  *
- * @spec openspec/changes/example-resident-zuiddrecht/specs/example-resident/spec.md#requirement-the-resident-must-sign-in-without-a-test-door
+ * @spec openspec/changes/archive/2026-11-29-example-resident-zuiddrecht/specs/example-resident/spec.md#requirement-the-resident-must-sign-in-without-a-test-door
  */
 class ExampleResidentWayIn {
 	/**
@@ -59,7 +59,7 @@ class ExampleResidentWayIn {
 	 *
 	 * @return array<string, mixed>|null
 	 *
-	 * @spec openspec/changes/example-resident-zuiddrecht/specs/example-resident/spec.md#requirement-an-administrator-must-be-able-to-install-an-example-resident-with-one-command
+	 * @spec openspec/changes/archive/2026-11-29-example-resident-zuiddrecht/specs/example-resident/spec.md#requirement-an-administrator-must-be-able-to-install-an-example-resident-with-one-command
 	 */
 	public function portal(string $slug): ?array {
 		foreach ($this->store->find(register: self::REGISTER, schema: 'portal', filters: []) as $row) {
@@ -78,7 +78,7 @@ class ExampleResidentWayIn {
 	 *
 	 * @return array<string, mixed>|null
 	 *
-	 * @spec openspec/changes/example-resident-zuiddrecht/specs/example-resident/spec.md#requirement-the-install-must-prove-what-arrived
+	 * @spec openspec/changes/archive/2026-11-29-example-resident-zuiddrecht/specs/example-resident/spec.md#requirement-the-install-must-prove-what-arrived
 	 */
 	public function account(string $id): ?array {
 		return $this->store->get(register: self::REGISTER, schema: 'portalAccount', id: $id);
@@ -91,7 +91,7 @@ class ExampleResidentWayIn {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/example-resident-zuiddrecht/specs/example-resident/spec.md#requirement-an-administrator-must-be-able-to-remove-an-example-resident
+	 * @spec openspec/changes/archive/2026-11-29-example-resident-zuiddrecht/specs/example-resident/spec.md#requirement-an-administrator-must-be-able-to-remove-an-example-resident
 	 */
 	public function deleteAccount(string $id): bool {
 		return $this->store->delete(register: self::REGISTER, schema: 'portalAccount', id: $id);
@@ -105,7 +105,7 @@ class ExampleResidentWayIn {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/example-resident-zuiddrecht/specs/example-resident/spec.md#requirement-the-resident-must-sign-in-without-a-test-door
+	 * @spec openspec/changes/archive/2026-11-29-example-resident-zuiddrecht/specs/example-resident/spec.md#requirement-the-resident-must-sign-in-without-a-test-door
 	 */
 	public function offered(array $portal, string $mode): bool {
 		return in_array($mode, (array)($portal['authentication']['modes'] ?? []), true);
@@ -120,7 +120,7 @@ class ExampleResidentWayIn {
 	 *
 	 * @return bool True when the portal no longer offers the mode.
 	 *
-	 * @spec openspec/changes/example-resident-zuiddrecht/specs/example-resident/spec.md#requirement-an-administrator-must-be-able-to-remove-an-example-resident
+	 * @spec openspec/changes/archive/2026-11-29-example-resident-zuiddrecht/specs/example-resident/spec.md#requirement-an-administrator-must-be-able-to-remove-an-example-resident
 	 */
 	public function withdraw(array $portal, string $mode, bool $label): bool {
 		if ($this->offered(portal: $portal, mode: $mode) === false) {
