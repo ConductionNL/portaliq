@@ -71,7 +71,7 @@
 </template>
 
 <script>
-import { resumeFormDraft, saveFormDraft } from '../shared/formDrafts.js'
+import { resumeFormDraft, saveDraftInto } from '../shared/formDrafts.js'
 import { draftTranslator } from './draftStrings.js'
 
 /**
@@ -155,18 +155,7 @@ export default {
 		 * @spec openspec/changes/intake-conditional-questions-and-drafts/specs/portal-intake-form/spec.md#requirement-a-resident-can-save-and-continue-later-req-icq-005
 		 */
 		async save() {
-			this.busy = true
-			this.failed = false
-			const outcome = await saveFormDraft(this.conn, { route: this.route, answers: this.values, code: this.code })
-			this.busy = false
-			if (!outcome.ok) {
-				this.failed = true
-				return
-			}
-			if (outcome.code) {
-				this.code = outcome.code
-			}
-			this.saved = outcome
+			await saveDraftInto(this)
 		},
 
 		/**

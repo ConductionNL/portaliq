@@ -108,6 +108,36 @@ export async function saveFormDraft(conn, { route, answers, code = '' }) {
 }
 
 /**
+ * Save a draft block's answers and keep what the save answered on the block:
+ * `busy` while it runs, `failed` on a refusal, else `saved` and the `code`
+ * a later save reuses.
+ *
+ * @param {{conn: object, route: string, values: object, code: string, busy: boolean, failed: boolean, saved: object|null}} view The block.
+ * @return {Promise<object|null>} The outcome of a save that worked, or null.
+ *
+ * @spec openspec/changes/intake-conditional-questions-and-drafts/specs/portal-intake-form/spec.md#requirement-a-resident-can-save-and-continue-later-req-icq-005
+ */
+export async function saveDraftInto(view) {
+	view.busy = true
+	view.failed = false
+	const outcome = await saveFormDraft(view.conn, {
+		route: view.route,
+		answers: view.values,
+		code: view.code,
+	})
+	view.busy = false
+	if (!outcome.ok) {
+		view.failed = true
+		return null
+	}
+	if (outcome.code) {
+		view.code = outcome.code
+	}
+	view.saved = outcome
+	return outcome
+}
+
+/**
  * The signed-in resident's own saved answers for the form, or null.
  *
  * @param {object} conn The connection; without a token there is nothing to read.

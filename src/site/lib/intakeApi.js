@@ -16,9 +16,19 @@
  * a recorder.
  */
 
+import { bearerHeaders } from '../../shared/bearerHeaders.js'
 import { intakeUrl } from '../../shared/intakeUrl.js'
 import { submissionHeaders } from '../../shared/submissionKey.js'
 import { solveChallenge } from './waysIn.js'
+
+/**
+ * Request headers, with the bearer when the visitor is signed in.
+ *
+ * @param {string} token The portal bearer, or ''.
+ * @param {boolean} json Whether a JSON body is sent.
+ * @return {object} The headers.
+ */
+const headersFor = (token, json = false) => bearerHeaders(token, json)
 
 /**
  * @typedef {object} IntakeConnection
@@ -29,26 +39,6 @@ import { solveChallenge } from './waysIn.js'
  */
 
 export { intakeUrl }
-
-/**
- * Request headers, with the bearer when the visitor is signed in.
- *
- * @param {string} token The portal bearer, or ''.
- * @param {boolean} json Whether a JSON body is sent.
- * @return {object} The headers.
- */
-function headersFor(token, json = false) {
-	const headers = { Accept: 'application/json' }
-	if (json) {
-		headers['Content-Type'] = 'application/json'
-	}
-
-	if (token) {
-		headers.Authorization = `Bearer ${token}`
-	}
-
-	return headers
-}
 
 /**
  * The fetch to use: the one passed in, or the browser's.

@@ -13,5 +13,6 @@ export {
 	ownFormDraft,
 	restoredValues,
 	resumeFormDraft,
+	saveDraftInto,
 	saveFormDraft,
 } from '../../shared/formDrafts.js'
