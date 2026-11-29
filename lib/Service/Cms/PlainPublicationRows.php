@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/site-honest-without-javascript/tasks.md#3.1
+ * @spec openspec/changes/archive/2026-11-28-site-honest-without-javascript/tasks.md#3.1
  */
 
 declare(strict_types=1);
@@ -26,7 +26,7 @@ namespace OCA\Portaliq\Service\Cms;
  * One search row, one file and the by-id check, with the field names the
  * blocks read (see `PlainPublicationReader` for where they come from).
  *
- * @spec openspec/changes/site-honest-without-javascript/specs/site-without-javascript/spec.md#requirement-a-publication-can-be-read-without-javascript-req-shj-004
+ * @spec openspec/changes/archive/2026-11-28-site-honest-without-javascript/specs/site-without-javascript/spec.md#requirement-a-publication-can-be-read-without-javascript-req-shj-004
  */
 class PlainPublicationRows {
 
@@ -44,7 +44,7 @@ class PlainPublicationRows {
 	 *
 	 * @return array{id: string, title: string, date: string, summary: string}
 	 *
-	 * @spec openspec/changes/site-honest-without-javascript/tasks.md#3.1
+	 * @spec openspec/changes/archive/2026-11-28-site-honest-without-javascript/tasks.md#3.1
 	 */
 	public function result(array $row): array {
 		$self = (array)($row['@self'] ?? []);
@@ -68,7 +68,7 @@ class PlainPublicationRows {
 	 *
 	 * @return array{name: string, type: string, size: int, href: string}
 	 *
-	 * @spec openspec/changes/site-honest-without-javascript/tasks.md#3.1
+	 * @spec openspec/changes/archive/2026-11-28-site-honest-without-javascript/tasks.md#3.1
 	 */
 	public function document(array $file): array {
 		$name = $this->text(values: [$file['title'] ?? null, $file['name'] ?? null]);
@@ -102,7 +102,7 @@ class PlainPublicationRows {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/site-honest-without-javascript/tasks.md#3.1
+	 * @spec openspec/changes/archive/2026-11-28-site-honest-without-javascript/tasks.md#3.1
 	 */
 	public function isPublication(array $row, string $id): bool {
 		$self = (array)($row['@self'] ?? []);

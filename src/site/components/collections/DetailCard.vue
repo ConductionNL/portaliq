@@ -342,8 +342,11 @@ export default {
 
 		/**
 		 * Read the record's declared history. `false` leaves the section out.
+		 * A row read under a mandate asks its history under that mandate, as
+		 * the steps, timeline and documents blocks do.
 		 *
 		 * @return {Promise<void>}
+		 * @spec openspec/changes/archive/2026-11-29-mandated-case-opens-on-its-record-page/specs/portal-my-cases/spec.md
 		 */
 		async readTimeline() {
 			this.timeline = null
@@ -356,7 +359,11 @@ export default {
 			) {
 				return
 			}
-			const answer = await this.api.fetchTimeline(this.collection, id)
+			const answer = await this.api.fetchTimeline(
+				this.collection,
+				id,
+				this.row?._mandate?.id || '',
+			)
 			if (this.rowId === id) {
 				this.timeline = answer || false
 			}

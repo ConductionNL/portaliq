@@ -2607,7 +2607,7 @@ class ContributionController extends Controller implements PortalProtected {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/anonymous-form-file-upload/specs/landing-page-provisioning/spec.md
+	 * @spec openspec/changes/archive/2026-11-28-anonymous-form-file-upload/specs/landing-page-provisioning/spec.md
 	 */
 	private function uploadToken(array $action, array $created): string {
 		$uploads = [];

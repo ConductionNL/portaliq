@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/site-honest-without-javascript/tasks.md#3.2
+ * @spec openspec/changes/archive/2026-11-28-site-honest-without-javascript/tasks.md#3.2
  */
 
 declare(strict_types=1);
@@ -33,8 +33,8 @@ use OCP\IL10N;
  * cannot be read the model says so (`unavailable`) and carries no total and no
  * results: an outage never reads as "nothing found" (REQ-SHJ-005).
  *
- * @spec openspec/changes/site-honest-without-javascript/specs/site-without-javascript/spec.md#requirement-publications-can-be-searched-without-javascript-req-shj-003
- * @spec openspec/changes/site-honest-without-javascript/specs/site-without-javascript/spec.md#requirement-when-publications-cannot-be-read-the-page-says-so-req-shj-005
+ * @spec openspec/changes/archive/2026-11-28-site-honest-without-javascript/specs/site-without-javascript/spec.md#requirement-publications-can-be-searched-without-javascript-req-shj-003
+ * @spec openspec/changes/archive/2026-11-28-site-honest-without-javascript/specs/site-without-javascript/spec.md#requirement-when-publications-cannot-be-read-the-page-says-so-req-shj-005
  */
 class PlainPublicationSearch {
 
@@ -78,7 +78,7 @@ class PlainPublicationSearch {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/site-honest-without-javascript/tasks.md#3.2
+	 * @spec openspec/changes/archive/2026-11-28-site-honest-without-javascript/tasks.md#3.2
 	 */
 	public function build(array $props, string $route, string $query, int $page, PlainAddress $address, string $locale): array {
 		$page = max(1, $page);

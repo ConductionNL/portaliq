@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/site-honest-without-javascript/tasks.md#2.3
+ * @spec openspec/changes/archive/2026-11-28-site-honest-without-javascript/tasks.md#2.3
  */
 
 declare(strict_types=1);
@@ -32,7 +32,7 @@ namespace OCA\Portaliq\Service\Cms;
  * its target only when it is `http`, `https`, `mailto` or a relative path;
  * any other link is rendered as its text alone.
  *
- * @spec openspec/changes/site-honest-without-javascript/specs/site-without-javascript/spec.md#requirement-the-server-renders-a-plain-version-of-every-public-page-req-shj-002
+ * @spec openspec/changes/archive/2026-11-28-site-honest-without-javascript/specs/site-without-javascript/spec.md#requirement-the-server-renders-a-plain-version-of-every-public-page-req-shj-002
  */
 class PlainMarkdown {
 
@@ -58,7 +58,7 @@ class PlainMarkdown {
 	 *
 	 * @return string The HTML; '' for an empty source.
 	 *
-	 * @spec openspec/changes/site-honest-without-javascript/tasks.md#2.3
+	 * @spec openspec/changes/archive/2026-11-28-site-honest-without-javascript/tasks.md#2.3
 	 */
 	public function render(string $markdown): string {
 		$lines = explode("\n", str_replace(["\r\n", "\r", self::MARK], ["\n", "\n", ''], $markdown));
@@ -119,7 +119,7 @@ class PlainMarkdown {
 	 *
 	 * @return bool True when the line is a table's header row.
 	 *
-	 * @spec openspec/changes/site-honest-without-javascript/specs/site-without-javascript/spec.md#requirement-the-server-renders-a-plain-version-of-every-public-page-req-shj-002
+	 * @spec openspec/changes/archive/2026-11-28-site-honest-without-javascript/specs/site-without-javascript/spec.md#requirement-the-server-renders-a-plain-version-of-every-public-page-req-shj-002
 	 */
 	private function startsTable(array $lines, int $index): bool {
 		if (isset($lines[($index + 1)]) === false || str_contains($lines[$index], '|') === false) {
@@ -140,7 +140,7 @@ class PlainMarkdown {
 	 *
 	 * @return int The index after the last row.
 	 *
-	 * @spec openspec/changes/site-honest-without-javascript/specs/site-without-javascript/spec.md#requirement-the-server-renders-a-plain-version-of-every-public-page-req-shj-002
+	 * @spec openspec/changes/archive/2026-11-28-site-honest-without-javascript/specs/site-without-javascript/spec.md#requirement-the-server-renders-a-plain-version-of-every-public-page-req-shj-002
 	 */
 	private function table(array $lines, int $index, array &$html): int {
 		$head  = $this->tableRow(line: $lines[$index], cell: 'th');
@@ -267,7 +267,7 @@ class PlainMarkdown {
 	 *
 	 * @return string The HTML.
 	 *
-	 * @spec openspec/changes/site-honest-without-javascript/tasks.md#2.3
+	 * @spec openspec/changes/archive/2026-11-28-site-honest-without-javascript/tasks.md#2.3
 	 */
 	private function inline(string $text): string {
 		$pieces = [];
@@ -324,7 +324,7 @@ class PlainMarkdown {
 	 *
 	 * @return bool True when it may be linked.
 	 *
-	 * @spec openspec/changes/site-honest-without-javascript/tasks.md#2.3
+	 * @spec openspec/changes/archive/2026-11-28-site-honest-without-javascript/tasks.md#2.3
 	 */
 	public function allowedTarget(string $target): bool {
 		if ($target === '' || preg_match('/[\x00-\x20\x7f\\\\]/', $target) === 1 || str_starts_with($target, '//') === true) {

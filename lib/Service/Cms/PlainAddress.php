@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/site-honest-without-javascript/tasks.md#2.4
+ * @spec openspec/changes/archive/2026-11-28-site-honest-without-javascript/tasks.md#2.4
  */
 
 declare(strict_types=1);
@@ -28,7 +28,7 @@ namespace OCA\Portaliq\Service\Cms;
  * a value stays readable, every other reserved character is encoded, the same
  * way `SiteShell::plainUrl()` builds the notice's link.
  *
- * @spec openspec/changes/site-honest-without-javascript/specs/site-without-javascript/spec.md#requirement-the-server-renders-a-plain-version-of-every-public-page-req-shj-002
+ * @spec openspec/changes/archive/2026-11-28-site-honest-without-javascript/specs/site-without-javascript/spec.md#requirement-the-server-renders-a-plain-version-of-every-public-page-req-shj-002
  */
 class PlainAddress {
 
@@ -49,7 +49,7 @@ class PlainAddress {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/site-honest-without-javascript/tasks.md#3.2
+	 * @spec openspec/changes/archive/2026-11-28-site-honest-without-javascript/tasks.md#3.2
 	 */
 	public function plainBase(): string {
 		return $this->siteBase . '/plain';
@@ -60,7 +60,7 @@ class PlainAddress {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/site-honest-without-javascript/tasks.md#3.2
+	 * @spec openspec/changes/archive/2026-11-28-site-honest-without-javascript/tasks.md#3.2
 	 */
 	public function portalSlug(): string {
 		return $this->portalSlug;
@@ -74,7 +74,7 @@ class PlainAddress {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/site-honest-without-javascript/tasks.md#2.4
+	 * @spec openspec/changes/archive/2026-11-28-site-honest-without-javascript/tasks.md#2.4
 	 */
 	public function plain(string $route, array $extra = []): string {
 		return $this->with(base: $this->plainBase(), route: $route, extra: $extra);
@@ -88,7 +88,7 @@ class PlainAddress {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/site-honest-without-javascript/tasks.md#2.4
+	 * @spec openspec/changes/archive/2026-11-28-site-honest-without-javascript/tasks.md#2.4
 	 */
 	public function full(string $route, array $extra = []): string {
 		return $this->with(base: $this->siteBase, route: $route, extra: $extra);
@@ -103,7 +103,7 @@ class PlainAddress {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/site-honest-without-javascript/tasks.md#2.4
+	 * @spec openspec/changes/archive/2026-11-28-site-honest-without-javascript/tasks.md#2.4
 	 */
 	public function authored(string $link): string {
 		$link = trim($link);

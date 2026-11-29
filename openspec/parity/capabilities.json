@@ -14208,8 +14208,7 @@
 			"built": {
 				"state": "built",
 				"evidence": "lib/Controller/ContentCatalogueController.php; PublicCatalogue; PublicCatalogueQuery; nlCatalogue widget",
-				"requirement": "openspec/changes/portal-public-catalogue/specs/portal-public-catalogue/spec.md :: A visitor may search and filter a portal's public catalogue",
-				"plan": "portal-public-catalogue",
+				"requirement": "openspec/specs/portal-public-catalogue/spec.md :: A visitor may search and filter a portal's public catalogue",
 				"note": "Row added 2026-11-12 in the closing round: the open change portal-public-catalogue had no capability row (decision 395)."
 			},
 			"provider": "portaliq",

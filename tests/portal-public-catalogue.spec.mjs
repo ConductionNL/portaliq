@@ -10,7 +10,7 @@
 // Usage:
 //   node --test tests/portal-public-catalogue.spec.mjs
 //
-// @spec openspec/changes/portal-public-catalogue/specs/portaliq-cms/spec.md
+// @spec openspec/specs/portaliq-cms/spec.md
 
 import assert from 'node:assert/strict'
 import { test } from 'node:test'

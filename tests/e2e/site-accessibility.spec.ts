@@ -633,7 +633,7 @@ test.describe('site renderer — accessibility statement', () => {
  * "unavailable" sentence with the link to the full site; that state is checked
  * as it is, because it is the one such a visitor meets.
  *
- * @spec openspec/changes/site-honest-without-javascript/specs/portaliq-cms/spec.md
+ * @spec openspec/changes/archive/2026-11-28-site-honest-without-javascript/specs/portaliq-cms/spec.md
  */
 test.describe('site renderer — the plain version', () => {
 	const PLAIN = `${SITE}/plain`

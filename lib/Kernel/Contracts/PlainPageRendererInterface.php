@@ -50,7 +50,7 @@ interface PlainPageRendererInterface {
 	 *
 	 * @return array<string, mixed> `status` (200 or 404), `portalTitle`, `menu`, `title`, `summary`, `blocks`, `fullUrl`.
 	 *
-	 * @spec openspec/changes/site-honest-without-javascript/tasks.md#2.4
+	 * @spec openspec/changes/archive/2026-11-28-site-honest-without-javascript/tasks.md#2.4
 	 */
 	public function render(?array $portal, string $route, string $locale, array $asked, PlainAddress $address): array;
 }//end interface

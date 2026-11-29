@@ -743,7 +743,7 @@ echo "[ci-seed] PUT preferences/walkthrough_completed_version -> HTTP ${WT_CODE}
 # shared, and one unpublished sibling for "missing and withheld look the same".
 # Idempotent: a publication that already exists (by title) is reused.
 #
-# @spec openspec/changes/site-honest-without-javascript/tasks.md#3.4
+# @spec openspec/changes/archive/2026-11-28-site-honest-without-javascript/tasks.md#3.4
 OC_ENABLED=""
 if [ -n "$OCC" ] && $OCC app:list --enabled 2>/dev/null | grep -qE '^\s*- opencatalogi:'; then
 	OC_ENABLED="yes"

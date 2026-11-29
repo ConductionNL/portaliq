@@ -6,7 +6,7 @@
 // every app's public index, searched, filtered and paged by the server.
 // Loaded only by the widgets that read it, so the site entry carries none of it.
 //
-// @spec openspec/changes/portal-public-catalogue/specs/portal-public-catalogue/spec.md#requirement-a-visitor-may-search-and-filter-a-portals-public-catalogue
+// @spec openspec/specs/portal-public-catalogue/spec.md#requirement-a-visitor-may-search-and-filter-a-portals-public-catalogue
 
 import { adoptSessionToken } from './authApi.js'
 import { resolveApiBase } from './contentApi.js'

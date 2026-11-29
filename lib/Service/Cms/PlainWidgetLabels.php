@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/site-honest-without-javascript/tasks.md#2.4
+ * @spec openspec/changes/archive/2026-11-28-site-honest-without-javascript/tasks.md#2.4
  */
 
 declare(strict_types=1);
@@ -30,7 +30,7 @@ namespace OCA\Portaliq\Service\Cms;
  * `tests/site-plain.spec.mjs` fails when the two tables differ. A key with no
  * entry reads as its key written as words, as `humanise()` there does.
  *
- * @spec openspec/changes/site-honest-without-javascript/specs/site-without-javascript/spec.md#requirement-the-server-renders-a-plain-version-of-every-public-page-req-shj-002
+ * @spec openspec/changes/archive/2026-11-28-site-honest-without-javascript/specs/site-without-javascript/spec.md#requirement-the-server-renders-a-plain-version-of-every-public-page-req-shj-002
  */
 class PlainWidgetLabels {
 
@@ -132,7 +132,7 @@ class PlainWidgetLabels {
 	 *
 	 * @return string The label, never ''.
 	 *
-	 * @spec openspec/changes/site-honest-without-javascript/tasks.md#2.4
+	 * @spec openspec/changes/archive/2026-11-28-site-honest-without-javascript/tasks.md#2.4
 	 */
 	public function label(string $key): string {
 		if (array_key_exists($key, self::LABELS) === true) {

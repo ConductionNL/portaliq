@@ -12,6 +12,7 @@
 -->
 <template>
 	<section
+		v-if="shows"
 		class="pq-tasks-block"
 		:aria-labelledby="label ? headingId : undefined"
 		:data-collection="block.collection"
@@ -161,6 +162,19 @@ export default {
 		 */
 		label() {
 			return this.block?.label || ''
+		},
+
+		/**
+		 * Whether the block shows at all. A block without a label continues
+		 * the block above it under that block's heading ("Wat u nog moet
+		 * doen" over the conversations and the permission slips), so with
+		 * nothing to do it shows nothing: no second empty state, no heading.
+		 *
+		 * @return {boolean}
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-tasks-block-without-a-label-continues-the-block-above-it
+		 */
+		shows() {
+			return this.label !== '' || this.loading || this.failed || this.entries.length > 0
 		},
 
 		/**

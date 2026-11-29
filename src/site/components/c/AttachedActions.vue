@@ -283,7 +283,7 @@ export default {
 		 *
 		 * @return {void}
 		 *
-		 * @spec openspec/changes/attached-form-confirmation-drops-cancel/specs/site-forms/spec.md#requirement-a-sent-stepped-form-offers-no-cancel
+		 * @spec openspec/changes/archive/2026-11-29-attached-form-confirmation-drops-cancel/specs/site-forms/spec.md#requirement-a-sent-stepped-form-offers-no-cancel
 		 */
 		close() {
 			this.open = null

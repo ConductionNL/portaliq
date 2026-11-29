@@ -213,7 +213,7 @@ class FormSubmitActionsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/anonymous-form-file-upload/specs/landing-page-provisioning/spec.md
+	 * @spec openspec/changes/archive/2026-11-28-anonymous-form-file-upload/specs/landing-page-provisioning/spec.md
 	 */
 	public function testAFileFieldDeclaresItsFileConfig(): void {
 		$random = $this->createMock(originalClassName: ISecureRandom::class);

@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/site-honest-without-javascript/tasks.md#3.1
+ * @spec openspec/changes/archive/2026-11-28-site-honest-without-javascript/tasks.md#3.1
  */
 
 declare(strict_types=1);
@@ -52,8 +52,8 @@ use Throwable;
  * relative path on this instance is ever called, and a failure is
  * `unavailable`, never an empty result.
  *
- * @spec openspec/changes/site-honest-without-javascript/specs/site-without-javascript/spec.md#requirement-publications-can-be-searched-without-javascript-req-shj-003
- * @spec openspec/changes/site-honest-without-javascript/specs/site-without-javascript/spec.md#requirement-when-publications-cannot-be-read-the-page-says-so-req-shj-005
+ * @spec openspec/changes/archive/2026-11-28-site-honest-without-javascript/specs/site-without-javascript/spec.md#requirement-publications-can-be-searched-without-javascript-req-shj-003
+ * @spec openspec/changes/archive/2026-11-28-site-honest-without-javascript/specs/site-without-javascript/spec.md#requirement-when-publications-cannot-be-read-the-page-says-so-req-shj-005
  */
 class PlainPublicationReader {
 
@@ -101,7 +101,7 @@ class PlainPublicationReader {
 	 *
 	 * @return array{state: string, total: int, results: list<array{id: string, title: string, date: string, summary: string}>}
 	 *
-	 * @spec openspec/changes/site-honest-without-javascript/tasks.md#3.1
+	 * @spec openspec/changes/archive/2026-11-28-site-honest-without-javascript/tasks.md#3.1
 	 */
 	public function search(string $endpoint, string $query, int $page, int $pageSize): array {
 		$unavailable = ['state' => 'unavailable', 'total' => 0, 'results' => []];
@@ -133,7 +133,7 @@ class PlainPublicationReader {
 	 *
 	 * @return array{state: string, publication?: array, documents?: list<array{name: string, type: string, size: int, href: string}>}
 	 *
-	 * @spec openspec/changes/site-honest-without-javascript/tasks.md#3.1
+	 * @spec openspec/changes/archive/2026-11-28-site-honest-without-javascript/tasks.md#3.1
 	 */
 	public function publication(string $endpoint, string $id): array {
 		$id = trim($id);
@@ -165,7 +165,7 @@ class PlainPublicationReader {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/site-honest-without-javascript/tasks.md#3.3
+	 * @spec openspec/changes/archive/2026-11-28-site-honest-without-javascript/tasks.md#3.3
 	 */
 	public function themeName(string $endpoint, string $id): string {
 		$answer = $this->get(endpoint: $endpoint, suffix: '/' . rawurlencode($id), params: []);
@@ -184,7 +184,7 @@ class PlainPublicationReader {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/site-honest-without-javascript/tasks.md#3.1
+	 * @spec openspec/changes/archive/2026-11-28-site-honest-without-javascript/tasks.md#3.1
 	 */
 	public function isLocal(string $endpoint): bool {
 		$endpoint = trim($endpoint);

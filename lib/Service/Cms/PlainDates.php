@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/site-honest-without-javascript/tasks.md#3.2
+ * @spec openspec/changes/archive/2026-11-28-site-honest-without-javascript/tasks.md#3.2
  */
 
 declare(strict_types=1);
@@ -33,7 +33,7 @@ use Throwable;
  * from the value as written, never shifted into another time zone, so a
  * publication dated the first stays dated the first.
  *
- * @spec openspec/changes/site-honest-without-javascript/specs/site-without-javascript/spec.md#requirement-a-publication-can-be-read-without-javascript-req-shj-004
+ * @spec openspec/changes/archive/2026-11-28-site-honest-without-javascript/specs/site-without-javascript/spec.md#requirement-a-publication-can-be-read-without-javascript-req-shj-004
  */
 class PlainDates {
 
@@ -85,7 +85,7 @@ class PlainDates {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/site-honest-without-javascript/tasks.md#3.2
+	 * @spec openspec/changes/archive/2026-11-28-site-honest-without-javascript/tasks.md#3.2
 	 */
 	public function readable(string $value, string $locale): string {
 		if (preg_match('/^(\d{4})-(\d{2})-(\d{2})/', trim($value), $match) !== 1) {
@@ -129,7 +129,7 @@ class PlainDates {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/site-honest-without-javascript/tasks.md#3.2
+	 * @spec openspec/changes/archive/2026-11-28-site-honest-without-javascript/tasks.md#3.2
 	 */
 	private function inWords(DateTimeImmutable $day, string $language): string {
 		$month = (int) $day->format('n');

@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/site-honest-without-javascript/tasks.md#3.3
+ * @spec openspec/changes/archive/2026-11-28-site-honest-without-javascript/tasks.md#3.3
  */
 
 declare(strict_types=1);
@@ -30,7 +30,7 @@ namespace OCA\Portaliq\Service\Cms;
  * by the server. `tests/site-plain.spec.mjs` fails when the two differ. A code
  * without an entry reads as itself, and a language without a name in Dutch.
  *
- * @spec openspec/changes/site-honest-without-javascript/specs/site-without-javascript/spec.md#requirement-a-publication-can-be-read-without-javascript-req-shj-004
+ * @spec openspec/changes/archive/2026-11-28-site-honest-without-javascript/specs/site-without-javascript/spec.md#requirement-a-publication-can-be-read-without-javascript-req-shj-004
  */
 class PlainCategoryNames {
 
@@ -67,7 +67,7 @@ class PlainCategoryNames {
 	 *
 	 * @return string The name, or the code itself.
 	 *
-	 * @spec openspec/changes/site-honest-without-javascript/tasks.md#3.3
+	 * @spec openspec/changes/archive/2026-11-28-site-honest-without-javascript/tasks.md#3.3
 	 */
 	public function name(string $code, string $locale): string {
 		if (array_key_exists($code, self::WOO_CATEGORIES) === false) {
