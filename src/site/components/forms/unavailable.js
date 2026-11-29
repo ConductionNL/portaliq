@@ -11,12 +11,26 @@ const WORDS = {
 	nl: {
 		maintenanceTitle: 'Dit formulier is even niet beschikbaar',
 		window: '{day} van {from} tot {until} uur',
-		windowSpan: 'Van {from} tot {until} uur',
+		windowSpan: 'van {from} tot {until} uur',
+		workingOnNamed:
+			'Wij werken aan het formulier {form}. Dat doen wij op {window}.',
+		workingOn: 'Wij werken aan dit formulier. Dat doen wij op {window}.',
+		workingOnSpanNamed:
+			'Wij werken aan het formulier {form}. Dat doen wij {window}.',
+		workingOnSpan: 'Wij werken aan dit formulier. Dat doen wij {window}.',
 		draftKept: 'Was u al bezig? Uw opgeslagen antwoorden blijven bewaard.',
+		continueAfter: 'Na {time} uur gaat u verder waar u was.',
 		replacedTitle: 'Dit formulier is niet meer beschikbaar',
+		replacedLine:
+			'Wij gebruiken dit formulier niet meer. Er is een nieuw formulier voor hetzelfde verzoek.',
 		replacedLink: 'Naar het nieuwe formulier',
+		callOrMail: 'Liever bellen of mailen?',
 		fullTitle: 'Er kunnen nu geen aanvragen meer bij',
 		fullTotal: 'Alle {count} plekken zijn vergeven.',
+		fullTotalNamed: 'Voor {form} zijn alle {count} plekken vergeven.',
+		fixedPlaces:
+			'Dit kan alleen bij formulieren met een vast aantal plekken, zoals een subsidie of een aanmelding.',
+		toArea: 'Naar {area}',
 		fullMonth: 'Het maximum van {count} aanvragen voor deze maand is bereikt.',
 		fullYear: 'Het maximum van {count} aanvragen voor dit jaar is bereikt.',
 		reopens: 'Vanaf {date} kunt u weer een aanvraag doen.',
@@ -28,12 +42,25 @@ const WORDS = {
 	en: {
 		maintenanceTitle: 'This form is briefly unavailable',
 		window: '{day} from {from} to {until}',
-		windowSpan: 'From {from} to {until}',
+		windowSpan: 'from {from} to {until}',
+		workingOnNamed: 'We are working on the form {form}. We do this on {window}.',
+		workingOn: 'We are working on this form. We do this on {window}.',
+		workingOnSpanNamed:
+			'We are working on the form {form}. We do this {window}.',
+		workingOnSpan: 'We are working on this form. We do this {window}.',
 		draftKept: 'Had you already started? Your saved answers are kept.',
+		continueAfter: 'After {time} you continue where you left off.',
 		replacedTitle: 'This form is no longer available',
+		replacedLine:
+			'We no longer use this form. There is a new form for the same request.',
 		replacedLink: 'Go to the new form',
+		callOrMail: 'Rather call or e-mail?',
 		fullTitle: 'No more applications can be made right now',
 		fullTotal: 'All {count} places have been taken.',
+		fullTotalNamed: 'All {count} places for {form} have been taken.',
+		fixedPlaces:
+			'This only happens with forms that have a fixed number of places, such as a grant or a registration.',
+		toArea: 'Go to {area}',
 		fullMonth:
 			'The maximum of {count} applications for this month has been reached.',
 		fullYear:
@@ -108,30 +135,62 @@ function localMoment(value) {
 }
 
 /**
- * The maintenance window in words: one day with two times, or two days.
+ * The maintenance sentence: which form is worked on and when, on one day
+ * with two times or across two days (board FormulierNietBeschikbaar 1).
  *
  * @param {object} unavailable The situation.
  * @param {object} words The words.
  * @param {string} locale The locale.
- * @return {string} The window, or '' when it cannot be read.
+ * @return {string} The sentence, or '' when the window cannot be read.
  */
-function windowLine(unavailable, words, locale) {
+function maintenanceLine(unavailable, words, locale) {
 	const from = localMoment(unavailable.from)
 	const until = localMoment(unavailable.until)
 	if (!from || !until) {
 		return ''
 	}
+	const form = formNameOf(unavailable)
 	if (from.day === until.day) {
-		return fill(words.window, {
+		const window = fill(words.window, {
 			day: longDay(from.day, locale),
 			from: from.time,
 			until: until.time,
 		})
+		return fill(form ? words.workingOnNamed : words.workingOn, { form, window })
 	}
-	return fill(words.windowSpan, {
+	const window = fill(words.windowSpan, {
 		from: `${longDay(from.day, locale)} ${from.time}`,
 		until: `${longDay(until.day, locale)} ${until.time}`,
 	})
+	return fill(form ? words.workingOnSpanNamed : words.workingOnSpan, {
+		form,
+		window,
+	})
+}
+
+/**
+ * The note under a maintenance window: the saved answers stay, and from
+ * when the resident continues.
+ *
+ * @param {object} unavailable The situation.
+ * @param {object} words The words.
+ * @return {string}
+ */
+function maintenanceNote(unavailable, words) {
+	const until = localMoment(unavailable.until)
+	return until
+		? `${words.draftKept} ${fill(words.continueAfter, { time: until.time })}`
+		: words.draftKept
+}
+
+/**
+ * The form's name the server sent with the situation, or ''.
+ *
+ * @param {object} unavailable The situation.
+ * @return {string}
+ */
+function formNameOf(unavailable) {
+	return String(unavailable.formName || '').trim()
 }
 
 /**
@@ -159,80 +218,211 @@ function fullLine(unavailable, words) {
 	if (count < 1) {
 		return ''
 	}
+	const form = formNameOf(unavailable)
+	const total = form ? words.fullTotalNamed : words.fullTotal
 	const text =
-		{ month: words.fullMonth, year: words.fullYear }[unavailable.per]
-		|| words.fullTotal
-	return fill(text, { count })
+		{ month: words.fullMonth, year: words.fullYear }[unavailable.per] || total
+	return fill(text, { count, form })
+}
+
+/**
+ * The button to the resident's own area, when the portal has one.
+ *
+ * @param {object} site `accountLabel`, the own area's name.
+ * @param {object} words The words.
+ * @return {Array<object>}
+ */
+function areaAction(site, words) {
+	const area = String(site?.accountLabel || '').trim()
+	return area
+		? [{ href: '/mijn', label: fill(words.toArea, { area }), kind: 'secondary' }]
+		: []
+}
+
+/**
+ * The link to the portal's contact page, when it names one.
+ *
+ * @param {object} site `contactRoute`, the contact page's route.
+ * @param {object} words The words.
+ * @return {Array<object>}
+ */
+function contactAction(site, words) {
+	const href = inSiteRoute(site?.contactRoute)
+	return href ? [{ href, label: words.callOrMail, kind: 'link' }] : []
+}
+
+/**
+ * The icon per situation, as the board draws it: a wrench on warm for
+ * maintenance, a struck circle on grey for a form that is gone, a calendar
+ * clock on the primary tint for a form that is full or not open yet.
+ */
+const ICONS = {
+	maintenance: {
+		tone: 'warning',
+		path: 'M22.61,19L13.53,9.91C14.46,7.57 14,4.81 12.09,2.91C9.79,0.61 6.21,0.4 3.66,2.26L7.5,6.11L6.08,7.5L2.25,3.69C0.39,6.23 0.6,9.82 2.9,12.11C4.76,13.97 7.47,14.46 9.79,13.59L18.9,22.7C19.29,23.09 19.92,23.09 20.31,22.7L22.61,20.4C23,20 23,19.39 22.61,19M19.61,20.59L10.15,11.13C9.54,11.58 8.86,11.85 8.15,11.95C6.79,12.15 5.36,11.74 4.32,10.7C3.37,9.76 2.93,8.5 3,7.26L6.09,10.35L10.33,6.11L7.24,3C8.5,2.95 9.73,3.39 10.68,4.33C11.76,5.41 12.17,6.9 11.92,8.29C11.8,9 11.5,9.66 11.04,10.25L20.5,19.7L19.61,20.59Z',
+	},
+	replaced: {
+		tone: 'neutral',
+		path: 'M12 2C17.5 2 22 6.5 22 12S17.5 22 12 22 2 17.5 2 12 6.5 2 12 2M12 4C10.1 4 8.4 4.6 7.1 5.7L18.3 16.9C19.3 15.5 20 13.8 20 12C20 7.6 16.4 4 12 4M16.9 18.3L5.7 7.1C4.6 8.4 4 10.1 4 12C4 16.4 7.6 20 12 20C13.9 20 15.6 19.4 16.9 18.3Z',
+	},
+	full: {
+		tone: 'info',
+		path: 'M15,13H16.5V15.82L18.94,17.23L18.19,18.53L15,16.69V13M19,8H5V19H9.67C9.24,18.09 9,17.07 9,16A7,7 0 0,1 16,9C17.07,9 18.09,9.24 19,9.67V8M5,21C3.89,21 3,20.1 3,19V5C3,3.89 3.89,3 5,3H6V1H8V3H16V1H18V3H19A2,2 0 0,1 21,5V11.1C22.24,12.36 23,14.09 23,16A7,7 0 0,1 16,23C14.09,23 12.36,22.24 11.1,21H5M16,11.15A4.85,4.85 0 0,0 11.15,16C11.15,18.68 13.32,20.85 16,20.85A4.85,4.85 0 0,0 20.85,16C20.85,13.32 18.68,11.15 16,11.15Z',
+	},
+}
+ICONS.notYetOpen = ICONS.full
+ICONS.closed = ICONS.replaced
+
+/**
+ * One situation's view with the parts the board draws: its icon, heading,
+ * lines, the grey note and the actions.
+ *
+ * @param {string} situation The situation.
+ * @param {object} parts `title`, `lines`, and optionally `note`, `actions`.
+ * @return {object}
+ */
+function viewOf(situation, parts) {
+	const actions = parts.actions || []
+	const link = actions.find((action) => action.kind === 'primary') || null
+	return {
+		situation,
+		icon: ICONS[situation] || ICONS.closed,
+		title: parts.title,
+		lines: parts.lines.filter((line) => line !== ''),
+		note: parts.note || '',
+		actions,
+		// The successor, kept for callers that read only the one link.
+		link: link ? { href: link.href, label: link.label } : null,
+	}
+}
+
+/**
+ * Situation 1: maintenance, with its window, the admin's own text and the note.
+ *
+ * @param {object} unavailable The situation.
+ * @param {object} words The words.
+ * @param {string} lang The language.
+ * @return {object}
+ */
+function maintenanceView(unavailable, words, lang) {
+	return viewOf('maintenance', {
+		title: words.maintenanceTitle,
+		lines: [
+			maintenanceLine(unavailable, words, lang),
+			String(unavailable.text || '').trim(),
+		],
+		note: maintenanceNote(unavailable, words),
+	})
+}
+
+/**
+ * Situation 2: replaced, with the successor on this portal as the primary
+ * button; without one, the contact line.
+ *
+ * @param {object} unavailable The situation.
+ * @param {object} words The words.
+ * @param {string} lang The language.
+ * @param {object} site The site's `accountLabel` and `contactRoute`.
+ * @return {object}
+ */
+function replacedView(unavailable, words, lang, site) {
+	const href = inSiteRoute(unavailable.replacedBy)
+	if (!href) {
+		return viewOf('replaced', {
+			title: words.replacedTitle,
+			lines: [words.contact],
+			actions: contactAction(site, words),
+		})
+	}
+	return viewOf('replaced', {
+		title: words.replacedTitle,
+		lines: [words.replacedLine],
+		actions: [
+			{ href, label: words.replacedLink, kind: 'primary' },
+			...contactAction(site, words),
+		],
+	})
+}
+
+/**
+ * Situation 3: full, with the count, the reopening day, the note and the
+ * way to the own area.
+ *
+ * @param {object} unavailable The situation.
+ * @param {object} words The words.
+ * @param {string} lang The language.
+ * @param {object} site The site's `accountLabel` and `contactRoute`.
+ * @return {object}
+ */
+function fullView(unavailable, words, lang, site) {
+	const reopens = longDay(unavailable.reopensOn, lang)
+	return viewOf('full', {
+		title: words.fullTitle,
+		lines: [
+			fullLine(unavailable, words),
+			reopens ? fill(words.reopens, { date: reopens }) : '',
+		],
+		note: words.fixedPlaces,
+		actions: areaAction(site, words),
+	})
+}
+
+/**
+ * Not open yet: the opening day.
+ *
+ * @param {object} unavailable The situation.
+ * @param {object} words The words.
+ * @param {string} lang The language.
+ * @return {object}
+ */
+function notYetOpenView(unavailable, words, lang) {
+	const opens = longDay(unavailable.opensOn, lang)
+	return viewOf('notYetOpen', {
+		title: words.notYetOpenTitle,
+		lines: [opens ? fill(words.opensOn, { date: opens }) : ''],
+	})
+}
+
+/**
+ * Closed, and anything the page does not know: the contact line.
+ *
+ * @param {object} unavailable The situation.
+ * @param {object} words The words.
+ * @param {string} lang The language.
+ * @param {object} site The site's `accountLabel` and `contactRoute`.
+ * @return {object}
+ */
+function closedView(unavailable, words, lang, site) {
+	return viewOf('closed', {
+		title: words.closedTitle,
+		lines: [words.contact],
+		actions: contactAction(site, words),
+	})
+}
+
+const VIEWS = {
+	maintenance: maintenanceView,
+	replaced: replacedView,
+	full: fullView,
+	notYetOpen: notYetOpenView,
 }
 
 /**
  * What the page shows for a form that is not available.
  *
- * @param {object|null} unavailable The server's `unavailable`: `situation` and its details.
+ * @param {object|null} unavailable The server's `unavailable`: `situation`, its details and the optional `formName`.
  * @param {string} [locale] `nl` or `en`.
- * @return {{situation: string, title: string, lines: Array<string>, link: {href: string, label: string}|null}|null}
+ * @param {object} [site] The public site record: `accountLabel` and `contactRoute` give the actions.
+ * @return {{situation: string, icon: {tone: string, path: string}, title: string, lines: Array<string>, note: string, actions: Array<{href: string, label: string, kind: string}>, link: {href: string, label: string}|null}|null}
  *
  * @spec openspec/changes/form-governance-availability-retention-and-routing/specs/portal-form-governance/spec.md#requirement-a-form-opens-and-closes-on-set-dates-and-after-a-set-number-of-submissions-req-fgv-001
+ * @spec openspec/changes/form-governance-availability-retention-and-routing/tasks.md#t12
  */
-export function unavailableView(unavailable, locale = 'nl') {
+export function unavailableView(unavailable, locale = 'nl', site = {}) {
 	if (!unavailable || typeof unavailable !== 'object') {
 		return null
 	}
 	const lang = locale === 'en' ? 'en' : 'nl'
-	const words = WORDS[lang]
-	const situation = String(unavailable.situation || '')
-	const keep = (lines) => lines.filter((line) => line !== '')
-
-	if (situation === 'maintenance') {
-		return {
-			situation,
-			title: words.maintenanceTitle,
-			lines: keep([
-				windowLine(unavailable, words, lang),
-				String(unavailable.text || '').trim(),
-				words.draftKept,
-			]),
-			link: null,
-		}
-	}
-
-	if (situation === 'replaced') {
-		const href = inSiteRoute(unavailable.replacedBy)
-		return {
-			situation,
-			title: words.replacedTitle,
-			lines: href ? [] : [words.contact],
-			link: href ? { href, label: words.replacedLink } : null,
-		}
-	}
-
-	if (situation === 'full') {
-		const reopens = longDay(unavailable.reopensOn, lang)
-		return {
-			situation,
-			title: words.fullTitle,
-			lines: keep([
-				fullLine(unavailable, words),
-				reopens ? fill(words.reopens, { date: reopens }) : '',
-			]),
-			link: null,
-		}
-	}
-
-	if (situation === 'notYetOpen') {
-		const opens = longDay(unavailable.opensOn, lang)
-		return {
-			situation,
-			title: words.notYetOpenTitle,
-			lines: keep([opens ? fill(words.opensOn, { date: opens }) : '']),
-			link: null,
-		}
-	}
-
-	return {
-		situation: 'closed',
-		title: words.closedTitle,
-		lines: [words.contact],
-		link: null,
-	}
+	const build = VIEWS[String(unavailable.situation || '')] || closedView
+	return build(unavailable, WORDS[lang], lang, site)
 }
