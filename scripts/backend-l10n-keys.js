@@ -72,7 +72,9 @@ function serverFiles(root) {
 		if (!fs.existsSync(path.join(root, dir))) {
 			return
 		}
-		for (const entry of fs.readdirSync(path.join(root, dir), { withFileTypes: true })) {
+		for (const entry of fs.readdirSync(path.join(root, dir), {
+			withFileTypes: true,
+		})) {
 			const rel = path.join(dir, entry.name)
 			if (entry.isDirectory()) {
 				walk(rel)
@@ -125,7 +127,10 @@ function stringTokens(text) {
 	let i = 0
 	while (i < text.length) {
 		const c = text[i]
-		if ((c === '/' && text[i + 1] === '/') || (c === '#' && text[i + 1] !== '[')) {
+		if (
+			(c === '/' && text[i + 1] === '/')
+			|| (c === '#' && text[i + 1] !== '[')
+		) {
 			const eol = text.indexOf('\n', i)
 			i = eol === -1 ? text.length : eol
 		} else if (c === '/' && text[i + 1] === '*') {
@@ -137,7 +142,11 @@ function stringTokens(text) {
 				j += text[j] === '\\' ? 2 : 1
 			}
 			const body = text.slice(i + 1, j)
-			tokens.push({ value: c === "'" ? unescapeSingle(body) : unescapeDouble(body), start: i, end: j + 1 })
+			tokens.push({
+				value: c === "'" ? unescapeSingle(body) : unescapeDouble(body),
+				start: i,
+				end: j + 1,
+			})
 			i = j + 1
 		} else {
 			i++
@@ -326,7 +335,10 @@ function siteProblems(found, declared) {
 			problems.push(`declared site no longer in the code: ${site}`)
 		} else if (entry.source !== 'tree' && entry.source !== 'external') {
 			problems.push(`site source must be "tree" or "external": ${site}`)
-		} else if (entry.source === 'external' && !(Array.isArray(entry.keys) && entry.keys.length > 0)) {
+		} else if (
+			entry.source === 'external'
+			&& !(Array.isArray(entry.keys) && entry.keys.length > 0)
+		) {
 			problems.push(`external site lists no keys: ${site}`)
 		}
 	}
@@ -340,7 +352,9 @@ function siteProblems(found, declared) {
  * @return {{keys: string[], total: number, sites: Array<{site: string, line: number}>, problems: string[]}} The result.
  */
 function scan(root = REPO_ROOT) {
-	const catalogue = JSON.parse(fs.readFileSync(path.join(root, 'l10n', 'en.json'), 'utf8')).translations || {}
+	const catalogue =
+		JSON.parse(fs.readFileSync(path.join(root, 'l10n', 'en.json'), 'utf8'))
+			.translations || {}
 	const literals = new Set()
 	const sites = []
 	for (const rel of serverFiles(root)) {
@@ -356,7 +370,12 @@ function scan(root = REPO_ROOT) {
 		.flatMap((entry) => entry.keys || [])
 	external.forEach((k) => literals.add(k))
 	const keys = backendKeys(Object.keys(catalogue), literals)
-	return { keys, total: Object.keys(catalogue).length, sites, problems: siteProblems(sites, declared) }
+	return {
+		keys,
+		total: Object.keys(catalogue).length,
+		sites,
+		problems: siteProblems(sites, declared),
+	}
 }
 
 if (require.main === module) {
@@ -365,10 +384,14 @@ if (require.main === module) {
 		result.keys.forEach((k) => process.stdout.write(`${JSON.stringify(k)}\n`))
 		process.exit(0)
 	}
-	process.stdout.write(`backend keys: ${result.keys.length} of ${result.total}; dynamic t()/n() sites: ${result.sites.length}\n`)
+	process.stdout.write(
+		`backend keys: ${result.keys.length} of ${result.total}; dynamic t()/n() sites: ${result.sites.length}\n`,
+	)
 	result.problems.forEach((p) => process.stdout.write(`  ${p}\n`))
 	if (process.argv.includes('--check') && result.problems.length > 0) {
-		process.stdout.write(`Declare each site in ${SITES_FILE} (source "tree" or "external" with its keys).\n`)
+		process.stdout.write(
+			`Declare each site in ${SITES_FILE} (source "tree" or "external" with its keys).\n`,
+		)
 		process.exit(1)
 	}
 }

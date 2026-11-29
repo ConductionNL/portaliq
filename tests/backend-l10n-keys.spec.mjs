@@ -18,13 +18,23 @@ import { describe, test } from 'node:test'
 import { fileURLToPath } from 'node:url'
 
 const require = createRequire(import.meta.url)
-const { backendKeys, concatenatedLiterals, dynamicSitesIn, literalsIn, pluralForms, scan, siteProblems } = require('../scripts/backend-l10n-keys.js')
+const {
+	backendKeys,
+	concatenatedLiterals,
+	dynamicSitesIn,
+	literalsIn,
+	pluralForms,
+	scan,
+	siteProblems,
+} = require('../scripts/backend-l10n-keys.js')
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 
 describe('literalsIn', () => {
 	test('reads PHP single- and double-quoted strings with their escapes', () => {
-		const found = literalsIn(String.raw`$l->t('It\'s done'); $x = "Say \"yes\"";`)
+		const found = literalsIn(
+			String.raw`$l->t('It\'s done'); $x = "Say \"yes\"";`,
+		)
 		assert.ok(found.has("It's done"))
 		assert.ok(found.has('Say "yes"'))
 	})
@@ -35,43 +45,59 @@ describe('literalsIn', () => {
 		assert.ok(found.has('Case handling'))
 	})
 
-	test('joins literals concatenated with PHP\'s dot into the one key they make', () => {
-		const php = "private const BODY_KEY = 'We received it. '\n\t\t. 'We will contact you.';"
+	test("joins literals concatenated with PHP's dot into the one key they make", () => {
+		const php =
+			"private const BODY_KEY = 'We received it. '\n\t\t. 'We will contact you.';"
 		assert.ok(literalsIn(php).has('We received it. We will contact you.'))
 	})
 
 	test('reads a double-quoted \\$ as a dollar sign, with the other escapes', () => {
-		assert.deepEqual(concatenatedLiterals(String.raw`"For %1\$s.\n" . "Done"`), ['For %1$s.\nDone'])
+		assert.deepEqual(concatenatedLiterals(String.raw`"For %1\$s.\n" . "Done"`), [
+			'For %1$s.\nDone',
+		])
 	})
 })
 
 describe('backendKeys', () => {
 	test('keeps the keys the server tree writes and drops the rest', () => {
-		assert.deepEqual(backendKeys(['Save', 'Only the browser says this'], new Set(['Save'])), ['Save'])
+		assert.deepEqual(
+			backendKeys(['Save', 'Only the browser says this'], new Set(['Save'])),
+			['Save'],
+		)
 	})
 
 	test('keeps a plural key only when both forms are written', () => {
 		const plural = '_%n task_::_%n tasks_'
 		assert.deepEqual(pluralForms(plural), ['%n task', '%n tasks'])
-		assert.deepEqual(backendKeys([plural], new Set(['%n task', '%n tasks'])), [plural])
+		assert.deepEqual(backendKeys([plural], new Set(['%n task', '%n tasks'])), [
+			plural,
+		])
 		assert.deepEqual(backendKeys([plural], new Set(['%n task'])), [])
 	})
 })
 
 describe('dynamicSitesIn', () => {
 	test('finds a t() whose key is a variable, and names it by method and expression', () => {
-		const php = 'class A {\n\tpublic function say(string $text): string {\n\t\treturn $this->l10n->t($text);\n\t}\n}\n'
-		assert.deepEqual(dynamicSitesIn('lib/A.php', php), [{ site: 'lib/A.php::say::$text', line: 3 }])
+		const php =
+			'class A {\n\tpublic function say(string $text): string {\n\t\treturn $this->l10n->t($text);\n\t}\n}\n'
+		assert.deepEqual(dynamicSitesIn('lib/A.php', php), [
+			{ site: 'lib/A.php::say::$text', line: 3 },
+		])
 	})
 
 	test('passes a literal key, positional or named, and a call without arguments', () => {
-		const php = "$this->l10n->t('Save'); $this->l10n->t(text: 'Open'); $l->n('%n task', '%n tasks', 2); $x->t();"
+		const php =
+			"$this->l10n->t('Save'); $this->l10n->t(text: 'Open'); $l->n('%n task', '%n tasks', 2); $x->t();"
 		assert.deepEqual(dynamicSitesIn('lib/B.php', php), [])
 	})
 
 	test('reads the whole first argument, nested brackets included', () => {
-		const php = 'function subject() { return $l->t(self::SUBJECT_KEYS[$delivery->kind], [$name]); }'
-		assert.equal(dynamicSitesIn('lib/C.php', php)[0].site, 'lib/C.php::subject::self::SUBJECT_KEYS[$delivery->kind]')
+		const php =
+			'function subject() { return $l->t(self::SUBJECT_KEYS[$delivery->kind], [$name]); }'
+		assert.equal(
+			dynamicSitesIn('lib/C.php', php)[0].site,
+			'lib/C.php::subject::self::SUBJECT_KEYS[$delivery->kind]',
+		)
 	})
 })
 
@@ -83,12 +109,24 @@ describe('siteProblems', () => {
 	})
 
 	test('fails a declared site that is gone from the code', () => {
-		assert.equal(siteProblems([], { 'lib/A.php::say::$text': { source: 'tree' } }).length, 1)
+		assert.equal(
+			siteProblems([], { 'lib/A.php::say::$text': { source: 'tree' } }).length,
+			1,
+		)
 	})
 
 	test('fails an external site that lists no keys, and passes one that does', () => {
-		assert.equal(siteProblems(found, { 'lib/A.php::say::$text': { source: 'external' } }).length, 1)
-		assert.deepEqual(siteProblems(found, { 'lib/A.php::say::$text': { source: 'external', keys: ['Hello'] } }), [])
+		assert.equal(
+			siteProblems(found, { 'lib/A.php::say::$text': { source: 'external' } })
+				.length,
+			1,
+		)
+		assert.deepEqual(
+			siteProblems(found, {
+				'lib/A.php::say::$text': { source: 'external', keys: ['Hello'] },
+			}),
+			[],
+		)
 	})
 })
 
@@ -101,9 +139,15 @@ describe('the app as it ships', () => {
 
 	test('counts the keys PHP translates through constants and the action seed as backend keys', () => {
 		// NotificationDispatchJob::SUBJECT_KEY, read through a variable.
-		assert.ok(result.keys.includes('You have a new message in the portal of %1$s'))
+		assert.ok(
+			result.keys.includes('You have a new message in the portal of %1$s'),
+		)
 		// SubmissionReceiptService::BODY_KEY, two concatenated literals.
-		assert.ok(result.keys.includes('We received your submission on %2$s (reference %1$s). This message confirms receipt; we will contact you if further action is needed.'))
+		assert.ok(
+			result.keys.includes(
+				'We received your submission on %2$s (reference %1$s). This message confirms receipt; we will contact you if further action is needed.',
+			),
+		)
 		assert.ok(result.keys.length < result.total)
 	})
 })
