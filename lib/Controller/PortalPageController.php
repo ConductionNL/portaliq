@@ -232,16 +232,27 @@ class PortalPageController extends Controller {
 	 * Served alongside `/portal` while parity is measured — a comparison
 	 * against a portal that has already been deleted is not a comparison.
 	 *
-	 * @return TemplateResponse The site shell.
+	 * @return TemplateResponse The site shell, 410 for a withdrawn publication's page.
 	 *
 	 * @spec openspec/changes/archive/2026-11-12-portal-shared-runtime/specs/portal-shared-runtime/spec.md#requirement-the-portal-must-boot-the-shared-runtime-and-ship-no-react
+	 * @spec openspec/changes/publication-error-reports-and-withheld-notices/specs/portal-federated-search/spec.md#requirement-a-withdrawn-link-says-it-was-withdrawn-and-why-req-per-004
 	 */
 	#[PublicPage]
 	#[NoCSRFRequired]
 	#[NoAdminRequired]
 	#[AnonRateLimit(limit: 120, period: 60)]
 	public function site(): TemplateResponse {
-		return $this->shellResponse(path: '');
+		$response = $this->shellResponse(path: '');
+
+		// A portal served by `?portal=` names its page in `?route=`, and that
+		// is the link the site itself writes: a withdrawn publication's page
+		// answers 410 by that link too, as by the path (REQ-PER-004).
+		$route = (string)$this->request->getParam('route', '');
+		if ($route !== '' && $this->isWithdrawnPage(path: $route) === true) {
+			$response->setStatus(self::STATUS_GONE);
+		}
+
+		return $response;
 	}//end site()
 
 	/**

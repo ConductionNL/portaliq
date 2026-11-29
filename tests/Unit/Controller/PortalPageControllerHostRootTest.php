@@ -176,6 +176,28 @@ class PortalPageControllerHostRootTest extends TestCase {
 		$this->assertSame(['pub-gone', 'pub-open'], $fixture->paths, 'only a publication page on a portal with notices on is read');
 	}//end testATombstoneAnswers410()
 
+	/**
+	 * The same 410 for the link the site itself writes on a portal it serves
+	 * by `?route=` (`/site?portal=...&route=/publicatie/<id>`), found live on
+	 * the Zuiddrecht example site, where only the path form answered 410.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/publication-error-reports-and-withheld-notices/specs/portal-federated-search/spec.md#requirement-a-withdrawn-link-says-it-was-withdrawn-and-why-req-per-004
+	 */
+	public function testATombstoneAddressedByItsRouteParameterAnswers410(): void {
+		$fixture = new PublicationReportFixture(test: $this);
+		$fixture->publications['pub-gone'] = [410, ['id' => 'pub-gone', 'withdrawnAt' => '2026-10-01', 'publicReason' => null]];
+		$fixture->publications['pub-open'] = [200, ['id' => 'pub-open', 'title' => 'Besluit']];
+		$read      = new PublicPublicationRead(loopback: $fixture->loopback(), logger: new NullLogger());
+		$on        = ['showWithheldNotices' => true];
+
+		$this->assertSame(Http::STATUS_GONE, $this->controller(host: 'www.gemeente.example', withdrawnRead: $read, gemeente: $on, routeParam: '/publicatie/pub-gone')->site()->getStatus());
+		$this->assertSame(Http::STATUS_OK, $this->controller(host: 'www.gemeente.example', withdrawnRead: $read, gemeente: $on, routeParam: '/publicatie/pub-open')->site()->getStatus());
+		$this->assertSame(Http::STATUS_OK, $this->controller(host: 'www.gemeente.example', withdrawnRead: $read, routeParam: '/publicatie/pub-gone')->site()->getStatus(), 'notices off');
+		$this->assertSame(Http::STATUS_OK, $this->controller(host: 'www.gemeente.example', withdrawnRead: $read, gemeente: $on)->site()->getStatus(), 'no route: the home page');
+	}//end testATombstoneAddressedByItsRouteParameterAnswers410()
+
 
 	/**
 	 * A forged `Host` or `X-Forwarded-Host` header selects nothing. The
@@ -274,7 +296,7 @@ class PortalPageControllerHostRootTest extends TestCase {
 	 *
 	 * @return PortalPageController
 	 */
-	private function controller(string $host, string $portalParam = '', string $forgedHost = '', ?PublicPublicationRead $withdrawnRead = null, array $gemeente = []): PortalPageController {
+	private function controller(string $host, string $portalParam = '', string $forgedHost = '', ?PublicPublicationRead $withdrawnRead = null, array $gemeente = [], string $routeParam = ''): PortalPageController {
 		$request = $this->createMock(IRequest::class);
 		$request->method('getServerHost')->willReturn($host);
 		$request->method('getServerProtocol')->willReturn('https');
@@ -283,7 +305,11 @@ class PortalPageControllerHostRootTest extends TestCase {
 			static fn (string $name): string => (in_array(strtolower($name), ['host', 'x-forwarded-host'], true) === true ? $forgedHost : '')
 		);
 		$request->method('getParam')->willReturnCallback(
-			static fn (string $key, $default = null) => ($key === 'portal' && $portalParam !== '' ? $portalParam : $default)
+			static fn (string $key, $default = null) => match (true) {
+				$key === 'portal' && $portalParam !== '' => $portalParam,
+				$key === 'route' && $routeParam !== '' => $routeParam,
+				default => $default,
+			}
 		);
 
 		$portals     = $this->portals(gemeente: $gemeente);
