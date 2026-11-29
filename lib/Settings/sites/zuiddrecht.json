@@ -25,6 +25,10 @@
                 "nextcloud"
             ],
             "minTrust": "low",
+            "registration": {
+                "residentGroup": "inwoners",
+                "businessGroup": "ondernemers"
+            },
             "modeLabels": {
                 "digid": {
                     "title": "Als inwoner",

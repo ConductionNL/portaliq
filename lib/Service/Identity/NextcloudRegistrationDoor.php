@@ -132,7 +132,7 @@ class NextcloudRegistrationDoor implements NextcloudRegistrationDoorInterface {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/business-audience-group/specs/portal-nextcloud-account-login/spec.md#requirement-a-portal-may-name-a-business-group-with-its-own-audience-req-ncl-008
+	 * @spec openspec/changes/archive/2026-11-29-business-audience-group/specs/portal-nextcloud-account-login/spec.md#requirement-a-portal-may-name-a-business-group-with-its-own-audience-req-ncl-008
 	 */
 	public function businessGroup(array $portal): string {
 		return $this->namedGroup(portal: $portal, key: 'businessGroup');
@@ -160,7 +160,7 @@ class NextcloudRegistrationDoor implements NextcloudRegistrationDoorInterface {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/business-audience-group/specs/portal-nextcloud-account-login/spec.md#requirement-a-portal-may-name-a-business-group-with-its-own-audience-req-ncl-008
+	 * @spec openspec/changes/archive/2026-11-29-business-audience-group/specs/portal-nextcloud-account-login/spec.md#requirement-a-portal-may-name-a-business-group-with-its-own-audience-req-ncl-008
 	 */
 	public function businessAudience(array $portal): string {
 		return $this->namedAudience(portal: $portal, key: 'businessAudience', default: self::DEFAULT_BUSINESS_AUDIENCE);
@@ -177,7 +177,7 @@ class NextcloudRegistrationDoor implements NextcloudRegistrationDoorInterface {
 	 *
 	 * @return array<string, string>
 	 *
-	 * @spec openspec/changes/business-audience-group/specs/portal-nextcloud-account-login/spec.md#requirement-a-portal-may-name-a-business-group-with-its-own-audience-req-ncl-008
+	 * @spec openspec/changes/archive/2026-11-29-business-audience-group/specs/portal-nextcloud-account-login/spec.md#requirement-a-portal-may-name-a-business-group-with-its-own-audience-req-ncl-008
 	 */
 	public function portalGroups(array $portal): array {
 		$groups = [];
@@ -203,7 +203,7 @@ class NextcloudRegistrationDoor implements NextcloudRegistrationDoorInterface {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/business-audience-group/specs/portal-nextcloud-account-login/spec.md#requirement-a-portal-may-name-a-business-group-with-its-own-audience-req-ncl-008
+	 * @spec openspec/changes/archive/2026-11-29-business-audience-group/specs/portal-nextcloud-account-login/spec.md#requirement-a-portal-may-name-a-business-group-with-its-own-audience-req-ncl-008
 	 */
 	public function audienceOf(array $portal, string $uid): string {
 		if ($uid === '') {

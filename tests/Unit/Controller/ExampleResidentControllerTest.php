@@ -22,7 +22,7 @@ use PHPUnit\Framework\TestCase;
  * switch, refused for another resident, portal or an inactive account, and
  * minting at trust low for the resident's own account only.
  *
- * @spec openspec/changes/example-resident-demo-login/specs/example-resident/spec.md#requirement-a-demo-may-sign-the-example-resident-in-with-one-click
+ * @spec openspec/specs/example-resident/spec.md#requirement-a-demo-may-sign-in-each-example-resident-with-one-click
  */
 class ExampleResidentControllerTest extends TestCase {
 
@@ -118,7 +118,7 @@ class ExampleResidentControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/example-resident-demo-login/specs/example-resident/spec.md#requirement-a-demo-may-sign-the-example-resident-in-with-one-click
+	 * @spec openspec/specs/example-resident/spec.md#requirement-a-demo-may-sign-in-each-example-resident-with-one-click
 	 */
 	public function testTheOneClickSignInIsClosedWithoutTheSwitch(): void {
 		$parts   = $this->demoParts(switch: 'no', debug: true);
@@ -147,7 +147,7 @@ class ExampleResidentControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/example-resident-demo-login/specs/example-resident/spec.md#requirement-a-demo-may-sign-the-example-resident-in-with-one-click
+	 * @spec openspec/specs/example-resident/spec.md#requirement-a-demo-may-sign-in-each-example-resident-with-one-click
 	 */
 	public function testTheOneClickSignInRefusesAnotherResidentOrPortal(): void {
 		$parts   = $this->demoParts(switch: 'yes');
@@ -176,7 +176,7 @@ class ExampleResidentControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/example-resident-demo-login/specs/example-resident/spec.md#requirement-a-demo-may-sign-the-example-resident-in-with-one-click
+	 * @spec openspec/specs/example-resident/spec.md#requirement-a-demo-may-sign-in-each-example-resident-with-one-click
 	 */
 	public function testTheOneClickSignInMintsForTheExampleResidentOnly(): void {
 		$parts   = $this->demoParts(switch: 'yes');
@@ -212,7 +212,7 @@ class ExampleResidentControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/example-resident-demo-login/specs/example-resident/spec.md#requirement-a-demo-may-sign-the-example-resident-in-with-one-click
+	 * @spec openspec/specs/example-resident/spec.md#requirement-a-demo-may-sign-in-each-example-resident-with-one-click
 	 */
 	public function testTheDefaultsTheReturnPathAndTheThrottleAreAsRecorded(): void {
 		$parts    = $this->demoParts(switch: 'yes');
@@ -253,7 +253,7 @@ class ExampleResidentControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/demo-sign-in-beside-the-account/specs/example-resident/spec.md#requirement-a-demo-may-sign-in-each-example-resident-with-one-click
+	 * @spec openspec/changes/archive/2026-11-29-demo-sign-in-beside-the-account/specs/example-resident/spec.md#requirement-a-demo-may-sign-in-each-example-resident-with-one-click
 	 */
 	public function testTheOneClickSignInMintsForTheNamedResident(): void {
 		$parts   = $this->demoParts(switch: 'yes');
@@ -283,7 +283,7 @@ class ExampleResidentControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/example-resident-demo-login/specs/example-resident/spec.md#requirement-a-demo-may-sign-the-example-resident-in-with-one-click
+	 * @spec openspec/specs/example-resident/spec.md#requirement-a-demo-may-sign-in-each-example-resident-with-one-click
 	 */
 	public function testTheOneClickSignInRefusesAnInactiveAccount(): void {
 		$parts    = $this->demoParts(switch: 'yes');
@@ -312,7 +312,7 @@ class ExampleResidentControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/example-resident-demo-login/specs/example-resident/spec.md#requirement-a-demo-may-sign-the-example-resident-in-with-one-click
+	 * @spec openspec/specs/example-resident/spec.md#requirement-a-demo-may-sign-in-each-example-resident-with-one-click
 	 */
 	public function testTheOneClickSignInRefusesAPortalThatDoesNotOfferTheNextcloudMode(): void {
 		$cases = [
@@ -343,7 +343,7 @@ class ExampleResidentControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/example-resident-demo-login/specs/example-resident/spec.md#requirement-a-demo-may-sign-the-example-resident-in-with-one-click
+	 * @spec openspec/specs/example-resident/spec.md#requirement-a-demo-may-sign-in-each-example-resident-with-one-click
 	 */
 	public function testTheOneClickSignInRefusesWhenThePortalCannotBeRead(): void {
 		$parts   = $this->demoParts(switch: 'yes');
@@ -371,7 +371,7 @@ class ExampleResidentControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/example-resident-demo-login/specs/example-resident/spec.md#requirement-a-demo-may-sign-the-example-resident-in-with-one-click
+	 * @spec openspec/specs/example-resident/spec.md#requirement-a-demo-may-sign-in-each-example-resident-with-one-click
 	 */
 	public function testTheOneClickSignInAnswers503WhenNoSessionCanBeIssued(): void {
 		$parts   = $this->demoParts(switch: 'yes');

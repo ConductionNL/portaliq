@@ -21,7 +21,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/demo-sign-in-beside-the-account/specs/example-resident/spec.md#requirement-a-demo-may-sign-in-each-example-resident-with-one-click
+ * @spec openspec/changes/archive/2026-11-29-demo-sign-in-beside-the-account/specs/example-resident/spec.md#requirement-a-demo-may-sign-in-each-example-resident-with-one-click
  */
 
 declare(strict_types=1);
@@ -34,7 +34,7 @@ use OCP\IConfig;
 /**
  * Reads the demo switch and the installed example residents of a portal.
  *
- * @spec openspec/changes/demo-sign-in-beside-the-account/specs/example-resident/spec.md#requirement-a-demo-may-sign-in-each-example-resident-with-one-click
+ * @spec openspec/changes/archive/2026-11-29-demo-sign-in-beside-the-account/specs/example-resident/spec.md#requirement-a-demo-may-sign-in-each-example-resident-with-one-click
  */
 class ExampleResidentSignIn implements ExampleResidentSignInInterface {
 
@@ -61,7 +61,7 @@ class ExampleResidentSignIn implements ExampleResidentSignInInterface {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/demo-sign-in-beside-the-account/specs/example-resident/spec.md#requirement-a-demo-may-sign-in-each-example-resident-with-one-click
+	 * @spec openspec/changes/archive/2026-11-29-demo-sign-in-beside-the-account/specs/example-resident/spec.md#requirement-a-demo-may-sign-in-each-example-resident-with-one-click
 	 */
 	public function offered(array $portal): string {
 		return (string)($this->residentsOf(portal: $portal)[0]['set'] ?? '');
@@ -76,7 +76,7 @@ class ExampleResidentSignIn implements ExampleResidentSignInInterface {
 	 *
 	 * @return list<array{set: string, key: string, name: string, card: array<string, string>}>
 	 *
-	 * @spec openspec/changes/demo-sign-in-beside-the-account/specs/example-resident/spec.md#requirement-a-demo-may-sign-in-each-example-resident-with-one-click
+	 * @spec openspec/changes/archive/2026-11-29-demo-sign-in-beside-the-account/specs/example-resident/spec.md#requirement-a-demo-may-sign-in-each-example-resident-with-one-click
 	 */
 	public function offeredResidents(array $portal): array {
 		$cards = [];
@@ -117,7 +117,7 @@ class ExampleResidentSignIn implements ExampleResidentSignInInterface {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/demo-sign-in-beside-the-account/specs/example-resident/spec.md#requirement-a-demo-may-sign-in-each-example-resident-with-one-click
+	 * @spec openspec/changes/archive/2026-11-29-demo-sign-in-beside-the-account/specs/example-resident/spec.md#requirement-a-demo-may-sign-in-each-example-resident-with-one-click
 	 */
 	public function userFor(string $id, array $portal, string $resident = ''): string {
 		foreach ($this->residentsOf(portal: $portal) as $installed) {
