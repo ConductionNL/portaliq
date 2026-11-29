@@ -937,7 +937,7 @@ export default {
 				if (!this.session) {
 					return signInCrumbs(this.route, this.t, this.hrefForRoute)
 				}
-				return accountCrumbs(this.accountEntry, this.t, this.hrefForRoute)
+				return accountCrumbs(this.accountEntry, this.t, this.hrefForRoute, { route: this.route, groups: this.residentMenu })
 			}
 			// The statement, a document page and a shared dossier: no page sits
 			// at their parents and their ids or tokens are not words.

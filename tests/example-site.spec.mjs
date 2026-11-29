@@ -884,3 +884,22 @@ test('the Zuiddrecht site names its organisation and no placeholder text', () =>
 		'direct danger names 112',
 	)
 })
+
+test('a page opened for one record ends its trail on that record, as the menu names it', async () => {
+	// Live on Wilgenboom: Fenna's page ended "Mijn Wilgenboom > Cijfers en
+	// rapporten"; board wilgenboom/Detail ends on the child ("> Vera").
+	const { accountCrumbs } = await import(new URL('src/site/lib/accountArea.js', root))
+	const t = (key) => key
+	const entry = { key: 'learniq:parentChildren', label: 'Cijfers en rapporten', contribution: { app: 'learniq' }, page: { id: 'parentChildren' } }
+	const groups = [{ items: [
+		{ link: '/mijn/learniq/parentChildren/f1', name: 'Fenna Berkenberg' },
+		{ link: '/mijn/learniq/parentChildren/r1', name: 'Roos Berkenberg' },
+	] }]
+	const labels = (here) => accountCrumbs(entry, t, (route) => route, here).map((crumb) => crumb.label)
+	assert.deepEqual(labels({ route: '/mijn/learniq/parentChildren/f1', groups }), ['Home', 'My area', 'Fenna Berkenberg'])
+	assert.equal(accountCrumbs(entry, t, (route) => route, { route: '/mijn/learniq/parentChildren/f1', groups }).at(-1).route, '/mijn/learniq/parentChildren/f1')
+	assert.deepEqual(labels({ route: '/mijn/learniq/parentChildren', groups }), ['Home', 'My area', 'Cijfers en rapporten'], 'the page itself keeps its label')
+	assert.deepEqual(labels({ route: '/mijn/learniq/parentChildren/x9', groups }), ['Home', 'My area', 'Cijfers en rapporten'], 'a record the menu does not name')
+	assert.deepEqual(labels({ route: '/mijn/learniq/parentChildren/f1/more', groups }), ['Home', 'My area', 'Cijfers en rapporten'], 'deeper than one record')
+	assert.deepEqual(labels(undefined), ['Home', 'My area', 'Cijfers en rapporten'], 'without the menu, as before')
+})
