@@ -6,7 +6,7 @@
  * asserts them (tests/intake-pay.spec.mjs). The amount shown is the one the
  * case type declared and the server sent; this file only writes it down.
  *
- * @spec openspec/changes/intake-pay-on-submit/tasks.md#t06
+ * @spec openspec/changes/archive/2026-11-29-intake-pay-on-submit/tasks.md#t06
  */
 
 /**
@@ -15,7 +15,7 @@
  * @param {{amount: string, currency: string}|null} fee The declared fee.
  * @param {string} locale The page language.
  * @return {string} The amount, or '' without a usable fee.
- * @spec openspec/changes/intake-pay-on-submit/tasks.md#t06
+ * @spec openspec/changes/archive/2026-11-29-intake-pay-on-submit/tasks.md#t06
  */
 export function feeAmount(fee, locale) {
 	const value = Number(fee?.amount)
@@ -66,7 +66,7 @@ const PAYMENT_VIEWS = new Map([
  *
  * @param {{state?: string}|null} payment The payment from the status route.
  * @return {{key: string, again: boolean}|null} The words' key and whether to offer "Pay now" again; null without a payment.
- * @spec openspec/changes/intake-pay-on-submit/tasks.md#t06
+ * @spec openspec/changes/archive/2026-11-29-intake-pay-on-submit/tasks.md#t06
  */
 export function paymentView(payment) {
 	if (!payment || typeof payment.state !== 'string') {
@@ -81,7 +81,7 @@ export function paymentView(payment) {
  *
  * @param {string} search The `location.search`.
  * @return {string} The reference.
- * @spec openspec/changes/intake-pay-on-submit/tasks.md#t05
+ * @spec openspec/changes/archive/2026-11-29-intake-pay-on-submit/tasks.md#t05
  */
 export function returnedReference(search) {
 	const value = new URLSearchParams(String(search || '')).get('reference') || ''

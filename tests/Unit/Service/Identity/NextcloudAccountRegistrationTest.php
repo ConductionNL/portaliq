@@ -250,7 +250,7 @@ class NextcloudAccountRegistrationTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/business-audience-group/specs/portal-nextcloud-account-login/spec.md#requirement-a-portal-may-name-a-business-group-with-its-own-audience-req-ncl-008
+	 * @spec openspec/changes/archive/2026-11-29-business-audience-group/specs/portal-nextcloud-account-login/spec.md#requirement-a-portal-may-name-a-business-group-with-its-own-audience-req-ncl-008
 	 */
 	public function testTheBusinessGroupCarriesItsOwnAudience(): void {
 		$door = $this->door();
@@ -279,7 +279,7 @@ class NextcloudAccountRegistrationTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/business-audience-group/specs/portal-nextcloud-account-login/spec.md#requirement-a-portal-may-name-a-business-group-with-its-own-audience-req-ncl-008
+	 * @spec openspec/changes/archive/2026-11-29-business-audience-group/specs/portal-nextcloud-account-login/spec.md#requirement-a-portal-may-name-a-business-group-with-its-own-audience-req-ncl-008
 	 */
 	public function testTheBusinessGroupOpensNoRegistrationLink(): void {
 		$this->registrationGroup = 'ondernemers';
@@ -400,7 +400,7 @@ class NextcloudAccountRegistrationTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/business-audience-group/specs/portal-nextcloud-account-login/spec.md#requirement-a-portal-may-name-a-business-group-with-its-own-audience-req-ncl-008
+	 * @spec openspec/changes/archive/2026-11-29-business-audience-group/specs/portal-nextcloud-account-login/spec.md#requirement-a-portal-may-name-a-business-group-with-its-own-audience-req-ncl-008
 	 */
 	public function testABusinessContactGetsAnAccountWithTheBusinessAudience(): void {
 		$session = $this->createMock(PortalSessionService::class);
@@ -423,7 +423,7 @@ class NextcloudAccountRegistrationTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/business-audience-group/specs/portal-nextcloud-account-login/spec.md#requirement-a-portal-may-name-a-business-group-with-its-own-audience-req-ncl-008
+	 * @spec openspec/changes/archive/2026-11-29-business-audience-group/specs/portal-nextcloud-account-login/spec.md#requirement-a-portal-may-name-a-business-group-with-its-own-audience-req-ncl-008
 	 */
 	public function testABusinessContactIsRefusedWhereNoBusinessGroupIsNamed(): void {
 		$session = $this->createMock(PortalSessionService::class);
@@ -547,7 +547,7 @@ class NextcloudAccountRegistrationTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/business-audience-group/specs/portal-nextcloud-account-login/spec.md#requirement-a-portal-may-name-a-business-group-with-its-own-audience-req-ncl-008
+	 * @spec openspec/changes/archive/2026-11-29-business-audience-group/specs/portal-nextcloud-account-login/spec.md#requirement-a-portal-may-name-a-business-group-with-its-own-audience-req-ncl-008
 	 */
 	public function testABusinessContactOnTheWorkplaceIsSentBackToTheirPortal(): void {
 		$response = $this->dashboard(uid: 'karin', published: [self::BUSINESS_PORTAL])->page();

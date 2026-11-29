@@ -14,7 +14,7 @@ use PHPUnit\Framework\TestCase;
  * a safe shape, it makes the form need a session, and a checkout is followed
  * only on a declared https host.
  *
- * @spec openspec/changes/intake-pay-on-submit/tasks.md#t03
+ * @spec openspec/changes/archive/2026-11-29-intake-pay-on-submit/tasks.md#t03
  */
 class PortalFeeTest extends TestCase {
 
@@ -59,7 +59,7 @@ class PortalFeeTest extends TestCase {
 	 * case type keeps the pay action. A callable is read only when the case
 	 * type declares a fee.
 	 *
-	 * @spec openspec/changes/intake-pay-on-submit/tasks.md#t09
+	 * @spec openspec/changes/archive/2026-11-29-intake-pay-on-submit/tasks.md#t09
 	 *
 	 * @return void
 	 */
@@ -99,7 +99,7 @@ class PortalFeeTest extends TestCase {
 	 * T09: the pay action comes from the case type, so a form fee on a case
 	 * type that names none cannot be paid and is no fee.
 	 *
-	 * @spec openspec/changes/intake-pay-on-submit/tasks.md#t09
+	 * @spec openspec/changes/archive/2026-11-29-intake-pay-on-submit/tasks.md#t09
 	 *
 	 * @return void
 	 */

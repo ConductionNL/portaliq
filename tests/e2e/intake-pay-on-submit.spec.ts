@@ -33,7 +33,7 @@
  *
  * Written, not yet run: run in the live pass (decision 139).
  *
- * @spec openspec/changes/intake-pay-on-submit/specs/portal-intake-payment/spec.md
+ * @spec openspec/changes/archive/2026-11-29-intake-pay-on-submit/specs/portal-intake-payment/spec.md
  */
 
 import type { APIRequestContext, Page } from '@playwright/test'
@@ -208,8 +208,10 @@ async function seedFeeForm(
 	await seedRegistrationForm(request, {
 		targetApp: 'portaliq',
 		typeProperty: 'caseType',
-		typeValue: caseType,
-		caseType,
+		// The binding resolver finds the form by the case type OBJECT's id
+		// (PortalFormBindingResolver::formAnswersTheBinding), not its slug.
+		typeValue: typeId,
+		caseType: typeId,
 		audience: 'client',
 		name: `${caseType}-client`,
 		status: 'published',
@@ -419,11 +421,8 @@ test.describe('intake-pay-on-submit: a request that costs money', () => {
 		await seedSiteSession(page, SUBSTANTIAL_BEARER)
 		await page.goto(siteAddress(pageRoute))
 		await page.waitForLoadState('domcontentloaded')
-		await page
-			.getByTestId('intake-field-kenteken')
-			.locator('input')
-			.first()
-			.fill('12-ABC-3')
+		// A plain text field carries its test id on the input itself (IntakeFormBlock.vue).
+		await page.getByTestId('intake-field-kenteken').fill('12-ABC-3')
 		await page.getByTestId('intake-form-submit').click()
 
 		await expect(page.getByTestId('intake-form-done')).toBeVisible()

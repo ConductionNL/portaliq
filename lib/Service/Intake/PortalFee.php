@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/intake-pay-on-submit/tasks.md#t03
+ * @spec openspec/changes/archive/2026-11-29-intake-pay-on-submit/tasks.md#t03
  */
 
 declare(strict_types=1);
@@ -36,7 +36,7 @@ use OCA\Portaliq\Service\CaseTypeReader;
  * a checkout address is followed only when it is https on a host the portal
  * names.
  *
- * @spec openspec/changes/intake-pay-on-submit/tasks.md#t03
+ * @spec openspec/changes/archive/2026-11-29-intake-pay-on-submit/tasks.md#t03
  */
 class PortalFee implements PortalFeeInterface {
 	/**
@@ -60,8 +60,8 @@ class PortalFee implements PortalFeeInterface {
 	 *
 	 * @return array{amount: string, currency: string, description: string, payAction: string}|null
 	 *
-	 * @spec openspec/changes/intake-pay-on-submit/tasks.md#t03
-	 * @spec openspec/changes/intake-pay-on-submit/tasks.md#t09
+	 * @spec openspec/changes/archive/2026-11-29-intake-pay-on-submit/tasks.md#t03
+	 * @spec openspec/changes/archive/2026-11-29-intake-pay-on-submit/tasks.md#t09
 	 */
 	public function forBinding(array $binding, array|Closure|null $form = null): ?array {
 		$caseType = $this->caseTypes->readCaseType(
@@ -92,7 +92,7 @@ class PortalFee implements PortalFeeInterface {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/intake-pay-on-submit/tasks.md#t09
+	 * @spec openspec/changes/archive/2026-11-29-intake-pay-on-submit/tasks.md#t09
 	 */
 	private function withFormFee(array $declared, array|Closure|null $form): array {
 		if ($form instanceof Closure) {
@@ -126,7 +126,7 @@ class PortalFee implements PortalFeeInterface {
 	 *
 	 * @return string The amount as text, or '' when it is not a number.
 	 *
-	 * @spec openspec/changes/intake-pay-on-submit/tasks.md#t09
+	 * @spec openspec/changes/archive/2026-11-29-intake-pay-on-submit/tasks.md#t09
 	 */
 	private function amountText(mixed $amount): string {
 		if (is_int($amount) === true || is_float($amount) === true) {
@@ -147,7 +147,7 @@ class PortalFee implements PortalFeeInterface {
 	 *
 	 * @return array{amount: string, currency: string, description: string, payAction: string}|null
 	 *
-	 * @spec openspec/changes/intake-pay-on-submit/tasks.md#t03
+	 * @spec openspec/changes/archive/2026-11-29-intake-pay-on-submit/tasks.md#t03
 	 */
 	public function normalise(mixed $declared): ?array {
 		if (is_array($declared) === false) {
@@ -177,7 +177,7 @@ class PortalFee implements PortalFeeInterface {
 	 *
 	 * @return bool True for https on a named host, nothing else.
 	 *
-	 * @spec openspec/changes/intake-pay-on-submit/tasks.md#t04
+	 * @spec openspec/changes/archive/2026-11-29-intake-pay-on-submit/tasks.md#t04
 	 */
 	public function checkoutAllowed(mixed $url, array $hosts): bool {
 		$host = $this->secureHost(url: $url);
@@ -225,7 +225,7 @@ class PortalFee implements PortalFeeInterface {
 	 *
 	 * @return string `paid`, `unpaid`, `failed` or `unknown`.
 	 *
-	 * @spec openspec/changes/intake-pay-on-submit/tasks.md#t05
+	 * @spec openspec/changes/archive/2026-11-29-intake-pay-on-submit/tasks.md#t05
 	 */
 	public function stateOf(string $status): string {
 		return match ($status) {

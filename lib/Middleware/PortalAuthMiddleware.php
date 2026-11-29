@@ -85,12 +85,18 @@ class PortalAuthMiddleware extends Middleware {
 	 * published catalogue, street and town from the BAG), are rate limited per
 	 * client by their own `#[AnonRateLimit]`, and are what a signed-out
 	 * visitor needs to start a form (decision 25 Nov 2026 21:50 CET). The
-	 * other intake methods keep the bearer gate.
+	 * form render joins them (decision 28 Nov 2026, REQ-IPS-002): it has its
+	 * own `#[AnonRateLimit]` and decides per binding what a session needs,
+	 * so a signed-out visitor of a form that asks a sign-in reads the
+	 * sign-in message and its fee instead of a bare 401. The other intake
+	 * methods keep the bearer gate.
 	 *
 	 * @var array<class-string, array<int, string>>
+	 *
+	 * @spec openspec/changes/archive/2026-11-29-intake-pay-on-submit/specs/portal-intake-payment/spec.md
 	 */
 	private const PUBLIC_READS = [
-		PortalIntakeController::class => ['catalogue', 'address'],
+		PortalIntakeController::class => ['catalogue', 'address', 'form'],
 	];
 
 	/**
@@ -133,6 +139,7 @@ class PortalAuthMiddleware extends Middleware {
 	 * @spec openspec/changes/supplier-portal/tasks.md#T02
 	 * @spec openspec/specs/portal-page-provisioning/spec.md#requirement-anonymous-submission-must-be-available-without-an-identity-provider
 	 * @spec openspec/changes/archive/2026-11-28-intake-catalogue-and-address-without-sign-in/specs/portal-intake-form/spec.md
+	 * @spec openspec/changes/archive/2026-11-29-intake-pay-on-submit/specs/portal-intake-payment/spec.md
 	 */
 	public function beforeController($controller, $methodName): void {
 		if (($controller instanceof PortalProtected) === false) {

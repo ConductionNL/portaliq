@@ -367,6 +367,39 @@ class PortalAuthMiddlewareTest extends TestCase {
 	}//end testTheIntakeCatalogueAndAddressLookupAnswerWithoutASession()
 
 	/**
+	 * A signed-out visitor reads a form's render (decision 28 Nov 2026,
+	 * REQ-IPS-002): the controller answers the sign-in message and the fee
+	 * for a form that asks a session; the gate no longer answers a bare 401.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-11-29-intake-pay-on-submit/specs/portal-intake-payment/spec.md
+	 */
+	public function testTheIntakeFormRenderAnswersWithoutASession(): void {
+		$mw = $this->middleware(session: $this->session(subject: null), registry: $this->registry(aggregate: []));
+
+		$mw->beforeController($this->intakeController(), 'form');
+
+		$this->addToAssertionCount(count: 1);
+
+	}//end testTheIntakeFormRenderAnswersWithoutASession()
+
+	/**
+	 * Another guarded controller's `form` keeps the gate.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-11-29-intake-pay-on-submit/specs/portal-intake-payment/spec.md
+	 */
+	public function testAnotherControllersFormStillNeedsASession(): void {
+		$mw = $this->middleware(session: $this->session(subject: null), registry: $this->registry(aggregate: []));
+
+		$this->expectException(exception: PortalUnauthorizedException::class);
+		$mw->beforeController($this->protectedController(), 'form');
+
+	}//end testAnotherControllersFormStillNeedsASession()
+
+	/**
 	 * Every other intake method keeps the bearer gate.
 	 *
 	 * @return void
@@ -376,7 +409,7 @@ class PortalAuthMiddlewareTest extends TestCase {
 	public function testTheOtherIntakeMethodsStillNeedASession(): void {
 		$mw = $this->middleware(session: $this->session(subject: null), registry: $this->registry(aggregate: []));
 
-		foreach (['form', 'submit', 'family', 'pay', 'status', 'onBehalf'] as $method) {
+		foreach (['submit', 'family', 'pay', 'status', 'onBehalf'] as $method) {
 			try {
 				$mw->beforeController($this->intakeController(), $method);
 				$this->fail(message: $method . ' answered without a session');

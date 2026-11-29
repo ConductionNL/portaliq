@@ -309,6 +309,19 @@ test('the status of a reference is the real state, and a failed create names wha
 	assert.match(view.sentence, /AANVRAAG-7/)
 })
 
+test('the status lookup sends the resident\'s bearer when it has one, and none otherwise', async () => {
+	const { fetchImpl, calls } = recorder([
+		{ status: 200, body: { reference: 'PARK-1', payment: { state: 'paid' } } },
+		{ status: 200, body: { reference: 'PARK-2' } },
+	])
+	const paid = await lookUpStatus({ base: BASE, portal: 'zuid', token: 'tok-1', fetchImpl }, 'PARK-1')
+	assert.equal(paid.payment.state, 'paid')
+	assert.equal(calls[0].init.headers.Authorization, 'Bearer tok-1')
+
+	await lookUpStatus({ base: BASE, portal: 'zuid', fetchImpl }, 'PARK-2')
+	assert.equal(calls[1].init.headers.Authorization, undefined)
+})
+
 test('a queued request never claims a case, a registered one does', () => {
 	const queued = statusView({ reference: 'A-1', state: 'queued', caseId: '' })
 	assert.doesNotMatch(queued.sentence, /zaak/)

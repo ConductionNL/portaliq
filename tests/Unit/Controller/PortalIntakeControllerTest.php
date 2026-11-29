@@ -1107,7 +1107,7 @@ class PortalIntakeControllerTest extends TestCase {
 	 * intake-pay-on-submit T04, decision 181: the case exists first, and the
 	 * case app is asked for exactly the declared amount against it.
 	 *
-	 * @spec openspec/changes/intake-pay-on-submit/tasks.md#t04
+	 * @spec openspec/changes/archive/2026-11-29-intake-pay-on-submit/tasks.md#t04
 	 * @spec openspec/changes/submit-creates-the-case-directly/tasks.md#3.3
 	 */
 	public function testPayForwardsTheDeclaredAmount(): void {
@@ -1134,7 +1134,7 @@ class PortalIntakeControllerTest extends TestCase {
 	}//end testPayForwardsTheDeclaredAmount()
 
 	/**
-	 * @spec openspec/changes/intake-pay-on-submit/tasks.md#t04
+	 * @spec openspec/changes/archive/2026-11-29-intake-pay-on-submit/tasks.md#t04
 	 */
 	public function testPayNeedsASession(): void {
 		$parts = $this->payParts($this->ownCase(), $this->declaredFee());
@@ -1146,7 +1146,7 @@ class PortalIntakeControllerTest extends TestCase {
 	/**
 	 * Someone else's case, and no case, give the same 404.
 	 *
-	 * @spec openspec/changes/intake-pay-on-submit/tasks.md#t04
+	 * @spec openspec/changes/archive/2026-11-29-intake-pay-on-submit/tasks.md#t04
 	 */
 	public function testForeignReferenceIs404(): void {
 		$parts = $this->payParts($this->ownCase(subjectRef: 'someone-else'), $this->declaredFee());
@@ -1162,7 +1162,7 @@ class PortalIntakeControllerTest extends TestCase {
 	/**
 	 * A case whose payment state reads paid has nothing left to pay.
 	 *
-	 * @spec openspec/changes/intake-pay-on-submit/tasks.md#t04
+	 * @spec openspec/changes/archive/2026-11-29-intake-pay-on-submit/tasks.md#t04
 	 */
 	public function testPaidSubmissionIs409(): void {
 		$parts = $this->payParts($this->ownCase(paymentState: 'paid'), $this->declaredFee());
@@ -1177,7 +1177,7 @@ class PortalIntakeControllerTest extends TestCase {
 	/**
 	 * A case type without a fee has nothing to pay.
 	 *
-	 * @spec openspec/changes/intake-pay-on-submit/tasks.md#t04
+	 * @spec openspec/changes/archive/2026-11-29-intake-pay-on-submit/tasks.md#t04
 	 */
 	public function testNoFeeIs409(): void {
 		$parts = $this->payParts($this->ownCase(), null);
@@ -1189,7 +1189,7 @@ class PortalIntakeControllerTest extends TestCase {
 	/**
 	 * A pay action missing from the subject's own manifest is not forwarded.
 	 *
-	 * @spec openspec/changes/intake-pay-on-submit/tasks.md#t04
+	 * @spec openspec/changes/archive/2026-11-29-intake-pay-on-submit/tasks.md#t04
 	 */
 	public function testAPayActionOutsideTheManifestIs403(): void {
 		$parts = $this->payParts($this->ownCase(), $this->declaredFee(), hasAction: false);
@@ -1201,7 +1201,7 @@ class PortalIntakeControllerTest extends TestCase {
 	/**
 	 * A checkout on a host the portal does not name is never handed on.
 	 *
-	 * @spec openspec/changes/intake-pay-on-submit/tasks.md#t04
+	 * @spec openspec/changes/archive/2026-11-29-intake-pay-on-submit/tasks.md#t04
 	 */
 	public function testUndeclaredCheckoutHostIsRefused(): void {
 		foreach (['https://pay.example.org/checkout', 'http://www.mollie.com/checkout', 'https://www.mollie.com.evil.example/x', 'javascript:alert(1)'] as $checkout) {
@@ -1220,7 +1220,7 @@ class PortalIntakeControllerTest extends TestCase {
 	/**
 	 * A case app that answers with an error gives the resident the same refusal.
 	 *
-	 * @spec openspec/changes/intake-pay-on-submit/tasks.md#t04
+	 * @spec openspec/changes/archive/2026-11-29-intake-pay-on-submit/tasks.md#t04
 	 */
 	public function testACaseAppFailureIs502(): void {
 		$parts = $this->payParts($this->ownCase(), $this->declaredFee(), status: 500);
@@ -1232,7 +1232,7 @@ class PortalIntakeControllerTest extends TestCase {
 	 * intake-pay-on-submit T05, decision 181: the status carries the payment
 	 * state the case holds, and an address that claims otherwise changes nothing.
 	 *
-	 * @spec openspec/changes/intake-pay-on-submit/tasks.md#t05
+	 * @spec openspec/changes/archive/2026-11-29-intake-pay-on-submit/tasks.md#t05
 	 * @spec openspec/changes/submit-creates-the-case-directly/tasks.md#3.3
 	 */
 	public function testStatusReadsPaymentFromTheCase(): void {
@@ -1250,7 +1250,7 @@ class PortalIntakeControllerTest extends TestCase {
 	 * T05: a case with no payment state says nothing about one, and a
 	 * query-string status is not read at all.
 	 *
-	 * @spec openspec/changes/intake-pay-on-submit/tasks.md#t05
+	 * @spec openspec/changes/archive/2026-11-29-intake-pay-on-submit/tasks.md#t05
 	 */
 	public function testQueryStringDoesNotSetPaymentState(): void {
 		$parts = $this->payParts($this->ownCase(), null);

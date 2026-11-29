@@ -201,7 +201,7 @@ class PortalIntakeController extends Controller implements PortalProtected {
 	 *
 	 * @return PortalFeeInterface|null
 	 *
-	 * @spec openspec/changes/intake-pay-on-submit/tasks.md#t09
+	 * @spec openspec/changes/archive/2026-11-29-intake-pay-on-submit/tasks.md#t09
 	 */
 	private function feesWithForm(?PortalFeeInterface $fees, PortalFormBindingResolverInterface $forms): ?PortalFeeInterface {
 		if ($fees === null) {
@@ -978,7 +978,7 @@ class PortalIntakeController extends Controller implements PortalProtected {
 	 *
 	 * @return JSONResponse `{checkoutUrl}` or the refusal.
 	 *
-	 * @spec openspec/changes/intake-pay-on-submit/tasks.md#t04
+	 * @spec openspec/changes/archive/2026-11-29-intake-pay-on-submit/tasks.md#t04
 	 */
 	#[PublicPage]
 	#[NoCSRFRequired]

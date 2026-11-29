@@ -17,7 +17,7 @@ use PHPUnit\Framework\TestCase;
  * `zuiddrecht` installed `sanne.devries` as the resident of portal
  * `zuiddrecht` and added the `nextcloud` mode to it.
  *
- * @spec openspec/changes/example-resident-demo-login/specs/example-resident/spec.md#requirement-a-demo-may-sign-the-example-resident-in-with-one-click
+ * @spec openspec/specs/example-resident/spec.md#requirement-a-demo-may-sign-in-each-example-resident-with-one-click
  */
 class ExampleResidentSignInTest extends TestCase {
 

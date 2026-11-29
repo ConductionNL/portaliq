@@ -48,8 +48,8 @@ interface PortalFeeInterface {
 	 *
 	 * @return array{amount: string, currency: string, description: string, payAction: string}|null
 	 *
-	 * @spec openspec/changes/intake-pay-on-submit/tasks.md#t03
-	 * @spec openspec/changes/intake-pay-on-submit/tasks.md#t09
+	 * @spec openspec/changes/archive/2026-11-29-intake-pay-on-submit/tasks.md#t03
+	 * @spec openspec/changes/archive/2026-11-29-intake-pay-on-submit/tasks.md#t09
 	 */
 	public function forBinding(array $binding, array|\Closure|null $form = null): ?array;
 
@@ -60,7 +60,7 @@ interface PortalFeeInterface {
 	 *
 	 * @return string `paid`, `unpaid`, `failed` or `unknown`.
 	 *
-	 * @spec openspec/changes/intake-pay-on-submit/tasks.md#t05
+	 * @spec openspec/changes/archive/2026-11-29-intake-pay-on-submit/tasks.md#t05
 	 */
 	public function stateOf(string $status): string;
 
@@ -72,7 +72,7 @@ interface PortalFeeInterface {
 	 *
 	 * @return bool True for https on a named host, nothing else.
 	 *
-	 * @spec openspec/changes/intake-pay-on-submit/tasks.md#t04
+	 * @spec openspec/changes/archive/2026-11-29-intake-pay-on-submit/tasks.md#t04
 	 */
 	public function checkoutAllowed(mixed $url, array $hosts): bool;
 }//end interface
