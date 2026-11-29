@@ -152,6 +152,11 @@ final class ListenerRegistrar {
 			$context->registerEventListener($event, BindingDestinationGuardListener::class);
 		}
 
+		// A saved form binding names the journey buildiq authored for its form (buildiq form-journey-for-a-bound-form T04).
+		foreach ([ObjectCreatingEvent::class, ObjectUpdatingEvent::class] as $event) {
+			$context->registerEventListener($event, BindingJourneyRefListener::class);
+		}
+
 		// A page takes no route its portal already has in that language (portal-cms-admin-ui).
 		foreach ([ObjectCreatingEvent::class, ObjectUpdatingEvent::class] as $event) {
 			$context->registerEventListener($event, PageRouteGuardListener::class);
