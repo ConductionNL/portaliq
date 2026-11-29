@@ -163,7 +163,8 @@ class PortalFeeTest extends TestCase {
 	public function testACaseAppsPaymentStateBecomesWhatTheResidentReads(): void {
 		$fee = $this->fee();
 
-		$this->assertSame(expected: ['paid', 'unpaid', 'unknown', 'unknown'], actual: array_map($fee->stateOf(...), ['paid', 'outstanding', 'stale', 'waived']));
+		$states = array_map($fee->stateOf(...), ['paid', 'outstanding', 'stale', 'waived']);
+		$this->assertSame(expected: ['paid', 'unpaid', 'unknown', 'unknown'], actual: $states);
 	}//end testACaseAppsPaymentStateBecomesWhatTheResidentReads()
 
 	public function testTheProvidersStatusBecomesWhatTheResidentReads(): void {

@@ -284,7 +284,7 @@ class PortalIntakePaymentsTest extends TestCase {
 
 		$reader = $this->createMock(originalClassName: CaseTypeReader::class);
 		$reader->method('readCaseType')->willReturn(['portalFee' => $declared]);
-		$registry = $this->createMock(PortalContributionRegistry::class);
+		$registry = $this->createMock(originalClassName: PortalContributionRegistry::class);
 		$registry->method('aggregateFor')->willReturn(['contributions' => [['actions' => [['id' => 'pay'], ['id' => 'feeStatus']]]]]);
 		$this->registry = $registry;
 		$this->lookup->method('statusOf')->willReturn(['reference' => '2026-0042', 'status' => 'received']);
@@ -331,11 +331,14 @@ class PortalIntakePaymentsTest extends TestCase {
 		$this->forwarder->expects($this->never())->method('forward');
 
 		$payments = $this->liveReading();
-		$this->assertSame(['state' => 'unpaid'], $payments->statusWithPayment(reference: '2026-0042', portal: 'zuid')['payment']);
-		$this->assertSame(['state' => 'unpaid'], $payments->statusWithPayment(reference: '2026-0042', portal: 'zuid', subjectRef: 'abc', subject: self::SUBJECT)['payment']);
+		$unpaid   = ['state' => 'unpaid'];
+		$this->assertSame(expected: $unpaid, actual: $payments->statusWithPayment(reference: '2026-0042', portal: 'zuid')['payment']);
+		$notOwn = $payments->statusWithPayment(reference: '2026-0042', portal: 'zuid', subjectRef: 'abc', subject: self::SUBJECT);
+		$this->assertSame(expected: $unpaid, actual: $notOwn['payment']);
 
 		$withoutAction = $this->liveReading(withStatusAction: false);
-		$this->assertSame(['state' => 'unpaid'], $withoutAction->statusWithPayment(reference: '2026-0042', portal: 'zuid', subjectRef: 'abc', subject: self::SUBJECT)['payment']);
+		$noAction      = $withoutAction->statusWithPayment(reference: '2026-0042', portal: 'zuid', subjectRef: 'abc', subject: self::SUBJECT);
+		$this->assertSame(expected: $unpaid, actual: $noAction['payment']);
 	}//end testTheCaseAppIsAskedOnlyForTheSignedInOwner()
 
 	/**
@@ -348,7 +351,7 @@ class PortalIntakePaymentsTest extends TestCase {
 	 */
 	public function testAnAnswerThatIsNoNewsLeavesTheStoredState(): void {
 		$this->lookup->method('find')->willReturn($this->found(paymentState: 'outstanding'));
-		$failed = $this->createMock(IResponse::class);
+		$failed = $this->createMock(originalClassName: IResponse::class);
 		$failed->method('getStatusCode')->willReturn(503);
 		$this->forwarder->method('forward')->willReturnOnConsecutiveCalls(null, $failed, $this->okResponse(), $this->okResponse());
 		$this->forwarder->method('decodeBody')->willReturnOnConsecutiveCalls(['paymentState' => 42], ['paymentState' => 'stale']);
@@ -356,7 +359,7 @@ class PortalIntakePaymentsTest extends TestCase {
 		$payments = $this->liveReading();
 		foreach (range(1, 4) as $call) {
 			$status = $payments->statusWithPayment(reference: '2026-0042', portal: 'zuid', subjectRef: 'abc', subject: self::SUBJECT);
-			$this->assertSame(['state' => 'unpaid'], $status['payment'], 'call ' . $call);
+			$this->assertSame(expected: ['state' => 'unpaid'], actual: $status['payment'], message: 'call ' . $call);
 		}
 	}//end testAnAnswerThatIsNoNewsLeavesTheStoredState()
 

@@ -562,8 +562,9 @@ class PortaliqRegisterConfigTest extends TestCase {
 		$this->assertStringContainsString('title', self::$register['components']['schemas']['newsItem']['properties']['translations']['description']);
 		$this->assertArrayHasKey('translations', self::$register['components']['schemas']['newsItem']['properties']);
 		$this->assertSame('0.2.0', self::$register['components']['schemas']['portalReporterContact']['version']);
-		$this->assertSame('0.5.0', self::$register['components']['schemas']['portalCaseType']['version']);
-		$this->assertSame('string', self::$register['components']['schemas']['portalCaseType']['properties']['portalFee']['properties']['statusAction']['type']);
+		$caseType = self::$register['components']['schemas']['portalCaseType'];
+		$this->assertSame(expected: '0.5.0', actual: $caseType['version']);
+		$this->assertSame(expected: 'string', actual: $caseType['properties']['portalFee']['properties']['statusAction']['type']);
 		$this->assertArrayHasKey('handlerGroup', self::$register['components']['schemas']['portalCaseType']['properties']['portalReportDeclaration']['properties']);
 		$this->assertSame('0.3.0', self::$register['components']['schemas']['guardianMessage']['version']);
 		$this->assertArrayHasKey('translations', self::$register['components']['schemas']['guardianMessage']['properties']);
