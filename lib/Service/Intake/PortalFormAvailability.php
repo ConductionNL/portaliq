@@ -19,7 +19,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/form-governance-availability-retention-and-routing/specs/portal-form-governance/spec.md#requirement-a-form-opens-and-closes-on-set-dates-and-after-a-set-number-of-submissions-req-fgv-001
+ * @spec openspec/changes/archive/2026-11-29-form-governance-availability-retention-and-routing/specs/portal-form-governance/spec.md#requirement-a-form-opens-and-closes-on-set-dates-and-after-a-set-number-of-submissions-req-fgv-001
  */
 
 declare(strict_types=1);
@@ -101,7 +101,7 @@ class PortalFormAvailability implements PortalFormAvailabilityInterface {
 	 *
 	 * @return array<string, mixed>|null `situation` and what its page shows.
 	 *
-	 * @spec openspec/changes/form-governance-availability-retention-and-routing/specs/portal-form-governance/spec.md#requirement-a-form-opens-and-closes-on-set-dates-and-after-a-set-number-of-submissions-req-fgv-001
+	 * @spec openspec/changes/archive/2026-11-29-form-governance-availability-retention-and-routing/specs/portal-form-governance/spec.md#requirement-a-form-opens-and-closes-on-set-dates-and-after-a-set-number-of-submissions-req-fgv-001
 	 */
 	public function unavailable(array $binding, ?DateTimeImmutable $now = null): ?array {
 		$availability = $binding['availability'] ?? null;
@@ -111,13 +111,31 @@ class PortalFormAvailability implements PortalFormAvailabilityInterface {
 
 		$now = ($now ?? new DateTimeImmutable())->setTimezone(new DateTimeZone(self::ZONE));
 
-		$situation = $this->scheduleSituation(availability: $availability, now: $now);
-		if ($situation !== null) {
+		$situation = ($this->scheduleSituation(availability: $availability, now: $now)
+			?? $this->fullSituation(binding: $binding, availability: $availability, now: $now));
+
+		return $this->named(situation: $situation, binding: $binding);
+	}//end unavailable()
+
+	/**
+	 * The situation with the form's name, when the binding names its form, so
+	 * the page can say which form it is about (board FormulierNietBeschikbaar).
+	 *
+	 * @param array<string, mixed>|null $situation The situation, or null when the form is open.
+	 * @param array<string, mixed>      $binding   The binding.
+	 *
+	 * @return array<string, mixed>|null
+	 *
+	 * @spec openspec/changes/archive/2026-11-29-form-governance-availability-retention-and-routing/tasks.md#t12
+	 */
+	private function named(?array $situation, array $binding): ?array {
+		$name = trim((string)($binding['formName'] ?? ''));
+		if ($situation === null || $name === '') {
 			return $situation;
 		}
 
-		return $this->fullSituation(binding: $binding, availability: $availability, now: $now);
-	}//end unavailable()
+		return ($situation + ['formName' => $name]);
+	}//end named()
 
 	/**
 	 * Why the form's schedule keeps it closed now: replaced, not yet open,
@@ -128,7 +146,7 @@ class PortalFormAvailability implements PortalFormAvailabilityInterface {
 	 *
 	 * @return array<string, mixed>|null `situation` and what its page shows.
 	 *
-	 * @spec openspec/changes/form-governance-availability-retention-and-routing/specs/portal-form-governance/spec.md#requirement-a-form-opens-and-closes-on-set-dates-and-after-a-set-number-of-submissions-req-fgv-001
+	 * @spec openspec/changes/archive/2026-11-29-form-governance-availability-retention-and-routing/specs/portal-form-governance/spec.md#requirement-a-form-opens-and-closes-on-set-dates-and-after-a-set-number-of-submissions-req-fgv-001
 	 */
 	private function scheduleSituation(array $availability, DateTimeImmutable $now): array|null {
 		$replacedBy = trim((string)($availability['replacedBy'] ?? ''));
@@ -154,7 +172,7 @@ class PortalFormAvailability implements PortalFormAvailabilityInterface {
 	 *
 	 * @return array<string, mixed>|null
 	 *
-	 * @spec openspec/changes/form-governance-availability-retention-and-routing/specs/portal-form-governance/spec.md#requirement-a-form-opens-and-closes-on-set-dates-and-after-a-set-number-of-submissions-req-fgv-001
+	 * @spec openspec/changes/archive/2026-11-29-form-governance-availability-retention-and-routing/specs/portal-form-governance/spec.md#requirement-a-form-opens-and-closes-on-set-dates-and-after-a-set-number-of-submissions-req-fgv-001
 	 */
 	private function fullSituation(array $binding, array $availability, DateTimeImmutable $now): array|null {
 		$counter = $this->counter(binding: $binding, now: $now);
@@ -179,7 +197,7 @@ class PortalFormAvailability implements PortalFormAvailabilityInterface {
 	 *
 	 * @return array{count: int, limit: int, per: string}|null
 	 *
-	 * @spec openspec/changes/form-governance-availability-retention-and-routing/specs/portal-form-governance/spec.md#scenario-the-admin-sees-the-counter
+	 * @spec openspec/changes/archive/2026-11-29-form-governance-availability-retention-and-routing/specs/portal-form-governance/spec.md#scenario-the-admin-sees-the-counter
 	 */
 	public function counter(array $binding, ?DateTimeImmutable $now = null): ?array {
 		$limit = $binding['availability']['limit'] ?? null;
@@ -295,8 +313,8 @@ class PortalFormAvailability implements PortalFormAvailabilityInterface {
 	 *
 	 * @return int
 	 *
-	 * @spec openspec/changes/form-governance-availability-retention-and-routing/tasks.md#t11
-	 * @spec openspec/changes/form-governance-availability-retention-and-routing/tasks.md#t12
+	 * @spec openspec/changes/archive/2026-11-29-form-governance-availability-retention-and-routing/tasks.md#t11
+	 * @spec openspec/changes/archive/2026-11-29-form-governance-availability-retention-and-routing/tasks.md#t12
 	 */
 	private function submissionsSince(array $binding, ?DateTimeImmutable $start): int {
 		$destination = $this->mapping->destinationOf(binding: $binding);
@@ -324,7 +342,7 @@ class PortalFormAvailability implements PortalFormAvailabilityInterface {
 	 *
 	 * @return array<string, string|int|float|bool>
 	 *
-	 * @spec openspec/changes/form-governance-availability-retention-and-routing/tasks.md#t12
+	 * @spec openspec/changes/archive/2026-11-29-form-governance-availability-retention-and-routing/tasks.md#t12
 	 */
 	private function formMarkers(array $binding, string $schema): array {
 		$properties = [];

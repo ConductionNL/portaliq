@@ -14,7 +14,7 @@
  * `src/customComponents.js`, so `tests/publication-report.spec.mjs` runs it
  * as a plain node script.
  *
- * @spec openspec/changes/publication-error-reports-and-withheld-notices/specs/portal-federated-search/spec.md#requirement-a-report-reaches-the-named-owner-req-per-002
+ * @spec openspec/changes/archive/2026-11-29-publication-error-reports-and-withheld-notices/specs/portal-federated-search/spec.md#requirement-a-report-reaches-the-named-owner-req-per-002
  */
 
 /**
@@ -32,7 +32,7 @@ function idOf(row) {
  *
  * @param {number} status The status, 0 on a network error.
  * @return {string} The English source string.
- * @spec openspec/changes/publication-error-reports-and-withheld-notices/specs/portal-federated-search/spec.md#requirement-a-report-reaches-the-named-owner-req-per-002
+ * @spec openspec/changes/archive/2026-11-29-publication-error-reports-and-withheld-notices/specs/portal-federated-search/spec.md#requirement-a-report-reaches-the-named-owner-req-per-002
  */
 export function closeFailureKey(status) {
 	if (status === 403) {
@@ -52,7 +52,7 @@ export function closeFailureKey(status) {
  * @param {(text: string) => string} deps.translate Translator.
  * @param {() => void} deps.reload Reloads the list after a close.
  * @return {{markReportHandled: (payload: {item: object}) => Promise<boolean>, markReportNotApplicable: (payload: {item: object}) => Promise<boolean>}}
- * @spec openspec/changes/publication-error-reports-and-withheld-notices/specs/portal-federated-search/spec.md#requirement-a-report-reaches-the-named-owner-req-per-002
+ * @spec openspec/changes/archive/2026-11-29-publication-error-reports-and-withheld-notices/specs/portal-federated-search/spec.md#requirement-a-report-reaches-the-named-owner-req-per-002
  */
 export function createPublicationReportHandlers({
 	post,
@@ -96,7 +96,7 @@ export function createPublicationReportHandlers({
 		/**
 		 * @param {{item: object}} payload The row action payload.
 		 * @return {Promise<boolean>}
-		 * @spec openspec/changes/publication-error-reports-and-withheld-notices/specs/portal-federated-search/spec.md#requirement-a-report-reaches-the-named-owner-req-per-002
+		 * @spec openspec/changes/archive/2026-11-29-publication-error-reports-and-withheld-notices/specs/portal-federated-search/spec.md#requirement-a-report-reaches-the-named-owner-req-per-002
 		 */
 		markReportHandled({ item }) {
 			return close(item, 'handled', 'The report is marked handled.')
@@ -105,7 +105,7 @@ export function createPublicationReportHandlers({
 		/**
 		 * @param {{item: object}} payload The row action payload.
 		 * @return {Promise<boolean>}
-		 * @spec openspec/changes/publication-error-reports-and-withheld-notices/specs/portal-federated-search/spec.md#requirement-a-report-reaches-the-named-owner-req-per-002
+		 * @spec openspec/changes/archive/2026-11-29-publication-error-reports-and-withheld-notices/specs/portal-federated-search/spec.md#requirement-a-report-reaches-the-named-owner-req-per-002
 		 */
 		markReportNotApplicable({ item }) {
 			return close(

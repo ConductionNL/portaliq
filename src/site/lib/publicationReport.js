@@ -69,7 +69,7 @@ const WORDS = {
  *
  * @param {string} locale The page language.
  * @return {Record<string, string>} The words.
- * @spec openspec/changes/publication-error-reports-and-withheld-notices/specs/portal-federated-search/spec.md#requirement-a-report-reaches-the-named-owner-req-per-002
+ * @spec openspec/changes/archive/2026-11-29-publication-error-reports-and-withheld-notices/specs/portal-federated-search/spec.md#requirement-a-report-reaches-the-named-owner-req-per-002
  */
 export function reportWords(locale) {
 	return WORDS[locale] || WORDS.nl
@@ -82,7 +82,7 @@ export function reportWords(locale) {
  * @param {object|null} publications The site record's `publications`.
  * @param {string} publicationId The publication on the page.
  * @return {boolean}
- * @spec openspec/changes/publication-error-reports-and-withheld-notices/specs/portal-federated-search/spec.md#requirement-error-reports-are-opt-in-and-need-a-named-owner-req-per-001
+ * @spec openspec/changes/archive/2026-11-29-publication-error-reports-and-withheld-notices/specs/portal-federated-search/spec.md#requirement-error-reports-are-opt-in-and-need-a-named-owner-req-per-001
  */
 export function offersReport(publications, publicationId) {
 	return (
@@ -98,7 +98,7 @@ export function offersReport(publications, publicationId) {
  *
  * @param {string} apiBase The content API base.
  * @return {string} The route.
- * @spec openspec/changes/publication-error-reports-and-withheld-notices/specs/portal-federated-search/spec.md#requirement-a-report-reaches-the-named-owner-req-per-002
+ * @spec openspec/changes/archive/2026-11-29-publication-error-reports-and-withheld-notices/specs/portal-federated-search/spec.md#requirement-a-report-reaches-the-named-owner-req-per-002
  */
 export function reportsUrlFrom(apiBase) {
 	return (
@@ -112,7 +112,7 @@ export function reportsUrlFrom(apiBase) {
  *
  * @param {{description: string, contactEmail: string}} form The form.
  * @return {string} `empty`, `tooLong`, `badEmail` or ''.
- * @spec openspec/changes/publication-error-reports-and-withheld-notices/specs/portal-federated-search/spec.md#requirement-a-report-reaches-the-named-owner-req-per-002
+ * @spec openspec/changes/archive/2026-11-29-publication-error-reports-and-withheld-notices/specs/portal-federated-search/spec.md#requirement-a-report-reaches-the-named-owner-req-per-002
  */
 export function formProblem(form) {
 	const description = String(form?.description || '').trim()
@@ -135,7 +135,7 @@ export function formProblem(form) {
  *
  * @param {{portal: string, publication: string, document?: string, description: string, contactEmail?: string}} report The report.
  * @return {object} The body.
- * @spec openspec/changes/publication-error-reports-and-withheld-notices/specs/portal-federated-search/spec.md#requirement-a-report-reaches-the-named-owner-req-per-002
+ * @spec openspec/changes/archive/2026-11-29-publication-error-reports-and-withheld-notices/specs/portal-federated-search/spec.md#requirement-a-report-reaches-the-named-owner-req-per-002
  */
 export function reportBody(report) {
 	const body = {
@@ -156,7 +156,7 @@ export function reportBody(report) {
  *
  * @param {number} status The HTTP status, 0 on a network error.
  * @return {string} The word key.
- * @spec openspec/changes/publication-error-reports-and-withheld-notices/specs/portal-federated-search/spec.md#requirement-a-report-reaches-the-named-owner-req-per-002
+ * @spec openspec/changes/archive/2026-11-29-publication-error-reports-and-withheld-notices/specs/portal-federated-search/spec.md#requirement-a-report-reaches-the-named-owner-req-per-002
  */
 export function failureKey(status) {
 	if (status === 413) {
@@ -178,7 +178,7 @@ export function failureKey(status) {
  * @param {object} report What reportBody() takes.
  * @param {typeof fetch} [fetchImpl] `fetch`, replaceable in tests.
  * @return {Promise<{ok: boolean, status: number}>}
- * @spec openspec/changes/publication-error-reports-and-withheld-notices/specs/portal-federated-search/spec.md#requirement-a-report-reaches-the-named-owner-req-per-002
+ * @spec openspec/changes/archive/2026-11-29-publication-error-reports-and-withheld-notices/specs/portal-federated-search/spec.md#requirement-a-report-reaches-the-named-owner-req-per-002
  */
 export async function sendReport(
 	url,

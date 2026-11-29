@@ -10,7 +10,7 @@
 // Usage:
 //   node --test tests/calendar-timetable.spec.mjs
 //
-// @spec openspec/changes/calendar-timetable-display/specs/portal-contribution-contract/spec.md
+// @spec openspec/changes/archive/2026-11-29-calendar-timetable-display/specs/portal-contribution-contract/spec.md
 
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
@@ -28,6 +28,7 @@ import {
 	resolveBlocks,
 	withStatusLabels,
 } from '../src/site/pages/collections/pageBlocks.js'
+import { renderSfc } from './support/render-sfc.mjs'
 
 // Monday 5 October 2026, as the Vaartveld board draws it: seven lessons, two
 // breaks, a room change and a cancelled last hour. Local times, so the test
@@ -238,6 +239,25 @@ test('on a Saturday the week opens on its first busy day, and a weekend lesson g
 	assert.equal(days[5].key, '2026-10-10')
 	assert.equal(openingDay(days, saturday), '2026-10-10')
 	assert.equal(openingDay(weekDays([], saturday), saturday), '2026-10-05')
+})
+
+test('the day the week opens on is the pressed tile', async () => {
+	const html = await renderSfc('src/site/components/mijn/TimetableDay.vue', {
+		items: [
+			{
+				key: 'n',
+				start: new Date(2026, 9, 6, 8, 30),
+				end: new Date(2026, 9, 6, 9, 20),
+				title: 'Nederlands',
+			},
+		],
+		range: 'week',
+		today: new Date(2026, 9, 5, 10, 0),
+		locale: 'nl',
+	})
+	const pressed = [...html.matchAll(/<button[^>]*aria-pressed="true"[^>]*>/g)]
+	assert.equal(pressed.length, 1, 'exactly one tile is pressed')
+	assert.match(pressed[0][0], /maandag|5 oktober/i, 'the opening day, today, Monday the 5th')
 })
 
 test('every timetable word exists in Dutch and English', () => {

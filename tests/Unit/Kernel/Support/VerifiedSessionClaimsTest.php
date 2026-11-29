@@ -15,7 +15,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * The holder answers only for subjects it was told about, and only `session.kvk`.
  *
- * @spec openspec/changes/scope-by-the-session-company/tasks.md#1
+ * @spec openspec/changes/archive/2026-11-29-scope-by-the-session-company/tasks.md#1
  */
 class VerifiedSessionClaimsTest extends TestCase {
 
