@@ -169,7 +169,9 @@ class CaseActionsResolverTest extends TestCase {
 	/**
 	 * A running case without a decision lists no objection: no button and no "term has passed" sentence.
 	 *
-	 * @spec openspec/changes/case-action-not-listed-before-its-window/specs/citizen-case-objection-and-complaint/spec.md#requirement-an-action-whose-window-has-not-started-is-not-listed
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-11-29-case-action-not-listed-before-its-window/specs/citizen-case-objection-and-complaint/spec.md#requirement-an-action-whose-window-has-not-started-is-not-listed
 	 */
 	public function testAnActionWhoseWindowHasNotStartedIsNotListed(): void {
 		$contributions = [['app' => 'dossiq', 'actions' => [$this->bezwaar(), $this->action(id: 'createKlacht', order: 20)]]];
