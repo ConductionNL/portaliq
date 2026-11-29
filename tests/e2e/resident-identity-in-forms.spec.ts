@@ -362,7 +362,10 @@ test.describe('resident-identity-in-forms', () => {
 			headers: auth,
 			data: { portal: PORTAL, route, email: address },
 		})
-		expect(sent.ok(), 'the code mail goes out').toBeTruthy()
+		expect(
+			sent.ok(),
+			`the code mail goes out: ${sent.status()} ${await sent.text()}`,
+		).toBeTruthy()
 		expect(await sent.json()).toEqual({ sent: true, resendAfter: 60 })
 
 		// A new code only after 60 seconds.
@@ -525,6 +528,28 @@ test.describe('resident-identity-in-forms', () => {
 				})
 			}
 		}
+	})
+
+	test('REQ-RIF-003 @e2e: the co-signer arrives through the personal link and types no code (board MedeOndertekenen)', async ({
+		page,
+	}) => {
+		// The invitation mail links here, the code in the fragment
+		// (FormCosignMailer::cosignLink()). A fragment never reaches a server.
+		await page.goto(
+			`/apps/portaliq/site?portal=${encodeURIComponent(PORTAL)}&route=%2Fmede-ondertekenen#cosign=ABC-DEF`,
+		)
+		const start = page.getByTestId('cosign-start')
+		await expect(start).toBeVisible()
+		await expect(start.locator('input')).toHaveCount(0)
+		await expect(page.getByTestId('cosign-start-button')).toBeVisible()
+
+		// The code left the address at once, and waits in this tab only.
+		await expect.poll(() => new URL(page.url()).hash).toBe('')
+		expect(
+			await page.evaluate(() =>
+				window.sessionStorage.getItem('portaliq.cosign.code'),
+			),
+		).toBe('ABC-DEF')
 	})
 
 	test('REQ-RIF-004 @e2e: a Yivi form lists what it asks for, and a session below its level does not open it', async ({
