@@ -3686,7 +3686,10 @@
         "The schema of the object the submit creates when the condition holds.": "The schema of the object the submit creates when the condition holds.",
         "create/update write through OpenRegister via the portal's own writer; endpoint bearer-forwards to a domain app's own route (contract v2 A6); propose-change declares which properties of a record may be proposed for review (`proposable`), and writes nothing itself. Anonymous submission is only meaningful for type=create.": "create/update write through OpenRegister via the portal's own writer; endpoint bearer-forwards to a domain app's own route (contract v2 A6); propose-change declares which properties of a record may be proposed for review (`proposable`), and writes nothing itself. Anonymous submission is only meaningful for type=create.",
         "Proposable properties": "Proposable properties",
-        "For type=propose-change: the properties of the record a resident or colleague may propose a change to. A proposal naming any other property is refused (not_proposable).": "For type=propose-change: the properties of the record a resident or colleague may propose a change to. A proposal naming any other property is refused (not_proposable)."
+        "For type=propose-change: the properties of the record a resident or colleague may propose a change to. A proposal naming any other property is refused (not_proposable).": "For type=propose-change: the properties of the record a resident or colleague may propose a change to. A proposal naming any other property is refused (not_proposable).",
+        "Journey": "Journey",
+        "The journey buildiq authored for this form (POST /api/registration-forms/{id}/journey). With it the form offers \"Save and continue later\": the answers so far are kept as an OpenRegister journey run, never as a case. Empty: the form keeps no drafts.": "The journey buildiq authored for this form (POST /api/registration-forms/{id}/journey). With it the form offers \"Save and continue later\": the answers so far are kept as an OpenRegister journey run, never as a case. Empty: the form keeps no drafts.",
+        "We could not find answers for this code.": "We could not find answers for this code."
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"
