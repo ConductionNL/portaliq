@@ -22,7 +22,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/submit-onto-a-closed-destination/specs/portal-intake-form/spec.md
+ * @spec openspec/specs/portal-intake-form/spec.md
  */
 
 declare(strict_types=1);
@@ -36,7 +36,7 @@ use OCA\Portaliq\Service\Tenancy\PortalTenantContext;
 /**
  * Writes a portal submit into a destination that grants portaliq its create.
  *
- * @spec openspec/changes/submit-onto-a-closed-destination/specs/portal-intake-form/spec.md
+ * @spec openspec/specs/portal-intake-form/spec.md
  */
 class ClosedDestinationWrite {
 	/**
@@ -74,14 +74,19 @@ class ClosedDestinationWrite {
 	 * A schema without a block, with `public: true`, or whose create rule
 	 * already admits `public`, is not closed: it takes the anonymous write.
 	 *
+	 * OpenRegister's Schema entity answers getAuthorization() through its
+	 * magic getter, so the accessor is looked up as callable: method_exists()
+	 * is false for it, and every closed destination read as not granting
+	 * (found live, 29 Nov 2026).
+	 *
 	 * @param object|null $schema The destination schema entity, or null.
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/submit-onto-a-closed-destination/specs/portal-intake-form/spec.md#requirement-only-a-destination-that-grants-portaliq-its-create-is-written-this-way-req-pcd-002
+	 * @spec openspec/specs/portal-intake-form/spec.md#requirement-only-a-destination-that-grants-portaliq-its-create-is-written-this-way-req-pcd-002
 	 */
 	public function grants(?object $schema): bool {
-		if ($schema === null || method_exists($schema, 'getAuthorization') === false) {
+		if ($schema === null || is_callable([$schema, 'getAuthorization']) === false) {
 			return false;
 		}
 
@@ -126,7 +131,7 @@ class ClosedDestinationWrite {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/submit-onto-a-closed-destination/specs/portal-intake-form/spec.md#requirement-a-closed-destination-is-written-as-portaliq-for-the-portals-organisation-req-pcd-001
+	 * @spec openspec/specs/portal-intake-form/spec.md#requirement-a-closed-destination-is-written-as-portaliq-for-the-portals-organisation-req-pcd-001
 	 */
 	public function available(): bool {
 		return $this->tenant->canActAsApp();
@@ -142,7 +147,7 @@ class ClosedDestinationWrite {
 	 *
 	 * @throws CannotActAsApp When the portal names no organisation, it does not resolve, or OpenRegister cannot act as an app.
 	 *
-	 * @spec openspec/changes/submit-onto-a-closed-destination/specs/portal-intake-form/spec.md#requirement-a-closed-destination-is-written-as-portaliq-for-the-portals-organisation-req-pcd-001
+	 * @spec openspec/specs/portal-intake-form/spec.md#requirement-a-closed-destination-is-written-as-portaliq-for-the-portals-organisation-req-pcd-001
 	 */
 	public function run(string $portal, callable $operation): mixed {
 		$organisation = $this->organisationOf(portal: $portal);

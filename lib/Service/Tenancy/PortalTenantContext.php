@@ -135,7 +135,7 @@ final class PortalTenantContext {
 	 *
 	 * @return bool True when its object service has `runForOrganisationAsApp()`.
 	 *
-	 * @spec openspec/changes/submit-onto-a-closed-destination/specs/portal-intake-form/spec.md#requirement-a-closed-destination-is-written-as-portaliq-for-the-portals-organisation-req-pcd-001
+	 * @spec openspec/specs/portal-intake-form/spec.md#requirement-a-closed-destination-is-written-as-portaliq-for-the-portals-organisation-req-pcd-001
 	 */
 	public function canActAsApp(): bool {
 		$objectService = $this->objectService();
@@ -157,7 +157,7 @@ final class PortalTenantContext {
 	 *
 	 * @throws CannotActAsApp When OpenRegister cannot act as an app or the organisation does not resolve; nothing ran.
 	 *
-	 * @spec openspec/changes/submit-onto-a-closed-destination/specs/portal-intake-form/spec.md#requirement-a-closed-destination-is-written-as-portaliq-for-the-portals-organisation-req-pcd-001
+	 * @spec openspec/specs/portal-intake-form/spec.md#requirement-a-closed-destination-is-written-as-portaliq-for-the-portals-organisation-req-pcd-001
 	 */
 	public function runAsAppFor(string $appId, string $organisation, callable $operation): mixed {
 		$objectService = $this->objectService();

@@ -104,7 +104,7 @@ class DestinationSubmit {
 	 *         On a refusal `status` is 422, 403, 404 or 503 and `answer` is empty.
 	 *
 	 * @spec openspec/changes/submit-creates-the-case-directly/specs/portal-intake-form/spec.md#requirement-the-case-is-created-in-the-request-and-the-citizen-gets-its-reference-at-once-req-pifo-005
-	 * @spec openspec/changes/submit-onto-a-closed-destination/specs/portal-intake-form/spec.md#requirement-a-closed-destination-is-written-as-portaliq-for-the-portals-organisation-req-pcd-001
+	 * @spec openspec/specs/portal-intake-form/spec.md#requirement-a-closed-destination-is-written-as-portaliq-for-the-portals-organisation-req-pcd-001
 	 */
 	public function submit(array $destination, array $mapping, array $payload, string $idempotencyKey = '', string $scope = ''): array {
 		$service = $this->resolve(name: self::SUBMIT_SERVICE);
@@ -181,7 +181,7 @@ class DestinationSubmit {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/submit-onto-a-closed-destination/specs/portal-intake-form/spec.md#requirement-only-a-destination-that-grants-portaliq-its-create-is-written-this-way-req-pcd-002
+	 * @spec openspec/specs/portal-intake-form/spec.md#requirement-only-a-destination-that-grants-portaliq-its-create-is-written-this-way-req-pcd-002
 	 */
 	private function isClosed(array $destination): bool {
 		if ($this->closed === null) {
@@ -202,7 +202,7 @@ class DestinationSubmit {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/submit-onto-a-closed-destination/specs/portal-intake-form/spec.md#requirement-a-binding-onto-a-closed-destination-is-checked-as-portal-system-req-pcd-003
+	 * @spec openspec/specs/portal-intake-form/spec.md#requirement-a-binding-onto-a-closed-destination-is-checked-as-portal-system-req-pcd-003
 	 */
 	public function audienceFor(array $destination): string {
 		if ($this->isClosed(destination: $destination) === true && $this->closed?->available() === true) {
