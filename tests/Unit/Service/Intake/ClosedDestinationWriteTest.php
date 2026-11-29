@@ -36,6 +36,8 @@ use RuntimeException;
 
 /**
  * @covers \OCA\Portaliq\Service\Intake\ClosedDestinationWrite
+ * @uses   \OCA\Portaliq\Service\Tenancy\PortalTenantContext
+ * @uses   \OCA\Portaliq\Service\ObjectServiceLookup
  */
 class ClosedDestinationWriteTest extends TestCase {
 

@@ -38,6 +38,11 @@ use Psr\Log\LoggerInterface;
 /**
  * @covers \OCA\Portaliq\Service\Intake\DestinationSubmit
  * @covers \OCA\Portaliq\Service\Intake\DestinationIntake
+ * @uses   \OCA\Portaliq\Service\Intake\ClosedDestinationWrite
+ * @uses   \OCA\Portaliq\Service\Intake\DestinationMapping
+ * @uses   \OCA\Portaliq\Service\Intake\DestinationRules
+ * @uses   \OCA\Portaliq\Service\Intake\VisibleWhenComparison
+ * @uses   \OCA\Portaliq\Service\Intake\VisibleWhenLocal
  */
 class DestinationSubmitClosedTest extends TestCase {
 
@@ -180,7 +185,7 @@ class DestinationSubmitClosedTest extends TestCase {
 	 * @return DestinationSubmit
 	 */
 	private function submitter(FormSubmitFake $fake, array $grant, ?ClosedDestinationWrite $closed, ?LoggerInterface $logger = null, array $more = []): DestinationSubmit {
-		$schema = ClosedDestinationWriteTest::schema($grant);
+		$schema = self::schemaEntity(grant: $grant);
 		$mapper = new class($schema) {
 			public function __construct(private object $schema) {
 			}
@@ -196,4 +201,29 @@ class DestinationSubmitClosedTest extends TestCase {
 			$closed
 		);
 	}//end submitter()
+
+	/**
+	 * The case schema with this authorization block, as the schema mapper
+	 * hands it over.
+	 *
+	 * Where OpenRegister is installed (CI), its FormDestination takes only its
+	 * own Schema entity, so a stand-in object made the check throw and read
+	 * as an unreachable destination; there the real entity is used.
+	 *
+	 * @param array<string, mixed> $grant The schema's authorization block.
+	 *
+	 * @return object
+	 *
+	 * @spec openspec/specs/portal-intake-form/spec.md#requirement-a-binding-onto-a-closed-destination-is-checked-as-portal-system-req-pcd-003
+	 */
+	private static function schemaEntity(array $grant): object {
+		$entityClass = 'OCA\\OpenRegister\\Db\\Schema';
+		if (class_exists($entityClass) === false) {
+			return ClosedDestinationWriteTest::schema($grant);
+		}
+
+		$entity = new $entityClass();
+		$entity->setAuthorization($grant);
+		return $entity;
+	}//end schemaEntity()
 }//end class
