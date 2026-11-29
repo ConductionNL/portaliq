@@ -49,7 +49,7 @@ use RuntimeException;
  * @covers \OCA\Portaliq\Service\Intake\FormFailureRecipients
  * @covers \OCA\Portaliq\BackgroundJob\FormFailureDigestJob
  *
- * @spec openspec/changes/form-governance-availability-retention-and-routing/specs/portal-form-governance/spec.md#requirement-a-failed-submit-is-reported-and-can-be-sent-again-req-fgv-003
+ * @spec openspec/changes/archive/2026-11-29-form-governance-availability-retention-and-routing/specs/portal-form-governance/spec.md#requirement-a-failed-submit-is-reported-and-can-be-sent-again-req-fgv-003
  */
 class FormFailureDigestTest extends TestCase {
 

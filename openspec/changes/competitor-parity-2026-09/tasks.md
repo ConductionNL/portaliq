@@ -69,12 +69,24 @@ change is archived.
   - [x] 17.2 `confirmationText` arrives on each served form and replaces the
     intake confirmation for that form. Already consumed:
     `PortalFormBindingResolver::withFormConfirmation()`.
-  - [ ] 17.3 A portal page that shows a case asks `buildiq-page-layout` as the
+  - [x] 17.3 A portal page that shows a case asks `buildiq-page-layout` as the
     visitor: buildiq resolves a caller without an account to the `portal` and
     `everyone` audiences only, never a group, team or user layer, so the
     portal sends no audience of its own (buildiq
     `screen-overrides-as-a-patch-with-fall-through` 5.2,
     `competitor-parity-2026-09` 5.3).
+    Built 29 Nov 2026: the case answer (`GET` of `CitizenCaseController::show()`)
+    carries `layout`, which `CasePageLayout` asks from OpenRegister's
+    integration catalogue for the `buildiq-page-layout` leaf with the case's
+    register, schema and id and the case as the `object` filter, and with no
+    audience: a portal request has no Nextcloud account, so buildiq resolves
+    the visitor's `portal` and `everyone` layers. Only names leave it: the
+    header's field names that the case projection already shows the resident
+    (a withheld field is never named) and the tabs' ids and labels. Without
+    buildiq, without a layout or when the leaf fails, `layout` is null and the
+    page renders as today; how the site draws a header or tabs from it follows
+    a board when one draws them. Tests: `CasePageLayoutTest`,
+    `CitizenCaseControllerTest::testTheCaseAnswerCarriesTheLayoutAskedAsTheVisitor`.
   - [ ] 17.4 The served form `fee` (`{amount, currency, description}`, buildiq
     `forms-fee-on-submit` T05) as `portalFee` when the case type declares
     none. Waits for a decision (money): the served fee has no `payAction`,

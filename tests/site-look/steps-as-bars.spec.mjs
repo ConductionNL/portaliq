@@ -67,6 +67,29 @@ test('as bars: one line under each step, the own words before the date', async (
 	assert.match(html, /13 oktober 2026/)
 })
 
+test('as bars: the current step with a day shows the day, its story is the next-step card', async () => {
+	const html = await renderSfc('src/site/components/mijn/ProcessSteps.vue', {
+		steps: [
+			{ label: 'Werkplan gemaakt', state: 'done', date: '2026-10-28' },
+			{
+				label: 'Tussenbeoordeling',
+				state: 'current',
+				date: '2026-12-01',
+				description:
+					'Tussenbeoordeling om 10.00 uur bij Bakker Techniek BV. Milan en Petra Bakker vullen vooraf elk een beoordeling in.',
+			},
+			{ label: 'Eindbeoordeling', state: 'todo', description: 'maart 2027' },
+		],
+		display: 'bars',
+		tr: (key) => key,
+		locale: 'nl',
+		today: new Date(2026, 10, 29),
+	})
+	assert.match(html, /pq-step-bars__line">\s*1 december/)
+	assert.doesNotMatch(html, /Bakker Techniek BV/, 'the story stays in the next-step card')
+	assert.match(html, /pq-step-bars__line">\s*maart 2027/)
+})
+
 test('the list stays the Den Haag process steps', async () => {
 	const html = await render('list')
 	assert.match(html, /denhaag-process-steps pq-process-steps/)

@@ -47,10 +47,17 @@ class TaskTitleTemplate {
 	 * @return array<string, string>
 	 *
 	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-task-may-be-titled-by-a-sentence-with-fields
+	 * @spec openspec/changes/a-task-on-its-own-weekdays/specs/portal-contribution-contract/spec.md#requirement-a-task-may-be-titled-by-a-sentence-with-fields
 	 */
 	public function keys(mixed $declared, array $collection): array {
 		if ($this->isSentence(declared: $declared) === false) {
 			return [];
+		}
+
+		// A plain sentence, with no place at all, titles every task of the
+		// block (a-task-on-its-own-weekdays); a brace makes it a template.
+		if (str_contains($declared, '{') === false && str_contains($declared, '}') === false) {
+			return ['titleTemplate' => trim($declared)];
 		}
 
 		preg_match_all('/\{([A-Za-z_][A-Za-z0-9_]*)\}/', $declared, $names);

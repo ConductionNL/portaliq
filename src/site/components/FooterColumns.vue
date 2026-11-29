@@ -289,7 +289,7 @@ export default {
 		/**
 		 * @param {{text: string, href?: string}} line A contact line.
 		 * @return {{before: string, linked: string}} Its plain words and its linked words.
-		 * @spec openspec/changes/site-home-follows-the-school-boards/specs/site-look/spec.md#requirement-only-the-address-of-a-footer-contact-line-is-a-link
+		 * @spec openspec/changes/archive/2026-11-29-site-home-follows-the-school-boards/specs/site-look/spec.md#requirement-only-the-address-of-a-footer-contact-line-is-a-link
 		 */
 		lineParts(line) {
 			return contactLineParts(line)

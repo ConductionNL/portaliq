@@ -743,7 +743,7 @@ export default {
 
 		/**
 		 * @return {object} The words of the withdrawal page.
-		 * @spec openspec/changes/publication-error-reports-and-withheld-notices/specs/portal-federated-search/spec.md#requirement-a-withdrawn-link-says-it-was-withdrawn-and-why-req-per-004
+		 * @spec openspec/changes/archive/2026-11-29-publication-error-reports-and-withheld-notices/specs/portal-federated-search/spec.md#requirement-a-withdrawn-link-says-it-was-withdrawn-and-why-req-per-004
 		 */
 		withdrawn() {
 			return withdrawalLines(this.withdrawal, this.locale)
@@ -751,7 +751,7 @@ export default {
 
 		/**
 		 * @return {Array<object>} The documents held back, with their grounds.
-		 * @spec openspec/changes/publication-error-reports-and-withheld-notices/specs/portal-federated-search/spec.md#requirement-a-publication-lists-what-was-held-back-with-the-ground-req-per-005
+		 * @spec openspec/changes/archive/2026-11-29-publication-error-reports-and-withheld-notices/specs/portal-federated-search/spec.md#requirement-a-publication-lists-what-was-held-back-with-the-ground-req-per-005
 		 */
 		withheld() {
 			return withheldDocumentsOf(
@@ -763,7 +763,7 @@ export default {
 
 		/**
 		 * @return {{withheldHeading: string}} The words of the withheld list.
-		 * @spec openspec/changes/publication-error-reports-and-withheld-notices/specs/portal-federated-search/spec.md#requirement-a-publication-lists-what-was-held-back-with-the-ground-req-per-005
+		 * @spec openspec/changes/archive/2026-11-29-publication-error-reports-and-withheld-notices/specs/portal-federated-search/spec.md#requirement-a-publication-lists-what-was-held-back-with-the-ground-req-per-005
 		 */
 		withdrawnWords() {
 			return {
@@ -776,7 +776,7 @@ export default {
 
 		/**
 		 * @return {Array<string>} The documents' names, to say which one a report is about.
-		 * @spec openspec/changes/publication-error-reports-and-withheld-notices/specs/portal-federated-search/spec.md#requirement-a-report-reaches-the-named-owner-req-per-002
+		 * @spec openspec/changes/archive/2026-11-29-publication-error-reports-and-withheld-notices/specs/portal-federated-search/spec.md#requirement-a-report-reaches-the-named-owner-req-per-002
 		 */
 		documentNames() {
 			return (this.documents || [])

@@ -86,7 +86,8 @@ class LookupByRowFieldTest extends TestCase {
 
 	/**
 	 * A task sentence is kept when every place names a field or a lookup;
-	 * a place that names nothing drops it.
+	 * a place that names nothing drops it. A sentence without places is
+	 * kept as it is (a-task-on-its-own-weekdays).
 	 *
 	 * @return void
 	 */
@@ -101,6 +102,6 @@ class LookupByRowFieldTest extends TestCase {
 		];
 		$this->assertSame('Kies een tijd voor het oudergesprek van {childName}', $this->block(block: $declared)['titleTemplate']);
 		$this->assertArrayNotHasKey('titleTemplate', $this->block(block: ['titleTemplate' => 'Van {bsn}'] + $declared));
-		$this->assertArrayNotHasKey('titleTemplate', $this->block(block: ['titleTemplate' => 'Geen veld'] + $declared));
+		$this->assertSame(expected: 'Geen veld', actual: $this->block(block: ['titleTemplate' => 'Geen veld'] + $declared)['titleTemplate']);
 	}//end testATaskSentenceNamesOnlyKnownFields()
 }//end class

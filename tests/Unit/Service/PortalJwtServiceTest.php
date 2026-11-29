@@ -198,7 +198,7 @@ class PortalJwtServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/scope-by-the-session-company/tasks.md#3
+	 * @spec openspec/changes/archive/2026-11-29-scope-by-the-session-company/tasks.md#3
 	 */
 	public function testASessionCompanyScopeAddsExactlyTheKvkClaim(): void {
 		$assertion = (new PortalJwtService(signingSecret: self::SECRET))->createAssertion(
