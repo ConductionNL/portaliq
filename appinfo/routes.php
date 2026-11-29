@@ -440,6 +440,11 @@ return \OCA\Portaliq\Middleware\Support\ApiPathAliases::withVersionedAliases([
         // Mijn zaken: the resident's own requests that wait for a co-signer (resident-identity-in-forms T04).
         ['name' => 'portalCosign#held', 'url' => '/portal/api/cosign/held', 'verb' => 'GET'],
         ['name' => 'portalIntake#status', 'url' => '/portal/api/intake/status', 'verb' => 'GET'],
+        // Save and continue later (intake-conditional-questions-and-drafts T06): the answers so far as an
+        // OpenRegister journey run of the binding's journeyRef; saving creates no case.
+        ['name' => 'portalIntakeDraft#save', 'url' => '/portal/api/intake/drafts', 'verb' => 'POST'],
+        ['name' => 'portalIntakeDraft#own', 'url' => '/portal/api/intake/drafts', 'verb' => 'GET'],
+        ['name' => 'portalIntakeDraft#resume', 'url' => '/portal/api/intake/drafts/resume', 'verb' => 'POST'],
 
         // The citizen's own identity (portal-identity-and-the-organisations-cases):
         // the challenge this portal runs itself, the one-time reference link
