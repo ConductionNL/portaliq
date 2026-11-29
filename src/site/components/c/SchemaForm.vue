@@ -328,13 +328,11 @@ import {
 	submitWithFiles,
 	uploadFiles,
 } from '../../../shared/fileFieldSubmit.js'
-import { ACCOUNT_ROUTE } from '../../../shared/portalNav.js'
 import {
 	mayStillBeProcessing,
 	newSubmissionKey,
 } from '../../../shared/submissionKey.js'
-import { runtimeConfig } from '../../lib/contentApi.js'
-import { addressOfRoute } from '../../lib/siteAddress.js'
+import { myCasesAddress } from '../../lib/myCasesAddress.js'
 import { explainsOptional, summaryEntries } from '../forms/fields.js'
 import { filledFields, prefillFields, withProfile } from '../forms/profilePrefill.js'
 import stepFlow from '../forms/stepFlow.js'
@@ -591,16 +589,7 @@ export default {
 		},
 
 		myCasesHref() {
-			const route = `${ACCOUNT_ROUTE}/cases`
-			try {
-				return addressOfRoute(
-					route,
-					window.location.href,
-					runtimeConfig(),
-				).toString()
-			} catch {
-				return `?route=${encodeURIComponent(route)}`
-			}
+			return myCasesAddress()
 		},
 
 		fields() {

@@ -495,6 +495,9 @@ test.describe('form-statements-intro-and-confirmation-mail', () => {
 			`Wij hebben een bevestiging gestuurd naar ${EMAIL}`,
 		)
 		await expect(page.getByTestId('intake-form-print')).toBeVisible()
+		// A signed-in resident goes on to her cases from here (REQ-FCI-003).
+		await expect(page.getByTestId('intake-form-my-cases')).toHaveText('Naar mijn zaken')
+		await expect(page.getByTestId('intake-form-my-cases')).toHaveAttribute('href', /mijn%2Fcases|mijn\/cases/)
 
 		await page.context().close()
 	})

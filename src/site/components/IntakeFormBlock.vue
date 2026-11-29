@@ -156,7 +156,14 @@
 					</li>
 				</ol>
 			</template>
-			<p>
+			<p class="pq-intake-form__done-actions">
+				<a
+					v-if="myCasesHref"
+					:href="myCasesHref"
+					class="utrecht-button-link utrecht-button-link--html-a utrecht-button-link--primary-action"
+					data-testid="intake-form-my-cases">
+					{{ text.myCases }}
+				</a>
 				<button
 					type="button"
 					class="utrecht-button utrecht-button--secondary-action"
@@ -497,6 +504,7 @@ import StatementsBlock from './forms/StatementsBlock.vue'
 import { newSubmissionKey } from '../../shared/submissionKey.js'
 import { adoptSessionToken, authBaseFrom } from '../lib/authApi.js'
 import { resolveApiBase } from '../lib/contentApi.js'
+import { myCasesAddress } from '../lib/myCasesAddress.js'
 import { hasHelp, mergeHelp } from '../lib/help.js'
 import {
 	bindingRouteFrom,
@@ -1202,6 +1210,18 @@ export default {
 		 */
 		text() {
 			return DUTCH
+		},
+
+		/**
+		 * "Naar mijn zaken" for a signed-in resident: the address of the own
+		 * area's cases, or '' without a session (a guest has no cases page).
+		 *
+		 * @return {string} The address, or ''.
+		 *
+		 * @spec openspec/changes/form-statements-intro-and-confirmation-mail/specs/portal-form-statements/spec.md#requirement-the-confirmation-page-and-mail-follow-the-forms-settings-req-fci-003
+		 */
+		myCasesHref() {
+			return adoptSessionToken() ? myCasesAddress() : ''
 		},
 
 		/**
@@ -1947,6 +1967,12 @@ export default {
 </script>
 
 <style scoped>
+.pq-intake-form__done-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--utrecht-space-inline-md, 0.75rem);
+}
+
 .pq-intake-form__header {
 	display: flex;
 	flex-wrap: wrap;

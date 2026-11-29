@@ -157,6 +157,33 @@ test('site: sending is stopped on a required statement that is not ticked', asyn
 	assert.equal(typeof screen.methods.print, 'function')
 })
 
+// @spec openspec/changes/form-statements-intro-and-confirmation-mail/specs/portal-form-statements/spec.md#requirement-the-confirmation-page-and-mail-follow-the-forms-settings-req-fci-003
+test('the confirmation offers "Naar mijn zaken" to a signed-in resident only', async () => {
+	const { myCasesAddress, MY_CASES_ROUTE } = await import('../src/site/lib/myCasesAddress.js')
+	assert.equal(MY_CASES_ROUTE, '/mijn/cases')
+	const address = new URL(myCasesAddress('https://gemeente.example/index.php/apps/portaliq/site/aanvragen/woo?portal=zuiddrecht&lang=nl#x', {}))
+	assert.equal(address.searchParams.get('portal'), 'zuiddrecht', 'the portal stays on the address')
+	assert.equal(address.searchParams.get('route'), '/mijn/cases')
+	assert.equal(myCasesAddress('not an address', {}), '?route=%2Fmijn%2Fcases', 'an unreadable page address falls back to the route')
+
+	const screen = await loadSfc('src/site/components/IntakeFormBlock.vue')
+	const storage = (token) => ({ getItem: (key) => (key === 'portaliq.session.token' ? token : null), setItem() {}, removeItem() {} })
+	const saved = globalThis.window
+	const page = (token) => ({
+		localStorage: storage(''),
+		sessionStorage: storage(token),
+		location: { hash: '', pathname: '/', search: '', href: 'https://gemeente.example/index.php/apps/portaliq/site/x?portal=zuiddrecht' },
+	})
+	globalThis.window = page('')
+	assert.equal(screen.computed.myCasesHref.call({}), '', 'a guest gets no link')
+	globalThis.window = page('a-bearer')
+	assert.equal(new URL(screen.computed.myCasesHref.call({})).searchParams.get('route'), '/mijn/cases', 'a signed-in resident gets Mijn zaken')
+	globalThis.window = saved
+	const source = (await import('node:fs')).readFileSync('src/site/components/IntakeFormBlock.vue', 'utf8')
+	assert.match(source, /data-testid="intake-form-my-cases"/)
+	assert.match(source, /v-if="myCasesHref"/)
+})
+
 test('the confirmation names when the request arrived, its term starts and a decision is due (decision 179)', () => {
 	const text = {
 		receivedOn: 'Ontvangen op {date}.',
