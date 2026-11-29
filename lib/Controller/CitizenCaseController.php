@@ -59,6 +59,7 @@ use OCA\Portaliq\Kernel\Contracts\PortalSessionServiceInterface;
 use OCA\Portaliq\Kernel\Support\PortalBranchScope;
 use OCA\Portaliq\Service\CaseActionsResolver;
 use OCA\Portaliq\Service\CaseQuestions;
+use OCA\Portaliq\Service\CasePageLayout;
 use OCA\Portaliq\Service\CaseResultLink;
 use OCA\Portaliq\Service\CitizenCaseProjection;
 use OCA\Portaliq\Kernel\Support\SessionTrust;
@@ -158,6 +159,7 @@ class CitizenCaseController extends Controller implements PortalProtected {
 		private readonly ?CaseResultLink $resultLinks = null,
 		private readonly ?CaseQuestions $questions = null,
 		private readonly ?CaseActionsResolver $caseActions = null,
+		private readonly ?CasePageLayout $pageLayout = null,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
@@ -172,6 +174,7 @@ class CitizenCaseController extends Controller implements PortalProtected {
 	 * @return JSONResponse The case and its writable set, or a refusal.
 	 *
 	 * @spec openspec/specs/citizen-writes-on-their-own-case/spec.md
+	 * @spec openspec/changes/competitor-parity-2026-09/tasks.md (17.3)
 	 */
 	#[PublicPage]
 	#[NoCSRFRequired]
@@ -193,8 +196,9 @@ class CitizenCaseController extends Controller implements PortalProtected {
 			) ?? $context);
 		}
 
+		$visible = $this->projected(context: $context, case: $context['case']);
 		return new JSONResponse([
-			'case' => $this->projected(context: $context, case: $context['case']),
+			'case' => $visible,
 			'writableSet' => $context['set'],
 			// What the portal may offer about ending this request, resolved
 			// from the case type rather than from any list the portal keeps
@@ -216,6 +220,9 @@ class CitizenCaseController extends Controller implements PortalProtected {
 			// (case-outcome-on-the-case-page REQ-COC-001); the page shows them
 			// only once the case has ended.
 			'outcome' => ($context['outcome'] ?? null),
+			// What buildiq's page layout shows on this case, asked as the
+			// visitor (competitor-parity-2026-09 17.3); null renders as today.
+			'layout' => $this->pageLayout?->forCase(register: $register, schema: $schema, id: $id, case: $context['case'], visible: $visible),
 		]);
 	}//end show()
 

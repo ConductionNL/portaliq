@@ -19,6 +19,7 @@ use OCA\Portaliq\Service\AuditTrailService;
 use OCA\Portaliq\Kernel\Support\PortalBranchScope;
 use OCA\Portaliq\Service\CaseActionsResolver;
 use OCA\Portaliq\Service\CaseQuestions;
+use OCA\Portaliq\Service\CasePageLayout;
 use OCA\Portaliq\Service\CaseResultLink;
 use OCA\Portaliq\Service\CaseTypeReader;
 use OCA\Portaliq\Service\CitizenWritableSetResolver;
@@ -666,6 +667,25 @@ class CitizenCaseControllerTest extends TestCase {
 	}//end testPastTheThrottleAWithdrawalAndADocumentAreRefused()
 
 	/**
+	 * competitor-parity-2026-09 17.3: the case answer carries what buildiq's
+	 * page layout shows, asked with the case and no audience of the portal's
+	 * own; without the reader the answer says null and the page renders as today.
+	 *
+	 * @spec openspec/changes/competitor-parity-2026-09/tasks.md (17.3)
+	 */
+	public function testTheCaseAnswerCarriesTheLayoutAskedAsTheVisitor(): void {
+		$layout = $this->createMock(CasePageLayout::class);
+		$layout->expects($this->once())->method('forCase')
+			->with('zaken', 'zaak', self::CASE_ID, $this->isType('array'), $this->isType('array'))
+			->willReturn(['header' => ['fields' => ['identifier']], 'tabs' => []]);
+
+		$data = $this->controller(pageLayout: $layout)->show('zaken', 'zaak', self::CASE_ID)->getData();
+		$this->assertSame(['header' => ['fields' => ['identifier']], 'tabs' => []], $data['layout']);
+
+		$this->assertNull($this->controller()->show('zaken', 'zaak', self::CASE_ID)->getData()['layout']);
+	}//end testTheCaseAnswerCarriesTheLayoutAskedAsTheVisitor()
+
+	/**
 	 * The citizen reads the label the case app supplied, unchanged, and the
 	 * portal invents nothing when there is none.
 	 */
@@ -874,6 +894,7 @@ class CitizenCaseControllerTest extends TestCase {
 		array $extraActions = [],
 		?CaseActionsResolver $caseActions = null,
 		?array $reached = null,
+		?CasePageLayout $pageLayout = null,
 	): CitizenCaseController {
 		$action = ($action ?? $this->action());
 		if ($reached === null) {
@@ -1010,7 +1031,8 @@ class CitizenCaseControllerTest extends TestCase {
 			new PortalBranchScope(),
 			$resultLinks,
 			$questions,
-			$caseActions
+			$caseActions,
+			$pageLayout
 		);
 	}//end controller()
 
