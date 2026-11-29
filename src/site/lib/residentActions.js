@@ -16,6 +16,7 @@
  *
  * @spec openspec/specs/portal-federated-search/spec.md#requirement-the-save-actions-must-show-only-to-a-signed-in-resident-who-is-offered-them-req-wje-001
  */
+import { rowActionFormData } from '../../shared/portalApi.js'
 import { submissionHeaders } from '../../shared/submissionKey.js'
 
 /**
@@ -240,17 +241,26 @@ export async function postAction(request, fetchImpl = fetch) {
 
 /**
  * The POST of one resident action: the bearer, the form's submission key and
- * the body as JSON.
+ * the body as JSON, or as a multipart form when it carries files.
+ *
+ * @spec openspec/changes/an-endpoint-form-may-carry-files/specs/portal-contribution-contract/spec.md#requirement-an-endpoint-form-may-carry-the-files-the-resident-adds
  *
  * @param {{body: object, token: string, options?: {submissionKey?: string}}} request The action to run.
  * @return {object} The request options.
  */
 function actionInit(request) {
 	const { body, token, options = {} } = request
+	// Files an endpoint form carries go multipart beside its fields
+	// (an-endpoint-form-may-carry-files); the browser sets the boundary.
+	const form = rowActionFormData(body, options.upload || null)
+	const headers = { ...headersFor(token), ...submissionHeaders(options) }
+	if (form) {
+		delete headers['Content-Type']
+	}
 	return {
 		method: 'POST',
-		headers: { ...headersFor(token), ...submissionHeaders(options) },
-		body: JSON.stringify(body || {}),
+		headers,
+		body: form || JSON.stringify(body || {}),
 	}
 }
 

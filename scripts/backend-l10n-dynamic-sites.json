@@ -1,0 +1,117 @@
+{
+	"_note": "Every call of t() or n() in the server tree whose first argument is not a string literal, with where its keys come from. 'tree': the keys are string literals somewhere in lib/, templates/ or appinfo/, so scripts/backend-l10n-keys.js already counts them as backend keys. 'external': the keys are not literals in that tree and are listed under 'keys'. npm run check:backend-l10n fails on a site missing here or listed here and gone.",
+	"_meta": {
+		"spdx-license": "EUPL-1.2",
+		"spdx-copyright": "2026 Conduction B.V."
+	},
+	"sites": {
+		"lib/BackgroundJob/NotificationDispatchJob.php::subjectLine::$key": {
+			"source": "tree",
+			"from": "the class constants SUBJECT_KEY and CHANGE_SUBJECT_KEY"
+		},
+		"lib/BackgroundJob/NotificationDispatchJob.php::bodyText::$key": {
+			"source": "tree",
+			"from": "the class constants BODY_KEY and CHANGE_BODY_KEY"
+		},
+		"lib/BackgroundJob/PortalTaskDeliveryJob.php::writeInboxMessage::self::SUBJECT_KEYS[$delivery->kind]": {
+			"source": "tree",
+			"from": "the class constant SUBJECT_KEYS"
+		},
+		"lib/BackgroundJob/PortalTaskDeliveryJob.php::sendMail::$mail->keys['subject']": {
+			"source": "tree",
+			"from": "the class constant MAIL_KEYS, handed in through TaskMail"
+		},
+		"lib/BackgroundJob/PortalTaskDeliveryJob.php::sendMail::$mail->keys['body']": {
+			"source": "tree",
+			"from": "the class constant MAIL_KEYS, handed in through TaskMail"
+		},
+		"lib/BackgroundJob/TaskNoticeBody.php::text::self::BODY_REASON_KEY": {
+			"source": "tree",
+			"from": "the class constants of TaskNoticeBody"
+		},
+		"lib/BackgroundJob/TaskNoticeBody.php::text::self::BODY_OPEN_KEY": {
+			"source": "tree",
+			"from": "the class constants of TaskNoticeBody"
+		},
+		"lib/BackgroundJob/TaskNoticeBody.php::deadlineParts::$this->dueKey(overdue: $overdue)": {
+			"source": "tree",
+			"from": "the class constants of TaskNoticeBody (dueKey() picks BODY_DUE_KEY or BODY_WAS_DUE_KEY)"
+		},
+		"lib/BackgroundJob/TaskNoticeBody.php::deadlineParts::self::BODY_CONSEQUENCE_KEY": {
+			"source": "tree",
+			"from": "the class constants of TaskNoticeBody (dueKey() picks BODY_DUE_KEY or BODY_WAS_DUE_KEY)"
+		},
+		"lib/Controller/ActionSettingsController.php::index::$entry['label']": {
+			"source": "tree",
+			"from": "the labels and descriptions in lib/actions.seed.json"
+		},
+		"lib/Controller/ActionSettingsController.php::index::$entry['description']": {
+			"source": "tree",
+			"from": "the labels and descriptions in lib/actions.seed.json"
+		},
+		"lib/Controller/ActionSettingsController.php::byGroup::$entry['label']": {
+			"source": "tree",
+			"from": "the labels in lib/actions.seed.json"
+		},
+		"lib/Listener/ChangeMessageWriter.php::messageWords::PortalRecordChangeListener::SUBJECT_KEY": {
+			"source": "tree",
+			"from": "the public constants of PortalRecordChangeListener"
+		},
+		"lib/Listener/ChangeMessageWriter.php::messageWords::PortalRecordChangeListener::BODY_KEY": {
+			"source": "tree",
+			"from": "the public constants of PortalRecordChangeListener"
+		},
+		"lib/Service/Identity/PortalIdentityMailer.php::composeMail::$run->keys['heading']": {
+			"source": "tree",
+			"from": "the class constant TEMPLATES, handed in through IdentityMailRun"
+		},
+		"lib/Service/Identity/PortalIdentityMailer.php::composeMail::$run->keys['button']": {
+			"source": "tree",
+			"from": "the class constant TEMPLATES, handed in through IdentityMailRun"
+		},
+		"lib/Service/Identity/PortalIdentityMailer.php::textOf::$run->keys['subject']": {
+			"source": "tree",
+			"from": "the class constant TEMPLATES, handed in through IdentityMailRun"
+		},
+		"lib/Service/Identity/PortalIdentityMailer.php::textOf::$run->keys['intro']": {
+			"source": "tree",
+			"from": "the class constant TEMPLATES, handed in through IdentityMailRun"
+		},
+		"lib/Service/Identity/PortalIdentityMailer.php::noticeMail::$keys['subject']": {
+			"source": "tree",
+			"from": "the class constant NOTICES"
+		},
+		"lib/Service/Identity/PortalIdentityMailer.php::noticeMail::$keys['heading']": {
+			"source": "tree",
+			"from": "the class constant NOTICES"
+		},
+		"lib/Service/Identity/PortalIdentityMailer.php::noticeMail::$keys['line']": {
+			"source": "tree",
+			"from": "the class constant NOTICES"
+		},
+		"lib/Service/Identity/PortalIdentityMailer.php::closing::self::ONCE_KEY": {
+			"source": "tree",
+			"from": "the class constants ONCE_KEY and IGNORE_KEY"
+		},
+		"lib/Service/Identity/PortalIdentityMailer.php::closing::self::IGNORE_KEY": {
+			"source": "tree",
+			"from": "the class constants ONCE_KEY and IGNORE_KEY"
+		},
+		"lib/Service/Mail/MailTemplateList.php::rows::$text": {
+			"source": "tree",
+			"from": "the kind labels of MailTemplateRendererInterface::TEMPLATES (merge() translates only those, never a stored text)"
+		},
+		"lib/Service/SubmissionReceiptPdf.php::pdfFor::$subjectKey": {
+			"source": "tree",
+			"from": "SubmissionReceiptService::SUBJECT_KEY, its only caller"
+		},
+		"lib/Service/SubmissionReceiptService.php::receiptMessageData::self::SUBJECT_KEY": {
+			"source": "tree",
+			"from": "the class constants SUBJECT_KEY and BODY_KEY (BODY_KEY is two concatenated literals, which the scanner joins)"
+		},
+		"lib/Service/SubmissionReceiptService.php::receiptMessageData::self::BODY_KEY": {
+			"source": "tree",
+			"from": "the class constants SUBJECT_KEY and BODY_KEY (BODY_KEY is two concatenated literals, which the scanner joins)"
+		}
+	}
+}

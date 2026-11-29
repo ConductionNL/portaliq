@@ -49,6 +49,7 @@ use OCA\Portaliq\Contribution\EndpointDraftSchema;
 use OCA\Portaliq\Auth\PortalProtected;
 use OCA\Portaliq\Contribution\ActionScopeResolver;
 use OCA\Portaliq\Contribution\FieldMap;
+use OCA\Portaliq\Contribution\RowActionFiles;
 use OCA\Portaliq\Http\PdfDownloadResponse;
 use OCA\Portaliq\Kernel\AppIdentity;
 use OCA\Portaliq\Kernel\Contracts\ActionDraftInterface;
@@ -3114,9 +3115,10 @@ class ContributionController extends Controller implements PortalProtected {
 	 * @param string $appId The contributing app the action belongs to.
 	 * @param string $actionId The declared action id.
 	 *
-	 * @return JSONResponse The relayed response, or 401 / 403 / 502.
+	 * @return JSONResponse The relayed response, or 401 / 403 / 422 (files that do not fit) / 502.
 	 *
 	 * @spec openspec/changes/archive/2026-09-07-contract-v2/tasks.md#T8
+	 * @spec openspec/changes/an-endpoint-form-may-carry-files/specs/portal-contribution-contract/spec.md#requirement-an-endpoint-form-may-carry-the-files-the-resident-adds
 	 * @spec openspec/changes/archive/2026-07-24-portal-session-hardening-v2/tasks.md#T09
 	 * @spec openspec/specs/supplier-portal/spec.md#automatic-ontvangstbevestiging-on-a-successful-create-action
 	 * @spec openspec/specs/supplier-portal/spec.md#manifest-notification-rule-keys-drive-an-out-of-band-email
@@ -3145,10 +3147,19 @@ class ContributionController extends Controller implements PortalProtected {
 			return new JSONResponse(['error' => 'forbidden'], Http::STATUS_FORBIDDEN);
 		}
 
+		// The files an endpoint form lets the resident add, checked before the
+		// audit and the forward (an-endpoint-form-may-carry-files).
+		$files = (new RowActionFiles())->collect(action: $action, request: $this->request);
+		if ($files['error'] !== null) {
+			return new JSONResponse(['error' => $files['error']], Http::STATUS_UNPROCESSABLE_ENTITY);
+		}
+
 		$scoped = $this->preparedForward(subject: $subject, action: $action, appId: $appId, actionId: $actionId);
 		if ($scoped instanceof JSONResponse) {
 			return $scoped;
 		}
+
+		$scoped['files'] = $files['files'];
 
 		return $this->forwardAndAnswer(subject: $subject, action: $action, scoped: $scoped, target: ['appId' => $appId, 'actionId' => $actionId]);
 	}//end action()
@@ -3263,15 +3274,22 @@ class ContributionController extends Controller implements PortalProtected {
 	 *
 	 * @param array<string, mixed>                   $subject The resolved subject.
 	 * @param array<string, mixed>                   $action  The authorised endpoint action.
-	 * @param array<string, mixed>                   $scoped  The scoped `body` and `scopeValue`.
+	 * @param array<string, mixed>                   $scoped  The scoped `body` and `scopeValue`, and the checked `files`.
 	 * @param array{appId: string, actionId: string} $target  The requested app and action id.
 	 *
 	 * @return JSONResponse
 	 *
 	 * @spec openspec/changes/endpoint-forward-draft-schema/tasks.md#T3
+	 * @spec openspec/changes/an-endpoint-form-may-carry-files/specs/portal-contribution-contract/spec.md#requirement-an-endpoint-form-may-carry-the-files-the-resident-adds
 	 */
 	private function forwardAndAnswer(array $subject, array $action, array $scoped, array $target): JSONResponse {
-		$response = $this->forwarder->forward(action: $action, subject: $subject, whitelisted: $scoped['body'], scopeValue: $scoped['scopeValue']);
+		$response = $this->forwarder->forward(
+			action: $action,
+			subject: $subject,
+			whitelisted: $scoped['body'],
+			scopeValue: $scoped['scopeValue'],
+			files: ($scoped['files'] ?? [])
+		);
 		if ($response === null) {
 			// Transport failure: 502, or 504 when the app did not answer in
 			// time (action-forward-survives-a-slow-answer).

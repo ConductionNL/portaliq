@@ -69,11 +69,10 @@ class RowActionInputs {
 	public function normaliseAction(array $action): array {
 		$isEndpoint = ((new RowActionResolver())->isEndpointRowAction(action: $action) === true);
 		$keys       = ['rowInputs', 'availableWhen', 'unavailableReasonField', 'confirmText', 'successText', 'files'];
+		$whitelist  = array_values(array_filter((array)($action['fields'] ?? []), 'is_string'));
 		if ($isEndpoint === false) {
-			return array_diff_key($action, array_flip($keys));
+			return $this->endpointFormFiles(action: $action, stripped: array_diff_key($action, array_flip($keys)), whitelist: $whitelist);
 		}
-
-		$whitelist = array_values(array_filter((array)($action['fields'] ?? []), 'is_string'));
 
 		$action = $this->rowInputs(action: $action, whitelist: $whitelist);
 		$action = $this->availabilityKeys(action: $action);
@@ -82,6 +81,28 @@ class RowActionInputs {
 
 		return $this->withValidTexts(action: $action);
 	}//end normaliseAction()
+
+	/**
+	 * An endpoint form on a page (an `endpoint-forward` action that is no row
+	 * action) keeps its `files` declaration too, so its one-page form may
+	 * carry the files the resident adds (an-endpoint-form-may-carry-files).
+	 * Every other action leaves without it.
+	 *
+	 * @param array<string, mixed> $action    The action as declared.
+	 * @param array<string, mixed> $stripped  The action without the row-action keys.
+	 * @param list<string>         $whitelist The action's text fields.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/changes/an-endpoint-form-may-carry-files/specs/portal-contribution-contract/spec.md#requirement-an-endpoint-form-may-carry-the-files-the-resident-adds
+	 */
+	private function endpointFormFiles(array $action, array $stripped, array $whitelist): array {
+		if (($action['type'] ?? null) !== 'endpoint-forward' || isset($action['files']) === false) {
+			return $stripped;
+		}
+
+		return (new RowActionFiles())->normalise(action: $stripped + ['files' => $action['files']], whitelist: $whitelist);
+	}//end endpointFormFiles()
 
 	/**
 	 * The action without a confirm or success text that is not a short, non-blank string.
