@@ -7,7 +7,11 @@
 - [x] **T05**: `CitizenCase.vue` Gegevens rows "Verwacht besluit" and "Uiterlijk klaar op"; `src/site/components/mijn/CaseCard.vue` takes `legalDecisionDate` for its due day (REQ-CPT-002)
 - [x] **T06**: node test `tests/case-page-next-step.spec.mjs` for the banner, the other-case exclusion, the failed read, both date rows and the button rules
 - [x] **T07**: Ask dossiq, in its issue tracker, to write the two dates and declare `caseField` and `portalStatusActions` for its case types — filed as ConductionNL/dossiq#6886
-- [ ] **T08**: Live check against the Zaak board on the Zuiddrecht example site; screenshots in the build PR — not run: needs a live instance
+- [ ] **T08**: Live check against the Zaak board on the Zuiddrecht example site; screenshots in the build PR
+  - RUN LIVE 29 Nov 2026 (b-portaliq, own sandbox: NC 34.0.6 + MariaDB, OR main with openregister#11425, dossiq/buildiq/opencatalogi/thematiq development, example set and site zuiddrecht, Sanne by example-resident sign-in). Without openregister#11425 the set writes its cases into the Default Organisation, and Sanne's Mijn zaken lists none of them. With it, case 2026-5044 "Verlichting fietspad Lindelaan" opens. Left unticked, because what portaliq draws from this change depends on dossiq declarations that have not landed (ConductionNL/dossiq#6886).
+    - Matches the board: the five steps with the current step "In behandeling" and the greyed "Volgende stap: besluit", the Gegevens block, Stukken with "Document toevoegen", and "Wat er is gebeurd".
+    - Missing against the board, waiting on dossiq#6886: the task banner ("Wij hebben nog stukken van u nodig…"), the "Stuur de ontbrekende stukken" button at the current step, "Uw taken bij deze zaak", and the rows "Verwacht besluit op" and "Uiterlijk klaar op". dossiq declares no `caseField`, no `portalStatusActions`, and neither of the two dates.
+    - Also seen, not this change's: "Er staan nog geen stukken bij deze zaak" although the set ships eight Woo documents for this case. The case, which is still "In behandeling" with no decision, says "De termijn voor bezwaar is voorbij"; the board offers "Bezwaar maken".
 
 ## Build notes
 
