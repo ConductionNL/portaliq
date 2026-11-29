@@ -342,7 +342,10 @@
 
 				<!-- A product's variants with their price as radio cards (board PtFormulierPrijs, REQ-DIF-006); the server fills the options from the catalogue. -->
 				<ChoiceCards
-					v-else-if="field.type === 'productVariant' && Array.isArray(field.options)"
+					v-else-if="
+						field.type === 'productVariant'
+						&& Array.isArray(field.options)
+					"
 					:id="elementId(field)"
 					v-model="values[field.name]"
 					:options="field.options"
