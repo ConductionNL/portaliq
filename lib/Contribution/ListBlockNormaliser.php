@@ -283,7 +283,7 @@ class ListBlockNormaliser {
 	 * @return array<string, mixed>
 	 *
 	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-documents-block-may-show-the-documents-of-every-record-it-can-read
-	 * @spec openspec/changes/documents-grouped-per-record/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-11-29-documents-grouped-per-record/tasks.md#task-1
 	 */
 	private function documentsKeys(array $block, array $collection): array {
 		// The upload button beside the heading (zuiddrecht-resident-pages-match-the-boards).

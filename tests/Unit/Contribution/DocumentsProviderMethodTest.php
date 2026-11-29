@@ -94,7 +94,7 @@ class DocumentsProviderMethodTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/documents-grouped-per-record/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-11-29-documents-grouped-per-record/tasks.md#task-1
 	 */
 	public function testTheBundleMethodIsKeptOrDroppedAlone(): void {
 		$out = (new DocumentsProviderMethod())->normalise(collection: ['documents' => ['provider' => 'certificates', 'bundle' => 'validCertificates']]);

@@ -202,7 +202,7 @@ class BoardKeysTest extends TestCase {
 	/**
 	 * A documents block keeps a plain `groupBy` and a short `note`, and drops the rest.
 	 *
-	 * @spec openspec/changes/documents-grouped-per-record/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-11-29-documents-grouped-per-record/tasks.md#task-1
 	 *
 	 * @return void
 	 */
@@ -241,7 +241,7 @@ class BoardKeysTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/documents-grouped-per-record/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-11-29-documents-grouped-per-record/tasks.md#task-1
 	 */
 	public function testADocumentsBlockKeepsItsExtraGroupsAndBundleWords(): void {
 		$keys = new BoardKeys();
@@ -283,7 +283,7 @@ class BoardKeysTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/documents-grouped-per-record/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-11-29-documents-grouped-per-record/tasks.md#task-1
 	 */
 	public function testTheBundleButtonNeedsTheCollectionsBundleMethod(): void {
 		$out = (new PortalManifestNormaliser())->normalise(

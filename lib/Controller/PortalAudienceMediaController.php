@@ -20,7 +20,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/documents-grouped-per-record/tasks.md#task-3
+ * @spec openspec/changes/archive/2026-11-29-documents-grouped-per-record/tasks.md#task-3
  */
 
 declare(strict_types=1);
@@ -47,7 +47,7 @@ use OCP\IRequest;
  * block of the subject's own aggregate (404), then OpenRegister's per-object
  * answer. No refusal carries more than its status.
  *
- * @spec openspec/changes/documents-grouped-per-record/tasks.md#task-3
+ * @spec openspec/changes/archive/2026-11-29-documents-grouped-per-record/tasks.md#task-3
  */
 class PortalAudienceMediaController extends Controller implements PortalProtected {
 
@@ -60,7 +60,7 @@ class PortalAudienceMediaController extends Controller implements PortalProtecte
 	 * @param PortalSessionServiceInterface       $session  Resolves the subject from the bearer.
 	 * @param AudienceMediaReader                 $media    Lists and opens the media.
 	 *
-	 * @spec openspec/changes/documents-grouped-per-record/tasks.md#task-3
+	 * @spec openspec/changes/archive/2026-11-29-documents-grouped-per-record/tasks.md#task-3
 	 */
 	public function __construct(
 		IRequest $request,
@@ -105,7 +105,7 @@ class PortalAudienceMediaController extends Controller implements PortalProtecte
 	 *
 	 * @return JSONResponse `{documents}`, or 401 / 404.
 	 *
-	 * @spec openspec/changes/documents-grouped-per-record/tasks.md#task-3
+	 * @spec openspec/changes/archive/2026-11-29-documents-grouped-per-record/tasks.md#task-3
 	 */
 	#[PublicPage]
 	#[NoCSRFRequired]
@@ -129,7 +129,7 @@ class PortalAudienceMediaController extends Controller implements PortalProtecte
 	 *
 	 * @return Response The file, or 401 / 404.
 	 *
-	 * @spec openspec/changes/documents-grouped-per-record/tasks.md#task-3
+	 * @spec openspec/changes/archive/2026-11-29-documents-grouped-per-record/tasks.md#task-3
 	 */
 	#[PublicPage]
 	#[NoCSRFRequired]

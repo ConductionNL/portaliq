@@ -64,7 +64,7 @@ import { paperLine } from './documents.js'
 import { mijnTranslator } from './rows.js'
 
 /**
- * @spec openspec/changes/documents-grouped-per-record/tasks.md#task-2
+ * @spec openspec/changes/archive/2026-11-29-documents-grouped-per-record/tasks.md#task-2
  */
 export default {
 	name: 'DocumentsExtras',
@@ -102,7 +102,7 @@ export default {
 	computed: {
 		/**
 		 * @return {(key: string, vars?: object) => string} The translator.
-		 * @spec openspec/changes/documents-grouped-per-record/tasks.md#task-2
+		 * @spec openspec/changes/archive/2026-11-29-documents-grouped-per-record/tasks.md#task-2
 		 */
 		tr() {
 			return mijnTranslator(this.t, this.locale)
@@ -110,7 +110,7 @@ export default {
 
 		/**
 		 * @return {string} The sentence when the bundle could not be saved.
-		 * @spec openspec/changes/documents-grouped-per-record/tasks.md#task-2
+		 * @spec openspec/changes/archive/2026-11-29-documents-grouped-per-record/tasks.md#task-2
 		 */
 		bundleFailedText() {
 			const key = 'The documents could not be downloaded. Try again.'
@@ -123,7 +123,7 @@ export default {
 
 		/**
 		 * @return {Array<object>} The media groups that list something.
-		 * @spec openspec/changes/documents-grouped-per-record/tasks.md#task-2
+		 * @spec openspec/changes/archive/2026-11-29-documents-grouped-per-record/tasks.md#task-2
 		 */
 		shownGroups() {
 			return this.groups.filter(
@@ -135,7 +135,7 @@ export default {
 	/**
 	 * Read the media groups on arrival.
 	 *
-	 * @spec openspec/changes/documents-grouped-per-record/tasks.md#task-3
+	 * @spec openspec/changes/archive/2026-11-29-documents-grouped-per-record/tasks.md#task-3
 	 */
 	created() {
 		if (this.part === 'media' && this.initialGroups === null) {
@@ -149,7 +149,7 @@ export default {
 		 * nothing and is left out.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/documents-grouped-per-record/tasks.md#task-3
+		 * @spec openspec/changes/archive/2026-11-29-documents-grouped-per-record/tasks.md#task-3
 		 */
 		async loadGroups() {
 			const declared = Array.isArray(this.block?.extraGroups)
@@ -177,7 +177,7 @@ export default {
 		/**
 		 * @param {object} entry A medium.
 		 * @return {string} Its day, type and size.
-		 * @spec openspec/changes/documents-grouped-per-record/tasks.md#task-2
+		 * @spec openspec/changes/archive/2026-11-29-documents-grouped-per-record/tasks.md#task-2
 		 */
 		lineOf(entry) {
 			return paperLine(entry, this.locale)
@@ -190,7 +190,7 @@ export default {
 		 * @param {number} index Its place among the shown groups.
 		 * @param {object} entry The medium.
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/documents-grouped-per-record/tasks.md#task-3
+		 * @spec openspec/changes/archive/2026-11-29-documents-grouped-per-record/tasks.md#task-3
 		 */
 		async openMedia(group, index, entry) {
 			this.busy = `${index}:${entry.id}`
@@ -206,7 +206,7 @@ export default {
 		 * Save the bundle of every document; a failure says so.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/documents-grouped-per-record/tasks.md#task-2
+		 * @spec openspec/changes/archive/2026-11-29-documents-grouped-per-record/tasks.md#task-2
 		 */
 		async downloadBundle() {
 			this.busy = true
@@ -224,7 +224,7 @@ export default {
 
 		/**
 		 * @return {string} The open record's id, or ''.
-		 * @spec openspec/changes/documents-grouped-per-record/tasks.md#task-2
+		 * @spec openspec/changes/archive/2026-11-29-documents-grouped-per-record/tasks.md#task-2
 		 */
 		recordId() {
 			const row = this.record
@@ -236,7 +236,7 @@ export default {
 		 * on demand; an api without that door is taken as the calls (a test).
 		 *
 		 * @return {Promise<object>} The calls.
-		 * @spec openspec/changes/documents-grouped-per-record/tasks.md#task-2
+		 * @spec openspec/changes/archive/2026-11-29-documents-grouped-per-record/tasks.md#task-2
 		 */
 		async calls() {
 			if (typeof this.api?.request !== 'function') {
@@ -250,7 +250,7 @@ export default {
 		/**
 		 * @param {() => Promise<object>} call The api call.
 		 * @return {Promise<object|null>} Its answer, or null when it throws.
-		 * @spec openspec/changes/documents-grouped-per-record/tasks.md#task-2
+		 * @spec openspec/changes/archive/2026-11-29-documents-grouped-per-record/tasks.md#task-2
 		 */
 		async attempt(call) {
 			try {

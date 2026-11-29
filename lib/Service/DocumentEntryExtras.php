@@ -21,7 +21,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-documents-entry-may-carry-its-own-line-a-new-mark-and-a-status
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-documents-entry-may-carry-its-own-line-a-new-mark-a-status-and-its-group
  */
 
 declare(strict_types=1);
@@ -31,7 +31,7 @@ namespace OCA\Portaliq\Service;
 /**
  * Keeps the site-facing extras of one documents entry.
  *
- * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-documents-entry-may-carry-its-own-line-a-new-mark-and-a-status
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-documents-entry-may-carry-its-own-line-a-new-mark-a-status-and-its-group
  */
 class DocumentEntryExtras {
 
@@ -53,8 +53,8 @@ class DocumentEntryExtras {
 	 *
 	 * @return array<string, string|bool>
 	 *
-	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-documents-entry-may-carry-its-own-line-a-new-mark-and-a-status
-	 * @spec openspec/changes/documents-grouped-per-record/specs/portal-contribution-contract/spec.md#requirement-a-documents-entry-may-carry-its-own-line-a-new-mark-a-status-and-its-group
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-documents-entry-may-carry-its-own-line-a-new-mark-a-status-and-its-group
+	 * @spec openspec/changes/archive/2026-11-29-documents-grouped-per-record/specs/portal-contribution-contract/spec.md#requirement-a-documents-entry-may-carry-its-own-line-a-new-mark-a-status-and-its-group
 	 */
 	public function extrasOf(array $entry): array {
 		$out = [];

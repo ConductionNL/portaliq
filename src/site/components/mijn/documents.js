@@ -156,7 +156,7 @@ export function fileLine(entry, tr, locale = 'nl', kind = '') {
  * @param {Array<object>} entries The documents.
  * @param {string} field The row field the block groups by; empty for one group.
  * @return {Array<{heading: string, entries: Array<object>}>} The groups.
- * @spec openspec/changes/documents-grouped-per-record/tasks.md#task-2
+ * @spec openspec/changes/archive/2026-11-29-documents-grouped-per-record/tasks.md#task-2
  */
 export function groupDocuments(entries, field) {
 	const list = Array.isArray(entries) ? entries : []
@@ -186,7 +186,7 @@ export function groupDocuments(entries, field) {
  *
  * @param {object} entry The document.
  * @return {string} success, warning, error or neutral.
- * @spec openspec/changes/documents-grouped-per-record/tasks.md#task-2
+ * @spec openspec/changes/archive/2026-11-29-documents-grouped-per-record/tasks.md#task-2
  */
 export function statusState(entry) {
 	const tone = String(entry?.statusTone || '').toLowerCase()

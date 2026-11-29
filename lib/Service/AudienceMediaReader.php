@@ -27,7 +27,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/documents-grouped-per-record/tasks.md#task-3
+ * @spec openspec/changes/archive/2026-11-29-documents-grouped-per-record/tasks.md#task-3
  */
 
 declare(strict_types=1);
@@ -43,7 +43,7 @@ use Throwable;
 /**
  * Lists and opens the media a signed-in Nextcloud account may read.
  *
- * @spec openspec/changes/documents-grouped-per-record/tasks.md#task-3
+ * @spec openspec/changes/archive/2026-11-29-documents-grouped-per-record/tasks.md#task-3
  */
 class AudienceMediaReader {
 
@@ -81,7 +81,7 @@ class AudienceMediaReader {
 	 * @param PortalFileReader   $files     Lists and streams an object's files.
 	 * @param LoggerInterface    $logger    Records a read that failed.
 	 *
-	 * @spec openspec/changes/documents-grouped-per-record/tasks.md#task-3
+	 * @spec openspec/changes/archive/2026-11-29-documents-grouped-per-record/tasks.md#task-3
 	 */
 	public function __construct(
 		private readonly ContainerInterface $container,
@@ -102,7 +102,7 @@ class AudienceMediaReader {
 	 *
 	 * @return array<int, array<string, mixed>> `{id, title, kind, date, size?}` per medium.
 	 *
-	 * @spec openspec/changes/documents-grouped-per-record/tasks.md#task-3
+	 * @spec openspec/changes/archive/2026-11-29-documents-grouped-per-record/tasks.md#task-3
 	 */
 	public function list(array $subject, string $register, string $schema): array {
 		$uid = $this->principal(subject: $subject);
@@ -133,7 +133,7 @@ class AudienceMediaReader {
 	 *
 	 * @return StreamResponse|null
 	 *
-	 * @spec openspec/changes/documents-grouped-per-record/tasks.md#task-3
+	 * @spec openspec/changes/archive/2026-11-29-documents-grouped-per-record/tasks.md#task-3
 	 */
 	public function open(array $subject, string $register, string $schema, string $id): ?StreamResponse {
 		$uid = $this->principal(subject: $subject);
@@ -164,7 +164,7 @@ class AudienceMediaReader {
 	 *
 	 * @return string|null
 	 *
-	 * @spec openspec/changes/documents-grouped-per-record/tasks.md#task-3
+	 * @spec openspec/changes/archive/2026-11-29-documents-grouped-per-record/tasks.md#task-3
 	 */
 	public function principal(array $subject): ?string {
 		$uid = (string)($subject['subjectRef'] ?? '');
