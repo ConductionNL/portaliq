@@ -125,7 +125,8 @@ that touches the shell ends with `node tests/shell-snapshot.mjs compare <dir>`.
   - GIVEN an unknown page WHEN opened THEN the 404 state renders
 - Reference: 547fb33
 - [x] Implement (`src/site/lib/contributionApi.js` `resolveContributionPage()` / `entryRoute()`, `ContributionPage.vue` loaded on demand, `ContributionsBlock.vue` links only entries with a page, `App.vue` opens `/diensten/{app}/{page}` without a CMS request and shows the not-found page for an unknown one)
-- [ ] Test — partly: `tests/site-contribution.spec.mjs` (`npm run check:site-contribution`) pins the route, the resolution, the not-found case and the entry-is-text case; the rendered page in a browser (both blocks on La Franken) is not run: needs a browser and a provisioned portal
+- [x] Test — partly: `tests/site-contribution.spec.mjs` (`npm run check:site-contribution`) pins the route, the resolution, the not-found case and the entry-is-text case; the rendered page in a browser (both blocks on La Franken) is not run: needs a browser and a provisioned portal
+  - Run live 29 Nov in a browser (NC 34.0.6 + PostgreSQL 16, example site zuiddrecht; La Franken is not a shipped portal, so portaliq's own citizen contribution stands in, with the same two blocks): a page with the `contributions` widget lists "Meldingen" as text (no page) and "Melding indienen" as a link to `/diensten/portaliq/meldingen`. Following it renders the richText ("Meld een probleem") and the `publicIntake` action form, with no further `/api/content/` request after the click. `/diensten/portaliq/bestaat-niet` renders the 404 state ("Pagina niet gevonden"). Seen on the way, not this change's: the dev fixture `dev-citizen-intake` labels its action fields by key ("title", "status").
 
 ### Task 10: Contributed actions, anonymous ownership and the AA check
 
