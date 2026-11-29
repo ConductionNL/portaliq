@@ -111,8 +111,15 @@ final class JourneyRunFake {
 			$owner = self::tokenOwner(token: $token);
 		}
 
-		$id = (string)($submitter->draftId ?? ('run-' . (count($this->runs) + 1)));
-		$this->saves[] = ['journey' => $journeyId, 'step' => $stepId, 'answers' => $answers, 'owner' => $owner, 'draftId' => $submitter->draftId, 'token' => $token];
+		$id = (string)($submitter->draftId ?? ('run-' . (count(value: $this->runs) + 1)));
+		$this->saves[] = [
+			'journey' => $journeyId,
+			'step' => $stepId,
+			'answers' => $answers,
+			'owner' => $owner,
+			'draftId' => $submitter->draftId,
+			'token' => $token,
+		];
 		$this->runs[$id] = ['journey' => $journeyId, 'owner' => $owner, 'answers' => $answers, 'updatedAt' => '2026-11-29T10:00:00+00:00'];
 
 		$draft = ['id' => $id, 'status' => 'draft'];
@@ -140,7 +147,7 @@ final class JourneyRunFake {
 			$owner = self::tokenOwner(token: $token);
 		}
 
-		foreach (array_reverse($this->runs, true) as $id => $run) {
+		foreach (array_reverse(array: $this->runs, preserve_keys: true) as $id => $run) {
 			if ($owner !== null && $run['journey'] === $journeyId && $run['owner'] === $owner) {
 				return ['journey' => $journeyId, 'run' => $id, 'step' => 'form', 'fields' => [], 'answers' => $run['answers'], 'updatedAt' => $run['updatedAt']];
 			}
@@ -169,7 +176,7 @@ final class JourneyRunFake {
 			 */
 			public function get(string $id): mixed {
 				if ($id !== 'OCA\\OpenRegister\\Service\\Form\\JourneyRunService') {
-					throw new RuntimeException('No ' . $id);
+					throw new RuntimeException(message: 'No ' . $id);
 				}
 
 				return $this->fake;
@@ -194,7 +201,7 @@ final class JourneyRunFake {
 	 * @return string
 	 */
 	public static function tokenOwner(string $token): string {
-		return 'journey-run:' . hash('sha256', $token);
+		return 'journey-run:' . hash(algo: 'sha256', data: $token);
 	}//end tokenOwner()
 
 	/**
@@ -222,7 +229,7 @@ final class JourneyRunFake {
 			 * @param integer $status  The status.
 			 */
 			public function __construct(string $message, private readonly int $status) {
-				parent::__construct($message);
+				parent::__construct(message: $message);
 			}
 
 			/**

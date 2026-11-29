@@ -22,8 +22,8 @@ declare(strict_types=1);
 
 namespace OCA\Portaliq\Tests\Unit\Service\Intake;
 
-use DateTime;
 use DateTimeImmutable;
+use OCA\Portaliq\Service\Intake\DraftLifetime;
 use OCA\Portaliq\Service\Intake\FormRunDrafts;
 use OCA\Portaliq\Service\PortalSchemaReader;
 use OCA\Portaliq\Tests\Unit\Service\Intake\Fakes\JourneyRunFake;
@@ -38,6 +38,8 @@ use RuntimeException;
  * its owner, or the holder of its code, reads them back.
  *
  * @covers \OCA\Portaliq\Service\Intake\FormRunDrafts
+ * @covers \OCA\Portaliq\Service\Intake\DraftLifetime
+ * @covers \OCA\Portaliq\Service\Intake\VisibleAnswers
  * @uses   \OCA\Portaliq\Service\Intake\VisibleWhenLocal
  * @uses   \OCA\Portaliq\Service\Intake\VisibleWhenComparison
  * @uses   \OCA\Portaliq\Service\Intake\JsValue
@@ -73,13 +75,24 @@ class FormRunDraftsTest extends TestCase {
 	 * @return FormRunDrafts
 	 */
 	private function drafts(ContainerInterface $container, ?array $schema = []): FormRunDrafts {
-		$schemas = $this->createMock(originalClassName: PortalSchemaReader::class);
-		$schemas->method('readSchema')->willReturn($schema);
-		$time = $this->createMock(originalClassName: ITimeFactory::class);
-		$time->method('getDateTime')->willReturn(new DateTime('2026-11-29T10:00:00+00:00'));
-
-		return new FormRunDrafts(container: $container, logger: new NullLogger(), schemas: $schemas, time: $time);
+		return new FormRunDrafts(container: $container, logger: new NullLogger(), lifetime: $this->lifetime(schema: $schema));
 	}//end drafts()
+
+	/**
+	 * The draft lifetime over a destination schema, at 29 November 2026 10:00 UTC.
+	 *
+	 * @param array<string, mixed>|null $schema The destination schema as read.
+	 *
+	 * @return DraftLifetime
+	 */
+	private function lifetime(?array $schema = []): DraftLifetime {
+		$schemas = $this->createMock(originalClassName: PortalSchemaReader::class);
+		$schemas->method('readSchema')->willReturn(value: $schema);
+		$time = $this->createMock(originalClassName: ITimeFactory::class);
+		$time->method('now')->willReturn(value: new DateTimeImmutable(datetime: '2026-11-29T10:00:00+00:00'));
+
+		return new DraftLifetime(schemas: $schemas, time: $time);
+	}//end lifetime()
 
 	/**
 	 * Only the answers to shown, browser-filled fields are saved.
@@ -95,8 +108,8 @@ class FormRunDraftsTest extends TestCase {
 			subjectRef: 'bsn:999993653'
 		);
 
-		$this->assertSame(['kind' => 'cat'], $runs->saves[0]['answers']);
-		$this->assertSame([], $runs->committed);
+		$this->assertSame(expected: ['kind' => 'cat'], actual: $runs->saves[0]['answers']);
+		$this->assertSame(expected: [], actual: $runs->committed);
 	}//end testOnlyVisibleAnswersAreSaved()
 
 	/**
@@ -109,16 +122,23 @@ class FormRunDraftsTest extends TestCase {
 		$drafts = $this->drafts(container: $runs->container());
 
 		$first  = $drafts->save(binding: self::BINDING, render: self::RENDER, answers: ['kind' => 'dog'], subjectRef: 'bsn:999993653');
-		$second = $drafts->save(binding: self::BINDING, render: self::RENDER, answers: ['kind' => 'dog', 'pet' => 'Rex'], subjectRef: 'bsn:999993653', code: 'ignored');
+		$second = $drafts->save(
+			binding: self::BINDING,
+			render: self::RENDER,
+			answers: ['kind' => 'dog', 'pet' => 'Rex'],
+			subjectRef: 'bsn:999993653',
+			code: 'ignored'
+		);
 
-		$this->assertTrue($first['ok']);
-		$this->assertArrayNotHasKey('code', $first);
-		$this->assertArrayNotHasKey('code', $second);
-		$this->assertCount(1, $runs->runs);
-		$this->assertSame('portal:bsn:999993653', $runs->saves[1]['owner']);
-		$this->assertSame('run-1', $runs->saves[1]['draftId']);
-		$this->assertNull($runs->saves[1]['token']);
-		$this->assertSame(['kind' => 'dog', 'pet' => 'Rex'], $drafts->own(binding: self::BINDING, render: self::RENDER, subjectRef: 'bsn:999993653')['answers']);
+		$this->assertTrue(condition: $first['ok']);
+		$this->assertArrayNotHasKey(key: 'code', array: $first);
+		$this->assertArrayNotHasKey(key: 'code', array: $second);
+		$this->assertCount(expectedCount: 1, haystack: $runs->runs);
+		$this->assertSame(expected: 'portal:bsn:999993653', actual: $runs->saves[1]['owner']);
+		$this->assertSame(expected: 'run-1', actual: $runs->saves[1]['draftId']);
+		$this->assertNull(actual: $runs->saves[1]['token']);
+		$own = $drafts->own(binding: self::BINDING, render: self::RENDER, subjectRef: 'bsn:999993653');
+		$this->assertSame(expected: ['kind' => 'dog', 'pet' => 'Rex'], actual: $own['answers']);
 	}//end testASignedInSaveIsTheSubjectsRunWithoutACode()
 
 	/**
@@ -133,10 +153,10 @@ class FormRunDraftsTest extends TestCase {
 		$first  = $drafts->save(binding: self::BINDING, render: self::RENDER, answers: ['kind' => 'cat'], subjectRef: '');
 		$second = $drafts->save(binding: self::BINDING, render: self::RENDER, answers: ['kind' => 'dog'], subjectRef: '', code: $first['code']);
 
-		$this->assertSame('code-1', $first['code']);
-		$this->assertArrayNotHasKey('code', $second);
-		$this->assertCount(1, $runs->runs);
-		$this->assertSame(['kind' => 'dog'], $drafts->resume(binding: self::BINDING, render: self::RENDER, code: 'code-1')['answers']);
+		$this->assertSame(expected: 'code-1', actual: $first['code']);
+		$this->assertArrayNotHasKey(key: 'code', array: $second);
+		$this->assertCount(expectedCount: 1, haystack: $runs->runs);
+		$this->assertSame(expected: ['kind' => 'dog'], actual: $drafts->resume(binding: self::BINDING, render: self::RENDER, code: 'code-1')['answers']);
 	}//end testAnAnonymousSaveGetsItsCodeOnce()
 
 	/**
@@ -146,11 +166,12 @@ class FormRunDraftsTest extends TestCase {
 	 */
 	public function testAnUnknownCodeIsNotTakenAsANewRunsCode(): void {
 		$runs  = new JourneyRunFake();
-		$saved = $this->drafts(container: $runs->container())->save(binding: self::BINDING, render: self::RENDER, answers: ['kind' => 'cat'], subjectRef: '', code: 'guessed');
+		$drafts = $this->drafts(container: $runs->container());
+		$saved  = $drafts->save(binding: self::BINDING, render: self::RENDER, answers: ['kind' => 'cat'], subjectRef: '', code: 'guessed');
 
-		$this->assertSame('code-1', $saved['code']);
-		$this->assertSame(JourneyRunFake::tokenOwner(token: 'code-1'), $runs->saves[0]['owner']);
-		$this->assertNull($runs->saves[0]['draftId']);
+		$this->assertSame(expected: 'code-1', actual: $saved['code']);
+		$this->assertSame(expected: JourneyRunFake::tokenOwner(token: 'code-1'), actual: $runs->saves[0]['owner']);
+		$this->assertNull(actual: $runs->saves[0]['draftId']);
 	}//end testAnUnknownCodeIsNotTakenAsANewRunsCode()
 
 	/**
@@ -164,10 +185,10 @@ class FormRunDraftsTest extends TestCase {
 		$code   = $drafts->save(binding: self::BINDING, render: self::RENDER, answers: ['kind' => 'cat'], subjectRef: '')['code'];
 		$other  = ['journeyRef' => 'journey-2'] + self::BINDING;
 
-		$this->assertNull($drafts->resume(binding: self::BINDING, render: self::RENDER, code: 'nope'));
-		$this->assertNull($drafts->resume(binding: self::BINDING, render: self::RENDER, code: '  '));
-		$this->assertNull($drafts->resume(binding: $other, render: self::RENDER, code: $code));
-		$this->assertNull($drafts->own(binding: self::BINDING, render: self::RENDER, subjectRef: ''));
+		$this->assertNull(actual: $drafts->resume(binding: self::BINDING, render: self::RENDER, code: 'nope'));
+		$this->assertNull(actual: $drafts->resume(binding: self::BINDING, render: self::RENDER, code: '  '));
+		$this->assertNull(actual: $drafts->resume(binding: $other, render: self::RENDER, code: $code));
+		$this->assertNull(actual: $drafts->own(binding: self::BINDING, render: self::RENDER, subjectRef: ''));
 	}//end testEveryMissOnResumeIsNull()
 
 	/**
@@ -177,12 +198,21 @@ class FormRunDraftsTest extends TestCase {
 	 */
 	public function testTheKeptUntilDateFollowsTheDestinationsDraftLifetime(): void {
 		$runs  = new JourneyRunFake();
-		$saved = new DateTimeImmutable('2026-11-29T10:00:00+00:00');
+		$saved = new DateTimeImmutable(datetime: '2026-11-29T10:00:00+00:00');
 
-		$this->assertSame('2026-12-29', $this->drafts(container: $runs->container())->keptUntil(binding: self::BINDING, savedAt: $saved));
-		$this->assertSame('2026-12-06', $this->drafts(container: $runs->container(), schema: ['configuration' => ['draftLifetimeDays' => 7]])->keptUntil(binding: self::BINDING, savedAt: $saved));
-		$this->assertNull($this->drafts(container: $runs->container(), schema: ['configuration' => ['draftLifetimeDays' => false]])->keptUntil(binding: self::BINDING, savedAt: $saved));
-		$this->assertSame('2026-12-29', $this->drafts(container: $runs->container())->save(binding: self::BINDING, render: self::RENDER, answers: [], subjectRef: '')['keptUntil']);
+		$this->assertSame(expected: '2026-12-29', actual: $this->lifetime()->keptUntil(binding: self::BINDING, savedAt: $saved));
+		$week = $this->lifetime(schema: ['configuration' => ['draftLifetimeDays' => 7]]);
+		$kept = $this->lifetime(schema: ['configuration' => ['draftLifetimeDays' => false]]);
+		$this->assertSame(expected: '2026-12-06', actual: $week->keptUntil(binding: self::BINDING, savedAt: $saved));
+		$this->assertNull(actual: $kept->keptUntil(binding: self::BINDING, savedAt: $saved));
+		$this->assertSame(
+			expected: ['savedAt' => '2026-11-28T08:00:00+00:00', 'keptUntil' => '2026-12-28'],
+			actual: $this->lifetime()->datesOf(binding: self::BINDING, savedAt: '2026-11-28T08:00:00+00:00')
+		);
+		$now = $this->lifetime()->datesOf(binding: self::BINDING, savedAt: 'not a date');
+		$this->assertSame(expected: '2026-11-29T10:00:00+00:00', actual: $now['savedAt']);
+		$first = $this->drafts(container: $runs->container())->save(binding: self::BINDING, render: self::RENDER, answers: [], subjectRef: '');
+		$this->assertSame(expected: '2026-12-29', actual: $first['keptUntil']);
 	}//end testTheKeptUntilDateFollowsTheDestinationsDraftLifetime()
 
 	/**
@@ -193,13 +223,16 @@ class FormRunDraftsTest extends TestCase {
 	public function testWithoutAJourneyOrOpenRegisterNothingIsSaved(): void {
 		$runs    = new JourneyRunFake();
 		$noRuns  = $this->createMock(originalClassName: ContainerInterface::class);
-		$noRuns->method('get')->willThrowException(new RuntimeException('absent'));
+		$noRuns->method('get')->willThrowException(exception: new RuntimeException(message: 'absent'));
 		$unbound = ['journeyRef' => ''] + self::BINDING;
 
-		$this->assertFalse($this->drafts(container: $runs->container())->offered(binding: $unbound));
-		$this->assertSame(409, $this->drafts(container: $runs->container())->save(binding: $unbound, render: self::RENDER, answers: [], subjectRef: '')['status']);
-		$this->assertSame(503, $this->drafts(container: $noRuns)->save(binding: self::BINDING, render: self::RENDER, answers: [], subjectRef: '')['status']);
-		$this->assertNull($this->drafts(container: $noRuns)->resume(binding: self::BINDING, render: self::RENDER, code: 'code-1'));
+		$this->assertFalse(condition: $this->drafts(container: $runs->container())->offered(binding: $unbound));
+		$withRuns    = $this->drafts(container: $runs->container());
+		$withoutRuns = $this->drafts(container: $noRuns);
+
+		$this->assertSame(expected: 409, actual: $withRuns->save(binding: $unbound, render: self::RENDER, answers: [], subjectRef: '')['status']);
+		$this->assertSame(expected: 503, actual: $withoutRuns->save(binding: self::BINDING, render: self::RENDER, answers: [], subjectRef: '')['status']);
+		$this->assertNull(actual: $this->drafts(container: $noRuns)->resume(binding: self::BINDING, render: self::RENDER, code: 'code-1'));
 	}//end testWithoutAJourneyOrOpenRegisterNothingIsSaved()
 
 	/**
@@ -211,8 +244,8 @@ class FormRunDraftsTest extends TestCase {
 		$signIn = new JourneyRunFake(refuseWith: 401);
 
 		$this->assertSame(
-			['ok' => false, 'status' => 401, 'error' => 'draft_refused'],
-			$this->drafts(container: $signIn->container())->save(binding: self::BINDING, render: self::RENDER, answers: [], subjectRef: '')
+			expected: ['ok' => false, 'status' => 401, 'error' => 'draft_refused'],
+			actual: $this->drafts(container: $signIn->container())->save(binding: self::BINDING, render: self::RENDER, answers: [], subjectRef: '')
 		);
 	}//end testARefusalKeepsItsStatus()
 }//end class

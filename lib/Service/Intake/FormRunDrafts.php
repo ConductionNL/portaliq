@@ -33,15 +33,10 @@ declare(strict_types=1);
 
 namespace OCA\Portaliq\Service\Intake;
 
-use DateInterval;
-use DateTimeImmutable;
-use DateTimeInterface;
 use InvalidArgumentException;
 use OCA\OpenRegister\Service\Form\FormSubmitter;
 use OCA\OpenRegister\Service\Object\DraftOwner;
 use OCA\Portaliq\Kernel\Contracts\FormRunDraftsInterface;
-use OCA\Portaliq\Service\PortalSchemaReader;
-use OCP\AppFramework\Utility\ITimeFactory;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -59,26 +54,18 @@ class FormRunDrafts implements FormRunDraftsInterface {
 	private const RUN_SERVICE = 'OCA\\OpenRegister\\Service\\Form\\JourneyRunService';
 
 	/**
-	 * How long a draft is kept when its destination schema says nothing:
-	 * OpenRegister's DraftStatusPolicy::DEFAULT_LIFETIME_DAYS.
-	 */
-	private const DEFAULT_LIFETIME_DAYS = 30;
-
-	/**
 	 * Constructor.
 	 *
-	 * @param ContainerInterface $container   Resolves OpenRegister's run service.
-	 * @param LoggerInterface    $logger      Records why a run could not be saved or read.
-	 * @param PortalSchemaReader $schemas     Reads the destination's draft lifetime.
-	 * @param ITimeFactory       $time        The moment of a save.
-	 * @param VisibleWhenLocal   $visibleWhen Whether a field's condition shows it.
+	 * @param ContainerInterface $container Resolves OpenRegister's run service.
+	 * @param LoggerInterface    $logger    Records why a run could not be saved or read.
+	 * @param DraftLifetime      $lifetime  The saved-at and kept-until dates.
+	 * @param VisibleAnswers     $visible   Keeps only the answers to shown, browser-filled fields.
 	 */
 	public function __construct(
 		private readonly ContainerInterface $container,
 		private readonly LoggerInterface $logger,
-		private readonly PortalSchemaReader $schemas,
-		private readonly ITimeFactory $time,
-		private readonly VisibleWhenLocal $visibleWhen = new VisibleWhenLocal(),
+		private readonly DraftLifetime $lifetime,
+		private readonly VisibleAnswers $visible = new VisibleAnswers(),
 	) {
 	}//end __construct()
 
@@ -144,7 +131,7 @@ class FormRunDrafts implements FormRunDraftsInterface {
 			$saved = $service->save(
 				journeyId: $journey,
 				stepId: $step,
-				answers: $this->visibleAnswers(render: $render, answers: $answers),
+				answers: $this->visible->keptOf(render: $render, answers: $answers),
 				submitter: new FormSubmitter(subject: null, scope: $journey, draftId: $runId, owner: $submitter->owner),
 				token: $token
 			);
@@ -152,13 +139,7 @@ class FormRunDrafts implements FormRunDraftsInterface {
 			return $this->refusalOf(exception: $exception);
 		}
 
-		$savedAt = $this->time->getDateTime();
-		$outcome = [
-			'ok' => true,
-			'status' => 200,
-			'savedAt' => $savedAt->format(DateTimeInterface::ATOM),
-			'keptUntil' => $this->keptUntil(binding: $binding, savedAt: DateTimeImmutable::createFromInterface($savedAt)),
-		];
+		$outcome = ['ok' => true, 'status' => 200] + $this->lifetime->datesOf(binding: $binding);
 		if (is_array($saved) === true && is_string($saved['token'] ?? null) === true && $saved['token'] !== '') {
 			$outcome['code'] = $saved['token'];
 		}
@@ -240,13 +221,8 @@ class FormRunDrafts implements FormRunDraftsInterface {
 			return null;
 		}
 
-		$savedAt = self::dateOf(value: $run['updatedAt'] ?? null) ?? DateTimeImmutable::createFromInterface($this->time->getDateTime());
-
-		return [
-			'answers' => $this->visibleAnswers(render: $render, answers: (array)($run['answers'] ?? [])),
-			'savedAt' => $savedAt->format(DateTimeInterface::ATOM),
-			'keptUntil' => $this->keptUntil(binding: $binding, savedAt: $savedAt),
-		];
+		return ['answers' => $this->visible->keptOf(render: $render, answers: (array)($run['answers'] ?? []))]
+			+ $this->lifetime->datesOf(binding: $binding, savedAt: ($run['updatedAt'] ?? null));
 	}//end resumed()
 
 	/**
@@ -278,66 +254,6 @@ class FormRunDrafts implements FormRunDraftsInterface {
 
 		return self::orNull(value: $runId);
 	}//end runIdOf()
-
-	/**
-	 * The answers to the fields the form shows, by their conditions; never a field the server fills.
-	 *
-	 * @param array<string, mixed> $render  What the binding renders to.
-	 * @param array<string, mixed> $answers The answers, by field name.
-	 *
-	 * @return array<string, mixed>
-	 *
-	 * @spec openspec/changes/intake-conditional-questions-and-drafts/specs/portal-intake-form/spec.md#requirement-a-resident-can-save-and-continue-later-req-icq-005
-	 */
-	public function visibleAnswers(array $render, array $answers): array {
-		$kept = [];
-		foreach ((array)($render['fields'] ?? []) as $field) {
-			if (is_array($field) === false) {
-				continue;
-			}
-
-			$name = (string)($field['name'] ?? '');
-			if ($name === '' || array_key_exists($name, $answers) === false) {
-				continue;
-			}
-
-			if (isset($field['calculate']) === true || ($field['computed'] ?? false) === true) {
-				continue;
-			}
-
-			if ($this->visibleWhen->isVisible(condition: ($field['visibleWhen'] ?? null), answers: $answers) === true) {
-				$kept[$name] = $answers[$name];
-			}
-		}
-
-		return $kept;
-	}//end visibleAnswers()
-
-	/**
-	 * Until when a draft saved at this moment is kept: the destination schema's
-	 * `draftLifetimeDays` (30 when it says nothing), or null when it keeps drafts.
-	 *
-	 * @param array<string, mixed> $binding The form binding.
-	 * @param DateTimeImmutable    $savedAt When the draft was last saved.
-	 *
-	 * @return string|null The date, `Y-m-d`.
-	 *
-	 * @spec openspec/changes/intake-conditional-questions-and-drafts/specs/portal-intake-form/spec.md#requirement-a-resident-can-save-and-continue-later-req-icq-005
-	 */
-	public function keptUntil(array $binding, DateTimeImmutable $savedAt): ?string {
-		$slug   = (string)(((array)($binding['destination'] ?? []))['schema'] ?? '');
-		$schema = $this->schemas->readSchema(slug: $slug) ?? [];
-		$days   = (((array)($schema['configuration'] ?? []))['draftLifetimeDays'] ?? null);
-		if ($days === null) {
-			$days = self::DEFAULT_LIFETIME_DAYS;
-		}
-
-		if (is_int($days) === false || $days < 1) {
-			return null;
-		}
-
-		return $savedAt->add(new DateInterval('P' . $days . 'D'))->format('Y-m-d');
-	}//end keptUntil()
 
 	/**
 	 * The refusal a failed save means: OpenRegister's status, else 503.
@@ -417,25 +333,6 @@ class FormRunDrafts implements FormRunDraftsInterface {
 	private static function journeyOf(array $binding): string {
 		return trim((string)($binding['journeyRef'] ?? ''));
 	}//end journeyOf()
-
-	/**
-	 * A date OpenRegister wrote, or null.
-	 *
-	 * @param mixed $value The value.
-	 *
-	 * @return DateTimeImmutable|null
-	 */
-	private static function dateOf(mixed $value): ?DateTimeImmutable {
-		if (is_string($value) === false || trim($value) === '') {
-			return null;
-		}
-
-		try {
-			return new DateTimeImmutable($value);
-		} catch (Throwable) {
-			return null;
-		}
-	}//end dateOf()
 
 	/**
 	 * A value, or null for ''.
