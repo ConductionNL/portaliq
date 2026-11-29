@@ -85,7 +85,7 @@ class MandatePartiesTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/write-record-names-the-mandate/tasks.md
+	 * @spec openspec/specs/portal-visibility-and-the-party-tree/spec.md#requirement-acting-for-an-entity-below-the-mandate-is-recorded-req-ptv-006
 	 */
 	public function testUntypedDropsTheTypeOfAParty(): void {
 		$this->assertSame(expected: '00001001', actual: $this->parties->untyped(value: 'kvk:00001001'));
