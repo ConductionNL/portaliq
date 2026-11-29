@@ -314,7 +314,7 @@ class CitizenCaseControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/write-record-names-the-mandate/tasks.md
+	 * @spec openspec/specs/portal-visibility-and-the-party-tree/spec.md#requirement-acting-for-an-entity-below-the-mandate-is-recorded-req-ptv-006
 	 */
 	public function testAWriteNamingTheEntityInItsTypedFormRecordsIt(): void {
 		$controller = $this->controller(
@@ -337,7 +337,7 @@ class CitizenCaseControllerTest extends TestCase {
 	 * the party the held mandate is held on behalf of, with its label. A
 	 * mandate the identity does not hold names nobody.
 	 *
-	 * @spec openspec/changes/write-record-names-the-mandate/specs/portal-visibility-and-the-party-tree/spec.md#requirement-acting-for-an-entity-below-the-mandate-is-recorded-req-ptv-006
+	 * @spec openspec/specs/portal-visibility-and-the-party-tree/spec.md#requirement-acting-for-an-entity-below-the-mandate-is-recorded-req-ptv-006
 	 */
 	public function testAWriteNamingOnlyTheMandateActsForItsParty(): void {
 		$controller = $this->controller(

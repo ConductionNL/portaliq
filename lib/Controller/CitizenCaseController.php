@@ -1148,7 +1148,7 @@ class CitizenCaseController extends Controller implements PortalProtected {
 	 * @return array<string, mixed>
 	 *
 	 * @spec openspec/specs/portal-visibility-and-the-party-tree/spec.md
-	 * @spec openspec/changes/write-record-names-the-mandate/tasks.md
+	 * @spec openspec/specs/portal-visibility-and-the-party-tree/spec.md#requirement-acting-for-an-entity-below-the-mandate-is-recorded-req-ptv-006
 	 */
 	private function actingAs(array $subject): array {
 		$entity = $this->mandateParties->untyped(value: (string)$this->request->getParam('actingFor', ''));
@@ -1181,7 +1181,7 @@ class CitizenCaseController extends Controller implements PortalProtected {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/write-record-names-the-mandate/specs/portal-visibility-and-the-party-tree/spec.md#requirement-acting-for-an-entity-below-the-mandate-is-recorded-req-ptv-006
+	 * @spec openspec/specs/portal-visibility-and-the-party-tree/spec.md#requirement-acting-for-an-entity-below-the-mandate-is-recorded-req-ptv-006
 	 */
 	private function mandateParty(array $subject): string {
 		if ((string)$this->request->getParam('mandate', '') === '') {
