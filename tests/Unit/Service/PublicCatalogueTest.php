@@ -87,7 +87,15 @@ class PublicCatalogueTest extends TestCase {
 		$caches = $this->createMock(ICacheFactory::class);
 		$caches->method('createDistributed')->willReturn($cache);
 
-		return new PublicCatalogue($apps, $locator, $reader, new CatalogueCache(caches: $caches, l10n: $this->createMock(originalClassName: IFactory::class)), $this->createMock(LoggerInterface::class), new PublicDetailShape(), new PublicIndexKinds());
+		return new PublicCatalogue(
+			apps: $apps,
+			locator: $locator,
+			news: $reader,
+			cache: new CatalogueCache(caches: $caches, l10n: $this->createMock(originalClassName: IFactory::class)),
+			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			publicDetailShape: new PublicDetailShape(),
+			publicIndexKinds: new PublicIndexKinds(),
+		);
 	}//end catalogue()
 
 	public function testAnAppAnswerIsHeldToItsShape(): void {

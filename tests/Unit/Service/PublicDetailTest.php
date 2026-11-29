@@ -109,7 +109,15 @@ class PublicDetailTest extends TestCase {
 		$cache->method('get')->willReturn(null);
 		$caches = $this->createMock(ICacheFactory::class);
 		$caches->method('createDistributed')->willReturn($cache);
-		$catalogue = new PublicCatalogue($apps, $locator, $reader, new CatalogueCache(caches: $caches, l10n: $this->createMock(originalClassName: IFactory::class)), $this->createMock(LoggerInterface::class), new PublicDetailShape(), new PublicIndexKinds());
+		$catalogue = new PublicCatalogue(
+			apps: $apps,
+			locator: $locator,
+			news: $reader,
+			cache: new CatalogueCache(caches: $caches, l10n: $this->createMock(originalClassName: IFactory::class)),
+			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			publicDetailShape: new PublicDetailShape(),
+			publicIndexKinds: new PublicIndexKinds(),
+		);
 
 		$request = $this->createMock(IRequest::class);
 		$request->method('getHeader')->willReturn('');
