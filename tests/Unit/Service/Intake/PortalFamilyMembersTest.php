@@ -111,20 +111,46 @@ class PortalFamilyMembersTest extends TestCase {
 	 * @return PortalFamilyMembers
 	 */
 	private function withFamilyLookup(array $answer, ?object &$provider = null): PortalFamilyMembers {
-		$accounts = $this->getMockBuilder(PortalAccountLookup::class)->disableOriginalConstructor()->onlyMethods(['bySubjectRef'])->getMock();
+		$accounts = $this->getMockBuilder(className: PortalAccountLookup::class)->disableOriginalConstructor()->onlyMethods(methods: ['bySubjectRef'])->getMock();
 		$accounts->method('bySubjectRef')->willReturn(['identityType' => 'digid', 'identityRef' => '111222333']);
 		$provider = new class($answer) {
+			/**
+			 * The calls the lookup received.
+			 *
+			 * @var array<int, array<int, mixed>>
+			 */
 			public array $asked = [];
 
+			/**
+			 * Constructor.
+			 *
+			 * @param array<string, mixed> $answer What every lookup answers.
+			 */
 			public function __construct(private array $answer) {
 			}
 
+			/**
+			 * The family lookup.
+			 *
+			 * @param string   $bsn             The BSN.
+			 * @param string[] $relations       The relations asked for.
+			 * @param bool     $sameAddressOnly Only relatives at the same address.
+			 *
+			 * @return array<string, mixed>
+			 */
 			public function lookupFamily(string $bsn, array $relations, bool $sameAddressOnly): array {
 				$this->asked[] = [$bsn, $relations, $sameAddressOnly];
 
 				return $this->answer;
 			}
 
+			/**
+			 * The person lookup, which must not be asked.
+			 *
+			 * @param string $bsn The BSN.
+			 *
+			 * @return array<string, mixed>
+			 */
 			public function lookupByBsn(string $bsn): array {
 				throw new \LogicException('the person lookup is not asked when the family lookup is there');
 			}
@@ -132,7 +158,12 @@ class PortalFamilyMembersTest extends TestCase {
 		$container = $this->createMock(originalClassName: ContainerInterface::class);
 		$container->method('get')->willReturn($provider);
 
-		return new PortalFamilyMembers(accounts: $accounts, container: $container, formats: new DutchFormats(), logger: $this->createMock(originalClassName: LoggerInterface::class));
+		return new PortalFamilyMembers(
+			accounts: $accounts,
+			container: $container,
+			formats: new DutchFormats(),
+			logger: $this->createMock(originalClassName: LoggerInterface::class)
+		);
 	}//end withFamilyLookup()
 
 	/**
@@ -159,7 +190,11 @@ class PortalFamilyMembersTest extends TestCase {
 		$this->assertSame(expected: ['1983', '2015'], actual: array_column($list, 'birthYear'));
 		$this->assertSame(expected: ['ref', 'name', 'relation', 'birthYear'], actual: array_keys($list[0]));
 		$this->assertMatchesRegularExpression(pattern: '/^partner-[0-9a-f]{20}$/', string: $list[0]['ref']);
-		$this->assertSame(expected: [['111222333', ['partner', 'child'], true]], actual: $provider->asked, message: 'the BSN comes from the account');
+		$this->assertSame(
+			expected: [['111222333', ['partner', 'child'], true]],
+			actual: $provider->asked,
+			message: 'the BSN comes from the account'
+		);
 
 		$members->allForSubject(subjectRef: 'sub-1');
 		$this->assertFalse(condition: $provider->asked[1][2], message: 'all members: no address filter');
@@ -180,7 +215,7 @@ class PortalFamilyMembersTest extends TestCase {
 	public function testAFamilyLookupThatIsDownAnswersNull(): void {
 		$down = $this->withFamilyLookup(answer: ['unavailable' => true, 'cause' => 'openconnector-down', 'results' => [], 'total' => 0]);
 
-		$this->assertNull($down->forSubject(subjectRef: 'sub-1'));
+		$this->assertNull(actual: $down->forSubject(subjectRef: 'sub-1'));
 		$this->assertSame(expected: ['child-aaaaaaaaaaaaaaaaaaaa'], actual: $down->forged(subjectRef: 'sub-1', refs: ['child-aaaaaaaaaaaaaaaaaaaa']));
 		$this->assertSame(expected: [], actual: $this->withFamilyLookup(answer: ['results' => []])->forSubject(subjectRef: 'sub-1'));
 	}//end testAFamilyLookupThatIsDownAnswersNull()
