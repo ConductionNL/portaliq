@@ -53,3 +53,18 @@ test('the table heading renders through it', () => {
 	)
 	assert.match(source, /class="utrecht-heading-3">\s*\{\{ headingOf\(item\) \}\}/)
 })
+
+test('a cards block is headed by its label too ("Mijn kinderen")', () => {
+	const source = readFileSync(
+		join(ROOT, 'src/site/pages/collections/ContributionPage.vue'),
+		'utf8',
+	)
+	const cards = source.slice(
+		source.indexOf("item.block.display === 'cards'"),
+		source.indexOf('<ProgressCards'),
+	)
+	assert.match(cards, /class="pq-contribution-page__cards"/)
+	assert.match(cards, /v-if="showsHeading\(item\)"/)
+	assert.match(cards, /\{\{ headingOf\(item\) \}\}/)
+	assert.match(cards, /:aria-labelledby="showsHeading\(item\) \? headingId\(item\) : undefined"/)
+})
