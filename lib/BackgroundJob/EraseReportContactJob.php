@@ -20,7 +20,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/publication-error-reports-and-withheld-notices/tasks.md#2-error-reports
+ * @spec openspec/changes/archive/2026-11-29-publication-error-reports-and-withheld-notices/tasks.md#2-error-reports
  */
 
 declare(strict_types=1);
@@ -35,7 +35,7 @@ use OCP\BackgroundJob\TimedJob;
 /**
  * Erases the contact addresses of reports closed 30 days ago.
  *
- * @spec openspec/changes/publication-error-reports-and-withheld-notices/tasks.md#2-error-reports
+ * @spec openspec/changes/archive/2026-11-29-publication-error-reports-and-withheld-notices/tasks.md#2-error-reports
  */
 class EraseReportContactJob extends TimedJob {
 	/**
@@ -68,7 +68,7 @@ class EraseReportContactJob extends TimedJob {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/publication-error-reports-and-withheld-notices/specs/portal-federated-search/spec.md#requirement-a-report-reaches-the-named-owner-req-per-002
+	 * @spec openspec/changes/archive/2026-11-29-publication-error-reports-and-withheld-notices/specs/portal-federated-search/spec.md#requirement-a-report-reaches-the-named-owner-req-per-002
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) -- the base class dictates the signature.
 	 */

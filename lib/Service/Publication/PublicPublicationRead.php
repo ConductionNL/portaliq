@@ -20,7 +20,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/publication-error-reports-and-withheld-notices/tasks.md#2-error-reports
+ * @spec openspec/changes/archive/2026-11-29-publication-error-reports-and-withheld-notices/tasks.md#2-error-reports
  */
 
 declare(strict_types=1);
@@ -34,7 +34,7 @@ use Throwable;
 /**
  * Reads one publication the way an anonymous visitor does.
  *
- * @spec openspec/changes/publication-error-reports-and-withheld-notices/tasks.md#2-error-reports
+ * @spec openspec/changes/archive/2026-11-29-publication-error-reports-and-withheld-notices/tasks.md#2-error-reports
  */
 class PublicPublicationRead {
 	/**
@@ -83,7 +83,7 @@ class PublicPublicationRead {
 	 *
 	 * @return array{status: int, body: array<string, mixed>|null}
 	 *
-	 * @spec openspec/changes/publication-error-reports-and-withheld-notices/specs/portal-federated-search/spec.md#requirement-a-report-reaches-the-named-owner-req-per-002
+	 * @spec openspec/changes/archive/2026-11-29-publication-error-reports-and-withheld-notices/specs/portal-federated-search/spec.md#requirement-a-report-reaches-the-named-owner-req-per-002
 	 */
 	public function read(string $id): array {
 		$id = trim($id);
@@ -127,7 +127,7 @@ class PublicPublicationRead {
 	 *
 	 * @return array<string, string>
 	 *
-	 * @spec openspec/changes/publication-error-reports-and-withheld-notices/specs/portal-federated-search/spec.md#requirement-a-withdrawn-link-says-it-was-withdrawn-and-why-req-per-004
+	 * @spec openspec/changes/archive/2026-11-29-publication-error-reports-and-withheld-notices/specs/portal-federated-search/spec.md#requirement-a-withdrawn-link-says-it-was-withdrawn-and-why-req-per-004
 	 */
 	public static function tombstone(array $body): array {
 		$tombstone = [];
