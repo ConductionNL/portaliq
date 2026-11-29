@@ -69,11 +69,3 @@ The field names its product with `product` (the catalogue entry's uuid, id or ro
 #### Scenario: A parking permit for the first car
 - **WHEN** the resident picks "Eerste auto, € 62,40 per jaar"
 - **THEN** the pay step asks for € 62,40
-
-#### Scenario: An amount from the browser is ignored
-- **WHEN** the stored request carries an amount beside the chosen variant "Eerste auto"
-- **THEN** the pay step still asks for the catalogue's € 62,40
-
-#### Scenario: A variant the catalogue no longer prices
-- **WHEN** the chosen variant is gone from the catalogue entry
-- **THEN** the pay route refuses with `payment_unavailable` and charges nothing
