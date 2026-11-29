@@ -481,7 +481,7 @@ function calendarItem(data, found) {
  * @param {object} data The row or element.
  * @param {object} fields The source.
  * @return {{note: string, status: string, cancelled: boolean}}
- * @spec openspec/changes/calendar-timetable-display/specs/portal-contribution-contract/spec.md#requirement-a-calendar-block-may-draw-a-day-as-a-timetable
+ * @spec openspec/changes/archive/2026-11-29-calendar-timetable-display/specs/portal-contribution-contract/spec.md#requirement-a-calendar-block-may-draw-a-day-as-a-timetable
  */
 export function timetableParts(data, fields) {
 	const note = fields.noteField ? data[fields.noteField] : ''

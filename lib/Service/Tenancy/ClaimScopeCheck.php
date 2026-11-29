@@ -85,7 +85,7 @@ final class ClaimScopeCheck {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/scope-by-the-session-company/tasks.md#2
+	 * @spec openspec/changes/archive/2026-11-29-scope-by-the-session-company/tasks.md#2
 	 */
 	public function admitsClaim(array $claim, array $holder): bool {
 		return $this->admits(event: new PortalClaimScopeEvent(claim: $claim, holder: $holder));

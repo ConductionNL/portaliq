@@ -29,24 +29,22 @@ use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
- * An entry point whose converse() returns something other than an array of
- * sources.
+ * An entry point whose ask() returns something other than an answer.
  */
 class StringReplyEntry {
 
 	/**
-	 * Answer with a bare string, not the array shape the channel expects.
+	 * Answer with a bare string, not the answer shape the channel expects.
 	 *
+	 * @param string $channelKey The app channel's key.
 	 * @param string $question The question.
-	 * @param string $portal The portal slug.
 	 * @param string $locale The locale.
-	 * @param array<string, mixed> $scope The source scope.
-	 * @param string $conversationId The conversation id.
-	 * @param array<int, mixed> $tools The tools allowed.
+	 * @param array<int, array<string, string>> $sourceScope The register and schema pairs.
+	 * @param string|null $conversationToken The conversation token.
 	 *
 	 * @return string
 	 */
-	public function converse(string $question, string $portal, string $locale, array $scope, string $conversationId, array $tools): string {
+	public function ask(string $channelKey, string $question, string $locale, array $sourceScope, ?string $conversationToken): string {
 		return 'not an array';
 	}
 }
@@ -104,12 +102,17 @@ class PublicAssistantEdgesTest extends TestCase {
 		);
 	}//end testTheChannelIsUnavailableWhenTheEntryPointCannotBeBuilt()
 
-	public function testAnEntryWithoutConverseIsNotAnEntry(): void {
-		// A real class that exists but has no converse(): never an entry.
+	/**
+	 * A class that exists but has no ask() is never taken for hermiq's entry point.
+	 *
+	 * @return void
+	 */
+	public function testAnEntryWithoutAskIsNotAnEntry(): void {
+		// A real class that exists but has no ask(): never an entry.
 		$channel = $this->channel($this->returning(new \stdClass()), \stdClass::class);
 
 		$this->assertFalse($channel->isAvailable());
-	}//end testAnEntryWithoutConverseIsNotAnEntry()
+	}//end testAnEntryWithoutAskIsNotAnEntry()
 
 	public function testANonArrayReplyYieldsNoSourcesAndAbstains(): void {
 		$channel = $this->channel($this->returning(new StringReplyEntry()), StringReplyEntry::class);

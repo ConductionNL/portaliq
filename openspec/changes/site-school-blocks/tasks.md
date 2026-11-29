@@ -13,7 +13,11 @@
   - node `tests/site-school-blocks.spec.mjs` (`check:site-school-blocks`, in `check:specs`); `check:widget-registry` gains the compositions test.
 - [x] **T7**: chrome lane: pass `signInRoutes: this.signInRoutes` in `App.vue`'s `gridContext()`.
   - Done on this branch; node test "T7" in `tests/site-school-blocks.spec.mjs` asserts it.
-- [ ] **T8**: live check on a portal with the primary-school example set: each block next to its board. — not run: needs a live instance
+- [x] **T8**: live check on a portal with the primary-school example set: each block next to its board.
+  - Run 29 Nov 2026 (live-portaliq-1) on a sandbox Nextcloud 34.0.6 + MariaDB, OpenRegister main, portaliq, learniq and thematiq development, learniq example set po on the wilgenboom set, as a visitor, beside wilgenboom/Home and wilgenboom/Artikel.
+    - Home: `nlQuickTasks` draws one card of eight tiles (icon, label, chevron) pulled up over the hero with "Alles over praktische zaken"; `nlNewsList` the newest item as a card with its photo placeholder, date and "hele school", the intro, then three rows of date and title and "Al het nieuws"; `nlEventList` "Deze maand op school" with date tiles and "De hele schoolkalender"; `nlSignIn` as a card with heading, intro, three checks and "Inloggen met DigiD". `GET /api/content/news?portal=wilgenboom` answers the portal's public items only, newest first.
+    - Article (`/nieuws/<id>`): `nlNewsArticle` owns the h1 with the date and audience above it, the intro, the body with its heading and the facts block (Wanneer, Waar, Meenemen, Helpen); `nlNewsList` compact as "Meer nieuws" with "Al het nieuws"; the sign-in card "Nieuws uit de groep van uw kind".
+    - Board differences outside these blocks: the article has no photo, because the example item has no `image` (the home card shows learniq's declared `leadPlaceholder`); the sign-in card sits under the article where the board puts it at the top of the aside, and the "Nieuws" tag, the closing question line and "Nieuwsbrieven" are not declared (learniq's article page); "Meer nieuws" writes the date above the title where the board writes it under; the site asks `/api/content/page` for the article route first and logs one 404 in the console before the news route answers.
 
 ## Wave 2: the Mijn omgeving displays (plan L2-2)
 

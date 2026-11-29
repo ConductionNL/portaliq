@@ -608,7 +608,7 @@ export function allDetailRows(publication) {
  * @param {object|null} body The read's answer.
  * @param {object|null} publications The site record's `publications`.
  * @return {{withdrawnAt?: string, publicReason?: string, title?: string}|null}
- * @spec openspec/changes/publication-error-reports-and-withheld-notices/specs/portal-federated-search/spec.md#requirement-a-withdrawn-link-says-it-was-withdrawn-and-why-req-per-004
+ * @spec openspec/changes/archive/2026-11-29-publication-error-reports-and-withheld-notices/specs/portal-federated-search/spec.md#requirement-a-withdrawn-link-says-it-was-withdrawn-and-why-req-per-004
  */
 export function withdrawalFrom(status, body, publications) {
 	if (status !== 410 || !publications || publications.withheldNotices !== true) {
@@ -632,7 +632,7 @@ export function withdrawalFrom(status, body, publications) {
  * @param {{withdrawnAt?: string, publicReason?: string, title?: string}} withdrawal What withdrawalFrom() returned.
  * @param {string} locale The site's language.
  * @return {{heading: string, sentence: string, reasonLabel: string, reason: string, titleLabel: string, title: string}}
- * @spec openspec/changes/publication-error-reports-and-withheld-notices/specs/portal-federated-search/spec.md#requirement-a-withdrawn-link-says-it-was-withdrawn-and-why-req-per-004
+ * @spec openspec/changes/archive/2026-11-29-publication-error-reports-and-withheld-notices/specs/portal-federated-search/spec.md#requirement-a-withdrawn-link-says-it-was-withdrawn-and-why-req-per-004
  */
 export function withdrawalLines(withdrawal, locale) {
 	const english = locale === 'en'
@@ -673,7 +673,7 @@ export function withdrawalLines(withdrawal, locale) {
  * @param {object|null} publications The site record's `publications`.
  * @param {string} [locale] The site's language.
  * @return {Array<{reference: string, grounds: Array<{code: string, label: string}>}>}
- * @spec openspec/changes/publication-error-reports-and-withheld-notices/specs/portal-federated-search/spec.md#requirement-a-publication-lists-what-was-held-back-with-the-ground-req-per-005
+ * @spec openspec/changes/archive/2026-11-29-publication-error-reports-and-withheld-notices/specs/portal-federated-search/spec.md#requirement-a-publication-lists-what-was-held-back-with-the-ground-req-per-005
  */
 export function withheldDocumentsOf(publication, publications, locale = 'nl') {
 	if (!publications || publications.withheldNotices !== true) {

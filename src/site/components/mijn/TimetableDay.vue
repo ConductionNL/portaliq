@@ -40,7 +40,7 @@
 				:key="day.key"
 				type="button"
 				class="pq-timetable__day"
-				:aria-pressed="day.key === chosen ? 'true' : 'false'"
+				:aria-pressed="day.key === shownDay ? 'true' : 'false'"
 				:aria-label="dayLabel(day)"
 				data-testid="mijn-timetable-day"
 				@click="chosen = day.key">
@@ -139,7 +139,7 @@ import { clockOf, dayRows, daySummary, openingDay, weekDays } from './timetable.
 let counter = 0
 
 /**
- * @spec openspec/changes/calendar-timetable-display/specs/portal-contribution-contract/spec.md#requirement-a-calendar-block-may-draw-a-day-as-a-timetable
+ * @spec openspec/changes/archive/2026-11-29-calendar-timetable-display/specs/portal-contribution-contract/spec.md#requirement-a-calendar-block-may-draw-a-day-as-a-timetable
  */
 export default {
 	name: 'TimetableDay',
@@ -178,7 +178,7 @@ export default {
 	computed: {
 		/**
 		 * @return {Function} The translator.
-		 * @spec openspec/changes/calendar-timetable-display/specs/portal-contribution-contract/spec.md#requirement-a-calendar-block-may-draw-a-day-as-a-timetable
+		 * @spec openspec/changes/archive/2026-11-29-calendar-timetable-display/specs/portal-contribution-contract/spec.md#requirement-a-calendar-block-may-draw-a-day-as-a-timetable
 		 */
 		tr() {
 			return mijnTranslator(this.t, this.locale)
@@ -186,7 +186,7 @@ export default {
 
 		/**
 		 * @return {boolean} Whether the week's days sit above the day.
-		 * @spec openspec/changes/calendar-timetable-display/specs/portal-contribution-contract/spec.md#requirement-a-calendar-block-may-draw-a-day-as-a-timetable
+		 * @spec openspec/changes/archive/2026-11-29-calendar-timetable-display/specs/portal-contribution-contract/spec.md#requirement-a-calendar-block-may-draw-a-day-as-a-timetable
 		 */
 		showDays() {
 			return this.range === 'week'
@@ -194,7 +194,7 @@ export default {
 
 		/**
 		 * @return {Array<object>} The day tiles of the week.
-		 * @spec openspec/changes/calendar-timetable-display/specs/portal-contribution-contract/spec.md#requirement-a-calendar-block-may-draw-a-day-as-a-timetable
+		 * @spec openspec/changes/archive/2026-11-29-calendar-timetable-display/specs/portal-contribution-contract/spec.md#requirement-a-calendar-block-may-draw-a-day-as-a-timetable
 		 */
 		days() {
 			return weekDays(this.items, this.today)
@@ -202,7 +202,7 @@ export default {
 
 		/**
 		 * @return {string} The day shown: the chosen tile, else the opening day.
-		 * @spec openspec/changes/calendar-timetable-display/specs/portal-contribution-contract/spec.md#requirement-a-calendar-block-may-draw-a-day-as-a-timetable
+		 * @spec openspec/changes/archive/2026-11-29-calendar-timetable-display/specs/portal-contribution-contract/spec.md#requirement-a-calendar-block-may-draw-a-day-as-a-timetable
 		 */
 		shownDay() {
 			if (!this.showDays) {
@@ -213,7 +213,7 @@ export default {
 
 		/**
 		 * @return {Array<object>} The rows and breaks of the shown day.
-		 * @spec openspec/changes/calendar-timetable-display/specs/portal-contribution-contract/spec.md#requirement-a-calendar-block-may-draw-a-day-as-a-timetable
+		 * @spec openspec/changes/archive/2026-11-29-calendar-timetable-display/specs/portal-contribution-contract/spec.md#requirement-a-calendar-block-may-draw-a-day-as-a-timetable
 		 */
 		rows() {
 			return dayRows(this.items, this.shownDay)
@@ -221,7 +221,7 @@ export default {
 
 		/**
 		 * @return {string} "7 lesuren · 2 wijzigingen · uit om 14.20 uur".
-		 * @spec openspec/changes/calendar-timetable-display/specs/portal-contribution-contract/spec.md#requirement-a-calendar-block-may-draw-a-day-as-a-timetable
+		 * @spec openspec/changes/archive/2026-11-29-calendar-timetable-display/specs/portal-contribution-contract/spec.md#requirement-a-calendar-block-may-draw-a-day-as-a-timetable
 		 */
 		summaryText() {
 			const sum = daySummary(this.rows)
@@ -253,7 +253,7 @@ export default {
 		/**
 		 * New items (another record, a reload) open on their own day again.
 		 *
-		 * @spec openspec/changes/calendar-timetable-display/specs/portal-contribution-contract/spec.md#requirement-a-calendar-block-may-draw-a-day-as-a-timetable
+		 * @spec openspec/changes/archive/2026-11-29-calendar-timetable-display/specs/portal-contribution-contract/spec.md#requirement-a-calendar-block-may-draw-a-day-as-a-timetable
 		 */
 		items() {
 			this.chosen = ''
@@ -265,7 +265,7 @@ export default {
 		 * @param {Date} date A moment.
 		 * @param {object} options Intl date options.
 		 * @return {string} The date in the page language.
-		 * @spec openspec/changes/calendar-timetable-display/specs/portal-contribution-contract/spec.md#requirement-a-calendar-block-may-draw-a-day-as-a-timetable
+		 * @spec openspec/changes/archive/2026-11-29-calendar-timetable-display/specs/portal-contribution-contract/spec.md#requirement-a-calendar-block-may-draw-a-day-as-a-timetable
 		 */
 		format(date, options) {
 			try {
@@ -278,7 +278,7 @@ export default {
 		/**
 		 * @param {Date} date A moment.
 		 * @return {string} "08.30".
-		 * @spec openspec/changes/calendar-timetable-display/specs/portal-contribution-contract/spec.md#requirement-a-calendar-block-may-draw-a-day-as-a-timetable
+		 * @spec openspec/changes/archive/2026-11-29-calendar-timetable-display/specs/portal-contribution-contract/spec.md#requirement-a-calendar-block-may-draw-a-day-as-a-timetable
 		 */
 		clock(date) {
 			return clockOf(date, this.locale)
@@ -287,7 +287,7 @@ export default {
 		/**
 		 * @param {object} day A tile.
 		 * @return {string} "maandag 5 oktober, 7 lesuren", for a screen reader.
-		 * @spec openspec/changes/calendar-timetable-display/specs/portal-contribution-contract/spec.md#requirement-a-calendar-block-may-draw-a-day-as-a-timetable
+		 * @spec openspec/changes/archive/2026-11-29-calendar-timetable-display/specs/portal-contribution-contract/spec.md#requirement-a-calendar-block-may-draw-a-day-as-a-timetable
 		 */
 		dayLabel(day) {
 			const date = this.format(day.date, {
@@ -305,7 +305,7 @@ export default {
 		/**
 		 * @param {object} item An item.
 		 * @return {string} Its pill: "Vervalt" when cancelled, else the word of its change.
-		 * @spec openspec/changes/calendar-timetable-display/specs/portal-contribution-contract/spec.md#requirement-a-calendar-block-may-draw-a-day-as-a-timetable
+		 * @spec openspec/changes/archive/2026-11-29-calendar-timetable-display/specs/portal-contribution-contract/spec.md#requirement-a-calendar-block-may-draw-a-day-as-a-timetable
 		 */
 		pillOf(item) {
 			return item.cancelled ? this.tr('Cancelled') : item.status || ''
