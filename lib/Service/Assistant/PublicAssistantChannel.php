@@ -122,6 +122,11 @@ class PublicAssistantChannel implements PublicAssistantChannelInterface {
 		$clean = $this->filter->strip(text: mb_substr(trim($question), 0, self::MAX_QUESTION));
 		$scope = $this->scope->forPortal(portal: (string)($portal['slug'] ?? ''), settings: $this->scope->settingsFor(portal: $portal));
 
+		$token = null;
+		if ($conversationId !== '') {
+			$token = $conversationId;
+		}
+
 		try {
 			// Only what is named here is forwarded: no session, subject, claim, address or visitor id.
 			// Hermiq's entry point takes no tools at all: the channel's turn runs tool-free.
@@ -131,7 +136,7 @@ class PublicAssistantChannel implements PublicAssistantChannelInterface {
 					question: $clean['text'],
 					locale: $locale,
 					sourceScope: self::pairsOf(scope: $scope),
-					conversationToken: ($conversationId === '' ? null : $conversationId),
+					conversationToken: $token,
 				)
 			);
 		} catch (Throwable $e) {

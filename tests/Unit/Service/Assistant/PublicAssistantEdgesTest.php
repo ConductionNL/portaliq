@@ -102,6 +102,11 @@ class PublicAssistantEdgesTest extends TestCase {
 		);
 	}//end testTheChannelIsUnavailableWhenTheEntryPointCannotBeBuilt()
 
+	/**
+	 * A class that exists but has no ask() is never taken for hermiq's entry point.
+	 *
+	 * @return void
+	 */
 	public function testAnEntryWithoutAskIsNotAnEntry(): void {
 		// A real class that exists but has no ask(): never an entry.
 		$channel = $this->channel($this->returning(new \stdClass()), \stdClass::class);

@@ -111,9 +111,9 @@ class PublicAssistantChannelTest extends TestCase {
 		$this->channel($entry)->ask(portal: ['slug' => 'z', 'organisation' => 'org-1', 'subjectRef' => 's'], question: 'Wanneer?', locale: 'nl', conversationId: 'c-0');
 
 		$this->assertCount(1, $entry->calls);
-		$this->assertSame(['channelKey', 'question', 'locale', 'sourceScope', 'conversationToken'], array_keys($entry->calls[0]));
-		$this->assertSame('app:portaliq:z', $entry->calls[0]['channelKey']);
-		$this->assertSame('c-0', $entry->calls[0]['conversationToken']);
+		$this->assertSame(expected: ['channelKey', 'question', 'locale', 'sourceScope', 'conversationToken'], actual: array_keys($entry->calls[0]));
+		$this->assertSame(expected: 'app:portaliq:z', actual: $entry->calls[0]['channelKey']);
+		$this->assertSame(expected: 'c-0', actual: $entry->calls[0]['conversationToken']);
 		$this->assertStringNotContainsString('org-1', json_encode($entry->calls[0]));
 
 	}//end testNoIdentityForwarded()
@@ -141,35 +141,54 @@ class PublicAssistantChannelTest extends TestCase {
 		$entry = $this->answered();
 		$this->channel($entry)->ask(portal: ['slug' => 'z'], question: 'Vraag een parkeervergunning voor me aan', locale: 'nl');
 
-		$this->assertArrayNotHasKey('tools', $entry->calls[0]);
-		$this->assertSame(5, count($entry->calls[0]));
+		$this->assertArrayNotHasKey(key: 'tools', array: $entry->calls[0]);
+		$this->assertCount(expectedCount: 5, haystack: $entry->calls[0]);
 
 	}//end testNoToolsRequested()
 
+	/**
+	 * The portal asks its own app channel, for its public register and schema pairs only.
+	 *
+	 * @return void
+	 */
 	public function testThePortalAsksItsAppChannelForItsPublicSchemasOnly(): void {
 		$entry = $this->answered();
-		$this->channel($entry)->ask(portal: ['slug' => 'zuiddrecht'], question: 'Afval?', locale: 'nl');
+		$this->channel(entry: $entry)->ask(portal: ['slug' => 'zuiddrecht'], question: 'Afval?', locale: 'nl');
 
-		$this->assertSame('app:portaliq:zuiddrecht', $entry->calls[0]['channelKey']);
+		$this->assertSame(expected: 'app:portaliq:zuiddrecht', actual: $entry->calls[0]['channelKey']);
 		$this->assertSame(
-			[
+			expected: [
 				['register' => 'portaliq', 'schema' => 'page'],
 				['register' => 'portaliq', 'schema' => 'glossaryTerm'],
 				['register' => 'opencatalogi', 'schema' => 'publication'],
 			],
-			$entry->calls[0]['sourceScope']
+			actual: $entry->calls[0]['sourceScope']
 		);
-		$this->assertNull($entry->calls[0]['conversationToken']);
+		$this->assertNull(actual: $entry->calls[0]['conversationToken']);
 
 	}//end testThePortalAsksItsAppChannelForItsPublicSchemasOnly()
 
+	/**
+	 * A stopped, limited or undeclared channel is unavailable, not an abstention.
+	 *
+	 * @return void
+	 */
 	public function testAStoppedChannelIsUnavailableNotAnAbstention(): void {
 		$entry        = new FakeAssistantEntry();
-		$entry->reply = ['answer' => 'This assistant is not available right now.', 'sources' => [], 'conversationToken' => 'c-0', 'disclosure' => '', 'available' => false];
+		$entry->reply = [
+			'answer'            => 'This assistant is not available right now.',
+			'sources'           => [],
+			'conversationToken' => 'c-0',
+			'disclosure'        => '',
+			'available'         => false,
+		];
 
-		$reply = $this->channel($entry)->ask(portal: ['slug' => 'z'], question: 'Afval?', locale: 'nl', conversationId: 'c-0');
+		$reply = $this->channel(entry: $entry)->ask(portal: ['slug' => 'z'], question: 'Afval?', locale: 'nl', conversationId: 'c-0');
 
-		$this->assertSame(['status' => 'unavailable', 'answer' => null, 'sources' => [], 'removed' => false, 'conversationId' => ''], $reply);
+		$this->assertSame(
+			expected: ['status' => 'unavailable', 'answer' => null, 'sources' => [], 'removed' => false, 'conversationId' => ''],
+			actual: $reply
+		);
 
 	}//end testAStoppedChannelIsUnavailableNotAnAbstention()
 
@@ -177,7 +196,7 @@ class PublicAssistantChannelTest extends TestCase {
 		$reply = $this->channel($this->answered())->ask(portal: ['slug' => 'z'], question: 'Afval?', locale: 'nl');
 
 		$this->assertSame('answered', $reply['status']);
-		$this->assertSame(['title' => 'Afvalkalender feestdagen', 'url' => '/afval', 'type' => 'page'], $reply['sources'][0]);
+		$this->assertSame(expected: ['title' => 'Afvalkalender feestdagen', 'url' => '/afval', 'type' => 'page'], actual: $reply['sources'][0]);
 		$this->assertSame('c-1', $reply['conversationId']);
 
 	}//end testAnAnswerWithASourceIsShown()
@@ -201,7 +220,7 @@ class PublicAssistantChannelTest extends TestCase {
 	}//end testAnAnswerWithoutAnAdmittedSourceIsAnAbstention()
 
 	public function testTheChannelIsUnavailableWithoutHermiq(): void {
-		$channel = $this->channel(new FakeAssistantEntry(), 'OCA\\Hermiq\\PublicChat\\DoesNotExist');
+		$channel = $this->channel(entry: new FakeAssistantEntry(), class: 'OCA\\Hermiq\\PublicChat\\DoesNotExist');
 
 		$this->assertFalse($channel->isAvailable());
 		$this->assertSame('unavailable', $channel->ask(portal: ['slug' => 'z'], question: 'Hallo', locale: 'nl')['status']);
