@@ -29,6 +29,7 @@ namespace OCA\Portaliq\Service\Intake;
 use DateTimeImmutable;
 use DateTimeZone;
 use OCA\Portaliq\Kernel\Contracts\PortalFormAvailabilityInterface;
+use OCA\Portaliq\Kernel\Contracts\PortalSchemaReaderInterface;
 use OCA\Portaliq\Service\PortalObjectWriter;
 use Throwable;
 
@@ -78,12 +79,14 @@ class PortalFormAvailability implements PortalFormAvailabilityInterface {
 	/**
 	 * Constructor.
 	 *
-	 * @param DestinationMapping      $mapping The binding's destination pair.
-	 * @param PortalObjectWriter|null $objects Counts the destination's objects; null counts nothing.
+	 * @param DestinationMapping               $mapping The binding's destination pair.
+	 * @param PortalObjectWriter|null          $objects Counts the destination's objects; null counts nothing.
+	 * @param PortalSchemaReaderInterface|null $schemas Reads the destination schema, for the property that carries the form's type.
 	 */
 	public function __construct(
 		private readonly DestinationMapping $mapping,
 		private readonly ?PortalObjectWriter $objects = null,
+		private readonly ?PortalSchemaReaderInterface $schemas = null,
 	) {
 	}//end __construct()
 
@@ -284,9 +287,16 @@ class PortalFormAvailability implements PortalFormAvailabilityInterface {
 	 * OpenRegister counts without RBAC and without the organisation scope;
 	 * only the number leaves this class, never a row.
 	 *
+	 * The count is of THIS form's submissions: a destination such as the case
+	 * schema takes the objects of many forms, so the count keeps to the
+	 * objects that carry the form's markers (its type id and its fixed
+	 * values, DestinationMapping::formMarkers()). A form that marks its
+	 * objects with nothing has its destination to itself and counts all of it.
+	 *
 	 * @return int
 	 *
 	 * @spec openspec/changes/form-governance-availability-retention-and-routing/tasks.md#t11
+	 * @spec openspec/changes/form-governance-availability-retention-and-routing/tasks.md#t12
 	 */
 	private function submissionsSince(array $binding, ?DateTimeImmutable $start): int {
 		$destination = $this->mapping->destinationOf(binding: $binding);
@@ -295,12 +305,39 @@ class PortalFormAvailability implements PortalFormAvailabilityInterface {
 		}
 
 		$filters = ['_rbac' => false, '_multitenancy' => false];
+		foreach ($this->formMarkers(binding: $binding, schema: $destination['schema']) as $property => $value) {
+			$filters[$property] = $value;
+		}
+
 		if ($start !== null) {
 			$filters['@self'] = ['created' => ['gte' => $start->setTimezone(new DateTimeZone('UTC'))->format('Y-m-d H:i:s')]];
 		}
 
 		return $this->objects->countObjects(register: $destination['register'], schema: $destination['schema'], filters: $filters);
 	}//end submissionsSince()
+
+	/**
+	 * The filters that keep the count to this form's own objects.
+	 *
+	 * @param array<string, mixed> $binding The binding.
+	 * @param string               $schema  The destination schema's slug.
+	 *
+	 * @return array<string, string|int|float|bool>
+	 *
+	 * @spec openspec/changes/form-governance-availability-retention-and-routing/tasks.md#t12
+	 */
+	private function formMarkers(array $binding, string $schema): array {
+		$properties = [];
+		if ($this->schemas !== null) {
+			try {
+				$properties = (array)(($this->schemas->readSchema(slug: $schema) ?? [])['properties'] ?? []);
+			} catch (Throwable) {
+				$properties = [];
+			}
+		}
+
+		return $this->mapping->formMarkers(binding: $binding, properties: $properties);
+	}//end formMarkers()
 
 	/**
 	 * A `YYYY-MM-DD` date, or null for anything else.
