@@ -160,11 +160,30 @@ class CaseActionsResolverTest extends TestCase {
 			contributions: [['app' => 'dossiq', 'actions' => [$action]]],
 			register: 'dossiq',
 			schema: 'zaak',
-			case: []
+			case: ['decisionSentAt' => 'not a date']
 		);
 
 		self::assertSame('You can no longer do this on this case.', $listed[0]['closedText']);
 	}//end testAClosedActionWithoutItsOwnSentenceGetsTheDefault()
+
+	/**
+	 * A running case without a decision lists no objection: no button and no "term has passed" sentence.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-11-29-case-action-not-listed-before-its-window/specs/citizen-case-objection-and-complaint/spec.md#requirement-an-action-whose-window-has-not-started-is-not-listed
+	 */
+	public function testAnActionWhoseWindowHasNotStartedIsNotListed(): void {
+		$contributions = [['app' => 'dossiq', 'actions' => [$this->bezwaar(), $this->action(id: 'createKlacht', order: 20)]]];
+		$resolver      = $this->resolver(now: '2026-10-20 10:00:00');
+
+		foreach ([[], ['decisionSentAt' => null], ['decisionSentAt' => ' ']] as $case) {
+			$listed = $resolver->forCase(contributions: $contributions, register: 'dossiq', schema: 'zaak', case: $case);
+			self::assertSame(['createKlacht'], array_column($listed, 'action'));
+		}
+
+		self::assertSame(['open' => false], $resolver->window(action: $this->bezwaar(), case: []), 'the create route still refuses it');
+	}//end testAnActionWhoseWindowHasNotStartedIsNotListed()
 
 	public function testTheFormLeavesOutTheFieldTheServerFillsIn(): void {
 		$action = array_merge(

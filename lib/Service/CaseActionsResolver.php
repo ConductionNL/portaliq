@@ -72,6 +72,7 @@ class CaseActionsResolver {
 	 * @return list<array<string,mixed>> Each `{app, action, label, open, closesOn?, closedText?}`.
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-case-page-objection-and-complaint/specs/citizen-case-objection-and-complaint/spec.md#requirement-the-case-page-offers-the-actions-the-server-lists-req-coc-002
+	 * @spec openspec/changes/archive/2026-11-29-case-action-not-listed-before-its-window/specs/citizen-case-objection-and-complaint/spec.md#requirement-an-action-whose-window-has-not-started-is-not-listed
 	 */
 	public function forCase(array $contributions, string $register, string $schema, array $case): array {
 		$found = [];
@@ -81,7 +82,7 @@ class CaseActionsResolver {
 			}
 
 			foreach ((array)($contribution['actions'] ?? []) as $action) {
-				if (is_array($action) === true && $this->crossRefField(action: $action, register: $register, schema: $schema) !== null) {
+				if (is_array($action) === true && $this->listed(action: $action, register: $register, schema: $schema, case: $case) === true) {
 					$found[] = $this->entry(app: (string)($contribution['app'] ?? ''), action: $action, case: $case);
 				}
 			}
@@ -157,6 +158,45 @@ class CaseActionsResolver {
 
 		return ['open' => ($today >= $first && $today <= $last), 'closesOn' => $last];
 	}//end window()
+
+	/**
+	 * Whether the case page lists the action: a create placed on this collection whose window has started.
+	 *
+	 * @param array<string,mixed> $action   The action.
+	 * @param string              $register The case's register.
+	 * @param string              $schema   The case's schema.
+	 * @param array<string,mixed> $case     The case.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/changes/archive/2026-11-29-case-action-not-listed-before-its-window/specs/citizen-case-objection-and-complaint/spec.md#requirement-an-action-whose-window-has-not-started-is-not-listed
+	 */
+	private function listed(array $action, string $register, string $schema, array $case): bool {
+		return $this->crossRefField(action: $action, register: $register, schema: $schema) !== null
+			&& $this->notYetOpen(action: $action, case: $case) === false;
+	}//end listed()
+
+	/**
+	 * Whether the action's window has not started on this case: it declares one and the case holds no value yet
+	 * for its `from` field (no decision sent). Such an action is not listed, so a running case shows neither its
+	 * button nor a sentence saying its term has passed; the create route still refuses it as closed.
+	 *
+	 * @param array<string,mixed> $action The action, normalised.
+	 * @param array<string,mixed> $case   The case.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/changes/archive/2026-11-29-case-action-not-listed-before-its-window/specs/citizen-case-objection-and-complaint/spec.md#requirement-an-action-whose-window-has-not-started-is-not-listed
+	 */
+	private function notYetOpen(array $action, array $case): bool {
+		$window = ($action[OnCaseConfigNormaliser::KEY]['window'] ?? null);
+		if (is_array($window) === false) {
+			return false;
+		}
+
+		$from = ($case[(string)($window['from'] ?? '')] ?? null);
+		return $from === null || (is_string($from) === true && trim($from) === '');
+	}//end notYetOpen()
 
 	/**
 	 * The sentence a closed action shows: the app's own, else the default.
