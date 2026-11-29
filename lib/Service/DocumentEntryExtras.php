@@ -4,9 +4,10 @@
  * Portaliq Document Entry Extras
  *
  * The optional words a documents provider may put on an entry for the site:
- * its own line (`meta`), whether it is new (`isNew`) and a status pill
- * (`status`, `statusTone`). Anything else, or a value of the wrong type, is
- * left out.
+ * its own line (`meta`), whether it is new (`isNew`), a status pill
+ * (`status`, `statusTone`) and the group it is listed under (`group`, which a
+ * documents block's `groupBy` heads). Anything else, or a value of the wrong
+ * type, is left out.
  *
  * @category Service
  * @package  OCA\Portaliq\Service
@@ -35,9 +36,10 @@ namespace OCA\Portaliq\Service;
 class DocumentEntryExtras {
 
 	/**
-	 * The text extras an entry may carry.
+	 * The text extras an entry may carry; `group` is what a block's
+	 * `groupBy: 'group'` heads its rows with (documents-grouped-per-record).
 	 */
-	private const TEXT_KEYS = ['meta', 'status', 'statusTone'];
+	private const TEXT_KEYS = ['meta', 'status', 'statusTone', 'group'];
 
 	/**
 	 * The longest text extra kept.
@@ -52,6 +54,7 @@ class DocumentEntryExtras {
 	 * @return array<string, string|bool>
 	 *
 	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-documents-entry-may-carry-its-own-line-a-new-mark-and-a-status
+	 * @spec openspec/changes/documents-grouped-per-record/specs/portal-contribution-contract/spec.md#requirement-a-documents-entry-may-carry-its-own-line-a-new-mark-a-status-and-its-group
 	 */
 	public function extrasOf(array $entry): array {
 		$out = [];
