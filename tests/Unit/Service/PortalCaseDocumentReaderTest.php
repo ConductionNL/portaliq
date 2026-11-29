@@ -126,12 +126,17 @@ class PortalCaseDocumentReaderTest extends TestCase {
 	 */
 	public function testKeepsTheLineTheNewMarkAndTheStatus(): void {
 		$file = ['register' => 'learniq', 'schema' => 'report-card', 'id' => 'rc-1', 'fileId' => '9'];
+		$kept    = ['id' => 'a', 'title' => 'Rapport 1', 'file' => $file, 'meta' => ' Groep 6 ', 'isNew' => true, 'status' => 'Ondertekend'];
+		$dropped = ['id' => 'b', 'title' => 'Rapport 2', 'file' => $file, 'meta' => ['x'], 'isNew' => 'yes', 'status' => str_repeat('x', 201)];
 		$entries = $this->reader([
-			['id' => 'a', 'title' => 'Rapport 1', 'file' => $file, 'meta' => ' Groep 6 ', 'isNew' => true, 'status' => 'Ondertekend', 'statusTone' => 'success', 'group' => 'Rapporten', 'secret' => 'x'],
-			['id' => 'b', 'title' => 'Rapport 2', 'file' => $file, 'meta' => ['x'], 'isNew' => 'yes', 'status' => str_repeat('x', 201), 'group' => ['Rapporten']],
+			$kept + ['statusTone' => 'success', 'group' => 'Rapporten', 'secret' => 'x'],
+			$dropped + ['group' => ['Rapporten']],
 		])->entries(appId: 'dossiq', method: 'caseDocuments', caseId: 'case-1');
 
-		$this->assertSame(['meta' => 'Groep 6', 'status' => 'Ondertekend', 'statusTone' => 'success', 'group' => 'Rapporten', 'isNew' => true], array_diff_key($entries[0], array_flip(['id', 'title', 'kind', 'date', 'file'])));
+		$this->assertSame(
+			expected: ['meta' => 'Groep 6', 'status' => 'Ondertekend', 'statusTone' => 'success', 'group' => 'Rapporten', 'isNew' => true],
+			actual: array_diff_key($entries[0], array_flip(['id', 'title', 'kind', 'date', 'file']))
+		);
 		$this->assertSame(['id', 'title', 'kind', 'date', 'file'], array_keys($entries[1]));
 	}//end testKeepsTheLineTheNewMarkAndTheStatus()
 
