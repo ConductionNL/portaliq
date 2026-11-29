@@ -24,8 +24,8 @@ that touches the shell ends with `node tests/shell-snapshot.mjs compare <dir>`.
   - GIVEN both demo portals WHEN computed styles of header, cards, footer and headings are compared with the baseline THEN nothing differs
   - GIVEN `npm run build:site` WHEN it finishes THEN the entrypoint is reported and stays under 400 KiB
 - Reference: 076bd6e
-- [ ] Implement — not run: needs the shell baseline capture (`tests/shell-snapshot.mjs` lives on the unmerged reference branch) and a browser to compare computed styles
-- [ ] Test — not run: needs a browser
+- [ ] Implement — partly, 29 Nov live: `src/site/main.js` now imports only `@utrecht/skip-link-css` (heading-1/2/3, paragraph, link and article dropped); no `@conduction/nextcloud-vue` dist CSS reaches the site entry (its source map lists none; the site imports the library's `public` entry). Not met: the entry is 428,655 bytes (418.6 KiB, down from 441,178), still over the 400 KiB this task names; webpack.site.js's budget is 433 KiB.
+- [x] Test — `tests/shell-snapshot.mjs` (the reference branch's script is gone, so it is rewritten here): captured on development, compared after the change on Nextcloud 34.0.6 + PostgreSQL 16 with thematiq, both example sites (zuiddrecht 7 pages incl. /diensten/portaliq/meldingen, open-publicaties 3), 1440px and 390px, 3168 elements x 34 computed properties: 0 differences. Mutation check: one added `letter-spacing` rule on `.pq-site h2` reported 86 differences.
 
 ### Task 2: Link the theme layers and add a token-only site stylesheet
 
