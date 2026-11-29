@@ -1033,7 +1033,7 @@ class PortalObjectReader implements ScopedCollectionReaderInterface, PortalObjec
 	 * @return string|null The scope value, or null when a declared claim is absent.
 	 *
 	 * @spec openspec/changes/archive/2026-09-29-portal-status-transitions/tasks.md#T2
-	 * @spec openspec/changes/scope-by-the-session-company/tasks.md#2
+	 * @spec openspec/changes/archive/2026-11-29-scope-by-the-session-company/tasks.md#2
 	 */
 	public function resolveScopeValue(string $scopeClaim, string $contributingApp, array $subject): ?string {
 		$subjectRef = (string)($subject['subjectRef'] ?? '');
@@ -1083,7 +1083,7 @@ class PortalObjectReader implements ScopedCollectionReaderInterface, PortalObjec
 	 * @return string|null The claim value, or null when absent/malformed.
 	 *
 	 * @spec openspec/changes/archive/2026-09-07-contract-v2/tasks.md#T5
-	 * @spec openspec/changes/scope-by-the-session-company/tasks.md#2
+	 * @spec openspec/changes/archive/2026-11-29-scope-by-the-session-company/tasks.md#2
 	 */
 	private function resolveClaim(
 		object $objectService,
