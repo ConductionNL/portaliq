@@ -62,4 +62,16 @@ interface MandatePartiesInterface {
 	 * @spec openspec/changes/site-mandates-the-represented-manage/design.md#d1-who-is-the-represented-party
 	 */
 	public function partyOf(array $subject): ?string;
+
+	/**
+	 * A party without its type: `kvk:00001001` and `00001001` both read as
+	 * `00001001`.
+	 *
+	 * @param string $value A party, typed or not.
+	 *
+	 * @return string
+	 *
+	 * @spec openspec/changes/write-record-names-the-mandate/tasks.md
+	 */
+	public function untyped(string $value): string;
 }//end interface

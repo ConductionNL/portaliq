@@ -1135,16 +1135,19 @@ class CitizenCaseController extends Controller implements PortalProtected {
 	 * A request may NAME an entity; it can never grant itself one. The named
 	 * mandate must be one the identity holds, and the named entity must be one
 	 * that mandate reaches at this moment. Anything else leaves the subject
-	 * exactly as it was, so the write is recorded as their own.
+	 * exactly as it was, so the write is recorded as their own. The entity may
+	 * be named in the mandate's typed form (`kvk:00001001`) or bare; it is
+	 * matched and recorded bare, as the party tree and the case apps name it.
 	 *
 	 * @param array<string, mixed> $subject The resolved subject.
 	 *
 	 * @return array<string, mixed>
 	 *
 	 * @spec openspec/specs/portal-visibility-and-the-party-tree/spec.md
+	 * @spec openspec/changes/write-record-names-the-mandate/tasks.md
 	 */
 	private function actingAs(array $subject): array {
-		$entity = (string)$this->request->getParam('actingFor', '');
+		$entity = $this->mandateParties->untyped(value: (string)$this->request->getParam('actingFor', ''));
 		if ($entity === '') {
 			return $subject;
 		}
