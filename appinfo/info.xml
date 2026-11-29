@@ -202,7 +202,7 @@
     </commands>
 
     <settings>
-        <admin>OCA\Portaliq\Settings\AdminSettings</admin>
+        <admin>OCA\Portaliq\Settings\PortaliqAdmin</admin>
         <admin-section>OCA\Portaliq\Sections\SettingsSection</admin-section>
     </settings>
 

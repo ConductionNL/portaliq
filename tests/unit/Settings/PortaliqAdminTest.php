@@ -159,4 +159,20 @@ final class PortaliqAdminTest extends TestCase {
 			);
 		}
 	}
+
+	/**
+	 * The admin page Nextcloud registers is this delegated class, so an
+	 * administrator can delegate the page under Administration privileges
+	 * (hydra admin-settings-tabs row 4, ADR-004 Settings).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-11-29-admin-settings-tabs/specs/admin-ui/spec.md#requirement-the-admin-page-splits-into-tabs-and-can-be-delegated-req-ui-003
+	 */
+	public function testInfoXmlRegistersTheDelegatedAdminPage(): void {
+		$info = simplexml_load_file(dirname(__DIR__, 3) . '/appinfo/info.xml');
+
+		$this->assertNotFalse(condition: $info);
+		$this->assertSame(expected: PortaliqAdmin::class, actual: (string) $info->settings->admin);
+	}
 }
