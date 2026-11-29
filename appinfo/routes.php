@@ -209,17 +209,12 @@ return \OCA\Portaliq\Middleware\Support\ApiPathAliases::withVersionedAliases([
         ['name' => 'eventGuardian#feed', 'url' => '/api/events/feed', 'verb' => 'GET'],
         ['name' => 'eventGuardian#rsvp', 'url' => '/api/events/{id}/rsvp', 'verb' => 'POST'],
         ['name' => 'eventGuardian#signup', 'url' => '/api/events/{id}/signup', 'verb' => 'POST'],
-        // Term-long activities (extracurricular-activity-offer). Staff
-        // (Nextcloud session): create, open, close, supervisors, roster and
-        // attendance. Guardian (portal bearer): feed, sign-up, withdraw. The
-        // literal /feed segment is registered before the {id} routes.
+        // Term-long activities (extracurricular-activity-offer). Guardian
+        // (portal bearer): feed, sign-up, withdraw. Staff create, open, close,
+        // supervisors, roster and attendance live in learniq (decision 286,
+        // activity-staff-side-lives-in-learniq); the contribution raise stays
+        // here. The literal /feed segment is registered before the {id} routes.
         ['name' => 'activityGuardian#feed', 'url' => '/api/activities/feed', 'verb' => 'GET'],
-        ['name' => 'activity#create', 'url' => '/api/activities', 'verb' => 'POST'],
-        ['name' => 'activity#open', 'url' => '/api/activities/{id}/open', 'verb' => 'PUT'],
-        ['name' => 'activity#close', 'url' => '/api/activities/{id}/close', 'verb' => 'PUT'],
-        ['name' => 'activity#supervisors', 'url' => '/api/activities/{id}/supervisors', 'verb' => 'PUT'],
-        ['name' => 'activity#roster', 'url' => '/api/activities/{id}/roster', 'verb' => 'GET'],
-        ['name' => 'activity#attendance', 'url' => '/api/activities/{id}/attendance', 'verb' => 'PUT'],
         // Raise the contribution per confirmed place through shillinq and write
         // each reference into its sign-up (activity-offer-contract-fix).
         ['name' => 'activity#contributions', 'url' => '/api/activities/{id}/contributions', 'verb' => 'POST'],

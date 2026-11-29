@@ -320,38 +320,6 @@ class ActivitySignupService implements ActivitySignupServiceInterface {
 	}//end promote()
 
 	/**
-	 * Replace an activity's supervisors; more places promote from the list.
-	 *
-	 * Fewer supervisors never takes a place away from a child who has one;
-	 * it only stops new confirmations.
-	 *
-	 * @param string $activityId The activity id or slug.
-	 * @param array<int, mixed> $supervisorRefs The new supervisor references.
-	 *
-	 * @return array{activity: array<string, mixed>, promoted: int}|null Null when the activity is unknown or the write failed.
-	 *
-	 * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-freed-place-must-go-to-the-child-who-waited-longest
-	 */
-	public function setSupervisors(string $activityId, array $supervisorRefs): ?array {
-		$activity = $this->store->lookup(schema: ActivityStore::OFFER, id: $activityId);
-		if ($activity === null) {
-			return null;
-		}
-
-		$refs = array_values(array_unique(array_filter($supervisorRefs, static fn ($ref) => is_string($ref) === true && $ref !== '')));
-		$saved = $this->store->save(
-			schema: ActivityStore::OFFER,
-			data: array_merge($activity, ['supervisorRefs' => $refs]),
-			id: $this->store->idOf(row: $activity)
-		);
-		if ($saved === null) {
-			return null;
-		}
-
-		return ['activity' => $saved, 'promoted' => $this->promote(activity: $saved)];
-	}//end setSupervisors()
-
-	/**
 	 * Whether an activity takes sign-ups now: open, and before its deadline.
 	 * An unreadable deadline closes it.
 	 *

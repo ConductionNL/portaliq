@@ -560,9 +560,10 @@ so it SHALL NOT be reachable without an administrator's session.
 ### Requirement: An activity MUST be able to require a guardian's consent, recorded on the sign-up
 
 `activityOffer` SHALL carry `consentRequired` (boolean) and `consentStatement`
-(the text a guardian agrees to). Staff SHALL NOT be able to open an activity
-whose `consentRequired` is true and whose `consentStatement` is empty (422
-`no_consent_statement`). When `consentRequired` is true, a sign-up SHALL carry
+(the text a guardian agrees to). An activity whose `consentRequired` is true and
+whose `consentStatement` is empty SHALL NOT open; staff open activities on
+learniq's staff side, which refuses it with 422 `no_consent_statement`
+(decision 286). When `consentRequired` is true, a sign-up SHALL carry
 `acceptedStatement` equal to the current `consentStatement`; a missing or
 different text SHALL be refused with 422 `consent_required` before anything is
 written. An accepted sign-up SHALL store `consent: {statement, grantedByRef,
@@ -584,10 +585,10 @@ When `consentRequired` is false, no consent record SHALL be written.
 - **THEN** the sign-up SHALL store the text, the guardian and the time of agreement
 
 #### Scenario: An activity needing consent does not open without a text
-@e2e exclude {staff API refusal; asserted in tests/Unit/Controller/ActivityControllerTest.php::testOpenRefusesConsentWithoutAStatement}
+@e2e exclude {an ownership reference; opening is specified and tested in learniq's school-activities-staff-side change}
 
 - **GIVEN** a draft with `consentRequired: true` and no `consentStatement`
-- **WHEN** staff open it
+- **WHEN** staff open it on learniq's staff side
 - **THEN** the answer SHALL be 422 `no_consent_statement`
 
 ### Requirement: Where photos are taken, a guardian's own sign-ups MUST carry the child's photo consent
@@ -720,11 +721,11 @@ passed deadline SHALL answer 422 `signup_closed`.
 
 ### Requirement: A freed place MUST go to the child who waited longest
 
-When a confirmed sign-up is withdrawn, or staff add supervisors so the places
-grow, the service SHALL confirm waitlisted children in the order they signed
-up until the places are full. Withdrawing a waitlisted sign-up SHALL promote
-nobody. A guardian SHALL be able to withdraw only a sign-up of one of their own
-children.
+When a confirmed sign-up is withdrawn, or staff add supervisors on learniq's
+staff side so the places grow, the waitlisted children SHALL be confirmed in
+the order they signed up until the places are full. Withdrawing a waitlisted
+sign-up SHALL promote nobody. A guardian SHALL be able to withdraw only a
+sign-up of one of their own children.
 
 #### Scenario: A withdrawal promotes the first child on the list
 @e2e exclude {an ordering rule on stored rows; asserted in tests/Unit/Service/ActivitySignupServiceTest.php::testAWithdrawalPromotesTheLongestWaitingChild}
@@ -734,10 +735,10 @@ children.
 - **THEN** the older waitlisted child SHALL be confirmed and the other SHALL stay waitlisted
 
 #### Scenario: More supervisors make more places
-@e2e exclude {staff API with no screen in this change; asserted in tests/Unit/Service/ActivitySignupServiceTest.php::testMoreSupervisorsPromoteFromTheWaitingList}
+@e2e exclude {an ownership reference; supervisors are specified and tested in learniq's school-activities-create-close-supervise change}
 
 - **GIVEN** a full activity with one supervisor, `childrenPerSupervisor: 2` and three waitlisted children
-- **WHEN** staff set two supervisors
+- **WHEN** staff set two supervisors on learniq's staff side
 - **THEN** two waitlisted children SHALL be confirmed in sign-up order
 
 ### Requirement: Attendance per session MUST be marked on learniq's staff side
