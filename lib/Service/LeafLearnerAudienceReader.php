@@ -27,10 +27,6 @@ declare(strict_types=1);
 
 namespace OCA\Portaliq\Service;
 
-use OCA\Portaliq\Kernel\Contracts\PortalContributionRegistryInterface;
-use Psr\Log\LoggerInterface;
-use Throwable;
-
 /**
  * Resolves a pupil's audience from the school app's own collections.
  *
@@ -53,14 +49,10 @@ class LeafLearnerAudienceReader {
 	/**
 	 * Constructor.
 	 *
-	 * @param PortalContributionRegistryInterface $registry The contributions for the student audience.
-	 * @param ScopedCollectionReaderInterface     $reader   The subject-scoped collection reader.
-	 * @param LoggerInterface                     $logger   The logger.
+	 * @param DeclaredAudienceRows $declared The contributions that declare an audience, and their rows.
 	 */
 	public function __construct(
-		private readonly PortalContributionRegistryInterface $registry,
-		private readonly ScopedCollectionReaderInterface $reader,
-		private readonly LoggerInterface $logger,
+		private readonly DeclaredAudienceRows $declared,
 	) {
 	}//end __construct()
 
@@ -77,75 +69,42 @@ class LeafLearnerAudienceReader {
 	 * @spec openspec/changes/event-sign-up-by-a-pupil-with-seats/specs/portaliq-cms/spec.md#requirement-a-pupils-own-school-and-groups-decide-which-events-reach-her
 	 */
 	public function resolveAudience(string $subjectRef): ?array {
-		if ($subjectRef === '') {
+		$schools = [];
+		$groups  = [];
+		foreach ($this->declaringFor(subjectRef: $subjectRef) as $contribution) {
+			$declaration = $contribution['learnerAudience'];
+			$school      = (array)($declaration['school'] ?? []);
+			$group       = (array)($declaration['groups'] ?? []);
+			$schools     = array_merge($schools, $this->values(contribution: $contribution, source: $school, subjectRef: $subjectRef));
+			$groups      = array_merge($groups, $this->values(contribution: $contribution, source: $group, subjectRef: $subjectRef));
+		}
+
+		if ($schools === [] && $groups === []) {
 			return null;
 		}
 
-		$audience = ['schoolRef' => '', 'groupRefs' => [], 'childRefs' => [], 'photoConsent' => []];
-		foreach ($this->declaringContributions(subjectRef: $subjectRef) as $contribution) {
-			$audience = $this->merge(audience: $audience, contribution: $contribution, subjectRef: $subjectRef);
-		}
-
-		if ($audience['schoolRef'] === '' && $audience['groupRefs'] === []) {
-			return null;
-		}
-
-		$audience['groupRefs'] = array_values(array_unique($audience['groupRefs']));
-
-		return $audience;
+		// The first school found is hers; groups come from every declaring contribution.
+		return ['schoolRef' => ($schools[0] ?? ''), 'groupRefs' => array_values(array_unique($groups)), 'childRefs' => [], 'photoConsent' => []];
 	}//end resolveAudience()
 
 	/**
-	 * The student-audience contributions that declare a `learnerAudience`.
+	 * The student-audience contributions that declare a `learnerAudience`;
+	 * none for an empty subject.
 	 *
 	 * @param string $subjectRef The pupil's own subjectRef.
 	 *
 	 * @return array<int, array<string, mixed>>
 	 */
-	private function declaringContributions(string $subjectRef): array {
-		$subject = ['subjectRef' => $subjectRef, 'audience' => self::AUDIENCE, 'organisation' => '', 'trust' => self::LOOKUP_TRUST];
-		try {
-			$aggregate = $this->registry->aggregateFor(subject: $subject);
-		} catch (Throwable $e) {
-			$this->logger->warning('Portaliq: learner audience lookup failed', ['reason' => $e->getMessage()]);
+	private function declaringFor(string $subjectRef): array {
+		if ($subjectRef === '') {
 			return [];
 		}
 
-		return array_values(
-			array_filter(
-				(array)($aggregate['contributions'] ?? []),
-				static fn ($contribution): bool => is_array($contribution['learnerAudience'] ?? null) === true
-			)
+		return $this->declared->declaring(
+			subject: ['subjectRef' => $subjectRef, 'audience' => self::AUDIENCE, 'trust' => self::LOOKUP_TRUST],
+			key: 'learnerAudience'
 		);
-	}//end declaringContributions()
-
-	/**
-	 * Add one contribution's school and groups to the audience. The first
-	 * school found wins; groups are collected from every declaring
-	 * contribution.
-	 *
-	 * @param array<string, mixed> $audience     The audience so far.
-	 * @param array<string, mixed> $contribution The declaring contribution.
-	 * @param string               $subjectRef   The pupil's own subjectRef.
-	 *
-	 * @return array<string, mixed> The audience with this contribution added.
-	 */
-	private function merge(array $audience, array $contribution, string $subjectRef): array {
-		$declaration = $contribution['learnerAudience'];
-
-		$school = (array)($declaration['school'] ?? []);
-		if ($audience['schoolRef'] === '') {
-			$audience['schoolRef'] = ($this->values(contribution: $contribution, source: $school, subjectRef: $subjectRef)[0] ?? '');
-		}
-
-		$groups = (array)($declaration['groups'] ?? []);
-		$audience['groupRefs'] = array_merge(
-			$audience['groupRefs'],
-			$this->values(contribution: $contribution, source: $groups, subjectRef: $subjectRef)
-		);
-
-		return $audience;
-	}//end merge()
+	}//end declaringFor()
 
 	/**
 	 * The non-empty string values of one field across the pupil's rows of
@@ -164,7 +123,8 @@ class LeafLearnerAudienceReader {
 		}
 
 		$values = [];
-		foreach ($this->rows(contribution: $contribution, collectionId: (string)($source['collection'] ?? ''), subjectRef: $subjectRef) as $row) {
+		$subject = ['subjectRef' => $subjectRef, 'audience' => self::AUDIENCE];
+		foreach ($this->declared->rows(contribution: $contribution, collectionId: (string)($source['collection'] ?? ''), subject: $subject) as $row) {
 			if (is_string($row[$field] ?? null) === true && $row[$field] !== '') {
 				$values[] = $row[$field];
 			}
@@ -172,42 +132,4 @@ class LeafLearnerAudienceReader {
 
 		return $values;
 	}//end values()
-
-	/**
-	 * The pupil's rows of one declared collection, unprojected.
-	 *
-	 * @param array<string, mixed> $contribution The contribution.
-	 * @param string               $collectionId The collection id.
-	 * @param string               $subjectRef   The pupil's own subjectRef.
-	 *
-	 * @return array<int, array<string, mixed>>
-	 */
-	private function rows(array $contribution, string $collectionId, string $subjectRef): array {
-		if ($collectionId === '') {
-			return [];
-		}
-
-		foreach ((array)($contribution['collections'] ?? []) as $collection) {
-			if (($collection['id'] ?? null) !== $collectionId) {
-				continue;
-			}
-
-			return $this->reader->readCollection(
-				register: (string)($collection['register'] ?? ''),
-				schema: (string)($collection['schema'] ?? ''),
-				scopeField: (string)($collection['scopeField'] ?? 'subjectRef'),
-				subjectRef: $subjectRef,
-				organisation: '',
-				limit: 200,
-				scopeClaim: (string)($collection['scopeClaim'] ?? ''),
-				contributingApp: (string)($contribution['app'] ?? ''),
-				via: ($collection['via'] ?? null),
-				audience: self::AUDIENCE,
-				fields: null,
-				filter: (array)($collection['filter'] ?? [])
-			);
-		}
-
-		return [];
-	}//end rows()
 }//end class

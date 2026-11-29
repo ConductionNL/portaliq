@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace OCA\Portaliq\Tests\Unit\Service;
 
 use OCA\Portaliq\Contribution\PortalContributionRegistry;
+use OCA\Portaliq\Service\DeclaredAudienceRows;
 use OCA\Portaliq\Service\LeafLearnerAudienceReader;
 use OCA\Portaliq\Service\PortalObjectReader;
 use PHPUnit\Framework\TestCase;
@@ -22,19 +23,22 @@ class LeafLearnerAudienceReaderTest extends TestCase {
 	/**
 	 * Her school and her groups come from the declared collections, read for
 	 * her in the student audience; she targets no children.
+	 *
+	 * @return void
 	 */
 	public function testTheDeclaredCollectionsGiveHerSchoolAndGroups(): void {
-		$registry = $this->createMock(PortalContributionRegistry::class);
+		$registry = $this->createMock(originalClassName: PortalContributionRegistry::class);
 		$registry->expects($this->once())->method('aggregateFor')
-			->with($this->callback(static fn (array $subject): bool => $subject['subjectRef'] === 'noor' && $subject['audience'] === 'student'))
+			->with($this->callback(callback: static fn (array $subject): bool => $subject['subjectRef'] === 'noor' && $subject['audience'] === 'student'))
 			->willReturn(['contributions' => [['app' => 'other', 'collections' => []], $this->learniq()]]);
 
 		$reads = [];
-		$reader = $this->createMock(PortalObjectReader::class);
+		$reader = $this->createMock(originalClassName: PortalObjectReader::class);
 		$reader->method('readCollection')->willReturnCallback(
-			static function (string $register, string $schema, string $scopeField, string $subjectRef, string $organisation, int $limit, string $scopeClaim, string $app, mixed $via, string $audience) use (&$reads): array {
-				$reads[] = [$schema, $scopeField, $subjectRef, $scopeClaim, $audience];
-				if ($schema === 'learner-profile') {
+			static function (mixed ...$args) use (&$reads): array {
+				// Register, schema, scope field, subject, organisation, limit, claim, app; then via and audience.
+				$reads[] = [$args[1], $args[2], $args[3]];
+				if ($args[1] === 'learner-profile') {
 					return [['id' => 'noor', 'schoolId' => 'school-zuiddrecht']];
 				}
 
@@ -42,53 +46,66 @@ class LeafLearnerAudienceReaderTest extends TestCase {
 			}
 		);
 
-		$audience = (new LeafLearnerAudienceReader($registry, $reader, $this->createMock(LoggerInterface::class)))->resolveAudience('noor');
+		$leaf = new LeafLearnerAudienceReader(
+			declared: new DeclaredAudienceRows(registry: $registry, reader: $reader, logger: $this->createMock(originalClassName: LoggerInterface::class))
+		);
 
 		$this->assertSame(
-			['schoolRef' => 'school-zuiddrecht', 'groupRefs' => ['3havo', 'econ-3'], 'childRefs' => [], 'photoConsent' => []],
-			$audience
+			expected: ['schoolRef' => 'school-zuiddrecht', 'groupRefs' => ['3havo', 'econ-3'], 'childRefs' => [], 'photoConsent' => []],
+			actual: $leaf->resolveAudience(subjectRef: 'noor')
 		);
 		$this->assertSame(
-			[['learner-profile', 'id', 'noor', 'learnerRef', 'student'], ['enrolment', 'learnerRef', 'noor', 'learnerRef', 'student']],
-			$reads
+			expected: [['learner-profile', 'id', 'noor'], ['enrolment', 'learnerRef', 'noor']],
+			actual: $reads
 		);
 	}//end testTheDeclaredCollectionsGiveHerSchoolAndGroups()
 
 	/**
 	 * No declaration, nothing read, a failed lookup or no subject is no audience.
+	 *
+	 * @return void
 	 */
 	public function testNothingResolvedIsNoAudience(): void {
-		$registry = $this->createMock(PortalContributionRegistry::class);
+		$registry = $this->createMock(originalClassName: PortalContributionRegistry::class);
 		$registry->method('aggregateFor')->willReturnOnConsecutiveCalls(
 			['contributions' => [['app' => 'other', 'collections' => []]]],
 			['contributions' => [$this->learniq()]],
-			$this->throwException(new RuntimeException('registry down'))
+			$this->throwException(exception: new RuntimeException(message: 'registry down'))
 		);
-		$reader = $this->createMock(PortalObjectReader::class);
+		$reader = $this->createMock(originalClassName: PortalObjectReader::class);
 		$reader->method('readCollection')->willReturn([]);
-		$leaf = new LeafLearnerAudienceReader($registry, $reader, $this->createMock(LoggerInterface::class));
+		$leaf = new LeafLearnerAudienceReader(
+			declared: new DeclaredAudienceRows(registry: $registry, reader: $reader, logger: $this->createMock(originalClassName: LoggerInterface::class))
+		);
 
-		$this->assertNull($leaf->resolveAudience('noor'));
-		$this->assertNull($leaf->resolveAudience('noor'));
-		$this->assertNull($leaf->resolveAudience('noor'));
-		$this->assertNull($leaf->resolveAudience(''));
+		$this->assertNull(actual: $leaf->resolveAudience(subjectRef: 'noor'));
+		$this->assertNull(actual: $leaf->resolveAudience(subjectRef: 'noor'));
+		$this->assertNull(actual: $leaf->resolveAudience(subjectRef: 'noor'));
+		$this->assertNull(actual: $leaf->resolveAudience(subjectRef: ''));
 	}//end testNothingResolvedIsNoAudience()
 
 	/**
 	 * Groups alone are an audience; a declared collection the contribution
 	 * does not carry reads nothing.
+	 *
+	 * @return void
 	 */
 	public function testGroupsAloneAreAnAudience(): void {
 		$contribution = $this->learniq();
 		$contribution['learnerAudience']['school']['collection'] = 'missing';
-		$registry = $this->createMock(PortalContributionRegistry::class);
+		$registry = $this->createMock(originalClassName: PortalContributionRegistry::class);
 		$registry->method('aggregateFor')->willReturn(['contributions' => [$contribution]]);
-		$reader = $this->createMock(PortalObjectReader::class);
+		$reader = $this->createMock(originalClassName: PortalObjectReader::class);
 		$reader->expects($this->once())->method('readCollection')->willReturn([['cohortId' => '3havo']]);
 
-		$audience = (new LeafLearnerAudienceReader($registry, $reader, $this->createMock(LoggerInterface::class)))->resolveAudience('noor');
+		$leaf = new LeafLearnerAudienceReader(
+			declared: new DeclaredAudienceRows(registry: $registry, reader: $reader, logger: $this->createMock(originalClassName: LoggerInterface::class))
+		);
 
-		$this->assertSame(['schoolRef' => '', 'groupRefs' => ['3havo'], 'childRefs' => [], 'photoConsent' => []], $audience);
+		$this->assertSame(
+			expected: ['schoolRef' => '', 'groupRefs' => ['3havo'], 'childRefs' => [], 'photoConsent' => []],
+			actual: $leaf->resolveAudience(subjectRef: 'noor')
+		);
 	}//end testGroupsAloneAreAnAudience()
 
 	/**

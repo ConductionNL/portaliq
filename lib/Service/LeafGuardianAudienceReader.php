@@ -43,7 +43,6 @@ namespace OCA\Portaliq\Service;
 
 use OCA\Portaliq\Kernel\Contracts\PortalContributionRegistryInterface;
 use Psr\Log\LoggerInterface;
-use Throwable;
 
 /**
  * Resolves a guardian's audience from the school app's own collections.
@@ -65,6 +64,13 @@ class LeafGuardianAudienceReader {
 	private const LOOKUP_TRUST = 'substantial';
 
 	/**
+	 * The declared collections' reads.
+	 *
+	 * @var DeclaredAudienceRows
+	 */
+	private readonly DeclaredAudienceRows $declared;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param PortalContributionRegistryInterface $registry The contributions for the parent audience.
@@ -72,10 +78,11 @@ class LeafGuardianAudienceReader {
 	 * @param LoggerInterface $logger The logger.
 	 */
 	public function __construct(
-		private readonly PortalContributionRegistryInterface $registry,
-		private readonly ScopedCollectionReaderInterface $reader,
-		private readonly LoggerInterface $logger,
+		PortalContributionRegistryInterface $registry,
+		ScopedCollectionReaderInterface $reader,
+		LoggerInterface $logger,
 	) {
+		$this->declared = new DeclaredAudienceRows(registry: $registry, reader: $reader, logger: $logger);
 	}//end __construct()
 
 	/**
@@ -116,19 +123,9 @@ class LeafGuardianAudienceReader {
 	 * @return array<int, array<string, mixed>>
 	 */
 	private function declaringContributions(string $subjectRef): array {
-		$subject = ['subjectRef' => $subjectRef, 'audience' => self::AUDIENCE, 'organisation' => '', 'trust' => self::LOOKUP_TRUST];
-		try {
-			$aggregate = $this->registry->aggregateFor(subject: $subject);
-		} catch (Throwable $e) {
-			$this->logger->warning('Portaliq: guardian audience lookup failed', ['reason' => $e->getMessage()]);
-			return [];
-		}
-
-		return array_values(
-			array_filter(
-				(array)($aggregate['contributions'] ?? []),
-				static fn ($contribution): bool => is_array($contribution['guardianAudience'] ?? null) === true
-			)
+		return $this->declared->declaring(
+			subject: ['subjectRef' => $subjectRef, 'audience' => self::AUDIENCE, 'trust' => self::LOOKUP_TRUST],
+			key: 'guardianAudience'
 		);
 	}//end declaringContributions()
 
@@ -174,32 +171,11 @@ class LeafGuardianAudienceReader {
 	 * @return array<int, array<string, mixed>>
 	 */
 	private function rows(array $contribution, string $collectionId, string $subjectRef): array {
-		if ($collectionId === '') {
-			return [];
-		}
-
-		foreach ((array)($contribution['collections'] ?? []) as $collection) {
-			if (($collection['id'] ?? null) !== $collectionId) {
-				continue;
-			}
-
-			return $this->reader->readCollection(
-				register: (string)($collection['register'] ?? ''),
-				schema: (string)($collection['schema'] ?? ''),
-				scopeField: (string)($collection['scopeField'] ?? 'subjectRef'),
-				subjectRef: $subjectRef,
-				organisation: '',
-				limit: 200,
-				scopeClaim: (string)($collection['scopeClaim'] ?? ''),
-				contributingApp: (string)($contribution['app'] ?? ''),
-				via: ($collection['via'] ?? null),
-				audience: self::AUDIENCE,
-				fields: null,
-				filter: (array)($collection['filter'] ?? [])
-			);
-		}
-
-		return [];
+		return $this->declared->rows(
+			contribution: $contribution,
+			collectionId: $collectionId,
+			subject: ['subjectRef' => $subjectRef, 'audience' => self::AUDIENCE]
+		);
 	}//end rows()
 
 	/**
