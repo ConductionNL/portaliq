@@ -200,9 +200,10 @@ function localDate(day) {
 
 /**
  * Whether a row is a task today under a block's `today: {weekdays,
- * doneDates}`: today's ISO weekday (1 Monday to 7 Sunday) is listed in its
- * weekdays field and today's date is not among its done dates, a listed
- * date-time counting by its date. Without the key every row is a task.
+ * doneDates, from?, until?}`: today's ISO weekday (1 Monday to 7 Sunday) is
+ * listed in its weekdays field, today's date is not among its done dates (a
+ * listed date-time counting by its date) and, with `from`/`until`, today
+ * lies inside the row's own period. Without the key every row is a task.
  *
  * @param {object} row The row.
  * @param {object} block The block.
@@ -222,6 +223,13 @@ export function isTaskToday(row, block, today) {
 		return false
 	}
 	const date = localDate(day)
+	// The row's own period, when the block names it: a missing bound is open.
+	const bound = (field) => (field && typeof row?.[field] === 'string' ? row[field].slice(0, 10) : '')
+	const from = bound(rule.from)
+	const until = bound(rule.until)
+	if ((from && date < from) || (until && date > until)) {
+		return false
+	}
 	const done = Array.isArray(row?.[rule.doneDates]) ? row[rule.doneDates] : []
 	return !done.some((value) => typeof value === 'string' && value.slice(0, 10) === date)
 }

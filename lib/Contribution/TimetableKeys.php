@@ -28,7 +28,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/calendar-timetable-display/specs/portal-contribution-contract/spec.md#requirement-a-calendar-block-may-draw-a-day-as-a-timetable
+ * @spec openspec/changes/archive/2026-11-29-calendar-timetable-display/specs/portal-contribution-contract/spec.md#requirement-a-calendar-block-may-draw-a-day-as-a-timetable
  */
 
 declare(strict_types=1);
@@ -38,7 +38,7 @@ namespace OCA\Portaliq\Contribution;
 /**
  * Normalises the timetable keys of a calendar block and of its sources.
  *
- * @spec openspec/changes/calendar-timetable-display/specs/portal-contribution-contract/spec.md#requirement-a-calendar-block-may-draw-a-day-as-a-timetable
+ * @spec openspec/changes/archive/2026-11-29-calendar-timetable-display/specs/portal-contribution-contract/spec.md#requirement-a-calendar-block-may-draw-a-day-as-a-timetable
  */
 class TimetableKeys {
 	/**
@@ -58,7 +58,7 @@ class TimetableKeys {
 	 *
 	 * @return array<string, string>
 	 *
-	 * @spec openspec/changes/calendar-timetable-display/specs/portal-contribution-contract/spec.md#requirement-a-calendar-block-may-draw-a-day-as-a-timetable
+	 * @spec openspec/changes/archive/2026-11-29-calendar-timetable-display/specs/portal-contribution-contract/spec.md#requirement-a-calendar-block-may-draw-a-day-as-a-timetable
 	 */
 	public function blockKeys(array $block): array {
 		if (($block['display'] ?? null) !== 'timetable') {
@@ -81,7 +81,7 @@ class TimetableKeys {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/calendar-timetable-display/specs/portal-contribution-contract/spec.md#requirement-a-calendar-block-may-draw-a-day-as-a-timetable
+	 * @spec openspec/changes/archive/2026-11-29-calendar-timetable-display/specs/portal-contribution-contract/spec.md#requirement-a-calendar-block-may-draw-a-day-as-a-timetable
 	 */
 	public function sourceKeys(array $declared): array {
 		$out = [];

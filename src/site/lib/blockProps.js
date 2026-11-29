@@ -62,7 +62,7 @@ export function followable(href) {
  * @return {Array} `{label, href, style?, chevron?}` entries, two at most.
  *
  * @spec openspec/changes/portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-the-hero-must-cap-its-calls-to-action-and-keep-one-outline-entry-req-ptb-006
- * @spec openspec/changes/site-home-follows-the-school-boards/specs/site-look/spec.md#requirement-a-hero-action-may-be-a-text-link-or-carry-a-chevron
+ * @spec openspec/changes/archive/2026-11-29-site-home-follows-the-school-boards/specs/site-look/spec.md#requirement-a-hero-action-may-be-a-text-link-or-carry-a-chevron
  */
 export function heroActions(actions) {
 	return (Array.isArray(actions) ? actions : [])

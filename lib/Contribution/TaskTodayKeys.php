@@ -3,9 +3,10 @@
 /**
  * Portaliq Task Today Keys (a-task-on-its-own-weekdays)
  *
- * A tasks block's `today: {weekdays, doneDates}`: a row is a task only on
- * the weekdays its `weekdays` field lists, and only until its `doneDates`
- * field lists today. The site decides per row on the visitor's own day; the
+ * A tasks block's `today: {weekdays, doneDates, from?, until?}`: a row is a
+ * task only on the weekdays its `weekdays` field lists, only until its
+ * `doneDates` field lists today, and, with `from`/`until`, only inside the
+ * row's own period. The site decides per row on the visitor's own day; the
  * normaliser keeps the key only when both name a field the collection
  * projects, so a block that declares nothing renders as before.
  *
@@ -46,7 +47,7 @@ class TaskTodayKeys {
 	 * @param mixed                $declared   The declared `today` value.
 	 * @param array<string, mixed> $collection The block's collection, with its looked-up fields.
 	 *
-	 * @return array<string, array{weekdays: string, doneDates: string}>
+	 * @return array<string, array<string, string>> `today` with `weekdays`, `doneDates` and, when they fit, `from` and `until`.
 	 *
 	 * @spec openspec/changes/a-task-on-its-own-weekdays/specs/portal-contribution-contract/spec.md#requirement-a-task-may-hold-only-on-its-own-weekdays-until-it-is-done-for-the-day
 	 */
@@ -61,7 +62,17 @@ class TaskTodayKeys {
 			return [];
 		}
 
-		return ['today' => ['weekdays' => $weekdays, 'doneDates' => $doneDates]];
+		$today = ['weekdays' => $weekdays, 'doneDates' => $doneDates];
+		// The row's own period, when it has one: a task only between its
+		// first and last day. A bound that does not fit is left out.
+		foreach (['from', 'until'] as $bound) {
+			$field = $this->field(value: ($declared[$bound] ?? null), collection: $collection);
+			if ($field !== null) {
+				$today[$bound] = $field;
+			}
+		}
+
+		return ['today' => $today];
 	}//end keys()
 
 	/**

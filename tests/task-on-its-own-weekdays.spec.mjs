@@ -72,3 +72,13 @@ test('a block without the key keeps every row', () => {
 	assert.equal(taskRows([MILAN], plain, null, THURSDAY).length, 1)
 	assert.equal(isTaskToday(MILAN, { today: { weekdays: 'workdays' } }, THURSDAY), true)
 })
+
+test('with from and until, only inside the row\'s own period', () => {
+	const block = { ...BLOCK, today: { ...BLOCK.today, from: 'periodFrom', until: 'periodTo' } }
+	const row = { ...MILAN, periodFrom: '2026-08-31', periodTo: '2026-10-06' }
+	assert.equal(isTaskToday(row, block, TUESDAY), true)
+	assert.equal(isTaskToday({ ...row, periodTo: '2026-10-05' }, block, TUESDAY), false)
+	assert.equal(isTaskToday({ ...row, periodFrom: '2026-10-07' }, block, TUESDAY), false)
+	assert.equal(isTaskToday({ ...row, periodFrom: null, periodTo: undefined }, block, TUESDAY), true)
+	assert.equal(isTaskToday({ ...row, periodTo: '2026-10-06T23:59:00+02:00' }, block, TUESDAY), true)
+})

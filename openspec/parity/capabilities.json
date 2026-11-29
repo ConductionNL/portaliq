@@ -13301,7 +13301,7 @@
 				"readOn": "2026-10-08",
 				"owner": "ConductionNL/portaliq",
 				"change": "form-governance-availability-retention-and-routing",
-				"requirement": "openspec/changes/form-governance-availability-retention-and-routing/specs/portal-form-governance/spec.md :: A form opens and closes on set dates and after a set number of submissions (REQ-FGV-001)"
+				"requirement": "openspec/specs/portal-form-governance/spec.md :: A form opens and closes on set dates and after a set number of submissions (REQ-FGV-001)"
 			},
 			"provider": "portaliq",
 			"providerHow": "read-from-code",
@@ -13798,7 +13798,7 @@
 				"readOn": "2026-10-08",
 				"owner": "ConductionNL/portaliq",
 				"change": "form-governance-availability-retention-and-routing",
-				"requirement": "openspec/changes/form-governance-availability-retention-and-routing/specs/portal-form-governance/spec.md :: Each form names where its submissions go (REQ-FGV-002)"
+				"requirement": "openspec/specs/portal-form-governance/spec.md :: Each form names where its submissions go (REQ-FGV-002)"
 			},
 			"provider": "portaliq",
 			"providerHow": "read-from-code",
@@ -13835,7 +13835,7 @@
 				"readOn": "2026-10-08",
 				"owner": "ConductionNL/portaliq",
 				"change": "form-governance-availability-retention-and-routing",
-				"requirement": "openspec/changes/form-governance-availability-retention-and-routing/specs/portal-form-governance/spec.md :: A failed registration is retried and reported (REQ-FGV-003)",
+				"requirement": "openspec/specs/portal-form-governance/spec.md :: A failed submit is reported and can be sent again (REQ-FGV-003)",
 				"plan": "submission-row-actions"
 			},
 			"provider": "portaliq",
@@ -13876,7 +13876,7 @@
 				"readOn": "2026-10-08",
 				"owner": "ConductionNL/portaliq",
 				"change": "form-governance-availability-retention-and-routing",
-				"requirement": "openspec/changes/form-governance-availability-retention-and-routing/specs/portal-form-governance/spec.md :: Submissions are removed after their retention period (REQ-FGV-004)"
+				"requirement": "openspec/specs/portal-form-governance/spec.md :: Submissions are kept and removed by the destination's own rules (REQ-FGV-004)"
 			},
 			"provider": "portaliq",
 			"providerHow": "read-from-code",
@@ -13913,7 +13913,7 @@
 				"readOn": "2026-10-08",
 				"owner": "ConductionNL/portaliq",
 				"change": "form-governance-availability-retention-and-routing",
-				"requirement": "openspec/changes/form-governance-availability-retention-and-routing/specs/portal-form-governance/spec.md :: Staff who manage a form can export its submissions (REQ-FGV-005)"
+				"requirement": "openspec/specs/portal-form-governance/spec.md :: Submissions are exported from the destination (REQ-FGV-005)"
 			},
 			"provider": "portaliq",
 			"providerHow": "read-from-code",
@@ -14302,8 +14302,8 @@
 				"state": "specified",
 				"evidence": "Not built: 0 of 12 tasks; no publicationErrorReport schema or settings in the code (decision D9, opt-in).",
 				"requirement": [
-					"openspec/changes/publication-error-reports-and-withheld-notices/specs/portal-federated-search/spec.md :: A report reaches the named owner (REQ-PER-002)",
-					"openspec/changes/publication-error-reports-and-withheld-notices/specs/portal-federated-search/spec.md :: A publication lists what was held back, with the ground (REQ-PER-005)"
+					"openspec/changes/archive/2026-11-29-publication-error-reports-and-withheld-notices/specs/portal-federated-search/spec.md :: A report reaches the named owner (REQ-PER-002)",
+					"openspec/changes/archive/2026-11-29-publication-error-reports-and-withheld-notices/specs/portal-federated-search/spec.md :: A publication lists what was held back, with the ground (REQ-PER-005)"
 				],
 				"plan": "publication-error-reports-and-withheld-notices",
 				"note": "Row added 2026-11-12 in the closing round: the open change publication-error-reports-and-withheld-notices had no capability row (decision 395)."

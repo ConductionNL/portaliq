@@ -20,7 +20,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/publication-error-reports-and-withheld-notices/tasks.md#2-error-reports
+ * @spec openspec/changes/archive/2026-11-29-publication-error-reports-and-withheld-notices/tasks.md#2-error-reports
  */
 
 declare(strict_types=1);
@@ -45,7 +45,7 @@ use OCP\IUserSession;
 /**
  * Receives a visitor's error report and lets the owner close it.
  *
- * @spec openspec/changes/publication-error-reports-and-withheld-notices/tasks.md#2-error-reports
+ * @spec openspec/changes/archive/2026-11-29-publication-error-reports-and-withheld-notices/tasks.md#2-error-reports
  */
 class PublicationReportController extends Controller {
 	/**
@@ -87,7 +87,7 @@ class PublicationReportController extends Controller {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/publication-error-reports-and-withheld-notices/specs/portal-federated-search/spec.md#requirement-a-report-reaches-the-named-owner-req-per-002
+	 * @spec openspec/changes/archive/2026-11-29-publication-error-reports-and-withheld-notices/specs/portal-federated-search/spec.md#requirement-a-report-reaches-the-named-owner-req-per-002
 	 */
 	#[PublicPage]
 	#[NoCSRFRequired]
@@ -138,7 +138,7 @@ class PublicationReportController extends Controller {
 	 *
 	 * @return JSONResponse 200 with the report, 403, 400 or 404.
 	 *
-	 * @spec openspec/changes/publication-error-reports-and-withheld-notices/specs/portal-federated-search/spec.md#requirement-a-report-reaches-the-named-owner-req-per-002
+	 * @spec openspec/changes/archive/2026-11-29-publication-error-reports-and-withheld-notices/specs/portal-federated-search/spec.md#requirement-a-report-reaches-the-named-owner-req-per-002
 	 */
 	#[NoAdminRequired]
 	public function close(string $id, string $portal='', string $status=''): JSONResponse {

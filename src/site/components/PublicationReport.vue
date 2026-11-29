@@ -38,7 +38,7 @@ import { pageLocale } from '../lib/facetLabels.js'
 import { offersReport, reportWords } from '../lib/publicationReport.js'
 
 /**
- * @spec openspec/changes/publication-error-reports-and-withheld-notices/specs/portal-federated-search/spec.md#requirement-error-reports-are-opt-in-and-need-a-named-owner-req-per-001
+ * @spec openspec/changes/archive/2026-11-29-publication-error-reports-and-withheld-notices/specs/portal-federated-search/spec.md#requirement-error-reports-are-opt-in-and-need-a-named-owner-req-per-001
  */
 export default {
 	name: 'PublicationReport',
@@ -63,7 +63,7 @@ export default {
 	computed: {
 		/**
 		 * @return {boolean} Whether "Fout melden" is offered.
-		 * @spec openspec/changes/publication-error-reports-and-withheld-notices/specs/portal-federated-search/spec.md#requirement-error-reports-are-opt-in-and-need-a-named-owner-req-per-001
+		 * @spec openspec/changes/archive/2026-11-29-publication-error-reports-and-withheld-notices/specs/portal-federated-search/spec.md#requirement-error-reports-are-opt-in-and-need-a-named-owner-req-per-001
 		 */
 		show() {
 			return offersReport(this.publications, this.publication)
@@ -71,7 +71,7 @@ export default {
 
 		/**
 		 * @return {Record<string, string>} The words in the page language.
-		 * @spec openspec/changes/publication-error-reports-and-withheld-notices/specs/portal-federated-search/spec.md#requirement-a-report-reaches-the-named-owner-req-per-002
+		 * @spec openspec/changes/archive/2026-11-29-publication-error-reports-and-withheld-notices/specs/portal-federated-search/spec.md#requirement-a-report-reaches-the-named-owner-req-per-002
 		 */
 		words() {
 			return reportWords(pageLocale())
@@ -83,7 +83,7 @@ export default {
 		 * Close the dialog and give focus back to the button.
 		 *
 		 * @return {void}
-		 * @spec openspec/changes/publication-error-reports-and-withheld-notices/specs/portal-federated-search/spec.md#requirement-a-report-reaches-the-named-owner-req-per-002
+		 * @spec openspec/changes/archive/2026-11-29-publication-error-reports-and-withheld-notices/specs/portal-federated-search/spec.md#requirement-a-report-reaches-the-named-owner-req-per-002
 		 */
 		closeDialog() {
 			this.open = false
