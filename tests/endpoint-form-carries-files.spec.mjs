@@ -13,8 +13,8 @@
 
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { endpointFileSlot, fileSlotRefusal } from '../src/site/components/c/forms.js'
 import { createPortalApi } from '../src/shared/portalApi.js'
+import { endpointFileSlot, fileSlotRefusal } from '../src/site/components/c/forms.js'
 import { postAction } from '../src/site/lib/residentActions.js'
 import { mountSfc } from './support/mount-sfc.mjs'
 
