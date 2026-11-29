@@ -19,7 +19,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/example-resident-zuiddrecht/specs/example-resident/spec.md#requirement-an-administrator-must-be-able-to-remove-an-example-resident
+ * @spec openspec/changes/archive/2026-11-29-example-resident-zuiddrecht/specs/example-resident/spec.md#requirement-an-administrator-must-be-able-to-remove-an-example-resident
  */
 
 declare(strict_types=1);
@@ -31,7 +31,7 @@ use OCA\Portaliq\Kernel\Contracts\ExampleResidentRemoverInterface;
 /**
  * Removes an example resident from its install's own record.
  *
- * @spec openspec/changes/example-resident-zuiddrecht/specs/example-resident/spec.md#requirement-an-administrator-must-be-able-to-remove-an-example-resident
+ * @spec openspec/changes/archive/2026-11-29-example-resident-zuiddrecht/specs/example-resident/spec.md#requirement-an-administrator-must-be-able-to-remove-an-example-resident
  */
 class ExampleResidentRemover implements ExampleResidentRemoverInterface {
 	/**
@@ -65,7 +65,7 @@ class ExampleResidentRemover implements ExampleResidentRemoverInterface {
 	 *                              (per register and schema: `deleted` and `gone`), `failed`, and `account`,
 	 *                              `signIn` and `user`: `deleted`/`withdrawn`, `kept-not-ours` or `failed`.
 	 *
-	 * @spec openspec/changes/example-resident-zuiddrecht/specs/example-resident/spec.md#requirement-an-administrator-must-be-able-to-remove-an-example-resident
+	 * @spec openspec/changes/archive/2026-11-29-example-resident-zuiddrecht/specs/example-resident/spec.md#requirement-an-administrator-must-be-able-to-remove-an-example-resident
 	 */
 	public function remove(string $id, string $slug): array {
 		$record = $this->record->read(id: $id);

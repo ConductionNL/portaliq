@@ -19,7 +19,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/example-resident-zuiddrecht/specs/example-resident/spec.md#requirement-an-administrator-must-be-able-to-remove-an-example-resident
+ * @spec openspec/changes/archive/2026-11-29-example-resident-zuiddrecht/specs/example-resident/spec.md#requirement-an-administrator-must-be-able-to-remove-an-example-resident
  */
 
 declare(strict_types=1);
@@ -32,7 +32,7 @@ use OCP\IAppConfig;
 /**
  * The record of one example resident's install.
  *
- * @spec openspec/changes/example-resident-zuiddrecht/specs/example-resident/spec.md#requirement-an-administrator-must-be-able-to-remove-an-example-resident
+ * @spec openspec/changes/archive/2026-11-29-example-resident-zuiddrecht/specs/example-resident/spec.md#requirement-an-administrator-must-be-able-to-remove-an-example-resident
  */
 class ExampleResidentRecord {
 	/**
@@ -71,7 +71,7 @@ class ExampleResidentRecord {
 	 * @return array{userId: string, userCreated: bool, account: string, signIn: array{mode: string, label: bool},
 	 *               objects: array<string, array{register: string, schema: string, id: string, subject: string}>}
 	 *
-	 * @spec openspec/changes/example-resident-zuiddrecht/specs/example-resident/spec.md#requirement-an-administrator-must-be-able-to-remove-an-example-resident
+	 * @spec openspec/changes/archive/2026-11-29-example-resident-zuiddrecht/specs/example-resident/spec.md#requirement-an-administrator-must-be-able-to-remove-an-example-resident
 	 */
 	public function read(string $id): array {
 		$record  = self::BLANK;
@@ -138,7 +138,7 @@ class ExampleResidentRecord {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/example-resident-zuiddrecht/specs/example-resident/spec.md#requirement-an-administrator-must-be-able-to-remove-an-example-resident
+	 * @spec openspec/changes/archive/2026-11-29-example-resident-zuiddrecht/specs/example-resident/spec.md#requirement-an-administrator-must-be-able-to-remove-an-example-resident
 	 */
 	public function isEmpty(array $record): bool {
 		return $record['userId'] === '' && $record['account'] === '' && $record['signIn']['mode'] === '' && $record['objects'] === [];
@@ -152,7 +152,7 @@ class ExampleResidentRecord {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/example-resident-zuiddrecht/specs/example-resident/spec.md#requirement-an-administrator-must-be-able-to-remove-an-example-resident
+	 * @spec openspec/changes/archive/2026-11-29-example-resident-zuiddrecht/specs/example-resident/spec.md#requirement-an-administrator-must-be-able-to-remove-an-example-resident
 	 */
 	public function write(string $id, array $record): void {
 		if ($this->isEmpty(record: $record) === true) {

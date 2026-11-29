@@ -19,7 +19,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/example-resident-zuiddrecht/specs/example-resident/spec.md#requirement-an-administrator-must-be-able-to-remove-an-example-resident
+ * @spec openspec/changes/archive/2026-11-29-example-resident-zuiddrecht/specs/example-resident/spec.md#requirement-an-administrator-must-be-able-to-remove-an-example-resident
  */
 
 declare(strict_types=1);
@@ -44,7 +44,7 @@ use Symfony\Component\Console\Output\OutputInterface;
  * Exit codes: 0 everything recorded is gone, 1 nothing could be done (no
  * record, OpenRegister missing), 2 something could not be deleted.
  *
- * @spec openspec/changes/example-resident-zuiddrecht/specs/example-resident/spec.md#requirement-an-administrator-must-be-able-to-remove-an-example-resident
+ * @spec openspec/changes/archive/2026-11-29-example-resident-zuiddrecht/specs/example-resident/spec.md#requirement-an-administrator-must-be-able-to-remove-an-example-resident
  */
 class ExampleResidentRemove extends Command {
 	/**
@@ -86,7 +86,7 @@ class ExampleResidentRemove extends Command {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/example-resident-zuiddrecht/specs/example-resident/spec.md#requirement-an-administrator-must-be-able-to-remove-an-example-resident
+	 * @spec openspec/changes/archive/2026-11-29-example-resident-zuiddrecht/specs/example-resident/spec.md#requirement-an-administrator-must-be-able-to-remove-an-example-resident
 	 */
 	protected function configure(): void {
 		$this->setName(name: 'portaliq:example-resident:remove');
@@ -110,7 +110,7 @@ class ExampleResidentRemove extends Command {
 	 *
 	 * @return int 0, 1 or 2; see the class.
 	 *
-	 * @spec openspec/changes/example-resident-zuiddrecht/specs/example-resident/spec.md#requirement-an-administrator-must-be-able-to-remove-an-example-resident
+	 * @spec openspec/changes/archive/2026-11-29-example-resident-zuiddrecht/specs/example-resident/spec.md#requirement-an-administrator-must-be-able-to-remove-an-example-resident
 	 */
 	protected function execute(InputInterface $input, OutputInterface $output): int {
 		$id     = trim((string)$input->getArgument('site'));

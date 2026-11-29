@@ -50,7 +50,7 @@ interface ExampleResidentRemoverInterface {
 	 *                              (per register and schema: `deleted` and `gone`), `failed`, and `account`,
 	 *                              `signIn` and `user`: `deleted`/`withdrawn`, `kept-not-ours` or `failed`.
 	 *
-	 * @spec openspec/changes/example-resident-zuiddrecht/specs/example-resident/spec.md#requirement-an-administrator-must-be-able-to-remove-an-example-resident
+	 * @spec openspec/changes/archive/2026-11-29-example-resident-zuiddrecht/specs/example-resident/spec.md#requirement-an-administrator-must-be-able-to-remove-an-example-resident
 	 */
 	public function remove(string $id, string $slug): array;
 }//end interface

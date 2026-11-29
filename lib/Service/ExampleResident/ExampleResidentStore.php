@@ -22,7 +22,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/example-resident-zuiddrecht/specs/example-resident/spec.md#requirement-the-install-must-prove-what-arrived
+ * @spec openspec/changes/archive/2026-11-29-example-resident-zuiddrecht/specs/example-resident/spec.md#requirement-the-install-must-prove-what-arrived
  */
 
 declare(strict_types=1);
@@ -47,7 +47,7 @@ use Throwable;
  * site's install: the caller is `occ`, so there is no user whose rights could
  * be asked.
  *
- * @spec openspec/changes/example-resident-zuiddrecht/specs/example-resident/spec.md#requirement-the-install-must-prove-what-arrived
+ * @spec openspec/changes/archive/2026-11-29-example-resident-zuiddrecht/specs/example-resident/spec.md#requirement-the-install-must-prove-what-arrived
  */
 class ExampleResidentStore {
 	use ObjectServiceLookup;
@@ -89,7 +89,7 @@ class ExampleResidentStore {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/example-resident-zuiddrecht/specs/example-resident/spec.md#requirement-an-administrator-must-be-able-to-install-an-example-resident-with-one-command
+	 * @spec openspec/changes/archive/2026-11-29-example-resident-zuiddrecht/specs/example-resident/spec.md#requirement-an-administrator-must-be-able-to-install-an-example-resident-with-one-command
 	 */
 	public function available(): bool {
 		return $this->objectService() !== null;
@@ -104,7 +104,7 @@ class ExampleResidentStore {
 	 *
 	 * @return array<int, array<string, mixed>>
 	 *
-	 * @spec openspec/changes/example-resident-zuiddrecht/specs/example-resident/spec.md#requirement-an-administrator-must-be-able-to-install-an-example-resident-with-one-command
+	 * @spec openspec/changes/archive/2026-11-29-example-resident-zuiddrecht/specs/example-resident/spec.md#requirement-an-administrator-must-be-able-to-install-an-example-resident-with-one-command
 	 */
 	public function find(string $register, string $schema, array $filters): array {
 		$objectService = $this->objectService();
@@ -165,7 +165,7 @@ class ExampleResidentStore {
 	 *
 	 * @return array<string, mixed>|null The row, with `id` set.
 	 *
-	 * @spec openspec/changes/example-resident-zuiddrecht/specs/example-resident/spec.md#requirement-the-install-must-prove-what-arrived
+	 * @spec openspec/changes/archive/2026-11-29-example-resident-zuiddrecht/specs/example-resident/spec.md#requirement-the-install-must-prove-what-arrived
 	 */
 	public function get(string $register, string $schema, string $id): ?array {
 		$objectService = $this->objectService();
@@ -202,7 +202,7 @@ class ExampleResidentStore {
 	 *
 	 * @return bool True when OpenRegister saved the row.
 	 *
-	 * @spec openspec/changes/example-resident-zuiddrecht/specs/example-resident/spec.md#requirement-the-resident-must-sign-in-without-a-test-door
+	 * @spec openspec/changes/archive/2026-11-29-example-resident-zuiddrecht/specs/example-resident/spec.md#requirement-the-resident-must-sign-in-without-a-test-door
 	 */
 	public function update(string $register, string $schema, string $id, array $changes): bool {
 		$objectService = $this->objectService();
@@ -238,7 +238,7 @@ class ExampleResidentStore {
 	 *
 	 * @return bool True when OpenRegister deleted it.
 	 *
-	 * @spec openspec/changes/example-resident-zuiddrecht/specs/example-resident/spec.md#requirement-an-administrator-must-be-able-to-remove-an-example-resident
+	 * @spec openspec/changes/archive/2026-11-29-example-resident-zuiddrecht/specs/example-resident/spec.md#requirement-an-administrator-must-be-able-to-remove-an-example-resident
 	 */
 	public function delete(string $register, string $schema, string $id): bool {
 		$objectService = $this->objectService();
