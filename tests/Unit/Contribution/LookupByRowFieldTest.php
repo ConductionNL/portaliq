@@ -102,6 +102,6 @@ class LookupByRowFieldTest extends TestCase {
 		];
 		$this->assertSame('Kies een tijd voor het oudergesprek van {childName}', $this->block(block: $declared)['titleTemplate']);
 		$this->assertArrayNotHasKey('titleTemplate', $this->block(block: ['titleTemplate' => 'Van {bsn}'] + $declared));
-		$this->assertSame('Geen veld', $this->block(block: ['titleTemplate' => 'Geen veld'] + $declared)['titleTemplate']);
+		$this->assertSame(expected: 'Geen veld', actual: $this->block(block: ['titleTemplate' => 'Geen veld'] + $declared)['titleTemplate']);
 	}//end testATaskSentenceNamesOnlyKnownFields()
 }//end class

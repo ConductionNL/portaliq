@@ -61,7 +61,7 @@ class TaskTodayKeysTest extends TestCase {
 			[null, $fields, []],
 		];
 		foreach ($cases as $index => [$declared, $collection, $expected]) {
-			$this->assertSame($expected, $keys->keys(declared: $declared, collection: $collection), 'case '.$index);
+			$this->assertSame(expected: $expected, actual: $keys->keys(declared: $declared, collection: $collection), message: 'case '.$index);
 		}
 	}//end testEveryDeclaredValueIsAsRecorded()
 
@@ -84,14 +84,14 @@ class TaskTodayKeysTest extends TestCase {
 		];
 
 		$block = $normaliser->tasksBlock(block: $declared, collections: $collections);
-		$this->assertNotNull($block);
-		$this->assertSame(['weekdays' => 'workdays', 'doneDates' => 'hourDayDates'], $block['today']);
-		$this->assertSame('Your hours for today are not written yet', $block['titleTemplate']);
+		$this->assertNotNull(actual: $block);
+		$this->assertSame(expected: ['weekdays' => 'workdays', 'doneDates' => 'hourDayDates'], actual: $block['today']);
+		$this->assertSame(expected: 'Your hours for today are not written yet', actual: $block['titleTemplate']);
 
 		unset($declared['today'], $declared['titleTemplate']);
 		$plain = $normaliser->tasksBlock(block: $declared, collections: $collections);
-		$this->assertNotNull($plain);
-		$this->assertArrayNotHasKey('today', $plain);
-		$this->assertArrayNotHasKey('titleTemplate', $plain);
+		$this->assertNotNull(actual: $plain);
+		$this->assertArrayNotHasKey(key: 'today', array: $plain);
+		$this->assertArrayNotHasKey(key: 'titleTemplate', array: $plain);
 	}//end testTheTasksBlockCarriesTheKeyAndAPlainTitle()
 }//end class
