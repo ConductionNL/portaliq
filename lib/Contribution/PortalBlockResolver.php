@@ -181,7 +181,7 @@ class PortalBlockResolver {
 	 * @return array<string, mixed>|null
 	 *
 	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-contributed-page-may-use-the-tasks-inbox-cases-steps-documents-and-timeline-blocks-req-smo-021
-	 * @spec openspec/changes/card-status-today/specs/portal-contribution-contract/spec.md#requirement-a-card-may-say-where-its-record-stands-today
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-card-may-say-where-its-record-stands-today
 	 */
 	private function collectionBlock(BlockResolveRun $run, array $block): ?array {
 		$entry = $this->scopedReference(run: $run, block: $block);

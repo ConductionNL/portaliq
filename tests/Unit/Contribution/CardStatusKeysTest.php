@@ -7,7 +7,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/card-status-today/specs/portal-contribution-contract/spec.md#requirement-a-card-may-say-where-its-record-stands-today
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-card-may-say-where-its-record-stands-today
  */
 
 declare(strict_types=1);
@@ -18,7 +18,7 @@ use OCA\Portaliq\Contribution\PortalManifestNormaliser;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @spec openspec/changes/card-status-today/specs/portal-contribution-contract/spec.md#requirement-a-card-may-say-where-its-record-stands-today
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-card-may-say-where-its-record-stands-today
  */
 class CardStatusKeysTest extends TestCase {
 	/**
