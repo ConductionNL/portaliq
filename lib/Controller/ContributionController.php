@@ -1577,7 +1577,7 @@ class ContributionController extends Controller implements PortalProtected {
 	 *
 	 * @return bool True when the session names no tenant for an organisation-scoped schema.
 	 *
-	 * @spec openspec/changes/operate-portals-per-organisation/tasks.md#t04
+	 * @spec openspec/changes/archive/2026-11-29-operate-portals-per-organisation/tasks.md#t04
 	 */
 	private function withoutTenant(array $subject, string $schema): bool {
 		return (string)($subject['organisation'] ?? '') === '' && SchemaTenancy::isOrganisationScoped(schema: $schema) === true;

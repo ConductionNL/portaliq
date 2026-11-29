@@ -9,7 +9,7 @@
 // Usage:
 //   node --test tests/portal-provisioning.spec.mjs
 //
-// @spec openspec/changes/operate-portals-per-organisation/specs/portal-tenancy/spec.md
+// @spec openspec/changes/archive/2026-11-29-operate-portals-per-organisation/specs/portal-tenancy/spec.md
 
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'

@@ -1806,7 +1806,7 @@ class PortalObjectReaderTest extends TestCase {
 	 * operate-portals-per-organisation REQ-OPO-002: for a schema declared
 	 * organisation-scoped, a row without an organisation belongs to no tenant.
 	 *
-	 * @spec openspec/changes/operate-portals-per-organisation/tasks.md#t04
+	 * @spec openspec/changes/archive/2026-11-29-operate-portals-per-organisation/tasks.md#t04
 	 */
 	public function testRowWithoutOrganisationIsDropped(): void {
 		$objectService = $this->objectService(
@@ -1831,7 +1831,7 @@ class PortalObjectReaderTest extends TestCase {
 	 * and is left as it was: the account lookup that runs before the tenant is
 	 * known must keep working.
 	 *
-	 * @spec openspec/changes/operate-portals-per-organisation/tasks.md#t04
+	 * @spec openspec/changes/archive/2026-11-29-operate-portals-per-organisation/tasks.md#t04
 	 */
 	public function testALookupThatNamesNoTenantIsLeftAsItWas(): void {
 		$objectService = $this->objectService(
@@ -1853,7 +1853,7 @@ class PortalObjectReaderTest extends TestCase {
 	 * A subject-scoped schema keeps today\'s behaviour: the subject reference is
 	 * globally unique, so a row without an organisation still reads.
 	 *
-	 * @spec openspec/changes/operate-portals-per-organisation/tasks.md#t04
+	 * @spec openspec/changes/archive/2026-11-29-operate-portals-per-organisation/tasks.md#t04
 	 */
 	public function testSubjectScopedSchemaUnchanged(): void {
 		$objectService = $this->objectService(

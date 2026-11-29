@@ -59,7 +59,7 @@ interface PortalAdminGrantsInterface {
 	 *
 	 * @return bool True when every schema that exists was updated.
 	 *
-	 * @spec openspec/changes/operate-portals-per-organisation/tasks.md#t11
+	 * @spec openspec/changes/archive/2026-11-29-operate-portals-per-organisation/tasks.md#t11
 	 */
 	public function apply(string $slug, array $groups, string $previousSlug = ''): bool;
 }//end interface

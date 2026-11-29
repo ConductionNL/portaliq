@@ -46,7 +46,7 @@ use OCA\Portaliq\Service\WriteRefusal;
  * organisation reads nothing of an organisation-scoped schema, and a schema
  * scoped by subject is left as it was.
  *
- * @spec openspec/changes/operate-portals-per-organisation/tasks.md#t04
+ * @spec openspec/changes/archive/2026-11-29-operate-portals-per-organisation/tasks.md#t04
  */
 class ContributionTenantGuardTest extends TestCase {
 

@@ -21,7 +21,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/operate-portals-per-organisation/specs/portal-tenancy/spec.md
+ * @spec openspec/changes/archive/2026-11-29-operate-portals-per-organisation/specs/portal-tenancy/spec.md
  */
 
 declare(strict_types=1);
@@ -33,7 +33,7 @@ use OCP\EventDispatcher\Event;
 /**
  * Asks the app that owns a claim whether it may scope for this organisation.
  *
- * @spec openspec/changes/operate-portals-per-organisation/specs/portal-tenancy/spec.md
+ * @spec openspec/changes/archive/2026-11-29-operate-portals-per-organisation/specs/portal-tenancy/spec.md
  */
 class PortalClaimScopeEvent extends Event {
 
@@ -62,7 +62,7 @@ class PortalClaimScopeEvent extends Event {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/operate-portals-per-organisation/specs/portal-tenancy/spec.md
+	 * @spec openspec/changes/archive/2026-11-29-operate-portals-per-organisation/specs/portal-tenancy/spec.md
 	 */
 	public function getAppId(): string {
 		return $this->claim['appId'];
@@ -73,7 +73,7 @@ class PortalClaimScopeEvent extends Event {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/operate-portals-per-organisation/specs/portal-tenancy/spec.md
+	 * @spec openspec/changes/archive/2026-11-29-operate-portals-per-organisation/specs/portal-tenancy/spec.md
 	 */
 	public function getClaimName(): string {
 		return $this->claim['claimName'];
@@ -84,7 +84,7 @@ class PortalClaimScopeEvent extends Event {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/operate-portals-per-organisation/specs/portal-tenancy/spec.md
+	 * @spec openspec/changes/archive/2026-11-29-operate-portals-per-organisation/specs/portal-tenancy/spec.md
 	 */
 	public function getValue(): string {
 		return $this->holder['value'];
@@ -95,7 +95,7 @@ class PortalClaimScopeEvent extends Event {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/operate-portals-per-organisation/specs/portal-tenancy/spec.md
+	 * @spec openspec/changes/archive/2026-11-29-operate-portals-per-organisation/specs/portal-tenancy/spec.md
 	 */
 	public function getOrganisation(): string {
 		return $this->holder['organisation'];
@@ -106,7 +106,7 @@ class PortalClaimScopeEvent extends Event {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/operate-portals-per-organisation/specs/portal-tenancy/spec.md
+	 * @spec openspec/changes/archive/2026-11-29-operate-portals-per-organisation/specs/portal-tenancy/spec.md
 	 */
 	public function refuse(): void {
 		$this->refused = true;
@@ -117,7 +117,7 @@ class PortalClaimScopeEvent extends Event {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/operate-portals-per-organisation/specs/portal-tenancy/spec.md
+	 * @spec openspec/changes/archive/2026-11-29-operate-portals-per-organisation/specs/portal-tenancy/spec.md
 	 */
 	public function isRefused(): bool {
 		return $this->refused;

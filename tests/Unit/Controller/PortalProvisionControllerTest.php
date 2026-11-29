@@ -34,7 +34,7 @@ use ReflectionMethod;
  * the four fields to the provisioning service, answers 201 with the DNS
  * record, and words every refusal with its own status; instance admins only.
  *
- * @spec openspec/changes/operate-portals-per-organisation/tasks.md#t07
+ * @spec openspec/changes/archive/2026-11-29-operate-portals-per-organisation/tasks.md#t07
  */
 #[CoversClass(PortalProvisionController::class)]
 class PortalProvisionControllerTest extends TestCase {

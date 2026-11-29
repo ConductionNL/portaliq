@@ -1514,7 +1514,7 @@
 				"change": "2026-07-24-portal-oidc-broker-login",
 				"requirement": [
 					"openspec/specs/supplier-portal/spec.md :: Per-organisation OIDC broker configuration",
-					"openspec/changes/operate-portals-per-organisation/specs/portal-tenancy/spec.md :: Each organisation looks after its own portal on a shared installation (REQ-OPO-005)"
+					"openspec/specs/portal-tenancy/spec.md :: Each organisation looks after its own portal on a shared installation (REQ-OPO-005)"
 				]
 			},
 			"provider": "portaliq",
@@ -2446,7 +2446,7 @@
 				"spec": "openspec/specs/portal-identity-space",
 				"requirement": [
 					"openspec/specs/portal-broker-envelope-login/spec.md :: The broker start binds the login to one organisation and one provider (REQ-BEL-002)",
-					"openspec/changes/operate-portals-per-organisation/specs/portal-tenancy/spec.md :: No route crosses from one organisation to another (REQ-OPO-003)"
+					"openspec/specs/portal-tenancy/spec.md :: No route crosses from one organisation to another (REQ-OPO-003)"
 				],
 				"plan": "portal-acts-for-its-organisation"
 			},
@@ -3145,7 +3145,7 @@
 				"readOn": "2026-10-07",
 				"requirement": [
 					"openspec/specs/portal-my-cases/spec.md :: Your cases from every app in one list (REQ-CMC-001)",
-					"openspec/changes/operate-portals-per-organisation/specs/portal-tenancy/spec.md :: No route crosses from one organisation to another (REQ-OPO-003)"
+					"openspec/specs/portal-tenancy/spec.md :: No route crosses from one organisation to another (REQ-OPO-003)"
 				]
 			},
 			"provider": "portaliq",
@@ -10082,10 +10082,10 @@
 				"evidence": "portal-traffic-analytics tasks.md 0.1 documents portalSession's own fields as subjectRef, jti, issuedAt, expiresAt, revoked, trustLevel, audience, organisation; lib/Service/PortalOrganisationConfigService.php resolves per-organisation white-label runtime config and 'fails closed to a safe NEUTRAL default on every unresolved path... NEVER another tenant's branding'; organisation appears across 19 files under lib/Service and lib/Controller (PortalObjectReader/Writer, PortalCaseListReader, PortalAccountService, etc.)",
 				"reachedOn": "every authenticated portal session carries an organisation claim that scopes reads/writes through PortalObjectReader/PortalObjectWriter",
 				"owner": "ConductionNL/portaliq",
-				"note": "Rated partial rather than yes: this reader confirmed the session claim and the branding-isolation guard, but did not trace a full object-store query to prove row-level data isolation end to end for every schema; that needs a live check across the schemas in lib/Settings/portaliq_register.json (48 at portaliq db4a6cf, 23 of them without an organisation or portal property). Specified in openspec/changes/operate-portals-per-organisation (OpenSpec pass 2026-09-27).",
+				"note": "Rated partial rather than yes: this reader confirmed the session claim and the branding-isolation guard, but did not trace a full object-store query to prove row-level data isolation end to end for every schema; that needs a live check across the schemas in lib/Settings/portaliq_register.json (48 at portaliq db4a6cf, 23 of them without an organisation or portal property). Specified in openspec/changes/archive/2026-11-29-operate-portals-per-organisation (OpenSpec pass 2026-09-27).",
 				"origin": "code",
 				"change": "operate-portals-per-organisation",
-				"requirement": "openspec/changes/operate-portals-per-organisation/specs/portal-tenancy/spec.md :: No route crosses from one organisation to another (REQ-OPO-003)",
+				"requirement": "openspec/specs/portal-tenancy/spec.md :: No route crosses from one organisation to another (REQ-OPO-003)",
 				"plan": "portal-acts-for-its-organisation"
 			},
 			"provider": "portaliq",
@@ -10201,10 +10201,10 @@
 				"evidence": "same evidence as ops-multitenancy-organisation: portalSession's organisation claim and PortalOrganisationConfigService's fail-closed, never-cross-tenant branding guard; src/manifest.json:1080,1120 Portals/:id admin pages manage multiple portal records on one installation",
 				"reachedOn": "Portals admin page lists/edits multiple portal records; each portal resolves its own organisation-scoped config and session",
 				"owner": "ConductionNL/portaliq",
-				"note": "Same caveat as ops-multitenancy-organisation: the session-level and branding-level isolation is confirmed, full row-level data isolation across every schema was not traced end to end in this pass. Specified in openspec/changes/operate-portals-per-organisation (OpenSpec pass 2026-09-27).",
+				"note": "Same caveat as ops-multitenancy-organisation: the session-level and branding-level isolation is confirmed, full row-level data isolation across every schema was not traced end to end in this pass. Specified in openspec/changes/archive/2026-11-29-operate-portals-per-organisation (OpenSpec pass 2026-09-27).",
 				"origin": "competitor",
 				"change": "operate-portals-per-organisation",
-				"requirement": "openspec/changes/operate-portals-per-organisation/specs/portal-tenancy/spec.md :: No route crosses from one organisation to another (REQ-OPO-003)",
+				"requirement": "openspec/specs/portal-tenancy/spec.md :: No route crosses from one organisation to another (REQ-OPO-003)",
 				"plan": "portal-acts-for-its-organisation"
 			},
 			"provider": "portaliq",
@@ -10328,12 +10328,12 @@
 				"evidence": "portaliq is distributed as a Nextcloud app (appinfo/info.xml) installed into a self-hosted or self-managed Nextcloud instance; no signup flow, tenant-provisioning API or hosted-plan billing surface exists in this repo",
 				"reachedOn": "nothing reaches it: no hosted-service surface exists here",
 				"owner": "ConductionNL/portaliq",
-				"note": "A hosting company could offer managed Nextcloud+portaliq as a service, but that would be an external arrangement, not a capability this codebase provides. Specified in openspec/changes/operate-portals-per-organisation (OpenSpec pass 2026-09-27).",
+				"note": "A hosting company could offer managed Nextcloud+portaliq as a service, but that would be an external arrangement, not a capability this codebase provides. Specified in openspec/changes/archive/2026-11-29-operate-portals-per-organisation (OpenSpec pass 2026-09-27).",
 				"origin": "competitor",
 				"change": "operate-portals-per-organisation",
 				"requirement": [
-					"openspec/changes/operate-portals-per-organisation/specs/portal-tenancy/spec.md :: Each organisation looks after its own portal on a shared installation (REQ-OPO-005)",
-					"openspec/changes/operate-portals-per-organisation/specs/portal-tenancy/spec.md :: A hosting party can add an organisation's portal in one step (REQ-OPO-004)"
+					"openspec/specs/portal-tenancy/spec.md :: Each organisation looks after its own portal on a shared installation (REQ-OPO-005)",
+					"openspec/specs/portal-tenancy/spec.md :: A hosting party can add an organisation's portal in one step (REQ-OPO-004)"
 				]
 			},
 			"provider": "portaliq",

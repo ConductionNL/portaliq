@@ -17,7 +17,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/operate-portals-per-organisation/tasks.md#t06
+ * @spec openspec/changes/archive/2026-11-29-operate-portals-per-organisation/tasks.md#t06
  */
 
 declare(strict_types=1);
@@ -28,7 +28,7 @@ namespace OCA\Portaliq\Service\Tenancy;
  * The organisation, slug, title and host of a portal to provision, each
  * trimmed and the host in lower case.
  *
- * @spec openspec/changes/operate-portals-per-organisation/tasks.md#t06
+ * @spec openspec/changes/archive/2026-11-29-operate-portals-per-organisation/tasks.md#t06
  */
 final class PortalProvisionRequest {
 	/**

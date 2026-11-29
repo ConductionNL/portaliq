@@ -18,7 +18,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/operate-portals-per-organisation/specs/portal-tenancy/spec.md#requirement-each-organisation-looks-after-its-own-portal-on-a-shared-installation-req-opo-005
+ * @spec openspec/changes/archive/2026-11-29-operate-portals-per-organisation/specs/portal-tenancy/spec.md#requirement-each-organisation-looks-after-its-own-portal-on-a-shared-installation-req-opo-005
  */
 
 declare(strict_types=1);
@@ -47,7 +47,7 @@ use Throwable;
  * there would close it to everyone else, and it is left alone. The PortalAdminWriteGuardListener refuses what a rule cannot express
  * (moving a row to another portal, changing `adminGroups`).
  *
- * @spec openspec/changes/operate-portals-per-organisation/specs/portal-tenancy/spec.md#requirement-each-organisation-looks-after-its-own-portal-on-a-shared-installation-req-opo-005
+ * @spec openspec/changes/archive/2026-11-29-operate-portals-per-organisation/specs/portal-tenancy/spec.md#requirement-each-organisation-looks-after-its-own-portal-on-a-shared-installation-req-opo-005
  */
 class PortalAdminGrants implements PortalAdminGrantsInterface {
 
@@ -84,7 +84,7 @@ class PortalAdminGrants implements PortalAdminGrantsInterface {
 	 *
 	 * @return bool True when every schema that exists was updated.
 	 *
-	 * @spec openspec/changes/operate-portals-per-organisation/tasks.md#t11
+	 * @spec openspec/changes/archive/2026-11-29-operate-portals-per-organisation/tasks.md#t11
 	 */
 	public function apply(string $slug, array $groups, string $previousSlug = ''): bool {
 		try {
@@ -131,7 +131,7 @@ class PortalAdminGrants implements PortalAdminGrantsInterface {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/operate-portals-per-organisation/tasks.md#t11
+	 * @spec openspec/changes/archive/2026-11-29-operate-portals-per-organisation/tasks.md#t11
 	 */
 	public static function withPortal(array $authorization, string $field, string $slug, array $groups, string $previousSlug = ''): array {
 		$drop   = array_values(array_filter([$slug, $previousSlug], static fn (string $s): bool => $s !== ''));
@@ -184,7 +184,7 @@ class PortalAdminGrants implements PortalAdminGrantsInterface {
 	 *
 	 * @return array<int, array<string, mixed>>
 	 *
-	 * @spec openspec/changes/operate-portals-per-organisation/tasks.md#t11
+	 * @spec openspec/changes/archive/2026-11-29-operate-portals-per-organisation/tasks.md#t11
 	 */
 	public static function grantsIn(mixed $rules, string $field = 'portal'): array {
 		if (is_array($rules) === false) {

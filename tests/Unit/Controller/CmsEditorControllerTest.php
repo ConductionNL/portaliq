@@ -107,7 +107,7 @@ class CmsEditorControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/operate-portals-per-organisation/tasks.md#t11
+	 * @spec openspec/changes/archive/2026-11-29-operate-portals-per-organisation/tasks.md#t11
 	 */
 	public function testAPortalAdministratorEditsOnlyTheirOwnPortal(): void {
 		$own = $this->controller(mayEdit: false, portal: ['slug' => 'zeist'], administers: ['zeist'])->editingContext('/afval')->getData();
@@ -126,7 +126,7 @@ class CmsEditorControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/operate-portals-per-organisation/tasks.md#t11
+	 * @spec openspec/changes/archive/2026-11-29-operate-portals-per-organisation/tasks.md#t11
 	 */
 	public function testThePublishCheckIsOpenToThePortalsOwnAdministratorOnly(): void {
 		$controller = $this->controller(mayEdit: false, administers: ['zeist']);

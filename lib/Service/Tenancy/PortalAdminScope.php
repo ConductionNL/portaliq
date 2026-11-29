@@ -19,7 +19,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/operate-portals-per-organisation/tasks.md#t11
+ * @spec openspec/changes/archive/2026-11-29-operate-portals-per-organisation/tasks.md#t11
  */
 
 declare(strict_types=1);
@@ -42,7 +42,7 @@ use Throwable;
  * administers a portal (`adminGroups`) or provision one; this class never
  * grants that.
  *
- * @spec openspec/changes/operate-portals-per-organisation/specs/portal-tenancy/spec.md#requirement-each-organisation-looks-after-its-own-portal-on-a-shared-installation-req-opo-005
+ * @spec openspec/changes/archive/2026-11-29-operate-portals-per-organisation/specs/portal-tenancy/spec.md#requirement-each-organisation-looks-after-its-own-portal-on-a-shared-installation-req-opo-005
  */
 class PortalAdminScope {
 
@@ -67,7 +67,7 @@ class PortalAdminScope {
 	 *
 	 * @return bool True for an instance administrator, false without a user.
 	 *
-	 * @spec openspec/changes/operate-portals-per-organisation/tasks.md#t11
+	 * @spec openspec/changes/archive/2026-11-29-operate-portals-per-organisation/tasks.md#t11
 	 */
 	public function isInstanceAdmin(?IUser $user = null): bool {
 		$subject = ($user ?? $this->userSession->getUser());
@@ -87,7 +87,7 @@ class PortalAdminScope {
 	 *
 	 * @return bool True when they may; false without a user.
 	 *
-	 * @spec openspec/changes/operate-portals-per-organisation/tasks.md#t11
+	 * @spec openspec/changes/archive/2026-11-29-operate-portals-per-organisation/tasks.md#t11
 	 */
 	public function mayAdminister(array $portal, ?IUser $user = null): bool {
 		$subject = ($user ?? $this->userSession->getUser());
@@ -116,7 +116,7 @@ class PortalAdminScope {
 	 *
 	 * @return bool True when they may.
 	 *
-	 * @spec openspec/changes/operate-portals-per-organisation/tasks.md#t11
+	 * @spec openspec/changes/archive/2026-11-29-operate-portals-per-organisation/tasks.md#t11
 	 */
 	public function mayAdministerSlug(string $slug): bool {
 		$user = $this->userSession->getUser();
@@ -145,7 +145,7 @@ class PortalAdminScope {
 	 *
 	 * @return array<int, string> The group ids.
 	 *
-	 * @spec openspec/changes/operate-portals-per-organisation/tasks.md#t11
+	 * @spec openspec/changes/archive/2026-11-29-operate-portals-per-organisation/tasks.md#t11
 	 */
 	public static function adminGroupsOf(array $portal): array {
 		$groups = ($portal['adminGroups'] ?? null);
