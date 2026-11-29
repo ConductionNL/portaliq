@@ -56,3 +56,29 @@ A collection MAY declare `visibleFromField`, naming the field that holds a date 
 - WHEN the pupil opens the inbox on Sunday
 - THEN the notice is not there, and its own address answers 404
 - AND on Monday after 08.00 it is there
+
+### Requirement: A collection block may leave the page while it is empty
+
+A collection block MAY declare `hideWhenEmpty: true`. Portaliq MUST keep the key only when it is
+`true`. Once the block's rows have loaded and it would show none, the site MUST leave the whole
+block out, heading and empty text included; while its rows load, and without the key, the block
+MUST show as before.
+
+#### Scenario: Nothing waits for the school
+@e2e exclude Unit tests: tests/site-school-displays.spec.mjs, PHPUnit tests/Unit/Contribution/CollectionListKeysTest.php
+- GIVEN the guardian overview with "Wacht op de school" declaring `hideWhenEmpty` and no open request
+- WHEN the overview has loaded
+- THEN the page has no "Wacht op de school" heading and no "Hier staat nog niets."
+
+### Requirement: A per-record page draws no switcher of its own
+
+A page that declares `records` MUST show its "for whom" switcher above its content, unless it also
+declares `perRecord`: the resident menu then lists the page once per record, and that list is its
+switcher. The page MUST still open on the record its route names.
+
+#### Scenario: A child's page under "Mijn kinderen"
+@e2e exclude Unit test in node: tests/site-school-displays.spec.mjs
+- GIVEN learniq's child page with `perRecord` and `records` over the guardian's children
+- WHEN the guardian opens Fenna from the menu
+- THEN the page shows Fenna's name and no "Kies voor wie" list of the children
+

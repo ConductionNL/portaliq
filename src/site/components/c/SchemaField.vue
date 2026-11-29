@@ -41,6 +41,11 @@
 			:id="id"
 			:modelValue="modelValue"
 			:count="config.dateChoices || 2"
+			:range="typeof config.rangeEnd === 'string'"
+			:endValue="endValue"
+			:severalDaysLabel="translate('Several days')"
+			:firstDayLabel="translate('First day')"
+			:lastDayLabel="translate('Last day')"
 			:locale="dayLocale"
 			:todayWord="translate('Today')"
 			:tomorrowWord="translate('Tomorrow')"
@@ -53,7 +58,8 @@
 			:dayLabel="translate('Day')"
 			:monthLabel="translate('Month')"
 			:yearLabel="translate('Year')"
-			@update:modelValue="(value) => $emit('update:modelValue', value)" />
+			@update:modelValue="(value) => $emit('update:modelValue', value)"
+			@update:endValue="(value) => $emit('update:endValue', value)" />
 		<DateInputGroup
 			v-else-if="input === 'date'"
 			:id="id"
@@ -197,6 +203,8 @@ export default {
 		options: { type: Array, default: () => [] },
 		/** The value. */
 		modelValue: { type: String, default: '' },
+		/** The last day of a range question (REQ-SDR-001), or ''. */
+		endValue: { type: String, default: '' },
 		/** The files picked for a file field. */
 		files: { type: Array, default: () => [] },
 		/** Bumped by the form to clear a file input. */
@@ -209,7 +217,7 @@ export default {
 		locale: { type: String, default: '' },
 	},
 
-	emits: ['update:modelValue', 'pick'],
+	emits: ['update:modelValue', 'update:endValue', 'pick'],
 
 	computed: {
 		translate() {

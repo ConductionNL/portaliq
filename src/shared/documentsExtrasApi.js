@@ -19,7 +19,7 @@ const seg = (value) => encodeURIComponent(String(value ?? ''))
  *
  * @param {{request: Function}} api The portal api.
  * @return {object} `{ downloadDocumentsBundle, fetchMediaGroup, downloadMediaGroupFile }`.
- * @spec openspec/changes/documents-grouped-per-record/tasks.md#task-2
+ * @spec openspec/changes/archive/2026-11-29-documents-grouped-per-record/tasks.md#task-2
  */
 export function documentsExtrasApi(api) {
 	/**
@@ -47,7 +47,7 @@ export function documentsExtrasApi(api) {
 		 * @param {string} id The object id.
 		 * @param {string} name The name to save it under.
 		 * @return {Promise<object>} `{ ok, status }`.
-		 * @spec openspec/changes/documents-grouped-per-record/tasks.md#task-2
+		 * @spec openspec/changes/archive/2026-11-29-documents-grouped-per-record/tasks.md#task-2
 		 */
 		downloadDocumentsBundle(collection, id, name) {
 			return save(
@@ -62,7 +62,7 @@ export function documentsExtrasApi(api) {
 		 *
 		 * @param {object} group The block's extra group: `{ register, schema }`.
 		 * @return {Promise<Array<object>|null>} The media, or null when the read fails.
-		 * @spec openspec/changes/documents-grouped-per-record/tasks.md#task-3
+		 * @spec openspec/changes/archive/2026-11-29-documents-grouped-per-record/tasks.md#task-3
 		 */
 		async fetchMediaGroup(group) {
 			const answer = await api.request(
@@ -81,7 +81,7 @@ export function documentsExtrasApi(api) {
 		 * @param {object} group The block's extra group: `{ register, schema }`.
 		 * @param {object} entry The listed medium: `{ id, title }`.
 		 * @return {Promise<object>} `{ ok, status }`.
-		 * @spec openspec/changes/documents-grouped-per-record/tasks.md#task-3
+		 * @spec openspec/changes/archive/2026-11-29-documents-grouped-per-record/tasks.md#task-3
 		 */
 		downloadMediaGroupFile(group, entry) {
 			return save(

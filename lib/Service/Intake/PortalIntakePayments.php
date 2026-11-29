@@ -20,6 +20,7 @@
  *
  * @spec openspec/changes/archive/2026-11-29-intake-pay-on-submit/tasks.md#t04
  * @spec openspec/changes/submit-creates-the-case-directly/tasks.md#3.3
+ * @spec openspec/changes/pay-returns-to-the-form-page/tasks.md#t04
  */
 
 declare(strict_types=1);
@@ -47,6 +48,13 @@ use OCA\Portaliq\Kernel\Contracts\PortalFeeInterface;
  */
 class PortalIntakePayments implements PortalIntakePaymentsInterface {
 	/**
+	 * The case app's own actions: the pay action and the live payment state.
+	 *
+	 * @var CaseAppPaymentState
+	 */
+	private readonly CaseAppPaymentState $caseApp;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param DestinationLookupInterface|null          $lookup    Finds the object behind a reference.
@@ -62,6 +70,7 @@ class PortalIntakePayments implements PortalIntakePaymentsInterface {
 		private readonly ?PortalActionForwarderInterface $forwarder = null,
 		private readonly ?PortalDeepLinkBuilderInterface $deepLinks = null,
 	) {
+		$this->caseApp = new CaseAppPaymentState(fees: $fees, registry: $registry, forwarder: $forwarder);
 	}//end __construct()
 
 	/**
@@ -150,7 +159,7 @@ class PortalIntakePayments implements PortalIntakePaymentsInterface {
 			return new JSONResponse(['error' => 'payment_unavailable'], Http::STATUS_BAD_GATEWAY);
 		}
 
-		$action = $this->payAction(subject: $subject, actionId: $fee['payAction']);
+		$action = $this->caseApp->manifestAction(subject: $subject, actionId: $fee['payAction']);
 		if ($action === null) {
 			return new JSONResponse(['error' => 'forbidden'], Http::STATUS_FORBIDDEN);
 		}
@@ -193,22 +202,31 @@ class PortalIntakePayments implements PortalIntakePaymentsInterface {
 	 * object answers to it. The state is never read from the address the
 	 * resident returned on.
 	 *
-	 * @param string $reference  The reference.
-	 * @param string $portal     The portal's slug.
-	 * @param string $subjectRef The signed-in subject, or ''.
+	 * For the signed-in owner of the object, when the case type's
+	 * `portalFee.statusAction` names an action in their own manifest, the
+	 * state is asked from the case app at that moment (coordinator decision
+	 * 29 Nov 2026, option c), so "paid" shows as soon as the payer is back.
+	 * An answer that cannot be read, or that knows nothing settled, leaves
+	 * the state the object holds.
+	 *
+	 * @param string                    $reference  The reference.
+	 * @param string                    $portal     The portal's slug.
+	 * @param string                    $subjectRef The signed-in subject, or ''.
+	 * @param array<string, mixed>|null $subject    The signed-in subject with its assertion data, or null.
 	 *
 	 * @return array<string, mixed>|null
 	 *
 	 * @spec openspec/changes/submit-creates-the-case-directly/tasks.md#3.3
+	 * @spec openspec/changes/pay-returns-to-the-form-page/tasks.md#t04
 	 */
-	public function statusWithPayment(string $reference, string $portal, string $subjectRef = ''): ?array {
+	public function statusWithPayment(string $reference, string $portal, string $subjectRef = '', ?array $subject = null): ?array {
 		$found = $this->lookup?->find(portal: $portal, reference: $reference, subjectRef: $subjectRef);
 		if ($found === null || $this->lookup === null) {
 			return null;
 		}
 
 		$status  = $this->lookup->statusOf(found: $found, reference: $reference);
-		$payment = $this->paymentOf(found: $found);
+		$payment = ($this->caseApp->read(found: $found, subject: $subject, reference: $reference) ?? $this->paymentOf(found: $found));
 		if ($payment !== null) {
 			$status['payment'] = $payment;
 		}
@@ -249,13 +267,13 @@ class PortalIntakePayments implements PortalIntakePaymentsInterface {
 	private function ownObject(DestinationLookupInterface $lookup, array $subject, string $slug, string $reference): ?array {
 		$subjectRef = (string)($subject['subjectRef'] ?? '');
 		$found      = $lookup->find(portal: $slug, reference: $reference, subjectRef: $subjectRef);
-		$field      = trim((string)($found['binding']['destination']['subjectField'] ?? ''));
-		if ($found === null || $subjectRef === '' || $field === '' || (string)($found['object'][$field] ?? '') !== $subjectRef) {
+		if ($found === null || $this->caseApp->ownedBy(found: $found, subjectRef: $subjectRef) === false) {
 			return null;
 		}
 
 		return $found;
 	}//end ownObject()
+
 
 	/**
 	 * Forward the pay action with a body the portal built, and answer the checkout address.
@@ -300,27 +318,6 @@ class PortalIntakePayments implements PortalIntakePaymentsInterface {
 
 		return new JSONResponse(['checkoutUrl' => $checkout]);
 	}//end forward()
-
-	/**
-	 * The case app's pay action in the subject's own manifest, or null.
-	 *
-	 * @param array<string, mixed> $subject  The resolved subject.
-	 * @param string               $actionId The `payAction` the case type declares.
-	 *
-	 * @return array<string, mixed>|null
-	 */
-	private function payAction(array $subject, string $actionId): ?array {
-		$aggregate = $this->registry?->aggregateFor($subject);
-		foreach ((array)($aggregate['contributions'] ?? []) as $contribution) {
-			foreach ((array)($contribution['actions'] ?? []) as $action) {
-				if (is_array($action) === true && ($action['id'] ?? '') === $actionId && $this->forwarder?->isForwardable($action) === true) {
-					return $action;
-				}
-			}
-		}
-
-		return null;
-	}//end payAction()
 
 	/**
 	 * The site route the payment returns to: the page the resident paid from

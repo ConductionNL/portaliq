@@ -177,7 +177,7 @@ export async function fetchCatalogue(portal, query = {}) {
  *
  * @param {string} portal The portal slug.
  * @return {Promise<Array<object>>} The kinds, or none when the read fails.
- * @spec openspec/changes/editor-blocks-read-public-app-data/tasks.md#task-4
+ * @spec openspec/changes/archive/2026-11-29-editor-blocks-read-public-app-data/tasks.md#task-4
  */
 export async function fetchCatalogueKinds(portal) {
 	const url = catalogueUrl('/catalogue/kinds')

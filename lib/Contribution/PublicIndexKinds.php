@@ -22,7 +22,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/editor-blocks-read-public-app-data/tasks.md#task-1
+ * @spec openspec/changes/archive/2026-11-29-editor-blocks-read-public-app-data/tasks.md#task-1
  */
 
 declare(strict_types=1);
@@ -34,7 +34,7 @@ use OCA\Portaliq\Kernel\Contracts\PublicIndexKindsInterface;
 /**
  * Holds an app's declared index kinds to a fixed shape.
  *
- * @spec openspec/changes/editor-blocks-read-public-app-data/tasks.md#task-1
+ * @spec openspec/changes/archive/2026-11-29-editor-blocks-read-public-app-data/tasks.md#task-1
  */
 class PublicIndexKinds implements PublicIndexKindsInterface {
 
@@ -52,7 +52,7 @@ class PublicIndexKinds implements PublicIndexKindsInterface {
 	 *
 	 * @return array<int, array<string, mixed>> Kinds: app, type, label, categories, filters, columns.
 	 *
-	 * @spec openspec/changes/editor-blocks-read-public-app-data/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-11-29-editor-blocks-read-public-app-data/tasks.md#task-1
 	 */
 	public function kinds(string $appId, mixed $answer): array {
 		if (is_array($answer) === false) {
@@ -133,7 +133,7 @@ class PublicIndexKinds implements PublicIndexKindsInterface {
 	 *
 	 * @return array<string, array<int, string>> Filter label to values.
 	 *
-	 * @spec openspec/changes/editor-blocks-read-public-app-data/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-11-29-editor-blocks-read-public-app-data/tasks.md#task-1
 	 */
 	public function visitorValues(mixed $answer): array {
 		return $this->filters(declared: $answer);

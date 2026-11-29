@@ -52,7 +52,7 @@ class PublishedFormFee implements PortalFeeInterface {
 	 * @param array<string, mixed>              $binding The binding.
 	 * @param array<string, mixed>|Closure|null $form    The published form, or null to look it up.
 	 *
-	 * @return array{amount: string, currency: string, description: string, payAction: string}|null
+	 * @return array{amount: string, currency: string, description: string, payAction: string, statusAction: string}|null
 	 *
 	 * @spec openspec/changes/archive/2026-11-29-intake-pay-on-submit/tasks.md#t09
 	 */

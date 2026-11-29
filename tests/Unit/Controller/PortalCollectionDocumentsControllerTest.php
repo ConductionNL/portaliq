@@ -126,7 +126,7 @@ class PortalCollectionDocumentsControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/documents-grouped-per-record/tasks.md#task-2
+	 * @spec openspec/changes/archive/2026-11-29-documents-grouped-per-record/tasks.md#task-2
 	 */
 	public function testTheBundleIsProvenLikeAPaper(): void {
 		$noSession = $this->controller(subject: null, collections: [$this->collection()]);

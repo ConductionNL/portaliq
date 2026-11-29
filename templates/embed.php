@@ -41,6 +41,9 @@ $bundleUrl = $url->linkTo($appId, $bundle) . '?v=' . urlencode(is_file($bundleFi
 $config = [
     'payload' => (array)($_['embed'] ?? []),
     'submitUrl' => $url->linkToRoute('portaliq.portalEmbed.submit'),
+    // "Save and continue later" (intake-conditional-questions-and-drafts REQ-ICQ-005):
+    // the frame saves anonymously, the visitor keeps a code.
+    'draftsUrl' => $url->linkToRoute('portaliq.portalIntakeDraft.save'),
     'locale' => $locale,
 ];
 ?><!DOCTYPE html>

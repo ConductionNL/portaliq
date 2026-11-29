@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/documents-grouped-per-record/tasks.md#task-3
+ * @spec openspec/changes/archive/2026-11-29-documents-grouped-per-record/tasks.md#task-3
  */
 
 declare(strict_types=1);
@@ -36,7 +36,7 @@ use PHPUnit\Framework\TestCase;
  * documents-grouped-per-record task 3: a media group is read only for a
  * register and schema a documents block of the subject's own aggregate names.
  *
- * @spec openspec/changes/documents-grouped-per-record/tasks.md#task-3
+ * @spec openspec/changes/archive/2026-11-29-documents-grouped-per-record/tasks.md#task-3
  */
 class PortalAudienceMediaControllerTest extends TestCase {
 

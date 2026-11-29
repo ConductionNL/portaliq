@@ -263,7 +263,7 @@ export default {
 
 		/**
 		 * @return {Array<object>} The body after the lead, its fact lists apart.
-		 * @spec openspec/changes/site-article-page-follows-the-board/specs/site-look/spec.md#requirement-a-news-article-reads-like-the-article-board
+		 * @spec openspec/changes/archive/2026-11-29-site-article-page-follows-the-board/specs/site-look/spec.md#requirement-a-news-article-reads-like-the-article-board
 		 */
 		bodyParts() {
 			return articleParts(this.parts.rest)
@@ -542,7 +542,7 @@ export default {
 		 * the page's own words.
 		 *
 		 * @return {void}
-		 * @spec openspec/changes/site-article-page-follows-the-board/specs/site-look/spec.md#requirement-a-news-article-reads-like-the-article-board
+		 * @spec openspec/changes/archive/2026-11-29-site-article-page-follows-the-board/specs/site-look/spec.md#requirement-a-news-article-reads-like-the-article-board
 		 */
 		tellSubject() {
 			const section = authoredLink(this.sectionHref)

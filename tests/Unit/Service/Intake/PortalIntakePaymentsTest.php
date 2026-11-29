@@ -29,6 +29,7 @@ use PHPUnit\Framework\TestCase;
  */
 #[CoversClass(PortalIntakePayments::class)]
 #[UsesClass(PortalFee::class)]
+#[UsesClass(\OCA\Portaliq\Service\Intake\CaseAppPaymentState::class)]
 #[UsesClass(\OCA\Portaliq\Service\Intake\PublishedFormFee::class)]
 #[UsesClass(ProductVariants::class)]
 class PortalIntakePaymentsTest extends TestCase {
@@ -272,6 +273,100 @@ class PortalIntakePaymentsTest extends TestCase {
 		unset($noField['binding']['destination']['paymentField']);
 		$this->assertNull($payments->paymentOf(found: $noField));
 	}//end testThePaymentStateIsTheCasesOwn()
+
+	/**
+	 * The payments over a real fee reader whose case type names `feeStatus`.
+	 *
+	 * @param bool $withStatusAction Whether the case type names the status action.
+	 *
+	 * @return PortalIntakePayments
+	 */
+	private function liveReading(bool $withStatusAction = true): PortalIntakePayments {
+		$declared = ['amount' => '25.00', 'currency' => 'EUR', 'payAction' => 'pay'];
+		if ($withStatusAction === true) {
+			$declared['statusAction'] = 'feeStatus';
+		}
+
+		$reader = $this->createMock(originalClassName: CaseTypeReader::class);
+		$reader->method('readCaseType')->willReturn(['portalFee' => $declared]);
+		$registry = $this->createMock(originalClassName: PortalContributionRegistry::class);
+		$registry->method('aggregateFor')->willReturn(['contributions' => [['actions' => [['id' => 'pay'], ['id' => 'feeStatus']]]]]);
+		$this->registry = $registry;
+		$this->lookup->method('statusOf')->willReturn(['reference' => '2026-0042', 'status' => 'received']);
+
+		return $this->payments(fees: new PortalFee(caseTypes: $reader));
+	}//end liveReading()
+
+	/**
+	 * T04: for the signed-in owner, the return page asks the case app's
+	 * `statusAction` with only the reference, and shows what it answers over
+	 * the stored projection.
+	 *
+	 * @spec openspec/changes/pay-returns-to-the-form-page/tasks.md#t04
+	 *
+	 * @return void
+	 */
+	public function testTheReturnPageReadsThePaymentStateLiveFromTheCaseApp(): void {
+		$this->lookup->method('find')->willReturn($this->found(paymentState: 'outstanding'));
+		$this->forwarder->expects($this->once())->method('forward')
+			->with(['id' => 'feeStatus'], self::SUBJECT, ['reference' => '2026-0042'])
+			->willReturn($this->okResponse());
+		$this->forwarder->method('decodeBody')->willReturn(['reference' => '2026-0042', 'paymentState' => 'paid']);
+
+		$status = $this->liveReading()->statusWithPayment(reference: '2026-0042', portal: 'zuid', subjectRef: 'abc', subject: self::SUBJECT);
+
+		$this->assertSame(expected: ['state' => 'paid'], actual: $status['payment']);
+		$this->assertSame(expected: 'received', actual: $status['status']);
+	}//end testTheReturnPageReadsThePaymentStateLiveFromTheCaseApp()
+
+	/**
+	 * T04: nobody signed in, someone else's case, or no status action: the
+	 * case app is not asked and the stored state stands.
+	 *
+	 * @spec openspec/changes/pay-returns-to-the-form-page/tasks.md#t04
+	 *
+	 * @return void
+	 */
+	public function testTheCaseAppIsAskedOnlyForTheSignedInOwner(): void {
+		$this->lookup->method('find')->willReturnOnConsecutiveCalls(
+			$this->found(paymentState: 'outstanding'),
+			$this->found(subjectRef: 'someone-else', paymentState: 'outstanding'),
+			$this->found(paymentState: 'outstanding')
+		);
+		$this->forwarder->expects($this->never())->method('forward');
+
+		$payments = $this->liveReading();
+		$unpaid   = ['state' => 'unpaid'];
+		$this->assertSame(expected: $unpaid, actual: $payments->statusWithPayment(reference: '2026-0042', portal: 'zuid')['payment']);
+		$notOwn = $payments->statusWithPayment(reference: '2026-0042', portal: 'zuid', subjectRef: 'abc', subject: self::SUBJECT);
+		$this->assertSame(expected: $unpaid, actual: $notOwn['payment']);
+
+		$withoutAction = $this->liveReading(withStatusAction: false);
+		$noAction      = $withoutAction->statusWithPayment(reference: '2026-0042', portal: 'zuid', subjectRef: 'abc', subject: self::SUBJECT);
+		$this->assertSame(expected: $unpaid, actual: $noAction['payment']);
+	}//end testTheCaseAppIsAskedOnlyForTheSignedInOwner()
+
+	/**
+	 * T04: a failed call, an unreadable answer or `stale` is no news: the
+	 * stored state stands, and a stale ledger never reads as paid.
+	 *
+	 * @spec openspec/changes/pay-returns-to-the-form-page/tasks.md#t04
+	 *
+	 * @return void
+	 */
+	public function testAnAnswerThatIsNoNewsLeavesTheStoredState(): void {
+		$this->lookup->method('find')->willReturn($this->found(paymentState: 'outstanding'));
+		$failed = $this->createMock(originalClassName: IResponse::class);
+		$failed->method('getStatusCode')->willReturn(503);
+		$this->forwarder->method('forward')->willReturnOnConsecutiveCalls(null, $failed, $this->okResponse(), $this->okResponse());
+		$this->forwarder->method('decodeBody')->willReturnOnConsecutiveCalls(['paymentState' => 42], ['paymentState' => 'stale']);
+
+		$payments = $this->liveReading();
+		foreach (range(1, 4) as $call) {
+			$status = $payments->statusWithPayment(reference: '2026-0042', portal: 'zuid', subjectRef: 'abc', subject: self::SUBJECT);
+			$this->assertSame(expected: ['state' => 'unpaid'], actual: $status['payment'], message: 'call ' . $call);
+		}
+	}//end testAnAnswerThatIsNoNewsLeavesTheStoredState()
 
 	/**
 	 * A 200 response.

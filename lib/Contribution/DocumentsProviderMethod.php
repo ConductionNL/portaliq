@@ -44,7 +44,7 @@ class DocumentsProviderMethod {
 	 * @return array<string, mixed>
 	 *
 	 * @spec openspec/specs/citizen-case-documents/spec.md#requirement-the-case-app-declares-which-documents-a-resident-may-see-req-cdc-001
-	 * @spec openspec/changes/documents-grouped-per-record/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-11-29-documents-grouped-per-record/tasks.md#task-1
 	 * @spec openspec/changes/archive/2026-11-28-document-download-terms/tasks.md#task-1
 	 */
 	public function normalise(array $collection): array {

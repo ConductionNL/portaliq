@@ -17,26 +17,14 @@
  * @param {string} apiBase The content API base, e.g. `/apps/portaliq/api/content`.
  * @return {string} The events base, e.g. `/apps/portaliq/api/events`.
  */
+
+import { bearerHeaders as headersFor } from '../../shared/bearerHeaders.js'
+/**
+ *
+ * @param apiBase
+ */
 export function eventsBaseFrom(apiBase) {
 	return String(apiBase || '').replace(/\/api\/content\/?$/, '/api/events')
-}
-
-/**
- * The request headers, with the bearer when there is one.
- *
- * @param {string} token The resident's bearer.
- * @param {boolean} json Whether the body is JSON.
- * @return {object} The headers.
- */
-function headersFor(token, json) {
-	const headers = { Accept: 'application/json' }
-	if (json) {
-		headers['Content-Type'] = 'application/json'
-	}
-	if (token) {
-		headers.Authorization = `Bearer ${token}`
-	}
-	return headers
 }
 
 /**

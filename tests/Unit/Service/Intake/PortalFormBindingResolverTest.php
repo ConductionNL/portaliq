@@ -250,7 +250,7 @@ class PortalFormBindingResolverTest extends TestCase {
 		);
 
 		$render   = $resolver->render(binding: $this->binding());
-		$expected = ['amount' => '25.00', 'currency' => 'EUR', 'description' => 'Leges standplaats', 'payAction' => 'create-payment'];
+		$expected = ['amount' => '25.00', 'currency' => 'EUR', 'description' => 'Leges standplaats', 'payAction' => 'create-payment', 'statusAction' => ''];
 
 		$this->assertSame(expected: $expected, actual: $render['fee']);
 		$trust = $resolver->requiredTrust(site: ['slug' => 'gemeente-x'], binding: $this->binding(), render: $render);
