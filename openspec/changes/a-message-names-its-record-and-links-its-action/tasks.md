@@ -8,3 +8,4 @@
   - PHPUnit `InboxReplyConfigNormaliserTest`, `InboxReplyTest`; `node --test tests/inbox-reply.spec.mjs`
 - [x] 4. i18n en and nl.
 - [ ] 5. learniq projects the fields on its notices (`bpv-hours-per-day`, `pupil-books-support-lessons-and-mentor-talks`, academy enrolment notices). — not run: needs learniq
+  - 29 Nov 2026: the bpv notice done in learniq#3000: a returned week (`studentHourReturns`) carries `senderLine` ("Petra Bakker, Praktijkopleider, Bakker Techniek BV", board esdoornveen/Berichten) as `senderRoleField`, beside its `actionField` "Uren aanpassen" (bpv-hours-per-day T3). Still open: the mentor-talk invitation (board vaartveld/Berichten, "Kies een tijd") and the academy enrolment notices (board warmtepompacademie/Berichten, "Rob Maas, administratie · bij inschrijving I-2026-0412" with `aboutField`/`aboutLinkField`); learniq has no inbox collection for either yet, so each needs its notice records first, in learniq.
