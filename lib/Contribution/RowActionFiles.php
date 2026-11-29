@@ -63,6 +63,11 @@ class RowActionFiles implements RowActionFilesInterface {
 	public const HARD_MAX_BYTES = 26214400;
 
 	/**
+	 * The longest `label` over a file input.
+	 */
+	private const MAX_LABEL_LENGTH = 200;
+
+	/**
 	 * Keep a well-formed `files` declaration on an endpoint row action, drop it otherwise.
 	 *
 	 * The field must be a plain name that is not a whitelisted text field and
@@ -120,14 +125,22 @@ class RowActionFiles implements RowActionFilesInterface {
 	 * @param array<string, mixed> $declared The declared `files`.
 	 * @param string               $field    The file field.
 	 *
-	 * @return array{field: string, max: int, maxBytes: int}
+	 * @return array{field: string, max: int, maxBytes: int, label?: string}
 	 */
 	private function filesOf(array $declared, string $field): array {
-		return [
+		$files = [
 			'field' => $field,
 			'max' => $this->bounded(value: ($declared['max'] ?? null), default: self::DEFAULT_MAX, ceiling: self::HARD_MAX),
 			'maxBytes' => $this->bounded(value: ($declared['maxBytes'] ?? null), default: self::DEFAULT_MAX_BYTES, ceiling: self::HARD_MAX_BYTES),
 		];
+
+		// The words over the file input of an endpoint form (an-endpoint-form-may-carry-files).
+		$label = ($declared['label'] ?? null);
+		if (is_string($label) === true && trim($label) !== '' && mb_strlen($label) <= self::MAX_LABEL_LENGTH) {
+			$files['label'] = trim($label);
+		}
+
+		return $files;
 	}//end filesOf()
 
 	/**
