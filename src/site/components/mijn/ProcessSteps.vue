@@ -121,12 +121,18 @@ export default {
 		/**
 		 * The one line under a bar: the step's own words, else its date when
 		 * it is done. Never both, so a date never stands twice (steps-as-bars).
+		 * The current step with a day shows that day: its words tell the
+		 * "Volgende stap" card's story and the board draws only the day under
+		 * the bar (esdoornveen/Detail).
 		 *
 		 * @param {object} step A step.
 		 * @return {string} The line.
-		 * @spec openspec/changes/steps-as-bars/specs/site-mijn-omgeving/spec.md#requirement-the-steps-may-draw-as-a-row-of-bars
+		 * @spec openspec/changes/archive/2026-11-29-steps-as-bars/specs/site-mijn-omgeving/spec.md#requirement-the-steps-may-draw-as-a-row-of-bars
 		 */
 		lineOf(step) {
+			if (step?.state === 'current' && step?.date) {
+				return this.day(step.date)
+			}
 			const text = String(step?.description || '').trim()
 			if (text !== '') {
 				return text

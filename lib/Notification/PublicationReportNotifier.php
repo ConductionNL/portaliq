@@ -19,7 +19,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/publication-error-reports-and-withheld-notices/tasks.md#2-error-reports
+ * @spec openspec/changes/archive/2026-11-29-publication-error-reports-and-withheld-notices/tasks.md#2-error-reports
  */
 
 declare(strict_types=1);
@@ -37,7 +37,7 @@ use OCP\Notification\UnknownNotificationException;
 /**
  * Renders a new error report's notification.
  *
- * @spec openspec/changes/publication-error-reports-and-withheld-notices/tasks.md#2-error-reports
+ * @spec openspec/changes/archive/2026-11-29-publication-error-reports-and-withheld-notices/tasks.md#2-error-reports
  */
 class PublicationReportNotifier implements INotifier {
 	/**
@@ -59,7 +59,7 @@ class PublicationReportNotifier implements INotifier {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/publication-error-reports-and-withheld-notices/specs/portal-federated-search/spec.md#requirement-a-report-reaches-the-named-owner-req-per-002
+	 * @spec openspec/changes/archive/2026-11-29-publication-error-reports-and-withheld-notices/specs/portal-federated-search/spec.md#requirement-a-report-reaches-the-named-owner-req-per-002
 	 */
 	public function getID(): string {
 		return AppIdentity::APP_ID . '-publication-reports';
@@ -70,7 +70,7 @@ class PublicationReportNotifier implements INotifier {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/publication-error-reports-and-withheld-notices/specs/portal-federated-search/spec.md#requirement-a-report-reaches-the-named-owner-req-per-002
+	 * @spec openspec/changes/archive/2026-11-29-publication-error-reports-and-withheld-notices/specs/portal-federated-search/spec.md#requirement-a-report-reaches-the-named-owner-req-per-002
 	 */
 	public function getName(): string {
 		return $this->l10n->get(AppIdentity::APP_ID)->t('Error reports on publications');
@@ -87,7 +87,7 @@ class PublicationReportNotifier implements INotifier {
 	 *
 	 * @throws UnknownNotificationException When it is not a report notification.
 	 *
-	 * @spec openspec/changes/publication-error-reports-and-withheld-notices/specs/portal-federated-search/spec.md#requirement-a-report-reaches-the-named-owner-req-per-002
+	 * @spec openspec/changes/archive/2026-11-29-publication-error-reports-and-withheld-notices/specs/portal-federated-search/spec.md#requirement-a-report-reaches-the-named-owner-req-per-002
 	 */
 	public function prepare(INotification $notification, string $languageCode): INotification {
 		if ($notification->getApp() !== AppIdentity::APP_ID || $notification->getSubject() !== PublicationReportService::SUBJECT) {

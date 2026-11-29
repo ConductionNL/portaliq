@@ -407,7 +407,7 @@ class PortalPageController extends Controller {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/publication-error-reports-and-withheld-notices/specs/portal-federated-search/spec.md#requirement-a-withdrawn-link-says-it-was-withdrawn-and-why-req-per-004
+	 * @spec openspec/changes/archive/2026-11-29-publication-error-reports-and-withheld-notices/specs/portal-federated-search/spec.md#requirement-a-withdrawn-link-says-it-was-withdrawn-and-why-req-per-004
 	 */
 	private function isWithdrawnPage(string $path): bool {
 		if ($this->withdrawn === null) {

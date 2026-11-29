@@ -23,6 +23,8 @@ class PublicSourceScopeTest extends TestCase {
 		$this->assertSame(PublicSourceScope::SCHEMAS, array_column($scope['sources'], 'schema'));
 		$this->assertSame(['portal' => 'zuiddrecht', 'status' => 'published'], $scope['sources'][0]['filters']);
 		$this->assertSame(['status' => 'published'], $scope['sources'][2]['filters']);
+		// Hermiq reads by register and schema pair (T01): portaliq's own register, opencatalogi's for publications.
+		$this->assertSame(expected: ['portaliq', 'portaliq', 'opencatalogi'], actual: array_column($scope['sources'], 'register'));
 		foreach (['portalMessage', 'portalCase', 'portalAccount', 'portalSubmission', 'portalSession'] as $private) {
 			$this->assertNotContains($private, PublicSourceScope::SCHEMAS);
 		}

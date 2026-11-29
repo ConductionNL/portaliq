@@ -21,7 +21,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/publication-error-reports-and-withheld-notices/tasks.md#3-withheld-notices
+ * @spec openspec/changes/archive/2026-11-29-publication-error-reports-and-withheld-notices/tasks.md#3-withheld-notices
  */
 
 declare(strict_types=1);
@@ -35,7 +35,7 @@ use Throwable;
 /**
  * Tells the site shell that a path is a withdrawn publication's page.
  *
- * @spec openspec/changes/publication-error-reports-and-withheld-notices/tasks.md#3-withheld-notices
+ * @spec openspec/changes/archive/2026-11-29-publication-error-reports-and-withheld-notices/tasks.md#3-withheld-notices
  */
 class WithdrawnPublication {
 	/**
@@ -72,7 +72,7 @@ class WithdrawnPublication {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/publication-error-reports-and-withheld-notices/specs/portal-federated-search/spec.md#requirement-a-withdrawn-link-says-it-was-withdrawn-and-why-req-per-004
+	 * @spec openspec/changes/archive/2026-11-29-publication-error-reports-and-withheld-notices/specs/portal-federated-search/spec.md#requirement-a-withdrawn-link-says-it-was-withdrawn-and-why-req-per-004
 	 */
 	public function isWithdrawnRequest(IRequest $request, ?string $slug, string $path): bool {
 		if ($this->portals === null) {
@@ -98,7 +98,7 @@ class WithdrawnPublication {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/publication-error-reports-and-withheld-notices/specs/portal-federated-search/spec.md#requirement-a-withdrawn-link-says-it-was-withdrawn-and-why-req-per-004
+	 * @spec openspec/changes/archive/2026-11-29-publication-error-reports-and-withheld-notices/specs/portal-federated-search/spec.md#requirement-a-withdrawn-link-says-it-was-withdrawn-and-why-req-per-004
 	 */
 	public function isWithdrawnPage(?array $portal, string $path): bool {
 		if ($portal === null || ($portal[self::SWITCH] ?? false) !== true) {

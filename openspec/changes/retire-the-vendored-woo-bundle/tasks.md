@@ -13,8 +13,11 @@
   - `federatedSearch` returns results from the WOO publication register, not a demo row, with facets and paging asserted against a realistic row count rather than a handful of fixtures
   - `publicationDetail` renders a real publication including its attachments, and a publication that does not exist 404s without revealing whether the id was ever valid
   - Measured, not assumed: record the row count the search was exercised against in the test, so a later reader can tell whether "it works" meant ten rows or ten thousand
-- [ ] Implement
-- [ ] Test
+- [x] Implement
+- [x] Test
+  - The blocks already read the real register: `federatedSearch` and `publicationDetail` default to opencatalogi's `/api/federation/publications` and carry no demo row. What was missing was the proof at size. `tests/e2e/fixtures/seed-woo-scale.sh` fills the publication register with 1000 published publications, walked draft -> submit -> approve -> publish through the lifecycle route, spread 500/300/200 over three topics, plus 25 drafts, all carrying one marker word; it is idempotent. The facet is `topic`, not `wooCategory`: opencatalogi refuses a Woo category on a publication whose publisher has no activated TOOI identifier, which is not what this task measures.
+  - Test: `tests/e2e/woo-search-at-scale.spec.ts` asserts the total is the published rows exactly (no draft counted), the page count and that the last page holds the remainder (on the endpoint and through the block's own pagination on `/zoeken`), every facet bucket and their sum, that ticking a bucket narrows the total to it, and that a draft's id and a never-valid id give the same 404 bytes and the same not-found text on `/publicatie/<id>`. It records the row count as an annotation and fails, never skips, without the seed.
+  - Run live 29 Nov 2026 on NC 34 + PostgreSQL 16 (OpenRegister main, opencatalogi and portaliq development, `open-publicaties` installed): 5 of 5 passed, no retries, against 1000 published and 25 unpublished rows (endpoint answer 1000, 100 pages, last page 10 rows, buckets afval=500 verkeer=300 wonen=200). `woo-parity.spec.ts` 5 of 5 on the same register.
 
 ### Task 2: Author the Tilburg portal as content
 - **spec_ref**: `openspec/changes/retire-the-vendored-woo-bundle/specs/portaliq-cms/spec.md#requirement-the-woo-public-surface-must-be-authored-as-portal-content`

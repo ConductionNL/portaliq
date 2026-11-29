@@ -191,7 +191,7 @@ class DestinationMappingTest extends TestCase {
 	 * The form's markers: the type id on the referencing property, and the
 	 * scalar fixed values; nothing for a binding without either.
 	 *
-	 * @spec openspec/changes/form-governance-availability-retention-and-routing/specs/portal-form-governance/spec.md#requirement-a-form-opens-and-closes-on-set-dates-and-after-a-set-number-of-submissions-req-fgv-001
+	 * @spec openspec/changes/archive/2026-11-29-form-governance-availability-retention-and-routing/specs/portal-form-governance/spec.md#requirement-a-form-opens-and-closes-on-set-dates-and-after-a-set-number-of-submissions-req-fgv-001
 	 *
 	 * @return void
 	 */
