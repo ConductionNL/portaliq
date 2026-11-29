@@ -70,7 +70,6 @@ namespace OCA\Portaliq\Service;
 
 use DateTimeImmutable;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
-use OCA\Portaliq\Event\PortalClaimScopeEvent;
 use OCA\Portaliq\Kernel\Contracts\PortalObjectReaderInterface;
 use OCA\Portaliq\Kernel\Support\VerifiedSessionClaims;
 use OCA\Portaliq\Service\Tenancy\ActsForTheOrganisation;
@@ -1046,8 +1045,8 @@ class PortalObjectReader implements ScopedCollectionReaderInterface, PortalObjec
 
 		// A session claim comes from the verified session itself, never from
 		// the account (scope-by-the-session-company D1).
-		if (VerifiedSessionClaims::names(scopeClaim: $scopeClaim) === true) {
-			return VerifiedSessionClaims::valueOf(scopeClaim: $scopeClaim, subject: $subject);
+		if ($this->sessionClaims->names(scopeClaim: $scopeClaim) === true) {
+			return $this->sessionClaims->valueOf(scopeClaim: $scopeClaim, subject: $subject);
 		}
 
 		$objectService = $this->actingObjectService(organisation: (string)($subject['organisation'] ?? ''));
@@ -1098,7 +1097,7 @@ class PortalObjectReader implements ScopedCollectionReaderInterface, PortalObjec
 		// A session claim is the admitted session's own value, never a stored
 		// account claim; a subject this request did not admit gets nothing
 		// (scope-by-the-session-company D1, D2).
-		if (VerifiedSessionClaims::names(scopeClaim: $scopeClaim) === true) {
+		if ($this->sessionClaims->names(scopeClaim: $scopeClaim) === true) {
 			return $this->sessionClaims->valueFor(scopeClaim: $scopeClaim, subjectRef: $subjectRef);
 		}
 
@@ -1222,12 +1221,10 @@ class PortalObjectReader implements ScopedCollectionReaderInterface, PortalObjec
 	 * @spec openspec/changes/archive/2026-09-07-contract-v2/tasks.md#T5
 	 */
 	private function claimAdmitted(array $address, string $value, array $account, string $organisation): bool {
-		$check = new PortalClaimScopeEvent(
+		return (new ClaimScopeCheck(container: $this->container, logger: $this->logger))->admitsClaim(
 			claim: $address,
 			holder: ['value' => $value, 'organisation' => (string)($account['organisation'] ?? $organisation)]
 		);
-
-		return (new ClaimScopeCheck(container: $this->container, logger: $this->logger))->admits(event: $check);
 	}//end claimAdmitted()
 
 	/**

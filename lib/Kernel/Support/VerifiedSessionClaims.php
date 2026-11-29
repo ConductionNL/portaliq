@@ -75,7 +75,7 @@ final class VerifiedSessionClaims {
 	 *
 	 * @spec openspec/changes/scope-by-the-session-company/tasks.md#2
 	 */
-	public static function names(string $scopeClaim): bool {
+	public function names(string $scopeClaim): bool {
 		return str_starts_with($scopeClaim, self::PREFIX) === true;
 	}//end names()
 
@@ -96,7 +96,7 @@ final class VerifiedSessionClaims {
 			return null;
 		}
 
-		return self::valueOf(scopeClaim: $scopeClaim, subject: ['kvk' => $this->kvk[$subjectRef]]);
+		return $this->valueOf(scopeClaim: $scopeClaim, subject: ['kvk' => $this->kvk[$subjectRef]]);
 	}//end valueFor()
 
 	/**
@@ -109,7 +109,7 @@ final class VerifiedSessionClaims {
 	 *
 	 * @spec openspec/changes/scope-by-the-session-company/tasks.md#2
 	 */
-	public static function valueOf(string $scopeClaim, array $subject): ?string {
+	public function valueOf(string $scopeClaim, array $subject): ?string {
 		if ($scopeClaim !== self::PREFIX . 'kvk') {
 			return null;
 		}

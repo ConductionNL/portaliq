@@ -55,8 +55,9 @@ class VerifiedSessionClaimsTest extends TestCase {
 	 * @return void
 	 */
 	public function testOnlyTheSessionPrefixNamesASessionClaim(): void {
-		$this->assertTrue(VerifiedSessionClaims::names(scopeClaim: 'session.kvk'));
-		$this->assertFalse(VerifiedSessionClaims::names(scopeClaim: 'kvk'));
-		$this->assertFalse(VerifiedSessionClaims::names(scopeClaim: 'shillinq.session'));
+		$claims = new VerifiedSessionClaims();
+		$this->assertTrue(condition: $claims->names(scopeClaim: 'session.kvk'));
+		$this->assertFalse(condition: $claims->names(scopeClaim: 'kvk'));
+		$this->assertFalse(condition: $claims->names(scopeClaim: 'shillinq.session'));
 	}//end testOnlyTheSessionPrefixNamesASessionClaim()
 }//end class
