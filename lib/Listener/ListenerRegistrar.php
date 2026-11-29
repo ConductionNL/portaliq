@@ -147,13 +147,10 @@ final class ListenerRegistrar {
 			$context->registerEventListener($event, GlossaryRelationGuardListener::class);
 		}
 
-		// A published form binding fits its destination (submit-creates-the-case-directly REQ-PIFO-007).
+		// A published form binding fits its destination (submit-creates-the-case-directly REQ-PIFO-007),
+		// and a saved one names the journey buildiq authored for its form (buildiq form-journey-for-a-bound-form T04).
 		foreach ([ObjectCreatingEvent::class, ObjectUpdatingEvent::class] as $event) {
 			$context->registerEventListener($event, BindingDestinationGuardListener::class);
-		}
-
-		// A saved form binding names the journey buildiq authored for its form (buildiq form-journey-for-a-bound-form T04).
-		foreach ([ObjectCreatingEvent::class, ObjectUpdatingEvent::class] as $event) {
 			$context->registerEventListener($event, BindingJourneyRefListener::class);
 		}
 

@@ -44,6 +44,8 @@ interface BindingJourneyAuthorInterface {
 	 * @param array<string, mixed> $binding The binding being saved.
 	 *
 	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/changes/intake-conditional-questions-and-drafts/specs/portal-intake-form/spec.md#requirement-a-resident-can-save-and-continue-later-req-icq-005
 	 */
 	public function withJourney(array $binding): array;
 }//end interface

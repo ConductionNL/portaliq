@@ -43,18 +43,28 @@ class BindingJourneyRefListenerTest extends TestCase {
 
 	private const BINDING_SCHEMA = 17;
 
+	/**
+	 * The listener runs on creating and updating, beside the destination guard.
+	 *
+	 * @return void
+	 */
 	public function testTheListenerIsRegisteredOnTheCreatingAndUpdatingEvents(): void {
-		$source = (string)file_get_contents(__DIR__ . '/../../../lib/Listener/ListenerRegistrar.php');
+		$source  = (string)file_get_contents(__DIR__ . '/../../../lib/Listener/ListenerRegistrar.php');
+		$pattern = '/ObjectCreatingEvent::class, ObjectUpdatingEvent::class\] as \$event\) \{\s+'
+			. '\$context->registerEventListener\(\$event, BindingDestinationGuardListener::class\);\s+'
+			. '\$context->registerEventListener\(\$event, BindingJourneyRefListener::class\)/';
 
-		$this->assertMatchesRegularExpression(
-			'/ObjectCreatingEvent::class, ObjectUpdatingEvent::class\] as \$event\) \{\s+\$context->registerEventListener\(\$event, BindingJourneyRefListener::class\)/',
-			$source
-		);
+		$this->assertMatchesRegularExpression(pattern: $pattern, string: $source);
 	}//end testTheListenerIsRegisteredOnTheCreatingAndUpdatingEvents()
 
+	/**
+	 * A created and an updated binding get their journey; the write goes ahead.
+	 *
+	 * @return void
+	 */
 	public function testASavedBindingGetsItsJourneyAndIsNotRefused(): void {
 		if (class_exists(ObjectCreatingEvent::class) === false) {
-			$this->markTestSkipped('OpenRegister is not installed in this environment.');
+			$this->markTestSkipped(message: 'OpenRegister is not installed in this environment.');
 		}
 
 		$created = $this->binding(schema: self::BINDING_SCHEMA, data: ['route' => 'melding']);
@@ -65,14 +75,19 @@ class BindingJourneyRefListenerTest extends TestCase {
 		$this->listener(asked: true)->handle($first);
 		$this->listener(asked: true)->handle($second);
 
-		$this->assertSame('journey-melding', $created->getObject()['journeyRef']);
-		$this->assertSame('journey-verhuizing', $updated->getObject()['journeyRef']);
-		$this->assertFalse($first->isPropagationStopped());
+		$this->assertSame(expected: 'journey-melding', actual: $created->getObject()['journeyRef']);
+		$this->assertSame(expected: 'journey-verhuizing', actual: $updated->getObject()['journeyRef']);
+		$this->assertFalse(condition: $first->isPropagationStopped());
 	}//end testASavedBindingGetsItsJourneyAndIsNotRefused()
 
+	/**
+	 * Another schema's write, and a binding that names its journey, are not touched.
+	 *
+	 * @return void
+	 */
 	public function testAnotherSchemaOrANamedJourneyIsLeftAlone(): void {
 		if (class_exists(ObjectCreatingEvent::class) === false) {
-			$this->markTestSkipped('OpenRegister is not installed in this environment.');
+			$this->markTestSkipped(message: 'OpenRegister is not installed in this environment.');
 		}
 
 		$other = $this->binding(schema: 99, data: ['route' => 'melding']);
@@ -81,8 +96,8 @@ class BindingJourneyRefListenerTest extends TestCase {
 		$this->listener(asked: false)->handle(new ObjectCreatingEvent($other));
 		$this->listener(asked: false)->handle(new ObjectCreatingEvent($named));
 
-		$this->assertArrayNotHasKey('journeyRef', $other->getObject());
-		$this->assertSame('kept', $named->getObject()['journeyRef']);
+		$this->assertArrayNotHasKey(key: 'journeyRef', array: $other->getObject());
+		$this->assertSame(expected: 'kept', actual: $named->getObject()['journeyRef']);
 	}//end testAnotherSchemaOrANamedJourneyIsLeftAlone()
 
 	/**
@@ -113,16 +128,24 @@ class BindingJourneyRefListenerTest extends TestCase {
 	private function listener(bool $asked): BindingJourneyRefListener {
 		$schema = new Schema();
 		$schema->setId(self::BINDING_SCHEMA);
-		$schemas = $this->getMockBuilder(SchemaMapper::class)->disableOriginalConstructor()->onlyMethods(['findByApplicationAndSlug'])->getMock();
-		$schemas->method('findByApplicationAndSlug')->with('portalFormBinding', 'portaliq')->willReturn($schema);
-		$container = $this->createMock(ContainerInterface::class);
-		$container->method('get')->willReturn($schemas);
+		$schemas = $this->getMockBuilder(className: SchemaMapper::class)
+			->disableOriginalConstructor()
+			->onlyMethods(methods: ['findByApplicationAndSlug'])
+			->getMock();
+		$schemas->method('findByApplicationAndSlug')->willReturn(value: $schema);
+		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container->method('get')->willReturn(value: $schemas);
 
-		$journeys = $this->createMock(BindingJourneyAuthorInterface::class);
-		$journeys->expects($asked ? $this->once() : $this->never())->method('withJourney')->willReturnCallback(
-			static fn (array $binding): array => $binding + ['journeyRef' => 'journey-' . $binding['route']]
+		$times = $this->never();
+		if ($asked === true) {
+			$times = $this->once();
+		}
+
+		$journeys = $this->createMock(originalClassName: BindingJourneyAuthorInterface::class);
+		$journeys->expects($times)->method('withJourney')->willReturnCallback(
+			callback: static fn (array $binding): array => $binding + ['journeyRef' => 'journey-' . $binding['route']]
 		);
 
-		return new BindingJourneyRefListener($container, $journeys, new NullLogger());
+		return new BindingJourneyRefListener(container: $container, journeys: $journeys, logger: new NullLogger());
 	}//end listener()
 }//end class

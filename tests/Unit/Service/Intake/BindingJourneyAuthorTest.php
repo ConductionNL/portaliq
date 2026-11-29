@@ -76,67 +76,109 @@ class BindingJourneyAuthorTest extends TestCase {
 
 	private const JOURNEY = '5b1f0c2e-8d4a-4f1e-9a63-2c7d1e0b9f44';
 
+	private const DESTINATION = ['register' => 'dossiq', 'schema' => 'case', 'fields' => ['title' => 'omschrijving'], 'fixed' => ['kind' => 'melding']];
+
 	private const BINDING = [
 		'route'       => 'melding',
 		'typeId'      => 'melding-openbare-ruimte',
 		'audience'    => 'resident',
-		'destination' => ['register' => 'dossiq', 'schema' => 'case', 'subjectField' => 'initiator', 'fields' => ['title' => 'omschrijving'], 'fixed' => ['kind' => 'melding']],
+		'destination' => (self::DESTINATION + ['subjectField' => 'initiator']),
 	];
 
+	/**
+	 * Buildiq gets the form and the destination, and the answered journey is named.
+	 *
+	 * @return void
+	 */
 	public function testASavedBindingNamesTheJourneyBuildiqAuthoredForItsForm(): void {
 		$author = new FakeFormJourneyAuthor(answer: ['journeyRef' => self::JOURNEY, 'journey' => [], 'findings' => []]);
 
 		$filled = $this->journeys(author: $author, form: ['uuid' => 'form-1'])->withJourney(binding: self::BINDING);
 
-		$this->assertSame(self::JOURNEY, $filled['journeyRef']);
+		$this->assertSame(expected: self::JOURNEY, actual: $filled['journeyRef']);
 		$this->assertSame(
-			[['form-1', ['register' => 'dossiq', 'schema' => 'case', 'fields' => ['title' => 'omschrijving'], 'fixed' => ['kind' => 'melding']]]],
-			$author->calls,
-			'buildiq gets the form and the binding\'s destination, without the portal-only keys'
+			expected: [['form-1', self::DESTINATION]],
+			actual: $author->calls,
+			message: 'buildiq gets the form and the binding\'s destination, without the portal-only keys'
 		);
-		$this->assertSame(self::BINDING, array_diff_key($filled, ['journeyRef' => true]), 'nothing else of the binding changes');
+		$this->assertSame(
+			expected: self::BINDING,
+			actual: array_diff_key($filled, ['journeyRef' => true]),
+			message: 'nothing else of the binding changes'
+		);
 	}//end testASavedBindingNamesTheJourneyBuildiqAuthoredForItsForm()
 
+	/**
+	 * A journey the administrator set is kept and buildiq is not asked.
+	 *
+	 * @return void
+	 */
 	public function testAJourneyTheAdministratorSetStays(): void {
 		$author  = new FakeFormJourneyAuthor(answer: ['journeyRef' => 'other', 'findings' => []]);
-		$binding = self::BINDING + ['journeyRef' => self::JOURNEY];
+		$binding = (self::BINDING + ['journeyRef' => self::JOURNEY]);
 
-		$this->assertSame($binding, $this->journeys(author: $author, form: ['uuid' => 'form-1'])->withJourney(binding: $binding));
-		$this->assertSame([], $author->calls);
+		$kept = $this->journeys(author: $author, form: ['uuid' => 'form-1'])->withJourney(binding: $binding);
+
+		$this->assertSame(expected: $binding, actual: $kept);
+		$this->assertSame(expected: [], actual: $author->calls);
 	}//end testAJourneyTheAdministratorSetStays()
 
+	/**
+	 * An external intake or a form outside buildiq asks for no journey.
+	 *
+	 * @return void
+	 */
 	public function testAnExternalOrForeignFormAsksNoJourney(): void {
-		$author = new FakeFormJourneyAuthor(answer: ['journeyRef' => self::JOURNEY, 'findings' => []]);
+		$author   = new FakeFormJourneyAuthor(answer: ['journeyRef' => self::JOURNEY, 'findings' => []]);
 		$journeys = $this->journeys(author: $author, form: ['uuid' => 'form-1']);
 
 		foreach ([['intakeKind' => 'external'], ['formRegister' => 'openforms']] as $kind) {
-			$binding = self::BINDING + $kind;
-			$this->assertSame($binding, $journeys->withJourney(binding: $binding));
+			$binding = (self::BINDING + $kind);
+			$this->assertSame(expected: $binding, actual: $journeys->withJourney(binding: $binding));
 		}
 
-		$this->assertSame([], $author->calls);
+		$this->assertSame(expected: [], actual: $author->calls);
 	}//end testAnExternalOrForeignFormAsksNoJourney()
 
+	/**
+	 * Findings, a refusal or no published form leave the binding without a journey.
+	 *
+	 * @return void
+	 */
 	public function testFindingsARefusalOrNoFormLeaveTheBindingWithoutDrafts(): void {
 		$findings = new FakeFormJourneyAuthor(answer: ['journeyRef' => null, 'findings' => [['code' => 'required-unmapped']]]);
 		$refusing = new FakeFormJourneyAuthor(answer: null);
 		$unused   = new FakeFormJourneyAuthor(answer: ['journeyRef' => self::JOURNEY, 'findings' => []]);
 
-		$this->assertArrayNotHasKey('journeyRef', $this->journeys(author: $findings, form: ['uuid' => 'form-1'])->withJourney(binding: self::BINDING));
-		$this->assertArrayNotHasKey('journeyRef', $this->journeys(author: $refusing, form: ['uuid' => 'form-1'])->withJourney(binding: self::BINDING));
-		$this->assertArrayNotHasKey('journeyRef', $this->journeys(author: $unused, form: null)->withJourney(binding: self::BINDING));
-		$this->assertSame([], $unused->calls, 'without a published form buildiq is not asked');
+		$withFindings = $this->journeys(author: $findings, form: ['uuid' => 'form-1'])->withJourney(binding: self::BINDING);
+		$refused      = $this->journeys(author: $refusing, form: ['uuid' => 'form-1'])->withJourney(binding: self::BINDING);
+		$noForm       = $this->journeys(author: $unused, form: null)->withJourney(binding: self::BINDING);
+
+		$this->assertArrayNotHasKey(key: 'journeyRef', array: $withFindings);
+		$this->assertArrayNotHasKey(key: 'journeyRef', array: $refused);
+		$this->assertArrayNotHasKey(key: 'journeyRef', array: $noForm);
+		$this->assertSame(expected: [], actual: $unused->calls, message: 'without a published form buildiq is not asked');
 	}//end testFindingsARefusalOrNoFormLeaveTheBindingWithoutDrafts()
 
+	/**
+	 * Without buildiq installed the container is not asked and the binding saves as it was.
+	 *
+	 * @return void
+	 */
 	public function testWithoutBuildiqTheBindingSavesAsItWas(): void {
-		$container = $this->createMock(ContainerInterface::class);
+		$container = $this->createMock(originalClassName: ContainerInterface::class);
 		$container->expects($this->never())->method('get');
-		$bindings = $this->createMock(PortalFormBindingResolverInterface::class);
-		$bindings->method('publishedForm')->willReturn(['uuid' => 'form-1']);
+		$bindings = $this->createMock(originalClassName: PortalFormBindingResolverInterface::class);
+		$bindings->method('publishedForm')->willReturn(value: ['uuid' => 'form-1']);
 
-		$journeys = new BindingJourneyAuthor($container, $bindings, $this->createMock(LoggerInterface::class), 'OCA\\Buildiq\\Kernel\\Contracts\\NoSuchAuthorInterface');
+		$journeys = new BindingJourneyAuthor(
+			container: $container,
+			bindings: $bindings,
+			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			authorContract: 'OCA\\Buildiq\\Kernel\\Contracts\\NoSuchAuthorInterface'
+		);
 
-		$this->assertSame(self::BINDING, $journeys->withJourney(binding: self::BINDING));
+		$this->assertSame(expected: self::BINDING, actual: $journeys->withJourney(binding: self::BINDING));
 	}//end testWithoutBuildiqTheBindingSavesAsItWas()
 
 	/**
@@ -148,11 +190,16 @@ class BindingJourneyAuthorTest extends TestCase {
 	 * @return BindingJourneyAuthor
 	 */
 	private function journeys(FakeFormJourneyAuthor $author, ?array $form): BindingJourneyAuthor {
-		$container = $this->createMock(ContainerInterface::class);
-		$container->method('get')->with(FakeFormJourneyAuthor::class)->willReturn($author);
-		$bindings = $this->createMock(PortalFormBindingResolverInterface::class);
-		$bindings->method('publishedForm')->willReturn($form);
+		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container->method('get')->willReturn(value: $author);
+		$bindings = $this->createMock(originalClassName: PortalFormBindingResolverInterface::class);
+		$bindings->method('publishedForm')->willReturn(value: $form);
 
-		return new BindingJourneyAuthor($container, $bindings, $this->createMock(LoggerInterface::class), FakeFormJourneyAuthor::class);
+		return new BindingJourneyAuthor(
+			container: $container,
+			bindings: $bindings,
+			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			authorContract: FakeFormJourneyAuthor::class
+		);
 	}//end journeys()
 }//end class
