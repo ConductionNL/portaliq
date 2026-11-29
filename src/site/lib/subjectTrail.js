@@ -19,7 +19,7 @@
  *
  * @param {object|null} told What the block emitted.
  * @return {{title: string, section: {route: string, label: string}|null}|null}
- * @spec openspec/changes/site-article-page-follows-the-board/specs/site-look/spec.md#requirement-a-news-article-reads-like-the-article-board
+ * @spec openspec/changes/archive/2026-11-29-site-article-page-follows-the-board/specs/site-look/spec.md#requirement-a-news-article-reads-like-the-article-board
  */
 export function subjectOf(told) {
 	const title = String(told?.title ?? '').trim()
@@ -45,7 +45,7 @@ export function subjectOf(told) {
  * @param {function(string): string} helpers.labelFor The menu's words for a route, or ''.
  * @param {function(string): string} helpers.hrefFor The address of a route.
  * @return {Array<{route: string, label: string, href: string}>}
- * @spec openspec/changes/site-article-page-follows-the-board/specs/site-look/spec.md#requirement-a-news-article-reads-like-the-article-board
+ * @spec openspec/changes/archive/2026-11-29-site-article-page-follows-the-board/specs/site-look/spec.md#requirement-a-news-article-reads-like-the-article-board
  */
 export function subjectCrumbs(crumbs, subject, { labelFor, hrefFor }) {
 	if (!subject || !Array.isArray(crumbs) || crumbs.length < 2) {
@@ -71,7 +71,7 @@ export function subjectCrumbs(crumbs, subject, { labelFor, hrefFor }) {
  * @param {string} route The route on screen.
  * @param {object|null} subject From `subjectOf()`.
  * @return {string}
- * @spec openspec/changes/site-article-page-follows-the-board/specs/site-look/spec.md#requirement-a-news-article-reads-like-the-article-board
+ * @spec openspec/changes/archive/2026-11-29-site-article-page-follows-the-board/specs/site-look/spec.md#requirement-a-news-article-reads-like-the-article-board
  */
 export function menuRouteOf(route, subject) {
 	if (!subject?.section) {
