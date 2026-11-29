@@ -253,6 +253,45 @@ class PortalObjectWriterTest extends TestCase {
 	}//end testUpdatePatchesTheSubjectsOwnObjectAndReStampsScope()
 
 	/**
+	 * case-write-keeps-text-properties-as-text: a text-only property the
+	 * store read back as a list goes back as its JSON text; the written field
+	 * goes as written.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-an-update-must-send-a-stored-text-property-back-as-text
+	 */
+	public function testAnUpdateSendsAStoredTextPropertyBackAsText(): void {
+		$history = [['status' => 'ontvangen', 'enteredAt' => '2026-11-26T15:40:00+00:00']];
+		$objectService = $this->updatableObjectService(
+			rowsPerSchema: ['case' => [['id' => 'c-1', 'subjectRef' => 's1', 'organisation' => 'org-1', 'statusHistory' => $history, 'tags' => ['woo']]]]
+		);
+		$schemaReader = $this->createMock(originalClassName: PortalSchemaReader::class);
+		$schemaReader->method('readSchema')->with('case')->willReturn(
+			['properties' => ['statusHistory' => ['type' => 'string'], 'tags' => ['type' => 'array'], 'withdrawalReason' => ['type' => 'string']]]
+		);
+		$writer = new PortalObjectWriter(
+			container: $this->container(objectService: $objectService),
+			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			schemaReader: $schemaReader
+		);
+
+		$writer->updateObject(
+			register: 'dossiq',
+			schema: 'case',
+			scopeField: 'subjectRef',
+			subjectRef: 's1',
+			organisation: 'org-1',
+			id: 'c-1',
+			data: static fn (array $row): array => ['withdrawalReason' => 'Niet meer nodig']
+		);
+
+		$this->assertSame(expected: '[{"status":"ontvangen","enteredAt":"2026-11-26T15:40:00+00:00"}]', actual: $objectService->saved['statusHistory']);
+		$this->assertSame(expected: ['woo'], actual: $objectService->saved['tags']);
+		$this->assertSame(expected: 'Niet meer nodig', actual: $objectService->saved['withdrawalReason']);
+	}//end testAnUpdateSendsAStoredTextPropertyBackAsText()
+
+	/**
 	 * inbox-read-receipt-on-request T03: a closure decides the fields from the
 	 * row the writer has just proven the subject's own, and a foreign row never
 	 * reaches it.
