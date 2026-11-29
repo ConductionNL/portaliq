@@ -697,8 +697,8 @@ body:has(.pq-site__header--designed) .pq-site__skip {
  * The page's own ground (REQ-PTB-001). The vendored sheet paints `html` and
  * `body` white as a literal, so a theme whose document is not white still
  * showed a white page around the site. Measured on the Zuiddrecht home page:
- * changing only --utrecht-document-background-color left html and body at
- * rgb(255, 255, 255).
+ * changing only --utrecht-document-background-color left html and body
+ * white.
  */
 html:has(.pq-site),
 body:has(.pq-site) {

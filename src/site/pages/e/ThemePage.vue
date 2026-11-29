@@ -113,9 +113,12 @@
 							|| entry.action.title
 							|| entry.action.id
 						}}</strong>
-						<span v-if="entry.action.summary || entry.action.description">{{
-							entry.action.summary || entry.action.description
-						}}</span>
+						<span
+							v-if="entry.action.summary || entry.action.description"
+							>{{
+								entry.action.summary || entry.action.description
+							}}</span
+						>
 					</li>
 				</ul>
 			</section>
@@ -171,8 +174,8 @@
 						<RowActionDialog
 							v-if="
 								editing
-									&& editing.id === item.view.id
-									&& isEndpoint(editing.action)
+								&& editing.id === item.view.id
+								&& isEndpoint(editing.action)
 							"
 							:action="editing.action"
 							:collection="product.collection"

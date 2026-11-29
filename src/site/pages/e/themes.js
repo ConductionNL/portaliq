@@ -317,11 +317,14 @@ export function actsOn(app, action, product) {
 	if (app !== product.app) {
 		return false
 	}
-	const named = Array.isArray(product.collection?.rowActions)
+	const named =
+		Array.isArray(product.collection?.rowActions)
 		&& product.collection.rowActions.includes(action.id)
-	return named
+	return (
+		named
 		|| (action.register === product.collection?.register
 			&& action.schema === product.collection?.schema)
+	)
 }
 
 /**

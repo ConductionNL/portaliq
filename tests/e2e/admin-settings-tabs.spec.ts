@@ -32,7 +32,9 @@ async function login(page: Page): Promise<void> {
 }
 
 test.describe('admin settings tabs', () => {
-	test('a fragment opens its tab, a click writes the fragment', async ({ page }) => {
+	test('a fragment opens its tab, a click writes the fragment', async ({
+		page,
+	}) => {
 		await login(page)
 		await page.goto(`${ADMIN}#access`)
 		const tabs = page.getByTestId('cn-admin-settings-tabs')
@@ -50,6 +52,8 @@ test.describe('admin settings tabs', () => {
 		await login(page)
 		await page.goto(`${ADMIN}#section-visitor-geography`)
 		await expect(page).toHaveURL(/\/settings\/admin\/portaliq#visitors$/)
-		await expect(page.locator('#section-visitor-geography')).toBeInViewport({ timeout: 60_000 })
+		await expect(page.locator('#section-visitor-geography')).toBeInViewport({
+			timeout: 60_000,
+		})
 	})
 })

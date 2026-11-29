@@ -216,7 +216,8 @@ export function isTaskToday(row, block, today) {
 	if (!rule || !rule.weekdays || !rule.doneDates) {
 		return true
 	}
-	const day = today instanceof Date && !Number.isNaN(today.getTime()) ? today : new Date()
+	const day =
+		today instanceof Date && !Number.isNaN(today.getTime()) ? today : new Date()
 	const weekday = day.getDay() === 0 ? 7 : day.getDay()
 	const weekdays = Array.isArray(row?.[rule.weekdays]) ? row[rule.weekdays] : []
 	if (!weekdays.some((value) => Number(value) === weekday)) {
@@ -224,14 +225,17 @@ export function isTaskToday(row, block, today) {
 	}
 	const date = localDate(day)
 	// The row's own period, when the block names it: a missing bound is open.
-	const bound = (field) => (field && typeof row?.[field] === 'string' ? row[field].slice(0, 10) : '')
+	const bound = (field) =>
+		field && typeof row?.[field] === 'string' ? row[field].slice(0, 10) : ''
 	const from = bound(rule.from)
 	const until = bound(rule.until)
 	if ((from && date < from) || (until && date > until)) {
 		return false
 	}
 	const done = Array.isArray(row?.[rule.doneDates]) ? row[rule.doneDates] : []
-	return !done.some((value) => typeof value === 'string' && value.slice(0, 10) === date)
+	return !done.some(
+		(value) => typeof value === 'string' && value.slice(0, 10) === date,
+	)
 }
 
 /**
