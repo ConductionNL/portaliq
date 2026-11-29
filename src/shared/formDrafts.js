@@ -11,7 +11,7 @@
  * @spec openspec/changes/intake-conditional-questions-and-drafts/specs/portal-intake-form/spec.md#requirement-a-resident-can-save-and-continue-later-req-icq-005
  */
 
-import { intakeUrl } from './intakeApi.js'
+import { intakeUrl } from './intakeUrl.js'
 
 /**
  * A saved form's answers and dates.
@@ -198,30 +198,51 @@ export function restoredValues(values, answers) {
 	return restored
 }
 
+const MONTHS_NL = [
+	'januari',
+	'februari',
+	'maart',
+	'april',
+	'mei',
+	'juni',
+	'juli',
+	'augustus',
+	'september',
+	'oktober',
+	'november',
+	'december',
+]
+
+const MONTHS_EN = [
+	'January',
+	'February',
+	'March',
+	'April',
+	'May',
+	'June',
+	'July',
+	'August',
+	'September',
+	'October',
+	'November',
+	'December',
+]
+
 /**
- * A `YYYY-MM-DD` or ISO date as the resident reads it, "29 december 2026".
+ * A `YYYY-MM-DD` or ISO date as the resident reads it: "29 december 2026",
+ * or "29 December 2026" in English.
  *
  * @param {string|null} value The date.
+ * @param {string} [lang] `en` for English month names; Dutch otherwise.
  * @return {string} The date in words, or '' when there is none.
+ *
+ * @spec openspec/changes/intake-conditional-questions-and-drafts/specs/portal-intake-form/spec.md#requirement-a-resident-can-save-and-continue-later-req-icq-005
  */
-export function dayInWords(value) {
+export function dayInWords(value, lang = 'nl') {
 	const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(value || ''))
 	if (!match) {
 		return ''
 	}
-	const months = [
-		'januari',
-		'februari',
-		'maart',
-		'april',
-		'mei',
-		'juni',
-		'juli',
-		'augustus',
-		'september',
-		'oktober',
-		'november',
-		'december',
-	]
+	const months = lang === 'en' ? MONTHS_EN : MONTHS_NL
 	return `${Number(match[3])} ${months[Number(match[2]) - 1]} ${match[1]}`
 }

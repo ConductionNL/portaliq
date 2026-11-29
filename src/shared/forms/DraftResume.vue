@@ -76,7 +76,7 @@
 </template>
 
 <script>
-import { ownFormDraft, resumeFormDraft } from '../../lib/formDrafts.js'
+import { ownFormDraft, resumeFormDraft } from '../formDrafts.js'
 import { DRAFT_WORDS, unsentSentence } from './draftWords.js'
 
 /**
@@ -94,6 +94,8 @@ export default {
 		route: { type: String, required: true },
 		/** Whether the resident is signed in. */
 		signedIn: { type: Boolean, default: false },
+		/** The word set (`draftWords.js`); null is the site's Dutch. */
+		wordSet: { type: Object, default: null },
 		/** A signed-in resident's saved answers, already read; null reads them on mount. */
 		initialDraft: { type: Object, default: null },
 	},
@@ -113,7 +115,7 @@ export default {
 		 * @spec openspec/changes/intake-conditional-questions-and-drafts/specs/portal-intake-form/spec.md#requirement-a-resident-can-save-and-continue-later-req-icq-005
 		 */
 		words() {
-			return DRAFT_WORDS
+			return this.wordSet || DRAFT_WORDS
 		},
 
 		/**
@@ -124,7 +126,7 @@ export default {
 		 * @spec openspec/changes/intake-conditional-questions-and-drafts/specs/portal-intake-form/spec.md#requirement-a-resident-can-save-and-continue-later-req-icq-005
 		 */
 		unsent() {
-			return unsentSentence(this.own)
+			return unsentSentence(this.own, this.words)
 		},
 	},
 

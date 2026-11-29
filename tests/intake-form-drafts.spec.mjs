@@ -13,8 +13,8 @@
 
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { DRAFT_WORDS, savedSentence, unsentSentence } from '../src/site/components/forms/draftWords.js'
-import { dayInWords, ownFormDraft, restoredValues, resumeFormDraft, saveFormDraft } from '../src/site/lib/formDrafts.js'
+import { dayInWords, ownFormDraft, restoredValues, resumeFormDraft, saveFormDraft } from '../src/shared/formDrafts.js'
+import { DRAFT_WORDS, DRAFT_WORDS_EN, draftWordsFor, savedSentence, unsentSentence } from '../src/shared/forms/draftWords.js'
 import { renderSfc } from './support/render-sfc.mjs'
 
 /**
@@ -94,14 +94,14 @@ test('the words name the kept-until day, or say nothing of a day when the destin
 })
 
 test('the save button reads "Opslaan en later verdergaan" and shows no code before a save', async () => {
-	const html = await renderSfc('src/site/components/forms/DraftSave.vue', { conn: { base: '' }, route: 'melding', values: {} })
+	const html = await renderSfc('src/shared/forms/DraftSave.vue', { conn: { base: '' }, route: 'melding', values: {} })
 	assert.match(html, /data-testid="intake-draft-save-button"[^>]*>\s*Opslaan en later verdergaan/)
 	assert.doesNotMatch(html, /intake-draft-code-value/)
 	assert.match(html, /role="status"/)
 })
 
 test('a signed-in resident with unsent answers is asked to continue or start again', async () => {
-	const html = await renderSfc('src/site/components/forms/DraftResume.vue', {
+	const html = await renderSfc('src/shared/forms/DraftResume.vue', {
 		conn: { base: '' },
 		route: 'melding',
 		signedIn: true,
@@ -114,8 +114,34 @@ test('a signed-in resident with unsent answers is asked to continue or start aga
 })
 
 test('an anonymous visitor may enter the code they kept', async () => {
-	const html = await renderSfc('src/site/components/forms/DraftResume.vue', { conn: { base: '' }, route: 'melding', signedIn: false })
+	const html = await renderSfc('src/shared/forms/DraftResume.vue', { conn: { base: '' }, route: 'melding', signedIn: false })
 	assert.match(html, /Heeft u eerder antwoorden opgeslagen\? Vul uw code in\./)
 	assert.match(html, /data-testid="intake-draft-code-input"/)
 	assert.doesNotMatch(html, /intake-draft-code-not-found/)
+})
+
+test('the English words are the design\'s, with English dates (the embed frame)', () => {
+	assert.equal(draftWordsFor('en-GB'), DRAFT_WORDS_EN)
+	assert.equal(draftWordsFor('nl'), DRAFT_WORDS)
+	assert.equal(draftWordsFor('de'), DRAFT_WORDS)
+	assert.equal(dayInWords('2026-12-29', 'en'), '29 December 2026')
+	assert.equal(
+		savedSentence({ keptUntil: '2026-12-29' }, false, DRAFT_WORDS_EN),
+		'Keep this code to continue. We keep your answers until 29 December 2026.',
+	)
+	assert.equal(
+		savedSentence({ keptUntil: '2026-12-29' }, true, DRAFT_WORDS_EN),
+		'We saved your answers. Open this form again to continue. We keep them until 29 December 2026.',
+	)
+	assert.equal(
+		unsentSentence({ savedAt: '2026-11-28T08:00:00+00:00' }, DRAFT_WORDS_EN),
+		'You have unsent answers from 28 November 2026. Continue or start again.',
+	)
+	assert.equal(DRAFT_WORDS_EN.codeNotFound, 'We could not find answers for this code.')
+	for (const words of [DRAFT_WORDS, DRAFT_WORDS_EN]) {
+		assert.deepEqual(Object.keys(words).sort(), Object.keys(DRAFT_WORDS).sort())
+		for (const value of Object.values(words)) {
+			assert.doesNotMatch(value, /—/)
+		}
+	}
 })

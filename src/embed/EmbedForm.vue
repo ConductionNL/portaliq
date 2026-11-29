@@ -13,10 +13,21 @@
 	by slice c's SchemaForm (src/site/components/c/SchemaForm.vue) once that
 	lands, which knows field types, conditions and file fields. Keep this
 	component's contract when swapping: props `fields`, `fieldErrors`, `busy`,
-	`t`; emits `submit(answers, honeypot)`.
+	`t`, `drafts`; emits `submit(answers, honeypot)`.
+
+	With `drafts` the form offers "Save and continue later" (REQ-ICQ-005):
+	the code entry above the questions and the save button under them. A
+	frame reads no session, so a visitor always saves and resumes by code.
 -->
 <template>
 	<form class="pq-embed-form" data-testid="embed-form" @submit.prevent="submit">
+		<DraftResume
+			v-if="drafts"
+			:conn="drafts.conn"
+			:route="drafts.route"
+			:signedIn="false"
+			:wordSet="drafts.words"
+			@restore="restore" />
 		<div
 			v-for="field in shownFields"
 			:key="field.name"
@@ -58,6 +69,14 @@
 			:disabled="busy">
 			{{ busy ? t('Sending…') : t('Send') }}
 		</button>
+		<DraftSave
+			v-if="drafts"
+			:conn="drafts.conn"
+			:route="drafts.route"
+			:values="shownAnswers()"
+			:signedIn="false"
+			:wordSet="drafts.words"
+			:initialCode="draftCode" />
 		<!-- The honeypot: hidden from people and from assistive technology, so
 			only a bot fills it (submit-creates-the-case-directly 2.2). -->
 		<div class="pq-embed-form__hp" aria-hidden="true">
@@ -75,11 +94,15 @@
 
 <script>
 import { evaluateVisibleWhenLocal } from '@conduction/nextcloud-vue/src/utils/visibleWhen.js'
+import DraftResume from '../shared/forms/DraftResume.vue'
+import DraftSave from '../shared/forms/DraftSave.vue'
 import { labelFor } from '../shared/embedCopy.js'
-import { initialAnswers } from './frame.js'
+import { initialAnswers, restoredAnswers } from './frame.js'
 
 export default {
 	name: 'EmbedForm',
+
+	components: { DraftResume, DraftSave },
 
 	props: {
 		/** The form's fields from the frame payload: `{name, label, required, preset}`. */
@@ -105,6 +128,12 @@ export default {
 			type: Function,
 			required: true,
 		},
+
+		/** "Save and continue later": `{conn, route, words}`, or null when the form keeps no drafts. */
+		drafts: {
+			type: Object,
+			default: null,
+		},
 	},
 
 	emits: ['submit'],
@@ -113,6 +142,7 @@ export default {
 		return {
 			answers: initialAnswers(this.fields),
 			honeypot: '',
+			draftCode: '',
 		}
 	},
 
@@ -148,12 +178,38 @@ export default {
 				return
 			}
 
-			// A hidden field's answer is not sent.
-			const sent = {}
+			this.$emit('submit', this.shownAnswers(), this.honeypot)
+		},
+
+		/**
+		 * The answers of the fields shown: a hidden field's answer is neither
+		 * sent nor saved.
+		 *
+		 * @return {object} Field name to answer.
+		 *
+		 * @spec openspec/specs/site-portal-parity/spec.md#requirement-the-embed-frame-must-render-its-form-from-a-small-entry-req-srp-047
+		 * @spec openspec/changes/intake-conditional-questions-and-drafts/specs/portal-intake-form/spec.md#requirement-a-resident-can-save-and-continue-later-req-icq-005
+		 */
+		shownAnswers() {
+			const shown = {}
 			for (const field of this.shownFields) {
-				sent[field.name] = this.answers[field.name]
+				shown[field.name] = this.answers[field.name]
 			}
-			this.$emit('submit', sent, this.honeypot)
+			return shown
+		},
+
+		/**
+		 * Put the answers saved under a code back, and keep the code so a
+		 * later save updates the same run.
+		 *
+		 * @param {{answers: object, code: string}} resumed The saved answers and their code.
+		 * @return {void}
+		 *
+		 * @spec openspec/changes/intake-conditional-questions-and-drafts/specs/portal-intake-form/spec.md#requirement-a-resident-can-save-and-continue-later-req-icq-005
+		 */
+		restore({ answers, code }) {
+			this.answers = restoredAnswers(this.fields, this.answers, answers)
+			this.draftCode = code || this.draftCode
 		},
 	},
 }

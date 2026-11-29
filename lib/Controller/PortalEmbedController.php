@@ -113,7 +113,7 @@ class PortalEmbedController extends Controller {
 			return $render;
 		}
 
-		return $this->framed(binding: $binding, payload: $this->framePayload(route: $route, render: $render));
+		return $this->framed(binding: $binding, payload: $this->framePayload(route: $route, render: $render, site: (array)$site));
 	}//end frame()
 
 	/**
@@ -191,17 +191,23 @@ class PortalEmbedController extends Controller {
 	}//end identifiedRefusal()
 
 	/**
-	 * The frame's payload: the route, the form's fields and settings, no prefill.
+	 * The frame's payload: the portal, the route, the form's fields and settings, no prefill.
 	 *
 	 * @param string               $route  The in-portal route of the form page.
 	 * @param array<string, mixed> $render What the binding renders to.
+	 * @param array<string, mixed> $site   The resolved portal.
 	 *
 	 * @return array<string, mixed>
 	 *
 	 * @spec openspec/changes/embedded-intake-form/specs/embedded-intake-form/spec.md
+	 * @spec openspec/changes/intake-conditional-questions-and-drafts/specs/portal-intake-form/spec.md#requirement-a-resident-can-save-and-continue-later-req-icq-005
 	 */
-	private function framePayload(string $route, array $render): array {
+	private function framePayload(string $route, array $render, array $site): array {
 		return [
+			// The portal's slug, so "Save and continue later" reaches the
+			// draft routes of this portal: the frame's own requests carry
+			// no portal of their own (REQ-ICQ-005).
+			'portal' => (string)($site['slug'] ?? ''),
 			'route' => $route,
 			'fields' => (array)($render['fields'] ?? []),
 			'settings' => (array)($render['settings'] ?? []),

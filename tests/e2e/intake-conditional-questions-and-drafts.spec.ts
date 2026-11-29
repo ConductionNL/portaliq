@@ -373,6 +373,42 @@ test.describe('intake-conditional-questions-and-drafts', () => {
 		await second.context().close()
 	})
 
+	// @e2e portal-intake-form::a-visitor-resumes-with-the-code
+	test('a visitor saves in the embedded form and resumes with the code in another browser', async ({
+		browser,
+		request,
+	}) => {
+		const journeyRef = await seedJourney(request, 'anonymous')
+		const { route } = await seedConditionalForm(request, { journeyRef })
+		const framed = `${EMBED_PATH}?route=${encodeURIComponent(route)}`
+
+		const first = await anonymousPage(browser)
+		await first.goto(framed)
+		await first.getByTestId('embed-field-samenwonen').fill('Ja')
+		await first.getByTestId('embed-field-partnerNaam').fill('Sam de Vries')
+		await first.getByTestId('intake-draft-save-button').click()
+		const code = first.getByTestId('intake-draft-code-value')
+		await expect(code).not.toHaveValue('')
+		await expect(first.getByTestId('intake-draft-saved')).toContainText(
+			oneOf('Bewaar deze code om verder te gaan.', 'Keep this code to continue.'),
+		)
+		const kept = await code.inputValue()
+		// Saving created no case: the frame still shows the form, no reference.
+		await expect(first.getByTestId('embed-confirmation')).toHaveCount(0)
+		await first.context().close()
+
+		const second = await anonymousPage(browser)
+		await second.goto(framed)
+		await second.getByTestId('intake-draft-code-entry').locator('summary').click()
+		await second.getByTestId('intake-draft-code-input').fill(kept)
+		await second.getByTestId('intake-draft-code-continue').click()
+		await expect(second.getByTestId('embed-field-samenwonen')).toHaveValue('Ja')
+		await expect(second.getByTestId('embed-field-partnerNaam')).toHaveValue(
+			'Sam de Vries',
+		)
+		await second.context().close()
+	})
+
 	// @e2e portal-intake-form::a-signed-in-resident-continues-the-next-day
 	test('a signed-in resident saves and is asked to continue when they come back', async ({
 		browser,

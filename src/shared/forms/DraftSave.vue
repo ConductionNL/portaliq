@@ -53,7 +53,7 @@
 </template>
 
 <script>
-import { saveFormDraft } from '../../lib/formDrafts.js'
+import { saveFormDraft } from '../formDrafts.js'
 import { DRAFT_WORDS, savedSentence } from './draftWords.js'
 
 /**
@@ -73,6 +73,8 @@ export default {
 		values: { type: Object, required: true },
 		/** Whether the resident is signed in. */
 		signedIn: { type: Boolean, default: false },
+		/** The word set (`draftWords.js`); null is the site's Dutch. */
+		wordSet: { type: Object, default: null },
 		/** The code of an earlier save in this visit, so a second save updates the same run. */
 		initialCode: { type: String, default: '' },
 	},
@@ -92,7 +94,7 @@ export default {
 		 * @spec openspec/changes/intake-conditional-questions-and-drafts/specs/portal-intake-form/spec.md#requirement-a-resident-can-save-and-continue-later-req-icq-005
 		 */
 		words() {
-			return DRAFT_WORDS
+			return this.wordSet || DRAFT_WORDS
 		},
 
 		/**
@@ -103,7 +105,7 @@ export default {
 		 * @spec openspec/changes/intake-conditional-questions-and-drafts/specs/portal-intake-form/spec.md#requirement-a-resident-can-save-and-continue-later-req-icq-005
 		 */
 		sentence() {
-			return savedSentence(this.saved, this.signedIn)
+			return savedSentence(this.saved, this.signedIn, this.words)
 		},
 	},
 

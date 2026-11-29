@@ -36,6 +36,8 @@ if (element) {
 	createApp(EmbedFrame, {
 		payload: config.payload,
 		submitUrl: config.submitUrl,
+		apiBase: config.apiBase,
+		locale: config.locale,
 		t: createEmbedTranslator(config.locale),
 	}).mount(element)
 

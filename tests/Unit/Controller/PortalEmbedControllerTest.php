@@ -89,6 +89,24 @@ class PortalEmbedControllerTest extends TestCase {
 
 	}//end testAnAllowedOriginGetsTheFormAndNoPrefill()
 
+	/**
+	 * The frame names its portal, so "Save and continue later" in the frame
+	 * reaches that portal's draft routes (its own requests carry no portal).
+	 *
+	 * @spec openspec/changes/intake-conditional-questions-and-drafts/specs/portal-intake-form/spec.md#requirement-a-resident-can-save-and-continue-later-req-icq-005
+	 *
+	 * @return void
+	 */
+	public function testTheFrameNamesItsPortalForTheDraftRoutes(): void {
+		$controller = $this->controller(origin: 'https://www.gemeente.nl');
+
+		$params = $controller->frame(route: 'aanvragen/verhuizing')->getParams()['embed'];
+
+		$this->assertSame('gemeente-x', $params['portal']);
+		$this->assertSame('aanvragen/verhuizing', $params['route']);
+
+	}//end testTheFrameNamesItsPortalForTheDraftRoutes()
+
 	public function testTheFrameSetsNoCookie(): void {
 		$controller = $this->controller(origin: 'https://www.gemeente.nl');
 

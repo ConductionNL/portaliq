@@ -22,6 +22,7 @@ import { fileURLToPath } from 'node:url'
 import {
 	initialAnswers,
 	readEmbedConfig,
+	restoredAnswers,
 	submissionErrors,
 	submitAnswers,
 } from '../src/embed/frame.js'
@@ -346,4 +347,98 @@ test('a sent form shows the reference; a refused one says why', async () => {
 		'Uw aanvraag kon niet worden verstuurd. Probeer het later opnieuw.',
 	])
 	assert.equal(offline.busy, false)
+})
+
+// Save and continue later in the frame (intake-conditional-questions-and-
+// drafts REQ-ICQ-005, T07): a frame reads no session, so a visitor saves and
+// resumes by code, in the frame's own language.
+
+test('the template hands the frame the portal API base the draft routes hang under', () => {
+	const template = readFileSync(join(ROOT, 'templates', 'embed.php'), 'utf8')
+	assert.match(template, /'apiBase' => preg_replace\('#\/intake\/drafts\$#', '', \$url->linkToRoute\('portaliq\.portalIntakeDraft\.save'\)\)/)
+
+	const config = readEmbedConfig(
+		docWith(JSON.stringify({ payload: { route: 'a' }, apiBase: '/index.php/apps/portaliq/portal/api' })),
+	)
+	assert.equal(config.apiBase, '/index.php/apps/portaliq/portal/api')
+	assert.equal(readEmbedConfig(docWith(null)).apiBase, '')
+})
+
+test('a resumed answer comes back only for a field the form still has, as text', () => {
+	assert.deepEqual(
+		restoredAnswers(
+			[{ name: 'postcode' }, { name: 'huisnummer' }],
+			{ postcode: '1234AB', huisnummer: '' },
+			{ postcode: '5038AB', huisnummer: 12, removed: 'x' },
+		),
+		{ postcode: '5038AB', huisnummer: '12' },
+	)
+	assert.deepEqual(restoredAnswers([{ name: 'a' }], { a: 'kept' }, { a: null }), { a: 'kept' })
+})
+
+function draftPayload (savesDrafts) {
+  return {
+	portal: 'gemeente-x',
+	route: 'aanvragen/verhuizing',
+	fields: [{ name: 'postcode', label: 'Postcode' }],
+	settings: { savesDrafts },
+}
+}
+
+test('a form that keeps drafts offers the code entry and the save button, in English', async () => {
+	const html = await renderSfc('src/embed/EmbedFrame.vue', {
+		payload: draftPayload(true),
+		apiBase: '/index.php/apps/portaliq/portal/api',
+		locale: 'en',
+		t: en,
+	})
+
+	assert.match(html, /data-testid="intake-draft-code-entry"/)
+	assert.match(html, /Did you save answers before\? Enter your code\./)
+	assert.match(html, /data-testid="intake-draft-save-button"[^>]*>\s*Save and continue later/)
+	// Never the signed-in prompt: the frame has no session.
+	assert.doesNotMatch(html, /intake-draft-unsent/)
+})
+
+test('in Dutch the frame says "Opslaan en later verdergaan"', async () => {
+	const html = await renderSfc('src/embed/EmbedFrame.vue', {
+		payload: draftPayload(true),
+		apiBase: '/index.php/apps/portaliq/portal/api',
+		locale: 'nl',
+		t: nl,
+	})
+
+	assert.match(html, /Opslaan en later verdergaan/)
+	assert.match(html, /Heeft u eerder antwoorden opgeslagen\? Vul uw code in\./)
+})
+
+test('a form without drafts, or a frame without an API base, offers no saving', async () => {
+	for (const props of [
+		{ payload: draftPayload(false), apiBase: '/api', locale: 'en', t: en },
+		{ payload: draftPayload(true), apiBase: '', locale: 'en', t: en },
+	]) {
+		const html = await renderSfc('src/embed/EmbedFrame.vue', props)
+		assert.match(html, /data-testid="embed-form"/)
+		assert.doesNotMatch(html, /intake-draft-save/)
+		assert.doesNotMatch(html, /intake-draft-code-entry/)
+	}
+})
+
+test('the frame saves under its portal and form page, and a resume fills the field and keeps the code', async () => {
+	const component = await loadSfc('src/embed/EmbedFrame.vue')
+	const frame = {
+		payload: draftPayload(true),
+		apiBase: '/api',
+		locale: 'en',
+	}
+	const drafts = component.computed.drafts.call(frame)
+	assert.deepEqual(drafts.conn, { base: '/api', portal: 'gemeente-x' })
+	assert.equal(drafts.route, 'aanvragen/verhuizing')
+	assert.equal(drafts.words.saveLater, 'Save and continue later')
+
+	const form = await loadSfc('src/embed/EmbedForm.vue')
+	const state = { fields: draftPayload(true).fields, answers: { postcode: '' }, draftCode: '' }
+	form.methods.restore.call(state, { answers: { postcode: '5038AB' }, code: 'K7Q2-9XMB' })
+	assert.deepEqual(state.answers, { postcode: '5038AB' })
+	assert.equal(state.draftCode, 'K7Q2-9XMB')
 })
