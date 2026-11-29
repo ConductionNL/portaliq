@@ -91,8 +91,30 @@ class DisplayKeys {
 		$out = ['display' => $display] + $this->fieldKeys(block: $block, collection: $collection) + $this->textKeys(block: $block);
 		return $out + $this->lists(display: $display, block: $block, collection: $collection)
 			+ $this->numbers(display: $display, block: $block) + $this->tones(display: $display, block: $block)
-			+ $this->statusNotes(display: $display, block: $block, collection: $collection);
+			+ $this->statusNotes(display: $display, block: $block, collection: $collection)
+			+ $this->titleTemplate(display: $display, block: $block, collection: $collection);
 	}//end keys()
+
+	/**
+	 * A dated row's `titleTemplate` ("{givenName} {familyName}"), kept by the
+	 * same rule as a task's: a sentence whose names the collection projects.
+	 * Without one the row's title stays its title fields joined by a dot.
+	 *
+	 * @param string                    $display    The block's display.
+	 * @param array<string, mixed>      $block      The declared block.
+	 * @param array<string, mixed>|null $collection The collection it reads, or null when unknown.
+	 *
+	 * @return array<string, string>
+	 *
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-dated-row-may-be-titled-by-a-sentence-with-fields
+	 */
+	private function titleTemplate(string $display, array $block, ?array $collection): array {
+		if ($display !== 'rows') {
+			return [];
+		}
+
+		return (new TaskTitleTemplate())->keys(declared: ($block['titleTemplate'] ?? null), collection: ($collection ?? []));
+	}//end titleTemplate()
 
 	/**
 	 * The single-field keys of the block's display that name a field the

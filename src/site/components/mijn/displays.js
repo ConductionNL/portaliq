@@ -55,6 +55,34 @@ export function joined(row, fields, glue = ' · ', collection = null) {
 }
 
 /**
+ * A dated row's title: its `titleTemplate` filled from the row when the block
+ * declares one and every name in it has a value, else its title fields joined.
+ *
+ * @param {object} row The row.
+ * @param {object} block The block.
+ * @param {object} [collection] The collection, for its value labels.
+ * @return {string} The title.
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-dated-row-may-be-titled-by-a-sentence-with-fields
+ */
+export function titled(row, block, collection = null) {
+	const template = typeof block?.titleTemplate === 'string' ? block.titleTemplate : ''
+	if (template !== '') {
+		let complete = true
+		const text = template.replace(/\{([A-Za-z_][A-Za-z0-9_]*)\}/g, (match, name) => {
+			const value = textOf(row, name, collection)
+			if (value === '') {
+				complete = false
+			}
+			return value
+		})
+		if (complete) {
+			return text.trim()
+		}
+	}
+	return joined(row, block?.titleFields, ' · ', collection)
+}
+
+/**
  * The id a row is keyed by.
  *
  * @param {object} row The row.
@@ -93,7 +121,9 @@ export function dateRows(rows, block, collection = null) {
 		key: keyOf(row, index),
 		row,
 		date: String(row?.[block?.dateField] ?? '').trim(),
-		title: joined(row, block?.titleFields, ' · ', collection),
+		// A declared `titleTemplate` ("{givenName} {familyName}") titles the
+		// row; else its title fields joined by a dot ("Sami · Rekenen").
+		title: titled(row, block, collection),
 		subtitle: textOf(row, block?.subtitleField, collection),
 		quote: textOf(row, block?.quoteField, collection),
 		status: textOf(row, block?.statusField, collection),

@@ -18,6 +18,7 @@ import {
 	cardParts,
 	chipRows,
 	dateRows,
+	titled,
 	markText,
 	numberOf,
 	segmentsOf,
@@ -374,4 +375,13 @@ test('a status with its own note reads its own field, moment and template; other
 		'Meester Daan',
 		'only the block\'s own entries count, not inherited object keys',
 	)
+})
+
+test('a dated row with a titleTemplate reads as one sentence, else its title fields joined', () => {
+	// learniq's "Je begeleiders": "Petra Bakker", not "Petra · Bakker".
+	const block = { display: 'rows', titleFields: ['givenName', 'familyName'], titleTemplate: '{givenName} {familyName}' }
+	assert.equal(dateRows([{ id: 't1', givenName: 'Petra', familyName: 'Bakker' }], block)[0].title, 'Petra Bakker')
+	// A name without a value falls back to the joined fields.
+	assert.equal(titled({ givenName: 'Petra' }, block), 'Petra')
+	assert.equal(titled({ givenName: 'Sami', familyName: 'Rekenen' }, { titleFields: ['givenName', 'familyName'] }), 'Sami · Rekenen')
 })
