@@ -59,7 +59,7 @@ import '@utrecht/textbox-css/dist/index.css'
  * Only typing moves focus: deleting, Tab and Shift+Tab never do, so nothing
  * traps focus, and each box keeps its own label for a screen reader.
  *
- * @spec openspec/changes/site-multi-step-forms/specs/site-forms/spec.md#requirement-a-date-field-must-be-asked-as-day-month-and-year-req-smf-003
+ * @spec openspec/changes/archive/2026-11-29-site-multi-step-forms/specs/site-forms/spec.md#requirement-a-date-field-must-be-asked-as-day-month-and-year-req-smf-003
  */
 /**
  * Show a box's digits only, when it holds anything else.
@@ -134,7 +134,7 @@ export default {
 		/**
 		 * The three boxes: key, id, label and autocomplete token.
 		 *
-		 * @spec openspec/changes/site-multi-step-forms/specs/site-forms/spec.md#requirement-a-date-field-must-be-asked-as-day-month-and-year-req-smf-003
+		 * @spec openspec/changes/archive/2026-11-29-site-multi-step-forms/specs/site-forms/spec.md#requirement-a-date-field-must-be-asked-as-day-month-and-year-req-smf-003
 		 */
 		partsList() {
 			const bday = this.autocomplete === 'bday'
@@ -168,7 +168,7 @@ export default {
 		 * @param {string} value The new value.
 		 * @return {void}
 		 *
-		 * @spec openspec/changes/site-multi-step-forms/specs/site-forms/spec.md#requirement-a-date-field-must-be-asked-as-day-month-and-year-req-smf-003
+		 * @spec openspec/changes/archive/2026-11-29-site-multi-step-forms/specs/site-forms/spec.md#requirement-a-date-field-must-be-asked-as-day-month-and-year-req-smf-003
 		 */
 		modelValue(value) {
 			if (value !== this.sent) {
@@ -187,7 +187,7 @@ export default {
 		 * @param {InputEvent} [event] The input event, for its box and whether it was typing.
 		 * @return {void}
 		 *
-		 * @spec openspec/changes/site-multi-step-forms/specs/site-forms/spec.md#requirement-a-date-field-must-be-asked-as-day-month-and-year-req-smf-003
+		 * @spec openspec/changes/archive/2026-11-29-site-multi-step-forms/specs/site-forms/spec.md#requirement-a-date-field-must-be-asked-as-day-month-and-year-req-smf-003
 		 * @spec openspec/changes/resident-pages-live-round-3/specs/site-forms/spec.md#requirement-a-date-typed-or-pasted-whole-fills-day-month-and-year-req-rr3-001
 		 */
 		update(key, text, event) {

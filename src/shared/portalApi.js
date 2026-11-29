@@ -1436,7 +1436,7 @@ export function createPortalApi(config, store = {}) {
 		 * @param {string} actionId The action id.
 		 * @return {Promise<{step: string, expiresAt: string, answers: object}|null>} The draft.
 		 *
-		 * @spec openspec/changes/site-multi-step-forms/tasks.md#T8
+		 * @spec openspec/changes/archive/2026-11-29-site-multi-step-forms/tasks.md#T8
 		 * @spec openspec/changes/resident-pages-live-round-3/specs/site-forms/spec.md#requirement-a-form-asks-for-a-draft-only-when-its-action-can-keep-one-req-rr3-005
 		 */
 		async getDraft(app, actionId) {
@@ -1464,7 +1464,7 @@ export function createPortalApi(config, store = {}) {
 		 * @return {Promise<{id: string, step: string, expiresAt: string, answers: object}|{saved: false, status: number, errors: object}|null>}
 		 *         What was kept; a refusal with the message per field (a value of the wrong kind); or null when the call failed.
 		 *
-		 * @spec openspec/changes/site-multi-step-forms/tasks.md#T8
+		 * @spec openspec/changes/archive/2026-11-29-site-multi-step-forms/tasks.md#T8
 		 * @spec openspec/changes/submit-creates-the-case-directly/specs/portal-intake-form/spec.md#requirement-a-saved-form-is-a-draft-of-its-destination-object-req-pifo-008
 		 */
 		async saveDraft(app, actionId, draft) {
@@ -1547,7 +1547,7 @@ export function createPortalApi(config, store = {}) {
 		 * @param {string} actionId The action id.
 		 * @return {Promise<boolean>} True when the request went through.
 		 *
-		 * @spec openspec/changes/site-multi-step-forms/tasks.md#T8
+		 * @spec openspec/changes/archive/2026-11-29-site-multi-step-forms/tasks.md#T8
 		 */
 		async discardDraft(app, actionId) {
 			try {

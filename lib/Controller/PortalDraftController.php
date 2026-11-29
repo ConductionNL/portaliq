@@ -22,7 +22,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/site-multi-step-forms/tasks.md#T8
+ * @spec openspec/changes/archive/2026-11-29-site-multi-step-forms/tasks.md#T8
  * @spec openspec/changes/submit-creates-the-case-directly/specs/portal-intake-form/spec.md#requirement-a-saved-form-is-a-draft-of-its-destination-object-req-pifo-008
  */
 
@@ -48,7 +48,7 @@ use Throwable;
 /**
  * Save, read and discard the bearer's draft of a create action.
  *
- * @spec openspec/changes/site-multi-step-forms/tasks.md#T8
+ * @spec openspec/changes/archive/2026-11-29-site-multi-step-forms/tasks.md#T8
  * @spec openspec/changes/submit-creates-the-case-directly/specs/portal-intake-form/spec.md#requirement-a-saved-form-is-a-draft-of-its-destination-object-req-pifo-008
  *
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects) -- the count includes the route attributes
@@ -99,7 +99,7 @@ class PortalDraftController extends Controller {
 	 * @return JSONResponse 401 without a session; 404 for an unknown action; 200 `{found: false}` for no
 	 *                      draft or one past its retention.
 	 *
-	 * @spec openspec/changes/site-multi-step-forms/tasks.md#T8
+	 * @spec openspec/changes/archive/2026-11-29-site-multi-step-forms/tasks.md#T8
 	 * @spec openspec/changes/resident-pages-live-round-3/specs/site-forms/spec.md#requirement-a-form-asks-for-a-draft-only-when-its-action-can-keep-one-req-rr3-005
  * @spec openspec/changes/submit-creates-the-case-directly/specs/portal-intake-form/spec.md#requirement-a-saved-form-is-a-draft-of-its-destination-object-req-pifo-008
 	 */
@@ -161,7 +161,7 @@ class PortalDraftController extends Controller {
 	 * @return JSONResponse 401 without a session, 404 for an unknown action, 403 when the
 	 *                      scope claim does not resolve, 422 with `errors`, 503 when OpenRegister cannot be reached.
 	 *
-	 * @spec openspec/changes/site-multi-step-forms/tasks.md#T8
+	 * @spec openspec/changes/archive/2026-11-29-site-multi-step-forms/tasks.md#T8
  * @spec openspec/changes/submit-creates-the-case-directly/specs/portal-intake-form/spec.md#requirement-a-saved-form-is-a-draft-of-its-destination-object-req-pifo-008
 	 */
 	#[PublicPage]
@@ -251,7 +251,7 @@ class PortalDraftController extends Controller {
 	 *
 	 * @return JSONResponse 401 without a session; `deleted` says whether a draft was removed.
 	 *
-	 * @spec openspec/changes/site-multi-step-forms/tasks.md#T8
+	 * @spec openspec/changes/archive/2026-11-29-site-multi-step-forms/tasks.md#T8
  * @spec openspec/changes/submit-creates-the-case-directly/specs/portal-intake-form/spec.md#requirement-a-saved-form-is-a-draft-of-its-destination-object-req-pifo-008
 	 */
 	#[PublicPage]
