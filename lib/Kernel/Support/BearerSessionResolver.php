@@ -82,7 +82,7 @@ class BearerSessionResolver implements BearerSessionResolverInterface {
 	 * @spec openspec/changes/archive/2026-10-09-portal-auth-edge-session-hardening/tasks.md#2.2
 	 * @spec openspec/changes/archive/2026-10-09-portal-auth-edge-session-hardening/tasks.md#2.3
 	 * @spec openspec/specs/portal-scoping-and-auth/spec.md#requirement-each-portal-must-declare-its-authentication-failing-closed
-	 * @spec openspec/changes/scope-by-the-session-company/tasks.md#1
+	 * @spec openspec/changes/archive/2026-11-29-scope-by-the-session-company/tasks.md#1
 	 */
 	public function resolveFromBearer(?string $authorizationHeader): ?array {
 		if ($this->signingKey->jwt() === null || $this->hasBearer(authorizationHeader: $authorizationHeader) === false) {
