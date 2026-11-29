@@ -9,8 +9,8 @@
  * portaliq reads no object of an app itself, so nothing an app keeps private
  * can surface through it. PublicCatalogueQuery searches, filters and pages them.
  *
- * The gathered items are kept for five minutes per portal in the distributed
- * cache; a visitor's query never reaches an app.
+ * The gathered items are kept for five minutes per portal and language
+ * (CatalogueCache); a visitor's query never reaches an app.
  *
  * @category Service
  * @package  OCA\Portaliq\Service
@@ -24,7 +24,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/portal-public-catalogue/specs/portal-public-catalogue/spec.md#requirement-a-visitor-may-search-and-filter-a-portals-public-catalogue
+ * @spec openspec/specs/portal-public-catalogue/spec.md#requirement-a-visitor-may-search-and-filter-a-portals-public-catalogue
  */
 
 declare(strict_types=1);
@@ -35,7 +35,6 @@ use OCA\Portaliq\Contribution\PublicIndexItems;
 use OCA\Portaliq\Kernel\Contracts\PortalProviderLocatorInterface;
 use OCA\Portaliq\Kernel\Contracts\PublicCatalogueInterface;
 use OCP\App\IAppManager;
-use OCP\ICacheFactory;
 use Psr\Log\LoggerInterface;
 use Throwable;
 use OCA\Portaliq\Kernel\Contracts\PublicDetailShapeInterface;
@@ -44,7 +43,7 @@ use OCA\Portaliq\Kernel\Contracts\PublicIndexKindsInterface;
 /**
  * Gathers a portal's public catalogue.
  *
- * @spec openspec/changes/portal-public-catalogue/specs/portal-public-catalogue/spec.md#requirement-a-visitor-may-search-and-filter-a-portals-public-catalogue
+ * @spec openspec/specs/portal-public-catalogue/spec.md#requirement-a-visitor-may-search-and-filter-a-portals-public-catalogue
  */
 class PublicCatalogue implements PublicCatalogueInterface {
 	/**
@@ -53,17 +52,12 @@ class PublicCatalogue implements PublicCatalogueInterface {
 	public const TYPE_NEWS = 'news';
 
 	/**
-	 * How long the gathered items are kept, in seconds.
-	 */
-	private const TTL = 300;
-
-	/**
 	 * Constructor.
 	 *
 	 * @param IAppManager           $apps    The installed apps.
 	 * @param PortalProviderLocatorInterface $locator Finds each app's provider.
 	 * @param PublicNewsReader      $news    The portal's own public news.
-	 * @param ICacheFactory         $caches  The distributed cache.
+	 * @param CatalogueCache        $cache   Keeps the items per portal and language.
 	 * @param LoggerInterface       $logger  Logs an app whose index failed.
 	 * @param PublicDetailShapeInterface $publicDetailShape The PublicDetailShape helper.
 	 * @param PublicIndexKindsInterface $publicIndexKinds The PublicIndexKinds helper.
@@ -72,7 +66,7 @@ class PublicCatalogue implements PublicCatalogueInterface {
 		private readonly IAppManager $apps,
 		private readonly PortalProviderLocatorInterface $locator,
 		private readonly PublicNewsReader $news,
-		private readonly ICacheFactory $caches,
+		private readonly CatalogueCache $cache,
 		private readonly LoggerInterface $logger,
 		private readonly PublicDetailShapeInterface $publicDetailShape,
 		private readonly PublicIndexKindsInterface $publicIndexKinds,
@@ -86,23 +80,18 @@ class PublicCatalogue implements PublicCatalogueInterface {
 	 *
 	 * @return array<int, array<string, mixed>>
 	 *
-	 * @spec openspec/changes/portal-public-catalogue/specs/portal-public-catalogue/spec.md#requirement-an-app-may-offer-a-portal-an-index-of-its-public-things
+	 * @spec openspec/specs/portal-public-catalogue/spec.md#requirement-an-app-may-offer-a-portal-an-index-of-its-public-things
+	 * @spec openspec/changes/archive/2026-11-29-portal-public-catalogue/tasks.md#T5
 	 */
 	public function itemsFor(string $portal): array {
-		$cache = null;
-		try {
-			$cache  = $this->caches->createDistributed('portaliq-catalogue');
-			$cached = $cache->get(md5($portal));
-			if (is_array($cached) === true) {
-				return $cached;
-			}
-		} catch (Throwable $e) {
-			$cache = null;
+		$cached = $this->cache->get(portal: $portal);
+		if ($cached !== null) {
+			return $cached;
 		}
 
 		$items = array_merge($this->newsItems(portal: $portal), $this->appItems(portal: $portal));
 		try {
-			$cache?->set(md5($portal), $items, self::TTL);
+			$this->cache->set(portal: $portal, items: $items);
 		} catch (Throwable $e) {
 			// A cache that cannot hold the items only costs the next visitor a read.
 			$this->logger->debug('Portaliq: catalogue not cached', ['reason' => $e->getMessage()]);

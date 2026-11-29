@@ -6,7 +6,7 @@
 // shows and where it links, and the words of the result count. No Vue, so
 // tests/portal-public-catalogue.spec.mjs runs it as node.
 //
-// @spec openspec/changes/portal-public-catalogue/specs/portaliq-cms/spec.md#requirement-a-catalogue-block-searches-and-filters-the-portals-public-catalogue
+// @spec openspec/specs/portaliq-cms/spec.md#requirement-a-catalogue-block-searches-and-filters-the-portals-public-catalogue
 
 import { authoredLink } from '../../components/mijn/links.js'
 
@@ -72,7 +72,7 @@ export const strings = {
  * @param {string} key The key.
  * @param {object} [vars] The placeholders.
  * @return {string}
- * @spec openspec/changes/portal-public-catalogue/specs/portaliq-cms/spec.md#requirement-a-catalogue-block-searches-and-filters-the-portals-public-catalogue
+ * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-catalogue-block-searches-and-filters-the-portals-public-catalogue
  */
 export function word(lang, key, vars = {}) {
 	let text = (strings[lang === 'en' ? 'en' : 'nl'] || strings.nl)[key] || key
@@ -88,7 +88,7 @@ export function word(lang, key, vars = {}) {
  *
  * @param {string} search The address's query string.
  * @return {string}
- * @spec openspec/changes/portal-public-catalogue/specs/portaliq-cms/spec.md#requirement-a-catalogue-block-searches-and-filters-the-portals-public-catalogue
+ * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-catalogue-block-searches-and-filters-the-portals-public-catalogue
  */
 export function initialQuery(search) {
 	try {
@@ -106,7 +106,7 @@ export function initialQuery(search) {
  * @param {string} label The facet.
  * @param {string} value The value.
  * @return {Record<string, Array<string>>}
- * @spec openspec/changes/portal-public-catalogue/specs/portaliq-cms/spec.md#requirement-a-catalogue-block-searches-and-filters-the-portals-public-catalogue
+ * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-catalogue-block-searches-and-filters-the-portals-public-catalogue
  */
 export function toggleFilter(filters, label, value) {
 	const next = { ...(filters || {}) }
@@ -132,7 +132,7 @@ export function toggleFilter(filters, label, value) {
  * @param {string} q The words searched for.
  * @param {string} [countLabel] An authored count, "{count} cursussen".
  * @return {string}
- * @spec openspec/changes/portal-public-catalogue/specs/portaliq-cms/spec.md#requirement-a-catalogue-block-searches-and-filters-the-portals-public-catalogue
+ * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-catalogue-block-searches-and-filters-the-portals-public-catalogue
  */
 export function countText(lang, total, q, countLabel = '') {
 	if (countLabel && !q) {
@@ -156,7 +156,7 @@ export function countText(lang, total, q, countLabel = '') {
  * @param {string} options.lang The page language.
  * @param {string} options.newsRoute The route of the news article page.
  * @return {{key: string, kind: string, title: string, summary: string, date: string, meta: Array<string>, note: string, tone: string, badge: string, link: object|null}}
- * @spec openspec/changes/portal-public-catalogue/specs/portaliq-cms/spec.md#requirement-a-catalogue-block-searches-and-filters-the-portals-public-catalogue
+ * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-catalogue-block-searches-and-filters-the-portals-public-catalogue
  */
 export function resultCard(item, { lang, newsRoute }) {
 	const href = cardHref(item, newsRoute)
@@ -224,7 +224,7 @@ function noteToneOf(item) {
  *
  * @param {Array<object>} items The catalogue items.
  * @return {Array<object>}
- * @spec openspec/changes/portal-public-catalogue/specs/portaliq-cms/spec.md#requirement-a-dated-list-may-fill-itself-from-the-catalogue
+ * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-dated-list-may-fill-itself-from-the-catalogue
  */
 export function eventItemsOf(items) {
 	return (Array.isArray(items) ? items : [])

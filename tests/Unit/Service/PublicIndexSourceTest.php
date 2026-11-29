@@ -20,6 +20,7 @@ use OCA\Portaliq\Contribution\PublicIndexItems;
 use OCA\Portaliq\Contribution\PublicIndexKinds;
 use OCA\Portaliq\Controller\ContentCatalogueController;
 use OCA\Portaliq\Service\PortalResolver;
+use OCA\Portaliq\Service\CatalogueCache;
 use OCA\Portaliq\Service\PublicCatalogue;
 use OCA\Portaliq\Service\PublicCatalogueQuery;
 use OCA\Portaliq\Service\PublicNewsReader;
@@ -27,6 +28,7 @@ use OCA\Portaliq\Kernel\Support\BearerSessionResolver;
 use OCP\App\IAppManager;
 use OCP\ICache;
 use OCP\ICacheFactory;
+use OCP\L10N\IFactory;
 use OCP\IRequest;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -138,7 +140,15 @@ class PublicIndexSourceTest extends TestCase {
 		$cache->method('get')->willReturn(null);
 		$caches = $this->createMock(ICacheFactory::class);
 		$caches->method('createDistributed')->willReturn($cache);
-		$catalogue = new PublicCatalogue($apps, $locator, $reader, $caches, $this->createMock(LoggerInterface::class), new PublicDetailShape(), new PublicIndexKinds());
+		$catalogue = new PublicCatalogue(
+			apps: $apps,
+			locator: $locator,
+			news: $reader,
+			cache: new CatalogueCache(caches: $caches, l10n: $this->createMock(originalClassName: IFactory::class)),
+			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			publicDetailShape: new PublicDetailShape(),
+			publicIndexKinds: new PublicIndexKinds(),
+		);
 
 		$request = $this->createMock(IRequest::class);
 		$request->method('getParam')->willReturnCallback(static fn (string $key, mixed $default = null): mixed => ($query[$key] ?? $default));

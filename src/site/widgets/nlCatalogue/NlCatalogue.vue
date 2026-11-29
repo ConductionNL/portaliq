@@ -369,7 +369,7 @@ function pageQuery(block, page) {
 }
 
 /**
- * @spec openspec/changes/portal-public-catalogue/specs/portaliq-cms/spec.md#requirement-a-catalogue-block-searches-and-filters-the-portals-public-catalogue
+ * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-catalogue-block-searches-and-filters-the-portals-public-catalogue
  */
 export default {
 	name: 'NlCatalogue',
@@ -446,7 +446,7 @@ export default {
 	computed: {
 		/**
 		 * @return {string} `nl` or `en`.
-		 * @spec openspec/changes/portal-public-catalogue/specs/portaliq-cms/spec.md#requirement-a-catalogue-block-searches-and-filters-the-portals-public-catalogue
+		 * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-catalogue-block-searches-and-filters-the-portals-public-catalogue
 		 */
 		lang() {
 			return pageLocale()
@@ -454,7 +454,7 @@ export default {
 
 		/**
 		 * @return {Array<string>} The sorts of the menu.
-		 * @spec openspec/changes/portal-public-catalogue/specs/portaliq-cms/spec.md#requirement-a-catalogue-block-searches-and-filters-the-portals-public-catalogue
+		 * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-catalogue-block-searches-and-filters-the-portals-public-catalogue
 		 */
 		sorts() {
 			return SORTS
@@ -462,7 +462,7 @@ export default {
 
 		/**
 		 * @return {Array<object>} The result cards.
-		 * @spec openspec/changes/portal-public-catalogue/specs/portaliq-cms/spec.md#requirement-a-catalogue-block-searches-and-filters-the-portals-public-catalogue
+		 * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-catalogue-block-searches-and-filters-the-portals-public-catalogue
 		 */
 		cards() {
 			return this.result.items.map((item) =>
@@ -472,7 +472,7 @@ export default {
 
 		/**
 		 * @return {string} The count in words.
-		 * @spec openspec/changes/portal-public-catalogue/specs/portaliq-cms/spec.md#requirement-a-catalogue-block-searches-and-filters-the-portals-public-catalogue
+		 * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-catalogue-block-searches-and-filters-the-portals-public-catalogue
 		 */
 		count() {
 			return countText(this.lang, this.result.total, this.q, this.countLabel)
@@ -480,7 +480,7 @@ export default {
 
 		/**
 		 * @return {boolean} Whether there are facets to choose from.
-		 * @spec openspec/changes/portal-public-catalogue/specs/portaliq-cms/spec.md#requirement-a-catalogue-block-searches-and-filters-the-portals-public-catalogue
+		 * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-catalogue-block-searches-and-filters-the-portals-public-catalogue
 		 */
 		hasFacets() {
 			return this.result.facets.length > 0
@@ -504,7 +504,7 @@ export default {
 
 		/**
 		 * @return {boolean} Whether a facet is chosen.
-		 * @spec openspec/changes/portal-public-catalogue/specs/portaliq-cms/spec.md#requirement-a-catalogue-block-searches-and-filters-the-portals-public-catalogue
+		 * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-catalogue-block-searches-and-filters-the-portals-public-catalogue
 		 */
 		hasFilters() {
 			return Object.keys(this.filters).length > 0
@@ -520,7 +520,7 @@ export default {
 		 * @param {string} key A word's key.
 		 * @param {object} [vars] Its placeholders.
 		 * @return {string} The word.
-		 * @spec openspec/changes/portal-public-catalogue/specs/portaliq-cms/spec.md#requirement-a-catalogue-block-searches-and-filters-the-portals-public-catalogue
+		 * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-catalogue-block-searches-and-filters-the-portals-public-catalogue
 		 */
 		w(key, vars) {
 			return word(this.lang, key, vars)
@@ -529,7 +529,7 @@ export default {
 		/**
 		 * @param {string} value A day or moment.
 		 * @return {string} It as "30 september 2026".
-		 * @spec openspec/changes/portal-public-catalogue/specs/portaliq-cms/spec.md#requirement-a-catalogue-block-searches-and-filters-the-portals-public-catalogue
+		 * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-catalogue-block-searches-and-filters-the-portals-public-catalogue
 		 */
 		longDate(value) {
 			return longDate(
@@ -543,7 +543,7 @@ export default {
 		 *
 		 * @param {number} page The page.
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/portal-public-catalogue/specs/portaliq-cms/spec.md#requirement-a-catalogue-block-searches-and-filters-the-portals-public-catalogue
+		 * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-catalogue-block-searches-and-filters-the-portals-public-catalogue
 		 */
 		async reload(page) {
 			this.loading = true
@@ -565,7 +565,7 @@ export default {
 		 * Search for the typed words, from the first page.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/portal-public-catalogue/specs/portaliq-cms/spec.md#requirement-a-catalogue-block-searches-and-filters-the-portals-public-catalogue
+		 * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-catalogue-block-searches-and-filters-the-portals-public-catalogue
 		 */
 		search() {
 			this.q = this.draft.trim()
@@ -576,7 +576,7 @@ export default {
 		 * @param {string} label A facet.
 		 * @param {string} value A value.
 		 * @return {boolean} Whether it is chosen.
-		 * @spec openspec/changes/portal-public-catalogue/specs/portaliq-cms/spec.md#requirement-a-catalogue-block-searches-and-filters-the-portals-public-catalogue
+		 * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-catalogue-block-searches-and-filters-the-portals-public-catalogue
 		 */
 		isChosen(label, value) {
 			return (this.filters[label] || []).includes(value)
@@ -588,7 +588,7 @@ export default {
 		 * @param {string} label The facet.
 		 * @param {string} value The value.
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/portal-public-catalogue/specs/portaliq-cms/spec.md#requirement-a-catalogue-block-searches-and-filters-the-portals-public-catalogue
+		 * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-catalogue-block-searches-and-filters-the-portals-public-catalogue
 		 */
 		toggle(label, value) {
 			this.filters = toggleFilter(this.filters, label, value)
@@ -631,7 +631,7 @@ export default {
 		 * Clear every facet choice.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/portal-public-catalogue/specs/portaliq-cms/spec.md#requirement-a-catalogue-block-searches-and-filters-the-portals-public-catalogue
+		 * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-catalogue-block-searches-and-filters-the-portals-public-catalogue
 		 */
 		clear() {
 			this.filters = {}
@@ -642,7 +642,7 @@ export default {
 		 * @param {MouseEvent} event The click.
 		 * @param {object} link The link.
 		 * @return {void}
-		 * @spec openspec/changes/portal-public-catalogue/specs/portaliq-cms/spec.md#requirement-a-catalogue-block-searches-and-filters-the-portals-public-catalogue
+		 * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-catalogue-block-searches-and-filters-the-portals-public-catalogue
 		 */
 		open(event, link) {
 			if (staysInSite(event, link)) {
