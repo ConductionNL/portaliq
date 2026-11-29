@@ -943,6 +943,8 @@ export default {
 		 * Whether the resident's own session keeps the draft (no code).
 		 *
 		 * @return {boolean}
+		 *
+		 * @spec openspec/changes/intake-conditional-questions-and-drafts/specs/portal-intake-form/spec.md#requirement-a-resident-can-save-and-continue-later-req-icq-005
 		 */
 		signedInForDrafts() {
 			return Boolean(adoptSessionToken())
@@ -952,6 +954,8 @@ export default {
 		 * The connection the draft routes use.
 		 *
 		 * @return {object}
+		 *
+		 * @spec openspec/changes/intake-conditional-questions-and-drafts/specs/portal-intake-form/spec.md#requirement-a-resident-can-save-and-continue-later-req-icq-005
 		 */
 		draftConnection() {
 			return intakeConnection(this.portal)

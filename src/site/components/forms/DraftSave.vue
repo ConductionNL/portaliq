@@ -88,6 +88,8 @@ export default {
 		 * The words.
 		 *
 		 * @return {object}
+		 *
+		 * @spec openspec/changes/intake-conditional-questions-and-drafts/specs/portal-intake-form/spec.md#requirement-a-resident-can-save-and-continue-later-req-icq-005
 		 */
 		words() {
 			return DRAFT_WORDS
@@ -97,6 +99,8 @@ export default {
 		 * The sentence after the save.
 		 *
 		 * @return {string}
+		 *
+		 * @spec openspec/changes/intake-conditional-questions-and-drafts/specs/portal-intake-form/spec.md#requirement-a-resident-can-save-and-continue-later-req-icq-005
 		 */
 		sentence() {
 			return savedSentence(this.saved, this.signedIn)
@@ -109,6 +113,8 @@ export default {
 		 *
 		 * @param {string} code The code.
 		 * @return {void}
+		 *
+		 * @spec openspec/changes/intake-conditional-questions-and-drafts/specs/portal-intake-form/spec.md#requirement-a-resident-can-save-and-continue-later-req-icq-005
 		 */
 		initialCode(code) {
 			if (code) {

@@ -46,6 +46,8 @@ class PortalFormBindingResolverTest extends TestCase {
 	/**
 	 * The render says whether the form keeps drafts, and never names its journey.
 	 *
+	 * @return void
+	 *
 	 * @spec openspec/changes/intake-conditional-questions-and-drafts/specs/portal-intake-form/spec.md#requirement-a-resident-can-save-and-continue-later-req-icq-005
 	 */
 	public function testTheRenderSaysWhetherTheFormKeepsDrafts(): void {

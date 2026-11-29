@@ -109,6 +109,8 @@ export default {
 		 * The words.
 		 *
 		 * @return {object}
+		 *
+		 * @spec openspec/changes/intake-conditional-questions-and-drafts/specs/portal-intake-form/spec.md#requirement-a-resident-can-save-and-continue-later-req-icq-005
 		 */
 		words() {
 			return DRAFT_WORDS
@@ -118,12 +120,19 @@ export default {
 		 * The prompt for the unsent answers.
 		 *
 		 * @return {string}
+		 *
+		 * @spec openspec/changes/intake-conditional-questions-and-drafts/specs/portal-intake-form/spec.md#requirement-a-resident-can-save-and-continue-later-req-icq-005
 		 */
 		unsent() {
 			return unsentSentence(this.own)
 		},
 	},
 
+	/**
+	 * A signed-in resident's own saved answers are read once the form shows.
+	 *
+	 * @spec openspec/changes/intake-conditional-questions-and-drafts/specs/portal-intake-form/spec.md#requirement-a-resident-can-save-and-continue-later-req-icq-005
+	 */
 	async mounted() {
 		if (this.signedIn && this.own === null) {
 			this.own = await ownFormDraft(this.conn, this.route)
@@ -137,6 +146,8 @@ export default {
 		 * @param {object} draft The saved answers.
 		 * @param {string} [code] The code, for an anonymous resume.
 		 * @return {void}
+		 *
+		 * @spec openspec/changes/intake-conditional-questions-and-drafts/specs/portal-intake-form/spec.md#requirement-a-resident-can-save-and-continue-later-req-icq-005
 		 */
 		restore(draft, code = '') {
 			this.$emit('restore', { answers: draft.answers, code })
