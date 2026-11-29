@@ -18,7 +18,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/search-assistant-from-public-content/tasks.md#t03
+ * @spec openspec/changes/archive/2026-11-29-search-assistant-from-public-content/tasks.md#t03
  */
 
 declare(strict_types=1);
@@ -37,7 +37,7 @@ use Throwable;
  * address or visitor id. When hermiq or its entry point is missing the
  * channel is unavailable and the widget stays off.
  *
- * @spec openspec/changes/search-assistant-from-public-content/tasks.md#t03
+ * @spec openspec/changes/archive/2026-11-29-search-assistant-from-public-content/tasks.md#t03
  */
 class PublicAssistantChannel implements PublicAssistantChannelInterface {
 
@@ -91,7 +91,7 @@ class PublicAssistantChannel implements PublicAssistantChannelInterface {
 	 *
 	 * @return bool True when it is installed and resolves.
 	 *
-	 * @spec openspec/changes/search-assistant-from-public-content/tasks.md#t03
+	 * @spec openspec/changes/archive/2026-11-29-search-assistant-from-public-content/tasks.md#t03
 	 */
 	public function isAvailable(): bool {
 		return $this->entry() !== null;
@@ -109,8 +109,8 @@ class PublicAssistantChannel implements PublicAssistantChannelInterface {
 	 *         `status` is `answered`, `abstained` or `unavailable`. An answer with no
 	 *         admitted source is an abstention and carries no text.
 	 *
-	 * @spec openspec/changes/search-assistant-from-public-content/tasks.md#t03
-	 * @spec openspec/changes/search-assistant-from-public-content/tasks.md#t01
+	 * @spec openspec/changes/archive/2026-11-29-search-assistant-from-public-content/tasks.md#t03
+	 * @spec openspec/changes/archive/2026-11-29-search-assistant-from-public-content/tasks.md#t01
 	 */
 	public function ask(array $portal, string $question, string $locale, string $conversationId=''): array {
 		$empty = ['status' => 'unavailable', 'answer' => null, 'sources' => [], 'removed' => false, 'conversationId' => ''];
@@ -224,7 +224,7 @@ class PublicAssistantChannel implements PublicAssistantChannelInterface {
 	 *
 	 * @return array<int, array{register: string, schema: string}> The pairs.
 	 *
-	 * @spec openspec/changes/search-assistant-from-public-content/tasks.md#t01
+	 * @spec openspec/changes/archive/2026-11-29-search-assistant-from-public-content/tasks.md#t01
 	 */
 	private static function pairsOf(array $scope): array {
 		$pairs = [];
@@ -244,7 +244,7 @@ class PublicAssistantChannel implements PublicAssistantChannelInterface {
 	 *
 	 * @return array<string, mixed> The answer, or an empty one for anything else.
 	 *
-	 * @spec openspec/changes/search-assistant-from-public-content/tasks.md#t01
+	 * @spec openspec/changes/archive/2026-11-29-search-assistant-from-public-content/tasks.md#t01
 	 */
 	private static function asArray(mixed $reply): array {
 		if (is_object($reply) === true && method_exists($reply, 'toArray') === true) {

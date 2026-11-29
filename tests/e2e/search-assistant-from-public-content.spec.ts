@@ -23,7 +23,7 @@
  * tests/e2e/fixtures/seed-cms.sh; this file adds two pages at its own routes
  * and removes them again.
  *
- * @spec openspec/changes/search-assistant-from-public-content/specs/portal-public-assistant/spec.md
+ * @spec openspec/changes/archive/2026-11-29-search-assistant-from-public-content/specs/portal-public-assistant/spec.md
  */
 
 import type { APIRequestContext, Page, Route } from '@playwright/test'
@@ -265,7 +265,7 @@ test.afterAll(async () => {
 test.describe('the public assistant answers from published content', () => {
 	test.setTimeout(120_000)
 
-	// @e2e openspec/changes/search-assistant-from-public-content/specs/portal-public-assistant/spec.md#scenario-the-disclosure-is-there-before-asking
+	// @e2e openspec/changes/archive/2026-11-29-search-assistant-from-public-content/specs/portal-public-assistant/spec.md#scenario-the-disclosure-is-there-before-asking
 	test('both sentences are visible before anything is typed', async ({ page }) => {
 		const { asks } = await stubAssistant(page)
 		await openAssistantPage(page)
@@ -276,7 +276,7 @@ test.describe('the public assistant answers from published content', () => {
 		expect(asks).toHaveLength(0)
 	})
 
-	// @e2e openspec/changes/search-assistant-from-public-content/specs/portal-public-assistant/spec.md#scenario-a-visitor-asks-about-waste-collection
+	// @e2e openspec/changes/archive/2026-11-29-search-assistant-from-public-content/specs/portal-public-assistant/spec.md#scenario-a-visitor-asks-about-waste-collection
 	test('a visitor asks about waste collection and gets the source', async ({
 		page,
 	}) => {
@@ -301,7 +301,7 @@ test.describe('the public assistant answers from published content', () => {
 		expect(asks[0].headers.authorization).toBeUndefined()
 	})
 
-	// @e2e openspec/changes/search-assistant-from-public-content/specs/portal-public-assistant/spec.md#scenario-no-source-no-answer
+	// @e2e openspec/changes/archive/2026-11-29-search-assistant-from-public-content/specs/portal-public-assistant/spec.md#scenario-no-source-no-answer
 	test('no source, no answer', async ({ page }) => {
 		await stubAssistant(page)
 		await openAssistantPage(page)
@@ -320,7 +320,7 @@ test.describe('the public assistant answers from published content', () => {
 		await expect(page.getByTestId('assistant-answer')).toHaveCount(0)
 	})
 
-	// @e2e openspec/changes/search-assistant-from-public-content/specs/portal-public-assistant/spec.md#scenario-a-visitor-asks-it-to-file-a-request
+	// @e2e openspec/changes/archive/2026-11-29-search-assistant-from-public-content/specs/portal-public-assistant/spec.md#scenario-a-visitor-asks-it-to-file-a-request
 	test('a request to act is answered in words with the form page, and nothing is written', async ({
 		page,
 	}) => {

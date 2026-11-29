@@ -13,7 +13,8 @@
 
 ## The widget
 
-- [ ] **T05**: `src/site/components/AssistantBlock.vue` as widget `assistant`, registered only when enabled; disclosure, input note, answer with sources, abstention, removal notice (REQ-SAP-001, REQ-SAP-003, REQ-SAP-006). Verification: `tests/e2e/search-assistant-from-public-content.spec.ts` against a stubbed hermiq entry point. Built: the block, the gate and `tests/search-assistant.spec.mjs`. — not run: the e2e spec needs a live instance with hermiq.
+- [x] **T05**: `src/site/components/AssistantBlock.vue` as widget `assistant`, registered only when enabled; disclosure, input note, answer with sources, abstention, removal notice (REQ-SAP-001, REQ-SAP-003, REQ-SAP-006). Verification: `tests/e2e/search-assistant-from-public-content.spec.ts` against a stubbed hermiq entry point. Built: the block, the gate and `tests/search-assistant.spec.mjs`.
+  - Run live 29 Nov 2026 on Nextcloud 34.0.6 + PostgreSQL 16, OpenRegister main (abdb1d7d) and portaliq development, CMS seeded with `tests/e2e/fixtures/seed-cms.sh`: `tests/e2e/search-assistant-from-public-content.spec.ts` 4 of 4 passed, no retries (both sentences before typing; the waste question answered with its source; no source, no answer; a request to act answered in words with the form page and nothing written).
 - [x] **T06**: A traffic event `assistant.asked` (stored as `assistant_asked`, the repo spelling) with no text (design D5). Verification: `TrafficIngestServiceTest` accepts it without a text field.
 
 ## Docs, strings and validation

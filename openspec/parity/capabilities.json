@@ -12079,9 +12079,9 @@
 				"reachedOn": "nothing",
 				"owner": "ConductionNL/portaliq",
 				"origin": "code",
-				"note": "Specified in openspec/changes/search-assistant-from-public-content (OpenSpec pass 2026-09-27).",
+				"note": "Specified in openspec/changes/archive/2026-11-29-search-assistant-from-public-content (OpenSpec pass 2026-09-27).",
 				"change": "search-assistant-from-public-content",
-				"requirement": "openspec/changes/search-assistant-from-public-content/specs/portal-public-assistant/spec.md :: The assistant answers from published content, with sources (REQ-SAP-001)"
+				"requirement": "openspec/specs/portal-public-assistant/spec.md :: The assistant answers from published content, with sources (REQ-SAP-001)"
 			},
 			"provider": "portaliq",
 			"providerHow": "read-from-code",

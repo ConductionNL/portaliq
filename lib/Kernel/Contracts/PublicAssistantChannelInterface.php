@@ -49,7 +49,7 @@ interface PublicAssistantChannelInterface {
 	 *         `status` is `answered`, `abstained` or `unavailable`. An answer with no
 	 *         admitted source is an abstention and carries no text.
 	 *
-	 * @spec openspec/changes/search-assistant-from-public-content/tasks.md#t03
+	 * @spec openspec/changes/archive/2026-11-29-search-assistant-from-public-content/tasks.md#t03
 	 */
 	public function ask(array $portal, string $question, string $locale, string $conversationId=''): array;
 
@@ -58,7 +58,7 @@ interface PublicAssistantChannelInterface {
 	 *
 	 * @return bool True when it is installed and resolves.
 	 *
-	 * @spec openspec/changes/search-assistant-from-public-content/tasks.md#t03
+	 * @spec openspec/changes/archive/2026-11-29-search-assistant-from-public-content/tasks.md#t03
 	 */
 	public function isAvailable(): bool;
 }//end interface

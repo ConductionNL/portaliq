@@ -216,7 +216,7 @@ class TrafficIngestServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/search-assistant-from-public-content/tasks.md#t06
+	 * @spec openspec/changes/archive/2026-11-29-search-assistant-from-public-content/tasks.md#t06
 	 */
 	public function testAnAssistantAskedEventIsStoredWithoutAText(): void {
 		$service = $this->service(portals: [$this->portal(['enabled' => true, 'events' => ['page_view', 'assistant_asked']])]);
