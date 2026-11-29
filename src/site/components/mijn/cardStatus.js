@@ -10,7 +10,7 @@
 //
 // Imports only the date reader, so node tests it.
 //
-// @spec openspec/changes/card-status-today/specs/portal-contribution-contract/spec.md#requirement-a-card-may-say-where-its-record-stands-today
+// @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-card-may-say-where-its-record-stands-today
 
 import { toDate } from './dates.js'
 
@@ -41,9 +41,15 @@ function dayOf(value) {
 /**
  * Whether a row of the lookup collection covers today for this card.
  *
+ * A row without an end day is still open: it covers every day from its
+ * first one until it gets an end (board wilgenboom/MobielDetail: "ziek
+ * gemeld sinds donderdag 1 oktober, zonder einddatum. De melding blijft
+ * staan tot u zegt dat ze beter is").
+ *
  * @param {object} row The lookup row.
  * @param {{cardId: string, status: object, today: Date}} check The card's record id, the block's `status` and today at midnight.
  * @return {boolean} True when it does.
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-card-may-say-where-its-record-stands-today
  */
 function covers(row, check) {
 	const { cardId, status, today } = check
@@ -54,8 +60,8 @@ function covers(row, check) {
 		return false
 	}
 	const from = dayOf(row?.[status.fromField])
-	const to = dayOf(row?.[status.toField]) || from
-	return from !== null && from <= today && today <= to
+	const to = dayOf(row?.[status.toField])
+	return from !== null && from <= today && (to === null || today <= to)
 }
 
 /**
@@ -127,7 +133,7 @@ function rowsOf(lookup) {
  * @param {{loading?: boolean, failed?: boolean, objects?: Array<object>}|null} lookup The lookup collection as loaded.
  * @param {Date} [now] The site's clock (a test passes a fixed day).
  * @return {{text: string, tone: string}|null} The chip.
- * @spec openspec/changes/card-status-today/specs/portal-contribution-contract/spec.md#requirement-a-card-may-say-where-its-record-stands-today
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-card-may-say-where-its-record-stands-today
  */
 export function cardStatus(card, status, lookup, now = new Date()) {
 	if (!isReady(status, lookup)) {

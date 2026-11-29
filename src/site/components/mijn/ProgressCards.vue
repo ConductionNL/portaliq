@@ -151,7 +151,7 @@ export default {
 		 *
 		 * @param {object} row The card's row.
 		 * @return {object} `{status, tone}` or `{}`.
-		 * @spec openspec/changes/card-status-today/specs/portal-contribution-contract/spec.md#requirement-a-card-may-say-where-its-record-stands-today
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-card-may-say-where-its-record-stands-today
 		 */
 		todayPart(row) {
 			if (!this.block?.status) {
