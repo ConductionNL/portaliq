@@ -346,7 +346,7 @@ export default {
 		 * blocks that read one.
 		 *
 		 * @return {Promise<Array<object>>} The kinds.
-		 * @spec openspec/changes/editor-blocks-read-public-app-data/tasks.md#task-4
+		 * @spec openspec/changes/archive/2026-11-29-editor-blocks-read-public-app-data/tasks.md#task-4
 		 */
 		async loadCatalogueKinds() {
 			return kindsFrom(await fetchCatalogueKinds(this.portal))

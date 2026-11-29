@@ -57,7 +57,7 @@ final class CatalogueScopeFilter {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/editor-blocks-read-public-app-data/tasks.md#task-2
+	 * @spec openspec/changes/archive/2026-11-29-editor-blocks-read-public-app-data/tasks.md#task-2
 	 */
 	private function inSchoolYear(array $item, string $today): bool {
 		$day = substr((string)($item['date'] ?? ''), 0, 10);

@@ -274,7 +274,7 @@ function eventRowOf(item) {
  *
  * @param {object|null} source The block's declared source.
  * @return {object|null} The query, or null without an app and a kind.
- * @spec openspec/changes/editor-blocks-read-public-app-data/tasks.md#task-2
+ * @spec openspec/changes/archive/2026-11-29-editor-blocks-read-public-app-data/tasks.md#task-2
  */
 export function sourceQuery(source) {
 	const app = trimmedText(source?.app)
@@ -362,7 +362,7 @@ function sourceFilters(declared) {
  * @param {Array<object>} items The catalogue items.
  * @param {Array<{key: string, label: string}>} columns The columns the block chose.
  * @return {{columns: Array<string>, rows: Array<Array<string>>}} The table.
- * @spec openspec/changes/editor-blocks-read-public-app-data/tasks.md#task-3
+ * @spec openspec/changes/archive/2026-11-29-editor-blocks-read-public-app-data/tasks.md#task-3
  */
 export function tableOf(items, columns) {
 	const chosen = (Array.isArray(columns) ? columns : [])
