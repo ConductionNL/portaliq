@@ -20,7 +20,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/site-multi-step-forms/tasks.md#T8
+ * @spec openspec/changes/archive/2026-11-29-site-multi-step-forms/tasks.md#T8
  */
 
 declare(strict_types=1);
@@ -35,7 +35,7 @@ use OCA\Portaliq\Service\ScopedCollectionReaderInterface;
 /**
  * Saves, reads, deletes and purges the drafts of an action.
  *
- * @spec openspec/changes/site-multi-step-forms/tasks.md#T8
+ * @spec openspec/changes/archive/2026-11-29-site-multi-step-forms/tasks.md#T8
  */
 class PortalDraftStore implements PortalDraftStoreInterface {
 	/**
@@ -82,7 +82,7 @@ class PortalDraftStore implements PortalDraftStoreInterface {
 	 *
 	 * @return array{step: string, expiresAt: string, answers: array<string, mixed>}|null Null when nothing was saved.
 	 *
-	 * @spec openspec/changes/site-multi-step-forms/tasks.md#T8
+	 * @spec openspec/changes/archive/2026-11-29-site-multi-step-forms/tasks.md#T8
 	 */
 	public function save(
 		string $subjectRef,
@@ -124,7 +124,7 @@ class PortalDraftStore implements PortalDraftStoreInterface {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/site-multi-step-forms/tasks.md#T8
+	 * @spec openspec/changes/archive/2026-11-29-site-multi-step-forms/tasks.md#T8
 	 */
 	private function namesNoDraft(string $subjectRef, string $actionKey): bool {
 		return $subjectRef === '' || $actionKey === '';
@@ -171,7 +171,7 @@ class PortalDraftStore implements PortalDraftStoreInterface {
 	 *
 	 * @return array{step: string, expiresAt: string, answers: array<string, mixed>}|null
 	 *
-	 * @spec openspec/changes/site-multi-step-forms/tasks.md#T8
+	 * @spec openspec/changes/archive/2026-11-29-site-multi-step-forms/tasks.md#T8
 	 */
 	public function read(string $subjectRef, string $actionKey, ?DateTimeImmutable $now = null): ?array {
 		$row = $this->find(subjectRef: $subjectRef, actionKey: $actionKey);
@@ -194,7 +194,7 @@ class PortalDraftStore implements PortalDraftStoreInterface {
 	 *
 	 * @return bool True when a draft existed and is gone.
 	 *
-	 * @spec openspec/changes/site-multi-step-forms/tasks.md#T8
+	 * @spec openspec/changes/archive/2026-11-29-site-multi-step-forms/tasks.md#T8
 	 */
 	public function discard(string $subjectRef, string $actionKey): bool {
 		$row = $this->find(subjectRef: $subjectRef, actionKey: $actionKey);
@@ -213,7 +213,7 @@ class PortalDraftStore implements PortalDraftStoreInterface {
 	 *
 	 * @return int How many were deleted.
 	 *
-	 * @spec openspec/changes/site-multi-step-forms/tasks.md#T8
+	 * @spec openspec/changes/archive/2026-11-29-site-multi-step-forms/tasks.md#T8
 	 */
 	public function purgeExpired(int $limit = 200, ?DateTimeImmutable $now = null): int {
 		$now ??= new DateTimeImmutable();

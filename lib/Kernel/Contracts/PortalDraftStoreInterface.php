@@ -47,7 +47,7 @@ interface PortalDraftStoreInterface {
 	 *
 	 * @return int How many were deleted.
 	 *
-	 * @spec openspec/changes/site-multi-step-forms/tasks.md#T8
+	 * @spec openspec/changes/archive/2026-11-29-site-multi-step-forms/tasks.md#T8
 	 */
 	public function purgeExpired(int $limit = 200, ?DateTimeImmutable $now = null): int;
 }//end interface

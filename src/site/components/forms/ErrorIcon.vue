@@ -31,7 +31,7 @@
  * component that draws it sizes it under `.pq-error-icon`, and its scoped
  * style reaches this root element.
  *
- * @spec openspec/changes/site-multi-step-forms/specs/site-forms/spec.md#requirement-a-failed-submit-must-show-an-error-summary-that-takes-focus-req-smf-002
+ * @spec openspec/changes/archive/2026-11-29-site-multi-step-forms/specs/site-forms/spec.md#requirement-a-failed-submit-must-show-an-error-summary-that-takes-focus-req-smf-002
  */
 export default {
 	name: 'ErrorIcon',

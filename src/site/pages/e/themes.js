@@ -8,6 +8,8 @@
 //
 // @spec openspec/changes/life-domain-theme-pages/specs/life-domain-themes/spec.md
 
+import { isEndpointRowAction } from '../../../shared/rowAction.js'
+
 export { runningCases, themeCaseCollections, themeCaseCounts } from './themeCases.js'
 
 /** The most products the theme page shows before it links to the full list. */
@@ -105,7 +107,12 @@ function metaLabel(collection, field) {
  * @return {Array<string>} The parts.
  */
 function metaParts(row, collection) {
+	// The first and last day are written in words by the page itself ("in
+	// effect since ...", "Valid until ..."), so a collection that also lists
+	// them as meta fields does not get them twice (board ThemaOverzicht).
+	const days = [collection?.validFromField, collection?.validUntilField]
 	return (collection?.metaFields || [])
+		.filter((field) => !days.includes(field))
 		.map((field) => {
 			const value = String(row?.[field] ?? '').trim()
 			return value === ''
@@ -287,17 +294,40 @@ export function offeredActions(actions, products) {
 		}
 		return products.some(
 			(product) =>
-				product.app === app
-				&& product.collection.register === action.register
-				&& product.collection.schema === action.schema
+				actsOn(app, action, product)
 				&& product.rows.some((row) => whenHolds(action.when, row)),
 		)
 	})
 }
 
 /**
- * The update actions a product row offers: those of the same app, register and
- * schema that are tagged with the theme and whose `when` holds for the row.
+ * Whether an action acts on the rows of a product collection: an update of
+ * the same register and schema, or a row action the collection names in its
+ * `rowActions` (dossiq's "Kenteken wijzigen" is an endpoint row action).
+ * Always of the collection's own app.
+ *
+ * @param {string} app The action's app.
+ * @param {object} action The action.
+ * @param {{app: string, collection: object}} product The product collection.
+ * @return {boolean}
+ *
+ * @spec openspec/changes/life-domain-theme-pages/tasks.md#t09
+ */
+export function actsOn(app, action, product) {
+	if (app !== product.app) {
+		return false
+	}
+	const named = Array.isArray(product.collection?.rowActions)
+		&& product.collection.rowActions.includes(action.id)
+	return named
+		|| (action.register === product.collection?.register
+			&& action.schema === product.collection?.schema)
+}
+
+/**
+ * The actions a product row offers: the theme's updates of the same app,
+ * register and schema, and the endpoint row actions its collection names in
+ * `rowActions`, each only where its `when` holds for the row.
  *
  * @param {object} row The product row.
  * @param {{app: string, collection: object}} product The product collection.
@@ -310,10 +340,8 @@ export function rowActions(row, product, actions) {
 	return actions
 		.filter(
 			({ app, action }) =>
-				app === product.app
-				&& action.type === 'update'
-				&& action.register === product.collection.register
-				&& action.schema === product.collection.schema
+				(action.type === 'update' || isEndpointRowAction(action))
+				&& actsOn(app, action, product)
 				&& whenHolds(action.when, row),
 		)
 		.map(({ action }) => action)

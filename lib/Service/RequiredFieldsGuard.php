@@ -27,7 +27,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/site-multi-step-forms/specs/portal-contribution-contract/spec.md#requirement-the-server-must-refuse-a-submit-that-leaves-a-required-field-empty-req-smf-024
+ * @spec openspec/changes/archive/2026-11-29-site-multi-step-forms/specs/portal-contribution-contract/spec.md#requirement-the-server-must-refuse-a-submit-that-leaves-a-required-field-empty-req-smf-024
  */
 
 declare(strict_types=1);
@@ -42,7 +42,7 @@ use OCP\AppFramework\Http\JSONResponse;
 /**
  * Refuses a submit that leaves one of the action's required fields empty.
  *
- * @spec openspec/changes/site-multi-step-forms/specs/portal-contribution-contract/spec.md#requirement-the-server-must-refuse-a-submit-that-leaves-a-required-field-empty-req-smf-024
+ * @spec openspec/changes/archive/2026-11-29-site-multi-step-forms/specs/portal-contribution-contract/spec.md#requirement-the-server-must-refuse-a-submit-that-leaves-a-required-field-empty-req-smf-024
  */
 class RequiredFieldsGuard implements RequiredFieldsGuardInterface {
 	/**
@@ -59,7 +59,7 @@ class RequiredFieldsGuard implements RequiredFieldsGuardInterface {
 	 *
 	 * @return array<string, string> Message per missing field, in `fields` order.
 	 *
-	 * @spec openspec/changes/site-multi-step-forms/specs/portal-contribution-contract/spec.md#requirement-the-server-must-refuse-a-submit-that-leaves-a-required-field-empty-req-smf-024
+	 * @spec openspec/changes/archive/2026-11-29-site-multi-step-forms/specs/portal-contribution-contract/spec.md#requirement-the-server-must-refuse-a-submit-that-leaves-a-required-field-empty-req-smf-024
 	 */
 	public function missing(array $action, ?array $body): array {
 		$configs = ($action['fieldConfigs'] ?? []);
@@ -119,7 +119,7 @@ class RequiredFieldsGuard implements RequiredFieldsGuardInterface {
 	 *
 	 * @return JSONResponse|null The refusal, or null to go on.
 	 *
-	 * @spec openspec/changes/site-multi-step-forms/specs/portal-contribution-contract/spec.md#requirement-the-server-must-refuse-a-submit-that-leaves-a-required-field-empty-req-smf-024
+	 * @spec openspec/changes/archive/2026-11-29-site-multi-step-forms/specs/portal-contribution-contract/spec.md#requirement-the-server-must-refuse-a-submit-that-leaves-a-required-field-empty-req-smf-024
 	 */
 	public function refusal(array $action, ?array $body): ?JSONResponse {
 		$missing = $this->missing(action: $action, body: $body);
@@ -142,7 +142,7 @@ class RequiredFieldsGuard implements RequiredFieldsGuardInterface {
 	 *
 	 * @return JSONResponse|null The refusal, or null to forward.
 	 *
-	 * @spec openspec/changes/site-multi-step-forms/specs/portal-contribution-contract/spec.md#requirement-the-server-must-refuse-a-submit-that-leaves-a-required-field-empty-req-smf-024
+	 * @spec openspec/changes/archive/2026-11-29-site-multi-step-forms/specs/portal-contribution-contract/spec.md#requirement-the-server-must-refuse-a-submit-that-leaves-a-required-field-empty-req-smf-024
 	 */
 	public function forwardRefusal(array $action, ?array $scoped, bool $declaresFields): ?JSONResponse {
 		if ($scoped === null) {

@@ -139,7 +139,7 @@ function isFilled(item) {
  * @param {object} collection The collection.
  * @param {Array<object>} objects The rows.
  * @return {Array<{field: string, label: string, render: string}>}
- * @spec openspec/changes/collection-column-labels/specs/portal-contribution-contract/spec.md#requirement-a-collection-field-must-read-under-its-schema-title-when-the-app-gave-no-label
+ * @spec openspec/changes/archive/2026-11-29-collection-column-labels/specs/portal-contribution-contract/spec.md#requirement-a-collection-field-must-read-under-its-schema-title-when-the-app-gave-no-label
  */
 export function deriveColumns(collection, objects) {
 	const declared = declaredColumns(collection)
@@ -160,7 +160,7 @@ export function deriveColumns(collection, objects) {
  * @param {object} collection The collection.
  * @param {string} field The field.
  * @return {{field: string, label: string, render: string, valueLabels?: object}} The column.
- * @spec openspec/changes/collection-column-labels/specs/portal-contribution-contract/spec.md#requirement-a-field-without-a-declared-column-must-read-its-value-labels
+ * @spec openspec/changes/archive/2026-11-29-collection-column-labels/specs/portal-contribution-contract/spec.md#requirement-a-field-without-a-declared-column-must-read-its-value-labels
  */
 function derivedColumn(collection, field) {
 	const config = fieldConfigOf(collection, field)

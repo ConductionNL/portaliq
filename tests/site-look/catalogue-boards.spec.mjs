@@ -264,3 +264,18 @@ test('the pages are boxes, the current one filled; the menus and checkboxes are 
 		/\.nl-catalogue__control\.utrecht-select \{[^}]*border: 1px solid/,
 	)
 })
+
+test('the date and the first fact above a title stand apart with a middle dot, as the Zoeken boards draw', async () => {
+	const { readFileSync } = await import('node:fs')
+	const css = readFileSync(
+		new URL(
+			'../../src/site/widgets/nlCatalogue/NlCatalogue.vue',
+			import.meta.url,
+		),
+		'utf8',
+	).replace(/\s+/g, ' ')
+	assert.match(
+		css,
+		/\.nl-catalogue__line > time \+ span::before \{[^}]*content: '·'/,
+	)
+})

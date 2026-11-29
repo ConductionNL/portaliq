@@ -29,7 +29,7 @@ use RuntimeException;
  * @uses   \OCA\Portaliq\Service\ReceiptRun
  * @uses   \OCA\Portaliq\Service\Notifications\PortalNoticeLanguage
  *
- * @spec openspec/changes/submission-row-actions/specs/supplier-portal/spec.md#requirement-an-employee-can-register-a-failed-receipt-again
+ * @spec openspec/specs/supplier-portal/spec.md#requirement-an-employee-can-register-a-failed-receipt-again
  */
 class SubmissionReceiptRegisterAgainTest extends TestCase {
 
