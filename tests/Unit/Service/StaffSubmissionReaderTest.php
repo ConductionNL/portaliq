@@ -20,7 +20,7 @@ use RuntimeException;
  *
  * @covers \OCA\Portaliq\Service\StaffSubmissionReader
  *
- * @spec openspec/changes/submission-row-actions/specs/supplier-portal/spec.md#requirement-an-employee-can-register-a-failed-receipt-again
+ * @spec openspec/specs/supplier-portal/spec.md#requirement-an-employee-can-register-a-failed-receipt-again
  */
 class StaffSubmissionReaderTest extends TestCase {
 

@@ -98,7 +98,7 @@ import '@utrecht/select-css/dist/index.css'
  * the `otherLabel`; choosing it reveals the remaining options in a select.
  * The first radio carries the field's own id, so a summary link lands on it.
  *
- * @spec openspec/changes/site-multi-step-forms/specs/site-forms/spec.md#requirement-an-action-field-may-ask-for-choice-cards-or-named-days-req-smf-005
+ * @spec openspec/changes/archive/2026-11-29-site-multi-step-forms/specs/site-forms/spec.md#requirement-an-action-field-may-ask-for-choice-cards-or-named-days-req-smf-005
  */
 export default {
 	name: 'ChoiceCards',
@@ -136,7 +136,7 @@ export default {
 		 *
 		 * @return {{cards: Array, rest: Array}} The split.
 		 *
-		 * @spec openspec/changes/site-multi-step-forms/specs/site-forms/spec.md#requirement-an-action-field-may-ask-for-choice-cards-or-named-days-req-smf-005
+		 * @spec openspec/changes/archive/2026-11-29-site-multi-step-forms/specs/site-forms/spec.md#requirement-an-action-field-may-ask-for-choice-cards-or-named-days-req-smf-005
 		 */
 		split() {
 			return choiceSplit(this.options, this.choiceOptions)
@@ -156,7 +156,7 @@ export default {
 		 *
 		 * @return {boolean} True when it is.
 		 *
-		 * @spec openspec/changes/site-multi-step-forms/specs/site-forms/spec.md#requirement-an-action-field-may-ask-for-choice-cards-or-named-days-req-smf-005
+		 * @spec openspec/changes/archive/2026-11-29-site-multi-step-forms/specs/site-forms/spec.md#requirement-an-action-field-may-ask-for-choice-cards-or-named-days-req-smf-005
 		 */
 		inRest() {
 			return this.split.rest.some(
@@ -169,7 +169,7 @@ export default {
 		 *
 		 * @return {boolean} True when open.
 		 *
-		 * @spec openspec/changes/site-multi-step-forms/specs/site-forms/spec.md#requirement-an-action-field-may-ask-for-choice-cards-or-named-days-req-smf-005
+		 * @spec openspec/changes/archive/2026-11-29-site-multi-step-forms/specs/site-forms/spec.md#requirement-an-action-field-may-ask-for-choice-cards-or-named-days-req-smf-005
 		 */
 		otherOpen() {
 			return this.otherChosen || this.inRest
@@ -193,7 +193,7 @@ export default {
 		 * @param {object} option The option.
 		 * @return {void}
 		 *
-		 * @spec openspec/changes/site-multi-step-forms/specs/site-forms/spec.md#requirement-an-action-field-may-ask-for-choice-cards-or-named-days-req-smf-005
+		 * @spec openspec/changes/archive/2026-11-29-site-multi-step-forms/specs/site-forms/spec.md#requirement-an-action-field-may-ask-for-choice-cards-or-named-days-req-smf-005
 		 */
 		choose(option) {
 			this.otherChosen = false
@@ -206,7 +206,7 @@ export default {
 		 *
 		 * @return {void}
 		 *
-		 * @spec openspec/changes/site-multi-step-forms/specs/site-forms/spec.md#requirement-an-action-field-may-ask-for-choice-cards-or-named-days-req-smf-005
+		 * @spec openspec/changes/archive/2026-11-29-site-multi-step-forms/specs/site-forms/spec.md#requirement-an-action-field-may-ask-for-choice-cards-or-named-days-req-smf-005
 		 */
 		openOther() {
 			this.otherChosen = true

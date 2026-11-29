@@ -54,7 +54,7 @@ export function barOptions(holder, tr) {
  *
  * @param {{id: string, chosen: boolean}} store The acting-for store.
  * @return {string} `everyone`, `self` or a mandate id.
- * @spec openspec/changes/resident-pages-live-round-3/specs/portal-my-cases/spec.md#requirement-everyone-is-the-default-and-reads-every-active-mandate-req-rr3-002
+ * @spec openspec/changes/archive/2026-11-29-resident-pages-live-round-3/specs/portal-my-cases/spec.md#requirement-everyone-is-the-default-and-reads-every-active-mandate-req-rr3-002
  */
 export function choiceOf(store) {
 	return store.chosen ? store.id || ACTING_FOR_SELF : EVERYONE
@@ -83,7 +83,7 @@ export function barSentence(acting, tr) {
  *
  * @param {string} choice `everyone`, `self` or a mandate id.
  * @return {void}
- * @spec openspec/changes/resident-pages-live-round-3/specs/portal-my-cases/spec.md#requirement-everyone-is-the-default-and-reads-every-active-mandate-req-rr3-002
+ * @spec openspec/changes/archive/2026-11-29-resident-pages-live-round-3/specs/portal-my-cases/spec.md#requirement-everyone-is-the-default-and-reads-every-active-mandate-req-rr3-002
  */
 export function keepChoice(choice) {
 	if (choice === EVERYONE) {
