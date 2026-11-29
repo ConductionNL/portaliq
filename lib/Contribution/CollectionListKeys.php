@@ -73,6 +73,10 @@ class CollectionListKeys {
 		$out += $this->label(block: $block);
 		// Rows to leave out at the start (collection-skip).
 		$out += $this->skip(block: $block);
+		// The block leaves the page while its collection is empty (site-school-blocks T12).
+		if (($block['hideWhenEmpty'] ?? null) === true) {
+			$out['hideWhenEmpty'] = true;
+		}
 
 		$sort = ($block['sort'] ?? null);
 		if (is_array($sort) === true

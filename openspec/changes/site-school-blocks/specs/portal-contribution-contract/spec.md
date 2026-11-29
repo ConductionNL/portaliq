@@ -56,3 +56,17 @@ A collection MAY declare `visibleFromField`, naming the field that holds a date 
 - WHEN the pupil opens the inbox on Sunday
 - THEN the notice is not there, and its own address answers 404
 - AND on Monday after 08.00 it is there
+
+### Requirement: A collection block may leave the page while it is empty
+
+A collection block MAY declare `hideWhenEmpty: true`. Portaliq MUST keep the key only when it is
+`true`. Once the block's rows have loaded and it would show none, the site MUST leave the whole
+block out, heading and empty text included; while its rows load, and without the key, the block
+MUST show as before.
+
+#### Scenario: Nothing waits for the school
+@e2e exclude Unit tests: tests/site-school-displays.spec.mjs, PHPUnit tests/Unit/Contribution/CollectionListKeysTest.php
+- GIVEN the guardian overview with "Wacht op de school" declaring `hideWhenEmpty` and no open request
+- WHEN the overview has loaded
+- THEN the page has no "Wacht op de school" heading and no "Hier staat nog niets."
+

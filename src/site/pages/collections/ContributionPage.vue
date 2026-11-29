@@ -618,6 +618,7 @@ import {
 	pickedRecord,
 	readUnderMandate,
 } from './collectionLoader.js'
+import { hiddenWhenEmpty } from './hiddenWhenEmpty.js'
 import { resolveBlocks, withoutRecordWrites } from './pageBlocks.js'
 import { collectionsTranslator, pageLocale } from './translate.js'
 
@@ -948,6 +949,22 @@ export default {
 		 * @spec openspec/specs/portal-my-cases/spec.md#requirement-a-case-read-under-a-mandate-offers-no-writes
 		 */
 		visibleBlocks() {
+			return this.recordBlocks.filter(
+				(item) =>
+					item.kind !== 'table'
+					|| !hiddenWhenEmpty(item, {
+						loading: this.loadedOf(item.collection).loading,
+						rows: this.tableWindow(item).rows,
+					}),
+			)
+		},
+
+		/**
+		 * The blocks for the record on screen, or all of them on an ordinary page.
+		 *
+		 * @return {Array<object>}
+		 */
+		recordBlocks() {
 			const record = this.recordPage
 			if (!record) {
 				return this.blocks
