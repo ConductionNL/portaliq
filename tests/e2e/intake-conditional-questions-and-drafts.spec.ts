@@ -134,12 +134,17 @@ async function seedRegistrationForm(
 		headers: ADMIN_HEADERS,
 		data: form,
 	})
-	expect(saved.ok(), `buildiq must store the form: ${await saved.text()}`).toBeTruthy()
+	expect(
+		saved.ok(),
+		`buildiq must store the form: ${await saved.text()}`,
+	).toBeTruthy()
 	const found = await request.get(`${OR_OBJECTS_BASE}/buildiq/registrationForm`, {
 		headers: ADMIN_HEADERS,
 		params: { name: String(form.name), _limit: '1' },
 	})
-	const rows = ((await found.json()).results ?? []) as Array<Record<string, unknown>>
+	const rows = ((await found.json()).results ?? []) as Array<
+		Record<string, unknown>
+	>
 	const id = String(rows[0]?.id ?? '')
 	expect(id, `the stored form ${String(form.name)} is listed`).not.toBe('')
 	created.push(`buildiq/registrationForm/${id}`)
@@ -179,13 +184,23 @@ async function seedDestination(request: APIRequestContext): Promise<void> {
 			authorization: { create: ['public'], read: ['admin'] },
 		},
 	})
-	expect(schema.ok(), `the destination schema must be created: ${await schema.text()}`).toBeTruthy()
+	expect(
+		schema.ok(),
+		`the destination schema must be created: ${await schema.text()}`,
+	).toBeTruthy()
 	destinationIds.schema = (await schema.json()).id
 	const register = await request.post('/apps/openregister/api/registers', {
 		headers: ADMIN_HEADERS,
-		data: { title: `E2E ${DESTINATION}`, slug: DESTINATION, schemas: [destinationIds.schema] },
+		data: {
+			title: `E2E ${DESTINATION}`,
+			slug: DESTINATION,
+			schemas: [destinationIds.schema],
+		},
 	})
-	expect(register.ok(), `the destination register must be created: ${await register.text()}`).toBeTruthy()
+	expect(
+		register.ok(),
+		`the destination register must be created: ${await register.text()}`,
+	).toBeTruthy()
 	destinationIds.register = (await register.json()).id
 }
 
@@ -346,14 +361,20 @@ test.describe('intake-conditional-questions-and-drafts', () => {
 			})
 		}
 		if (destinationIds.register) {
-			await request.delete(`/apps/openregister/api/registers/${destinationIds.register}`, {
-				headers: ADMIN_HEADERS,
-			})
+			await request.delete(
+				`/apps/openregister/api/registers/${destinationIds.register}`,
+				{
+					headers: ADMIN_HEADERS,
+				},
+			)
 		}
 		if (destinationIds.schema) {
-			await request.delete(`/apps/openregister/api/schemas/${destinationIds.schema}`, {
-				headers: ADMIN_HEADERS,
-			})
+			await request.delete(
+				`/apps/openregister/api/schemas/${destinationIds.schema}`,
+				{
+					headers: ADMIN_HEADERS,
+				},
+			)
 		}
 	})
 
@@ -417,7 +438,12 @@ test.describe('intake-conditional-questions-and-drafts', () => {
 		const { pageRoute } = await seedConditionalForm(request)
 		// A site page sends a request for a signed-in resident; an anonymous
 		// visitor is asked to sign in first (POST /intake/submit answers 401).
-		const token = await devLogin(request, 'bsn:999993653', 'client', ORGANISATION)
+		const token = await devLogin(
+			request,
+			'bsn:999993653',
+			'client',
+			ORGANISATION,
+		)
 		const page = await anonymousPage(browser)
 		await seedSiteSession(page, token)
 
@@ -492,7 +518,12 @@ test.describe('intake-conditional-questions-and-drafts', () => {
 	}) => {
 		const journeyRef = await seedJourney(request, 'authenticated')
 		const { pageRoute } = await seedConditionalForm(request, { journeyRef })
-		const token = await devLogin(request, 'bsn:999993653', 'client', ORGANISATION)
+		const token = await devLogin(
+			request,
+			'bsn:999993653',
+			'client',
+			ORGANISATION,
+		)
 
 		const first = await anonymousPage(browser)
 		await seedSiteSession(first, token)
