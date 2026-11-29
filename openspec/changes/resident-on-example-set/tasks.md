@@ -19,4 +19,5 @@
 ## 4. Verification
 
 - [x] 4.1 Unit and node tests of the touched classes
-- [ ] 4.2 Live: install the set on an instance with portaliq, dossiq and OpenRegister #4603, sign in as Sanne with one click, remove the set (not done here)
+- [ ] 4.2 Live: install the set on an instance with portaliq, dossiq and OpenRegister #4603, sign in as Sanne with one click, remove the set
+  - Tried live 29 Nov 2026 (b-portaliq; sandbox Nextcloud 34.0.6 on MariaDB + Redis, OpenRegister main with openregister#11400 and #11407, opencatalogi, dossiq and portaliq development). Install and the one-click sign-in pass: `occ openregister:example-set:install zuiddrecht` writes the set (refusals only for apps not installed: Deck, Talk, Collectives, and one grant), and "Inloggen als Sanne de Vries" signs Sanne in on Mijn Zuiddrecht with her tasks and cases. The remove is RED, not on portaliq's side: `occ openregister:example-set:remove zuiddrecht` removes the accounts, memberships and portaliq rows, but dossiq refuses two cases ("The retention period of this case has not ended") and four published case types ("A published case type cannot be deleted"), and OpenRegister keeps the brp and kvk import jobs; the command ends "Some of the set is still here". Whether a set's removal may override a retention period is a data-deletion decision (COORDINATOR-QUEUE QUESTION, 29 Nov). Left open.
