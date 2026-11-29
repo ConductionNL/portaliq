@@ -137,4 +137,18 @@ interface PortalFormBindingResolverInterface {
 	 * @spec openspec/changes/archive/2026-11-29-intake-pay-on-submit/tasks.md#t09
 	 */
 	public function publishedForm(array $binding): ?array;
+
+	/**
+	 * What a stored request pays when its binding's form offers a product's
+	 * variants: `applies` false leaves the case type's fee; `applies` true
+	 * with fee null means the chosen variant has no price.
+	 *
+	 * @param array<string, mixed> $binding The binding.
+	 * @param array<string, mixed> $object  The stored destination object.
+	 *
+	 * @return array{applies: bool, fee: array{amount: string, currency: string, description: string}|null}
+	 *
+	 * @spec openspec/changes/data-lookups-and-checks-in-forms/tasks.md#t06
+	 */
+	public function getVariantFee(array $binding, array $object): array;
 }//end interface

@@ -340,6 +340,15 @@
 					:invalid="!!errors[field.name]"
 					:testid="`intake-field-${field.name}`" />
 
+				<!-- A product's variants with their price as radio cards (board PtFormulierPrijs, REQ-DIF-006); the server fills the options from the catalogue. -->
+				<ChoiceCards
+					v-else-if="field.type === 'productVariant' && Array.isArray(field.options)"
+					:id="elementId(field)"
+					v-model="values[field.name]"
+					:options="field.options"
+					:required="field.required === true"
+					:invalid="!!errors[field.name]"
+					:selectPlaceholder="selectPlaceholder" />
 				<select
 					v-else-if="Array.isArray(field.options) && field.options.length"
 					:id="elementId(field)"
@@ -503,6 +512,7 @@
 import { evaluateVisibleWhenLocal } from '@conduction/nextcloud-vue/src/utils/visibleWhen.js'
 import { defineAsyncComponent } from 'vue'
 import AddressNL from './forms/AddressNL.vue'
+import ChoiceCards from './forms/ChoiceCards.vue'
 import DateInputGroup from './forms/DateInputGroup.vue'
 import DeskApplicant from './forms/DeskApplicant.vue'
 import DraftResume from './forms/DraftResume.vue'
@@ -756,6 +766,7 @@ export default {
 
 	components: {
 		AddressNL,
+		ChoiceCards,
 		DateInputGroup,
 		FamilyMembers,
 		FormIntro,

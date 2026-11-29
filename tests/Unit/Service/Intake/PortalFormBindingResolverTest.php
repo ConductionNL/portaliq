@@ -618,6 +618,35 @@ class PortalFormBindingResolverTest extends TestCase {
 	}//end hidingResolver()
 
 	/**
+	 * A productVariant field renders with its product's variants from the
+	 * portal's catalogue, and the stored choice is priced from it on the server.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/data-lookups-and-checks-in-forms/tasks.md#t06
+	 */
+	public function testAProductVariantFieldIsFilledAndPricedFromTheCatalogue(): void {
+		$this->seedForm(audience: 'client', fields: [['name' => 'soort', 'type' => 'productVariant', 'product' => 'parkeervergunning']]);
+		$this->seedRow(
+			schema: 'publication',
+			row: [
+				'route' => 'parkeervergunning',
+				'portal' => 'gemeente-x',
+				'status' => 'published',
+				'variants' => [['id' => 'first-car', 'name' => 'Eerste auto', 'price' => '62.40', 'per' => 'per jaar']],
+			]
+		);
+		$resolver = $this->resolver();
+
+		$render = $resolver->render(binding: $this->binding());
+		$offered = [['value' => 'first-car', 'label' => 'Eerste auto, € 62,40 per jaar', 'description' => '']];
+		$this->assertSame(expected: $offered, actual: $render['fields'][0]['options']);
+
+		$fee = $resolver->getVariantFee(binding: $this->binding(), object: ['soort' => 'first-car', 'amount' => '0.01']);
+		$this->assertSame(expected: ['amount' => '62.40', 'currency' => 'EUR', 'description' => 'Eerste auto'], actual: $fee['fee']);
+	}//end testAProductVariantFieldIsFilledAndPricedFromTheCatalogue()
+
+	/**
 	 * A binding for the client form of one case type.
 	 *
 	 * @param array<string, mixed> $extra Anything to override.

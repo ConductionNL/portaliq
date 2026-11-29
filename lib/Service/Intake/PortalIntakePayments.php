@@ -147,6 +147,18 @@ class PortalIntakePayments implements PortalIntakePaymentsInterface {
 			return new JSONResponse(['error' => 'nothing_to_pay'], Http::STATUS_CONFLICT);
 		}
 
+		if ($this->fees instanceof PublishedFormFee) {
+			// A form with a productVariant field pays the chosen variant's
+			// catalogue price (data-lookups-and-checks-in-forms T06).
+			$fee = $this->fees->priced(fee: $fee, found: $found);
+		}
+
+		if ($fee === null) {
+			// The form offers variants but the chosen one has no price in the
+			// catalogue: charge nothing rather than a guessed amount.
+			return new JSONResponse(['error' => 'payment_unavailable'], Http::STATUS_BAD_GATEWAY);
+		}
+
 		$action = $this->caseApp->manifestAction(subject: $subject, actionId: $fee['payAction']);
 		if ($action === null) {
 			return new JSONResponse(['error' => 'forbidden'], Http::STATUS_FORBIDDEN);
@@ -182,6 +194,7 @@ class PortalIntakePayments implements PortalIntakePaymentsInterface {
 
 		return $fees->forBinding(binding: $found['binding']);
 	}//end feeToPay()
+
 
 	/**
 	 * What the reference page says about the object behind a reference, with

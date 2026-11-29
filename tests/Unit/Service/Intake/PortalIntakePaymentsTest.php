@@ -11,6 +11,8 @@ use OCA\Portaliq\Service\CaseTypeReader;
 use OCA\Portaliq\Service\Intake\DestinationLookup;
 use OCA\Portaliq\Service\Intake\PortalFee;
 use OCA\Portaliq\Service\Intake\PortalIntakePayments;
+use OCA\Portaliq\Service\Intake\ProductVariants;
+use OCA\Portaliq\Service\ScopedCollectionReaderInterface;
 use OCA\Portaliq\Service\Intake\PublishedFormFee;
 use OCA\Portaliq\Service\PortalActionForwarder;
 use OCA\Portaliq\Service\PortalDeepLinkBuilder;
@@ -29,10 +31,13 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(PortalFee::class)]
 #[UsesClass(\OCA\Portaliq\Service\Intake\CaseAppPaymentState::class)]
 #[UsesClass(\OCA\Portaliq\Service\Intake\PublishedFormFee::class)]
+#[UsesClass(ProductVariants::class)]
 class PortalIntakePaymentsTest extends TestCase {
 	private const SUBJECT = ['subjectRef' => 'abc'];
 
 	private const SITE = ['slug' => 'zuid', 'paymentHosts' => ['pay.example']];
+
+	private const VARIANT_FORM = ['fields' => [['name' => 'kenteken', 'type' => 'productVariant', 'product' => 'parkeervergunning']]];
 
 	private const FEE = ['amount' => 10, 'currency' => 'EUR', 'description' => 'Fee', 'payAction' => 'pay'];
 
@@ -374,4 +379,113 @@ class PortalIntakePaymentsTest extends TestCase {
 
 		return $response;
 	}//end okResponse()
+	/**
+	 * A form with a productVariant field pays the chosen variant's catalogue
+	 * price, read on the server; the case type's pay action stays; an amount
+	 * the browser stored beside the answer is ignored (REQ-DIF-006).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/data-lookups-and-checks-in-forms/tasks.md#t06
+	 */
+	public function testAProductVariantPaysItsCataloguePriceNotTheBrowsersAmount(): void {
+		$found = $this->variantFound(chosen: 'first-car');
+		$found['object']['amount'] = '0.01';
+		$this->lookup->expects(matcher: $this->any())->method(constraint: 'find')->willReturn(value: $found);
+		$this->checkoutAnswers();
+
+		$charged = static function (array $body): bool {
+			return $body['amount'] === '62.40' && $body['currency'] === 'EUR' && $body['description'] === 'Eerste auto';
+		};
+		$this->forwarder->expects(matcher: $this->once())->method(constraint: 'forward')
+			->with(['id' => 'pay'], self::SUBJECT, $this->callback(callback: $charged))
+			->willReturn(value: $this->okResponse());
+
+		$response = $this->variantPayments(form: self::VARIANT_FORM)->start(subject: self::SUBJECT, site: self::SITE, reference: '2026-0042');
+		$this->assertSame(expected: 200, actual: $response->getStatus());
+	}//end testAProductVariantPaysItsCataloguePriceNotTheBrowsersAmount()
+
+	/**
+	 * A chosen variant the catalogue does not price charges nothing; a form
+	 * without a productVariant field pays the case type's fee as before.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/data-lookups-and-checks-in-forms/tasks.md#t06
+	 */
+	public function testAnUnpricedVariantChargesNothingAndAFormWithoutOnePaysTheFee(): void {
+		$this->lookup->expects(matcher: $this->any())->method(constraint: 'find')->willReturn(value: $this->variantFound(chosen: 'gone'));
+		$this->checkoutAnswers();
+		$charged = static fn (array $body): bool => (string)$body['amount'] === '10';
+		$this->forwarder->expects(matcher: $this->once())->method(constraint: 'forward')
+			->with(['id' => 'pay'], self::SUBJECT, $this->callback(callback: $charged))
+			->willReturn(value: $this->okResponse());
+
+		$unpriced = $this->variantPayments(form: self::VARIANT_FORM)->start(subject: self::SUBJECT, site: self::SITE, reference: '2026-0042');
+		$plainForm = ['fields' => [['name' => 'kenteken']]];
+		$plain     = $this->variantPayments(form: $plainForm)->start(subject: self::SUBJECT, site: self::SITE, reference: '2026-0042');
+		$this->assertSame(expected: 502, actual: $unpriced->getStatus());
+		$this->assertSame(expected: 200, actual: $plain->getStatus());
+	}//end testAnUnpricedVariantChargesNothingAndAFormWithoutOnePaysTheFee()
+
+	/**
+	 * The case of a request whose form chose a product variant.
+	 *
+	 * @param string $chosen The variant id stored on the case.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function variantFound(string $chosen): array {
+		$found = $this->found();
+		$found['binding']['portal']  = 'zuid';
+		$found['object']['kenteken'] = $chosen;
+
+		return $found;
+	}//end variantFound()
+
+	/**
+	 * The provider answers with a checkout on an allowed host.
+	 *
+	 * @return void
+	 */
+	private function checkoutAnswers(): void {
+		$this->forwarder->expects(matcher: $this->any())->method(constraint: 'decodeBody')->willReturn(value: ['checkoutUrl' => 'https://pay.example/c']);
+		$this->fees->expects(matcher: $this->any())->method(constraint: 'checkoutAllowed')->willReturn(value: true);
+	}//end checkoutAnswers()
+
+	/**
+	 * The service over the doubles, with a catalogue that prices the parking permit.
+	 *
+	 * @param array<string, mixed> $form The binding's published form.
+	 *
+	 * @return PortalIntakePayments
+	 */
+	private function variantPayments(array $form): PortalIntakePayments {
+		$reader = $this->createMock(originalClassName: ScopedCollectionReaderInterface::class);
+		$reader->expects(matcher: $this->any())->method(constraint: 'readCollection')->willReturn(
+			value: [
+				[
+					'route' => 'parkeervergunning',
+					'portal' => 'zuid',
+					'status' => 'published',
+					'variants' => [['id' => 'first-car', 'name' => 'Eerste auto', 'price' => '62.4', 'per' => 'per jaar']],
+				],
+			]
+		);
+		$variants = new ProductVariants(reader: $reader);
+		$forms    = $this->createMock(originalClassName: PortalFormBindingResolverInterface::class);
+		$forms->expects(matcher: $this->any())->method(constraint: 'getVariantFee')->willReturnCallback(
+			callback: static fn (array $binding, array $object): array => $variants->feeFor(form: $form, binding: $binding, object: $object)
+		);
+		$deepLinks = $this->createMock(originalClassName: PortalDeepLinkBuilder::class);
+		$deepLinks->expects(matcher: $this->any())->method(constraint: 'forSite')->willReturn(value: 'https://portal.example/?portal=zuid');
+
+		return new PortalIntakePayments(
+			lookup: $this->lookup,
+			fees: new PublishedFormFee(fees: $this->fees, forms: $forms),
+			registry: $this->registry,
+			forwarder: $this->forwarder,
+			deepLinks: $deepLinks
+		);
+	}//end variantPayments()
 }//end class
