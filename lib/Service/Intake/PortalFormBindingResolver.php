@@ -361,6 +361,7 @@ class PortalFormBindingResolver implements PortalFormBindingResolverInterface {
 	 * @return array<string, mixed>
 	 *
 	 * @spec openspec/specs/portal-intake-form/spec.md
+	 * @spec openspec/changes/intake-conditional-questions-and-drafts/specs/portal-intake-form/spec.md#requirement-a-resident-can-save-and-continue-later-req-icq-005
 	 */
 	private function renderSettings(array $binding): array {
 		return [
@@ -377,6 +378,9 @@ class PortalFormBindingResolver implements PortalFormBindingResolverInterface {
 			'statementsDeclared' => $this->arrayOrNull(value: ($binding['statements'] ?? null)),
 			'confirmation' => $this->arrayOrNull(value: ($binding['confirmation'] ?? null)),
 			'confirmationMail' => ((($binding['confirmationMail']['enabled'] ?? false)) === true),
+			// "Save and continue later" when the binding names its journey
+			// (intake-conditional-questions-and-drafts REQ-ICQ-005); never the reference itself.
+			'savesDrafts' => (trim((string)($binding['journeyRef'] ?? '')) !== ''),
 		];
 	}//end renderSettings()
 

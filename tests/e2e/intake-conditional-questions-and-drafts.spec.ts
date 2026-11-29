@@ -20,9 +20,14 @@
  *     (testHiddenAnswerIsDropped)
  *   - a condition the portal cannot check: PortalFormBindingResolverTest
  *     (testNonLocalConditionResolvesToNoForm)
- *   - save and continue later (REQ-ICQ-005): tasks T06 and T07 wait on
- *     openregister's journey run service; their scenarios are added here when
- *     the draft routes exist.
+ *   - saving creates no case, and a wrong code says nothing: the draft
+ *     routes' PHPUnit tests (PortalIntakeDraftControllerTest)
+ *
+ * Save and continue later (REQ-ICQ-005) seeds a published journey in
+ * buildiq's `journey` schema and names it as the binding's `journeyRef`, the
+ * way buildiq's POST /api/registration-forms/{id}/journey authors one. The
+ * signed-in scenario needs openregister#11444 (a run owned by the portal
+ * subject) and portaliq's dev login.
  *
  * Every visitor here is anonymous: each test opens its own browser context
  * with an empty storage state. The spec seeds its own published form, binding
@@ -38,7 +43,13 @@ import type { APIRequestContext, Browser, Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
 import { BASE_URL } from './base-url.ts'
-import { oneOf, SITE_PORTAL, siteAddress } from './portal-nav.ts'
+import {
+	devLogin,
+	oneOf,
+	seedSiteSession,
+	SITE_PORTAL,
+	siteAddress,
+} from './portal-nav.ts'
 
 const OR_OBJECTS_BASE = '/apps/openregister/api/objects'
 const EMBED_PATH = '/apps/portaliq/portal/embed'
@@ -67,18 +78,36 @@ async function seed(
 	schema: string,
 	data: Record<string, unknown>,
 ): Promise<string> {
-	const res = await request.post(`${OR_OBJECTS_BASE}/portaliq/${schema}`, {
+	return seedIn(request, 'portaliq', schema, data)
+}
+
+/**
+ * Create one object in any register through OpenRegister's object API, as the admin.
+ *
+ * @param request The request fixture.
+ * @param register The register.
+ * @param schema The schema.
+ * @param data The object.
+ * @return The id.
+ */
+async function seedIn(
+	request: APIRequestContext,
+	register: string,
+	schema: string,
+	data: Record<string, unknown>,
+): Promise<string> {
+	const res = await request.post(`${OR_OBJECTS_BASE}/${register}/${schema}`, {
 		headers: ADMIN_HEADERS,
 		data,
 	})
 	expect(
 		res.ok(),
-		`OpenRegister objects#create must be reachable for ${schema}`,
+		`OpenRegister objects#create must be reachable for ${register}/${schema}`,
 	).toBeTruthy()
 	const body = await res.json()
 	const id = (body.id ?? body['@self']?.id) as string
 	expect(id).toBeTruthy()
-	created.push(`${schema}/${id}`)
+	created.push(`${register}/${schema}/${id}`)
 	return id
 }
 
@@ -91,6 +120,7 @@ async function seed(
  */
 async function seedConditionalForm(
 	request: APIRequestContext,
+	binding: Record<string, unknown> = {},
 ): Promise<{ route: string; pageRoute: string }> {
 	const stamp = Date.now()
 	const caseType = `samenwonen-${stamp}`
@@ -132,6 +162,7 @@ async function seedConditionalForm(
 		intakeKind: 'hosted',
 		allowedOrigins: ['https://www.gemeente.nl'],
 		status: 'published',
+		...binding,
 	})
 	await seed(request, 'page', {
 		title: `Samenwonen ${stamp}`,
@@ -162,6 +193,44 @@ async function seedConditionalForm(
 }
 
 /**
+ * A published one-step journey over the conditional form's fields, writing a
+ * portal case, as buildiq authors one for a bound form.
+ *
+ * @param request The request fixture.
+ * @param access Who may run it: `anonymous` or `authenticated`.
+ * @return The journey's id, for the binding's `journeyRef`.
+ */
+async function seedJourney(
+	request: APIRequestContext,
+	access: 'anonymous' | 'authenticated',
+): Promise<string> {
+	return seedIn(request, 'buildiq', 'journey', {
+		name: `samenwonen-journey-${Date.now()}`,
+		status: 'published',
+		access,
+		steps: [
+			{
+				id: 'form',
+				type: 'form',
+				fields: ['samenwonen', 'partnerNaam'],
+				writes: [
+					{
+						register: 'portaliq',
+						schema: 'portalCase',
+						mapping: {
+							fields: [
+								{ field: 'samenwonen', property: 'toelichting' },
+								{ field: 'partnerNaam', property: 'omschrijving' },
+							],
+						},
+					},
+				],
+			},
+		],
+	})
+}
+
+/**
  * A page in a fresh anonymous context.
  *
  * @param browser The browser fixture.
@@ -178,7 +247,8 @@ async function anonymousPage(browser: Browser): Promise<Page> {
 test.describe('intake-conditional-questions-and-drafts', () => {
 	test.afterAll(async ({ request }) => {
 		for (const ref of created.splice(0).reverse()) {
-			await request.delete(`${OR_OBJECTS_BASE}/portaliq/${ref}`, {
+			const path = ref.split('/').length === 3 ? ref : `portaliq/${ref}`
+			await request.delete(`${OR_OBJECTS_BASE}/${path}`, {
 				headers: ADMIN_HEADERS,
 			})
 		}
@@ -258,5 +328,79 @@ test.describe('intake-conditional-questions-and-drafts', () => {
 		)
 
 		await page.context().close()
+	})
+
+	// @e2e portal-intake-form::a-visitor-resumes-with-the-code
+	test('a visitor saves, keeps the code, and resumes in another browser', async ({
+		browser,
+		request,
+	}) => {
+		const journeyRef = await seedJourney(request, 'anonymous')
+		const { pageRoute } = await seedConditionalForm(request, { journeyRef })
+
+		const first = await anonymousPage(browser)
+		await first.goto(siteAddress(pageRoute))
+		await first.getByTestId('intake-field-samenwonen').selectOption('Ja')
+		await first.getByTestId('intake-field-partnerNaam').fill('Sam de Vries')
+		await first.getByTestId('intake-draft-save-button').click()
+		const code = first.getByTestId('intake-draft-code-value')
+		await expect(code).not.toHaveValue('')
+		await expect(first.getByTestId('intake-draft-saved')).toContainText(
+			'Bewaar deze code om verder te gaan.',
+		)
+		const kept = await code.inputValue()
+		// Saving created no case: the form is still open, with no reference.
+		await expect(first.getByTestId('intake-form-done')).toHaveCount(0)
+		await first.context().close()
+
+		const second = await anonymousPage(browser)
+		await second.goto(siteAddress(pageRoute))
+		await second
+			.getByTestId('intake-draft-code-entry')
+			.locator('summary')
+			.click()
+		await second.getByTestId('intake-draft-code-input').fill('not-the-code')
+		await second.getByTestId('intake-draft-code-continue').click()
+		await expect(second.getByTestId('intake-draft-code-not-found')).toHaveText(
+			'We konden geen antwoorden vinden bij deze code.',
+		)
+		await second.getByTestId('intake-draft-code-input').fill(kept)
+		await second.getByTestId('intake-draft-code-continue').click()
+		await expect(second.getByTestId('intake-field-samenwonen')).toHaveValue('Ja')
+		await expect(second.getByTestId('intake-field-partnerNaam')).toHaveValue(
+			'Sam de Vries',
+		)
+		await second.context().close()
+	})
+
+	// @e2e portal-intake-form::a-signed-in-resident-continues-the-next-day
+	test('a signed-in resident saves and is asked to continue when they come back', async ({
+		browser,
+		request,
+	}) => {
+		const journeyRef = await seedJourney(request, 'authenticated')
+		const { pageRoute } = await seedConditionalForm(request, { journeyRef })
+		const token = await devLogin(request, 'bsn:999993653', 'client', SITE_PORTAL)
+
+		const first = await anonymousPage(browser)
+		await seedSiteSession(first, token)
+		await first.goto(siteAddress(pageRoute))
+		await first.getByTestId('intake-field-samenwonen').selectOption('Nee')
+		await first.getByTestId('intake-draft-save-button').click()
+		await expect(first.getByTestId('intake-draft-saved')).toContainText(
+			'We hebben uw antwoorden opgeslagen.',
+		)
+		await expect(first.getByTestId('intake-draft-code')).toHaveCount(0)
+		await first.context().close()
+
+		const later = await anonymousPage(browser)
+		await seedSiteSession(later, token)
+		await later.goto(siteAddress(pageRoute))
+		await expect(later.getByTestId('intake-draft-unsent')).toContainText(
+			'U heeft nog niet verstuurde antwoorden van',
+		)
+		await later.getByTestId('intake-draft-continue').click()
+		await expect(later.getByTestId('intake-field-samenwonen')).toHaveValue('Nee')
+		await later.context().close()
 	})
 })
