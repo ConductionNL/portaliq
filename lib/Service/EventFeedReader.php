@@ -83,7 +83,7 @@ class EventFeedReader implements EventFeedReaderInterface {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/event-sign-up-by-a-pupil-with-seats/specs/portaliq-cms/spec.md#requirement-a-pupils-own-school-and-groups-decide-which-events-reach-her
+	 * @spec openspec/changes/archive/2026-11-29-event-sign-up-by-a-pupil-with-seats/specs/portaliq-cms/spec.md#requirement-a-pupils-own-school-and-groups-decide-which-events-reach-her
 	 */
 	private function eventAudience(string $subjectRef): array {
 		$audience = $this->audienceReader->resolveAudience(subjectRef: $subjectRef);
@@ -104,7 +104,7 @@ class EventFeedReader implements EventFeedReaderInterface {
 	 * @return array<int, array<string, mixed>>
 	 *
 	 * @spec openspec/specs/portaliq-cms/spec.md#requirement-an-event-is-authored-per-school-group-or-child-with-guardian-rsvp
-	 * @spec openspec/changes/event-sign-up-by-a-pupil-with-seats/specs/portaliq-cms/spec.md#requirement-a-pupils-own-school-and-groups-decide-which-events-reach-her
+	 * @spec openspec/changes/archive/2026-11-29-event-sign-up-by-a-pupil-with-seats/specs/portaliq-cms/spec.md#requirement-a-pupils-own-school-and-groups-decide-which-events-reach-her
 	 */
 	public function feedFor(string $subjectRef): array {
 		$audience = $this->eventAudience(subjectRef: $subjectRef);
@@ -193,7 +193,7 @@ class EventFeedReader implements EventFeedReaderInterface {
 	 * @return array<string, mixed>|null
 	 *
 	 * @spec openspec/changes/archive/2026-09-28-events-and-signups/design.md#api-design
-	 * @spec openspec/changes/event-sign-up-by-a-pupil-with-seats/specs/portaliq-cms/spec.md#requirement-a-pupils-own-school-and-groups-decide-which-events-reach-her
+	 * @spec openspec/changes/archive/2026-11-29-event-sign-up-by-a-pupil-with-seats/specs/portaliq-cms/spec.md#requirement-a-pupils-own-school-and-groups-decide-which-events-reach-her
 	 */
 	public function readOwnEvent(string $subjectRef, string $id): ?array {
 		if ($id === '') {
@@ -259,7 +259,7 @@ class EventFeedReader implements EventFeedReaderInterface {
 	 *
 	 * @return array{response: string, seats: int|null}|null
 	 *
-	 * @spec openspec/changes/event-sign-up-by-a-pupil-with-seats/specs/portaliq-cms/spec.md#requirement-a-pupil-may-answer-an-event-for-herself-with-the-number-of-seats
+	 * @spec openspec/changes/archive/2026-11-29-event-sign-up-by-a-pupil-with-seats/specs/portaliq-cms/spec.md#requirement-a-pupil-may-answer-an-event-for-herself-with-the-number-of-seats
 	 */
 	private function ownAnswer(string $eventId, string $subjectRef, array $rsvps): ?array {
 		foreach ($rsvps as $rsvp) {

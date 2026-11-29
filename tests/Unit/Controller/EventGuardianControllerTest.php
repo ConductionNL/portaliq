@@ -83,7 +83,7 @@ class EventGuardianControllerTest extends TestCase {
 	/**
 	 * A full, closed or out-of-range answer is a 422 the page says in words.
 	 *
-	 * @spec openspec/changes/event-sign-up-by-a-pupil-with-seats/tasks.md#task-2
+	 * @spec openspec/changes/archive/2026-11-29-event-sign-up-by-a-pupil-with-seats/tasks.md#task-2
 	 */
 	public function testRsvpMapsFullClosedAndSeatsTo422(): void {
 		foreach ([EventRsvpService::REASON_FULL, EventRsvpService::REASON_CLOSED, EventRsvpService::REASON_SEATS] as $reason) {

@@ -16,7 +16,7 @@ use RuntimeException;
  * A pupil's own audience comes from the collections the school app declares
  * in its student contribution under `learnerAudience`.
  *
- * @spec openspec/changes/event-sign-up-by-a-pupil-with-seats/specs/portaliq-cms/spec.md#requirement-a-pupils-own-school-and-groups-decide-which-events-reach-her
+ * @spec openspec/changes/archive/2026-11-29-event-sign-up-by-a-pupil-with-seats/specs/portaliq-cms/spec.md#requirement-a-pupils-own-school-and-groups-decide-which-events-reach-her
  */
 class LeafLearnerAudienceReaderTest extends TestCase {
 

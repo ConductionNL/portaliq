@@ -460,7 +460,7 @@ class NewsControllerTest extends TestCase {
 	}//end testEveryStaffMethodRefusesAUserWithoutTheAction()
 
 	/**
-	 * @spec openspec/changes/event-sign-up-by-a-pupil-with-seats/tasks.md#task-4
+	 * @spec openspec/changes/archive/2026-11-29-event-sign-up-by-a-pupil-with-seats/tasks.md#task-4
 	 */
 	public function testAnEventRefIsStoredWhenPlainAndKeptWhenNotSent(): void {
 		$objectService = new class {

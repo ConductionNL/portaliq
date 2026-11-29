@@ -95,7 +95,7 @@ class EventController extends Controller {
 	 *
 	 * @return JSONResponse `{events: [{id, title, start, status}]}`, or 500 when the events cannot be read.
 	 *
-	 * @spec openspec/changes/event-sign-up-by-a-pupil-with-seats/tasks.md#task-4
+	 * @spec openspec/changes/archive/2026-11-29-event-sign-up-by-a-pupil-with-seats/tasks.md#task-4
 	 */
 	#[NoAdminRequired]
 	public function index(): JSONResponse {
@@ -127,7 +127,7 @@ class EventController extends Controller {
 	 *
 	 * @return list<array{id: string, title: string, start: string, status: string}>
 	 *
-	 * @spec openspec/changes/event-sign-up-by-a-pupil-with-seats/tasks.md#task-4
+	 * @spec openspec/changes/archive/2026-11-29-event-sign-up-by-a-pupil-with-seats/tasks.md#task-4
 	 */
 	private function eventChoices(array $rows): array {
 		$choices = [];

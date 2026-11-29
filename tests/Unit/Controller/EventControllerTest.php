@@ -217,7 +217,7 @@ class EventControllerTest extends TestCase {
 	/**
 	 * Staff get every event with an id, latest start first, as id, title, start and status.
 	 *
-	 * @spec openspec/changes/event-sign-up-by-a-pupil-with-seats/tasks.md#task-4
+	 * @spec openspec/changes/archive/2026-11-29-event-sign-up-by-a-pupil-with-seats/tasks.md#task-4
 	 */
 	public function testIndexListsEventsLatestStartFirst(): void {
 		$serialisable = new class implements \JsonSerializable {
@@ -255,7 +255,7 @@ class EventControllerTest extends TestCase {
 	/**
 	 * A store that cannot be read answers 500, and the failure is logged.
 	 *
-	 * @spec openspec/changes/event-sign-up-by-a-pupil-with-seats/tasks.md#task-4
+	 * @spec openspec/changes/archive/2026-11-29-event-sign-up-by-a-pupil-with-seats/tasks.md#task-4
 	 */
 	public function testIndexAnswers500WhenTheEventsCannotBeRead(): void {
 		$logger = $this->createMock(LoggerInterface::class);
@@ -271,7 +271,7 @@ class EventControllerTest extends TestCase {
 	/**
 	 * A non-list answer from the store, or no store at all, answers 500.
 	 *
-	 * @spec openspec/changes/event-sign-up-by-a-pupil-with-seats/tasks.md#task-4
+	 * @spec openspec/changes/archive/2026-11-29-event-sign-up-by-a-pupil-with-seats/tasks.md#task-4
 	 */
 	public function testIndexAnswers500WithoutAUsableStore(): void {
 		$withNonList = new EventController($this->createMock(IRequest::class), $this->authenticatedUserSession(), $this->container($this->listingService(null)), $this->createMock(LoggerInterface::class), $this->staffActionAuth(EventController::ACTION));
@@ -286,7 +286,7 @@ class EventControllerTest extends TestCase {
 	/**
 	 * A caller without a Nextcloud session is refused before anything is read.
 	 *
-	 * @spec openspec/changes/event-sign-up-by-a-pupil-with-seats/tasks.md#task-4
+	 * @spec openspec/changes/archive/2026-11-29-event-sign-up-by-a-pupil-with-seats/tasks.md#task-4
 	 */
 	public function testIndexRefusesAnUnauthenticatedCaller(): void {
 		$userSession = $this->createMock(IUserSession::class);

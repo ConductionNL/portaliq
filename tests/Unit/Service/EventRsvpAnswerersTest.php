@@ -16,7 +16,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * Who may answer an event, read from its `rsvpBy`.
  *
- * @spec openspec/changes/event-sign-up-by-a-pupil-with-seats/specs/portaliq-cms/spec.md#requirement-a-pupil-may-answer-an-event-for-herself-with-the-number-of-seats
+ * @spec openspec/changes/archive/2026-11-29-event-sign-up-by-a-pupil-with-seats/specs/portaliq-cms/spec.md#requirement-a-pupil-may-answer-an-event-for-herself-with-the-number-of-seats
  */
 #[CoversClass(EventRsvpEligibility::class)]
 class EventRsvpAnswerersTest extends TestCase {

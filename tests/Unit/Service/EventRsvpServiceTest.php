@@ -218,7 +218,7 @@ class EventRsvpServiceTest extends TestCase {
 	}//end serviceOver()
 
 	/**
-	 * @spec openspec/changes/event-sign-up-by-a-pupil-with-seats/tasks.md#task-2
+	 * @spec openspec/changes/archive/2026-11-29-event-sign-up-by-a-pupil-with-seats/tasks.md#task-2
 	 */
 	public function testALearnerAnswersForHerselfOnlyWhenTheEventAllowsIt(): void {
 		$event = ['id' => 'e1', 'rsvpEnabled' => true, 'askSeats' => true, 'capacity' => 300];
@@ -239,7 +239,7 @@ class EventRsvpServiceTest extends TestCase {
 	}//end testALearnerAnswersForHerselfOnlyWhenTheEventAllowsIt()
 
 	/**
-	 * @spec openspec/changes/event-sign-up-by-a-pupil-with-seats/tasks.md#task-2
+	 * @spec openspec/changes/archive/2026-11-29-event-sign-up-by-a-pupil-with-seats/tasks.md#task-2
 	 */
 	public function testOneAnswerPerChildWhoeverGaveIt(): void {
 		$event = ['id' => 'e1', 'rsvpEnabled' => true, 'askSeats' => true, 'capacity' => 300, 'rsvpBy' => ['guardian', 'learner']];
@@ -255,7 +255,7 @@ class EventRsvpServiceTest extends TestCase {
 	}//end testOneAnswerPerChildWhoeverGaveIt()
 
 	/**
-	 * @spec openspec/changes/event-sign-up-by-a-pupil-with-seats/tasks.md#task-2
+	 * @spec openspec/changes/archive/2026-11-29-event-sign-up-by-a-pupil-with-seats/tasks.md#task-2
 	 */
 	public function testSeatsAreHeldToTheMaximumAndTheCapacity(): void {
 		$event = ['id' => 'e1', 'rsvpEnabled' => true, 'askSeats' => true, 'capacity' => 5, 'maxSeatsPerAnswer' => 3];
@@ -278,7 +278,7 @@ class EventRsvpServiceTest extends TestCase {
 	}//end testSeatsAreHeldToTheMaximumAndTheCapacity()
 
 	/**
-	 * @spec openspec/changes/event-sign-up-by-a-pupil-with-seats/tasks.md#task-2
+	 * @spec openspec/changes/archive/2026-11-29-event-sign-up-by-a-pupil-with-seats/tasks.md#task-2
 	 */
 	public function testAnswersAreRefusedAfterTheDeadline(): void {
 		$event = ['id' => 'e1', 'rsvpEnabled' => true, 'signupDeadline' => '2026-10-30'];

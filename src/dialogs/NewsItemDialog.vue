@@ -259,7 +259,7 @@ export default {
 		event: {
 			/**
 			 * @return {object|null}
-			 * @spec openspec/changes/event-sign-up-by-a-pupil-with-seats/tasks.md#task-4
+			 * @spec openspec/changes/archive/2026-11-29-event-sign-up-by-a-pupil-with-seats/tasks.md#task-4
 			 */
 			get() {
 				return this.optionFor(this.events, this.form.eventRef)
@@ -267,7 +267,7 @@ export default {
 
 			/**
 			 * @param {object|null} option The chosen event; null clears it.
-			 * @spec openspec/changes/event-sign-up-by-a-pupil-with-seats/tasks.md#task-4
+			 * @spec openspec/changes/archive/2026-11-29-event-sign-up-by-a-pupil-with-seats/tasks.md#task-4
 			 */
 			set(option) {
 				this.form.eventRef = option?.id || ''

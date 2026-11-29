@@ -35,7 +35,7 @@ export function splitLead(body) {
  * @param {object|null} event The event facts from the content API.
  * @param {boolean} signedIn Whether the visitor holds a session.
  * @return {('none'|'closed'|'signin'|'open')} The card's state.
- * @spec openspec/changes/event-sign-up-by-a-pupil-with-seats/specs/portaliq-cms/spec.md#requirement-a-news-item-may-carry-the-sign-up-of-its-event
+ * @spec openspec/changes/archive/2026-11-29-event-sign-up-by-a-pupil-with-seats/specs/portaliq-cms/spec.md#requirement-a-news-item-may-carry-the-sign-up-of-its-event
  */
 export function eventCardState(event, signedIn) {
 	if (!event || typeof event !== 'object') {
@@ -54,7 +54,7 @@ export function eventCardState(event, signedIn) {
  * @param {string} authored The authored name.
  * @param {string} portal The portal slug.
  * @return {string} "Mijn Vaartveld", or "Mijn omgeving" without a slug.
- * @spec openspec/changes/event-sign-up-by-a-pupil-with-seats/specs/portaliq-cms/spec.md#requirement-a-news-item-may-carry-the-sign-up-of-its-event
+ * @spec openspec/changes/archive/2026-11-29-event-sign-up-by-a-pupil-with-seats/specs/portaliq-cms/spec.md#requirement-a-news-item-may-carry-the-sign-up-of-its-event
  */
 export function areaName(authored, portal) {
 	const name = String(authored ?? '').trim()

@@ -113,7 +113,7 @@ class EventRsvpEligibility {
 	 *
 	 * @return array<int, string> `guardian` and/or `learner`.
 	 *
-	 * @spec openspec/changes/event-sign-up-by-a-pupil-with-seats/specs/portaliq-cms/spec.md#requirement-a-pupil-may-answer-an-event-for-herself-with-the-number-of-seats
+	 * @spec openspec/changes/archive/2026-11-29-event-sign-up-by-a-pupil-with-seats/specs/portaliq-cms/spec.md#requirement-a-pupil-may-answer-an-event-for-herself-with-the-number-of-seats
 	 */
 	public static function answerersOf(array $event): array {
 		$value = ($event['rsvpBy'] ?? null);
@@ -137,7 +137,7 @@ class EventRsvpEligibility {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/event-sign-up-by-a-pupil-with-seats/specs/portaliq-cms/spec.md#requirement-a-pupil-may-answer-an-event-for-herself-with-the-number-of-seats
+	 * @spec openspec/changes/archive/2026-11-29-event-sign-up-by-a-pupil-with-seats/specs/portaliq-cms/spec.md#requirement-a-pupil-may-answer-an-event-for-herself-with-the-number-of-seats
 	 */
 	public static function learnersMayAnswer(array $event): bool {
 		return ($event['rsvpEnabled'] ?? false) === true && in_array('learner', self::answerersOf(event: $event), true) === true;

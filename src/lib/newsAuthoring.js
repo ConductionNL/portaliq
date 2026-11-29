@@ -288,7 +288,7 @@ export function createNewsApi({ get, post, put, generateUrl }) {
 		 * The events an item may carry the sign-up of, latest start first.
 		 *
 		 * @return {Promise<Array<{id: string, label: string}>>} The choices.
-		 * @spec openspec/changes/event-sign-up-by-a-pupil-with-seats/tasks.md#task-4
+		 * @spec openspec/changes/archive/2026-11-29-event-sign-up-by-a-pupil-with-seats/tasks.md#task-4
 		 */
 		async events() {
 			const { data } = await get(route('/apps/portaliq/api/events'))
