@@ -9,6 +9,7 @@
 		:id="`${base}-${field}`"
 		:key="field"
 		:modelValue="values[field]"
+		:endValue="endValueOf(field)"
 		:field="field"
 		:label="labelOf(field)"
 		:config="configOf(field)"
@@ -19,11 +20,13 @@
 		:error="errors[field] || ''"
 		:t="t"
 		@update:modelValue="(value) => $emit('update', field, value)"
+		@update:endValue="(value) => $emit('update', endOf(field), value)"
 		@pick="(picked) => $emit('pick', field, picked)" />
 </template>
 
 <script>
 import SchemaField from './SchemaField.vue'
+import { rangeEndOf } from '../forms/dateRange.js'
 import { fieldConfig, fieldInput, fieldLabel, formFields } from './forms.js'
 
 /**
@@ -109,6 +112,25 @@ export default {
 		 */
 		inputOf(field) {
 			return fieldInput(this.action, field, this.options[field])
+		},
+
+		/**
+		 * @param {string} field The field.
+		 * @return {string} The field it fills as its last day, or ''.
+		 * @spec openspec/specs/site-forms/spec.md#requirement-a-date-question-may-fill-a-range-req-sdr-001
+		 */
+		endOf(field) {
+			return rangeEndOf(this.configOf(field))
+		},
+
+		/**
+		 * @param {string} field The field.
+		 * @return {string} The last day it holds, or ''.
+		 * @spec openspec/specs/site-forms/spec.md#requirement-a-date-question-may-fill-a-range-req-sdr-001
+		 */
+		endValueOf(field) {
+			const end = this.endOf(field)
+			return end === '' ? '' : String(this.values[end] ?? '')
 		},
 	},
 }
