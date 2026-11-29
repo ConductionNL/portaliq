@@ -300,6 +300,8 @@ class PortalPageControllerHostRootTest extends TestCase {
 	 * @param string $host        The host Nextcloud resolved for the request.
 	 * @param string $portalParam The `portal` request parameter, or ''.
 	 * @param string $forgedHost  A host a client put in its headers, or ''.
+	 * @param PublicPublicationRead|null $withdrawnRead The publication read the withdrawn check asks, or null for none.
+	 * @param array<string, mixed> $gemeente The gemeente portal's own settings.
 	 * @param string $routeParam  The `route` request parameter, or ''.
 	 *
 	 * @return PortalPageController
