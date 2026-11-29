@@ -16,7 +16,7 @@
  *
  * @link https://Portaliq.app
  *
- * @spec openspec/changes/form-governance-availability-retention-and-routing/specs/portal-form-governance/spec.md#scenario-the-admin-sees-the-counter
+ * @spec openspec/changes/archive/2026-11-29-form-governance-availability-retention-and-routing/specs/portal-form-governance/spec.md#scenario-the-admin-sees-the-counter
  */
 
 declare(strict_types=1);
@@ -33,7 +33,7 @@ use OCP\IRequest;
 /**
  * Answers a binding's counter, for an administrator.
  *
- * @spec openspec/changes/form-governance-availability-retention-and-routing/specs/portal-form-governance/spec.md#scenario-the-admin-sees-the-counter
+ * @spec openspec/changes/archive/2026-11-29-form-governance-availability-retention-and-routing/specs/portal-form-governance/spec.md#scenario-the-admin-sees-the-counter
  */
 class FormBindingCounterController extends Controller {
 
@@ -64,7 +64,7 @@ class FormBindingCounterController extends Controller {
 	 *       admin-only as the ABSENCE of an opt-out attribute, so this tag is
 	 *       the declaration.
 	 *
-	 * @spec openspec/changes/form-governance-availability-retention-and-routing/specs/portal-form-governance/spec.md#scenario-the-admin-sees-the-counter
+	 * @spec openspec/changes/archive/2026-11-29-form-governance-availability-retention-and-routing/specs/portal-form-governance/spec.md#scenario-the-admin-sees-the-counter
 	 */
 	public function show(string $id): JSONResponse {
 		$result = $this->counter->forBinding(id: $id);

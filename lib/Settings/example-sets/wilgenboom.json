@@ -1,0 +1,55 @@
+{
+	"set": "wilgenboom",
+	"$comment": "portaliq's part of the Wilgenboom example set (basisschool De Wilgenboom, the po school of learniq's example data): the conversation the pupil-page board wilgenboom/LqDetail draws under 'Contact met de ouders'. Fatima Hulstkamp (po-ouder-009) asks Meester Daan (po-leerkracht-09) on Sunday 27 September 2026 at 20:14 whether Vera (po-leerling-147) must know the topography by heart, and he answers on Monday 28 September at 8:02. The accounts and Vera's learner profile come from learniq's po set, which is loaded first; the thread names them by their account ids, as the zuiddrecht set names caseworkers that are no cast members, and is about Vera through her account id, which is what learniq's pupil page matches on. Dates are the po set's fixed school year 2026-2027, not day counts, so they stay on the board's days.",
+	"objects": [
+		{
+			"key": "gesprek-fatima-daan-topografie",
+			"register": "portaliq",
+			"schema": "messageThread",
+			"data": {
+				"kind": "direct",
+				"participantRefs": [
+					"po-ouder-009",
+					"po-leerkracht-09"
+				],
+				"createdBy": "po-ouder-009",
+				"createdAt": "2026-09-27T20:14:00+02:00",
+				"recordRef": "po-leerling-147",
+				"recordLabel": "Vera Hulstkamp",
+				"title": "Vraag over het huiswerk",
+				"staffName": "Meester Daan",
+				"staffRole": "Leerkracht groep 7, De Wilgenboom"
+			}
+		},
+		{
+			"key": "gesprek-fatima-daan-topografie-1",
+			"register": "portaliq",
+			"schema": "guardianMessage",
+			"data": {
+				"threadRef": "{{object:gesprek-fatima-daan-topografie.id}}",
+				"senderRef": "po-ouder-009",
+				"body": "Moet Vera de topografie voor donderdag uit het hoofd kennen? Ze maakt zich er zorgen over.",
+				"sentAt": "2026-09-27T20:14:00+02:00",
+				"readBy": [
+					"po-ouder-009",
+					"po-leerkracht-09"
+				]
+			}
+		},
+		{
+			"key": "gesprek-fatima-daan-topografie-2",
+			"register": "portaliq",
+			"schema": "guardianMessage",
+			"data": {
+				"threadRef": "{{object:gesprek-fatima-daan-topografie.id}}",
+				"senderRef": "po-leerkracht-09",
+				"body": "Nee hoor. Oefenen met de kaart is genoeg. Zeg maar tegen Vera dat het goed komt.",
+				"sentAt": "2026-09-28T08:02:00+02:00",
+				"readBy": [
+					"po-leerkracht-09",
+					"po-ouder-009"
+				]
+			}
+		}
+	]
+}

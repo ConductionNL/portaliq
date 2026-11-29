@@ -3,7 +3,7 @@
     "info": {
         "title": "Portaliq Register",
         "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry, traffic record, form and landing-page submission the app reads and writes.",
-        "version": "0.135.0"
+        "version": "0.136.0"
     },
     "x-openregister": {
         "type": "application",
@@ -20,7 +20,7 @@
                 "slug": "portaliq",
                 "title": "Portaliq Register",
                 "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry and traffic record the app reads and writes.",
-                "version": "0.135.0",
+                "version": "0.136.0",
                 "schemas": [
                     "exampleDocument",
                     "glossaryTerm",
@@ -8942,7 +8942,7 @@
                     ]
                 },
                 "icon": "FormSelect",
-                "version": "0.8.0",
+                "version": "0.9.0",
                 "title": "Portal Form Binding",
                 "description": "What a portal form page is bound to (portal-intake-form-as-an-object REQ-PIFO-001): a case type tuple, an audience, an optional form name, and the intake settings. The page keeps no field list of its own; the fields, their order and their presets come from the published form at render time, so a form edited in buildiq reaches the portal with no portal change.",
                 "type": "object",
@@ -9358,6 +9358,13 @@
                                 "description": "Whether a confirmation mail is sent."
                             }
                         }
+                    },
+                    "journeyRef": {
+                        "title": "Journey",
+                        "type": "string",
+                        "format": "uuid",
+                        "description": "The journey buildiq authored for this form (POST /api/registration-forms/{id}/journey). With it the form offers \"Save and continue later\": the answers so far are kept as an OpenRegister journey run, never as a case. Empty: the form keeps no drafts.",
+                        "example": "5b1f0c2e-8d4a-4f1e-9a63-2c7d1e0b9f44"
                     },
                     "minTrust": {
                         "title": "Sign-in level",

@@ -32,7 +32,7 @@ use RuntimeException;
  *
  * @covers \OCA\Portaliq\Service\Intake\SubmitFailureLog
  *
- * @spec openspec/changes/form-governance-availability-retention-and-routing/specs/portal-form-governance/spec.md#requirement-a-failed-submit-is-reported-and-can-be-sent-again-req-fgv-003
+ * @spec openspec/changes/archive/2026-11-29-form-governance-availability-retention-and-routing/specs/portal-form-governance/spec.md#requirement-a-failed-submit-is-reported-and-can-be-sent-again-req-fgv-003
  */
 class SubmitFailureLogTest extends TestCase {
 

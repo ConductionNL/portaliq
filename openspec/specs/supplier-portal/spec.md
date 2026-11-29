@@ -9,6 +9,7 @@
 - [wmebv-submission-receipts](../../changes/archive/2026-07-23-wmebv-submission-receipts/)
 - [portal-notifications-dispatch](../../changes/archive/2026-07-24-portal-notifications-dispatch/)
 - [inbox-read-receipt-on-request](../../changes/archive/2026-11-27-inbox-read-receipt-on-request/)
+- [submission-row-actions](../../changes/archive/2026-11-29-submission-row-actions/)
 
 ## Purpose
 
@@ -364,26 +365,42 @@ failed.
 
 ### Requirement: Form data-minimisation — no non-mandatory field may be required
 
-`PortalManifestNormaliser` MUST NOT allow a `fieldConfigs` entry to set
-`required: true` on a field that is not genuinely mandatory per the action's
-schema `required` set. Such a `required` flag MUST be dropped fail-closed (the
-field stays optional). If the schema cannot be resolved, `required` MUST be
-dropped rather than elevated on a guess. This enforces the WMEBV rule that an
-electronic form may not require a non-mandatory field.
+`PortalManifestNormaliser` MUST NOT let a field config alone make a field required. A field becomes required in exactly two ways: the action's schema requires it, on a create action, or the action names it in `requiredFields` (site-multi-step-forms REQ-SMF-023), which MUST only name fields from the action's own `fields` list. The server MUST refuse an empty required field (REQ-SMF-024), so the form never claims more than portaliq enforces.
 
 #### Scenario: A manifest cannot elevate an optional field to required
 
-- **GIVEN** a `fieldConfigs` entry `{someOptionalField: {required: true}}` where `someOptionalField` is NOT in the action schema's `required` set
+- **GIVEN** a `fieldConfigs` entry `{someOptionalField: {required: true}}` where `someOptionalField` is NOT in the action schema's `required` set and NOT in the action's `requiredFields`
 - **WHEN** the manifest is normalised
 - **THEN** the `required` flag is dropped (the field stays optional) and the rest of the field config survives
-- @e2e exclude normalisation guard — covered by PHPUnit (`PortalManifestNormaliserTest::testRequiredIsDroppedOnANonMandatoryField`, `testRequiredIsDroppedWhenSchemaIsUnresolvable`, `testRequiredIsDroppedWhenActionHasNoSchemaKey`); no UI surface
+- @e2e exclude normalisation guard, covered by PHPUnit (`PortalManifestNormaliserTest::testRequiredIsDroppedOnANonMandatoryField`, `testRequiredIsDroppedWhenSchemaIsUnresolvable`, `testRequiredIsDroppedWhenActionHasNoSchemaKey`); no UI surface
+
+#### Scenario: An unresolvable schema makes nothing required
+
+- **GIVEN** an action whose schema cannot be resolved and whose `fieldConfigs` mark two fields `required: true`, with no `requiredFields`
+- **WHEN** the manifest is normalised
+- **THEN** both fields lose their `required` flag and stay optional
+- @e2e exclude normalisation guard, covered by PHPUnit (`PortalManifestNormaliserTest::testRequiredIsDroppedWhenSchemaIsUnresolvable`); no UI surface
 
 #### Scenario: A genuinely mandatory field keeps its required flag
 
 - **GIVEN** a `fieldConfigs` entry marking `required: true` on a field that IS in the schema's `required` set
 - **WHEN** the manifest is normalised
 - **THEN** the `required` flag is preserved
-- @e2e exclude positive-path normalisation — covered by PHPUnit (`PortalManifestNormaliserTest::testRequiredIsPreservedOnAGenuinelyMandatoryField`); the demo `createExample` action exercises this exact path live (its `title` fieldConfig `required: true` matches `exampleDocument`'s genuinely mandatory `title`), asserted indirectly by `tests/e2e/wmebv-submission-receipts.spec.ts` filling and submitting that same field
+- @e2e exclude positive-path normalisation, covered by PHPUnit (`PortalManifestNormaliserTest::testRequiredIsPreservedOnAGenuinelyMandatoryField`); the demo `createExample` action exercises this path live, asserted indirectly by `tests/e2e/wmebv-submission-receipts.spec.ts`
+
+#### Scenario: An action names a required field from its own list
+
+- **GIVEN** an action whose `fields` holds `onderwerp` and whose `requiredFields` names `onderwerp`, while its schema requires nothing
+- **WHEN** the manifest is normalised
+- **THEN** `onderwerp` carries `required: true`
+- @e2e exclude normalisation, covered by PHPUnit `RequiredFieldsNormaliserTest::testTheWooRequestNamesItsFiveFields`
+
+#### Scenario: An action cannot require a field outside its own list
+
+- **GIVEN** an action whose `requiredFields` names `bsn`, which is not in its `fields`
+- **WHEN** the manifest is normalised
+- **THEN** `bsn` is dropped from `requiredFields` and no field config is added for it
+- @e2e exclude normalisation, covered by PHPUnit `RequiredFieldsNormaliserTest::testOnlyTheActionsOwnAskedFieldsCanBeRequired`
 
 ### Requirement: Manifest notification rule keys drive an out-of-band email
 
@@ -987,3 +1004,83 @@ Messages that share a `sendingRef` SHALL be one sending. The Portal Messages ind
 - **WHEN** she filters the index on B's `sendingRef`
 - **THEN** the list is empty
 - @e2e exclude OpenRegister RBAC and multitenancy, pinned in OpenRegister; portaliq adds no read path
+
+### Requirement: An employee can register a failed receipt again
+
+A `portalSubmission` row whose `deliveryStatus` is `failed` or `pending` SHALL offer "Register again" in its row menu on the Submissions list. Pressing it SHALL write the ontvangstbevestiging (`portalMessage`) for the record's own `subjectRef`, `organisation` and `payloadCopy`, set the record's `receiptMessageRef` to the new message and its `deliveryStatus` to `delivered`. The record's `submittedAt`, `payloadCopy`, `appId` and `actionId` SHALL NOT change. A write that fails SHALL leave `deliveryStatus` `failed` and tell the employee so. A `delivered` row SHALL NOT offer the action, and the endpoint SHALL refuse it with 409. Only a member of `portaliq-medewerkers` MAY call the endpoint; the check SHALL run before the record is read, and a record the caller cannot read SHALL answer 404.
+
+#### Scenario: A failed receipt is registered again
+@e2e exclude the receipt write is server-side; covered by SubmissionReceiptServiceTest::testRegisterAgainWritesTheReceiptAndMarksTheRowDelivered and SubmissionAdminControllerTest
+- **GIVEN** the submission "Grof afval laten ophalen" with `deliveryStatus` `failed` and no `receiptMessageRef`
+- **WHEN** Pieter opens its row menu and chooses "Opnieuw registreren"
+- **THEN** the resident's inbox holds the ontvangstbevestiging for that submission
+- **AND** the row reads "Bevestigd" and its `submittedAt` is unchanged
+
+#### Scenario: A delivered row cannot be registered twice
+@e2e exclude covered by SubmissionAdminControllerTest::testADeliveredRowIsRefused and the manifest visibility test
+- **GIVEN** a submission with `deliveryStatus` `delivered`
+- **WHEN** Pieter opens its row menu
+- **THEN** the menu has no "Opnieuw registreren"
+- **AND** a direct call to the endpoint answers 409 and writes nothing
+
+#### Scenario: A retry that fails leaves the row failed
+@e2e exclude covered by SubmissionReceiptServiceTest::testAFailedRetryKeepsTheRowFailed
+- **GIVEN** a failed submission whose receipt write throws again
+- **WHEN** Pieter chooses "Opnieuw registreren"
+- **THEN** the row still reads "Mislukt" and Pieter reads that the receipt could not be registered again
+
+#### Scenario: Someone outside the staff group is refused first
+@e2e exclude covered by SubmissionAdminControllerTest::testANonStaffCallerIsRefusedBeforeAnyRead
+- **GIVEN** a signed-in user who is not in `portaliq-medewerkers`
+- **WHEN** they call the register-again endpoint for any id
+- **THEN** the answer is 403 and no record is read or written
+
+### Requirement: An employee can start a Talk conversation about a submission
+
+While Talk (`spreed`) is installed, every row of the Submissions list SHALL offer "Conversation in Talk". It SHALL start a Talk room linked to the submission through OpenRegister's Talk integration, named after the submitted action and its receipt reference, and open it. A submission that already has a linked room SHALL open that room instead of starting another. Without Talk the entry SHALL NOT show.
+
+#### Scenario: A conversation starts from the row
+@e2e exclude needs Talk on the test instance; covered by tests/submission-row-actions.spec.mjs ("a conversation starts from the row, linked to the submission, and opens")
+- **GIVEN** Talk is installed and the submission "Grof afval laten ophalen" has no linked room
+- **WHEN** Pieter chooses "Gesprek in Talk"
+- **THEN** a room named "Grof afval laten ophalen" with the submission's reference opens
+- **AND** the submission lists that room under its Talk links
+
+#### Scenario: The second time opens the same room
+@e2e exclude covered by tests/submission-row-actions.spec.mjs ("the second time opens the linked room and makes no second one")
+- **GIVEN** the submission already has a linked room
+- **WHEN** Pieter chooses "Gesprek in Talk" again
+- **THEN** that room opens and no second room is made
+
+### Requirement: An employee can link a submission to the request form it came through
+
+Every row of the Submissions list SHALL offer "Link a form". It SHALL open a dialog listing the request forms (`portalFormBinding`) of the submission's portal; choosing one SHALL store its id on the submission as `formBinding`. The action SHALL write no other field. A `portalSubmission` update that changes any proof field (`subjectRef`, `organisation`, `appId`, `actionId`, `actionTitle`, `payloadCopy`, `submittedAt`) SHALL be refused.
+
+#### Scenario: A form is linked
+@e2e exclude covered by tests/submission-row-actions.spec.mjs ("linking a form writes formBinding only and shows the list again") and the write-guard unit test
+- **GIVEN** the submission "Grof afval laten ophalen" without `formBinding` and the request form "Grof afval aanvragen" on its portal
+- **WHEN** Pieter chooses "Formulier koppelen" and picks "Grof afval aanvragen"
+- **THEN** the submission's `formBinding` is that form's id
+- **AND** its proof fields are unchanged
+
+#### Scenario: A proof field cannot be edited
+@e2e exclude covered by SubmissionWriteGuardListenerTest::testAProofFieldChangeIsRefused
+- **GIVEN** any submission
+- **WHEN** someone saves it with a different `payloadCopy`
+- **THEN** the save is refused and the record is unchanged
+
+### Requirement: The submission row menu reads as the board
+
+The row menu of the Submissions list SHALL list, in this order: Edit, Link a form, Conversation in Talk (while Talk is installed) and Register again (on a failed or pending row), and nothing else. A submission is a proof of receipt: the list SHALL NOT offer Copy or Delete, neither in a row menu nor as an action on a selection. A submission SHALL leave the log only through the retention and archival rules.
+
+#### Scenario: The menu on a failed row
+@e2e exclude covered by tests/submission-row-actions.spec.mjs (manifest order)
+- **GIVEN** Talk is installed and a failed submission
+- **WHEN** Pieter opens its row menu
+- **THEN** it reads Bewerken, Formulier koppelen, Gesprek in Talk, Opnieuw registreren
+
+#### Scenario: A submission cannot be copied or deleted from the list
+@e2e exclude covered by tests/submission-row-actions.spec.mjs (showCopyAction, showDeleteAction, showMassCopy and showMassDelete are false)
+- **GIVEN** any submission on the Submissions list
+- **WHEN** Pieter opens its row menu, or selects rows and opens the list's Acties menu
+- **THEN** neither menu offers Kopiëren, Verwijderen, Selectie kopiëren or Selectie verwijderen

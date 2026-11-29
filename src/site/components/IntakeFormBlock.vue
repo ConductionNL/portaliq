@@ -187,6 +187,13 @@
 				:signInHref="deskSignInHref"
 				:lookUp="lookUpApplicant"
 				@applicant="onApplicant" />
+			<!-- Unsent answers, or a code kept from an earlier visit (REQ-ICQ-005). -->
+			<DraftResume
+				v-if="savesDrafts"
+				:conn="draftConnection"
+				:route="bindingRoute"
+				:signedIn="signedInForDrafts"
+				@restore="onDraftRestore" />
 			<!-- The form's title with "Hulp nodig?" to its right (board FormulierHulp). -->
 			<div
 				v-if="(render.formName && !hideFormName) || offersHelp"
@@ -408,6 +415,14 @@
 					data-testid="intake-form-submit">
 					{{ submitLabel }}
 				</button>
+				<!-- Save and continue later, in the step navigation after "Volgende stap"; saving creates no case (REQ-ICQ-005, REQ-SMF-012). -->
+				<DraftSave
+					v-if="savesDrafts"
+					:conn="draftConnection"
+					:route="bindingRoute"
+					:values="values"
+					:signedIn="signedInForDrafts"
+					:initialCode="draftCode" />
 			</div>
 
 			<div
@@ -490,6 +505,8 @@ import { defineAsyncComponent } from 'vue'
 import AddressNL from './forms/AddressNL.vue'
 import DateInputGroup from './forms/DateInputGroup.vue'
 import DeskApplicant from './forms/DeskApplicant.vue'
+import DraftResume from './forms/DraftResume.vue'
+import DraftSave from './forms/DraftSave.vue'
 import EmailCodeField from './forms/EmailCodeField.vue'
 import ErrorSummary from './forms/ErrorSummary.vue'
 import FamilyMembers from './forms/FamilyMembers.vue'
@@ -504,6 +521,7 @@ import StatementsBlock from './forms/StatementsBlock.vue'
 import { newSubmissionKey } from '../../shared/submissionKey.js'
 import { adoptSessionToken, authBaseFrom } from '../lib/authApi.js'
 import { resolveApiBase, runtimeConfig } from '../lib/contentApi.js'
+import { restoredValues } from '../lib/formDrafts.js'
 import { hasHelp, mergeHelp } from '../lib/help.js'
 import {
 	bindingRouteFrom,
@@ -540,7 +558,7 @@ import { groupCountErrors, itemLines } from './forms/group.js'
 import { identityWords, yiviAttributeName } from './forms/identityWords.js'
 import { feeAmount, paymentView, returnedReference } from './forms/payment.js'
 import stepFlow from './forms/stepFlow.js'
-import { stepHeading } from './forms/steps.js'
+import { landingStep, stepHeading } from './forms/steps.js'
 
 // The start link of an external form is a button link.
 import '@utrecht/button-link-css/dist/index.css'
@@ -563,7 +581,7 @@ import '@utrecht/button-link-css/dist/index.css'
  * checks only empty required fields and impossible dates; the server's
  * refusal per field lands in the same summary.
  *
- * @spec openspec/changes/site-multi-step-forms/specs/site-forms/spec.md#requirement-a-failed-submit-must-show-an-error-summary-that-takes-focus-req-smf-002
+ * @spec openspec/changes/archive/2026-11-29-site-multi-step-forms/specs/site-forms/spec.md#requirement-a-failed-submit-must-show-an-error-summary-that-takes-focus-req-smf-002
  */
 /**
  * The connection the intake calls use: the api base, the portal and the
@@ -751,6 +769,8 @@ export default {
 		SignatureField,
 		EmailCodeField,
 		DeskApplicant,
+		DraftResume,
+		DraftSave,
 		FormHelp: defineAsyncComponent(() => import('./FormHelp.vue')),
 	},
 
@@ -875,6 +895,8 @@ export default {
 			state: 'loading',
 			render: {},
 			values: {},
+			// The code of a run this visit saved or resumed; never stored (REQ-ICQ-005).
+			draftCode: '',
 			errors: {},
 			submitting: false,
 			/** The check line each fetch of a step answered, by fetch id (data-lookups-and-checks-in-forms T05). */
@@ -904,6 +926,40 @@ export default {
 	},
 
 	computed: {
+		/**
+		 * Whether the form offers "Save and continue later": its binding names
+		 * a journey, and no employee fills it in for someone else.
+		 *
+		 * @return {boolean}
+		 *
+		 * @spec openspec/changes/intake-conditional-questions-and-drafts/specs/portal-intake-form/spec.md#requirement-a-resident-can-save-and-continue-later-req-icq-005
+		 */
+		savesDrafts() {
+			return this.render?.settings?.savesDrafts === true && !this.render?.staff
+		},
+
+		/**
+		 * Whether the resident's own session keeps the draft (no code).
+		 *
+		 * @return {boolean}
+		 *
+		 * @spec openspec/changes/intake-conditional-questions-and-drafts/specs/portal-intake-form/spec.md#requirement-a-resident-can-save-and-continue-later-req-icq-005
+		 */
+		signedInForDrafts() {
+			return Boolean(adoptSessionToken())
+		},
+
+		/**
+		 * The connection the draft routes use.
+		 *
+		 * @return {object}
+		 *
+		 * @spec openspec/changes/intake-conditional-questions-and-drafts/specs/portal-intake-form/spec.md#requirement-a-resident-can-save-and-continue-later-req-icq-005
+		 */
+		draftConnection() {
+			return intakeConnection(this.portal)
+		},
+
 		/**
 		 * The id the traffic client reports this form under (portal-traffic-outcomes:
 		 * form starts, submits, abandons and the field people leave on). Without it
@@ -1087,7 +1143,7 @@ export default {
 		 *
 		 * @return {Array<object>} The fields.
 		 *
-		 * @spec openspec/changes/site-multi-step-forms/specs/portal-intake-form/spec.md#requirement-a-published-form-with-steps-must-be-filled-in-one-step-at-a-time-with-visible-progress-req-smf-010
+		 * @spec openspec/changes/archive/2026-11-29-site-multi-step-forms/specs/portal-intake-form/spec.md#requirement-a-published-form-with-steps-must-be-filled-in-one-step-at-a-time-with-visible-progress-req-smf-010
 		 */
 		shownFields() {
 			const shown = this.fields.filter((field) =>
@@ -1109,7 +1165,7 @@ export default {
 		 *
 		 * @return {Array<object>|undefined} The steps.
 		 *
-		 * @spec openspec/changes/site-multi-step-forms/specs/portal-intake-form/spec.md#requirement-a-published-form-with-steps-must-be-filled-in-one-step-at-a-time-with-visible-progress-req-smf-010
+		 * @spec openspec/changes/archive/2026-11-29-site-multi-step-forms/specs/portal-intake-form/spec.md#requirement-a-published-form-with-steps-must-be-filled-in-one-step-at-a-time-with-visible-progress-req-smf-010
 		 */
 		rawSteps() {
 			return this.render.steps
@@ -1151,7 +1207,7 @@ export default {
 		 *
 		 * @return {{other: string, review: string}} The titles.
 		 *
-		 * @spec openspec/changes/site-multi-step-forms/specs/portal-intake-form/spec.md#requirement-a-form-with-steps-must-end-with-a-review-and-a-confirmation-req-smf-011
+		 * @spec openspec/changes/archive/2026-11-29-site-multi-step-forms/specs/portal-intake-form/spec.md#requirement-a-form-with-steps-must-end-with-a-review-and-a-confirmation-req-smf-011
 		 */
 		stepTitles() {
 			return {
@@ -1165,7 +1221,7 @@ export default {
 		 *
 		 * @return {string} The heading.
 		 *
-		 * @spec openspec/changes/site-multi-step-forms/specs/portal-intake-form/spec.md#requirement-a-published-form-with-steps-must-be-filled-in-one-step-at-a-time-with-visible-progress-req-smf-010
+		 * @spec openspec/changes/archive/2026-11-29-site-multi-step-forms/specs/portal-intake-form/spec.md#requirement-a-published-form-with-steps-must-be-filled-in-one-step-at-a-time-with-visible-progress-req-smf-010
 		 */
 		stepHeadingText() {
 			return stepHeading(
@@ -1181,7 +1237,7 @@ export default {
 		 *
 		 * @return {Array<object>} The sections.
 		 *
-		 * @spec openspec/changes/site-multi-step-forms/specs/portal-intake-form/spec.md#requirement-a-form-with-steps-must-end-with-a-review-and-a-confirmation-req-smf-011
+		 * @spec openspec/changes/archive/2026-11-29-site-multi-step-forms/specs/portal-intake-form/spec.md#requirement-a-form-with-steps-must-end-with-a-review-and-a-confirmation-req-smf-011
 		 */
 		reviewSections() {
 			const byName = Object.fromEntries(
@@ -1207,7 +1263,7 @@ export default {
 		 *
 		 * @return {object} The words.
 		 *
-		 * @spec openspec/changes/site-multi-step-forms/specs/site-forms/spec.md#requirement-a-site-form-must-mark-the-fields-that-are-not-required-req-smf-001
+		 * @spec openspec/changes/archive/2026-11-29-site-multi-step-forms/specs/site-forms/spec.md#requirement-a-site-form-must-mark-the-fields-that-are-not-required-req-smf-001
 		 */
 		text() {
 			return DUTCH
@@ -1242,7 +1298,7 @@ export default {
 		 *
 		 * @return {boolean} True to show the sentence.
 		 *
-		 * @spec openspec/changes/site-multi-step-forms/specs/site-forms/spec.md#requirement-a-site-form-must-mark-the-fields-that-are-not-required-req-smf-001
+		 * @spec openspec/changes/archive/2026-11-29-site-multi-step-forms/specs/site-forms/spec.md#requirement-a-site-form-must-mark-the-fields-that-are-not-required-req-smf-001
 		 */
 		explainOptional() {
 			return (
@@ -1255,7 +1311,7 @@ export default {
 
 		/**
 		 * @return {string} The error summary's heading: errors counted on a step, "Er ontbreekt nog iets" on sending.
-		 * @spec openspec/changes/site-multi-step-forms/specs/site-forms/spec.md#requirement-a-failed-submit-must-show-an-error-summary-that-takes-focus-req-smf-002
+		 * @spec openspec/changes/archive/2026-11-29-site-multi-step-forms/specs/site-forms/spec.md#requirement-a-failed-submit-must-show-an-error-summary-that-takes-focus-req-smf-002
 		 */
 		summaryHeading() {
 			return summaryHeadingOf(
@@ -1272,7 +1328,7 @@ export default {
 		 *
 		 * @return {Array<{field: string, target: string, message: string}>} The lines.
 		 *
-		 * @spec openspec/changes/site-multi-step-forms/specs/site-forms/spec.md#requirement-a-failed-submit-must-show-an-error-summary-that-takes-focus-req-smf-002
+		 * @spec openspec/changes/archive/2026-11-29-site-multi-step-forms/specs/site-forms/spec.md#requirement-a-failed-submit-must-show-an-error-summary-that-takes-focus-req-smf-002
 		 */
 		summary() {
 			return summaryEntries(
@@ -1318,6 +1374,36 @@ export default {
 	},
 
 	methods: {
+		/**
+		 * Put saved answers back into the form, and keep the code they came with.
+		 * A form with steps opens on the first step with a missing required
+		 * answer, or on the review when none is missing.
+		 *
+		 * @param {{answers: object, code: string}} restored The saved answers and the code.
+		 * @return {void}
+		 *
+		 * @spec openspec/changes/intake-conditional-questions-and-drafts/specs/portal-intake-form/spec.md#requirement-a-resident-can-save-and-continue-later-req-icq-005
+		 * @spec openspec/changes/archive/2026-11-29-site-multi-step-forms/specs/portal-intake-form/spec.md#requirement-save-and-resume-must-sit-in-the-step-navigation-req-smf-012
+		 */
+		onDraftRestore({ answers, code }) {
+			this.values = restoredValues(this.values, answers)
+			if (code) {
+				this.draftCode = code
+			}
+			if (!this.hasSteps) {
+				return
+			}
+			this.errors = {}
+			this.backToReview = false
+			this.openStep(
+				landingStep(
+					this.flow,
+					(names) => this.checkFields(names),
+					(name) => this.isShownField(name),
+				),
+			)
+		},
+
 		/**
 		 * The resident's bearer as it stands now, for the calls a field makes
 		 * itself (the address lookup); '' without a session.
@@ -1407,7 +1493,7 @@ export default {
 		 * @return {Promise<void>} Resolves when answered.
 		 *
 		 * @spec openspec/specs/portal-intake-form/spec.md#requirement-the-case-is-created-asynchronously-and-the-citizen-gets-a-reference-at-once-req-pifo-005
-		 * @spec openspec/changes/form-governance-availability-retention-and-routing/specs/portal-form-governance/spec.md#requirement-a-failed-submit-is-reported-and-can-be-sent-again-req-fgv-003
+		 * @spec openspec/changes/archive/2026-11-29-form-governance-availability-retention-and-routing/specs/portal-form-governance/spec.md#requirement-a-failed-submit-is-reported-and-can-be-sent-again-req-fgv-003
 		 */
 		async submit() {
 			this.sendFailed = false
@@ -1498,7 +1584,7 @@ export default {
 		 *
 		 * @return {string} The key.
 		 *
-		 * @spec openspec/changes/form-governance-availability-retention-and-routing/specs/portal-form-governance/spec.md#requirement-a-failed-submit-is-reported-and-can-be-sent-again-req-fgv-003
+		 * @spec openspec/changes/archive/2026-11-29-form-governance-availability-retention-and-routing/specs/portal-form-governance/spec.md#requirement-a-failed-submit-is-reported-and-can-be-sent-again-req-fgv-003
 		 */
 		keyOfThisSubmission() {
 			if (this.submissionKey === '') {
@@ -1605,7 +1691,7 @@ export default {
 		 * @param {object} errors The server's `errors`.
 		 * @return {Record<string, string>} The message per field.
 		 *
-		 * @spec openspec/changes/site-multi-step-forms/specs/site-forms/spec.md#requirement-a-failed-submit-must-show-an-error-summary-that-takes-focus-req-smf-002
+		 * @spec openspec/changes/archive/2026-11-29-site-multi-step-forms/specs/site-forms/spec.md#requirement-a-failed-submit-must-show-an-error-summary-that-takes-focus-req-smf-002
 		 */
 		messagesOf(errors) {
 			const out = {}
@@ -1642,7 +1728,7 @@ export default {
 		 * @param {string[]} names The field names.
 		 * @return {Record<string, string>} The errors.
 		 *
-		 * @spec openspec/changes/site-multi-step-forms/specs/portal-intake-form/spec.md#requirement-a-published-form-with-steps-must-be-filled-in-one-step-at-a-time-with-visible-progress-req-smf-010
+		 * @spec openspec/changes/archive/2026-11-29-site-multi-step-forms/specs/portal-intake-form/spec.md#requirement-a-published-form-with-steps-must-be-filled-in-one-step-at-a-time-with-visible-progress-req-smf-010
 		 */
 		checkFields(names) {
 			const asked = this.fields.filter((field) => names.includes(field.name))
@@ -1783,7 +1869,7 @@ export default {
 		 * @param {object} field The field.
 		 * @return {string} The answer.
 		 *
-		 * @spec openspec/changes/site-multi-step-forms/specs/portal-intake-form/spec.md#requirement-a-form-with-steps-must-end-with-a-review-and-a-confirmation-req-smf-011
+		 * @spec openspec/changes/archive/2026-11-29-site-multi-step-forms/specs/portal-intake-form/spec.md#requirement-a-form-with-steps-must-end-with-a-review-and-a-confirmation-req-smf-011
 		 */
 		answerText(field) {
 			if (Object.hasOwn(TYPED_ANSWERS, field.type)) {
@@ -1892,7 +1978,7 @@ export default {
 		 *
 		 * @return {Promise<void>|void}
 		 *
-		 * @spec openspec/changes/site-multi-step-forms/specs/portal-intake-form/spec.md#requirement-a-published-form-with-steps-must-be-filled-in-one-step-at-a-time-with-visible-progress-req-smf-010
+		 * @spec openspec/changes/archive/2026-11-29-site-multi-step-forms/specs/portal-intake-form/spec.md#requirement-a-published-form-with-steps-must-be-filled-in-one-step-at-a-time-with-visible-progress-req-smf-010
 		 */
 		onSubmit() {
 			if (this.hasSteps && !this.onReview) {
@@ -1906,7 +1992,7 @@ export default {
 		 *
 		 * @return {void}
 		 *
-		 * @spec openspec/changes/site-multi-step-forms/specs/site-forms/spec.md#requirement-a-failed-submit-must-show-an-error-summary-that-takes-focus-req-smf-002
+		 * @spec openspec/changes/archive/2026-11-29-site-multi-step-forms/specs/site-forms/spec.md#requirement-a-failed-submit-must-show-an-error-summary-that-takes-focus-req-smf-002
 		 */
 		focusSummary() {
 			if (this.$refs.summary) {
@@ -1920,7 +2006,7 @@ export default {
 		 * @param {object} field The field.
 		 * @return {boolean} True for `type: date`.
 		 *
-		 * @spec openspec/changes/site-multi-step-forms/specs/site-forms/spec.md#requirement-a-date-field-must-be-asked-as-day-month-and-year-req-smf-003
+		 * @spec openspec/changes/archive/2026-11-29-site-multi-step-forms/specs/site-forms/spec.md#requirement-a-date-field-must-be-asked-as-day-month-and-year-req-smf-003
 		 */
 		isDate(field) {
 			return field.type === 'date'
@@ -1932,7 +2018,7 @@ export default {
 		 * @param {object} field The field.
 		 * @return {string} The description, or ''.
 		 *
-		 * @spec openspec/changes/site-multi-step-forms/specs/site-forms/spec.md#requirement-a-date-field-must-be-asked-as-day-month-and-year-req-smf-003
+		 * @spec openspec/changes/archive/2026-11-29-site-multi-step-forms/specs/site-forms/spec.md#requirement-a-date-field-must-be-asked-as-day-month-and-year-req-smf-003
 		 */
 		helpOf(field) {
 			if (typeof field.description === 'string' && field.description !== '') {

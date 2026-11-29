@@ -136,7 +136,11 @@ for (const { file, fragment } of fragments) {
 		(change) => change.schema === 'portal' && portals.includes(change.where?.slug),
 	)
 
-	test(`${file}: names its example residents, their site and the way in`, () => {
+	// A set without a one-click resident (a school set whose accounts come
+	// from another app, such as wilgenboom) skips the resident checks; the
+	// object, placeholder and house-rule checks below still hold for it.
+	const hasResident = fragment.exampleResident !== undefined
+	test(`${file}: names its example residents, their site and the way in`, { skip: !hasResident && 'no exampleResident' }, () => {
 		assert.ok(residents.length > 0, 'exampleResident is declared')
 		assert.equal(fragment.set ?? file.replace(/\.json$/, ''), file.replace(/\.json$/, ''))
 		for (const resident of residents) {
@@ -163,7 +167,7 @@ for (const { file, fragment } of fragments) {
 		}
 	})
 
-	test(`${file}: the residents' portal accounts fit the portalAccount schema`, () => {
+	test(`${file}: the residents' portal accounts fit the portalAccount schema`, { skip: !hasResident && 'no exampleResident' }, () => {
 		const schema = schemas.portalAccount
 		for (const resident of residents) {
 			const account = accountOf(resident)
@@ -230,7 +234,7 @@ for (const { file, fragment } of fragments) {
 			assert.ok(!text.includes('--'), `${path}: no double dash`)
 		}
 		const cards = [
-			signIn.set['authentication.modeLabels.nextcloud'],
+			...(signIn ? [signIn.set['authentication.modeLabels.nextcloud']] : []),
 			...residents.map((resident) => resident.card || {}),
 		]
 		for (const [key, text] of cards.flatMap((card) => Object.entries(card))) {
