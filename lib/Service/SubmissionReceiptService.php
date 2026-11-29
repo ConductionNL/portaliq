@@ -196,7 +196,7 @@ class SubmissionReceiptService implements SubmissionReceiptServiceInterface {
 	 *
 	 * @return bool True when the receipt was written and the record marked delivered.
 	 *
-	 * @spec openspec/changes/submission-row-actions/specs/supplier-portal/spec.md#requirement-an-employee-can-register-a-failed-receipt-again
+	 * @spec openspec/specs/supplier-portal/spec.md#requirement-an-employee-can-register-a-failed-receipt-again
 	 */
 	public function registerAgain(array $record): bool {
 		$id  = $this->idOf(row: $record);

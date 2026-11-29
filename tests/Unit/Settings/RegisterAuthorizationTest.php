@@ -161,4 +161,174 @@ class RegisterAuthorizationTest extends TestCase {
 	}//end testTheReporterContactIsReadableByNoBroadGroup()
 
 
+
+	/**
+	 * The schemas whose read rules admit the `public` group.
+	 *
+	 * A rule is either a bare group name or an object with a `group` key (and
+	 * optionally a `match` condition); both shapes count.
+	 *
+	 * @param array<string, mixed> $authorization One authorization block.
+	 *
+	 * @return array<int, mixed> The read rules that name `public`.
+	 */
+	private function publicReadRules(array $authorization): array {
+		$rules = [];
+		foreach ((array)($authorization['read'] ?? []) as $rule) {
+			$group = $rule;
+			if (is_array(value: $rule) === true) {
+				$group = ($rule['group'] ?? '');
+			}
+
+			if ($group === 'public') {
+				$rules[] = $rule;
+			}
+		}
+
+		return $rules;
+
+	}//end publicReadRules()
+
+
+	/**
+	 * The anonymous read set is pinned by schema NAME, not by count.
+	 *
+	 * A count passes while the wrong schemas are marked. These are the CMS
+	 * schemas the public site reads: the menu, the glossary and the published
+	 * pages. `portal` stays off the list: no public page reads a portal row
+	 * through OpenRegister's RBAC, and the 29 Nov decision on
+	 * rbac-default-authenticated narrows the public set to what a public
+	 * controller actually reads.
+	 *
+	 * @spec openspec/changes/portal-public-search/tasks.md#task-1-grant-the-public-read-group-to-the-cms-schemas
+	 *
+	 * @return void
+	 */
+	public function testThePublicReadSetIsPinnedBySchemaName(): void {
+		$public = [];
+		foreach ($this->schemas() as $name => $body) {
+			if ($this->publicReadRules(authorization: (array)($body['authorization'] ?? [])) !== []) {
+				$public[] = $name;
+			}
+		}
+
+		sort(array: $public);
+
+		$this->assertSame(
+			expected: ['glossaryTerm', 'menu', 'page'],
+			actual: $public,
+			message: 'The schemas an anonymous visitor may read changed. Add or remove '
+			.'a schema here only in the same commit that changes its rule, and '
+			.'say why.'
+		);
+
+	}//end testThePublicReadSetIsPinnedBySchemaName()
+
+
+	/**
+	 * A page is public only once it is published.
+	 *
+	 * RBAC answers "may this caller read this row", publication answers "is
+	 * this row ready to be seen"; for pages the public rule carries both.
+	 *
+	 * @spec openspec/changes/portal-public-search/tasks.md#task-1-grant-the-public-read-group-to-the-cms-schemas
+	 *
+	 * @return void
+	 */
+	public function testThePagePublicRuleAdmitsOnlyPublishedPages(): void {
+		$rules = $this->publicReadRules(authorization: (array)($this->schemas()['page']['authorization'] ?? []));
+
+		$this->assertSame(expected: [['group' => 'public', 'match' => ['status' => 'published']]], actual: $rules);
+
+	}//end testThePagePublicRuleAdmitsOnlyPublishedPages()
+
+
+	/**
+	 * The rows carrying a visitor's identity or submissions are never public.
+	 *
+	 * These are the rows that must never appear in a public search; the
+	 * assertion exists so a later edit cannot quietly add them. A schema not
+	 * (or no longer) in the register trivially holds.
+	 *
+	 * @spec openspec/changes/portal-public-search/tasks.md#task-1-grant-the-public-read-group-to-the-cms-schemas
+	 *
+	 * @return void
+	 */
+	public function testVisitorIdentityAndSubmissionSchemasAreNotPublic(): void {
+		$schemas = $this->schemas();
+		$names   = [
+			'portalSession',
+			'portalAccount',
+			'portalSubmission',
+			'portalMessage',
+			'portalAuditEntry',
+			'portalOidcState',
+			'portalIntakeSubmission',
+		];
+
+		$offenders = [];
+		foreach ($names as $name) {
+			$authorization = (array)(($schemas[$name] ?? [])['authorization'] ?? []);
+			if ($this->publicReadRules(authorization: $authorization) !== []) {
+				$offenders[] = $name;
+			}
+
+			foreach ((array)($authorization['export'] ?? []) as $rule) {
+				$group = $rule;
+				if (is_array($rule) === true) {
+					$group = ($rule['group'] ?? '');
+				}
+
+				if (in_array(needle: $group, haystack: ['public', 'authenticated'], strict: true) === true) {
+					$offenders[] = $name.'.export';
+				}
+			}
+		}
+
+		$this->assertSame(expected: [], actual: $offenders, message: 'Visitor rows readable by a broad group: '.implode(', ', $offenders));
+
+	}//end testVisitorIdentityAndSubmissionSchemasAreNotPublic()
+
+
+	/**
+	 * Every schema states its own authorization block; none leans on a default.
+	 *
+	 * Once OpenRegister's absent-authorization default flips to authenticated
+	 * (rbac-default-authenticated), a schema with no block changes meaning; an
+	 * explicit block on every schema keeps this register's meaning fixed. The
+	 * register-level block is not public either, so it opens nothing a schema
+	 * leaves out.
+	 *
+	 * @spec openspec/changes/portal-public-search/tasks.md#task-1-grant-the-public-read-group-to-the-cms-schemas
+	 *
+	 * @return void
+	 */
+	public function testEverySchemaDeclaresItsOwnAuthorizationBlock(): void {
+		$missing = [];
+		foreach ($this->schemas() as $name => $body) {
+			$authorization = ($body['authorization'] ?? null);
+			if (is_array($authorization) === false || $authorization === []) {
+				$missing[] = $name;
+			}
+		}
+
+		$this->assertSame(
+			expected: [],
+			actual: $missing,
+			message: 'Schemas without their own authorization block: '.implode(separator: ', ', array: $missing)
+		);
+
+		$path     = __DIR__.'/../../../lib/Settings/portaliq_register.json';
+		$register = json_decode(json: (string)file_get_contents(filename: $path), associative: true);
+		foreach ((array)($register['components']['registers'] ?? []) as $name => $body) {
+			$this->assertSame(
+				expected: [],
+				actual: $this->publicReadRules(authorization: (array)($body['authorization'] ?? [])),
+				message: "Register {$name} must not open a public read for every schema."
+			);
+		}
+
+	}//end testEverySchemaDeclaresItsOwnAuthorizationBlock()
+
+
 }//end class

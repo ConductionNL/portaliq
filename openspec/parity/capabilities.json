@@ -13146,15 +13146,15 @@
 				"owner": "ConductionNL/portaliq",
 				"change": "site-multi-step-forms",
 				"requirement": [
-					"openspec/changes/site-multi-step-forms/specs/portal-intake-form/spec.md :: A form with steps MUST end with a review and a confirmation (REQ-SMF-011)",
-					"openspec/changes/site-multi-step-forms/specs/portal-intake-form/spec.md :: A published form with steps MUST be filled in one step at a time with visible progress (REQ-SMF-010)"
+					"openspec/specs/portal-intake-form/spec.md :: A form with steps MUST end with a review and a confirmation (REQ-SMF-011)",
+					"openspec/specs/portal-intake-form/spec.md :: A published form with steps MUST be filled in one step at a time with visible progress (REQ-SMF-010)"
 				],
 				"plan": "attached-form-confirmation-drops-cancel"
 			},
 			"provider": "portaliq",
 			"providerHow": "read-from-code",
 			"source": "spec-round-2026-10-08",
-			"note": "site-multi-step-forms stays open for its draft tasks (T8, T8b), which belong to cmp-int-save-resume, not to this row.",
+			"note": "site-multi-step-forms archived 2026-11-29 with its draft tasks (T8, T8b) built; save and resume itself is the cmp-int-save-resume row.",
 			"feature": "smart-forms",
 			"screen": {
 				"canvas": "5NkFW28vZUUij43xzxHg5a",

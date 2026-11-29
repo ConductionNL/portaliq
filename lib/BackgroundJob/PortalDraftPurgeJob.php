@@ -18,7 +18,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/site-multi-step-forms/tasks.md#T8
+ * @spec openspec/changes/archive/2026-11-29-site-multi-step-forms/tasks.md#T8
  */
 
 declare(strict_types=1);
@@ -32,7 +32,7 @@ use OCP\BackgroundJob\TimedJob;
 /**
  * Hourly purge of expired drafts.
  *
- * @spec openspec/changes/site-multi-step-forms/tasks.md#T8
+ * @spec openspec/changes/archive/2026-11-29-site-multi-step-forms/tasks.md#T8
  */
 class PortalDraftPurgeJob extends TimedJob {
 	/**
@@ -61,7 +61,7 @@ class PortalDraftPurgeJob extends TimedJob {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/site-multi-step-forms/tasks.md#T8
+	 * @spec openspec/changes/archive/2026-11-29-site-multi-step-forms/tasks.md#T8
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) -- the base class dictates
 	 * the signature; dropping the parameter breaks the override.
