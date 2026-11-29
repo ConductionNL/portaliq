@@ -45,6 +45,7 @@ class TaskTodayKeysTest extends TestCase {
 		$fields  = ['fields' => ['workdays', 'hourDayDates', 'title']];
 		$wanted  = ['today' => ['weekdays' => 'workdays', 'doneDates' => 'hourDayDates']];
 		$period  = ['fields' => ['workdays', 'hourDayDates', 'periodFrom', 'periodTo']];
+		$both    = ['weekdays' => 'workdays', 'doneDates' => 'hourDayDates'];
 		$cases   = [
 			[['weekdays' => 'workdays', 'doneDates' => 'hourDayDates'], $fields, $wanted],
 			[['weekdays' => 'workdays', 'doneDates' => 'hourDayDates', 'other' => 'x'], $fields, $wanted],
@@ -57,8 +58,8 @@ class TaskTodayKeysTest extends TestCase {
 			[['weekdays' => 'work.days', 'doneDates' => 'hourDayDates'], [], []],
 			[['weekdays' => ['workdays'], 'doneDates' => 'hourDayDates'], $fields, []],
 			[['weekdays' => '', 'doneDates' => 'hourDayDates'], [], []],
-			[['weekdays' => 'workdays', 'doneDates' => 'hourDayDates', 'from' => 'periodFrom', 'until' => 'periodTo'], $period, ['today' => ['weekdays' => 'workdays', 'doneDates' => 'hourDayDates', 'from' => 'periodFrom', 'until' => 'periodTo']]],
-			[['weekdays' => 'workdays', 'doneDates' => 'hourDayDates', 'from' => 'missing', 'until' => 'periodTo'], $period, ['today' => ['weekdays' => 'workdays', 'doneDates' => 'hourDayDates', 'until' => 'periodTo']]],
+			[$both + ['from' => 'periodFrom', 'until' => 'periodTo'], $period, ['today' => $both + ['from' => 'periodFrom', 'until' => 'periodTo']]],
+			[$both + ['from' => 'missing', 'until' => 'periodTo'], $period, ['today' => $both + ['until' => 'periodTo']]],
 			[['weekdays' => 'workdays', 'doneDates' => 'hourDayDates', 'from' => 7], $period, $wanted],
 			['workdays', $fields, []],
 			[true, $fields, []],
