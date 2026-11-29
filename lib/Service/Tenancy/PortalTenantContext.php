@@ -162,7 +162,7 @@ final class PortalTenantContext {
 	public function runAsAppFor(string $appId, string $organisation, callable $operation): mixed {
 		$objectService = $this->objectService();
 		if ($objectService === null || method_exists($objectService, self::ACT_AS_APP) === false) {
-			throw new CannotActAsApp('OpenRegister cannot write for an organisation as an app.');
+			throw new CannotActAsApp(message: 'OpenRegister cannot write for an organisation as an app.');
 		}
 
 		$uuid = null;
@@ -171,7 +171,7 @@ final class PortalTenantContext {
 		}
 
 		if ($uuid === null || $uuid === '') {
-			throw new CannotActAsApp('The portal organisation does not resolve.');
+			throw new CannotActAsApp(message: 'The portal organisation does not resolve.');
 		}
 
 		return $objectService->runForOrganisationAsApp(appId: $appId, organisationUuid: $uuid, operation: $operation);

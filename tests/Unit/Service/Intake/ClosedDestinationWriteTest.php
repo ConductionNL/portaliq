@@ -79,7 +79,7 @@ class ClosedDestinationWriteTest extends TestCase {
 	 * @dataProvider schemas
 	 */
 	public function testOnlyACreateRuleNamingPortaliqGrantsIt(?object $schema, bool $grants): void {
-		$this->assertSame($grants, ClosedDestinationWrite::grants(schema: $schema));
+		$this->assertSame($grants, $this->write(objectService: self::objectService())->grants(schema: $schema));
 	}//end testOnlyACreateRuleNamingPortaliqGrantsIt()
 
 	public function testTheWriteRunsForThePortalsOrganisationAsPortaliq(): void {

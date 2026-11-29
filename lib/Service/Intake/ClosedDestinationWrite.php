@@ -80,7 +80,7 @@ class ClosedDestinationWrite {
 	 *
 	 * @spec openspec/changes/submit-onto-a-closed-destination/specs/portal-intake-form/spec.md#requirement-only-a-destination-that-grants-portaliq-its-create-is-written-this-way-req-pcd-002
 	 */
-	public static function grants(?object $schema): bool {
+	public function grants(?object $schema): bool {
 		if ($schema === null || method_exists($schema, 'getAuthorization') === false) {
 			return false;
 		}
@@ -133,7 +133,7 @@ class ClosedDestinationWrite {
 	public function run(string $portal, callable $operation): mixed {
 		$organisation = $this->organisationOf(portal: $portal);
 		if ($organisation === '') {
-			throw new CannotActAsApp('The portal names no organisation.');
+			throw new CannotActAsApp(message: 'The portal names no organisation.');
 		}
 
 		return $this->tenant->runAsAppFor(appId: self::APP_ID, organisation: $organisation, operation: $operation);

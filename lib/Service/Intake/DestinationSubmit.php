@@ -133,12 +133,13 @@ class DestinationSubmit {
 			idempotencyKey: $key
 		);
 
+		$run = $write;
+		if ($this->isClosed(destination: $destination) === true) {
+			$run = fn (): mixed => $this->closedWrite(portal: $portal, write: $write);
+		}
+
 		try {
-			if ($this->isClosed(destination: $destination) === true) {
-				$answer = $this->closedWrite(portal: $portal, write: $write);
-			} else {
-				$answer = $write();
-			}
+			$answer = $run();
 		} catch (CannotActAsApp $exception) {
 			$this->logger->warning(
 				'Portaliq: a submit onto a closed destination could not run for the portal organisation',
@@ -169,7 +170,7 @@ class DestinationSubmit {
 	 */
 	private function closedWrite(string $portal, callable $write): mixed {
 		if ($this->closed === null || $this->closed->available() === false) {
-			throw new CannotActAsApp('OpenRegister cannot write for an organisation as an app.');
+			throw new CannotActAsApp(message: 'OpenRegister cannot write for an organisation as an app.');
 		}
 
 		return $this->closed->run(portal: $portal, operation: $write);
@@ -192,7 +193,7 @@ class DestinationSubmit {
 			return false;
 		}
 
-		return ClosedDestinationWrite::grants(schema: $this->schemaEntity(slug: (string)($destination['schema'] ?? '')));
+		return $this->closed->grants(schema: $this->schemaEntity(slug: (string)($destination['schema'] ?? '')));
 	}//end isClosed()
 
 	/**
