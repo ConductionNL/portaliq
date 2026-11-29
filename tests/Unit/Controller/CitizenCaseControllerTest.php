@@ -19,6 +19,8 @@ use OCA\Portaliq\Service\AuditTrailService;
 use OCA\Portaliq\Kernel\Support\PortalBranchScope;
 use OCA\Portaliq\Service\CaseActionsResolver;
 use OCA\Portaliq\Service\CaseQuestions;
+use OCA\Portaliq\Service\CasePageLayout;
+use OCA\Portaliq\Service\CasePageReaders;
 use OCA\Portaliq\Service\CaseResultLink;
 use OCA\Portaliq\Service\CaseTypeReader;
 use OCA\Portaliq\Service\CitizenWritableSetResolver;
@@ -666,6 +668,27 @@ class CitizenCaseControllerTest extends TestCase {
 	}//end testPastTheThrottleAWithdrawalAndADocumentAreRefused()
 
 	/**
+	 * competitor-parity-2026-09 17.3: the case answer carries what buildiq's
+	 * page layout shows, asked with the case and no audience of the portal's
+	 * own; without the reader the answer says null and the page renders as today.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/competitor-parity-2026-09/tasks.md (17.3)
+	 */
+	public function testTheCaseAnswerCarriesTheLayoutAskedAsTheVisitor(): void {
+		$layout = $this->createMock(originalClassName: CasePageLayout::class);
+		$layout->expects($this->once())->method('forCase')
+			->with(['register' => 'zaken', 'schema' => 'zaak', 'id' => self::CASE_ID], $this->isType(type: 'array'), $this->isType(type: 'array'))
+			->willReturn(['header' => ['fields' => ['identifier']], 'tabs' => []]);
+
+		$data = $this->controller(pageLayout: $layout)->show('zaken', 'zaak', self::CASE_ID)->getData();
+		$this->assertSame(expected: ['header' => ['fields' => ['identifier']], 'tabs' => []], actual: $data['layout']);
+
+		$this->assertNull(actual: $this->controller()->show('zaken', 'zaak', self::CASE_ID)->getData()['layout']);
+	}//end testTheCaseAnswerCarriesTheLayoutAskedAsTheVisitor()
+
+	/**
 	 * The citizen reads the label the case app supplied, unchanged, and the
 	 * portal invents nothing when there is none.
 	 */
@@ -874,6 +897,7 @@ class CitizenCaseControllerTest extends TestCase {
 		array $extraActions = [],
 		?CaseActionsResolver $caseActions = null,
 		?array $reached = null,
+		?CasePageLayout $pageLayout = null,
 	): CitizenCaseController {
 		$action = ($action ?? $this->action());
 		if ($reached === null) {
@@ -1008,9 +1032,7 @@ class CitizenCaseControllerTest extends TestCase {
 			new MandateParties(),
 			$mandatedCases,
 			new PortalBranchScope(),
-			$resultLinks,
-			$questions,
-			$caseActions
+			new CasePageReaders(resultLinks: $resultLinks, questions: $questions, caseActions: $caseActions, pageLayout: $pageLayout)
 		);
 	}//end controller()
 

@@ -57,8 +57,7 @@ use OCA\Portaliq\Kernel\Contracts\PortalObjectWriterInterface;
 use OCA\Portaliq\Kernel\Contracts\PortalPartyTreeResolverInterface;
 use OCA\Portaliq\Kernel\Contracts\PortalSessionServiceInterface;
 use OCA\Portaliq\Kernel\Support\PortalBranchScope;
-use OCA\Portaliq\Service\CaseActionsResolver;
-use OCA\Portaliq\Service\CaseQuestions;
+use OCA\Portaliq\Service\CasePageReaders;
 use OCA\Portaliq\Service\CaseResultLink;
 use OCA\Portaliq\Service\CitizenCaseProjection;
 use OCA\Portaliq\Kernel\Support\SessionTrust;
@@ -131,9 +130,7 @@ class CitizenCaseController extends Controller implements PortalProtected {
 	 *                                               mandate (cases-my-cases-page).
 	 *                                               Absent opens only own cases.
 	 * @param PortalBranchScopeInterface $branches The branch filter of signin-eherkenning-branch.
-	 * @param CaseResultLink|null $resultLinks Keeps a case's result link only on a trusted domain (woo-dossier-in-my-cases).
-	 * @param CaseQuestions|null $questions Reads the open questions of the case's app on this case (woo-dossier-in-my-cases).
-	 * @param CaseActionsResolver|null $caseActions The create actions placed on the case page (REQ-COC-002).
+	 * @param CasePageReaders $pages The result link filter, open questions, create actions and page layout; each optional.
 	 */
 	public function __construct(
 		IRequest $request,
@@ -155,9 +152,7 @@ class CitizenCaseController extends Controller implements PortalProtected {
 		private readonly MandatePartiesInterface $mandateParties,
 		private readonly ?MandatedCaseReaderInterface $mandatedCases = null,
 		private readonly PortalBranchScopeInterface $branches = new PortalBranchScope(),
-		private readonly ?CaseResultLink $resultLinks = null,
-		private readonly ?CaseQuestions $questions = null,
-		private readonly ?CaseActionsResolver $caseActions = null,
+		private readonly CasePageReaders $pages = new CasePageReaders(),
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
@@ -172,6 +167,7 @@ class CitizenCaseController extends Controller implements PortalProtected {
 	 * @return JSONResponse The case and its writable set, or a refusal.
 	 *
 	 * @spec openspec/specs/citizen-writes-on-their-own-case/spec.md
+	 * @spec openspec/changes/competitor-parity-2026-09/tasks.md (17.3)
 	 */
 	#[PublicPage]
 	#[NoCSRFRequired]
@@ -193,8 +189,9 @@ class CitizenCaseController extends Controller implements PortalProtected {
 			) ?? $context);
 		}
 
+		$visible = $this->projected(context: $context, case: $context['case']);
 		return new JSONResponse([
-			'case' => $this->projected(context: $context, case: $context['case']),
+			'case' => $visible,
 			'writableSet' => $context['set'],
 			// What the portal may offer about ending this request, resolved
 			// from the case type rather than from any list the portal keeps
@@ -216,6 +213,13 @@ class CitizenCaseController extends Controller implements PortalProtected {
 			// (case-outcome-on-the-case-page REQ-COC-001); the page shows them
 			// only once the case has ended.
 			'outcome' => ($context['outcome'] ?? null),
+			// What buildiq's page layout shows on this case, asked as the
+			// visitor (competitor-parity-2026-09 17.3); null renders as today.
+			'layout' => $this->pages->pageLayout?->forCase(
+				target: ['register' => $register, 'schema' => $schema, 'id' => $id],
+				case: $context['case'],
+				visible: $visible
+			),
 		]);
 	}//end show()
 
@@ -231,11 +235,11 @@ class CitizenCaseController extends Controller implements PortalProtected {
 	 * @spec openspec/changes/archive/2026-11-24-case-page-objection-and-complaint/specs/citizen-case-objection-and-complaint/spec.md#requirement-the-case-page-offers-the-actions-the-server-lists-req-coc-002
 	 */
 	private function caseActionsFor(array $context, string $register, string $schema): array {
-		if ($this->caseActions === null) {
+		if ($this->pages->caseActions === null) {
 			return [];
 		}
 
-		return $this->caseActions->forCase(
+		return $this->pages->caseActions->forCase(
 			contributions: (array)($this->registry->aggregateFor($context['subject'])['contributions'] ?? []),
 			register: $register,
 			schema: $schema,
@@ -253,11 +257,11 @@ class CitizenCaseController extends Controller implements PortalProtected {
 	 * @spec openspec/changes/archive/2026-11-24-woo-dossier-in-my-cases/specs/citizen-writes-on-their-own-case/spec.md#requirement-the-open-question-is-answered-on-the-case-page-req-wdm-001
 	 */
 	private function openQuestions(array $context): array {
-		if ($this->questions === null) {
+		if ($this->pages->questions === null) {
 			return [];
 		}
 
-		return $this->questions->forCase(
+		return $this->pages->questions->forCase(
 			subject: $context['subject'],
 			contributions: (array)($this->registry->aggregateFor($context['subject'])['contributions'] ?? []),
 			app: (string)$context['app'],
@@ -709,12 +713,12 @@ class CitizenCaseController extends Controller implements PortalProtected {
 	 */
 	private function projected(array $context, array $case): array {
 		$visible = (new CitizenCaseProjection(logger: $this->logger))->visible(context: $context, case: $case);
-		if ($this->resultLinks === null) {
+		if ($this->pages->resultLinks === null) {
 			unset($visible[CaseResultLink::FIELD]);
 			return $visible;
 		}
 
-		return $this->resultLinks->kept(case: $visible);
+		return $this->pages->resultLinks->kept(case: $visible);
 	}//end projected()
 
 	/**
