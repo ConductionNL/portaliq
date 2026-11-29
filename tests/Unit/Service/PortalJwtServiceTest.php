@@ -192,6 +192,31 @@ class PortalJwtServiceTest extends TestCase {
 
 	}//end testAssertionWithScopeClaimHasExactlyTenClaims()
 
+	/**
+	 * An action scoped by the session's company forwards that company as the
+	 * one extra claim `kvk`, and nothing else extra.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/scope-by-the-session-company/tasks.md#3
+	 */
+	public function testASessionCompanyScopeAddsExactlyTheKvkClaim(): void {
+		$assertion = (new PortalJwtService(self::SECRET))->createAssertion(
+			subjectRef: 'emp-1',
+			audience: 'employer',
+			organisation: 'org-1',
+			trust: 'substantial',
+			jti: 'session-jti-1',
+			scopeClaim: 'session.kvk',
+			scopeValue: '12345678'
+		);
+
+		$claims = json_decode($this->b64UrlDecode(explode('.', $assertion)[1]), true);
+		$this->assertSame(['sub', 'audience', 'organisation', 'trust', 'jti', 'use', 'iat', 'exp', 'iss', 'kvk'], array_keys($claims));
+		$this->assertSame('12345678', $claims['kvk']);
+
+	}//end testASessionCompanyScopeAddsExactlyTheKvkClaim()
+
 
 	/**
 	 * A scope claim can never overwrite a frozen claim, and an empty value or

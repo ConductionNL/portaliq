@@ -30,6 +30,7 @@ use OCA\Portaliq\Service\PortalSessionRevoker;
 use OCA\Portaliq\Kernel\Support\BearerSessionResolver;
 use OCA\Portaliq\Kernel\Support\SessionRecords;
 use OCA\Portaliq\Kernel\Support\SessionSigningKey;
+use OCA\Portaliq\Kernel\Support\VerifiedSessionClaims;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -163,6 +164,27 @@ class BearerSessionResolverTest extends TestCase {
 	}//end testASessionBelowTheServingPortalsFloorResolvesToNoSubject()
 
 	/**
+	 * An admitted eHerkenning session's company is kept for this request's
+	 * readers; a refused bearer leaves nothing behind.
+	 *
+	 * @spec openspec/changes/scope-by-the-session-company/tasks.md#1
+	 */
+	public function testAnAdmittedSessionsCompanyIsKeptForTheRequest(): void {
+		$jwt = new PortalJwtService(signingSecret: self::SECRET);
+		$company = $jwt->createSession(subjectRef: 'emp-1', audience: 'employer', organisation: 'org-1', jti: 'live', context: ['kvk' => '12345678']);
+		$revoked = $jwt->createSession(subjectRef: 'emp-2', audience: 'employer', organisation: 'org-1', jti: 'gone', context: ['kvk' => '87654321']);
+		$verified = new VerifiedSessionClaims();
+		$resolver = $this->resolver(rows: ['live' => ['jti' => 'live'], 'gone' => ['jti' => 'gone', 'revoked' => 'yes']], verified: $verified);
+
+		$this->assertNotNull($resolver->resolveFromBearer('Bearer ' . $company));
+		$this->assertNull($resolver->resolveFromBearer('Bearer ' . $revoked));
+
+		$this->assertSame('12345678', $verified->valueFor(scopeClaim: 'session.kvk', subjectRef: 'emp-1'));
+		$this->assertNull($verified->valueFor(scopeClaim: 'session.kvk', subjectRef: 'emp-2'));
+
+	}//end testAnAdmittedSessionsCompanyIsKeptForTheRequest()
+
+	/**
 	 * A resolver over recorded session rows, keyed by jti.
 	 *
 	 * @param array<string, array<string, mixed>> $rows   The recorded sessions.
@@ -170,7 +192,7 @@ class BearerSessionResolverTest extends TestCase {
 	 *
 	 * @return BearerSessionResolver
 	 */
-	private function resolver(array $rows, string $secret = self::SECRET, ?PortalSessionScope $scope = null): BearerSessionResolver {
+	private function resolver(array $rows, string $secret = self::SECRET, ?PortalSessionScope $scope = null, ?VerifiedSessionClaims $verified = null): BearerSessionResolver {
 		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			fn (string $app, string $key, string $default = '') => ($key === 'jwt_signing_secret' ? $secret : $default)
@@ -182,7 +204,7 @@ class BearerSessionResolverTest extends TestCase {
 		$logger = $this->createMock(LoggerInterface::class);
 		$revoker = new PortalSessionRevoker($reader, $this->createMock(PortalObjectWriter::class), $this->createMock(AuditTrailService::class), $logger);
 
-		return new BearerSessionResolver(new SessionSigningKey($appConfig), new SessionRecords($reader, $revoker), $logger, $scope);
+		return new BearerSessionResolver(new SessionSigningKey($appConfig), new SessionRecords($reader, $revoker), $logger, $scope, $verified);
 
 	}//end resolver()
 }//end class
