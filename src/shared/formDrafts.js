@@ -108,6 +108,20 @@ export async function saveFormDraft(conn, { route, answers, code = '' }) {
 }
 
 /**
+ * The watch of a draft block's `initialCode`: a code resumed after the block
+ * mounted becomes its own, so a later save updates that run.
+ *
+ * @spec openspec/changes/intake-conditional-questions-and-drafts/specs/portal-intake-form/spec.md#requirement-a-resident-can-save-and-continue-later-req-icq-005
+ */
+export const followResumedCode = Object.freeze({
+	initialCode(code) {
+		if (code) {
+			this.code = code
+		}
+	},
+})
+
+/**
  * Save a draft block's answers and keep what the save answered on the block:
  * `busy` while it runs, `failed` on a refusal, else `saved` and the `code`
  * a later save reuses.

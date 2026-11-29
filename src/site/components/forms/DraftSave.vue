@@ -53,7 +53,7 @@
 </template>
 
 <script>
-import { saveDraftInto } from '../../lib/formDrafts.js'
+import { followResumedCode, saveDraftInto } from '../../lib/formDrafts.js'
 import { DRAFT_WORDS, savedSentence } from './draftWords.js'
 
 /**
@@ -107,21 +107,7 @@ export default {
 		},
 	},
 
-	watch: {
-		/**
-		 * A code resumed after this mounted: later saves update that run.
-		 *
-		 * @param {string} code The code.
-		 * @return {void}
-		 *
-		 * @spec openspec/changes/intake-conditional-questions-and-drafts/specs/portal-intake-form/spec.md#requirement-a-resident-can-save-and-continue-later-req-icq-005
-		 */
-		initialCode(code) {
-			if (code) {
-				this.code = code
-			}
-		},
-	},
+	watch: followResumedCode,
 
 	methods: {
 		/**

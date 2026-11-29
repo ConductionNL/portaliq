@@ -10,6 +10,7 @@
 
 export {
 	dayInWords,
+	followResumedCode,
 	ownFormDraft,
 	restoredValues,
 	resumeFormDraft,
