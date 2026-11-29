@@ -82,6 +82,30 @@ export function roomAddress(room) {
 }
 
 /**
+ * The portals of one organisation, by the portal row's own `organisation`
+ * property (the organisation slug a submission carries).
+ *
+ * The list is filtered here and not with `?organisation=` on the request:
+ * OpenRegister reads that query parameter as its own record metadata (the
+ * organisation uuid in `@self`), so the slug never matched and the menu
+ * always said the portal had no request forms.
+ *
+ * @param {Array<object>} portals The portal rows.
+ * @param {string} organisation The submission's organisation.
+ * @return {Array<object>} The portals of that organisation.
+ * @spec openspec/changes/submission-row-actions/specs/supplier-portal/spec.md#requirement-an-employee-can-link-a-submission-to-the-request-form-it-came-through
+ */
+export function portalsOfOrganisation(portals, organisation) {
+	const wanted = String(organisation ?? '').trim()
+	if (wanted === '') {
+		return []
+	}
+	return portals.filter(
+		(portal) => String(portal?.organisation ?? '').trim() === wanted,
+	)
+}
+
+/**
  * The request forms a submission may be linked to: those of the portals of
  * its organisation, as `{ id, label }` sorted by label.
  *
@@ -199,17 +223,19 @@ export function createSubmissionHandlers({
 			let options = []
 			try {
 				if (id !== '' && organisation !== '') {
-					const portals = rowsOf(
-						(
-							await get(
-								generateUrl(PORTALS_PATH)
-									+ '?'
-									+ new URLSearchParams({
-										organisation,
-										_limit: '100',
-									}).toString(),
-							)
-						)?.data,
+					const portals = portalsOfOrganisation(
+						rowsOf(
+							(
+								await get(
+									generateUrl(PORTALS_PATH)
+										+ '?'
+										+ new URLSearchParams({
+											_limit: '500',
+										}).toString(),
+								)
+							)?.data,
+						),
+						organisation,
 					)
 					const bindings = rowsOf(
 						(
