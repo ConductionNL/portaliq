@@ -54,6 +54,11 @@ final class PortalTenantContext {
 	private const ACT_FOR = 'runForOrganisation';
 
 	/**
+	 * The OpenRegister method that runs a callable for an organisation with an app acting.
+	 */
+	private const ACT_AS_APP = 'runForOrganisationAsApp';
+
+	/**
 	 * Organisation slug to uuid ('' when it did not resolve), per request.
 	 *
 	 * @var array<string, string|null>
@@ -124,6 +129,53 @@ final class PortalTenantContext {
 
 		return new OrganisationScopedObjectService(objectService: $objectService, organisationUuid: $organisationUuid);
 	}//end objectServiceForUuid()
+
+	/**
+	 * Whether OpenRegister can run a write for an organisation with an app acting.
+	 *
+	 * @return bool True when its object service has `runForOrganisationAsApp()`.
+	 *
+	 * @spec openspec/changes/submit-onto-a-closed-destination/specs/portal-intake-form/spec.md#requirement-a-closed-destination-is-written-as-portaliq-for-the-portals-organisation-req-pcd-001
+	 */
+	public function canActAsApp(): bool {
+		$objectService = $this->objectService();
+		return $objectService !== null && method_exists($objectService, self::ACT_AS_APP) === true;
+	}//end canActAsApp()
+
+	/**
+	 * Run an operation for the organisation with this slug, with an app acting.
+	 *
+	 * OpenRegister evaluates the caller as anonymous inside the organisation
+	 * and admits a create only where the schema's own `create` rule names
+	 * `app:<appId>`. The system scope is never entered.
+	 *
+	 * @param string   $appId        The acting app.
+	 * @param string   $organisation The organisation slug.
+	 * @param callable $operation    The operation.
+	 *
+	 * @return mixed What the operation returns.
+	 *
+	 * @throws CannotActAsApp When OpenRegister cannot act as an app or the organisation does not resolve; nothing ran.
+	 *
+	 * @spec openspec/changes/submit-onto-a-closed-destination/specs/portal-intake-form/spec.md#requirement-a-closed-destination-is-written-as-portaliq-for-the-portals-organisation-req-pcd-001
+	 */
+	public function runAsAppFor(string $appId, string $organisation, callable $operation): mixed {
+		$objectService = $this->objectService();
+		if ($objectService === null || method_exists($objectService, self::ACT_AS_APP) === false) {
+			throw new CannotActAsApp(message: 'OpenRegister cannot write for an organisation as an app.');
+		}
+
+		$uuid = null;
+		if ($organisation !== '') {
+			$uuid = $this->uuidFor(slug: $organisation);
+		}
+
+		if ($uuid === null || $uuid === '') {
+			throw new CannotActAsApp(message: 'The portal organisation does not resolve.');
+		}
+
+		return $objectService->runForOrganisationAsApp(appId: $appId, organisationUuid: $uuid, operation: $operation);
+	}//end runAsAppFor()
 
 	/**
 	 * The uuid of the organisation with this slug.

@@ -1,0 +1,5 @@
+# Tasks: submit-onto-a-closed-destination
+
+- [x] 1. `PortalTenantContext::canActAsApp()` / `runAsAppFor()`: run an operation for an organisation slug with an app acting, through OpenRegister's `runForOrganisationAsApp()`; nothing runs (`CannotActAsApp`) when OpenRegister lacks it or the organisation does not resolve. PHPUnit: `PortalTenantContextAsAppTest`.
+- [x] 2. `ClosedDestinationWrite` + `DestinationSubmit` + `DestinationIntake`: a destination whose create rule names `app:portaliq` (and not `public`) is written for the organisation of the binding's portal with portaliq acting; without the app principal or an organisation the submit answers 403 and writes nothing; the binding is checked as `portal-system` only when it can be sent this way. PHPUnit: `ClosedDestinationWriteTest`, `DestinationSubmitClosedTest`.
+- [ ] 3. Live: with openregister#11435 and dossiq#7166, a portal form bound to dossiq/case publishes (checked as `portal-system`), a resident's submit creates the case in the portal's organisation, and the same form on an OpenRegister without the app principal is refused at publish. Needs a live instance with openregister#11435 merged.
