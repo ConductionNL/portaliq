@@ -69,7 +69,6 @@
 
 <script>
 import EmbedForm from './EmbedForm.vue'
-import { draftWordsFor } from '../shared/forms/draftWords.js'
 import { submissionErrors, submitAnswers } from './frame.js'
 import { refusalKey } from './strings.js'
 
@@ -149,22 +148,16 @@ export default {
 			required: true,
 		},
 
+		/** "Save and continue later" (`{conn, route, lang, part}`, main.js), or null. */
+		drafts: {
+			type: Object,
+			default: null,
+		},
+
 		/** Sends the answers (test seam); defaults to a POST to `submitUrl`. */
 		submitter: {
 			type: Function,
 			default: null,
-		},
-
-		/** The portal API base the draft routes live under; '' offers no saving. */
-		apiBase: {
-			type: String,
-			default: '',
-		},
-
-		/** The page language, for the words of "Save and continue later". */
-		locale: {
-			type: String,
-			default: 'nl',
 		},
 	},
 
@@ -194,27 +187,6 @@ export default {
 		 */
 		fields() {
 			return Array.isArray(this.payload?.fields) ? this.payload.fields : []
-		},
-
-		/**
-		 * "Save and continue later" for this form: the draft routes, the form
-		 * page and the words in the page language, or null when the form keeps
-		 * no drafts (its binding names no journey) or the frame has no API base.
-		 * A frame reads no session, so a visitor always saves under a code.
-		 *
-		 * @return {{conn: object, route: string, words: object}|null}
-		 *
-		 * @spec openspec/changes/intake-conditional-questions-and-drafts/specs/portal-intake-form/spec.md#requirement-a-resident-can-save-and-continue-later-req-icq-005
-		 */
-		drafts() {
-			if (this.payload?.settings?.savesDrafts !== true || this.apiBase === '') {
-				return null
-			}
-			return {
-				conn: { base: this.apiBase, portal: String(this.payload?.portal || '') },
-				route: String(this.payload?.route || ''),
-				words: draftWordsFor(this.locale),
-			}
 		},
 
 		/**

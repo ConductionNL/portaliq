@@ -21,12 +21,13 @@
 -->
 <template>
 	<form class="pq-embed-form" data-testid="embed-form" @submit.prevent="submit">
-		<DraftResume
+		<component
+			:is="drafts.part"
 			v-if="drafts"
-			:conn="drafts.conn"
-			:route="drafts.route"
-			:signedIn="false"
-			:wordSet="drafts.words"
+			top
+			:drafts="drafts"
+			:fields="fields"
+			:answers="answers"
 			@restore="restore" />
 		<div
 			v-for="field in shownFields"
@@ -69,14 +70,12 @@
 			:disabled="busy">
 			{{ busy ? t('Sending…') : t('Send') }}
 		</button>
-		<DraftSave
+		<component
+			:is="drafts.part"
 			v-if="drafts"
-			:conn="drafts.conn"
-			:route="drafts.route"
-			:values="shownAnswers()"
-			:signedIn="false"
-			:wordSet="drafts.words"
-			:initialCode="draftCode" />
+			:drafts="drafts"
+			:answers="shownAnswers"
+			:code="draftCode" />
 		<!-- The honeypot: hidden from people and from assistive technology, so
 			only a bot fills it (submit-creates-the-case-directly 2.2). -->
 		<div class="pq-embed-form__hp" aria-hidden="true">
@@ -94,15 +93,11 @@
 
 <script>
 import { evaluateVisibleWhenLocal } from '@conduction/nextcloud-vue/src/utils/visibleWhen.js'
-import DraftResume from '../shared/forms/DraftResume.vue'
-import DraftSave from '../shared/forms/DraftSave.vue'
 import { labelFor } from '../shared/embedCopy.js'
-import { initialAnswers, restoredAnswers } from './frame.js'
+import { initialAnswers } from './frame.js'
 
 export default {
 	name: 'EmbedForm',
-
-	components: { DraftResume, DraftSave },
 
 	props: {
 		/** The form's fields from the frame payload: `{name, label, required, preset}`. */
@@ -129,7 +124,7 @@ export default {
 			required: true,
 		},
 
-		/** "Save and continue later": `{conn, route, words}`, or null when the form keeps no drafts. */
+		/** "Save and continue later": `{conn, route, lang, part}` (part: EmbedDrafts.vue, its own chunk), or null. */
 		drafts: {
 			type: Object,
 			default: null,
@@ -161,25 +156,6 @@ export default {
 					|| evaluateVisibleWhenLocal(field.visibleWhen, this.answers),
 			)
 		},
-	},
-
-	methods: {
-		labelFor,
-
-		/**
-		 * Hand the answers to the frame.
-		 *
-		 * @return {void}
-		 *
-		 * @spec openspec/specs/site-portal-parity/spec.md#requirement-the-embed-frame-must-render-its-form-from-a-small-entry-req-srp-047
-		 */
-		submit() {
-			if (this.busy) {
-				return
-			}
-
-			this.$emit('submit', this.shownAnswers(), this.honeypot)
-		},
 
 		/**
 		 * The answers of the fields shown: a hidden field's answer is neither
@@ -197,19 +173,41 @@ export default {
 			}
 			return shown
 		},
+	},
+
+
+	methods: {
+		labelFor,
+
 
 		/**
-		 * Put the answers saved under a code back, and keep the code so a
-		 * later save updates the same run.
+		 * Hand the answers to the frame.
 		 *
-		 * @param {{answers: object, code: string}} resumed The saved answers and their code.
+		 * @return {void}
+		 *
+		 * @spec openspec/specs/site-portal-parity/spec.md#requirement-the-embed-frame-must-render-its-form-from-a-small-entry-req-srp-047
+		 */
+		submit() {
+			if (this.busy) {
+				return
+			}
+
+			this.$emit('submit', this.shownAnswers, this.honeypot)
+		},
+
+
+		/**
+		 * Put the answers saved under a code back (EmbedDrafts.vue merged
+		 * them), and keep the code so a later save updates the same run.
+		 *
+		 * @param {{answers: object, code: string}} resumed The answers and their code.
 		 * @return {void}
 		 *
 		 * @spec openspec/changes/intake-conditional-questions-and-drafts/specs/portal-intake-form/spec.md#requirement-a-resident-can-save-and-continue-later-req-icq-005
 		 */
 		restore({ answers, code }) {
-			this.answers = restoredAnswers(this.fields, this.answers, answers)
-			this.draftCode = code || this.draftCode
+			this.answers = answers
+			this.draftCode = code
 		},
 	},
 }

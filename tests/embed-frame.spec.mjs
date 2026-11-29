@@ -19,10 +19,10 @@ import { readdirSync, readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { test } from 'node:test'
 import { fileURLToPath } from 'node:url'
+import { restoredAnswers } from '../src/embed/drafts.js'
 import {
 	initialAnswers,
 	readEmbedConfig,
-	restoredAnswers,
 	submissionErrors,
 	submitAnswers,
 } from '../src/embed/frame.js'
@@ -353,17 +353,6 @@ test('a sent form shows the reference; a refused one says why', async () => {
 // drafts REQ-ICQ-005, T07): a frame reads no session, so a visitor saves and
 // resumes by code, in the frame's own language.
 
-test('the template hands the frame the portal API base the draft routes hang under', () => {
-	const template = readFileSync(join(ROOT, 'templates', 'embed.php'), 'utf8')
-	assert.match(template, /'apiBase' => preg_replace\('#\/intake\/drafts\$#', '', \$url->linkToRoute\('portaliq\.portalIntakeDraft\.save'\)\)/)
-
-	const config = readEmbedConfig(
-		docWith(JSON.stringify({ payload: { route: 'a' }, apiBase: '/index.php/apps/portaliq/portal/api' })),
-	)
-	assert.equal(config.apiBase, '/index.php/apps/portaliq/portal/api')
-	assert.equal(readEmbedConfig(docWith(null)).apiBase, '')
-})
-
 test('a resumed answer comes back only for a field the form still has, as text', () => {
 	assert.deepEqual(
 		restoredAnswers(
@@ -376,69 +365,94 @@ test('a resumed answer comes back only for a field the form still has, as text',
 	assert.deepEqual(restoredAnswers([{ name: 'a' }], { a: 'kept' }, { a: null }), { a: 'kept' })
 })
 
-function draftPayload (savesDrafts) {
-  return {
-	portal: 'gemeente-x',
-	route: 'aanvragen/verhuizing',
-	fields: [{ name: 'postcode', label: 'Postcode' }],
-	settings: { savesDrafts },
+function draftPayload(savesDrafts) {
+	const payload = {
+		route: 'aanvragen/verhuizing',
+		fields: [{ name: 'postcode', label: 'Postcode' }],
+		settings: { savesDrafts },
+	}
+	if (savesDrafts) {
+		// What PortalEmbedController adds for a form that keeps drafts.
+		payload.drafts = {
+			conn: { base: '/index.php/apps/portaliq/portal/api', portal: 'gemeente-x' },
+			route: 'aanvragen/verhuizing',
+		}
+	}
+	return payload
 }
+
+/**
+ * The frame's props for a form, as main.js builds them.
+ *
+ * @param {boolean} savesDrafts Whether the form keeps drafts.
+ * @param {string} locale The page language.
+ * @return {Promise<object>} The props.
+ */
+async function frameProps(savesDrafts, locale) {
+	const payload = draftPayload(savesDrafts)
+	const drafts = payload.drafts
+		? { ...payload.drafts, lang: locale, part: await loadSfc('src/embed/EmbedDrafts.vue') }
+		: null
+	return {
+		payload,
+		drafts,
+		t: locale === 'en' ? en : nl,
+	}
 }
 
 test('a form that keeps drafts offers the code entry and the save button, in English', async () => {
-	const html = await renderSfc('src/embed/EmbedFrame.vue', {
-		payload: draftPayload(true),
-		apiBase: '/index.php/apps/portaliq/portal/api',
-		locale: 'en',
-		t: en,
-	})
+	const html = await renderSfc('src/embed/EmbedFrame.vue', await frameProps(true, 'en'))
 
 	assert.match(html, /data-testid="intake-draft-code-entry"/)
 	assert.match(html, /Did you save answers before\? Enter your code\./)
 	assert.match(html, /data-testid="intake-draft-save-button"[^>]*>\s*Save and continue later/)
 	// Never the signed-in prompt: the frame has no session.
 	assert.doesNotMatch(html, /intake-draft-unsent/)
+	// The code entry sits above the questions, the save button under the send button.
+	assert.ok(html.indexOf('intake-draft-code-entry') < html.indexOf('embed-field-postcode'))
+	assert.ok(html.indexOf('embed-submit') < html.indexOf('intake-draft-save-button'))
 })
 
 test('in Dutch the frame says "Opslaan en later verdergaan"', async () => {
-	const html = await renderSfc('src/embed/EmbedFrame.vue', {
-		payload: draftPayload(true),
-		apiBase: '/index.php/apps/portaliq/portal/api',
-		locale: 'nl',
-		t: nl,
-	})
+	const html = await renderSfc('src/embed/EmbedFrame.vue', await frameProps(true, 'nl'))
 
 	assert.match(html, /Opslaan en later verdergaan/)
 	assert.match(html, /Heeft u eerder antwoorden opgeslagen\? Vul uw code in\./)
 })
 
-test('a form without drafts, or a frame without an API base, offers no saving', async () => {
-	for (const props of [
-		{ payload: draftPayload(false), apiBase: '/api', locale: 'en', t: en },
-		{ payload: draftPayload(true), apiBase: '', locale: 'en', t: en },
-	]) {
-		const html = await renderSfc('src/embed/EmbedFrame.vue', props)
-		assert.match(html, /data-testid="embed-form"/)
-		assert.doesNotMatch(html, /intake-draft-save/)
-		assert.doesNotMatch(html, /intake-draft-code-entry/)
-	}
+test('a form without drafts offers no saving', async () => {
+	const html = await renderSfc('src/embed/EmbedFrame.vue', await frameProps(false, 'en'))
+	assert.match(html, /data-testid="embed-form"/)
+	assert.doesNotMatch(html, /intake-draft-save/)
+	assert.doesNotMatch(html, /intake-draft-code-entry/)
 })
 
-test('the frame saves under its portal and form page, and a resume fills the field and keeps the code', async () => {
-	const component = await loadSfc('src/embed/EmbedFrame.vue')
-	const frame = {
-		payload: draftPayload(true),
-		apiBase: '/api',
-		locale: 'en',
-	}
-	const drafts = component.computed.drafts.call(frame)
-	assert.deepEqual(drafts.conn, { base: '/api', portal: 'gemeente-x' })
-	assert.equal(drafts.route, 'aanvragen/verhuizing')
-	assert.equal(drafts.words.saveLater, 'Save and continue later')
+test('a resume fills the fields the form still has and keeps the code', async () => {
+	const part = await loadSfc('src/embed/EmbedDrafts.vue')
+	const emitted = []
+	part.methods.restore.call(
+		{
+			fields: draftPayload(true).fields,
+			answers: { postcode: '' },
+			$emit: (name, value) => emitted.push([name, value]),
+		},
+		{ answers: { postcode: '5038AB', gone: 'x' }, code: 'K7Q2-9XMB' },
+	)
+	assert.deepEqual(emitted, [['restore', { answers: { postcode: '5038AB' }, code: 'K7Q2-9XMB' }]])
 
 	const form = await loadSfc('src/embed/EmbedForm.vue')
-	const state = { fields: draftPayload(true).fields, answers: { postcode: '' }, draftCode: '' }
-	form.methods.restore.call(state, { answers: { postcode: '5038AB' }, code: 'K7Q2-9XMB' })
+	const state = { answers: { postcode: '' }, draftCode: '' }
+	form.methods.restore.call(state, emitted[0][1])
 	assert.deepEqual(state.answers, { postcode: '5038AB' })
 	assert.equal(state.draftCode, 'K7Q2-9XMB')
+})
+
+test('only main.js loads the drafts chunk, and only for a form that keeps drafts', () => {
+	const main = readFileSync(join(ROOT, 'src', 'embed', 'main.js'), 'utf8')
+	assert.match(main, /const drafts = config\.payload\.drafts/)
+	assert.match(main, /import\(\/\* webpackChunkName: "drafts" \*\/ '\.\/EmbedDrafts\.vue'\)/)
+	for (const file of ['EmbedFrame.vue', 'EmbedForm.vue', 'frame.js', 'strings.js']) {
+		const source = readFileSync(join(ROOT, 'src', 'embed', file), 'utf8')
+		assert.doesNotMatch(source, /shared\/forms|drafts\.js'|EmbedDrafts\.vue'/, `${file} keeps the drafts out of the entry`)
+	}
 })

@@ -32,12 +32,37 @@ import '@utrecht/textbox-css/dist/index.css'
 const element = document.getElementById(MOUNT_ID)
 
 if (element) {
+	mount(element)
+} else {
+	// eslint-disable-next-line no-console
+	console.error(`[portaliq-embed] no #${MOUNT_ID} element to mount into`)
+}
+
+/**
+ * Mount the frame. A form that keeps drafts first loads "Save and continue
+ * later" (EmbedDrafts.vue) as its own chunk: the entry has a tight budget
+ * (webpack.site.js) and only such a form needs it (REQ-ICQ-005).
+ *
+ * @param {HTMLElement} element The mount point.
+ * @return {Promise<void>}
+ *
+ * @spec openspec/specs/site-portal-parity/spec.md#requirement-the-embed-frame-must-render-its-form-from-a-small-entry-req-srp-047
+ * @spec openspec/changes/intake-conditional-questions-and-drafts/specs/portal-intake-form/spec.md#requirement-a-resident-can-save-and-continue-later-req-icq-005
+ */
+async function mount(element) {
 	const config = readEmbedConfig(document)
+	// Present only when the form keeps drafts (PortalEmbedController).
+	const drafts = config.payload.drafts && {
+		...config.payload.drafts,
+		lang: config.locale,
+		// A chunk that fails to load leaves the form without saving, never
+		// the frame without its form.
+		part: (await import(/* webpackChunkName: "drafts" */ './EmbedDrafts.vue').catch(Object)).default,
+	}
 	createApp(EmbedFrame, {
 		payload: config.payload,
 		submitUrl: config.submitUrl,
-		apiBase: config.apiBase,
-		locale: config.locale,
+		drafts,
 		t: createEmbedTranslator(config.locale),
 	}).mount(element)
 
@@ -47,7 +72,4 @@ if (element) {
 	// visitor even less than the refusal does. The declared min-height in the
 	// pasted snippet is still what makes the frame visible when this never runs.
 	startHeightReporting()
-} else {
-	// eslint-disable-next-line no-console
-	console.error(`[portaliq-embed] no #${MOUNT_ID} element to mount into`)
 }

@@ -90,22 +90,31 @@ class PortalEmbedControllerTest extends TestCase {
 	}//end testAnAllowedOriginGetsTheFormAndNoPrefill()
 
 	/**
-	 * The frame names its portal, so "Save and continue later" in the frame
-	 * reaches that portal's draft routes (its own requests carry no portal).
+	 * A form that keeps drafts tells the frame where to save and resume: the
+	 * portal API base and the portal's slug (the frame's own requests carry
+	 * no portal) and the form page; a form without drafts gets no such block.
 	 *
 	 * @spec openspec/changes/intake-conditional-questions-and-drafts/specs/portal-intake-form/spec.md#requirement-a-resident-can-save-and-continue-later-req-icq-005
 	 *
 	 * @return void
 	 */
-	public function testTheFrameNamesItsPortalForTheDraftRoutes(): void {
-		$controller = $this->controller(origin: 'https://www.gemeente.nl');
+	public function testAFormThatKeepsDraftsTellsTheFrameWhereToSaveThem(): void {
+		$controller = $this->controller(origin: 'https://www.gemeente.nl', settings: ['savesDrafts' => true]);
 
 		$params = $controller->frame(route: 'aanvragen/verhuizing')->getParams()['embed'];
 
-		$this->assertSame('gemeente-x', $params['portal']);
-		$this->assertSame('aanvragen/verhuizing', $params['route']);
+		$this->assertSame(
+			expected: [
+				'conn' => ['base' => '/index.php/apps/portaliq/portal/api', 'portal' => 'gemeente-x'],
+				'route' => 'aanvragen/verhuizing',
+			],
+			actual: $params['drafts']
+		);
 
-	}//end testTheFrameNamesItsPortalForTheDraftRoutes()
+		$plain = $this->controller(origin: 'https://www.gemeente.nl')->frame(route: 'aanvragen/verhuizing')->getParams()['embed'];
+		$this->assertArrayNotHasKey(key: 'drafts', array: $plain);
+
+	}//end testAFormThatKeepsDraftsTellsTheFrameWhereToSaveThem()
 
 	public function testTheFrameSetsNoCookie(): void {
 		$controller = $this->controller(origin: 'https://www.gemeente.nl');
@@ -425,6 +434,7 @@ class PortalEmbedControllerTest extends TestCase {
 	 * @param mixed $formMinTrust The published form's sign-in level, or null.
 	 * @param mixed $bindingMinTrust The binding's sign-in level, or null.
 	 * @param string $referer The Referer header of the request, '' for none.
+	 * @param array<string, mixed> $settings Extra form settings the binding renders.
 	 *
 	 * @return PortalEmbedController
 	 */
@@ -435,6 +445,7 @@ class PortalEmbedControllerTest extends TestCase {
 		mixed $formMinTrust = null,
 		mixed $bindingMinTrust = null,
 		string $referer = '',
+		array $settings = [],
 	): PortalEmbedController {
 		$request = $this->createMock(IRequest::class);
 		$request->method('getHeader')->willReturnCallback(
@@ -466,7 +477,7 @@ class PortalEmbedControllerTest extends TestCase {
 			'kind' => 'hosted',
 			'resolvesToNoForm' => false,
 			'fields' => [['name' => 'postcode', 'required' => true]],
-			'settings' => ['confirmationText' => 'Bedankt.'],
+			'settings' => array_merge(['confirmationText' => 'Bedankt.'], $settings),
 		];
 		if ($formMinTrust !== null) {
 			$render['minTrust'] = $formMinTrust;
@@ -483,6 +494,9 @@ class PortalEmbedControllerTest extends TestCase {
 
 		$urls = $this->createMock(IURLGenerator::class);
 		$urls->method('linkToRouteAbsolute')->willReturn('https://portaal.example.org/site');
+		$urls->method('linkToRoute')->willReturnMap([
+			['portaliq.portalIntakeDraft.save', [], '/index.php/apps/portaliq/portal/api/intake/drafts'],
+		]);
 
 		$this->doubles = ['bindings' => $bindings];
 		$this->submit  = new FormSubmitFake(outcome: ['reference' => '2026-0042', 'id' => 'u-1', 'receivedAt' => '2026-10-11T09:00:00+00:00', 'confirmation' => ['deadline' => '2026-11-24']]);

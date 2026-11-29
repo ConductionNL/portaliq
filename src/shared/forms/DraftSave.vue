@@ -54,7 +54,7 @@
 
 <script>
 import { saveFormDraft } from '../formDrafts.js'
-import { DRAFT_WORDS, savedSentence } from './draftWords.js'
+import { draftWordsFor, savedSentence } from './draftWords.js'
 
 /**
  * The save button and what it answers.
@@ -73,8 +73,8 @@ export default {
 		values: { type: Object, required: true },
 		/** Whether the resident is signed in. */
 		signedIn: { type: Boolean, default: false },
-		/** The word set (`draftWords.js`); null is the site's Dutch. */
-		wordSet: { type: Object, default: null },
+		/** The language of the words: `en` for English, Dutch otherwise (the site's). */
+		lang: { type: String, default: 'nl' },
 		/** The code of an earlier save in this visit, so a second save updates the same run. */
 		initialCode: { type: String, default: '' },
 	},
@@ -94,7 +94,7 @@ export default {
 		 * @spec openspec/changes/intake-conditional-questions-and-drafts/specs/portal-intake-form/spec.md#requirement-a-resident-can-save-and-continue-later-req-icq-005
 		 */
 		words() {
-			return this.wordSet || DRAFT_WORDS
+			return draftWordsFor(this.lang)
 		},
 
 		/**

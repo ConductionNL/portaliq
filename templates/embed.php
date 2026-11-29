@@ -41,9 +41,6 @@ $bundleUrl = $url->linkTo($appId, $bundle) . '?v=' . urlencode(is_file($bundleFi
 $config = [
     'payload' => (array)($_['embed'] ?? []),
     'submitUrl' => $url->linkToRoute('portaliq.portalEmbed.submit'),
-    // The portal API base the draft routes hang under ("Save and continue
-    // later", intake-conditional-questions-and-drafts REQ-ICQ-005).
-    'apiBase' => preg_replace('#/intake/drafts$#', '', $url->linkToRoute('portaliq.portalIntakeDraft.save')),
     'locale' => $locale,
 ];
 ?><!DOCTYPE html>

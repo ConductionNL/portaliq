@@ -191,7 +191,8 @@ class PortalEmbedController extends Controller {
 	}//end identifiedRefusal()
 
 	/**
-	 * The frame's payload: the portal, the route, the form's fields and settings, no prefill.
+	 * The frame's payload: the route, the form's fields and settings, no prefill,
+	 * and where to save and resume when the form keeps drafts.
 	 *
 	 * @param string               $route  The in-portal route of the form page.
 	 * @param array<string, mixed> $render What the binding renders to.
@@ -203,11 +204,7 @@ class PortalEmbedController extends Controller {
 	 * @spec openspec/changes/intake-conditional-questions-and-drafts/specs/portal-intake-form/spec.md#requirement-a-resident-can-save-and-continue-later-req-icq-005
 	 */
 	private function framePayload(string $route, array $render, array $site): array {
-		return [
-			// The portal's slug, so "Save and continue later" reaches the
-			// draft routes of this portal: the frame's own requests carry
-			// no portal of their own (REQ-ICQ-005).
-			'portal' => (string)($site['slug'] ?? ''),
+		$payload = [
 			'route' => $route,
 			'fields' => (array)($render['fields'] ?? []),
 			'settings' => (array)($render['settings'] ?? []),
@@ -215,7 +212,36 @@ class PortalEmbedController extends Controller {
 			// nobody to prefill from.
 			'prefill' => [],
 		];
+		if (($payload['settings']['savesDrafts'] ?? false) === true) {
+			$payload['drafts'] = $this->frameDrafts(route: $route, site: $site);
+		}
+
+		return $payload;
 	}//end framePayload()
+
+	/**
+	 * Where the frame saves and resumes: the portal API base and the portal's
+	 * slug (the frame's own requests carry no portal), and the form page. A
+	 * frame reads no session, so a visitor always saves under a code.
+	 *
+	 * @param string               $route The in-portal route of the form page.
+	 * @param array<string, mixed> $site  The resolved portal.
+	 *
+	 * @return array{conn: array{base: string, portal: string}, route: string}
+	 *
+	 * @spec openspec/changes/intake-conditional-questions-and-drafts/specs/portal-intake-form/spec.md#requirement-a-resident-can-save-and-continue-later-req-icq-005
+	 */
+	private function frameDrafts(string $route, array $site): array {
+		$save = $this->urls->linkToRoute('portaliq.portalIntakeDraft.save');
+
+		return [
+			'conn' => [
+				'base' => (string)preg_replace('#/intake/drafts$#', '', $save),
+				'portal' => (string)($site['slug'] ?? ''),
+			],
+			'route' => $route,
+		];
+	}//end frameDrafts()
 
 	/**
 	 * A submission from the frame.
