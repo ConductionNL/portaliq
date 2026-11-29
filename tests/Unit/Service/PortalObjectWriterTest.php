@@ -257,24 +257,38 @@ class PortalObjectWriterTest extends TestCase {
 	 * store read back as a list goes back as its JSON text; the written field
 	 * goes as written.
 	 *
+	 * @return void
+	 *
 	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-an-update-must-send-a-stored-text-property-back-as-text
 	 */
 	public function testAnUpdateSendsAStoredTextPropertyBackAsText(): void {
 		$history = [['status' => 'ontvangen', 'enteredAt' => '2026-11-26T15:40:00+00:00']];
 		$objectService = $this->updatableObjectService(
-			['case' => [['id' => 'c-1', 'subjectRef' => 's1', 'organisation' => 'org-1', 'statusHistory' => $history, 'tags' => ['woo']]]]
+			rowsPerSchema: ['case' => [['id' => 'c-1', 'subjectRef' => 's1', 'organisation' => 'org-1', 'statusHistory' => $history, 'tags' => ['woo']]]]
 		);
-		$schemaReader = $this->createMock(PortalSchemaReader::class);
+		$schemaReader = $this->createMock(originalClassName: PortalSchemaReader::class);
 		$schemaReader->method('readSchema')->with('case')->willReturn(
 			['properties' => ['statusHistory' => ['type' => 'string'], 'tags' => ['type' => 'array'], 'withdrawalReason' => ['type' => 'string']]]
 		);
-		$writer = new PortalObjectWriter($this->container($objectService), $this->createMock(LoggerInterface::class), $schemaReader);
+		$writer = new PortalObjectWriter(
+			container: $this->container(objectService: $objectService),
+			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			schemaReader: $schemaReader
+		);
 
-		$writer->updateObject('dossiq', 'case', 'subjectRef', 's1', 'org-1', 'c-1', static fn (array $row): array => ['withdrawalReason' => 'Niet meer nodig']);
+		$writer->updateObject(
+			register: 'dossiq',
+			schema: 'case',
+			scopeField: 'subjectRef',
+			subjectRef: 's1',
+			organisation: 'org-1',
+			id: 'c-1',
+			data: static fn (array $row): array => ['withdrawalReason' => 'Niet meer nodig']
+		);
 
-		$this->assertSame('[{"status":"ontvangen","enteredAt":"2026-11-26T15:40:00+00:00"}]', $objectService->saved['statusHistory']);
-		$this->assertSame(['woo'], $objectService->saved['tags']);
-		$this->assertSame('Niet meer nodig', $objectService->saved['withdrawalReason']);
+		$this->assertSame(expected: '[{"status":"ontvangen","enteredAt":"2026-11-26T15:40:00+00:00"}]', actual: $objectService->saved['statusHistory']);
+		$this->assertSame(expected: ['woo'], actual: $objectService->saved['tags']);
+		$this->assertSame(expected: 'Niet meer nodig', actual: $objectService->saved['withdrawalReason']);
 	}//end testAnUpdateSendsAStoredTextPropertyBackAsText()
 
 	/**

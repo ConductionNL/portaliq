@@ -30,8 +30,10 @@ namespace OCA\Portaliq\Service;
 
 /**
  * Sends a stored text property that reads back as a structure as text again.
+ *
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-an-update-must-send-a-stored-text-property-back-as-text
  */
-final class TextPropertiesAsText {
+trait TextPropertiesAsText {
 
 	/**
 	 * The row to save, with every text-only property that holds a structure
@@ -45,7 +47,7 @@ final class TextPropertiesAsText {
 	 *
 	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-an-update-must-send-a-stored-text-property-back-as-text
 	 */
-	public function encode(?array $schema, array $row, array $written): array {
+	private function textPropertiesAsText(?array $schema, array $row, array $written): array {
 		foreach ($this->textProperties(schema: $schema) as $name) {
 			if (array_key_exists($name, $written) === true || is_array(($row[$name] ?? null)) === false) {
 				continue;
@@ -58,7 +60,7 @@ final class TextPropertiesAsText {
 		}
 
 		return $row;
-	}//end encode()
+	}//end textPropertiesAsText()
 
 	/**
 	 * The top-level properties the schema types as text only: `string`, or
@@ -71,7 +73,11 @@ final class TextPropertiesAsText {
 	private function textProperties(?array $schema): array {
 		$text = [];
 		foreach ((array)($schema['properties'] ?? []) as $name => $definition) {
-			$type = (array)(is_array($definition) === true ? ($definition['type'] ?? []) : []);
+			if (is_array($definition) === false) {
+				continue;
+			}
+
+			$type = (array)($definition['type'] ?? []);
 			if (in_array('string', $type, true) === true && array_diff($type, ['string', 'null']) === []) {
 				$text[] = (string)$name;
 			}

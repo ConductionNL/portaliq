@@ -65,6 +65,7 @@ class PortalObjectWriter implements PortalObjectWriterInterface {
 	use ObjectRowNormaliser;
 	use ObjectServiceLookup;
 	use PortalScopeMatch;
+	use TextPropertiesAsText;
 
 	/**
 	 * Why the last create or update was refused, as the store said it; ''
@@ -313,7 +314,7 @@ class PortalObjectWriter implements PortalObjectWriterInterface {
 		// A text property the store read back as a structure goes back as
 		// text, or the store refuses the whole row
 		// (case-write-keeps-text-properties-as-text).
-		$merged = (new TextPropertiesAsText())->encode(
+		$merged = $this->textPropertiesAsText(
 			schema: $this->schemaReader?->readSchema(slug: $schema),
 			row: $merged,
 			written: $data
