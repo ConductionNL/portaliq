@@ -8,7 +8,7 @@
 // carries the answer and says the outcome in words. Every network call
 // takes its `fetch` as a parameter, so a plain node test asserts it.
 //
-// @spec openspec/changes/event-sign-up-by-a-pupil-with-seats/specs/portaliq-cms/spec.md#requirement-a-pupil-may-answer-an-event-for-herself-with-the-number-of-seats
+// @spec openspec/changes/archive/2026-11-29-event-sign-up-by-a-pupil-with-seats/specs/portaliq-cms/spec.md#requirement-a-pupil-may-answer-an-event-for-herself-with-the-number-of-seats
 
 /**
  * The event routes' base from the content API base: `/api/content` and

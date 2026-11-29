@@ -5,7 +5,7 @@
 // asks a visitor to sign in first, and the words after the deadline
 // (event-sign-up-by-a-pupil-with-seats).
 //
-// @spec openspec/changes/event-sign-up-by-a-pupil-with-seats/specs/portaliq-cms/spec.md#requirement-a-news-item-may-carry-the-sign-up-of-its-event
+// @spec openspec/changes/archive/2026-11-29-event-sign-up-by-a-pupil-with-seats/specs/portaliq-cms/spec.md#requirement-a-news-item-may-carry-the-sign-up-of-its-event
 
 import assert from 'node:assert/strict'
 import { test } from 'node:test'

@@ -284,7 +284,7 @@ export default {
 
 		/**
 		 * @return {('none'|'closed'|'signin'|'open')} What the sign-up card does.
-		 * @spec openspec/changes/event-sign-up-by-a-pupil-with-seats/specs/portaliq-cms/spec.md#requirement-a-news-item-may-carry-the-sign-up-of-its-event
+		 * @spec openspec/changes/archive/2026-11-29-event-sign-up-by-a-pupil-with-seats/specs/portaliq-cms/spec.md#requirement-a-news-item-may-carry-the-sign-up-of-its-event
 		 */
 		cardState() {
 			return eventCardState(this.item?.event, this.signedIn)
@@ -292,7 +292,7 @@ export default {
 
 		/**
 		 * @return {boolean} Whether the card takes her answer itself.
-		 * @spec openspec/changes/event-sign-up-by-a-pupil-with-seats/specs/portaliq-cms/spec.md#requirement-a-pupil-may-answer-an-event-for-herself-with-the-number-of-seats
+		 * @spec openspec/changes/archive/2026-11-29-event-sign-up-by-a-pupil-with-seats/specs/portaliq-cms/spec.md#requirement-a-pupil-may-answer-an-event-for-herself-with-the-number-of-seats
 		 */
 		inPlace() {
 			return this.cardState === 'open' && answersInPlace(this.own)
@@ -300,7 +300,7 @@ export default {
 
 		/**
 		 * @return {Array<number>} The seats she may choose.
-		 * @spec openspec/changes/event-sign-up-by-a-pupil-with-seats/specs/portaliq-cms/spec.md#requirement-a-pupil-may-answer-an-event-for-herself-with-the-number-of-seats
+		 * @spec openspec/changes/archive/2026-11-29-event-sign-up-by-a-pupil-with-seats/specs/portaliq-cms/spec.md#requirement-a-pupil-may-answer-an-event-for-herself-with-the-number-of-seats
 		 */
 		seats() {
 			return seatChoices({ ...(this.item?.event || {}), ...(this.own || {}) })
@@ -315,7 +315,7 @@ export default {
 
 		/**
 		 * @return {string} The answer given for her, in words; empty without one.
-		 * @spec openspec/changes/event-sign-up-by-a-pupil-with-seats/specs/portaliq-cms/spec.md#requirement-a-pupil-may-answer-an-event-for-herself-with-the-number-of-seats
+		 * @spec openspec/changes/archive/2026-11-29-event-sign-up-by-a-pupil-with-seats/specs/portaliq-cms/spec.md#requirement-a-pupil-may-answer-an-event-for-herself-with-the-number-of-seats
 		 */
 		answeredLine() {
 			const given = this.own?.ownAnswer
@@ -338,7 +338,7 @@ export default {
 
 		/**
 		 * @return {string} The last send's outcome in words, when it was refused.
-		 * @spec openspec/changes/event-sign-up-by-a-pupil-with-seats/specs/portaliq-cms/spec.md#requirement-a-pupil-may-answer-an-event-for-herself-with-the-number-of-seats
+		 * @spec openspec/changes/archive/2026-11-29-event-sign-up-by-a-pupil-with-seats/specs/portaliq-cms/spec.md#requirement-a-pupil-may-answer-an-event-for-herself-with-the-number-of-seats
 		 */
 		outcomeLine() {
 			if (this.sending) {
@@ -352,7 +352,7 @@ export default {
 
 		/**
 		 * @return {string} The resident area's name.
-		 * @spec openspec/changes/event-sign-up-by-a-pupil-with-seats/specs/portaliq-cms/spec.md#requirement-a-news-item-may-carry-the-sign-up-of-its-event
+		 * @spec openspec/changes/archive/2026-11-29-event-sign-up-by-a-pupil-with-seats/specs/portaliq-cms/spec.md#requirement-a-news-item-may-carry-the-sign-up-of-its-event
 		 */
 		area() {
 			return areaName(this.areaLabel, this.portal)
@@ -360,7 +360,7 @@ export default {
 
 		/**
 		 * @return {Array<{label: string, value: string}>} When, where, for whom, deadline.
-		 * @spec openspec/changes/event-sign-up-by-a-pupil-with-seats/specs/portaliq-cms/spec.md#requirement-a-news-item-may-carry-the-sign-up-of-its-event
+		 * @spec openspec/changes/archive/2026-11-29-event-sign-up-by-a-pupil-with-seats/specs/portaliq-cms/spec.md#requirement-a-news-item-may-carry-the-sign-up-of-its-event
 		 */
 		facts() {
 			const event = this.item?.event
@@ -390,7 +390,7 @@ export default {
 
 		/**
 		 * @return {string} "Aanmelden kon tot en met vrijdag 30 oktober."
-		 * @spec openspec/changes/event-sign-up-by-a-pupil-with-seats/specs/portaliq-cms/spec.md#requirement-a-news-item-may-carry-the-sign-up-of-its-event
+		 * @spec openspec/changes/archive/2026-11-29-event-sign-up-by-a-pupil-with-seats/specs/portaliq-cms/spec.md#requirement-a-news-item-may-carry-the-sign-up-of-its-event
 		 */
 		closedLine() {
 			const date = longDate(
@@ -404,7 +404,7 @@ export default {
 
 		/**
 		 * @return {{label: string, href: string, route: string}} The card's button: sign in, or on to the resident area.
-		 * @spec openspec/changes/event-sign-up-by-a-pupil-with-seats/specs/portaliq-cms/spec.md#requirement-a-news-item-may-carry-the-sign-up-of-its-event
+		 * @spec openspec/changes/archive/2026-11-29-event-sign-up-by-a-pupil-with-seats/specs/portaliq-cms/spec.md#requirement-a-news-item-may-carry-the-sign-up-of-its-event
 		 */
 		button() {
 			const button = cardButton({
@@ -423,7 +423,7 @@ export default {
 
 		/**
 		 * @return {string} The button's words.
-		 * @spec openspec/changes/event-sign-up-by-a-pupil-with-seats/specs/portaliq-cms/spec.md#requirement-a-news-item-may-carry-the-sign-up-of-its-event
+		 * @spec openspec/changes/archive/2026-11-29-event-sign-up-by-a-pupil-with-seats/specs/portaliq-cms/spec.md#requirement-a-news-item-may-carry-the-sign-up-of-its-event
 		 */
 		buttonLabel() {
 			return this.signedIn ? this.signUpLabel : this.button.label
@@ -480,7 +480,7 @@ export default {
 		 * resident area.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/event-sign-up-by-a-pupil-with-seats/specs/portaliq-cms/spec.md#requirement-a-pupil-may-answer-an-event-for-herself-with-the-number-of-seats
+		 * @spec openspec/changes/archive/2026-11-29-event-sign-up-by-a-pupil-with-seats/specs/portaliq-cms/spec.md#requirement-a-pupil-may-answer-an-event-for-herself-with-the-number-of-seats
 		 */
 		async loadOwn() {
 			this.own = null
@@ -505,7 +505,7 @@ export default {
 		 *
 		 * @param {('yes'|'no')} response The answer.
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/event-sign-up-by-a-pupil-with-seats/specs/portaliq-cms/spec.md#requirement-a-pupil-may-answer-an-event-for-herself-with-the-number-of-seats
+		 * @spec openspec/changes/archive/2026-11-29-event-sign-up-by-a-pupil-with-seats/specs/portaliq-cms/spec.md#requirement-a-pupil-may-answer-an-event-for-herself-with-the-number-of-seats
 		 */
 		async answer(response) {
 			if (!this.inPlace || this.sending) {
@@ -575,7 +575,7 @@ export default {
 		 *
 		 * @param {MouseEvent} event The click.
 		 * @return {void}
-		 * @spec openspec/changes/event-sign-up-by-a-pupil-with-seats/specs/portaliq-cms/spec.md#requirement-a-news-item-may-carry-the-sign-up-of-its-event
+		 * @spec openspec/changes/archive/2026-11-29-event-sign-up-by-a-pupil-with-seats/specs/portaliq-cms/spec.md#requirement-a-news-item-may-carry-the-sign-up-of-its-event
 		 */
 		openButton(event) {
 			if (staysInSite(event, this.button)) {
