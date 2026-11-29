@@ -44,6 +44,7 @@
     "check:inbox-read-receipt": "node --test tests/inbox-read-receipt.spec.mjs",
     "check:pdf-download": "node --test tests/pdf-download.spec.mjs",
     "check:form-flow": "node --test tests/form-flow.spec.mjs",
+    "check:task-on-its-own-weekdays": "node --test tests/task-on-its-own-weekdays.spec.mjs",
     "check:form-step-fetch": "node --test tests/form-step-fetch.spec.mjs",
     "check:intake-pay": "node --test tests/intake-pay.spec.mjs",
     "check:inbox-reply": "node --test tests/inbox-reply.spec.mjs",

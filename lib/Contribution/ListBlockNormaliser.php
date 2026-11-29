@@ -107,13 +107,15 @@ class ListBlockNormaliser {
 	}//end scopedEntry()
 
 	/**
-	 * The entry with the due field, the title fields and the title template the collection projects.
+	 * The entry with the due field, the title fields, the title template and the `today` key the collection projects.
 	 *
 	 * @param array<string, mixed> $block      The declared block.
 	 * @param array<string, mixed> $entry      The entry so far.
 	 * @param array<string, mixed> $collection The block's collection, with its looked-up fields.
 	 *
 	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/changes/a-task-on-its-own-weekdays/specs/portal-contribution-contract/spec.md#requirement-a-task-may-hold-only-on-its-own-weekdays-until-it-is-done-for-the-day
 	 */
 	private function withTaskFields(array $block, array $entry, array $collection): array {
 		$due = ($block['dueField'] ?? null);
@@ -127,6 +129,9 @@ class ListBlockNormaliser {
 		}
 
 		$entry += (new TaskTitleTemplate())->keys(declared: ($block['titleTemplate'] ?? null), collection: $collection);
+		// A task only on its own weekdays, until it is done for the day
+		// (a-task-on-its-own-weekdays).
+		$entry += (new TaskTodayKeys())->keys(declared: ($block['today'] ?? null), collection: $collection);
 
 		return $entry;
 	}//end withTaskFields()
@@ -242,7 +247,7 @@ class ListBlockNormaliser {
 	 * @return array<string, mixed>|null
 	 *
 	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-contributed-page-may-use-the-tasks-inbox-cases-steps-documents-and-timeline-blocks-req-smo-021
-	 * @spec openspec/changes/steps-as-bars/specs/site-mijn-omgeving/spec.md#requirement-the-steps-may-draw-as-a-row-of-bars
+	 * @spec openspec/changes/archive/2026-11-29-steps-as-bars/specs/site-mijn-omgeving/spec.md#requirement-the-steps-may-draw-as-a-row-of-bars
 	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-documents-block-may-show-the-documents-of-every-record-it-can-read
 	 */
 	public function recordBlock(string $type, array $block, array $collections): ?array {

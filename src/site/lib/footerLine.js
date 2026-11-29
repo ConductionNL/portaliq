@@ -13,7 +13,7 @@
 /**
  * @param {{text: string, href?: string}} line The authored line.
  * @return {{before: string, linked: string}} The words before the link and the linked words; `linked` is '' without an address.
- * @spec openspec/changes/site-home-follows-the-school-boards/specs/site-look/spec.md#requirement-only-the-address-of-a-footer-contact-line-is-a-link
+ * @spec openspec/changes/archive/2026-11-29-site-home-follows-the-school-boards/specs/site-look/spec.md#requirement-only-the-address-of-a-footer-contact-line-is-a-link
  */
 export function contactLineParts(line) {
 	const text = String(line?.text ?? '')

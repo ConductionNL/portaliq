@@ -217,7 +217,7 @@ export default {
 		 * The block beside the text, loaded on demand, or null.
 		 *
 		 * @return {object|null} An async component.
-		 * @spec openspec/changes/hero-aside/specs/portaliq-cms/spec.md#requirement-a-hero-may-hold-a-list-or-a-photo-beside-its-text
+		 * @spec openspec/changes/archive/2026-11-29-hero-aside/specs/portaliq-cms/spec.md#requirement-a-hero-may-hold-a-list-or-a-photo-beside-its-text
 		 */
 		asideWidget() {
 			const key = this.aside?.widgetKey
@@ -231,7 +231,7 @@ export default {
 		 * The props of the block beside the text, with the portal.
 		 *
 		 * @return {object} The props.
-		 * @spec openspec/changes/hero-aside/specs/portaliq-cms/spec.md#requirement-a-hero-may-hold-a-list-or-a-photo-beside-its-text
+		 * @spec openspec/changes/archive/2026-11-29-hero-aside/specs/portaliq-cms/spec.md#requirement-a-hero-may-hold-a-list-or-a-photo-beside-its-text
 		 * @spec openspec/specs/portaliq-cms/spec.md#requirement-the-hero-hands-its-portal-to-the-block-beside-it-and-draws-its-search-on-the-band
 		 */
 		asideProps() {
@@ -250,7 +250,7 @@ export default {
 		 * its alternative text, else a label, else null.
 		 *
 		 * @return {{src: string, alt: string, label: string}|null} The photo.
-		 * @spec openspec/changes/hero-aside/specs/portaliq-cms/spec.md#requirement-a-hero-may-hold-a-list-or-a-photo-beside-its-text
+		 * @spec openspec/changes/archive/2026-11-29-hero-aside/specs/portaliq-cms/spec.md#requirement-a-hero-may-hold-a-list-or-a-photo-beside-its-text
 		 */
 		asidePhoto() {
 			const image = this.asideImage
@@ -270,7 +270,7 @@ export default {
 		 * Whether the band has something beside its text.
 		 *
 		 * @return {boolean} True with an aside.
-		 * @spec openspec/changes/hero-aside/specs/portaliq-cms/spec.md#requirement-a-hero-may-hold-a-list-or-a-photo-beside-its-text
+		 * @spec openspec/changes/archive/2026-11-29-hero-aside/specs/portaliq-cms/spec.md#requirement-a-hero-may-hold-a-list-or-a-photo-beside-its-text
 		 */
 		hasAside() {
 			return this.asideWidget !== null || this.asidePhoto !== null
