@@ -32,7 +32,7 @@ use ReflectionMethod;
  * report and a recent close keep theirs.
  *
  * @covers \OCA\Portaliq\BackgroundJob\EraseReportContactJob
- * @uses   \OCA\Portaliq\Service\Publication\PublicationReportService
+ * @covers \OCA\Portaliq\Service\Publication\PublicationReportService
  * @uses   \OCA\Portaliq\Service\Publication\PublicPublicationRead
  *
  * @spec openspec/changes/publication-error-reports-and-withheld-notices/specs/portal-federated-search/spec.md#requirement-a-report-reaches-the-named-owner-req-per-002

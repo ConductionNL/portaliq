@@ -42,7 +42,7 @@ use ReflectionMethod;
  * a flood store nothing, and no address is kept.
  *
  * @covers \OCA\Portaliq\Controller\PublicationReportController
- * @uses   \OCA\Portaliq\Service\Publication\PublicationReportService
+ * @covers \OCA\Portaliq\Service\Publication\PublicationReportService
  * @uses   \OCA\Portaliq\Service\Publication\PublicPublicationRead
  * @uses   \OCA\Portaliq\Service\Publication\PublicationReportSwitch
  *
