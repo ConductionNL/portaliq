@@ -134,7 +134,11 @@ class FieldWidgetNormaliser {
 		}
 
 		$fields = ($action['fields'] ?? []);
-		$action['fieldConfigs'] = (new DateRangeKeys())->fit(configs: $configs, fields: is_array($fields) === true ? $fields : []);
+		if (is_array($fields) === false) {
+			$fields = [];
+		}
+
+		$action['fieldConfigs'] = (new DateRangeKeys())->fit(configs: $configs, fields: $fields);
 		return $action;
 	}//end reconcile()
 

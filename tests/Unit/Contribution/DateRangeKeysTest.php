@@ -65,7 +65,13 @@ class DateRangeKeysTest extends TestCase {
 		);
 
 		$this->assertSame(
-			expected: ['label' => 'Wanneer?', 'widget' => 'dateChoices', 'dateChoices' => 2, 'rangeEnd' => 'dateTo', 'openEndLabel' => 'Tot hij weer beter is'],
+			expected: [
+				'label'        => 'Wanneer?',
+				'widget'       => 'dateChoices',
+				'dateChoices'  => 2,
+				'rangeEnd'     => 'dateTo',
+				'openEndLabel' => 'Tot hij weer beter is',
+			],
 			actual: $entry
 		);
 	}//end testANamedDaysFieldKeepsItsEndAndItsOpenEndCard()
