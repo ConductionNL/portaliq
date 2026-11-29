@@ -88,7 +88,7 @@ class PortalCosignFlowTest extends TestCase {
 			->willReturn(['reference' => 'AANVRAAG-1', 'state' => 'awaiting-cosign', 'code' => '7RQ-K2M', 'deadline' => '2026-10-15T10:00:00+00:00']);
 		$this->mailer->expects($this->once())
 			->method('invite')
-			->with('henk@example.nl', '7RQ-K2M', '2026-10-15T10:00:00+00:00', 'Woo-verzoek', ['slug' => 'gemeente-x'])
+			->with('henk@example.nl', '7RQ-K2M', '2026-10-15T10:00:00+00:00', 'Woo-verzoek', ['slug' => 'gemeente-x'], 'Henk de Vries')
 			->willReturn(true);
 
 		$held = $this->flow->holdAtSubmit(

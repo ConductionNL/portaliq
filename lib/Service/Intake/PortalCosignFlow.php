@@ -105,7 +105,8 @@ class PortalCosignFlow {
 			code: $held['code'],
 			deadline: $held['deadline'],
 			formName: (string)($render['formName'] ?? ''),
-			site: $site
+			site: $site,
+			name: $invitee['name']
 		);
 
 		return [

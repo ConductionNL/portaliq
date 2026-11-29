@@ -12,12 +12,12 @@
 			<h1 class="utrecht-heading-1">
 				{{ t('Check and co-sign') }}
 			</h1>
-			<p
-				v-if="request.reference"
-				class="utrecht-paragraph"
-				data-testid="cosign-reference">
-				{{ t('Request {reference}', { reference: request.reference }) }}
+			<p class="utrecht-paragraph pq-cosign__lead">
+				{{ t('You are signed in with DigiD. Read the request carefully.') }}
 			</p>
+			<h2 class="utrecht-heading-3">
+				{{ t('The request') }}
+			</h2>
 			<dl class="pq-cosign__summary" data-testid="cosign-summary">
 				<div
 					v-for="line in request.lines"
@@ -26,15 +26,20 @@
 					<dt>{{ line.label }}</dt>
 					<dd>{{ line.value }}</dd>
 				</div>
+				<div
+					v-if="request.reference"
+					class="pq-cosign__line"
+					data-testid="cosign-reference">
+					<dt>{{ t('Reference') }}</dt>
+					<dd>{{ request.reference }}</dd>
+				</div>
 			</dl>
-			<p class="utrecht-paragraph">
-				{{ t('You cannot change the request.') }}
-			</p>
-			<p
-				v-if="request.deadline"
-				class="utrecht-paragraph"
-				data-testid="cosign-deadline">
-				{{ t('Do this before {date}.', { date: request.deadline }) }}
+			<p class="utrecht-paragraph pq-cosign__note" role="note">
+				{{
+					t(
+						'You cannot change the request. Is something wrong? Then refuse, and let the applicant know what should be different.',
+					)
+				}}
 			</p>
 			<p class="pq-cosign__check">
 				<input
@@ -56,21 +61,28 @@
 			<div class="pq-cosign__actions">
 				<button
 					type="button"
-					class="utrecht-button utrecht-button--primary-action"
-					:disabled="busy"
-					data-testid="cosign-sign"
-					@click="answer('sign')">
-					{{ t('Co-sign') }}
-				</button>
-				<button
-					type="button"
 					class="utrecht-button utrecht-button--secondary-action"
 					:disabled="busy"
 					data-testid="cosign-refuse"
 					@click="answer('refuse')">
 					{{ t('Refuse') }}
 				</button>
+				<button
+					type="button"
+					class="utrecht-button utrecht-button--primary-action"
+					:disabled="busy"
+					data-testid="cosign-sign"
+					@click="answer('sign')">
+					{{ t('Co-sign') }}
+				</button>
 			</div>
+			<p class="utrecht-paragraph pq-cosign__aside">
+				{{
+					t(
+						'If you refuse, we let the applicant know. We then do not handle the request.',
+					)
+				}}
+			</p>
 		</template>
 
 		<div v-else-if="step === 'done'" role="status" data-testid="cosign-done">
@@ -90,28 +102,19 @@
 			<h1 class="utrecht-heading-1">
 				{{ t('Co-sign a request') }}
 			</h1>
-			<p class="utrecht-paragraph">
+			<p class="utrecht-paragraph pq-cosign__lead">
 				{{
 					t(
-						'Enter the code from the e-mail. You then sign in with your own DigiD and read the request before you decide.',
+						'You are asked to co-sign a request. You sign in with your own DigiD. Then you see the request and decide.',
 					)
 				}}
 			</p>
-			<p class="pq-cosign__field">
-				<label class="utrecht-form-label" for="pq-cosign-code">{{
-					t('Your code')
-				}}</label>
-				<input
-					id="pq-cosign-code"
-					v-model="typed"
-					class="utrecht-textbox"
-					type="text"
-					autocomplete="one-time-code"
-					autocapitalize="characters"
-					spellcheck="false"
-					:aria-invalid="problem ? 'true' : undefined"
-					:aria-describedby="problem ? 'pq-cosign-problem' : undefined"
-					data-testid="cosign-code" />
+			<p class="utrecht-paragraph pq-cosign__aside">
+				{{
+					t(
+						'You come here through the link in the e-mail we sent you. You do not need to enter a code.',
+					)
+				}}
 			</p>
 			<p
 				v-if="problem"
@@ -125,6 +128,7 @@
 				type="submit"
 				class="utrecht-button utrecht-button--primary-action"
 				:disabled="busy"
+				:aria-describedby="problem ? 'pq-cosign-problem' : undefined"
 				data-testid="cosign-start-button">
 				{{ t('Log in with DigiD and check') }}
 			</button>
@@ -137,15 +141,15 @@ import {
 	answerCosign,
 	digidHref,
 	forgetCode,
-	normaliseCode,
 	openCosign,
 	recallCode,
-	rememberCode,
+	takeCodeFromLink,
 } from '../lib/cosign.js'
 
 /**
  * The co-signer's page (resident-identity-in-forms, board MedeOndertekenen):
- * the code from the invitation, the DigiD sign-in, the request read-only, and
+ * the personal link from the invitation (its code rides in the fragment, so
+ * nobody types one), the DigiD sign-in, the request read-only, and
  * "Mede-ondertekenen" or "Weigeren".
  *
  * @spec openspec/changes/resident-identity-in-forms/specs/portal-form-identity/spec.md#requirement-a-form-can-require-a-second-person-to-co-sign-req-rif-003
@@ -173,7 +177,6 @@ export default {
 		const initial = this.initialState || {}
 		return {
 			step: initial.step || 'code',
-			typed: '',
 			code: initial.code || '',
 			request: initial.request || { reference: '', deadline: '', lines: [] },
 			confirmed: false,
@@ -214,6 +217,9 @@ export default {
 		if (this.initialState) {
 			return
 		}
+		if (typeof window !== 'undefined') {
+			takeCodeFromLink(window.location, window.history, this.storage)
+		}
 		this.resume()
 	},
 
@@ -232,22 +238,21 @@ export default {
 		},
 
 		/**
-		 * The co-signer gave the code: keep it and sign in, or open at once when signed in.
+		 * Sign in with DigiD, or open at once when signed in: the code came with the link.
 		 *
 		 * @return {void}
 		 * @spec openspec/changes/resident-identity-in-forms/specs/portal-form-identity/spec.md#requirement-a-form-can-require-a-second-person-to-co-sign-req-rif-003
 		 */
 		start() {
-			const code = normaliseCode(this.typed)
+			const code = recallCode(this.storage)
 			if (!code) {
 				this.problem = this.t(
-					'Enter the code from the e-mail, for example 7RQ-K2M.',
+					'Open the link in the e-mail to co-sign. The link is personal.',
 				)
 				return
 			}
 			this.code = code
 			this.problem = ''
-			rememberCode(code, this.storage)
 			if (this.token) {
 				this.open()
 				return
@@ -311,7 +316,7 @@ export default {
 			const problems = {
 				signIn: this.t('Log in with your own DigiD to co-sign.'),
 				notFound: this.t(
-					'This code is unknown. Check the code in the e-mail.',
+					'This link is unknown or no longer valid. Open the link in the most recent e-mail.',
 				),
 
 				expired: this.t('The time to co-sign has passed.'),
@@ -356,6 +361,21 @@ export default {
 	align-items: center;
 }
 
+.pq-cosign__lead {
+	font-size: var(--utrecht-paragraph-lead-font-size, 1.125rem);
+}
+
+.pq-cosign__aside {
+	color: var(--utrecht-document-muted-color, var(--color-text-maxcontrast));
+	font-size: var(--utrecht-paragraph-small-font-size, 0.875rem);
+}
+
+.pq-cosign__note {
+	padding: var(--utrecht-space-block-sm, 12px) var(--utrecht-space-inline-md, 16px);
+	border: 1px solid var(--utrecht-alert-info-border-color, currentColor);
+	background: var(--utrecht-alert-info-background-color, transparent);
+}
+
 .pq-cosign__problem {
 	color: var(--utrecht-feedback-danger-color, var(--color-error));
 }
@@ -363,6 +383,9 @@ export default {
 .pq-cosign__actions {
 	display: flex;
 	flex-wrap: wrap;
+	justify-content: space-between;
 	gap: var(--utrecht-space-column-md, 16px);
+	padding-block-start: var(--utrecht-space-block-md, 16px);
+	border-block-start: 1px solid var(--utrecht-document-border-color, currentColor);
 }
 </style>
