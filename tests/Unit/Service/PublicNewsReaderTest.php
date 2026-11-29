@@ -231,7 +231,7 @@ class PublicNewsReaderTest extends TestCase {
 	}//end readerWithEvents()
 
 	/**
-	 * @spec openspec/changes/event-sign-up-by-a-pupil-with-seats/tasks.md#task-3
+	 * @spec openspec/changes/archive/2026-11-29-event-sign-up-by-a-pupil-with-seats/tasks.md#task-3
 	 */
 	public function testAnArticleCarriesTheFactsOfItsPublishedEventOnly(): void {
 		$event = ['id' => 'ev1', 'title' => 'Informatieavond profielkeuze', 'start' => '2026-11-03T19:30:00+01:00', 'location' => 'De aula', 'status' => 'published', 'rsvpEnabled' => true, 'askSeats' => true, 'signupDeadline' => '2099-10-30', 'target' => ['groupRefs' => ['g3']], 'capacity' => 300];

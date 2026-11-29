@@ -35,7 +35,9 @@
 								class="pq-contact-timeline__channel-icon"
 								viewBox="0 0 24 24"
 								aria-hidden="true"
-								focusable="false"><path :d="channelIcon(entry.channel)" /></svg>
+								focusable="false">
+								<path :d="channelIcon(entry.channel)" />
+							</svg>
 							{{ entry.channel }}
 						</span>
 					</p>
@@ -56,7 +58,7 @@ import { channelIcon, newestFirst, textOf } from '../collections/timeline.js'
 import { momentInWords } from './documents.js'
 
 /**
- * @spec openspec/changes/site-mijn-omgeving-components/specs/site-mijn-omgeving/spec.md#requirement-a-cases-documents-and-history-must-render-as-file-items-and-a-contact-timeline-req-smo-005
+ * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-a-cases-documents-and-history-must-render-as-file-items-and-a-contact-timeline-req-smo-005
  */
 export default {
 	name: 'ContactTimeline',
@@ -73,7 +75,7 @@ export default {
 	computed: {
 		/**
 		 * @return {Array<object>} The entries, newest first.
-		 * @spec openspec/changes/site-mijn-omgeving-components/specs/site-mijn-omgeving/spec.md#requirement-a-cases-documents-and-history-must-render-as-file-items-and-a-contact-timeline-req-smo-005
+		 * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-a-cases-documents-and-history-must-render-as-file-items-and-a-contact-timeline-req-smo-005
 		 */
 		ordered() {
 			return newestFirst(this.entries)
@@ -87,7 +89,7 @@ export default {
 		/**
 		 * @param {object} entry An entry.
 		 * @return {string} Its machine-readable moment, or ''.
-		 * @spec openspec/changes/site-mijn-omgeving-components/specs/site-mijn-omgeving/spec.md#requirement-a-cases-documents-and-history-must-render-as-file-items-and-a-contact-timeline-req-smo-005
+		 * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-a-cases-documents-and-history-must-render-as-file-items-and-a-contact-timeline-req-smo-005
 		 */
 		stamp(entry) {
 			const value = entry?.occurredAt || entry?.date || ''
@@ -97,7 +99,7 @@ export default {
 		/**
 		 * @param {object} entry An entry.
 		 * @return {string} Its moment in words.
-		 * @spec openspec/changes/site-mijn-omgeving-components/specs/site-mijn-omgeving/spec.md#requirement-a-cases-documents-and-history-must-render-as-file-items-and-a-contact-timeline-req-smo-005
+		 * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-a-cases-documents-and-history-must-render-as-file-items-and-a-contact-timeline-req-smo-005
 		 */
 		moment(entry) {
 			return momentInWords(this.stamp(entry), this.tr, this.locale)
@@ -150,7 +152,11 @@ export default {
 	gap: 6px;
 	margin-inline-start: 8px;
 	padding: 1px 8px;
-	border: 1px solid var(--nldesign-website-card-border-color, var(--nldesign-color-border, currentcolor));
+	border: 1px solid
+		var(
+			--nldesign-website-card-border-color,
+			var(--nldesign-color-border, currentcolor)
+		);
 	border-radius: var(--nldesign-website-badge-border-radius, 12px);
 	font-size: 0.8125rem;
 	font-weight: 400;

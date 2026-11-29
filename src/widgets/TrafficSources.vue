@@ -8,8 +8,8 @@
 
   Below it, the searched terms (portal-traffic-outcomes).
 
-  @spec openspec/changes/portal-traffic-analytics/specs/portal-traffic-analytics/spec.md#requirement-derived-dimensions-must-be-computed-on-the-server-and-never-accepted-from-the-client
-  @spec openspec/changes/portal-traffic-outcomes/specs/portal-traffic-outcomes/spec.md#requirement-site-search-must-be-reported-by-the-built-in-search-box
+  @spec openspec/changes/archive/2026-11-04-portal-traffic-analytics/specs/portal-traffic-analytics/spec.md#requirement-derived-dimensions-must-be-computed-on-the-server-and-never-accepted-from-the-client
+  @spec openspec/specs/portal-traffic-outcomes/spec.md#requirement-site-search-must-be-reported-by-the-built-in-search-box
 -->
 <template>
 	<div class="traffic-table" data-testid="traffic-sources">
@@ -115,7 +115,11 @@
 			</tbody>
 		</table>
 		<p
-			v-if="emptyState === '' && part !== 'channels' && summary.searchesWithoutCount > 0"
+			v-if="
+				emptyState === ''
+				&& part !== 'channels'
+				&& summary.searchesWithoutCount > 0
+			"
 			class="traffic-table__muted"
 			data-testid="traffic-searches-without-count">
 			{{
@@ -173,10 +177,12 @@ export default {
 		 * Which part of the sources report this card shows.
 		 *
 		 * @return {string} "all", "channels" or "searches".
-		 * @spec openspec/changes/portal-traffic-outcomes/specs/portal-traffic-outcomes/spec.md#requirement-site-search-must-be-reported-by-the-built-in-search-box
+		 * @spec openspec/specs/portal-traffic-outcomes/spec.md#requirement-site-search-must-be-reported-by-the-built-in-search-box
 		 */
 		part() {
-			return ['channels', 'searches'].includes(this.content?.part) ? this.content.part : 'all'
+			return ['channels', 'searches'].includes(this.content?.part)
+				? this.content.part
+				: 'all'
 		},
 
 		/**
@@ -184,7 +190,7 @@ export default {
 		 * under the channels only when there are any.
 		 *
 		 * @return {boolean} True when the searches table is drawn.
-		 * @spec openspec/changes/portal-traffic-outcomes/specs/portal-traffic-outcomes/spec.md#requirement-site-search-must-be-reported-by-the-built-in-search-box
+		 * @spec openspec/specs/portal-traffic-outcomes/spec.md#requirement-site-search-must-be-reported-by-the-built-in-search-box
 		 */
 		showSearches() {
 			if (this.part === 'searches') {
@@ -197,7 +203,7 @@ export default {
 		 * Whether to show the heading: a list of terms, or only a count of unknown searches.
 		 *
 		 * @return {boolean} True when there is a zero-result term to list.
-		 * @spec openspec/changes/portal-traffic-zero-result-searches/specs/portal-traffic-reporting/spec.md#requirement-the-traffic-page-shows-what-the-public-did-not-find-req-pzr-002
+		 * @spec openspec/specs/portal-traffic-reporting/spec.md#requirement-the-traffic-page-shows-what-the-public-did-not-find-req-pzr-002
 		 */
 		showZeroResults() {
 			return this.summary.zeroResultSearches.length > 0
@@ -210,7 +216,7 @@ export default {
 		 *
 		 * @param {string} term The term.
 		 * @return {string} The URL, or ''.
-		 * @spec openspec/changes/portal-traffic-zero-result-searches/specs/portal-traffic-reporting/spec.md#requirement-the-traffic-page-shows-what-the-public-did-not-find-req-pzr-002
+		 * @spec openspec/specs/portal-traffic-reporting/spec.md#requirement-the-traffic-page-shows-what-the-public-did-not-find-req-pzr-002
 		 */
 		searchLink(term) {
 			return searchLinkOf(this.portal, term, generateUrl)

@@ -12,7 +12,7 @@
  * reachable by typing its address either. The server still refuses every
  * write the user may not make; the menu only stops offering it.
  *
- * @spec openspec/changes/admin-menu-follows-roles/specs/admin-ui/spec.md#requirement-the-app-menu-must-show-a-user-only-the-pages-their-role-may-use
+ * @spec openspec/specs/admin-ui/spec.md#requirement-the-app-menu-must-show-a-user-only-the-pages-their-role-may-use
  */
 
 /** The flags the server hands, in a fixed order. */
@@ -27,7 +27,7 @@ const PREFIX = 'access.'
  *
  * @param {unknown} raw What the server handed, or null.
  * @return {{admin: boolean, pages: boolean, accounts: boolean, accessRequests: boolean}}
- * @spec openspec/changes/admin-menu-follows-roles/specs/admin-ui/spec.md#requirement-the-app-menu-must-show-a-user-only-the-pages-their-role-may-use
+ * @spec openspec/specs/admin-ui/spec.md#requirement-the-app-menu-must-show-a-user-only-the-pages-their-role-may-use
  */
 export function normaliseAccess(raw) {
 	const source = raw && typeof raw === 'object' ? raw : {}
@@ -43,13 +43,58 @@ export function normaliseAccess(raw) {
  * @param {object} manifest The bundled manifest.
  * @param {object} access The normalised flags.
  * @return {object} A manifest carrying the flags.
- * @spec openspec/changes/admin-menu-follows-roles/specs/admin-ui/spec.md#requirement-the-app-menu-must-show-a-user-only-the-pages-their-role-may-use
+ * @spec openspec/specs/admin-ui/spec.md#requirement-the-app-menu-must-show-a-user-only-the-pages-their-role-may-use
  */
 export function withAccess(manifest, access) {
 	return {
 		...manifest,
+		pages: scopedPortalList(manifest.pages, access),
 		runtime: { ...(manifest.runtime || {}), access: { ...access } },
 	}
+}
+
+/** The Portals admin list page, and the endpoint that lists a non-administrator's portals. */
+export const PORTAL_LIST_PAGE = 'Portals'
+export const ADMINISTRABLE_PORTALS_URL = '/apps/portaliq/api/portal-admin/portals'
+
+/**
+ * The pages with the Portals admin list narrowed for a user who is not an
+ * instance administrator: that list reads its rows from portaliq's endpoint,
+ * which keeps only the portals the user may administer
+ * (`PortalAdminScope::mayAdminister`). An instance administrator keeps the
+ * list as declared, reading every portal from OpenRegister. Only this list
+ * narrows; the portal schema's read rule and other staff screens stay as
+ * they are (decision of 28 Nov 2026, option a).
+ *
+ * @param {Array<object>|undefined} pages The manifest's pages.
+ * @param {object} access The normalised flags.
+ * @return {Array<object>|undefined} The pages, the Portals page replaced for a non-administrator.
+ * @spec openspec/changes/operate-portals-per-organisation/tasks.md#t12
+ */
+export function scopedPortalList(pages, access) {
+	if (!Array.isArray(pages) || (access && access.admin === true)) {
+		return pages
+	}
+	return pages.map((page) => {
+		if (!page || page.id !== PORTAL_LIST_PAGE || page.type !== 'index') {
+			return page
+		}
+		const config = page.config || {}
+		return {
+			...page,
+			config: {
+				...config,
+				entitySource: 'endpoint',
+				sourceConfig: {
+					url: ADMINISTRABLE_PORTALS_URL,
+					rowsPath: 'results',
+					totalPath: 'total',
+					searchParam: '_search',
+				},
+				rowRoute: config.rowRoute || 'PortalDetail',
+			},
+		}
+	})
 }
 
 /**
@@ -59,7 +104,7 @@ export function withAccess(manifest, access) {
  * @param {object} item A menu entry.
  * @param {object} access The normalised flags.
  * @return {boolean} True when every access predicate passes.
- * @spec openspec/changes/admin-menu-follows-roles/specs/admin-ui/spec.md#requirement-the-app-menu-must-show-a-user-only-the-pages-their-role-may-use
+ * @spec openspec/specs/admin-ui/spec.md#requirement-the-app-menu-must-show-a-user-only-the-pages-their-role-may-use
  */
 export function entryAllowed(item, access) {
 	const condition = item && item.visibleIf
@@ -80,7 +125,7 @@ export function entryAllowed(item, access) {
  * @param {string} routeName The route name (a manifest page id).
  * @param {object} access The normalised flags.
  * @return {boolean} True when the page may open.
- * @spec openspec/changes/admin-menu-follows-roles/specs/admin-ui/spec.md#requirement-the-app-menu-must-show-a-user-only-the-pages-their-role-may-use
+ * @spec openspec/specs/admin-ui/spec.md#requirement-the-app-menu-must-show-a-user-only-the-pages-their-role-may-use
  */
 export function routeAllowed(manifest, routeName, access) {
 	const entries = (manifest.menu || []).filter((item) => item.route === routeName)

@@ -160,21 +160,18 @@
 			@edit="editStep" />
 
 		<template v-else>
-			<SchemaField
-				v-for="field in shownFields"
-				:id="inputId(field)"
-				:key="field"
-				v-model="values[field]"
-				:field="field"
-				:label="labelOf(field)"
-				:config="configOf(field)"
-				:input="inputOf(field)"
-				:options="options[field] || []"
-				:files="files[field] || []"
+			<ActionFields
+				:action="action"
+				:fields="shownFields"
+				:values="values"
+				:options="options"
+				:files="files"
 				:fileKey="fileKey"
-				:error="errors[field] || ''"
+				:errors="errors"
+				:idBase="`f-${action.id}`"
 				:t="t"
-				@pick="(picked) => pick(field, picked)" />
+				@update="(field, value) => (values[field] = value)"
+				@pick="pick" />
 			<!-- What the resident may want to know before going on, after
 			     the step's questions (the step's `note`). -->
 			<div
@@ -325,19 +322,17 @@ import FormHelp from '../FormHelp.vue'
 import ErrorSummary from '../forms/ErrorSummary.vue'
 import FormProgress from '../forms/FormProgress.vue'
 import ReviewList from '../forms/ReviewList.vue'
-import SchemaField from './SchemaField.vue'
+import ActionFields from './ActionFields.vue'
 import {
 	oversizedFiles,
 	submitWithFiles,
 	uploadFiles,
 } from '../../../shared/fileFieldSubmit.js'
-import { ACCOUNT_ROUTE } from '../../../shared/portalNav.js'
 import {
 	mayStillBeProcessing,
 	newSubmissionKey,
 } from '../../../shared/submissionKey.js'
-import { runtimeConfig } from '../../lib/contentApi.js'
-import { addressOfRoute } from '../../lib/siteAddress.js'
+import { myCasesAddress } from '../../lib/myCasesAddress.js'
 import { explainsOptional, summaryEntries } from '../forms/fields.js'
 import { filledFields, prefillFields, withProfile } from '../forms/profilePrefill.js'
 import stepFlow from '../forms/stepFlow.js'
@@ -380,7 +375,7 @@ import '@utrecht/alert-css/dist/index.css'
  * optional fields says first that a field without "niet verplicht" must be
  * filled in.
  *
- * @spec openspec/changes/site-reaches-portal-parity/specs/site-portal-parity/spec.md#requirement-a-schema-form-must-render-only-whitelisted-fields-req-srp-022
+ * @spec openspec/specs/site-portal-parity/spec.md#requirement-a-schema-form-must-render-only-whitelisted-fields-req-srp-022
  * @spec openspec/changes/site-multi-step-forms/specs/site-forms/spec.md#requirement-a-failed-submit-must-show-an-error-summary-that-takes-focus-req-smf-002
  */
 export default {
@@ -393,7 +388,7 @@ export default {
 		ResumeDraftModal,
 		ReviewList,
 		SaveDraftModal,
-		SchemaField,
+		ActionFields,
 	},
 
 	mixins: [stepFlow],
@@ -405,6 +400,13 @@ export default {
 		api: { type: Object, required: true },
 		/** The translator `t(key, vars)`. */
 		t: { type: Function, default: null },
+		/**
+		 * The app that contributes the action (`contribution.app`). A
+		 * normalised action carries no `appId`, and an endpoint action no
+		 * `register`, so this is what keys its draft
+		 * (endpoint-forward-draft-schema T5).
+		 */
+		app: { type: String, default: '' },
 		/**
 		 * Sends the body instead of creating a record, for an endpoint action
 		 * (an attached action): `(body) => Promise<{ok, object, errors?}>`.
@@ -511,15 +513,23 @@ export default {
 		 *
 		 * @spec openspec/changes/site-multi-step-forms/specs/portal-contribution-contract/spec.md#requirement-a-draft-of-a-create-action-must-be-the-record-itself-in-status-draft-and-only-its-residents-req-smf-021
 		 * @spec openspec/changes/resident-pages-live-round-3/specs/site-forms/spec.md#requirement-a-form-asks-for-a-draft-only-when-its-action-can-keep-one-req-rr3-005
+		 * @spec openspec/changes/endpoint-forward-draft-schema/tasks.md#T4
 		 */
 		canSaveDraft() {
 			// The server keeps a draft only of a create action that names its
 			// register and schema; an endpoint action that declares `draft`
 			// asked for one on every open and got a 404 (live round 3).
+			// An endpoint action that declares `draftSchema` keeps its draft
+			// there (endpoint-forward-draft-schema).
+			const elsewhere = this.action.draftSchema || {}
 			const draftable =
-				this.action.type === 'create'
-				&& Boolean(this.action.register)
-				&& Boolean(this.action.schema)
+				(this.action.type === 'create'
+					&& Boolean(this.action.register)
+					&& Boolean(this.action.schema))
+				|| (this.action.type !== 'create'
+					&& Boolean(this.action.endpoint)
+					&& Boolean(elsewhere.register)
+					&& Boolean(elsewhere.schema))
 			return (
 				draftable
 				&& this.draftDays > 0
@@ -530,14 +540,20 @@ export default {
 		},
 
 		/**
-		 * The app part of the draft's key: the action's app, else its register.
+		 * The app part of the draft's key: the action's app, else the app that
+		 * contributes it, else its register. The server finds the action
+		 * under its contribution's app, so an endpoint action (no register)
+		 * keyed 'portal' was never found and its draft never kept.
 		 *
 		 * @return {string} The app.
 		 *
 		 * @spec openspec/changes/site-multi-step-forms/specs/portal-contribution-contract/spec.md#requirement-a-draft-of-a-create-action-must-be-the-record-itself-in-status-draft-and-only-its-residents-req-smf-021
+		 * @spec openspec/changes/endpoint-forward-draft-schema/tasks.md#T5
 		 */
 		draftApp() {
-			return String(this.action.appId || this.action.register || 'portal')
+			return String(
+				this.action.appId || this.app || this.action.register || 'portal',
+			)
 		},
 
 		translate() {
@@ -548,13 +564,13 @@ export default {
 		 * The address of Mijn zaken, in this page's portal and addressing.
 		 *
 		 * @return {string} The href.
-		 * @spec openspec/changes/action-forward-survives-a-slow-answer/specs/portal-contribution-contract/spec.md#requirement-a-forward-that-times-out-says-the-request-may-still-be-processing-req-afs-002
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-forward-that-times-out-says-the-request-may-still-be-processing-req-afs-002
 		 */
 		/**
 		 * The day a draft saved now is kept until, in words (REQ-FSR-001).
 		 *
 		 * @return {string}
-		 * @spec openspec/changes/form-save-and-resume-dialogs/specs/site-forms/spec.md#requirement-saving-a-form-first-says-what-saving-does-req-fsr-001
+		 * @spec openspec/changes/archive/2026-11-24-form-save-and-resume-dialogs/specs/site-forms/spec.md#requirement-saving-a-form-first-says-what-saving-does-req-fsr-001
 		 */
 		keptUntil() {
 			const until = new Date(Date.now() + this.draftDays * 86400000)
@@ -565,24 +581,22 @@ export default {
 		 * When the draft waiting to be resumed was last saved, in words.
 		 *
 		 * @return {string}
-		 * @spec openspec/changes/form-save-and-resume-dialogs/specs/site-forms/spec.md#requirement-reopening-a-form-asks-before-it-continues-req-fsr-002
+		 * @spec openspec/changes/archive/2026-11-24-form-save-and-resume-dialogs/specs/site-forms/spec.md#requirement-reopening-a-form-asks-before-it-continues-req-fsr-002
 		 */
 		pendingDraftMoment() {
 			const at = this.pendingDraft && this.pendingDraft.updatedAt
 			return at ? momentInWords(at, this.translate, this.pageLocale()) : ''
 		},
 
+		/**
+		 * The address of "Mijn zaken", for the still-processing notice.
+		 *
+		 * @return {string} The address.
+		 *
+		 * @spec openspec/changes/form-statements-intro-and-confirmation-mail/specs/portal-form-statements/spec.md#requirement-the-confirmation-page-and-mail-follow-the-forms-settings-req-fci-003
+		 */
 		myCasesHref() {
-			const route = `${ACCOUNT_ROUTE}/cases`
-			try {
-				return addressOfRoute(
-					route,
-					window.location.href,
-					runtimeConfig(),
-				).toString()
-			} catch {
-				return `?route=${encodeURIComponent(route)}`
-			}
+			return myCasesAddress()
 		},
 
 		fields() {
@@ -603,7 +617,7 @@ export default {
 		 *
 		 * @return {boolean}
 		 *
-		 * @spec openspec/changes/action-fields-prefill-from-the-residents-profile/specs/portal-contribution-contract/spec.md#requirement-an-action-field-may-start-from-the-signed-in-residents-name-or-e-mail-address
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-an-action-field-may-start-from-the-signed-in-residents-name-or-e-mail-address
 		 */
 		showsPrefill() {
 			return (
@@ -757,7 +771,7 @@ export default {
 		 * @param {unknown} value The value.
 		 * @return {boolean}
 		 *
-		 * @spec openspec/changes/help-texts-and-form-help/specs/site-help-texts/spec.md#requirement-a-form-offers-help-without-losing-the-answers-req-htf-001
+		 * @spec openspec/changes/archive/2026-11-25-help-texts-and-form-help/specs/site-help-texts/spec.md#requirement-a-form-offers-help-without-losing-the-answers-req-htf-001
 		 */
 		isPlainObject(value) {
 			return (
@@ -770,8 +784,8 @@ export default {
 		 * for it (`preset`), or the value the form starts from (`initial`).
 		 *
 		 * @return {Record<string, string>} The values.
-		 * @spec openspec/changes/site-mijn-omgeving-components/specs/portal-contribution-contract/spec.md#requirement-a-cta-block-may-open-a-page-or-a-site-route-for-the-open-record-with-the-record-in-its-label-req-smo-024
-		 * @spec openspec/changes/site-action-forms/specs/site-forms/spec.md#requirement-an-update-row-action-that-needs-input-must-open-its-form-on-the-row
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-cta-block-may-open-a-page-or-a-site-route-for-the-open-record-with-the-record-in-its-label-req-smo-024
+		 * @spec openspec/specs/site-forms/spec.md#requirement-an-update-row-action-that-needs-input-must-open-its-form-on-the-row
 		 */
 		emptyValues() {
 			const values = {}
@@ -806,7 +820,7 @@ export default {
 		 *
 		 * @return {Promise<void>}
 		 *
-		 * @spec openspec/changes/site-reaches-portal-parity/specs/site-portal-parity/spec.md#requirement-a-schema-form-must-render-only-whitelisted-fields-req-srp-022
+		 * @spec openspec/specs/site-portal-parity/spec.md#requirement-a-schema-form-must-render-only-whitelisted-fields-req-srp-022
 		 */
 		async loadOptions() {
 			const actionId = this.action.id
@@ -1018,7 +1032,7 @@ export default {
 		 *
 		 * @return {Promise<void>}
 		 *
-		 * @spec openspec/changes/action-fields-prefill-from-the-residents-profile/specs/portal-contribution-contract/spec.md#requirement-an-action-field-may-start-from-the-signed-in-residents-name-or-e-mail-address
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-an-action-field-may-start-from-the-signed-in-residents-name-or-e-mail-address
 		 */
 		async prefillFromProfile() {
 			if (
@@ -1052,7 +1066,7 @@ export default {
 		 * first step with a missing required answer, else on the review.
 		 *
 		 * @return {void}
-		 * @spec openspec/changes/form-save-and-resume-dialogs/specs/site-forms/spec.md#requirement-reopening-a-form-asks-before-it-continues-req-fsr-002
+		 * @spec openspec/changes/archive/2026-11-24-form-save-and-resume-dialogs/specs/site-forms/spec.md#requirement-reopening-a-form-asks-before-it-continues-req-fsr-002
 		 */
 		continueDraft() {
 			const draft = this.pendingDraft
@@ -1083,7 +1097,7 @@ export default {
 		 * Start again: discard the saved draft and keep the fields empty.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/form-save-and-resume-dialogs/specs/site-forms/spec.md#requirement-reopening-a-form-asks-before-it-continues-req-fsr-002
+		 * @spec openspec/changes/archive/2026-11-24-form-save-and-resume-dialogs/specs/site-forms/spec.md#requirement-reopening-a-form-asks-before-it-continues-req-fsr-002
 		 */
 		async startAgain() {
 			this.submitting = true
@@ -1101,7 +1115,7 @@ export default {
 		 * save keeps the resident here with the refusal shown.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/form-save-and-resume-dialogs/specs/site-forms/spec.md#requirement-saving-a-form-first-says-what-saving-does-req-fsr-001
+		 * @spec openspec/changes/archive/2026-11-24-form-save-and-resume-dialogs/specs/site-forms/spec.md#requirement-saving-a-form-first-says-what-saving-does-req-fsr-001
 		 */
 		async saveAndStop() {
 			await this.saveDraft()
@@ -1116,7 +1130,7 @@ export default {
 		 * keeping nothing new.
 		 *
 		 * @return {void}
-		 * @spec openspec/changes/form-save-and-resume-dialogs/specs/site-forms/spec.md#requirement-saving-a-form-first-says-what-saving-does-req-fsr-001
+		 * @spec openspec/changes/archive/2026-11-24-form-save-and-resume-dialogs/specs/site-forms/spec.md#requirement-saving-a-form-first-says-what-saving-does-req-fsr-001
 		 */
 		leaveForm() {
 			this.askingToSave = false
@@ -1159,7 +1173,7 @@ export default {
 		 *
 		 * @return {Promise<void>}
 		 *
-		 * @spec openspec/changes/site-reaches-portal-parity/specs/site-portal-parity/spec.md#requirement-a-file-field-must-upload-after-the-record-exists-req-srp-023
+		 * @spec openspec/specs/site-portal-parity/spec.md#requirement-a-file-field-must-upload-after-the-record-exists-req-srp-023
 		 */
 		async retryFailed() {
 			if (this.pending === null) {
@@ -1189,9 +1203,9 @@ export default {
 		 *
 		 * @return {Promise<void>}
 		 *
-		 * @spec openspec/changes/site-reaches-portal-parity/specs/site-portal-parity/spec.md#requirement-a-file-field-must-upload-after-the-record-exists-req-srp-023
-		 * @spec openspec/changes/site-action-forms/specs/site-forms/spec.md#requirement-a-refused-answer-must-say-in-plain-words-which-field-to-change
-		 * @spec openspec/changes/action-forward-survives-a-slow-answer/specs/portal-contribution-contract/spec.md#requirement-a-forward-that-times-out-says-the-request-may-still-be-processing-req-afs-002
+		 * @spec openspec/specs/site-portal-parity/spec.md#requirement-a-file-field-must-upload-after-the-record-exists-req-srp-023
+		 * @spec openspec/specs/site-forms/spec.md#requirement-a-refused-answer-must-say-in-plain-words-which-field-to-change
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-forward-that-times-out-says-the-request-may-still-be-processing-req-afs-002
 		 */
 		async submit() {
 			this.error = ''
@@ -1269,8 +1283,8 @@ export default {
 		 * @return {Promise<{ok: boolean, status: number, object: object|null, id: string, failed: Array, errors: object, invalid: object}>} The result.
 		 *
 		 * @spec openspec/changes/site-multi-step-forms/specs/portal-contribution-contract/spec.md#requirement-a-create-or-endpoint-action-may-run-in-steps-with-a-review-a-draft-and-a-confirmation-req-smf-020
-		 * @spec openspec/changes/site-action-forms/specs/site-forms/spec.md#requirement-a-refused-answer-must-say-in-plain-words-which-field-to-change
-		 * @spec openspec/changes/action-forward-survives-a-slow-answer/specs/portal-contribution-contract/spec.md#requirement-a-repeated-submission-carries-the-same-key-req-afs-001
+		 * @spec openspec/specs/site-forms/spec.md#requirement-a-refused-answer-must-say-in-plain-words-which-field-to-change
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-repeated-submission-carries-the-same-key-req-afs-001
 		 */
 		async sendBody(body) {
 			const answer =

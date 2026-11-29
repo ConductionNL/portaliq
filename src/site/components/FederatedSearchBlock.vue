@@ -77,6 +77,19 @@
 			aria-live="polite"
 			data-testid="federated-search-status">
 			{{ status }}
+			<!--
+				"Bedoelde u: …?" (search-sort-by-relevance REQ-SSR-005). Inside
+				the live region, so it is announced with the count. Offered only
+				when the server checked that the corrected search finds results.
+			-->
+			<a
+				v-if="spellingSuggestion !== '' && loading === false"
+				:href="suggestionHref"
+				class="utrecht-link"
+				data-testid="federated-search-did-you-mean"
+				@click.prevent="onSearch(spellingSuggestion)"
+				>{{ suggestionLabel }}</a
+			>
 		</p>
 
 		<!--
@@ -159,15 +172,9 @@
 							data-testid="federated-search-sort"
 							@change="onSort($event.target.value)">
 							<!--
-								NO "MEEST RELEVANT" OPTION.
-
-								The reference offers one. Nothing in this API
-								implements relevance ordering, so it would be a
-								control that changes the URL and not the list —
-								the same class of defect as a filter that
-								silently returns nothing. Every option below was
-								checked against the live endpoint and returns a
-								different first row.
+								"Beste match" only with a term, and only while
+								the backend proves it ranks: an unranked answer
+								removes it (search-sort-by-relevance D2).
 							-->
 							<option
 								v-for="option in sortOptions"
@@ -196,7 +203,7 @@
 						8px-radius card with a 24px inner and a 12px column gap.
 					-->
 					<li
-						v-for="result in results"
+						v-for="(result, resultIndex) in results"
 						:key="result.key"
 						class="ac-card ac-card--search-result ac-card--padding-md pq-search__result"
 						data-testid="federated-search-result">
@@ -270,9 +277,24 @@
 									links hears eleven distinct ones rather than eleven
 									"Lees meer".
 								-->
+								<!-- How well it matched, for assistive technology
+								     only: the order is what a sighted visitor
+								     reads (search-sort-by-relevance D4). -->
+								<span
+									v-if="matchWords(result)"
+									:id="`pq-search-match-${resultIndex}`"
+									class="sr-only"
+									data-testid="federated-search-match"
+									>{{ matchWords(result) }}</span
+								>
 								<a
 									class="utrecht-link utrecht-link--html-a pq-search__more"
 									:href="detailHref(result)"
+									:aria-describedby="
+										matchWords(result)
+											? `pq-search-match-${resultIndex}`
+											: undefined
+									"
 									data-testid="federated-search-result-link"
 									@click.prevent="openDetail(result)">
 									<span class="sr-only"
@@ -314,9 +336,7 @@
 							class="utrecht-unordered-list__item">
 							{{ fewerWordsTip }}
 						</li>
-						<li
-							v-if="filtersOn"
-							class="utrecht-unordered-list__item">
+						<li v-if="filtersOn" class="utrecht-unordered-list__item">
 							{{ emptyFewerFilters }}
 						</li>
 					</ul>
@@ -360,10 +380,10 @@
 				-->
 				<nav
 					v-if="pages > 1"
-					class="ams-pagination"
+					class="utrecht-pagination pq-search__pagination"
 					:aria-label="paginationLabel"
 					data-testid="federated-search-pagination">
-					<ul class="ams-pagination__list">
+					<ul class="pq-search__page-list">
 						<li
 							v-for="(entry, index) in paginationRow"
 							:key="`${entry}-${index}`">
@@ -375,9 +395,9 @@
 							</span>
 							<a
 								v-else
-								class="ams-pagination__button"
+								class="utrecht-pagination__page-link"
 								:class="{
-									'ams-pagination__button--current':
+									'utrecht-pagination__page-link--current':
 										entry === page,
 								}"
 								:href="hrefForPage(entry)"
@@ -395,7 +415,7 @@
 
 						<li v-if="page < pages">
 							<a
-								class="ams-pagination__button"
+								class="utrecht-pagination__relative-link utrecht-pagination__relative-link--next"
 								:href="hrefForPage(page + 1)"
 								aria-label="Volgende pagina"
 								data-testid="federated-search-page-next"
@@ -523,21 +543,31 @@ import { CnSiteSearch } from '@conduction/nextcloud-vue/public'
  * control, so the directory is shown per result and cannot be filtered on
  * until the API supports it.
  *
- * @spec openspec/changes/portal-federated-search/specs/portal-federated-search/spec.md#requirement-an-anonymous-visitor-must-be-able-to-search-federated-publications
+ * @spec openspec/specs/portal-federated-search/spec.md#requirement-an-anonymous-visitor-must-be-able-to-search-federated-publications
  */
 import { defineAsyncComponent } from 'vue'
 import SearchSuggestions from './SearchSuggestions.vue'
-import { runtimeConfig } from '../lib/contentApi.js'
+import { resolveApiBase, runtimeConfig } from '../lib/contentApi.js'
 import { labelBuckets, pageLocale } from '../lib/facetLabels.js'
 import {
+	asksForSuggestion,
 	buildRequestUrl,
+	fetchSuggestion,
 	lockedFiltersOf,
+	matchDescription,
 	pageWindow,
 	paginationItems,
 	readSearchState,
+	RELEVANCE_SORT,
+	relevanceApplied,
 	searchQuery,
+	sortForNewSearch,
+	sortOptionsFor,
+	suggestionText,
+	suggestUrl,
 	toBuckets,
 	toResult,
+	withAddressFields,
 	withKindField,
 	withoutLocked,
 	writeSearchState,
@@ -545,8 +575,37 @@ import {
 import { suggestionRoute } from '../lib/searchSuggestions.js'
 import { addressOfRoute } from '../lib/siteAddress.js'
 
+/** The test id of each chip under a search result. */
+const META_TESTIDS = Object.freeze({
+	date: 'federated-search-date',
+	type: 'federated-search-type',
+	count: 'federated-search-publication-count',
+	publication: 'federated-search-publication',
+	source: 'federated-search-source',
+})
+
+/**
+ * One chip under a search result, or null when it has no text.
+ *
+ * @param {{key: string, text: string, prefix?: string}} chip The chip.
+ * @return {{key: string, text: string, prefix: string, testid: string}|null} The item.
+ */
+function metaChip(chip) {
+	if (!chip.text) {
+		return null
+	}
+	return {
+		key: chip.key,
+		text: chip.text,
+		prefix: chip.prefix || '',
+		testid: META_TESTIDS[chip.key],
+	}
+}
+
 // The button links' classes need their stylesheet, or the browser draws its own blue link.
 import '@utrecht/button-link-css/dist/index.css'
+// The pagination is Utrecht's (site-nlds-widget-palette T8b): its stylesheet carries the token hooks.
+import '@utrecht/pagination-css/dist/index.css'
 
 export default {
 	name: 'FederatedSearchBlock',
@@ -886,6 +945,13 @@ export default {
 			// Empty means "no _order at all", which is the backend's own
 			// default rather than a fifth ordering invented here.
 			sort: '',
+			// Set once an answer to a relevance order came back unranked:
+			// the option goes for the rest of the visit (REQ-SSR-002).
+			relevanceUnavailable: false,
+			relevanceNotice: '',
+			// The checked correction for a search that found little
+			// (REQ-SSR-005); '' when there is none.
+			spellingSuggestion: '',
 			facets: {},
 			periodFrom: '',
 			periodTo: '',
@@ -913,10 +979,7 @@ export default {
 		 */
 		nothingFound() {
 			return (
-				!this.loading
-				&& !this.error
-				&& this.sequence > 0
-				&& this.total === 0
+				!this.loading && !this.error && this.sequence > 0 && this.total === 0
 			)
 		},
 
@@ -941,10 +1004,18 @@ export default {
 		 */
 		emptyActionAddress() {
 			const href = this.emptyActionHref
-			if (!href.startsWith('/') || href.startsWith('//') || typeof window === 'undefined') {
+			if (
+				!href.startsWith('/')
+				|| href.startsWith('//')
+				|| typeof window === 'undefined'
+			) {
 				return href
 			}
-			return addressOfRoute(href, window.location.href, runtimeConfig()).toString()
+			return addressOfRoute(
+				href,
+				window.location.href,
+				runtimeConfig(),
+			).toString()
 		},
 
 		/**
@@ -953,7 +1024,10 @@ export default {
 		 * @spec openspec/changes/site-matches-the-zuiddrecht-boards/specs/portaliq-cms/spec.md
 		 */
 		fewerWordsTip() {
-			const words = String(this.query || '').trim().split(/\s+/).filter(Boolean)
+			const words = String(this.query || '')
+				.trim()
+				.split(/\s+/)
+				.filter(Boolean)
 			return words.length > 1
 				? this.emptyFewerWords.replace('{word}', words[words.length - 1])
 				: ''
@@ -965,10 +1039,14 @@ export default {
 		 *
 		 * @return {Array<string>} Field names.
 		 *
-		 * @spec openspec/changes/woo-search-and-detail/specs/portal-federated-search/spec.md#requirement-the-search-block-must-filter-on-information-category-and-organisation-req-wsd-001
+		 * @spec openspec/specs/portal-federated-search/spec.md#requirement-the-search-block-must-filter-on-information-category-and-organisation-req-wsd-001
 		 */
 		fields() {
-			const own = this.facetField ? [this.facetField] : this.facetFields
+			const placed = this.facetField ? [this.facetField] : this.facetFields
+			const own = withAddressFields(
+				placed,
+				typeof window === 'undefined' ? '' : window.location.search,
+			)
 			return withoutLocked(withKindField(own, this.hideKind), this.locked)
 		},
 
@@ -977,7 +1055,7 @@ export default {
 		 *
 		 * @return {Record<string, Array<string>>} The locks.
 		 *
-		 * @spec openspec/changes/home-and-theme-landing-pages/specs/portal-federated-search/spec.md
+		 * @spec openspec/specs/portal-federated-search/spec.md
 		 */
 		locked() {
 			return lockedFiltersOf({ lockedFilters: this.lockedFilters })
@@ -988,7 +1066,7 @@ export default {
 		 *
 		 * @return {Array<{key: string, label: string}>} The chips.
 		 *
-		 * @spec openspec/changes/home-and-theme-landing-pages/specs/portal-federated-search/spec.md
+		 * @spec openspec/specs/portal-federated-search/spec.md
 		 */
 		lockedChips() {
 			return Object.entries(this.locked).flatMap(([field, values]) =>
@@ -1007,7 +1085,7 @@ export default {
 		 *
 		 * @return {boolean} True with facet buckets or the period filter.
 		 *
-		 * @spec openspec/changes/woo-search-and-detail/specs/portal-federated-search/spec.md#requirement-the-search-block-must-filter-on-a-publication-period-req-wsd-002
+		 * @spec openspec/specs/portal-federated-search/spec.md#requirement-the-search-block-must-filter-on-a-publication-period-req-wsd-002
 		 */
 		hasFilters() {
 			return this.facetGroups.length > 0 || this.hidePeriod === false
@@ -1018,7 +1096,7 @@ export default {
 		 *
 		 * @return {object} The query object.
 		 *
-		 * @spec openspec/changes/woo-search-and-detail/specs/portal-federated-search/spec.md#requirement-the-block-must-describe-its-search-as-the-saved-search-query-req-wsd-004
+		 * @spec openspec/specs/portal-federated-search/spec.md#requirement-the-block-must-describe-its-search-as-the-saved-search-query-req-wsd-004
 		 */
 		savedQuery() {
 			return searchQuery(this.$data, this.catalog)
@@ -1029,7 +1107,7 @@ export default {
 		 *
 		 * @return {string} The status line.
 		 *
-		 * @spec openspec/changes/portal-federated-search/specs/portal-federated-search/spec.md#requirement-an-anonymous-visitor-must-be-able-to-search-federated-publications
+		 * @spec openspec/specs/portal-federated-search/spec.md#requirement-an-anonymous-visitor-must-be-able-to-search-federated-publications
 		 */
 		status() {
 			if (this.loading === true) {
@@ -1040,6 +1118,53 @@ export default {
 				return this.errorLabel
 			}
 
+			if (this.relevanceNotice !== '') {
+				return `${this.relevanceNotice} ${this.countSentence}`
+			}
+
+			return this.countSentence
+		},
+
+		/**
+		 * @return {string} "Bedoelde u: {suggestion}?", or '' without one.
+		 * @spec openspec/changes/search-sort-by-relevance/specs/portal-federated-search/spec.md#requirement-a-search-that-finds-little-offers-a-checked-correction-req-ssr-005
+		 */
+		suggestionLabel() {
+			return suggestionText(this.spellingSuggestion)
+		},
+
+		/**
+		 * The address of the corrected search, for a visitor who opens it in
+		 * a new tab.
+		 *
+		 * @return {string}
+		 * @spec openspec/changes/search-sort-by-relevance/specs/portal-federated-search/spec.md#requirement-a-search-that-finds-little-offers-a-checked-correction-req-ssr-005
+		 */
+		suggestionHref() {
+			const url = new URL(window.location.href)
+			writeSearchState(
+				url,
+				{ query: this.spellingSuggestion, page: 1, sort: this.sort },
+				[],
+			)
+			return url.pathname + url.search
+		},
+
+		/**
+		 * @return {(result: object) => string} The visually hidden match words of a result, '' without a score.
+		 * @spec openspec/changes/search-sort-by-relevance/tasks.md#t03
+		 */
+		matchWords() {
+			return (result) => matchDescription(result.relevance ?? null)
+		},
+
+		/**
+		 * The loaded-results sentence of the live region.
+		 *
+		 * @return {string}
+		 * @spec openspec/specs/portal-federated-search/spec.md#requirement-an-anonymous-visitor-must-be-able-to-search-federated-publications
+		 */
+		countSentence() {
 			if (this.total === 0) {
 				return 'Zoekresultaten geladen. Geen resultaten gevonden.'
 			}
@@ -1066,7 +1191,7 @@ export default {
 		 *
 		 * @return {Array<number>} Page numbers.
 		 *
-		 * @spec openspec/changes/portal-federated-search/specs/portal-federated-search/spec.md#requirement-an-anonymous-visitor-must-be-able-to-search-federated-publications
+		 * @spec openspec/specs/portal-federated-search/spec.md#requirement-an-anonymous-visitor-must-be-able-to-search-federated-publications
 		 */
 		pageWindow() {
 			return pageWindow(this.page, this.pages)
@@ -1077,7 +1202,7 @@ export default {
 		 *
 		 * @return {Array<number|string>} The pagination row.
 		 *
-		 * @spec openspec/changes/portal-federated-search/specs/portal-federated-search/spec.md#requirement-an-anonymous-visitor-must-be-able-to-search-federated-publications
+		 * @spec openspec/specs/portal-federated-search/spec.md#requirement-an-anonymous-visitor-must-be-able-to-search-federated-publications
 		 */
 		paginationRow() {
 			return paginationItems(this.page, this.pages)
@@ -1088,7 +1213,7 @@ export default {
 		 *
 		 * @return {string} e.g. "11 resultaten".
 		 *
-		 * @spec openspec/changes/portal-federated-search/specs/portal-federated-search/spec.md#requirement-an-anonymous-visitor-must-be-able-to-search-federated-publications
+		 * @spec openspec/specs/portal-federated-search/spec.md#requirement-an-anonymous-visitor-must-be-able-to-search-federated-publications
 		 */
 		countLabel() {
 			if (this.total === 1) {
@@ -1102,21 +1227,15 @@ export default {
 		 * The orderings this API actually implements.
 		 *
 		 * Each was checked against the live endpoint on 2026-08-20 and returns
-		 * a different first row. The reference's "Meest relevant" is absent
-		 * because nothing here implements relevance ranking.
+		 * a different first row. "Beste match" joins them with a term.
 		 *
 		 * @return {Array<object>} `{value, label}` options.
 		 *
-		 * @spec openspec/changes/portal-federated-search/specs/portal-federated-search/spec.md#requirement-an-anonymous-visitor-must-be-able-to-search-federated-publications
+		 * @spec openspec/specs/portal-federated-search/spec.md#requirement-an-anonymous-visitor-must-be-able-to-search-federated-publications
+		 * @spec openspec/changes/search-sort-by-relevance/tasks.md#t01
 		 */
 		sortOptions() {
-			return [
-				{ value: '', label: 'Standaardvolgorde' },
-				{ value: 'publicationDate:DESC', label: 'Datum - nieuw naar oud' },
-				{ value: 'publicationDate:ASC', label: 'Datum - oud naar nieuw' },
-				{ value: 'title:ASC', label: 'Naam - A naar Z' },
-				{ value: 'title:DESC', label: 'Naam - Z naar A' },
-			]
+			return sortOptionsFor(this.query, this.relevanceUnavailable)
 		},
 	},
 
@@ -1125,10 +1244,18 @@ export default {
 	 *
 	 * @return {void}
 	 *
-	 * @spec openspec/changes/portal-federated-search/specs/portal-federated-search/spec.md#requirement-an-anonymous-visitor-must-be-able-to-search-federated-publications
+	 * @spec openspec/specs/portal-federated-search/spec.md#requirement-an-anonymous-visitor-must-be-able-to-search-federated-publications
 	 */
 	mounted() {
 		this.readLocation()
+		// A link that carries a term and no order opens on relevance.
+		if (!new URLSearchParams(window.location.search).has('_sort')) {
+			this.sort = sortForNewSearch(
+				this.query,
+				this.sort,
+				this.relevanceUnavailable,
+			)
+		}
 		this.search()
 		window.addEventListener('popstate', this.onPopState)
 	},
@@ -1147,7 +1274,7 @@ export default {
 		 *
 		 * @return {void}
 		 *
-		 * @spec openspec/changes/portal-federated-search/specs/portal-federated-search/spec.md#requirement-an-anonymous-visitor-must-be-able-to-search-federated-publications
+		 * @spec openspec/specs/portal-federated-search/spec.md#requirement-an-anonymous-visitor-must-be-able-to-search-federated-publications
 		 */
 		readLocation() {
 			const state = readSearchState(window.location.search, this.fields)
@@ -1170,7 +1297,7 @@ export default {
 		 * @param {boolean} push Whether to add a history entry.
 		 * @return {void}
 		 *
-		 * @spec openspec/changes/portal-federated-search/specs/portal-federated-search/spec.md#requirement-an-anonymous-visitor-must-be-able-to-search-federated-publications
+		 * @spec openspec/specs/portal-federated-search/spec.md#requirement-an-anonymous-visitor-must-be-able-to-search-federated-publications
 		 */
 		writeLocation(push) {
 			const url = writeSearchState(
@@ -1191,7 +1318,7 @@ export default {
 		 *
 		 * @return {void}
 		 *
-		 * @spec openspec/changes/portal-federated-search/specs/portal-federated-search/spec.md#requirement-an-anonymous-visitor-must-be-able-to-search-federated-publications
+		 * @spec openspec/specs/portal-federated-search/spec.md#requirement-an-anonymous-visitor-must-be-able-to-search-federated-publications
 		 */
 		onPopState() {
 			this.readLocation()
@@ -1203,7 +1330,7 @@ export default {
 		 *
 		 * @return {string} The request URL.
 		 *
-		 * @spec openspec/changes/portal-federated-search/specs/portal-federated-search/spec.md#requirement-an-anonymous-visitor-must-be-able-to-search-federated-publications
+		 * @spec openspec/specs/portal-federated-search/spec.md#requirement-an-anonymous-visitor-must-be-able-to-search-federated-publications
 		 */
 		requestUrl() {
 			return buildRequestUrl({
@@ -1228,7 +1355,7 @@ export default {
 		 *
 		 * @return {Promise<void>} Resolves when the state has been updated.
 		 *
-		 * @spec openspec/changes/portal-federated-search/specs/portal-federated-search/spec.md#requirement-a-superseded-request-must-not-overwrite-newer-results
+		 * @spec openspec/specs/portal-federated-search/spec.md#requirement-a-superseded-request-must-not-overwrite-newer-results
 		 */
 		async search() {
 			this.sequence++
@@ -1253,6 +1380,21 @@ export default {
 					return
 				}
 
+				// An unranked answer to a relevance order: the backend ignored
+				// it. Drop the option, say so once, search again in the default
+				// order (REQ-SSR-002).
+				if (
+					this.sort === RELEVANCE_SORT
+					&& !relevanceApplied(body.results)
+				) {
+					this.relevanceUnavailable = true
+					this.relevanceNotice = 'Sorteren op relevantie kan hier niet.'
+					this.sort = ''
+					this.writeLocation(false)
+					this.search()
+					return
+				}
+
 				this.results = (body.results || []).map((row) => toResult(row))
 				this.total = body.total || 0
 				this.pages = Math.max(1, body.pages || 1)
@@ -1271,6 +1413,10 @@ export default {
 					}))
 					.filter((group) => group.buckets.length > 0)
 				this.reportSearch(this.total)
+				this.spellingSuggestion = ''
+				if (asksForSuggestion(this.query, this.total)) {
+					this.askSuggestion(mine)
+				}
 			} catch {
 				// The reason is deliberately not surfaced to the visitor: this
 				// runs at a public origin and a raw fetch/parse message would
@@ -1304,7 +1450,7 @@ export default {
 		 * @param {number} total The result count.
 		 * @return {void}
 		 *
-		 * @spec openspec/changes/portal-traffic-outcomes/specs/portal-traffic-outcomes/spec.md#requirement-site-search-must-be-reported-by-the-built-in-search-box
+		 * @spec openspec/specs/portal-traffic-outcomes/spec.md#requirement-site-search-must-be-reported-by-the-built-in-search-box
 		 */
 		reportSearch(total) {
 			const term = String(this.query || '').trim()
@@ -1320,16 +1466,46 @@ export default {
 		},
 
 		/**
+		 * Ask the server for a checked spelling suggestion, and keep it only
+		 * while this search is still the current one.
+		 *
+		 * @param {number} mine The sequence number of the search that asks.
+		 * @return {Promise<void>}
+		 *
+		 * @spec openspec/changes/search-sort-by-relevance/specs/portal-federated-search/spec.md#requirement-a-search-that-finds-little-offers-a-checked-correction-req-ssr-005
+		 */
+		async askSuggestion(mine) {
+			const found = await fetchSuggestion(
+				suggestUrl(
+					resolveApiBase(),
+					runtimeConfig().resolvedPortal || '',
+					this.query,
+				),
+			)
+			if (mine !== this.sequence) {
+				return
+			}
+			this.spellingSuggestion = found ? found.suggestion : ''
+		},
+
+		/**
 		 * Run the term the search box handed over.
 		 *
 		 * @param {string} term The submitted term.
 		 * @return {void}
 		 *
-		 * @spec openspec/changes/portal-federated-search/specs/portal-federated-search/spec.md#requirement-an-anonymous-visitor-must-be-able-to-search-federated-publications
+		 * @spec openspec/specs/portal-federated-search/spec.md#requirement-an-anonymous-visitor-must-be-able-to-search-federated-publications
 		 */
 		onSearch(term) {
+			this.spellingSuggestion = ''
 			this.query = term || ''
 			this.reported = ''
+			this.relevanceNotice = ''
+			this.sort = sortForNewSearch(
+				this.query,
+				this.sort,
+				this.relevanceUnavailable,
+			)
 			// A new query invalidates the page number. Staying on page 7 of a
 			// previous search shows an empty list for a search that has
 			// results, which reads as "nothing found".
@@ -1355,58 +1531,28 @@ export default {
 		 * @param {object} result A view-model row.
 		 * @return {Array<object>} `{key, text, prefix, testid}` items.
 		 *
-		 * @spec openspec/changes/search-names-only-a-foreign-source/specs/portal-federated-search/spec.md#requirement-every-result-from-another-catalogue-must-name-that-catalogue-req-snf-001
+		 * @spec openspec/specs/portal-federated-search/spec.md#requirement-every-result-from-another-catalogue-must-name-that-catalogue-req-snf-001
 		 */
 		metaItems(result) {
-			const items = []
-
-			if (result.date) {
-				items.push({
-					key: 'date',
-					text: result.date,
-					prefix: '',
-					testid: 'federated-search-date',
-				})
-			}
-
-			const type = result.type || this.typeLabel
-			if (type) {
-				items.push({
-					key: 'type',
-					text: type,
-					prefix: '',
-					testid: 'federated-search-type',
-				})
-			}
-
-			if (result.kind === 'subject' && result.publicationCount > 0) {
-				items.push({
+			const counted = result.kind === 'subject' && result.publicationCount > 0
+			const partOf = result.kind === 'document' && result.publication
+			return [
+				{ key: 'date', text: result.date },
+				{ key: 'type', text: result.type || this.typeLabel },
+				{
 					key: 'count',
-					text: `${result.publicationCount} ${this.publicationsLabel}`,
-					prefix: '',
-					testid: 'federated-search-publication-count',
-				})
-			}
-
-			if (result.kind === 'document' && result.publication) {
-				items.push({
+					text: counted
+						? `${result.publicationCount} ${this.publicationsLabel}`
+						: '',
+				},
+				{
 					key: 'publication',
-					text: `${this.partOfLabel} ${result.publication}`,
-					prefix: '',
-					testid: 'federated-search-publication',
-				})
-			}
-
-			if (result.directory) {
-				items.push({
-					key: 'source',
-					text: result.directory,
-					prefix: this.sourceLabel,
-					testid: 'federated-search-source',
-				})
-			}
-
-			return items
+					text: partOf ? `${this.partOfLabel} ${result.publication}` : '',
+				},
+				{ key: 'source', text: result.directory, prefix: this.sourceLabel },
+			]
+				.map(metaChip)
+				.filter(Boolean)
 		},
 
 		/**
@@ -1415,10 +1561,11 @@ export default {
 		 * @param {string} value A `field:DIRECTION` pair, or '' for the default.
 		 * @return {void}
 		 *
-		 * @spec openspec/changes/portal-federated-search/specs/portal-federated-search/spec.md#requirement-an-anonymous-visitor-must-be-able-to-search-federated-publications
+		 * @spec openspec/specs/portal-federated-search/spec.md#requirement-an-anonymous-visitor-must-be-able-to-search-federated-publications
 		 */
 		onSort(value) {
 			this.sort = value || ''
+			this.relevanceNotice = ''
 			// Page 1, for the same reason a new query resets it: page 7 of the
 			// old ordering is a different set of rows from page 7 of the new
 			// one, and landing there looks like the sort lost the results.
@@ -1434,7 +1581,7 @@ export default {
 		 * @param {Event} event The input event.
 		 * @return {void}
 		 *
-		 * @spec openspec/changes/search-suggestions-while-typing/specs/portal-federated-search/spec.md#requirement-the-search-box-suggests-publications-while-you-type-req-sst-001
+		 * @spec openspec/changes/archive/2026-11-24-search-suggestions-while-typing/specs/portal-federated-search/spec.md#requirement-the-search-box-suggests-publications-while-you-type-req-sst-001
 		 */
 		onTyping(event) {
 			this.typed = String(event?.target?.value ?? '')
@@ -1447,7 +1594,7 @@ export default {
 		 * @param {KeyboardEvent} event The key event.
 		 * @return {void}
 		 *
-		 * @spec openspec/changes/search-suggestions-while-typing/specs/portal-federated-search/spec.md#requirement-the-suggestion-list-works-by-keyboard-and-screen-reader-req-sst-002
+		 * @spec openspec/changes/archive/2026-11-24-search-suggestions-while-typing/specs/portal-federated-search/spec.md#requirement-the-suggestion-list-works-by-keyboard-and-screen-reader-req-sst-002
 		 */
 		onSuggestKey(event) {
 			const list = this.$refs.suggestions
@@ -1462,7 +1609,7 @@ export default {
 		 * @param {{expanded: boolean, controls: string, activeId: string}} state The list's state.
 		 * @return {void}
 		 *
-		 * @spec openspec/changes/search-suggestions-while-typing/specs/portal-federated-search/spec.md#requirement-the-suggestion-list-works-by-keyboard-and-screen-reader-req-sst-002
+		 * @spec openspec/changes/archive/2026-11-24-search-suggestions-while-typing/specs/portal-federated-search/spec.md#requirement-the-suggestion-list-works-by-keyboard-and-screen-reader-req-sst-002
 		 */
 		onSuggestState(state) {
 			const input =
@@ -1489,7 +1636,7 @@ export default {
 		 * @param {{id: string, kind: string}} item The suggestion.
 		 * @return {void}
 		 *
-		 * @spec openspec/changes/search-suggestions-while-typing/specs/portal-federated-search/spec.md#requirement-the-search-box-suggests-publications-while-you-type-req-sst-001
+		 * @spec openspec/changes/archive/2026-11-24-search-suggestions-while-typing/specs/portal-federated-search/spec.md#requirement-the-search-box-suggests-publications-while-you-type-req-sst-001
 		 */
 		openSuggestion(item) {
 			this.$emit(
@@ -1508,7 +1655,7 @@ export default {
 		 * @param {object} result A view-model row with an id.
 		 * @return {string} The path, with the id appended.
 		 *
-		 * @spec openspec/changes/portal-federated-search/specs/portal-federated-search/spec.md#requirement-a-visitors-search-reaches-the-text-inside-public-documents-req-pfs-content-001
+		 * @spec openspec/specs/portal-federated-search/spec.md#requirement-a-visitors-search-reaches-the-text-inside-public-documents-req-pfs-content-001
 		 */
 		detailPath(result) {
 			if (result.kind === 'subject' && result.slug) {
@@ -1525,8 +1672,8 @@ export default {
 		 * @param {object} result A view-model row.
 		 * @return {string} The href.
 		 *
-		 * @spec openspec/changes/portal-federated-search/specs/portal-federated-search/spec.md#requirement-every-result-must-name-the-catalogue-it-came-from
-		 * @spec openspec/changes/record-and-search-links-keep-their-portal/specs/site-navigation/spec.md#requirement-a-link-to-a-record-or-a-search-result-keeps-the-portal-and-the-route-req-rsl-001
+		 * @spec openspec/specs/portal-federated-search/spec.md#requirement-every-result-from-another-catalogue-must-name-that-catalogue-req-snf-001
+		 * @spec openspec/specs/site-navigation/spec.md#requirement-a-link-to-a-record-or-a-search-result-keeps-the-portal-and-the-route-req-rsl-001
 		 */
 		detailHref(result) {
 			if (!result.id && !(result.kind === 'subject' && result.slug)) {
@@ -1554,7 +1701,7 @@ export default {
 		 * @param {object} result A view-model row.
 		 * @return {void}
 		 *
-		 * @spec openspec/changes/portal-federated-search/specs/portal-federated-search/spec.md#requirement-every-result-must-name-the-catalogue-it-came-from
+		 * @spec openspec/specs/portal-federated-search/spec.md#requirement-every-result-from-another-catalogue-must-name-that-catalogue-req-snf-001
 		 */
 		openDetail(result) {
 			if (!result.id && !(result.kind === 'subject' && result.slug)) {
@@ -1574,8 +1721,8 @@ export default {
 		 * @param {string} field The facet field, the first one by default.
 		 * @return {void}
 		 *
-		 * @spec openspec/changes/portal-federated-search/specs/portal-federated-search/spec.md#requirement-facet-buckets-must-be-read-in-both-dialects-the-endpoint-speaks
-		 * @spec openspec/changes/woo-search-and-detail/specs/portal-federated-search/spec.md#requirement-the-search-block-must-filter-on-information-category-and-organisation-req-wsd-001
+		 * @spec openspec/specs/portal-federated-search/spec.md#requirement-facet-buckets-must-be-read-in-both-dialects-the-endpoint-speaks
+		 * @spec openspec/specs/portal-federated-search/spec.md#requirement-the-search-block-must-filter-on-information-category-and-organisation-req-wsd-001
 		 */
 		toggleFacet(value, field = this.fields[0]) {
 			const current = this.facets[field] || []
@@ -1597,7 +1744,7 @@ export default {
 		 * @param {string} value The bucket value.
 		 * @return {boolean} True when selected.
 		 *
-		 * @spec openspec/changes/woo-search-and-detail/specs/portal-federated-search/spec.md#requirement-the-search-block-must-filter-on-information-category-and-organisation-req-wsd-001
+		 * @spec openspec/specs/portal-federated-search/spec.md#requirement-the-search-block-must-filter-on-information-category-and-organisation-req-wsd-001
 		 */
 		isSelected(field, value) {
 			return (this.facets[field] || []).includes(value)
@@ -1625,7 +1772,7 @@ export default {
 		 * @param {string} value The date from the input, `YYYY-MM-DD` or ''.
 		 * @return {void}
 		 *
-		 * @spec openspec/changes/woo-search-and-detail/specs/portal-federated-search/spec.md#requirement-the-search-block-must-filter-on-a-publication-period-req-wsd-002
+		 * @spec openspec/specs/portal-federated-search/spec.md#requirement-the-search-block-must-filter-on-a-publication-period-req-wsd-002
 		 */
 		setPeriod(which, value) {
 			this[which] = value || ''
@@ -1640,7 +1787,7 @@ export default {
 		 * @param {number} entry The page number.
 		 * @return {string} The href.
 		 *
-		 * @spec openspec/changes/portal-federated-search/specs/portal-federated-search/spec.md#requirement-an-anonymous-visitor-must-be-able-to-search-federated-publications
+		 * @spec openspec/specs/portal-federated-search/spec.md#requirement-an-anonymous-visitor-must-be-able-to-search-federated-publications
 		 */
 		hrefForPage(entry) {
 			const url = new URL(window.location.href)
@@ -1660,7 +1807,7 @@ export default {
 		 * @param {number} entry The page number.
 		 * @return {void}
 		 *
-		 * @spec openspec/changes/portal-federated-search/specs/portal-federated-search/spec.md#requirement-an-anonymous-visitor-must-be-able-to-search-federated-publications
+		 * @spec openspec/specs/portal-federated-search/spec.md#requirement-an-anonymous-visitor-must-be-able-to-search-federated-publications
 		 */
 		goToPage(entry) {
 			this.page = entry
@@ -1732,6 +1879,34 @@ export default {
 	margin: 0;
 	color: var(--nldesign-color-info, #003865);
 	font-weight: 700;
+}
+
+/* Utrecht's pagination draws flat links; the list layout and a usable
+   fallback size are ours, each value overridable by the theme's
+   `--utrecht-pagination-*` tokens. @spec openspec/changes/site-nlds-widget-palette/tasks.md#T8b */
+.pq-search__page-list {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+	gap: var(--utrecht-pagination-page-link-distanced-margin-inline-start, 4px);
+	list-style: none;
+	margin: 0;
+	padding: 0;
+}
+
+.pq-search__pagination .utrecht-pagination__page-link,
+.pq-search__pagination .utrecht-pagination__relative-link {
+	padding-block: var(--utrecht-pagination-page-link-padding-block-start, 6px);
+	padding-inline: var(--utrecht-pagination-page-link-padding-inline-start, 12px);
+	color: var(
+		--utrecht-pagination-page-link-color,
+		var(--nldesign-color-primary, LinkText)
+	);
+}
+
+.pq-search__pagination .utrecht-pagination__page-link--current {
+	font-weight: var(--utrecht-pagination-page-link-current-font-weight, 700);
+	text-decoration: none;
 }
 
 .pq-search__page-gap {

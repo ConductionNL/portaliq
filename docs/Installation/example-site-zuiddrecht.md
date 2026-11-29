@@ -66,7 +66,13 @@ A fresh site has nobody to sign in as, so the area behind the button stays empty
 occ openregister:example-set:install zuiddrecht
 ```
 
-This needs the site (above), OpenRegister and dossiq. OpenRegister holds the cast of the set; portaliq adds its own part from `lib/Settings/example-sets/zuiddrecht.json`. For the site you get:
+This needs the site (above), OpenRegister and dossiq, with dossiq's case-type packages installed: the set's cases look up the case types `aanbesteding` and `subsidie`, which ship as packages. Install them first, or the set is refused with "found no dossiq caseType":
+
+```bash
+occ dossiq:package:install --all
+```
+
+OpenRegister holds the cast of the set; portaliq adds its own part from `lib/Settings/example-sets/zuiddrecht.json`. For the site you get:
 
 - Nextcloud accounts for the residents Sanne de Vries (`sanne.devries`), Henk Bakker, Linda Bakker and Fatima El-Amrani, and for the business contacts Jan-Willem van der Berg and Mark Visser. The passwords are shown once, with the other new passwords at the end of the output. Prefer your own? Put it in `OC_PASS` and add `--password-from-env`.
 - A portal account for each under the same id, and the mandates that let Linda act for her father Henk and Jan-Willem and Mark for their companies. The site greets a resident by name and asks for an e-mail address, as the design does.
@@ -75,7 +81,7 @@ This needs the site (above), OpenRegister and dossiq. OpenRegister holds the cas
 - A third card on the sign-in page, "Met een account", with the button "Inloggen met uw account", as on the Inloggen board. It opens Nextcloud's own sign-in form, with "Wachtwoord vergeten" and, when the registration app puts new users in `inwoners`, "Account aanmaken" under it. The portal gets the sign-in mode `nextcloud` for it.
 - Five cases in dossiq: a Woo request in treatment, a building permit that waits for a drawing, a report about a loose paving stone, and two finished cases. One open question ("Stuur de bouwtekening van uw dakkapel") and four messages belong to them. Every date is counted from the day you install, so the cases stay current.
 
-Open the site, press "Mijn Zuiddrecht", choose "Inloggen met uw account" and sign in as `sanne.devries`. You land on the overview with the question, three running cases and the newest messages. "Mijn zaken" lists them under Lopend and Afgerond. Open a case for its steps, details and messages.
+Open the site, press "Mijn Zuiddrecht", choose "Inloggen met uw account" and sign in as `sanne.devries`. You land on the overview with the question, her running cases and the newest messages. "Mijn zaken" lists them under Lopend and Afgerond. Open a case for its steps, details and messages.
 
 Check the set first, without writing any of it, with `--check`. The install reads everything back and exits 2 when something is missing or a key was not kept. Running it again writes nothing: every part is reported as "already there". Is `sanne.devries` an account you made yourself? The install refuses to touch it. Add `--adopt=sanne.devries` to let the set use it; remove then leaves it in place.
 
@@ -115,6 +121,16 @@ occ openregister:example-set:remove zuiddrecht
 ```
 
 This removes the whole set, and exactly what its install recorded: the messages, the question, the portal account and the Nextcloud account. It takes the sign-in mode and its card off the portal again when the set added them. The cases are the exception. OpenRegister keeps a case as an archive record and refuses to delete it, and dossiq keeps a case whose legal term is running. The command names them and exits 2. They stay in dossiq and in the set's record, so a later install uses the same cases instead of writing new ones.
+
+What stays behind after a remove, and why:
+
+| What | Why it stays |
+|------|--------------|
+| The closed cases "Verlichting fietspad Lindelaan" and "Aanbesteding van het zaaksysteem" | Their retention period has not ended. dossiq refuses to delete a closed case inside its period, also for a demo. |
+| The case types omgevingsvergunning-regulier versions 1 to 3, and adviesaanvraag | They are published. dossiq refuses to delete a published case type. The set needs them published: versions 1 to 3 are the type's history, and the set's cases look up adviesaanvraag. |
+| The import jobs of the brp and kvk registers | OpenRegister keeps the import job of a register. |
+
+None of these blocks a new install: running `occ openregister:example-set:install zuiddrecht` again finds them and uses them, so the set is whole again without duplicates. The deletion guards are never bypassed for a demo. To get an instance with nothing of the set left, install Nextcloud again.
 
 Remove the set before you remove the site.
 

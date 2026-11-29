@@ -475,7 +475,7 @@ class PortalRuntimeConfigResolverTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/example-resident-demo-login/specs/example-resident/spec.md#requirement-a-demo-may-sign-the-example-resident-in-with-one-click
+	 * @spec openspec/specs/example-resident/spec.md#requirement-a-demo-may-sign-in-each-example-resident-with-one-click
 	 */
 	public function testTheOneClickSignInIsOfferedOnlyWithTheSwitch(): void {
 		$zuiddrecht = ['slug' => 'zuiddrecht', 'organisation' => ''];
@@ -497,7 +497,7 @@ class PortalRuntimeConfigResolverTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/demo-sign-in-beside-the-account/specs/example-resident/spec.md#requirement-a-demo-may-sign-in-each-example-resident-with-one-click
+	 * @spec openspec/changes/archive/2026-11-29-demo-sign-in-beside-the-account/specs/example-resident/spec.md#requirement-a-demo-may-sign-in-each-example-resident-with-one-click
 	 */
 	public function testTheResidentsCardsAreOfferedOnlyWithTheSwitch(): void {
 		$zuiddrecht = ['slug' => 'zuiddrecht', 'organisation' => ''];

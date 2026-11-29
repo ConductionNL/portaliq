@@ -17,7 +17,7 @@ import { dirname, join } from 'node:path'
 import { test } from 'node:test'
 import { fileURLToPath } from 'node:url'
 import { authoredLink } from '../src/site/components/mijn/links.js'
-import { withoutStyling } from '../src/site/lib/blockProps.js'
+import { heroWithPortalImage, withoutStyling } from '../src/site/lib/blockProps.js'
 import {
 	footerContentOf,
 	footerMenusOf,
@@ -268,6 +268,25 @@ test('the legal bar always names someone: the colophon, else the portal title', 
 		/data-testid="site-footer-colophon">\s*Gemeente Tilburg, KvK 123\s*</,
 	)
 	assert.equal(count(named, 'site-subfooter-menu'), 0)
+})
+
+// portal-identity-from-the-admin 3.2 (REQ-PIA-003): the footer names whose
+// website this is: the content API's line, none without one.
+test('the footer names the organisation type: een website van het waterschap', async () => {
+	const typed = await renderSfc(
+		'src/site/components/FooterColumns.vue',
+		{ title: 'Mijn Rivierenland', kindLine: 'Een website van het waterschap' },
+		LIBRARY,
+	)
+	assert.match(typed, /data-testid="site-footer-kind">\s*Een website van het waterschap\s*</)
+	assert.doesNotMatch(typed, /gemeente/i)
+
+	const untyped = await renderSfc(
+		'src/site/components/FooterColumns.vue',
+		{ title: 'Open Tilburg' },
+		LIBRARY,
+	)
+	assert.equal(count(untyped, 'site-footer-kind'), 0)
 })
 
 test('every footer band names its role, and socials carry a screen-reader label', async () => {
@@ -589,4 +608,19 @@ test('a block link with a query keeps the query beside the route in the site add
 		'/zoeken?q=a',
 		'outside a browser the route and its query',
 	)
+})
+
+// portal-identity-from-the-admin REQ-PIA-002: the portal's hero image fills a
+// hero block that sets none of its own; the block's own image always wins.
+test('a hero without its own image uses the portal\'s', () => {
+	const portalImage = 'https://zuid.nl/apps/portaliq/api/content/media/hero?portal=zuid'
+	assert.equal(heroWithPortalImage({ title: 'Welkom' }, portalImage).backgroundImage, portalImage)
+	assert.equal(heroWithPortalImage({ title: 'Welkom', backgroundImage: '  ' }, portalImage).backgroundImage, portalImage)
+	assert.equal(heroWithPortalImage({ backgroundImage: '/eigen.jpg' }, portalImage).backgroundImage, '/eigen.jpg')
+	assert.deepEqual(heroWithPortalImage({ title: 'Welkom' }, ''), { title: 'Welkom' })
+
+	const grid = readFileSync(join(ROOT, 'src/site/components/WidgetGrid.vue'), 'utf8')
+	assert.match(grid, /widgetKey === 'hero'\) \{\s*return \{\s*\.\.\.heroWithPortalImage\(props, this\.heroImage\)/)
+	const app = readFileSync(join(ROOT, 'src/site/App.vue'), 'utf8')
+	assert.match(app, /heroImage: this\.site\.heroImage \|\| ''/, 'the shell hands the site payload\'s hero image to every grid')
 })

@@ -135,6 +135,11 @@
 				<p data-testid="site-footer-colophon">
 					{{ content.colophon || title }}
 				</p>
+				<!-- Whose website this is, by the portal's organisation type
+				     (portal-identity-from-the-admin, REQ-PIA-003). -->
+				<p v-if="kindLine" data-testid="site-footer-kind">
+					{{ kindLine }}
+				</p>
 
 				<nav
 					v-if="legalLinks.length"
@@ -210,6 +215,8 @@ export default {
 		legalLabel: { type: String, default: 'Juridische informatie' },
 		/** A site route to the address that opens it; a route as it is without one. */
 		addressOf: { type: Function, default: null },
+		/** Whose website this is, by the organisation type: the content API's `organisationKindLine`. */
+		kindLine: { type: String, default: '' },
 	},
 
 	emits: ['navigate'],
@@ -221,7 +228,7 @@ export default {
 		 *
 		 * @return {boolean}
 		 *
-		 * @spec openspec/changes/site-chrome-follows-the-design/specs/site-chrome/spec.md#requirement-the-footer-must-carry-the-motif-the-light-logo-and-the-brand-column-first
+		 * @spec openspec/specs/site-chrome/spec.md#requirement-the-footer-must-carry-the-motif-the-light-logo-and-the-brand-column-first
 		 */
 		designed() {
 			return Boolean(this.content.cta || this.content.contact)
@@ -245,7 +252,7 @@ export default {
 		 *
 		 * @return {Array<object>} `{key, brand?, contact?, menu?}` entries.
 		 *
-		 * @spec openspec/changes/site-chrome-follows-the-design/specs/site-chrome/spec.md#requirement-the-footer-must-carry-the-motif-the-light-logo-and-the-brand-column-first
+		 * @spec openspec/specs/site-chrome/spec.md#requirement-the-footer-must-carry-the-motif-the-light-logo-and-the-brand-column-first
 		 */
 		columns() {
 			const menus = this.menus.map((menu) => ({
@@ -273,7 +280,7 @@ export default {
 		 * @param {string} link The authored link.
 		 * @return {string} The href.
 		 *
-		 * @spec openspec/changes/site-links-follow-the-site-address/specs/site-navigation/spec.md#requirement-a-menu-link-to-a-site-page-carries-the-sites-own-address
+		 * @spec openspec/specs/site-navigation/spec.md#requirement-a-menu-link-to-a-site-page-carries-the-sites-own-address
 		 */
 		addressFor(link) {
 			return linkAddress(link, this.addressOf)

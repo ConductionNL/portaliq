@@ -9,7 +9,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/portal-public-catalogue/specs/portal-public-catalogue/spec.md
+ * @spec openspec/specs/portal-public-catalogue/spec.md
  */
 
 declare(strict_types=1);
@@ -20,20 +20,24 @@ use OCA\Portaliq\Contribution\PortalProviderLocator;
 use OCA\Portaliq\Contribution\PublicIndexItems;
 use OCA\Portaliq\Controller\ContentCatalogueController;
 use OCA\Portaliq\Service\PortalResolver;
-use OCA\Portaliq\Service\PortalSessionService;
+use OCA\Portaliq\Service\CatalogueCache;
 use OCA\Portaliq\Service\PublicCatalogue;
 use OCA\Portaliq\Service\PublicCatalogueQuery;
 use OCA\Portaliq\Service\PublicNewsReader;
+use OCA\Portaliq\Kernel\Support\BearerSessionResolver;
 use OCP\App\IAppManager;
 use OCP\AppFramework\Http;
 use OCP\ICache;
 use OCP\ICacheFactory;
+use OCP\L10N\IFactory;
 use OCP\IRequest;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use OCA\Portaliq\Contribution\PublicDetailShape;
+use OCA\Portaliq\Contribution\PublicIndexKinds;
 
 /**
- * @spec openspec/changes/portal-public-catalogue/specs/portal-public-catalogue/spec.md
+ * @spec openspec/specs/portal-public-catalogue/spec.md
  */
 class PublicCatalogueTest extends TestCase {
 
@@ -83,7 +87,15 @@ class PublicCatalogueTest extends TestCase {
 		$caches = $this->createMock(ICacheFactory::class);
 		$caches->method('createDistributed')->willReturn($cache);
 
-		return new PublicCatalogue($apps, $locator, $reader, $caches, $this->createMock(LoggerInterface::class));
+		return new PublicCatalogue(
+			apps: $apps,
+			locator: $locator,
+			news: $reader,
+			cache: new CatalogueCache(caches: $caches, l10n: $this->createMock(originalClassName: IFactory::class)),
+			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			publicDetailShape: new PublicDetailShape(),
+			publicIndexKinds: new PublicIndexKinds(),
+		);
 	}//end catalogue()
 
 	public function testAnAppAnswerIsHeldToItsShape(): void {
@@ -126,6 +138,38 @@ class PublicCatalogueTest extends TestCase {
 
 		$this->assertSame($cached, $this->catalogue(answer: self::courses(), cached: $cached)->itemsFor('warmtepompacademie'));
 	}
+
+	/**
+	 * The apps word their items in the visitor's language, so the cache keeps
+	 * one entry per portal and language: a Dutch visitor never fills the entry
+	 * an English one reads (portal-public-catalogue T5, found live).
+	 *
+	 * @spec openspec/changes/archive/2026-11-29-portal-public-catalogue/tasks.md#T5
+	 *
+	 * @return void
+	 */
+	public function testTheCacheKeepsOneEntryPerLanguage(): void {
+		$keys  = [];
+		$cache = $this->createMock(originalClassName: ICache::class);
+		$cache->method('get')->willReturnCallback(
+			static function (string $key) use (&$keys): mixed {
+				$keys[] = $key;
+				return null;
+			}
+		);
+		$caches = $this->createMock(originalClassName: ICacheFactory::class);
+		$caches->method('createDistributed')->willReturn($cache);
+
+		foreach (['nl', 'en', 'nl'] as $language) {
+			$l10n = $this->createMock(originalClassName: IFactory::class);
+			$l10n->method('findLanguage')->willReturn($language);
+			(new CatalogueCache(caches: $caches, l10n: $l10n))->get(portal: 'warmtepompacademie');
+		}
+
+		$this->assertCount(expectedCount: 3, haystack: $keys);
+		$this->assertNotSame(expected: $keys[0], actual: $keys[1], message: 'Dutch and English are kept apart');
+		$this->assertSame(expected: $keys[0], actual: $keys[2], message: 'the same language reads the same entry');
+	}//end testTheCacheKeepsOneEntryPerLanguage()
 
 	public function testAQueryFiltersByWordsTypeAndFacetsWithCountsFromTheOtherFacets(): void {
 		$catalogue = new PublicCatalogueQuery();
@@ -176,7 +220,7 @@ class PublicCatalogueTest extends TestCase {
 		$this->assertSame(['Plaats', 'Start in'], array_column($query->run($items, [])['facets'], 'label'), 'nothing asked, nothing added');
 		$this->assertSame(['Praktijkhal Zuiddrecht', 'Bij u op de zaak'], array_column(array_column($query->run($items, ['kindFacet' => 'Plaats', 'types' => ['course']])['facets'], 'values', 'label')['Plaats'], 'value'), 'a declared facet is not overwritten by the kind');
 
-		$endpoint = $this->controller(modes: ['public'])->index('warmtepompacademie', facetsBy: '{"kind":"Soort"}');
+		$endpoint = $this->controller(modes: ['public'], query: ['facetsBy' => '{"kind":"Soort"}'])->index('warmtepompacademie');
 		$this->assertContains('Soort', array_column($endpoint->getData()['facets'], 'label'));
 	}
 
@@ -193,8 +237,8 @@ class PublicCatalogueTest extends TestCase {
 	}
 
 	public function testTheEndpointAnswersAVisitorOfAPublicPortalAndRefusesOneThatIsNot(): void {
-		$public = $this->controller(modes: ['public', 'digid']);
-		$answer = $public->index('warmtepompacademie', 'herhaling', 'course');
+		$public = $this->controller(modes: ['public', 'digid'], query: ['search' => 'herhaling', 'types' => 'course']);
+		$answer = $public->index('warmtepompacademie');
 		$this->assertSame(Http::STATUS_OK, $answer->getStatus());
 		$this->assertSame(1, $answer->getData()['total']);
 		$this->assertStringContainsString('public', (string)(\Closure::bind(fn (): ?array => $this->headers, $answer, \OCP\AppFramework\Http\Response::class)()['Cache-Control'] ?? ''));
@@ -212,14 +256,15 @@ class PublicCatalogueTest extends TestCase {
 	 *
 	 * @return ContentCatalogueController
 	 */
-	private function controller(?array $modes): ContentCatalogueController {
+	private function controller(?array $modes, array $query = []): ContentCatalogueController {
 		$request = $this->createMock(IRequest::class);
+		$request->method('getParam')->willReturnCallback(static fn (string $key, mixed $default = null): mixed => ($query[$key] ?? $default));
 		$request->method('getHeader')->willReturn('');
 		$resolver = $this->createMock(PortalResolver::class);
 		$resolver->method('resolve')->willReturn($modes === null ? null : ['slug' => 'warmtepompacademie', 'authentication' => ['modes' => $modes]]);
-		$session = $this->createMock(PortalSessionService::class);
+		$session = $this->createMock(BearerSessionResolver::class);
 		$session->method('resolveFromBearer')->willReturn(null);
 
-		return new ContentCatalogueController('portaliq', $request, $resolver, $session, $this->catalogue(answer: self::courses()));
+		return new ContentCatalogueController('portaliq', $request, $resolver, $session, $this->catalogue(answer: self::courses()), new PublicCatalogueQuery());
 	}
 }

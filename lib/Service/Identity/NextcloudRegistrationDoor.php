@@ -44,11 +44,13 @@ declare(strict_types=1);
 
 namespace OCA\Portaliq\Service\Identity;
 
-use OCA\Portaliq\Service\PortalResolver;
+use OCA\Portaliq\Auth\PortalAuthConfig;
+use OCA\Portaliq\Kernel\AppIdentity;
+use OCA\Portaliq\Kernel\Contracts\NextcloudRegistrationDoorInterface;
+use OCA\Portaliq\Service\PublishedPortals;
 use OCP\App\IAppManager;
 use OCP\Exceptions\AppConfigTypeConflictException;
 use OCP\IAppConfig;
-use OCA\Portaliq\AppInfo\Application;
 use OCP\IGroupManager;
 use OCP\IURLGenerator;
 use OCP\IUser;
@@ -58,16 +60,7 @@ use OCP\IUser;
  *
  * @spec openspec/changes/nextcloud-account-registration/specs/portal-nextcloud-account-login/spec.md#requirement-the-sign-in-page-leads-to-nextclouds-own-registration-req-ncl-005
  */
-class NextcloudRegistrationDoor {
-	/**
-	 * The Nextcloud app that lets a visitor make their own account.
-	 */
-	public const REGISTRATION_APP = 'registration';
-
-	/**
-	 * The registration app's setting that names the group new users join.
-	 */
-	public const REGISTRATION_GROUP_KEY = 'registered_user_group';
+class NextcloudRegistrationDoor implements NextcloudRegistrationDoorInterface {
 
 	/**
 	 * The registration app's email form.
@@ -96,7 +89,7 @@ class NextcloudRegistrationDoor {
 	 * @param IAppConfig     $appConfig The registration app's group setting.
 	 * @param IURLGenerator  $urls      Builds the addresses.
 	 * @param IGroupManager  $groups    Group membership.
-	 * @param PortalResolver $portals   The published portals.
+	 * @param PublishedPortals $portals   The published portals.
 	 * @param NextcloudAccountProvisioner|null $provisioner Writes a resident's first account.
 	 */
 	public function __construct(
@@ -104,7 +97,7 @@ class NextcloudRegistrationDoor {
 		private readonly IAppConfig $appConfig,
 		private readonly IURLGenerator $urls,
 		private readonly IGroupManager $groups,
-		private readonly PortalResolver $portals,
+		private readonly PublishedPortals $portals,
 		private readonly ?NextcloudAccountProvisioner $provisioner = null,
 	) {
 	}//end __construct()
@@ -139,7 +132,7 @@ class NextcloudRegistrationDoor {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/business-audience-group/specs/portal-nextcloud-account-login/spec.md#requirement-a-portal-may-name-a-business-group-with-its-own-audience-req-ncl-008
+	 * @spec openspec/changes/archive/2026-11-29-business-audience-group/specs/portal-nextcloud-account-login/spec.md#requirement-a-portal-may-name-a-business-group-with-its-own-audience-req-ncl-008
 	 */
 	public function businessGroup(array $portal): string {
 		return $this->namedGroup(portal: $portal, key: 'businessGroup');
@@ -167,7 +160,7 @@ class NextcloudRegistrationDoor {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/business-audience-group/specs/portal-nextcloud-account-login/spec.md#requirement-a-portal-may-name-a-business-group-with-its-own-audience-req-ncl-008
+	 * @spec openspec/changes/archive/2026-11-29-business-audience-group/specs/portal-nextcloud-account-login/spec.md#requirement-a-portal-may-name-a-business-group-with-its-own-audience-req-ncl-008
 	 */
 	public function businessAudience(array $portal): string {
 		return $this->namedAudience(portal: $portal, key: 'businessAudience', default: self::DEFAULT_BUSINESS_AUDIENCE);
@@ -184,7 +177,7 @@ class NextcloudRegistrationDoor {
 	 *
 	 * @return array<string, string>
 	 *
-	 * @spec openspec/changes/business-audience-group/specs/portal-nextcloud-account-login/spec.md#requirement-a-portal-may-name-a-business-group-with-its-own-audience-req-ncl-008
+	 * @spec openspec/changes/archive/2026-11-29-business-audience-group/specs/portal-nextcloud-account-login/spec.md#requirement-a-portal-may-name-a-business-group-with-its-own-audience-req-ncl-008
 	 */
 	public function portalGroups(array $portal): array {
 		$groups = [];
@@ -210,7 +203,7 @@ class NextcloudRegistrationDoor {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/business-audience-group/specs/portal-nextcloud-account-login/spec.md#requirement-a-portal-may-name-a-business-group-with-its-own-audience-req-ncl-008
+	 * @spec openspec/changes/archive/2026-11-29-business-audience-group/specs/portal-nextcloud-account-login/spec.md#requirement-a-portal-may-name-a-business-group-with-its-own-audience-req-ncl-008
 	 */
 	public function audienceOf(array $portal, string $uid): string {
 		if ($uid === '') {
@@ -287,7 +280,7 @@ class NextcloudRegistrationDoor {
 		}
 
 		$provisioned = $this->provisioner->provision(
-			appId: Application::APP_ID,
+			appId: AppIdentity::APP_ID,
 			uid: $user->getUID(),
 			portal: (string)($portal['slug'] ?? ''),
 			audience: $audience,
@@ -329,19 +322,22 @@ class NextcloudRegistrationDoor {
 
 	/**
 	 * The group a portal names under `authentication.registration.<key>`, or
-	 * '' unless the portal offers the `nextcloud` mode.
+	 * '' unless the portal offers the `nextcloud` mode. A malformed
+	 * authentication block offers no mode, so it names no group either.
 	 *
 	 * @param array<string, mixed> $portal The portal's own configuration row.
 	 * @param string               $key    `residentGroup` or `businessGroup`.
 	 *
 	 * @return string
+	 *
+	 * @spec openspec/specs/portal-scoping-and-auth/spec.md#requirement-each-portal-must-declare-its-authentication-failing-closed
 	 */
 	private function namedGroup(array $portal, string $key): string {
-		$authentication = (array)($portal['authentication'] ?? []);
-		$modes = ($authentication['modes'] ?? []);
-		if (is_array($modes) === false || in_array(self::MODE, $modes, true) === false) {
+		if (PortalAuthConfig::fromPortal(portal: $portal)->offers(mode: self::MODE) === false) {
 			return '';
 		}
+
+		$authentication = (array)($portal['authentication'] ?? []);
 
 		$registration = ($authentication['registration'] ?? []);
 		if (is_array($registration) === false) {

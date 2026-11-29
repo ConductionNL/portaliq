@@ -30,7 +30,19 @@ A business session MUST see every mandate and open invitation whose `onBehalfOf`
 
 ### Requirement: A party MUST invite, never look up, the person it authorises (REQ-SMR-003)
 
-Portaliq holds no BSN, so a person who never signed in cannot be named. "Iemand machtigen" MUST ask for an email address, a scope (all cases or chosen case types of the portal) and an optional end date in the future, typed as day, month and year, and MUST mail the invitation link to that address only; the secret MUST NOT be answered to the inviter. The scope's words ("Alle zaken", or the titles of the chosen case types) stand in for a label (board Machtigen). It MUST NOT ask for a BSN or look a person up by name. The mandate MUST be written only when the invitee signs in and accepts, for the account that accepted, with the invitation's terms. The inviter MUST NOT be able to accept their own invitation.
+Portaliq holds no BSN, so a person who never signed in cannot be named. "Iemand machtigen" MUST ask for an email address, a scope and an optional end date in the future, MUST mail the invitation link to that address only, and MUST NOT ask for a BSN or look a person up by name. The mandate MUST be written only when the invitee signs in and accepts, for the account that accepted, with the invitation's terms. The inviter MUST NOT be able to accept their own invitation.
+
+#### Scenario: The invitation form
+- GIVEN a party opens "Iemand machtigen"
+- WHEN the form shows
+- THEN it asks for an email address, a scope (all cases, or chosen case types of the portal) and an optional end date typed as day, month and year
+- AND the scope's words ("Alle zaken", or the titles of the chosen case types) stand in for a label (board Machtigen)
+- AND after sending, the invitation link goes to the email address only and the secret is not answered to the inviter
+
+#### Scenario: The inviter cannot accept their own invitation
+- GIVEN an invitation Jan sent from his own session
+- WHEN Jan himself opens the link and accepts
+- THEN no mandate is written and the answer is that he cannot accept his own invitation
 
 #### Scenario: Tom accepts
 - GIVEN an invitation from KVK 12345678 to tom@example.nl for "Mag alleen bezwaren indienen en volgen", valid until 30 June 2027
@@ -126,3 +138,20 @@ Each mandate the session holds MUST say who gave it and on which day, as the boa
 - GIVEN a clerk granted Linda's access request for H. Bakker on 12 September 2026
 - WHEN Linda opens "Toegang tot zaken"
 - THEN her mandate reads "… · gegeven door de gemeente op 12 september 2026 · …"
+
+### Requirement: The holder MUST see how far a mandate reaches (REQ-SMR-008)
+
+A mandate that reaches down the party tree MUST show, under "Reikt tot", one line per organisation it covers with its name and level, as the board Machtigingen draws it: level 1 is the organisation the mandate names, level 2 the ones directly below it, and so on. The organisations come from OpenRegister's tree read over the party schema named in the app config (`party_tree_register`, `party_tree_schema`, `party_tree_identity`; default `dossiq`, `kvkCompany`, `kvkNumber`). With no tree recorded the list holds only the organisation the mandate names. A group past the bound MUST NOT be listed in part.
+
+#### Scenario: A group mandate lists the organisations below the company
+- GIVEN KVK 10000000 has two organisations recorded below it in the party schema
+- AND Tom holds a mandate for KVK 10000000 with reach `tree`
+- WHEN Tom opens "Toegang tot zaken"
+- THEN "Reikt tot" lists the company at "niveau 1, de organisatie van de machtiging" and the two others at "niveau 2, eronder"
+- @e2e exclude {the tree needs a party schema with a parent recorded; covered by MandateControllerTest and tests/mandates-page.spec.mjs}
+
+#### Scenario: Without a recorded tree only the company is listed
+- GIVEN no organisation is recorded below KVK 10000000
+- WHEN Tom opens "Toegang tot zaken"
+- THEN "Reikt tot" lists only the company
+- @e2e exclude {covered by PortalPartyTreeResolverTest and tests/mandates-page.spec.mjs}

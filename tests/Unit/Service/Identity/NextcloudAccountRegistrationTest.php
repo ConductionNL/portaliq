@@ -39,6 +39,7 @@ use OCA\Portaliq\Service\PortalObjectWriter;
 use OCA\Portaliq\Service\PortalOrganisationConfigService;
 use OCA\Portaliq\Service\PortalResolver;
 use OCA\Portaliq\Service\PortalSessionService;
+use OCA\Portaliq\Service\PublishedPortals;
 use OCP\App\IAppManager;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\RedirectResponse;
@@ -53,6 +54,10 @@ use OCP\IUser;
 use OCP\IUserManager;
 use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
+use OCA\Portaliq\Service\Identity\ContactAddressValues;
+use OCA\Portaliq\Service\RequestedPortal;
+use OCA\Portaliq\Kernel\Contracts\PortalResolverInterface;
+use OCA\Portaliq\Service\Signin\SiteReturnAddress;
 
 /**
  * The registration door, the first sign-in and the way back.
@@ -148,7 +153,7 @@ class NextcloudAccountRegistrationTest extends TestCase {
 		$groups->method('isInGroup')->willReturnCallback(fn (string $uid, string $group): bool => in_array($group, ($this->memberships[$uid] ?? []), true));
 		$groups->method('isAdmin')->willReturnCallback(fn (string $uid): bool => in_array('admin', ($this->memberships[$uid] ?? []), true));
 
-		$portals = $this->createMock(PortalResolver::class);
+		$portals = $this->createMock(PublishedPortals::class);
 		$portals->method('allPublishedPortals')->willReturn($published);
 
 		return new NextcloudRegistrationDoor($apps, $appConfig, $urls, $groups, $portals, $provisioner);
@@ -187,6 +192,8 @@ class NextcloudAccountRegistrationTest extends TestCase {
 		$door = $this->door();
 		$this->assertSame('', $door->registerUrl(portal: self::portalWith(['modes' => ['nextcloud']])), 'no group named');
 		$this->assertSame('', $door->registerUrl(portal: self::portalWith(['modes' => ['digid'], 'registration' => ['residentGroup' => 'inwoners']])), 'no account route');
+		$malformed = self::portalWith(authentication: ['modes' => ['nextcloud', 'google'], 'registration' => ['residentGroup' => 'inwoners']]);
+		$this->assertSame(expected: '', actual: $door->registerUrl(portal: $malformed), message: 'malformed block');
 		// REQ-IWI-014: the e-mail link never opens registration.
 		$this->assertSame('', $door->registerUrl(portal: self::portalWith(['modes' => ['email-link'], 'registration' => ['residentGroup' => 'inwoners', 'policy' => 'activation']])), 'e-mail link only');
 
@@ -216,7 +223,7 @@ class NextcloudAccountRegistrationTest extends TestCase {
 			$appConfig,
 			$this->createMock(IURLGenerator::class),
 			$this->createMock(IGroupManager::class),
-			$this->createMock(PortalResolver::class)
+			$this->createMock(PublishedPortals::class)
 		);
 
 		$this->assertSame('', $door->registerUrl(portal: self::PORTAL));
@@ -243,7 +250,7 @@ class NextcloudAccountRegistrationTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/business-audience-group/specs/portal-nextcloud-account-login/spec.md#requirement-a-portal-may-name-a-business-group-with-its-own-audience-req-ncl-008
+	 * @spec openspec/changes/archive/2026-11-29-business-audience-group/specs/portal-nextcloud-account-login/spec.md#requirement-a-portal-may-name-a-business-group-with-its-own-audience-req-ncl-008
 	 */
 	public function testTheBusinessGroupCarriesItsOwnAudience(): void {
 		$door = $this->door();
@@ -272,7 +279,7 @@ class NextcloudAccountRegistrationTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/business-audience-group/specs/portal-nextcloud-account-login/spec.md#requirement-a-portal-may-name-a-business-group-with-its-own-audience-req-ncl-008
+	 * @spec openspec/changes/archive/2026-11-29-business-audience-group/specs/portal-nextcloud-account-login/spec.md#requirement-a-portal-may-name-a-business-group-with-its-own-audience-req-ncl-008
 	 */
 	public function testTheBusinessGroupOpensNoRegistrationLink(): void {
 		$this->registrationGroup = 'ondernemers';
@@ -302,6 +309,8 @@ class NextcloudAccountRegistrationTest extends TestCase {
 		$resolver = $this->createMock(PortalResolver::class);
 		$resolver->method('resolve')->willReturn($portal);
 		$resolver->method('allPublishedPortals')->willReturn([$portal]);
+		$published = $this->createMock(PublishedPortals::class);
+		$published->method('allPublishedPortals')->willReturn([$portal]);
 
 		$accounts = $this->createMock(PortalAccountService::class);
 		$accounts->method('findBySubjectRef')->willReturnCallback(
@@ -347,8 +356,14 @@ class NextcloudAccountRegistrationTest extends TestCase {
 			$urls,
 			$userSession,
 			$resolver,
+			new ContactAddressValues(),
+			new RequestedPortal(),
+			new SiteReturnAddress(
+				portalResolver: $this->createMock(originalClassName: PortalResolverInterface::class),
+				request: $this->createMock(originalClassName: IRequest::class)
+			),
 			null,
-			$this->door(published: [$portal], provisioner: new NextcloudAccountProvisioner($reader, $writer, $users, $resolver))
+			$this->door(published: [$portal], provisioner: new NextcloudAccountProvisioner($reader, $writer, $users, $published))
 		);
 	}//end sessionController()
 
@@ -385,7 +400,7 @@ class NextcloudAccountRegistrationTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/business-audience-group/specs/portal-nextcloud-account-login/spec.md#requirement-a-portal-may-name-a-business-group-with-its-own-audience-req-ncl-008
+	 * @spec openspec/changes/archive/2026-11-29-business-audience-group/specs/portal-nextcloud-account-login/spec.md#requirement-a-portal-may-name-a-business-group-with-its-own-audience-req-ncl-008
 	 */
 	public function testABusinessContactGetsAnAccountWithTheBusinessAudience(): void {
 		$session = $this->createMock(PortalSessionService::class);
@@ -408,7 +423,7 @@ class NextcloudAccountRegistrationTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/business-audience-group/specs/portal-nextcloud-account-login/spec.md#requirement-a-portal-may-name-a-business-group-with-its-own-audience-req-ncl-008
+	 * @spec openspec/changes/archive/2026-11-29-business-audience-group/specs/portal-nextcloud-account-login/spec.md#requirement-a-portal-may-name-a-business-group-with-its-own-audience-req-ncl-008
 	 */
 	public function testABusinessContactIsRefusedWhereNoBusinessGroupIsNamed(): void {
 		$session = $this->createMock(PortalSessionService::class);
@@ -532,7 +547,7 @@ class NextcloudAccountRegistrationTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/business-audience-group/specs/portal-nextcloud-account-login/spec.md#requirement-a-portal-may-name-a-business-group-with-its-own-audience-req-ncl-008
+	 * @spec openspec/changes/archive/2026-11-29-business-audience-group/specs/portal-nextcloud-account-login/spec.md#requirement-a-portal-may-name-a-business-group-with-its-own-audience-req-ncl-008
 	 */
 	public function testABusinessContactOnTheWorkplaceIsSentBackToTheirPortal(): void {
 		$response = $this->dashboard(uid: 'karin', published: [self::BUSINESS_PORTAL])->page();

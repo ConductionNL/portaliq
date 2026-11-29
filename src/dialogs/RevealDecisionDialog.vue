@@ -12,11 +12,22 @@
 <template>
 	<CnDialog
 		:look="look"
-		:name="allow ? t('portaliq', 'Allow this reveal') : t('portaliq', 'Refuse this reveal')"
+		:name="
+			allow
+				? t('portaliq', 'Allow this reveal')
+				: t('portaliq', 'Refuse this reveal')
+		"
 		size="normal"
 		data-testid="reveal-decision"
 		@closing="$emit('close', null)">
-		<p>{{ t('portaliq', 'Your answer and its reason are recorded with the request.') }}</p>
+		<p>
+			{{
+				t(
+					'portaliq',
+					'Your answer and its reason are recorded with the request.',
+				)
+			}}
+		</p>
 		<NcTextArea
 			v-model="reason"
 			:label="t('portaliq', 'Reason')"
@@ -41,8 +52,8 @@
 
 <script>
 import { CnDialog } from '@conduction/nextcloud-vue'
-import { translate as t } from '@nextcloud/l10n'
 import { NcButton, NcTextArea } from '@nextcloud/vue'
+import { reasonDialog } from './reasonDialog.js'
 
 export default {
 	name: 'RevealDecisionDialog',
@@ -65,33 +76,7 @@ export default {
 
 	emits: ['close'],
 
-	data() {
-		return {
-			reason: '',
-			missing: false,
-		}
-	},
-
-	methods: {
-		t,
-
-		/**
-		 * Close with the reason, or say that one is needed.
-		 *
-		 * @return {void}
-		 *
-		 * @spec openspec/changes/intake-report-pages/specs/report-pages/spec.md#requirement-the-custodian-decides-a-reveal-on-a-screen-of-their-own-req-irp-006
-		 */
-		confirm() {
-			const reason = this.reason.trim()
-			if (reason === '') {
-				this.missing = true
-				return
-			}
-
-			this.$emit('close', reason)
-		},
-	},
+	...reasonDialog,
 }
 </script>
 

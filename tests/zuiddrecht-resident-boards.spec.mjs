@@ -500,6 +500,64 @@ test('the case screen with display actions: the closed window as an ok notice, n
 	assert.doesNotMatch(plain, /pq-citizen-case--actions|pq-case-ok/)
 })
 
+// case-outcome-block REQ-COC-003: board ZaakAfgerond draws the outcome above
+// the steps, so a contributed case page mounts the case screen with
+// `display: outcome` there; the block is the outcome and nothing else.
+test('the case screen with display outcome: only the ended case outcome, nothing for a running case', async () => {
+	const ended = {
+		case: {
+			id: 'c-76',
+			title: 'Verlichting fietspad Lindelaan',
+			resultPublicLabel: 'Deels openbaar gemaakt',
+			resultPublicDescription: 'In het besluit leest u waarom.',
+		},
+		outcome: {
+			labelField: 'resultPublicLabel',
+			descriptionField: 'resultPublicDescription',
+		},
+		writableSet: {
+			ended: true,
+			status: { label: 'Afgehandeld', description: 'Uw verzoek is afgehandeld.' },
+			window: { open: false, reason: 'Afgehandeld.' },
+			fields: {},
+			documents: { open: true },
+		},
+		documents: [],
+		withdrawal: { declared: true, open: false },
+	}
+	const block = { type: 'citizenCase', collection: 'mijnZaken', display: 'outcome' }
+	const base = { collection: ZAKEN, row: WOO, api: {}, t: nl, block }
+	const html = await renderComponent(CitizenCase, { ...base, initialData: ended })
+	assert.match(html, /data-testid="case-outcome"/)
+	// The site bundle carries the heading: on a contributed page the case
+	// screen gets the collections translator, which does not read the
+	// account pages' own strings (a live pass read "Outcome" on nl).
+	assert.equal(bundle('nl').Outcome, 'Uitkomst')
+	assert.match(html, />\s*Uitkomst\s*</)
+	assert.match(html, /data-testid="case-outcome-label"><strong>Deels openbaar gemaakt<\/strong>/)
+	assert.match(html, /data-testid="case-outcome-description"[^>]*>\s*In het besluit leest u waarom\./)
+	// Nothing else of the case screen: the page's own blocks carry those.
+	assert.doesNotMatch(
+		html,
+		/data-testid="citizen-case"|data-testid="case-status"|data-testid="case-documents"|data-testid="case-withdraw"|data-testid="case-window-closed"/,
+	)
+	const running = await renderComponent(CitizenCase, {
+		...base,
+		initialData: { ...ended, writableSet: { ...ended.writableSet, ended: false } },
+	})
+	assert.doesNotMatch(running, /data-testid="case-outcome"|data-testid="citizen-case"|case-loading|case-unavailable/)
+	// The full screen still draws its own outcome; actions-only draws none.
+	const plain = await renderComponent(CitizenCase, { ...base, block: undefined, initialData: ended })
+	assert.match(plain, /data-testid="citizen-case"/)
+	assert.match(plain, /data-testid="case-outcome"/)
+	const actions = await renderComponent(CitizenCase, {
+		...base,
+		block: { ...block, display: 'actions' },
+		initialData: ended,
+	})
+	assert.doesNotMatch(actions, /data-testid="case-outcome"/)
+})
+
 test('a page whose record is its heading owns the h1, and passes through Mijn zaken in the breadcrumb', () => {
 	const entry = {
 		key: 'dossiq:mijnZaken',
@@ -597,8 +655,8 @@ function navFor(t) {
 
 const LAYOUT = [
 	{ title: 'Mijn Zuiddrecht', items: ['overview', 'inbox'] },
-	{ title: 'Zaken en taken', items: ['cases', 'tasks'] },
-	{ title: 'Vragen en meldingen', items: ['portaliq:meldingen'] },
+	{ title: 'Mijn zaken en verzoeken', items: ['cases', 'tasks'] },
+	{ title: 'Vragen en contact', items: ['portaliq:meldingen'] },
 	{ title: 'Uw gegevens', items: ['details', 'account'] },
 ]
 
@@ -608,12 +666,12 @@ function names(groups) {
 
 test("the resident menu in the portal's own groups, Overzicht first, nothing unreachable, icons off", () => {
 	const nav = navFor(nl)
-	const own = residentMenuGroups(nav, nl, 2, href)
-	const laid = residentMenuGroups(nav, nl, 2, href, {}, LAYOUT)
+	const own = residentMenuGroups(nav, { t: nl, unread: 2, hrefFor: href })
+	const laid = residentMenuGroups(nav, { t: nl, unread: 2, hrefFor: href, recordRows: {}, layout: LAYOUT })
 	assert.deepEqual(names(laid).slice(0, 4), [
 		['Mijn Zuiddrecht', ['Overzicht', 'Berichten']],
-		['Zaken en taken', ['Mijn zaken', 'Mijn taken', 'Toegang tot zaken']],
-		['Vragen en meldingen', ['Melding indienen']],
+		['Mijn zaken en verzoeken', ['Mijn zaken', 'Mijn taken', 'Toegang tot zaken']],
+		['Vragen en contact', ['Melding indienen']],
 		['Uw gegevens', ['Mijn gegevens', 'Mijn account']],
 	])
 	const overview = laid[0].items[0]
@@ -627,7 +685,6 @@ test("the resident menu in the portal's own groups, Overzicht first, nothing unr
 	for (const route of routes(own)) {
 		assert.ok(routes(laid).includes(route), `${route} stays reachable`)
 	}
-	// Toegang tot zaken, not named by the layout, follows in its own group.
 	// Toegang tot zaken, not named by the layout, joined the declared group
 	// of the same name above, so one heading never stands twice.
 	assert.equal(new Set(laid.map((group) => group.title)).size, laid.length)
@@ -637,8 +694,8 @@ test("the resident menu in the portal's own groups, Overzicht first, nothing unr
 			.every((item) => item.icon === undefined),
 	)
 	// Without a layout: as before.
-	assert.deepEqual(residentMenuGroups(nav, nl, 2, href, {}, null), own)
-	assert.deepEqual(residentMenuGroups(nav, nl, 2, href, {}, []), own)
+	assert.deepEqual(residentMenuGroups(nav, { t: nl, unread: 2, hrefFor: href, recordRows: {}, layout: null }), own)
+	assert.deepEqual(residentMenuGroups(nav, { t: nl, unread: 2, hrefFor: href, recordRows: {}, layout: [] }), own)
 })
 
 test('Mijn zaken as rows when the portal says so, folder cards otherwise', async () => {
@@ -692,10 +749,12 @@ test('Mijn zaken as rows when the portal says so, folder cards otherwise', async
 	assert.doesNotMatch(folders, /denhaag-case-card|pq-case-card--row|pq-cases__list--rows/)
 })
 
-test('the moved controls keep their place: the two ctas on the overview, save and withdraw on the case page', () => {
-	// dossiq declares them (lib/Portal/PortalPages.php); the overview keeps
-	// its cta blocks and the case screen its buttons, which the tests above
-	// render. The data badge knows the info tone the compact card uses.
+test('the moved controls keep their place: Bezwaar maken, Klacht indienen, save and withdraw on the case page', () => {
+	// dossiq declares them (lib/Portal/PortalPages.php): the two ctas sit on
+	// the case page (board Zaak, F1), bound to the open case with
+	// `withRecord`, beside the case screen's save and withdraw, which the
+	// tests above render. The data badge knows the info tone the compact
+	// card uses.
 	const badge = readFileSync(
 		new URL('../src/site/components/mijn/DataBadge.vue', import.meta.url),
 		'utf8',
@@ -706,4 +765,84 @@ test('the moved controls keep their place: the two ctas on the overview, save an
 		'utf8',
 	)
 	assert.match(pages, /record\?\.heading === 'record'/)
+	const cta = readFileSync(
+		new URL('../src/site/components/c/ActionBlock.vue', import.meta.url),
+		'utf8',
+	)
+	assert.match(cta, /this\.block\.withRecord === true/, 'a cta on the case page carries the open case')
+})
+
+test('with onCase declared, Bezwaar maken and Klacht indienen are in the case screen group, not on the overview', async () => {
+	// case-page-objection-and-complaint T08: the server lists the actions a
+	// contribution places on the case (`caseActions`); the case screen draws
+	// them in "Meer acties voor deze zaak", before save and withdraw. A closed
+	// one is its sentence, without a button.
+	const data = {
+		case: { id: 'c-82', title: 'Verlichting fietspad Lindelaan', toelichting: '' },
+		writableSet: {
+			window: { open: true },
+			fields: { toelichting: { writable: true } },
+			documents: { open: true },
+		},
+		documents: [],
+		withdrawal: { declared: true, open: true },
+		caseActions: [
+			{
+				app: 'dossiq',
+				action: 'createBezwaar',
+				label: 'Bezwaar maken',
+				open: true,
+				closesOn: '2026-11-13',
+				form: { id: 'createBezwaar', type: 'create', fields: ['grounds'] },
+			},
+			{
+				app: 'dossiq',
+				action: 'createKlacht',
+				label: 'Klacht indienen',
+				open: true,
+				form: { id: 'createKlacht', type: 'create', fields: ['toelichting'] },
+			},
+		],
+	}
+	const html = await renderComponent(CitizenCase, {
+		collection: ZAKEN,
+		row: WOO,
+		api: {},
+		t: nl,
+		initialData: data,
+		block: { type: 'citizenCase', collection: 'mijnZaken', display: 'actions' },
+	})
+	assert.match(html, /role="group" aria-label="Meer acties voor deze zaak"/)
+	assert.match(html, /data-testid="case-action-dossiq:createBezwaar"[^>]*>Bezwaar maken</)
+	assert.match(html, /data-testid="case-action-dossiq:createKlacht"[^>]*>Klacht indienen</)
+	// Both before save and withdraw.
+	assert.ok(html.indexOf('Bezwaar maken') < html.indexOf('data-testid="case-save"'))
+	assert.ok(html.indexOf('Klacht indienen') < html.indexOf('data-testid="case-withdraw"'))
+	// The form does not open before the button is pressed.
+	assert.doesNotMatch(html, /case-action-form-/)
+
+	const closed = await renderComponent(CitizenCase, {
+		collection: ZAKEN,
+		row: WOO,
+		api: {},
+		t: nl,
+		initialData: {
+			...data,
+			caseActions: [
+				{ app: 'dossiq', action: 'createBezwaar', label: 'Bezwaar maken', open: false, closedText: 'De termijn voor bezwaar is voorbij.' },
+			],
+		},
+	})
+	assert.doesNotMatch(closed, /data-testid="case-action-dossiq:createBezwaar"/)
+	assert.match(closed, /De termijn voor bezwaar is voorbij\./)
+
+	// A contribution that declares no onCase: no group at all.
+	const none = await renderComponent(CitizenCase, {
+		collection: ZAKEN,
+		row: WOO,
+		api: {},
+		t: nl,
+		initialData: { ...data, caseActions: [] },
+	})
+	assert.doesNotMatch(none, /Meer acties voor deze zaak/)
 })

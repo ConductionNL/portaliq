@@ -118,7 +118,7 @@ const WORDS = {
 }
 
 /**
- * @spec openspec/changes/contact-page-question-form-and-not-found/tasks.md#t04
+ * @spec openspec/changes/archive/2026-11-25-contact-page-question-form-and-not-found/tasks.md#t04
  */
 export default {
 	name: 'NotFoundPage',
@@ -156,7 +156,7 @@ export default {
 		 * live here, not in the shared catalogue, which the first-load entry carries.
 		 *
 		 * @return {(key: string) => string} The translator.
-		 * @spec openspec/changes/contact-page-question-form-and-not-found/tasks.md#t04
+		 * @spec openspec/changes/archive/2026-11-25-contact-page-question-form-and-not-found/tasks.md#t04
 		 */
 		tr() {
 			const own = WORDS[pageLocale(this.locale)] || {}
@@ -164,7 +164,7 @@ export default {
 		},
 
 		/**
-		 * @spec openspec/changes/contact-page-question-form-and-not-found/tasks.md#t04
+		 * @spec openspec/changes/archive/2026-11-25-contact-page-question-form-and-not-found/tasks.md#t04
 		 */
 		view() {
 			return notFoundView({
@@ -182,7 +182,7 @@ export default {
 	/**
 	 * Read the portal's pages when none were handed in.
 	 *
-	 * @spec openspec/changes/contact-page-question-form-and-not-found/tasks.md#t05
+	 * @spec openspec/changes/archive/2026-11-25-contact-page-question-form-and-not-found/tasks.md#t05
 	 */
 	mounted() {
 		if (this.initialPages === null) {
@@ -197,7 +197,7 @@ export default {
 		 * could not confirm.
 		 *
 		 * @return {Promise<void>} Resolves when read.
-		 * @spec openspec/changes/contact-page-question-form-and-not-found/tasks.md#t04
+		 * @spec openspec/changes/archive/2026-11-25-contact-page-question-form-and-not-found/tasks.md#t04
 		 */
 		async loadPages() {
 			try {
@@ -213,7 +213,7 @@ export default {
 		/**
 		 * @param {string} route An in-site route.
 		 * @return {string} Its address.
-		 * @spec openspec/changes/contact-page-question-form-and-not-found/tasks.md#t04
+		 * @spec openspec/changes/archive/2026-11-25-contact-page-question-form-and-not-found/tasks.md#t04
 		 */
 		hrefFor(route) {
 			return this.hrefForRoute(route)
@@ -223,7 +223,7 @@ export default {
 		 * Hand a typed term to the shell, which opens the search page.
 		 *
 		 * @return {void}
-		 * @spec openspec/changes/contact-page-question-form-and-not-found/tasks.md#t04
+		 * @spec openspec/changes/archive/2026-11-25-contact-page-question-form-and-not-found/tasks.md#t04
 		 */
 		onSearch() {
 			const term = this.term.trim()
@@ -236,12 +236,14 @@ export default {
 </script>
 
 <style scoped>
-/* Board NietGevonden: one column of at most 760px, its parts 24px apart. */
+/* Board NietGevonden: one column of at most 760px, its parts 24px apart.
+   The page draws no trail, so it starts 59px under the header: the 24px of
+   its own column plus the 35px the trail's bar takes on every other page. */
 .pq-not-found {
 	display: flex;
 	flex-direction: column;
 	gap: 1.5rem;
-	padding-block: 1.5rem 1rem;
+	padding-block: 3.6875rem 1rem;
 }
 
 .pq-not-found > * {
@@ -250,7 +252,10 @@ export default {
 }
 
 .pq-not-found__code.utrecht-paragraph {
-	color: var(--nldesign-color-text-muted, var(--utrecht-document-color, CanvasText));
+	color: var(
+		--nldesign-color-text-muted,
+		var(--utrecht-document-color, CanvasText)
+	);
 	font-size: 1.125rem;
 	font-weight: 600;
 }
@@ -307,7 +312,10 @@ export default {
 }
 
 .pq-not-found__report.utrecht-paragraph {
-	color: var(--nldesign-color-text-muted, var(--utrecht-document-color, CanvasText));
+	color: var(
+		--nldesign-color-text-muted,
+		var(--utrecht-document-color, CanvasText)
+	);
 	font-size: 1rem;
 	line-height: 1.5;
 }

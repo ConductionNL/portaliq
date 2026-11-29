@@ -26,7 +26,7 @@ use OCA\Portaliq\Controller\EventGuardianController;
 use OCA\Portaliq\Service\EventFeedReader;
 use OCA\Portaliq\Service\EventRsvpService;
 use OCA\Portaliq\Service\EventSignupService;
-use OCA\Portaliq\Service\PortalSessionService;
+use OCA\Portaliq\Kernel\Support\BearerSessionResolver;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
 use PHPUnit\Framework\TestCase;
@@ -45,7 +45,7 @@ class EventGuardianControllerTest extends TestCase {
 		$request = $this->createMock(IRequest::class);
 		$request->method('getHeader')->willReturn('Bearer token');
 
-		$session = $this->createMock(PortalSessionService::class);
+		$session = $this->createMock(BearerSessionResolver::class);
 		$session->method('resolveFromBearer')->willReturn($subject);
 
 		return new EventGuardianController(
@@ -83,7 +83,7 @@ class EventGuardianControllerTest extends TestCase {
 	/**
 	 * A full, closed or out-of-range answer is a 422 the page says in words.
 	 *
-	 * @spec openspec/changes/event-sign-up-by-a-pupil-with-seats/tasks.md#task-2
+	 * @spec openspec/changes/archive/2026-11-29-event-sign-up-by-a-pupil-with-seats/tasks.md#task-2
 	 */
 	public function testRsvpMapsFullClosedAndSeatsTo422(): void {
 		foreach ([EventRsvpService::REASON_FULL, EventRsvpService::REASON_CLOSED, EventRsvpService::REASON_SEATS] as $reason) {

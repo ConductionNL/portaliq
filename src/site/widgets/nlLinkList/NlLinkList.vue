@@ -80,7 +80,7 @@ export default {
 	 * page.
 	 *
 	 * @return {{headingId: string}} The state.
-	 * @spec openspec/changes/site-content-blocks-styled/specs/site-look/spec.md#requirement-a-link-list-must-be-a-named-landmark-with-targets-of-at-least-24px
+	 * @spec openspec/specs/site-look/spec.md#requirement-a-link-list-must-be-a-named-landmark-with-targets-of-at-least-24px
 	 */
 	data() {
 		instances += 1
@@ -160,7 +160,10 @@ export default {
 	border: 1px solid
 		var(
 			--nldesign-website-card-border-color,
-			var(--nldesign-color-border-dark, var(--utrecht-color-grey-80, currentcolor))
+			var(
+				--nldesign-color-border-dark,
+				var(--utrecht-color-grey-80, currentcolor)
+			)
 		);
 	border-radius: var(
 		--nldesign-website-border-radius-large,

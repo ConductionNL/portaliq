@@ -149,9 +149,55 @@ same submission.
 - THEN the submission's `utmFirstTouch.source` is `x` and `utmLastTouch.source` is `y`
 - @e2e site-form-submission.spec.ts — "a visitor submits the landing page form and it is recorded"
 
+### Requirement: A select field shows words for its stored values
+
+A form field MAY declare `optionLabels`, an object from stored option to the words shown. The form block SHALL show those words and SHALL send the stored option, and SHALL show the stored option where no words are declared.
+
+#### Scenario: A Dutch site offers English stored types
+@e2e exclude A rendering rule; tests/site-form-option-labels.spec.mjs mounts the block and asserts the shown words and the sent value.
+
+- **GIVEN** a select field with options `Supplier` and `Municipality` and optionLabels `Leverancier` and `Gemeente`
+- **WHEN** a visitor opens the form and chooses Leverancier
+- **THEN** the form sends `Supplier`
+
+### Requirement: Campaign fields reach only a destination that declares them
+
+A landing-page form's submission SHALL send its campaign fields (`utmFirstTouch`, `utmLastTouch`, `referrer`) only to a destination schema that declares them, so a destination without them does not refuse the whole submission.
+
+#### Scenario: A registration reaches a schema without campaign fields
+@e2e exclude A mapping rule; tests/Unit/Service/Intake/DestinationMappingTest.php asserts the fields sent to a destination with and without them.
+
+- **GIVEN** the registration form whose destination is stackiq's organisation schema, which has no campaign fields
+- **WHEN** a visitor sends it
+- **THEN** the mapping holds the form's own fields and no campaign field
+
 ## Notes
 
 - This spec was created by the `contribution-landing-page-action` change
   (delta:
   `openspec/changes/contribution-landing-page-action/specs/landing-page-provisioning/spec.md`);
   keep both in sync until the change archives.
+
+### Requirement: A landing page's form sends its files with a one-time token
+
+A `form` row MAY declare fields of type `file` with `accept`, `maxSizeMb` (at most 50, twenty when absent) and `multiple`. The submit SHALL never write a file field's value from the request body. A successful submit of a form with file fields SHALL answer an `uploadToken`: random, kept only by its hash, valid for thirty minutes, bound to the object the submission created and to the form's file fields, one file per field or ten for a field that allows several. `POST /portal/api/form-upload/{field}` SHALL take one file with that token, without a portal session, rate limited per client; it SHALL check the file against the field's size and type before anything is written, and SHALL attach an accepted file to the created object's own folder, tagged with its field. A missing, unknown, expired or used token and a field the form does not declare SHALL get one and the same refusal. The file SHALL be written through Nextcloud's filesystem, so an installed antivirus scans it; a refused write SHALL keep nothing.
+
+#### Scenario: A visitor sends a file with a landing-page form
+- **GIVEN** an active form with a text field and a file field taking `.png` up to 1 MB
+- **WHEN** a visitor without a session submits the form and then sends a small PNG with the answer's token
+- **THEN** the submit answers an `uploadToken` and the upload answers the attached file and its field
+
+#### Scenario: A token takes one file per field
+- **GIVEN** the same submission, its file field already sent
+- **WHEN** a second file is sent with the same token to the same field
+- **THEN** the upload is refused and nothing is written
+
+#### Scenario: A file the field does not take is refused before it is written
+- **GIVEN** a fresh submission of the same form
+- **WHEN** a PDF is sent to the field that takes `.png`
+- **THEN** the upload is refused as a type the field does not take, and the token keeps its upload
+
+#### Scenario: An upload without a valid token is refused
+- **GIVEN** no token, or a token nobody minted
+- **WHEN** a file is sent to the upload route
+- **THEN** the answer is a 403 and nothing is read or written

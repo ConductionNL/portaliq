@@ -25,3 +25,16 @@ words; it MUST NOT show the raw key.
 - GIVEN a collection whose schema cannot be read
 - WHEN the manifest is normalised
 - THEN its `fieldConfigs` are unchanged
+
+### Requirement: A field without a declared column must read its value labels
+
+When a collection declares no `columns`, the portal derives its columns from the fields the rows
+carry. A derived column MUST carry the field's `fieldConfigs.<field>.valueLabels` when the app
+declared them, so a stored value reads as the app's word for it, exactly as it does in a declared
+column and on the detail card. A field without value labels MUST read as before.
+
+#### Scenario: An absence list without columns
+@e2e exclude node tests/collection-cells-columns-and-values.spec.mjs; live with learniq's pupil absence list
+- GIVEN an absences collection with no `columns`, whose `fieldConfigs.status.valueLabels` maps `approved` to "Goedgekeurd"
+- WHEN the pupil opens the absences table
+- THEN the status cell reads "Goedgekeurd", not "approved"

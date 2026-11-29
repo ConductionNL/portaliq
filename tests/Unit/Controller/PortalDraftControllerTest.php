@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace OCA\Portaliq\Tests\Unit\Controller;
 
+use OCA\OpenRegister\Service\Object\DiscardDraftRequest;
 use OCA\Portaliq\Contribution\PortalContributionRegistry;
 use OCA\Portaliq\Controller\PortalDraftController;
 use OCA\Portaliq\Service\Intake\ActionDraft;
@@ -19,6 +20,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use OCA\Portaliq\Contribution\CreateBody;
 
 /**
  * site-multi-step-forms T8 and submit-creates-the-case-directly 5.1/5.2: the
@@ -32,11 +34,16 @@ use Psr\Log\LoggerInterface;
  */
 #[CoversClass(PortalDraftController::class)]
 #[UsesClass(ActionDraft::class)]
+#[UsesClass(\OCA\Portaliq\Service\Intake\ActionAnswerFields::class)]
 #[UsesClass(\OCA\Portaliq\Service\Intake\DestinationDraft::class)]
 #[UsesClass(\OCA\Portaliq\Service\Intake\DestinationSubmit::class)]
 #[UsesClass(\OCA\Portaliq\Contribution\ActionScopeResolver::class)]
 #[UsesClass(\OCA\Portaliq\Contribution\CreateBody::class)]
 #[UsesClass(PortalSessionService::class)]
+#[UsesClass(\OCA\Portaliq\Controller\DraftSave::class)]
+#[UsesClass(\OCA\Portaliq\Kernel\Support\SessionTrust::class)]
+#[UsesClass(\OCA\Portaliq\Contribution\EndpointDraftSchema::class)]
+#[UsesClass(\OCA\Portaliq\Contribution\FieldMap::class)]
 class PortalDraftControllerTest extends TestCase {
 
 	private const ACTION = [
@@ -72,9 +79,29 @@ class PortalDraftControllerTest extends TestCase {
 		$this->assertSame(['register' => 'dossiq', 'schema' => 'case'], $save['destination']);
 		$this->assertSame(['title' => 'Half', 'caseType' => 'ct-1', 'subjectRef' => 'sanne'], $save['payload']);
 		$this->assertNull($save['draftId']);
-		$this->assertSame('portal:sanne', $save['owner']->value);
+		$this->assertSame('portal:sanne', $save['owner']->value());
 		$this->assertSame('dossiq/request', $save['scope']);
 	}//end testSavingStartsADraftOfTheDestinationOwnedByThePortalSubject()
+
+	/**
+	 * A draft is saved where the action's fieldMap puts each answer, and reads
+	 * back under the answers' own names (create-action-field-map).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/create-action-field-map/specs/portal-contribution-contract/spec.md#requirement-a-create-action-may-say-where-each-answer-lands
+	 */
+	public function testAMappedDraftIsSavedAtItsPathsAndReadsBackByName(): void {
+		$action     = ['fields' => ['onderwerp', 'periodeVan'], 'fieldMap' => ['onderwerp' => 'title', 'periodeVan' => 'wooRequest.periodeVan']] + self::ACTION;
+		$controller = $this->controller(subjectRef: 'sanne', outcome: ['id' => 'd-1', 'status' => 'draft'], action: $action);
+		$data       = $controller->save('dossiq', 'request', ['onderwerp' => 'Half', 'periodeVan' => '2025-01-01'])->getData();
+		$payload    = $this->call(kind: 'saveDraft')['payload'];
+
+		$this->assertSame(expected: 'Half', actual: $payload['title']);
+		$this->assertSame(expected: ['periodeVan' => '2025-01-01'], actual: $payload['wooRequest']);
+		$this->assertArrayNotHasKey(key: 'onderwerp', array: $payload);
+		$this->assertSame(expected: ['onderwerp' => 'Half', 'periodeVan' => '2025-01-01'], actual: $data['answers']);
+	}//end testAMappedDraftIsSavedAtItsPathsAndReadsBackByName()
 
 	public function testSavingAgainUpdatesTheLiveDraft(): void {
 		$controller = $this->controller(subjectRef: 'sanne', outcome: ['id' => 'd-1'], found: $this->live());
@@ -102,7 +129,7 @@ class PortalDraftControllerTest extends TestCase {
 		$this->assertSame(['title' => 'Half'], $data['answers']);
 		$this->assertSame('d-1', $data['id']);
 		$this->assertNotSame('', $data['updatedAt'], 'the resume dialog names the last save');
-		$this->assertSame('portal:sanne', $this->call('findDraft')['owner']->value);
+		$this->assertSame('portal:sanne', $this->call('findDraft')['owner']->value());
 		$this->assertSame(['caseType' => 'ct-1'], $this->call('findDraft')['match']);
 	}//end testShowAnswersTheLiveDraftsAnswersAndExpiry()
 
@@ -112,7 +139,7 @@ class PortalDraftControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/form-save-and-resume-dialogs/specs/site-forms/spec.md#requirement-the-own-area-lists-unfinished-forms-req-fsr-003
+	 * @spec openspec/changes/archive/2026-11-24-form-save-and-resume-dialogs/specs/site-forms/spec.md#requirement-the-own-area-lists-unfinished-forms-req-fsr-003
 	 */
 	public function testIndexListsTheLiveDrafts(): void {
 		$labelled = self::ACTION + ['label' => 'Woo-verzoek'];
@@ -254,7 +281,8 @@ class PortalDraftControllerTest extends TestCase {
 			public function __construct(private array &$discarded) {
 			}
 
-			public function discard(array $destination, string $draftId, object $owner): bool {
+			public function discard(DiscardDraftRequest $request): bool {
+				[$destination, $draftId, $owner] = [$request->destination, $request->draftId, $request->owner];
 				$this->discarded[] = $draftId;
 				return true;
 			}
@@ -264,7 +292,7 @@ class PortalDraftControllerTest extends TestCase {
 		return new PortalDraftController(
 			$this->createMock(IRequest::class),
 			$session,
-			new ActionDraft(registry: $registry, reader: $reader, writer: $writer, drafts: $drafts),
+			new ActionDraft(registry: $registry, reader: $reader, writer: $writer, drafts: $drafts, createBody: new CreateBody()),
 			$drafts
 		);
 	}//end controller()

@@ -206,7 +206,7 @@ test("the leaf reaches other apps' pages and portaliq's own", () => {
 
 // leaves-library-card: the queue reports to a host that draws its card
 // (`onHeader`) and to a "linked" card (`onSummary`).
-// @spec openspec/changes/leaves-library-card/specs/leaves-library-card/spec.md#requirement-the-proposal-queue-reports-to-the-library-card-and-the-linked-card
+// @spec openspec/specs/leaves-library-card/spec.md#requirement-the-proposal-queue-reports-to-the-library-card-and-the-linked-card
 
 test('the queue reports its count and empty state to a carding host', async () => {
 	const { leafHeader } = await import('../src/integrations/leafReport.js')
@@ -226,7 +226,7 @@ test('the leaf asks for the library card and forwards the report callbacks', () 
 	const leaf = read('src/integrations/registerProposalQueueLeaf.js')
 	assert.match(leaf, /chrome: 'card'/)
 	assert.match(leaf, /onHeader: typeof context\.onHeader === 'function'/)
-	assert.match(leaf, /onSummary: typeof context\.onSummary === 'function'/)
+	assert.match(leaf, /onSummary:\s*typeof context\.onSummary === 'function'/)
 	const widget = read('src/integrations/ProposalQueueWidget.vue')
 	assert.match(widget, /mixins: \[leafReportMixin\]/)
 	assert.match(widget, /<div v-if="!summarised" class="portaliq-proposal-queue">/)

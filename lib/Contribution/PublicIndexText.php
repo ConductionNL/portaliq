@@ -17,7 +17,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/portal-public-catalogue/specs/portal-public-catalogue/spec.md#requirement-an-app-may-offer-a-portal-an-index-of-its-public-things
+ * @spec openspec/specs/portal-public-catalogue/spec.md#requirement-an-app-may-offer-a-portal-an-index-of-its-public-things
  */
 
 declare(strict_types=1);
@@ -27,7 +27,7 @@ namespace OCA\Portaliq\Contribution;
 /**
  * Cleans the text and the lists of a public index item.
  *
- * @spec openspec/changes/portal-public-catalogue/specs/portal-public-catalogue/spec.md#requirement-an-app-may-offer-a-portal-an-index-of-its-public-things
+ * @spec openspec/specs/portal-public-catalogue/spec.md#requirement-an-app-may-offer-a-portal-an-index-of-its-public-things
  */
 class PublicIndexText {
 	/**
@@ -52,7 +52,7 @@ class PublicIndexText {
 	 *
 	 * @return array<int, string>
 	 *
-	 * @spec openspec/changes/portal-public-catalogue/specs/portal-public-catalogue/spec.md#requirement-an-app-may-offer-a-portal-an-index-of-its-public-things
+	 * @spec openspec/specs/portal-public-catalogue/spec.md#requirement-an-app-may-offer-a-portal-an-index-of-its-public-things
 	 */
 	public function meta(mixed $declared): array {
 		return array_slice($this->shortList(values: (array)$declared), 0, self::MAX_PARTS);
@@ -65,7 +65,7 @@ class PublicIndexText {
 	 *
 	 * @return array<string, array<int, string>>
 	 *
-	 * @spec openspec/changes/portal-public-catalogue/specs/portal-public-catalogue/spec.md#requirement-an-app-may-offer-a-portal-an-index-of-its-public-things
+	 * @spec openspec/specs/portal-public-catalogue/spec.md#requirement-an-app-may-offer-a-portal-an-index-of-its-public-things
 	 */
 	public function facets(mixed $declared): array {
 		$facets = [];
@@ -136,7 +136,7 @@ class PublicIndexText {
 	 *
 	 * @return string|null
 	 *
-	 * @spec openspec/changes/portal-public-catalogue/specs/portal-public-catalogue/spec.md#requirement-an-app-may-offer-a-portal-an-index-of-its-public-things
+	 * @spec openspec/specs/portal-public-catalogue/spec.md#requirement-an-app-may-offer-a-portal-an-index-of-its-public-things
 	 */
 	public function short(mixed $value): ?string {
 		if (is_int($value) === true) {
@@ -158,7 +158,7 @@ class PublicIndexText {
 	 *
 	 * @return string|null
 	 *
-	 * @spec openspec/changes/portal-public-catalogue/specs/portal-public-catalogue/spec.md#requirement-an-app-may-offer-a-portal-an-index-of-its-public-things
+	 * @spec openspec/specs/portal-public-catalogue/spec.md#requirement-an-app-may-offer-a-portal-an-index-of-its-public-things
 	 */
 	public function text(mixed $value, int $max): ?string {
 		if (is_string($value) === false) {

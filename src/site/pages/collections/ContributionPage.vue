@@ -152,21 +152,36 @@
 				@retry="reload(item.collection)" />
 
 			<!-- Rows as cards with a progress figure (REQ-SMO-028), and the
-			     status, note and coming-up parts (site-school-blocks). -->
-			<ProgressCards
+			     status, note and coming-up parts (site-school-blocks), under
+			     the block's own heading ("Mijn kinderen") like any other
+			     collection block (REQ-SMO-028, a cards block keeps its heading). -->
+			<section
 				v-else-if="item.kind === 'table' && item.block.display === 'cards'"
-				:rows="tableWindow(item).rows"
-				:block="item.block"
-				:collection="item.collection"
-				:titleFields="item.collection.titleFields || []"
-				:statusRows="
-					item.block.status
-						? loadedOf({ id: item.block.status.collection })
-						: null
-				"
-				:today="today || undefined"
-				:t="tr"
-				:locale="lang" />
+				class="pq-contribution-page__cards"
+				:aria-labelledby="showsHeading(item) ? headingId(item) : undefined"
+				:data-collection="item.collection.id"
+				data-testid="contribution-page-cards">
+				<component
+					:is="`h${sectionLevel}`"
+					v-if="showsHeading(item)"
+					:id="headingId(item)"
+					class="utrecht-heading-3">
+					{{ headingOf(item) }}
+				</component>
+				<ProgressCards
+					:rows="tableWindow(item).rows"
+					:block="item.block"
+					:collection="item.collection"
+					:titleFields="item.collection.titleFields || []"
+					:statusRows="
+						item.block.status
+							? loadedOf({ id: item.block.status.collection })
+							: null
+					"
+					:today="today || undefined"
+					:t="tr"
+					:locale="lang" />
+			</section>
 
 			<!-- Dated rows, bars and mark chips (site-school-blocks). -->
 			<component
@@ -431,6 +446,20 @@
 				:today="today || undefined"
 				@navigate="$emit('navigate', $event)" />
 
+			<!-- One group per record the subject may read (documents-for-each-record). -->
+			<template v-else-if="item.kind === 'documents' && item.block.eachRecord">
+				<DocumentsBlock
+					v-for="row in loadedOf(item.collection).objects"
+					:key="`${item.index}-${eachRowKey(row)}`"
+					:block="eachRecordBlockOf(item.block, row)"
+					:collection="item.collection"
+					:record="row"
+					:api="api"
+					:level="sectionLevel"
+					:t="tr"
+					:locale="lang" />
+			</template>
+
 			<DocumentsBlock
 				v-else-if="item.kind === 'documents'"
 				:block="item.block"
@@ -450,6 +479,31 @@
 				:level="sectionLevel"
 				:t="tr"
 				:locale="lang" />
+
+			<!-- The messages about the open case, with the question about it
+			     above them (capability-rows-said-and-planned T07). -->
+			<template v-else-if="item.kind === 'messages'">
+				<SlotHost
+					v-if="item.action && askBlock(item)"
+					name="action"
+					:block="withTitle(askBlock(item))"
+					:action="item.action"
+					:contribution="currentContribution"
+					:api="api"
+					:t="tr"
+					:locale="lang"
+					:portalHelp="(portal && portal.help) || null"
+					@created="(object, written) => afterAsk(item, written)" />
+				<MessagesBlock
+					:block="item.block"
+					:collection="item.collection"
+					:record="activeRecord"
+					:api="api"
+					:level="sectionLevel"
+					:t="tr"
+					:locale="lang"
+					:reloadKey="messagesAsked[item.index] || 0" />
+			</template>
 
 			<InboxBlock
 				v-else-if="item.kind === 'inbox'"
@@ -521,6 +575,7 @@ import {
 	anyGrouped,
 	groupFieldOf,
 	groupLabelCollection,
+	groupOrderOf,
 	groupRows,
 } from '../../../shared/collectionGroups.js'
 import { introOf } from '../../../shared/collectionIntro.js'
@@ -535,6 +590,7 @@ import {
 	consumeOpenTarget,
 	forgetOpenTarget,
 	navKeyFor,
+	recordPageForRow,
 } from '../../../shared/openRecord.js'
 import { routeForNav } from '../../../shared/portalNav.js'
 import {
@@ -549,9 +605,12 @@ import {
 import { isEndpointRowAction, offersRowAction } from '../../../shared/rowAction.js'
 import { dialogFor } from '../../../shared/signing.js'
 import { rowIdOf } from '../../components/collections/cells.js'
+import { askBlockOf } from '../../components/mijn/caseMessages.js'
+import { eachRecordBlock } from '../../components/mijn/documents.js'
 import { blocks as mijnBlocks } from '../../components/mijn/index.js'
 import { mijnTranslator, siteHref } from '../../components/mijn/rows.js'
-import { ctaLabel, fillTemplate } from '../../components/mijn/template.js'
+import { fillTemplate, recordLabel } from '../../components/mijn/template.js'
+import { keepMessageTo } from '../inbox/conversations.js'
 import { keepRecordToOpen, sessionStore as tabStore } from '../inbox/inbox.js'
 import {
 	createCollectionLoader,
@@ -594,7 +653,7 @@ function sessionStore() {
  * that names a collection on this page selects that row, from the resident's
  * own scoped rows only. A record not in that list opens nothing and says so.
  *
- * @spec openspec/changes/site-reaches-portal-parity/specs/site-portal-parity/spec.md#requirement-a-contribution-page-must-render-its-blocks-req-srp-014
+ * @spec openspec/specs/site-portal-parity/spec.md#requirement-a-contribution-page-must-render-its-blocks-req-srp-014
  */
 export default {
 	name: 'ContributionPage',
@@ -624,6 +683,7 @@ export default {
 		ProgressCards: defineAsyncComponent(mijnBlocks.progressCards),
 		DocumentsBlock: defineAsyncComponent(mijnBlocks.documents),
 		TimelineBlock: defineAsyncComponent(mijnBlocks.timeline),
+		MessagesBlock: defineAsyncComponent(mijnBlocks.messages),
 		// site-school-blocks, each on demand as well.
 		DateRows: defineAsyncComponent(mijnBlocks.dateRows),
 		GradeBars: defineAsyncComponent(mijnBlocks.bars),
@@ -688,6 +748,8 @@ export default {
 			// The limited tables a resident asked to see whole, by block index.
 			expanded: {},
 			loader: null,
+			// How often the resident asked about the open record, by messages block index.
+			messagesAsked: {},
 		}
 	},
 
@@ -737,7 +799,7 @@ export default {
 		 * The page's record declaration, or null for an ordinary page.
 		 *
 		 * @return {object|null}
-		 * @spec openspec/changes/contribution-record-page/specs/portal-contribution-contract/spec.md#requirement-a-page-may-be-the-record-page-of-a-collection
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-page-may-be-the-record-page-of-a-collection
 		 */
 		recordPage() {
 			return this.currentPage?.record || this.currentPage?.records || null
@@ -748,7 +810,7 @@ export default {
 		 * always open, the first by default, and a switcher picks another.
 		 *
 		 * @return {boolean}
-		 * @spec openspec/changes/site-mijn-omgeving-components/specs/site-mijn-omgeving/spec.md#requirement-the-resident-must-see-and-switch-for-whom-they-act-req-smo-008
+		 * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-the-resident-must-see-and-switch-for-whom-they-act-req-smo-008
 		 */
 		switching() {
 			return Boolean(this.currentPage?.records)
@@ -756,14 +818,14 @@ export default {
 
 		/**
 		 * @return {string} The switcher's name for a screen reader.
-		 * @spec openspec/changes/site-mijn-omgeving-components/specs/site-mijn-omgeving/spec.md#requirement-the-resident-must-see-and-switch-for-whom-they-act-req-smo-008
+		 * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-the-resident-must-see-and-switch-for-whom-they-act-req-smo-008
 		 */
 		/**
 		 * The switcher's subtitle per record, from one related record
 		 * (`records.subtitleLookup`, REQ-SMO-026): the child's group.
 		 *
 		 * @return {Record<string, string>}
-		 * @spec openspec/changes/site-mijn-omgeving-components/specs/portal-contribution-contract/spec.md#requirement-the-record-switcher-may-take-its-subtitle-from-a-related-record-req-smo-026
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-the-record-switcher-may-take-its-subtitle-from-a-related-record-req-smo-026
 		 */
 		switcherSubtitles() {
 			const lookup = this.currentPage?.records?.subtitleLookup
@@ -800,7 +862,7 @@ export default {
 		 * picked under a mandate (pickedRecord), or the only row there is.
 		 *
 		 * @return {object|null}
-		 * @spec openspec/changes/contribution-record-page/specs/portal-contribution-contract/spec.md#requirement-a-page-may-be-the-record-page-of-a-collection
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-page-may-be-the-record-page-of-a-collection
 		 */
 		activeRecord() {
 			if (!this.recordPage) {
@@ -825,6 +887,16 @@ export default {
 
 		recordName() {
 			return recordTitle(this.activeRecord, this.recordPage?.titleFields)
+		},
+
+		/**
+		 * The open record's title and row, for a cta label.
+		 *
+		 * @return {{title: string, record: object|null}}
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-cta-label-may-name-any-field-of-the-open-record
+		 */
+		labelRecord() {
+			return { title: this.recordName, record: this.activeRecord }
 		},
 
 		recordHeadingId() {
@@ -872,8 +944,8 @@ export default {
 		 * was read under a mandate.
 		 *
 		 * @return {Array<object>}
-		 * @spec openspec/changes/contribution-record-page/specs/portal-contribution-contract/spec.md#requirement-a-page-may-be-the-record-page-of-a-collection
-		 * @spec openspec/changes/mandated-case-offers-no-writes/specs/portal-my-cases/spec.md#requirement-a-case-read-under-a-mandate-offers-no-writes
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-page-may-be-the-record-page-of-a-collection
+		 * @spec openspec/specs/portal-my-cases/spec.md#requirement-a-case-read-under-a-mandate-offers-no-writes
 		 */
 		visibleBlocks() {
 			const record = this.recordPage
@@ -906,7 +978,7 @@ export default {
 		 * every child's.
 		 *
 		 * @return {Array<string>}
-		 * @spec openspec/changes/contribution-record-page/specs/portal-contribution-contract/spec.md#requirement-a-block-on-a-record-page-may-narrow-its-rows-to-the-open-record
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-block-on-a-record-page-may-narrow-its-rows-to-the-open-record
 		 */
 		scopeGroups() {
 			return this.activeRecord
@@ -940,7 +1012,7 @@ export default {
 		 * chooses a record opens it.
 		 *
 		 * @return {object|null}
-		 * @spec openspec/changes/site-mijn-omgeving-components/specs/site-mijn-omgeving/spec.md#requirement-the-resident-must-see-and-switch-for-whom-they-act-req-smo-008
+		 * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-the-resident-must-see-and-switch-for-whom-they-act-req-smo-008
 		 */
 		targetOnPage() {
 			const target = this.target
@@ -979,7 +1051,7 @@ export default {
 	 * Load the page's collections, and take the record to open from the
 	 * route, else from a record link.
 	 *
-	 * @spec openspec/changes/site-mijn-omgeving-components/specs/site-mijn-omgeving/spec.md#requirement-the-resident-must-see-and-switch-for-whom-they-act-req-smo-008
+	 * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-the-resident-must-see-and-switch-for-whom-they-act-req-smo-008
 	 */
 	mounted() {
 		this.loader = createCollectionLoader({ api: this.api, store: this.store })
@@ -1031,7 +1103,7 @@ export default {
 		 *
 		 * @return {void}
 		 *
-		 * @spec openspec/changes/collection-group-by-field/tasks.md#T3
+		 * @spec openspec/changes/archive/2026-10-07-collection-group-by-field/tasks.md#T3
 		 */
 		loadPage() {
 			if (this.loader && this.currentPage) {
@@ -1047,7 +1119,7 @@ export default {
 		 *
 		 * @return {void}
 		 *
-		 * @spec openspec/changes/collection-group-by-field/tasks.md#T3
+		 * @spec openspec/changes/archive/2026-10-07-collection-group-by-field/tasks.md#T3
 		 */
 		loadGroupLabels() {
 			const source = groupLabelCollection(this.currentContribution)
@@ -1066,7 +1138,7 @@ export default {
 		 * page narrows the news to one child's groups.
 		 *
 		 * @return {void}
-		 * @spec openspec/changes/contribution-record-page/specs/portal-contribution-contract/spec.md#requirement-a-news-block-must-show-the-subjects-latest-news
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-news-block-must-show-the-subjects-latest-news
 		 */
 		loadRecordGroups() {
 			const groups = this.currentContribution?.guardianAudience?.groups
@@ -1091,7 +1163,7 @@ export default {
 		 *
 		 * @param {object} item The page block.
 		 * @return {Array<object>}
-		 * @spec openspec/changes/contribution-record-page/specs/portal-contribution-contract/spec.md#requirement-a-block-on-a-record-page-may-narrow-its-rows-to-the-open-record
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-block-on-a-record-page-may-narrow-its-rows-to-the-open-record
 		 */
 		rowsOf(item) {
 			const rows = narrowToRecord(
@@ -1113,7 +1185,7 @@ export default {
 		 *
 		 * @param {object} item The kpi block.
 		 * @return {object|null}
-		 * @spec openspec/changes/contribution-record-page/specs/portal-contribution-contract/spec.md#requirement-a-kpi-block-must-show-figure-cards-from-one-row
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-kpi-block-must-show-figure-cards-from-one-row
 		 */
 		kpiRow(item) {
 			return pickRow(this.rowsOf(item), item.block.pick)
@@ -1124,7 +1196,7 @@ export default {
 		 *
 		 * @param {object} item The calendar block.
 		 * @return {Array<object>}
-		 * @spec openspec/changes/contribution-record-page/specs/portal-contribution-contract/spec.md#requirement-a-calendar-block-must-show-dated-rows-as-a-list-and-a-month
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-calendar-block-must-show-dated-rows-as-a-list-and-a-month
 		 */
 		calendarOf(item) {
 			// Only today, this week or this month when the block says so
@@ -1146,7 +1218,7 @@ export default {
 		 *
 		 * @param {object} item The template block.
 		 * @return {Array<string>}
-		 * @spec openspec/changes/site-mijn-omgeving-components/specs/portal-contribution-contract/spec.md#requirement-a-text-block-on-a-record-page-may-be-filled-from-the-record-req-smo-027
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-text-block-on-a-record-page-may-be-filled-from-the-record-req-smo-027
 		 */
 		templateOf(item) {
 			const collection = (this.currentContribution?.collections || []).find(
@@ -1166,8 +1238,8 @@ export default {
 		 *
 		 * @param {object} block The block.
 		 * @return {object}
-		 * @spec openspec/changes/site-mijn-omgeving-components/specs/portal-contribution-contract/spec.md#requirement-a-cta-block-may-open-a-page-or-a-site-route-for-the-open-record-with-the-record-in-its-label-req-smo-024
-		 * @spec openspec/changes/endpoint-action-forms-keep-their-field-shape/specs/site-forms/spec.md#requirement-a-form-on-a-page-of-its-own-does-not-repeat-the-page-title-req-eaf-004
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-cta-block-may-open-a-page-or-a-site-route-for-the-open-record-with-the-record-in-its-label-req-smo-024
+		 * @spec openspec/specs/site-forms/spec.md#requirement-a-form-on-a-page-of-its-own-does-not-repeat-the-page-title-req-eaf-004
 		 */
 		withTitle(block) {
 			if (block?.type === 'action') {
@@ -1186,10 +1258,10 @@ export default {
 				block.withRecord === true && this.recordId
 					? { ...block, record: String(this.recordId) }
 					: block
-			if (!String(block.label || '').includes('{title}')) {
+			if (!/\{\w+\}/.test(String(block.label || ''))) {
 				return withRecord
 			}
-			return { ...withRecord, label: ctaLabel(block.label, this.recordName) }
+			return { ...withRecord, label: recordLabel(block, this.labelRecord) }
 		},
 
 		/**
@@ -1197,7 +1269,7 @@ export default {
 		 *
 		 * @param {object} item The tiles item.
 		 * @return {Array<{key: string, label: string, route: string, block: object}>}
-		 * @spec openspec/changes/site-mijn-omgeving-components/specs/portal-contribution-contract/spec.md#requirement-a-cta-block-may-open-a-page-or-a-site-route-for-the-open-record-with-the-record-in-its-label-req-smo-024
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-cta-block-may-open-a-page-or-a-site-route-for-the-open-record-with-the-record-in-its-label-req-smo-024
 		 */
 		tilesOf(item) {
 			return item.tiles
@@ -1205,7 +1277,7 @@ export default {
 					const target = this.tileTarget(block)
 					return {
 						key: `${item.index}:${i}`,
-						label: ctaLabel(block.label, this.recordName),
+						label: recordLabel(block, this.labelRecord),
 						route: target.route,
 						carriesRecord: target.carriesRecord,
 						block,
@@ -1230,7 +1302,7 @@ export default {
 		 * @param {object} block The cta block.
 		 * @return {{route: string, carriesRecord: boolean}} The target, route
 		 *         '' when the page is not offered.
-		 * @spec openspec/changes/site-mijn-omgeving-components/specs/portal-contribution-contract/spec.md#requirement-a-cta-block-may-open-a-page-or-a-site-route-for-the-open-record-with-the-record-in-its-label-req-smo-024
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-cta-block-may-open-a-page-or-a-site-route-for-the-open-record-with-the-record-in-its-label-req-smo-024
 		 */
 		tileTarget(block) {
 			if (block.route) {
@@ -1267,7 +1339,7 @@ export default {
 		 *
 		 * @param {object} block The cta block.
 		 * @return {string} The route, or '' when the page is not offered.
-		 * @spec openspec/changes/site-mijn-omgeving-components/specs/portal-contribution-contract/spec.md#requirement-a-cta-block-may-open-a-page-or-a-site-route-for-the-open-record-with-the-record-in-its-label-req-smo-024
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-cta-block-may-open-a-page-or-a-site-route-for-the-open-record-with-the-record-in-its-label-req-smo-024
 		 */
 		tileRoute(block) {
 			return this.tileTarget(block).route
@@ -1279,7 +1351,7 @@ export default {
 		 *
 		 * @param {object} tile The tile.
 		 * @return {void}
-		 * @spec openspec/changes/site-mijn-omgeving-components/specs/portal-contribution-contract/spec.md#requirement-a-cta-block-may-open-a-page-or-a-site-route-for-the-open-record-with-the-record-in-its-label-req-smo-024
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-cta-block-may-open-a-page-or-a-site-route-for-the-open-record-with-the-record-in-its-label-req-smo-024
 		 */
 		openTile(tile) {
 			if (
@@ -1299,7 +1371,26 @@ export default {
 					id: this.recordId,
 				})
 			}
+			this.keepMessageTarget(tile.block)
 			this.$emit('navigate', tile.route)
+		},
+
+		/**
+		 * A cta with `messageTo` keeps the open record and the staff member
+		 * its field names, so the messages page opens its form for them.
+		 *
+		 * @param {object} block The cta block.
+		 * @return {void}
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-message-button-opens-the-form-with-its-teacher-chosen
+		 */
+		keepMessageTarget(block) {
+			if (!block.messageTo || !this.recordId) {
+				return
+			}
+			keepMessageTo(tabStore(), {
+				recordRef: String(this.recordId),
+				staffRef: String(this.activeRecord?.[block.messageTo] ?? ''),
+			})
 		},
 
 		/**
@@ -1308,7 +1399,7 @@ export default {
 		 *
 		 * @param {object} item The table block.
 		 * @return {{rows: Array<object>, more: boolean}}
-		 * @spec openspec/changes/site-mijn-omgeving-components/specs/portal-contribution-contract/spec.md#requirement-a-contributed-page-may-use-the-tasks-inbox-cases-steps-documents-and-timeline-blocks-req-smo-021
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-contributed-page-may-use-the-tasks-inbox-cases-steps-documents-and-timeline-blocks-req-smo-021
 		 */
 		tableWindow(item) {
 			const sort = listOrder(item.block, item.collection)
@@ -1328,7 +1419,7 @@ export default {
 		 *
 		 * @param {object} item The table block.
 		 * @return {string}
-		 * @spec openspec/changes/site-mijn-omgeving-components/specs/portal-contribution-contract/spec.md#requirement-a-contributed-page-may-use-the-tasks-inbox-cases-steps-documents-and-timeline-blocks-req-smo-021
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-contributed-page-may-use-the-tasks-inbox-cases-steps-documents-and-timeline-blocks-req-smo-021
 		 */
 		allRouteOf(item) {
 			const others = (this.nav || []).filter(
@@ -1345,7 +1436,7 @@ export default {
 		/**
 		 * @param {object} item The table block.
 		 * @return {string} "Bekijk alle cijfers".
-		 * @spec openspec/changes/site-mijn-omgeving-components/specs/portal-contribution-contract/spec.md#requirement-a-contributed-page-may-use-the-tasks-inbox-cases-steps-documents-and-timeline-blocks-req-smo-021
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-contributed-page-may-use-the-tasks-inbox-cases-steps-documents-and-timeline-blocks-req-smo-021
 		 */
 		seeAll(item) {
 			const label = String(item.collection.label || '')
@@ -1357,7 +1448,7 @@ export default {
 		/**
 		 * @param {string} route An in-site route.
 		 * @return {string} Its real address.
-		 * @spec openspec/changes/site-mijn-omgeving-components/specs/portal-contribution-contract/spec.md#requirement-a-contributed-page-may-use-the-tasks-inbox-cases-steps-documents-and-timeline-blocks-req-smo-021
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-contributed-page-may-use-the-tasks-inbox-cases-steps-documents-and-timeline-blocks-req-smo-021
 		 */
 		hrefOf(route) {
 			return siteHref(route)
@@ -1375,7 +1466,7 @@ export default {
 		 *
 		 * @param {object} item The detail block.
 		 * @return {object|null}
-		 * @spec openspec/changes/contribution-record-page/specs/portal-contribution-contract/spec.md#requirement-a-page-may-be-the-record-page-of-a-collection
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-page-may-be-the-record-page-of-a-collection
 		 */
 		detailRow(item) {
 			if (
@@ -1391,7 +1482,7 @@ export default {
 		 * Back to the list of a record page.
 		 *
 		 * @return {void}
-		 * @spec openspec/changes/contribution-record-page/specs/portal-contribution-contract/spec.md#requirement-a-page-may-be-the-record-page-of-a-collection
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-page-may-be-the-record-page-of-a-collection
 		 */
 		closeRecord() {
 			if (this.recordPage) {
@@ -1408,7 +1499,7 @@ export default {
 		 * @param {object} collection The contributed collection.
 		 * @return {string}
 		 *
-		 * @spec openspec/changes/collection-intro/tasks.md#t2
+		 * @spec openspec/changes/archive/2026-10-30-collection-intro/tasks.md#t2
 		 */
 		introOf(collection) {
 			return introOf(collection)
@@ -1420,7 +1511,8 @@ export default {
 		 * @param {object} item The page block.
 		 * @return {Array<{value: string, label: string, rows: Array<object>}>}
 		 *
-		 * @spec openspec/changes/collection-group-by-field/tasks.md#T3
+		 * @spec openspec/changes/archive/2026-10-07-collection-group-by-field/tasks.md#T3
+		 * @spec openspec/changes/collection-group-order/tasks.md#T1
 		 */
 		groupsOf(item) {
 			if (this.activeRecord && item.block?.recordField) {
@@ -1435,6 +1527,7 @@ export default {
 				),
 				groupFieldOf(item.collection),
 				source ? this.store[source.id]?.objects || [] : [],
+				groupOrderOf(item.collection),
 			)
 		},
 
@@ -1445,7 +1538,7 @@ export default {
 		 * @param {object} group The group.
 		 * @return {string}
 		 *
-		 * @spec openspec/changes/collection-group-by-field/tasks.md#T3
+		 * @spec openspec/changes/archive/2026-10-07-collection-group-by-field/tasks.md#T3
 		 */
 		groupHeadingId(item, group) {
 			return `${this.headingId(item)}-group-${group.value ? group.value.replace(/[^A-Za-z0-9_-]/g, '') : 'rest'}`
@@ -1456,10 +1549,31 @@ export default {
 		 *
 		 * @param {object} collection The collection.
 		 * @return {void}
-		 * @spec openspec/changes/site-mijn-omgeving-components/specs/site-mijn-omgeving/spec.md#requirement-loading-and-empty-states-must-say-what-is-happening-req-smo-009
+		 * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-loading-and-empty-states-must-say-what-is-happening-req-smo-009
 		 */
 		reload(collection) {
 			this.loader?.load(collection)
+		},
+
+		/**
+		 * The block one record of an each-record documents block draws.
+		 *
+		 * @param {object} block The documents block.
+		 * @param {object} row One row of its collection.
+		 * @return {object}
+		 * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-a-documents-block-for-each-record-shows-one-group-per-record
+		 */
+		eachRecordBlockOf(block, row) {
+			return eachRecordBlock(block, row)
+		},
+
+		/**
+		 * @param {object} row A row.
+		 * @return {string} Its id.
+		 * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-a-documents-block-for-each-record-shows-one-group-per-record
+		 */
+		eachRowKey(row) {
+			return rowIdOf(row) || ''
 		},
 
 		loadedOf(collection) {
@@ -1482,7 +1596,7 @@ export default {
 		 * @param {object} item The page block.
 		 * @return {boolean}
 		 *
-		 * @spec openspec/changes/site-reaches-portal-parity/specs/site-portal-parity/spec.md#requirement-a-contribution-page-must-render-its-blocks-req-srp-014
+		 * @spec openspec/specs/site-portal-parity/spec.md#requirement-a-contribution-page-must-render-its-blocks-req-srp-014
 		 */
 		showsHeading(item) {
 			const label = this.headingOf(item)
@@ -1495,7 +1609,7 @@ export default {
 		 *
 		 * @param {object} item The page item.
 		 * @return {string} The heading, or ''.
-		 * @spec openspec/changes/collection-block-label/specs/portal-contribution-contract/spec.md#requirement-a-collection-block-keeps-its-own-heading
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-block-keeps-its-own-heading
 		 */
 		headingOf(item) {
 			return String(item.block?.label || item.collection?.label || '')
@@ -1508,7 +1622,7 @@ export default {
 		 * @param {object} item The page block.
 		 * @return {string} The id, or ''.
 		 *
-		 * @spec openspec/changes/site-reaches-portal-parity/specs/site-portal-parity/spec.md#requirement-a-contribution-page-must-render-its-blocks-req-srp-014
+		 * @spec openspec/specs/site-portal-parity/spec.md#requirement-a-contribution-page-must-render-its-blocks-req-srp-014
 		 */
 		labelOf(item) {
 			if (this.showsHeading(item)) {
@@ -1527,7 +1641,7 @@ export default {
 		 *
 		 * @param {string} id The chosen record's id.
 		 * @return {void}
-		 * @spec openspec/changes/site-mijn-omgeving-components/specs/site-mijn-omgeving/spec.md#requirement-the-resident-must-see-and-switch-for-whom-they-act-req-smo-008
+		 * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-the-resident-must-see-and-switch-for-whom-they-act-req-smo-008
 		 */
 		choose(id) {
 			const row = this.recordRows.find(
@@ -1545,7 +1659,35 @@ export default {
 			}
 		},
 
+		/**
+		 * Choose a row of a list: open it on its collection's record page
+		 * when that is another page, else mark it here.
+		 *
+		 * @param {{id: string}} collection The row's collection.
+		 * @param {object} row The row.
+		 * @return {void}
+		 * @spec openspec/changes/list-row-opens-its-record-page/specs/site-mijn-omgeving/spec.md#requirement-a-list-row-opens-its-collections-record-page
+		 */
 		select(collection, row) {
+			const elsewhere = recordPageForRow(
+				this.nav,
+				this.entry,
+				this.currentPage,
+				{
+					app: this.currentContribution?.app || '',
+					collection: collection.id,
+				},
+			)
+			const id = rowIdOf(row)
+			if (elsewhere && id) {
+				// The collection's record page is another page (REQ-SMO-010):
+				// open the row there instead of only marking it here.
+				this.$emit(
+					'navigate',
+					`${routeForNav(elsewhere)}/${encodeURIComponent(id)}`,
+				)
+				return
+			}
 			this.selected = { ...this.selected, [collection.id]: row }
 			if (this.recordPage && collection.id === this.recordPage.collection) {
 				// Opening a record moves the focus to its name, so a keyboard
@@ -1585,7 +1727,7 @@ export default {
 		 * @param {object} action The action.
 		 * @param {object} row The row.
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/site-action-forms/specs/site-forms/spec.md#requirement-an-update-row-action-that-needs-input-must-open-its-form-on-the-row
+		 * @spec openspec/specs/site-forms/spec.md#requirement-an-update-row-action-that-needs-input-must-open-its-form-on-the-row
 		 */
 		async onRowAction(item, action, row) {
 			if (action.type === 'update' && asksInput(action)) {
@@ -1614,6 +1756,34 @@ export default {
 				await this.loader.transition(action, row, item.collection)
 			} finally {
 				this.busyRow = null
+			}
+		},
+
+		/**
+		 * The cta that asks a question about the open record, for a messages block.
+		 *
+		 * @param {object} item The messages item.
+		 * @return {object|null}
+		 * @spec openspec/changes/capability-rows-said-and-planned/tasks.md#t07
+		 */
+		askBlock(item) {
+			return askBlockOf(item.block, this.tr)
+		},
+
+		/**
+		 * After a question was asked: the usual after-write, then the
+		 * messages read again, so the question shows under them.
+		 *
+		 * @param {object} item The messages item.
+		 * @param {object} [written] The action that wrote.
+		 * @return {Promise<void>}
+		 * @spec openspec/changes/capability-rows-said-and-planned/tasks.md#t07
+		 */
+		async afterAsk(item, written) {
+			await this.afterWrite(written || item.action)
+			this.messagesAsked = {
+				...this.messagesAsked,
+				[item.index]: (this.messagesAsked[item.index] || 0) + 1,
 			}
 		},
 

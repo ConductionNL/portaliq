@@ -1,6 +1,6 @@
 {
 	"set": "zuiddrecht",
-	"$comment": "portaliq's part of the Zuiddrecht example set: portal accounts for the residents Sanne de Vries (a phone number and an e-mail address still waiting for confirmation, as the MijnAccount board lists them; no confirmed `email`, so she still meets the prompt for one on the MijnOverzicht board), Henk Bakker, Linda Bakker and Fatima El-Amrani and the business contacts Jan-Willem and Mark, the mandates that let Linda act for her father Henk, Sanne for the butcher's shop and Jan-Willem and Mark for their companies, Sanne's two access requests (one granted, one waiting) of the Machtigingen board, Sanne's six cases, one question and four messages, the portal task on her parking permit that asks for a copy of her ID (an external task for `party:<her uid>`, at most two files: board TaakAfronden), the parking product finder over the twelve parking product pages of the site, the residents' group `inwoners`, the business contacts' group `ondernemers`, and on the portal the `nextcloud` way in with the account card of the Inloggen board, the resident group the Nextcloud registration app fills and the business group. Installed by `occ openregister:example-set:install zuiddrecht` after `occ portaliq:example-site:install zuiddrecht`; dossiq goes first because the cases are dossiq's. `exampleResident` lists the residents portaliq's one-click demo sign-in offers, each with its portal account object and its card; the cards show beside the account card only while `example_resident_demo_login` is `yes`. Business contacts get no one-click card and stay out of `inwoners`: they act for a company, which is eHerkenning, and the group is the portal's statement of who its residents are. They are in `ondernemers`, the portal's business group, so a direct Nextcloud sign-in lands them on the portal with the business audience. Every date is a number of days from the install day. `waitingOnApplicant` is written beside the open question on purpose: dossiq sets that flag in the act that sends a question, and a seed is not that act.",
+	"$comment": "portaliq's part of the Zuiddrecht example set: portal accounts for the residents Sanne de Vries (a confirmed preferred e-mail address, a second one still waiting for confirmation and a phone number, as the MijnAccount board lists them; the account's own `email` stays empty, so she still meets the prompt for one on the MijnOverzicht board), Henk Bakker, Linda Bakker and Fatima El-Amrani and the business contacts Jan-Willem and Mark, the mandates that let Linda act for her father Henk, Sanne for Bakkerij Lindelaan B.V. and Jan-Willem and Mark for their companies, Sanne's two access requests (one granted, one waiting) of the Machtigingen board, Sanne's six cases and one Woo request she saved and has not sent (a draft of the case, owned by `portal:<her uid>`: boards FormulierHervatten and MijnZaken \"Onvoltooid formulier\"), one question and four messages, the portal task on her parking permit that asks for a copy of her ID (an external task for `party:<her uid>`, at most two files: board TaakAfronden), the parking product finder over the twelve parking product pages of the site, the residents' group `inwoners`, the business contacts' group `ondernemers`, and on the portal the `nextcloud` way in with the account card of the Inloggen board, the resident group the Nextcloud registration app fills and the business group. Installed by `occ openregister:example-set:install zuiddrecht` after `occ portaliq:example-site:install zuiddrecht`; dossiq goes first because the cases are dossiq's. `exampleResident` lists the residents portaliq's one-click demo sign-in offers, each with its portal account object and its card; the cards show beside the account card only while `example_resident_demo_login` is `yes`. Business contacts get no one-click card and stay out of `inwoners`: they act for a company, which is eHerkenning, and the group is the portal's statement of who its residents are. They are in `ondernemers`, the portal's business group, so a direct Nextcloud sign-in lands them on the portal with the business audience. Every date is a number of days from the install day. `waitingOnApplicant` is written beside the open question on purpose: dossiq sets that flag in the act that sends a question, and a seed is not that act.",
 	"after": [
 		"dossiq"
 	],
@@ -78,6 +78,12 @@
 				"status": "active",
 				"contactChannel": "portal",
 				"contactAddresses": [
+					{
+						"kind": "email",
+						"value": "sanne.devries@example.nl",
+						"confirmed": true,
+						"preferred": true
+					},
 					{
 						"kind": "email",
 						"value": "s.devries@werk.example.nl",
@@ -220,12 +226,12 @@
 			"data": {
 				"subjectRef": "{{cast:sanne.uid}}",
 				"organisation": "zuiddrecht",
-				"onBehalfOf": "kvk:{{cast:slagerij.kvk}}",
-				"label": "{{cast:slagerij.name}}",
+				"onBehalfOf": "kvk:87654321",
+				"label": "Bakkerij Lindelaan B.V.",
 				"reach": "organisation",
 				"status": "active",
 				"grantedBy": "example-set",
-				"grantedAt": "{{datetime:-39 09:00}}"
+				"grantedAt": "{{datetime:-26 09:00}}"
 			}
 		},
 		{
@@ -236,12 +242,13 @@
 				"subjectRef": "{{cast:sanne.uid}}",
 				"displayName": "{{cast:sanne.displayName}}",
 				"organisation": "zuiddrecht",
-				"onBehalfOf": "{{cast:slagerij.name}} (KvK {{cast:slagerij.kvk}})",
-				"reason": "Ik doe de administratie van de zaak.",
+				"onBehalfOf": "Bakkerij Lindelaan B.V. (KvK 87654321)",
+				"reason": "Ik doe de administratie van de bakkerij.",
 				"state": "granted",
+				"stateRank": 1,
 				"decidedBy": "example-set",
-				"decidedAt": "{{datetime:-39 09:00}}",
-				"requestedAt": "{{datetime:-40 10:00}}"
+				"decidedAt": "{{datetime:-26 09:00}}",
+				"requestedAt": "{{datetime:-26 08:30}}"
 			}
 		},
 		{
@@ -252,10 +259,11 @@
 				"subjectRef": "{{cast:sanne.uid}}",
 				"displayName": "{{cast:sanne.displayName}}",
 				"organisation": "zuiddrecht",
-				"onBehalfOf": "{{cast:henk.displayName}}",
+				"onBehalfOf": "Henk de Vries",
 				"reason": "Ik help mijn buurman met zijn post van de gemeente.",
 				"state": "pending",
-				"requestedAt": "{{datetime:-19 10:00}}"
+				"stateRank": 0,
+				"requestedAt": "{{datetime:-6 10:00}}"
 			}
 		},
 		{
@@ -359,6 +367,7 @@
 			"key": "woo-fietspad",
 			"register": "dossiq",
 			"schema": "case",
+			"owner": "{{cast:pieter.uid}}",
 			"lookups": {
 				"caseType": {
 					"schema": "caseType",
@@ -425,6 +434,15 @@
 			"data": {
 				"intakeIdentification": "digid",
 				"intakeSourceName": "Mijn Zuiddrecht",
+				"acknowledgementDuty": {
+					"required": true,
+					"status": "met",
+					"channel": "email",
+					"recipient": "{{cast:sanne.email}}",
+					"sentAt": "{{datetime:-14 14:32}}",
+					"attempts": 1,
+					"lastError": ""
+				},
 				"title": "Verlichting fietspad Lindelaan",
 				"geometry": "{\"type\":\"Point\",\"coordinates\":[4.6541,51.8113]}",
 				"description": "Ik wil de documenten over de nieuwe verlichting langs het fietspad aan de Lindelaan.",
@@ -517,6 +535,51 @@
 			}
 		},
 		{
+			"key": "woo-fietspad-bij-kcc",
+			"register": "dossiq",
+			"schema": "caseCustody",
+			"data": {
+				"caseId": "{{object:woo-fietspad.id}}",
+				"organisationUnit": "{{cast:kcc.gid}}",
+				"handler": "{{cast:daan.uid}}",
+				"from": "{{datetime:-14 09:12}}",
+				"until": "{{datetime:-14 09:20}}",
+				"open": false,
+				"reason": "Telefonisch binnengekomen bij het KCC",
+				"movedBy": "{{cast:daan.uid}}",
+				"sequence": 1
+			}
+		},
+		{
+			"key": "woo-fietspad-bij-woo",
+			"register": "dossiq",
+			"schema": "caseCustody",
+			"data": {
+				"caseId": "{{object:woo-fietspad.id}}",
+				"organisationUnit": "{{cast:woo-en-informatie.gid}}",
+				"handler": "{{cast:pieter.uid}}",
+				"from": "{{datetime:-14 09:20}}",
+				"open": true,
+				"reason": "Doorgezet na het telefoongesprek",
+				"movedBy": "{{cast:daan.uid}}",
+				"sequence": 2
+			}
+		},
+		{
+			"key": "woo-fietspad-overname-juridisch",
+			"register": "dossiq",
+			"schema": "caseTakeover",
+			"data": {
+				"caseId": "{{object:woo-fietspad.id}}",
+				"requestedBy": "{{cast:marloes.uid}}",
+				"holder": "{{cast:pieter.uid}}",
+				"holdingUnit": "{{cast:woo-en-informatie.gid}}",
+				"reason": "Lopend geschil met de aannemer; juridische zaken neemt de zaak over.",
+				"status": "pending",
+				"requestedAt": "{{datetime:-11 10:05}}"
+			}
+		},
+		{
 			"key": "rol-woo-fietspad-verzoeker",
 			"register": "dossiq",
 			"schema": "role",
@@ -540,7 +603,7 @@
 				"roleType": "{{lookup:roleType}}",
 				"case": "{{object:woo-fietspad.id}}",
 				"participant": "{{lookup:sanne}}",
-				"description": "Deed het Woo-verzoek via Mijn Zuiddrecht, ingelogd met DigiD."
+				"description": ""
 			}
 		},
 		{
@@ -567,7 +630,104 @@
 				"roleType": "{{lookup:roleType}}",
 				"case": "{{object:woo-fietspad.id}}",
 				"participant": "{{lookup:vanwijk}}",
-				"description": "Aannemer van de verlichting; staat in de offerte en de mail die openbaar kunnen worden."
+				"description": "KvK {{cast:vanwijk.kvk}}"
+			}
+		},
+		{
+			"key": "rol-woo-fietspad-gemachtigde",
+			"register": "dossiq",
+			"schema": "role",
+			"lookups": {
+				"roleType": {
+					"schema": "roleType",
+					"where": {
+						"name": "Gemachtigde",
+						"caseType": "3c0f5a00-0000-4000-a000-00000000a001"
+					}
+				},
+				"jvanwijk": {
+					"schema": "brpPerson",
+					"where": {
+						"citizenServiceNumber": "{{cast:jvanwijk.bsn}}"
+					}
+				},
+				"vanwijk": {
+					"schema": "kvkCompany",
+					"where": {
+						"kvkNumber": "{{cast:vanwijk.kvk}}"
+					}
+				}
+			},
+			"data": {
+				"name": "{{cast:jvanwijk.displayName}}",
+				"roleType": "{{lookup:roleType}}",
+				"case": "{{object:woo-fietspad.id}}",
+				"participant": "{{lookup:jvanwijk}}",
+				"representedParty": "{{lookup:vanwijk}}",
+				"description": "namens {{cast:vanwijk.name}} · Awb 2:1"
+			}
+		},
+		{
+			"key": "rol-woo-fietspad-melder",
+			"register": "dossiq",
+			"schema": "role",
+			"lookups": {
+				"roleType": {
+					"schema": "roleType",
+					"where": {
+						"name": "Melder",
+						"caseType": "3c0f5a00-0000-4000-a000-00000000a001"
+					}
+				},
+				"bewoners": {
+					"schema": "kvkCompany",
+					"where": {
+						"kvkNumber": "{{cast:bewonerslindelaan.kvk}}"
+					}
+				}
+			},
+			"data": {
+				"name": "{{cast:bewonerslindelaan.name}}",
+				"roleType": "{{lookup:roleType}}",
+				"case": "{{object:woo-fietspad.id}}",
+				"participant": "{{lookup:bewoners}}",
+				"description": "zonder account · via de balie"
+			}
+		},
+		{
+			"key": "rol-woo-fietspad-adviseur",
+			"register": "dossiq",
+			"schema": "role",
+			"lookups": {
+				"roleType": {
+					"schema": "roleType",
+					"where": {
+						"name": "Adviseur",
+						"caseType": "3c0f5a00-0000-4000-a000-00000000a001"
+					}
+				}
+			},
+			"data": {
+				"name": "{{cast:lars.displayName}}",
+				"roleType": "{{lookup:roleType}}",
+				"case": "{{object:woo-fietspad.id}}",
+				"participant": "{{object:collega-lars.id}}",
+				"description": "{{cast:lars.department}}"
+			}
+		},
+		{
+			"key": "woo-fietspad-link-sanne",
+			"register": "dossiq",
+			"schema": "caseShare",
+			"data": {
+				"caseId": "{{object:woo-fietspad.id}}",
+				"shareType": "link",
+				"permissionLevel": "bekijken",
+				"label": "{{cast:sanne.displayName}}",
+				"capabilities": "read",
+				"status": "active",
+				"createdBy": "{{cast:pieter.uid}}",
+				"expiresAt": "{{datetime:29 23:59}}"
 			}
 		},
 		{
@@ -1011,6 +1171,7 @@
 				"nature": "new_request",
 				"summary": "Vraag over stukken fietspad, Woo-verzoek samen opgenomen.",
 				"message": "Hoe vraag ik de stukken over de verlichting van het fietspad op?",
+				"note": "Samengevat door Pieter Jansen, verzoek samen opgenomen",
 				"firstTimeFix": false,
 				"visibleToApplicant": true,
 				"contact": "{{lookup:sanne}}"
@@ -1039,6 +1200,8 @@
 				"case": "{{object:woo-fietspad.id}}",
 				"nature": "informatieverzoek",
 				"summary": "Uw Woo-verzoek is ontvangen onder nummer {{object:woo-fietspad.identifier}}. U hoort binnen vier weken van ons.",
+				"note": "Ontvangstbevestiging, automatisch verstuurd",
+				"automatic": true,
 				"firstTimeFix": false,
 				"visibleToApplicant": true,
 				"geidentificeerdeBurgerId": "{{cast:sanne.bsn}}",
@@ -1067,7 +1230,7 @@
 				"kccEmployeeId": "{{cast:pieter.uid}}",
 				"case": "{{object:woo-fietspad.id}}",
 				"nature": "informatieverzoek",
-				"summary": "De aanleg begint in maart. Er komt verlichting langs het hele fietspad.",
+				"summary": "Uitgelegd dat de aanleg in maart begint.",
 				"message": "De aanleg begint in maart. Er komt verlichting langs het hele fietspad.",
 				"firstTimeFix": false,
 				"visibleToApplicant": true,
@@ -1120,8 +1283,8 @@
 			"data": {
 				"notificationChannel": "email",
 				"direction": "inbound",
-				"startTime": "{{datetime:-12 09:15}}",
-				"endTime": "{{datetime:-12 09:17}}",
+				"startTime": "{{datetime:-2 09:15}}",
+				"endTime": "{{datetime:-2 09:17}}",
 				"durationSeconds": 120,
 				"identificationMethod": "identificatievragen",
 				"geidentificeerdeBurgerId": "{{cast:sanne.bsn}}",
@@ -1130,6 +1293,9 @@
 				"nature": "informatieverzoek",
 				"summary": "Vult het verzoek aan met de offertes voor de lantaarnpalen.",
 				"message": "Goedemorgen, ik wil mijn verzoek aanvullen. Kunt u ook de offertes voor de lantaarnpalen meenemen? Met vriendelijke groet, Sanne de Vries",
+				"subject": "Aanvulling op Woo-verzoek {{object:woo-fietspad.identifier}}",
+				"note": "Binnengekomen op het Woo-postvak",
+				"attachmentCount": 1,
 				"firstTimeFix": false,
 				"visibleToApplicant": true,
 				"contact": "{{lookup:sanne}}"
@@ -1794,6 +1960,7 @@
 				"case": "{{object:woo-fietspad.id}}",
 				"actionType": "termijn-controleren",
 				"label": "Termijn controleren",
+				"owner": "",
 				"ownerGroup": "{{cast:woo-en-informatie.gid}}",
 				"plannedBy": "{{cast:pieter.uid}}",
 				"plannedFor": "{{date:8}}",
@@ -1917,10 +2084,10 @@
 				"owner": "{{cast:sanne.uid}}",
 				"organisation": "zuiddrecht",
 				"role": "begeleider",
-				"displayName": "{{cast:mark.displayName}}",
+				"displayName": "Mark Jansen",
 				"line": "Gemeente Zuiddrecht, schuldhulpverlening",
 				"state": "approved",
-				"contactRef": "{{cast:mark.uid}}"
+				"contactRef": "mark.jansen"
 			}
 		},
 		{
@@ -1931,10 +2098,10 @@
 				"owner": "{{cast:sanne.uid}}",
 				"organisation": "zuiddrecht",
 				"role": "contact",
-				"displayName": "{{cast:henk.displayName}}",
+				"displayName": "Henk de Vries",
 				"line": "Uw vader",
 				"state": "approved",
-				"contactRef": "{{cast:henk.uid}}"
+				"contactRef": "henk.devries"
 			}
 		},
 		{
@@ -1949,7 +2116,7 @@
 				"line": "Nog geen account aangemaakt",
 				"state": "invited",
 				"email": "j.devries@example.nl",
-				"sentAt": "{{datetime:-16 10:00}}"
+				"sentAt": "{{datetime:-3 10:00}}"
 			}
 		},
 		{
@@ -1960,13 +2127,18 @@
 				"owner": "{{cast:sanne.uid}}",
 				"organisation": "zuiddrecht",
 				"participants": [
-					"{{cast:mark.uid}}"
+					"mark.jansen"
 				],
 				"title": "Schuldhulp op orde",
 				"goal": "Over drie maanden heb ik een overzicht van al mijn schulden en een vaste afspraak over aflossen.",
 				"goalDetail": "Samen met Mark zet ik alle rekeningen op een rij. Daarna vragen we schuldhulpverlening aan bij de gemeente, zodat ik met één afspraak per maand aflos.",
 				"endDate": "{{date:12}}",
-				"status": "running"
+				"status": "running",
+				"note": {
+					"text": "De energierekening loopt via automatische incasso, die hoeft niet in de aanvraag. Voor de aanvraag zijn de bankafschriften van juli, augustus en september nodig.",
+					"editedBy": "mark.jansen",
+					"editedAt": "{{datetime:-2 16:20}}"
+				}
 			}
 		},
 		{
@@ -1980,7 +2152,7 @@
 				"title": "Overzicht maken van al mijn schulden",
 				"kind": "once",
 				"status": "done",
-				"endDate": "{{date:-21}}",
+				"endDate": "{{date:-23}}",
 				"plan": "{{object:plan-sanne-schuldhulp.id}}"
 			}
 		},
@@ -1991,11 +2163,11 @@
 			"data": {
 				"owner": "{{cast:sanne.uid}}",
 				"organisation": "zuiddrecht",
-				"assignee": "{{cast:mark.uid}}",
+				"assignee": "mark.jansen",
 				"title": "Afspraak met de budgetcoach plannen",
 				"kind": "once",
 				"status": "done",
-				"endDate": "{{date:-14}}",
+				"endDate": "{{date:-16}}",
 				"plan": "{{object:plan-sanne-schuldhulp.id}}"
 			}
 		},
@@ -2021,7 +2193,7 @@
 			"data": {
 				"owner": "{{cast:sanne.uid}}",
 				"organisation": "zuiddrecht",
-				"assignee": "{{cast:mark.uid}}",
+				"assignee": "mark.jansen",
 				"title": "Aanvraag schuldhulpverlening indienen",
 				"kind": "once",
 				"status": "todo",
@@ -2107,6 +2279,47 @@
 			}
 		},
 		{
+			"key": "woo-concept-sanne",
+			"register": "dossiq",
+			"schema": "case",
+			"lookups": {
+				"caseType": {
+					"schema": "caseType",
+					"where": {
+						"identifier": "woo-verzoek",
+						"version": 2
+					}
+				},
+				"sanne": {
+					"schema": "brpPerson",
+					"where": {
+						"citizenServiceNumber": "{{cast:sanne.bsn}}"
+					}
+				}
+			},
+			"data": {
+				"title": "Het besluit over de nieuwe lantaarnpalen op het Kerkplein",
+				"description": "Ik wil weten waarom voor deze lantaarnpalen is gekozen.",
+				"caseType": "{{lookup:caseType}}",
+				"requester": "{{lookup:sanne}}",
+				"initiatorType": "person",
+				"initiatorDisplayName": "{{cast:sanne.displayName}}",
+				"intakeChannel": "website",
+				"portalSubject": "{{cast:sanne.uid}}",
+				"wooRequest": {
+					"periodeVan": "{{date:-365}}",
+					"documentSoorten": [
+						"besluiten"
+					],
+					"verzoekerNaam": "{{cast:sanne.displayName}}"
+				},
+				"@self": {
+					"status": "draft",
+					"owner": "portal:{{cast:sanne.uid}}"
+				}
+			}
+		},
+		{
 			"key": "woo-fietspad-incident-link",
 			"register": "dossiq",
 			"schema": "caseIncident",
@@ -2182,7 +2395,7 @@
 				"state": "active",
 				"performerType": "external",
 				"assignee": "party:{{cast:sanne.uid}}",
-				"dueAt": "{{date:7}}",
+				"dueAt": "{{date:10}}",
 				"uploadRules": {
 					"required": true,
 					"maxFiles": 2
@@ -2479,6 +2692,7 @@
 				"partyUuid": "{{object:rol-woo-fietspad-verzoeker.participant}}",
 				"role": "3c0f5a00-0000-4000-a000-0000000c0001",
 				"validFrom": "{{date:-14}}",
+				"note": "{{cast:sanne.address.street}} {{cast:sanne.address.number}} · ingelogd met DigiD",
 				"primary": true
 			}
 		},
@@ -2488,7 +2702,29 @@
 				"objectUuid": "{{object:woo-fietspad.id}}",
 				"partyUuid": "{{object:rol-woo-fietspad-belanghebbende.participant}}",
 				"role": "3c0f5a00-0000-4000-a000-0000000c0003",
-				"validFrom": "{{date:-11}}"
+				"validFrom": "{{date:-11}}",
+				"note": "KvK {{cast:vanwijk.kvk}} · contactpersoon {{cast:jvanwijk.displayName}}"
+			}
+		},
+		{
+			"key": "partij-jvanwijk-gemachtigde",
+			"data": {
+				"objectUuid": "{{object:woo-fietspad.id}}",
+				"partyUuid": "{{object:rol-woo-fietspad-gemachtigde.participant}}",
+				"role": "3c0f5a00-0000-4000-a000-0000000c0002",
+				"validFrom": null,
+				"validUntil": "{{date:75}}",
+				"note": "Machtiging namens {{cast:vanwijk.name}} · Awb 2:1"
+			}
+		},
+		{
+			"key": "partij-bewonerslindelaan-melder",
+			"data": {
+				"objectUuid": "{{object:woo-fietspad.id}}",
+				"partyUuid": "{{object:rol-woo-fietspad-melder.participant}}",
+				"role": "3c0f5a00-0000-4000-a000-0000000c0005",
+				"validFrom": "{{date:-14}}",
+				"note": "Melder zonder account · via de balie"
 			}
 		},
 		{
@@ -2497,9 +2733,9 @@
 				"objectUuid": "{{object:woo-fietspad.id}}",
 				"partyUuid": "{{object:collega-lars.id}}",
 				"role": "3c0f5a00-0000-4000-a000-0000000c0004",
-				"validFrom": "{{date:-11}}",
+				"validFrom": null,
 				"validUntil": "{{date:14}}",
-				"note": "Advies over de verlichting vanuit Mobiliteit en verkeer"
+				"note": "{{cast:lars.department}} · {{cast:lars.email}}"
 			}
 		}
 	],
@@ -2543,7 +2779,47 @@
 			},
 			"set": {
 				"contactsEnabled": true,
-				"plansEnabled": true
+				"plansEnabled": true,
+				"actionsEnabled": true
+			}
+		},
+		{
+			"key": "woo-fietspad-link-sanne-names-its-link",
+			"register": "dossiq",
+			"schema": "caseShare",
+			"object": "woo-fietspad-link-sanne",
+			"set": {
+				"accessLinkId": "{{accessLink:woo-fietspad-link-sanne.id}}",
+				"accessLinkUuid": "{{accessLink:woo-fietspad-link-sanne.uuid}}",
+				"accessLinkUrl": "{{accessLink:woo-fietspad-link-sanne.url}}"
+			}
+		}
+	],
+	"accessLinks": [
+		{
+			"key": "woo-fietspad-link-sanne",
+			"data": {
+				"object": "{{object:woo-fietspad.id}}",
+				"capabilities": [
+					"read"
+				],
+				"label": "{{cast:sanne.displayName}}",
+				"createdBy": "{{cast:pieter.uid}}",
+				"expiresAt": "{{datetime:29 23:59}}"
+			}
+		}
+	],
+	"grants": [
+		{
+			"key": "woo-fietspad-juridische-zaken",
+			"data": {
+				"object": "{{object:woo-fietspad.id}}",
+				"type": "group",
+				"shareWith": "{{cast:juridische-zaken.gid}}",
+				"permissions": 1,
+				"sharedBy": "{{cast:pieter.uid}}",
+				"sharedAt": "{{datetime:-11 10:00}}",
+				"expiresAt": "{{date:14}}"
 			}
 		}
 	],
@@ -2736,6 +3012,57 @@
 						"created": "{{datetime:-13 10:05}}"
 					}
 				]
+			}
+		}
+	],
+	"emailLinks": [
+		{
+			"key": "lindelaan-mail-aanvulling",
+			"data": {
+				"object": "{{object:woo-fietspad.id}}",
+				"messageId": "<aanvulling-woo-2026-0110@zuiddrecht.example>",
+				"subject": "Aanvulling op Woo-verzoek 2026-0110",
+				"sender": "{{cast:sanne.email}}",
+				"senderName": "{{cast:sanne.displayName}}",
+				"mailDate": "{{datetime:-2 09:15}}",
+				"linkedBy": "{{cast:pieter.uid}}",
+				"direction": "inbound",
+				"attachmentCount": 1,
+				"linkedVia": "mailbox",
+				"mailboxName": "het Woo-postvak",
+				"archivedAs": "pdf"
+			}
+		},
+		{
+			"key": "lindelaan-mail-vraag-mobiliteit",
+			"data": {
+				"object": "{{object:woo-fietspad.id}}",
+				"messageId": "<vraag-mobiliteit-lindelaan@zuiddrecht.example>",
+				"subject": "Vraag aan Mobiliteit en verkeer over de stukken",
+				"sender": "{{cast:pieter.email}}",
+				"senderName": "{{cast:pieter.displayName}}",
+				"mailDate": "{{datetime:-3 11:02}}",
+				"linkedBy": "{{cast:pieter.uid}}",
+				"direction": "outbound",
+				"recipientName": "{{cast:lars.displayName}}",
+				"attachmentCount": 0,
+				"linkedVia": "manual",
+				"archivedAs": "pdf"
+			}
+		},
+		{
+			"key": "lindelaan-mail-planning-aannemer",
+			"data": {
+				"object": "{{object:woo-fietspad.id}}",
+				"messageId": "<planning-aanleg-verlichting@vanwijk.zuiddrecht.example>",
+				"subject": "Planning aanleg verlichting",
+				"sender": "{{cast:vanwijk.email}}",
+				"senderName": "Aannemersbedrijf Van Wijk",
+				"mailDate": "2026-03-12T10:40:00+01:00",
+				"linkedBy": "{{cast:pieter.uid}}",
+				"direction": "inbound",
+				"attachmentCount": 2,
+				"linkedVia": "file"
 			}
 		}
 	]

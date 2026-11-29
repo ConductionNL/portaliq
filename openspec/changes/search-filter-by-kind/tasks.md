@@ -23,12 +23,24 @@ run on `origin/development` first and seen red.
 - [x] 2.1 `toResult()` maps each kind to its link and its secondary line (REQ-SFK-002).
   - **fails today**: node test `a document hit links to its page and names its publication`, `a
     subject hit links to its landing page with its count`, `an unknown kind renders as a publication`.
-- [ ] 2.2 e2e `tests/e2e/site-federated-search.spec.ts` gains: search a seeded term, choose
-  "Onderwerp", open the subject. Cite REQ-SFK-001 and REQ-SFK-002. — not run: needs a live instance and an opencatalogi that answers `resultType`.
+- [x] 2.2 e2e `tests/e2e/site-federated-search.spec.ts` gains: search a seeded term, choose
+  "Onderwerp", open the subject. Cite REQ-SFK-001 and REQ-SFK-002. — written, runs in nightly (`tests/e2e/site-federated-search.spec.ts`, describe "the results filter by kind": "Onderwerp" sends `resultType=subject` and opens the subject; an endpoint without the kind facet gets no filter; opencatalogi's search is stubbed with the REQ-SUB-004 shape); not verified on a live instance in this run.
 
 ## 3. Live and deliver
 
-- [ ] 3.1 Live check after merge on the dev instance: one search filtered to each kind; record the counts. — not run: needs a live instance.
+- [ ] 3.1 Live check after merge on the dev instance: one search filtered to each kind; record the counts.
+  - Tried live 28 Nov 2026 (b-portaliq; sandbox Nextcloud 34.0.6 on MariaDB + Redis, OpenRegister main, opencatalogi
+    development 519b75e, dossiq and portaliq development, Zuiddrecht example site and set, 18 public publications): RED,
+    opencatalogi's half. The Zuiddrecht `/zoeken` block calls the default endpoint `/api/federation/publications` with
+    `_facets[resultType][type]=terms`; that endpoint puts no `resultType` on its rows and answers the facet only as
+    OpenRegister's empty definition (`data.buckets` `[]`), so no "Soort" filter shows (REQ-SFK-001 "no dead filter"
+    holds). opencatalogi answers REQ-SUB-004 on `/api/search` only, and there as a plain count map
+    (`{"publication": 18, "document": 0, "subject": 0}`), not as a terms facet with buckets, which is what this block
+    reads; and when the caller asks for `_facets[resultType]`, `PublicationQueryService::withSubjects()` keeps
+    OpenRegister's empty facet (`$facets + ['resultType' => $counts]`), so the counts are lost there too. Needs in
+    opencatalogi: `resultType` on the rows and a terms-shaped `resultType` facet (`data.buckets` of `{key, results}`)
+    on `/api/federation/publications`, the same shape on `/api/search`, own counts winning over OpenRegister's empty
+    definition. Then rerun this check.
 - [ ] 3.2 (run once for the whole branch, not per change) `TMPDIR` set to a sibling directory beside the clone. Before push, once:
   `COMPOSER_PROCESS_TIMEOUT=0 composer check:strict`, then `npm run lint`, `npm run format`,
   `npm run check:l10n-js`, `npm run check:schema-l10n`, `npm run check:manifest`, `npm run check:specs`

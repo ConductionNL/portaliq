@@ -10,6 +10,8 @@
         "status": "published",
         "kind": "site",
         "theme": "zuiddrecht",
+        "contactsEnabled": true,
+        "plansEnabled": true,
         "headerVariant": "double",
         "domains": [],
         "locales": [
@@ -19,9 +21,14 @@
             "modes": [
                 "public",
                 "digid",
-                "eherkenning"
+                "eherkenning",
+                "nextcloud"
             ],
             "minTrust": "low",
+            "registration": {
+                "residentGroup": "inwoners",
+                "businessGroup": "ondernemers"
+            },
             "modeLabels": {
                 "digid": {
                     "title": "Als inwoner",
@@ -32,11 +39,16 @@
                     "title": "Namens een bedrijf",
                     "text": "Voor vergunningen, meldingen en zaken van uw organisatie.",
                     "button": "Inloggen met eHerkenning"
+                },
+                "nextcloud": {
+                    "title": "Met een account",
+                    "text": "Voor wie publicaties volgt, dossiers bewaart of een vraag stelt. Geen DigiD nodig.",
+                    "button": "Inloggen met uw account"
                 }
             },
             "signInPage": {
                 "title": "Inloggen op Mijn Zuiddrecht",
-                "intro": "Kies hoe u inlogt. Als inwoner gebruikt u DigiD. Namens een bedrijf gebruikt u eHerkenning.",
+                "intro": "Kies hoe u inlogt. Als inwoner gebruikt u DigiD. Namens een bedrijf gebruikt u eHerkenning. Zonder wettelijke identificatie kunt u een account gebruiken.",
                 "notice": {
                     "text": "Geen DigiD? Bel 14 0999. Wij helpen u op een andere manier."
                 }
@@ -69,7 +81,7 @@
                     ]
                 },
                 {
-                    "title": "Zaken en taken",
+                    "title": "Mijn zaken en verzoeken",
                     "items": [
                         "cases",
                         "tasks",
@@ -84,7 +96,7 @@
                     ]
                 },
                 {
-                    "title": "Vragen en meldingen",
+                    "title": "Vragen en contact",
                     "items": [
                         "portaliq:meldingen"
                     ]
@@ -348,7 +360,7 @@
                             "band": true,
                             "closable": false,
                             "lead": "Let op",
-                            "text": "Zaterdag 10 oktober is het stadskantoor open van 9.00 tot 13.00 uur.",
+                            "text": "Zaterdag 10 oktober is het stadskantoor open van 9:00 tot 13:00 uur.",
                             "linkLabel": "Bekijk de openingstijden",
                             "linkHref": "/contact"
                         }
@@ -2571,7 +2583,7 @@
                             "app": "pipelinq",
                             "action": "askQuestion",
                             "intro": "Noem het onderwerp en stel uw vraag. U vindt hem terug bij Mijn vragen.",
-                            "questionsRoute": "/mijn"
+                            "questionsRoute": "/mijn/pipelinq/questions"
                         }
                     }
                 ]
@@ -2602,6 +2614,7 @@
                                     "name": "Stadskantoor",
                                     "address": "Marktplein 1, 3311 AA Zuiddrecht",
                                     "opening": "Maandag tot en met vrijdag 8.30 tot 17.00 uur, alleen op afspraak",
+                                    "hours": {"ma": "8.30-17.00", "di": "8.30-17.00", "wo": "8.30-17.00", "do": "8.30-17.00", "vr": "8.30-17.00"},
                                     "category": "Balie en loket",
                                     "lat": 51.8133,
                                     "lon": 4.6697,
@@ -2616,6 +2629,7 @@
                                     "name": "Milieustraat",
                                     "address": "Industrieweg 40, 3316 BK Zuiddrecht",
                                     "opening": "Maandag tot en met vrijdag 8.00 tot 16.00 uur, zaterdag 9.00 tot 15.00 uur",
+                                    "hours": {"ma": "8.00-16.00", "di": "8.00-16.00", "wo": "8.00-16.00", "do": "8.00-16.00", "vr": "8.00-16.00", "za": "9.00-15.00"},
                                     "category": "Afval",
                                     "lat": 51.8051,
                                     "lon": 4.6912,
@@ -2630,6 +2644,7 @@
                                     "name": "Bibliotheek",
                                     "address": "Havenkade 8, 3312 CE Zuiddrecht",
                                     "opening": "Dinsdag tot en met zaterdag 10.00 tot 17.00 uur",
+                                    "hours": {"di": "10.00-17.00", "wo": "10.00-17.00", "do": "10.00-17.00", "vr": "10.00-17.00", "za": "10.00-17.00"},
                                     "category": "Bibliotheek en cultuur",
                                     "lat": 51.8178,
                                     "lon": 4.6589,
@@ -2786,8 +2801,8 @@
         },
         {
             "route": "/toegankelijkheid",
-            "title": "Toegankelijkheid",
-            "summary": "Deze website is gemaakt om voor iedereen bruikbaar te zijn.",
+            "title": "Toegankelijkheidsverklaring",
+            "summary": "Gemeente Zuiddrecht wil dat iedereen deze website kan gebruiken. Hier leest u hoe ver wij daarmee zijn.",
             "status": "published",
             "locale": "nl",
             "body": {
@@ -2801,33 +2816,143 @@
                         "gridWidth": 8,
                         "gridHeight": 1,
                         "props": {
-                            "text": "Iedereen moet deze website kunnen gebruiken. Wij bouwen de website volgens WCAG 2.2, niveau AA."
+                            "text": "Gemeente Zuiddrecht wil dat iedereen deze website kan gebruiken. Hier leest u hoe ver wij daarmee zijn."
                         }
                     },
                     {
-                        "id": "zd-toegankelijkheid-02-nlparagraph",
-                        "widgetKey": "nlParagraph",
+                        "id": "zd-toegankelijkheid-02-nlalert",
+                        "widgetKey": "nlAlert",
                         "gridX": 0,
                         "gridY": 1,
                         "gridWidth": 8,
                         "gridHeight": 1,
                         "props": {
-                            "text": "Loopt u ergens tegenaan? Laat het ons weten, dan lossen wij het op."
+                            "kind": "warning",
+                            "heading": "Status: voldoet gedeeltelijk",
+                            "text": "Deze website voldoet gedeeltelijk aan de WCAG 2.2 op niveau AA. Laatst gecontroleerd op 15 september 2026."
                         }
                     },
                     {
-                        "id": "zd-toegankelijkheid-03-nllinklist",
-                        "widgetKey": "nlLinkList",
+                        "id": "zd-toegankelijkheid-03-nldescriptionlist",
+                        "widgetKey": "nlDescriptionList",
                         "gridX": 0,
                         "gridY": 2,
                         "gridWidth": 8,
+                        "gridHeight": 1,
+                        "props": {
+                            "items": [
+                                {
+                                    "term": "Website",
+                                    "description": "www.zuiddrecht.nl en Mijn Zuiddrecht"
+                                },
+                                {
+                                    "term": "Onderzocht door",
+                                    "description": "[naam onderzoeksbureau]"
+                                },
+                                {
+                                    "term": "Datum verklaring",
+                                    "description": "15 september 2026"
+                                }
+                            ]
+                        }
+                    },
+                    {
+                        "id": "zd-toegankelijkheid-04-nlheading",
+                        "widgetKey": "nlHeading",
+                        "gridX": 0,
+                        "gridY": 3,
+                        "gridWidth": 8,
+                        "gridHeight": 1,
+                        "props": {
+                            "text": "Wat nog niet goed werkt",
+                            "level": 2
+                        }
+                    },
+                    {
+                        "id": "zd-toegankelijkheid-05-nllist",
+                        "widgetKey": "nlList",
+                        "gridX": 0,
+                        "gridY": 4,
+                        "gridWidth": 8,
+                        "gridHeight": 1,
+                        "props": {
+                            "items": [
+                                "Sommige oudere PDF-documenten bij Woo-publicaties zijn niet toegankelijk. Vraag ze aan in een andere vorm, dan sturen wij die.",
+                                "Een aantal kaarten heeft nog geen tekstalternatief. Wij vullen dat aan voor 1 januari 2027."
+                            ]
+                        }
+                    },
+                    {
+                        "id": "zd-toegankelijkheid-06-nlheading",
+                        "widgetKey": "nlHeading",
+                        "gridX": 0,
+                        "gridY": 5,
+                        "gridWidth": 8,
+                        "gridHeight": 1,
+                        "props": {
+                            "text": "Iets niet goed te gebruiken?",
+                            "level": 2
+                        }
+                    },
+                    {
+                        "id": "zd-toegankelijkheid-07-nlparagraph",
+                        "widgetKey": "nlParagraph",
+                        "gridX": 0,
+                        "gridY": 6,
+                        "gridWidth": 8,
+                        "gridHeight": 1,
+                        "props": {
+                            "text": "Laat het ons weten. Wij antwoorden binnen vijf werkdagen en zoeken samen met u een oplossing."
+                        }
+                    },
+                    {
+                        "id": "zd-toegankelijkheid-08-nlactiongroup",
+                        "widgetKey": "nlActionGroup",
+                        "gridX": 0,
+                        "gridY": 7,
+                        "gridWidth": 8,
+                        "gridHeight": 1,
+                        "props": {
+                            "buttons": [
+                                {
+                                    "label": "Probleem melden",
+                                    "href": "/contact",
+                                    "kind": "primary"
+                                },
+                                {
+                                    "label": "Verklaring in het register bekijken",
+                                    "href": "https://www.toegankelijkheidsverklaring.nl/register",
+                                    "kind": "secondary"
+                                }
+                            ]
+                        }
+                    },
+                    {
+                        "id": "zd-toegankelijkheid-09-nllinklist",
+                        "widgetKey": "nlLinkList",
+                        "gridX": 8,
+                        "gridY": 0,
+                        "gridWidth": 4,
                         "gridHeight": 3,
                         "props": {
-                            "heading": "Lees ook",
+                            "heading": "Over deze website",
+                            "display": "accent",
                             "links": [
                                 {
-                                    "label": "Contact en openingstijden",
-                                    "href": "/contact"
+                                    "label": "Toegankelijkheid",
+                                    "href": "/toegankelijkheid"
+                                },
+                                {
+                                    "label": "Cookies",
+                                    "href": "/cookies"
+                                },
+                                {
+                                    "label": "Privacy",
+                                    "href": "/privacy"
+                                },
+                                {
+                                    "label": "Kwetsbaarheid melden",
+                                    "href": "/kwetsbaarheid-melden"
                                 }
                             ]
                         }

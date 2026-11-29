@@ -23,7 +23,7 @@ read, each row naming the app and organisation it comes from.
 #### Scenario: Nothing to show
 - **GIVEN** a resident with no case in any contribution
 - **WHEN** they open "My cases"
-- **THEN** they read "No cases yet."
+- **THEN** they read "U heeft nog geen zaken." (board MijnZaken)
 
 ### Requirement: Open and closed cases are told apart by a declared field (REQ-CMC-002)
 
@@ -35,7 +35,7 @@ that declares no closed marker SHALL have all its cases shown as open.
 #### Scenario: A decided case moves to Closed
 - **GIVEN** a collection declaring `closedField: endDate` and a case with an end date
 - **WHEN** the resident opens "My cases"
-- **THEN** that case is on the "Closed" tab and not on "Open"
+- **THEN** that case is on the "Afgerond" tab and not on "Open" (board MijnZaken)
 
 ### Requirement: A case you see through a mandate says why (REQ-CMC-003)
 
@@ -48,8 +48,8 @@ A case the person may read because of a mandate SHALL show that mandate's label.
 
 ### Requirement: You choose whom you act for (REQ-CMC-004)
 
-When the person holds one or more mandates, the portal header SHALL offer
-"Acting for" with themself and each mandate. The choice SHALL apply to the case
+When the person holds one or more mandates, the acting-for bar (REQ-SMO-008)
+SHALL offer themself and each mandate under "Wissel naar". The choice SHALL apply to the case
 list and to every case screen for the rest of the session. Acting for themself
 SHALL list only their own cases. A case opened under a mandate SHALL be shown
 read-only, naming the mandate, and no write SHALL be accepted under it. A
@@ -58,7 +58,7 @@ message, never shown as a partial list.
 
 #### Scenario: Switching to a mandate
 - **GIVEN** a resident who holds a mandate for their father
-- **WHEN** they choose their father's mandate under "Acting for"
+- **WHEN** they choose their father's mandate under "Wissel naar"
 - **THEN** "My cases" lists the father's cases with the mandate's label, and opening one shows it under that mandate
 
 #### Scenario: A mandated case is read, not changed
@@ -128,3 +128,48 @@ For a `cases` collection that declares `caseTypeSource`, the case list MUST stam
 - GIVEN a case whose type id is not in the case type source
 - WHEN "Mijn zaken" renders
 - THEN the case shows no type
+
+### Requirement: Mijn zaken lets a representative choose whose cases it lists (REQ-MZC-001)
+Mijn zaken MUST show the acting-for bar (REQ-SMO-008) to a resident who holds a mandate, with the options under "Wissel naar": themself by name, each party a mandate names, and everyone they act for. Choosing a party MUST list that party's cases and act for it for the rest of the session. Choosing everyone MUST list the resident's own cases and every mandate's, each case once. A resident without a mandate MUST NOT see the bar.
+
+#### Scenario: Linda chooses her father's cases
+@e2e exclude Node: tests/my-cases-parties.spec.mjs
+- GIVEN Linda holds a mandate from Henk de Vries
+- WHEN she opens Mijn zaken
+- THEN "Wissel naar" offers "Uzelf, Linda de Vries", "Henk de Vries" and "Iedereen voor wie u zaken regelt"
+- AND choosing "Henk de Vries" lists Henk's cases
+
+#### Scenario: Everyone lists every case once
+@e2e exclude Node: tests/my-cases-parties.spec.mjs
+- GIVEN Linda chooses "Iedereen voor wie u zaken regelt"
+- WHEN the list is read
+- THEN her own cases and Henk's stand in one list, each case once
+
+### Requirement: A case read under a mandate offers no writes
+
+A record page that shows a record read under a mandate SHALL NOT offer a write on that record: no form or button bound to the record, no add button on its documents and no propose-change action on its details. It SHALL keep showing what it reads. A mandate grants reading only (REQ-CMC-004), so this applies to every mandate.
+
+#### Scenario: Acting for a parent
+- GIVEN Linda acts for her father Henk under a mandate
+- WHEN she opens Henk's case on its record page
+- THEN she reads its steps, details, documents and history
+- AND no add button, Bericht sturen, Bezwaar maken or Klacht indienen is offered
+- @e2e exclude page composition; covered by `tests/collection-loader.spec.mjs`
+
+### Requirement: A case read under a mandate opens on its record page
+
+When the page a case opens on is a record page, choosing a case that "My cases" read under a mandate MUST open that case on the page, read under the mandate it carries. Its steps and its history MUST be read under that mandate, proven by the same reader that lists the case on "My cases"; its documents MUST come from the read-only case screen. A row outside the resident's own list that carries no mandate MUST still open nothing.
+
+#### Scenario: Linda opens her father's case
+- GIVEN Linda Bakker holds a mandate for Henk Bakker
+- AND dossiq's case page is a record page over `mijnZaken`
+- WHEN she opens Henk's case from "Mijn zaken"
+- THEN the case page shows Henk's case, read under the mandate
+- AND where it stands and what happened are read under that mandate
+- @e2e exclude pinned by `tests/collection-loader.spec.mjs` "a record page opens a row picked under a mandate, and nothing else outside the list", `tests/mijn-cases.spec.mjs` and `PortalTimelineControllerTest::testACaseSeenUnderAMandateIsProvenByTheMandatedReader`; the live check on the rehearsal follows the merge
+
+#### Scenario: A foreign row without a mandate
+- GIVEN a record link to a case that is not in the resident's list and carries no mandate
+- WHEN the record page opens
+- THEN no case opens
+- @e2e exclude pinned by `tests/collection-loader.spec.mjs`
