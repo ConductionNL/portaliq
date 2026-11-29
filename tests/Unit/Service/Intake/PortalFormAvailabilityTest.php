@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\Portaliq\Tests\Unit\Service\Intake;
 
 use DateTimeImmutable;
+use OCA\Portaliq\Kernel\Contracts\PortalSchemaReaderInterface;
 use OCA\Portaliq\Service\Intake\DestinationMapping;
 use OCA\Portaliq\Service\Intake\PortalFormAvailability;
 use OCA\Portaliq\Service\PortalObjectWriter;
@@ -242,4 +243,57 @@ class PortalFormAvailabilityTest extends TestCase {
 
 		$this->assertNull($this->availability(count: 3)->unavailable(binding: $binding, now: $this->at('2026-10-09 12:00'))['reopensOn']);
 	}//end testAMalformedReopeningDateIsLeftOut()
+	/**
+	 * A destination that takes the objects of many forms (the case schema)
+	 * counts only this form's own: the type id on the property that
+	 * references the type schema and the binding's fixed scalar values.
+	 * A form that marks its objects with nothing counts its whole destination.
+	 *
+	 * @spec openspec/changes/form-governance-availability-retention-and-routing/tasks.md#t12
+	 *
+	 * @return void
+	 */
+	public function testTheLimitCountsOnlyThisFormsObjects(): void {
+		$writer = $this->createMock(originalClassName: PortalObjectWriter::class);
+		$writer->method('countObjects')->willReturnCallback(
+			function (string $register, string $schema, array $filters = []): int {
+				$this->counted[] = $filters;
+				return 3;
+			}
+		);
+		$schemas = $this->createMock(originalClassName: PortalSchemaReaderInterface::class);
+		$schemas->method('readSchema')->willReturnCallback(
+			function (string $slug): ?array {
+				if ($slug !== 'case') {
+					return null;
+				}
+
+				return ['properties' => ['caseType' => ['type' => 'string', '$ref' => '#/components/schemas/caseType'], 'title' => ['type' => 'string']]];
+			}
+		);
+		$service = new PortalFormAvailability(mapping: new DestinationMapping(), objects: $writer, schemas: $schemas);
+
+		$binding = [
+			'typeSchema' => 'caseType',
+			'typeId' => 'geveltuin-2026',
+			'destination' => ['register' => 'dossiq', 'schema' => 'case', 'fixed' => ['channel' => 'portal', 'tags' => ['a'], 'urgent' => false]],
+			'availability' => ['limit' => ['count' => 150, 'per' => 'total']],
+		];
+		$this->assertSame(expected: ['count' => 3, 'limit' => 150, 'per' => 'total'], actual: $service->counter(binding: $binding));
+		$this->assertSame(
+			expected: ['_rbac' => false, '_multitenancy' => false, 'caseType' => 'geveltuin-2026', 'channel' => 'portal', 'urgent' => false],
+			actual: $this->counted[0]
+		);
+
+		// No type schema, no fixed values: the whole destination is the form's.
+		$own = ['destination' => ['register' => 'r', 'schema' => 'own'], 'availability' => ['limit' => ['count' => 5, 'per' => 'total']]];
+		$service->counter(binding: $own);
+		$this->assertSame(expected: ['_rbac' => false, '_multitenancy' => false], actual: $this->counted[1]);
+
+		// A schema that cannot be read keeps the fixed values only.
+		$broken = $this->createMock(originalClassName: PortalSchemaReaderInterface::class);
+		$broken->method('readSchema')->willThrowException(exception: new \RuntimeException(message: 'down'));
+		(new PortalFormAvailability(mapping: new DestinationMapping(), objects: $writer, schemas: $broken))->counter(binding: $binding);
+		$this->assertSame(expected: ['_rbac' => false, '_multitenancy' => false, 'channel' => 'portal', 'urgent' => false], actual: $this->counted[2]);
+	}//end testTheLimitCountsOnlyThisFormsObjects()
 }//end class
