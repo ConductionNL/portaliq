@@ -41,7 +41,8 @@ Four waves. Each wave is one PR to `development`. Every PR runs `npm run build:s
   - PHPUnit `PortalDraftControllerTest::testADraftIsOnlyItsOwnersToRead`, `::testSendingDeletesTheDraft`, `::testFileAnswersAreNotKept`; `PortalDraftPurgeJobTest::testAnExpiredDraftIsDeleted`
   - Route auth and IDOR gates green on the new controller — not run: hydra-gates package not installed
   - Node test `tests/site-form-drafts.spec.mjs` (button, save, resume landing step, delete on send). Playwright e2e — not run: needs a live instance
-- [ ] **T8b**: After `intake-conditional-questions-and-drafts` T06 lands: the same button and landing step on published forms. Blocked on openregister `or-form-and-journey-registry` tasks 2 and 3 — not run: needs openregister
+- [x] **T8b**: After `intake-conditional-questions-and-drafts` T06 lands: the same button and landing step on published forms.
+  - 29 Nov 2026: intake T06/T07 (#3013) put "Opslaan en later verdergaan" and the resume on the published form (`IntakeFormBlock.vue`) over OpenRegister's `JourneyRunService`. This task adds the rest of D8 there: the button sits in the step navigation after "Volgende stap", and a resumed draft opens on the first step with a missing required answer, else on the review (`onDraftRestore` through `landingStep`, as `SchemaForm.vue` does). Node tests in `tests/intake-form-drafts.spec.mjs` (step 3 opens after steps 1 and 2, the review when nothing is missing, a one-page form only fills the answers). The embed's own form keeps its open half under intake T07.
 
 ## Validation
 

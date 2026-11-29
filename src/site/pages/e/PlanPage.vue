@@ -254,13 +254,17 @@
 							</button>
 						</template>
 						<template v-else>
-							<p class="utrecht-paragraph" data-testid="plan-note">
-								{{ plan.note.text }}
-							</p>
-							<p v-if="plan.note.editedBy" class="utrecht-paragraph">
-								{{ plan.note.editedBy }},
-								{{ plan.note.editedAt.slice(0, 10) }}
-							</p>
+							<div v-if="plan.note.text" class="pq-plan__note">
+								<p class="utrecht-paragraph" data-testid="plan-note">
+									{{ plan.note.text }}
+								</p>
+								<p
+									v-if="noteMeta"
+									class="pq-plan__note-meta"
+									data-testid="plan-note-meta">
+									{{ noteMeta }}
+								</p>
+							</div>
 							<button
 								v-if="plan.canEdit"
 								type="button"
@@ -586,6 +590,22 @@ export default {
 			return this.plan.state === 'done' || !endingSoon(this.plan.daysLeft)
 				? ''
 				: daysLine(this.plan.daysLeft, this.words)
+		},
+
+		/**
+		 * @return {string} Who changed the note last and when, as "Mark Jansen, 6 oktober 2026" (board Plan); '' without an editor.
+		 * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t10
+		 */
+		noteMeta() {
+			const note = this.plan?.note || {}
+			if (!note.editedBy) {
+				return ''
+			}
+			const day = String(note.editedAt || '').slice(0, 10)
+			const when = day
+				? longDate(day, readerLocale(this.locale || this.pageLocale)) || day
+				: ''
+			return when ? `${note.editedBy}, ${when}` : note.editedBy
 		},
 
 		/**
@@ -1135,5 +1155,18 @@ export default {
 .pq-plan__error {
 	color: var(--utrecht-feedback-danger-color, currentcolor);
 	font-weight: var(--utrecht-typography-weight-scale-bold-font-weight, bold);
+}
+
+/* The note as the Plan board draws it: a muted card, its author and date under it. */
+.pq-plan__note {
+	padding: 0.75rem 1rem;
+	border-radius: var(--nldesign-website-border-radius, 0.25rem);
+	background: var(--thematiq-surface-color, var(--nldesign-color-background-hover, #f3f4f6));
+}
+
+.pq-plan__note-meta {
+	margin: 0.5rem 0 0;
+	font-size: 0.875rem;
+	color: var(--thematiq-website-text-muted, var(--nldesign-color-text-muted, inherit));
 }
 </style>

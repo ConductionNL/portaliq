@@ -22,3 +22,10 @@
 
 ## 5. Verify
 - [ ] 5.1 Live on :8097 with dossiq declaring the keys (named in the PR), board beside render at 1440 and 390. — not run: needs a live instance with dossiq
+  - Pass 29 Nov 2026 (live-portaliq-1), Mijn overzicht only, left open: sandbox Nextcloud 34.0.6 + MariaDB, OpenRegister main, portaliq, dossiq (which declares the keys: `display: compact`, `showAll`, `yourTurn: [applicant]`, `dueInLine`, `record.under: cases`), pipelinq, opencatalogi, decidiq, buildiq and thematiq development, the Zuiddrecht example set and site, Sanne by the demo sign-in, beside portaliq/MijnOverzicht at 1440 and 390. Matches: the greeting, the highlight task with its due line ("uiterlijk 12 december"), "Lopende zaken" with "Alle zaken" beside its heading, "Nieuwe berichten" with "Alle berichten", the menu in the portal's groups with Overzicht first. Differs from the board, for the next pass:
+    - "Wat u nog moet doen" stands twice: a task list of three rows above the greeting, and the highlight under it; the board has only the highlight under the greeting (same at 390).
+    - The case cards draw as plain cards with a progress bar: no folder look and no "Wacht op u" tag, although dossiq declares `display: compact` and `yourTurn`.
+    - No "Wat kan ik regelen" tiles (Melding doen, Woo-verzoek indienen, Verhuizing doorgeven, Afspraak maken); one button "Informatie opvragen (Woo-verzoek)" instead.
+    - The highlight task has no action button ("Document toevoegen") and no case line ("Voor uw aanvraag parkeervergunning").
+    - The e-mail prompt stands above the acting-for bar; the board puts the bar first.
+    - "Mijn dossiers" and "Recent" are not on the page (other changes).

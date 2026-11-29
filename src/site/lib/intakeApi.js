@@ -16,8 +16,19 @@
  * a recorder.
  */
 
+import { bearerHeaders } from '../../shared/bearerHeaders.js'
+import { intakeUrl } from '../../shared/intakeUrl.js'
 import { submissionHeaders } from '../../shared/submissionKey.js'
 import { solveChallenge } from './waysIn.js'
+
+/**
+ * Request headers, with the bearer when the visitor is signed in.
+ *
+ * @param {string} token The portal bearer, or ''.
+ * @param {boolean} json Whether a JSON body is sent.
+ * @return {object} The headers.
+ */
+const headersFor = (token, json = false) => bearerHeaders(token, json)
 
 /**
  * @typedef {object} IntakeConnection
@@ -27,51 +38,7 @@ import { solveChallenge } from './waysIn.js'
  * @property {((url: string, init?: object) => Promise<object>)|null} [fetchImpl] The fetch to use.
  */
 
-/**
- * The URL of one intake endpoint.
- *
- * The portal slug travels when the site knows it: inside Nextcloud the site is
- * served for a named portal, and the endpoints would otherwise resolve the
- * portal from the host alone and answer 404.
- *
- * @param {string} base  The portal API base, e.g. `/apps/portaliq/portal/api`.
- * @param {string} path  The endpoint path, e.g. `/intake/catalogue`.
- * @param {object} query Query parameters; empty values are left out.
- * @return {string} The URL, relative to the origin.
- *
- * @spec openspec/specs/portal-intake-form/spec.md#requirement-the-citizens-entry-point-is-composed-content-listing-the-published-catalogue-req-pifo-006
- */
-export function intakeUrl(base, path, query = {}) {
-	const params = new URLSearchParams()
-	for (const [key, value] of Object.entries(query)) {
-		if (value !== undefined && value !== null && value !== '') {
-			params.set(key, String(value))
-		}
-	}
-
-	const search = params.toString()
-	return `${String(base || '').replace(/\/$/, '')}${path}${search ? `?${search}` : ''}`
-}
-
-/**
- * Request headers, with the bearer when the visitor is signed in.
- *
- * @param {string} token The portal bearer, or ''.
- * @param {boolean} json Whether a JSON body is sent.
- * @return {object} The headers.
- */
-function headersFor(token, json = false) {
-	const headers = { Accept: 'application/json' }
-	if (json) {
-		headers['Content-Type'] = 'application/json'
-	}
-
-	if (token) {
-		headers.Authorization = `Bearer ${token}`
-	}
-
-	return headers
-}
+export { intakeUrl }
 
 /**
  * The fetch to use: the one passed in, or the browser's.

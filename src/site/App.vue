@@ -989,7 +989,7 @@ export default {
 		 *
 		 * @return {string} The route.
 		 *
-		 * @spec openspec/changes/site-article-page-follows-the-board/specs/site-look/spec.md#requirement-a-news-article-reads-like-the-article-board
+		 * @spec openspec/changes/archive/2026-11-29-site-article-page-follows-the-board/specs/site-look/spec.md#requirement-a-news-article-reads-like-the-article-board
 		 */
 		menuRoute() {
 			return menuRouteOf(this.route, this.subject)
@@ -2498,7 +2498,7 @@ export default {
 		 * @param {object|null} told What the block emitted.
 		 * @return {void}
 		 *
-		 * @spec openspec/changes/site-article-page-follows-the-board/specs/site-look/spec.md#requirement-a-news-article-reads-like-the-article-board
+		 * @spec openspec/changes/archive/2026-11-29-site-article-page-follows-the-board/specs/site-look/spec.md#requirement-a-news-article-reads-like-the-article-board
 		 */
 		onSubject(told) {
 			this.subject = subjectOf(told)

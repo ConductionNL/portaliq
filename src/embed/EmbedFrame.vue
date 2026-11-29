@@ -61,6 +61,9 @@
 				:fieldErrors="fieldErrors"
 				:busy="busy"
 				:t="t"
+				:draftConnection="draftConnection"
+				:route="payload.route || ''"
+				:locale="locale"
 				@submit="send" />
 		</template>
 	</div>
@@ -68,7 +71,7 @@
 
 <script>
 import EmbedForm from './EmbedForm.vue'
-import { submissionErrors, submitAnswers } from './frame.js'
+import { draftConnectionOf, submissionErrors, submitAnswers } from './frame.js'
 import { refusalKey } from './strings.js'
 
 /**
@@ -147,6 +150,18 @@ export default {
 			required: true,
 		},
 
+		/** The frame's language, for the kept-until date. */
+		locale: {
+			type: String,
+			default: 'nl',
+		},
+
+		/** The draft route; empty means the frame offers no "Save and continue later". */
+		draftsUrl: {
+			type: String,
+			default: '',
+		},
+
 		/** Sends the answers (test seam); defaults to a POST to `submitUrl`. */
 		submitter: {
 			type: Function,
@@ -171,6 +186,16 @@ export default {
 		 */
 		refusal() {
 			return refusalKey(this.payload)
+		},
+
+		/**
+		 * The connection for "Save and continue later", or null when the form keeps no drafts.
+		 *
+		 * @return {object|null}
+		 * @spec openspec/changes/intake-conditional-questions-and-drafts/specs/portal-intake-form/spec.md#requirement-a-resident-can-save-and-continue-later-req-icq-005
+		 */
+		draftConnection() {
+			return draftConnectionOf(this.payload, this.draftsUrl)
 		},
 
 		/**

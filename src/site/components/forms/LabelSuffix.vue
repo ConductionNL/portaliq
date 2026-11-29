@@ -16,7 +16,7 @@
  * or `<legend>`, so a screen reader reads it with the field's name. Required
  * fields carry no mark at all.
  *
- * @spec openspec/changes/site-multi-step-forms/specs/site-forms/spec.md#requirement-a-site-form-must-mark-the-fields-that-are-not-required-req-smf-001
+ * @spec openspec/changes/archive/2026-11-29-site-multi-step-forms/specs/site-forms/spec.md#requirement-a-site-form-must-mark-the-fields-that-are-not-required-req-smf-001
  */
 export default {
 	name: 'LabelSuffix',

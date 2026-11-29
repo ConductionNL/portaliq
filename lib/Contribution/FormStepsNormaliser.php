@@ -26,7 +26,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/site-multi-step-forms/specs/portal-contribution-contract/spec.md#requirement-a-create-or-endpoint-action-may-run-in-steps-with-a-review-a-draft-and-a-confirmation-req-smf-020
+ * @spec openspec/changes/archive/2026-11-29-site-multi-step-forms/specs/portal-contribution-contract/spec.md#requirement-a-create-or-endpoint-action-may-run-in-steps-with-a-review-a-draft-and-a-confirmation-req-smf-020
  */
 
 declare(strict_types=1);
@@ -38,7 +38,7 @@ use OCA\Portaliq\Kernel\Contracts\FormStepsNormaliserInterface;
 /**
  * Sanitises steps, a draft declaration and a confirmation.
  *
- * @spec openspec/changes/site-multi-step-forms/specs/portal-contribution-contract/spec.md#requirement-a-create-or-endpoint-action-may-run-in-steps-with-a-review-a-draft-and-a-confirmation-req-smf-020
+ * @spec openspec/changes/archive/2026-11-29-site-multi-step-forms/specs/portal-contribution-contract/spec.md#requirement-a-create-or-endpoint-action-may-run-in-steps-with-a-review-a-draft-and-a-confirmation-req-smf-020
  */
 class FormStepsNormaliser implements FormStepsNormaliserInterface {
 	/**
@@ -55,7 +55,7 @@ class FormStepsNormaliser implements FormStepsNormaliserInterface {
 	 *
 	 * @return array<string, mixed> The action.
 	 *
-	 * @spec openspec/changes/site-multi-step-forms/specs/portal-contribution-contract/spec.md#requirement-a-create-or-endpoint-action-may-run-in-steps-with-a-review-a-draft-and-a-confirmation-req-smf-020
+	 * @spec openspec/changes/archive/2026-11-29-site-multi-step-forms/specs/portal-contribution-contract/spec.md#requirement-a-create-or-endpoint-action-may-run-in-steps-with-a-review-a-draft-and-a-confirmation-req-smf-020
 	 * @spec openspec/changes/endpoint-forward-draft-schema/tasks.md#T1
 	 */
 	public function applyToAction(array $action, array $whitelist): array {
@@ -180,7 +180,7 @@ class FormStepsNormaliser implements FormStepsNormaliserInterface {
 	 *
 	 * @return array<int, array<string, mixed>> The kept steps, or [] for a one-page form.
 	 *
-	 * @spec openspec/changes/site-multi-step-forms/specs/portal-intake-form/spec.md#requirement-a-published-form-with-steps-must-be-filled-in-one-step-at-a-time-with-visible-progress-req-smf-010
+	 * @spec openspec/changes/archive/2026-11-29-site-multi-step-forms/specs/portal-intake-form/spec.md#requirement-a-published-form-with-steps-must-be-filled-in-one-step-at-a-time-with-visible-progress-req-smf-010
 	 */
 	public function steps(mixed $steps, array $known): array {
 		if (is_array($steps) === false) {
@@ -197,7 +197,7 @@ class FormStepsNormaliser implements FormStepsNormaliserInterface {
 	 *
 	 * @return array{retentionDays: int}|null The draft, or null to drop it.
 	 *
-	 * @spec openspec/changes/site-multi-step-forms/specs/portal-contribution-contract/spec.md#requirement-a-draft-of-a-create-action-must-be-the-record-itself-in-status-draft-and-only-its-residents-req-smf-021
+	 * @spec openspec/changes/archive/2026-11-29-site-multi-step-forms/specs/portal-contribution-contract/spec.md#requirement-a-draft-of-a-create-action-must-be-the-record-itself-in-status-draft-and-only-its-residents-req-smf-021
 	 */
 	public function draft(mixed $draft): ?array {
 		if (is_array($draft) === false || is_int($draft['retentionDays'] ?? null) === false) {
@@ -215,7 +215,7 @@ class FormStepsNormaliser implements FormStepsNormaliserInterface {
 	 *
 	 * @return array<string, string>|null The confirmation, or null to drop it.
 	 *
-	 * @spec openspec/changes/site-multi-step-forms/specs/portal-contribution-contract/spec.md#requirement-a-create-or-endpoint-action-may-word-its-own-confirmation-req-smf-022
+	 * @spec openspec/changes/archive/2026-11-29-site-multi-step-forms/specs/portal-contribution-contract/spec.md#requirement-a-create-or-endpoint-action-may-word-its-own-confirmation-req-smf-022
 	 */
 	public function confirmation(mixed $confirmation): ?array {
 		if (is_array($confirmation) === false) {

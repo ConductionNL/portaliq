@@ -24,7 +24,7 @@ use Psr\Log\NullLogger;
  *
  * @covers \OCA\Portaliq\Listener\SubmissionWriteGuardListener
  *
- * @spec openspec/changes/submission-row-actions/specs/supplier-portal/spec.md#requirement-an-employee-can-link-a-submission-to-the-request-form-it-came-through
+ * @spec openspec/specs/supplier-portal/spec.md#requirement-an-employee-can-link-a-submission-to-the-request-form-it-came-through
  */
 class SubmissionWriteGuardListenerTest extends TestCase {
 

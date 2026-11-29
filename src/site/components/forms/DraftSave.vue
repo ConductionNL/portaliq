@@ -53,7 +53,7 @@
 </template>
 
 <script>
-import { saveFormDraft } from '../../lib/formDrafts.js'
+import { followResumedCode, saveDraftInto } from '../../lib/formDrafts.js'
 import { DRAFT_WORDS, savedSentence } from './draftWords.js'
 
 /**
@@ -107,21 +107,7 @@ export default {
 		},
 	},
 
-	watch: {
-		/**
-		 * A code resumed after this mounted: later saves update that run.
-		 *
-		 * @param {string} code The code.
-		 * @return {void}
-		 *
-		 * @spec openspec/changes/intake-conditional-questions-and-drafts/specs/portal-intake-form/spec.md#requirement-a-resident-can-save-and-continue-later-req-icq-005
-		 */
-		initialCode(code) {
-			if (code) {
-				this.code = code
-			}
-		},
-	},
+	watch: followResumedCode,
 
 	methods: {
 		/**
@@ -132,23 +118,10 @@ export default {
 		 * @spec openspec/changes/intake-conditional-questions-and-drafts/specs/portal-intake-form/spec.md#requirement-a-resident-can-save-and-continue-later-req-icq-005
 		 */
 		async save() {
-			this.busy = true
-			this.failed = false
-			const outcome = await saveFormDraft(this.conn, {
-				route: this.route,
-				answers: this.values,
-				code: this.code,
-			})
-			this.busy = false
-			if (!outcome.ok) {
-				this.failed = true
-				return
+			const outcome = await saveDraftInto(this)
+			if (outcome) {
+				this.$emit('saved', outcome)
 			}
-			if (outcome.code) {
-				this.code = outcome.code
-			}
-			this.saved = outcome
-			this.$emit('saved', outcome)
 		},
 	},
 }
