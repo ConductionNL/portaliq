@@ -38,63 +38,106 @@ class AdministrablePortalsTest extends TestCase {
 			['slug' => 'noord-test', 'title' => 'Noord test', 'organisation' => 'noord-gem', 'status' => 'draft', 'adminGroups' => ['noord-beheer']],
 			['slug' => 'zuid', 'title' => 'Zuid', 'organisation' => 'zuid-gem', 'status' => 'published', 'adminGroups' => ['zuid-beheer']],
 		];
-	}
+	}//end portals()
 
 	/**
-	 * The service for a user with these groups.
+	 * The admin scope for a user with these groups.
+	 *
+	 * @param array<int, string> $groups The user's groups.
+	 * @param bool               $admin  Whether the user is an instance administrator.
+	 *
+	 * @return PortalAdminScope
+	 */
+	private function scope(array $groups, bool $admin): PortalAdminScope {
+		$user = $this->createMock(originalClassName: IUser::class);
+		$user->method('getUID')->willReturn('anne');
+		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session->method('getUser')->willReturn($user);
+		$groupManager = $this->createMock(originalClassName: IGroupManager::class);
+		$groupManager->method('isAdmin')->willReturn($admin);
+		$groupManager->method('isInGroup')->willReturnCallback(
+			static fn (string $uid, string $gid): bool => in_array($gid, $groups, true)
+		);
+
+		return new PortalAdminScope(
+			userSession: $session,
+			groupManager: $groupManager,
+			reader: $this->createMock(originalClassName: ScopedCollectionReaderInterface::class)
+		);
+	}//end scope()
+
+	/**
+	 * The service for a user with these groups, over the three portals.
 	 *
 	 * @param array<int, string> $groups  The user's groups.
 	 * @param bool               $admin   Whether the user is an instance administrator.
-	 * @param array<string, mixed>|null $filters Expected store filters, or null to skip the check.
+	 * @param array<string, mixed> $filters The store filters the read must carry.
 	 *
 	 * @return AdministrablePortals
 	 */
-	private function service(array $groups, bool $admin = false, ?array $filters = null): AdministrablePortals {
-		$user = $this->createMock(IUser::class);
-		$user->method('getUID')->willReturn('anne');
-		$session = $this->createMock(IUserSession::class);
-		$session->method('getUser')->willReturn($user);
-		$gm = $this->createMock(IGroupManager::class);
-		$gm->method('isAdmin')->willReturn($admin);
-		$gm->method('isInGroup')->willReturnCallback(static fn (string $uid, string $gid): bool => in_array($gid, $groups, true));
-		$scope = new PortalAdminScope($session, $gm, $this->createMock(ScopedCollectionReaderInterface::class));
+	private function service(array $groups, bool $admin = false, array $filters = []): AdministrablePortals {
+		$store = $this->createMock(originalClassName: ExampleSiteStore::class);
+		$store->expects($this->once())->method('find')->with('portal', $filters)->willReturn($this->portals());
 
-		$store = $this->createMock(ExampleSiteStore::class);
-		$expectation = $store->expects($this->once())->method('find');
-		if ($filters !== null) {
-			$expectation->with('portal', $filters);
-		}
-		$expectation->willReturn($this->portals());
+		return new AdministrablePortals(store: $store, scope: $this->scope(groups: $groups, admin: $admin));
+	}//end service()
 
-		return new AdministrablePortals($store, $scope);
-	}
-
+	/**
+	 * A member of one organisation's admin group lists only that organisation's portals.
+	 *
+	 * @return void
+	 */
 	public function testAGroupMemberListsOnlyTheirOrganisationsPortals(): void {
 		$rows = $this->service(groups: ['noord-beheer'])->forCurrentUser();
-		$this->assertSame(['noord', 'noord-test'], array_column($rows, 'slug'));
-	}
+		$this->assertSame(expected: ['noord', 'noord-test'], actual: array_column($rows, 'slug'));
+	}//end testAGroupMemberListsOnlyTheirOrganisationsPortals()
 
+	/**
+	 * An instance administrator lists every portal.
+	 *
+	 * @return void
+	 */
 	public function testAnInstanceAdministratorListsEveryPortal(): void {
 		$rows = $this->service(groups: [], admin: true)->forCurrentUser();
-		$this->assertSame(['noord', 'noord-test', 'zuid'], array_column($rows, 'slug'));
-	}
+		$this->assertSame(expected: ['noord', 'noord-test', 'zuid'], actual: array_column($rows, 'slug'));
+	}//end testAnInstanceAdministratorListsEveryPortal()
 
+	/**
+	 * A user who administers no portal lists none.
+	 *
+	 * @return void
+	 */
 	public function testAUserWhoAdministersNoPortalListsNone(): void {
-		$this->assertSame([], $this->service(groups: ['other'])->forCurrentUser());
-	}
+		$this->assertSame(expected: [], actual: $this->service(groups: ['other'])->forCurrentUser());
+	}//end testAUserWhoAdministersNoPortalListsNone()
 
+	/**
+	 * A status narrows both the read and the rows kept.
+	 *
+	 * @return void
+	 */
 	public function testStatusNarrowsTheReadAndTheRows(): void {
 		$rows = $this->service(groups: ['noord-beheer'], filters: ['status' => 'draft'])->forCurrentUser(status: 'draft');
-		$this->assertSame(['noord-test'], array_column($rows, 'slug'));
-	}
+		$this->assertSame(expected: ['noord-test'], actual: array_column($rows, 'slug'));
+	}//end testStatusNarrowsTheReadAndTheRows()
 
+	/**
+	 * A search term matches title, slug or organisation, ignoring case.
+	 *
+	 * @return void
+	 */
 	public function testSearchMatchesTitleSlugOrOrganisation(): void {
 		$rows = $this->service(groups: [], admin: true)->forCurrentUser(search: 'ZUID');
-		$this->assertSame(['zuid'], array_column($rows, 'slug'));
-	}
+		$this->assertSame(expected: ['zuid'], actual: array_column($rows, 'slug'));
+	}//end testSearchMatchesTitleSlugOrOrganisation()
 
+	/**
+	 * An empty term matches every row; a non-text field never matches.
+	 *
+	 * @return void
+	 */
 	public function testMatchesTreatsAnEmptyTermAsEveryRow(): void {
-		$this->assertTrue(AdministrablePortals::matches(portal: ['title' => 'Noord'], search: '  '));
-		$this->assertFalse(AdministrablePortals::matches(portal: ['title' => 7], search: 'noord'));
-	}
-}
+		$this->assertTrue(condition: AdministrablePortals::matches(portal: ['title' => 'Noord'], search: '  '));
+		$this->assertFalse(condition: AdministrablePortals::matches(portal: ['title' => 7], search: 'noord'));
+	}//end testMatchesTreatsAnEmptyTermAsEveryRow()
+}//end class

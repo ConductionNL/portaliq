@@ -24,35 +24,49 @@ use PHPUnit\Framework\TestCase;
 class PortalAdminListControllerTest extends TestCase {
 
 	/**
-	 * A request with these parameters.
+	 * The controller over a request with these parameters.
 	 *
-	 * @param array<string, mixed> $params The parameters.
+	 * @param array<string, mixed> $params  The request parameters.
+	 * @param AdministrablePortals $portals The portals service.
 	 *
-	 * @return IRequest
+	 * @return PortalAdminListController
 	 */
-	private function request(array $params): IRequest {
-		$request = $this->createMock(IRequest::class);
-		$request->method('getParam')->willReturnCallback(static fn (string $key, mixed $default = null): mixed => ($params[$key] ?? $default));
-		return $request;
-	}
+	private function controller(array $params, AdministrablePortals $portals): PortalAdminListController {
+		$request = $this->createMock(originalClassName: IRequest::class);
+		$request->method('getParam')->willReturnCallback(
+			static fn (string $key, mixed $default = null): mixed => ($params[$key] ?? $default)
+		);
 
+		return new PortalAdminListController(appName: 'portaliq', request: $request, portals: $portals);
+	}//end controller()
+
+	/**
+	 * The trimmed status and search reach the service; rows and total come back.
+	 *
+	 * @return void
+	 */
 	public function testIndexAnswersTheRowsAndTheirTotal(): void {
-		$portals = $this->createMock(AdministrablePortals::class);
+		$portals = $this->createMock(originalClassName: AdministrablePortals::class);
 		$portals->expects($this->once())->method('forCurrentUser')->with('draft', 'noord')
 			->willReturn([['slug' => 'noord-test']]);
 
-		$response = (new PortalAdminListController('portaliq', $this->request(['status' => ' draft ', '_search' => 'noord']), $portals))->index();
+		$response = $this->controller(params: ['status' => ' draft ', '_search' => 'noord'], portals: $portals)->index();
 
-		$this->assertSame(200, $response->getStatus());
-		$this->assertSame(['results' => [['slug' => 'noord-test']], 'total' => 1], $response->getData());
-	}
+		$this->assertSame(expected: 200, actual: $response->getStatus());
+		$this->assertSame(expected: ['results' => [['slug' => 'noord-test']], 'total' => 1], actual: $response->getData());
+	}//end testIndexAnswersTheRowsAndTheirTotal()
 
+	/**
+	 * A parameter that is not text is ignored.
+	 *
+	 * @return void
+	 */
 	public function testANonTextParameterIsIgnored(): void {
-		$portals = $this->createMock(AdministrablePortals::class);
+		$portals = $this->createMock(originalClassName: AdministrablePortals::class);
 		$portals->expects($this->once())->method('forCurrentUser')->with('', '')->willReturn([]);
 
-		$response = (new PortalAdminListController('portaliq', $this->request(['status' => ['x'], '_search' => 5]), $portals))->index();
+		$response = $this->controller(params: ['status' => ['x'], '_search' => 5], portals: $portals)->index();
 
-		$this->assertSame(['results' => [], 'total' => 0], $response->getData());
-	}
-}
+		$this->assertSame(expected: ['results' => [], 'total' => 0], actual: $response->getData());
+	}//end testANonTextParameterIsIgnored()
+}//end class

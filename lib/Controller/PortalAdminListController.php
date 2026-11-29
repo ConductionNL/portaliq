@@ -63,33 +63,27 @@ class PortalAdminListController extends Controller {
 	 *       instance administrator sees all, a member of a portal's own
 	 *       `adminGroups` sees that portal, anyone else sees none
 	 *
+	 * @no-admin-idor-exempt the route takes no caller-supplied id; it lists only
+	 *       the rows PortalAdminScope::mayAdminister allows the session user
+	 *
 	 * @spec openspec/changes/operate-portals-per-organisation/tasks.md#t12
 	 */
 	#[NoAdminRequired]
 	#[NoCSRFRequired]
 	public function index(): JSONResponse {
-		$rows = $this->portals->forCurrentUser(
-			status: self::text(value: $this->request->getParam('status', '')),
-			search: self::text(value: $this->request->getParam('_search', ''))
-		);
+		$status = $this->request->getParam(key: 'status', default: '');
+		$search = $this->request->getParam(key: '_search', default: '');
 
-		return new JSONResponse(['results' => $rows, 'total' => count($rows)]);
-	}//end index()
-
-	/**
-	 * A request parameter as a trimmed string; anything but a string is empty.
-	 *
-	 * @param mixed $value The parameter.
-	 *
-	 * @return string The text.
-	 *
-	 * @spec openspec/changes/operate-portals-per-organisation/tasks.md#t12
-	 */
-	private static function text(mixed $value): string {
-		if (is_string($value) === false) {
-			return '';
+		if (is_string($status) === false) {
+			$status = '';
 		}
 
-		return trim($value);
-	}//end text()
+		if (is_string($search) === false) {
+			$search = '';
+		}
+
+		$rows = $this->portals->forCurrentUser(status: trim($status), search: trim($search));
+
+		return new JSONResponse(data: ['results' => $rows, 'total' => count($rows)]);
+	}//end index()
 }//end class
