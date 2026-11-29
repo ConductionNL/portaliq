@@ -488,7 +488,7 @@ export default {
 
 		/**
 		 * @return {boolean} Whether the search sits in the rail.
-		 * @spec openspec/changes/site-catalogue-follows-the-school-boards/specs/portaliq-cms/spec.md#requirement-the-catalogue-block-reads-like-the-search-boards
+		 * @spec openspec/changes/archive/2026-11-29-site-catalogue-follows-the-school-boards/specs/portaliq-cms/spec.md#requirement-the-catalogue-block-reads-like-the-search-boards
 		 */
 		railSearch() {
 			return this.searchPlacement === 'rail'
@@ -496,7 +496,7 @@ export default {
 
 		/**
 		 * @return {boolean} Whether the block has a column beside the results.
-		 * @spec openspec/changes/site-catalogue-follows-the-school-boards/specs/portaliq-cms/spec.md#requirement-the-catalogue-block-reads-like-the-search-boards
+		 * @spec openspec/changes/archive/2026-11-29-site-catalogue-follows-the-school-boards/specs/portaliq-cms/spec.md#requirement-the-catalogue-block-reads-like-the-search-boards
 		 */
 		hasRail() {
 			return this.hasFacets || (this.showSearch && this.railSearch)
@@ -598,7 +598,7 @@ export default {
 		/**
 		 * @param {string} label A facet.
 		 * @return {string} How it is chosen from.
-		 * @spec openspec/changes/site-catalogue-follows-the-school-boards/specs/portaliq-cms/spec.md#requirement-the-catalogue-block-reads-like-the-search-boards
+		 * @spec openspec/changes/archive/2026-11-29-site-catalogue-follows-the-school-boards/specs/portaliq-cms/spec.md#requirement-the-catalogue-block-reads-like-the-search-boards
 		 */
 		controlOf(label) {
 			return facetControl(this.facetDisplay, label)
@@ -611,7 +611,7 @@ export default {
 		 * @param {string} label The facet.
 		 * @param {string} value The value.
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/site-catalogue-follows-the-school-boards/specs/portaliq-cms/spec.md#requirement-the-catalogue-block-reads-like-the-search-boards
+		 * @spec openspec/changes/archive/2026-11-29-site-catalogue-follows-the-school-boards/specs/portaliq-cms/spec.md#requirement-the-catalogue-block-reads-like-the-search-boards
 		 */
 		pick(label, value) {
 			this.filters = chooseOne(this.filters, label, value)
@@ -621,7 +621,7 @@ export default {
 		/**
 		 * @param {object} card A result card.
 		 * @return {{pill: string, rest: Array<string>}} Its meta line in the `meta` style.
-		 * @spec openspec/changes/site-catalogue-follows-the-school-boards/specs/portaliq-cms/spec.md#requirement-the-catalogue-block-reads-like-the-search-boards
+		 * @spec openspec/changes/archive/2026-11-29-site-catalogue-follows-the-school-boards/specs/portaliq-cms/spec.md#requirement-the-catalogue-block-reads-like-the-search-boards
 		 */
 		metaOf(card) {
 			return metaLine(card)
@@ -857,6 +857,12 @@ export default {
 }
 
 .nl-catalogue__line--meta > span + span::before {
+	content: '·';
+	margin-inline-end: 0.75rem;
+}
+
+/* The date and the first fact above a title: "1 oktober 2026 · hele school" (wilgenboom/Zoeken). */
+.nl-catalogue__line > time + span::before {
 	content: '·';
 	margin-inline-end: 0.75rem;
 }
