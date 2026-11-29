@@ -254,18 +254,22 @@ class PortalFormAvailabilityTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheLimitCountsOnlyThisFormsObjects(): void {
-		$writer = $this->createMock(PortalObjectWriter::class);
+		$writer = $this->createMock(originalClassName: PortalObjectWriter::class);
 		$writer->method('countObjects')->willReturnCallback(
 			function (string $register, string $schema, array $filters = []): int {
 				$this->counted[] = $filters;
 				return 3;
 			}
 		);
-		$schemas = $this->createMock(PortalSchemaReaderInterface::class);
+		$schemas = $this->createMock(originalClassName: PortalSchemaReaderInterface::class);
 		$schemas->method('readSchema')->willReturnCallback(
-			fn (string $slug): ?array => $slug === 'case'
-				? ['properties' => ['caseType' => ['type' => 'string', '$ref' => '#/components/schemas/caseType'], 'title' => ['type' => 'string']]]
-				: null
+			function (string $slug): ?array {
+				if ($slug !== 'case') {
+					return null;
+				}
+
+				return ['properties' => ['caseType' => ['type' => 'string', '$ref' => '#/components/schemas/caseType'], 'title' => ['type' => 'string']]];
+			}
 		);
 		$service = new PortalFormAvailability(mapping: new DestinationMapping(), objects: $writer, schemas: $schemas);
 
@@ -275,21 +279,21 @@ class PortalFormAvailabilityTest extends TestCase {
 			'destination' => ['register' => 'dossiq', 'schema' => 'case', 'fixed' => ['channel' => 'portal', 'tags' => ['a'], 'urgent' => false]],
 			'availability' => ['limit' => ['count' => 150, 'per' => 'total']],
 		];
-		$this->assertSame(['count' => 3, 'limit' => 150, 'per' => 'total'], $service->counter(binding: $binding));
+		$this->assertSame(expected: ['count' => 3, 'limit' => 150, 'per' => 'total'], actual: $service->counter(binding: $binding));
 		$this->assertSame(
-			['_rbac' => false, '_multitenancy' => false, 'caseType' => 'geveltuin-2026', 'channel' => 'portal', 'urgent' => false],
-			$this->counted[0]
+			expected: ['_rbac' => false, '_multitenancy' => false, 'caseType' => 'geveltuin-2026', 'channel' => 'portal', 'urgent' => false],
+			actual: $this->counted[0]
 		);
 
 		// No type schema, no fixed values: the whole destination is the form's.
 		$own = ['destination' => ['register' => 'r', 'schema' => 'own'], 'availability' => ['limit' => ['count' => 5, 'per' => 'total']]];
 		$service->counter(binding: $own);
-		$this->assertSame(['_rbac' => false, '_multitenancy' => false], $this->counted[1]);
+		$this->assertSame(expected: ['_rbac' => false, '_multitenancy' => false], actual: $this->counted[1]);
 
 		// A schema that cannot be read keeps the fixed values only.
-		$broken = $this->createMock(PortalSchemaReaderInterface::class);
-		$broken->method('readSchema')->willThrowException(new \RuntimeException('down'));
+		$broken = $this->createMock(originalClassName: PortalSchemaReaderInterface::class);
+		$broken->method('readSchema')->willThrowException(exception: new \RuntimeException(message: 'down'));
 		(new PortalFormAvailability(mapping: new DestinationMapping(), objects: $writer, schemas: $broken))->counter(binding: $binding);
-		$this->assertSame(['_rbac' => false, '_multitenancy' => false, 'channel' => 'portal', 'urgent' => false], $this->counted[2]);
+		$this->assertSame(expected: ['_rbac' => false, '_multitenancy' => false, 'channel' => 'portal', 'urgent' => false], actual: $this->counted[2]);
 	}//end testTheLimitCountsOnlyThisFormsObjects()
 }//end class

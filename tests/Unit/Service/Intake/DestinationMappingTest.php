@@ -200,8 +200,8 @@ class DestinationMappingTest extends TestCase {
 		$properties = ['zaaktype' => ['$ref' => 'caseType'], 'title' => ['type' => 'string']];
 
 		$this->assertSame(
-			['zaaktype' => 'parkeervergunning', 'channel' => 'portal'],
-			$mapping->formMarkers(
+			expected: ['zaaktype' => 'parkeervergunning', 'channel' => 'portal'],
+			actual: $mapping->formMarkers(
 				binding: [
 					'typeSchema' => 'caseType',
 					'typeId' => ' parkeervergunning ',
@@ -211,7 +211,7 @@ class DestinationMappingTest extends TestCase {
 			)
 		);
 		// A type schema no property references marks nothing.
-		$this->assertSame([], $mapping->formMarkers(binding: ['typeSchema' => 'productType', 'typeId' => 'p1'], properties: $properties));
-		$this->assertSame([], $mapping->formMarkers(binding: [], properties: []));
+		$this->assertSame(expected: [], actual: $mapping->formMarkers(binding: ['typeSchema' => 'productType', 'typeId' => 'p1'], properties: $properties));
+		$this->assertSame(expected: [], actual: $mapping->formMarkers(binding: [], properties: []));
 	}//end testFormMarkersAreTheTypeIdAndTheFixedScalars()
 }//end class
