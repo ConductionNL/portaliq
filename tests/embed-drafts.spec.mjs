@@ -89,7 +89,7 @@ test('the draft block offers the code entry above the form and the save button u
 
 test('every word of the draft block exists in Dutch and English, without em-dashes', () => {
 	const source = readFileSync(join(ROOT, 'src', 'embed', 'EmbedDraft.vue'), 'utf8')
-	const keys = [...source.matchAll(/\bt\('([^']+)'/g)].map((match) => match[1])
+	const keys = [...source.matchAll(/\bt\(\s*'([^']+)'/g)].map((match) => match[1])
 	assert.ok(keys.length >= 9)
 	for (const locale of ['nl', 'en']) {
 		for (const key of keys) {

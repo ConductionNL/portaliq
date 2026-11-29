@@ -57,7 +57,10 @@ export function readEmbedConfig(doc) {
  */
 export function draftConnectionOf(payload, draftsUrl) {
 	const url = String(draftsUrl || '')
-	if (payload?.settings?.savesDrafts !== true || !/\/intake\/drafts\/?$/.test(url)) {
+	if (
+		payload?.settings?.savesDrafts !== true
+		|| !/\/intake\/drafts\/?$/.test(url)
+	) {
 		return null
 	}
 	return { base: url.replace(/\/intake\/drafts\/?$/, ''), portal: '', token: '' }

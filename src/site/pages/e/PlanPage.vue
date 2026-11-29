@@ -1161,12 +1161,18 @@ export default {
 .pq-plan__note {
 	padding: 0.75rem 1rem;
 	border-radius: var(--nldesign-website-border-radius, 0.25rem);
-	background: var(--thematiq-surface-color, var(--nldesign-color-background-hover, #f3f4f6));
+	background: var(
+		--thematiq-surface-color,
+		var(--nldesign-color-background-hover, #f3f4f6)
+	);
 }
 
 .pq-plan__note-meta {
 	margin: 0.5rem 0 0;
 	font-size: 0.875rem;
-	color: var(--thematiq-website-text-muted, var(--nldesign-color-text-muted, inherit));
+	color: var(
+		--thematiq-website-text-muted,
+		var(--nldesign-color-text-muted, inherit)
+	);
 }
 </style>

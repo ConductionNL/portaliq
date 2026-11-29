@@ -292,7 +292,9 @@
 							'Which offline database turns a visitor\'s address into a country or region. The address itself is never stored and never sent to a third party.',
 						)
 					">
-					<form class="portaliq-admin-settings__geo" @submit.prevent="saveGeo">
+					<form
+						class="portaliq-admin-settings__geo"
+						@submit.prevent="saveGeo">
 						<NcSelect
 							v-model="geoProvider"
 							:inputLabel="t('portaliq', 'Provider')"
@@ -366,16 +368,19 @@
 									'Database installed: {type}, fetched {fetchedAt}.',
 									{
 										type:
-											geoStatus.metadata.databaseType || 'unknown',
+											geoStatus.metadata.databaseType
+											|| 'unknown',
 										fetchedAt:
-											geoStatus.metadata.fetchedAt || 'unknown',
+											geoStatus.metadata.fetchedAt
+											|| 'unknown',
 									},
 								)
 							}}
 							<br />
 							{{
 								t('portaliq', 'Attribution: {attribution}', {
-									attribution: geoStatus.metadata.attribution || '',
+									attribution:
+										geoStatus.metadata.attribution || '',
 								})
 							}}
 						</template>
@@ -626,7 +631,10 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-29-admin-settings-tabs/specs/admin-ui/spec.md#requirement-the-admin-page-splits-into-tabs-and-can-be-delegated-req-ui-003
 		 */
 		adminTabs() {
-			return ADMIN_TABS.map((tab) => ({ id: tab.id, label: this.t('portaliq', tab.label) }))
+			return ADMIN_TABS.map((tab) => ({
+				id: tab.id,
+				label: this.t('portaliq', tab.label),
+			}))
 		},
 
 		/**
@@ -684,7 +692,10 @@ export default {
 		scrollToPendingSection() {
 			const id = this.pendingSection
 			this.pendingSection = ''
-			const section = id && typeof document !== 'undefined' ? document.getElementById(id) : null
+			const section =
+				id && typeof document !== 'undefined'
+					? document.getElementById(id)
+					: null
 			if (section && typeof section.scrollIntoView === 'function') {
 				section.scrollIntoView({ block: 'start' })
 			}

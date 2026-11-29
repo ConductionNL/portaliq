@@ -750,7 +750,13 @@ export function proposalStateKey(state) {
  */
 export function endpointFileSlot(action) {
 	const files = action && action.files
-	if (!action || action.type !== 'endpoint-forward' || !files || typeof files.field !== 'string' || files.field === '') {
+	if (
+		!action
+		|| action.type !== 'endpoint-forward'
+		|| !files
+		|| typeof files.field !== 'string'
+		|| files.field === ''
+	) {
 		return null
 	}
 	return files
@@ -772,7 +778,8 @@ export function fileSlotRefusal(slot, files) {
 		return { key: 'Add up to {max} files.', vars: { max: slot.max } }
 	}
 	const large = picked.filter(
-		(file) => Number.isInteger(slot.maxBytes) && file && file.size > slot.maxBytes,
+		(file) =>
+			Number.isInteger(slot.maxBytes) && file && file.size > slot.maxBytes,
 	)
 	if (large.length > 0) {
 		return {
