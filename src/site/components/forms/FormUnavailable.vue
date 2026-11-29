@@ -85,8 +85,8 @@ import '@utrecht/link-css/dist/index.css'
 import '@utrecht/paragraph-css/dist/index.css'
 
 /**
- * @spec openspec/changes/form-governance-availability-retention-and-routing/tasks.md#t03
- * @spec openspec/changes/form-governance-availability-retention-and-routing/tasks.md#t12
+ * @spec openspec/changes/archive/2026-11-29-form-governance-availability-retention-and-routing/tasks.md#t03
+ * @spec openspec/changes/archive/2026-11-29-form-governance-availability-retention-and-routing/tasks.md#t12
  */
 export default {
 	name: 'FormUnavailable',
@@ -107,7 +107,7 @@ export default {
 	computed: {
 		/**
 		 * @return {object|null} The icon, title, lines, note and actions to show.
-		 * @spec openspec/changes/form-governance-availability-retention-and-routing/tasks.md#t12
+		 * @spec openspec/changes/archive/2026-11-29-form-governance-availability-retention-and-routing/tasks.md#t12
 		 */
 		view() {
 			return unavailableView(this.unavailable, pageLocale(this.locale), {
@@ -124,7 +124,7 @@ export default {
 		 *
 		 * @param {object} action The action.
 		 * @return {string}
-		 * @spec openspec/changes/form-governance-availability-retention-and-routing/tasks.md#t12
+		 * @spec openspec/changes/archive/2026-11-29-form-governance-availability-retention-and-routing/tasks.md#t12
 		 */
 		actionClass(action) {
 			return (

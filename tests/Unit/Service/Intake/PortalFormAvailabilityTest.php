@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/form-governance-availability-retention-and-routing/specs/portal-form-governance/spec.md#requirement-a-form-opens-and-closes-on-set-dates-and-after-a-set-number-of-submissions-req-fgv-001
+ * @spec openspec/changes/archive/2026-11-29-form-governance-availability-retention-and-routing/specs/portal-form-governance/spec.md#requirement-a-form-opens-and-closes-on-set-dates-and-after-a-set-number-of-submissions-req-fgv-001
  */
 
 declare(strict_types=1);
@@ -218,7 +218,7 @@ class PortalFormAvailabilityTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/form-governance-availability-retention-and-routing/tasks.md#t12
+	 * @spec openspec/changes/archive/2026-11-29-form-governance-availability-retention-and-routing/tasks.md#t12
 	 */
 	public function testTheSituationNamesTheFormTheBindingNames(): void {
 		$binding = $this->binding(availability: ['replacedBy' => '/aanvragen/woo-verzoek-2027']);
@@ -272,7 +272,7 @@ class PortalFormAvailabilityTest extends TestCase {
 	 * references the type schema and the binding's fixed scalar values.
 	 * A form that marks its objects with nothing counts its whole destination.
 	 *
-	 * @spec openspec/changes/form-governance-availability-retention-and-routing/tasks.md#t12
+	 * @spec openspec/changes/archive/2026-11-29-form-governance-availability-retention-and-routing/tasks.md#t12
 	 *
 	 * @return void
 	 */
