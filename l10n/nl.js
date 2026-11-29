@@ -3828,7 +3828,8 @@ OC.L10N.register(
         "For type=propose-change: the properties of the record a resident or colleague may propose a change to. A proposal naming any other property is refused (not_proposable).": "Bij type=propose-change: de eigenschappen van het record waarvoor een inwoner of collega een wijziging mag voorstellen. Een voorstel dat een andere eigenschap noemt, wordt geweigerd (not_proposable).",
         "Journey": "Klantreis",
         "The journey buildiq authored for this form (POST /api/registration-forms/{id}/journey). With it the form offers \"Save and continue later\": the answers so far are kept as an OpenRegister journey run, never as a case. Empty: the form keeps no drafts.": "De klantreis die buildiq voor dit formulier maakte (POST /api/registration-forms/{id}/journey). Daarmee biedt het formulier \"Opslaan en later verdergaan\": de antwoorden tot nu toe worden bewaard als een run van een OpenRegister-klantreis, nooit als zaak. Leeg: het formulier bewaart geen concepten.",
-        "We could not find answers for this code.": "We konden geen antwoorden vinden bij deze code."
+        "We could not find answers for this code.": "We konden geen antwoorden vinden bij deze code.",
+        "Sign-in and access": "Inloggen en toegang"
     },
     "nplurals=2; plural=(n != 1);"
 )

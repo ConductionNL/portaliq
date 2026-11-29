@@ -31,41 +31,18 @@
 			)
 		"
 		docUrl="https://portaliq.conduction.nl"
-		:showVersionCard="false"
-		:showSupport="false">
+		:appVersion="appVersion"
+		:showSupport="false"
+		:tabs="adminTabs"
+		tabsVariant="underline"
+		lazyTabs
+		tabInFragment>
 		<!-- Board PtBeheerinstellingen draws every section as a full-width card:
-		     the wide class spans the row of the board grid. -->
+		     the wide class spans the row of the board grid. The tabs follow the
+		     board's strip (hydra admin-settings-tabs, ADR-004 Settings): General
+		     holds the version card, Organisation and Page editors; the other
+		     tabs one part each. The open tab is the address fragment. -->
 		<div class="portaliq-admin-settings">
-			<!-- `section-portal-auth-edge` is the anchor lib/Settings/connections.json
-			links the Login brokers row to (adopt-connection-registry). Keep it stable. -->
-			<NcSettingsSection
-				id="section-portal-auth-edge"
-				class="cn-settings-section--wide"
-				:name="t('portaliq', 'Portal auth edge')"
-				:description="
-					t(
-						'portaliq',
-						'The public portal signs supplier/client sessions with a secret dedicated to this app — never the Nextcloud instance secret.',
-					)
-				">
-				<NcNoteCard v-if="jwtSigningSecretConfigured" type="success">
-					{{
-						t(
-							'portaliq',
-							'A dedicated signing secret is configured. The portal auth edge is safe to use.',
-						)
-					}}
-				</NcNoteCard>
-				<NcNoteCard v-else type="warning">
-					{{
-						t(
-							'portaliq',
-							'No dedicated signing secret is configured yet. The portal cannot issue or accept sessions until the next install/upgrade repair step runs.',
-						)
-					}}
-				</NcNoteCard>
-			</NcSettingsSection>
-
 			<NcSettingsSection
 				class="cn-settings-section--wide"
 				:name="t('portaliq', 'Organisation')"
@@ -172,260 +149,303 @@
 					}}</span>
 				</p>
 			</NcSettingsSection>
+		</div>
 
-			<!--
-			Visitor geography (portal-traffic-visitors-and-geo, Ruben's
-			decision 7): DB-IP Lite by default, MaxMind with an account. The
-			licence key is write-only here: the server says whether one is
-			stored and never hands it back. `section-visitor-geography` is the
-			anchor lib/Settings/connections.json links the Visitor geography
-			database row to (adopt-connection-registry). Keep it stable.
-		-->
-			<NcSettingsSection
-				id="section-visitor-geography"
-				class="cn-settings-section--wide"
-				:name="t('portaliq', 'Visitor geography')"
-				:description="
-					t(
-						'portaliq',
-						'Which offline database turns a visitor\'s address into a country or region. The address itself is never stored and never sent to a third party.',
-					)
-				">
-				<form class="portaliq-admin-settings__geo" @submit.prevent="saveGeo">
-					<NcSelect
-						v-model="geoProvider"
-						:inputLabel="t('portaliq', 'Provider')"
-						:options="geoProviderOptions"
-						:clearable="false"
-						:disabled="savingGeo"
-						label="label"
-						data-testid="admin-geo-provider" />
+		<template #tab-access>
+			<div class="portaliq-admin-settings">
+				<!-- `section-portal-auth-edge` is the anchor lib/Settings/connections.json
+				links the Login brokers row to (adopt-connection-registry). Keep it stable. -->
+				<NcSettingsSection
+					id="section-portal-auth-edge"
+					class="cn-settings-section--wide"
+					:name="t('portaliq', 'Portal auth edge')"
+					:description="
+						t(
+							'portaliq',
+							'The public portal signs supplier/client sessions with a secret dedicated to this app — never the Nextcloud instance secret.',
+						)
+					">
+					<NcNoteCard v-if="jwtSigningSecretConfigured" type="success">
+						{{
+							t(
+								'portaliq',
+								'A dedicated signing secret is configured. The portal auth edge is safe to use.',
+							)
+						}}
+					</NcNoteCard>
+					<NcNoteCard v-else type="warning">
+						{{
+							t(
+								'portaliq',
+								'No dedicated signing secret is configured yet. The portal cannot issue or accept sessions until the next install/upgrade repair step runs.',
+							)
+						}}
+					</NcNoteCard>
+				</NcSettingsSection>
 
-					<template v-if="geoProvider && geoProvider.id === 'maxmind'">
+				<!--
+				The e-mail link sign-in (sign-in-with-an-email-link, decision 127).
+				OFF by default; the help text says the security review comes first.
+			-->
+				<NcSettingsSection
+					id="section-email-link"
+					class="cn-settings-section--wide"
+					:name="t('portaliq', 'Sign-in with an e-mail link')"
+					:description="
+						t(
+							'portaliq',
+							'Lets a participant with an e-mail account sign in with a one-time link that works for 15 minutes. A portal offers it only when it also lists the sign-in mode email-link.',
+						)
+					">
+					<NcNoteCard type="warning">
+						{{
+							t(
+								'portaliq',
+								'Do not turn this on before the security review of this sign-in has been accepted. Anyone who can read the mailbox can sign in while the link works.',
+							)
+						}}
+					</NcNoteCard>
+					<NcCheckboxRadioSwitch
+						v-model="emailLinkEnabled"
+						type="switch"
+						:disabled="savingEmailLink"
+						data-testid="admin-email-link"
+						@update:modelValue="saveEmailLink">
+						{{ t('portaliq', 'Allow sign-in with an e-mail link') }}
+					</NcCheckboxRadioSwitch>
+					<p class="portaliq-admin-settings__hint" role="status">
+						<span v-if="emailLinkError">{{ emailLinkError }}</span>
+						<span v-else-if="emailLinkSaved">{{
+							t('portaliq', 'Saved.')
+						}}</span>
+					</p>
+				</NcSettingsSection>
+
+				<!--
+				The internal address for calls to this server
+				(instance-loopback-self-calls). Portaliq calls its own Nextcloud
+				for a resident's tasks and actions. Empty means the public
+				address, with one retry on 127.0.0.1 when that does not answer
+				from inside the server. The server validates the address.
+			-->
+				<NcSettingsSection
+					id="section-internal-address"
+					class="cn-settings-section--wide"
+					:name="t('portaliq', 'Calls to this server')"
+					:description="
+						t(
+							'portaliq',
+							'Portaliq calls this Nextcloud server itself, for example to load a resident\'s tasks. Leave the address empty to use the public address. When that does not answer from inside the server, Portaliq tries 127.0.0.1 once.',
+						)
+					">
+					<form
+						class="portaliq-admin-settings__geo"
+						@submit.prevent="saveInternalBaseUrl">
 						<NcTextField
-							v-model="geoAccountId"
-							:label="t('portaliq', 'MaxMind account id')"
-							:disabled="savingGeo"
-							data-testid="admin-geo-account-id" />
-						<NcPasswordField
-							v-model="geoLicenseKey"
-							:label="t('portaliq', 'MaxMind licence key')"
-							:disabled="savingGeo"
-							autocomplete="off"
-							data-testid="admin-geo-license-key" />
-						<p
-							v-if="geoLicenseKeySet"
-							class="portaliq-admin-settings__hint"
-							data-testid="admin-geo-license-key-set">
-							{{
-								t(
-									'portaliq',
-									'A licence key is stored. Leave this empty to keep it, or enter a new one to replace it.',
-								)
-							}}
-						</p>
+							v-model="internalBaseUrl"
+							:label="t('portaliq', 'Internal address')"
+							placeholder="http://nextcloud"
+							:disabled="savingInternalBaseUrl"
+							data-testid="admin-internal-base-url" />
+						<NcButton
+							variant="primary"
+							:disabled="savingInternalBaseUrl"
+							type="submit"
+							data-testid="admin-internal-base-url-save">
+							{{ t('portaliq', 'Save address') }}
+						</NcButton>
+					</form>
+
+					<p class="portaliq-admin-settings__hint" role="status">
+						<span
+							v-if="internalBaseUrlError"
+							data-testid="admin-internal-base-url-error"
+							>{{ internalBaseUrlError }}</span
+						>
+						<span
+							v-else-if="internalBaseUrlSaved"
+							data-testid="admin-internal-base-url-saved"
+							>{{ t('portaliq', 'Saved.') }}</span
+						>
+					</p>
+				</NcSettingsSection>
+			</div>
+		</template>
+
+		<template #tab-visitors>
+			<div class="portaliq-admin-settings">
+				<!--
+				Visitor geography (portal-traffic-visitors-and-geo, Ruben's
+				decision 7): DB-IP Lite by default, MaxMind with an account. The
+				licence key is write-only here: the server says whether one is
+				stored and never hands it back. `section-visitor-geography` is the
+				anchor lib/Settings/connections.json links the Visitor geography
+				database row to (adopt-connection-registry). Keep it stable.
+			-->
+				<NcSettingsSection
+					id="section-visitor-geography"
+					class="cn-settings-section--wide"
+					:name="t('portaliq', 'Visitor geography')"
+					:description="
+						t(
+							'portaliq',
+							'Which offline database turns a visitor\'s address into a country or region. The address itself is never stored and never sent to a third party.',
+						)
+					">
+					<form class="portaliq-admin-settings__geo" @submit.prevent="saveGeo">
 						<NcSelect
-							v-model="geoEdition"
-							:inputLabel="t('portaliq', 'Edition')"
-							:options="geoEditionOptions"
+							v-model="geoProvider"
+							:inputLabel="t('portaliq', 'Provider')"
+							:options="geoProviderOptions"
 							:clearable="false"
 							:disabled="savingGeo"
 							label="label"
-							data-testid="admin-geo-edition" />
-					</template>
+							data-testid="admin-geo-provider" />
 
-					<NcButton
-						variant="primary"
-						:disabled="savingGeo || !geoProvider"
-						type="submit"
-						data-testid="admin-geo-save">
-						{{ t('portaliq', 'Save geography settings') }}
-					</NcButton>
-				</form>
+						<template v-if="geoProvider && geoProvider.id === 'maxmind'">
+							<NcTextField
+								v-model="geoAccountId"
+								:label="t('portaliq', 'MaxMind account id')"
+								:disabled="savingGeo"
+								data-testid="admin-geo-account-id" />
+							<NcPasswordField
+								v-model="geoLicenseKey"
+								:label="t('portaliq', 'MaxMind licence key')"
+								:disabled="savingGeo"
+								autocomplete="off"
+								data-testid="admin-geo-license-key" />
+							<p
+								v-if="geoLicenseKeySet"
+								class="portaliq-admin-settings__hint"
+								data-testid="admin-geo-license-key-set">
+								{{
+									t(
+										'portaliq',
+										'A licence key is stored. Leave this empty to keep it, or enter a new one to replace it.',
+									)
+								}}
+							</p>
+							<NcSelect
+								v-model="geoEdition"
+								:inputLabel="t('portaliq', 'Edition')"
+								:options="geoEditionOptions"
+								:clearable="false"
+								:disabled="savingGeo"
+								label="label"
+								data-testid="admin-geo-edition" />
+						</template>
 
-				<p class="portaliq-admin-settings__hint" role="status">
-					<span v-if="geoError" data-testid="admin-geo-error">{{
-						geoError
-					}}</span>
-					<span v-else-if="geoSaved" data-testid="admin-geo-saved">{{
-						t(
-							'portaliq',
-							'Saved. The database is fetched by the monthly background job, or now with occ portaliq:traffic:geo-refresh.',
-						)
-					}}</span>
-				</p>
+						<NcButton
+							variant="primary"
+							:disabled="savingGeo || !geoProvider"
+							type="submit"
+							data-testid="admin-geo-save">
+							{{ t('portaliq', 'Save geography settings') }}
+						</NcButton>
+					</form>
 
-				<p
-					class="portaliq-admin-settings__hint"
-					data-testid="admin-geo-status">
-					<template v-if="geoStatus.present">
-						{{
+					<p class="portaliq-admin-settings__hint" role="status">
+						<span v-if="geoError" data-testid="admin-geo-error">{{
+							geoError
+						}}</span>
+						<span v-else-if="geoSaved" data-testid="admin-geo-saved">{{
 							t(
 								'portaliq',
-								'Database installed: {type}, fetched {fetchedAt}.',
-								{
-									type:
-										geoStatus.metadata.databaseType || 'unknown',
-									fetchedAt:
-										geoStatus.metadata.fetchedAt || 'unknown',
-								},
+								'Saved. The database is fetched by the monthly background job, or now with occ portaliq:traffic:geo-refresh.',
 							)
-						}}
-						<br />
-						{{
-							t('portaliq', 'Attribution: {attribution}', {
-								attribution: geoStatus.metadata.attribution || '',
-							})
-						}}
-					</template>
-					<template v-else>
-						{{
-							t(
-								'portaliq',
-								'No database installed yet. It is fetched when a portal first asks for a region, by the monthly job, or with occ portaliq:traffic:geo-refresh.',
-							)
-						}}
-					</template>
-				</p>
-			</NcSettingsSection>
-
-			<!--
-			The internal address for calls to this server
-			(instance-loopback-self-calls). Portaliq calls its own Nextcloud
-			for a resident's tasks and actions. Empty means the public
-			address, with one retry on 127.0.0.1 when that does not answer
-			from inside the server. The server validates the address.
-		-->
-			<NcSettingsSection
-				id="section-internal-address"
-				class="cn-settings-section--wide"
-				:name="t('portaliq', 'Calls to this server')"
-				:description="
-					t(
-						'portaliq',
-						'Portaliq calls this Nextcloud server itself, for example to load a resident\'s tasks. Leave the address empty to use the public address. When that does not answer from inside the server, Portaliq tries 127.0.0.1 once.',
-					)
-				">
-				<form
-					class="portaliq-admin-settings__geo"
-					@submit.prevent="saveInternalBaseUrl">
-					<NcTextField
-						v-model="internalBaseUrl"
-						:label="t('portaliq', 'Internal address')"
-						placeholder="http://nextcloud"
-						:disabled="savingInternalBaseUrl"
-						data-testid="admin-internal-base-url" />
-					<NcButton
-						variant="primary"
-						:disabled="savingInternalBaseUrl"
-						type="submit"
-						data-testid="admin-internal-base-url-save">
-						{{ t('portaliq', 'Save address') }}
-					</NcButton>
-				</form>
-
-				<p class="portaliq-admin-settings__hint" role="status">
-					<span
-						v-if="internalBaseUrlError"
-						data-testid="admin-internal-base-url-error"
-						>{{ internalBaseUrlError }}</span
-					>
-					<span
-						v-else-if="internalBaseUrlSaved"
-						data-testid="admin-internal-base-url-saved"
-						>{{ t('portaliq', 'Saved.') }}</span
-					>
-				</p>
-			</NcSettingsSection>
-			<!--
-			The e-mail link sign-in (sign-in-with-an-email-link, decision 127).
-			OFF by default; the help text says the security review comes first.
-		-->
-			<NcSettingsSection
-				id="section-email-link"
-				class="cn-settings-section--wide"
-				:name="t('portaliq', 'Sign-in with an e-mail link')"
-				:description="
-					t(
-						'portaliq',
-						'Lets a participant with an e-mail account sign in with a one-time link that works for 15 minutes. A portal offers it only when it also lists the sign-in mode email-link.',
-					)
-				">
-				<NcNoteCard type="warning">
-					{{
-						t(
-							'portaliq',
-							'Do not turn this on before the security review of this sign-in has been accepted. Anyone who can read the mailbox can sign in while the link works.',
-						)
-					}}
-				</NcNoteCard>
-				<NcCheckboxRadioSwitch
-					v-model="emailLinkEnabled"
-					type="switch"
-					:disabled="savingEmailLink"
-					data-testid="admin-email-link"
-					@update:modelValue="saveEmailLink">
-					{{ t('portaliq', 'Allow sign-in with an e-mail link') }}
-				</NcCheckboxRadioSwitch>
-				<p class="portaliq-admin-settings__hint" role="status">
-					<span v-if="emailLinkError">{{ emailLinkError }}</span>
-					<span v-else-if="emailLinkSaved">{{
-						t('portaliq', 'Saved.')
-					}}</span>
-				</p>
-			</NcSettingsSection>
-
-			<!--
-			Who may do which action (operate-roles-for-content-and-actions
-			REQ-ORA-001). One picker per action the app checks; an empty picker
-			means only administrators. Administrators always keep every action.
-		-->
-			<NcSettingsSection
-				class="cn-settings-section--wide"
-				:name="t('portaliq', 'Actions')"
-				:description="
-					t(
-						'portaliq',
-						'Choose which groups may do each action. Administrators always may.',
-					)
-				">
-				<div
-					v-for="row in grantRows"
-					:key="row.action"
-					class="portaliq-admin-settings__grant"
-					:data-testid="`admin-action-${row.action}`">
-					<p class="portaliq-admin-settings__grant-label">
-						<strong>{{ row.label }}</strong>
-						<span>{{ row.description }}</span>
+						}}</span>
 					</p>
-					<NcSelect
-						v-model="row.groups"
-						:inputLabel="row.label"
-						:options="grantGroupOptions"
-						:multiple="true"
-						:keepOpen="true"
-						:disabled="savingGrants"
-						label="label"
-						:data-testid="`admin-action-groups-${row.action}`"
-						@update:modelValue="saveGrantRows" />
+
 					<p
-						v-if="row.groups.length === 0"
-						class="portaliq-admin-settings__hint">
-						{{ t('portaliq', 'Only administrators') }}
+						class="portaliq-admin-settings__hint"
+						data-testid="admin-geo-status">
+						<template v-if="geoStatus.present">
+							{{
+								t(
+									'portaliq',
+									'Database installed: {type}, fetched {fetchedAt}.',
+									{
+										type:
+											geoStatus.metadata.databaseType || 'unknown',
+										fetchedAt:
+											geoStatus.metadata.fetchedAt || 'unknown',
+									},
+								)
+							}}
+							<br />
+							{{
+								t('portaliq', 'Attribution: {attribution}', {
+									attribution: geoStatus.metadata.attribution || '',
+								})
+							}}
+						</template>
+						<template v-else>
+							{{
+								t(
+									'portaliq',
+									'No database installed yet. It is fetched when a portal first asks for a region, by the monthly job, or with occ portaliq:traffic:geo-refresh.',
+								)
+							}}
+						</template>
 					</p>
-				</div>
-				<p class="portaliq-admin-settings__hint" role="status">
-					<span v-if="grantsError" data-testid="admin-actions-error">{{
-						grantsError
-					}}</span>
-					<span
-						v-else-if="grantsSaved"
-						data-testid="admin-actions-saved"
-						>{{ t('portaliq', 'Saved.') }}</span
-					>
-				</p>
-			</NcSettingsSection>
-		</div>
+				</NcSettingsSection>
+			</div>
+		</template>
+
+		<template #tab-actions>
+			<div class="portaliq-admin-settings">
+				<!--
+				Who may do which action (operate-roles-for-content-and-actions
+				REQ-ORA-001). One picker per action the app checks; an empty picker
+				means only administrators. Administrators always keep every action.
+			-->
+				<NcSettingsSection
+					class="cn-settings-section--wide"
+					:name="t('portaliq', 'Actions')"
+					:description="
+						t(
+							'portaliq',
+							'Choose which groups may do each action. Administrators always may.',
+						)
+					">
+					<div
+						v-for="row in grantRows"
+						:key="row.action"
+						class="portaliq-admin-settings__grant"
+						:data-testid="`admin-action-${row.action}`">
+						<p class="portaliq-admin-settings__grant-label">
+							<strong>{{ row.label }}</strong>
+							<span>{{ row.description }}</span>
+						</p>
+						<NcSelect
+							v-model="row.groups"
+							:inputLabel="row.label"
+							:options="grantGroupOptions"
+							:multiple="true"
+							:keepOpen="true"
+							:disabled="savingGrants"
+							label="label"
+							:data-testid="`admin-action-groups-${row.action}`"
+							@update:modelValue="saveGrantRows" />
+						<p
+							v-if="row.groups.length === 0"
+							class="portaliq-admin-settings__hint">
+							{{ t('portaliq', 'Only administrators') }}
+						</p>
+					</div>
+					<p class="portaliq-admin-settings__hint" role="status">
+						<span v-if="grantsError" data-testid="admin-actions-error">{{
+							grantsError
+						}}</span>
+						<span
+							v-else-if="grantsSaved"
+							data-testid="admin-actions-saved"
+							>{{ t('portaliq', 'Saved.') }}</span
+						>
+					</p>
+				</NcSettingsSection>
+			</div>
+		</template>
 	</CnAdminSettingsShell>
 </template>
 
@@ -444,6 +464,57 @@ import {
 	NcTextField,
 } from '@nextcloud/vue'
 import { loadGrants, saveGrants } from '../lib/actionGrants.js'
+
+/**
+ * The admin page's tabs (board PtBeheerinstellingen, hydra
+ * admin-settings-tabs). The ids are the address fragment
+ * (`/settings/admin/portaliq#access`) and stay as shipped.
+ *
+ * @spec openspec/changes/archive/2026-11-29-admin-settings-tabs/specs/admin-ui/spec.md#requirement-the-admin-page-splits-into-tabs-and-can-be-delegated-req-ui-003
+ */
+const ADMIN_TABS = [
+	{ id: 'general', label: 'General' },
+	{ id: 'access', label: 'Sign-in and access' },
+	{ id: 'visitors', label: 'Visitors' },
+	{ id: 'actions', label: 'Actions' },
+]
+
+/**
+ * The tab each linked section sits on. lib/Settings/connections.json and
+ * older links point at a section (`#section-visitor-geography`); the shell
+ * keeps the tab in the fragment, so such a link is rewritten to its tab
+ * before the shell reads the address, and the page scrolls to the section.
+ *
+ * @spec openspec/changes/archive/2026-11-29-admin-settings-tabs/specs/admin-ui/spec.md#requirement-the-admin-page-splits-into-tabs-and-can-be-delegated-req-ui-003
+ */
+const SECTION_TABS = {
+	'section-portal-auth-edge': 'access',
+	'section-email-link': 'access',
+	'section-internal-address': 'access',
+	'section-visitor-geography': 'visitors',
+}
+
+/**
+ * The section a link to the page named, its fragment rewritten to the
+ * section's tab; '' when the fragment names a tab or nothing.
+ *
+ * @return {string} The section id to scroll to, or ''.
+ * @spec openspec/changes/archive/2026-11-29-admin-settings-tabs/specs/admin-ui/spec.md#requirement-the-admin-page-splits-into-tabs-and-can-be-delegated-req-ui-003
+ */
+function sectionFromAddress() {
+	if (typeof window === 'undefined') {
+		return ''
+	}
+	const section = window.location.hash.replace(/^#/, '')
+	const tab = SECTION_TABS[section]
+	if (!tab || !window.history?.replaceState) {
+		return ''
+	}
+	const url = new URL(window.location.href)
+	url.hash = tab
+	window.history.replaceState(window.history.state, '', url.toString())
+	return section
+}
 
 /**
  * The geography database's status as the screen shows it.
@@ -483,6 +554,12 @@ export default {
 				},
 				{ label: 'Portaliq' },
 			],
+
+			// The installed version for the version card on General.
+			appVersion: loadState('portaliq', 'version', ''),
+
+			// The section a link named, scrolled to once it renders.
+			pendingSection: sectionFromAddress(),
 
 			// Server-derived via IInitialStateService (AdminSettings::getForm());
 			// never re-derived client-side (ADR-004 — no DOM data attributes).
@@ -543,6 +620,16 @@ export default {
 
 	computed: {
 		/**
+		 * The tab strip, labels translated.
+		 *
+		 * @return {Array<{id: string, label: string}>}
+		 * @spec openspec/changes/archive/2026-11-29-admin-settings-tabs/specs/admin-ui/spec.md#requirement-the-admin-page-splits-into-tabs-and-can-be-delegated-req-ui-003
+		 */
+		adminTabs() {
+			return ADMIN_TABS.map((tab) => ({ id: tab.id, label: this.t('portaliq', tab.label) }))
+		},
+
+		/**
 		 * The three providers as select options.
 		 *
 		 * @spec openspec/specs/portal-traffic-visitors-and-geo/spec.md#requirement-geography-must-come-from-an-offline-database-the-operator-chose
@@ -583,9 +670,26 @@ export default {
 		this.loadEditorGroups()
 		this.loadActionGrants()
 		this.loadGeo()
+		this.$nextTick(() => this.scrollToPendingSection())
 	},
 
 	methods: {
+		/**
+		 * Scroll to the section a link named, once; a section not on the
+		 * page scrolls nowhere and is dropped.
+		 *
+		 * @return {void}
+		 * @spec openspec/changes/archive/2026-11-29-admin-settings-tabs/specs/admin-ui/spec.md#requirement-the-admin-page-splits-into-tabs-and-can-be-delegated-req-ui-003
+		 */
+		scrollToPendingSection() {
+			const id = this.pendingSection
+			this.pendingSection = ''
+			const section = id && typeof document !== 'undefined' ? document.getElementById(id) : null
+			if (section && typeof section.scrollIntoView === 'function') {
+				section.scrollIntoView({ block: 'start' })
+			}
+		},
+
 		/**
 		 * Load the configured editor groups and the instance's group list.
 		 *

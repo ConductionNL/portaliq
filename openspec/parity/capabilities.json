@@ -14302,8 +14302,8 @@
 				"state": "specified",
 				"evidence": "Not built: 0 of 12 tasks; no publicationErrorReport schema or settings in the code (decision D9, opt-in).",
 				"requirement": [
-					"openspec/changes/publication-error-reports-and-withheld-notices/specs/portal-federated-search/spec.md :: A report reaches the named owner (REQ-PER-002)",
-					"openspec/changes/publication-error-reports-and-withheld-notices/specs/portal-federated-search/spec.md :: A publication lists what was held back, with the ground (REQ-PER-005)"
+					"openspec/changes/archive/2026-11-29-publication-error-reports-and-withheld-notices/specs/portal-federated-search/spec.md :: A report reaches the named owner (REQ-PER-002)",
+					"openspec/changes/archive/2026-11-29-publication-error-reports-and-withheld-notices/specs/portal-federated-search/spec.md :: A publication lists what was held back, with the ground (REQ-PER-005)"
 				],
 				"plan": "publication-error-reports-and-withheld-notices",
 				"note": "Row added 2026-11-12 in the closing round: the open change publication-error-reports-and-withheld-notices had no capability row (decision 395)."
