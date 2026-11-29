@@ -254,18 +254,19 @@ function instantOf(text) {
 
 /**
  * The JSON type a field's value is sent in: the `valueType` the server read
- * from the schema (integer, number, boolean), else a number for a number input
- * or a count stepper, else a string.
+ * from the schema (integer, number, boolean, array), else a number for a
+ * number input or a count stepper, else a string.
  *
  * @param {object} action The action.
  * @param {string} field The field.
- * @return {'integer'|'number'|'boolean'|'string'} The type.
+ * @return {'integer'|'number'|'boolean'|'array'|'string'} The type.
  *
  * @spec openspec/specs/site-forms/spec.md#requirement-a-form-must-send-each-value-in-the-type-its-field-declares
+ * @spec openspec/changes/archive/2026-11-29-array-field-sent-as-a-list/specs/site-forms/spec.md#requirement-a-field-that-holds-a-list-must-be-sent-as-a-list
  */
 export function valueTypeOf(action, field) {
 	const config = fieldConfig(action, field)
-	if (['integer', 'number', 'boolean'].includes(config.valueType)) {
+	if (['integer', 'number', 'boolean', 'array'].includes(config.valueType)) {
 		return config.valueType
 	}
 	if (config.widget === 'count') {
@@ -333,10 +334,15 @@ export function typedValue(type, text) {
 	return value === null ? text : value
 }
 
+/** The inputs whose empty answer is no date, or no choice, and is left out of the body. */
+const UNANSWERED_LEFT_OUT = ['date', 'datetime-local', 'select']
+
 /**
  * The body a form sends: every whitelisted field that is not a file field,
  * each in the type its field declares. An empty text field sends ''; an empty
- * number or yes/no field is left out, since '' is no number.
+ * number, yes/no, list, date or choice field is left out, since '' is no
+ * number, no list, no date and none of the options. A list field sends its
+ * answer as a list of one.
  *
  * @param {object} action The action.
  * @param {Record<string, string>} values The typed values.
@@ -345,6 +351,7 @@ export function typedValue(type, text) {
  *
  * @spec openspec/specs/site-portal-parity/spec.md#requirement-a-schema-form-must-render-only-whitelisted-fields-req-srp-022
  * @spec openspec/specs/site-forms/spec.md#requirement-a-form-must-send-each-value-in-the-type-its-field-declares
+ * @spec openspec/changes/archive/2026-11-29-array-field-sent-as-a-list/specs/site-forms/spec.md#requirement-a-field-that-holds-a-list-must-be-sent-as-a-list
  */
 export function formBody(action, values, options = {}) {
 	const files = fileFields(action)
@@ -353,18 +360,40 @@ export function formBody(action, values, options = {}) {
 		if (files.includes(field)) {
 			continue
 		}
-		const text = sentValue(
-			fieldInput(action, field, options[field]),
-			(values || {})[field],
+		const input = fieldInput(action, field, options[field])
+		const value = sentAnswer(
+			valueTypeOf(action, field),
+			input,
+			sentValue(input, (values || {})[field]),
 		)
-		const type = valueTypeOf(action, field)
-		if (type === 'string') {
-			body[field] = text
-		} else if (text.trim() !== '') {
-			body[field] = typedValue(type, text)
+		if (value !== undefined) {
+			body[field] = value
 		}
 	}
 	return body
+}
+
+/**
+ * One answer as the body carries it, or undefined when it is left out: text
+ * as typed, a list as a list of one, any other type typed; an unanswered
+ * date, choice, list, number or yes/no is left out.
+ *
+ * @param {string} type The value type.
+ * @param {string} input The input kind.
+ * @param {string} text The answer as typed.
+ * @return {string|number|boolean|Array<string>|undefined} The value.
+ *
+ * @spec openspec/changes/archive/2026-11-29-array-field-sent-as-a-list/specs/site-forms/spec.md#requirement-a-field-that-holds-a-list-must-be-sent-as-a-list
+ */
+function sentAnswer(type, input, text) {
+	const empty = text.trim() === ''
+	if (empty && (UNANSWERED_LEFT_OUT.includes(input) || type !== 'string')) {
+		return undefined
+	}
+	if (type === 'array') {
+		return [text]
+	}
+	return type === 'string' ? text : typedValue(type, text)
 }
 
 /**

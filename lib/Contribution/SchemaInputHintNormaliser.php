@@ -63,9 +63,9 @@ class SchemaInputHintNormaliser {
 
 	/**
 	 * The JSON-schema types the site sends as something other than a string
-	 * (site-action-forms): their `valueType`.
+	 * (site-action-forms): their `valueType`. An `array` is sent as a list.
 	 */
-	private const VALUE_TYPES = ['integer', 'number', 'boolean'];
+	private const VALUE_TYPES = ['integer', 'number', 'boolean', 'array'];
 
 	/**
 	 * Add the schema's hints to an action's field configs and options.
@@ -77,6 +77,7 @@ class SchemaInputHintNormaliser {
 	 * @return array<string, mixed>
 	 *
 	 * @spec openspec/specs/site-portal-parity/spec.md#requirement-a-schema-form-must-render-only-whitelisted-fields-req-srp-022
+	 * @spec openspec/changes/archive/2026-11-29-array-field-sent-as-a-list/specs/site-forms/spec.md#requirement-a-field-that-holds-a-list-must-be-sent-as-a-list
 	 */
 	public function apply(array $action, array $whitelist, ?array $definition): array {
 		$properties = ($definition['properties'] ?? null);
@@ -85,7 +86,7 @@ class SchemaInputHintNormaliser {
 		}
 
 		foreach ($whitelist as $field) {
-			$property = ($properties[$field] ?? null);
+			$property = ($properties[$field] ?? $this->mappedProperty(properties: $properties, path: ($action['fieldMap'][$field] ?? null)));
 			if (is_array($property) === true) {
 				$action = $this->withHints(action: $action, hint: new SchemaFieldProperty(field: $field, property: $property));
 			}
@@ -93,6 +94,34 @@ class SchemaInputHintNormaliser {
 
 		return $action;
 	}//end apply()
+
+	/**
+	 * The property a field's `fieldMap` path names inside the schema
+	 * (`wooRequest.documentSoorten` is `documentSoorten` under the object
+	 * property `wooRequest`), or null when the path names none.
+	 *
+	 * @param array<string, mixed> $properties The schema's top-level properties.
+	 * @param mixed                $path       The field's mapped path.
+	 *
+	 * @return array<string, mixed>|null
+	 *
+	 * @spec openspec/changes/archive/2026-11-29-array-field-sent-as-a-list/specs/site-forms/spec.md#requirement-a-field-that-holds-a-list-must-be-sent-as-a-list
+	 */
+	private function mappedProperty(array $properties, mixed $path): ?array {
+		if (is_string($path) === false || $path === '') {
+			return null;
+		}
+
+		$property = ['properties' => $properties];
+		foreach (explode('.', $path) as $segment) {
+			$property = ($property['properties'][$segment] ?? null);
+			if (is_array($property) === false) {
+				return null;
+			}
+		}
+
+		return $property;
+	}//end mappedProperty()
 
 	/**
 	 * Add one field's input, value type and enum options, unless the manifest
@@ -191,8 +220,8 @@ class SchemaInputHintNormaliser {
 
 	/**
 	 * Set the field's `valueType` from its schema type, so the site sends an
-	 * integer, a number or a boolean as one and not as a string. A string
-	 * field gets none: the site sends text by default.
+	 * integer, a number or a boolean as one and not as a string, and a list
+	 * as a list. A string field gets none: the site sends text by default.
 	 *
 	 * @param array<string, mixed> $action The action.
 	 * @param SchemaFieldProperty  $hint   The field and its schema property.
@@ -200,6 +229,7 @@ class SchemaInputHintNormaliser {
 	 * @return array<string, mixed>
 	 *
 	 * @spec openspec/specs/site-forms/spec.md#requirement-a-form-must-send-each-value-in-the-type-its-field-declares
+	 * @spec openspec/changes/archive/2026-11-29-array-field-sent-as-a-list/specs/site-forms/spec.md#requirement-a-field-that-holds-a-list-must-be-sent-as-a-list
 	 */
 	private function withValueType(array $action, SchemaFieldProperty $hint): array {
 		$type = ($hint->property['type'] ?? null);
@@ -212,12 +242,14 @@ class SchemaInputHintNormaliser {
 
 	/**
 	 * Offer the property's enum as static options, unless the manifest already
-	 * gave the field an options provider.
+	 * gave the field an options provider. A list offers the enum of its items.
 	 *
 	 * @param array<string, mixed> $action The action.
 	 * @param SchemaFieldProperty  $hint   The field and its schema property.
 	 *
 	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/changes/archive/2026-11-29-array-field-sent-as-a-list/specs/site-forms/spec.md#requirement-a-field-that-holds-a-list-must-be-sent-as-a-list
 	 */
 	private function withEnumOptions(array $action, SchemaFieldProperty $hint): array {
 		$field     = $hint->field;
@@ -227,7 +259,7 @@ class SchemaInputHintNormaliser {
 		}
 
 		$labels  = (new ValueLabelsNormaliser())->normalise(value: ($action['fieldConfigs'][$field][ValueLabelsNormaliser::KEY] ?? null));
-		$options = $this->enumOptions(property: $hint->property, labels: $labels);
+		$options = $this->enumOptions(property: $this->optionSource(property: $hint->property), labels: $labels);
 		if ($options === []) {
 			return $action;
 		}
@@ -236,6 +268,24 @@ class SchemaInputHintNormaliser {
 		$action['optionsProviders'] = $providers;
 		return $action;
 	}//end withEnumOptions()
+
+	/**
+	 * Where a property's options are declared: a list's `items`, else the
+	 * property itself.
+	 *
+	 * @param array<string, mixed> $property The schema property.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/changes/archive/2026-11-29-array-field-sent-as-a-list/specs/site-forms/spec.md#requirement-a-field-that-holds-a-list-must-be-sent-as-a-list
+	 */
+	private function optionSource(array $property): array {
+		if (($property['type'] ?? null) === 'array' && is_array($property['items'] ?? null) === true) {
+			return $property['items'];
+		}
+
+		return $property;
+	}//end optionSource()
 
 	/**
 	 * The options of a property: its `oneOf` `const` and `title` pairs when it
