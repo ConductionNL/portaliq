@@ -175,14 +175,14 @@ class PortalSchemaReaderGoldenTest extends TestCase {
 
 		$properties = $this->reader(service: $mapper)->readSchema(slug: 'case')['properties'];
 
-		$this->assertSame('caseType', $properties['caseType']['$ref']);
-		$this->assertSame('party', $properties['parties']['items']['$ref']);
-		$this->assertSame('party', $properties['other']['$ref']);
-		$this->assertSame(999, $properties['gone']['$ref']);
-		$this->assertSame('status', $properties['bySlug']['$ref']);
-		$this->assertSame('#/components/schemas/role', $properties['byPath']['$ref']);
-		$this->assertSame(['type' => 'string'], $properties['title']);
+		$this->assertSame(expected: 'caseType', actual: $properties['caseType']['$ref']);
+		$this->assertSame(expected: 'party', actual: $properties['parties']['items']['$ref']);
+		$this->assertSame(expected: 'party', actual: $properties['other']['$ref']);
+		$this->assertSame(expected: 999, actual: $properties['gone']['$ref']);
+		$this->assertSame(expected: 'status', actual: $properties['bySlug']['$ref']);
+		$this->assertSame(expected: '#/components/schemas/role', actual: $properties['byPath']['$ref']);
+		$this->assertSame(expected: ['type' => 'string'], actual: $properties['title']);
 		// Each id is looked up once per request.
-		$this->assertSame([107, 108, 999], $mapper->found);
+		$this->assertSame(expected: [107, 108, 999], actual: $mapper->found);
 	}//end testAnIdRefReadsAsTheReferencedSchemasSlug()
 }//end class
