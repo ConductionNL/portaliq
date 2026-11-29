@@ -312,6 +312,8 @@ class CitizenCaseControllerTest extends TestCase {
 	 * (`kvk:00001001`) while the party tree names it bare: the write still
 	 * names the entity, bare, as the case app knows it.
 	 *
+	 * @return void
+	 *
 	 * @spec openspec/changes/write-record-names-the-mandate/tasks.md
 	 */
 	public function testAWriteNamingTheEntityInItsTypedFormRecordsIt(): void {
@@ -324,10 +326,10 @@ class CitizenCaseControllerTest extends TestCase {
 
 		$response = $controller->amend('zaken', 'zaak', self::CASE_ID);
 
-		$this->assertSame(Http::STATUS_OK, $response->getStatus());
+		$this->assertSame(expected: Http::STATUS_OK, actual: $response->getStatus());
 		$mandate = $this->writes[0]['data']['portalWrites'][0]['mandate'];
-		$this->assertSame('00001001', $mandate['actingFor']);
-		$this->assertSame('Slagerij Van der Berg', $mandate['actingForLabel']);
+		$this->assertSame(expected: '00001001', actual: $mandate['actingFor']);
+		$this->assertSame(expected: 'Slagerij Van der Berg', actual: $mandate['actingForLabel']);
 	}//end testAWriteNamingTheEntityInItsTypedFormRecordsIt()
 
 	/**
@@ -845,6 +847,13 @@ class CitizenCaseControllerTest extends TestCase {
 		?array $reached = null,
 	): CitizenCaseController {
 		$action = ($action ?? $this->action());
+		if ($reached === null) {
+			$reached = [];
+			if ($actingMandate !== null) {
+				$reached = ['kvk-subsidiary'];
+			}
+		}
+
 		$cases = $this->cases();
 		$cases[self::CASE_ID] = array_merge($cases[self::CASE_ID], $caseExtra);
 
@@ -963,7 +972,7 @@ class CitizenCaseControllerTest extends TestCase {
 			$this->throttle(open: $throttleOpen),
 			new CitizenDocumentUpload(),
 			$this->mandateService(mandate: $actingMandate),
-			$this->treeResolver(entities: ($reached ?? ($actingMandate === null ? [] : ['kvk-subsidiary']))),
+			$this->treeResolver(entities: $reached),
 			$l10n,
 			$this->createMock(LoggerInterface::class),
 			$this->documents(fileReader: $fileReader, published: $published),

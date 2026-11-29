@@ -83,13 +83,15 @@ class MandatePartiesTest extends TestCase {
 	/**
 	 * A typed party reads bare, a bare one stays as it is.
 	 *
+	 * @return void
+	 *
 	 * @spec openspec/changes/write-record-names-the-mandate/tasks.md
 	 */
 	public function testUntypedDropsTheTypeOfAParty(): void {
-		$this->assertSame('00001001', $this->parties->untyped('kvk:00001001'));
-		$this->assertSame('ref-1', $this->parties->untyped(' subject:ref-1 '));
-		$this->assertSame('00001001', $this->parties->untyped('00001001'));
-		$this->assertSame('', $this->parties->untyped(''));
+		$this->assertSame(expected: '00001001', actual: $this->parties->untyped(value: 'kvk:00001001'));
+		$this->assertSame(expected: 'ref-1', actual: $this->parties->untyped(value: ' subject:ref-1 '));
+		$this->assertSame(expected: '00001001', actual: $this->parties->untyped(value: '00001001'));
+		$this->assertSame(expected: '', actual: $this->parties->untyped(value: ''));
 
 	}//end testUntypedDropsTheTypeOfAParty()
 
