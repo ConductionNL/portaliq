@@ -209,7 +209,7 @@ function localDate(day) {
  * @param {object} block The block.
  * @param {Date} today The visitor's day.
  * @return {boolean}
- * @spec openspec/changes/a-task-on-its-own-weekdays/specs/portal-contribution-contract/spec.md#requirement-a-task-may-hold-only-on-its-own-weekdays-until-it-is-done-for-the-day
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-task-may-hold-only-on-its-own-weekdays-until-it-is-done-for-the-day
  */
 export function isTaskToday(row, block, today) {
 	const rule = block?.today
@@ -245,7 +245,7 @@ export function isTaskToday(row, block, today) {
  * @param {Date} [today] The visitor's day; now when absent.
  * @return {Array<{id: string, title: string, due: string, row: object}>}
  * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-tasks-and-messages-must-render-as-action-rows-with-text-badges-req-smo-004
- * @spec openspec/changes/a-task-on-its-own-weekdays/specs/portal-contribution-contract/spec.md#requirement-a-task-may-hold-only-on-its-own-weekdays-until-it-is-done-for-the-day
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-task-may-hold-only-on-its-own-weekdays-until-it-is-done-for-the-day
  */
 export function taskRows(rows, block, collection, today) {
 	const titleFields = (Array.isArray(block?.titleFields)
