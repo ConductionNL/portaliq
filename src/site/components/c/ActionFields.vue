@@ -18,13 +18,21 @@
 		:fileKey="fileKey"
 		:error="errors[field] || ''"
 		:t="t"
+		:endValue="endOf(field)"
 		@update:modelValue="(value) => $emit('update', field, value)"
+		@update:end="(value) => $emit('update', configOf(field).rangeEnd, value)"
 		@pick="(picked) => $emit('pick', field, picked)" />
 </template>
 
 <script>
 import SchemaField from './SchemaField.vue'
-import { fieldConfig, fieldInput, fieldLabel, formFields } from './forms.js'
+import {
+	fieldConfig,
+	fieldInput,
+	fieldLabel,
+	formFields,
+	withoutRangeEnds,
+} from './forms.js'
 
 /**
  * The fields an action declares, each as its own input shaped by the action's
@@ -79,11 +87,29 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-24-case-actions-row-inputs-and-conditions/specs/portal-row-action-inputs/spec.md#requirement-a-row-action-collects-the-fields-it-declares-req-rai-001
 		 */
 		shown() {
-			return Array.isArray(this.fields) ? this.fields : formFields(this.action)
+			const fields = Array.isArray(this.fields)
+				? this.fields
+				: formFields(this.action)
+			// A last day is asked with its first day (a-date-answer-may-span-days).
+			return withoutRangeEnds(this.action, fields)
 		},
 	},
 
 	methods: {
+		/**
+		 * @param {string} field The field.
+		 * @return {string} The last day its date question also answers, '' when it answers none.
+		 * @spec openspec/changes/a-date-answer-may-span-days/specs/site-forms/spec.md#requirement-a-date-answer-may-hold-a-first-and-a-last-day
+		 */
+		endOf(field) {
+			const end = this.configOf(field).rangeEnd
+			if (typeof end !== 'string' || end === '') {
+				return ''
+			}
+			const value = this.values[end]
+			return typeof value === 'string' ? value : ''
+		},
+
 		/**
 		 * @param {string} field The field.
 		 * @return {string} Its label.

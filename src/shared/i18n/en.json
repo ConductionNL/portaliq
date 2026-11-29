@@ -345,6 +345,8 @@
 	"Tomorrow": "Tomorrow",
 	"the whole day": "the whole day",
 	"Another day": "Another day",
+	"First day": "First day",
+	"Last day": "Last day",
 	"Step {n} of {m}: {title}": "Step {n} of {m}: {title}",
 	"Step {n} of {m}": "Step {n} of {m}",
 	"Progress": "Progress",

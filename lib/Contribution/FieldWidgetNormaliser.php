@@ -84,6 +84,7 @@ class FieldWidgetNormaliser {
 	 * @return array<string, mixed> The entry, with the widget keys when they are valid.
 	 *
 	 * @spec openspec/changes/site-multi-step-forms/specs/site-forms/spec.md#requirement-an-action-field-may-ask-for-choice-cards-or-named-days-req-smf-005
+	 * @spec openspec/changes/a-date-answer-may-span-days/specs/site-forms/spec.md#requirement-a-date-answer-may-hold-a-first-and-a-last-day
 	 */
 	public function apply(array $entry, array $source): array {
 		$widget = ($source['widget'] ?? null);
@@ -94,6 +95,8 @@ class FieldWidgetNormaliser {
 		if ($widget === self::DATE_CHOICES) {
 			$entry['widget']      = self::DATE_CHOICES;
 			$entry['dateChoices'] = $this->dayCount(value: ($source['dateChoices'] ?? null));
+			// One question for a first and a last day (a-date-answer-may-span-days).
+			$entry = (new DateRangeKeys())->apply(entry: $entry, source: $source);
 		}
 
 		if ($widget === self::COUNT) {
@@ -107,13 +110,15 @@ class FieldWidgetNormaliser {
 	 * Drop the widgets that do not fit their field, once the action's options
 	 * and input hints are known: `choices` needs options, `dateChoices` a date
 	 * input. A `choiceOptions` entry that is not one of the field's static
-	 * options goes; with none left, `otherLabel` goes too.
+	 * options goes; with none left, `otherLabel` goes too. A `rangeEnd` stays
+	 * only where it names another date field of the action.
 	 *
 	 * @param array<string, mixed> $action The action, after its options and input hints.
 	 *
 	 * @return array<string, mixed> The action.
 	 *
 	 * @spec openspec/changes/site-multi-step-forms/specs/site-forms/spec.md#requirement-an-action-field-may-ask-for-choice-cards-or-named-days-req-smf-005
+	 * @spec openspec/changes/a-date-answer-may-span-days/specs/site-forms/spec.md#requirement-a-date-answer-may-hold-a-first-and-a-last-day
 	 */
 	public function reconcile(array $action): array {
 		$configs = ($action['fieldConfigs'] ?? null);
@@ -128,7 +133,8 @@ class FieldWidgetNormaliser {
 			}
 		}
 
-		$action['fieldConfigs'] = $configs;
+		$fields = ($action['fields'] ?? []);
+		$action['fieldConfigs'] = (new DateRangeKeys())->fit(configs: $configs, fields: is_array($fields) === true ? $fields : []);
 		return $action;
 	}//end reconcile()
 

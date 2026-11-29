@@ -70,6 +70,26 @@ export function formFields(action) {
 }
 
 /**
+ * The fields without the last days a shown first day already asks for: a
+ * `dateChoices` field with `rangeEnd` answers that field too, so it is not
+ * asked on its own (a-date-answer-may-span-days).
+ *
+ * @param {object} action The action.
+ * @param {string[]} fields The fields to show, in order.
+ * @return {string[]} The fields, less the ends their start answers.
+ *
+ * @spec openspec/changes/a-date-answer-may-span-days/specs/site-forms/spec.md#requirement-a-date-answer-may-hold-a-first-and-a-last-day
+ */
+export function withoutRangeEnds(action, fields) {
+	const ends = fields
+		.map((field) => fieldConfig(action, field))
+		.filter((config) => config.widget === 'dateChoices')
+		.map((config) => config.rangeEnd)
+		.filter((end) => typeof end === 'string' && end !== '')
+	return fields.filter((field) => !ends.includes(field))
+}
+
+/**
  * The config of one field, never null.
  *
  * @param {object} action The action.

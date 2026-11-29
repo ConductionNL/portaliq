@@ -53,7 +53,13 @@
 			:dayLabel="translate('Day')"
 			:monthLabel="translate('Month')"
 			:yearLabel="translate('Year')"
-			@update:modelValue="(value) => $emit('update:modelValue', value)" />
+			:range="typeof config.rangeEnd === 'string' && config.rangeEnd !== ''"
+			:endValue="endValue"
+			:openEndLabel="config.openEndLabel || ''"
+			:firstDayLabel="translate('First day')"
+			:lastDayLabel="translate('Last day')"
+			@update:modelValue="(value) => $emit('update:modelValue', value)"
+			@update:endValue="(value) => $emit('update:end', value)" />
 		<DateInputGroup
 			v-else-if="input === 'date'"
 			:id="id"
@@ -207,9 +213,11 @@ export default {
 		t: { type: Function, default: null },
 		/** The site's language, for named days; else the page's `lang`. */
 		locale: { type: String, default: '' },
+		/** The value of the field `config.rangeEnd` names: the last day this date question also answers. */
+		endValue: { type: String, default: '' },
 	},
 
-	emits: ['update:modelValue', 'pick'],
+	emits: ['update:modelValue', 'update:end', 'pick'],
 
 	computed: {
 		translate() {
