@@ -52,7 +52,7 @@ export function findCollection(contribution, id) {
  * @param {object} source The calendar source.
  * @param {object} contribution The contribution.
  * @return {object} The source, with `statusLabels` when there are any.
- * @spec openspec/changes/calendar-timetable-display/specs/portal-contribution-contract/spec.md#requirement-a-calendar-block-may-draw-a-day-as-a-timetable
+ * @spec openspec/changes/archive/2026-11-29-calendar-timetable-display/specs/portal-contribution-contract/spec.md#requirement-a-calendar-block-may-draw-a-day-as-a-timetable
  */
 export function withStatusLabels(source, contribution) {
 	if (!source?.statusField) {

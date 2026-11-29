@@ -6,7 +6,7 @@
 // one day with the breaks between them, and the one line that sums the day
 // up. No Vue, so tests/calendar-timetable.spec.mjs runs it as node.
 //
-// @spec openspec/changes/calendar-timetable-display/specs/portal-contribution-contract/spec.md#requirement-a-calendar-block-may-draw-a-day-as-a-timetable
+// @spec openspec/changes/archive/2026-11-29-calendar-timetable-display/specs/portal-contribution-contract/spec.md#requirement-a-calendar-block-may-draw-a-day-as-a-timetable
 
 import { dayKey } from '../../../shared/recordPage.js'
 
@@ -22,7 +22,7 @@ const MINUTE_MS = 60 * 1000
  * @param {Array<object>} items The calendar items.
  * @param {Date} today Today.
  * @return {Array<{key: string, date: Date, count: number}>}
- * @spec openspec/changes/calendar-timetable-display/specs/portal-contribution-contract/spec.md#requirement-a-calendar-block-may-draw-a-day-as-a-timetable
+ * @spec openspec/changes/archive/2026-11-29-calendar-timetable-display/specs/portal-contribution-contract/spec.md#requirement-a-calendar-block-may-draw-a-day-as-a-timetable
  */
 export function weekDays(items, today) {
 	const monday = mondayOf(today)
@@ -74,7 +74,7 @@ function dayTile(items, date) {
  * @param {Array<{key: string, count: number}>} days The tiles.
  * @param {Date} today Today.
  * @return {string} The day key.
- * @spec openspec/changes/calendar-timetable-display/specs/portal-contribution-contract/spec.md#requirement-a-calendar-block-may-draw-a-day-as-a-timetable
+ * @spec openspec/changes/archive/2026-11-29-calendar-timetable-display/specs/portal-contribution-contract/spec.md#requirement-a-calendar-block-may-draw-a-day-as-a-timetable
  */
 export function openingDay(days, today) {
 	const key = dayKey(today)
@@ -94,7 +94,7 @@ export function openingDay(days, today) {
  * @param {Array<object>} items The calendar items.
  * @param {string} key The day, `YYYY-MM-DD`.
  * @return {Array<object>} `{type: 'item', key, number, first, item}` or `{type: 'break', key, from, to, minutes}`.
- * @spec openspec/changes/calendar-timetable-display/specs/portal-contribution-contract/spec.md#requirement-a-calendar-block-may-draw-a-day-as-a-timetable
+ * @spec openspec/changes/archive/2026-11-29-calendar-timetable-display/specs/portal-contribution-contract/spec.md#requirement-a-calendar-block-may-draw-a-day-as-a-timetable
  */
 export function dayRows(items, key) {
 	const onDay = (Array.isArray(items) ? items : [])
@@ -151,7 +151,7 @@ function addBreakBefore(run, item) {
  *
  * @param {Array<object>} rows The rows from dayRows().
  * @return {{count: number, changes: number, endsAt: Date|null}}
- * @spec openspec/changes/calendar-timetable-display/specs/portal-contribution-contract/spec.md#requirement-a-calendar-block-may-draw-a-day-as-a-timetable
+ * @spec openspec/changes/archive/2026-11-29-calendar-timetable-display/specs/portal-contribution-contract/spec.md#requirement-a-calendar-block-may-draw-a-day-as-a-timetable
  */
 export function daySummary(rows) {
 	const items = (rows || [])
@@ -175,7 +175,7 @@ export function daySummary(rows) {
  * @param {Date} date The moment.
  * @param {string} [locale] The page language.
  * @return {string}
- * @spec openspec/changes/calendar-timetable-display/specs/portal-contribution-contract/spec.md#requirement-a-calendar-block-may-draw-a-day-as-a-timetable
+ * @spec openspec/changes/archive/2026-11-29-calendar-timetable-display/specs/portal-contribution-contract/spec.md#requirement-a-calendar-block-may-draw-a-day-as-a-timetable
  */
 export function clockOf(date, locale = 'nl') {
 	if (!(date instanceof Date) || Number.isNaN(date.getTime())) {
