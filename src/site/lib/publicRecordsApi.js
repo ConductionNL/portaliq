@@ -12,7 +12,7 @@
  *
  * @param {string} apiBase The content API base, e.g. `/apps/portaliq/api/content`.
  * @return {string} The records base.
- * @spec openspec/changes/site-member-voting-record-and-confidential-papers/tasks.md#t3
+ * @spec openspec/changes/archive/2026-11-29-site-member-voting-record-and-confidential-papers/tasks.md#t3
  */
 export function recordsBase(apiBase) {
 	return `${String(apiBase || '').replace(/\/api\/content\/?$/, '')}/api/public-records`
@@ -58,7 +58,7 @@ function listUrl(address) {
  * @param {{apiBase: string, app: string, list: string}} address The content API base, the contributing app and the list id.
  * @param {Function} [fetcher] The fetch to use.
  * @return {Promise<Array<object>|null>} The entries, or null when the list is gone.
- * @spec openspec/changes/site-member-voting-record-and-confidential-papers/tasks.md#t3
+ * @spec openspec/changes/archive/2026-11-29-site-member-voting-record-and-confidential-papers/tasks.md#t3
  */
 export async function fetchRecordList(address, fetcher) {
 	const body = await read(listUrl(address), fetcher)
@@ -71,7 +71,7 @@ export async function fetchRecordList(address, fetcher) {
  * @param {{apiBase: string, app: string, list: string, id: string}} address The content API base, the contributing app, the list id and the record id.
  * @param {Function} [fetcher] The fetch to use.
  * @return {Promise<object|null>} The record, or null when it is gone.
- * @spec openspec/changes/site-member-voting-record-and-confidential-papers/tasks.md#t3
+ * @spec openspec/changes/archive/2026-11-29-site-member-voting-record-and-confidential-papers/tasks.md#t3
  */
 export function fetchRecord(address, fetcher) {
 	return read(`${listUrl(address)}/${encodeURIComponent(address.id)}`, fetcher)
@@ -83,7 +83,7 @@ export function fetchRecord(address, fetcher) {
  * @param {Array<object>} entries The list.
  * @param {string} text What the visitor typed.
  * @return {Array<object>} The matching entries.
- * @spec openspec/changes/site-member-voting-record-and-confidential-papers/tasks.md#t3
+ * @spec openspec/changes/archive/2026-11-29-site-member-voting-record-and-confidential-papers/tasks.md#t3
  */
 export function matchingEntries(entries, text) {
 	const needle = String(text || '')
@@ -105,7 +105,7 @@ export function matchingEntries(entries, text) {
  *
  * @param {string} search The location's search part.
  * @return {string} The id, or ''.
- * @spec openspec/changes/site-member-voting-record-and-confidential-papers/tasks.md#t3
+ * @spec openspec/changes/archive/2026-11-29-site-member-voting-record-and-confidential-papers/tasks.md#t3
  */
 export function recordIdFrom(search) {
 	return new URLSearchParams(String(search || '')).get('record') || ''
@@ -119,7 +119,7 @@ export function recordIdFrom(search) {
  *
  * @param {Array<{label: string, value: string, detail?: string}>} summary The record's summary.
  * @return {{cards: Array<object>, row: object}} The KpiCards props.
- * @spec openspec/changes/site-member-voting-record-and-confidential-papers/tasks.md#t3
+ * @spec openspec/changes/archive/2026-11-29-site-member-voting-record-and-confidential-papers/tasks.md#t3
  */
 export function recordFigures(summary) {
 	const cards = []
@@ -146,7 +146,7 @@ export function recordFigures(summary) {
  * @param {Array<{key: string, label: string}>} columns The record's columns.
  * @param {string} linkKey The column that links to its subject.
  * @return {{columns: Array<object>}} The CollectionTable collection.
- * @spec openspec/changes/site-member-voting-record-and-confidential-papers/tasks.md#t3
+ * @spec openspec/changes/archive/2026-11-29-site-member-voting-record-and-confidential-papers/tasks.md#t3
  */
 export function recordTableCollection(columns, linkKey) {
 	return {
@@ -173,7 +173,7 @@ export function recordTableCollection(columns, linkKey) {
  * @param {Array<{key: string, label: string, all?: string}>} filters The page's filters.
  * @param {Array<{key: string}>} columns The record's columns.
  * @return {Array<{key: string, label: string, all: string, options: Array<string>}>} The filters.
- * @spec openspec/changes/site-member-voting-record-and-confidential-papers/tasks.md#t3
+ * @spec openspec/changes/archive/2026-11-29-site-member-voting-record-and-confidential-papers/tasks.md#t3
  */
 export function recordFilters(rows, filters, columns) {
 	const keys = new Set(
@@ -208,7 +208,7 @@ export function recordFilters(rows, filters, columns) {
  * @param {Array<object>} rows The record's rows.
  * @param {object} chosen The chosen value per column key.
  * @return {Array<object>} The rows.
- * @spec openspec/changes/site-member-voting-record-and-confidential-papers/tasks.md#t3
+ * @spec openspec/changes/archive/2026-11-29-site-member-voting-record-and-confidential-papers/tasks.md#t3
  */
 export function filteredRows(rows, chosen) {
 	const wanted = Object.entries(chosen || {}).filter(([, value]) => value)
@@ -225,7 +225,7 @@ export function filteredRows(rows, chosen) {
  * @param {number} page The page asked for, from 1.
  * @param {number} size The rows per page; 0 or less shows every row.
  * @return {{rows: Array<object>, page: number, pages: number, from: number, to: number, total: number}} The page.
- * @spec openspec/changes/site-member-voting-record-and-confidential-papers/tasks.md#t3
+ * @spec openspec/changes/archive/2026-11-29-site-member-voting-record-and-confidential-papers/tasks.md#t3
  */
 export function rowsPage(rows, page, size) {
 	const all = Array.isArray(rows) ? rows : []
@@ -251,7 +251,7 @@ export function rowsPage(rows, page, size) {
  *
  * @param {string} title The record's title.
  * @return {string} One or two capitals, or ''.
- * @spec openspec/changes/site-member-voting-record-and-confidential-papers/tasks.md#t3
+ * @spec openspec/changes/archive/2026-11-29-site-member-voting-record-and-confidential-papers/tasks.md#t3
  */
 export function initialsOf(title) {
 	const words = String(title || '')
@@ -272,7 +272,7 @@ export function initialsOf(title) {
  * @param {string} text The sentence ("{count} stemmingen").
  * @param {object} vars The values.
  * @return {string} The sentence.
- * @spec openspec/changes/site-member-voting-record-and-confidential-papers/tasks.md#t3
+ * @spec openspec/changes/archive/2026-11-29-site-member-voting-record-and-confidential-papers/tasks.md#t3
  */
 export function fillText(text, vars) {
 	return String(text || '').replace(/\{(\w+)\}/g, (match, name) =>

@@ -118,7 +118,7 @@ class ExampleSiteCatalogue implements ExampleSiteCatalogueInterface {
 	 *
 	 * @return array<int|string, mixed> What to install.
 	 *
-	 * @spec openspec/changes/site-member-voting-record-and-confidential-papers/tasks.md#t7
+	 * @spec openspec/changes/archive/2026-11-29-site-member-voting-record-and-confidential-papers/tasks.md#t7
 	 */
 	private function pagesWithTheirApps(array $value): array {
 		$kept = [];

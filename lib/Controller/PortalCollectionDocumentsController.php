@@ -18,7 +18,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/site-member-voting-record-and-confidential-papers/tasks.md#t4
+ * @spec openspec/changes/archive/2026-11-29-site-member-voting-record-and-confidential-papers/tasks.md#t4
  */
 
 declare(strict_types=1);
@@ -51,7 +51,7 @@ use OCP\IRequest;
  * of the object (404), the listed document (404), the `opened` hook (503), the
  * stream. No refusal carries more than its status.
  *
- * @spec openspec/changes/site-member-voting-record-and-confidential-papers/tasks.md#t4
+ * @spec openspec/changes/archive/2026-11-29-site-member-voting-record-and-confidential-papers/tasks.md#t4
  *
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects) -- the count includes the route attributes
  *   (NoAdminRequired, NoCSRFRequired, ...) a controller declares.
@@ -88,7 +88,7 @@ class PortalCollectionDocumentsController extends Controller implements PortalPr
 	 *
 	 * @return JSONResponse `{label, documents}`, or 401 / 404.
 	 *
-	 * @spec openspec/changes/site-member-voting-record-and-confidential-papers/tasks.md#t4
+	 * @spec openspec/changes/archive/2026-11-29-site-member-voting-record-and-confidential-papers/tasks.md#t4
 	 */
 	#[PublicPage]
 	#[NoCSRFRequired]
@@ -117,7 +117,7 @@ class PortalCollectionDocumentsController extends Controller implements PortalPr
 	 *
 	 * @return Response The file, or 401 / 404 / 503.
 	 *
-	 * @spec openspec/changes/site-member-voting-record-and-confidential-papers/tasks.md#t5
+	 * @spec openspec/changes/archive/2026-11-29-site-member-voting-record-and-confidential-papers/tasks.md#t5
 	 */
 	#[PublicPage]
 	#[NoCSRFRequired]

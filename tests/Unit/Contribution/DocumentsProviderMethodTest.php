@@ -76,7 +76,7 @@ class DocumentsProviderMethodTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/site-member-voting-record-and-confidential-papers/tasks.md#t5
+	 * @spec openspec/changes/archive/2026-11-29-site-member-voting-record-and-confidential-papers/tasks.md#t5
 	 */
 	public function testTheOpenedHookIsKeptOrDroppedAlone(): void {
 		$out = (new DocumentsProviderMethod())->normalise(collection: ['documents' => ['provider' => 'papers', 'opened' => 'confidentialPaperOpened']]);

@@ -261,7 +261,7 @@ const STRINGS = {
 }
 
 /**
- * @spec openspec/changes/site-member-voting-record-and-confidential-papers/tasks.md#t3
+ * @spec openspec/changes/archive/2026-11-29-site-member-voting-record-and-confidential-papers/tasks.md#t3
  */
 export default {
 	name: 'PublicRecordsBlock',
@@ -313,14 +313,14 @@ export default {
 
 	computed: {
 		/**
-		 * @spec openspec/changes/site-member-voting-record-and-confidential-papers/tasks.md#t3
+		 * @spec openspec/changes/archive/2026-11-29-site-member-voting-record-and-confidential-papers/tasks.md#t3
 		 */
 		language() {
 			return pageLocale(this.locale)
 		},
 
 		/**
-		 * @spec openspec/changes/site-member-voting-record-and-confidential-papers/tasks.md#t3
+		 * @spec openspec/changes/archive/2026-11-29-site-member-voting-record-and-confidential-papers/tasks.md#t3
 		 */
 		words() {
 			return STRINGS[this.language] || STRINGS.nl
@@ -330,7 +330,7 @@ export default {
 		 * The translator the shared figure cards and table use.
 		 *
 		 * @return {Function} The translator.
-		 * @spec openspec/changes/site-member-voting-record-and-confidential-papers/tasks.md#t3
+		 * @spec openspec/changes/archive/2026-11-29-site-member-voting-record-and-confidential-papers/tasks.md#t3
 		 */
 		t() {
 			const shared = this.words.shared || {}
@@ -341,7 +341,7 @@ export default {
 		 * The record's summary as the shared figure cards read it.
 		 *
 		 * @return {{cards: Array<object>, row: object}} The cards and their row.
-		 * @spec openspec/changes/site-member-voting-record-and-confidential-papers/tasks.md#t3
+		 * @spec openspec/changes/archive/2026-11-29-site-member-voting-record-and-confidential-papers/tasks.md#t3
 		 */
 		figures() {
 			return recordFigures(this.record?.summary)
@@ -351,7 +351,7 @@ export default {
 		 * The record's columns as the shared table reads them.
 		 *
 		 * @return {{columns: Array<object>}} The table's collection.
-		 * @spec openspec/changes/site-member-voting-record-and-confidential-papers/tasks.md#t3
+		 * @spec openspec/changes/archive/2026-11-29-site-member-voting-record-and-confidential-papers/tasks.md#t3
 		 */
 		tableCollection() {
 			return recordTableCollection(this.record?.columns, this.linkKey)
@@ -361,7 +361,7 @@ export default {
 		 * The record's heading: the page's sentence around the title, or the title.
 		 *
 		 * @return {string} The heading.
-		 * @spec openspec/changes/site-member-voting-record-and-confidential-papers/tasks.md#t3
+		 * @spec openspec/changes/archive/2026-11-29-site-member-voting-record-and-confidential-papers/tasks.md#t3
 		 */
 		recordTitle() {
 			const title = this.record?.title || ''
@@ -374,7 +374,7 @@ export default {
 		 * The page's filters with the values the rows hold.
 		 *
 		 * @return {Array<object>} The filters.
-		 * @spec openspec/changes/site-member-voting-record-and-confidential-papers/tasks.md#t3
+		 * @spec openspec/changes/archive/2026-11-29-site-member-voting-record-and-confidential-papers/tasks.md#t3
 		 */
 		filters() {
 			return recordFilters(
@@ -388,7 +388,7 @@ export default {
 		 * The page of rows on screen, after the applied filters.
 		 *
 		 * @return {object} The page (publicRecordsApi rowsPage).
-		 * @spec openspec/changes/site-member-voting-record-and-confidential-papers/tasks.md#t3
+		 * @spec openspec/changes/archive/2026-11-29-site-member-voting-record-and-confidential-papers/tasks.md#t3
 		 */
 		shownPage() {
 			return rowsPage(
@@ -400,7 +400,7 @@ export default {
 
 		/**
 		 * @return {string} The line above the rows, or ''.
-		 * @spec openspec/changes/site-member-voting-record-and-confidential-papers/tasks.md#t3
+		 * @spec openspec/changes/archive/2026-11-29-site-member-voting-record-and-confidential-papers/tasks.md#t3
 		 */
 		countLine() {
 			const { total, from, to } = this.shownPage
@@ -411,7 +411,7 @@ export default {
 
 		/**
 		 * @return {string} "1 tot 5 van 48".
-		 * @spec openspec/changes/site-member-voting-record-and-confidential-papers/tasks.md#t3
+		 * @spec openspec/changes/archive/2026-11-29-site-member-voting-record-and-confidential-papers/tasks.md#t3
 		 */
 		rangeLine() {
 			const { total, from, to } = this.shownPage
@@ -420,7 +420,7 @@ export default {
 
 		/**
 		 * @return {string} The initials on the side card.
-		 * @spec openspec/changes/site-member-voting-record-and-confidential-papers/tasks.md#t3
+		 * @spec openspec/changes/archive/2026-11-29-site-member-voting-record-and-confidential-papers/tasks.md#t3
 		 */
 		initials() {
 			return initialsOf(this.record?.title)
@@ -431,7 +431,7 @@ export default {
 		 * http(s) address, each with the address it opens.
 		 *
 		 * @return {Array<{label: string, href: string, address: string}>} The links.
-		 * @spec openspec/changes/site-member-voting-record-and-confidential-papers/tasks.md#t3
+		 * @spec openspec/changes/archive/2026-11-29-site-member-voting-record-and-confidential-papers/tasks.md#t3
 		 */
 		sideLinks() {
 			return (Array.isArray(this.links) ? this.links : [])
@@ -451,7 +451,7 @@ export default {
 		},
 
 		/**
-		 * @spec openspec/changes/site-member-voting-record-and-confidential-papers/tasks.md#t3
+		 * @spec openspec/changes/archive/2026-11-29-site-member-voting-record-and-confidential-papers/tasks.md#t3
 		 */
 		recordId() {
 			if (this.recordParam) {
@@ -464,7 +464,7 @@ export default {
 		},
 
 		/**
-		 * @spec openspec/changes/site-member-voting-record-and-confidential-papers/tasks.md#t3
+		 * @spec openspec/changes/archive/2026-11-29-site-member-voting-record-and-confidential-papers/tasks.md#t3
 		 */
 		shown() {
 			return matchingEntries(this.entries, this.typed)
@@ -481,7 +481,7 @@ export default {
 		},
 
 		/**
-		 * @spec openspec/changes/site-member-voting-record-and-confidential-papers/tasks.md#t3
+		 * @spec openspec/changes/archive/2026-11-29-site-member-voting-record-and-confidential-papers/tasks.md#t3
 		 */
 		backLabel() {
 			return this.backText || this.words.back
@@ -494,7 +494,7 @@ export default {
 		 * home on a long address (live round 3, 14 Oct).
 		 *
 		 * @return {string} The href.
-		 * @spec openspec/changes/site-member-voting-record-and-confidential-papers/tasks.md#t3
+		 * @spec openspec/changes/archive/2026-11-29-site-member-voting-record-and-confidential-papers/tasks.md#t3
 		 * @spec openspec/changes/resident-pages-live-round-3/specs/site-navigation/spec.md#requirement-a-record-pages-back-link-keeps-the-portal-and-the-route-req-rr3-003
 		 */
 		backHref() {
@@ -525,7 +525,7 @@ export default {
 		 * record that is gone shows the stale-link sentence.
 		 *
 		 * @return {Promise<void>} Resolves when read.
-		 * @spec openspec/changes/site-member-voting-record-and-confidential-papers/tasks.md#t3
+		 * @spec openspec/changes/archive/2026-11-29-site-member-voting-record-and-confidential-papers/tasks.md#t3
 		 */
 		async load() {
 			this.state = 'loading'
@@ -568,7 +568,7 @@ export default {
 		 * @param {string} key The column.
 		 * @param {string} value The chosen value; '' for every value.
 		 * @return {void}
-		 * @spec openspec/changes/site-member-voting-record-and-confidential-papers/tasks.md#t3
+		 * @spec openspec/changes/archive/2026-11-29-site-member-voting-record-and-confidential-papers/tasks.md#t3
 		 */
 		choose(key, value) {
 			this.chosen = { ...this.chosen, [key]: String(value || '') }
@@ -578,7 +578,7 @@ export default {
 		 * Show the rows that hold the chosen values, from the first page.
 		 *
 		 * @return {void}
-		 * @spec openspec/changes/site-member-voting-record-and-confidential-papers/tasks.md#t3
+		 * @spec openspec/changes/archive/2026-11-29-site-member-voting-record-and-confidential-papers/tasks.md#t3
 		 */
 		applyFilters() {
 			this.applied = { ...this.chosen }
@@ -589,7 +589,7 @@ export default {
 		 * @param {string} text A sentence with placeholders.
 		 * @param {object} vars The values.
 		 * @return {string} The sentence.
-		 * @spec openspec/changes/site-member-voting-record-and-confidential-papers/tasks.md#t3
+		 * @spec openspec/changes/archive/2026-11-29-site-member-voting-record-and-confidential-papers/tasks.md#t3
 		 */
 		fill(text, vars) {
 			return fillText(text, vars)
@@ -601,7 +601,7 @@ export default {
 		 *
 		 * @param {string} href A site route or an http(s) address.
 		 * @return {string} The address.
-		 * @spec openspec/changes/site-member-voting-record-and-confidential-papers/tasks.md#t3
+		 * @spec openspec/changes/archive/2026-11-29-site-member-voting-record-and-confidential-papers/tasks.md#t3
 		 */
 		addressOf(href) {
 			if (!href.startsWith('/') || typeof window === 'undefined') {
@@ -623,7 +623,7 @@ export default {
 		 *
 		 * @param {object} entry A list entry.
 		 * @return {string} The href.
-		 * @spec openspec/changes/site-member-voting-record-and-confidential-papers/tasks.md#t3
+		 * @spec openspec/changes/archive/2026-11-29-site-member-voting-record-and-confidential-papers/tasks.md#t3
 		 * @spec openspec/specs/site-navigation/spec.md#requirement-a-link-to-a-record-or-a-search-result-keeps-the-portal-and-the-route-req-rsl-001
 		 */
 		hrefFor(entry) {

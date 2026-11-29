@@ -225,7 +225,7 @@ class SiteShell implements SiteShellInterface {
 	 * @return array{portal: array<string, mixed>|null, route: string, locale: string, slug: string, query: string, page: int, record: string}
 	 *
 	 * @spec openspec/changes/archive/2026-11-28-site-honest-without-javascript/specs/site-without-javascript/spec.md#requirement-the-server-renders-a-plain-version-of-every-public-page-req-shj-002
-	 * @spec openspec/changes/site-member-voting-record-and-confidential-papers/tasks.md#t3
+	 * @spec openspec/changes/archive/2026-11-29-site-member-voting-record-and-confidential-papers/tasks.md#t3
 	 */
 	public function plainRequest(): array {
 		$slug = $this->requestedPortalSlug();

@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/site-member-voting-record-and-confidential-papers/tasks.md#t3
+ * @spec openspec/changes/archive/2026-11-29-site-member-voting-record-and-confidential-papers/tasks.md#t3
  */
 
 declare(strict_types=1);
@@ -28,7 +28,7 @@ use OCP\IL10N;
  * One page of a record's rows, the page's count line, and previous and next
  * as plain links that keep the record (board PtStemgedrag: "1 tot 5 van 48").
  *
- * @spec openspec/changes/site-member-voting-record-and-confidential-papers/specs/site-council-records/spec.md#requirement-a-visitor-must-read-one-members-voting-record-without-signing-in-req-scr-006
+ * @spec openspec/specs/site-council-records/spec.md#requirement-a-visitor-must-read-one-members-voting-record-without-signing-in-req-scr-006
  */
 class PlainRecordPager {
 
@@ -51,7 +51,7 @@ class PlainRecordPager {
 	 * @param int                        $size Rows per page, 0 for all.
 	 *
 	 * @return array{rows: list<array<string, mixed>>, page: int, pages: int, from: int, to: int, total: int}
-	 * @spec openspec/changes/site-member-voting-record-and-confidential-papers/tasks.md#t3
+	 * @spec openspec/changes/archive/2026-11-29-site-member-voting-record-and-confidential-papers/tasks.md#t3
 	 */
 	public function page(array $rows, int $page, int $size): array {
 		$total = count($rows);
@@ -80,7 +80,7 @@ class PlainRecordPager {
 	 * @param array<string, int|mixed> $paged The page of rows.
 	 *
 	 * @return string
-	 * @spec openspec/changes/site-member-voting-record-and-confidential-papers/tasks.md#t3
+	 * @spec openspec/changes/archive/2026-11-29-site-member-voting-record-and-confidential-papers/tasks.md#t3
 	 */
 	public function countText(string $text, array $paged): string {
 		if ($text === '') {
@@ -97,7 +97,7 @@ class PlainRecordPager {
 	 * @param PlainContext             $context The request.
 	 *
 	 * @return array<string, string>
-	 * @spec openspec/changes/site-member-voting-record-and-confidential-papers/tasks.md#t3
+	 * @spec openspec/changes/archive/2026-11-29-site-member-voting-record-and-confidential-papers/tasks.md#t3
 	 */
 	public function links(array $paged, PlainContext $context): array {
 		$page = (int)$paged['page'];

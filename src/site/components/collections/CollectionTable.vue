@@ -280,7 +280,7 @@ export default {
 		 * @param {object} row A row.
 		 * @param {object} column A `link` column.
 		 * @return {string} A site path or an http(s) address, or ''.
-		 * @spec openspec/changes/site-member-voting-record-and-confidential-papers/tasks.md#t3
+		 * @spec openspec/changes/archive/2026-11-29-site-member-voting-record-and-confidential-papers/tasks.md#t3
 		 */
 		href(row, column) {
 			return safeHref(row?.[column.hrefField || column.field])

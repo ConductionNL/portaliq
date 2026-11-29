@@ -983,7 +983,7 @@ export default {
 		 * The chosen record list as `app/list`, '' when none is chosen.
 		 *
 		 * @return {string} The select's value.
-		 * @spec openspec/changes/site-member-voting-record-and-confidential-papers/tasks.md#t3
+		 * @spec openspec/changes/archive/2026-11-29-site-member-voting-record-and-confidential-papers/tasks.md#t3
 		 */
 		recordListValue() {
 			const props = this.selected?.props || {}
@@ -996,7 +996,7 @@ export default {
 		 *
 		 * @param {string} value The option's `app/list`, or ''.
 		 * @return {void}
-		 * @spec openspec/changes/site-member-voting-record-and-confidential-papers/tasks.md#t3
+		 * @spec openspec/changes/archive/2026-11-29-site-member-voting-record-and-confidential-papers/tasks.md#t3
 		 */
 		onRecordListInput(value) {
 			const { app, list } = recordListChoice(this.recordLists, value)

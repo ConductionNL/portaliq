@@ -25,7 +25,7 @@
  *
  *     PLAYWRIGHT_BASE_URL=http://localhost:8095 npx playwright test site-member-voting-record
  *
- * @spec openspec/changes/site-member-voting-record-and-confidential-papers/specs/site-council-records/spec.md
+ * @spec openspec/specs/site-council-records/spec.md
  */
 import type { Browser, Page } from '@playwright/test'
 

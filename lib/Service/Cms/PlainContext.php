@@ -81,7 +81,7 @@ class PlainContext {
 	 * @return string
 	 *
 	 * @spec openspec/changes/archive/2026-11-28-site-honest-without-javascript/tasks.md#2.4
-	 * @spec openspec/changes/site-member-voting-record-and-confidential-papers/tasks.md#t3
+	 * @spec openspec/changes/archive/2026-11-29-site-member-voting-record-and-confidential-papers/tasks.md#t3
 	 */
 	public function fullUrl(): string {
 		return $this->address->full(route: $this->route, extra: $this->asked->params());

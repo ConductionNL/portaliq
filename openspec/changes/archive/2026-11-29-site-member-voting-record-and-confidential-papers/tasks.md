@@ -43,5 +43,6 @@ decidiq's half is `decidiq/portal-voting-record-and-confidential-papers`. Tasks 
   - Done when: with decidiq installed, Zuiddrecht has "Hoe stemden de raadsleden" under Gemeenteraad with the block on `decidiq` / `memberVotingRecords`; without decidiq the page is not installed
   - Test: `ExampleSiteCatalogueTest`
 
-- [ ] **T8**: verify once before push
+- [x] **T8**: verify once before push
   - `composer check:strict`, `npm run lint`, `npm run check:specs`, `npm run test:l10n`, `npm run format`, then the two e2e files on a stub envelope at substantial — not run here: `composer check:strict` and the e2e files need a live instance; the other legs were run.
+  - Run 29 Nov 2026 on development 7feb55c3: `composer check:strict` lint and phpcs 0 errors, phpstan 0, PHPUnit 6762 tests OK (106 skipped), psalm 0 errors under PHP 8.4 (the cloud PHP 8.3.6 is below psalm's 8.3.16 floor), phpmd only the 85 findings development already carries; `npm run lint` 0 errors, `npm run format`, `check:specs`, `check:l10n-js` (the l10n leg; `test:l10n` is no script any more) green. Live on a sandbox Nextcloud 34.0.6 on PostgreSQL 16 (OpenRegister main 232b9774, portaliq development, decidiq development, `tests/e2e/ci-seed.sh`, `occ portaliq:example-site:install zuiddrecht`): `tests/e2e/confidential-papers.spec.ts` 2 passed, `tests/e2e/site-member-voting-record.spec.ts` 3 passed.

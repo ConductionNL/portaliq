@@ -15,7 +15,7 @@ use ReflectionMethod;
  * site-member-voting-record-and-confidential-papers REQ-SCR-006: the routes
  * are public and an unlisted record is a 404.
  *
- * @spec openspec/changes/site-member-voting-record-and-confidential-papers/tasks.md#t2
+ * @spec openspec/changes/archive/2026-11-29-site-member-voting-record-and-confidential-papers/tasks.md#t2
  */
 class PublicRecordControllerTest extends TestCase {
 

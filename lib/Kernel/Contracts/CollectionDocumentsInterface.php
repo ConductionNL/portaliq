@@ -56,7 +56,7 @@ interface CollectionDocumentsInterface {
 	 *
 	 * @return array<int, array<string, mixed>> The entries.
 	 *
-	 * @spec openspec/changes/site-member-voting-record-and-confidential-papers/tasks.md#t4
+	 * @spec openspec/changes/archive/2026-11-29-site-member-voting-record-and-confidential-papers/tasks.md#t4
 	 */
 	public function listFor(string $app, array $documents, string $id): array;
 
@@ -71,8 +71,8 @@ interface CollectionDocumentsInterface {
 	 *
 	 * @return StreamResponse|string The stream, or NOT_FOUND, or REFUSED.
 	 *
-	 * @spec openspec/changes/site-member-voting-record-and-confidential-papers/tasks.md#t4
-	 * @spec openspec/changes/site-member-voting-record-and-confidential-papers/tasks.md#t5
+	 * @spec openspec/changes/archive/2026-11-29-site-member-voting-record-and-confidential-papers/tasks.md#t4
+	 * @spec openspec/changes/archive/2026-11-29-site-member-voting-record-and-confidential-papers/tasks.md#t5
 	 */
 	public function open(array $subject, string $app, array $documents, array $object, string $documentId): StreamResponse|string;
 

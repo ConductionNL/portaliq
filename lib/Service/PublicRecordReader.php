@@ -18,7 +18,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/site-member-voting-record-and-confidential-papers/tasks.md#t2
+ * @spec openspec/changes/archive/2026-11-29-site-member-voting-record-and-confidential-papers/tasks.md#t2
  */
 
 declare(strict_types=1);
@@ -41,7 +41,7 @@ use OCA\Portaliq\Kernel\Contracts\PublicRecordsNormaliserInterface;
  *
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects) -- locator, cache, logger and the two normalisers.
  *
- * @spec openspec/changes/site-member-voting-record-and-confidential-papers/tasks.md#t2
+ * @spec openspec/changes/archive/2026-11-29-site-member-voting-record-and-confidential-papers/tasks.md#t2
  */
 class PublicRecordReader implements PublicRecordReaderInterface {
 
@@ -106,7 +106,7 @@ class PublicRecordReader implements PublicRecordReaderInterface {
 	 *
 	 * @return array<int, array<string, string>>|null The entries.
 	 *
-	 * @spec openspec/changes/site-member-voting-record-and-confidential-papers/tasks.md#t2
+	 * @spec openspec/changes/archive/2026-11-29-site-member-voting-record-and-confidential-papers/tasks.md#t2
 	 */
 	public function entries(string $app, string $list): ?array {
 		$key    = 'list|'.$app.'|'.$list;
@@ -141,7 +141,7 @@ class PublicRecordReader implements PublicRecordReaderInterface {
 	 *
 	 * @return array<string, mixed>|null The record.
 	 *
-	 * @spec openspec/changes/site-member-voting-record-and-confidential-papers/tasks.md#t2
+	 * @spec openspec/changes/archive/2026-11-29-site-member-voting-record-and-confidential-papers/tasks.md#t2
 	 */
 	public function record(string $app, string $list, string $id): ?array {
 		if ($this->isListed(entries: $this->entries(app: $app, list: $list), id: $id) === false) {

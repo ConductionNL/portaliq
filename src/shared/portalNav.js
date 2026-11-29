@@ -62,7 +62,7 @@ export const THEME_PRODUCTS_SEGMENT = 'producten'
  * @param {Array<object>} [enabled.stepUp] The aggregate's `stepUp`: collections the login is too low for.
  * @return {Array<object>} `{key, label, icon, page?, contribution?, special?, stepUp?}` entries.
  * @spec openspec/changes/archive/2026-11-12-portal-shared-runtime/specs/portal-shared-runtime/spec.md#requirement-the-portal-must-boot-the-shared-runtime-and-ship-no-react
- * @spec openspec/changes/site-member-voting-record-and-confidential-papers/tasks.md#t6
+ * @spec openspec/changes/archive/2026-11-29-site-member-voting-record-and-confidential-papers/tasks.md#t6
  */
 export function buildNav(contributions, t, enabled = {}) {
 	const nav = contributionEntries(contributions)
@@ -187,7 +187,7 @@ function ownAreaEntries(enabled, t) {
  * @param {Array<object>|null} stepUp The aggregate's `stepUp`: `{app, collection, label, minTrust}`.
  * @param {Array<object>} nav The navigation built so far.
  * @return {Array<object>} `{key, label, icon, stepUp}` entries.
- * @spec openspec/changes/site-member-voting-record-and-confidential-papers/tasks.md#t6
+ * @spec openspec/changes/archive/2026-11-29-site-member-voting-record-and-confidential-papers/tasks.md#t6
  */
 export function stepUpEntries(stepUp, nav = []) {
 	const taken = new Set((nav || []).map((entry) => entry.key))

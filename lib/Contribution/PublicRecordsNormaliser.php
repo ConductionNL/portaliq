@@ -18,7 +18,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/site-member-voting-record-and-confidential-papers/specs/site-council-records/spec.md
+ * @spec openspec/specs/site-council-records/spec.md
  */
 
 declare(strict_types=1);
@@ -32,7 +32,7 @@ use OCA\Portaliq\Kernel\Contracts\PublicRecordsNormaliserInterface;
  * pass the timeline rule and exist as public methods on the provider. Anything
  * else is dropped, fail-closed.
  *
- * @spec openspec/changes/site-member-voting-record-and-confidential-papers/tasks.md#t1
+ * @spec openspec/changes/archive/2026-11-29-site-member-voting-record-and-confidential-papers/tasks.md#t1
  */
 class PublicRecordsNormaliser implements PublicRecordsNormaliserInterface {
 
@@ -51,7 +51,7 @@ class PublicRecordsNormaliser implements PublicRecordsNormaliserInterface {
 	 *
 	 * @return array<int, array<string, string>> `{id, label, group, listProvider, recordProvider}` per kept entry.
 	 *
-	 * @spec openspec/changes/site-member-voting-record-and-confidential-papers/tasks.md#t1
+	 * @spec openspec/changes/archive/2026-11-29-site-member-voting-record-and-confidential-papers/tasks.md#t1
 	 */
 	public function normalise(mixed $entries, ?object $provider): array {
 		if (is_array($entries) === false || $provider === null) {
@@ -160,7 +160,7 @@ class PublicRecordsNormaliser implements PublicRecordsNormaliserInterface {
 	 *
 	 * @return array<string, mixed> The contribution with the sanitised list.
 	 *
-	 * @spec openspec/changes/site-member-voting-record-and-confidential-papers/tasks.md#t1
+	 * @spec openspec/changes/archive/2026-11-29-site-member-voting-record-and-confidential-papers/tasks.md#t1
 	 */
 	public function attach(array $contribution, object $provider, string $appId): array {
 		$kept = $this->normalise(entries: ($contribution['publicRecords'] ?? null), provider: $provider);
@@ -180,7 +180,7 @@ class PublicRecordsNormaliser implements PublicRecordsNormaliserInterface {
 	 *
 	 * @return array<int, array<string, string>> The public view.
 	 *
-	 * @spec openspec/changes/site-member-voting-record-and-confidential-papers/tasks.md#t1
+	 * @spec openspec/changes/archive/2026-11-29-site-member-voting-record-and-confidential-papers/tasks.md#t1
 	 */
 	public function view(array $kept, string $app): array {
 		return array_map(
