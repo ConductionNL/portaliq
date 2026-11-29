@@ -48,19 +48,42 @@ the endpoint after signing in.
 ### Requirement: Only an existing, active portal account gets a session (REQ-NCL-003)
 
 The endpoint SHALL look up the `portalAccount` whose `subjectRef` is the
-Nextcloud user id and SHALL NOT create one. A missing or non-active account
-SHALL answer 403 `no_portal_account`. For an active account it SHALL issue a
-portal session with the account's audience (default `client`), its
+Nextcloud user id. It SHALL NOT create one, with one exception: when none exists
+and the portal declares `authentication.registration.residentGroup` and the user
+is a member of that Nextcloud group, it SHALL write the account through the
+provisioner of `an-app-provisions-a-nextcloud-account` (app id `portaliq`): active,
+`subjectRef` the user id, the portal's organisation, the audience
+`authentication.registration.residentAudience` or `citizen` when none is
+declared, the user's e-mail address stored as unverified. A refusal by the
+provisioner (an account in the organisation holding the same address, a portal
+without an organisation) SHALL leave the user without an account. A missing or
+non-active account SHALL answer 403 `no_portal_account`. For an active account it
+SHALL issue a portal session with the account's audience (default `client`), its
 organisation, the role `<audience>:read` and trust `low`, never higher, so a
 portal that gates content on DigiD-level trust is not opened by a Nextcloud
 password. When no session can be issued it SHALL answer 503 `not_configured`.
 
 #### Scenario: A Nextcloud user without a portal account
-- **GIVEN** a Nextcloud user with no `portalAccount` for their user id
+@e2e exclude PHPUnit through the real controller: tests/Unit/Controller/SessionControllerTest.php and tests/Unit/Service/Identity/NextcloudAccountRegistrationTest.php
+- **GIVEN** a Nextcloud user with no `portalAccount` for their user id, outside any resident group the portal declares
 - **WHEN** they sign in through the Nextcloud way in
-- **THEN** the answer is 403 `no_portal_account`
+- **THEN** the answer is 403 `no_portal_account` and no account is written
+
+#### Scenario: A resident signs in for the first time
+@e2e exclude PHPUnit through the real controller and provisioner: tests/Unit/Service/Identity/NextcloudAccountRegistrationTest.php; the live round trip needs a tenant with the registration app and a mail server
+- **GIVEN** a portal declaring `nextcloud` and `registration.residentGroup: inwoners`, and a Nextcloud user `sanne` in group `inwoners` without a portal account
+- **WHEN** `sanne` signs in through the Nextcloud way in
+- **THEN** an active account with `subjectRef` `sanne`, audience `citizen` and the portal's organisation is written
+- **AND** the session has audience `citizen`, role `citizen:read` and trust `low`
+
+#### Scenario: Somebody else holds the address
+@e2e exclude PHPUnit: tests/Unit/Service/Identity/NextcloudAccountRegistrationTest.php
+- **GIVEN** a resident whose e-mail address a waiting account in the portal's organisation already holds under another subjectRef
+- **WHEN** they sign in through the Nextcloud way in
+- **THEN** the answer is 403 `no_portal_account` and nothing is written
 
 #### Scenario: The session's trust stays low
+@e2e exclude PHPUnit: tests/Unit/Controller/SessionControllerTest.php
 - **GIVEN** an active portal account for the Nextcloud user
 - **WHEN** the session is issued
 - **THEN** its trust is `low`, so content with `minTrust: substantial` stays closed
@@ -112,6 +135,57 @@ Portaliq SHALL NOT receive, store or check a password.
 - **GIVEN** a portal whose modes are `["email-link"]` and that names a resident group
 - **WHEN** the site config is served
 - **THEN** `registerUrl` is `''` and the sign-in page shows no "Account aanmaken"
+
+### Requirement: A resident who opens the workplace is sent back to their portal (REQ-NCL-006)
+
+When a signed-in Nextcloud user who is a member of the resident group of a
+published portal opens portaliq's app page, portaliq SHALL redirect (302) to that
+portal's account route (`/portal/api/session/nextcloud?portal=<slug>`), built from
+the route name and the portal's slug. An administrator, and every user outside
+all resident groups, SHALL get the app page as before.
+
+#### Scenario: Back from activation
+@e2e exclude PHPUnit through the real controller: tests/Unit/Service/Identity/NextcloudAccountRegistrationTest.php; the live hop from the registration app needs the tenant's `defaultapp` setting
+- **GIVEN** the resident `sanne` in group `inwoners` of portal `gemeente`
+- **WHEN** she opens portaliq's app page
+- **THEN** she is redirected to `/portal/api/session/nextcloud?portal=gemeente`
+
+#### Scenario: Staff keep the app
+@e2e exclude PHPUnit: tests/Unit/Service/Identity/NextcloudAccountRegistrationTest.php
+- **GIVEN** a clerk outside every resident group, or an administrator who is also in `inwoners`
+- **WHEN** they open portaliq's app page
+- **THEN** the app page renders
+
+### Requirement: A resident's Nextcloud start page is the portal (REQ-NCL-007)
+
+When a user is added to a Nextcloud group that a published portal offering the
+`nextcloud` mode names as `authentication.registration.residentGroup`, portaliq
+SHALL set that user's preference `core`/`defaultapp` to `portaliq`, so
+Nextcloud's default page, where the registration app sends a new user, is
+portaliq's app page and REQ-NCL-006 sends the resident on to their portal. It
+SHALL NOT change a preference the user already has, and SHALL NOT touch an
+administrator. When the user is removed from such a group, portaliq SHALL delete
+the preference only when it is still `portaliq` and the user is a member of no
+portal's resident group. A failure to read the portals SHALL be logged and SHALL
+NOT stop the membership change.
+
+#### Scenario: Back from registration
+@e2e exclude PHPUnit: tests/Unit/Listener/ResidentLandingListenerTest.php; the live hop needs the tenant with the registration app and a mail server
+- **GIVEN** portal `zuiddrecht` offers `nextcloud` and names `inwoners`, and the registration app puts new users in `inwoners`
+- **WHEN** the registration app adds the new user `sanne` to `inwoners`
+- **THEN** `sanne`'s `core`/`defaultapp` is `portaliq`
+
+#### Scenario: Staff and own choices are left alone
+@e2e exclude PHPUnit: tests/Unit/Listener/ResidentLandingListenerTest.php
+- **GIVEN** a user added to a group no portal names, an administrator added to `inwoners`, and a resident who chose `files` as start page
+- **WHEN** the memberships are added
+- **THEN** no preference is written or changed
+
+#### Scenario: Leaving the resident group
+@e2e exclude PHPUnit: tests/Unit/Listener/ResidentLandingListenerTest.php
+- **GIVEN** `sanne` starts on `portaliq` and `linda` chose `files`
+- **WHEN** both leave `inwoners`
+- **THEN** `sanne`'s preference is gone and `linda`'s is still `files`
 
 ### Requirement: A portal may name a business group with its own audience (REQ-NCL-008)
 

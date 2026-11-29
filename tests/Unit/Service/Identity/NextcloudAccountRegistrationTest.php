@@ -18,7 +18,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/nextcloud-account-registration/specs/portal-nextcloud-account-login/spec.md
+ * @spec openspec/specs/portal-nextcloud-account-login/spec.md
  */
 
 declare(strict_types=1);
