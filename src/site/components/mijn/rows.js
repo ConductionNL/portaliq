@@ -188,16 +188,58 @@ export function filledTemplate(template, row) {
 }
 
 /**
+ * The visitor's own date as `YYYY-MM-DD`.
+ *
+ * @param {Date} day The day.
+ * @return {string}
+ */
+function localDate(day) {
+	const pad = (value) => String(value).padStart(2, '0')
+	return `${day.getFullYear()}-${pad(day.getMonth() + 1)}-${pad(day.getDate())}`
+}
+
+/**
+ * Whether a row is a task today under a block's `today: {weekdays,
+ * doneDates}`: today's ISO weekday (1 Monday to 7 Sunday) is listed in its
+ * weekdays field and today's date is not among its done dates, a listed
+ * date-time counting by its date. Without the key every row is a task.
+ *
+ * @param {object} row The row.
+ * @param {object} block The block.
+ * @param {Date} today The visitor's day.
+ * @return {boolean}
+ * @spec openspec/changes/a-task-on-its-own-weekdays/specs/portal-contribution-contract/spec.md#requirement-a-task-may-hold-only-on-its-own-weekdays-until-it-is-done-for-the-day
+ */
+export function isTaskToday(row, block, today) {
+	const rule = block?.today
+	if (!rule || !rule.weekdays || !rule.doneDates) {
+		return true
+	}
+	const day = today instanceof Date && !Number.isNaN(today.getTime()) ? today : new Date()
+	const weekday = day.getDay() === 0 ? 7 : day.getDay()
+	const weekdays = Array.isArray(row?.[rule.weekdays]) ? row[rule.weekdays] : []
+	if (!weekdays.some((value) => Number(value) === weekday)) {
+		return false
+	}
+	const date = localDate(day)
+	const done = Array.isArray(row?.[rule.doneDates]) ? row[rule.doneDates] : []
+	return !done.some((value) => typeof value === 'string' && value.slice(0, 10) === date)
+}
+
+/**
  * The rows of a `tasks` block: titled by its title fields, soonest deadline
- * first, rows without a deadline after them, at most its limit.
+ * first, rows without a deadline after them, at most its limit. With
+ * `today` only the rows that are a task today (a-task-on-its-own-weekdays).
  *
  * @param {Array<object>} rows The collection's rows, already scoped to the resident.
- * @param {object} block The block (`dueField`, `titleFields`, `limit`).
+ * @param {object} block The block (`dueField`, `titleFields`, `limit`, `today`).
  * @param {object} collection The collection (`titleFields`, `label`).
+ * @param {Date} [today] The visitor's day; now when absent.
  * @return {Array<{id: string, title: string, due: string, row: object}>}
  * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-tasks-and-messages-must-render-as-action-rows-with-text-badges-req-smo-004
+ * @spec openspec/changes/a-task-on-its-own-weekdays/specs/portal-contribution-contract/spec.md#requirement-a-task-may-hold-only-on-its-own-weekdays-until-it-is-done-for-the-day
  */
-export function taskRows(rows, block, collection) {
+export function taskRows(rows, block, collection, today) {
 	const titleFields = (Array.isArray(block?.titleFields)
 	&& block.titleFields.length > 0
 		? block.titleFields
@@ -216,6 +258,7 @@ export function taskRows(rows, block, collection) {
 	const list = (Array.isArray(rows) ? rows : [])
 		.filter(Boolean)
 		.filter(left)
+		.filter((row) => isTaskToday(row, block, today))
 		.map((row) => ({
 			id: idOf(row),
 			title:
