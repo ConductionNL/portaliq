@@ -70,12 +70,7 @@ function compile(file, stubs, dir) {
 
 	// A lazy `import('<spec>')` of a stubbed specifier loads the stub too
 	// (PortalAccessibility imports axe-core's text lazily).
-	// A lazy `import('./X.vue')` is compiled like a static one (the embed form
-	// loads its draft components as their own chunk).
 	code = code.replace(/import\(\s*(?:\/\*[^*]*\*\/\s*)?['"]([^'"]+)['"]\s*\)/g, (match, spec) => {
-		if (spec.endsWith('.vue') && spec.startsWith('.')) {
-			return `import('${pathToFileURL(compile(resolve(dirname(file), spec), stubs, dir)).href}')`
-		}
 		if (!Object.hasOwn(stubs, spec)) {
 			return match
 		}
