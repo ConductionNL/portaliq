@@ -47,7 +47,7 @@ class TaskTitleTemplate {
 	 * @return array<string, string>
 	 *
 	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-task-may-be-titled-by-a-sentence-with-fields
-	 * @spec openspec/changes/a-task-on-its-own-weekdays/specs/portal-contribution-contract/spec.md#requirement-a-task-may-be-titled-by-a-sentence-with-fields
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-task-may-be-titled-by-a-sentence-with-fields
 	 */
 	public function keys(mixed $declared, array $collection): array {
 		if ($this->isSentence(declared: $declared) === false) {
