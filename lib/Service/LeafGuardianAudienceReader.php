@@ -64,13 +64,6 @@ class LeafGuardianAudienceReader {
 	private const LOOKUP_TRUST = 'substantial';
 
 	/**
-	 * The declared collections' reads.
-	 *
-	 * @var DeclaredAudienceRows
-	 */
-	private readonly DeclaredAudienceRows $declared;
-
-	/**
 	 * Constructor.
 	 *
 	 * @param PortalContributionRegistryInterface $registry The contributions for the parent audience.
@@ -78,12 +71,20 @@ class LeafGuardianAudienceReader {
 	 * @param LoggerInterface $logger The logger.
 	 */
 	public function __construct(
-		PortalContributionRegistryInterface $registry,
-		ScopedCollectionReaderInterface $reader,
-		LoggerInterface $logger,
+		private readonly PortalContributionRegistryInterface $registry,
+		private readonly ScopedCollectionReaderInterface $reader,
+		private readonly LoggerInterface $logger,
 	) {
-		$this->declared = new DeclaredAudienceRows(registry: $registry, reader: $reader, logger: $logger);
 	}//end __construct()
+
+	/**
+	 * The declared collections' reads, shared with the pupil's audience.
+	 *
+	 * @return DeclaredAudienceRows
+	 */
+	private function declared(): DeclaredAudienceRows {
+		return new DeclaredAudienceRows(registry: $this->registry, reader: $this->reader, logger: $this->logger);
+	}//end declared()
 
 	/**
 	 * The guardian's audience from every contribution that declares a
@@ -123,7 +124,7 @@ class LeafGuardianAudienceReader {
 	 * @return array<int, array<string, mixed>>
 	 */
 	private function declaringContributions(string $subjectRef): array {
-		return $this->declared->declaring(
+		return $this->declared()->declaring(
 			subject: ['subjectRef' => $subjectRef, 'audience' => self::AUDIENCE, 'trust' => self::LOOKUP_TRUST],
 			key: 'guardianAudience'
 		);
@@ -171,7 +172,7 @@ class LeafGuardianAudienceReader {
 	 * @return array<int, array<string, mixed>>
 	 */
 	private function rows(array $contribution, string $collectionId, string $subjectRef): array {
-		return $this->declared->rows(
+		return $this->declared()->rows(
 			contribution: $contribution,
 			collectionId: $collectionId,
 			subject: ['subjectRef' => $subjectRef, 'audience' => self::AUDIENCE]
