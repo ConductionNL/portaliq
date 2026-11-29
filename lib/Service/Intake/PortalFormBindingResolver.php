@@ -83,9 +83,9 @@ class PortalFormBindingResolver implements PortalFormBindingResolverInterface {
 	/**
 	 * Reads and prices a product's variants from the portal's catalogue.
 	 *
-	 * @var ProductVariants
+	 * @var ProductVariants|null
 	 */
-	private readonly ProductVariants $variants;
+	private ?ProductVariants $variants = null;
 
 	/**
 	 * Constructor.
@@ -638,6 +638,10 @@ class PortalFormBindingResolver implements PortalFormBindingResolverInterface {
 	 * @spec openspec/changes/data-lookups-and-checks-in-forms/tasks.md#t06
 	 */
 	public function getVariantFee(array $binding, array $object): array {
+		if ($this->variants === null) {
+			return ['applies' => false, 'fee' => null];
+		}
+
 		return $this->variants->feeFor(form: $this->publishedForm(binding: $binding), binding: $binding, object: $object);
 	}//end getVariantFee()
 
