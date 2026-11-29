@@ -18,6 +18,7 @@ Declare the fee on the case type, in `portalFee`:
 | `currency` | The three-letter code, such as `EUR`. |
 | `description` | A short line the payment page shows. |
 | `payAction` | The id of an endpoint action in your contribution for the `client` audience. |
+| `statusAction` | Optional. The id of an endpoint action that answers `{paymentState}` for `{reference}` (`paid`, `outstanding`, `stale`). The page the resident returns to asks it live, so "Paid" shows at once. Without it the page reads the state stored on the case. |
 
 The pay action receives `{reference, amount, currency, description, returnUrl}`.
 The amount is the declared one: whatever a browser sends is ignored. Answer
