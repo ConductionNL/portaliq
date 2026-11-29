@@ -106,12 +106,6 @@ class StaffAuthoringGoldenTest extends TestCase {
 			'send-missing' => ['id' => 'missing'],
 		],
 		ActivityController::class => [
-			'create' => ['title' => 'Chess', 'kind' => 'club', 'target' => ['schoolRef' => 's-1'], 'termStart' => '2026-11-01', 'capacity' => 10],
-			'open' => ['id' => 'a-1'],
-			'close' => ['id' => 'a-1'],
-			'supervisors' => ['id' => 'a-1', 'supervisorRefs' => ['u-1']],
-			'roster' => ['id' => 'a-1'],
-			'attendance' => ['id' => 'a-1', 'sessionId' => 's-1', 'childRef' => 'c-1', 'status' => 'present'],
 			'contributions' => ['id' => 'a-1'],
 		],
 	];

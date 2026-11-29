@@ -6,7 +6,6 @@ namespace OCA\Portaliq\Tests\Unit\Service;
 
 use OCA\Portaliq\Service\ActivityFeedReader;
 use OCA\Portaliq\Service\ActivityPlaces;
-use OCA\Portaliq\Service\ActivityRoster;
 use OCA\Portaliq\Service\ActivitySignupService;
 use OCA\Portaliq\Service\ActivityStore;
 use OCA\Portaliq\Service\GuardianAudienceFixtureReader;
@@ -77,18 +76,6 @@ class ActivitySignupServiceTest extends TestCase {
 
 		return new ActivitySignupService($store, $this->feedReader($store, $photoConsent), $places, $time);
 	}//end service()
-
-	/**
-	 * The staff roster over an in-memory store.
-	 *
-	 * @param InMemoryActivityStore $store The store.
-	 * @param array<string, bool> $photoConsent Photo consent per "guardian|child".
-	 *
-	 * @return ActivityRoster
-	 */
-	private function roster(InMemoryActivityStore $store, array $photoConsent = []): ActivityRoster {
-		return new ActivityRoster($store, new ActivityPlaces(), $this->feedReader($store, $photoConsent));
-	}//end roster()
 
 	/**
 	 * The real feed reader over a doubled guardian audience.
@@ -283,39 +270,6 @@ class ActivitySignupServiceTest extends TestCase {
 		$this->assertSame(ActivitySignupService::REASON_NOT_FOUND, $service->withdraw('guardian-anna-devries', 'activity-1', 'child-bakker-eva'), "not Anna's child");
 		$this->assertSame(ActivitySignupService::REASON_NOT_FOUND, $service->withdraw('guardian-anna-devries', 'activity-1', 'child-devries-lars'), 'already withdrawn');
 	}//end testAWithdrawalPromotesTheLongestWaitingChild()
-
-	/**
-	 * Two supervisors instead of one double the places and confirm two
-	 * waitlisted children in sign-up order; the roster shows the result.
-	 *
-	 * @return void
-	 */
-	public function testMoreSupervisorsPromoteFromTheWaitingList(): void {
-		$signups = [
-			['id' => 'a', 'activityRef' => 'activity-1', 'childRef' => 'child-1', 'status' => 'confirmed', 'signedUpAt' => '2026-09-01T10:00:00+00:00'],
-			['id' => 'b', 'activityRef' => 'activity-1', 'childRef' => 'child-2', 'status' => 'confirmed', 'signedUpAt' => '2026-09-01T11:00:00+00:00'],
-			['id' => 'c', 'activityRef' => 'activity-1', 'childRef' => 'child-3', 'status' => 'waitlisted', 'signedUpAt' => '2026-09-03T10:00:00+00:00'],
-			['id' => 'd', 'activityRef' => 'activity-1', 'childRef' => 'child-4', 'status' => 'waitlisted', 'signedUpAt' => '2026-09-02T10:00:00+00:00'],
-			['id' => 'e', 'activityRef' => 'activity-1', 'childRef' => 'child-5', 'status' => 'waitlisted', 'signedUpAt' => '2026-09-04T10:00:00+00:00'],
-		];
-		$store = $this->store($this->activity(['capacity' => 10, 'childrenPerSupervisor' => 2, 'supervisorRefs' => ['staff-a']]), $signups);
-		$service = $this->service($store);
-
-		$result = $service->setSupervisors('activity-1', ['staff-a', 'staff-b', 'staff-b', '']);
-
-		$this->assertSame(2, $result['promoted']);
-		$this->assertSame(['staff-a', 'staff-b'], $result['activity']['supervisorRefs']);
-		$this->assertSame('confirmed', $store->where(ActivityStore::SIGNUP, 'childRef', 'child-4')[0]['status']);
-		$this->assertSame('confirmed', $store->where(ActivityStore::SIGNUP, 'childRef', 'child-3')[0]['status']);
-		$this->assertSame('waitlisted', $store->where(ActivityStore::SIGNUP, 'childRef', 'child-5')[0]['status']);
-
-		$roster = $this->roster($store)->roster('activity-1');
-		$this->assertSame(4, $roster['places']);
-		$this->assertCount(4, $roster['confirmed']);
-		$this->assertSame(['child-5'], array_column($roster['waitlist'], 'childRef'));
-		$this->assertNull($this->roster($store)->roster('unknown'));
-		$this->assertNull($service->setSupervisors('unknown', ['staff-a']));
-	}//end testMoreSupervisorsPromoteFromTheWaitingList()
 
 	/**
 	 * An activity needing consent refuses a sign-up without the current text,

@@ -68,21 +68,6 @@ interface ActivitySignupServiceInterface {
 	public const REASON_CONSENT_REQUIRED = 'consent_required';
 
 	/**
-	 * Replace an activity's supervisors; more places promote from the list.
-	 *
-	 * Fewer supervisors never takes a place away from a child who has one;
-	 * it only stops new confirmations.
-	 *
-	 * @param string $activityId The activity id or slug.
-	 * @param array<int, mixed> $supervisorRefs The new supervisor references.
-	 *
-	 * @return array{activity: array<string, mixed>, promoted: int}|null Null when the activity is unknown or the write failed.
-	 *
-	 * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-freed-place-must-go-to-the-child-who-waited-longest
-	 */
-	public function setSupervisors(string $activityId, array $supervisorRefs): ?array;
-
-	/**
 	 * Sign one of the guardian's own children up.
 	 *
 	 * @param string $subjectRef The guardian's own subjectRef.

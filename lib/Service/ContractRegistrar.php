@@ -28,12 +28,9 @@ use OCA\Portaliq\Kernel\Contracts\AccessibilityStatementInterface;
 use OCA\Portaliq\Kernel\Contracts\ActionAuthServiceInterface;
 use OCA\Portaliq\Kernel\Contracts\ActionDraftInterface;
 use OCA\Portaliq\Kernel\Contracts\ActionReminderServiceInterface;
-use OCA\Portaliq\Kernel\Contracts\ActivityAttendanceServiceInterface;
 use OCA\Portaliq\Kernel\Contracts\ActivityContributionServiceInterface;
-use OCA\Portaliq\Kernel\Contracts\ActivityDraftInterface;
 use OCA\Portaliq\Kernel\Contracts\ActivityFeedReaderInterface;
 use OCA\Portaliq\Kernel\Contracts\ActivityPlacesInterface;
-use OCA\Portaliq\Kernel\Contracts\ActivityRosterInterface;
 use OCA\Portaliq\Kernel\Contracts\ActivitySignupServiceInterface;
 use OCA\Portaliq\Kernel\Contracts\ActivityStoreInterface;
 use OCA\Portaliq\Kernel\Contracts\AdminMenuAccessInterface;
@@ -546,12 +543,9 @@ final class ContractRegistrar {
 		$context->registerServiceAlias(ActionAuthServiceInterface::class, ActionAuthService::class);
 		$context->registerServiceAlias(ActionDraftInterface::class, ActionDraft::class);
 		$context->registerServiceAlias(ActionReminderServiceInterface::class, ActionReminderService::class);
-		$context->registerServiceAlias(ActivityAttendanceServiceInterface::class, ActivityAttendanceService::class);
 		$context->registerServiceAlias(ActivityContributionServiceInterface::class, ActivityContributionService::class);
-		$context->registerServiceAlias(ActivityDraftInterface::class, ActivityDraft::class);
 		$context->registerServiceAlias(ActivityFeedReaderInterface::class, ActivityFeedReader::class);
 		$context->registerServiceAlias(ActivityPlacesInterface::class, ActivityPlaces::class);
-		$context->registerServiceAlias(ActivityRosterInterface::class, ActivityRoster::class);
 	}//end aliasAccessibilityFramingToActivityRoster()
 
 	/**
