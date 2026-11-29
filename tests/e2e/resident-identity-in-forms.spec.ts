@@ -42,7 +42,10 @@
  *     `node --test tests/identity-in-forms.spec.mjs`.
  *
  * Requires the seeded instance tests/e2e/ci-seed.sh provisions (dev-login on,
- * portal `dev-portal`). Run with the target named, e.g.:
+ * portal PORTALIQ_E2E_PORTAL, default `open-tilburg`), with buildiq enabled:
+ * forms live in buildiq's `registrationForm`, stored through its own form
+ * API, and the answers go to a destination this suite makes and removes.
+ * Run with the target named, e.g.:
  *
  *     PLAYWRIGHT_BASE_URL=http://localhost:8095 npx playwright test resident-identity-in-forms
  *
@@ -52,6 +55,7 @@
 import type { APIRequestContext } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
+import { SITE_PORTAL } from './portal-nav.ts'
 
 const API_BASE = '/apps/portaliq/portal/api'
 const OR_OBJECTS_BASE = '/apps/openregister/api/objects'
@@ -86,8 +90,80 @@ async function seed(
 	return id
 }
 
+/** The portal the forms are bound on. */
+const PORTAL = SITE_PORTAL
+
+/** What this run created in OpenRegister, as `register/schema/id`, to delete afterwards. */
+const created: string[] = []
+
 /**
- * A published form and the binding that serves it on a fresh route.
+ * The register and schema the answers go to. Buildiq refuses a published form
+ * whose destination does not declare its fields, so the suite makes its own
+ * destination with every field name it uses, and removes it afterwards.
+ */
+const DESTINATION = `e2e-rif-${Date.now()}`
+const destinationIds: { schema?: number; register?: number } = {}
+
+/** Every field name a form in this suite asks. */
+const FIELD_NAMES = [
+	'organisator',
+	'handtekening',
+	'email',
+	'onderwerp',
+	'partner',
+	'partnerNaam',
+	'applicantName',
+]
+
+/**
+ * Create the destination register and schema, once for the run.
+ *
+ * @param request The request fixture.
+ */
+async function seedDestination(request: APIRequestContext): Promise<void> {
+	if (destinationIds.register) {
+		return
+	}
+	const properties: Record<string, unknown> = {
+		caseType: { type: 'string' },
+		subjectRef: { type: 'string' },
+		reference: { type: 'string', 'x-openregister': { reference: true } },
+	}
+	for (const name of FIELD_NAMES) {
+		properties[name] = { type: 'string' }
+	}
+	const schema = await request.post('/apps/openregister/api/schemas', {
+		headers: { Authorization: `Basic ${ADMIN}`, 'OCS-APIRequest': 'true' },
+		data: {
+			title: `E2E ${DESTINATION}`,
+			slug: DESTINATION,
+			properties,
+			authorization: { create: ['public'], read: ['admin'] },
+		},
+	})
+	expect(
+		schema.ok(),
+		`the destination schema: ${await schema.text()}`,
+	).toBeTruthy()
+	destinationIds.schema = (await schema.json()).id
+	const register = await request.post('/apps/openregister/api/registers', {
+		headers: { Authorization: `Basic ${ADMIN}`, 'OCS-APIRequest': 'true' },
+		data: {
+			title: `E2E ${DESTINATION}`,
+			slug: DESTINATION,
+			schemas: [destinationIds.schema],
+		},
+	})
+	expect(
+		register.ok(),
+		`the destination register: ${await register.text()}`,
+	).toBeTruthy()
+	destinationIds.register = (await register.json()).id
+}
+
+/**
+ * A published form, stored through buildiq's form API the way its designer
+ * does, and the binding that serves it on a fresh route.
  *
  * @return the route
  */
@@ -98,29 +174,42 @@ async function seedFormOnRoute(
 	binding: Record<string, unknown> = {},
 ): Promise<string> {
 	const stamp = `${slug}-${Date.now()}`
-	await seed(request, 'registrationForm', {
-		caseType: stamp,
-		audience: 'client',
-		name: `${stamp}-client`,
-		status: 'published',
-		fields,
+	await seedDestination(request)
+	const saved = await request.put('/apps/buildiq/api/registration-forms', {
+		headers: { Authorization: `Basic ${ADMIN}`, 'OCS-APIRequest': 'true' },
+		data: {
+			targetApp: 'portaliq',
+			typeProperty: 'caseType',
+			typeValue: stamp,
+			audience: 'client',
+			name: `${stamp}-client`,
+			status: 'published',
+			register: DESTINATION,
+			schema: DESTINATION,
+			isPublic: true,
+			fields,
+		},
 	})
+	expect(
+		saved.ok(),
+		`buildiq must store the form: ${await saved.text()}`,
+	).toBeTruthy()
 	const route = `aanvragen/${stamp}`
-	await seed(request, 'portalFormBinding', {
-		portal: 'dev-portal',
+	const bindingId = await seed(request, 'portalFormBinding', {
+		portal: PORTAL,
 		route,
 		typeRegister: 'portaliq',
 		typeSchema: 'portalCaseType',
 		typeId: stamp,
 		audience: 'client',
-		formRegister: 'portaliq',
+		formRegister: 'buildiq',
 		formSchema: 'registrationForm',
-		caseRegister: 'portaliq',
-		caseSchema: 'portalCase',
+		destination: { register: DESTINATION, schema: DESTINATION },
 		intakeKind: 'hosted',
 		status: 'published',
 		...binding,
 	})
+	created.push(`portaliq/portalFormBinding/${bindingId}`)
 	return route
 }
 
@@ -167,10 +256,32 @@ async function submit(
 	if (token !== '') {
 		headers.Authorization = `Bearer ${token}`
 	}
-	return request.post(`${API_BASE}/intake/submit`, { headers, data })
+	return request.post(`${API_BASE}/intake/submit`, {
+		headers,
+		data: { portal: PORTAL, ...data },
+	})
 }
 
 test.describe('resident-identity-in-forms', () => {
+	test.afterAll(async ({ request }) => {
+		const headers = { Authorization: `Basic ${ADMIN}`, 'OCS-APIRequest': 'true' }
+		for (const ref of created.splice(0).reverse()) {
+			await request.delete(`${OR_OBJECTS_BASE}/${ref}`, { headers })
+		}
+		if (destinationIds.register) {
+			await request.delete(
+				`/apps/openregister/api/registers/${destinationIds.register}`,
+				{ headers },
+			)
+		}
+		if (destinationIds.schema) {
+			await request.delete(
+				`/apps/openregister/api/schemas/${destinationIds.schema}`,
+				{ headers },
+			)
+		}
+	})
+
 	test('REQ-RIF-001 @e2e: an empty required signature is refused, a signature image is accepted', async ({
 		request,
 	}) => {
@@ -178,31 +289,48 @@ test.describe('resident-identity-in-forms', () => {
 			{ name: 'organisator', order: 1, required: true },
 			{ name: 'handtekening', order: 2, type: 'signature', required: true },
 		])
+		// The intake routes answer only a signed-in resident (PortalProtected).
+		const sanne = await residentToken(request, 'Sanne de Vries')
 
-		const empty = await submit(request, {
-			route,
-			answers: { organisator: 'Sanne de Vries', handtekening: '' },
-		})
+		const empty = await submit(
+			request,
+			{
+				route,
+				answers: { organisator: 'Sanne de Vries', handtekening: '' },
+			},
+			sanne,
+		)
 		expect(empty.status()).toBe(400)
 		expect((await empty.json()).errors).toHaveProperty('handtekening')
 
-		const notAnImage = await submit(request, {
-			route,
-			answers: {
-				organisator: 'Sanne de Vries',
-				handtekening: 'data:text/plain;base64,U2FubmUgZGUgVnJpZXM=',
+		const notAnImage = await submit(
+			request,
+			{
+				route,
+				answers: {
+					organisator: 'Sanne de Vries',
+					handtekening: 'data:text/plain;base64,U2FubmUgZGUgVnJpZXM=',
+				},
 			},
-		})
+			sanne,
+		)
 		expect(notAnImage.status()).toBe(400)
 		expect((await notAnImage.json()).errors.handtekening).toBe(
 			'The signature must be an image.',
 		)
 
 		// A drawn signature and a typed name both reach the server as a PNG.
-		const signed = await submit(request, {
-			route,
-			answers: { organisator: 'Sanne de Vries', handtekening: ONE_PIXEL_PNG },
-		})
+		const signed = await submit(
+			request,
+			{
+				route,
+				answers: {
+					organisator: 'Sanne de Vries',
+					handtekening: ONE_PIXEL_PNG,
+				},
+			},
+			sanne,
+		)
 		expect(signed.ok()).toBeTruthy()
 		const body = await signed.json()
 		expect(body.reference).toBeTruthy()
@@ -214,40 +342,53 @@ test.describe('resident-identity-in-forms', () => {
 		const route = await seedFormOnRoute(request, 'woo-mail', [
 			{ name: 'email', order: 1, type: 'email', verify: true, required: true },
 		])
+		const sanne = await residentToken(request, 'Sanne de Vries')
+		const auth = { Authorization: `Bearer ${sanne}` }
 		const address = `sanne-${Date.now()}@example.org`
 
 		// An unverified address: the server refuses it and names the field.
-		const unverified = await submit(request, {
-			route,
-			answers: { email: address },
-		})
+		const unverified = await submit(
+			request,
+			{
+				route,
+				answers: { email: address },
+			},
+			sanne,
+		)
 		expect(unverified.status()).toBe(400)
 		expect((await unverified.json()).errors).toHaveProperty('email')
 
 		const sent = await request.post(`${API_BASE}/intake/email-code`, {
-			data: { route, email: address },
+			headers: auth,
+			data: { portal: PORTAL, route, email: address },
 		})
 		expect(sent.ok(), 'the code mail goes out').toBeTruthy()
 		expect(await sent.json()).toEqual({ sent: true, resendAfter: 60 })
 
 		// A new code only after 60 seconds.
 		const again = await request.post(`${API_BASE}/intake/email-code`, {
-			data: { route, email: address },
+			headers: auth,
+			data: { portal: PORTAL, route, email: address },
 		})
 		expect(again.status()).toBe(429)
 
 		const wrong = await request.post(`${API_BASE}/intake/email-code/check`, {
-			data: { route, email: address, code: '000000' },
+			headers: auth,
+			data: { portal: PORTAL, route, email: address, code: '000000' },
 		})
 		expect(wrong.status()).toBe(400)
 		expect((await wrong.json()).verified).toBeUndefined()
 
 		// A forged proof is no proof.
-		const forged = await submit(request, {
-			route,
-			answers: { email: address },
-			verifiedEmails: { [address]: 'not-a-proof' },
-		})
+		const forged = await submit(
+			request,
+			{
+				route,
+				answers: { email: address },
+				verifiedEmails: { [address]: 'not-a-proof' },
+			},
+			sanne,
+		)
 		expect(forged.status()).toBe(400)
 		expect((await forged.json()).errors).toHaveProperty('email')
 	})
@@ -258,9 +399,11 @@ test.describe('resident-identity-in-forms', () => {
 		const route = await seedFormOnRoute(request, 'zonder-code', [
 			{ name: 'email', order: 1, type: 'email' },
 		])
+		const sanne = await residentToken(request, 'Sanne de Vries')
 
 		const res = await request.post(`${API_BASE}/intake/email-code`, {
-			data: { route, email: 'sanne@example.org' },
+			headers: { Authorization: `Bearer ${sanne}` },
+			data: { portal: PORTAL, route, email: 'sanne@example.org' },
 		})
 		expect(res.status()).toBe(404)
 	})
@@ -322,15 +465,19 @@ test.describe('resident-identity-in-forms', () => {
 
 		// The confirmation's status line reads the same waiting state.
 		const status = await request.get(
-			`${API_BASE}/intake/status?reference=${encodeURIComponent(ack.reference)}`,
+			`${API_BASE}/intake/status?reference=${encodeURIComponent(ack.reference)}&portal=${encodeURIComponent(PORTAL)}`,
+			{ headers: { Authorization: `Bearer ${sanne}` } },
 		)
 		expect(status.ok()).toBeTruthy()
 		expect((await status.json()).state).toBe('awaiting-cosign')
 
 		// Mijn zaken lists Sanne's held request, and only to her.
-		const mine = await request.get(`${API_BASE}/cosign/held`, {
-			headers: { Authorization: `Bearer ${sanne}` },
-		})
+		const mine = await request.get(
+			`${API_BASE}/cosign/held?portal=${encodeURIComponent(PORTAL)}`,
+			{
+				headers: { Authorization: `Bearer ${sanne}` },
+			},
+		)
 		expect(mine.ok()).toBeTruthy()
 		const requests = (await mine.json()).requests as Array<
 			Record<string, unknown>
@@ -338,9 +485,12 @@ test.describe('resident-identity-in-forms', () => {
 		expect(requests.map((row) => row.reference)).toContain(ack.reference)
 
 		const other = await residentToken(request, 'Ans Jansen')
-		const theirs = await request.get(`${API_BASE}/cosign/held`, {
-			headers: { Authorization: `Bearer ${other}` },
-		})
+		const theirs = await request.get(
+			`${API_BASE}/cosign/held?portal=${encodeURIComponent(PORTAL)}`,
+			{
+				headers: { Authorization: `Bearer ${other}` },
+			},
+		)
 		expect(theirs.ok()).toBeTruthy()
 		expect(
 			((await theirs.json()).requests as Array<Record<string, unknown>>).map(
@@ -348,7 +498,9 @@ test.describe('resident-identity-in-forms', () => {
 			),
 		).not.toContain(ack.reference)
 
-		const anonymous = await request.get(`${API_BASE}/cosign/held`)
+		const anonymous = await request.get(
+			`${API_BASE}/cosign/held?portal=${encodeURIComponent(PORTAL)}`,
+		)
 		expect(anonymous.status()).toBe(401)
 
 		// A co-signer without a DigiD session is sent to sign in at substantial,
@@ -356,15 +508,22 @@ test.describe('resident-identity-in-forms', () => {
 		for (const token of ['', other]) {
 			const headers: Record<string, string> =
 				token === '' ? {} : { Authorization: `Bearer ${token}` }
-			const opened = await request.get(`${API_BASE}/cosign?code=ABC-DEF`, {
-				headers,
-			})
+			const opened = await request.get(
+				`${API_BASE}/cosign?code=ABC-DEF&portal=${encodeURIComponent(PORTAL)}`,
+				{
+					headers,
+				},
+			)
 			expect(opened.status()).toBe(401)
-			const body = await opened.json()
-			expect(body).toEqual({
-				error: 'sign_in_required',
-				minTrust: 'substantial',
-			})
+			// Without any session the portal's guard answers before the
+			// co-sign route (the site sends such a visitor to sign in without
+			// asking); a session below substantial gets the level to sign in at.
+			if (token !== '') {
+				expect(await opened.json()).toEqual({
+					error: 'sign_in_required',
+					minTrust: 'substantial',
+				})
+			}
 		}
 	})
 
@@ -392,7 +551,7 @@ test.describe('resident-identity-in-forms', () => {
 
 		// The sign-in choice lists the attributes before the Yivi app opens.
 		const visitor = await request.get(
-			`${API_BASE}/intake/form?route=${encodeURIComponent(route)}`,
+			`${API_BASE}/intake/form?route=${encodeURIComponent(route)}&portal=${encodeURIComponent(PORTAL)}`,
 		)
 		expect(visitor.status()).toBe(401)
 		const choice = await visitor.json()
@@ -407,7 +566,7 @@ test.describe('resident-identity-in-forms', () => {
 		// and the answer says which level it needs.
 		const low = await residentToken(request, 'Sanne de Vries')
 		const below = await request.get(
-			`${API_BASE}/intake/form?route=${encodeURIComponent(route)}`,
+			`${API_BASE}/intake/form?route=${encodeURIComponent(route)}&portal=${encodeURIComponent(PORTAL)}`,
 			{ headers: { Authorization: `Bearer ${low}` } },
 		)
 		expect(below.status()).toBe(403)
@@ -435,7 +594,7 @@ test.describe('resident-identity-in-forms', () => {
 
 		// The sign-in choice offers "Voor medewerkers" on this form.
 		const visitor = await request.get(
-			`${API_BASE}/intake/form?route=${encodeURIComponent(route)}`,
+			`${API_BASE}/intake/form?route=${encodeURIComponent(route)}&portal=${encodeURIComponent(PORTAL)}`,
 		)
 		if (visitor.status() === 401) {
 			expect((await visitor.json()).staffMayFill).toBe(true)
@@ -455,7 +614,7 @@ test.describe('resident-identity-in-forms', () => {
 
 		try {
 			const desk = await request.get(
-				`${API_BASE}/session/desk?portal=dev-portal&route=${encodeURIComponent(route)}`,
+				`${API_BASE}/session/desk?portal=${encodeURIComponent(PORTAL)}&route=${encodeURIComponent(route)}`,
 				{
 					headers: {
 						Authorization: `Basic ${Buffer.from(`${uid}:${password}`).toString('base64')}`,
@@ -491,7 +650,7 @@ test.describe('resident-identity-in-forms', () => {
 		// The BSN lookup is staff-only too.
 		const lookUp = await request.post(`${API_BASE}/intake/on-behalf`, {
 			headers: { Authorization: `Bearer ${sanne}` },
-			data: { route, kind: 'bsn', value: '999993653' },
+			data: { portal: PORTAL, route, kind: 'bsn', value: '999993653' },
 		})
 		expect(lookUp.status()).toBe(403)
 		expect(await lookUp.json()).toEqual({ error: 'staff_mode_refused' })
