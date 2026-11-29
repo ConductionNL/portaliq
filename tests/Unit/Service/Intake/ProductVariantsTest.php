@@ -19,19 +19,19 @@ use RuntimeException;
 class ProductVariantsTest extends TestCase {
 	private const FIELD = ['name' => 'soort', 'type' => 'productVariant', 'product' => 'parkeervergunning'];
 
+	private const OTHER = [['id' => 'x', 'name' => 'X', 'price' => '1']];
+
 	/**
-	 * The service over a catalogue holding the parking permit on portal zuid.
+	 * The catalogue rows: the parking permit on portal zuid, beside the same
+	 * route on another portal and as a draft.
 	 *
-	 * @param array<int, mixed>|null $rows The catalogue rows, the default set when null.
-	 *
-	 * @return ProductVariants
+	 * @return array<int, mixed>
 	 */
-	private function variants(?array $rows = null): ProductVariants {
-		$reader = $this->createMock(ScopedCollectionReaderInterface::class);
-		$reader->method('readCollection')->willReturn($rows ?? [
+	private static function rows(): array {
+		return [
 			'junk',
-			['uuid' => 'u-1', 'route' => 'parkeervergunning', 'portal' => 'other', 'status' => 'published', 'variants' => [['id' => 'x', 'name' => 'X', 'price' => '1']]],
-			['uuid' => 'u-2', 'route' => 'parkeervergunning', 'portal' => 'zuid', 'status' => 'draft', 'variants' => [['id' => 'x', 'name' => 'X', 'price' => '1']]],
+			['uuid' => 'u-1', 'route' => 'parkeervergunning', 'portal' => 'other', 'status' => 'published', 'variants' => self::OTHER],
+			['uuid' => 'u-2', 'route' => 'parkeervergunning', 'portal' => 'zuid', 'status' => 'draft', 'variants' => self::OTHER],
 			[
 				'uuid' => 'u-3',
 				'route' => 'parkeervergunning',
@@ -47,7 +47,17 @@ class ProductVariantsTest extends TestCase {
 					['id' => 'usd', 'name' => 'Dollars', 'price' => '5', 'currency' => 'US'],
 				],
 			],
-		]);
+		];
+	}//end rows()
+
+	/**
+	 * The service over the catalogue rows.
+	 *
+	 * @return ProductVariants
+	 */
+	private function variants(): ProductVariants {
+		$reader = $this->createMock(originalClassName: ScopedCollectionReaderInterface::class);
+		$reader->method(constraint: 'readCollection')->willReturn(value: self::rows());
 
 		return new ProductVariants(reader: $reader);
 	}//end variants()
@@ -58,17 +68,18 @@ class ProductVariantsTest extends TestCase {
 	 * @return void
 	 */
 	public function testVariantsOfThePublishedProductOnThePortal(): void {
-		$variants = $this->variants()->variantsOf('zuid', 'parkeervergunning');
+		$service  = $this->variants();
+		$variants = $service->variantsOf(portal: 'zuid', product: 'parkeervergunning');
 
-		$this->assertSame(['first-car', 'second-car'], array_column($variants, 'id'));
-		$this->assertSame('62.40', $variants[0]['amount']);
-		$this->assertSame('EUR', $variants[1]['currency']);
-		$this->assertSame($variants, $this->variants()->variantsOf('zuid', 'u-3'));
-		$this->assertSame([], $this->variants()->variantsOf('zuid', 'u-1'));
-		$this->assertSame([], $this->variants()->variantsOf('', 'parkeervergunning'));
-		$this->assertSame([], $this->variants()->variantsOf('zuid', ' '));
-		$this->assertSame([], ProductVariants::normalise(['id' => 'a']));
-		$this->assertSame([], ProductVariants::normalise('nope'));
+		$this->assertSame(expected: ['first-car', 'second-car'], actual: array_column(array: $variants, column_key: 'id'));
+		$this->assertSame(expected: '62.40', actual: $variants[0]['amount']);
+		$this->assertSame(expected: 'EUR', actual: $variants[1]['currency']);
+		$this->assertSame(expected: $variants, actual: $service->variantsOf(portal: 'zuid', product: 'u-3'));
+		$this->assertSame(expected: [], actual: $service->variantsOf(portal: 'zuid', product: 'u-1'));
+		$this->assertSame(expected: [], actual: $service->variantsOf(portal: '', product: 'parkeervergunning'));
+		$this->assertSame(expected: [], actual: $service->variantsOf(portal: 'zuid', product: ' '));
+		$this->assertSame(expected: [], actual: ProductVariants::normalise(value: ['id' => 'a']));
+		$this->assertSame(expected: [], actual: ProductVariants::normalise(value: 'nope'));
 	}//end testVariantsOfThePublishedProductOnThePortal()
 
 	/**
@@ -77,10 +88,10 @@ class ProductVariantsTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnreadableCatalogueOffersNothing(): void {
-		$reader = $this->createMock(ScopedCollectionReaderInterface::class);
-		$reader->method('readCollection')->willThrowException(new RuntimeException('down'));
+		$reader = $this->createMock(originalClassName: ScopedCollectionReaderInterface::class);
+		$reader->method(constraint: 'readCollection')->willThrowException(exception: new RuntimeException(message: 'down'));
 
-		$this->assertSame([], (new ProductVariants(reader: $reader))->optionsOf('zuid', 'parkeervergunning'));
+		$this->assertSame(expected: [], actual: (new ProductVariants(reader: $reader))->optionsOf(portal: 'zuid', product: 'parkeervergunning'));
 	}//end testAnUnreadableCatalogueOffersNothing()
 
 	/**
@@ -89,11 +100,12 @@ class ProductVariantsTest extends TestCase {
 	 * @return void
 	 */
 	public function testOptionsNameThePriceAsTheBoardWritesIt(): void {
-		$options = $this->variants()->optionsOf('zuid', 'parkeervergunning');
+		$options = $this->variants()->optionsOf(portal: 'zuid', product: 'parkeervergunning');
 
-		$this->assertSame(['value' => 'first-car', 'label' => 'Eerste auto, € 62,40 per jaar', 'description' => 'Voor uw eerste auto.'], $options[0]);
-		$this->assertSame('Tweede auto, € 124,80 per jaar', $options[1]['label']);
-		$this->assertSame('USD 1.250,00', ProductVariants::priceText(['amount' => '1250.00', 'currency' => 'USD', 'per' => '']));
+		$first = ['value' => 'first-car', 'label' => 'Eerste auto, € 62,40 per jaar', 'description' => 'Voor uw eerste auto.'];
+		$this->assertSame(expected: $first, actual: $options[0]);
+		$this->assertSame(expected: 'Tweede auto, € 124,80 per jaar', actual: $options[1]['label']);
+		$this->assertSame(expected: 'USD 1.250,00', actual: ProductVariants::priceText(variant: ['amount' => '1250.00', 'currency' => 'USD', 'per' => '']));
 	}//end testOptionsNameThePriceAsTheBoardWritesIt()
 
 	/**
@@ -105,20 +117,23 @@ class ProductVariantsTest extends TestCase {
 	 */
 	public function testTheFeeOfTheChosenVariant(): void {
 		$binding  = ['portal' => 'zuid', 'destination' => ['fields' => ['soort' => 'permitKind']]];
-		$variants = $this->variants();
+		$service  = $this->variants();
+		$form     = ['fields' => ['junk', self::FIELD]];
+		$second   = ['applies' => true, 'fee' => ['amount' => '124.80', 'currency' => 'EUR', 'description' => 'Tweede auto']];
+		$none     = ['applies' => false, 'fee' => null];
+		$unpriced = ['applies' => true, 'fee' => null];
 
-		$this->assertSame(
-			['applies' => true, 'fee' => ['amount' => '124.80', 'currency' => 'EUR', 'description' => 'Tweede auto']],
-			$variants->feeFor(['fields' => ['junk', self::FIELD]], $binding, ['permitKind' => 'second-car', 'soort' => 'first-car'])
-		);
-		$this->assertSame(['applies' => false, 'fee' => null], $variants->feeFor(['fields' => [['name' => 'soort']]], $binding, []));
-		$this->assertSame(['applies' => false, 'fee' => null], $variants->feeFor(null, $binding, []));
-		$this->assertSame(['applies' => true, 'fee' => null], $variants->feeFor(['fields' => [self::FIELD]], $binding, ['permitKind' => 'free']));
-		$this->assertSame(['applies' => true, 'fee' => null], $variants->feeFor(['fields' => [self::FIELD]], $binding, []));
+		$chosen = ['permitKind' => 'second-car', 'soort' => 'first-car'];
+		$this->assertSame(expected: $second, actual: $service->feeFor(form: $form, binding: $binding, object: $chosen));
+		$this->assertSame(expected: $none, actual: $service->feeFor(form: ['fields' => [['name' => 'soort']]], binding: $binding, object: []));
+		$this->assertSame(expected: $none, actual: $service->feeFor(form: null, binding: $binding, object: []));
+		$this->assertSame(expected: $unpriced, actual: $service->feeFor(form: $form, binding: $binding, object: ['permitKind' => 'free']));
+		$this->assertSame(expected: $unpriced, actual: $service->feeFor(form: $form, binding: $binding, object: []));
 
-		$own = $variants->feeFor(['fields' => [self::FIELD + ['property' => 'kind']]], ['portal' => 'zuid'], ['kind' => 'first-car']);
-		$this->assertSame('62.40', $own['fee']['amount']);
-		$plain = $variants->feeFor(['fields' => [self::FIELD]], ['portal' => 'zuid'], ['soort' => 'first-car']);
-		$this->assertSame('62.40', $plain['fee']['amount']);
+		$ownForm = ['fields' => [self::FIELD + ['property' => 'kind']]];
+		$own     = $service->feeFor(form: $ownForm, binding: ['portal' => 'zuid'], object: ['kind' => 'first-car']);
+		$plain = $service->feeFor(form: $form, binding: ['portal' => 'zuid'], object: ['soort' => 'first-car']);
+		$this->assertSame(expected: '62.40', actual: $own['fee']['amount']);
+		$this->assertSame(expected: '62.40', actual: $plain['fee']['amount']);
 	}//end testTheFeeOfTheChosenVariant()
 }//end class

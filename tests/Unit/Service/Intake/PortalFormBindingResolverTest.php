@@ -639,7 +639,8 @@ class PortalFormBindingResolverTest extends TestCase {
 		$resolver = $this->resolver();
 
 		$render = $resolver->render(binding: $this->binding());
-		$this->assertSame(expected: [['value' => 'first-car', 'label' => 'Eerste auto, € 62,40 per jaar', 'description' => '']], actual: $render['fields'][0]['options']);
+		$offered = [['value' => 'first-car', 'label' => 'Eerste auto, € 62,40 per jaar', 'description' => '']];
+		$this->assertSame(expected: $offered, actual: $render['fields'][0]['options']);
 
 		$fee = $resolver->variantFee(binding: $this->binding(), object: ['soort' => 'first-car', 'amount' => '0.01']);
 		$this->assertSame(expected: ['amount' => '62.40', 'currency' => 'EUR', 'description' => 'Eerste auto'], actual: $fee['fee']);

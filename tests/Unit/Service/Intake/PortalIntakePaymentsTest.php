@@ -36,6 +36,8 @@ class PortalIntakePaymentsTest extends TestCase {
 
 	private const SITE = ['slug' => 'zuid', 'paymentHosts' => ['pay.example']];
 
+	private const VARIANT_FORM = ['fields' => [['name' => 'kenteken', 'type' => 'productVariant', 'product' => 'parkeervergunning']]];
+
 	private const FEE = ['amount' => 10, 'currency' => 'EUR', 'description' => 'Fee', 'payAction' => 'pay'];
 
 	private DestinationLookup $lookup;
@@ -292,22 +294,20 @@ class PortalIntakePaymentsTest extends TestCase {
 	 * @spec openspec/changes/data-lookups-and-checks-in-forms/tasks.md#t06
 	 */
 	public function testAProductVariantPaysItsCataloguePriceNotTheBrowsersAmount(): void {
-		$found = $this->found();
-		$found['binding']['portal'] = 'zuid';
-		$found['object']['kenteken'] = 'first-car';
-		$found['object']['amount']   = '0.01';
-		$this->lookup->method('find')->willReturn($found);
-		$this->forwarder->method('decodeBody')->willReturn(['checkoutUrl' => 'https://pay.example/c']);
-		$this->fees->method('checkoutAllowed')->willReturn(true);
+		$found = $this->variantFound(chosen: 'first-car');
+		$found['object']['amount'] = '0.01';
+		$this->lookup->method(constraint: 'find')->willReturn(value: $found);
+		$this->checkoutAnswers();
 
-		$charged = static fn (array $body): bool => $body['amount'] === '62.40' && $body['currency'] === 'EUR' && $body['description'] === 'Eerste auto';
-		$this->forwarder->expects($this->once())->method('forward')
+		$charged = static function (array $body): bool {
+			return $body['amount'] === '62.40' && $body['currency'] === 'EUR' && $body['description'] === 'Eerste auto';
+		};
+		$this->forwarder->expects(invocationRule: $this->once())->method(constraint: 'forward')
 			->with(['id' => 'pay'], self::SUBJECT, $this->callback(callback: $charged))
-			->willReturn($this->okResponse());
+			->willReturn(value: $this->okResponse());
 
-		$response = $this->variantPayments(form: ['fields' => [['name' => 'kenteken', 'type' => 'productVariant', 'product' => 'parkeervergunning']]])
-			->start(self::SUBJECT, self::SITE, '2026-0042');
-		$this->assertSame(200, $response->getStatus());
+		$response = $this->variantPayments(form: self::VARIANT_FORM)->start(subject: self::SUBJECT, site: self::SITE, reference: '2026-0042');
+		$this->assertSame(expected: 200, actual: $response->getStatus());
 	}//end testAProductVariantPaysItsCataloguePriceNotTheBrowsersAmount()
 
 	/**
@@ -319,21 +319,44 @@ class PortalIntakePaymentsTest extends TestCase {
 	 * @spec openspec/changes/data-lookups-and-checks-in-forms/tasks.md#t06
 	 */
 	public function testAnUnpricedVariantChargesNothingAndAFormWithoutOnePaysTheFee(): void {
-		$found = $this->found();
-		$found['binding']['portal'] = 'zuid';
-		$found['object']['kenteken'] = 'gone';
-		$this->lookup->method('find')->willReturn($found);
-		$this->forwarder->method('decodeBody')->willReturn(['checkoutUrl' => 'https://pay.example/c']);
-		$this->fees->method('checkoutAllowed')->willReturn(true);
+		$this->lookup->method(constraint: 'find')->willReturn(value: $this->variantFound(chosen: 'gone'));
+		$this->checkoutAnswers();
 		$charged = static fn (array $body): bool => (string)$body['amount'] === '10';
-		$this->forwarder->expects($this->once())->method('forward')
+		$this->forwarder->expects(invocationRule: $this->once())->method(constraint: 'forward')
 			->with(['id' => 'pay'], self::SUBJECT, $this->callback(callback: $charged))
-			->willReturn($this->okResponse());
+			->willReturn(value: $this->okResponse());
 
-		$variant = ['fields' => [['name' => 'kenteken', 'type' => 'productVariant', 'product' => 'parkeervergunning']]];
-		$this->assertSame(502, $this->variantPayments(form: $variant)->start(self::SUBJECT, self::SITE, '2026-0042')->getStatus());
-		$this->assertSame(200, $this->variantPayments(form: ['fields' => [['name' => 'kenteken']]])->start(self::SUBJECT, self::SITE, '2026-0042')->getStatus());
+		$unpriced = $this->variantPayments(form: self::VARIANT_FORM)->start(subject: self::SUBJECT, site: self::SITE, reference: '2026-0042');
+		$plainForm = ['fields' => [['name' => 'kenteken']]];
+		$plain     = $this->variantPayments(form: $plainForm)->start(subject: self::SUBJECT, site: self::SITE, reference: '2026-0042');
+		$this->assertSame(expected: 502, actual: $unpriced->getStatus());
+		$this->assertSame(expected: 200, actual: $plain->getStatus());
 	}//end testAnUnpricedVariantChargesNothingAndAFormWithoutOnePaysTheFee()
+
+	/**
+	 * The case of a request whose form chose a product variant.
+	 *
+	 * @param string $chosen The variant id stored on the case.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function variantFound(string $chosen): array {
+		$found = $this->found();
+		$found['binding']['portal']  = 'zuid';
+		$found['object']['kenteken'] = $chosen;
+
+		return $found;
+	}//end variantFound()
+
+	/**
+	 * The provider answers with a checkout on an allowed host.
+	 *
+	 * @return void
+	 */
+	private function checkoutAnswers(): void {
+		$this->forwarder->method(constraint: 'decodeBody')->willReturn(value: ['checkoutUrl' => 'https://pay.example/c']);
+		$this->fees->method(constraint: 'checkoutAllowed')->willReturn(value: true);
+	}//end checkoutAnswers()
 
 	/**
 	 * The service over the doubles, with a catalogue that prices the parking permit.
@@ -343,22 +366,24 @@ class PortalIntakePaymentsTest extends TestCase {
 	 * @return PortalIntakePayments
 	 */
 	private function variantPayments(array $form): PortalIntakePayments {
-		$reader = $this->createMock(ScopedCollectionReaderInterface::class);
-		$reader->method('readCollection')->willReturn([
-			[
-				'route' => 'parkeervergunning',
-				'portal' => 'zuid',
-				'status' => 'published',
-				'variants' => [['id' => 'first-car', 'name' => 'Eerste auto', 'price' => '62.4', 'per' => 'per jaar']],
-			],
-		]);
-		$variants = new ProductVariants(reader: $reader);
-		$forms    = $this->createMock(PortalFormBindingResolverInterface::class);
-		$forms->method('variantFee')->willReturnCallback(
-			static fn (array $binding, array $object): array => $variants->feeFor(form: $form, binding: $binding, object: $object)
+		$reader = $this->createMock(originalClassName: ScopedCollectionReaderInterface::class);
+		$reader->method(constraint: 'readCollection')->willReturn(
+			value: [
+				[
+					'route' => 'parkeervergunning',
+					'portal' => 'zuid',
+					'status' => 'published',
+					'variants' => [['id' => 'first-car', 'name' => 'Eerste auto', 'price' => '62.4', 'per' => 'per jaar']],
+				],
+			]
 		);
-		$deepLinks = $this->createMock(PortalDeepLinkBuilder::class);
-		$deepLinks->method('forSite')->willReturn('https://portal.example/?portal=zuid');
+		$variants = new ProductVariants(reader: $reader);
+		$forms    = $this->createMock(originalClassName: PortalFormBindingResolverInterface::class);
+		$forms->method(constraint: 'variantFee')->willReturnCallback(
+			callback: static fn (array $binding, array $object): array => $variants->feeFor(form: $form, binding: $binding, object: $object)
+		);
+		$deepLinks = $this->createMock(originalClassName: PortalDeepLinkBuilder::class);
+		$deepLinks->method(constraint: 'forSite')->willReturn(value: 'https://portal.example/?portal=zuid');
 
 		return new PortalIntakePayments(
 			lookup: $this->lookup,

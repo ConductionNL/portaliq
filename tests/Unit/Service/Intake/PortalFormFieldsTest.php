@@ -72,24 +72,30 @@ class PortalFormFieldsTest extends TestCase {
 	 * @spec openspec/changes/data-lookups-and-checks-in-forms/tasks.md#t06
 	 */
 	public function testAProductVariantFieldOffersTheCataloguesVariants(): void {
-		$variants = $this->createMock(ProductVariants::class);
-		$variants->method('optionsOf')->willReturnCallback(
-			static fn (string $portal, string $product): array => ($portal === 'zuid' && $product === 'permit' ? [['value' => 'first-car', 'label' => 'Eerste auto, € 62,40 per jaar', 'description' => '']] : [])
+		$offered  = [['value' => 'first-car', 'label' => 'Eerste auto, € 62,40 per jaar', 'description' => '']];
+		$variants = $this->createMock(originalClassName: ProductVariants::class);
+		$variants->method(constraint: 'optionsOf')->willReturnCallback(
+			callback: static function (string $portal, string $product) use ($offered): array {
+				if ($portal === 'zuid' && $product === 'permit') {
+					return $offered;
+				}
+
+				return [];
+			}
 		);
 		$form = ['fields' => [
 			['name' => 'v', 'type' => 'productVariant', 'product' => 'permit', 'options' => [['value' => 'forged']]],
 			['name' => 'w', 'type' => 'productVariant', 'product' => 'unknown'],
 		]];
 
-		$out = (new PortalFormFields(variants: $variants))->fieldsOf($form, 'zuid');
-		$this->assertSame('first-car', $out[0]['options'][0]['value']);
-		$this->assertCount(1, $out[0]['options']);
-		$this->assertArrayNotHasKey('referenceListEmpty', $out[0]);
-		$this->assertSame([], $out[1]['options']);
-		$this->assertTrue($out[1]['referenceListEmpty']);
+		$out = (new PortalFormFields(variants: $variants))->fieldsOf(form: $form, portal: 'zuid');
+		$this->assertSame(expected: $offered, actual: $out[0]['options']);
+		$this->assertArrayNotHasKey(key: 'referenceListEmpty', array: $out[0]);
+		$this->assertSame(expected: [], actual: $out[1]['options']);
+		$this->assertTrue(condition: $out[1]['referenceListEmpty']);
 
-		$none = (new PortalFormFields())->fieldsOf($form, 'zuid');
-		$this->assertTrue($none[0]['referenceListEmpty']);
-		$this->assertSame([], $none[0]['options']);
+		$none = (new PortalFormFields())->fieldsOf(form: $form, portal: 'zuid');
+		$this->assertTrue(condition: $none[0]['referenceListEmpty']);
+		$this->assertSame(expected: [], actual: $none[0]['options']);
 	}//end testAProductVariantFieldOffersTheCataloguesVariants()
 }//end class
