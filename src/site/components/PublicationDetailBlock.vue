@@ -925,7 +925,7 @@ export default {
 		 * tells nothing, so the trail keeps the page's words.
 		 *
 		 * @return {void}
-		 * @spec openspec/changes/resident-pages-live-round-3/specs/site-navigation/spec.md#requirement-a-publication-ends-the-breadcrumb-with-its-own-title-req-rr3-004
+		 * @spec openspec/changes/archive/2026-11-29-resident-pages-live-round-3/specs/site-navigation/spec.md#requirement-a-publication-ends-the-breadcrumb-with-its-own-title-req-rr3-004
 		 */
 		tellSubject() {
 			this.$emit(

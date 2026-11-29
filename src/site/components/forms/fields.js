@@ -70,7 +70,7 @@ export function dateValue(day, month, year) {
  * @param {string} text What the box received.
  * @return {{day: string, month: string, year: string}|null} The parts, or null.
  *
- * @spec openspec/changes/resident-pages-live-round-3/specs/site-forms/spec.md#requirement-a-date-typed-or-pasted-whole-fills-day-month-and-year-req-rr3-001
+ * @spec openspec/changes/archive/2026-11-29-resident-pages-live-round-3/specs/site-forms/spec.md#requirement-a-date-typed-or-pasted-whole-fills-day-month-and-year-req-rr3-001
  */
 export function typedDate(text) {
 	const value = String(text ?? '').trim()

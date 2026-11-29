@@ -1437,7 +1437,7 @@ export function createPortalApi(config, store = {}) {
 		 * @return {Promise<{step: string, expiresAt: string, answers: object}|null>} The draft.
 		 *
 		 * @spec openspec/changes/archive/2026-11-29-site-multi-step-forms/tasks.md#T8
-		 * @spec openspec/changes/resident-pages-live-round-3/specs/site-forms/spec.md#requirement-a-form-asks-for-a-draft-only-when-its-action-can-keep-one-req-rr3-005
+		 * @spec openspec/changes/archive/2026-11-29-resident-pages-live-round-3/specs/site-forms/spec.md#requirement-a-form-asks-for-a-draft-only-when-its-action-can-keep-one-req-rr3-005
 		 */
 		async getDraft(app, actionId) {
 			try {
