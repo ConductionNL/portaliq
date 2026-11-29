@@ -221,17 +221,17 @@ class PortalFormAvailabilityTest extends TestCase {
 	 * @spec openspec/changes/form-governance-availability-retention-and-routing/tasks.md#t12
 	 */
 	public function testTheSituationNamesTheFormTheBindingNames(): void {
-		$binding = $this->binding(['replacedBy' => '/aanvragen/woo-verzoek-2027']);
+		$binding = $this->binding(availability: ['replacedBy' => '/aanvragen/woo-verzoek-2027']);
 		$binding['formName'] = ' Woo-verzoek indienen ';
 
 		$this->assertSame(
-			['situation' => 'replaced', 'replacedBy' => '/aanvragen/woo-verzoek-2027', 'formName' => 'Woo-verzoek indienen'],
-			$this->availability()->unavailable(binding: $binding, now: $this->at('2026-10-09 12:00'))
+			expected: ['situation' => 'replaced', 'replacedBy' => '/aanvragen/woo-verzoek-2027', 'formName' => 'Woo-verzoek indienen'],
+			actual: $this->availability()->unavailable(binding: $binding, now: $this->at(local: '2026-10-09 12:00'))
 		);
 
-		$open = $this->binding(['activeFrom' => '2020-01-01']);
+		$open = $this->binding(availability: ['activeFrom' => '2020-01-01']);
 		$open['formName'] = 'Woo-verzoek indienen';
-		$this->assertNull($this->availability()->unavailable(binding: $open, now: $this->at('2026-10-09 12:00')));
+		$this->assertNull(actual: $this->availability()->unavailable(binding: $open, now: $this->at(local: '2026-10-09 12:00')));
 	}//end testTheSituationNamesTheFormTheBindingNames()
 
 	/**

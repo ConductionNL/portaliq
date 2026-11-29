@@ -124,6 +124,7 @@ export default {
 		 *
 		 * @param {object} action The action.
 		 * @return {string}
+		 * @spec openspec/changes/form-governance-availability-retention-and-routing/tasks.md#t12
 		 */
 		actionClass(action) {
 			return (

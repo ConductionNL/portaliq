@@ -297,6 +297,117 @@ function viewOf(situation, parts) {
 }
 
 /**
+ * Situation 1: maintenance, with its window, the admin's own text and the note.
+ *
+ * @param {object} unavailable The situation.
+ * @param {object} words The words.
+ * @param {string} lang The language.
+ * @return {object}
+ */
+function maintenanceView(unavailable, words, lang) {
+	return viewOf('maintenance', {
+		title: words.maintenanceTitle,
+		lines: [
+			maintenanceLine(unavailable, words, lang),
+			String(unavailable.text || '').trim(),
+		],
+		note: maintenanceNote(unavailable, words),
+	})
+}
+
+/**
+ * Situation 2: replaced, with the successor on this portal as the primary
+ * button; without one, the contact line.
+ *
+ * @param {object} unavailable The situation.
+ * @param {object} words The words.
+ * @param {string} lang The language.
+ * @param {object} site The site's `accountLabel` and `contactRoute`.
+ * @return {object}
+ */
+function replacedView(unavailable, words, lang, site) {
+	const href = inSiteRoute(unavailable.replacedBy)
+	if (!href) {
+		return viewOf('replaced', {
+			title: words.replacedTitle,
+			lines: [words.contact],
+			actions: contactAction(site, words),
+		})
+	}
+	return viewOf('replaced', {
+		title: words.replacedTitle,
+		lines: [words.replacedLine],
+		actions: [
+			{ href, label: words.replacedLink, kind: 'primary' },
+			...contactAction(site, words),
+		],
+	})
+}
+
+/**
+ * Situation 3: full, with the count, the reopening day, the note and the
+ * way to the own area.
+ *
+ * @param {object} unavailable The situation.
+ * @param {object} words The words.
+ * @param {string} lang The language.
+ * @param {object} site The site's `accountLabel` and `contactRoute`.
+ * @return {object}
+ */
+function fullView(unavailable, words, lang, site) {
+	const reopens = longDay(unavailable.reopensOn, lang)
+	return viewOf('full', {
+		title: words.fullTitle,
+		lines: [
+			fullLine(unavailable, words),
+			reopens ? fill(words.reopens, { date: reopens }) : '',
+		],
+		note: words.fixedPlaces,
+		actions: areaAction(site, words),
+	})
+}
+
+/**
+ * Not open yet: the opening day.
+ *
+ * @param {object} unavailable The situation.
+ * @param {object} words The words.
+ * @param {string} lang The language.
+ * @return {object}
+ */
+function notYetOpenView(unavailable, words, lang) {
+	const opens = longDay(unavailable.opensOn, lang)
+	return viewOf('notYetOpen', {
+		title: words.notYetOpenTitle,
+		lines: [opens ? fill(words.opensOn, { date: opens }) : ''],
+	})
+}
+
+/**
+ * Closed, and anything the page does not know: the contact line.
+ *
+ * @param {object} unavailable The situation.
+ * @param {object} words The words.
+ * @param {string} lang The language.
+ * @param {object} site The site's `accountLabel` and `contactRoute`.
+ * @return {object}
+ */
+function closedView(unavailable, words, lang, site) {
+	return viewOf('closed', {
+		title: words.closedTitle,
+		lines: [words.contact],
+		actions: contactAction(site, words),
+	})
+}
+
+const VIEWS = {
+	maintenance: maintenanceView,
+	replaced: replacedView,
+	full: fullView,
+	notYetOpen: notYetOpenView,
+}
+
+/**
  * What the page shows for a form that is not available.
  *
  * @param {object|null} unavailable The server's `unavailable`: `situation`, its details and the optional `formName`.
@@ -312,63 +423,6 @@ export function unavailableView(unavailable, locale = 'nl', site = {}) {
 		return null
 	}
 	const lang = locale === 'en' ? 'en' : 'nl'
-	const words = WORDS[lang]
-	const situation = String(unavailable.situation || '')
-
-	if (situation === 'maintenance') {
-		return viewOf(situation, {
-			title: words.maintenanceTitle,
-			lines: [
-				maintenanceLine(unavailable, words, lang),
-				String(unavailable.text || '').trim(),
-			],
-			note: maintenanceNote(unavailable, words),
-		})
-	}
-
-	if (situation === 'replaced') {
-		const href = inSiteRoute(unavailable.replacedBy)
-		if (!href) {
-			return viewOf(situation, {
-				title: words.replacedTitle,
-				lines: [words.contact],
-				actions: contactAction(site, words),
-			})
-		}
-		return viewOf(situation, {
-			title: words.replacedTitle,
-			lines: [words.replacedLine],
-			actions: [
-				{ href, label: words.replacedLink, kind: 'primary' },
-				...contactAction(site, words),
-			],
-		})
-	}
-
-	if (situation === 'full') {
-		const reopens = longDay(unavailable.reopensOn, lang)
-		return viewOf(situation, {
-			title: words.fullTitle,
-			lines: [
-				fullLine(unavailable, words),
-				reopens ? fill(words.reopens, { date: reopens }) : '',
-			],
-			note: words.fixedPlaces,
-			actions: areaAction(site, words),
-		})
-	}
-
-	if (situation === 'notYetOpen') {
-		const opens = longDay(unavailable.opensOn, lang)
-		return viewOf(situation, {
-			title: words.notYetOpenTitle,
-			lines: [opens ? fill(words.opensOn, { date: opens }) : ''],
-		})
-	}
-
-	return viewOf('closed', {
-		title: words.closedTitle,
-		lines: [words.contact],
-		actions: contactAction(site, words),
-	})
+	const build = VIEWS[String(unavailable.situation || '')] || closedView
+	return build(unavailable, WORDS[lang], lang, site)
 }
