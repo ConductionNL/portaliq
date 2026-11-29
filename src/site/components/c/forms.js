@@ -14,6 +14,7 @@
  */
 
 import { fileFields } from '../../../shared/fileFieldSubmit.js'
+import { rangeErrors, withRangeEnds } from '../forms/dateRange.js'
 import { dateProblem } from '../forms/fields.js'
 
 export { asksInput, inputFields } from '../../../shared/actionInput.js'
@@ -352,6 +353,7 @@ const UNANSWERED_LEFT_OUT = ['date', 'datetime-local', 'select']
  * @spec openspec/specs/site-portal-parity/spec.md#requirement-a-schema-form-must-render-only-whitelisted-fields-req-srp-022
  * @spec openspec/specs/site-forms/spec.md#requirement-a-form-must-send-each-value-in-the-type-its-field-declares
  * @spec openspec/changes/archive/2026-11-29-array-field-sent-as-a-list/specs/site-forms/spec.md#requirement-a-field-that-holds-a-list-must-be-sent-as-a-list
+ * @spec openspec/specs/site-forms/spec.md#requirement-a-date-question-may-fill-a-range-req-sdr-001
  */
 export function formBody(action, values, options = {}) {
 	const files = fileFields(action)
@@ -370,7 +372,8 @@ export function formBody(action, values, options = {}) {
 			body[field] = value
 		}
 	}
-	return body
+	// A one-day answer to a range question sends its day as the end too (REQ-SDR-001).
+	return withRangeEnds(action, values, body)
 }
 
 /**
@@ -426,6 +429,7 @@ export function isEndpointAction(action) {
  * @spec openspec/specs/site-portal-parity/spec.md#requirement-a-schema-form-must-render-only-whitelisted-fields-req-srp-022
  * @spec openspec/changes/archive/2026-11-29-site-multi-step-forms/specs/site-forms/spec.md#requirement-a-date-field-must-be-asked-as-day-month-and-year-req-smf-003
  * @spec openspec/changes/archive/2026-11-29-site-multi-step-forms/specs/site-forms/spec.md#requirement-an-action-field-may-word-its-own-error-req-smf-006
+ * @spec openspec/specs/site-forms/spec.md#requirement-a-date-question-may-fill-a-range-req-sdr-001
  */
 export function fieldErrors(action, values, files, t) {
 	const ask = {
@@ -442,7 +446,11 @@ export function fieldErrors(action, values, files, t) {
 			errors[field] = error
 		}
 	}
-	return errors
+	// A range's last day is asked in its first day's question (REQ-SDR-001).
+	return rangeErrors(action, ask.values, errors, {
+		translate: ask.translate,
+		labelOf: (field) => fieldLabel(action, field),
+	})
 }
 
 /**
