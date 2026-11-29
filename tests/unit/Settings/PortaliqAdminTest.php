@@ -172,7 +172,7 @@ final class PortaliqAdminTest extends TestCase {
 	public function testInfoXmlRegistersTheDelegatedAdminPage(): void {
 		$info = simplexml_load_file(dirname(__DIR__, 3) . '/appinfo/info.xml');
 
-		$this->assertNotFalse($info);
-		$this->assertSame(PortaliqAdmin::class, (string)$info->settings->admin);
+		$this->assertNotFalse(condition: $info);
+		$this->assertSame(expected: PortaliqAdmin::class, actual: (string) $info->settings->admin);
 	}
 }
