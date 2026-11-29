@@ -3424,11 +3424,17 @@ body:has(.pq-site__header--designed) .pq-site__skip {
 		.pq-resident-menu__toggle
 		.pq-resident-menu__toggle-badge {
 		margin-inline-start: auto;
+		/* The set's count badge, as on the menu's own badges: the accent
+		 * with the primary's text colour on it is unreadable on a light
+		 * accent (De Wilgenboom's yellow read white on #f5b82e, 1.8:1). */
 		background-color: var(
-			--thematiq-accent-color,
-			var(--nldesign-color-primary)
+			--thematiq-badge-background-color,
+			var(--thematiq-accent-color, var(--nldesign-color-primary))
 		);
-		color: var(--nldesign-color-primary-text, Canvas);
+		color: var(
+			--thematiq-badge-color,
+			var(--nldesign-color-primary-text, Canvas)
+		);
 	}
 
 	/* One link back to the page above. */

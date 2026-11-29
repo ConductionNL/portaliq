@@ -262,7 +262,7 @@ class PortalTimelineControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/mandated-case-opens-on-its-record-page/specs/portal-my-cases/spec.md#requirement-a-case-read-under-a-mandate-opens-on-its-record-page
+	 * @spec openspec/changes/archive/2026-11-29-mandated-case-opens-on-its-record-page/specs/portal-my-cases/spec.md#requirement-a-case-read-under-a-mandate-opens-on-its-record-page
 	 */
 	public function testACaseSeenUnderAMandateIsProvenByTheMandatedReader(): void {
 		$collection = self::COLLECTION + ['steps' => ['label' => '', 'provider' => 'caseSteps']];

@@ -413,7 +413,7 @@ export default {
 		 * be read adds nothing.
 		 *
 		 * @return {Promise<Array<object>>} The entries.
-		 * @spec openspec/changes/mijn-taken-lists-contributed-tasks/specs/site-mijn-omgeving/spec.md#requirement-my-tasks-lists-what-the-apps-ask-of-the-resident
+		 * @spec openspec/changes/archive/2026-11-29-mijn-taken-lists-contributed-tasks/specs/site-mijn-omgeving/spec.md#requirement-my-tasks-lists-what-the-apps-ask-of-the-resident
 		 */
 		async loadContributed() {
 			if (typeof this.api.fetchCollection !== 'function') {
@@ -440,7 +440,7 @@ export default {
 		 *
 		 * @param {{link: object, route: string}} entry The entry.
 		 * @return {void}
-		 * @spec openspec/changes/mijn-taken-lists-contributed-tasks/specs/site-mijn-omgeving/spec.md#requirement-my-tasks-lists-what-the-apps-ask-of-the-resident
+		 * @spec openspec/changes/archive/2026-11-29-mijn-taken-lists-contributed-tasks/specs/site-mijn-omgeving/spec.md#requirement-my-tasks-lists-what-the-apps-ask-of-the-resident
 		 */
 		openContributed(entry) {
 			if (!entry.route) {

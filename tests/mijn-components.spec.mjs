@@ -360,6 +360,36 @@ test('a tasks block links each row to the page that shows it and keeps the row t
 	assert.match(loading, /<p class="sr-only" role="status">Bezig met laden<\/p>/)
 })
 
+test('a tasks block without a label continues the block above it: rows without a heading, nothing when empty', async () => {
+	// learniq's guardian overview: the conversations and the permission slips
+	// under one "Wat u nog moet doen" (school-portals-match-their-boards T7).
+	const block = {
+		type: 'tasks',
+		collection: 'parentPermissionRequests',
+		dueField: 'respondBy',
+		titleFields: ['title'],
+	}
+	const rows = [{ id: 'p1', title: 'Schoolreisje', respondBy: '2026-10-12' }]
+	const html = await renderComponent(TasksBlock, {
+		block,
+		collection: { id: 'parentPermissionRequests' },
+		rows,
+		locale: 'nl',
+		today: TODAY,
+	})
+	assert.match(html, /Schoolreisje/)
+	assert.doesNotMatch(html, /<h\d/)
+	assert.doesNotMatch(html, /aria-labelledby/)
+
+	const empty = await renderComponent(TasksBlock, { block, rows: [], locale: 'nl' })
+	assert.doesNotMatch(empty, /U hoeft nu niets te doen\./)
+	assert.doesNotMatch(empty, /pq-tasks-block/)
+	const loading = await renderComponent(TasksBlock, { block, rows: [], loading: true, locale: 'nl' })
+	assert.match(loading, /Bezig met laden/)
+	const failed = await renderComponent(TasksBlock, { block, rows: [], failed: true, locale: 'nl' })
+	assert.match(failed, /pq-tasks-block/)
+})
+
 test('an unread message carries "Nieuw" inside its link, and "Alle berichten" leads to the inbox', async () => {
 	const messages = [
 		{
