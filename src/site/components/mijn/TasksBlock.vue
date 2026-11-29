@@ -174,7 +174,12 @@ export default {
 		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-tasks-block-without-a-label-continues-the-block-above-it
 		 */
 		shows() {
-			return this.label !== '' || this.loading || this.failed || this.entries.length > 0
+			return (
+				this.label !== ''
+				|| this.loading
+				|| this.failed
+				|| this.entries.length > 0
+			)
 		},
 
 		/**
