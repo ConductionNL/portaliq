@@ -62,3 +62,41 @@ portaliq's Zuiddrecht fragment MUST declare the group `inwoners` with the reside
 - GIVEN the shipped `zuiddrecht.json`
 - WHEN its groups and changes are read
 - THEN `ondernemers` MUST hold exactly `janwillem`, `mark` and `karin`, none of them MUST be in `inwoners`, and the change `ondernemers-op-het-portaal` MUST name `ondernemers` as the business group
+
+### Requirement: The example resident comes from the example set
+portaliq MUST ship its part of an example set in `lib/Settings/example-sets/<set>.json`, and
+that file MUST name its resident in `exampleResident`: the portal slug, the cast key, the key of
+the portal account object and the key of the change that adds the sign-in mode. portaliq MUST take
+the example resident of a portal from OpenRegister's install record of that set: the portal
+account MUST be an object the record holds under `portaliq/<key>`, and its `subjectRef` MUST be an
+account the record lists as created or adopted. A portal account that the record does not hold, or
+whose account id the set did not make or adopt, MUST NOT make anyone the example resident.
+
+#### Scenario: The installed resident of the portal
+@e2e exclude Unit: tests/Unit/Service/ExampleResident/ExampleSetResidentsTest.php
+- GIVEN set `zuiddrecht` installed the portal account `portaalaccount-sanne` for the account `sanne.devries` it created
+- WHEN portaliq asks for the example resident of portal `zuiddrecht`
+- THEN it MUST get set `zuiddrecht` and account `sanne.devries`
+
+#### Scenario: An edited account makes nobody the resident
+@e2e exclude Unit: tests/Unit/Service/ExampleResident/ExampleSetResidentsTest.php
+- GIVEN the recorded portal account's `subjectRef` was changed to an account the set did not make
+- WHEN portaliq asks for the example resident of the portal
+- THEN there MUST be none, and the demo sign-in MUST offer nobody
+
+#### Scenario: The set keeps the Woo journey's cases
+@e2e exclude Node: tests/example-resident.spec.mjs
+- GIVEN the shipped `zuiddrecht.json`
+- WHEN its objects are read
+- THEN they MUST hold the five cases, "Verlichting fietspad Lindelaan" first, with the question and the four messages
+
+### Requirement: The old install can be removed for one release
+`occ portaliq:example-resident:remove <site>` MUST remain for one release after the install
+command retired, MUST delete only what the old install recorded, MUST take the portal from
+`--portal` (default the site id), and MUST name `occ openregister:example-set:install <site>` as
+the way to install the resident again.
+
+#### Scenario: Remove points at the loader
+@e2e exclude Unit: tests/Unit/Command/ExampleResidentCommandsTest.php
+- WHEN the remove command runs, with or without a record
+- THEN its output MUST name `occ openregister:example-set:install zuiddrecht`

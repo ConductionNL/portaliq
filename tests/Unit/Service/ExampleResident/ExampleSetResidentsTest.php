@@ -18,7 +18,7 @@ use RuntimeException;
  * example set recorded, and only when its account id is one the set made
  * or adopted.
  *
- * @spec openspec/changes/resident-on-example-set/specs/example-resident/spec.md#requirement-the-example-resident-comes-from-the-example-set
+ * @spec openspec/changes/archive/2026-11-29-resident-on-example-set/specs/example-resident/spec.md#requirement-the-example-resident-comes-from-the-example-set
  */
 class ExampleSetResidentsTest extends TestCase {
 	/**
