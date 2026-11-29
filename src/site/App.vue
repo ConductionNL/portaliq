@@ -771,6 +771,10 @@ export default {
 			// The portal's organisation type label, so a line names the kind of
 			// organisation that runs it (portal-identity-from-the-admin REQ-PIA-003).
 			siteOrganisationType: () => this.site?.organisationTypeLabel || '',
+			// The own area's name and the contact page's route, for the
+			// actions of a form that is not available (FormulierNietBeschikbaar).
+			siteAccountLabel: () => this.site?.accountLabel || '',
+			siteContactRoute: () => this.site?.contactRoute || '',
 		}
 	},
 

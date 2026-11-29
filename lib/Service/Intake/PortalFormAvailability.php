@@ -111,13 +111,31 @@ class PortalFormAvailability implements PortalFormAvailabilityInterface {
 
 		$now = ($now ?? new DateTimeImmutable())->setTimezone(new DateTimeZone(self::ZONE));
 
-		$situation = $this->scheduleSituation(availability: $availability, now: $now);
-		if ($situation !== null) {
+		$situation = ($this->scheduleSituation(availability: $availability, now: $now)
+			?? $this->fullSituation(binding: $binding, availability: $availability, now: $now));
+
+		return $this->named(situation: $situation, binding: $binding);
+	}//end unavailable()
+
+	/**
+	 * The situation with the form's name, when the binding names its form, so
+	 * the page can say which form it is about (board FormulierNietBeschikbaar).
+	 *
+	 * @param array<string, mixed>|null $situation The situation, or null when the form is open.
+	 * @param array<string, mixed>      $binding   The binding.
+	 *
+	 * @return array<string, mixed>|null
+	 *
+	 * @spec openspec/changes/form-governance-availability-retention-and-routing/tasks.md#t12
+	 */
+	private function named(?array $situation, array $binding): ?array {
+		$name = trim((string)($binding['formName'] ?? ''));
+		if ($situation === null || $name === '') {
 			return $situation;
 		}
 
-		return $this->fullSituation(binding: $binding, availability: $availability, now: $now);
-	}//end unavailable()
+		return ($situation + ['formName' => $name]);
+	}//end named()
 
 	/**
 	 * Why the form's schedule keeps it closed now: replaced, not yet open,
