@@ -76,4 +76,18 @@ final class ClaimScopeCheck {
 
 		return $event->isRefused() === false;
 	}//end admits()
+
+	/**
+	 * Whether no listener refused an account claim, asked with its address and holder.
+	 *
+	 * @param array{appId: string, claimName: string} $claim  The claim address.
+	 * @param array{value: string, organisation: string} $holder The claim value and the account's organisation.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/changes/scope-by-the-session-company/tasks.md#2
+	 */
+	public function admitsClaim(array $claim, array $holder): bool {
+		return $this->admits(event: new PortalClaimScopeEvent(claim: $claim, holder: $holder));
+	}//end admitsClaim()
 }//end class

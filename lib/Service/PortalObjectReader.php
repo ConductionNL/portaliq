@@ -70,8 +70,8 @@ namespace OCA\Portaliq\Service;
 
 use DateTimeImmutable;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
-use OCA\Portaliq\Event\PortalClaimScopeEvent;
 use OCA\Portaliq\Kernel\Contracts\PortalObjectReaderInterface;
+use OCA\Portaliq\Kernel\Support\VerifiedSessionClaims;
 use OCA\Portaliq\Service\Tenancy\ActsForTheOrganisation;
 use OCA\Portaliq\Service\Tenancy\ClaimScopeCheck;
 use Psr\Container\ContainerInterface;
@@ -1033,11 +1033,19 @@ class PortalObjectReader implements ScopedCollectionReaderInterface, PortalObjec
 	 * @return string|null The scope value, or null when a declared claim is absent.
 	 *
 	 * @spec openspec/changes/archive/2026-09-29-portal-status-transitions/tasks.md#T2
+	 * @spec openspec/changes/scope-by-the-session-company/tasks.md#2
 	 */
 	public function resolveScopeValue(string $scopeClaim, string $contributingApp, array $subject): ?string {
 		$subjectRef = (string)($subject['subjectRef'] ?? '');
 		if ($scopeClaim === '') {
 			return $subjectRef;
+		}
+
+		// A session claim comes from the verified session itself, never from
+		// the account (scope-by-the-session-company D1).
+		$sessionClaims = new VerifiedSessionClaims();
+		if ($sessionClaims->names(scopeClaim: $scopeClaim) === true) {
+			return $sessionClaims->valueOf(scopeClaim: $scopeClaim, subject: $subject);
 		}
 
 		$objectService = $this->actingObjectService(organisation: (string)($subject['organisation'] ?? ''));
@@ -1075,6 +1083,7 @@ class PortalObjectReader implements ScopedCollectionReaderInterface, PortalObjec
 	 * @return string|null The claim value, or null when absent/malformed.
 	 *
 	 * @spec openspec/changes/archive/2026-09-07-contract-v2/tasks.md#T5
+	 * @spec openspec/changes/scope-by-the-session-company/tasks.md#2
 	 */
 	private function resolveClaim(
 		object $objectService,
@@ -1084,6 +1093,14 @@ class PortalObjectReader implements ScopedCollectionReaderInterface, PortalObjec
 		string $audience,
 		string $organisation,
 	): ?string {
+		// A session claim is the admitted session's own value, never a stored
+		// account claim; a subject this request did not admit gets nothing
+		// (scope-by-the-session-company D1, D2).
+		$sessionClaims = new VerifiedSessionClaims();
+		if ($sessionClaims->names(scopeClaim: $scopeClaim) === true) {
+			return $sessionClaims->valueFor(scopeClaim: $scopeClaim, subjectRef: $subjectRef);
+		}
+
 		$address = $this->claimAddressFor(scopeClaim: $scopeClaim, contributingApp: $contributingApp, subjectRef: $subjectRef);
 		if ($address === null) {
 			return null;
@@ -1204,12 +1221,10 @@ class PortalObjectReader implements ScopedCollectionReaderInterface, PortalObjec
 	 * @spec openspec/changes/archive/2026-09-07-contract-v2/tasks.md#T5
 	 */
 	private function claimAdmitted(array $address, string $value, array $account, string $organisation): bool {
-		$check = new PortalClaimScopeEvent(
+		return (new ClaimScopeCheck(container: $this->container, logger: $this->logger))->admitsClaim(
 			claim: $address,
 			holder: ['value' => $value, 'organisation' => (string)($account['organisation'] ?? $organisation)]
 		);
-
-		return (new ClaimScopeCheck(container: $this->container, logger: $this->logger))->admits(event: $check);
 	}//end claimAdmitted()
 
 	/**
