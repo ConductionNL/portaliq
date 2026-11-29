@@ -266,6 +266,7 @@ class PortalObjectWriter implements PortalObjectWriterInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-09-07-portal-scoped-crud/tasks.md#T2
 	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-write-must-keep-a-verified-list-and-stamp-a-list-for-an-array-scope-field
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-an-update-must-send-a-stored-text-property-back-as-text
 	 */
 	public function updateObject(
 		string $register,
@@ -298,9 +299,25 @@ class PortalObjectWriter implements PortalObjectWriterInterface {
 			return null;
 		}
 
+		// A callable decides the fields from the row just verified as the
+		// subject's own, so a write that depends on the stored value (the
+		// first read moment) cannot race a second read.
+		if ($data instanceof \Closure) {
+			$data = (array)$data($existing);
+		}
+
 		// (2)-(4) Merge the fields onto the verified row, keeping the stored
 		// organisation and re-stamping the scope field.
 		$merged = $this->mergedUpdate(existing: $existing, data: $data, scopeField: $scopeField, subjectRef: $subjectRef);
+
+		// A text property the store read back as a structure goes back as
+		// text, or the store refuses the whole row
+		// (case-write-keeps-text-properties-as-text).
+		$merged = (new TextPropertiesAsText())->encode(
+			schema: $this->schemaReader?->readSchema(slug: $schema),
+			row: $merged,
+			written: $data
+		);
 
 		// (5) Save with the id preserved (`uuid`) so OR UPDATES this row.
 		try {
@@ -347,7 +364,7 @@ class PortalObjectWriter implements PortalObjectWriterInterface {
 	 * the scope field re-stamped.
 	 *
 	 * @param array<string, mixed> $existing The verified, owned row.
-	 * @param array<string, mixed>|\Closure $data The whitelisted fields, or a closure that returns them from the verified row.
+	 * @param array<string, mixed> $data The whitelisted fields (a closure was already asked for them with the verified row).
 	 * @param string $scopeField The row field carrying the subject reference (may be empty).
 	 * @param string $subjectRef The server-derived subject reference.
 	 *
@@ -356,14 +373,7 @@ class PortalObjectWriter implements PortalObjectWriterInterface {
 	 * @spec openspec/changes/archive/2026-09-07-portal-scoped-crud/tasks.md#T2
 	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-write-must-keep-a-verified-list-and-stamp-a-list-for-an-array-scope-field
 	 */
-	private function mergedUpdate(array $existing, array|\Closure $data, string $scopeField, string $subjectRef): array {
-		// A callable decides the fields from the row just verified as the
-		// subject's own, so a write that depends on the stored value (the
-		// first read moment) cannot race a second read.
-		if ($data instanceof \Closure) {
-			$data = (array)$data($existing);
-		}
-
+	private function mergedUpdate(array $existing, array $data, string $scopeField, string $subjectRef): array {
 		// (2) Merge the whitelisted fields onto the existing object; drop the
 		// OR-managed `@self` envelope (id/schema/register travel as explicit
 		// save arguments, not as object data).
