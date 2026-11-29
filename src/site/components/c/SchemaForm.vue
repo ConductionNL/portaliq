@@ -343,6 +343,7 @@ import {
 	stepHeading,
 } from '../forms/steps.js'
 import { summarySentence } from '../forms/summary.js'
+import { isRangeEnd, rangeAnswer } from '../forms/dateRange.js'
 import { momentInWords } from '../mijn/documents.js'
 import {
 	collectionProviders,
@@ -869,13 +870,17 @@ export default {
 		},
 
 		/**
-		 * Whether a field shows: not declared `visible: false`.
+		 * Whether a field shows: not declared `visible: false`, and not the
+		 * last day of a range question.
 		 *
 		 * @param {string} field The field.
 		 * @return {boolean} True when it shows.
+		 *
+		 * @spec openspec/specs/site-forms/spec.md#requirement-a-date-question-may-fill-a-range-req-sdr-001
 		 */
 		isShownField(field) {
-			return this.configOf(field).visible !== false
+			// A range's last day is asked in its first day's question (REQ-SDR-001).
+			return this.configOf(field).visible !== false && !isRangeEnd(this.action, field)
 		},
 
 		/**
@@ -901,8 +906,26 @@ export default {
 		 * @return {string} The answer.
 		 *
 		 * @spec openspec/changes/archive/2026-11-29-site-multi-step-forms/specs/portal-intake-form/spec.md#requirement-a-form-with-steps-must-end-with-a-review-and-a-confirmation-req-smf-011
+		 * @spec openspec/specs/site-forms/spec.md#requirement-a-date-question-may-fill-a-range-req-sdr-001
 		 */
 		answerText(field) {
+			// A range question reads its first and its last day (REQ-SDR-001).
+			return rangeAnswer(this.configOf(field), this.values, {
+				first: field,
+				textOf: (one) => this.oneAnswerText(one),
+				until: this.translate('until'),
+			})
+		},
+
+		/**
+		 * One field's answer as the review shows it.
+		 *
+		 * @param {string} field The field.
+		 * @return {string} The answer.
+		 *
+		 * @spec openspec/changes/archive/2026-11-29-site-multi-step-forms/specs/portal-intake-form/spec.md#requirement-a-form-with-steps-must-end-with-a-review-and-a-confirmation-req-smf-011
+		 */
+		oneAnswerText(field) {
 			const input = this.inputOf(field)
 			if (input === 'file') {
 				return (this.files[field] || []).map((file) => file.name).join(', ')
