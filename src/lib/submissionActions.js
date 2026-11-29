@@ -9,7 +9,7 @@
  * factory takes its collaborators as arguments so it runs as a plain node
  * module in tests/submission-row-actions.spec.mjs.
  *
- * @spec openspec/changes/submission-row-actions/specs/supplier-portal/spec.md
+ * @spec openspec/specs/supplier-portal/spec.md
  */
 
 /** One submission in OpenRegister. */
@@ -55,7 +55,7 @@ function idOf(row) {
  *
  * @param {object} submission The submission row.
  * @return {string} The name.
- * @spec openspec/changes/submission-row-actions/specs/supplier-portal/spec.md#requirement-an-employee-can-start-a-talk-conversation-about-a-submission
+ * @spec openspec/specs/supplier-portal/spec.md#requirement-an-employee-can-start-a-talk-conversation-about-a-submission
  */
 export function conversationName(submission) {
 	const action = String(
@@ -70,7 +70,7 @@ export function conversationName(submission) {
  *
  * @param {object} room A linked room, as OpenRegister lists it.
  * @return {string} The address, or '' for a room without one.
- * @spec openspec/changes/submission-row-actions/specs/supplier-portal/spec.md#requirement-an-employee-can-start-a-talk-conversation-about-a-submission
+ * @spec openspec/specs/supplier-portal/spec.md#requirement-an-employee-can-start-a-talk-conversation-about-a-submission
  */
 export function roomAddress(room) {
 	const url = String(room?.url ?? '')
@@ -82,13 +82,37 @@ export function roomAddress(room) {
 }
 
 /**
+ * The portals of one organisation, by the portal row's own `organisation`
+ * property (the organisation slug a submission carries).
+ *
+ * The list is filtered here and not with `?organisation=` on the request:
+ * OpenRegister reads that query parameter as its own record metadata (the
+ * organisation uuid in `@self`), so the slug never matched and the menu
+ * always said the portal had no request forms.
+ *
+ * @param {Array<object>} portals The portal rows.
+ * @param {string} organisation The submission's organisation.
+ * @return {Array<object>} The portals of that organisation.
+ * @spec openspec/specs/supplier-portal/spec.md#requirement-an-employee-can-link-a-submission-to-the-request-form-it-came-through
+ */
+export function portalsOfOrganisation(portals, organisation) {
+	const wanted = String(organisation ?? '').trim()
+	if (wanted === '') {
+		return []
+	}
+	return portals.filter(
+		(portal) => String(portal?.organisation ?? '').trim() === wanted,
+	)
+}
+
+/**
  * The request forms a submission may be linked to: those of the portals of
  * its organisation, as `{ id, label }` sorted by label.
  *
  * @param {Array<object>} portals The portal rows of the organisation.
  * @param {Array<object>} bindings The request form rows.
  * @return {Array<{id: string, label: string}>} The options.
- * @spec openspec/changes/submission-row-actions/specs/supplier-portal/spec.md#requirement-an-employee-can-link-a-submission-to-the-request-form-it-came-through
+ * @spec openspec/specs/supplier-portal/spec.md#requirement-an-employee-can-link-a-submission-to-the-request-form-it-came-through
  */
 export function formOptions(portals, bindings) {
 	const slugs = new Set(
@@ -123,7 +147,7 @@ export function formOptions(portals, bindings) {
  * @param {(text: string) => string} deps.translate Translator.
  * @param {() => void} deps.reload Shows the list again.
  * @return {{startSubmissionConversation: Function, linkSubmissionForm: Function}}
- * @spec openspec/changes/submission-row-actions/specs/supplier-portal/spec.md
+ * @spec openspec/specs/supplier-portal/spec.md
  */
 export function createSubmissionHandlers({
 	get,
@@ -144,7 +168,7 @@ export function createSubmissionHandlers({
 		 *
 		 * @param {{item: object}} payload The row action payload.
 		 * @return {Promise<boolean>} Whether a room opened.
-		 * @spec openspec/changes/submission-row-actions/specs/supplier-portal/spec.md#requirement-an-employee-can-start-a-talk-conversation-about-a-submission
+		 * @spec openspec/specs/supplier-portal/spec.md#requirement-an-employee-can-start-a-talk-conversation-about-a-submission
 		 */
 		async startSubmissionConversation({ item }) {
 			const id = idOf(item)
@@ -191,7 +215,7 @@ export function createSubmissionHandlers({
 		 *
 		 * @param {{item: object}} payload The row action payload.
 		 * @return {Promise<boolean>} Whether a form was linked.
-		 * @spec openspec/changes/submission-row-actions/specs/supplier-portal/spec.md#requirement-an-employee-can-link-a-submission-to-the-request-form-it-came-through
+		 * @spec openspec/specs/supplier-portal/spec.md#requirement-an-employee-can-link-a-submission-to-the-request-form-it-came-through
 		 */
 		async linkSubmissionForm({ item }) {
 			const id = idOf(item)
@@ -199,17 +223,19 @@ export function createSubmissionHandlers({
 			let options = []
 			try {
 				if (id !== '' && organisation !== '') {
-					const portals = rowsOf(
-						(
-							await get(
-								generateUrl(PORTALS_PATH)
-									+ '?'
-									+ new URLSearchParams({
-										organisation,
-										_limit: '100',
-									}).toString(),
-							)
-						)?.data,
+					const portals = portalsOfOrganisation(
+						rowsOf(
+							(
+								await get(
+									generateUrl(PORTALS_PATH)
+										+ '?'
+										+ new URLSearchParams({
+											_limit: '500',
+										}).toString(),
+								)
+							)?.data,
+						),
+						organisation,
 					)
 					const bindings = rowsOf(
 						(

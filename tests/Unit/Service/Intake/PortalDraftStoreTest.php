@@ -14,7 +14,7 @@ use PHPUnit\Framework\TestCase;
  * site-multi-step-forms T8 (REQ-SMF-021): a draft is its owner's, holds no
  * files, is replaced rather than duplicated and is purged after its retention.
  *
- * @spec openspec/changes/site-multi-step-forms/tasks.md#T8
+ * @spec openspec/changes/archive/2026-11-29-site-multi-step-forms/tasks.md#T8
  */
 #[CoversClass(PortalDraftStore::class)]
 class PortalDraftStoreTest extends TestCase {

@@ -45,7 +45,7 @@ interface FormStepsNormaliserInterface {
 	 *
 	 * @return array<int, array<string, mixed>> The kept steps, or [] for a one-page form.
 	 *
-	 * @spec openspec/changes/site-multi-step-forms/specs/portal-intake-form/spec.md#requirement-a-published-form-with-steps-must-be-filled-in-one-step-at-a-time-with-visible-progress-req-smf-010
+	 * @spec openspec/changes/archive/2026-11-29-site-multi-step-forms/specs/portal-intake-form/spec.md#requirement-a-published-form-with-steps-must-be-filled-in-one-step-at-a-time-with-visible-progress-req-smf-010
 	 */
 	public function steps(mixed $steps, array $known): array;
 }//end interface

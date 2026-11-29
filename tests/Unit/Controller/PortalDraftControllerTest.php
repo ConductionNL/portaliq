@@ -29,7 +29,7 @@ use OCA\Portaliq\Contribution\CreateBody;
  * object in status draft, owned by portal:<subjectRef>. portaliq writes no
  * draft object of its own.
  *
- * @spec openspec/changes/site-multi-step-forms/tasks.md#T8
+ * @spec openspec/changes/archive/2026-11-29-site-multi-step-forms/tasks.md#T8
  * @spec openspec/changes/submit-creates-the-case-directly/specs/portal-intake-form/spec.md#requirement-a-saved-form-is-a-draft-of-its-destination-object-req-pifo-008
  */
 #[CoversClass(PortalDraftController::class)]
@@ -176,7 +176,7 @@ class PortalDraftControllerTest extends TestCase {
 	/**
 	 * No draft yet is a quiet 200 `{found: false}`; an unknown action stays 404.
 	 *
-	 * @spec openspec/changes/resident-pages-live-round-3/specs/site-forms/spec.md#requirement-a-form-asks-for-a-draft-only-when-its-action-can-keep-one-req-rr3-005
+	 * @spec openspec/changes/archive/2026-11-29-resident-pages-live-round-3/specs/site-forms/spec.md#requirement-a-form-asks-for-a-draft-only-when-its-action-can-keep-one-req-rr3-005
 	 */
 	public function testNoDraftIsAQuietAnswerAndAnUnknownActionIsNotFound(): void {
 		$none = $this->controller(subjectRef: 'sanne')->show('dossiq', 'request');

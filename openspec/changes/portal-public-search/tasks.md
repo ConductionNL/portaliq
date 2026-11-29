@@ -19,8 +19,8 @@
   - A test asserts the rule PER SCHEMA by name, not by counting — a count passes while the wrong four are marked
   - `portalSession`, `portalAccount`, `portalSubmission`, `portalMessage`, `portalAuditEntry` are asserted NOT public. These carry visitor identity and submissions; they are the rows that must never appear in a public search, and the assertion exists so a later edit cannot quietly add them
   - The rule is `read` only — no anonymous write is granted anywhere
-- [ ] Implement
-- [ ] Test
+- [x] Implement — the register already carries the rules: `page` (public only when `status` is `published`), `menu` and `glossaryTerm` read `public`, and every one of the 65 schemas declares its own authorization block. `portal` stays staff-only: no public page reads a portal row through OpenRegister's RBAC, and the 29 Nov decision on `rbac-default-authenticated` (option a) narrows the public set to what a public controller actually reads; a builder can open it later in its own PR.
+- [x] Test — `tests/Unit/Settings/RegisterAuthorizationTest.php`: the public read set pinned by schema name (`glossaryTerm`, `menu`, `page`), the page rule admits only published pages, the visitor identity and submission schemas (`portalSession`, `portalAccount`, `portalSubmission`, `portalMessage`, `portalAuditEntry`, `portalOidcState`, `portalIntakeSubmission`) readable and exportable by no broad group, every schema carries its own block and the register-level block opens no public read. The existing guard keeps every write off broad groups.
 
 ### Task 2: The portal-scoped search endpoint
 - **spec_ref**: `openspec/changes/portal-public-search/specs/portal-public-search/spec.md#requirement-an-anonymous-visitor-must-be-able-to-search-a-portals-public-content`

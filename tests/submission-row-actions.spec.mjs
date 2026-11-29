@@ -19,7 +19,7 @@ import { test } from 'node:test'
 globalThis.window = { localStorage: { getItem: () => null, setItem: () => {} }, sessionStorage: { getItem: () => null, setItem: () => {} }, OC: {} }
 const { evaluateVisibleWhenLocal, isLocallyDecidableVisibleWhen } = await import(new URL('../node_modules/@conduction/nextcloud-vue/src/utils/visibleWhen.js', import.meta.url))
 const { __resetAppInstalledCacheForTests: resetAppInstalledCache } = await import(new URL('../node_modules/@conduction/nextcloud-vue/src/utils/appInstalled.js', import.meta.url))
-const { conversationName, createSubmissionHandlers, formOptions, roomAddress } = await import(new URL('../src/lib/submissionActions.js', import.meta.url))
+const { conversationName, createSubmissionHandlers, formOptions, portalsOfOrganisation, roomAddress } = await import(new URL('../src/lib/submissionActions.js', import.meta.url))
 
 const manifest = JSON.parse(readFileSync(new URL('../src/manifest.json', import.meta.url), 'utf8'))
 const routes = readFileSync(new URL('../appinfo/routes.php', import.meta.url), 'utf8')
@@ -199,11 +199,11 @@ test('only the forms of the submission\'s portals are offered, by name', () => {
 
 test('linking a form writes formBinding only and shows the list again', async () => {
 	const { handlers, calls } = handlersOver({
-		'/index.php/apps/openregister/api/objects/portaliq/portal?': { results: [{ slug: 'zuid' }] },
+		'/index.php/apps/openregister/api/objects/portaliq/portal?': { results: [{ slug: 'zuid', organisation: 'org-1' }, { slug: 'noord', organisation: 'org-2' }] },
 		'/index.php/apps/openregister/api/objects/portaliq/portalFormBinding?': { results: [{ id: 'f2', portal: 'zuid', formName: 'Grof afval aanvragen' }] },
 	})
 	assert.equal(await handlers.linkSubmissionForm({ item: SUBMISSION }), true)
-	assert.deepEqual(calls[0], ['get', '/index.php/apps/openregister/api/objects/portaliq/portal?organisation=org-1&_limit=100'])
+	assert.deepEqual(calls[0], ['get', '/index.php/apps/openregister/api/objects/portaliq/portal?_limit=500'])
 	assert.deepEqual(calls.slice(2), [
 		['choose', [{ id: 'f2', label: 'Grof afval aanvragen' }], ''],
 		['patch', '/index.php/apps/openregister/api/objects/portaliq/portalSubmission/s1', { formBinding: 'f2' }],
@@ -222,7 +222,7 @@ test('no forms, a cancelled choice or a refused save writes nothing more', async
 	assert.deepEqual(noOrganisation.calls, [['error', 'This portal has no request forms to link.']])
 
 	const answers = {
-		'/index.php/apps/openregister/api/objects/portaliq/portal?': { results: [{ slug: 'zuid' }] },
+		'/index.php/apps/openregister/api/objects/portaliq/portal?': { results: [{ slug: 'zuid', organisation: 'org-1' }] },
 		'/index.php/apps/openregister/api/objects/portaliq/portalFormBinding?': { results: [{ id: 'f2', portal: 'zuid' }] },
 	}
 	const cancelled = handlersOver(answers, { chooseForm: async () => null })
@@ -232,4 +232,20 @@ test('no forms, a cancelled choice or a refused save writes nothing more', async
 	const refused = handlersOver(answers, { patch: async () => { throw new Error('403') } })
 	assert.equal(await refused.handlers.linkSubmissionForm({ item: SUBMISSION }), false)
 	assert.deepEqual(refused.calls.at(-1), ['error', 'The form could not be linked.'])
+})
+
+test('the portals of the submission are found by their own organisation property, not by the query string', async () => {
+	// Live on NC 34 + OpenRegister main: `?organisation=<slug>` on the portal list is read as
+	// OpenRegister's @self organisation (a uuid) and answers no portals, so the menu always
+	// said "This portal has no request forms to link."
+	assert.deepEqual(portalsOfOrganisation([{ slug: 'zuid', organisation: 'org-1' }, { slug: 'noord', organisation: 'org-2' }, { slug: 'los' }], 'org-1'), [{ slug: 'zuid', organisation: 'org-1' }])
+	assert.deepEqual(portalsOfOrganisation([{ slug: 'zuid', organisation: 'org-1' }], ''), [])
+
+	const { handlers, calls } = handlersOver({
+		'/index.php/apps/openregister/api/objects/portaliq/portal?': { results: [{ slug: 'zuid', organisation: 'org-1' }, { slug: 'noord', organisation: 'org-2' }] },
+		'/index.php/apps/openregister/api/objects/portaliq/portalFormBinding?': { results: [{ id: 'f2', portal: 'zuid', formName: 'Grof afval aanvragen' }, { id: 'f9', portal: 'noord', formName: 'Noord formulier' }] },
+	})
+	assert.equal(await handlers.linkSubmissionForm({ item: SUBMISSION }), true)
+	assert.ok(!calls[0][1].includes('organisation='))
+	assert.deepEqual(calls[2], ['choose', [{ id: 'f2', label: 'Grof afval aanvragen' }], ''])
 })
