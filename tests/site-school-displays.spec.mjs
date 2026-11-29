@@ -18,11 +18,11 @@ import {
 	cardParts,
 	chipRows,
 	dateRows,
-	titled,
 	markText,
 	numberOf,
 	segmentsOf,
 	textOf,
+	titled,
 	toneOf,
 } from '../src/site/components/mijn/displays.js'
 import { firstNameOf, greetingFor } from '../src/site/components/mijn/greeting.js'
