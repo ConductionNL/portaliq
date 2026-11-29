@@ -177,6 +177,37 @@ class DestinationMapping implements DestinationMappingInterface {
 	}//end fixedValues()
 
 	/**
+	 * The values that set this form's objects apart in its destination: the
+	 * type id on the property that references the binding's type schema, and
+	 * the binding's scalar `destination.fixed` values. Empty when the form
+	 * marks its objects with nothing, so a destination it has to itself.
+	 *
+	 * @param array<string, mixed> $binding    The binding.
+	 * @param array<string, mixed> $properties The destination schema's properties.
+	 *
+	 * @return array<string, string|int|float|bool>
+	 *
+	 * @spec openspec/changes/form-governance-availability-retention-and-routing/specs/portal-form-governance/spec.md#requirement-a-form-opens-and-closes-on-set-dates-and-after-a-set-number-of-submissions-req-fgv-001
+	 */
+	public function formMarkers(array $binding, array $properties): array {
+		$markers = [];
+
+		$typeProperty = $this->typeProperty(binding: $binding, properties: $properties);
+		if ($typeProperty !== null) {
+			$markers[$typeProperty] = trim((string)$binding['typeId']);
+		}
+
+		$destination = (array)($binding['destination'] ?? []);
+		foreach ((array)($destination['fixed'] ?? []) as $property => $value) {
+			if (is_scalar($value) === true) {
+				$markers[(string)$property] = $value;
+			}
+		}
+
+		return $markers;
+	}//end formMarkers()
+
+	/**
 	 * The form's fields without the tracking fields the destination does not declare.
 	 *
 	 * @param array<int, mixed>    $fields     The form's fields.

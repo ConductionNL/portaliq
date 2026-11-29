@@ -187,4 +187,31 @@ class DestinationMappingTest extends TestCase {
 
 		$this->assertSame(['f' => ''], $errors);
 	}//end testAFindingWithoutAMessage()
+	/**
+	 * The form's markers: the type id on the referencing property, and the
+	 * scalar fixed values; nothing for a binding without either.
+	 *
+	 * @spec openspec/changes/form-governance-availability-retention-and-routing/specs/portal-form-governance/spec.md#requirement-a-form-opens-and-closes-on-set-dates-and-after-a-set-number-of-submissions-req-fgv-001
+	 *
+	 * @return void
+	 */
+	public function testFormMarkersAreTheTypeIdAndTheFixedScalars(): void {
+		$mapping    = new DestinationMapping();
+		$properties = ['zaaktype' => ['$ref' => 'caseType'], 'title' => ['type' => 'string']];
+
+		$this->assertSame(
+			['zaaktype' => 'parkeervergunning', 'channel' => 'portal'],
+			$mapping->formMarkers(
+				binding: [
+					'typeSchema' => 'caseType',
+					'typeId' => ' parkeervergunning ',
+					'destination' => ['fixed' => ['channel' => 'portal', 'labels' => ['x']]],
+				],
+				properties: $properties
+			)
+		);
+		// A type schema no property references marks nothing.
+		$this->assertSame([], $mapping->formMarkers(binding: ['typeSchema' => 'productType', 'typeId' => 'p1'], properties: $properties));
+		$this->assertSame([], $mapping->formMarkers(binding: [], properties: []));
+	}//end testFormMarkersAreTheTypeIdAndTheFixedScalars()
 }//end class
