@@ -9,8 +9,9 @@
  * portaliq reads no object of an app itself, so nothing an app keeps private
  * can surface through it. PublicCatalogueQuery searches, filters and pages them.
  *
- * The gathered items are kept for five minutes per portal in the distributed
- * cache; a visitor's query never reaches an app.
+ * The gathered items are kept for five minutes per portal and language in the
+ * distributed cache, because the apps word their items in the visitor's
+ * language; a visitor's query never reaches an app.
  *
  * @category Service
  * @package  OCA\Portaliq\Service
@@ -24,7 +25,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/portal-public-catalogue/specs/portal-public-catalogue/spec.md#requirement-a-visitor-may-search-and-filter-a-portals-public-catalogue
+ * @spec openspec/specs/portal-public-catalogue/spec.md#requirement-a-visitor-may-search-and-filter-a-portals-public-catalogue
  */
 
 declare(strict_types=1);
@@ -36,6 +37,7 @@ use OCA\Portaliq\Kernel\Contracts\PortalProviderLocatorInterface;
 use OCA\Portaliq\Kernel\Contracts\PublicCatalogueInterface;
 use OCP\App\IAppManager;
 use OCP\ICacheFactory;
+use OCP\L10N\IFactory;
 use Psr\Log\LoggerInterface;
 use Throwable;
 use OCA\Portaliq\Kernel\Contracts\PublicDetailShapeInterface;
@@ -44,7 +46,7 @@ use OCA\Portaliq\Kernel\Contracts\PublicIndexKindsInterface;
 /**
  * Gathers a portal's public catalogue.
  *
- * @spec openspec/changes/portal-public-catalogue/specs/portal-public-catalogue/spec.md#requirement-a-visitor-may-search-and-filter-a-portals-public-catalogue
+ * @spec openspec/specs/portal-public-catalogue/spec.md#requirement-a-visitor-may-search-and-filter-a-portals-public-catalogue
  */
 class PublicCatalogue implements PublicCatalogueInterface {
 	/**
@@ -67,6 +69,7 @@ class PublicCatalogue implements PublicCatalogueInterface {
 	 * @param LoggerInterface       $logger  Logs an app whose index failed.
 	 * @param PublicDetailShapeInterface $publicDetailShape The PublicDetailShape helper.
 	 * @param PublicIndexKindsInterface $publicIndexKinds The PublicIndexKinds helper.
+	 * @param IFactory|null         $l10nFactory The request's language, part of the cache key.
 	 */
 	public function __construct(
 		private readonly IAppManager $apps,
@@ -76,6 +79,7 @@ class PublicCatalogue implements PublicCatalogueInterface {
 		private readonly LoggerInterface $logger,
 		private readonly PublicDetailShapeInterface $publicDetailShape,
 		private readonly PublicIndexKindsInterface $publicIndexKinds,
+		private readonly ?IFactory $l10nFactory=null,
 	) {
 	}//end __construct()
 
@@ -86,13 +90,14 @@ class PublicCatalogue implements PublicCatalogueInterface {
 	 *
 	 * @return array<int, array<string, mixed>>
 	 *
-	 * @spec openspec/changes/portal-public-catalogue/specs/portal-public-catalogue/spec.md#requirement-an-app-may-offer-a-portal-an-index-of-its-public-things
+	 * @spec openspec/specs/portal-public-catalogue/spec.md#requirement-an-app-may-offer-a-portal-an-index-of-its-public-things
+	 * @spec openspec/changes/archive/2026-11-29-portal-public-catalogue/tasks.md#T5
 	 */
 	public function itemsFor(string $portal): array {
 		$cache = null;
 		try {
 			$cache  = $this->caches->createDistributed('portaliq-catalogue');
-			$cached = $cache->get(md5($portal));
+			$cached = $cache->get($this->cacheKey(portal: $portal));
 			if (is_array($cached) === true) {
 				return $cached;
 			}
@@ -102,7 +107,7 @@ class PublicCatalogue implements PublicCatalogueInterface {
 
 		$items = array_merge($this->newsItems(portal: $portal), $this->appItems(portal: $portal));
 		try {
-			$cache?->set(md5($portal), $items, self::TTL);
+			$cache?->set($this->cacheKey(portal: $portal), $items, self::TTL);
 		} catch (Throwable $e) {
 			// A cache that cannot hold the items only costs the next visitor a read.
 			$this->logger->debug('Portaliq: catalogue not cached', ['reason' => $e->getMessage()]);
@@ -110,6 +115,28 @@ class PublicCatalogue implements PublicCatalogueInterface {
 
 		return $items;
 	}//end itemsFor()
+
+	/**
+	 * The cache key of one portal's items in the request's language: the apps
+	 * word kinds, facets and meta lines in that language, so a Dutch visitor
+	 * and an English one never share an entry.
+	 *
+	 * @param string $portal The portal slug.
+	 *
+	 * @return string
+	 *
+	 * @spec openspec/changes/archive/2026-11-29-portal-public-catalogue/tasks.md#T5
+	 */
+	private function cacheKey(string $portal): string {
+		$language = '';
+		try {
+			$language = (string)($this->l10nFactory?->findLanguage() ?? '');
+		} catch (Throwable $e) {
+			$language = '';
+		}
+
+		return md5($portal.'|'.$language);
+	}//end cacheKey()
 
 	/**
 	 * The portal's public news as catalogue items.

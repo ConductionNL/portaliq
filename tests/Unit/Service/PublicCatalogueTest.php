@@ -9,7 +9,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/portal-public-catalogue/specs/portal-public-catalogue/spec.md
+ * @spec openspec/specs/portal-public-catalogue/spec.md
  */
 
 declare(strict_types=1);
@@ -28,6 +28,7 @@ use OCP\App\IAppManager;
 use OCP\AppFramework\Http;
 use OCP\ICache;
 use OCP\ICacheFactory;
+use OCP\L10N\IFactory;
 use OCP\IRequest;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -35,7 +36,7 @@ use OCA\Portaliq\Contribution\PublicDetailShape;
 use OCA\Portaliq\Contribution\PublicIndexKinds;
 
 /**
- * @spec openspec/changes/portal-public-catalogue/specs/portal-public-catalogue/spec.md
+ * @spec openspec/specs/portal-public-catalogue/spec.md
  */
 class PublicCatalogueTest extends TestCase {
 
@@ -127,6 +128,41 @@ class PublicCatalogueTest extends TestCase {
 		$cached = [['id' => 'learniq:c9', 'type' => 'course', 'kind' => 'Cursus', 'title' => 'Uit de cache']];
 
 		$this->assertSame($cached, $this->catalogue(answer: self::courses(), cached: $cached)->itemsFor('warmtepompacademie'));
+	}
+
+	/**
+	 * The apps word their items in the visitor's language, so the cache keeps
+	 * one entry per portal and language: a Dutch visitor never fills the entry
+	 * an English one reads (portal-public-catalogue T5, found live).
+	 *
+	 * @spec openspec/changes/archive/2026-11-29-portal-public-catalogue/tasks.md#T5
+	 *
+	 * @return void
+	 */
+	public function testTheCacheKeepsOneEntryPerLanguage(): void {
+		$apps = $this->createMock(IAppManager::class);
+		$apps->method('getInstalledApps')->willReturn([]);
+		$reader = $this->createMock(PublicNewsReader::class);
+		$reader->method('allFor')->willReturn([]);
+
+		$keys  = [];
+		$cache = $this->createMock(ICache::class);
+		$cache->method('get')->willReturnCallback(static function (string $key) use (&$keys): mixed {
+			$keys[] = $key;
+			return null;
+		});
+		$caches = $this->createMock(ICacheFactory::class);
+		$caches->method('createDistributed')->willReturn($cache);
+
+		foreach (['nl', 'en', 'nl'] as $language) {
+			$factory = $this->createMock(IFactory::class);
+			$factory->method('findLanguage')->willReturn($language);
+			(new PublicCatalogue($apps, $this->createMock(PortalProviderLocator::class), $reader, $caches, $this->createMock(LoggerInterface::class), new PublicDetailShape(), new PublicIndexKinds(), $factory))->itemsFor('warmtepompacademie');
+		}
+
+		$this->assertCount(3, $keys);
+		$this->assertNotSame($keys[0], $keys[1], 'Dutch and English are kept apart');
+		$this->assertSame($keys[0], $keys[2], 'the same language reads the same entry');
 	}
 
 	public function testAQueryFiltersByWordsTypeAndFacetsWithCountsFromTheOtherFacets(): void {

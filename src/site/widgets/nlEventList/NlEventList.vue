@@ -206,7 +206,7 @@ export default {
 		 * source; a read that fails leaves the authored items.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/portal-public-catalogue/specs/portaliq-cms/spec.md#requirement-a-dated-list-may-fill-itself-from-the-catalogue
+		 * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-dated-list-may-fill-itself-from-the-catalogue
 		 */
 		async loadSource() {
 			const query = eventQuery(this.source)

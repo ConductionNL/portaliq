@@ -101,7 +101,7 @@ class PublicNewsReader implements PublicNewsReaderInterface {
 	 *
 	 * @return array<int, array<string, mixed>> The summaries.
 	 *
-	 * @spec openspec/changes/portal-public-catalogue/specs/portal-public-catalogue/spec.md#requirement-a-visitor-may-search-and-filter-a-portals-public-catalogue
+	 * @spec openspec/specs/portal-public-catalogue/spec.md#requirement-a-visitor-may-search-and-filter-a-portals-public-catalogue
 	 */
 	public function allFor(string $portal): array {
 		$items = array_slice($this->publicRows(portal: $portal), 0, self::ALL_LIMIT);
