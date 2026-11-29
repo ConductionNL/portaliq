@@ -495,7 +495,7 @@ export default {
 		 *
 		 * @return {string} The href.
 		 * @spec openspec/changes/archive/2026-11-29-site-member-voting-record-and-confidential-papers/tasks.md#t3
-		 * @spec openspec/changes/resident-pages-live-round-3/specs/site-navigation/spec.md#requirement-a-record-pages-back-link-keeps-the-portal-and-the-route-req-rr3-003
+		 * @spec openspec/changes/archive/2026-11-29-resident-pages-live-round-3/specs/site-navigation/spec.md#requirement-a-record-pages-back-link-keeps-the-portal-and-the-route-req-rr3-003
 		 */
 		backHref() {
 			if (typeof window === 'undefined') {

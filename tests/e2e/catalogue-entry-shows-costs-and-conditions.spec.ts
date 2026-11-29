@@ -126,6 +126,10 @@ test.describe('catalogue-entry-shows-costs-and-conditions', () => {
 		expect(caseType, 'the case type must be created').not.toBe('')
 
 		// The published binding that resolves the entry's route to that case type.
+		// An external intake: publishing a hosted form now checks that its
+		// answers fit their destination (portalCase takes no public create and
+		// needs a subjectRef), and this test is about the fee the catalogue
+		// reads from the case type, not about the form.
 		const binding = await seed('portaliq', 'portalFormBinding', {
 			portal: SITE_PORTAL,
 			route: FORM_ROUTE,
@@ -133,29 +137,37 @@ test.describe('catalogue-entry-shows-costs-and-conditions', () => {
 			typeSchema: 'portalCaseType',
 			typeId: caseType,
 			audience: 'citizen',
-			formRegister: 'portaliq',
-			formSchema: 'registrationForm',
-			caseRegister: 'portaliq',
-			caseSchema: 'portalCase',
-			intakeKind: 'hosted',
+			intakeKind: 'external',
+			externalUrl: 'https://formulieren.e2e.example/parkeervergunning',
 			status: 'published',
 		})
 		expect(binding, 'the form binding must be created').not.toBe('')
 
 		// opencatalogi's publication: the catalogue entry itself.
+		// A new publication starts in "draft" and OpenRegister refuses
+		// "published" on create; it reaches "published" through the lifecycle
+		// (submit, approve, publish), which asks for a description and an
+		// organisation from "in_review" on (opencatalogi publication-lifecycle-on-or).
 		const publication = await seed('opencatalogi', 'publication', {
 			portal: SITE_PORTAL,
 			topic: TOPIC,
 			title: TITLE,
 			summary: SUMMARY,
+			description: SUMMARY,
+			organization: 'Gemeente e2e',
 			route: FORM_ROUTE,
-			status: 'published',
 		})
 		test.skip(
 			publication === '',
 			'OpenRegister has no opencatalogi/publication register on this instance; '
 				+ 'the catalogue reads its entries there, so this scenario needs opencatalogi installed.',
 		)
+		for (const action of ['submit', 'approve', 'publish']) {
+			const moved = await api.post(`${OBJECTS}/${publication}/transition`, {
+				data: { action },
+			})
+			expect(moved.ok(), `${action}: ${await moved.text()}`).toBe(true)
+		}
 
 		// A page of the portal that holds the catalogue block.
 		const catalogue = await seed('portaliq', 'page', {

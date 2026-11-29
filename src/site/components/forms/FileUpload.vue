@@ -62,7 +62,7 @@ import '@utrecht/button-css/dist/index.css'
  * button that removes it. The list is a polite live region, so a screen
  * reader hears the chosen file. After a removal, focus returns to the input.
  *
- * @spec openspec/changes/site-multi-step-forms/specs/site-forms/spec.md#requirement-a-file-field-on-an-action-must-look-like-a-button-and-list-the-chosen-file-req-smf-004
+ * @spec openspec/changes/archive/2026-11-29-site-multi-step-forms/specs/site-forms/spec.md#requirement-a-file-field-on-an-action-must-look-like-a-button-and-list-the-chosen-file-req-smf-004
  */
 export default {
 	name: 'FileUpload',
@@ -109,7 +109,7 @@ export default {
 		 *
 		 * @return {string} The key.
 		 *
-		 * @spec openspec/changes/site-multi-step-forms/specs/site-forms/spec.md#requirement-a-file-field-on-an-action-must-look-like-a-button-and-list-the-chosen-file-req-smf-004
+		 * @spec openspec/changes/archive/2026-11-29-site-multi-step-forms/specs/site-forms/spec.md#requirement-a-file-field-on-an-action-must-look-like-a-button-and-list-the-chosen-file-req-smf-004
 		 */
 		inputKey() {
 			return `${this.fileKey}-${this.own}`
@@ -120,7 +120,7 @@ export default {
 		 *
 		 * @return {string} The ids.
 		 *
-		 * @spec openspec/changes/site-multi-step-forms/specs/site-forms/spec.md#requirement-a-file-field-on-an-action-must-look-like-a-button-and-list-the-chosen-file-req-smf-004
+		 * @spec openspec/changes/archive/2026-11-29-site-multi-step-forms/specs/site-forms/spec.md#requirement-a-file-field-on-an-action-must-look-like-a-button-and-list-the-chosen-file-req-smf-004
 		 */
 		describedByAll() {
 			const ids = [this.describedBy, `${this.id}-limit`]
@@ -138,7 +138,7 @@ export default {
 		 * @param {FileList|Array|null} picked The chosen files.
 		 * @return {void}
 		 *
-		 * @spec openspec/changes/site-multi-step-forms/specs/site-forms/spec.md#requirement-a-file-field-on-an-action-must-look-like-a-button-and-list-the-chosen-file-req-smf-004
+		 * @spec openspec/changes/archive/2026-11-29-site-multi-step-forms/specs/site-forms/spec.md#requirement-a-file-field-on-an-action-must-look-like-a-button-and-list-the-chosen-file-req-smf-004
 		 */
 		pick(picked) {
 			this.$emit('pick', Array.from(picked || []))
@@ -150,7 +150,7 @@ export default {
 		 * @param {number} index The file's place in the list.
 		 * @return {void}
 		 *
-		 * @spec openspec/changes/site-multi-step-forms/specs/site-forms/spec.md#requirement-a-file-field-on-an-action-must-look-like-a-button-and-list-the-chosen-file-req-smf-004
+		 * @spec openspec/changes/archive/2026-11-29-site-multi-step-forms/specs/site-forms/spec.md#requirement-a-file-field-on-an-action-must-look-like-a-button-and-list-the-chosen-file-req-smf-004
 		 */
 		remove(index) {
 			this.$emit(
@@ -171,7 +171,7 @@ export default {
 		 * @param {object} file The file.
 		 * @return {string} The words.
 		 *
-		 * @spec openspec/changes/site-multi-step-forms/specs/site-forms/spec.md#requirement-a-file-field-on-an-action-must-look-like-a-button-and-list-the-chosen-file-req-smf-004
+		 * @spec openspec/changes/archive/2026-11-29-site-multi-step-forms/specs/site-forms/spec.md#requirement-a-file-field-on-an-action-must-look-like-a-button-and-list-the-chosen-file-req-smf-004
 		 */
 		removeText(file) {
 			return this.removeLabel.split('{file}').join(file.name)

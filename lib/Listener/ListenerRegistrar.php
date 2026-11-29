@@ -64,6 +64,7 @@ final class ListenerRegistrar {
 	public function register(IRegistrationContext $context): void {
 		$this->registerCmsListeners(context: $context);
 		$this->registerRecordChangeListener(context: $context);
+		$this->registerBindingJourney(context: $context);
 
 		// Landing-page-provisioning (ADR-041, contribution-landing-page-action):
 		// a same-instance cross-app command letting a contributing app ask
@@ -182,6 +183,23 @@ final class ListenerRegistrar {
 		// A submission's proof fields never change after the write (submission-row-actions).
 		$context->registerEventListener(ObjectUpdatingEvent::class, SubmissionWriteGuardListener::class);
 	}//end registerCmsListeners()
+
+	/**
+	 * A saved form binding names the journey buildiq authored for its form
+	 * (buildiq form-journey-for-a-bound-form T04), so the form offers "Save
+	 * and continue later". The listener never refuses a write.
+	 *
+	 * @param IRegistrationContext $context The registration context.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/intake-conditional-questions-and-drafts/specs/portal-intake-form/spec.md#requirement-a-resident-can-save-and-continue-later-req-icq-005
+	 */
+	private function registerBindingJourney(IRegistrationContext $context): void {
+		foreach ([ObjectCreatingEvent::class, ObjectUpdatingEvent::class] as $event) {
+			$context->registerEventListener($event, BindingJourneyRefListener::class);
+		}
+	}//end registerBindingJourney()
 
 	/**
 	 * Error reports on publications need an existing owner

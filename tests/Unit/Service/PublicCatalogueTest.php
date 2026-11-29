@@ -197,7 +197,7 @@ class PublicCatalogueTest extends TestCase {
 	 * site-catalogue-follows-the-school-boards: "Soort" and "Voor wie" on
 	 * De Wilgenboom's news, asked for by the block.
 	 *
-	 * @spec openspec/changes/site-catalogue-follows-the-school-boards/specs/portal-public-catalogue/spec.md#requirement-a-catalogue-may-filter-by-kind-and-by-audience
+	 * @spec openspec/changes/archive/2026-11-29-site-catalogue-follows-the-school-boards/specs/portal-public-catalogue/spec.md#requirement-a-catalogue-may-filter-by-kind-and-by-audience
 	 */
 	public function testABlockMayAskForAFacetByKindAndByAudience(): void {
 		$items = $this->catalogue(
