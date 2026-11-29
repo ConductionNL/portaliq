@@ -14,7 +14,7 @@ export const KINDS = ['info', 'ok', 'warning', 'error', 'plain']
  *
  * @param {string} kind The declared kind.
  * @return {string} One of KINDS.
- * @spec openspec/changes/site-callouts-steps-and-tables-follow-the-boards/specs/site-look/spec.md#requirement-a-melding-may-carry-a-button-bold-words-and-a-plain-look
+ * @spec openspec/changes/archive/2026-11-29-site-callouts-steps-and-tables-follow-the-boards/specs/site-look/spec.md#requirement-a-melding-may-carry-a-button-bold-words-and-a-plain-look
  */
 export function alertKind(kind) {
 	return KINDS.includes(kind) ? kind : 'info'
@@ -26,7 +26,7 @@ export function alertKind(kind) {
  *
  * @param {string} text The text.
  * @return {Array<{text: string, strong: boolean}>}
- * @spec openspec/changes/site-callouts-steps-and-tables-follow-the-boards/specs/site-look/spec.md#requirement-a-melding-may-carry-a-button-bold-words-and-a-plain-look
+ * @spec openspec/changes/archive/2026-11-29-site-callouts-steps-and-tables-follow-the-boards/specs/site-look/spec.md#requirement-a-melding-may-carry-a-button-bold-words-and-a-plain-look
  */
 export function boldParts(text) {
 	const source = String(text ?? '')
@@ -46,7 +46,7 @@ export function boldParts(text) {
  *
  * @param {object} action The declared button.
  * @return {{label: string, link: object}|null}
- * @spec openspec/changes/site-callouts-steps-and-tables-follow-the-boards/specs/site-look/spec.md#requirement-a-melding-may-carry-a-button-bold-words-and-a-plain-look
+ * @spec openspec/changes/archive/2026-11-29-site-callouts-steps-and-tables-follow-the-boards/specs/site-look/spec.md#requirement-a-melding-may-carry-a-button-bold-words-and-a-plain-look
  */
 export function alertAction(action) {
 	const label = String(action?.label ?? '').trim()
