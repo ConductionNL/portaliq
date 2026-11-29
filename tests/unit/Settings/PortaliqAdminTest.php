@@ -167,7 +167,7 @@ final class PortaliqAdminTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/admin-settings-tabs/specs/admin-ui/spec.md#requirement-the-admin-page-splits-into-tabs-and-can-be-delegated-req-ui-003
+	 * @spec openspec/changes/archive/2026-11-29-admin-settings-tabs/specs/admin-ui/spec.md#requirement-the-admin-page-splits-into-tabs-and-can-be-delegated-req-ui-003
 	 */
 	public function testInfoXmlRegistersTheDelegatedAdminPage(): void {
 		$info = simplexml_load_file(dirname(__DIR__, 3) . '/appinfo/info.xml');

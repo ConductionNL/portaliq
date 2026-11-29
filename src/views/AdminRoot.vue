@@ -470,7 +470,7 @@ import { loadGrants, saveGrants } from '../lib/actionGrants.js'
  * admin-settings-tabs). The ids are the address fragment
  * (`/settings/admin/portaliq#access`) and stay as shipped.
  *
- * @spec openspec/changes/admin-settings-tabs/specs/admin-ui/spec.md#requirement-the-admin-page-splits-into-tabs-and-can-be-delegated-req-ui-003
+ * @spec openspec/changes/archive/2026-11-29-admin-settings-tabs/specs/admin-ui/spec.md#requirement-the-admin-page-splits-into-tabs-and-can-be-delegated-req-ui-003
  */
 const ADMIN_TABS = [
 	{ id: 'general', label: 'General' },
@@ -485,7 +485,7 @@ const ADMIN_TABS = [
  * keeps the tab in the fragment, so such a link is rewritten to its tab
  * before the shell reads the address, and the page scrolls to the section.
  *
- * @spec openspec/changes/admin-settings-tabs/specs/admin-ui/spec.md#requirement-the-admin-page-splits-into-tabs-and-can-be-delegated-req-ui-003
+ * @spec openspec/changes/archive/2026-11-29-admin-settings-tabs/specs/admin-ui/spec.md#requirement-the-admin-page-splits-into-tabs-and-can-be-delegated-req-ui-003
  */
 const SECTION_TABS = {
 	'section-portal-auth-edge': 'access',
@@ -499,7 +499,7 @@ const SECTION_TABS = {
  * section's tab; '' when the fragment names a tab or nothing.
  *
  * @return {string} The section id to scroll to, or ''.
- * @spec openspec/changes/admin-settings-tabs/specs/admin-ui/spec.md#requirement-the-admin-page-splits-into-tabs-and-can-be-delegated-req-ui-003
+ * @spec openspec/changes/archive/2026-11-29-admin-settings-tabs/specs/admin-ui/spec.md#requirement-the-admin-page-splits-into-tabs-and-can-be-delegated-req-ui-003
  */
 function sectionFromAddress() {
 	if (typeof window === 'undefined') {
@@ -623,7 +623,7 @@ export default {
 		 * The tab strip, labels translated.
 		 *
 		 * @return {Array<{id: string, label: string}>}
-		 * @spec openspec/changes/admin-settings-tabs/specs/admin-ui/spec.md#requirement-the-admin-page-splits-into-tabs-and-can-be-delegated-req-ui-003
+		 * @spec openspec/changes/archive/2026-11-29-admin-settings-tabs/specs/admin-ui/spec.md#requirement-the-admin-page-splits-into-tabs-and-can-be-delegated-req-ui-003
 		 */
 		adminTabs() {
 			return ADMIN_TABS.map((tab) => ({ id: tab.id, label: this.t('portaliq', tab.label) }))
@@ -679,7 +679,7 @@ export default {
 		 * page scrolls nowhere and is dropped.
 		 *
 		 * @return {void}
-		 * @spec openspec/changes/admin-settings-tabs/specs/admin-ui/spec.md#requirement-the-admin-page-splits-into-tabs-and-can-be-delegated-req-ui-003
+		 * @spec openspec/changes/archive/2026-11-29-admin-settings-tabs/specs/admin-ui/spec.md#requirement-the-admin-page-splits-into-tabs-and-can-be-delegated-req-ui-003
 		 */
 		scrollToPendingSection() {
 			const id = this.pendingSection
