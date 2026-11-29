@@ -54,8 +54,9 @@ const ABSENCE = {
 	},
 }
 
-const t = (key, vars = {}) =>
-	key.replace(/\{(\w+)\}/g, (_, name) => String(vars[name] ?? ''))
+function t (key, vars = {}) {
+  return key.replace(/\{(\w+)\}/g, (_, name) => String(vars[name] ?? ''))
+}
 
 test('the range end is named only on a named-days field', () => {
 	assert.equal(rangeEndOf(ABSENCE.fieldConfigs.dateFrom), 'dateTo')
@@ -136,10 +137,10 @@ test('"Meerdere dagen" asks a first and a last day', async () => {
 		locale: 'nl',
 		range: true,
 	})
-	assert.ok(days.find('date-choices-several') !== undefined, 'the card shows')
-	assert.equal(days.find('date-choices-range'), undefined, 'no range group yet')
+	assert.ok(Boolean(days.find('date-choices-several')), 'the card shows')
+	assert.ok(!days.find('date-choices-range'), 'no range group yet')
 	await days.fire(days.find('date-choices-several'), 'change')
-	assert.ok(days.find('date-choices-range') !== undefined, 'the range group opens')
+	assert.ok(Boolean(days.find('date-choices-range')), 'the range group opens')
 	const box = (prefix, suffix) => days.findAll((n) => n.props.id === `dateFrom-${prefix}${suffix}`)[0]
 	await days.fire(box('until', ''), 'input', { value: '7' })
 	await days.fire(box('until', '-month'), 'input', { value: '10' })
@@ -161,7 +162,7 @@ test('a named day empties a last day typed before', async () => {
 		modelValue: '2026-10-05',
 		endValue: '2026-10-07',
 	})
-	assert.ok(days.find('date-choices-range') !== undefined, 'a last day of its own opens the range')
+	assert.ok(Boolean(days.find('date-choices-range')), 'a last day of its own opens the range')
 	await days.fire(days.find('dateFrom-day-0'), 'change')
 	assert.equal(days.emitted['update:endValue'].at(-1)[0], '')
 	assert.equal(days.emitted['update:modelValue'].at(-1)[0], '2026-10-05')
@@ -169,7 +170,7 @@ test('a named day empties a last day typed before', async () => {
 
 test('without a range there is no "Meerdere dagen"', async () => {
 	const days = await mountSfc(DAYS, { id: 'dateFrom', now: new Date(2026, 9, 5, 10, 0), locale: 'nl' })
-	assert.equal(days.find('date-choices-several'), undefined)
+	assert.ok(!days.find('date-choices-several'))
 	await days.fire(days.find('dateFrom-day-0'), 'change')
 	assert.equal(days.emitted['update:endValue'], undefined)
 })

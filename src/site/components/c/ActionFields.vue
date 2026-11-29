@@ -26,8 +26,8 @@
 
 <script>
 import SchemaField from './SchemaField.vue'
-import { fieldConfig, fieldInput, fieldLabel, formFields } from './forms.js'
 import { rangeEndOf } from '../forms/dateRange.js'
+import { fieldConfig, fieldInput, fieldLabel, formFields } from './forms.js'
 
 /**
  * The fields an action declares, each as its own input shaped by the action's

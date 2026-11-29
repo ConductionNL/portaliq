@@ -152,7 +152,6 @@ export function rangeErrors(action, values, errors, { translate, labelOf }) {
 	return out
 }
 
-
 /**
  * A range question's answer as the review reads it: the first day, and
  * "tot en met" the last day when that is another day.

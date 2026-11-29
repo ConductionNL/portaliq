@@ -333,6 +333,7 @@ import {
 	newSubmissionKey,
 } from '../../../shared/submissionKey.js'
 import { myCasesAddress } from '../../lib/myCasesAddress.js'
+import { isRangeEnd, rangeAnswer } from '../forms/dateRange.js'
 import { explainsOptional, summaryEntries } from '../forms/fields.js'
 import { filledFields, prefillFields, withProfile } from '../forms/profilePrefill.js'
 import stepFlow from '../forms/stepFlow.js'
@@ -343,7 +344,6 @@ import {
 	stepHeading,
 } from '../forms/steps.js'
 import { summarySentence } from '../forms/summary.js'
-import { isRangeEnd, rangeAnswer } from '../forms/dateRange.js'
 import { momentInWords } from '../mijn/documents.js'
 import {
 	collectionProviders,
@@ -880,7 +880,10 @@ export default {
 		 */
 		isShownField(field) {
 			// A range's last day is asked in its first day's question (REQ-SDR-001).
-			return this.configOf(field).visible !== false && !isRangeEnd(this.action, field)
+			return (
+				this.configOf(field).visible !== false
+				&& !isRangeEnd(this.action, field)
+			)
 		},
 
 		/**
