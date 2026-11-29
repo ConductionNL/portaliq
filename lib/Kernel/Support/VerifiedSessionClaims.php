@@ -20,7 +20,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/scope-by-the-session-company/tasks.md#1
+ * @spec openspec/changes/archive/2026-11-29-scope-by-the-session-company/tasks.md#1
  */
 
 declare(strict_types=1);
@@ -32,7 +32,7 @@ namespace OCA\Portaliq\Kernel\Support;
  * instance in a request sees the sessions BearerSessionResolver admitted in
  * that request and nothing from another.
  *
- * @spec openspec/changes/scope-by-the-session-company/tasks.md#1
+ * @spec openspec/changes/archive/2026-11-29-scope-by-the-session-company/tasks.md#1
  */
 final class VerifiedSessionClaims {
 
@@ -57,7 +57,7 @@ final class VerifiedSessionClaims {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/scope-by-the-session-company/tasks.md#1
+	 * @spec openspec/changes/archive/2026-11-29-scope-by-the-session-company/tasks.md#1
 	 */
 	public function remember(array $subject): void {
 		$subjectRef = (string)($subject['subjectRef'] ?? '');
@@ -73,7 +73,7 @@ final class VerifiedSessionClaims {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/scope-by-the-session-company/tasks.md#1
+	 * @spec openspec/changes/archive/2026-11-29-scope-by-the-session-company/tasks.md#1
 	 */
 	public function forget(): void {
 		self::$kvk = [];
@@ -86,7 +86,7 @@ final class VerifiedSessionClaims {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/scope-by-the-session-company/tasks.md#2
+	 * @spec openspec/changes/archive/2026-11-29-scope-by-the-session-company/tasks.md#2
 	 */
 	public function names(string $scopeClaim): bool {
 		return str_starts_with($scopeClaim, self::PREFIX) === true;
@@ -102,7 +102,7 @@ final class VerifiedSessionClaims {
 	 *                     request, the session carries no such value, or the
 	 *                     name is not a defined session claim.
 	 *
-	 * @spec openspec/changes/scope-by-the-session-company/tasks.md#2
+	 * @spec openspec/changes/archive/2026-11-29-scope-by-the-session-company/tasks.md#2
 	 */
 	public function valueFor(string $scopeClaim, string $subjectRef): ?string {
 		if ($subjectRef === '' || isset(self::$kvk[$subjectRef]) === false) {
@@ -120,7 +120,7 @@ final class VerifiedSessionClaims {
 	 *
 	 * @return string|null
 	 *
-	 * @spec openspec/changes/scope-by-the-session-company/tasks.md#2
+	 * @spec openspec/changes/archive/2026-11-29-scope-by-the-session-company/tasks.md#2
 	 */
 	public function valueOf(string $scopeClaim, array $subject): ?string {
 		if ($scopeClaim !== self::PREFIX . 'kvk') {

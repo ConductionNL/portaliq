@@ -197,7 +197,12 @@ export default {
 		 * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-tasks-and-messages-must-render-as-action-rows-with-text-badges-req-smo-004
 		 */
 		entries() {
-			return taskRows(this.rows, this.block, this.collection).map((entry) => {
+			return taskRows(
+				this.rows,
+				this.block,
+				this.collection,
+				this.today || new Date(),
+			).map((entry) => {
 				const link = {
 					app: this.app,
 					collection: this.block.collection,

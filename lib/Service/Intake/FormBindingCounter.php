@@ -20,7 +20,7 @@
  *
  * @link https://Portaliq.app
  *
- * @spec openspec/changes/form-governance-availability-retention-and-routing/specs/portal-form-governance/spec.md#scenario-the-admin-sees-the-counter
+ * @spec openspec/changes/archive/2026-11-29-form-governance-availability-retention-and-routing/specs/portal-form-governance/spec.md#scenario-the-admin-sees-the-counter
  */
 
 declare(strict_types=1);
@@ -36,7 +36,7 @@ use Throwable;
 /**
  * Reads one binding and counts its current period.
  *
- * @spec openspec/changes/form-governance-availability-retention-and-routing/specs/portal-form-governance/spec.md#scenario-the-admin-sees-the-counter
+ * @spec openspec/changes/archive/2026-11-29-form-governance-availability-retention-and-routing/specs/portal-form-governance/spec.md#scenario-the-admin-sees-the-counter
  */
 class FormBindingCounter implements FormBindingCounterInterface {
 
@@ -77,7 +77,7 @@ class FormBindingCounter implements FormBindingCounterInterface {
 	 *         `found` false for an unknown or unreadable binding; `limited`
 	 *         false when the binding sets no usable limit.
 	 *
-	 * @spec openspec/changes/form-governance-availability-retention-and-routing/specs/portal-form-governance/spec.md#scenario-the-admin-sees-the-counter
+	 * @spec openspec/changes/archive/2026-11-29-form-governance-availability-retention-and-routing/specs/portal-form-governance/spec.md#scenario-the-admin-sees-the-counter
 	 */
 	public function forBinding(string $id, ?DateTimeImmutable $now = null): array {
 		$binding = $this->binding(id: trim($id));
