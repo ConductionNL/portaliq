@@ -973,23 +973,25 @@ class PortalIntakeController extends Controller implements PortalProtected {
 	 * subject's own manifest, 502 for an answer without a usable checkout on
 	 * a declared host. Nothing is forwarded on the first four.
 	 *
-	 * @param string $reference The submission's reference.
-	 * @param string $portal    The portal's slug.
+	 * @param string $reference   The submission's reference.
+	 * @param string $portal      The portal's slug.
+	 * @param string $returnRoute The site route of the page the resident pays from, or ''.
 	 *
 	 * @return JSONResponse `{checkoutUrl}` or the refusal.
 	 *
 	 * @spec openspec/changes/archive/2026-11-29-intake-pay-on-submit/tasks.md#t04
+	 * @spec openspec/changes/pay-returns-to-the-form-page/tasks.md#t01
 	 */
 	#[PublicPage]
 	#[NoCSRFRequired]
 	#[AnonRateLimit(limit: 10, period: 60)]
-	public function pay(string $reference, string $portal = ''): JSONResponse {
+	public function pay(string $reference, string $portal = '', string $returnRoute = ''): JSONResponse {
 		$subject = $this->subject();
 		if ($subject === null) {
 			return new JSONResponse(['error' => 'unauthorized'], Http::STATUS_UNAUTHORIZED);
 		}
 
-		return $this->payments->start(subject: $subject, site: $this->site(portal: $portal), reference: $reference);
+		return $this->payments->start(subject: $subject, site: $this->site(portal: $portal), reference: $reference, returnRoute: $returnRoute);
 	}//end pay()
 
 	/**

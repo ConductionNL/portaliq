@@ -503,7 +503,7 @@ import SignatureField from './forms/SignatureField.vue'
 import StatementsBlock from './forms/StatementsBlock.vue'
 import { newSubmissionKey } from '../../shared/submissionKey.js'
 import { adoptSessionToken, authBaseFrom } from '../lib/authApi.js'
-import { resolveApiBase } from '../lib/contentApi.js'
+import { resolveApiBase, runtimeConfig } from '../lib/contentApi.js'
 import { hasHelp, mergeHelp } from '../lib/help.js'
 import {
 	bindingRouteFrom,
@@ -519,6 +519,7 @@ import {
 	submitIntake,
 } from '../lib/intakeApi.js'
 import { myCasesAddress } from '../lib/myCasesAddress.js'
+import { routeOfLocation } from '../lib/siteAddress.js'
 import { addressLine, addressProblem } from './forms/address.js'
 import { calculatedValues } from './forms/calculate.js'
 import {
@@ -1568,6 +1569,7 @@ export default {
 		 * @return {Promise<void>} Resolves when navigating or when it failed.
 		 *
 		 * @spec openspec/changes/archive/2026-11-29-intake-pay-on-submit/tasks.md#t06
+		 * @spec openspec/changes/pay-returns-to-the-form-page/tasks.md#t02
 		 */
 		async pay() {
 			this.payFailed = false
@@ -1575,6 +1577,7 @@ export default {
 			const result = await payIntake(
 				intakeConnection(this.portal),
 				this.reference,
+				routeOfLocation(window.location, runtimeConfig()),
 			)
 			this.paying = false
 			if (!result.ok) {
