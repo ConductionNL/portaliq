@@ -588,6 +588,13 @@ export default {
 			return at ? momentInWords(at, this.translate, this.pageLocale()) : ''
 		},
 
+		/**
+		 * The address of "Mijn zaken", for the still-processing notice.
+		 *
+		 * @return {string} The address.
+		 *
+		 * @spec openspec/changes/form-statements-intro-and-confirmation-mail/specs/portal-form-statements/spec.md#requirement-the-confirmation-page-and-mail-follow-the-forms-settings-req-fci-003
+		 */
 		myCasesHref() {
 			return myCasesAddress()
 		},
