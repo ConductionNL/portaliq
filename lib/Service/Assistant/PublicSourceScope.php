@@ -43,6 +43,15 @@ class PublicSourceScope implements PublicSourceScopeInterface {
 	public const SCHEMAS = ['page', 'glossaryTerm', 'publication'];
 
 	/**
+	 * The register each of those schemas lives in: portaliq's own for pages
+	 * and glossary terms, opencatalogi's for publications. Hermiq's entry point
+	 * reads by register and schema pair.
+	 *
+	 * @var array<string, string>
+	 */
+	public const REGISTERS = ['page' => 'portaliq', 'glossaryTerm' => 'portaliq', 'publication' => 'opencatalogi'];
+
+	/**
 	 * The most routes a portal may leave out.
 	 *
 	 * @var int
@@ -58,14 +67,15 @@ class PublicSourceScope implements PublicSourceScopeInterface {
 	 * @return array{portal: string, sources: array<int, array<string, mixed>>, excludedRoutes: string[]} The scope.
 	 *
 	 * @spec openspec/changes/search-assistant-from-public-content/tasks.md#t02
+	 * @spec openspec/changes/search-assistant-from-public-content/tasks.md#t01
 	 */
 	public function forPortal(string $portal, array $settings=[]): array {
 		return [
 			'portal'         => $portal,
 			'sources'        => [
-				['schema' => 'page', 'filters' => ['portal' => $portal, 'status' => 'published']],
-				['schema' => 'glossaryTerm', 'filters' => ['portal' => $portal]],
-				['schema' => 'publication', 'filters' => ['status' => 'published']],
+				['register' => self::REGISTERS['page'], 'schema' => 'page', 'filters' => ['portal' => $portal, 'status' => 'published']],
+				['register' => self::REGISTERS['glossaryTerm'], 'schema' => 'glossaryTerm', 'filters' => ['portal' => $portal]],
+				['register' => self::REGISTERS['publication'], 'schema' => 'publication', 'filters' => ['status' => 'published']],
 			],
 			'excludedRoutes' => $this->excludedRoutes(settings: $settings),
 		];
