@@ -20,6 +20,7 @@ use OCA\Portaliq\Contribution\PortalProviderLocator;
 use OCA\Portaliq\Contribution\PublicIndexItems;
 use OCA\Portaliq\Controller\ContentCatalogueController;
 use OCA\Portaliq\Service\PortalResolver;
+use OCA\Portaliq\Service\CatalogueCache;
 use OCA\Portaliq\Service\PublicCatalogue;
 use OCA\Portaliq\Service\PublicCatalogueQuery;
 use OCA\Portaliq\Service\PublicNewsReader;
@@ -86,7 +87,7 @@ class PublicCatalogueTest extends TestCase {
 		$caches = $this->createMock(ICacheFactory::class);
 		$caches->method('createDistributed')->willReturn($cache);
 
-		return new PublicCatalogue($apps, $locator, $reader, $caches, $this->createMock(LoggerInterface::class), new PublicDetailShape(), new PublicIndexKinds());
+		return new PublicCatalogue($apps, $locator, $reader, new CatalogueCache(caches: $caches, l10n: $this->createMock(originalClassName: IFactory::class)), $this->createMock(LoggerInterface::class), new PublicDetailShape(), new PublicIndexKinds());
 	}//end catalogue()
 
 	public function testAnAppAnswerIsHeldToItsShape(): void {
@@ -140,30 +141,27 @@ class PublicCatalogueTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheCacheKeepsOneEntryPerLanguage(): void {
-		$apps = $this->createMock(IAppManager::class);
-		$apps->method('getInstalledApps')->willReturn([]);
-		$reader = $this->createMock(PublicNewsReader::class);
-		$reader->method('allFor')->willReturn([]);
-
 		$keys  = [];
-		$cache = $this->createMock(ICache::class);
-		$cache->method('get')->willReturnCallback(static function (string $key) use (&$keys): mixed {
-			$keys[] = $key;
-			return null;
-		});
-		$caches = $this->createMock(ICacheFactory::class);
+		$cache = $this->createMock(originalClassName: ICache::class);
+		$cache->method('get')->willReturnCallback(
+			static function (string $key) use (&$keys): mixed {
+				$keys[] = $key;
+				return null;
+			}
+		);
+		$caches = $this->createMock(originalClassName: ICacheFactory::class);
 		$caches->method('createDistributed')->willReturn($cache);
 
 		foreach (['nl', 'en', 'nl'] as $language) {
-			$factory = $this->createMock(IFactory::class);
-			$factory->method('findLanguage')->willReturn($language);
-			(new PublicCatalogue($apps, $this->createMock(PortalProviderLocator::class), $reader, $caches, $this->createMock(LoggerInterface::class), new PublicDetailShape(), new PublicIndexKinds(), $factory))->itemsFor('warmtepompacademie');
+			$l10n = $this->createMock(originalClassName: IFactory::class);
+			$l10n->method('findLanguage')->willReturn($language);
+			(new CatalogueCache(caches: $caches, l10n: $l10n))->get(portal: 'warmtepompacademie');
 		}
 
-		$this->assertCount(3, $keys);
-		$this->assertNotSame($keys[0], $keys[1], 'Dutch and English are kept apart');
-		$this->assertSame($keys[0], $keys[2], 'the same language reads the same entry');
-	}
+		$this->assertCount(expectedCount: 3, haystack: $keys);
+		$this->assertNotSame(expected: $keys[0], actual: $keys[1], message: 'Dutch and English are kept apart');
+		$this->assertSame(expected: $keys[0], actual: $keys[2], message: 'the same language reads the same entry');
+	}//end testTheCacheKeepsOneEntryPerLanguage()
 
 	public function testAQueryFiltersByWordsTypeAndFacetsWithCountsFromTheOtherFacets(): void {
 		$catalogue = new PublicCatalogueQuery();

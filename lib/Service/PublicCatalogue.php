@@ -9,9 +9,8 @@
  * portaliq reads no object of an app itself, so nothing an app keeps private
  * can surface through it. PublicCatalogueQuery searches, filters and pages them.
  *
- * The gathered items are kept for five minutes per portal and language in the
- * distributed cache, because the apps word their items in the visitor's
- * language; a visitor's query never reaches an app.
+ * The gathered items are kept for five minutes per portal and language
+ * (CatalogueCache); a visitor's query never reaches an app.
  *
  * @category Service
  * @package  OCA\Portaliq\Service
@@ -36,8 +35,6 @@ use OCA\Portaliq\Contribution\PublicIndexItems;
 use OCA\Portaliq\Kernel\Contracts\PortalProviderLocatorInterface;
 use OCA\Portaliq\Kernel\Contracts\PublicCatalogueInterface;
 use OCP\App\IAppManager;
-use OCP\ICacheFactory;
-use OCP\L10N\IFactory;
 use Psr\Log\LoggerInterface;
 use Throwable;
 use OCA\Portaliq\Kernel\Contracts\PublicDetailShapeInterface;
@@ -55,31 +52,24 @@ class PublicCatalogue implements PublicCatalogueInterface {
 	public const TYPE_NEWS = 'news';
 
 	/**
-	 * How long the gathered items are kept, in seconds.
-	 */
-	private const TTL = 300;
-
-	/**
 	 * Constructor.
 	 *
 	 * @param IAppManager           $apps    The installed apps.
 	 * @param PortalProviderLocatorInterface $locator Finds each app's provider.
 	 * @param PublicNewsReader      $news    The portal's own public news.
-	 * @param ICacheFactory         $caches  The distributed cache.
+	 * @param CatalogueCache        $cache   Keeps the items per portal and language.
 	 * @param LoggerInterface       $logger  Logs an app whose index failed.
 	 * @param PublicDetailShapeInterface $publicDetailShape The PublicDetailShape helper.
 	 * @param PublicIndexKindsInterface $publicIndexKinds The PublicIndexKinds helper.
-	 * @param IFactory|null         $l10nFactory The request's language, part of the cache key.
 	 */
 	public function __construct(
 		private readonly IAppManager $apps,
 		private readonly PortalProviderLocatorInterface $locator,
 		private readonly PublicNewsReader $news,
-		private readonly ICacheFactory $caches,
+		private readonly CatalogueCache $cache,
 		private readonly LoggerInterface $logger,
 		private readonly PublicDetailShapeInterface $publicDetailShape,
 		private readonly PublicIndexKindsInterface $publicIndexKinds,
-		private readonly ?IFactory $l10nFactory=null,
 	) {
 	}//end __construct()
 
@@ -94,20 +84,14 @@ class PublicCatalogue implements PublicCatalogueInterface {
 	 * @spec openspec/changes/archive/2026-11-29-portal-public-catalogue/tasks.md#T5
 	 */
 	public function itemsFor(string $portal): array {
-		$cache = null;
-		try {
-			$cache  = $this->caches->createDistributed('portaliq-catalogue');
-			$cached = $cache->get($this->cacheKey(portal: $portal));
-			if (is_array($cached) === true) {
-				return $cached;
-			}
-		} catch (Throwable $e) {
-			$cache = null;
+		$cached = $this->cache->get(portal: $portal);
+		if ($cached !== null) {
+			return $cached;
 		}
 
 		$items = array_merge($this->newsItems(portal: $portal), $this->appItems(portal: $portal));
 		try {
-			$cache?->set($this->cacheKey(portal: $portal), $items, self::TTL);
+			$this->cache->set(portal: $portal, items: $items);
 		} catch (Throwable $e) {
 			// A cache that cannot hold the items only costs the next visitor a read.
 			$this->logger->debug('Portaliq: catalogue not cached', ['reason' => $e->getMessage()]);
@@ -115,28 +99,6 @@ class PublicCatalogue implements PublicCatalogueInterface {
 
 		return $items;
 	}//end itemsFor()
-
-	/**
-	 * The cache key of one portal's items in the request's language: the apps
-	 * word kinds, facets and meta lines in that language, so a Dutch visitor
-	 * and an English one never share an entry.
-	 *
-	 * @param string $portal The portal slug.
-	 *
-	 * @return string
-	 *
-	 * @spec openspec/changes/archive/2026-11-29-portal-public-catalogue/tasks.md#T5
-	 */
-	private function cacheKey(string $portal): string {
-		$language = '';
-		try {
-			$language = (string)($this->l10nFactory?->findLanguage() ?? '');
-		} catch (Throwable $e) {
-			$language = '';
-		}
-
-		return md5($portal.'|'.$language);
-	}//end cacheKey()
 
 	/**
 	 * The portal's public news as catalogue items.
