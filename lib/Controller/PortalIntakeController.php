@@ -958,8 +958,12 @@ class PortalIntakeController extends Controller implements PortalProtected {
 		// (pay-returns-to-the-form-page T04).
 		$slug    = (string)($site['slug'] ?? '');
 		$subject = $this->subject();
-		$status  = $this->payments->statusWithPayment(reference: $reference, portal: $slug, subjectRef: (string)($subject['subjectRef'] ?? ''), subject: $subject)
-			?? $this->queue->status(reference: $reference, portal: $slug);
+		$status  = $this->payments->statusWithPayment(
+			reference: $reference,
+			portal: $slug,
+			subjectRef: (string)($subject['subjectRef'] ?? ''),
+			subject: $subject
+		) ?? $this->queue->status(reference: $reference, portal: $slug);
 		if ($status === null) {
 			return new JSONResponse(['error' => 'reference_not_found'], Http::STATUS_NOT_FOUND);
 		}
