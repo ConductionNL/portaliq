@@ -87,4 +87,102 @@ class PortalSchemaReaderGoldenTest extends TestCase {
 		$this->assertNull($reader->readSchema('boom'));
 		$this->assertSame(['slug' => 'case', 'limit' => 1, 'offset' => 0, '_rbac' => false, '_multitenancy' => false], $mapper->calls[0]);
 	}//end testEveryWayTheMapperIsReachedReadsAsRecorded()
+
+	/**
+	 * OpenRegister stores a `$ref` as the referenced schema's id; the read
+	 * gives it back as that schema's slug, for a property and its items.
+	 * A slug, a path and an id that does not resolve stay as they are.
+	 *
+	 * @return void
+	 */
+	public function testAnIdRefReadsAsTheReferencedSchemasSlug(): void {
+		$mapper = new class {
+			/**
+			 * The ids looked up, in order.
+			 *
+			 * @var array<int, int>
+			 */
+			public array $found = [];
+
+			/**
+			 * The destination schema, with references by id.
+			 *
+			 * @param string $slug          The slug.
+			 * @param int    $limit         The limit.
+			 * @param int    $offset        The offset.
+			 * @param bool   $_rbac         RBAC.
+			 * @param bool   $_multitenancy Multitenancy.
+			 *
+			 * @return array<int, object>
+			 */
+			public function findBySlug(string $slug, int $limit, int $offset, bool $_rbac, bool $_multitenancy): array {
+				return [new class {
+					/**
+					 * @return array<string, mixed>
+					 */
+					public function jsonSerialize(): array {
+						return ['slug' => 'case', 'properties' => [
+							'caseType' => ['type' => 'string', '$ref' => 107],
+							'parties' => ['type' => 'array', 'items' => ['$ref' => '108']],
+							'other' => ['$ref' => 108],
+							'gone' => ['$ref' => 999],
+							'bySlug' => ['$ref' => 'status'],
+							'byPath' => ['$ref' => '#/components/schemas/role'],
+							'title' => ['type' => 'string'],
+						],
+						];
+					}
+				},
+				];
+			}
+
+			/**
+			 * A schema by id, answering its slug through a magic getter.
+			 *
+			 * @param int        $id            The id.
+			 * @param array|null $_extend       Extends.
+			 * @param bool       $_rbac         RBAC.
+			 * @param bool       $_multitenancy Multitenancy.
+			 *
+			 * @return object
+			 */
+			public function find(int $id, ?array $_extend, bool $_rbac, bool $_multitenancy): object {
+				$this->found[] = $id;
+				$slugs = [107 => 'caseType', 108 => 'party'];
+				if (isset($slugs[$id]) === false) {
+					throw new RuntimeException('not found');
+				}
+
+				return new class($slugs[$id]) {
+					/**
+					 * @param string $slug The slug.
+					 */
+					public function __construct(private string $slug) {
+					}
+
+					/**
+					 * @param string            $name      The method.
+					 * @param array<int, mixed> $arguments Its arguments.
+					 *
+					 * @return mixed
+					 */
+					public function __call(string $name, array $arguments): mixed {
+						return $this->slug;
+					}
+				};
+			}
+		};
+
+		$properties = $this->reader(service: $mapper)->readSchema(slug: 'case')['properties'];
+
+		$this->assertSame(expected: 'caseType', actual: $properties['caseType']['$ref']);
+		$this->assertSame(expected: 'party', actual: $properties['parties']['items']['$ref']);
+		$this->assertSame(expected: 'party', actual: $properties['other']['$ref']);
+		$this->assertSame(expected: 999, actual: $properties['gone']['$ref']);
+		$this->assertSame(expected: 'status', actual: $properties['bySlug']['$ref']);
+		$this->assertSame(expected: '#/components/schemas/role', actual: $properties['byPath']['$ref']);
+		$this->assertSame(expected: ['type' => 'string'], actual: $properties['title']);
+		// Each id is looked up once per request.
+		$this->assertSame(expected: [107, 108, 999], actual: $mapper->found);
+	}//end testAnIdRefReadsAsTheReferencedSchemasSlug()
 }//end class
