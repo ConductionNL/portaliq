@@ -14,7 +14,6 @@
 - [portal-take-assessment](../../changes/portal-take-assessment/)
 - [portal-scope-list-membership](../../changes/portal-scope-list-membership/)
 - [action-summary-sentence](../../changes/archive/2026-11-29-action-summary-sentence/)
-
 - [card-status-today](../../changes/archive/2026-11-29-card-status-today/)
 
 ## Purpose
