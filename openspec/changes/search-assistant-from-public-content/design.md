@@ -48,6 +48,25 @@ IP address or a traffic visitor id. The route that serves the widget,
 (`AnonRateLimit`), and refuses a request that carries a portal bearer with
 400, so a signed-in resident's identity cannot reach it by accident.
 
+## D1a. Hermiq's entry point (T01, 29 Nov 2026)
+
+Hermiq publishes the sibling entry point as
+`OCA\Hermiq\PublicChat\PublicChatEntryPoint::ask(string $channelKey, string $question, string $locale, array $sourceScope, ?string $conversationToken): PublicAnswer`
+(hermiq REQ-PUBCHAT-004). The adapter maps onto it:
+
+- the channel key is `app:portaliq:<portal slug>`: an administrator declares that app channel in hermiq with its
+  agent (no tools, or hermiq refuses it), its declared scope, disclosure and daily limit. A portal without one
+  gets "not available", which the widget shows as unavailable;
+- the source scope is the register and schema pairs of D2 (`portaliq/page`, `portaliq/glossaryTerm`,
+  `opencatalogi/publication`); hermiq only narrows the channel's declared scope with them, never widens it.
+  The `filters` of D2 (this portal, published) are not passed: hermiq reads anonymously, so only what an
+  anonymous caller may read is found, and the channel's own scope bounds the rest;
+- the conversation id is hermiq's `conversationToken`;
+- hermiq's entry point takes no tools and no identity at all, so there is nothing to leave out;
+- the answer is `PublicAnswer::toArray()`: `answer`, `sources` (`title`, `url`, and since hermiq REQ-PUBCHAT-005
+  `register` and `schema`), `conversationToken`, `disclosure`, `available`. `available: false` (stopped channel,
+  over its limit, unknown key) is `unavailable`; an answer whose sources D3 does not admit abstains.
+
 ## D2. Public is a declaration, not a guess
 
 `lib/Service/Assistant/PublicSourceScope.php::for(string $portal)` returns

@@ -42,13 +42,24 @@ use Throwable;
 class PublicAssistantChannel implements PublicAssistantChannelInterface {
 
 	/**
-	 * The entry point hermiq publishes for channel adapters, by name only.
-	 * Nextcloud autoloads an app's classes while the app is enabled, so
-	 * `class_exists()` doubles as the "is hermiq on" check.
+	 * The entry point hermiq publishes for sibling apps (hermiq REQ-PUBCHAT-004,
+	 * `PublicChatEntryPoint::ask(channelKey, question, locale, sourceScope,
+	 * conversationToken)`), by name only. Nextcloud autoloads an app's classes
+	 * while the app is enabled, so `class_exists()` doubles as the "is hermiq
+	 * on" check.
 	 *
 	 * @var string
 	 */
-	public const ENTRY_CLASS = 'OCA\\Hermiq\\Service\\PublicChannelConversation';
+	public const ENTRY_CLASS = 'OCA\\Hermiq\\PublicChat\\PublicChatEntryPoint';
+
+	/**
+	 * The key of the hermiq app channel a portal asks on, before the portal's
+	 * slug: an administrator declares the channel `app:portaliq:<slug>` in
+	 * hermiq, with its agent, scope and daily limit.
+	 *
+	 * @var string
+	 */
+	public const CHANNEL_PREFIX = 'app:portaliq:';
 
 	/**
 	 * The longest question forwarded.
@@ -92,13 +103,14 @@ class PublicAssistantChannel implements PublicAssistantChannelInterface {
 	 * @param array<string, mixed> $portal The resolved portal object.
 	 * @param string $question The visitor's question.
 	 * @param string $locale The visitor's locale.
-	 * @param string $conversationId A conversation id hermiq issued earlier in the visit, or ''.
+	 * @param string $conversationId The conversation token hermiq issued earlier in the visit, or ''.
 	 *
 	 * @return array{status: string, answer: ?string, sources: array<int, array<string, string>>, removed: bool, conversationId: string}
 	 *         `status` is `answered`, `abstained` or `unavailable`. An answer with no
 	 *         admitted source is an abstention and carries no text.
 	 *
 	 * @spec openspec/changes/search-assistant-from-public-content/tasks.md#t03
+	 * @spec openspec/changes/search-assistant-from-public-content/tasks.md#t01
 	 */
 	public function ask(array $portal, string $question, string $locale, string $conversationId=''): array {
 		$empty = ['status' => 'unavailable', 'answer' => null, 'sources' => [], 'removed' => false, 'conversationId' => ''];
@@ -112,22 +124,29 @@ class PublicAssistantChannel implements PublicAssistantChannelInterface {
 
 		try {
 			// Only what is named here is forwarded: no session, subject, claim, address or visitor id.
-			$reply = $entry->converse(
-				question: $clean['text'],
-				portal: $scope['portal'],
-				locale: $locale,
-				scope: $scope,
-				conversationId: $conversationId,
-				tools: [],
+			// Hermiq's entry point takes no tools at all: the channel's turn runs tool-free.
+			$reply = self::asArray(
+				reply: $entry->ask(
+					channelKey: self::CHANNEL_PREFIX . $scope['portal'],
+					question: $clean['text'],
+					locale: $locale,
+					sourceScope: self::pairsOf(scope: $scope),
+					conversationToken: ($conversationId === '' ? null : $conversationId),
+				)
 			);
 		} catch (Throwable $e) {
 			$this->logger->info('Portaliq: public assistant unavailable', ['reason' => $e->getMessage()]);
 			return $empty;
 		}
 
+		// A channel that is stopped, over its limit or not declared answers `available: false`.
+		if (($reply['available'] ?? true) === false) {
+			return $empty;
+		}
+
 		$sources = $this->sourcesFrom(reply: $reply, scope: $scope);
 		$answer  = $this->text(reply: $reply, key: 'answer');
-		$issued  = $this->text(reply: $reply, key: 'conversationId');
+		$issued  = $this->text(reply: $reply, key: 'conversationToken');
 
 		// No source supports it: abstain, and show no generated text.
 		if ($sources === [] || $answer === '') {
@@ -185,12 +204,54 @@ class PublicAssistantChannel implements PublicAssistantChannelInterface {
 			return null;
 		}
 
-		if (is_object($entry) === true && method_exists($entry, 'converse') === true) {
+		if (is_object($entry) === true && method_exists($entry, 'ask') === true) {
 			return $entry;
 		}
 
 		return null;
 	}//end entry()
+
+	/**
+	 * The register and schema pairs hermiq reads for the scope: they only
+	 * narrow the app channel's declared scope.
+	 *
+	 * @param array<string, mixed> $scope The scope from PublicSourceScope::forPortal().
+	 *
+	 * @return array<int, array{register: string, schema: string}> The pairs.
+	 *
+	 * @spec openspec/changes/search-assistant-from-public-content/tasks.md#t01
+	 */
+	private static function pairsOf(array $scope): array {
+		$pairs = [];
+		foreach ((array)($scope['sources'] ?? []) as $source) {
+			if (is_array($source) === true && is_string($source['register'] ?? null) === true && is_string($source['schema'] ?? null) === true) {
+				$pairs[] = ['register' => $source['register'], 'schema' => $source['schema']];
+			}
+		}
+
+		return $pairs;
+	}//end pairsOf()
+
+	/**
+	 * Hermiq's answer as an array: its `PublicAnswer::toArray()`, or the array itself.
+	 *
+	 * @param mixed $reply What the entry point returned.
+	 *
+	 * @return array<string, mixed> The answer, or an empty one for anything else.
+	 *
+	 * @spec openspec/changes/search-assistant-from-public-content/tasks.md#t01
+	 */
+	private static function asArray(mixed $reply): array {
+		if (is_object($reply) === true && method_exists($reply, 'toArray') === true) {
+			$reply = $reply->toArray();
+		}
+
+		if (is_array($reply) === true) {
+			return $reply;
+		}
+
+		return [];
+	}//end asArray()
 
 	/**
 	 * One trimmed string out of a reply, or ''.
