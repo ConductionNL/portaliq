@@ -6,6 +6,7 @@ namespace OCA\Portaliq\Tests\Unit\Service;
 
 use OCA\Portaliq\Service\EventFeedReader;
 use OCA\Portaliq\Service\GuardianAudienceFixtureReader;
+use OCA\Portaliq\Service\LeafLearnerAudienceReader;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -195,4 +196,58 @@ class EventFeedReaderTest extends TestCase {
 		$this->assertTrue($feed[0]['mayAnswerSelf']);
 		$this->assertNull($feed[0]['ownAnswer']);
 	}//end testNoAnswerForHerYetIsNull()
+
+	/**
+	 * A pupil reaches nothing as a guardian, so her own school and groups
+	 * decide which events reach her, and she reads the school's evening.
+	 *
+	 * @spec openspec/changes/event-sign-up-by-a-pupil-with-seats/specs/portaliq-cms/spec.md#requirement-a-pupils-own-school-and-groups-decide-which-events-reach-her
+	 */
+	public function testAPupilWithNoGuardianAudienceReadsHerOwnSchoolsEvents(): void {
+		$events = [
+			['id' => 'e1', 'status' => 'published', 'target' => ['schoolRef' => 'school-zuiddrecht'], 'rsvpEnabled' => true, 'rsvpBy' => ['guardian', 'learner'], 'title' => 'Evening'],
+			['id' => 'e2', 'status' => 'published', 'target' => ['schoolRef' => 'school-other'], 'title' => 'Another school'],
+			['id' => 'e3', 'status' => 'published', 'target' => ['childRefs' => ['pupil-noor']], 'title' => 'For her guardians'],
+		];
+		$learner = $this->createMock(LeafLearnerAudienceReader::class);
+		$learner->expects($this->atLeastOnce())->method('resolveAudience')->with('pupil-noor')
+			->willReturn(['schoolRef' => 'school-zuiddrecht', 'groupRefs' => ['3havo'], 'childRefs' => [], 'photoConsent' => []]);
+
+		$reader = new EventFeedReader($this->container($events), $this->audienceReader([]), $this->createMock(LoggerInterface::class), $learner);
+		$feed = $reader->feedFor('pupil-noor');
+
+		$this->assertSame(['Evening'], array_column($feed, 'title'));
+		$this->assertTrue($feed[0]['mayAnswerSelf']);
+		$this->assertSame('Evening', $reader->readOwnEvent('pupil-noor', 'e1')['title'] ?? null);
+		$this->assertNull($reader->readOwnEvent('pupil-noor', 'e2'));
+		$this->assertFalse($reader->isOwnChild('pupil-noor', 'pupil-noor'), 'she is never her own guardian');
+	}//end testAPupilWithNoGuardianAudienceReadsHerOwnSchoolsEvents()
+
+	/**
+	 * A guardian's own audience is used as it is; the pupil's is not asked.
+	 *
+	 * @spec openspec/changes/event-sign-up-by-a-pupil-with-seats/specs/portaliq-cms/spec.md#requirement-a-pupils-own-school-and-groups-decide-which-events-reach-her
+	 */
+	public function testAGuardiansAudienceDoesNotAskForTheLearnersOne(): void {
+		$events = [['id' => 'e1', 'status' => 'published', 'target' => ['groupRefs' => ['groep-5a']], 'title' => 'Musical']];
+		$learner = $this->createMock(LeafLearnerAudienceReader::class);
+		$learner->expects($this->never())->method('resolveAudience');
+
+		$reader = new EventFeedReader($this->container($events), $this->audienceReader(['groep-5a']), $this->createMock(LoggerInterface::class), $learner);
+
+		$this->assertCount(1, $reader->feedFor('guardian-anna-devries'));
+	}//end testAGuardiansAudienceDoesNotAskForTheLearnersOne()
+
+	/**
+	 * Nobody's audience at all: no events, also when the pupil lookup finds nothing.
+	 */
+	public function testNoAudienceAnywhereReadsNoEvents(): void {
+		$events = [['id' => 'e1', 'status' => 'published', 'target' => ['schoolRef' => 'school-zuiddrecht'], 'title' => 'Evening']];
+		$learner = $this->createMock(LeafLearnerAudienceReader::class);
+		$learner->method('resolveAudience')->willReturn(null);
+
+		$reader = new EventFeedReader($this->container($events), $this->audienceReader([]), $this->createMock(LoggerInterface::class), $learner);
+
+		$this->assertSame([], $reader->feedFor('stranger'));
+	}//end testNoAudienceAnywhereReadsNoEvents()
 }//end class

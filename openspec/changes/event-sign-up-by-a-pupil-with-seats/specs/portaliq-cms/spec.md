@@ -25,3 +25,26 @@ A `newsItem` MAY reference an event; the article MUST then show the event's when
 - **WHEN** an anonymous visitor reads it
 - **THEN** the card reads "Je logt eerst in bij Mijn Vaartveld" with a sign-in button
 - @e2e exclude spec-only proposal
+
+### Requirement: A pupil's own school and groups decide which events reach her
+
+A signed-in pupil who reaches nothing as a guardian MUST read the published events of her own school and groups, which the school app declares in its student contribution as `learnerAudience` (a `school` and a `groups` collection, each with its reference field). Only the event feed and the event read MUST use this audience; she MUST NOT reach an event targeted at one child.
+
+#### Scenario: Noor reads her school's evening
+- **GIVEN** Noor is signed in as a pupil and learniq declares her school and groups under `learnerAudience`
+- **AND** the information evening is published for her school
+- **WHEN** she opens the event feed
+- **THEN** the evening is listed and she may answer it for herself
+- @e2e exclude asserted in PHPUnit (`EventFeedReaderTest`, `LeafLearnerAudienceReaderTest`) and live through learniq's example-set-declares-its-events T3
+
+#### Scenario: Another school's event stays out
+- **GIVEN** an event published for another school
+- **WHEN** Noor opens the event feed or asks for that event
+- **THEN** it is not listed and the event read answers nothing
+- @e2e exclude asserted in PHPUnit
+
+#### Scenario: Her guardians' group threads stay theirs
+- **GIVEN** Noor reads her school's events through her own audience
+- **WHEN** she opens a group message thread of her group's guardians
+- **THEN** she is no participant: news, activities and group threads keep the guardian's audience
+- @e2e exclude asserted in PHPUnit (`EventFeedReaderTest::testAGuardiansAudienceDoesNotAskForTheLearnersOne`; the thread guard reads `GuardianAudienceFixtureReader` unchanged)
