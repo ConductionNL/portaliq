@@ -310,7 +310,7 @@ export function readUnderMandate(record) {
  * @param {Array<object>} rows The record collection's scoped rows.
  * @param {object|null} picked The row picked for the page.
  * @return {object|null} The open record, or null.
- * @spec openspec/changes/mandated-case-opens-on-its-record-page/specs/portal-my-cases/spec.md#requirement-a-case-read-under-a-mandate-opens-on-its-record-page
+ * @spec openspec/changes/archive/2026-11-29-mandated-case-opens-on-its-record-page/specs/portal-my-cases/spec.md#requirement-a-case-read-under-a-mandate-opens-on-its-record-page
  */
 export function pickedRecord(rows, picked) {
 	const id = picked?.id || picked?.uuid || picked?.['@self']?.id

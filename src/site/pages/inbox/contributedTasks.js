@@ -8,7 +8,7 @@
  * "My tasks" lists them too, beside the portal tasks. No Vue, so
  * tests/tasks-page.spec.mjs runs it as node.
  *
- * @spec openspec/changes/mijn-taken-lists-contributed-tasks/specs/site-mijn-omgeving/spec.md#requirement-my-tasks-lists-what-the-apps-ask-of-the-resident
+ * @spec openspec/changes/archive/2026-11-29-mijn-taken-lists-contributed-tasks/specs/site-mijn-omgeving/spec.md#requirement-my-tasks-lists-what-the-apps-ask-of-the-resident
  */
 
 import { taskRows } from '../../components/mijn/rows.js'
@@ -118,7 +118,7 @@ function keepSource(byKey, found) {
  *
  * @param {object|Array|null} aggregate The contributions aggregate, or its list.
  * @return {Array<{app: string, block: object, collection: object, record: {field: string, collection: string}|null}>} The sources.
- * @spec openspec/changes/mijn-taken-lists-contributed-tasks/specs/site-mijn-omgeving/spec.md#requirement-my-tasks-lists-what-the-apps-ask-of-the-resident
+ * @spec openspec/changes/archive/2026-11-29-mijn-taken-lists-contributed-tasks/specs/site-mijn-omgeving/spec.md#requirement-my-tasks-lists-what-the-apps-ask-of-the-resident
  */
 export function contributedTaskSources(aggregate) {
 	const byKey = new Map()
@@ -139,7 +139,7 @@ export function contributedTaskSources(aggregate) {
  * @param {object} row The row.
  * @param {object} collection The collection.
  * @return {boolean} True when every default filter holds.
- * @spec openspec/changes/mijn-taken-lists-contributed-tasks/specs/site-mijn-omgeving/spec.md#requirement-my-tasks-lists-what-the-apps-ask-of-the-resident
+ * @spec openspec/changes/archive/2026-11-29-mijn-taken-lists-contributed-tasks/specs/site-mijn-omgeving/spec.md#requirement-my-tasks-lists-what-the-apps-ask-of-the-resident
  */
 export function matchesDefaultFilters(row, collection) {
 	const filters = collection?.defaultFilters
@@ -204,7 +204,7 @@ function taskEntryOf(view, entry) {
  * @param {Array<object>} rows The collection's rows, scoped to the resident.
  * @param {Array<object>} nav Every navigation entry.
  * @return {Array<{key: string, title: string, due: string, link: object, route: string}>} The entries.
- * @spec openspec/changes/mijn-taken-lists-contributed-tasks/specs/site-mijn-omgeving/spec.md#requirement-my-tasks-lists-what-the-apps-ask-of-the-resident
+ * @spec openspec/changes/archive/2026-11-29-mijn-taken-lists-contributed-tasks/specs/site-mijn-omgeving/spec.md#requirement-my-tasks-lists-what-the-apps-ask-of-the-resident
  */
 export function contributedTaskEntries(source, rows, nav) {
 	const view = { source, nav }

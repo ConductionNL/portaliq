@@ -225,6 +225,39 @@ class PortalCosignControllerTest extends TestCase {
 	}//end testHeldNeedsASessionAndAPortal()
 
 	/**
+	 * The site names its portal in the X-Portaliq-Portal header, so held requests resolve that portal on any host.
+	 *
+	 * @spec openspec/changes/resident-identity-in-forms/specs/portal-form-identity/spec.md#requirement-a-form-can-require-a-second-person-to-co-sign-req-rif-003
+	 */
+	public function testHeldReadsThePortalTheSiteNamesInItsHeader(): void {
+		$request = $this->createMock(IRequest::class);
+		$request->method('getHeader')->willReturnCallback(
+			static fn (string $name): string => match ($name) {
+				'X-Portaliq-Portal' => 'gemeente-x',
+				'Authorization' => 'Bearer token',
+				default => '',
+			}
+		);
+		$asked   = [];
+		$portals = $this->createMock(PortalResolverInterface::class);
+		$portals->method('resolve')->willReturnCallback(
+			static function (IRequest $request, ?string $portalSlug) use (&$asked): array {
+				$asked[] = $portalSlug;
+				return self::SITE;
+			}
+		);
+		$session = $this->createMock(PortalSessionServiceInterface::class);
+		$session->method('resolveFromBearer')->willReturn(['subjectRef' => 'bsn-sanne', 'trust' => 'low']);
+		$this->cosign->method('heldBy')->willReturn([]);
+		$controller = new PortalCosignController(request: $request, portals: $portals, session: $session, cosign: $this->cosign, flow: $this->flow);
+
+		$controller->held();
+		$controller->held(portal: 'elders');
+
+		$this->assertSame(['gemeente-x', 'elders'], $asked, 'the header names the portal; a ?portal= parameter still wins');
+	}//end testHeldReadsThePortalTheSiteNamesInItsHeader()
+
+	/**
 	 * The controller over the given portal and session.
 	 *
 	 * @param array<string, mixed>|null $site    The portal the resolver finds.

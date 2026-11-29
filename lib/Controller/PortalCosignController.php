@@ -32,6 +32,7 @@ use OCA\Portaliq\Kernel\AppIdentity;
 use OCA\Portaliq\Kernel\Contracts\PortalCosignInterface;
 use OCA\Portaliq\Kernel\Contracts\PortalResolverInterface;
 use OCA\Portaliq\Kernel\Contracts\PortalSessionServiceInterface;
+use OCA\Portaliq\Kernel\Contracts\RequestedPortalInterface;
 use OCA\Portaliq\Kernel\Support\SessionTrust;
 use OCA\Portaliq\Service\Intake\PortalCosignFlow;
 use OCP\AppFramework\Controller;
@@ -172,7 +173,7 @@ class PortalCosignController extends Controller implements PortalProtected {
 	 * is where Mijn zaken reads "Wacht op mede-ondertekening door {naam}".
 	 * Any session of the resident will do: it lists only their own requests.
 	 *
-	 * @param string $portal The portal's slug; empty resolves it from the host.
+	 * @param string $portal The portal's slug; empty reads the `X-Portaliq-Portal` header, else the host.
 	 *
 	 * @return JSONResponse `{requests}`, 401 without a session, 404 without a portal.
 	 *
@@ -182,9 +183,15 @@ class PortalCosignController extends Controller implements PortalProtected {
 	#[NoCSRFRequired]
 	#[AnonRateLimit(limit: 60, period: 60)]
 	public function held(string $portal = ''): JSONResponse {
-		$slug = null;
+		// The site names its portal in the header, as for every other portal
+		// read; `?portal=` is the older spelling. Without either, the host decides.
+		$slug = trim($this->request->getHeader(RequestedPortalInterface::HEADER));
 		if ($portal !== '') {
 			$slug = $portal;
+		}
+
+		if ($slug === '') {
+			$slug = null;
 		}
 
 		$site = $this->portals->resolve(request: $this->request, portalSlug: $slug);
