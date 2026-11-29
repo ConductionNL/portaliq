@@ -12,7 +12,7 @@ use PHPUnit\Framework\TestCase;
  * site-member-voting-record-and-confidential-papers REQ-SCR-005: the voting
  * record page is installed with Zuiddrecht only when decidiq is installed.
  *
- * @spec openspec/changes/site-member-voting-record-and-confidential-papers/tasks.md#t7
+ * @spec openspec/changes/archive/2026-11-29-site-member-voting-record-and-confidential-papers/tasks.md#t7
  */
 class ExampleSiteCatalogueTest extends TestCase {
 

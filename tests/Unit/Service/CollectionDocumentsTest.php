@@ -111,7 +111,7 @@ class FakeOpenedProvider {
  * site-member-voting-record-and-confidential-papers REQ-SCR-002, REQ-SCR-003:
  * the order of an open, and a hook that fails closed.
  *
- * @spec openspec/changes/site-member-voting-record-and-confidential-papers/tasks.md#t4
+ * @spec openspec/changes/archive/2026-11-29-site-member-voting-record-and-confidential-papers/tasks.md#t4
  */
 class CollectionDocumentsTest extends TestCase {
 

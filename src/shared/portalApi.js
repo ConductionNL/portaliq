@@ -1775,7 +1775,7 @@ export function createPortalApi(config, store = {}) {
 		 * @param {object} collection Manifest collection: `{ register, schema }`.
 		 * @param {string} id The object id.
 		 * @return {Promise<object|null>} `{ documents, documentsLabel }` or null.
-		 * @spec openspec/changes/site-member-voting-record-and-confidential-papers/tasks.md#t4
+		 * @spec openspec/changes/archive/2026-11-29-site-member-voting-record-and-confidential-papers/tasks.md#t4
 		 */
 		async fetchCollectionDocuments(collection, id) {
 			const answer = await get(
@@ -1795,7 +1795,7 @@ export function createPortalApi(config, store = {}) {
 		 * @param {string} id The object id.
 		 * @param {object} entry The listed entry: `{ id, title }`.
 		 * @return {Promise<object>} `{ ok }`, or `{ ok: false, status }`.
-		 * @spec openspec/changes/site-member-voting-record-and-confidential-papers/tasks.md#t4
+		 * @spec openspec/changes/archive/2026-11-29-site-member-voting-record-and-confidential-papers/tasks.md#t4
 		 */
 		async downloadCollectionDocument(collection, id, entry) {
 			return saveDocument(

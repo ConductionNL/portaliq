@@ -60,7 +60,7 @@ class FakeRecordsProvider {
  * site-member-voting-record-and-confidential-papers REQ-SCR-001: only well
  * formed record lists survive, and the aggregate never carries a provider name.
  *
- * @spec openspec/changes/site-member-voting-record-and-confidential-papers/tasks.md#t1
+ * @spec openspec/changes/archive/2026-11-29-site-member-voting-record-and-confidential-papers/tasks.md#t1
  */
 class PublicRecordsNormaliserTest extends TestCase {
 

@@ -45,7 +45,7 @@ interface PublicRecordReaderInterface {
 	 *
 	 * @return array<int, array<string, string>>|null The entries.
 	 *
-	 * @spec openspec/changes/site-member-voting-record-and-confidential-papers/tasks.md#t2
+	 * @spec openspec/changes/archive/2026-11-29-site-member-voting-record-and-confidential-papers/tasks.md#t2
 	 */
 	public function entries(string $app, string $list): ?array;
 
@@ -60,7 +60,7 @@ interface PublicRecordReaderInterface {
 	 *
 	 * @return array<string, mixed>|null The record.
 	 *
-	 * @spec openspec/changes/site-member-voting-record-and-confidential-papers/tasks.md#t2
+	 * @spec openspec/changes/archive/2026-11-29-site-member-voting-record-and-confidential-papers/tasks.md#t2
 	 */
 	public function record(string $app, string $list, string $id): ?array;
 }//end interface

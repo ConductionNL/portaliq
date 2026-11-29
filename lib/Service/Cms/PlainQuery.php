@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/site-member-voting-record-and-confidential-papers/tasks.md#t3
+ * @spec openspec/changes/archive/2026-11-29-site-member-voting-record-and-confidential-papers/tasks.md#t3
  */
 
 declare(strict_types=1);
@@ -58,7 +58,7 @@ class PlainQuery {
 	 *
 	 * @return array<string, string>
 	 *
-	 * @spec openspec/changes/site-member-voting-record-and-confidential-papers/tasks.md#t3
+	 * @spec openspec/changes/archive/2026-11-29-site-member-voting-record-and-confidential-papers/tasks.md#t3
 	 */
 	public function params(): array {
 		$params = [];

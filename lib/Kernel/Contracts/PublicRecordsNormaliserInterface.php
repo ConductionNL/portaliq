@@ -45,7 +45,7 @@ interface PublicRecordsNormaliserInterface {
 	 *
 	 * @return array<int, array<string, string>> `{id, label, group, listProvider, recordProvider}` per kept entry.
 	 *
-	 * @spec openspec/changes/site-member-voting-record-and-confidential-papers/tasks.md#t1
+	 * @spec openspec/changes/archive/2026-11-29-site-member-voting-record-and-confidential-papers/tasks.md#t1
 	 */
 	public function normalise(mixed $entries, ?object $provider): array;
 }//end interface

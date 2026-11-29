@@ -90,7 +90,7 @@ class RecordingRecordsProvider {
 /**
  * site-member-voting-record-and-confidential-papers REQ-SCR-001, REQ-SCR-006.
  *
- * @spec openspec/changes/site-member-voting-record-and-confidential-papers/tasks.md#t2
+ * @spec openspec/changes/archive/2026-11-29-site-member-voting-record-and-confidential-papers/tasks.md#t2
  */
 class PublicRecordReaderTest extends TestCase {
 

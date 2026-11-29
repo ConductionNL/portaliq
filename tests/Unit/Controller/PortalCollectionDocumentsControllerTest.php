@@ -22,7 +22,7 @@ use PHPUnit\Framework\TestCase;
  * a collection below the session's trust, an object outside the scope and an
  * unlisted document are each 404, a refused hook is 503.
  *
- * @spec openspec/changes/site-member-voting-record-and-confidential-papers/tasks.md#t4
+ * @spec openspec/changes/archive/2026-11-29-site-member-voting-record-and-confidential-papers/tasks.md#t4
  */
 class PortalCollectionDocumentsControllerTest extends TestCase {
 

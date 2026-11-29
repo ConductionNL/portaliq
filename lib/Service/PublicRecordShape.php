@@ -17,7 +17,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/site-member-voting-record-and-confidential-papers/tasks.md#t2
+ * @spec openspec/changes/archive/2026-11-29-site-member-voting-record-and-confidential-papers/tasks.md#t2
  */
 
 declare(strict_types=1);
@@ -27,7 +27,7 @@ namespace OCA\Portaliq\Service;
 /**
  * A record as `{title, subtitle?, summary[], columns[], rows[], note?}`, plain values only.
  *
- * @spec openspec/changes/site-member-voting-record-and-confidential-papers/tasks.md#t2
+ * @spec openspec/changes/archive/2026-11-29-site-member-voting-record-and-confidential-papers/tasks.md#t2
  */
 class PublicRecordShape {
 	/**
@@ -37,7 +37,7 @@ class PublicRecordShape {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/site-member-voting-record-and-confidential-papers/tasks.md#t2
+	 * @spec openspec/changes/archive/2026-11-29-site-member-voting-record-and-confidential-papers/tasks.md#t2
 	 */
 	public function record(array $answer): array {
 		$record = ['title' => $this->text(value: ($answer['title'] ?? null))];
@@ -132,7 +132,7 @@ class PublicRecordShape {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/site-member-voting-record-and-confidential-papers/tasks.md#t2
+	 * @spec openspec/changes/archive/2026-11-29-site-member-voting-record-and-confidential-papers/tasks.md#t2
 	 */
 	public function text(mixed $value): string {
 		if (is_int($value) === true || is_float($value) === true) {

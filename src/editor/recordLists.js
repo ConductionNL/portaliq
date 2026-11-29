@@ -13,7 +13,7 @@
  *
  * @param {object} answer The answer's body.
  * @return {Array<{app: string, id: string, label: string}>} The lists.
- * @spec openspec/changes/site-member-voting-record-and-confidential-papers/tasks.md#t3
+ * @spec openspec/changes/archive/2026-11-29-site-member-voting-record-and-confidential-papers/tasks.md#t3
  */
 export function recordListsFrom(answer) {
 	const lists = []
@@ -69,7 +69,7 @@ function recordListOf(entry, contribution) {
  * @param {Array<{app: string, id: string}>} lists The lists offered.
  * @param {string} value The option's `app/list`, or ''.
  * @return {{app: (string|undefined), list: (string|undefined)}} The props.
- * @spec openspec/changes/site-member-voting-record-and-confidential-papers/tasks.md#t3
+ * @spec openspec/changes/archive/2026-11-29-site-member-voting-record-and-confidential-papers/tasks.md#t3
  */
 export function recordListChoice(lists, value) {
 	const chosen = (Array.isArray(lists) ? lists : []).find(

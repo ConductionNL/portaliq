@@ -67,7 +67,7 @@ import { providerPhrase, stepUpWays } from '../../lib/stepUp.js'
 import '@utrecht/button-link-css/dist/index.css'
 
 /**
- * @spec openspec/changes/site-member-voting-record-and-confidential-papers/tasks.md#t6
+ * @spec openspec/changes/archive/2026-11-29-site-member-voting-record-and-confidential-papers/tasks.md#t6
  */
 export default {
 	name: 'StepUpPrompt',
@@ -88,7 +88,7 @@ export default {
 		 *
 		 * @return {Array<object>} The routes.
 		 *
-		 * @spec openspec/changes/site-member-voting-record-and-confidential-papers/tasks.md#t6
+		 * @spec openspec/changes/archive/2026-11-29-site-member-voting-record-and-confidential-papers/tasks.md#t6
 		 */
 		ways() {
 			return stepUpWays(this.routes, this.back || currentPath())
@@ -97,7 +97,7 @@ export default {
 		/**
 		 * @return {string} "DigiD or eHerkenning", in the site's language.
 		 *
-		 * @spec openspec/changes/site-member-voting-record-and-confidential-papers/tasks.md#t6
+		 * @spec openspec/changes/archive/2026-11-29-site-member-voting-record-and-confidential-papers/tasks.md#t6
 		 */
 		providers() {
 			return providerPhrase(this.ways, this.t)

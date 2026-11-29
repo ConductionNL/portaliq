@@ -488,7 +488,7 @@ class PortalContributionRegistry implements PortalContributionRegistryInterface 
 	 *
 	 * @return array<int, array<string, string>> The entries.
 	 *
-	 * @spec openspec/changes/site-member-voting-record-and-confidential-papers/tasks.md#t6
+	 * @spec openspec/changes/archive/2026-11-29-site-member-voting-record-and-confidential-papers/tasks.md#t6
 	 */
 	private function droppedForTrust(array $contribution, string $trust, string $appId): array {
 		$dropped = [];

@@ -18,7 +18,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/site-member-voting-record-and-confidential-papers/tasks.md#t2
+ * @spec openspec/changes/archive/2026-11-29-site-member-voting-record-and-confidential-papers/tasks.md#t2
  */
 
 declare(strict_types=1);
@@ -38,7 +38,7 @@ use OCP\IRequest;
 /**
  * Serves public record lists and records without a session.
  *
- * @spec openspec/changes/site-member-voting-record-and-confidential-papers/tasks.md#t2
+ * @spec openspec/changes/archive/2026-11-29-site-member-voting-record-and-confidential-papers/tasks.md#t2
  */
 class PublicRecordController extends Controller {
 
@@ -63,7 +63,7 @@ class PublicRecordController extends Controller {
 	 *
 	 * @return JSONResponse `{entries}` or 404 when the app declares no such list.
 	 *
-	 * @spec openspec/changes/site-member-voting-record-and-confidential-papers/tasks.md#t2
+	 * @spec openspec/changes/archive/2026-11-29-site-member-voting-record-and-confidential-papers/tasks.md#t2
 	 *
 	 * @no-admin-idor-exempt Public by design: the list holds only what the contributing
 	 * app's provider chose to publish, with no subject, and is rate limited per client.
@@ -89,7 +89,7 @@ class PublicRecordController extends Controller {
 	 *
 	 * @return JSONResponse The record, or 404.
 	 *
-	 * @spec openspec/changes/site-member-voting-record-and-confidential-papers/tasks.md#t2
+	 * @spec openspec/changes/archive/2026-11-29-site-member-voting-record-and-confidential-papers/tasks.md#t2
 	 *
 	 * @no-admin-idor-exempt Public by design: a record is fetched only for an id the
 	 * list holds, and the list is what the provider published.

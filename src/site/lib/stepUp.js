@@ -34,7 +34,7 @@ const PROVIDER_NAMES = Object.freeze({
  * @param {string} href The sign-in link.
  * @param {string} back The in-site path to come back to.
  * @return {string} The link with that `returnTo`.
- * @spec openspec/changes/site-member-voting-record-and-confidential-papers/tasks.md#t6
+ * @spec openspec/changes/archive/2026-11-29-site-member-voting-record-and-confidential-papers/tasks.md#t6
  */
 export function withReturnTo(href, back) {
 	const link = String(href || '')
@@ -60,7 +60,7 @@ export function withReturnTo(href, back) {
  * @param {Array<object>} routes The portal's sign-in routes (authApi signInRoutes).
  * @param {string} back The in-site path to come back to.
  * @return {Array<object>} The routes, in the portal's order.
- * @spec openspec/changes/site-member-voting-record-and-confidential-papers/tasks.md#t6
+ * @spec openspec/changes/archive/2026-11-29-site-member-voting-record-and-confidential-papers/tasks.md#t6
  */
 export function stepUpWays(routes, back) {
 	return (Array.isArray(routes) ? routes : [])
@@ -75,7 +75,7 @@ export function stepUpWays(routes, back) {
  * @param {Array<object>} ways The step-up routes.
  * @param {(key: string, vars?: object) => string} t The site translator.
  * @return {string} The phrase, or '' without routes.
- * @spec openspec/changes/site-member-voting-record-and-confidential-papers/tasks.md#t6
+ * @spec openspec/changes/archive/2026-11-29-site-member-voting-record-and-confidential-papers/tasks.md#t6
  */
 export function providerPhrase(ways, t) {
 	const names = [

@@ -1801,7 +1801,7 @@
 				"note": "Static per-broker gating exists (yes/no at a fixed minTrust), but there is no dynamic step-up: a session already signed in at 'low' has no way to ask the SAME broker for 'substantial' specifically, it just re-runs the identical login.",
 				"origin": "competitor",
 				"spec": "openspec/specs/portaliq-cms",
-				"requirement": "openspec/changes/site-member-voting-record-and-confidential-papers/specs/portal-contribution-contract/spec.md :: A page whose collection needs a higher login MUST say so and offer it (REQ-SCR-004)"
+				"requirement": "openspec/specs/portal-contribution-contract/spec.md :: A page whose collection needs a higher login MUST say so and offer it (REQ-SCR-004)"
 			},
 			"provider": "portaliq",
 			"providerHow": "read-from-code",
@@ -1841,7 +1841,7 @@
 				"origin": "sibling",
 				"change": "site-member-voting-record-and-confidential-papers",
 				"readOn": "2026-10-07",
-				"requirement": "openspec/changes/site-member-voting-record-and-confidential-papers/specs/site-council-records/spec.md :: A named reader MUST find confidential papers in the resident area (REQ-SCR-007)"
+				"requirement": "openspec/specs/site-council-records/spec.md :: A named reader MUST find confidential papers in the resident area (REQ-SCR-007)"
 			},
 			"provider": "portaliq",
 			"providerHow": "read-from-code",
@@ -1878,7 +1878,7 @@
 				"sourceId": "pub-14",
 				"origin": "sibling",
 				"change": "site-member-voting-record-and-confidential-papers",
-				"requirement": "openspec/changes/site-member-voting-record-and-confidential-papers/specs/site-council-records/spec.md :: A visitor MUST read one member's voting record without signing in (REQ-SCR-006)",
+				"requirement": "openspec/specs/site-council-records/spec.md :: A visitor MUST read one member's voting record without signing in (REQ-SCR-006)",
 				"plan": "site-voting-record-board"
 			},
 			"provider": "portaliq",
@@ -1919,7 +1919,7 @@
 				"owner": "ConductionNL/portaliq",
 				"note": "Re-rated by the lane from opencatalogi pub-restricted (building, partial). The DigiD and eHerkenning broker is live, not dormant as the SessionController docblock says, and a whole portal can be gated on a mode and assurance level. The gate is per portal, not per document: opencatalogi publications reach the site through public federation endpoints, so one document cannot be held back for signed-in readers. The src/site/lib/authApi.js docblock that says the gate is enforced nowhere is stale too.",
 				"change": "portal-scoping-and-auth",
-				"requirement": "openspec/changes/site-member-voting-record-and-confidential-papers/specs/portal-contribution-contract/spec.md :: A documents provider MUST work on any listable collection, scoped and at the collection's trust (REQ-SCR-002)"
+				"requirement": "openspec/specs/portal-contribution-contract/spec.md :: A documents provider MUST work on any listable collection, scoped and at the collection's trust (REQ-SCR-002)"
 			},
 			"provider": "portaliq",
 			"providerHow": "read-from-code",

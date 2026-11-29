@@ -108,7 +108,7 @@ class PlainPageRenderer implements PlainPageRendererInterface {
 	 * @return array<string, mixed> `status` (200 or 404), `portalTitle`, `menu`, `title`, `summary`, `blocks`, `fullUrl`.
 	 *
 	 * @spec openspec/changes/archive/2026-11-28-site-honest-without-javascript/tasks.md#2.4
-	 * @spec openspec/changes/site-member-voting-record-and-confidential-papers/tasks.md#t3
+	 * @spec openspec/changes/archive/2026-11-29-site-member-voting-record-and-confidential-papers/tasks.md#t3
 	 */
 	public function render(?array $portal, string $route, string $locale, array $asked, PlainAddress $address): array {
 		$asked = new PlainQuery(
@@ -304,7 +304,7 @@ class PlainPageRenderer implements PlainPageRendererInterface {
 	 * @return array<string, mixed>
 	 *
 	 * @spec openspec/changes/archive/2026-11-28-site-honest-without-javascript/tasks.md#2.4
-	 * @spec openspec/changes/site-member-voting-record-and-confidential-papers/tasks.md#t3
+	 * @spec openspec/changes/archive/2026-11-29-site-member-voting-record-and-confidential-papers/tasks.md#t3
 	 */
 	public function widget(array $widget, PlainContext $context): array {
 		$key = (string)($widget['widgetKey'] ?? '');

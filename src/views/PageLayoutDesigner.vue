@@ -440,7 +440,7 @@ export default {
 		 * portal, read from the same anonymous answer the site reads.
 		 *
 		 * @return {Promise<Array<{app: string, id: string, label: string}>>} The lists.
-		 * @spec openspec/changes/site-member-voting-record-and-confidential-papers/tasks.md#t3
+		 * @spec openspec/changes/archive/2026-11-29-site-member-voting-record-and-confidential-papers/tasks.md#t3
 		 */
 		async loadRecordLists() {
 			const { data } = await axios.get(

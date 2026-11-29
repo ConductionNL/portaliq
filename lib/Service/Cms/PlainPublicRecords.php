@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/site-member-voting-record-and-confidential-papers/tasks.md#t3
+ * @spec openspec/changes/archive/2026-11-29-site-member-voting-record-and-confidential-papers/tasks.md#t3
  */
 
 declare(strict_types=1);
@@ -40,7 +40,7 @@ use OCP\IL10N;
  * entries and fetches a record only for an id the list holds; an id the list
  * does not hold is `gone`, and the page answers 404 (REQ-SCR-006).
  *
- * @spec openspec/changes/site-member-voting-record-and-confidential-papers/specs/site-council-records/spec.md#requirement-a-visitor-must-read-one-members-voting-record-without-signing-in-req-scr-006
+ * @spec openspec/specs/site-council-records/spec.md#requirement-a-visitor-must-read-one-members-voting-record-without-signing-in-req-scr-006
  */
 class PlainPublicRecords {
 
@@ -79,7 +79,7 @@ class PlainPublicRecords {
 	 *
 	 * @return array<string, mixed>|null
 	 *
-	 * @spec openspec/changes/site-member-voting-record-and-confidential-papers/tasks.md#t3
+	 * @spec openspec/changes/archive/2026-11-29-site-member-voting-record-and-confidential-papers/tasks.md#t3
 	 */
 	public function build(array $props, PlainContext $context): ?array {
 		$app = $this->string(value: $props['app'] ?? null);

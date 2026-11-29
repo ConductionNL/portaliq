@@ -289,7 +289,7 @@ class PortalContributionRegistryTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/site-member-voting-record-and-confidential-papers/tasks.md#t1
+	 * @spec openspec/changes/archive/2026-11-29-site-member-voting-record-and-confidential-papers/tasks.md#t1
 	 */
 	public function testBothAggregatesCarryPublicRecordsWithoutProviderNames(): void {
 		$provider = new class {
@@ -342,7 +342,7 @@ class PortalContributionRegistryTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/site-member-voting-record-and-confidential-papers/tasks.md#t6
+	 * @spec openspec/changes/archive/2026-11-29-site-member-voting-record-and-confidential-papers/tasks.md#t6
 	 */
 	public function testACollectionDroppedForTrustIsNamedUnderStepUp(): void {
 		$provider = new class {
