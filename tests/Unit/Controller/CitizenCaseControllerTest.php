@@ -333,6 +333,33 @@ class CitizenCaseControllerTest extends TestCase {
 	}//end testAWriteNamingTheEntityInItsTypedFormRecordsIt()
 
 	/**
+	 * The site's case page names the mandate only: the write then acts for
+	 * the party the held mandate is held on behalf of, with its label. A
+	 * mandate the identity does not hold names nobody.
+	 *
+	 * @spec openspec/changes/write-record-names-the-mandate/specs/portal-visibility-and-the-party-tree/spec.md#requirement-acting-for-an-entity-below-the-mandate-is-recorded-req-ptv-006
+	 */
+	public function testAWriteNamingOnlyTheMandateActsForItsParty(): void {
+		$controller = $this->controller(
+			fields: ['omschrijving' => 'dakkapel aan de achterzijde'],
+			params: ['mandate' => 'mandate-1'],
+			actingMandate: ['id' => 'mandate-1', 'label' => 'Slagerij Van der Berg'],
+			reached: ['kvk-parent'],
+		);
+
+		$response = $controller->amend('zaken', 'zaak', self::CASE_ID);
+
+		$this->assertSame(expected: Http::STATUS_OK, actual: $response->getStatus());
+		$mandate = $this->writes[0]['data']['portalWrites'][0]['mandate'];
+		$this->assertSame(expected: 'kvk-parent', actual: $mandate['actingFor']);
+		$this->assertSame(expected: 'Slagerij Van der Berg', actual: $mandate['actingForLabel']);
+
+		$unheld = $this->controller(fields: ['omschrijving' => 'x'], params: ['mandate' => 'mandate-9']);
+		$this->assertSame(expected: Http::STATUS_OK, actual: $unheld->amend('zaken', 'zaak', self::CASE_ID)->getStatus());
+		$this->assertArrayNotHasKey(key: 'actingFor', array: $this->writes[1]['data']['portalWrites'][0]['mandate']);
+	}//end testAWriteNamingOnlyTheMandateActsForItsParty()
+
+	/**
 	 * A request may name an entity but never grant itself one: an entity the
 	 * held mandate does not reach, or a mandate the identity does not hold,
 	 * leaves the write recorded as the citizen's own.
