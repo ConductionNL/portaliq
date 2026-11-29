@@ -79,7 +79,7 @@ class DestinationIntake implements DestinationIntakeInterface {
 	 * @spec openspec/changes/submit-creates-the-case-directly/specs/portal-intake-form/spec.md#requirement-the-case-is-created-in-the-request-and-the-citizen-gets-its-reference-at-once-req-pifo-005
 	 * @spec openspec/changes/form-governance-availability-retention-and-routing/specs/portal-form-governance/spec.md#requirement-a-failed-submit-is-reported-and-can-be-sent-again-req-fgv-003
 	 * @spec openspec/changes/form-governance-availability-retention-and-routing/specs/portal-form-governance/spec.md#requirement-each-form-names-where-its-submissions-go-req-fgv-002
-	 * @spec openspec/changes/submit-onto-a-closed-destination/specs/portal-intake-form/spec.md#requirement-a-closed-destination-is-written-as-portaliq-for-the-portals-organisation-req-pcd-001
+	 * @spec openspec/specs/portal-intake-form/spec.md#requirement-a-closed-destination-is-written-as-portaliq-for-the-portals-organisation-req-pcd-001
 	 */
 	public function submit(
 		array $binding,
@@ -212,7 +212,7 @@ class DestinationIntake implements DestinationIntakeInterface {
 	 * @return array<int, array<string, mixed>> The findings.
 	 *
 	 * @spec openspec/changes/submit-creates-the-case-directly/specs/portal-intake-form/spec.md#requirement-a-form-binding-names-its-destination-and-is-valid-against-it-req-pifo-007
-	 * @spec openspec/changes/submit-onto-a-closed-destination/specs/portal-intake-form/spec.md#requirement-a-binding-onto-a-closed-destination-is-checked-as-portal-system-req-pcd-003
+	 * @spec openspec/specs/portal-intake-form/spec.md#requirement-a-binding-onto-a-closed-destination-is-checked-as-portal-system-req-pcd-003
 	 */
 	private function checkOne(array $binding, array $render): array {
 		$destination = $this->mapping->destinationOf(binding: $binding);
