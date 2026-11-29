@@ -25,7 +25,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/resident-on-example-set/specs/example-resident/spec.md#requirement-the-example-resident-comes-from-the-example-set
+ * @spec openspec/changes/archive/2026-11-29-resident-on-example-set/specs/example-resident/spec.md#requirement-the-example-resident-comes-from-the-example-set
  */
 
 declare(strict_types=1);
@@ -38,7 +38,7 @@ use Throwable;
 /**
  * Finds the installed example resident of a portal.
  *
- * @spec openspec/changes/resident-on-example-set/specs/example-resident/spec.md#requirement-the-example-resident-comes-from-the-example-set
+ * @spec openspec/changes/archive/2026-11-29-resident-on-example-set/specs/example-resident/spec.md#requirement-the-example-resident-comes-from-the-example-set
  */
 class ExampleSetResidents {
 	/**
@@ -73,7 +73,7 @@ class ExampleSetResidents {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/resident-on-example-set/specs/example-resident/spec.md#requirement-the-example-resident-comes-from-the-example-set
+	 * @spec openspec/changes/archive/2026-11-29-resident-on-example-set/specs/example-resident/spec.md#requirement-the-example-resident-comes-from-the-example-set
 	 */
 	public function available(): bool {
 		return $this->recordService() !== null;
