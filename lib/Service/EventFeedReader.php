@@ -62,13 +62,38 @@ class EventFeedReader implements EventFeedReaderInterface {
 	 * @param ContainerInterface $container For resolving OpenRegister services.
 	 * @param GuardianAudienceFixtureReader $audienceReader Resolves the guardian's own audience.
 	 * @param LoggerInterface $logger The logger.
+	 * @param LeafLearnerAudienceReader|null $learnerAudience A pupil's own school and groups, for a subject with no guardian audience.
 	 */
 	public function __construct(
 		private readonly ContainerInterface $container,
 		private readonly GuardianAudienceFixtureReader $audienceReader,
 		private readonly LoggerInterface $logger,
+		private readonly ?LeafLearnerAudienceReader $learnerAudience=null,
 	) {
 	}//end __construct()
+
+	/**
+	 * The audience events are matched against: the guardian's own, else,
+	 * for a subject that reaches no school, group or child as a guardian,
+	 * the pupil's own school and groups. Only the event feed reads the
+	 * pupil's audience; news, activities and group threads keep the
+	 * guardian's.
+	 *
+	 * @param string $subjectRef The subject's own subjectRef.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/changes/event-sign-up-by-a-pupil-with-seats/specs/portaliq-cms/spec.md#requirement-a-pupils-own-school-and-groups-decide-which-events-reach-her
+	 */
+	private function eventAudience(string $subjectRef): array {
+		$audience = $this->audienceReader->resolveAudience(subjectRef: $subjectRef);
+		$reachesNothing = (($audience['schoolRef'] ?? '') === '' && ($audience['groupRefs'] ?? []) === [] && ($audience['childRefs'] ?? []) === []);
+		if ($reachesNothing === false || $this->learnerAudience === null) {
+			return $audience;
+		}
+
+		return ($this->learnerAudience->resolveAudience(subjectRef: $subjectRef) ?? $audience);
+	}//end eventAudience()
 
 	/**
 	 * Every PUBLISHED `event` in the calling guardian's own resolved
@@ -79,9 +104,10 @@ class EventFeedReader implements EventFeedReaderInterface {
 	 * @return array<int, array<string, mixed>>
 	 *
 	 * @spec openspec/specs/portaliq-cms/spec.md#requirement-an-event-is-authored-per-school-group-or-child-with-guardian-rsvp
+	 * @spec openspec/changes/event-sign-up-by-a-pupil-with-seats/specs/portaliq-cms/spec.md#requirement-a-pupils-own-school-and-groups-decide-which-events-reach-her
 	 */
 	public function feedFor(string $subjectRef): array {
-		$audience = $this->audienceReader->resolveAudience(subjectRef: $subjectRef);
+		$audience = $this->eventAudience(subjectRef: $subjectRef);
 		$rows = $this->findAll(schema: 'schoolEvent', filters: ['status' => 'published']);
 		$rsvps = $this->findAll(schema: 'eventRsvp', filters: ['guardianRef' => $subjectRef]);
 		// The learner herself sees the answer given for her, by whoever gave it.
@@ -167,13 +193,14 @@ class EventFeedReader implements EventFeedReaderInterface {
 	 * @return array<string, mixed>|null
 	 *
 	 * @spec openspec/changes/archive/2026-09-28-events-and-signups/design.md#api-design
+	 * @spec openspec/changes/event-sign-up-by-a-pupil-with-seats/specs/portaliq-cms/spec.md#requirement-a-pupils-own-school-and-groups-decide-which-events-reach-her
 	 */
 	public function readOwnEvent(string $subjectRef, string $id): ?array {
 		if ($id === '') {
 			return null;
 		}
 
-		$audience = $this->audienceReader->resolveAudience(subjectRef: $subjectRef);
+		$audience = $this->eventAudience(subjectRef: $subjectRef);
 		$rows = $this->findAll(schema: 'schoolEvent', filters: ['status' => 'published']);
 
 		$row = $this->eventById(rows: $rows, id: $id);

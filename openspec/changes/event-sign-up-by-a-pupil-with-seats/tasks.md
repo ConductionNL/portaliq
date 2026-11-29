@@ -7,3 +7,5 @@
 - [x] 4. i18n en and nl; staff News screen picks the event. — i18n (schema strings, article words, the picker's two labels) and the News endpoint's `eventRef` are done; staff list events through `GET /api/events` (`EventController::index`, the `portal.manage-event` guard) and pick one in `NewsItemDialog`.
   - PHPUnit `EventControllerTest`; `node --test tests/news-authoring-steps.spec.mjs tests/news-authoring.spec.mjs`
 - [ ] 5. learniq's vo example portal publishes the evening with its event. — not run: needs learniq
+- [x] 6. A pupil's own school and groups decide which events reach her: `LeafLearnerAudienceReader` reads the student contribution's `learnerAudience`; `EventFeedReader` uses it in the feed and the event read for a subject with no guardian audience (news, activities and group threads keep the guardian's).
+  - PHPUnit `LeafLearnerAudienceReaderTest`, `EventFeedReaderTest` (three new). learniq declares `learnerAudience` in its student contribution.
