@@ -111,7 +111,10 @@ class PortalFamilyMembersTest extends TestCase {
 	 * @return PortalFamilyMembers
 	 */
 	private function withFamilyLookup(array $answer, ?object &$provider = null): PortalFamilyMembers {
-		$accounts = $this->getMockBuilder(className: PortalAccountLookup::class)->disableOriginalConstructor()->onlyMethods(methods: ['bySubjectRef'])->getMock();
+		$accounts = $this->getMockBuilder(className: PortalAccountLookup::class)
+			->disableOriginalConstructor()
+			->onlyMethods(methods: ['bySubjectRef'])
+			->getMock();
 		$accounts->method('bySubjectRef')->willReturn(['identityType' => 'digid', 'identityRef' => '111222333']);
 		$provider = new class($answer) {
 			/**
@@ -177,7 +180,7 @@ class PortalFamilyMembersTest extends TestCase {
 	 */
 	public function testTheFamilyLookupIsUsedWhenOpenRegisterOffersIt(): void {
 		$answer  = ['results' => [
-			['reference' => 'a1b2c3d4e5f6a7b8a1b2c3d4e5f6a7b8', 'name' => 'Henk de Vries', 'relation' => 'partner', 'birthYear' => 1983, 'sameAddress' => true],
+			['reference' => 'a1b2c3d4e5f6a7b8a1b2c3d4e5f6a7b8', 'name' => 'Henk de Vries', 'relation' => 'partner', 'birthYear' => 1983],
 			['reference' => 'b1b2c3d4e5f6a7b8a1b2c3d4e5f6a7b8', 'name' => 'Noor de Vries', 'relation' => 'child', 'birthYear' => 2015, 'sameAddress' => true],
 			['reference' => '', 'name' => 'Zonder referentie', 'relation' => 'child'],
 			['reference' => 'c1b2c3d4e5f6a7b8a1b2c3d4e5f6a7b8', 'name' => 'Oom', 'relation' => 'uncle'],
