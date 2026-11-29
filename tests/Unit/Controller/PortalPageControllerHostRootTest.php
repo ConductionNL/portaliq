@@ -192,10 +192,17 @@ class PortalPageControllerHostRootTest extends TestCase {
 		$read      = new PublicPublicationRead(loopback: $fixture->loopback(), logger: new NullLogger());
 		$on        = ['showWithheldNotices' => true];
 
-		$this->assertSame(Http::STATUS_GONE, $this->controller(host: 'www.gemeente.example', withdrawnRead: $read, gemeente: $on, routeParam: '/publicatie/pub-gone')->site()->getStatus());
-		$this->assertSame(Http::STATUS_OK, $this->controller(host: 'www.gemeente.example', withdrawnRead: $read, gemeente: $on, routeParam: '/publicatie/pub-open')->site()->getStatus());
-		$this->assertSame(Http::STATUS_OK, $this->controller(host: 'www.gemeente.example', withdrawnRead: $read, routeParam: '/publicatie/pub-gone')->site()->getStatus(), 'notices off');
-		$this->assertSame(Http::STATUS_OK, $this->controller(host: 'www.gemeente.example', withdrawnRead: $read, gemeente: $on)->site()->getStatus(), 'no route: the home page');
+		$site = fn (string $route, array $portal): int => $this->controller(
+			host: 'www.gemeente.example',
+			withdrawnRead: $read,
+			gemeente: $portal,
+			routeParam: $route
+		)->site()->getStatus();
+
+		$this->assertSame(expected: Http::STATUS_GONE, actual: $site('/publicatie/pub-gone', $on));
+		$this->assertSame(expected: Http::STATUS_OK, actual: $site('/publicatie/pub-open', $on));
+		$this->assertSame(expected: Http::STATUS_OK, actual: $site('/publicatie/pub-gone', []), message: 'notices off');
+		$this->assertSame(expected: Http::STATUS_OK, actual: $site('', $on), message: 'no route: the home page');
 	}//end testATombstoneAddressedByItsRouteParameterAnswers410()
 
 
@@ -293,10 +300,18 @@ class PortalPageControllerHostRootTest extends TestCase {
 	 * @param string $host        The host Nextcloud resolved for the request.
 	 * @param string $portalParam The `portal` request parameter, or ''.
 	 * @param string $forgedHost  A host a client put in its headers, or ''.
+	 * @param string $routeParam  The `route` request parameter, or ''.
 	 *
 	 * @return PortalPageController
 	 */
-	private function controller(string $host, string $portalParam = '', string $forgedHost = '', ?PublicPublicationRead $withdrawnRead = null, array $gemeente = [], string $routeParam = ''): PortalPageController {
+	private function controller(
+		string $host,
+		string $portalParam = '',
+		string $forgedHost = '',
+		?PublicPublicationRead $withdrawnRead = null,
+		array $gemeente = [],
+		string $routeParam = ''
+	): PortalPageController {
 		$request = $this->createMock(IRequest::class);
 		$request->method('getServerHost')->willReturn($host);
 		$request->method('getServerProtocol')->willReturn('https');
