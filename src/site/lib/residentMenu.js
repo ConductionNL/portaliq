@@ -554,7 +554,28 @@ export function menuCurrentRoute(route, { groups, nav = [], contributions = null
 	if (isMarkedItself(route, links)) {
 		return route || ''
 	}
+	if (route === ACCOUNT_ROUTE) {
+		return homeLinkIn(links, nav) || route
+	}
 	return markedAbove(route, { links, nav, contributions })
+}
+
+/**
+ * On `/mijn` itself, the item of the page that `/mijn` shows: a contributed
+ * page marked `home: true` (the guardian's "Overzicht", board
+ * wilgenboom/MijnOverzicht), when the menu holds its link; else ''.
+ *
+ * @param {Array<string>} links The menu's links.
+ * @param {Array<object>} nav The signed-in navigation.
+ * @return {string} The home page's link, or ''.
+ * @spec openspec/changes/site-school-blocks/tasks.md#T12
+ */
+function homeLinkIn(links, nav) {
+	const home = listOf(nav).find(
+		(entry) => entry && !entry.special && entry.page?.home === true,
+	)
+	const link = home ? routeForNav(home) : ''
+	return links.includes(link) ? link : ''
 }
 
 /**

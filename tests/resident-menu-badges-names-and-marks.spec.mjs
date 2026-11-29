@@ -115,3 +115,20 @@ test('a cases page or one of its records marks the cases section, when the menu 
 	assert.equal(menuCurrentRoute(routeForNav(NAV.find((entry) => entry.key === 'dossiq:zaken')), listCases), CASES, 'a page whose block lists the cases')
 	assert.equal(menuCurrentRoute(ZAAK, { ...menu, contributions: { contributions: [{ ...DOSSIQ, collections: 'x' }, null] } }), ZAAK)
 })
+
+test('on /mijn itself the page shown as home is marked, when the menu holds it', () => {
+	// Live on Wilgenboom: /mijn shows learniq's home page, but its menu item
+	// ("Overzicht", /mijn/learniq/parentOverview) was not marked there.
+	const APP = { app: 'learniq', label: 'Learniq', collections: [], pages: [
+		{ id: 'parentOverview', label: 'Overzicht', home: true, blocks: [] },
+		{ id: 'parentAbsence', label: 'Afwezigheid', blocks: [] },
+	] }
+	const nav = buildNav([APP], t, {})
+	const home = routeForNav(nav.find((entry) => entry.page?.id === 'parentOverview'))
+	const other = routeForNav(nav.find((entry) => entry.page?.id === 'parentAbsence'))
+	const groups = [{ items: [{ link: home }, { link: other }] }]
+	assert.equal(menuCurrentRoute('/mijn', { groups, nav }), home)
+	assert.equal(menuCurrentRoute('/mijn', { groups: [{ items: [{ link: other }] }], nav }), '/mijn', 'no home item in the menu, no mark')
+	assert.equal(menuCurrentRoute('/mijn', { groups: [{ items: [{ link: '/mijn' }, { link: home }] }], nav }), '/mijn', 'an item for /mijn itself wins')
+	assert.equal(menuCurrentRoute('/mijn', { groups, nav: buildNav([{ ...APP, pages: APP.pages.map((page) => ({ ...page, home: false })) }], t, {}) }), '/mijn')
+})
