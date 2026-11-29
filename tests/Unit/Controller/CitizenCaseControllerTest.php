@@ -308,6 +308,29 @@ class CitizenCaseControllerTest extends TestCase {
 	}//end testAWriteUnderAMandateRecordsTheMandatesLabel()
 
 	/**
+	 * The case page may name the entity in the mandate's typed form
+	 * (`kvk:00001001`) while the party tree names it bare: the write still
+	 * names the entity, bare, as the case app knows it.
+	 *
+	 * @spec openspec/changes/write-record-names-the-mandate/tasks.md
+	 */
+	public function testAWriteNamingTheEntityInItsTypedFormRecordsIt(): void {
+		$controller = $this->controller(
+			fields: ['omschrijving' => 'dakkapel aan de achterzijde'],
+			params: ['actingFor' => 'kvk:00001001', 'mandate' => 'mandate-1'],
+			actingMandate: ['id' => 'mandate-1', 'label' => 'Slagerij Van der Berg'],
+			reached: ['00001001'],
+		);
+
+		$response = $controller->amend('zaken', 'zaak', self::CASE_ID);
+
+		$this->assertSame(Http::STATUS_OK, $response->getStatus());
+		$mandate = $this->writes[0]['data']['portalWrites'][0]['mandate'];
+		$this->assertSame('00001001', $mandate['actingFor']);
+		$this->assertSame('Slagerij Van der Berg', $mandate['actingForLabel']);
+	}//end testAWriteNamingTheEntityInItsTypedFormRecordsIt()
+
+	/**
 	 * A request may name an entity but never grant itself one: an entity the
 	 * held mandate does not reach, or a mandate the identity does not hold,
 	 * leaves the write recorded as the citizen's own.
@@ -819,6 +842,7 @@ class CitizenCaseControllerTest extends TestCase {
 		?CaseQuestions $questions = null,
 		array $extraActions = [],
 		?CaseActionsResolver $caseActions = null,
+		?array $reached = null,
 	): CitizenCaseController {
 		$action = ($action ?? $this->action());
 		$cases = $this->cases();
@@ -939,7 +963,7 @@ class CitizenCaseControllerTest extends TestCase {
 			$this->throttle(open: $throttleOpen),
 			new CitizenDocumentUpload(),
 			$this->mandateService(mandate: $actingMandate),
-			$this->treeResolver(entities: ($actingMandate === null ? [] : ['kvk-subsidiary'])),
+			$this->treeResolver(entities: ($reached ?? ($actingMandate === null ? [] : ['kvk-subsidiary']))),
 			$l10n,
 			$this->createMock(LoggerInterface::class),
 			$this->documents(fileReader: $fileReader, published: $published),

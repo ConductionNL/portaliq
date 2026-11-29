@@ -265,7 +265,7 @@ class PortalMandateService implements PortalMandateServiceInterface {
 			// The party as the case providers know it: without the type, which
 			// is why a typed mandate (`kvk:87654321`) opens the same cases as an
 			// old untyped one (site-mandates-the-represented-manage REQ-SMR-001).
-			'onBehalfOf' => $this->untyped(value: (string)($mandate['onBehalfOf'] ?? '')),
+			'onBehalfOf' => (new MandateParties())->untyped(value: (string)($mandate['onBehalfOf'] ?? '')),
 			'party' => (new MandateParties())->typed(value: (string)($mandate['onBehalfOf'] ?? '')),
 			'caseTypes' => array_values((array)($mandate['caseTypes'] ?? [])),
 		];
@@ -337,23 +337,6 @@ class PortalMandateService implements PortalMandateServiceInterface {
 
 		return '';
 	}//end mandateId()
-
-	/**
-	 * A party without its type prefix.
-	 *
-	 * @param string $value A stored party, typed or not.
-	 *
-	 * @return string
-	 */
-	private function untyped(string $value): string {
-		foreach (['kvk:', 'subject:'] as $prefix) {
-			if (str_starts_with($value, $prefix) === true) {
-				return substr($value, strlen($prefix));
-			}
-		}
-
-		return $value;
-	}//end untyped()
 
 	/**
 	 * Whether the mandate's expiry has passed.

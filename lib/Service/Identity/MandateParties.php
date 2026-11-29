@@ -110,6 +110,27 @@ class MandateParties implements MandatePartiesInterface {
 	}//end typed()
 
 	/**
+	 * A party without its type: `kvk:00001001` and `00001001` both read as
+	 * `00001001`, which is how the case providers and the party tree name it.
+	 *
+	 * @param string $value A party, typed or not.
+	 *
+	 * @return string
+	 *
+	 * @spec openspec/changes/write-record-names-the-mandate/tasks.md
+	 */
+	public function untyped(string $value): string {
+		$value = trim($value);
+		foreach (['kvk:', 'subject:'] as $prefix) {
+			if (str_starts_with($value, $prefix) === true) {
+				return substr($value, strlen($prefix));
+			}
+		}
+
+		return $value;
+	}//end untyped()
+
+	/**
 	 * Who holds a mandate: its `holder`, else the account it was written for.
 	 *
 	 * @param array<string, mixed> $row The mandate.
