@@ -504,7 +504,6 @@ import StatementsBlock from './forms/StatementsBlock.vue'
 import { newSubmissionKey } from '../../shared/submissionKey.js'
 import { adoptSessionToken, authBaseFrom } from '../lib/authApi.js'
 import { resolveApiBase } from '../lib/contentApi.js'
-import { myCasesAddress } from '../lib/myCasesAddress.js'
 import { hasHelp, mergeHelp } from '../lib/help.js'
 import {
 	bindingRouteFrom,
@@ -519,6 +518,7 @@ import {
 	payIntake,
 	submitIntake,
 } from '../lib/intakeApi.js'
+import { myCasesAddress } from '../lib/myCasesAddress.js'
 import { addressLine, addressProblem } from './forms/address.js'
 import { calculatedValues } from './forms/calculate.js'
 import {
