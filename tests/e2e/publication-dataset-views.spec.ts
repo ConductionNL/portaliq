@@ -44,7 +44,11 @@ const VIEWS_BASE = `/index.php/apps/opencatalogi/api/woo/${PUBLICATION_ID}/table
 /** The public read of the publication, with one table carrying two views. */
 const PUBLICATION = {
 	id: PUBLICATION_ID,
-	'@self': { id: PUBLICATION_ID, name: 'Meldingen openbare ruimte 2026', schema: 'publication' },
+	'@self': {
+		id: PUBLICATION_ID,
+		name: 'Meldingen openbare ruimte 2026',
+		schema: 'publication',
+	},
 	title: 'Meldingen openbare ruimte 2026',
 	summary: 'Het aantal meldingen per wijk.',
 	published: '2026-11-02T09:00:00+00:00',
@@ -164,8 +168,12 @@ test.describe('dataset-views-on-the-public-page: the views on the publication pa
 		await expect(views.nth(1)).toHaveAttribute('data-kind', 'table')
 
 		const chart = views.nth(0)
-		await expect(chart.getByTestId('publication-dataset-view-chart')).toBeVisible()
-		await expect(chart.getByTestId('publication-dataset-view-table')).toHaveCount(0)
+		await expect(
+			chart.getByTestId('publication-dataset-view-chart'),
+		).toBeVisible()
+		await expect(
+			chart.getByTestId('publication-dataset-view-table'),
+		).toHaveCount(0)
 
 		const toggle = chart.getByTestId('publication-dataset-view-toggle')
 		await expect(toggle).toHaveAttribute('aria-pressed', 'false')
@@ -173,7 +181,9 @@ test.describe('dataset-views-on-the-public-page: the views on the publication pa
 		await expect(toggle).toHaveAttribute('aria-pressed', 'true')
 
 		// The same data, now as a table: one row per group with its value.
-		await expect(chart.getByTestId('publication-dataset-view-chart')).toHaveCount(0)
+		await expect(
+			chart.getByTestId('publication-dataset-view-chart'),
+		).toHaveCount(0)
 		const table = chart.getByTestId('publication-dataset-view-table')
 		await expect(table).toBeVisible()
 		await expect(table.locator('thead th').first()).toHaveText('wijk')
@@ -186,14 +196,18 @@ test.describe('dataset-views-on-the-public-page: the views on the publication pa
 
 		// Back to the chart.
 		await toggle.click()
-		await expect(chart.getByTestId('publication-dataset-view-chart')).toBeVisible()
+		await expect(
+			chart.getByTestId('publication-dataset-view-chart'),
+		).toBeVisible()
 
 		// A table view is a table from the start and offers no toggle.
 		const rowsView = views.nth(1)
-		await expect(rowsView.getByTestId('publication-dataset-view-toggle')).toHaveCount(0)
-		await expect(rowsView.getByTestId('publication-dataset-view-table')).toContainText(
-			'Losse stoeptegel',
-		)
+		await expect(
+			rowsView.getByTestId('publication-dataset-view-toggle'),
+		).toHaveCount(0)
+		await expect(
+			rowsView.getByTestId('publication-dataset-view-table'),
+		).toContainText('Losse stoeptegel')
 
 		expect(
 			asked.some((path) => path.endsWith('/view-bar/data')),
