@@ -77,7 +77,7 @@ class SchemaInputHintNormaliser {
 	 * @return array<string, mixed>
 	 *
 	 * @spec openspec/specs/site-portal-parity/spec.md#requirement-a-schema-form-must-render-only-whitelisted-fields-req-srp-022
-	 * @spec openspec/changes/array-field-sent-as-a-list/specs/site-forms/spec.md#requirement-a-field-that-holds-a-list-must-be-sent-as-a-list
+	 * @spec openspec/changes/archive/2026-11-29-array-field-sent-as-a-list/specs/site-forms/spec.md#requirement-a-field-that-holds-a-list-must-be-sent-as-a-list
 	 */
 	public function apply(array $action, array $whitelist, ?array $definition): array {
 		$properties = ($definition['properties'] ?? null);
@@ -105,7 +105,7 @@ class SchemaInputHintNormaliser {
 	 *
 	 * @return array<string, mixed>|null
 	 *
-	 * @spec openspec/changes/array-field-sent-as-a-list/specs/site-forms/spec.md#requirement-a-field-that-holds-a-list-must-be-sent-as-a-list
+	 * @spec openspec/changes/archive/2026-11-29-array-field-sent-as-a-list/specs/site-forms/spec.md#requirement-a-field-that-holds-a-list-must-be-sent-as-a-list
 	 */
 	private function mappedProperty(array $properties, mixed $path): ?array {
 		if (is_string($path) === false || $path === '') {
@@ -229,7 +229,7 @@ class SchemaInputHintNormaliser {
 	 * @return array<string, mixed>
 	 *
 	 * @spec openspec/specs/site-forms/spec.md#requirement-a-form-must-send-each-value-in-the-type-its-field-declares
-	 * @spec openspec/changes/array-field-sent-as-a-list/specs/site-forms/spec.md#requirement-a-field-that-holds-a-list-must-be-sent-as-a-list
+	 * @spec openspec/changes/archive/2026-11-29-array-field-sent-as-a-list/specs/site-forms/spec.md#requirement-a-field-that-holds-a-list-must-be-sent-as-a-list
 	 */
 	private function withValueType(array $action, SchemaFieldProperty $hint): array {
 		$type = ($hint->property['type'] ?? null);
@@ -249,7 +249,7 @@ class SchemaInputHintNormaliser {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/array-field-sent-as-a-list/specs/site-forms/spec.md#requirement-a-field-that-holds-a-list-must-be-sent-as-a-list
+	 * @spec openspec/changes/archive/2026-11-29-array-field-sent-as-a-list/specs/site-forms/spec.md#requirement-a-field-that-holds-a-list-must-be-sent-as-a-list
 	 */
 	private function withEnumOptions(array $action, SchemaFieldProperty $hint): array {
 		$field     = $hint->field;
@@ -277,7 +277,7 @@ class SchemaInputHintNormaliser {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/array-field-sent-as-a-list/specs/site-forms/spec.md#requirement-a-field-that-holds-a-list-must-be-sent-as-a-list
+	 * @spec openspec/changes/archive/2026-11-29-array-field-sent-as-a-list/specs/site-forms/spec.md#requirement-a-field-that-holds-a-list-must-be-sent-as-a-list
 	 */
 	private function optionSource(array $property): array {
 		if (($property['type'] ?? null) === 'array' && is_array($property['items'] ?? null) === true) {

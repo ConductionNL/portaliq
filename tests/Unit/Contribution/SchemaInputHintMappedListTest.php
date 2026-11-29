@@ -20,7 +20,7 @@ use PHPUnit\Framework\TestCase;
  * Woo request: `documentSoorten` lands on `wooRequest.documentSoorten`, an
  * array of four kinds, and was sent as a string, which the store refused.
  *
- * @spec openspec/changes/array-field-sent-as-a-list/specs/site-forms/spec.md#requirement-a-field-that-holds-a-list-must-be-sent-as-a-list
+ * @spec openspec/changes/archive/2026-11-29-array-field-sent-as-a-list/specs/site-forms/spec.md#requirement-a-field-that-holds-a-list-must-be-sent-as-a-list
  */
 #[CoversClass(SchemaInputHintNormaliser::class)]
 #[UsesClass(\OCA\Portaliq\Contribution\SchemaFieldProperty::class)]

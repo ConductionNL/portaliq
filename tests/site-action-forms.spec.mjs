@@ -188,7 +188,7 @@ test('each value goes in the type its field declares', () => {
 	assert.equal(typedValue('boolean', 'nee'), false)
 })
 
-// @spec openspec/changes/array-field-sent-as-a-list/specs/site-forms/spec.md#requirement-a-field-that-holds-a-list-must-be-sent-as-a-list
+// @spec openspec/changes/archive/2026-11-29-array-field-sent-as-a-list/specs/site-forms/spec.md#requirement-a-field-that-holds-a-list-must-be-sent-as-a-list
 test('a field that holds a list sends its answer as a list, and nothing when empty', () => {
 	const woo = {
 		fields: ['onderwerp', 'documentSoorten', 'verzoekerType'],

@@ -262,7 +262,7 @@ function instantOf(text) {
  * @return {'integer'|'number'|'boolean'|'array'|'string'} The type.
  *
  * @spec openspec/specs/site-forms/spec.md#requirement-a-form-must-send-each-value-in-the-type-its-field-declares
- * @spec openspec/changes/array-field-sent-as-a-list/specs/site-forms/spec.md#requirement-a-field-that-holds-a-list-must-be-sent-as-a-list
+ * @spec openspec/changes/archive/2026-11-29-array-field-sent-as-a-list/specs/site-forms/spec.md#requirement-a-field-that-holds-a-list-must-be-sent-as-a-list
  */
 export function valueTypeOf(action, field) {
 	const config = fieldConfig(action, field)
@@ -351,7 +351,7 @@ const UNANSWERED_LEFT_OUT = ['date', 'datetime-local', 'select']
  *
  * @spec openspec/specs/site-portal-parity/spec.md#requirement-a-schema-form-must-render-only-whitelisted-fields-req-srp-022
  * @spec openspec/specs/site-forms/spec.md#requirement-a-form-must-send-each-value-in-the-type-its-field-declares
- * @spec openspec/changes/array-field-sent-as-a-list/specs/site-forms/spec.md#requirement-a-field-that-holds-a-list-must-be-sent-as-a-list
+ * @spec openspec/changes/archive/2026-11-29-array-field-sent-as-a-list/specs/site-forms/spec.md#requirement-a-field-that-holds-a-list-must-be-sent-as-a-list
  */
 export function formBody(action, values, options = {}) {
 	const files = fileFields(action)
@@ -383,7 +383,7 @@ export function formBody(action, values, options = {}) {
  * @param {string} text The answer as typed.
  * @return {string|number|boolean|Array<string>|undefined} The value.
  *
- * @spec openspec/changes/array-field-sent-as-a-list/specs/site-forms/spec.md#requirement-a-field-that-holds-a-list-must-be-sent-as-a-list
+ * @spec openspec/changes/archive/2026-11-29-array-field-sent-as-a-list/specs/site-forms/spec.md#requirement-a-field-that-holds-a-list-must-be-sent-as-a-list
  */
 function sentAnswer(type, input, text) {
 	const empty = text.trim() === ''
