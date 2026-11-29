@@ -940,7 +940,7 @@ class PortalIntakeController extends Controller implements PortalProtected {
 	 * @return JSONResponse The real state, including a create that failed.
 	 *
 	 * @spec openspec/specs/portal-intake-form/spec.md
-	 * @spec openspec/changes/pay-returns-to-the-form-page/tasks.md#t04
+	 * @spec openspec/changes/archive/2026-11-29-pay-returns-to-the-form-page/tasks.md#t04
 	 */
 	#[PublicPage]
 	#[NoCSRFRequired]
@@ -988,7 +988,7 @@ class PortalIntakeController extends Controller implements PortalProtected {
 	 * @return JSONResponse `{checkoutUrl}` or the refusal.
 	 *
 	 * @spec openspec/changes/archive/2026-11-29-intake-pay-on-submit/tasks.md#t04
-	 * @spec openspec/changes/pay-returns-to-the-form-page/tasks.md#t01
+	 * @spec openspec/changes/archive/2026-11-29-pay-returns-to-the-form-page/tasks.md#t01
 	 */
 	#[PublicPage]
 	#[NoCSRFRequired]

@@ -20,7 +20,7 @@
  *
  * @spec openspec/changes/archive/2026-11-29-intake-pay-on-submit/tasks.md#t04
  * @spec openspec/changes/submit-creates-the-case-directly/tasks.md#3.3
- * @spec openspec/changes/pay-returns-to-the-form-page/tasks.md#t04
+ * @spec openspec/changes/archive/2026-11-29-pay-returns-to-the-form-page/tasks.md#t04
  */
 
 declare(strict_types=1);
@@ -84,7 +84,7 @@ class PortalIntakePayments implements PortalIntakePaymentsInterface {
 	 * @return JSONResponse `{checkoutUrl}` or the refusal.
 	 *
 	 * @spec openspec/changes/archive/2026-11-29-intake-pay-on-submit/tasks.md#t04
-	 * @spec openspec/changes/pay-returns-to-the-form-page/tasks.md#t01
+	 * @spec openspec/changes/archive/2026-11-29-pay-returns-to-the-form-page/tasks.md#t01
 	 */
 	public function start(array $subject, ?array $site, string $reference, string $returnRoute = ''): JSONResponse {
 		if ($this->isWired(site: $site) === false) {
@@ -217,7 +217,7 @@ class PortalIntakePayments implements PortalIntakePaymentsInterface {
 	 * @return array<string, mixed>|null
 	 *
 	 * @spec openspec/changes/submit-creates-the-case-directly/tasks.md#3.3
-	 * @spec openspec/changes/pay-returns-to-the-form-page/tasks.md#t04
+	 * @spec openspec/changes/archive/2026-11-29-pay-returns-to-the-form-page/tasks.md#t04
 	 */
 	public function statusWithPayment(string $reference, string $portal, string $subjectRef = '', ?array $subject = null): ?array {
 		$found = $this->lookup?->find(portal: $portal, reference: $reference, subjectRef: $subjectRef);
@@ -330,7 +330,7 @@ class PortalIntakePayments implements PortalIntakePaymentsInterface {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/pay-returns-to-the-form-page/tasks.md#t01
+	 * @spec openspec/changes/archive/2026-11-29-pay-returns-to-the-form-page/tasks.md#t01
 	 */
 	public static function returnRouteOr(string $asked, string $fallback): string {
 		$asked = trim($asked);
