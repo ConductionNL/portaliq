@@ -254,18 +254,19 @@ function instantOf(text) {
 
 /**
  * The JSON type a field's value is sent in: the `valueType` the server read
- * from the schema (integer, number, boolean), else a number for a number input
- * or a count stepper, else a string.
+ * from the schema (integer, number, boolean, array), else a number for a
+ * number input or a count stepper, else a string.
  *
  * @param {object} action The action.
  * @param {string} field The field.
- * @return {'integer'|'number'|'boolean'|'string'} The type.
+ * @return {'integer'|'number'|'boolean'|'array'|'string'} The type.
  *
  * @spec openspec/specs/site-forms/spec.md#requirement-a-form-must-send-each-value-in-the-type-its-field-declares
+ * @spec openspec/changes/array-field-sent-as-a-list/specs/site-forms/spec.md#requirement-a-field-that-holds-a-list-must-be-sent-as-a-list
  */
 export function valueTypeOf(action, field) {
 	const config = fieldConfig(action, field)
-	if (['integer', 'number', 'boolean'].includes(config.valueType)) {
+	if (['integer', 'number', 'boolean', 'array'].includes(config.valueType)) {
 		return config.valueType
 	}
 	if (config.widget === 'count') {
@@ -336,7 +337,8 @@ export function typedValue(type, text) {
 /**
  * The body a form sends: every whitelisted field that is not a file field,
  * each in the type its field declares. An empty text field sends ''; an empty
- * number or yes/no field is left out, since '' is no number.
+ * number, yes/no or list field is left out, since '' is no number and no
+ * list. A list field sends its answer as a list of one.
  *
  * @param {object} action The action.
  * @param {Record<string, string>} values The typed values.
@@ -345,6 +347,7 @@ export function typedValue(type, text) {
  *
  * @spec openspec/specs/site-portal-parity/spec.md#requirement-a-schema-form-must-render-only-whitelisted-fields-req-srp-022
  * @spec openspec/specs/site-forms/spec.md#requirement-a-form-must-send-each-value-in-the-type-its-field-declares
+ * @spec openspec/changes/array-field-sent-as-a-list/specs/site-forms/spec.md#requirement-a-field-that-holds-a-list-must-be-sent-as-a-list
  */
 export function formBody(action, values, options = {}) {
 	const files = fileFields(action)
@@ -360,6 +363,10 @@ export function formBody(action, values, options = {}) {
 		const type = valueTypeOf(action, field)
 		if (type === 'string') {
 			body[field] = text
+		} else if (type === 'array') {
+			if (text.trim() !== '') {
+				body[field] = [text]
+			}
 		} else if (text.trim() !== '') {
 			body[field] = typedValue(type, text)
 		}

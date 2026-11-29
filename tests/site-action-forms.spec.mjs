@@ -188,6 +188,33 @@ test('each value goes in the type its field declares', () => {
 	assert.equal(typedValue('boolean', 'nee'), false)
 })
 
+// @spec openspec/changes/array-field-sent-as-a-list/specs/site-forms/spec.md#requirement-a-field-that-holds-a-list-must-be-sent-as-a-list
+test('a field that holds a list sends its answer as a list, and nothing when empty', () => {
+	const woo = {
+		fields: ['onderwerp', 'documentSoorten', 'verzoekerType'],
+		fieldConfigs: {
+			documentSoorten: { widget: 'choices', valueType: 'array' },
+			verzoekerType: { widget: 'choices' },
+		},
+	}
+	assert.equal(valueTypeOf(woo, 'documentSoorten'), 'array')
+	assert.deepEqual(
+		formBody(woo, { onderwerp: 'Zaaksysteem', documentSoorten: 'besluiten', verzoekerType: 'inwoner' }),
+		{ onderwerp: 'Zaaksysteem', documentSoorten: ['besluiten'], verzoekerType: 'inwoner' },
+		'the chosen option as a list of one',
+	)
+	assert.deepEqual(
+		formBody(woo, { onderwerp: 'Zaaksysteem', documentSoorten: '' }),
+		{ onderwerp: 'Zaaksysteem', verzoekerType: '' },
+		'an unanswered list is left out, never sent as an empty string',
+	)
+	assert.deepEqual(
+		fieldErrors(woo, { onderwerp: 'Zaaksysteem', documentSoorten: 'besluiten' }, {}, t),
+		{},
+		'a list answer needs no number',
+	)
+})
+
 test('the form says a number field needs a number before it sends', () => {
 	const errors = fieldErrors(
 		approveHourWeek,
