@@ -21,8 +21,8 @@
  * Environment (all optional): PORTALIQ_E2E_PORTAL (default open-tilburg),
  * PORTALIQ_E2E_ADMIN (default admin:admin).
  *
- * @spec openspec/changes/form-governance-availability-retention-and-routing/tasks.md#T11
- * @spec openspec/changes/form-governance-availability-retention-and-routing/specs/portal-form-governance/spec.md#scenario-the-150-places-are-taken
+ * @spec openspec/changes/archive/2026-11-29-form-governance-availability-retention-and-routing/tasks.md#T11
+ * @spec openspec/changes/archive/2026-11-29-form-governance-availability-retention-and-routing/specs/portal-form-governance/spec.md#scenario-the-150-places-are-taken
  */
 
 import type { APIRequestContext } from '@playwright/test'

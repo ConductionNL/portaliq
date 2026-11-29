@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/publication-error-reports-and-withheld-notices/tasks.md#1-settings
+ * @spec openspec/changes/archive/2026-11-29-publication-error-reports-and-withheld-notices/tasks.md#1-settings
  */
 
 declare(strict_types=1);
@@ -43,7 +43,7 @@ use Psr\Log\NullLogger;
  * @covers \OCA\Portaliq\Listener\PortalReportOwnerGuardListener
  * @uses   \OCA\Portaliq\Service\PortalReportOwnerCheck
  *
- * @spec openspec/changes/publication-error-reports-and-withheld-notices/specs/portal-federated-search/spec.md#requirement-error-reports-are-opt-in-and-need-a-named-owner-req-per-001
+ * @spec openspec/changes/archive/2026-11-29-publication-error-reports-and-withheld-notices/specs/portal-federated-search/spec.md#requirement-error-reports-are-opt-in-and-need-a-named-owner-req-per-001
  */
 class PortalReportOwnerGuardListenerTest extends TestCase {
 

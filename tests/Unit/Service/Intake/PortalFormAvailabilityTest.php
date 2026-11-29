@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/form-governance-availability-retention-and-routing/specs/portal-form-governance/spec.md#requirement-a-form-opens-and-closes-on-set-dates-and-after-a-set-number-of-submissions-req-fgv-001
+ * @spec openspec/changes/archive/2026-11-29-form-governance-availability-retention-and-routing/specs/portal-form-governance/spec.md#requirement-a-form-opens-and-closes-on-set-dates-and-after-a-set-number-of-submissions-req-fgv-001
  */
 
 declare(strict_types=1);
@@ -212,6 +212,29 @@ class PortalFormAvailabilityTest extends TestCase {
 	}//end testAReplacedFormPointsToItsSuccessor()
 
 	/**
+	 * A binding that names its form says which form the situation is about;
+	 * one that names none adds nothing, and an open form stays null
+	 * (board FormulierNietBeschikbaar, T12).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-11-29-form-governance-availability-retention-and-routing/tasks.md#t12
+	 */
+	public function testTheSituationNamesTheFormTheBindingNames(): void {
+		$binding = $this->binding(availability: ['replacedBy' => '/aanvragen/woo-verzoek-2027']);
+		$binding['formName'] = ' Woo-verzoek indienen ';
+
+		$this->assertSame(
+			expected: ['situation' => 'replaced', 'replacedBy' => '/aanvragen/woo-verzoek-2027', 'formName' => 'Woo-verzoek indienen'],
+			actual: $this->availability()->unavailable(binding: $binding, now: $this->at(local: '2026-10-09 12:00'))
+		);
+
+		$open = $this->binding(availability: ['activeFrom' => '2020-01-01']);
+		$open['formName'] = 'Woo-verzoek indienen';
+		$this->assertNull(actual: $this->availability()->unavailable(binding: $open, now: $this->at(local: '2026-10-09 12:00')));
+	}//end testTheSituationNamesTheFormTheBindingNames()
+
+	/**
 	 * The active period is inclusive on both calendar days, in Amsterdam.
 	 *
 	 * @return void
@@ -249,7 +272,7 @@ class PortalFormAvailabilityTest extends TestCase {
 	 * references the type schema and the binding's fixed scalar values.
 	 * A form that marks its objects with nothing counts its whole destination.
 	 *
-	 * @spec openspec/changes/form-governance-availability-retention-and-routing/tasks.md#t12
+	 * @spec openspec/changes/archive/2026-11-29-form-governance-availability-retention-and-routing/tasks.md#t12
 	 *
 	 * @return void
 	 */

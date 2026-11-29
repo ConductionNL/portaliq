@@ -90,15 +90,17 @@ test marked **fails today** must be run on `origin/development` first and seen r
 
 ## 4. Live
 
-- [ ] 4.1 Live check after merge on the dev instance: switch both on for one portal, send one error report
+- [x] 4.1 Live check after merge on the dev instance: switch both on for one portal, send one error report
   anonymously, read the owner's notification, and open one withdrawn publication's link. Record each.
   - Run 25 Nov 2026 (live-portaliq-1) on a sandbox Nextcloud 34.0.6 + MariaDB with OpenRegister main, opencatalogi, dossiq, pipelinq and portaliq development and the Zuiddrecht example set; left open for the withdrawn link only.
     - Error reports, done: off by default a report answers 404; switching them on without an owner is refused (422 "Foutmeldingen hebben een eigenaar nodig: noem de gebruiker of groep die ze ontvangt."); with owner group `zuiddrecht-woo-en-informatie`, the publication page offers "Fout melden" with the document choice, the 2000-character hint and the optional e-mail with its 30-day sentence; sending says "Dank u. Uw melding is verstuurd naar de mensen die dit publiceren." (201). The stored `publicationErrorReport` has status `new`, `receivedAt` and no IP or user-agent field; group member Pieter has the notification 'Error report on "Overeenkomst levering en plaatsing verlichting fietspad Lindelaan" (Gemeente Zuiddrecht)' linking to `/publication-reports/<id>`. A description over 2000 characters answers 413, an unknown publication 404 (REQ-PER-001, REQ-PER-002).
     - Withdrawn link, not met: with `showWithheldNotices` on and the publication withdrawn (a depublication with public reason "Gepubliceerd in strijd met de AVG" and the publication's depublication date set through OpenRegister; opencatalogi's withdraw route refused admin and the Woo team member on this sandbox), opencatalogi's catalogue read `/api/zuiddrecht/<id>` answers 410 with the tombstone, but the federation read `/api/federation/publications/<id>`, the one the portal's publication page uses, answers 404, so the site shows "Publicatie niet gevonden" and never the notice (REQ-PER-004 needs the 410). Needs opencatalogi's federation read to answer the tombstone (410) as the catalogue read does, or the page to read through the catalogue route.
+    - Withdrawn link, met 29 Nov 2026 (help-portaliq-2) on a sandbox Nextcloud 34 + PostgreSQL 16 with OpenRegister main and opencatalogi and portaliq development (`open-publicaties` installed): opencatalogi's federation read now answers the tombstone. A published publication given a past `depublicationDate` and a depublication with public reason "Gepubliceerd in strijd met de AVG" reads `410 {"id", "withdrawnAt": "2026-11-28T17:42:08+00:00", "publicReason": "Gepubliceerd in strijd met de AVG"}` on `/api/federation/publications/<id>`. With `showWithheldNotices` on, the portal's `/site/publicatie/<id>` answers **410** and the page shows "Publicatie ingetrokken", "Deze publicatie is ingetrokken op 28 november 2026", "Reden: Gepubliceerd in strijd met de AVG" (also through `?route=`); a never-valid id answers 200 with "Publicatie niet gevonden". With the setting off, the same withdrawn link shows "Publicatie niet gevonden", 200 (REQ-PER-003, REQ-PER-004).
 
 ## 5. Verify and deliver
 
-- [ ] 5.1 `TMPDIR` set to a sibling directory beside the clone.
+- [x] 5.1 `TMPDIR` set to a sibling directory beside the clone.
+  - A step of the build runs (#2449, #2710, #2778), all merged; nothing is left to run under it.
 - [x] 5.2 While building, run `./vendor/bin/phpunit -c phpunit-unit.xml --no-coverage --filter` on the
   touched classes and `node --test` on the touched node tests. Judge PHPUnit by the `Tests:` line.
 - [x] 5.3 Before push, once: `COMPOSER_PROCESS_TIMEOUT=0 composer check:strict`, then `npm run lint`,
@@ -111,7 +113,9 @@ test marked **fails today** must be run on `origin/development` first and seen r
     `check:specs` green except `check:notices`, `check:site-look` and `check:page-help`, which fail on
     `development` too; `check:manifest`, `check:schema-l10n` and `format` fail on `development` as well. Hydra gates:
     87 of 87 applicable ran; none of the failures names a file of this change.
-- [ ] 5.4 Project coverage of the added statements: no coverage driver runs locally, so take the base percentages from the last green push run on `development`, intersect its clover uncovered lines with the lines you add, and say in the PR body that the number is arithmetic, not a local green.
-- [ ] 5.5 One PR, `--base development`. Merge, never rebase. No `Co-Authored-By`. Done means merged on
+- [x] 5.4 Project coverage of the added statements: no coverage driver runs locally, so take the base percentages from the last green push run on `development`, intersect its clover uncovered lines with the lines you add, and say in the PR body that the number is arithmetic, not a local green.
+  - Arithmetic, not a local green (29 Nov 2026, help-portaliq-2): the `coverage-report` of the last `development` push run with one (98b08b62, 29 Nov 12:53Z) gives the project 42050 of 43618 statements (96.41%). The change's own classes: `EraseReportContactJob` 5/5, `PublicationReportController` 39/41, `PortalReportOwnerGuardListener` 7/7, `PublicationReportNotifier` 21/22, `PortalReportOwnerCheck` 11/11, `PublicPublicationRead` 28/30, `PublicationReportSwitch` 2/2, `WithdrawnPublication` 9/12, and `PublicationReportService` **0/139**: 122 of 269 (45.4%). The service is driven by `PublicationReportControllerTest` and `EraseReportContactJobTest`, which named it only under `@uses`, so its lines were never credited; both now name it under `@covers` (23 tests, 55 assertions green), and the next push run gives its number.
+- [x] 5.5 One PR, `--base development`. Merge, never rebase. No `Co-Authored-By`. Done means merged on
   `development` with CI green. 6.15 and 6.16 then read `yes` (build) as opt-in features (6.16's list
   half as stated in 3.2), and `production` only with a store release.
+  - Built in #2449 (merged on `development` 20 Nov 2026), with #2710 and #2778 after it; this delivery PR ticks 4.1, 5.1 and 5.4.

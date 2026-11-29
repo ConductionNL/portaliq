@@ -22,7 +22,7 @@ use RuntimeException;
  * `scopeClaim: "session.kvk"` scopes by the admitted session's company and
  * never by a stored account claim; anything else fails closed.
  *
- * @spec openspec/changes/scope-by-the-session-company/tasks.md#2
+ * @spec openspec/changes/archive/2026-11-29-scope-by-the-session-company/tasks.md#2
  */
 class PortalObjectReaderSessionClaimTest extends TestCase {
 
