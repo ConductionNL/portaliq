@@ -42,15 +42,17 @@ interface PortalIntakePaymentsInterface {
 	/**
 	 * Take the payment for a request of the signed-in subject.
 	 *
-	 * @param array<string, mixed>      $subject   The signed-in subject.
-	 * @param array<string, mixed>|null $site      The resolved portal, or null.
-	 * @param string                    $reference The request's reference.
+	 * @param array<string, mixed>      $subject     The signed-in subject.
+	 * @param array<string, mixed>|null $site        The resolved portal, or null.
+	 * @param string                    $reference   The request's reference.
+	 * @param string                    $returnRoute The site route the resident pays from, or ''.
 	 *
 	 * @return JSONResponse `{checkoutUrl}` or the refusal.
 	 *
 	 * @spec openspec/changes/archive/2026-11-29-intake-pay-on-submit/tasks.md#t04
+	 * @spec openspec/changes/pay-returns-to-the-form-page/tasks.md#t01
 	 */
-	public function start(array $subject, ?array $site, string $reference): JSONResponse;
+	public function start(array $subject, ?array $site, string $reference, string $returnRoute = ''): JSONResponse;
 
 	/**
 	 * What the reference page says about the object behind a reference, with
