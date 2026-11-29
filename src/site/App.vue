@@ -3127,7 +3127,11 @@ body.layout-base {
 	min-height: 100vh;
 	margin: 0;
 	background-image: none;
-	background-color: var(--nldesign-color-page-background, #fff);
+	/* The page takes the theme's document ground (REQ-PTB-001); no literal. */
+	background-color: var(
+		--nldesign-color-page-background,
+		var(--utrecht-document-background-color, Canvas)
+	);
 	overflow: auto;
 }
 
@@ -3297,7 +3301,10 @@ body.layout-base .pq-site {
 	 * is what `utrecht-paragraph` sets anyway, so the blanket rule looked
 	 * right everywhere it happened to agree and was wrong everywhere else.
 	 */
-	background: var(--pq-bg-color, #ffffff);
+	background: var(
+		--pq-bg-color,
+		var(--utrecht-document-background-color, Canvas)
+	);
 	min-height: 100vh;
 
 	/*
