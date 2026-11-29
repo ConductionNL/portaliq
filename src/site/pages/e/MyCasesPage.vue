@@ -537,7 +537,7 @@ export default {
 		 *
 		 * @param {number} ticket The read this belongs to.
 		 * @return {Promise<object|null>} The merged answer.
-		 * @spec openspec/changes/resident-pages-live-round-3/specs/portal-my-cases/spec.md#requirement-everyone-is-the-default-and-reads-every-active-mandate-req-rr3-002
+		 * @spec openspec/changes/archive/2026-11-29-resident-pages-live-round-3/specs/portal-my-cases/spec.md#requirement-everyone-is-the-default-and-reads-every-active-mandate-req-rr3-002
 		 */
 		async readEveryone(ticket) {
 			const own = await this.api
