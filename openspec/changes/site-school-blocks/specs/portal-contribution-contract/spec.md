@@ -70,3 +70,15 @@ MUST show as before.
 - WHEN the overview has loaded
 - THEN the page has no "Wacht op de school" heading and no "Hier staat nog niets."
 
+### Requirement: A per-record page draws no switcher of its own
+
+A page that declares `records` MUST show its "for whom" switcher above its content, unless it also
+declares `perRecord`: the resident menu then lists the page once per record, and that list is its
+switcher. The page MUST still open on the record its route names.
+
+#### Scenario: A child's page under "Mijn kinderen"
+@e2e exclude Unit test in node: tests/site-school-displays.spec.mjs
+- GIVEN learniq's child page with `perRecord` and `records` over the guardian's children
+- WHEN the guardian opens Fenna from the menu
+- THEN the page shows Fenna's name and no "Kies voor wie" list of the children
+

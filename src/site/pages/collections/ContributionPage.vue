@@ -20,7 +20,7 @@
 		     shows, as a radio group; the choice is the route
 		     (site-mijn-omgeving-components REQ-SMO-008). -->
 		<RecordSwitcher
-			v-if="switching && recordRows.length > 0"
+			v-if="showsSwitcher"
 			:rows="recordRows"
 			:chosen="recordId"
 			:titleFields="recordPage.titleFields || []"
@@ -620,6 +620,7 @@ import {
 } from './collectionLoader.js'
 import { hiddenWhenEmpty } from './hiddenWhenEmpty.js'
 import { resolveBlocks, withoutRecordWrites } from './pageBlocks.js'
+import { showsRecordSwitcher } from './recordSwitcher.js'
 import { collectionsTranslator, pageLocale } from './translate.js'
 
 /**
@@ -815,6 +816,17 @@ export default {
 		 */
 		switching() {
 			return Boolean(this.currentPage?.records)
+		},
+
+		/**
+		 * Whether the "for whom" switcher shows: not on a page the menu lists
+		 * once per record, whose switcher is the menu.
+		 *
+		 * @return {boolean}
+		 * @spec openspec/changes/site-school-blocks/specs/portal-contribution-contract/spec.md#requirement-a-per-record-page-draws-no-switcher-of-its-own
+		 */
+		showsSwitcher() {
+			return showsRecordSwitcher(this.currentPage, this.recordRows)
 		},
 
 		/**

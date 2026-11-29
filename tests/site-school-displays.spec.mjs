@@ -399,3 +399,16 @@ test('a block that declares hideWhenEmpty leaves the page once it has loaded wit
 	assert.equal(hiddenWhenEmpty({ kind: 'richText', block: { hideWhenEmpty: true } }, { loading: false, rows: [] }), false)
 	assert.match(readFileSync(new URL('../src/site/pages/collections/ContributionPage.vue', import.meta.url), 'utf8'), /hiddenWhenEmpty\(item, \{/)
 })
+
+test('a page the menu lists once per record draws no switcher of its own', async () => {
+	// Live on Wilgenboom: Fenna's page opened with "Kies voor wie" and all three
+	// children; board wilgenboom/Detail has none, the menu is the switcher.
+	const { showsRecordSwitcher } = await import(new URL('../src/site/pages/collections/recordSwitcher.js', import.meta.url))
+	const rows = [{ id: 'f1' }, { id: 'r1' }]
+	assert.equal(showsRecordSwitcher({ records: { collection: 'kids' } }, rows), true)
+	assert.equal(showsRecordSwitcher({ records: { collection: 'kids' }, perRecord: 'kids' }, rows), false)
+	assert.equal(showsRecordSwitcher({ records: { collection: 'kids' } }, []), false)
+	assert.equal(showsRecordSwitcher({ record: { collection: 'kids' } }, rows), false, 'a record page without records never switched')
+	assert.equal(showsRecordSwitcher(null, rows), false)
+	assert.match(readFileSync(new URL('../src/site/pages/collections/ContributionPage.vue', import.meta.url), 'utf8'), /<RecordSwitcher\s+v-if="showsSwitcher"/)
+})
