@@ -91,6 +91,8 @@ return \OCA\Portaliq\Middleware\Support\ApiPathAliases::withVersionedAliases([
         ['name' => 'portalTheme#update', 'url' => '/api/portals/{slug}/theme', 'verb' => 'PUT'],
         // Every portal with its theme and contrast, for the Themes page (themes-contrast-column). Admin only.
         ['name' => 'themeOverview#portals', 'url' => '/api/themes/portals', 'verb' => 'GET'],
+        // operate-portals-per-organisation T12: the Portals admin list for a non-administrator.
+        ['name' => 'portalAdminList#index', 'url' => '/api/portal-admin/portals', 'verb' => 'GET'],
         // Whether the portal has a published page at its root, for the "Home
         // page" report on the portal's own page (portaliq-cms). Admin-only: it
         // says whether a DRAFT page sits at a route, which the public content

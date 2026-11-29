@@ -17,9 +17,11 @@ import { test } from 'node:test'
 import { fileURLToPath } from 'node:url'
 import { passesContextPredicates } from '../node_modules/@conduction/nextcloud-vue/src/utils/visibleIfContext.js'
 import {
+	ADMINISTRABLE_PORTALS_URL,
 	entryAllowed,
 	normaliseAccess,
 	routeAllowed,
+	scopedPortalList,
 	withAccess,
 } from '../src/lib/adminAccess.js'
 
@@ -116,4 +118,39 @@ test('only access predicates are read by the guard', () => {
 		false,
 	)
 	assert.equal(entryAllowed({}, NONE), true)
+})
+
+// operate-portals-per-organisation T12: the Portals admin list lists only the
+// portals a non-administrator may administer.
+test('a non-administrator reads the Portals list from the administrable-portals endpoint', () => {
+	const manifest = withAccess(MANIFEST, normaliseAccess({ pages: true }))
+	const page = manifest.pages.find((p) => p.id === 'Portals')
+	assert.equal(page.config.entitySource, 'endpoint')
+	assert.equal(page.config.sourceConfig.url, ADMINISTRABLE_PORTALS_URL)
+	assert.equal(page.config.sourceConfig.rowsPath, 'results')
+	assert.equal(page.config.sourceConfig.searchParam, '_search')
+	assert.equal(page.config.rowRoute, 'PortalDetail')
+	// The declared columns, filters and buttons stay.
+	const declared = MANIFEST.pages.find((p) => p.id === 'Portals')
+	assert.deepEqual(page.config.columns, declared.config.columns)
+	assert.deepEqual(page.config.quickFilters, declared.config.quickFilters)
+	// The bundled manifest is not changed.
+	assert.equal(declared.config.entitySource, undefined)
+})
+
+test('an instance administrator keeps the Portals list as declared', () => {
+	const manifest = withAccess(MANIFEST, normaliseAccess({ admin: true, pages: true }))
+	const page = manifest.pages.find((p) => p.id === 'Portals')
+	assert.equal(page, MANIFEST.pages.find((p) => p.id === 'Portals'))
+	assert.equal(page.config.entitySource, undefined)
+})
+
+test('only the Portals list narrows', () => {
+	const pages = scopedPortalList(MANIFEST.pages, normaliseAccess({ pages: true }))
+	MANIFEST.pages.forEach((declared, i) => {
+		if (declared.id !== 'Portals') {
+			assert.equal(pages[i], declared)
+		}
+	})
+	assert.equal(scopedPortalList(undefined, normaliseAccess({})), undefined)
 })
