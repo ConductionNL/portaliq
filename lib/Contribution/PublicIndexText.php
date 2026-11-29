@@ -94,7 +94,7 @@ class PublicIndexText {
 	 *
 	 * @return array<string, string>
 	 *
-	 * @spec openspec/changes/editor-blocks-read-public-app-data/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-11-29-editor-blocks-read-public-app-data/tasks.md#task-1
 	 */
 	public function cells(mixed $declared): array {
 		if (is_array($declared) === false) {

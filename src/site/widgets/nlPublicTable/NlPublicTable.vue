@@ -36,7 +36,7 @@ import { sourceQuery, tableOf } from '../nlCatalogue/catalogue.js'
 import '@utrecht/paragraph-css/dist/index.css'
 
 /**
- * @spec openspec/changes/editor-blocks-read-public-app-data/tasks.md#task-3
+ * @spec openspec/changes/archive/2026-11-29-editor-blocks-read-public-app-data/tasks.md#task-3
  */
 export default {
 	name: 'NlPublicTable',
@@ -65,7 +65,7 @@ export default {
 	computed: {
 		/**
 		 * @return {{columns: Array<string>, rows: Array<Array<string>>}} The table.
-		 * @spec openspec/changes/editor-blocks-read-public-app-data/tasks.md#task-3
+		 * @spec openspec/changes/archive/2026-11-29-editor-blocks-read-public-app-data/tasks.md#task-3
 		 */
 		table() {
 			return tableOf(this.items, this.columns)
@@ -81,7 +81,7 @@ export default {
 		 * Read the kind from the app's public index; a failed read leaves no rows.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/editor-blocks-read-public-app-data/tasks.md#task-3
+		 * @spec openspec/changes/archive/2026-11-29-editor-blocks-read-public-app-data/tasks.md#task-3
 		 */
 		async load() {
 			const query = sourceQuery(this.source)
