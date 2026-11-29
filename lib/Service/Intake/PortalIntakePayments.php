@@ -69,13 +69,15 @@ class PortalIntakePayments implements PortalIntakePaymentsInterface {
 	 *
 	 * @param array<string, mixed>      $subject   The signed-in subject.
 	 * @param array<string, mixed>|null $site      The resolved portal, or null.
-	 * @param string                    $reference The request's reference.
+	 * @param string                    $reference   The request's reference.
+	 * @param string                    $returnRoute The site route the resident pays from, or ''.
 	 *
 	 * @return JSONResponse `{checkoutUrl}` or the refusal.
 	 *
 	 * @spec openspec/changes/archive/2026-11-29-intake-pay-on-submit/tasks.md#t04
+	 * @spec openspec/changes/pay-returns-to-the-form-page/tasks.md#t01
 	 */
-	public function start(array $subject, ?array $site, string $reference): JSONResponse {
+	public function start(array $subject, ?array $site, string $reference, string $returnRoute = ''): JSONResponse {
 		if ($this->isWired(site: $site) === false) {
 			return new JSONResponse(['error' => 'payment_unavailable'], Http::STATUS_BAD_GATEWAY);
 		}
@@ -85,6 +87,7 @@ class PortalIntakePayments implements PortalIntakePaymentsInterface {
 			return new JSONResponse(['error' => 'reference_not_found'], Http::STATUS_NOT_FOUND);
 		}
 
+		$found['returnRoute'] = $returnRoute;
 		return $this->payFound(subject: $subject, site: $site, found: $found, reference: $reference);
 	}//end start()
 
@@ -143,7 +146,15 @@ class PortalIntakePayments implements PortalIntakePaymentsInterface {
 		return $this->forward(
 			forwarder: $this->forwarder,
 			fees: $this->fees,
-			context: ['action' => $action, 'subject' => $subject, 'site' => $site, 'binding' => $found['binding'], 'fee' => $fee, 'reference' => $reference]
+			context: [
+				'action' => $action,
+				'subject' => $subject,
+				'site' => $site,
+				'binding' => $found['binding'],
+				'fee' => $fee,
+				'reference' => $reference,
+				'returnRoute' => (string)($found['returnRoute'] ?? ''),
+			]
 		);
 	}//end payFound()
 
@@ -257,7 +268,10 @@ class PortalIntakePayments implements PortalIntakePaymentsInterface {
 				'description' => $fee['description'],
 				'returnUrl' => $this->returnUrl(
 					slug: (string)($context['site']['slug'] ?? ''),
-					route: (string)($context['binding']['route'] ?? ''),
+					route: self::returnRouteOr(
+						asked: (string)($context['returnRoute'] ?? ''),
+						fallback: (string)($context['binding']['route'] ?? '')
+					),
 					reference: $context['reference']
 				),
 			]
@@ -294,6 +308,28 @@ class PortalIntakePayments implements PortalIntakePaymentsInterface {
 
 		return null;
 	}//end payAction()
+
+	/**
+	 * The site route the payment returns to: the page the resident paid from
+	 * when it is a plain site path, else the form's own route. The route is
+	 * only ever a path on the portal's own site address, so it cannot point
+	 * the payer anywhere else.
+	 *
+	 * @param string $asked    The route the browser named, or ''.
+	 * @param string $fallback The binding's route.
+	 *
+	 * @return string
+	 *
+	 * @spec openspec/changes/pay-returns-to-the-form-page/tasks.md#t01
+	 */
+	public static function returnRouteOr(string $asked, string $fallback): string {
+		$asked = trim($asked);
+		if ($asked !== '' && strlen($asked) <= 512 && preg_match('#^/?[A-Za-z0-9_-]+(/[A-Za-z0-9_-]+)*/?$#', $asked) === 1) {
+			return $asked;
+		}
+
+		return $fallback;
+	}//end returnRouteOr()
 
 	/**
 	 * The page the resident comes back to from the payment page.

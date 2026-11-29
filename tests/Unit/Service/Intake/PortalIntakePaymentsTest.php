@@ -167,6 +167,54 @@ class PortalIntakePaymentsTest extends TestCase {
 	}//end testStartForwardsAgainstTheCaseAndStoresNothing()
 
 	/**
+	 * The payment returns to the site page the resident paid from, when the
+	 * browser names a plain site path; otherwise to the form's own route.
+	 *
+	 * @spec openspec/changes/pay-returns-to-the-form-page/tasks.md#t01
+	 *
+	 * @return void
+	 */
+	public function testThePaymentReturnsToThePageThePayerCameFrom(): void {
+		$this->lookup->method('find')->willReturn($this->found());
+		$response = $this->createMock(IResponse::class);
+		$response->method('getStatusCode')->willReturn(201);
+		$seen = [];
+		$this->forwarder->method('forward')->willReturnCallback(
+			function (array $action, array $subject, array $body) use (&$seen, $response): IResponse {
+				$seen[] = $body['returnUrl'];
+				return $response;
+			}
+		);
+		$this->forwarder->method('decodeBody')->willReturn(['checkoutUrl' => 'https://pay.example/c', 'paymentIntentId' => 'pi-1']);
+		$this->fees->method('checkoutAllowed')->willReturn(true);
+
+		$this->payments()->start(self::SUBJECT, self::SITE, '2026-0042', '/e2e/evenement-betalen');
+		$this->payments()->start(self::SUBJECT, self::SITE, '2026-0042', 'https://evil.example/');
+		$this->payments()->start(self::SUBJECT, self::SITE, '2026-0042', '/a/../b');
+		$this->payments()->start(self::SUBJECT, self::SITE, '2026-0042');
+
+		$this->assertStringContainsString('route=%2Fe2e%2Fevenement-betalen&reference=2026-0042', $seen[0]);
+		foreach ([1, 2, 3] as $i) {
+			$this->assertStringContainsString('route=%2Fleges&reference=2026-0042', $seen[$i]);
+		}
+	}//end testThePaymentReturnsToThePageThePayerCameFrom()
+
+	/**
+	 * Only a plain site path is taken as the return route.
+	 *
+	 * @spec openspec/changes/pay-returns-to-the-form-page/tasks.md#t01
+	 *
+	 * @return void
+	 */
+	public function testOnlyAPlainSitePathIsAReturnRoute(): void {
+		$this->assertSame('/e2e/evenement', PortalIntakePayments::returnRouteOr('/e2e/evenement', 'leges'));
+		$this->assertSame('aanvragen/x-1', PortalIntakePayments::returnRouteOr(' aanvragen/x-1 ', 'leges'));
+		foreach (['', '//evil.example', 'https://evil.example', '/a/../b', '/a?b=c', "/a\nb", '/a b', '/' . str_repeat('a', 600)] as $bad) {
+			$this->assertSame('leges', PortalIntakePayments::returnRouteOr($bad, 'leges'), $bad);
+		}
+	}//end testOnlyAPlainSitePathIsAReturnRoute()
+
+	/**
 	 * T09: the pay route charges the published form's own fee, with the case
 	 * type's pay action, so it forwards what the form page showed.
 	 *

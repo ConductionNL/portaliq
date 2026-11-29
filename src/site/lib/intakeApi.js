@@ -767,18 +767,25 @@ function decisionOf(parsed) {
 
 /**
  * Ask the portal for the checkout of a submitted request's fee. The amount is
- * the case type's: nothing but the reference is sent.
+ * the case type's: no amount is sent, only the reference and the site page the
+ * resident pays from, so the payment brings them back to that page.
  *
  * @param {IntakeConnection} conn The connection.
  * @param {string} reference The submission's reference.
+ * @param {string} returnRoute The site route of the page the form is on, or ''.
  * @return {Promise<{ok: boolean, checkoutUrl: string, status: number}>} The checkout, or why not.
  * @spec openspec/changes/archive/2026-11-29-intake-pay-on-submit/tasks.md#t06
+ * @spec openspec/changes/pay-returns-to-the-form-page/tasks.md#t02
  */
-export async function payIntake(conn, reference) {
+export async function payIntake(conn, reference, returnRoute = '') {
+	const asked = { reference }
+	if (typeof returnRoute === 'string' && returnRoute !== '') {
+		asked.returnRoute = returnRoute
+	}
 	try {
 		const response = await postIntake(conn, {
 			path: '/intake/pay',
-			body: withPortal({ reference }, conn.portal),
+			body: withPortal(asked, conn.portal),
 		})
 		const body = await response.json().catch(() => ({}))
 		const url = typeof body?.checkoutUrl === 'string' ? body.checkoutUrl : ''
