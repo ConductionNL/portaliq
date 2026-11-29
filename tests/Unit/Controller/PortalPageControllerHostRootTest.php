@@ -176,6 +176,35 @@ class PortalPageControllerHostRootTest extends TestCase {
 		$this->assertSame(['pub-gone', 'pub-open'], $fixture->paths, 'only a publication page on a portal with notices on is read');
 	}//end testATombstoneAnswers410()
 
+	/**
+	 * The same 410 for the link the site itself writes on a portal it serves
+	 * by `?route=` (`/site?portal=...&route=/publicatie/<id>`), found live on
+	 * the Zuiddrecht example site, where only the path form answered 410.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/publication-error-reports-and-withheld-notices/specs/portal-federated-search/spec.md#requirement-a-withdrawn-link-says-it-was-withdrawn-and-why-req-per-004
+	 */
+	public function testATombstoneAddressedByItsRouteParameterAnswers410(): void {
+		$fixture = new PublicationReportFixture(test: $this);
+		$fixture->publications['pub-gone'] = [410, ['id' => 'pub-gone', 'withdrawnAt' => '2026-10-01', 'publicReason' => null]];
+		$fixture->publications['pub-open'] = [200, ['id' => 'pub-open', 'title' => 'Besluit']];
+		$read      = new PublicPublicationRead(loopback: $fixture->loopback(), logger: new NullLogger());
+		$on        = ['showWithheldNotices' => true];
+
+		$site = fn (string $route, array $portal): int => $this->controller(
+			host: 'www.gemeente.example',
+			withdrawnRead: $read,
+			gemeente: $portal,
+			routeParam: $route
+		)->site()->getStatus();
+
+		$this->assertSame(expected: Http::STATUS_GONE, actual: $site('/publicatie/pub-gone', $on));
+		$this->assertSame(expected: Http::STATUS_OK, actual: $site('/publicatie/pub-open', $on));
+		$this->assertSame(expected: Http::STATUS_OK, actual: $site('/publicatie/pub-gone', []), message: 'notices off');
+		$this->assertSame(expected: Http::STATUS_OK, actual: $site('', $on), message: 'no route: the home page');
+	}//end testATombstoneAddressedByItsRouteParameterAnswers410()
+
 
 	/**
 	 * A forged `Host` or `X-Forwarded-Host` header selects nothing. The
@@ -271,10 +300,20 @@ class PortalPageControllerHostRootTest extends TestCase {
 	 * @param string $host        The host Nextcloud resolved for the request.
 	 * @param string $portalParam The `portal` request parameter, or ''.
 	 * @param string $forgedHost  A host a client put in its headers, or ''.
+	 * @param PublicPublicationRead|null $withdrawnRead The publication read the withdrawn check asks, or null for none.
+	 * @param array<string, mixed> $gemeente The gemeente portal's own settings.
+	 * @param string $routeParam  The `route` request parameter, or ''.
 	 *
 	 * @return PortalPageController
 	 */
-	private function controller(string $host, string $portalParam = '', string $forgedHost = '', ?PublicPublicationRead $withdrawnRead = null, array $gemeente = []): PortalPageController {
+	private function controller(
+		string $host,
+		string $portalParam = '',
+		string $forgedHost = '',
+		?PublicPublicationRead $withdrawnRead = null,
+		array $gemeente = [],
+		string $routeParam = ''
+	): PortalPageController {
 		$request = $this->createMock(IRequest::class);
 		$request->method('getServerHost')->willReturn($host);
 		$request->method('getServerProtocol')->willReturn('https');
@@ -283,7 +322,11 @@ class PortalPageControllerHostRootTest extends TestCase {
 			static fn (string $name): string => (in_array(strtolower($name), ['host', 'x-forwarded-host'], true) === true ? $forgedHost : '')
 		);
 		$request->method('getParam')->willReturnCallback(
-			static fn (string $key, $default = null) => ($key === 'portal' && $portalParam !== '' ? $portalParam : $default)
+			static fn (string $key, $default = null) => match (true) {
+				$key === 'portal' && $portalParam !== '' => $portalParam,
+				$key === 'route' && $routeParam !== '' => $routeParam,
+				default => $default,
+			}
 		);
 
 		$portals     = $this->portals(gemeente: $gemeente);

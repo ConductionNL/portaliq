@@ -116,7 +116,12 @@ import {
 	sessionStore,
 	TASKS_ROUTE,
 } from '../../pages/inbox/inbox.js'
-import { caseOverviewsOf, homeEntriesOf, homeGreets } from './home.js'
+import {
+	caseOverviewsOf,
+	homeEntriesOf,
+	homeGreets,
+	homeListsTasks,
+} from './home.js'
 import { deadlineBadge, mijnTranslator } from './rows.js'
 
 /**
@@ -222,7 +227,8 @@ export default {
 		},
 
 		/**
-		 * "Wat u nog moet doen" shows when the portal has tasks; with home
+		 * "Wat u nog moet doen" shows when the portal has tasks; never when the
+		 * one home page lists them itself; with home
 		 * pages only when something is open, without them always, so a
 		 * resident with nothing to do reads that.
 		 *
@@ -232,6 +238,10 @@ export default {
 		showTasks() {
 			if (this.homeEntries.length === 0) {
 				return true
+			}
+			// The home page lists the tasks itself: once is enough.
+			if (homeListsTasks(this.homeEntries)) {
+				return false
 			}
 			return (
 				this.tasksFailed

@@ -160,3 +160,111 @@ own.
 - GIVEN the academy home with its course list in the hero aside, on the warmtepompacademie set
 - WHEN it renders
 - THEN the list sits in one white card and the months read "OKT", "NOV"
+
+### Requirement: A portal chooses the words of the last crumb
+
+The portal record MAY carry `breadcrumb`, `menu` or `page`; anything else MUST read as `menu`. With
+`menu` every crumb that the header menu links to MUST read the menu's words. With `page` the last
+crumb MUST read the page's own title when it has one; the crumbs above it keep the menu's words.
+
+#### Scenario: "Nieuws en documenten" on a school portal
+@e2e exclude Unit checks in node and PHPUnit: tests/site-look/breadcrumb-words.spec.mjs, PortalShellTest; live screenshot on :8092 in the PR
+- GIVEN a portal with `breadcrumb: "page"` and a menu item "Nieuws" linking to `/zoeken`, the page titled "Nieuws en documenten"
+- WHEN a visitor opens `/zoeken`
+- THEN the breadcrumb reads "Home › Nieuws en documenten"
+
+#### Scenario: Zuiddrecht keeps the menu's words
+@e2e exclude Unit check in node: tests/site-look/breadcrumb-words.spec.mjs
+- GIVEN a portal without `breadcrumb`
+- WHEN a visitor opens a page the menu links to as "Afval"
+- THEN the last crumb reads "Afval"
+
+### Requirement: The sign-in page is named sign-in in the breadcrumb
+
+When the own area is shown to a visitor who is not signed in, the breadcrumb MUST read home and then
+"Inloggen" ("Log in" in English).
+
+#### Scenario: Signed out on Mijn Wilgenboom
+@e2e exclude Unit check in node: tests/site-look/breadcrumb-words.spec.mjs; live screenshot on :8092 in the PR
+- GIVEN a visitor who is not signed in
+- WHEN they open `/mijn` on De Wilgenboom
+- THEN the breadcrumb reads "Home › Inloggen"
+
+### Requirement: A lone sign-in card reads as one row
+
+On the designed site, when a portal offers one way in, its card MUST show the line under the title,
+beside the mark, in the muted text colour; with two or more cards the line stays under the mark and
+the title.
+
+#### Scenario: De Wilgenboom's DigiD card
+@e2e exclude CSS checked in node: tests/site-look/breadcrumb-words.spec.mjs; live screenshot on :8092 in the PR
+- GIVEN De Wilgenboom with DigiD as its only way in
+- WHEN the sign-in page renders
+- THEN "Met de DigiD-app of met een sms-code" stands under "Ouder of verzorger", beside the DigiD mark
+- AND "Werkt u bij De Wilgenboom? Log in op de werkplek" reads as one line
+
+### Requirement: A news article reads like the article board
+
+A page whose main region holds an `nlNewsArticle` MUST NOT print its own title as an h1. Once the
+article is read, the breadcrumb MUST end on the article's title. When the block declares
+`sectionHref`, the breadcrumb MUST read home, then that section (its `sectionLabel`, else the menu's
+words for it), then the title, and the header menu MUST mark the item that links to the section. A
+list in the body whose every item opens with a bold label MUST render as a block of labels and
+values on the muted surface, not as bullets.
+
+#### Scenario: The Kinderboekenweek article on De Wilgenboom
+@e2e exclude Unit and render checks in node: tests/site-look/article-page.spec.mjs; live screenshot on :8092 in the PR
+- GIVEN the `/nieuws` page with an `nlNewsArticle` declaring `sectionHref: "/zoeken"` and `sectionLabel: "Nieuws en documenten"`, and a menu item "Nieuws" linking to `/zoeken`
+- WHEN a visitor opens `/nieuws/<id>` of "De Kinderboekenweek is begonnen"
+- THEN the only h1 is "De Kinderboekenweek is begonnen"
+- AND the breadcrumb reads "Home › Nieuws en documenten › De Kinderboekenweek is begonnen"
+- AND "Nieuws" in the menu carries `aria-current="true"`
+- AND "Wanneer", "Waar", "Meenemen" and "Helpen" show as labels beside their values in one grey block
+
+#### Scenario: An article that is not found
+@e2e exclude Unit check in node: tests/site-look/article-page.spec.mjs
+- GIVEN an id that is no public item of the portal
+- WHEN the article block has read it
+- THEN it tells no subject, and the breadcrumb keeps the route's own words
+
+### Requirement: A melding may carry a button, bold words and a plain look
+
+An `nlAlert` with `action: {label, href}` and a safe address MUST render a primary button link with
+a chevron inside the melding, under the words when it has a heading and beside them when it has none.
+`kind: plain` MUST render a white card with a hairline. Words between a pair of `**` MUST render bold,
+as text. A `warning` and an `error` MUST show a mark before the words.
+
+#### Scenario: "Online melden" on De Wilgenboom
+@e2e exclude Render check in node: tests/site-look/callouts-steps-tables.spec.mjs; live screenshot on :8092 in the PR
+- GIVEN an `nlAlert` with heading "Online melden" and `action: {"label": "Afwezig melden", "href": "/mijn"}`
+- WHEN the content page renders
+- THEN "Afwezig melden" is a button with a chevron inside the tinted card, under its text
+
+#### Scenario: "Liever bellen?"
+@e2e exclude Render check in node: tests/site-look/callouts-steps-tables.spec.mjs
+- GIVEN an `nlAlert` with `kind: "plain"` and text "Bel **[telefoonnummer]**"
+- WHEN it renders
+- THEN it is a white card with a line, and "[telefoonnummer]" is bold
+
+### Requirement: Numbered steps may be compact, with the lead in bold
+
+An `nlList` with `display: numbered` MUST render an ordered list whose numbers stand in filled
+circles in the primary colour; of a plain line only the words up to the first comma, question mark,
+colon or full stop MUST be bold; of a `{title, text}` line the title.
+
+#### Scenario: Esdoornveen's "Zo werkt het"
+@e2e exclude Render check in node: tests/site-look/callouts-steps-tables.spec.mjs
+- GIVEN the line "Weer beter? Meld je beter in Mijn Esdoornveen."
+- WHEN the list renders with `display: numbered`
+- THEN "1" stands in a purple circle and only "Weer beter?" is bold
+
+### Requirement: A table may name each row
+
+An `nlTable` with `rowHeaders` MUST render the first cell of each row as a bold row header
+(`th scope="row"`); without it every body cell stays a data cell.
+
+#### Scenario: "Wat meldt u hoe?"
+@e2e exclude Render check in node: tests/site-look/callouts-steps-tables.spec.mjs
+- GIVEN the table with `rowHeaders: true`
+- WHEN it renders
+- THEN "Ziek", "Dokter of tandarts", "Te laat" are bold row headers

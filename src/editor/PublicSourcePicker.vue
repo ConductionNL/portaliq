@@ -160,7 +160,7 @@ export default {
 	computed: {
 		/**
 		 * @return {object} The block's source.
-		 * @spec openspec/changes/editor-blocks-read-public-app-data/tasks.md#task-4
+		 * @spec openspec/changes/archive/2026-11-29-editor-blocks-read-public-app-data/tasks.md#task-4
 		 */
 		source() {
 			const source = this.blockProps.source
@@ -171,7 +171,7 @@ export default {
 
 		/**
 		 * @return {object|null} The declared kind the block reads.
-		 * @spec openspec/changes/editor-blocks-read-public-app-data/tasks.md#task-4
+		 * @spec openspec/changes/archive/2026-11-29-editor-blocks-read-public-app-data/tasks.md#task-4
 		 */
 		kind() {
 			return kindFor(this.kinds, this.source)
@@ -179,7 +179,7 @@ export default {
 
 		/**
 		 * @return {string} The prefix of this picker's control ids.
-		 * @spec openspec/changes/editor-blocks-read-public-app-data/tasks.md#task-4
+		 * @spec openspec/changes/archive/2026-11-29-editor-blocks-read-public-app-data/tasks.md#task-4
 		 */
 		idPrefix() {
 			return `picker-${this.picker}`
@@ -198,7 +198,7 @@ export default {
 
 		/**
 		 * @param {object|undefined} source The new source.
-		 * @spec openspec/changes/editor-blocks-read-public-app-data/tasks.md#task-4
+		 * @spec openspec/changes/archive/2026-11-29-editor-blocks-read-public-app-data/tasks.md#task-4
 		 */
 		emitSource(source) {
 			this.$emit('set', 'source', source)

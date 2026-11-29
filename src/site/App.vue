@@ -937,7 +937,10 @@ export default {
 				if (!this.session) {
 					return signInCrumbs(this.route, this.t, this.hrefForRoute)
 				}
-				return accountCrumbs(this.accountEntry, this.t, this.hrefForRoute)
+				return accountCrumbs(this.accountEntry, this.t, this.hrefForRoute, {
+					route: this.route,
+					groups: this.residentMenu,
+				})
 			}
 			// The statement, a document page and a shared dossier: no page sits
 			// at their parents and their ids or tokens are not words.
@@ -989,7 +992,7 @@ export default {
 		 *
 		 * @return {string} The route.
 		 *
-		 * @spec openspec/changes/site-article-page-follows-the-board/specs/site-look/spec.md#requirement-a-news-article-reads-like-the-article-board
+		 * @spec openspec/changes/archive/2026-11-29-site-article-page-follows-the-board/specs/site-look/spec.md#requirement-a-news-article-reads-like-the-article-board
 		 */
 		menuRoute() {
 			return menuRouteOf(this.route, this.subject)
@@ -2498,7 +2501,7 @@ export default {
 		 * @param {object|null} told What the block emitted.
 		 * @return {void}
 		 *
-		 * @spec openspec/changes/site-article-page-follows-the-board/specs/site-look/spec.md#requirement-a-news-article-reads-like-the-article-board
+		 * @spec openspec/changes/archive/2026-11-29-site-article-page-follows-the-board/specs/site-look/spec.md#requirement-a-news-article-reads-like-the-article-board
 		 */
 		onSubject(told) {
 			this.subject = subjectOf(told)
@@ -3127,7 +3130,11 @@ body.layout-base {
 	min-height: 100vh;
 	margin: 0;
 	background-image: none;
-	background-color: var(--nldesign-color-page-background, #fff);
+	/* The page takes the theme's document ground (REQ-PTB-001); no literal. */
+	background-color: var(
+		--nldesign-color-page-background,
+		var(--utrecht-document-background-color, Canvas)
+	);
 	overflow: auto;
 }
 
@@ -3297,7 +3304,7 @@ body.layout-base .pq-site {
 	 * is what `utrecht-paragraph` sets anyway, so the blanket rule looked
 	 * right everywhere it happened to agree and was wrong everywhere else.
 	 */
-	background: var(--pq-bg-color, #ffffff);
+	background: var(--pq-bg-color, var(--utrecht-document-background-color, Canvas));
 	min-height: 100vh;
 
 	/*

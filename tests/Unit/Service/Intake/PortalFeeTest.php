@@ -30,7 +30,7 @@ class PortalFeeTest extends TestCase {
 		$fee      = $this->fee(caseType: ['portalFee' => $declared]);
 
 		$this->assertSame(
-			['amount' => '38.50', 'currency' => 'EUR', 'description' => 'Parkeren', 'payAction' => 'create-payment'],
+			['amount' => '38.50', 'currency' => 'EUR', 'description' => 'Parkeren', 'payAction' => 'create-payment', 'statusAction' => ''],
 			$fee->forBinding(['typeRegister' => 'dossiq', 'typeSchema' => 'zaaktype', 'typeId' => 't1'])
 		);
 	}//end testTheDeclaredFeeIsReadFromTheCaseType()
@@ -67,7 +67,7 @@ class PortalFeeTest extends TestCase {
 		$binding  = ['typeRegister' => 'dossiq', 'typeSchema' => 'zaaktype', 'typeId' => 't1'];
 		$caseType = ['portalFee' => ['amount' => '38.50', 'currency' => 'EUR', 'description' => 'Parkeren', 'payAction' => 'create-payment']];
 		$form     = ['name' => 'Standplaats', 'fee' => ['amount' => 25, 'currency' => 'EUR', 'description' => 'Leges standplaats']];
-		$expected = ['amount' => '25.00', 'currency' => 'EUR', 'description' => 'Leges standplaats', 'payAction' => 'create-payment'];
+		$expected = ['amount' => '25.00', 'currency' => 'EUR', 'description' => 'Leges standplaats', 'payAction' => 'create-payment', 'statusAction' => ''];
 
 		$this->assertSame(expected: $expected, actual: $this->fee(caseType: $caseType)->forBinding(binding: $binding, form: $form));
 		$fromCallable = $this->fee(caseType: $caseType)->forBinding(binding: $binding, form: static fn (): array => $form);
@@ -75,7 +75,7 @@ class PortalFeeTest extends TestCase {
 
 		$named = $this->fee(caseType: $caseType)->forBinding(binding: $binding, form: ['fee' => ['amount' => 12.5, 'currency' => 'usd']]);
 		$this->assertSame(
-			expected: ['amount' => '12.50', 'currency' => 'USD', 'description' => '', 'payAction' => 'create-payment'],
+			expected: ['amount' => '12.50', 'currency' => 'USD', 'description' => '', 'payAction' => 'create-payment', 'statusAction' => ''],
 			actual: $named,
 			message: 'a currency the form names is used, a missing description stays empty'
 		);
@@ -132,6 +132,40 @@ class PortalFeeTest extends TestCase {
 
 		$this->assertFalse($fee->checkoutAllowed('https://www.mollie.com/x', []), 'no declared host, nothing is followed');
 	}//end testACheckoutIsFollowedOnlyOnADeclaredHttpsHost()
+
+	/**
+	 * T04: the case type may name the action that answers the payment state
+	 * live; it is carried as declared, trimmed, and is never required.
+	 *
+	 * @spec openspec/changes/archive/2026-11-29-pay-returns-to-the-form-page/tasks.md#t04
+	 *
+	 * @return void
+	 */
+	public function testTheCaseTypeMayNameTheActionThatAnswersThePaymentState(): void {
+		$binding  = ['typeRegister' => 'dossiq', 'typeSchema' => 'zaaktype', 'typeId' => 't1'];
+		$declared = ['amount' => '25.00', 'currency' => 'EUR', 'payAction' => 'payFee', 'statusAction' => ' feeStatus '];
+
+		$this->assertSame(expected: 'feeStatus', actual: $this->fee(caseType: ['portalFee' => $declared])->forBinding(binding: $binding)['statusAction']);
+		$withForm = $this->fee(caseType: ['portalFee' => $declared])->forBinding(binding: $binding, form: ['fee' => ['amount' => 10]]);
+		$this->assertSame(expected: 'feeStatus', actual: $withForm['statusAction'], message: 'a form fee keeps the case type\'s status action');
+		unset($declared['statusAction']);
+		$this->assertSame(expected: '', actual: $this->fee(caseType: ['portalFee' => $declared])->forBinding(binding: $binding)['statusAction']);
+	}//end testTheCaseTypeMayNameTheActionThatAnswersThePaymentState()
+
+	/**
+	 * T04: a case app's `outstanding` reads as unpaid; its `stale` (the
+	 * ledger could not be read) is unknown, never paid.
+	 *
+	 * @spec openspec/changes/archive/2026-11-29-pay-returns-to-the-form-page/tasks.md#t04
+	 *
+	 * @return void
+	 */
+	public function testACaseAppsPaymentStateBecomesWhatTheResidentReads(): void {
+		$fee = $this->fee();
+
+		$states = array_map($fee->stateOf(...), ['paid', 'outstanding', 'stale', 'waived']);
+		$this->assertSame(expected: ['paid', 'unpaid', 'unknown', 'unknown'], actual: $states);
+	}//end testACaseAppsPaymentStateBecomesWhatTheResidentReads()
 
 	public function testTheProvidersStatusBecomesWhatTheResidentReads(): void {
 		$fee = $this->fee();

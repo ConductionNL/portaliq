@@ -228,6 +228,16 @@ test('the plan page offers what the viewer may do and sends each change to the r
 	assert.deepEqual(addable.map((c) => c.id), ['c2'], 'a person already in the plan is not offered again')
 })
 
+test('the note names who changed it last and when, in words, in a card as the Plan board draws', async () => {
+	const page = await loadSfc(PLAN)
+	const meta = (note, locale = 'nl') => page.computed.noteMeta.call({ plan: { note }, locale, pageLocale: '' })
+	assert.equal(meta({ text: 'x', editedBy: 'Mark Jansen', editedAt: '2026-10-06T09:12:00+00:00' }), 'Mark Jansen, 6 oktober 2026')
+	assert.equal(meta({ text: 'x', editedBy: 'Mark Jansen', editedAt: '2026-10-06T09:12:00+00:00' }, 'en'), 'Mark Jansen, October 6, 2026', 'English as the end date reads it')
+	assert.equal(meta({ text: 'x', editedBy: '', editedAt: '' }), '', 'no editor: no line')
+	const source = readFileSync(PLAN, 'utf8')
+	assert.match(source, /class="pq-plan__note"/, 'the note stands in its own card')
+})
+
 test('the owner-only controls show for the owner of a running plan only', () => {
 	const source = readFileSync(PLAN, 'utf8')
 	for (const control of ['plan-person-remove', 'plan-add-person-submit', 'plan-end-save', 'plan-done', 'plan-delete']) {

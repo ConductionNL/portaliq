@@ -17,6 +17,15 @@
 -->
 <template>
 	<form class="pq-embed-form" data-testid="embed-form" @submit.prevent="submit">
+		<!-- A code kept from an earlier visit (REQ-ICQ-005); the frame reads no session. -->
+		<component
+			:is="draftBlock"
+			v-if="draftBlock"
+			mode="resume"
+			:conn="draftConnection"
+			:route="route"
+			:locale="locale"
+			@restore="onDraftRestore" />
 		<div
 			v-for="field in shownFields"
 			:key="field.name"
@@ -58,6 +67,15 @@
 			:disabled="busy">
 			{{ busy ? t('Sending…') : t('Send') }}
 		</button>
+		<!-- Save and continue later: saving creates no case (REQ-ICQ-005). -->
+		<component
+			:is="draftBlock"
+			v-if="draftBlock"
+			:conn="draftConnection"
+			:route="route"
+			:values="shownAnswers"
+			:initialCode="draftCode"
+			:locale="locale" />
 		<!-- The honeypot: hidden from people and from assistive technology, so
 			only a bot fills it (submit-creates-the-case-directly 2.2). -->
 		<div class="pq-embed-form__hp" aria-hidden="true">
@@ -75,6 +93,7 @@
 
 <script>
 import { evaluateVisibleWhenLocal } from '@conduction/nextcloud-vue/src/utils/visibleWhen.js'
+import { markRaw } from 'vue'
 import { labelFor } from '../shared/embedCopy.js'
 import { initialAnswers } from './frame.js'
 
@@ -105,6 +124,24 @@ export default {
 			type: Function,
 			required: true,
 		},
+
+		/** The connection for "Save and continue later"; null when the form keeps no drafts. */
+		draftConnection: {
+			type: Object,
+			default: null,
+		},
+
+		/** The form page being answered, for the draft routes. */
+		route: {
+			type: String,
+			default: '',
+		},
+
+		/** The frame's language, for the kept-until date. */
+		locale: {
+			type: String,
+			default: 'nl',
+		},
 	},
 
 	emits: ['submit'],
@@ -113,6 +150,8 @@ export default {
 		return {
 			answers: initialAnswers(this.fields),
 			honeypot: '',
+			draftCode: '',
+			draftBlock: null,
 		}
 	},
 
@@ -131,6 +170,35 @@ export default {
 					|| evaluateVisibleWhenLocal(field.visibleWhen, this.answers),
 			)
 		},
+
+		/**
+		 * The answers to the fields on screen: what a save keeps and a send sends.
+		 *
+		 * @return {object} Field name to answer.
+		 *
+		 * @spec openspec/changes/intake-conditional-questions-and-drafts/specs/portal-intake-form/spec.md#requirement-a-resident-can-save-and-continue-later-req-icq-005
+		 */
+		shownAnswers() {
+			const shown = {}
+			for (const field of this.shownFields) {
+				shown[field.name] = this.answers[field.name]
+			}
+			return shown
+		},
+	},
+
+	/**
+	 * Only a form that keeps drafts downloads the draft block, so the frame's
+	 * own entry stays inside its budget.
+	 *
+	 * @return {Promise<void>}
+	 *
+	 * @spec openspec/changes/intake-conditional-questions-and-drafts/specs/portal-intake-form/spec.md#requirement-a-resident-can-save-and-continue-later-req-icq-005
+	 */
+	async mounted() {
+		if (this.draftConnection) {
+			this.draftBlock = markRaw((await import('./EmbedDraft.vue')).default)
+		}
 	},
 
 	methods: {
@@ -149,11 +217,29 @@ export default {
 			}
 
 			// A hidden field's answer is not sent.
-			const sent = {}
-			for (const field of this.shownFields) {
-				sent[field.name] = this.answers[field.name]
+			this.$emit('submit', this.shownAnswers, this.honeypot)
+		},
+
+		/**
+		 * Put saved answers back into the form, for the fields it still has,
+		 * and keep the code they came with so a later save updates that run.
+		 *
+		 * @param {{answers: object, code: string}} restored The saved answers and the code.
+		 * @return {void}
+		 *
+		 * @spec openspec/changes/intake-conditional-questions-and-drafts/specs/portal-intake-form/spec.md#requirement-a-resident-can-save-and-continue-later-req-icq-005
+		 */
+		onDraftRestore({ answers, code }) {
+			const restored = { ...this.answers }
+			for (const field of this.fields) {
+				if (Object.hasOwn(answers || {}, field.name)) {
+					restored[field.name] = answers[field.name]
+				}
 			}
-			this.$emit('submit', sent, this.honeypot)
+			this.answers = restored
+			if (code) {
+				this.draftCode = code
+			}
 		},
 	},
 }

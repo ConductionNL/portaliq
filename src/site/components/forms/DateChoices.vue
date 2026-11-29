@@ -10,7 +10,7 @@
 			:key="day.value"
 			class="pq-choice-card"
 			:class="{
-				'pq-choice-card--checked': !otherOpen && modelValue === day.value,
+				'pq-choice-card--checked': namedOpen && modelValue === day.value,
 			}">
 			<input
 				:id="index === 0 ? id : `${id}-${index}`"
@@ -20,7 +20,7 @@
 				type="radio"
 				:name="id"
 				:value="day.value"
-				:checked="!otherOpen && modelValue === day.value"
+				:checked="namedOpen && modelValue === day.value"
 				:disabled="disabled"
 				:aria-required="required ? 'true' : undefined"
 				:aria-invalid="invalid ? 'true' : undefined"
@@ -56,6 +56,55 @@
 				otherDayLabel
 			}}</span>
 		</label>
+		<label
+			v-if="range"
+			class="pq-choice-card"
+			:class="{ 'pq-choice-card--checked': severalOpen }">
+			<input
+				:id="`${id}-several`"
+				:aria-labelledby="`${id}-several-text`"
+				class="utrecht-radio-button utrecht-radio-button--html-input"
+				:class="{ 'utrecht-radio-button--invalid': invalid }"
+				type="radio"
+				:name="id"
+				value="several"
+				:checked="severalOpen"
+				:disabled="disabled"
+				:aria-required="required ? 'true' : undefined"
+				:aria-invalid="invalid ? 'true' : undefined"
+				:aria-controls="`${id}-from`"
+				:aria-expanded="severalOpen ? 'true' : 'false'"
+				data-testid="date-choices-several"
+				@change="openSeveral" />
+			<span :id="`${id}-several-text`" class="pq-choice-card__label">{{
+				severalDaysLabel
+			}}</span>
+		</label>
+		<div
+			v-if="severalOpen"
+			class="pq-date-choices__other"
+			data-testid="date-choices-range">
+			<p :id="`${id}-range-hint`" class="utrecht-form-field-description">
+				{{ hint }}
+			</p>
+			<span :id="`${id}-from-label`" class="pq-date-choices__day-label">{{
+				firstDayLabel
+			}}</span>
+			<DateInputGroup
+				:id="`${id}-from`"
+				:modelValue="modelValue"
+				:required="required"
+				v-bind="boxes"
+				@update:modelValue="(value) => $emit('update:modelValue', value)" />
+			<span :id="`${id}-until-label`" class="pq-date-choices__day-label">{{
+				lastDayLabel
+			}}</span>
+			<DateInputGroup
+				:id="`${id}-until`"
+				:modelValue="endValue"
+				v-bind="boxes"
+				@update:modelValue="(value) => $emit('update:endValue', value)" />
+		</div>
 		<div v-if="otherOpen" class="pq-date-choices__other">
 			<p :id="`${id}-date-hint`" class="utrecht-form-field-description">
 				{{ hint }}
@@ -64,11 +113,7 @@
 				:id="`${id}-date`"
 				:modelValue="modelValue"
 				:required="required"
-				:invalid="invalid"
-				:disabled="disabled"
-				:dayLabel="dayLabel"
-				:monthLabel="monthLabel"
-				:yearLabel="yearLabel"
+				v-bind="boxes"
 				@update:modelValue="(value) => $emit('update:modelValue', value)" />
 		</div>
 	</div>
@@ -84,9 +129,12 @@ import '@utrecht/radio-button-css/dist/index.css'
  * A date asked as a few named days: today and the next working days, each
  * a name over its date in the site's language ("Vandaag" over "Maandag 5
  * oktober"), plus "Een andere dag", which opens the day, month and year
- * group. The value is the same `yyyy-mm-dd` the date group sends.
+ * group. The value is the same `yyyy-mm-dd` the date group sends. With
+ * `range`, "Meerdere dagen" asks a first and a last day; the last day comes
+ * back as `update:endValue` (REQ-SDR-001).
  *
- * @spec openspec/changes/site-multi-step-forms/specs/site-forms/spec.md#requirement-an-action-field-may-ask-for-choice-cards-or-named-days-req-smf-005
+ * @spec openspec/specs/site-forms/spec.md#requirement-a-date-question-may-fill-a-range-req-sdr-001
+ * @spec openspec/changes/archive/2026-11-29-site-multi-step-forms/specs/site-forms/spec.md#requirement-an-action-field-may-ask-for-choice-cards-or-named-days-req-smf-005
  */
 export default {
 	name: 'DateChoices',
@@ -114,6 +162,16 @@ export default {
 		otherDayLabel: { type: String, default: 'Een andere dag' },
 		/** The example under the date group. */
 		hint: { type: String, default: 'Bijvoorbeeld 1 3 2026' },
+		/** Whether the question also fills a last day (REQ-SDR-001). */
+		range: { type: Boolean, default: false },
+		/** The last day of a range: '', `yyyy-mm-dd`, or a date being typed. */
+		endValue: { type: String, default: '' },
+		/** The card that asks a first and a last day. */
+		severalDaysLabel: { type: String, default: 'Meerdere dagen' },
+		/** The label over the first day. */
+		firstDayLabel: { type: String, default: 'Eerste dag' },
+		/** The label over the last day. */
+		lastDayLabel: { type: String, default: 'Laatste dag' },
 		/** Whether an answer is required. */
 		required: { type: Boolean, default: false },
 		/** Whether the field has an error. */
@@ -128,10 +186,10 @@ export default {
 		yearLabel: { type: String, default: 'Jaar' },
 	},
 
-	emits: ['update:modelValue'],
+	emits: ['update:modelValue', 'update:endValue'],
 
 	data() {
-		return { otherChosen: false }
+		return { otherChosen: false, severalChosen: false }
 	},
 
 	computed: {
@@ -140,7 +198,7 @@ export default {
 		 *
 		 * @return {Array<{value: string, label: string}>} The days.
 		 *
-		 * @spec openspec/changes/site-multi-step-forms/specs/site-forms/spec.md#requirement-an-action-field-may-ask-for-choice-cards-or-named-days-req-smf-005
+		 * @spec openspec/changes/archive/2026-11-29-site-multi-step-forms/specs/site-forms/spec.md#requirement-an-action-field-may-ask-for-choice-cards-or-named-days-req-smf-005
 		 */
 		days() {
 			return namedDays(this.now, {
@@ -157,7 +215,7 @@ export default {
 		 *
 		 * @return {string[]} The ISO dates.
 		 *
-		 * @spec openspec/changes/site-multi-step-forms/specs/site-forms/spec.md#requirement-an-action-field-may-ask-for-choice-cards-or-named-days-req-smf-005
+		 * @spec openspec/changes/archive/2026-11-29-site-multi-step-forms/specs/site-forms/spec.md#requirement-an-action-field-may-ask-for-choice-cards-or-named-days-req-smf-005
 		 */
 		namedValues() {
 			return this.days.map((day) => day.value)
@@ -169,14 +227,59 @@ export default {
 		 *
 		 * @return {boolean} True when the date group shows.
 		 *
-		 * @spec openspec/changes/site-multi-step-forms/specs/site-forms/spec.md#requirement-an-action-field-may-ask-for-choice-cards-or-named-days-req-smf-005
+		 * @spec openspec/changes/archive/2026-11-29-site-multi-step-forms/specs/site-forms/spec.md#requirement-an-action-field-may-ask-for-choice-cards-or-named-days-req-smf-005
 		 */
 		otherOpen() {
 			return (
-				this.otherChosen
-				|| (this.modelValue !== ''
-					&& !this.namedValues.includes(this.modelValue))
+				!this.severalOpen
+				&& (this.otherChosen
+					|| (this.modelValue !== ''
+						&& !this.namedValues.includes(this.modelValue)))
 			)
+		},
+
+		/**
+		 * Whether "Meerdere dagen" is chosen: picked, or a last day that is
+		 * another day than the first.
+		 *
+		 * @return {boolean} True when the first and the last day show.
+		 *
+		 * @spec openspec/specs/site-forms/spec.md#requirement-a-date-question-may-fill-a-range-req-sdr-001
+		 */
+		severalOpen() {
+			return (
+				this.range
+				&& (this.severalChosen
+					|| (this.endValue !== '' && this.endValue !== this.modelValue))
+			)
+		},
+
+		/**
+		 * What every day, month and year group of this question shares.
+		 *
+		 * @return {object} The group's props.
+		 *
+		 * @spec openspec/specs/site-forms/spec.md#requirement-a-date-question-may-fill-a-range-req-sdr-001
+		 */
+		boxes() {
+			return {
+				invalid: this.invalid,
+				disabled: this.disabled,
+				dayLabel: this.dayLabel,
+				monthLabel: this.monthLabel,
+				yearLabel: this.yearLabel,
+			}
+		},
+
+		/**
+		 * Whether a named day may show as chosen: neither group is open.
+		 *
+		 * @return {boolean} True when a named day card may be checked.
+		 *
+		 * @spec openspec/specs/site-forms/spec.md#requirement-a-date-question-may-fill-a-range-req-sdr-001
+		 */
+		namedOpen() {
+			return !this.otherOpen && !this.severalOpen
 		},
 	},
 
@@ -187,10 +290,12 @@ export default {
 		 * @param {string} value The day's ISO date.
 		 * @return {void}
 		 *
-		 * @spec openspec/changes/site-multi-step-forms/specs/site-forms/spec.md#requirement-an-action-field-may-ask-for-choice-cards-or-named-days-req-smf-005
+		 * @spec openspec/changes/archive/2026-11-29-site-multi-step-forms/specs/site-forms/spec.md#requirement-an-action-field-may-ask-for-choice-cards-or-named-days-req-smf-005
 		 */
 		choose(value) {
 			this.otherChosen = false
+			this.severalChosen = false
+			this.clearEnd()
 			this.$emit('update:modelValue', value)
 		},
 
@@ -199,12 +304,40 @@ export default {
 		 *
 		 * @return {void}
 		 *
-		 * @spec openspec/changes/site-multi-step-forms/specs/site-forms/spec.md#requirement-an-action-field-may-ask-for-choice-cards-or-named-days-req-smf-005
+		 * @spec openspec/changes/archive/2026-11-29-site-multi-step-forms/specs/site-forms/spec.md#requirement-an-action-field-may-ask-for-choice-cards-or-named-days-req-smf-005
 		 */
 		openOther() {
 			this.otherChosen = true
+			this.severalChosen = false
+			this.clearEnd()
 			if (this.namedValues.includes(this.modelValue)) {
 				this.$emit('update:modelValue', '')
+			}
+		},
+
+		/**
+		 * Choose "Meerdere dagen": the first and the last day open, the
+		 * first day kept.
+		 *
+		 * @return {void}
+		 *
+		 * @spec openspec/specs/site-forms/spec.md#requirement-a-date-question-may-fill-a-range-req-sdr-001
+		 */
+		openSeveral() {
+			this.severalChosen = true
+			this.otherChosen = false
+		},
+
+		/**
+		 * A one-day answer empties a last day typed before.
+		 *
+		 * @return {void}
+		 *
+		 * @spec openspec/specs/site-forms/spec.md#requirement-a-date-question-may-fill-a-range-req-sdr-001
+		 */
+		clearEnd() {
+			if (this.range && this.endValue !== '') {
+				this.$emit('update:endValue', '')
 			}
 		},
 	},
@@ -218,6 +351,10 @@ export default {
 	display: flex;
 	flex-direction: column;
 	gap: var(--utrecht-space-block-xs, 0.5rem);
+}
+
+.pq-date-choices__day-label {
+	font-weight: var(--utrecht-form-label-font-weight, bold);
 }
 
 .pq-date-choices__other {

@@ -123,3 +123,27 @@ test('the card shows the chip it derives, not a stored status', async () => {
 	assert.match(html, /Ziek gemeld/)
 	assert.doesNotMatch(html, /stored/)
 })
+
+test('a report without an end day stays open until it gets one', () => {
+	// Live on Wilgenboom: Fenna reported ill on Sunday with "Laatste dag" left
+	// empty read "Op school" on Monday; the board keeps such a report standing.
+	const MONDAY_BEFORE = '2026-10-05'
+	assert.equal(
+		cardStatus(SAM, STATUS, loaded([report({ dateFrom: MONDAY_BEFORE, dateTo: '' })]), TUESDAY).text,
+		'Ziek gemeld',
+	)
+	assert.equal(
+		cardStatus(SAM, STATUS, loaded([report({ dateFrom: MONDAY_BEFORE, dateTo: null })]), TUESDAY).text,
+		'Ziek gemeld',
+	)
+	assert.equal(
+		cardStatus(SAM, STATUS, loaded([report({ dateFrom: MONDAY_BEFORE, dateTo: MONDAY_BEFORE })]), TUESDAY).text,
+		'Op school',
+		'once it has an end, the days after read as school days again',
+	)
+	assert.equal(
+		cardStatus(SAM, STATUS, loaded([report({ dateFrom: '2026-10-07', dateTo: '' })]), TUESDAY).text,
+		'Op school',
+		'an open report from tomorrow does not cover today',
+	)
+})

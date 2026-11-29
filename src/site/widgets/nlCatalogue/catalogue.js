@@ -274,7 +274,7 @@ function eventRowOf(item) {
  *
  * @param {object|null} source The block's declared source.
  * @return {object|null} The query, or null without an app and a kind.
- * @spec openspec/changes/editor-blocks-read-public-app-data/tasks.md#task-2
+ * @spec openspec/changes/archive/2026-11-29-editor-blocks-read-public-app-data/tasks.md#task-2
  */
 export function sourceQuery(source) {
 	const app = trimmedText(source?.app)
@@ -362,7 +362,7 @@ function sourceFilters(declared) {
  * @param {Array<object>} items The catalogue items.
  * @param {Array<{key: string, label: string}>} columns The columns the block chose.
  * @return {{columns: Array<string>, rows: Array<Array<string>>}} The table.
- * @spec openspec/changes/editor-blocks-read-public-app-data/tasks.md#task-3
+ * @spec openspec/changes/archive/2026-11-29-editor-blocks-read-public-app-data/tasks.md#task-3
  */
 export function tableOf(items, columns) {
 	const chosen = (Array.isArray(columns) ? columns : [])
@@ -402,7 +402,7 @@ export const FACET_CONTROLS = ['checkbox', 'radio', 'select']
  * @param {string} [options.audienceFacet] The label of the audience facet; '' for none.
  * @param {string} options.lang The page language.
  * @return {{kind?: string, news?: string, audience?: string}} Empty when nothing is asked.
- * @spec openspec/changes/site-catalogue-follows-the-school-boards/specs/portal-public-catalogue/spec.md#requirement-a-catalogue-may-filter-by-kind-and-by-audience
+ * @spec openspec/changes/archive/2026-11-29-site-catalogue-follows-the-school-boards/specs/portal-public-catalogue/spec.md#requirement-a-catalogue-may-filter-by-kind-and-by-audience
  */
 export function facetsByOf({ kindFacet = '', audienceFacet = '', lang }) {
 	const out = {}
@@ -423,7 +423,7 @@ export function facetsByOf({ kindFacet = '', audienceFacet = '', lang }) {
  * @param {Record<string, string>} display Facet label to `checkbox`, `radio` or `select`.
  * @param {string} label The facet.
  * @return {string} One of FACET_CONTROLS.
- * @spec openspec/changes/site-catalogue-follows-the-school-boards/specs/portaliq-cms/spec.md#requirement-the-catalogue-block-reads-like-the-search-boards
+ * @spec openspec/changes/archive/2026-11-29-site-catalogue-follows-the-school-boards/specs/portaliq-cms/spec.md#requirement-the-catalogue-block-reads-like-the-search-boards
  */
 export function facetControl(display, label) {
 	const chosen = display && typeof display === 'object' ? display[label] : ''
@@ -438,7 +438,7 @@ export function facetControl(display, label) {
  * @param {string} label The facet.
  * @param {string} value The value, or '' for all.
  * @return {Record<string, Array<string>>}
- * @spec openspec/changes/site-catalogue-follows-the-school-boards/specs/portaliq-cms/spec.md#requirement-the-catalogue-block-reads-like-the-search-boards
+ * @spec openspec/changes/archive/2026-11-29-site-catalogue-follows-the-school-boards/specs/portaliq-cms/spec.md#requirement-the-catalogue-block-reads-like-the-search-boards
  */
 export function chooseOne(filters, label, value) {
 	const next = { ...(filters || {}) }
@@ -457,7 +457,7 @@ export function chooseOne(filters, label, value) {
  *
  * @param {{meta: Array<string>}} card The card.
  * @return {{pill: string, rest: Array<string>}}
- * @spec openspec/changes/site-catalogue-follows-the-school-boards/specs/portaliq-cms/spec.md#requirement-the-catalogue-block-reads-like-the-search-boards
+ * @spec openspec/changes/archive/2026-11-29-site-catalogue-follows-the-school-boards/specs/portaliq-cms/spec.md#requirement-the-catalogue-block-reads-like-the-search-boards
  */
 export function metaLine(card) {
 	const meta = Array.isArray(card?.meta) ? card.meta.filter(Boolean) : []

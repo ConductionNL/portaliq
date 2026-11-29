@@ -50,7 +50,7 @@ interface RequiredFieldsGuardInterface {
 	 *
 	 * @return JSONResponse|null The refusal, or null to go on.
 	 *
-	 * @spec openspec/changes/site-multi-step-forms/specs/portal-contribution-contract/spec.md#requirement-the-server-must-refuse-a-submit-that-leaves-a-required-field-empty-req-smf-024
+	 * @spec openspec/changes/archive/2026-11-29-site-multi-step-forms/specs/portal-contribution-contract/spec.md#requirement-the-server-must-refuse-a-submit-that-leaves-a-required-field-empty-req-smf-024
 	 */
 	public function refusal(array $action, ?array $body): ?JSONResponse;
 
@@ -66,7 +66,7 @@ interface RequiredFieldsGuardInterface {
 	 *
 	 * @return JSONResponse|null The refusal, or null to forward.
 	 *
-	 * @spec openspec/changes/site-multi-step-forms/specs/portal-contribution-contract/spec.md#requirement-the-server-must-refuse-a-submit-that-leaves-a-required-field-empty-req-smf-024
+	 * @spec openspec/changes/archive/2026-11-29-site-multi-step-forms/specs/portal-contribution-contract/spec.md#requirement-the-server-must-refuse-a-submit-that-leaves-a-required-field-empty-req-smf-024
 	 */
 	public function forwardRefusal(array $action, ?array $scoped, bool $declaresFields): ?JSONResponse;
 }//end interface

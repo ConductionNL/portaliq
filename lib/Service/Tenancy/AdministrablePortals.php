@@ -18,7 +18,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/operate-portals-per-organisation/tasks.md#t12
+ * @spec openspec/changes/archive/2026-11-29-operate-portals-per-organisation/tasks.md#t12
  */
 
 declare(strict_types=1);
@@ -36,7 +36,7 @@ use OCA\Portaliq\Service\ExampleSite\ExampleSiteStore;
  * PortalAdminScope::mayAdminister, the same answer the per-portal admin
  * routes ask.
  *
- * @spec openspec/changes/operate-portals-per-organisation/specs/portal-tenancy/spec.md#requirement-each-organisation-looks-after-its-own-portal-on-a-shared-installation-req-opo-005
+ * @spec openspec/changes/archive/2026-11-29-operate-portals-per-organisation/specs/portal-tenancy/spec.md#requirement-each-organisation-looks-after-its-own-portal-on-a-shared-installation-req-opo-005
  */
 class AdministrablePortals {
 
@@ -68,7 +68,7 @@ class AdministrablePortals {
 	 *
 	 * @return array<int, array<string, mixed>> The rows.
 	 *
-	 * @spec openspec/changes/operate-portals-per-organisation/tasks.md#t12
+	 * @spec openspec/changes/archive/2026-11-29-operate-portals-per-organisation/tasks.md#t12
 	 */
 	public function forCurrentUser(string $status = '', string $search = ''): array {
 		$filters = [];
@@ -104,7 +104,7 @@ class AdministrablePortals {
 	 *
 	 * @return bool True when it matches.
 	 *
-	 * @spec openspec/changes/operate-portals-per-organisation/tasks.md#t12
+	 * @spec openspec/changes/archive/2026-11-29-operate-portals-per-organisation/tasks.md#t12
 	 */
 	public static function matches(array $portal, string $search): bool {
 		$term = mb_strtolower(trim($search));

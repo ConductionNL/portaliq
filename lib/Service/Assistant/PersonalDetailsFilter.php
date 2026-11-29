@@ -18,7 +18,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/search-assistant-from-public-content/tasks.md#t03
+ * @spec openspec/changes/archive/2026-11-29-search-assistant-from-public-content/tasks.md#t03
  */
 
 declare(strict_types=1);
@@ -28,7 +28,7 @@ namespace OCA\Portaliq\Service\Assistant;
 /**
  * A floor, not a guarantee: it catches what is recognisable.
  *
- * @spec openspec/changes/search-assistant-from-public-content/tasks.md#t03
+ * @spec openspec/changes/archive/2026-11-29-search-assistant-from-public-content/tasks.md#t03
  */
 class PersonalDetailsFilter {
 
@@ -46,7 +46,7 @@ class PersonalDetailsFilter {
 	 *
 	 * @return array{text: string, removed: bool} The cleaned text and whether anything was removed.
 	 *
-	 * @spec openspec/changes/search-assistant-from-public-content/tasks.md#t03
+	 * @spec openspec/changes/archive/2026-11-29-search-assistant-from-public-content/tasks.md#t03
 	 */
 	public function strip(string $text): array {
 		$removed = false;
@@ -83,7 +83,7 @@ class PersonalDetailsFilter {
 	 *
 	 * @return bool True when the number passes.
 	 *
-	 * @spec openspec/changes/search-assistant-from-public-content/tasks.md#t03
+	 * @spec openspec/changes/archive/2026-11-29-search-assistant-from-public-content/tasks.md#t03
 	 */
 	public function passesElevenTest(string $digits): bool {
 		if (preg_match('/^\d{9}$/', $digits) !== 1) {

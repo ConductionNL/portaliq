@@ -191,7 +191,7 @@ class PortalShellTest extends TestCase {
 	}//end testAnUnknownOrMissingHeaderVariantIsDouble()
 
 	/**
-	 * @spec openspec/changes/site-breadcrumb-follows-the-school-boards/specs/site-look/spec.md#requirement-a-portal-chooses-the-words-of-the-last-crumb
+	 * @spec openspec/changes/archive/2026-11-29-site-breadcrumb-follows-the-school-boards/specs/site-look/spec.md#requirement-a-portal-chooses-the-words-of-the-last-crumb
 	 */
 	public function testTheBreadcrumbWordsAreThePortalsChoiceElseTheMenus(): void {
 		$shell = new PortalShell();

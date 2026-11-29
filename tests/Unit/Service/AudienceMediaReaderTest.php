@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/documents-grouped-per-record/tasks.md#task-3
+ * @spec openspec/changes/archive/2026-11-29-documents-grouped-per-record/tasks.md#task-3
  */
 
 declare(strict_types=1);
@@ -38,7 +38,7 @@ use stdClass;
  * OpenRegister lets the person's Nextcloud account read, and nothing for a
  * session that is not one.
  *
- * @spec openspec/changes/documents-grouped-per-record/tasks.md#task-3
+ * @spec openspec/changes/archive/2026-11-29-documents-grouped-per-record/tasks.md#task-3
  */
 class AudienceMediaReaderTest extends TestCase {
 

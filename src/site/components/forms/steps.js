@@ -11,7 +11,7 @@
  * fields in a step of their own (FormStepsNormaliser); these helpers only
  * shape what the screen shows.
  *
- * @spec openspec/changes/site-multi-step-forms/specs/portal-intake-form/spec.md#requirement-a-published-form-with-steps-must-be-filled-in-one-step-at-a-time-with-visible-progress-req-smf-010
+ * @spec openspec/changes/archive/2026-11-29-site-multi-step-forms/specs/portal-intake-form/spec.md#requirement-a-published-form-with-steps-must-be-filled-in-one-step-at-a-time-with-visible-progress-req-smf-010
  */
 
 /**
@@ -22,7 +22,7 @@
  * @param {{other: string, review: string}} titles The fallback titles.
  * @return {Array<{id: string, title: string, description?: string, fields: string[], review: boolean}>} The steps, or [] for a one-page form.
  *
- * @spec openspec/changes/site-multi-step-forms/specs/portal-intake-form/spec.md#requirement-a-form-with-steps-must-end-with-a-review-and-a-confirmation-req-smf-011
+ * @spec openspec/changes/archive/2026-11-29-site-multi-step-forms/specs/portal-intake-form/spec.md#requirement-a-form-with-steps-must-end-with-a-review-and-a-confirmation-req-smf-011
  */
 export function flowSteps(steps, titles) {
 	const list = (Array.isArray(steps) ? steps : []).filter(
@@ -92,7 +92,7 @@ export function stepFetches(fetches) {
  *
  * @param {unknown} note The step's declared note.
  * @return {object} `{note}` or `{}`.
- * @spec openspec/changes/site-multi-step-forms/specs/portal-intake-form/spec.md#requirement-a-published-form-with-steps-must-be-filled-in-one-step-at-a-time-with-visible-progress-req-smf-010
+ * @spec openspec/changes/archive/2026-11-29-site-multi-step-forms/specs/portal-intake-form/spec.md#requirement-a-published-form-with-steps-must-be-filled-in-one-step-at-a-time-with-visible-progress-req-smf-010
  */
 function stepNote(note) {
 	if (!note || typeof note !== 'object') {
@@ -114,7 +114,7 @@ function stepNote(note) {
  * @param {(field: string) => boolean} isShown Whether a field shows.
  * @return {number} The index to move to; `from` when there is none.
  *
- * @spec openspec/changes/site-multi-step-forms/specs/portal-intake-form/spec.md#requirement-a-published-form-with-steps-must-be-filled-in-one-step-at-a-time-with-visible-progress-req-smf-010
+ * @spec openspec/changes/archive/2026-11-29-site-multi-step-forms/specs/portal-intake-form/spec.md#requirement-a-published-form-with-steps-must-be-filled-in-one-step-at-a-time-with-visible-progress-req-smf-010
  */
 export function stepTo(steps, from, direction, isShown) {
 	for (let at = from + direction; at >= 0 && at < steps.length; at += direction) {
@@ -136,7 +136,7 @@ export function stepTo(steps, from, direction, isShown) {
  * @param {string} title The step's title.
  * @return {string} The heading.
  *
- * @spec openspec/changes/site-multi-step-forms/specs/portal-intake-form/spec.md#requirement-a-published-form-with-steps-must-be-filled-in-one-step-at-a-time-with-visible-progress-req-smf-010
+ * @spec openspec/changes/archive/2026-11-29-site-multi-step-forms/specs/portal-intake-form/spec.md#requirement-a-published-form-with-steps-must-be-filled-in-one-step-at-a-time-with-visible-progress-req-smf-010
  */
 export function stepHeading(pattern, number, total, title) {
 	const text = String(title || '')
@@ -160,7 +160,7 @@ export function stepHeading(pattern, number, total, title) {
  * @param {object|undefined} step The step.
  * @return {Record<string, string>} The step's errors.
  *
- * @spec openspec/changes/site-multi-step-forms/specs/portal-intake-form/spec.md#requirement-a-published-form-with-steps-must-be-filled-in-one-step-at-a-time-with-visible-progress-req-smf-010
+ * @spec openspec/changes/archive/2026-11-29-site-multi-step-forms/specs/portal-intake-form/spec.md#requirement-a-published-form-with-steps-must-be-filled-in-one-step-at-a-time-with-visible-progress-req-smf-010
  */
 export function stepErrors(errors, step) {
 	const fields = step && Array.isArray(step.fields) ? step.fields : []
@@ -192,7 +192,7 @@ export function firstStepWithError(steps, errors) {
  * @param {object|null} answer What the app answered.
  * @return {string} The filled text.
  *
- * @spec openspec/changes/site-multi-step-forms/specs/portal-contribution-contract/spec.md#requirement-a-create-or-endpoint-action-may-word-its-own-confirmation-req-smf-022
+ * @spec openspec/changes/archive/2026-11-29-site-multi-step-forms/specs/portal-contribution-contract/spec.md#requirement-a-create-or-endpoint-action-may-word-its-own-confirmation-req-smf-022
  */
 export function confirmationText(text, answer) {
 	const values = answer && typeof answer === 'object' ? answer : {}
@@ -225,7 +225,7 @@ export function confirmationText(text, answer) {
  * @param {(field: string) => boolean} isShown Whether a field shows.
  * @return {number} The step's index.
  *
- * @spec openspec/changes/site-multi-step-forms/specs/portal-intake-form/spec.md#requirement-save-and-resume-must-sit-in-the-step-navigation-req-smf-012
+ * @spec openspec/changes/archive/2026-11-29-site-multi-step-forms/specs/portal-intake-form/spec.md#requirement-save-and-resume-must-sit-in-the-step-navigation-req-smf-012
  */
 export function landingStep(steps, check, isShown) {
 	const at = steps.findIndex(

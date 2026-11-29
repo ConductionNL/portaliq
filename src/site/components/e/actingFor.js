@@ -49,7 +49,7 @@ export const actingFor = reactive({
  *
  * @param {Storage|null} store sessionStorage.
  * @return {boolean}
- * @spec openspec/changes/resident-pages-live-round-3/specs/portal-my-cases/spec.md#requirement-everyone-is-the-default-and-reads-every-active-mandate-req-rr3-002
+ * @spec openspec/changes/archive/2026-11-29-resident-pages-live-round-3/specs/portal-my-cases/spec.md#requirement-everyone-is-the-default-and-reads-every-active-mandate-req-rr3-002
  */
 export function hasChosenActingFor(store) {
 	try {
@@ -80,7 +80,7 @@ export function chooseActingFor(id, store = sessionStore()) {
  *
  * @param {object} [store] The store the choice is kept in (test seam).
  * @return {void}
- * @spec openspec/changes/resident-pages-live-round-3/specs/portal-my-cases/spec.md#requirement-everyone-is-the-default-and-reads-every-active-mandate-req-rr3-002
+ * @spec openspec/changes/archive/2026-11-29-resident-pages-live-round-3/specs/portal-my-cases/spec.md#requirement-everyone-is-the-default-and-reads-every-active-mandate-req-rr3-002
  */
 export function forgetChosenParty(store = sessionStore()) {
 	try {

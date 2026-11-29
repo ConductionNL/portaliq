@@ -23,7 +23,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * The Portals admin list keeps only the portals the user may administer.
  *
- * @spec openspec/changes/operate-portals-per-organisation/tasks.md#t12
+ * @spec openspec/changes/archive/2026-11-29-operate-portals-per-organisation/tasks.md#t12
  */
 #[CoversClass(AdministrablePortals::class)]
 #[UsesClass(PortalAdminScope::class)]

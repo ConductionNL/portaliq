@@ -1,0 +1,22 @@
+# Tasks: submission-row-actions
+
+- [x] 1.1 `portalSubmission` gains optional `formBinding` (uuid, "The request form this submission came through"); schema 0.4.0, register version bump
+  - Files: lib/Settings/portaliq_register.json
+  - Test: tests/Unit/Settings (schema version pin)
+- [x] 1.2 `SubmissionReceiptService::registerAgain()` writes the receipt for one stored record and marks it delivered; a failure keeps it failed
+  - Files: lib/Service/SubmissionReceiptService.php
+  - Test: tests/Unit/Service/SubmissionReceiptServiceTest.php
+- [x] 1.3 `POST /api/submissions/{id}/register-again`: staff check first, 404 for an unreadable record, 409 for a delivered one
+  - Files: lib/Controller/SubmissionAdminController.php, appinfo/routes.php
+  - Test: tests/Unit/Controller/SubmissionAdminControllerTest.php
+- [x] 1.4 A write guard refuses a `portalSubmission` update that changes a proof field
+  - Files: lib/Listener/SubmissionWriteGuardListener.php, lib/AppInfo/Application.php
+  - Test: tests/Unit/Listener/SubmissionWriteGuardListenerTest.php
+- [x] 2.1 nc-vue: an `api-call` can open what the call answered (`openResponse`), if the dispatcher still lacks it
+  - Files: nextcloud-vue src/utils/actionsDispatcher.js, manifest schema
+  - Not needed: nc-vue 2.180.0 still lacks it, so "Conversation in Talk" is an app handler (`startSubmissionConversation` in src/lib/submissionActions.js) that reads the linked room first and opens what OpenRegister answers. No library change.
+- [x] 2.2 `PortalSubmissions.config.actions`: Edit, Link a form, Conversation in Talk, Register again, nothing else; visibility per deliveryStatus and per installed app; showCopyAction, showDeleteAction, showMassCopy and showMassDelete false
+  - Files: src/manifest.json, l10n/en.json, l10n/nl.json
+  - Test: tests/submission-row-actions.spec.mjs
+- [x] 3.1 Live: on PtInzendingen, register a failed row again, start a Talk room and link a form; the open row menu matches the board
+  - Passed live on Nextcloud 34.0.6 + PostgreSQL 16, OpenRegister main, portaliq development, Talk 24.0.2 (29 Nov). Row menu on a failed row: Bewerken, Formulier koppelen, Gesprek in Talk, Opnieuw registreren (nl) / Edit, Link a form, Conversation in Talk, Register again (en); a confirmed row has no Opnieuw registreren. Register again: 200, the row turned Failed -> Confirmed, receiptMessageRef set and the ontvangstbevestiging is in portalMessage. Talk: a group room named after the action was created, linked under the submission's Talk links, and opened (/call/<token>). Link a form: found no forms until the fix in this PR (OpenRegister reads `?organisation=` as its own @self organisation uuid); after it the dialog lists the portal's two forms and the choice is stored as formBinding (PATCH 200). The proof write guard refused an organisation change (422).

@@ -18,7 +18,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/operate-portals-per-organisation/tasks.md#t06
+ * @spec openspec/changes/archive/2026-11-29-operate-portals-per-organisation/tasks.md#t06
  */
 
 declare(strict_types=1);
@@ -33,7 +33,7 @@ use OCA\Portaliq\Service\ExampleSite\ExampleSiteStore;
  * The portal is a draft with authentication `public` and an unverified host.
  * It goes live only when the host verifies and an administrator publishes it.
  *
- * @spec openspec/changes/operate-portals-per-organisation/tasks.md#t06
+ * @spec openspec/changes/archive/2026-11-29-operate-portals-per-organisation/tasks.md#t06
  */
 class PortalProvisioningService implements PortalProvisioningServiceInterface {
 
@@ -60,7 +60,7 @@ class PortalProvisioningService implements PortalProvisioningServiceInterface {
 	 *
 	 * @return array{status: string, dns: array{name: string, value: string}|null} The outcome and, when created, the DNS record to publish.
 	 *
-	 * @spec openspec/changes/operate-portals-per-organisation/tasks.md#t06
+	 * @spec openspec/changes/archive/2026-11-29-operate-portals-per-organisation/tasks.md#t06
 	 */
 	public function provision(string $organisation, string $slug, string $title, string $host): array {
 		$wanted  = new PortalProvisionRequest(organisation: trim($organisation), slug: trim($slug), title: trim($title), host: strtolower(trim($host)));

@@ -11,6 +11,8 @@ use OCA\Portaliq\Service\CaseTypeReader;
 use OCA\Portaliq\Service\Intake\DestinationLookup;
 use OCA\Portaliq\Service\Intake\PortalFee;
 use OCA\Portaliq\Service\Intake\PortalIntakePayments;
+use OCA\Portaliq\Service\Intake\ProductVariants;
+use OCA\Portaliq\Service\ScopedCollectionReaderInterface;
 use OCA\Portaliq\Service\Intake\PublishedFormFee;
 use OCA\Portaliq\Service\PortalActionForwarder;
 use OCA\Portaliq\Service\PortalDeepLinkBuilder;
@@ -27,11 +29,15 @@ use PHPUnit\Framework\TestCase;
  */
 #[CoversClass(PortalIntakePayments::class)]
 #[UsesClass(PortalFee::class)]
+#[UsesClass(\OCA\Portaliq\Service\Intake\CaseAppPaymentState::class)]
 #[UsesClass(\OCA\Portaliq\Service\Intake\PublishedFormFee::class)]
+#[UsesClass(ProductVariants::class)]
 class PortalIntakePaymentsTest extends TestCase {
 	private const SUBJECT = ['subjectRef' => 'abc'];
 
 	private const SITE = ['slug' => 'zuid', 'paymentHosts' => ['pay.example']];
+
+	private const VARIANT_FORM = ['fields' => [['name' => 'kenteken', 'type' => 'productVariant', 'product' => 'parkeervergunning']]];
 
 	private const FEE = ['amount' => 10, 'currency' => 'EUR', 'description' => 'Fee', 'payAction' => 'pay'];
 
@@ -170,7 +176,7 @@ class PortalIntakePaymentsTest extends TestCase {
 	 * The payment returns to the site page the resident paid from, when the
 	 * browser names a plain site path; otherwise to the form's own route.
 	 *
-	 * @spec openspec/changes/pay-returns-to-the-form-page/tasks.md#t01
+	 * @spec openspec/changes/archive/2026-11-29-pay-returns-to-the-form-page/tasks.md#t01
 	 *
 	 * @return void
 	 */
@@ -202,7 +208,7 @@ class PortalIntakePaymentsTest extends TestCase {
 	/**
 	 * Only a plain site path is taken as the return route.
 	 *
-	 * @spec openspec/changes/pay-returns-to-the-form-page/tasks.md#t01
+	 * @spec openspec/changes/archive/2026-11-29-pay-returns-to-the-form-page/tasks.md#t01
 	 *
 	 * @return void
 	 */
@@ -269,6 +275,100 @@ class PortalIntakePaymentsTest extends TestCase {
 	}//end testThePaymentStateIsTheCasesOwn()
 
 	/**
+	 * The payments over a real fee reader whose case type names `feeStatus`.
+	 *
+	 * @param bool $withStatusAction Whether the case type names the status action.
+	 *
+	 * @return PortalIntakePayments
+	 */
+	private function liveReading(bool $withStatusAction = true): PortalIntakePayments {
+		$declared = ['amount' => '25.00', 'currency' => 'EUR', 'payAction' => 'pay'];
+		if ($withStatusAction === true) {
+			$declared['statusAction'] = 'feeStatus';
+		}
+
+		$reader = $this->createMock(originalClassName: CaseTypeReader::class);
+		$reader->method('readCaseType')->willReturn(['portalFee' => $declared]);
+		$registry = $this->createMock(originalClassName: PortalContributionRegistry::class);
+		$registry->method('aggregateFor')->willReturn(['contributions' => [['actions' => [['id' => 'pay'], ['id' => 'feeStatus']]]]]);
+		$this->registry = $registry;
+		$this->lookup->method('statusOf')->willReturn(['reference' => '2026-0042', 'status' => 'received']);
+
+		return $this->payments(fees: new PortalFee(caseTypes: $reader));
+	}//end liveReading()
+
+	/**
+	 * T04: for the signed-in owner, the return page asks the case app's
+	 * `statusAction` with only the reference, and shows what it answers over
+	 * the stored projection.
+	 *
+	 * @spec openspec/changes/archive/2026-11-29-pay-returns-to-the-form-page/tasks.md#t04
+	 *
+	 * @return void
+	 */
+	public function testTheReturnPageReadsThePaymentStateLiveFromTheCaseApp(): void {
+		$this->lookup->method('find')->willReturn($this->found(paymentState: 'outstanding'));
+		$this->forwarder->expects($this->once())->method('forward')
+			->with(['id' => 'feeStatus'], self::SUBJECT, ['reference' => '2026-0042'])
+			->willReturn($this->okResponse());
+		$this->forwarder->method('decodeBody')->willReturn(['reference' => '2026-0042', 'paymentState' => 'paid']);
+
+		$status = $this->liveReading()->statusWithPayment(reference: '2026-0042', portal: 'zuid', subjectRef: 'abc', subject: self::SUBJECT);
+
+		$this->assertSame(expected: ['state' => 'paid'], actual: $status['payment']);
+		$this->assertSame(expected: 'received', actual: $status['status']);
+	}//end testTheReturnPageReadsThePaymentStateLiveFromTheCaseApp()
+
+	/**
+	 * T04: nobody signed in, someone else's case, or no status action: the
+	 * case app is not asked and the stored state stands.
+	 *
+	 * @spec openspec/changes/archive/2026-11-29-pay-returns-to-the-form-page/tasks.md#t04
+	 *
+	 * @return void
+	 */
+	public function testTheCaseAppIsAskedOnlyForTheSignedInOwner(): void {
+		$this->lookup->method('find')->willReturnOnConsecutiveCalls(
+			$this->found(paymentState: 'outstanding'),
+			$this->found(subjectRef: 'someone-else', paymentState: 'outstanding'),
+			$this->found(paymentState: 'outstanding')
+		);
+		$this->forwarder->expects($this->never())->method('forward');
+
+		$payments = $this->liveReading();
+		$unpaid   = ['state' => 'unpaid'];
+		$this->assertSame(expected: $unpaid, actual: $payments->statusWithPayment(reference: '2026-0042', portal: 'zuid')['payment']);
+		$notOwn = $payments->statusWithPayment(reference: '2026-0042', portal: 'zuid', subjectRef: 'abc', subject: self::SUBJECT);
+		$this->assertSame(expected: $unpaid, actual: $notOwn['payment']);
+
+		$withoutAction = $this->liveReading(withStatusAction: false);
+		$noAction      = $withoutAction->statusWithPayment(reference: '2026-0042', portal: 'zuid', subjectRef: 'abc', subject: self::SUBJECT);
+		$this->assertSame(expected: $unpaid, actual: $noAction['payment']);
+	}//end testTheCaseAppIsAskedOnlyForTheSignedInOwner()
+
+	/**
+	 * T04: a failed call, an unreadable answer or `stale` is no news: the
+	 * stored state stands, and a stale ledger never reads as paid.
+	 *
+	 * @spec openspec/changes/archive/2026-11-29-pay-returns-to-the-form-page/tasks.md#t04
+	 *
+	 * @return void
+	 */
+	public function testAnAnswerThatIsNoNewsLeavesTheStoredState(): void {
+		$this->lookup->method('find')->willReturn($this->found(paymentState: 'outstanding'));
+		$failed = $this->createMock(originalClassName: IResponse::class);
+		$failed->method('getStatusCode')->willReturn(503);
+		$this->forwarder->method('forward')->willReturnOnConsecutiveCalls(null, $failed, $this->okResponse(), $this->okResponse());
+		$this->forwarder->method('decodeBody')->willReturnOnConsecutiveCalls(['paymentState' => 42], ['paymentState' => 'stale']);
+
+		$payments = $this->liveReading();
+		foreach (range(1, 4) as $call) {
+			$status = $payments->statusWithPayment(reference: '2026-0042', portal: 'zuid', subjectRef: 'abc', subject: self::SUBJECT);
+			$this->assertSame(expected: ['state' => 'unpaid'], actual: $status['payment'], message: 'call ' . $call);
+		}
+	}//end testAnAnswerThatIsNoNewsLeavesTheStoredState()
+
+	/**
 	 * A 200 response.
 	 *
 	 * @return IResponse
@@ -279,4 +379,113 @@ class PortalIntakePaymentsTest extends TestCase {
 
 		return $response;
 	}//end okResponse()
+	/**
+	 * A form with a productVariant field pays the chosen variant's catalogue
+	 * price, read on the server; the case type's pay action stays; an amount
+	 * the browser stored beside the answer is ignored (REQ-DIF-006).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/data-lookups-and-checks-in-forms/tasks.md#t06
+	 */
+	public function testAProductVariantPaysItsCataloguePriceNotTheBrowsersAmount(): void {
+		$found = $this->variantFound(chosen: 'first-car');
+		$found['object']['amount'] = '0.01';
+		$this->lookup->expects(matcher: $this->any())->method(constraint: 'find')->willReturn(value: $found);
+		$this->checkoutAnswers();
+
+		$charged = static function (array $body): bool {
+			return $body['amount'] === '62.40' && $body['currency'] === 'EUR' && $body['description'] === 'Eerste auto';
+		};
+		$this->forwarder->expects(matcher: $this->once())->method(constraint: 'forward')
+			->with(['id' => 'pay'], self::SUBJECT, $this->callback(callback: $charged))
+			->willReturn(value: $this->okResponse());
+
+		$response = $this->variantPayments(form: self::VARIANT_FORM)->start(subject: self::SUBJECT, site: self::SITE, reference: '2026-0042');
+		$this->assertSame(expected: 200, actual: $response->getStatus());
+	}//end testAProductVariantPaysItsCataloguePriceNotTheBrowsersAmount()
+
+	/**
+	 * A chosen variant the catalogue does not price charges nothing; a form
+	 * without a productVariant field pays the case type's fee as before.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/data-lookups-and-checks-in-forms/tasks.md#t06
+	 */
+	public function testAnUnpricedVariantChargesNothingAndAFormWithoutOnePaysTheFee(): void {
+		$this->lookup->expects(matcher: $this->any())->method(constraint: 'find')->willReturn(value: $this->variantFound(chosen: 'gone'));
+		$this->checkoutAnswers();
+		$charged = static fn (array $body): bool => (string)$body['amount'] === '10';
+		$this->forwarder->expects(matcher: $this->once())->method(constraint: 'forward')
+			->with(['id' => 'pay'], self::SUBJECT, $this->callback(callback: $charged))
+			->willReturn(value: $this->okResponse());
+
+		$unpriced = $this->variantPayments(form: self::VARIANT_FORM)->start(subject: self::SUBJECT, site: self::SITE, reference: '2026-0042');
+		$plainForm = ['fields' => [['name' => 'kenteken']]];
+		$plain     = $this->variantPayments(form: $plainForm)->start(subject: self::SUBJECT, site: self::SITE, reference: '2026-0042');
+		$this->assertSame(expected: 502, actual: $unpriced->getStatus());
+		$this->assertSame(expected: 200, actual: $plain->getStatus());
+	}//end testAnUnpricedVariantChargesNothingAndAFormWithoutOnePaysTheFee()
+
+	/**
+	 * The case of a request whose form chose a product variant.
+	 *
+	 * @param string $chosen The variant id stored on the case.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function variantFound(string $chosen): array {
+		$found = $this->found();
+		$found['binding']['portal']  = 'zuid';
+		$found['object']['kenteken'] = $chosen;
+
+		return $found;
+	}//end variantFound()
+
+	/**
+	 * The provider answers with a checkout on an allowed host.
+	 *
+	 * @return void
+	 */
+	private function checkoutAnswers(): void {
+		$this->forwarder->expects(matcher: $this->any())->method(constraint: 'decodeBody')->willReturn(value: ['checkoutUrl' => 'https://pay.example/c']);
+		$this->fees->expects(matcher: $this->any())->method(constraint: 'checkoutAllowed')->willReturn(value: true);
+	}//end checkoutAnswers()
+
+	/**
+	 * The service over the doubles, with a catalogue that prices the parking permit.
+	 *
+	 * @param array<string, mixed> $form The binding's published form.
+	 *
+	 * @return PortalIntakePayments
+	 */
+	private function variantPayments(array $form): PortalIntakePayments {
+		$reader = $this->createMock(originalClassName: ScopedCollectionReaderInterface::class);
+		$reader->expects(matcher: $this->any())->method(constraint: 'readCollection')->willReturn(
+			value: [
+				[
+					'route' => 'parkeervergunning',
+					'portal' => 'zuid',
+					'status' => 'published',
+					'variants' => [['id' => 'first-car', 'name' => 'Eerste auto', 'price' => '62.4', 'per' => 'per jaar']],
+				],
+			]
+		);
+		$variants = new ProductVariants(reader: $reader);
+		$forms    = $this->createMock(originalClassName: PortalFormBindingResolverInterface::class);
+		$forms->expects(matcher: $this->any())->method(constraint: 'getVariantFee')->willReturnCallback(
+			callback: static fn (array $binding, array $object): array => $variants->feeFor(form: $form, binding: $binding, object: $object)
+		);
+		$deepLinks = $this->createMock(originalClassName: PortalDeepLinkBuilder::class);
+		$deepLinks->expects(matcher: $this->any())->method(constraint: 'forSite')->willReturn(value: 'https://portal.example/?portal=zuid');
+
+		return new PortalIntakePayments(
+			lookup: $this->lookup,
+			fees: new PublishedFormFee(fees: $this->fees, forms: $forms),
+			registry: $this->registry,
+			forwarder: $this->forwarder,
+			deepLinks: $deepLinks
+		);
+	}//end variantPayments()
 }//end class

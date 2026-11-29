@@ -28,7 +28,7 @@ namespace OCA\Portaliq\Service;
 /**
  * Adds the kind and audience facets a catalogue block asks for.
  *
- * @spec openspec/changes/site-catalogue-follows-the-school-boards/specs/portal-public-catalogue/spec.md#requirement-a-catalogue-may-filter-by-kind-and-by-audience
+ * @spec openspec/changes/archive/2026-11-29-site-catalogue-follows-the-school-boards/specs/portal-public-catalogue/spec.md#requirement-a-catalogue-may-filter-by-kind-and-by-audience
  */
 class DerivedCatalogueFacets {
 
@@ -44,7 +44,7 @@ class DerivedCatalogueFacets {
 	 *
 	 * @return array<int, array<string, mixed>>
 	 *
-	 * @spec openspec/changes/site-catalogue-follows-the-school-boards/specs/portal-public-catalogue/spec.md#requirement-a-catalogue-may-filter-by-kind-and-by-audience
+	 * @spec openspec/changes/archive/2026-11-29-site-catalogue-follows-the-school-boards/specs/portal-public-catalogue/spec.md#requirement-a-catalogue-may-filter-by-kind-and-by-audience
 	 */
 	public function apply(array $items, array $params): array {
 		$kindLabel     = $this->label(value: ($params['kindFacet'] ?? ''));

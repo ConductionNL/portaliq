@@ -270,4 +270,14 @@ export default {
 .pq-news-block__title {
 	font-size: 1.1875rem;
 }
+
+/* Who an item is for reads as a pill, borderless and rounded, as the school
+   boards draw it (wilgenboom/MijnOverzicht: "Groep 7", "Hele school"); the
+   badge keeps its own ground and ink. */
+.pq-news-block__meta :deep(.pq-data-badge) {
+	padding-block: 0.1875rem;
+	padding-inline: 0.75rem;
+	border-width: 0;
+	border-radius: var(--nldesign-website-border-radius-pill, 999px);
+}
 </style>

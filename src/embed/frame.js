@@ -20,7 +20,7 @@ export const MOUNT_ID = 'portaliq-embed'
  * cannot be shown, rather than a blank rectangle on somebody's website.
  *
  * @param {Document|null} doc The document.
- * @return {{payload: object, submitUrl: string, locale: string}} The boot data.
+ * @return {{payload: object, submitUrl: string, draftsUrl: string, locale: string}} The boot data.
  *
  * @spec openspec/specs/site-portal-parity/spec.md#requirement-the-embed-frame-must-render-its-form-from-a-small-entry-req-srp-047
  */
@@ -30,6 +30,7 @@ export function readEmbedConfig(doc) {
 		return {
 			payload: { refused: 'form_not_found' },
 			submitUrl: '',
+			draftsUrl: '',
 			locale: 'nl',
 		}
 	}
@@ -37,8 +38,32 @@ export function readEmbedConfig(doc) {
 	return {
 		payload: parsed.payload,
 		submitUrl: typeof parsed.submitUrl === 'string' ? parsed.submitUrl : '',
+		draftsUrl: typeof parsed.draftsUrl === 'string' ? parsed.draftsUrl : '',
 		locale: configLocale(parsed.locale),
 	}
+}
+
+/**
+ * The connection "Save and continue later" uses in the frame, or null when
+ * the form keeps no drafts. The frame reads no session, so a save is always
+ * anonymous: the visitor gets a code. The portal resolves from the host, as
+ * for the frame's own submit.
+ *
+ * @param {object} payload The boot payload.
+ * @param {string} draftsUrl The draft route (`…/portal/api/intake/drafts`).
+ * @return {{base: string, portal: string, token: string}|null} The connection.
+ *
+ * @spec openspec/changes/intake-conditional-questions-and-drafts/specs/portal-intake-form/spec.md#requirement-a-resident-can-save-and-continue-later-req-icq-005
+ */
+export function draftConnectionOf(payload, draftsUrl) {
+	const url = String(draftsUrl || '')
+	if (
+		payload?.settings?.savesDrafts !== true
+		|| !/\/intake\/drafts\/?$/.test(url)
+	) {
+		return null
+	}
+	return { base: url.replace(/\/intake\/drafts\/?$/, ''), portal: '', token: '' }
 }
 
 /**

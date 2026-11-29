@@ -381,7 +381,7 @@ class PageEditorServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/operate-portals-per-organisation/tasks.md#t11
+	 * @spec openspec/changes/archive/2026-11-29-operate-portals-per-organisation/tasks.md#t11
 	 */
 	public function testSavingTheEditorGroupsKeepsThePortalAdministratorsGrants(): void {
 		$grant = ['group' => 'zeist-beheer', 'match' => ['portal' => 'zeist']];

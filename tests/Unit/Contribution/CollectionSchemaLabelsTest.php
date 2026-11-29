@@ -15,7 +15,7 @@ use PHPUnit\Framework\TestCase;
  * Runs through the real PortalManifestNormaliser; only the register lookup
  * (PortalSchemaReader) is a double.
  *
- * @spec openspec/changes/collection-column-labels/specs/portal-contribution-contract/spec.md#requirement-a-collection-field-must-read-under-its-schema-title-when-the-app-gave-no-label
+ * @spec openspec/changes/archive/2026-11-29-collection-column-labels/specs/portal-contribution-contract/spec.md#requirement-a-collection-field-must-read-under-its-schema-title-when-the-app-gave-no-label
  */
 class CollectionSchemaLabelsTest extends TestCase {
 	/**

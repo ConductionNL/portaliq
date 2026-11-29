@@ -5,7 +5,7 @@
 // documents, shows a status pill, the provider's own line and an authored
 // note (documents-grouped-per-record).
 //
-// @spec openspec/changes/documents-grouped-per-record/specs/site-mijn-omgeving/spec.md
+// @spec openspec/changes/archive/2026-11-29-documents-grouped-per-record/specs/site-mijn-omgeving/spec.md
 
 import assert from 'node:assert/strict'
 import { test } from 'node:test'

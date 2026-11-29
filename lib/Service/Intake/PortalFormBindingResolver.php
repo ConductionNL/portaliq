@@ -81,6 +81,13 @@ class PortalFormBindingResolver implements PortalFormBindingResolverInterface {
 	private readonly PortalFormFields $fields;
 
 	/**
+	 * Reads and prices a product's variants from the portal's catalogue.
+	 *
+	 * @var ProductVariants|null
+	 */
+	private ?ProductVariants $variants = null;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param PortalObjectReader $reader Reads the binding and the form.
@@ -105,7 +112,10 @@ class PortalFormBindingResolver implements PortalFormBindingResolverInterface {
 		private readonly PortalFormCalculator $calculator = new PortalFormCalculator(),
 		private readonly ?PortalFee $fees = null,
 	) {
-		$this->fields = new PortalFormFields(lists: $lists);
+		// A productVariant field reads its product's variants from the
+		// portal's catalogue through the same reader (REQ-DIF-006).
+		$this->variants = new ProductVariants(reader: $reader);
+		$this->fields   = new PortalFormFields(lists: $lists, variants: $this->variants);
 	}//end __construct()
 
 	/**
@@ -335,7 +345,7 @@ class PortalFormBindingResolver implements PortalFormBindingResolverInterface {
 	 * @spec openspec/specs/portal-intake-form/spec.md
 	 * @spec openspec/specs/portal-case-type-visibility/spec.md#requirement-a-hidden-case-type-does-not-reach-residents-req-osc-002
 	 * @spec openspec/changes/intake-conditional-questions-and-drafts/specs/portal-intake-form/spec.md#requirement-a-condition-the-portal-cannot-check-refuses-the-form-req-icq-003
-	 * @spec openspec/changes/site-multi-step-forms/specs/portal-intake-form/spec.md#requirement-a-published-form-with-steps-must-be-filled-in-one-step-at-a-time-with-visible-progress-req-smf-010
+	 * @spec openspec/changes/archive/2026-11-29-site-multi-step-forms/specs/portal-intake-form/spec.md#requirement-a-published-form-with-steps-must-be-filled-in-one-step-at-a-time-with-visible-progress-req-smf-010
 	 */
 	public function render(array $binding): array {
 		$settings = $this->renderSettings(binding: $binding);
@@ -417,6 +427,7 @@ class PortalFormBindingResolver implements PortalFormBindingResolverInterface {
 	 * @return array<string, mixed>
 	 *
 	 * @spec openspec/specs/portal-intake-form/spec.md
+	 * @spec openspec/changes/data-lookups-and-checks-in-forms/tasks.md#t06
 	 */
 	private function hostedRender(array $binding, array $settings): array {
 		$form = $this->publishedForm(binding: $binding);
@@ -424,7 +435,7 @@ class PortalFormBindingResolver implements PortalFormBindingResolverInterface {
 			return $this->noForm(kind: self::KIND_HOSTED, reason: 'no_published_form_for_audience', settings: $settings);
 		}
 
-		$fields  = $this->fields->fieldsOf(form: $form);
+		$fields  = $this->fields->fieldsOf(form: $form, portal: (string)($binding['portal'] ?? ''));
 		$refusal = $this->refusalOf(fields: $fields);
 		if ($refusal !== null) {
 			return $this->noForm(kind: self::KIND_HOSTED, reason: $refusal, settings: $settings);
@@ -468,7 +479,7 @@ class PortalFormBindingResolver implements PortalFormBindingResolverInterface {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/site-multi-step-forms/specs/portal-intake-form/spec.md#requirement-a-published-form-with-steps-must-be-filled-in-one-step-at-a-time-with-visible-progress-req-smf-010
+	 * @spec openspec/changes/archive/2026-11-29-site-multi-step-forms/specs/portal-intake-form/spec.md#requirement-a-published-form-with-steps-must-be-filled-in-one-step-at-a-time-with-visible-progress-req-smf-010
 	 * @spec openspec/changes/competitor-parity-2026-09/tasks.md#17
 	 * @spec openspec/changes/archive/2026-11-29-intake-pay-on-submit/tasks.md#t09
 	 */
@@ -548,7 +559,7 @@ class PortalFormBindingResolver implements PortalFormBindingResolverInterface {
 	 *
 	 * @return array<int, mixed>
 	 *
-	 * @spec openspec/changes/site-multi-step-forms/specs/portal-intake-form/spec.md#requirement-a-published-form-with-steps-must-be-filled-in-one-step-at-a-time-with-visible-progress-req-smf-010
+	 * @spec openspec/changes/archive/2026-11-29-site-multi-step-forms/specs/portal-intake-form/spec.md#requirement-a-published-form-with-steps-must-be-filled-in-one-step-at-a-time-with-visible-progress-req-smf-010
 	 */
 	private function stepsOf(array $form, array $fields): array {
 		return $this->formStepsNormaliser->steps(
@@ -614,6 +625,25 @@ class PortalFormBindingResolver implements PortalFormBindingResolverInterface {
 
 		return $this->matchingForm(binding: $binding, typeId: $typeId, audience: $audience);
 	}//end publishedForm()
+
+	/**
+	 * What a stored request pays when its binding's form offers a product's
+	 * variants: see ProductVariants::feeFor().
+	 *
+	 * @param array<string, mixed> $binding The binding.
+	 * @param array<string, mixed> $object  The stored destination object.
+	 *
+	 * @return array{applies: bool, fee: array{amount: string, currency: string, description: string}|null}
+	 *
+	 * @spec openspec/changes/data-lookups-and-checks-in-forms/tasks.md#t06
+	 */
+	public function getVariantFee(array $binding, array $object): array {
+		if ($this->variants === null) {
+			return ['applies' => false, 'fee' => null];
+		}
+
+		return $this->variants->feeFor(form: $this->publishedForm(binding: $binding), binding: $binding, object: $object);
+	}//end getVariantFee()
 
 	/**
 	 * The published form of a case type and audience that answers the binding.

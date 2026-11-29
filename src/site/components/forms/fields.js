@@ -10,7 +10,7 @@
  * `d-m-y` otherwise. The last shape never reaches a server: every renderer
  * checks it with `dateProblem()` before it sends.
  *
- * @spec openspec/changes/site-multi-step-forms/specs/site-forms/spec.md#requirement-a-date-field-must-be-asked-as-day-month-and-year-req-smf-003
+ * @spec openspec/changes/archive/2026-11-29-site-multi-step-forms/specs/site-forms/spec.md#requirement-a-date-field-must-be-asked-as-day-month-and-year-req-smf-003
  */
 
 import { formatProblem } from './formats.js'
@@ -45,7 +45,7 @@ function realDate(day, month, year) {
  * @param {string} year What is in the Jaar box.
  * @return {string} '' when all three are empty, `yyyy-mm-dd` for a real date, else `d-m-y` as typed.
  *
- * @spec openspec/changes/site-multi-step-forms/specs/site-forms/spec.md#requirement-a-date-field-must-be-asked-as-day-month-and-year-req-smf-003
+ * @spec openspec/changes/archive/2026-11-29-site-multi-step-forms/specs/site-forms/spec.md#requirement-a-date-field-must-be-asked-as-day-month-and-year-req-smf-003
  */
 export function dateValue(day, month, year) {
 	const parts = [day, month, year].map((part) => String(part ?? '').trim())
@@ -70,7 +70,7 @@ export function dateValue(day, month, year) {
  * @param {string} text What the box received.
  * @return {{day: string, month: string, year: string}|null} The parts, or null.
  *
- * @spec openspec/changes/resident-pages-live-round-3/specs/site-forms/spec.md#requirement-a-date-typed-or-pasted-whole-fills-day-month-and-year-req-rr3-001
+ * @spec openspec/changes/archive/2026-11-29-resident-pages-live-round-3/specs/site-forms/spec.md#requirement-a-date-typed-or-pasted-whole-fills-day-month-and-year-req-rr3-001
  */
 export function typedDate(text) {
 	const value = String(text ?? '').trim()
@@ -96,7 +96,7 @@ export function typedDate(text) {
  * @param {string} value The field's value.
  * @return {{day: string, month: string, year: string}} The parts.
  *
- * @spec openspec/changes/site-multi-step-forms/specs/site-forms/spec.md#requirement-a-date-field-must-be-asked-as-day-month-and-year-req-smf-003
+ * @spec openspec/changes/archive/2026-11-29-site-multi-step-forms/specs/site-forms/spec.md#requirement-a-date-field-must-be-asked-as-day-month-and-year-req-smf-003
  */
 export function dateParts(value) {
 	const text = String(value ?? '').trim()
@@ -133,7 +133,7 @@ function typedParts(text) {
  * @param {string} value The field's value.
  * @return {boolean} True when the value is not a date the server can read.
  *
- * @spec openspec/changes/site-multi-step-forms/specs/site-forms/spec.md#requirement-a-date-field-must-be-asked-as-day-month-and-year-req-smf-003
+ * @spec openspec/changes/archive/2026-11-29-site-multi-step-forms/specs/site-forms/spec.md#requirement-a-date-field-must-be-asked-as-day-month-and-year-req-smf-003
  */
 export function dateProblem(value) {
 	const text = String(value ?? '').trim()
@@ -151,7 +151,7 @@ export function dateProblem(value) {
  * @param {boolean[]} requiredFlags One flag per visible field.
  * @return {boolean} True when some fields are required and some are not.
  *
- * @spec openspec/changes/site-multi-step-forms/specs/site-forms/spec.md#requirement-a-site-form-must-mark-the-fields-that-are-not-required-req-smf-001
+ * @spec openspec/changes/archive/2026-11-29-site-multi-step-forms/specs/site-forms/spec.md#requirement-a-site-form-must-mark-the-fields-that-are-not-required-req-smf-001
  */
 export function explainsOptional(requiredFlags) {
 	const flags = Array.isArray(requiredFlags) ? requiredFlags : []
@@ -168,7 +168,7 @@ export function explainsOptional(requiredFlags) {
  * @param {(field: string) => string} targetOf The element id a link focuses.
  * @return {Array<{field: string, target: string, message: string}>} The entries.
  *
- * @spec openspec/changes/site-multi-step-forms/specs/site-forms/spec.md#requirement-a-failed-submit-must-show-an-error-summary-that-takes-focus-req-smf-002
+ * @spec openspec/changes/archive/2026-11-29-site-multi-step-forms/specs/site-forms/spec.md#requirement-a-failed-submit-must-show-an-error-summary-that-takes-focus-req-smf-002
  */
 export function summaryEntries(order, errors, targetOf) {
 	const messages = errors || {}
@@ -197,7 +197,7 @@ export function summaryEntries(order, errors, targetOf) {
  * translator). The action forms translate the English keys in
  * src/shared/i18n instead.
  *
- * @spec openspec/changes/site-multi-step-forms/specs/site-forms/spec.md#requirement-a-site-form-must-mark-the-fields-that-are-not-required-req-smf-001
+ * @spec openspec/changes/archive/2026-11-29-site-multi-step-forms/specs/site-forms/spec.md#requirement-a-site-form-must-mark-the-fields-that-are-not-required-req-smf-001
  */
 export const DUTCH = Object.freeze({
 	optional: '(niet verplicht)',
@@ -264,7 +264,7 @@ export const DUTCH = Object.freeze({
  * @param {{count: number, step: boolean}} failed How many errors, and whether a step failed rather than the send.
  * @param {{summaryHeading: string, oneError: string, manyErrors: string}} text The form's words.
  * @return {string} The heading.
- * @spec openspec/changes/site-multi-step-forms/specs/site-forms/spec.md#requirement-a-failed-submit-must-show-an-error-summary-that-takes-focus-req-smf-002
+ * @spec openspec/changes/archive/2026-11-29-site-multi-step-forms/specs/site-forms/spec.md#requirement-a-failed-submit-must-show-an-error-summary-that-takes-focus-req-smf-002
  */
 export function summaryHeadingOf(failed, text) {
 	if (!failed.step) {
@@ -286,7 +286,7 @@ export function summaryHeadingOf(failed, text) {
  * @param {{required: string, date: string}} [text] The messages, with `{field}`.
  * @return {Record<string, string>} The message per field; empty when all is well.
  *
- * @spec openspec/changes/site-multi-step-forms/specs/site-forms/spec.md#requirement-a-failed-submit-must-show-an-error-summary-that-takes-focus-req-smf-002
+ * @spec openspec/changes/archive/2026-11-29-site-multi-step-forms/specs/site-forms/spec.md#requirement-a-failed-submit-must-show-an-error-summary-that-takes-focus-req-smf-002
  */
 export function plainFieldErrors(fields, values, text = DUTCH) {
 	const errors = {}
@@ -356,7 +356,7 @@ function localIso(date) {
  * @param {{count?: number, locale?: string, todayWord?: string, tomorrowWord?: string, wholeDayWords?: string}} [ask] How many days (1 to 5), the site's language, the words for today and tomorrow, and the whole-day words after today's date.
  * @return {Array<{value: string, label: string, description: string}>} The days, today first.
  *
- * @spec openspec/changes/site-multi-step-forms/specs/site-forms/spec.md#requirement-an-action-field-may-ask-for-choice-cards-or-named-days-req-smf-005
+ * @spec openspec/changes/archive/2026-11-29-site-multi-step-forms/specs/site-forms/spec.md#requirement-an-action-field-may-ask-for-choice-cards-or-named-days-req-smf-005
  * @spec openspec/specs/site-forms/spec.md#requirement-a-choice-card-may-carry-a-second-line
  */
 export function namedDays(now, ask = {}) {
@@ -460,7 +460,7 @@ function fullDate(date, locale) {
  * @param {string[]|undefined} choiceOptions The subset to show as cards.
  * @return {{cards: Array<{value: string, label: string}>, rest: Array<{value: string, label: string}>}} The split.
  *
- * @spec openspec/changes/site-multi-step-forms/specs/site-forms/spec.md#requirement-an-action-field-may-ask-for-choice-cards-or-named-days-req-smf-005
+ * @spec openspec/changes/archive/2026-11-29-site-multi-step-forms/specs/site-forms/spec.md#requirement-an-action-field-may-ask-for-choice-cards-or-named-days-req-smf-005
  */
 export function choiceSplit(options, choiceOptions) {
 	const list = Array.isArray(options) ? options : []

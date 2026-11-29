@@ -166,7 +166,8 @@ test('every Dutch refusal is word for word what embedCopy.js says', () => {
 test('every string the frame uses exists in Dutch and English, without em-dashes', () => {
 	const dir = join(ROOT, 'src', 'embed')
 	const keys = new Set(Object.values(REFUSAL_KEYS).concat(REFUSAL_FALLBACK_KEY))
-	for (const file of readdirSync(dir).filter((f) => f.endsWith('.vue'))) {
+	// The draft block carries its own words (draftStrings.js, tests/embed-drafts.spec.mjs).
+	for (const file of readdirSync(dir).filter((f) => f.endsWith('.vue') && f !== 'EmbedDraft.vue')) {
 		const source = readFileSync(join(dir, file), 'utf8')
 		for (const match of source.matchAll(/\bt\('([^']+)'/g)) {
 			keys.add(match[1])

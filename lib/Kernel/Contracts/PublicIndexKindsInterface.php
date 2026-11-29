@@ -44,7 +44,7 @@ interface PublicIndexKindsInterface {
 	 *
 	 * @return array<string, array<int, string>> Filter label to values.
 	 *
-	 * @spec openspec/changes/editor-blocks-read-public-app-data/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-11-29-editor-blocks-read-public-app-data/tasks.md#task-1
 	 */
 	public function visitorValues(mixed $answer): array;
 
@@ -56,7 +56,7 @@ interface PublicIndexKindsInterface {
 	 *
 	 * @return array<int, array<string, mixed>> Kinds: app, type, label, categories, filters, columns.
 	 *
-	 * @spec openspec/changes/editor-blocks-read-public-app-data/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-11-29-editor-blocks-read-public-app-data/tasks.md#task-1
 	 */
 	public function kinds(string $appId, mixed $answer): array;
 

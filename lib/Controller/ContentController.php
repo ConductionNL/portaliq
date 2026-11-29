@@ -670,7 +670,7 @@ class ContentController extends Controller {
 	 *
 	 * @return bool True when the portal enabled it and hermiq answers.
 	 *
-	 * @spec openspec/changes/search-assistant-from-public-content/tasks.md#t05
+	 * @spec openspec/changes/archive/2026-11-29-search-assistant-from-public-content/tasks.md#t05
 	 */
 	private function assistantEnabled(array $portal): bool {
 		$scope = $this->assistantScope ?? $this->publicSourceScope;

@@ -1400,6 +1400,49 @@ hero MUST lay out as before.
 - WHEN the hero renders
 - THEN nothing is drawn beside the text
 
+### Requirement: The catalogue block reads like the search boards
+
+The catalogue block MUST let a facet be chosen from checkboxes (default), radios or a menu, one value
+at a time for the last two; MAY keep the field's label for screen readers only; MAY put the field in
+the column beside the results; MAY draw a card in the `meta` style (no kind label above the title, the
+first fact as a label under the summary). A card with a link MUST end in a chevron. The current page
+MUST show filled in the primary colour, the other pages outlined.
+
+#### Scenario: "Nieuws en documenten" on De Wilgenboom
+@e2e exclude Render checks in node: tests/site-look/catalogue-boards.spec.mjs; live screenshot on :8092 in the PR
+- GIVEN the block with `kindFacet: "Soort"`, `audienceFacet: "Voor wie"`, `facetDisplay: {"Voor wie": "radio"}` and `labelHidden: true`
+- WHEN a visitor searches "ouderavond"
+- THEN "Filters" shows "Soort" as checkboxes and "Voor wie" as radios
+- AND the field has no visible label, and each linked result ends in a chevron
+
+#### Scenario: "Opleidingen" on Esdoornveen
+@e2e exclude Render check in node: tests/site-look/catalogue-boards.spec.mjs
+- GIVEN the block with `cardStyle: "meta"` and a programme with meta "Niveau 4", "BOL of BBL", "4 jaar"
+- WHEN it renders
+- THEN no "Opleiding" label stands above the title, and "Niveau 4" shows as a label before "BOL of BBL · 4 jaar" under the summary
+
+#### Scenario: "Cursusaanbod" on the Warmtepompacademie
+@e2e exclude Render check in node: tests/site-look/catalogue-boards.spec.mjs
+- GIVEN the block with `searchPlacement: "rail"` and `display: "dated"`
+- WHEN it renders
+- THEN the field and a magnifier button stand above the facets, and no fact repeats above a course title
+
+### Requirement: A page block may read an app's public index, with options the app declares
+
+The `nlEventList` block MAY declare a `source` naming an app, an index kind, categories and a limit or range; a new `nlPublicTable` block MAY declare a `source` with an app, an index kind, filters and columns. Portaliq MUST fill both from that app's public index for the portal, MUST offer in the editor only the kinds, categories, filters and columns the app declares, and MUST NOT let an editor change the data. A filter value `visitor` MUST resolve from a signed-in visitor's own record and MUST stay empty for an anonymous visitor.
+
+#### Scenario: Toetsrooster 4 havo
+- **GIVEN** an editor placed `nlPublicTable` with learniq's test schedule, filter 4 havo and toetsweek 1, columns day, time, subject, room
+- **WHEN** a visitor opens the page
+- **THEN** the table lists the 4 havo tests of 9 to 13 November, and a sitting moved by the roostermaker shows its new day after the index refreshes
+- @e2e exclude spec-only proposal; component asserted in `node --test`, page in learniq's `tests/e2e/portal-design/vaartveld.spec.ts`
+
+#### Scenario: Holidays and days off only
+- **GIVEN** a calendar block with categories holiday and day off, "dit schooljaar"
+- **WHEN** a visitor opens "Schooltijden en vakanties"
+- **THEN** it lists the school's holidays and study days, not its activities
+- @e2e exclude as above
+
 ## Notes
 
 - The "A page may carry a hero image reference" and "A public page may embed

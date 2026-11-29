@@ -52,7 +52,7 @@ class PublishedFormFee implements PortalFeeInterface {
 	 * @param array<string, mixed>              $binding The binding.
 	 * @param array<string, mixed>|Closure|null $form    The published form, or null to look it up.
 	 *
-	 * @return array{amount: string, currency: string, description: string, payAction: string}|null
+	 * @return array{amount: string, currency: string, description: string, payAction: string, statusAction: string}|null
 	 *
 	 * @spec openspec/changes/archive/2026-11-29-intake-pay-on-submit/tasks.md#t09
 	 */
@@ -64,6 +64,33 @@ class PublishedFormFee implements PortalFeeInterface {
 
 		return $this->fees->forBinding(binding: $binding, form: $form);
 	}//end forBinding()
+
+	/**
+	 * The fee to charge for a stored request: the chosen product variant's
+	 * catalogue price over the case type's amount when the binding's form has
+	 * a `productVariant` field, the case type's fee as it is otherwise
+	 * (decision 29 Nov 2026, REQ-DIF-006). The pay action stays the case
+	 * type's. Never an amount from the browser.
+	 *
+	 * @param array<string, mixed>                                               $fee   The case type's fee.
+	 * @param array{object: array<string, mixed>, binding: array<string, mixed>} $found The stored request and its binding.
+	 *
+	 * @return array<string, mixed>|null Null when the chosen variant has no price, so nothing may be charged.
+	 *
+	 * @spec openspec/changes/data-lookups-and-checks-in-forms/tasks.md#t06
+	 */
+	public function priced(array $fee, array $found): ?array {
+		$priced = $this->forms->getVariantFee(binding: $found['binding'], object: (array)($found['object'] ?? []));
+		if (($priced['applies'] ?? false) !== true) {
+			return $fee;
+		}
+
+		if (is_array($priced['fee'] ?? null) === false) {
+			return null;
+		}
+
+		return array_merge($fee, $priced['fee']);
+	}//end priced()
 
 	/**
 	 * What the resident is told about a payment, from the provider's status.

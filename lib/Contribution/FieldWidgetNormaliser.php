@@ -27,7 +27,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/site-multi-step-forms/specs/site-forms/spec.md#requirement-an-action-field-may-ask-for-choice-cards-or-named-days-req-smf-005
+ * @spec openspec/changes/archive/2026-11-29-site-multi-step-forms/specs/site-forms/spec.md#requirement-an-action-field-may-ask-for-choice-cards-or-named-days-req-smf-005
  */
 
 declare(strict_types=1);
@@ -37,7 +37,7 @@ namespace OCA\Portaliq\Contribution;
 /**
  * Keeps a known `widget` hint and its companions on a field config, or none.
  *
- * @spec openspec/changes/site-multi-step-forms/specs/site-forms/spec.md#requirement-an-action-field-may-ask-for-choice-cards-or-named-days-req-smf-005
+ * @spec openspec/changes/archive/2026-11-29-site-multi-step-forms/specs/site-forms/spec.md#requirement-an-action-field-may-ask-for-choice-cards-or-named-days-req-smf-005
  */
 class FieldWidgetNormaliser {
 	/**
@@ -83,7 +83,8 @@ class FieldWidgetNormaliser {
 	 *
 	 * @return array<string, mixed> The entry, with the widget keys when they are valid.
 	 *
-	 * @spec openspec/changes/site-multi-step-forms/specs/site-forms/spec.md#requirement-an-action-field-may-ask-for-choice-cards-or-named-days-req-smf-005
+	 * @spec openspec/changes/archive/2026-11-29-site-multi-step-forms/specs/site-forms/spec.md#requirement-an-action-field-may-ask-for-choice-cards-or-named-days-req-smf-005
+	 * @spec openspec/specs/site-forms/spec.md#requirement-a-date-question-may-fill-a-range-req-sdr-001
 	 */
 	public function apply(array $entry, array $source): array {
 		$widget = ($source['widget'] ?? null);
@@ -94,6 +95,8 @@ class FieldWidgetNormaliser {
 		if ($widget === self::DATE_CHOICES) {
 			$entry['widget']      = self::DATE_CHOICES;
 			$entry['dateChoices'] = $this->dayCount(value: ($source['dateChoices'] ?? null));
+			// One question for a first and a last day (REQ-SDR-001).
+			return (new DateRangeKeys())->apply(entry: $entry, source: $source);
 		}
 
 		if ($widget === self::COUNT) {
@@ -113,7 +116,8 @@ class FieldWidgetNormaliser {
 	 *
 	 * @return array<string, mixed> The action.
 	 *
-	 * @spec openspec/changes/site-multi-step-forms/specs/site-forms/spec.md#requirement-an-action-field-may-ask-for-choice-cards-or-named-days-req-smf-005
+	 * @spec openspec/changes/archive/2026-11-29-site-multi-step-forms/specs/site-forms/spec.md#requirement-an-action-field-may-ask-for-choice-cards-or-named-days-req-smf-005
+	 * @spec openspec/specs/site-forms/spec.md#requirement-a-date-question-may-fill-a-range-req-sdr-001
 	 */
 	public function reconcile(array $action): array {
 		$configs = ($action['fieldConfigs'] ?? null);
@@ -129,7 +133,7 @@ class FieldWidgetNormaliser {
 		}
 
 		$action['fieldConfigs'] = $configs;
-		return $action;
+		return (new DateRangeKeys())->fit(action: $action);
 	}//end reconcile()
 
 	/**

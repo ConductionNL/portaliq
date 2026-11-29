@@ -116,13 +116,20 @@ export function accountRedirect(nav, route) {
 /**
  * The breadcrumb of a signed-in page: home, the overview, the page.
  *
+ * On a page opened for one record from the menu (a `perRecord` page: one
+ * child), the last crumb is that record's menu item, its name and link,
+ * as board wilgenboom/Detail ends "Mijn Wilgenboom > Vera" and not on the
+ * page's own label.
+ *
  * @param {object|null} entry The entry on screen, or null.
  * @param {(key: string) => string} t The translator.
  * @param {(route: string) => string} hrefFor A real address for a route.
+ * @param {{route?: string, groups?: Array<{items?: Array<object>}>}} [here] The route on screen and the resident menu's groups.
  * @return {Array<{route: string, label: string, href: string}>} The crumbs.
  * @spec openspec/changes/archive/2026-11-12-portal-shared-runtime/specs/portal-shared-runtime/spec.md#requirement-the-portal-must-boot-the-shared-runtime-and-ship-no-react
+ * @spec openspec/changes/site-school-blocks/tasks.md#T12
  */
-export function accountCrumbs(entry, t, hrefFor) {
+export function accountCrumbs(entry, t, hrefFor, here = {}) {
 	const crumbs = [
 		{ route: '/', label: t('Home'), href: hrefFor('/') },
 		{
@@ -139,7 +146,42 @@ export function accountCrumbs(entry, t, hrefFor) {
 	}
 	if (entry) {
 		const route = routeForNav(entry)
-		crumbs.push({ route, label: entry.label, href: hrefFor(route) })
+		const record = recordItemFor(route, here)
+		crumbs.push(
+			record
+				? {
+						route: record.link,
+						label: record.name,
+						href: hrefFor(record.link),
+					}
+				: { route, label: entry.label, href: hrefFor(route) },
+		)
 	}
 	return crumbs
+}
+
+/**
+ * The resident menu's item for the record on screen: one that links to the
+ * route itself, one level under the page's own route, with a name.
+ *
+ * @param {string} pageRoute The page's own route.
+ * @param {{route?: string, groups?: Array<{items?: Array<object>}>}} here The route on screen and the menu's groups.
+ * @return {{link: string, name: string}|null} The item, or null.
+ */
+function recordItemFor(pageRoute, here) {
+	const route = String(here?.route || '')
+	if (
+		!route.startsWith(`${pageRoute}/`)
+		|| route.slice(pageRoute.length + 1).includes('/')
+	) {
+		return null
+	}
+	const items = (Array.isArray(here?.groups) ? here.groups : []).flatMap(
+		(group) => (Array.isArray(group?.items) ? group.items : []),
+	)
+	const item = items.find(
+		(candidate) =>
+			candidate?.link === route && String(candidate?.name || '').trim() !== '',
+	)
+	return item ? { link: route, name: String(item.name).trim() } : null
 }

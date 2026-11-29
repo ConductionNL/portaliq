@@ -13,6 +13,8 @@
 - [assignment-portal-file-upload](../../changes/assignment-portal-file-upload/)
 - [portal-take-assessment](../../changes/portal-take-assessment/)
 - [portal-scope-list-membership](../../changes/portal-scope-list-membership/)
+- [action-summary-sentence](../../changes/archive/2026-11-29-action-summary-sentence/)
+- [card-status-today](../../changes/archive/2026-11-29-card-status-today/)
 
 ## Purpose
 
@@ -1991,9 +1993,9 @@ A `documents` block MAY declare `eachRecord: true`. Such a block MUST stay on an
 - AND a block with `eachRecord: "yes"` on the same page is dropped
 - @e2e exclude normaliser output, covered by PHPUnit `PortalBlockResolverTest::testADocumentsBlockForEachRecordStaysOnAnyPage` and `BoardKeysTest::testADocumentsBlockKeepsItsSubtitleAndEmptyWords`
 
-### Requirement: A documents entry may carry its own line, a new mark and a status
+### Requirement: A documents entry may carry its own line, a new mark, a status and its group
 
-The entry reader MUST keep an entry's `meta`, `status` and `statusTone` when each is a non-empty text of at most 200 characters, and `isNew` when it is a boolean. Any other key or value MUST be left out. The `file` reference MUST still never reach the browser.
+The entry reader MUST keep an entry's `meta`, `status`, `statusTone` and `group` when each is a non-empty text of at most 200 characters, and `isNew` when it is a boolean. Any other key or value MUST be left out. The `file` reference MUST still never reach the browser. A documents block that declares `groupBy: 'group'` heads its rows with that `group`.
 
 #### Scenario: A new report
 - GIVEN learniq answers a report with `isNew: true` and `meta: "Groep 6"`
@@ -2019,13 +2021,19 @@ names fields. A lookup MUST read only a collection of the same contribution.
 
 A tasks block MAY declare `titleTemplate`, at most 200 characters, whose `{name}` places each name
 a field of the rows or a lookup. The site MUST title a task with the filled sentence, and with the
-joined title fields when a place stays empty.
+joined title fields when a place stays empty. A sentence without places MUST be kept and titles every task of the block.
 
 #### Scenario: The parent-teacher conversation
 @e2e exclude Unit tests in node: tests/site-look/lookup-by-row-field.spec.mjs; PHPUnit LookupByRowFieldTest
 - GIVEN a conference task for Sami and the template "Kies een tijd voor het oudergesprek van {childName}"
 - WHEN the overview renders the task
 - THEN the card reads "Kies een tijd voor het oudergesprek van Sami"
+
+#### Scenario: A sentence without fields
+@e2e exclude pure function, covered by PHPUnit `TaskTitleTemplateTest`
+- GIVEN the template "Je uren van vandaag zijn nog niet geschreven"
+- WHEN the overview renders the task
+- THEN the card reads "Je uren van vandaag zijn nog niet geschreven"
 
 ### Requirement: A dated row may say when its status was set
 
@@ -2178,75 +2186,294 @@ The site MUST then draw one day: each item with its start and end time, its numb
 - WHEN the manifest is normalised
 - THEN the block keeps its sources and has no `display`, no `firstLabel` and no `cancelledWhen`
 
-## Non-Functional Requirements
+### Requirement: A create or endpoint action MAY run in steps with a review, a draft and a confirmation (REQ-SMF-020)
 
-- **Performance:** trust filtering adds no OpenRegister queries; `scopeClaim`
-  resolution adds at most one portalAccount lookup per collection read; `via`
-  adds exactly one join query (row-capped) before the outer read in BOTH match
-  directions (the reverse `match` is an in-memory per-row set membership, no
-  extra query). Manifest aggregation stays a single pass over installed apps.
-- **Accessibility:** no portaliq UI change in this slice; the SPA renders the
-  (already filtered) manifest exactly as before.
-- **Internationalization:** no new user-facing strings on the portaliq side
-  (error payloads are machine-readable keys); any future UI strings MUST ship
-  Dutch and English (ADR-007).
-- **Security (ADR-005):** every new path fails closed — unknown trust → `low`,
-  unresolvable claim → empty, invalid `via` → empty, unauthorised action →
-  403, assertion-as-bearer → 401; subject identity is only ever derived
-  server-side from the validated session.
+The contribution contract MUST accept on a create action and on an endpoint action with `fields`: `steps` (`[{ id, title, description?, fields[], review? }]`), `draft` (`{ retentionDays }`, an integer 1 to 90) and `confirmation` (`{ title, body?, next? }`). A step MUST be kept only when every field it names is one of the action's fields. The site MUST render such an action with the step flow of REQ-SMF-010 and REQ-SMF-011.
 
-## Acceptance Criteria
+#### Scenario: The Woo request in four steps
+- GIVEN dossiq's `startWooVerzoekAlgemeen` declares steps "Uw vraag", "Periode en documenten", "Uw gegevens" and a review step "Controleren en versturen"
+- WHEN the resident opens the action on a site page
+- THEN the form shows "Stap 1 van 4: uw vraag" and a progress list of four steps
 
-- [ ] A provider exposing `getAudiences()` is consulted for each listed audience; `getAudience()`-only providers behave exactly as v1
-- [ ] Below-`minTrust` entries are absent from the manifest AND rejected 403 on direct read/create/action calls
-- [ ] `scopeClaim` collections scope by the server-resolved claim; absent claim → 200 with zero rows; client-supplied `claims` never reaches a write
-- [ ] `via` collections return only per-row-verified targets referenced by the subject's verified join rows; invalid/nested `via` → zero rows
-- [ ] `via.match: 'scopeField'` (reverse) returns only outer rows whose own `scopeField` value (scalar or any array element, strict) is in the verified set; forward `match: 'id'`/absent is byte-for-byte unchanged; empty set / absent-null `scopeField` / malformed `match` → zero rows
-- [ ] `POST /portal/api/actions/{appId}/{actionId}` authorises against the subject's own manifest, forwards with a ≈60s `X-Portal-Subject` assertion, relays the response
-- [ ] An assertion presented as a session bearer is rejected 401
-- [ ] Existing supplier-portal unit suite stays green (v1 manifests unchanged in behaviour)
-- [ ] Rows of a `fields`-declaring collection contain only declared properties plus identifiers, on both direct and `via` read paths; absent `fields` → full rows; malformed `fields` → identifiers-only
-- [ ] The assertion wire-format pin test asserts header alg and every claim explicitly
+#### Scenario: A step naming a field the action lacks is dropped
+- GIVEN a step whose `fields` include `iban` and the action has no field `iban`
+- WHEN the contribution is normalised
+- THEN that step is dropped and its other fields go to the last step
 
-## Notes
+#### Scenario: A review step carries no fields
+- GIVEN an action whose last step "Controleren en versturen" declares `review: true`
+- WHEN the contribution is normalised and the action renders
+- THEN that step carries no fields
+- AND it is rendered as the review of REQ-SMF-011
 
-- Canonical contract text: ADR-046 amendment 2026-07-06
-  (`hydra/openspec/architecture/adr-046-portaliq-external-portal.md`, A2–A6).
-  This spec is portaliq's enforcement view; per-app provider behaviour lands
-  in each contributor's own `portal-contribution` change.
-- OCP surfaces used: `OCP\App\IAppManager` + `Psr\Container\ContainerInterface`
-  (provider discovery, unchanged), `OCP\Http\Client\IClientService` (A6
-  forward), `OCP\Security\ISecureRandom` (assertion `jti`), `OCP\IConfig`
-  (signing-secret sourcing, unchanged).
-- Schema.org: no new entity is introduced — `claims` is a property on the
-  existing `portalAccount` (which intentionally carries no `x-schema-org`
-  marker: it is an auth-edge linking record, not a public entity; markers are
-  schema-level only per the fleet convention).
-- Receiving-app assertion verification (A6 consumer side) is out of scope
-  here by design — tracked per app in the ADR-046 rollout waves.
-- This spec was created by the `contract-v2` change (delta:
-  `openspec/specs/portal-contribution-contract/spec.md`);
-  keep both in sync until the change archives.
-- The "Read-side field projection" and "Frozen assertion wire format"
-  requirements were added by the `field-projection` change (delta:
-  `openspec/specs/portal-contribution-contract/spec.md`);
-  same sync discipline until that change archives.
-- The reverse `via.match` direction was added to "One-hop via join scoping" by
-  the `reverse-scope-join` change (delta:
-  `openspec/specs/portal-contribution-contract/spec.md`,
-  tracking Conduction/portaliq#14); same sync discipline until it archives.
-- The "Manifest UI configuration is presentation-only", "Scoped option
-  providers", "Page composition with resolvable, same-contribution blocks", and
-  "v2 manifests are unchanged by normalisation" requirements were added by the
-  `contribution-manifest-v3` change (delta:
-  `openspec/changes/archive/2026-09-29-contribution-manifest-v3/specs/portal-contribution-contract/spec.md`);
-  enforced by `PortalManifestNormaliser` and frozen in hydra ADR-063; same sync
-  discipline until it archives.
-- The "Scoped single-object read" and "Scoped verified update" requirements
-  were added by the `portal-scoped-crud` change (delta:
-  `openspec/specs/portal-contribution-contract/spec.md`,
-  ADR-062 Phase 1, closing Conduction/portaliq#16); same sync discipline until
-  it archives.
+#### Scenario: Fields in no step go in a last step of their own
+- GIVEN an action whose `fields` hold `toelichting` and whose steps do not name it
+- WHEN the contribution is normalised
+- THEN `toelichting` is placed in a last step of its own
+
+#### Scenario: The Woo endpoint action runs in steps
+- GIVEN dossiq's `startWooVerzoek` is an endpoint action posting to `/api/portal/woo-verzoek` and declares the four steps
+- WHEN the contribution is normalised
+- THEN the action keeps its `steps`, `draft` and `confirmation`
+
+### Requirement: An action may name its required fields (REQ-SMF-023)
+
+Ruben decided on 3 October 2026: "Let an action name its required fields". A create action, and an endpoint action with `fields`, MAY declare `requiredFields`, a list of field names. The contract MUST keep only names in the action's own `fields` that are not a file field and that the server does not fill itself, and drop a malformed list whole. It MUST write as `fieldConfigs.<field>.required: true` the names kept and, on a create action, the fields its schema requires.
+
+#### Scenario: learniq books a conference time
+- GIVEN learniq's create action `bookConferenceSlot` on `conference-signup`, whose schema requires nothing, with `fields` `learnerRef`, `slotId` and `notes` and `requiredFields: [learnerRef, slotId]`
+- WHEN the contribution is normalised
+- THEN `learnerRef` and `slotId` carry `required: true`
+- AND `notes` reads "(niet verplicht)"
+- @e2e exclude normalisation, covered by PHPUnit `RequiredFieldsNormaliserTest::testBookConferenceSlotRequiresTheChildAndTheTime`
+
+#### Scenario: learniq signs up for a conference round
+- GIVEN learniq's create action `createConferenceSignup` with `requiredFields: [conferenceRoundId, learnerRef]`
+- WHEN the contribution is normalised
+- THEN `conferenceRoundId` and `learnerRef` carry `required: true`
+- @e2e exclude normalisation, covered by PHPUnit `RequiredFieldsNormaliserTest::testCreateConferenceSignupRequiresTheRoundAndTheChild`
+
+#### Scenario: dossiq's Woo request names five fields
+- GIVEN dossiq's endpoint action `startWooVerzoekAlgemeen`, which names no schema, declares `requiredFields` `onderwerp`, `omschrijving`, `periodeVan`, `documentSoorten`, `verzoekerNaam` and `verzoekerEmail`
+- WHEN the contribution is normalised
+- THEN those six fields carry `required: true`
+- AND `periodeTot`, `toelichting` and `verzoekerType` read "(niet verplicht)"
+- @e2e exclude normalisation, covered by PHPUnit `RequiredFieldsNormaliserTest::testTheWooRequestNamesItsFiveFields`
+
+#### Scenario: An action cannot require a field it does not ask for
+- GIVEN an action whose `requiredFields` names `bsn`, which is not in its `fields`, and a file field
+- WHEN the contribution is normalised
+- THEN neither is kept in `requiredFields` and neither carries `required`
+- @e2e exclude normalisation, covered by PHPUnit `RequiredFieldsNormaliserTest::testOnlyTheActionsOwnAskedFieldsCanBeRequired`
+
+#### Scenario: A field the server fills cannot be required
+- GIVEN an action whose `requiredFields` names `status`, a key of its `defaults`, and its `subjectField`
+- WHEN the contribution is normalised
+- THEN neither is kept in `requiredFields` and neither carries `required`
+
+#### Scenario: A malformed list is dropped whole
+- GIVEN an action whose `requiredFields` is the text `"onderwerp"` instead of a list
+- WHEN the contribution is normalised
+- THEN the action keeps no `requiredFields` and no field carries `required` from it
+
+#### Scenario: A schema-required field cannot be made optional
+- GIVEN a create action whose schema requires `dateFrom` and whose `fieldConfigs.dateFrom` says `required: false`
+- WHEN the contribution is normalised
+- THEN `dateFrom` carries `required: true`
+- @e2e exclude normalisation, covered by PHPUnit `RequiredFieldsNormaliserTest::testASchemaRequiredFieldCanNeverBeOptional`
+
+#### Scenario: Config alone still requires nothing
+- GIVEN an endpoint action without a schema whose `fieldConfigs.periodeTot.required` is `true` and whose `requiredFields` leaves `periodeTot` out
+- WHEN the contribution is normalised
+- THEN `periodeTot` carries no `required`
+- @e2e exclude normalisation, covered by PHPUnit `RequiredFieldsNormaliserTest::testTheWooRequestNamesItsFiveFields`
+
+#### Scenario: The site marks a required field
+- GIVEN an action that names `slotId` in `requiredFields` and declares `requiredMessage: "Kies een tijd"` on it
+- WHEN the form renders and is sent with `slotId` empty
+- THEN `slotId` carries no "(niet verplicht)" and has `aria-required` (REQ-SMF-001)
+- AND the error summary links "Kies een tijd" (REQ-SMF-006)
+
+### Requirement: The server MUST refuse a submit that leaves a required field empty (REQ-SMF-024)
+
+A required field is never only a marker in the form. Portaliq MUST check every required field of the action on the server before it writes or forwards anything, for every kind of action. A field that is absent, null, blank text or an empty list MUST refuse the submit with status 400, `error: required_missing` and `errors` holding one entry per empty field. Nothing MUST be written, audited or forwarded on a refusal.
+
+#### Scenario: A booking without a time is refused before the write
+- GIVEN learniq's `bookConferenceSlot` requires `slotId` and declares `requiredMessage: "Kies een tijd"` on it
+- WHEN a guardian's create arrives with `slotId` blank
+- THEN portaliq answers 400 with `errors: {slotId: "Kies een tijd"}`
+- AND no object is written
+- @e2e exclude server guard, covered by PHPUnit `ContributionControllerRequiredFieldsTest::testACreateWithAnEmptyRequiredFieldIsRefusedBeforeTheWrite`
+
+#### Scenario: A Woo request without a subject is refused before the forward
+- GIVEN dossiq's Woo endpoint action requires `onderwerp`
+- WHEN a resident sends it without `onderwerp`
+- THEN portaliq answers 400 naming `onderwerp`
+- AND nothing is audited or forwarded to dossiq
+- @e2e exclude server guard, covered by PHPUnit `ContributionControllerRequiredFieldsTest::testAnEndpointActionIsRefusedBeforeTheForward` and `PortalRowActionControllerTest::testAnEmptyRequiredFieldIsRefusedBeforeTheForward`
+
+#### Scenario: Every kind of action is checked
+- GIVEN a required field left empty
+- WHEN it arrives on a signed-in create, an anonymous create, an endpoint action, a row or attached action, or a guest action
+- THEN each answers 400 with `error: required_missing` before anything is written or forwarded
+
+#### Scenario: Without its own message the entry is empty
+- GIVEN a required `onderwerp` without a `requiredMessage`
+- WHEN the submit is refused
+- THEN `errors.onderwerp` is empty text, for the site to word
+- AND the site shows the message in its error summary (REQ-SMF-002) and under the field
+
+#### Scenario: The refusal shows in the summary
+- GIVEN a page that still holds an older manifest, so the form let `slotId` through empty
+- WHEN the server refuses with `errors: {slotId: ""}`
+- THEN the error summary links "Tijd is verplicht." and takes focus
+- @e2e exclude client mapping, covered by node test `tests/site-form-widgets.spec.mjs` ("the server refusal of an empty required field lands in the summary of an action form")
+
+### Requirement: A draft of a create action MUST be the record itself, in status draft, and only its resident's (REQ-SMF-021)
+
+For a create action with `draft`, the site MUST offer "Opslaan en later verdergaan" to a signed-in resident. The draft MUST be the object the action creates, saved in its destination with OpenRegister status `draft` (decision 180, amended by submit-creates-the-case-directly), owned by `portal:<subjectRef>` so only that resident reads, saves, sends or discards it (decision 195). Portaliq MUST keep no draft store of its own.
+
+#### Scenario: Sanne continues her Woo request
+- GIVEN Sanne saved a Woo request draft on 2 October 2026 and the action keeps drafts 30 days
+- WHEN she opens the action on 5 October 2026
+- THEN the first step with a missing answer opens with her answers; in Mijn zaken the draft reads "nog niet ingediend" with "Formulier afmaken" (board MijnZaken)
+- AND dossiq holds the case in status `draft`, without a case number, hidden from staff work lists unless they filter for drafts
+
+#### Scenario: A draft may miss answers but not hold a wrong kind
+- GIVEN Sanne's draft without a start date and with the text "morgen" in the date field `periodeTot`
+- WHEN she saves the draft
+- THEN the missing start date is accepted
+- AND `periodeTot` is refused on its field
+
+#### Scenario: A saved draft reads "Voorlopig" and its files go with it
+- GIVEN Sanne picked one file and saved the draft
+- WHEN the draft shows on the site
+- THEN it reads "Voorlopig" (decision 200), without a case number or received moment (decision 201)
+- AND the file is uploaded into the draft
+
+#### Scenario: No draft for a signed-out visitor or an endpoint action
+- GIVEN a signed-out visitor on a create action with `draft`, or a resident on an endpoint action
+- WHEN the form renders
+- THEN it offers no "Opslaan en later verdergaan" (anonymous drafts wait on Q-openregister-F2; an endpoint action has no destination object)
+
+#### Scenario: Another resident cannot read the draft
+- GIVEN Sanne's draft exists
+- WHEN another signed-in resident asks for drafts of the same action
+- THEN they receive none
+
+#### Scenario: A draft expires
+- GIVEN a draft last changed 31 days ago on an action with `retentionDays: 30`
+- WHEN Sanne opens the action
+- THEN no draft is offered and the draft is discarded
+
+#### Scenario: Without its own retention a draft keeps 30 days
+- GIVEN an action with `draft` that names no `retentionDays`, and a draft last changed 31 days ago
+- WHEN Sanne opens the action
+- THEN the draft reads as gone (decision 201)
+
+#### Scenario: Sending makes it definitive
+- GIVEN Sanne's draft now holds every required answer
+- WHEN she sends the action
+- THEN the same object leaves `draft` and gets its case number, and no second object is created
+
+### Requirement: A create or endpoint action MAY word its own confirmation (REQ-SMF-022)
+
+A create or endpoint action MAY declare `confirmation` with `title`, `body` and `next`. The site MUST fill `{identifier}` and `{deadline}` from the action's answer. It MUST leave out a sentence whose placeholder has no value. Without `confirmation` the site MUST show `successMessage` as before.
+
+#### Scenario: No deadline yet
+- GIVEN the confirmation body "Uw zaaknummer is {identifier}. U krijgt uiterlijk {deadline} antwoord."
+- AND the answer carries `identifier: 2026-0003` and no `deadline`
+- WHEN the confirmation renders
+- THEN it reads "Uw zaaknummer is 2026-0003." and nothing about a deadline
+
+### Requirement: A collection field must read under its schema title when the app gave no label
+
+When a contribution's collection names a schema, the portal MUST give every projected field that
+has no label in `fieldConfigs` the schema property's `title` as its label, when that title is a
+non-blank string of at most 200 characters. A label the app declared MUST NOT be replaced. A table
+header MUST read the column's own label, else the field's label, else the field key written as
+words; it MUST NOT show the raw key.
+
+#### Scenario: A table without declared columns
+@e2e exclude PHPUnit tests/Unit/Contribution/CollectionSchemaLabelsTest.php and node tests/site-look/column-labels.spec.mjs; live after learniq titles are Dutch
+- GIVEN a grades collection on schema `grade-entry` whose property `courseName` has the title "Vak", projecting `courseName` and `value`, with no `columns`
+- WHEN the pupil opens the grades table
+- THEN the first header reads "Vak", not "courseName" or "Course name"
+
+#### Scenario: The app labelled the field
+@e2e exclude PHPUnit tests/Unit/Contribution/CollectionSchemaLabelsTest.php
+- GIVEN the same collection with `fieldConfigs.courseName.label` "Onderwerp"
+- WHEN the manifest is normalised
+- THEN the label stays "Onderwerp"
+
+#### Scenario: No schema to read
+@e2e exclude PHPUnit tests/Unit/Contribution/CollectionSchemaLabelsTest.php
+- GIVEN a collection whose schema cannot be read
+- WHEN the manifest is normalised
+- THEN its `fieldConfigs` are unchanged
+
+### Requirement: A field without a declared column must read its value labels
+
+When a collection declares no `columns`, the portal derives its columns from the fields the rows
+carry. A derived column MUST carry the field's `fieldConfigs.<field>.valueLabels` when the app
+declared them, so a stored value reads as the app's word for it, exactly as it does in a declared
+column and on the detail card. A field without value labels MUST read as before.
+
+#### Scenario: An absence list without columns
+@e2e exclude node tests/collection-cells-columns-and-values.spec.mjs; live with learniq's pupil absence list
+- GIVEN an absences collection with no `columns`, whose `fieldConfigs.status.valueLabels` maps `approved` to "Goedgekeurd"
+- WHEN the pupil opens the absences table
+- THEN the status cell reads "Goedgekeurd", not "approved"
+
+### Requirement: An action may sum up the answers in one sentence
+
+A create action, or an endpoint action with `fields`, MAY declare `answerSummary` with a `template` of at most 300 characters, an optional `label` and optional `phrases` (`{field: {answer: words}}`). Every `{field}` in the template MUST be one of the action's own fields; otherwise the summary MUST be dropped whole. A template that names no field MUST be dropped. The form MUST show the sentence, with its label, above the send button on a one-page form and on the review step of a stepped form, once every answer the template names is given, in a polite live region. Each placeholder MUST read as the phrase for that answer, else the label of the chosen option, else, for a date answer (`yyyy-mm-dd`), "vandaag", "morgen" or "gisteren" or the weekday, day and month in the page language (with the year only when it is not this year), else the answer as given, and the sentence MUST be rendered as text. After sending, the confirmation MUST show the sentence as it stood when sent. The key `summary` is the start tile's plain sentence (decision 127, site-nlds-widget-palette REQ-SNW-020); an object an app still declares under `summary` MUST be read as `answerSummary`, and a stored contribution that holds it MUST have it moved to `answerSummary` on upgrade.
+
+#### Scenario: Reporting a child absent
+- GIVEN an absence action with `answerSummary: {label: "U meldt", template: "{learner} is {when} {reason}.", phrases: {when: {today: "vandaag de hele dag"}, reason: {sick: "ziek"}}}`
+- WHEN a parent picks Sami, today and sick
+- THEN the form shows "U MELDT" and "Sami is vandaag de hele dag ziek." above the send button
+- AND the confirmation shows the same sentence
+
+#### Scenario: An answer is still missing
+- GIVEN the same action and only Sami and today picked
+- WHEN the form renders
+- THEN no sentence shows
+
+#### Scenario: A placeholder for a field the action does not send
+- GIVEN a summary whose template names `{bsn}`, which is not one of the action's fields
+- WHEN the contribution is normalised
+- THEN the action carries no summary
+
+#### Scenario: A date answer
+- GIVEN a summary with `{when}` and no phrase for it, on Monday 5 October 2026
+- WHEN the parent picks Monday 12 October in the date choices
+- THEN `{when}` reads "maandag 12 oktober", and picking today reads "vandaag"
+
+#### Scenario: The old object shape under summary
+- GIVEN an app that still declares the sentence object under `summary`
+- WHEN the contribution is normalised, or a stored contribution is upgraded
+- THEN the action carries the sentence under `answerSummary` and no object under `summary`
+
+### Requirement: A card may say where its record stands today
+
+A `cards` collection block MAY declare `status`: a collection of the same contribution,
+`matchField`, `fromField` and `toField` fields that collection projects, a `label` and `tone`, and
+optionally `otherLabel`, `otherTone`, an `only` filter and `schoolDaysOnly`. Portaliq MUST keep the
+declaration only when it is whole and well formed, and drop it otherwise. The site MUST show
+`label` on a card when a row of that collection whose `matchField` is the card's id, passing
+`only`, covers today; else `otherLabel` when declared. A row without a `toField` value covers every day from its `fromField` day on, until it gets an end. It MUST show nothing on a Saturday or Sunday
+when `schoolDaysOnly` is set, and nothing while the rows load or after their read failed.
+
+#### Scenario: Reported sick today
+@e2e exclude Unit and render tests in node: tests/site-look/card-status.spec.mjs; PHPUnit tests/Unit/Contribution/CardStatusKeysTest.php
+- GIVEN Sam's card and a submitted absence report for Sam from 6 to 6 October
+- WHEN the guardian opens the overview on Tuesday 6 October
+- THEN Sam's card shows "Ziek gemeld" as a warning chip
+
+#### Scenario: A report without an end day stays open
+@e2e exclude Unit test in node: tests/site-look/card-status.spec.mjs
+- GIVEN a submitted absence report for Sam from Monday 5 October without an end day
+- WHEN the guardian opens the overview on Tuesday 6 October
+- THEN Sam's card shows "Ziek gemeld"
+
+#### Scenario: Another school day
+@e2e exclude Unit test in node: tests/site-look/card-status.spec.mjs
+- GIVEN no report for Sam covers today, or only a rejected one
+- WHEN the overview opens on a weekday
+- THEN Sam's card shows "Op school"
+
+#### Scenario: Weekend
+@e2e exclude Unit test in node: tests/site-look/card-status.spec.mjs
+- GIVEN `schoolDaysOnly`
+- WHEN the overview opens on Saturday
+- THEN no card shows a chip
+
+#### Scenario: A half declaration
+@e2e exclude PHPUnit tests/Unit/Contribution/CardStatusKeysTest.php
+- GIVEN a `status` whose `fromField` the collection does not project
+- WHEN the manifest is normalised
+- THEN the block has no `status`
 
 ### Requirement: A repeated submission carries the same key (REQ-AFS-001)
 
@@ -2595,3 +2822,112 @@ A collection or an endpoint action MAY declare `scopeClaim: "session.kvk"`. Its 
 - WHEN the assertion for its forward is decoded
 - THEN the claim keys are the nine frozen keys plus `kvk` holding `12345678`
 - @e2e exclude wire-format pin; PHPUnit `PortalJwtServiceTest`
+
+### Requirement: A task may hold only on its own weekdays until it is done for the day
+
+A tasks block MAY declare `today: {weekdays, doneDates}`, each the name of a field its collection projects; the normaliser MUST drop the key when either does not fit. The site MUST then show a row as a task only when the visitor's current ISO weekday (1 is Monday, 7 is Sunday) is listed in the row's `weekdays` field and the visitor's current date (`YYYY-MM-DD`) is not listed in the row's `doneDates` field, where a listed date-time counts by its date. A row whose `weekdays` field is empty or absent MUST NOT be a task. The key MAY also name `from` and `until`, date fields of the row (each kept only when it fits); the row is then a task only on and between those dates, and an empty bound is open.
+
+#### Scenario: Hours not yet written on a workday
+@e2e exclude pure function, covered by `node --test tests/task-on-its-own-weekdays.spec.mjs` and PHPUnit `TaskTodayKeysTest`
+- GIVEN Milan's placement with `workdays` [1, 2, 3] and `hourDayDates` ["2026-10-05"]
+- AND the overview's tasks block declares `today: {weekdays: workdays, doneDates: hourDayDates}`
+- WHEN he opens his overview on Tuesday 6 October 2026
+- THEN the task shows; on Monday 5 October and on Thursday 8 October it does not
+
+#### Scenario: A placement that has ended
+@e2e exclude pure function, covered by `node --test tests/task-on-its-own-weekdays.spec.mjs` and PHPUnit `TaskTodayKeysTest`
+- GIVEN the same block with `from: periodFrom` and `until: periodTo`, and a placement that ended on 5 October 2026
+- WHEN he opens his overview on Tuesday 6 October 2026
+- THEN the task does not show
+
+### Requirement: An endpoint form may carry the files the resident adds
+
+An `endpoint-forward` action that is no row action MAY declare `files: {field, max?, maxBytes?, label?}`, kept by the rules of REQ-RAF-001; `label`, at most 200 characters, MAY name the file input on a form or a row action and is dropped when blank or longer. A one-page form of such an action MUST offer a file input under its fields, labelled by `label` or "Bestanden toevoegen", MUST refuse before sending more than `max` files or a file over `maxBytes`, and MUST send the picked files multipart beside its fields, each as a part `<field>[]`. The forward MUST read the uploads only for an action that keeps the declaration, MUST answer 422 `too_many_files` or `file_too_large` before the audit and the forward, and MUST forward the whitelisted fields and the files as one multipart request. Without files the form and the forward MUST stay JSON.
+
+#### Scenario: Milan adds a photo to his Monday
+@e2e exclude component and controller behaviour, covered by `node --test tests/endpoint-form-carries-files.spec.mjs` and PHPUnit `ContributionControllerTest::testAnEndpointFormForwardsItsFileMultipart`; live check is task T3
+- GIVEN learniq's `writeHourDay` with `files: {field: photo, max: 1, label: "Foto toevoegen"}`
+- WHEN Milan writes Monday 5 October, adds `bord.jpg` under "Foto toevoegen" and saves the day
+- THEN learniq receives the day's fields and `bord.jpg` as the part `photo[]` in one request
+
+#### Scenario: Two photos where one is allowed
+@e2e exclude covered by PHPUnit `ContributionControllerTest::testAnEndpointFormRefusesTooManyFilesBeforeTheForward` and the node test
+- GIVEN the same form
+- WHEN two files are posted to the forward
+- THEN the answer is 422 `too_many_files`, and nothing is audited or forwarded
+
+#### Scenario: A day without a photo
+@e2e exclude covered by the node test
+- GIVEN the same form
+- WHEN Milan saves a day without a photo
+- THEN the forward is the JSON body of its fields, as before
+
+## Non-Functional Requirements
+
+- **Performance:** trust filtering adds no OpenRegister queries; `scopeClaim`
+  resolution adds at most one portalAccount lookup per collection read; `via`
+  adds exactly one join query (row-capped) before the outer read in BOTH match
+  directions (the reverse `match` is an in-memory per-row set membership, no
+  extra query). Manifest aggregation stays a single pass over installed apps.
+- **Accessibility:** no portaliq UI change in this slice; the SPA renders the
+  (already filtered) manifest exactly as before.
+- **Internationalization:** no new user-facing strings on the portaliq side
+  (error payloads are machine-readable keys); any future UI strings MUST ship
+  Dutch and English (ADR-007).
+- **Security (ADR-005):** every new path fails closed — unknown trust → `low`,
+  unresolvable claim → empty, invalid `via` → empty, unauthorised action →
+  403, assertion-as-bearer → 401; subject identity is only ever derived
+  server-side from the validated session.
+
+## Acceptance Criteria
+
+- [ ] A provider exposing `getAudiences()` is consulted for each listed audience; `getAudience()`-only providers behave exactly as v1
+- [ ] Below-`minTrust` entries are absent from the manifest AND rejected 403 on direct read/create/action calls
+- [ ] `scopeClaim` collections scope by the server-resolved claim; absent claim → 200 with zero rows; client-supplied `claims` never reaches a write
+- [ ] `via` collections return only per-row-verified targets referenced by the subject's verified join rows; invalid/nested `via` → zero rows
+- [ ] `via.match: 'scopeField'` (reverse) returns only outer rows whose own `scopeField` value (scalar or any array element, strict) is in the verified set; forward `match: 'id'`/absent is byte-for-byte unchanged; empty set / absent-null `scopeField` / malformed `match` → zero rows
+- [ ] `POST /portal/api/actions/{appId}/{actionId}` authorises against the subject's own manifest, forwards with a ≈60s `X-Portal-Subject` assertion, relays the response
+- [ ] An assertion presented as a session bearer is rejected 401
+- [ ] Existing supplier-portal unit suite stays green (v1 manifests unchanged in behaviour)
+- [ ] Rows of a `fields`-declaring collection contain only declared properties plus identifiers, on both direct and `via` read paths; absent `fields` → full rows; malformed `fields` → identifiers-only
+- [ ] The assertion wire-format pin test asserts header alg and every claim explicitly
+
+## Notes
+
+- Canonical contract text: ADR-046 amendment 2026-07-06
+  (`hydra/openspec/architecture/adr-046-portaliq-external-portal.md`, A2–A6).
+  This spec is portaliq's enforcement view; per-app provider behaviour lands
+  in each contributor's own `portal-contribution` change.
+- OCP surfaces used: `OCP\App\IAppManager` + `Psr\Container\ContainerInterface`
+  (provider discovery, unchanged), `OCP\Http\Client\IClientService` (A6
+  forward), `OCP\Security\ISecureRandom` (assertion `jti`), `OCP\IConfig`
+  (signing-secret sourcing, unchanged).
+- Schema.org: no new entity is introduced — `claims` is a property on the
+  existing `portalAccount` (which intentionally carries no `x-schema-org`
+  marker: it is an auth-edge linking record, not a public entity; markers are
+  schema-level only per the fleet convention).
+- Receiving-app assertion verification (A6 consumer side) is out of scope
+  here by design — tracked per app in the ADR-046 rollout waves.
+- This spec was created by the `contract-v2` change (delta:
+  `openspec/specs/portal-contribution-contract/spec.md`);
+  keep both in sync until the change archives.
+- The "Read-side field projection" and "Frozen assertion wire format"
+  requirements were added by the `field-projection` change (delta:
+  `openspec/specs/portal-contribution-contract/spec.md`);
+  same sync discipline until that change archives.
+- The reverse `via.match` direction was added to "One-hop via join scoping" by
+  the `reverse-scope-join` change (delta:
+  `openspec/specs/portal-contribution-contract/spec.md`,
+  tracking Conduction/portaliq#14); same sync discipline until it archives.
+- The "Manifest UI configuration is presentation-only", "Scoped option
+  providers", "Page composition with resolvable, same-contribution blocks", and
+  "v2 manifests are unchanged by normalisation" requirements were added by the
+  `contribution-manifest-v3` change (delta:
+  `openspec/changes/archive/2026-09-29-contribution-manifest-v3/specs/portal-contribution-contract/spec.md`);
+  enforced by `PortalManifestNormaliser` and frozen in hydra ADR-063; same sync
+  discipline until it archives.
+- The "Scoped single-object read" and "Scoped verified update" requirements
+  were added by the `portal-scoped-crud` change (delta:
+  `openspec/specs/portal-contribution-contract/spec.md`,
+  ADR-062 Phase 1, closing Conduction/portaliq#16); same sync discipline until
+  it archives.

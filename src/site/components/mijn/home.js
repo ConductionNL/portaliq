@@ -71,3 +71,22 @@ export function homeGreets(entries) {
 		)
 	)
 }
+
+/**
+ * Whether /mijn opens on exactly one home page whose blocks hold a `tasks`
+ * block: the page then lists what the resident still has to do (the
+ * highlight the Zuiddrecht board MijnOverzicht draws under the greeting),
+ * and the overview leaves its own "Wat u nog moet doen" out, so the heading
+ * does not stand twice. With several home pages the overview keeps its list.
+ *
+ * @param {Array<object>} entries The home entries.
+ * @return {boolean} True when the home page owns the task list.
+ * @spec openspec/changes/zuiddrecht-resident-pages-match-the-boards/tasks.md
+ */
+export function homeListsTasks(entries) {
+	return (
+		Array.isArray(entries)
+		&& entries.length === 1
+		&& (entries[0]?.page?.blocks || []).some((block) => block?.type === 'tasks')
+	)
+}

@@ -11,6 +11,7 @@
 // @spec openspec/changes/site-school-blocks/specs/portal-contribution-contract/spec.md
 
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { calendarItems } from '../src/shared/recordPage.js'
 import {
@@ -26,7 +27,7 @@ import {
 	toneOf,
 } from '../src/site/components/mijn/displays.js'
 import { firstNameOf, greetingFor } from '../src/site/components/mijn/greeting.js'
-import { homeGreets } from '../src/site/components/mijn/home.js'
+import { homeGreets, homeListsTasks } from '../src/site/components/mijn/home.js'
 import { decidedInWords, mijnTranslator, statusNoteInWords } from '../src/site/components/mijn/rows.js'
 import { resolveBlocks } from '../src/site/pages/collections/pageBlocks.js'
 
@@ -384,4 +385,39 @@ test('a dated row with a titleTemplate reads as one sentence, else its title fie
 	// A name without a value falls back to the joined fields.
 	assert.equal(titled({ givenName: 'Petra' }, block), 'Petra')
 	assert.equal(titled({ givenName: 'Sami', familyName: 'Rekenen' }, { titleFields: ['givenName', 'familyName'] }), 'Sami · Rekenen')
+})
+
+test('a home page with its own tasks block lists the tasks once, so the overview leaves its own list out', () => {
+	const own = { page: { blocks: [{ type: 'greeting' }, { type: 'tasks', collections: ['mijnTaken'] }] } }
+	const bare = { page: { blocks: [{ type: 'greeting' }, { type: 'cases' }] } }
+	assert.equal(homeListsTasks([own]), true, 'Zuiddrecht: dossiq\'s home page carries the highlight task')
+	assert.equal(homeListsTasks([bare]), false)
+	assert.equal(homeListsTasks([own, bare]), false, 'several home pages: the overview keeps its own list')
+	assert.equal(homeListsTasks([]), false)
+})
+
+test('a block that declares hideWhenEmpty leaves the page once it has loaded with no rows', async () => {
+	// Live on Wilgenboom: learniq's "Wacht op de school" declares hideWhenEmpty
+	// and still read "Hier staat nog niets."; the board draws no such block.
+	const { hiddenWhenEmpty } = await import(new URL('../src/site/pages/collections/hiddenWhenEmpty.js', import.meta.url))
+	const item = { kind: 'table', block: { hideWhenEmpty: true } }
+	assert.equal(hiddenWhenEmpty(item, { loading: false, rows: [] }), true)
+	assert.equal(hiddenWhenEmpty(item, { loading: true, rows: [] }), false, 'while loading it stays')
+	assert.equal(hiddenWhenEmpty(item, { loading: false, rows: [{ id: 1 }] }), false)
+	assert.equal(hiddenWhenEmpty({ kind: 'table', block: {} }, { loading: false, rows: [] }), false, 'without the key the empty text shows as before')
+	assert.equal(hiddenWhenEmpty({ kind: 'richText', block: { hideWhenEmpty: true } }, { loading: false, rows: [] }), false)
+	assert.match(readFileSync(new URL('../src/site/pages/collections/ContributionPage.vue', import.meta.url), 'utf8'), /hiddenWhenEmpty\(item, \{/)
+})
+
+test('a page the menu lists once per record draws no switcher of its own', async () => {
+	// Live on Wilgenboom: Fenna's page opened with "Kies voor wie" and all three
+	// children; board wilgenboom/Detail has none, the menu is the switcher.
+	const { showsRecordSwitcher } = await import(new URL('../src/site/pages/collections/recordSwitcher.js', import.meta.url))
+	const rows = [{ id: 'f1' }, { id: 'r1' }]
+	assert.equal(showsRecordSwitcher({ records: { collection: 'kids' } }, rows), true)
+	assert.equal(showsRecordSwitcher({ records: { collection: 'kids' }, perRecord: 'kids' }, rows), false)
+	assert.equal(showsRecordSwitcher({ records: { collection: 'kids' } }, []), false)
+	assert.equal(showsRecordSwitcher({ record: { collection: 'kids' } }, rows), false, 'a record page without records never switched')
+	assert.equal(showsRecordSwitcher(null, rows), false)
+	assert.match(readFileSync(new URL('../src/site/pages/collections/ContributionPage.vue', import.meta.url), 'utf8'), /<RecordSwitcher\s+v-if="showsSwitcher"/)
 })

@@ -105,7 +105,7 @@ interface PortalFormBindingResolverInterface {
 	 * @spec openspec/specs/portal-intake-form/spec.md
 	 * @spec openspec/specs/portal-case-type-visibility/spec.md#requirement-a-hidden-case-type-does-not-reach-residents-req-osc-002
 	 * @spec openspec/changes/intake-conditional-questions-and-drafts/specs/portal-intake-form/spec.md#requirement-a-condition-the-portal-cannot-check-refuses-the-form-req-icq-003
-	 * @spec openspec/changes/site-multi-step-forms/specs/portal-intake-form/spec.md#requirement-a-published-form-with-steps-must-be-filled-in-one-step-at-a-time-with-visible-progress-req-smf-010
+	 * @spec openspec/changes/archive/2026-11-29-site-multi-step-forms/specs/portal-intake-form/spec.md#requirement-a-published-form-with-steps-must-be-filled-in-one-step-at-a-time-with-visible-progress-req-smf-010
 	 */
 	public function render(array $binding): array;
 
@@ -137,4 +137,18 @@ interface PortalFormBindingResolverInterface {
 	 * @spec openspec/changes/archive/2026-11-29-intake-pay-on-submit/tasks.md#t09
 	 */
 	public function publishedForm(array $binding): ?array;
+
+	/**
+	 * What a stored request pays when its binding's form offers a product's
+	 * variants: `applies` false leaves the case type's fee; `applies` true
+	 * with fee null means the chosen variant has no price.
+	 *
+	 * @param array<string, mixed> $binding The binding.
+	 * @param array<string, mixed> $object  The stored destination object.
+	 *
+	 * @return array{applies: bool, fee: array{amount: string, currency: string, description: string}|null}
+	 *
+	 * @spec openspec/changes/data-lookups-and-checks-in-forms/tasks.md#t06
+	 */
+	public function getVariantFee(array $binding, array $object): array;
 }//end interface

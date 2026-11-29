@@ -172,6 +172,19 @@
 				:t="t"
 				@update="(field, value) => (values[field] = value)"
 				@pick="pick" />
+			<!-- The files an endpoint form lets the resident add, on a
+			     one-page form (an-endpoint-form-may-carry-files). -->
+			<SchemaField
+				v-if="fileSlot && !hasSteps"
+				:id="`f-${action.id}-${fileSlot.field}`"
+				:field="fileSlot.field"
+				:label="fileSlot.label || translate('Add files')"
+				input="file"
+				:config="fileSlotConfig"
+				:files="files[fileSlot.field] || []"
+				:fileKey="fileKey"
+				:t="t"
+				@pick="(picked) => pick(fileSlot.field, picked)" />
 			<!-- What the resident may want to know before going on, after
 			     the step's questions (the step's `note`). -->
 			<div
@@ -323,6 +336,7 @@ import ErrorSummary from '../forms/ErrorSummary.vue'
 import FormProgress from '../forms/FormProgress.vue'
 import ReviewList from '../forms/ReviewList.vue'
 import ActionFields from './ActionFields.vue'
+import SchemaField from './SchemaField.vue'
 import {
 	oversizedFiles,
 	submitWithFiles,
@@ -333,6 +347,7 @@ import {
 	newSubmissionKey,
 } from '../../../shared/submissionKey.js'
 import { myCasesAddress } from '../../lib/myCasesAddress.js'
+import { isRangeEnd, rangeAnswer } from '../forms/dateRange.js'
 import { explainsOptional, summaryEntries } from '../forms/fields.js'
 import { filledFields, prefillFields, withProfile } from '../forms/profilePrefill.js'
 import stepFlow from '../forms/stepFlow.js'
@@ -346,10 +361,12 @@ import { summarySentence } from '../forms/summary.js'
 import { momentInWords } from '../mijn/documents.js'
 import {
 	collectionProviders,
+	endpointFileSlot,
 	fieldConfig,
 	fieldErrors,
 	fieldInput,
 	fieldLabel,
+	fileSlotRefusal,
 	formBody,
 	formFields,
 	invalidFieldErrors,
@@ -376,7 +393,7 @@ import '@utrecht/alert-css/dist/index.css'
  * filled in.
  *
  * @spec openspec/specs/site-portal-parity/spec.md#requirement-a-schema-form-must-render-only-whitelisted-fields-req-srp-022
- * @spec openspec/changes/site-multi-step-forms/specs/site-forms/spec.md#requirement-a-failed-submit-must-show-an-error-summary-that-takes-focus-req-smf-002
+ * @spec openspec/changes/archive/2026-11-29-site-multi-step-forms/specs/site-forms/spec.md#requirement-a-failed-submit-must-show-an-error-summary-that-takes-focus-req-smf-002
  */
 export default {
 	name: 'SchemaForm',
@@ -389,6 +406,7 @@ export default {
 		ReviewList,
 		SaveDraftModal,
 		ActionFields,
+		SchemaField,
 	},
 
 	mixins: [stepFlow],
@@ -465,7 +483,7 @@ export default {
 		 *
 		 * @return {string}
 		 *
-		 * @spec openspec/changes/action-summary-sentence/specs/portal-contribution-contract/spec.md#requirement-an-action-may-sum-up-the-answers-in-one-sentence
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-an-action-may-sum-up-the-answers-in-one-sentence
 		 */
 		summaryText() {
 			// A date answer reads in the page's language ("vandaag",
@@ -487,7 +505,7 @@ export default {
 		 *
 		 * @return {boolean}
 		 *
-		 * @spec openspec/changes/action-summary-sentence/specs/portal-contribution-contract/spec.md#requirement-an-action-may-sum-up-the-answers-in-one-sentence
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-an-action-may-sum-up-the-answers-in-one-sentence
 		 */
 		showsSummary() {
 			return this.summaryText !== '' && (!this.hasSteps || this.onReview)
@@ -498,7 +516,7 @@ export default {
 		 *
 		 * @return {number} Days.
 		 *
-		 * @spec openspec/changes/site-multi-step-forms/specs/portal-contribution-contract/spec.md#requirement-a-draft-of-a-create-action-must-be-the-record-itself-in-status-draft-and-only-its-residents-req-smf-021
+		 * @spec openspec/changes/archive/2026-11-29-site-multi-step-forms/specs/portal-contribution-contract/spec.md#requirement-a-draft-of-a-create-action-must-be-the-record-itself-in-status-draft-and-only-its-residents-req-smf-021
 		 */
 		draftDays() {
 			const days = this.action.draft && this.action.draft.retentionDays
@@ -511,8 +529,8 @@ export default {
 		 *
 		 * @return {boolean} True to show the button.
 		 *
-		 * @spec openspec/changes/site-multi-step-forms/specs/portal-contribution-contract/spec.md#requirement-a-draft-of-a-create-action-must-be-the-record-itself-in-status-draft-and-only-its-residents-req-smf-021
-		 * @spec openspec/changes/resident-pages-live-round-3/specs/site-forms/spec.md#requirement-a-form-asks-for-a-draft-only-when-its-action-can-keep-one-req-rr3-005
+		 * @spec openspec/changes/archive/2026-11-29-site-multi-step-forms/specs/portal-contribution-contract/spec.md#requirement-a-draft-of-a-create-action-must-be-the-record-itself-in-status-draft-and-only-its-residents-req-smf-021
+		 * @spec openspec/changes/archive/2026-11-29-resident-pages-live-round-3/specs/site-forms/spec.md#requirement-a-form-asks-for-a-draft-only-when-its-action-can-keep-one-req-rr3-005
 		 * @spec openspec/changes/endpoint-forward-draft-schema/tasks.md#T4
 		 */
 		canSaveDraft() {
@@ -547,7 +565,7 @@ export default {
 		 *
 		 * @return {string} The app.
 		 *
-		 * @spec openspec/changes/site-multi-step-forms/specs/portal-contribution-contract/spec.md#requirement-a-draft-of-a-create-action-must-be-the-record-itself-in-status-draft-and-only-its-residents-req-smf-021
+		 * @spec openspec/changes/archive/2026-11-29-site-multi-step-forms/specs/portal-contribution-contract/spec.md#requirement-a-draft-of-a-create-action-must-be-the-record-itself-in-status-draft-and-only-its-residents-req-smf-021
 		 * @spec openspec/changes/endpoint-forward-draft-schema/tasks.md#T5
 		 */
 		draftApp() {
@@ -604,12 +622,40 @@ export default {
 		},
 
 		/**
+		 * The file input of an endpoint form, sent beside its fields; null
+		 * for any other form, which uploads its file fields after the create.
+		 *
+		 * @return {object|null} The `files` declaration.
+		 *
+		 * @spec openspec/changes/an-endpoint-form-may-carry-files/specs/portal-contribution-contract/spec.md#requirement-an-endpoint-form-may-carry-the-files-the-resident-adds
+		 */
+		fileSlot() {
+			return this.send ? endpointFileSlot(this.action) : null
+		},
+
+		/**
+		 * The file input's config: several files when the slot allows more
+		 * than one, and its size limit in MB.
+		 *
+		 * @return {object} The config.
+		 *
+		 * @spec openspec/changes/an-endpoint-form-may-carry-files/specs/portal-contribution-contract/spec.md#requirement-an-endpoint-form-may-carry-the-files-the-resident-adds
+		 */
+		fileSlotConfig() {
+			const slot = this.fileSlot || {}
+			return {
+				multiple: (slot.max || 1) > 1,
+				maxSizeMb: Math.round((slot.maxBytes || 10485760) / 1048576),
+			}
+		},
+
+		/**
 		 * Whether the form explains "(niet verplicht)": only when it mixes
 		 * required and optional fields.
 		 *
 		 * @return {boolean} True to show the sentence.
 		 *
-		 * @spec openspec/changes/site-multi-step-forms/specs/site-forms/spec.md#requirement-a-site-form-must-mark-the-fields-that-are-not-required-req-smf-001
+		 * @spec openspec/changes/archive/2026-11-29-site-multi-step-forms/specs/site-forms/spec.md#requirement-a-site-form-must-mark-the-fields-that-are-not-required-req-smf-001
 		 */
 		/**
 		 * Whether the fields on screen hold something the resident's own
@@ -643,7 +689,7 @@ export default {
 		 *
 		 * @return {string[]} The fields.
 		 *
-		 * @spec openspec/changes/site-multi-step-forms/specs/portal-intake-form/spec.md#requirement-a-published-form-with-steps-must-be-filled-in-one-step-at-a-time-with-visible-progress-req-smf-010
+		 * @spec openspec/changes/archive/2026-11-29-site-multi-step-forms/specs/portal-intake-form/spec.md#requirement-a-published-form-with-steps-must-be-filled-in-one-step-at-a-time-with-visible-progress-req-smf-010
 		 */
 		shownFields() {
 			if (!this.hasSteps) {
@@ -663,7 +709,7 @@ export default {
 		 *
 		 * @return {Array<object>|undefined} The steps.
 		 *
-		 * @spec openspec/changes/site-multi-step-forms/specs/portal-contribution-contract/spec.md#requirement-a-create-or-endpoint-action-may-run-in-steps-with-a-review-a-draft-and-a-confirmation-req-smf-020
+		 * @spec openspec/changes/archive/2026-11-29-site-multi-step-forms/specs/portal-contribution-contract/spec.md#requirement-a-create-or-endpoint-action-may-run-in-steps-with-a-review-a-draft-and-a-confirmation-req-smf-020
 		 */
 		rawSteps() {
 			return this.action.steps
@@ -674,7 +720,7 @@ export default {
 		 *
 		 * @return {{other: string, review: string}} The titles.
 		 *
-		 * @spec openspec/changes/site-multi-step-forms/specs/portal-intake-form/spec.md#requirement-a-form-with-steps-must-end-with-a-review-and-a-confirmation-req-smf-011
+		 * @spec openspec/changes/archive/2026-11-29-site-multi-step-forms/specs/portal-intake-form/spec.md#requirement-a-form-with-steps-must-end-with-a-review-and-a-confirmation-req-smf-011
 		 */
 		stepTitles() {
 			return {
@@ -688,7 +734,7 @@ export default {
 		 *
 		 * @return {string} The heading.
 		 *
-		 * @spec openspec/changes/site-multi-step-forms/specs/portal-intake-form/spec.md#requirement-a-published-form-with-steps-must-be-filled-in-one-step-at-a-time-with-visible-progress-req-smf-010
+		 * @spec openspec/changes/archive/2026-11-29-site-multi-step-forms/specs/portal-intake-form/spec.md#requirement-a-published-form-with-steps-must-be-filled-in-one-step-at-a-time-with-visible-progress-req-smf-010
 		 */
 		stepHeadingText() {
 			return stepHeading(
@@ -704,7 +750,7 @@ export default {
 		 *
 		 * @return {Array<object>} The sections.
 		 *
-		 * @spec openspec/changes/site-multi-step-forms/specs/portal-intake-form/spec.md#requirement-a-form-with-steps-must-end-with-a-review-and-a-confirmation-req-smf-011
+		 * @spec openspec/changes/archive/2026-11-29-site-multi-step-forms/specs/portal-intake-form/spec.md#requirement-a-form-with-steps-must-end-with-a-review-and-a-confirmation-req-smf-011
 		 */
 		reviewSections() {
 			return this.flow
@@ -727,7 +773,7 @@ export default {
 		 *
 		 * @return {Array<{field: string, target: string, message: string}>} The lines.
 		 *
-		 * @spec openspec/changes/site-multi-step-forms/specs/site-forms/spec.md#requirement-a-failed-submit-must-show-an-error-summary-that-takes-focus-req-smf-002
+		 * @spec openspec/changes/archive/2026-11-29-site-multi-step-forms/specs/site-forms/spec.md#requirement-a-failed-submit-must-show-an-error-summary-that-takes-focus-req-smf-002
 		 */
 		summary() {
 			return summaryEntries(this.fields, this.errors, (field) =>
@@ -756,7 +802,7 @@ export default {
 	/**
 	 * Load the options, then open a saved draft when the action keeps one.
 	 *
-	 * @spec openspec/changes/site-multi-step-forms/specs/portal-intake-form/spec.md#requirement-save-and-resume-must-sit-in-the-step-navigation-req-smf-012
+	 * @spec openspec/changes/archive/2026-11-29-site-multi-step-forms/specs/portal-intake-form/spec.md#requirement-save-and-resume-must-sit-in-the-step-navigation-req-smf-012
 	 */
 	mounted() {
 		this.loadOptions()
@@ -869,13 +915,20 @@ export default {
 		},
 
 		/**
-		 * Whether a field shows: not declared `visible: false`.
+		 * Whether a field shows: not declared `visible: false`, and not the
+		 * last day of a range question.
 		 *
 		 * @param {string} field The field.
 		 * @return {boolean} True when it shows.
+		 *
+		 * @spec openspec/specs/site-forms/spec.md#requirement-a-date-question-may-fill-a-range-req-sdr-001
 		 */
 		isShownField(field) {
-			return this.configOf(field).visible !== false
+			// A range's last day is asked in its first day's question (REQ-SDR-001).
+			return (
+				this.configOf(field).visible !== false
+				&& !isRangeEnd(this.action, field)
+			)
 		},
 
 		/**
@@ -884,7 +937,7 @@ export default {
 		 * @param {string[]} fields The fields.
 		 * @return {Record<string, string>} The errors.
 		 *
-		 * @spec openspec/changes/site-multi-step-forms/specs/portal-intake-form/spec.md#requirement-a-published-form-with-steps-must-be-filled-in-one-step-at-a-time-with-visible-progress-req-smf-010
+		 * @spec openspec/changes/archive/2026-11-29-site-multi-step-forms/specs/portal-intake-form/spec.md#requirement-a-published-form-with-steps-must-be-filled-in-one-step-at-a-time-with-visible-progress-req-smf-010
 		 */
 		checkFields(fields) {
 			const all = fieldErrors(this.action, this.values, this.files, this.t)
@@ -900,9 +953,27 @@ export default {
 		 * @param {string} field The field.
 		 * @return {string} The answer.
 		 *
-		 * @spec openspec/changes/site-multi-step-forms/specs/portal-intake-form/spec.md#requirement-a-form-with-steps-must-end-with-a-review-and-a-confirmation-req-smf-011
+		 * @spec openspec/changes/archive/2026-11-29-site-multi-step-forms/specs/portal-intake-form/spec.md#requirement-a-form-with-steps-must-end-with-a-review-and-a-confirmation-req-smf-011
+		 * @spec openspec/specs/site-forms/spec.md#requirement-a-date-question-may-fill-a-range-req-sdr-001
 		 */
 		answerText(field) {
+			// A range question reads its first and its last day (REQ-SDR-001).
+			return rangeAnswer(this.configOf(field), this.values, {
+				first: field,
+				textOf: (one) => this.oneAnswerText(one),
+				until: this.translate('until'),
+			})
+		},
+
+		/**
+		 * One field's answer as the review shows it.
+		 *
+		 * @param {string} field The field.
+		 * @return {string} The answer.
+		 *
+		 * @spec openspec/changes/archive/2026-11-29-site-multi-step-forms/specs/portal-intake-form/spec.md#requirement-a-form-with-steps-must-end-with-a-review-and-a-confirmation-req-smf-011
+		 */
+		oneAnswerText(field) {
 			const input = this.inputOf(field)
 			if (input === 'file') {
 				return (this.files[field] || []).map((file) => file.name).join(', ')
@@ -935,7 +1006,7 @@ export default {
 		 *
 		 * @return {Promise<void>|void}
 		 *
-		 * @spec openspec/changes/site-multi-step-forms/specs/portal-intake-form/spec.md#requirement-a-published-form-with-steps-must-be-filled-in-one-step-at-a-time-with-visible-progress-req-smf-010
+		 * @spec openspec/changes/archive/2026-11-29-site-multi-step-forms/specs/portal-intake-form/spec.md#requirement-a-published-form-with-steps-must-be-filled-in-one-step-at-a-time-with-visible-progress-req-smf-010
 		 */
 		onSubmit() {
 			if (this.hasSteps && !this.onReview) {
@@ -949,7 +1020,7 @@ export default {
 		 *
 		 * @return {string} The language code.
 		 *
-		 * @spec openspec/changes/site-multi-step-forms/specs/portal-contribution-contract/spec.md#requirement-a-draft-of-a-create-action-must-be-the-record-itself-in-status-draft-and-only-its-residents-req-smf-021
+		 * @spec openspec/changes/archive/2026-11-29-site-multi-step-forms/specs/portal-contribution-contract/spec.md#requirement-a-draft-of-a-create-action-must-be-the-record-itself-in-status-draft-and-only-its-residents-req-smf-021
 		 */
 		pageLocale() {
 			return (
@@ -967,7 +1038,7 @@ export default {
 		 *
 		 * @return {Promise<void>}
 		 *
-		 * @spec openspec/changes/site-multi-step-forms/specs/portal-contribution-contract/spec.md#requirement-a-draft-of-a-create-action-must-be-the-record-itself-in-status-draft-and-only-its-residents-req-smf-021
+		 * @spec openspec/changes/archive/2026-11-29-site-multi-step-forms/specs/portal-contribution-contract/spec.md#requirement-a-draft-of-a-create-action-must-be-the-record-itself-in-status-draft-and-only-its-residents-req-smf-021
 		 * @spec openspec/changes/submit-creates-the-case-directly/specs/portal-intake-form/spec.md#requirement-a-saved-form-is-a-draft-of-its-destination-object-req-pifo-008
 		 */
 		async saveDraft() {
@@ -1023,7 +1094,7 @@ export default {
 		 *
 		 * @return {Promise<void>}
 		 *
-		 * @spec openspec/changes/site-multi-step-forms/specs/portal-intake-form/spec.md#requirement-save-and-resume-must-sit-in-the-step-navigation-req-smf-012
+		 * @spec openspec/changes/archive/2026-11-29-site-multi-step-forms/specs/portal-intake-form/spec.md#requirement-save-and-resume-must-sit-in-the-step-navigation-req-smf-012
 		 */
 		/**
 		 * Start the fields that declare `prefill` from the signed-in
@@ -1142,7 +1213,7 @@ export default {
 		 *
 		 * @return {void}
 		 *
-		 * @spec openspec/changes/site-multi-step-forms/specs/site-forms/spec.md#requirement-a-failed-submit-must-show-an-error-summary-that-takes-focus-req-smf-002
+		 * @spec openspec/changes/archive/2026-11-29-site-multi-step-forms/specs/site-forms/spec.md#requirement-a-failed-submit-must-show-an-error-summary-that-takes-focus-req-smf-002
 		 */
 		focusSummary() {
 			if (this.$refs.summary) {
@@ -1219,6 +1290,13 @@ export default {
 				return
 			}
 			this.errors = {}
+			const slotRefused = this.fileSlot
+				? fileSlotRefusal(this.fileSlot, this.files[this.fileSlot.field])
+				: null
+			if (slotRefused) {
+				this.error = this.translate(slotRefused.key, slotRefused.vars)
+				return
+			}
 			const tooLarge = oversizedFiles(this.action, this.files)
 			if (tooLarge.length > 0) {
 				this.error = this.translate('These files are too large: {files}', {
@@ -1282,13 +1360,19 @@ export default {
 		 * @param {object} body The body.
 		 * @return {Promise<{ok: boolean, status: number, object: object|null, id: string, failed: Array, errors: object, invalid: object}>} The result.
 		 *
-		 * @spec openspec/changes/site-multi-step-forms/specs/portal-contribution-contract/spec.md#requirement-a-create-or-endpoint-action-may-run-in-steps-with-a-review-a-draft-and-a-confirmation-req-smf-020
+		 * @spec openspec/changes/archive/2026-11-29-site-multi-step-forms/specs/portal-contribution-contract/spec.md#requirement-a-create-or-endpoint-action-may-run-in-steps-with-a-review-a-draft-and-a-confirmation-req-smf-020
 		 * @spec openspec/specs/site-forms/spec.md#requirement-a-refused-answer-must-say-in-plain-words-which-field-to-change
 		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-repeated-submission-carries-the-same-key-req-afs-001
 		 */
 		async sendBody(body) {
-			const answer =
-				(await this.send(body, { submissionKey: this.submissionKey })) || {}
+			const options = { submissionKey: this.submissionKey }
+			// The picked files of an endpoint form go beside its fields
+			// (an-endpoint-form-may-carry-files).
+			const picked = this.fileSlot ? this.files[this.fileSlot.field] || [] : []
+			if (picked.length > 0) {
+				options.upload = { field: this.fileSlot.field, files: picked }
+			}
+			const answer = (await this.send(body, options)) || {}
 			return {
 				ok: answer.ok === true,
 				status: answer.status || 0,
@@ -1307,7 +1391,7 @@ export default {
 		 * @param {object|null} answer What the app answered.
 		 * @return {void}
 		 *
-		 * @spec openspec/changes/site-multi-step-forms/specs/portal-contribution-contract/spec.md#requirement-a-create-or-endpoint-action-may-word-its-own-confirmation-req-smf-022
+		 * @spec openspec/changes/archive/2026-11-29-site-multi-step-forms/specs/portal-contribution-contract/spec.md#requirement-a-create-or-endpoint-action-may-word-its-own-confirmation-req-smf-022
 		 */
 		confirm(answer) {
 			this.confirmed = {

@@ -1436,8 +1436,8 @@ export function createPortalApi(config, store = {}) {
 		 * @param {string} actionId The action id.
 		 * @return {Promise<{step: string, expiresAt: string, answers: object}|null>} The draft.
 		 *
-		 * @spec openspec/changes/site-multi-step-forms/tasks.md#T8
-		 * @spec openspec/changes/resident-pages-live-round-3/specs/site-forms/spec.md#requirement-a-form-asks-for-a-draft-only-when-its-action-can-keep-one-req-rr3-005
+		 * @spec openspec/changes/archive/2026-11-29-site-multi-step-forms/tasks.md#T8
+		 * @spec openspec/changes/archive/2026-11-29-resident-pages-live-round-3/specs/site-forms/spec.md#requirement-a-form-asks-for-a-draft-only-when-its-action-can-keep-one-req-rr3-005
 		 */
 		async getDraft(app, actionId) {
 			try {
@@ -1464,7 +1464,7 @@ export function createPortalApi(config, store = {}) {
 		 * @return {Promise<{id: string, step: string, expiresAt: string, answers: object}|{saved: false, status: number, errors: object}|null>}
 		 *         What was kept; a refusal with the message per field (a value of the wrong kind); or null when the call failed.
 		 *
-		 * @spec openspec/changes/site-multi-step-forms/tasks.md#T8
+		 * @spec openspec/changes/archive/2026-11-29-site-multi-step-forms/tasks.md#T8
 		 * @spec openspec/changes/submit-creates-the-case-directly/specs/portal-intake-form/spec.md#requirement-a-saved-form-is-a-draft-of-its-destination-object-req-pifo-008
 		 */
 		async saveDraft(app, actionId, draft) {
@@ -1547,7 +1547,7 @@ export function createPortalApi(config, store = {}) {
 		 * @param {string} actionId The action id.
 		 * @return {Promise<boolean>} True when the request went through.
 		 *
-		 * @spec openspec/changes/site-multi-step-forms/tasks.md#T8
+		 * @spec openspec/changes/archive/2026-11-29-site-multi-step-forms/tasks.md#T8
 		 */
 		async discardDraft(app, actionId) {
 			try {
@@ -1866,23 +1866,27 @@ export function createPortalApi(config, store = {}) {
 		 * @param {string} app The contributing app.
 		 * @param {string} actionId The endpoint action id.
 		 * @param {object} body The request body (only the action's `fields` are forwarded).
-		 * @param {{submissionKey?: string}} [options] The form's submission key (REQ-AFS-001).
+		 * @param {{submissionKey?: string, upload?: {field: string, files: Array<File>}}} [options] The form's submission key (REQ-AFS-001) and the files it carries.
 		 * @return {Promise<{ok: boolean, status: number, body: object}>} The relayed answer.
 		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-the-portal-must-let-a-subject-take-a-timed-task
+		 * @spec openspec/changes/an-endpoint-form-may-carry-files/specs/portal-contribution-contract/spec.md#requirement-an-endpoint-form-may-carry-the-files-the-resident-adds
 		 */
 		async forwardAction(app, actionId, body, options = {}) {
+			// Files an endpoint form carries go multipart beside its fields
+			// (an-endpoint-form-may-carry-files); without them it stays JSON.
+			const form = rowActionFormData(body, options.upload || null)
 			try {
 				const res = await fetch(
 					`${base}/actions/${encodeURIComponent(app)}/${encodeURIComponent(actionId)}`,
 					{
 						method: 'POST',
 						headers: {
-							'Content-Type': 'application/json',
+							...(form ? {} : { 'Content-Type': 'application/json' }),
 							Accept: 'application/json',
 							...authHeaders(),
 							...submissionHeaders(options),
 						},
-						body: JSON.stringify(body || {}),
+						body: form || JSON.stringify(body || {}),
 					},
 				)
 				const json = await res.json().catch(() => ({}))

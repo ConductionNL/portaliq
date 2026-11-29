@@ -20,7 +20,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/documents-grouped-per-record/tasks.md#task-1
+ * @spec openspec/changes/archive/2026-11-29-documents-grouped-per-record/tasks.md#task-1
  */
 
 declare(strict_types=1);
@@ -30,7 +30,7 @@ namespace OCA\Portaliq\Contribution;
 /**
  * Keeps a documents block's `extraGroups` and `bulkDownload` when well formed.
  *
- * @spec openspec/changes/documents-grouped-per-record/tasks.md#task-1
+ * @spec openspec/changes/archive/2026-11-29-documents-grouped-per-record/tasks.md#task-1
  */
 class DocumentsBlockExtras {
 
@@ -58,7 +58,7 @@ class DocumentsBlockExtras {
 	 *
 	 * @return array<int, array{label: string, register: string, schema: string}>
 	 *
-	 * @spec openspec/changes/documents-grouped-per-record/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-11-29-documents-grouped-per-record/tasks.md#task-1
 	 */
 	public function extraGroups(mixed $value): array {
 		if (is_array($value) === false || array_is_list($value) === false) {
@@ -83,7 +83,7 @@ class DocumentsBlockExtras {
 	 *
 	 * @return array{label: string, register: string, schema: string}|null
 	 *
-	 * @spec openspec/changes/documents-grouped-per-record/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-11-29-documents-grouped-per-record/tasks.md#task-1
 	 */
 	private function extraGroup(mixed $group): ?array {
 		if (is_array($group) === false) {
@@ -111,7 +111,7 @@ class DocumentsBlockExtras {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/documents-grouped-per-record/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-11-29-documents-grouped-per-record/tasks.md#task-1
 	 */
 	public function bundleLabel(mixed $value): string {
 		if (is_array($value) === true) {

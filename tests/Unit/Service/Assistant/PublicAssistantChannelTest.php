@@ -77,7 +77,7 @@ class FakeAssistantEntry {
  * search-assistant-from-public-content REQ-SAP-002, REQ-SAP-004, REQ-SAP-005:
  * the adapter forwards no identity, removes personal details and asks for no tool.
  *
- * @spec openspec/changes/search-assistant-from-public-content/tasks.md#t03
+ * @spec openspec/changes/archive/2026-11-29-search-assistant-from-public-content/tasks.md#t03
  */
 class PublicAssistantChannelTest extends TestCase {
 

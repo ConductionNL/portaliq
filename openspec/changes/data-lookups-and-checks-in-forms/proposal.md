@@ -37,6 +37,6 @@ All from decision 104.
 - integriq owns connections to outside services; portaliq calls a named integriq source from the server.
 - buildiq authors formats, reference-list choices and fetch steps in the form designer (`buildiq/data-field-types-and-choice-lists`, row `data-choice-lists`; buildiq `form-address-lookup` is decided-no on its side, so the portal reads the address itself).
 
-## Needs a decision
+## Decided (29 Nov 2026, option a)
 
 `intake-pay-on-submit` says the portal holds no price and takes the fee from the case type. A price per product variant comes from the portal's product catalogue (the Kosten block on PtProduct). This change keeps the case type's fee as the default and lets a variant's catalogue price replace it only when the form has a `productVariant` field. Both are read on the server, never from the browser.

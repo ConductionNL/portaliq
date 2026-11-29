@@ -28,7 +28,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/operate-portals-per-organisation/tasks.md#t03
+ * @spec openspec/changes/archive/2026-11-29-operate-portals-per-organisation/tasks.md#t03
  */
 
 declare(strict_types=1);
@@ -46,7 +46,7 @@ use Psr\Log\LoggerInterface;
 /**
  * Stamps a missing organisation from the row's portal, or reports the row.
  *
- * @spec openspec/changes/operate-portals-per-organisation/tasks.md#t03
+ * @spec openspec/changes/archive/2026-11-29-operate-portals-per-organisation/tasks.md#t03
  */
 class StampMissingOrganisation implements IRepairStep {
 	use ObjectServiceLookup;
@@ -106,7 +106,7 @@ class StampMissingOrganisation implements IRepairStep {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/operate-portals-per-organisation/tasks.md#t03
+	 * @spec openspec/changes/archive/2026-11-29-operate-portals-per-organisation/tasks.md#t03
 	 */
 	public function getName(): string {
 		return 'Give organisation-scoped rows their organisation';
@@ -119,7 +119,7 @@ class StampMissingOrganisation implements IRepairStep {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/operate-portals-per-organisation/tasks.md#t03
+	 * @spec openspec/changes/archive/2026-11-29-operate-portals-per-organisation/tasks.md#t03
 	 */
 	public function run(IOutput $output): void {
 		$objectService = $this->objectService();

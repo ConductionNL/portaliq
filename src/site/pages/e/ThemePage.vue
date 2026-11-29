@@ -113,9 +113,12 @@
 							|| entry.action.title
 							|| entry.action.id
 						}}</strong>
-						<span v-if="entry.action.description">{{
-							entry.action.description
-						}}</span>
+						<span
+							v-if="entry.action.summary || entry.action.description"
+							>{{
+								entry.action.summary || entry.action.description
+							}}</span
+						>
 					</li>
 				</ul>
 			</section>
@@ -168,8 +171,21 @@
 								{{ action.label || action.title || action.id }}
 							</button>
 						</span>
+						<RowActionDialog
+							v-if="
+								editing
+								&& editing.id === item.view.id
+								&& isEndpoint(editing.action)
+							"
+							:action="editing.action"
+							:collection="product.collection"
+							:row="editing.row"
+							:api="api"
+							:t="t"
+							@close="editing = null"
+							@done="saved(product)" />
 						<ProductUpdateForm
-							v-if="editing && editing.id === item.view.id"
+							v-else-if="editing && editing.id === item.view.id"
 							:action="editing.action"
 							:row="editing.row"
 							:api="api"
@@ -196,12 +212,14 @@
 </template>
 
 <script>
+import { defineAsyncComponent } from 'vue'
 import ProductUpdateForm from './ProductUpdateForm.vue'
 import {
 	isThemeProductsRoute,
 	routeForNav,
 	themeProductsRoute,
 } from '../../../shared/portalNav.js'
+import { isEndpointRowAction } from '../../../shared/rowAction.js'
 import { longDate, readerLocale } from './format.js'
 import {
 	countLine,
@@ -220,7 +238,14 @@ import {
 export default {
 	name: 'ThemePage',
 
-	components: { ProductUpdateForm },
+	components: {
+		ProductUpdateForm,
+		// The endpoint row action's own dialog (a form, a confirm, a signing),
+		// as a collection table opens it; loaded only when pressed.
+		RowActionDialog: defineAsyncComponent(
+			() => import('../../components/c/RowActionDialog.vue'),
+		),
+	},
 
 	props: {
 		/** The navigation entry of the theme: `theme` holds slug, title, intro and productsLabel. */
@@ -389,6 +414,15 @@ export default {
 	},
 
 	methods: {
+		/**
+		 * @param {object} action A row action.
+		 * @return {boolean} Whether it goes to its app's endpoint (its own dialog) rather than an update form.
+		 * @spec openspec/changes/life-domain-theme-pages/tasks.md#t09
+		 */
+		isEndpoint(action) {
+			return isEndpointRowAction(action)
+		},
+
 		/**
 		 * @param {{app: string, collection: object}} entry A gathered collection.
 		 * @return {string} Its key in `rows`.

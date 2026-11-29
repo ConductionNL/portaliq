@@ -63,7 +63,7 @@ class PortalThemeController extends Controller {
 	 *       `adminGroups`; any other caller gets the unknown-portal 404
 	 *       (PortalAdminScope).
 	 *
-	 * @spec openspec/changes/operate-portals-per-organisation/tasks.md#t11
+	 * @spec openspec/changes/archive/2026-11-29-operate-portals-per-organisation/tasks.md#t11
 	 *
 	 * @spec openspec/changes/nldesign-theme-integration/specs/nldesign-theme-integration/spec.md
 	 */
@@ -95,7 +95,7 @@ class PortalThemeController extends Controller {
 	 *       `adminGroups`; any other caller gets the unknown-portal 404
 	 *       (PortalAdminScope).
 	 *
-	 * @spec openspec/changes/operate-portals-per-organisation/tasks.md#t11
+	 * @spec openspec/changes/archive/2026-11-29-operate-portals-per-organisation/tasks.md#t11
 	 *
 	 * @spec openspec/changes/nldesign-theme-integration/specs/nldesign-theme-integration/spec.md
 	 */

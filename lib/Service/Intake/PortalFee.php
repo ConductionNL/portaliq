@@ -58,7 +58,7 @@ class PortalFee implements PortalFeeInterface {
 	 * @param array<string, mixed>|Closure|null  $form    The published form, a callable that reads it
 	 *                                                    (called only when the case type declares a fee), or null.
 	 *
-	 * @return array{amount: string, currency: string, description: string, payAction: string}|null
+	 * @return array{amount: string, currency: string, description: string, payAction: string, statusAction: string}|null
 	 *
 	 * @spec openspec/changes/archive/2026-11-29-intake-pay-on-submit/tasks.md#t03
 	 * @spec openspec/changes/archive/2026-11-29-intake-pay-on-submit/tasks.md#t09
@@ -115,6 +115,7 @@ class PortalFee implements PortalFeeInterface {
 			'currency' => (string)($own['currency'] ?? 'EUR'),
 			'description' => (string)($own['description'] ?? ''),
 			'payAction' => (string)($declared['payAction'] ?? ''),
+			'statusAction' => (string)($declared['statusAction'] ?? ''),
 		];
 	}//end withFormFee()
 
@@ -145,9 +146,10 @@ class PortalFee implements PortalFeeInterface {
 	 *
 	 * @param mixed $declared The `portalFee` object.
 	 *
-	 * @return array{amount: string, currency: string, description: string, payAction: string}|null
+	 * @return array{amount: string, currency: string, description: string, payAction: string, statusAction: string}|null
 	 *
 	 * @spec openspec/changes/archive/2026-11-29-intake-pay-on-submit/tasks.md#t03
+	 * @spec openspec/changes/archive/2026-11-29-pay-returns-to-the-form-page/tasks.md#t04
 	 */
 	public function normalise(mixed $declared): ?array {
 		if (is_array($declared) === false) {
@@ -166,6 +168,9 @@ class PortalFee implements PortalFeeInterface {
 			'currency' => $currency,
 			'description' => trim((string)($declared['description'] ?? '')),
 			'payAction' => $action,
+			// Optional: the case app's action that answers the payment state
+			// live, so the return page need not wait for a stored projection.
+			'statusAction' => trim((string)($declared['statusAction'] ?? '')),
 		];
 	}//end normalise()
 
@@ -221,16 +226,19 @@ class PortalFee implements PortalFeeInterface {
 	/**
 	 * What the resident is told about a payment, from the provider's status.
 	 *
-	 * @param string $status The `paymentStatus` of the payment intent.
+	 * @param string $status The `paymentStatus` of the payment intent, or a case app's `paymentState`.
 	 *
 	 * @return string `paid`, `unpaid`, `failed` or `unknown`.
 	 *
 	 * @spec openspec/changes/archive/2026-11-29-intake-pay-on-submit/tasks.md#t05
+	 * @spec openspec/changes/archive/2026-11-29-pay-returns-to-the-form-page/tasks.md#t04
 	 */
 	public function stateOf(string $status): string {
+		// A case app's `outstanding` is money owed and not yet arrived; its
+		// `stale` (the ledger could not be read) stays `unknown`, never paid.
 		return match ($status) {
 			'paid', 'authorized' => 'paid',
-			'open', 'pending' => 'unpaid',
+			'open', 'pending', 'outstanding' => 'unpaid',
 			'failed', 'canceled', 'expired' => 'failed',
 			default => 'unknown',
 		};

@@ -29,7 +29,7 @@
  *
  *     PLAYWRIGHT_BASE_URL=http://localhost:8095 npx playwright test operate-portals-per-organisation
  *
- * @spec openspec/changes/operate-portals-per-organisation/specs/portal-tenancy/spec.md
+ * @spec openspec/changes/archive/2026-11-29-operate-portals-per-organisation/specs/portal-tenancy/spec.md
  */
 
 import type { APIRequestContext } from '@playwright/test'

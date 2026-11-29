@@ -191,4 +191,18 @@ class CollectionListKeysTest extends TestCase {
 			$this->assertSame(expected: [], actual: $keys->calendarKeys(block: ['range' => $range]));
 		}
 	}//end testTheCalendarRangeIsOneOfThree()
+
+	/**
+	 * A block may leave the page while it is empty; only `true` is kept.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/site-school-blocks/specs/portal-contribution-contract/spec.md#requirement-a-collection-block-may-leave-the-page-while-it-is-empty
+	 */
+	public function testHideWhenEmptyIsKeptOnlyWhenTrue(): void {
+		$this->assertSame(expected: ['hideWhenEmpty' => true], actual: $this->keys(block: ['hideWhenEmpty' => true]));
+		foreach ([false, 'true', 1, null, []] as $declared) {
+			$this->assertSame(expected: [], actual: $this->keys(block: ['hideWhenEmpty' => $declared]));
+		}
+	}//end testHideWhenEmptyIsKeptOnlyWhenTrue()
 }//end class
