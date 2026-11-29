@@ -26,48 +26,77 @@ class CasePageLayoutTest extends TestCase {
 
 	private const CATALOGUE = 'OCA\\OpenRegister\\Service\\Integration\\IntegrationCatalogueInterface';
 
+	private const TARGET = ['register' => 'dossiq', 'schema' => 'case', 'id' => 'c1'];
+
 	/**
-	 * A leaf that records how it was asked and answers what it is given.
+	 * A catalogue whose leaf records how it was asked and answers what it is given.
 	 *
 	 * @param array<string, mixed>|null $answer The leaf's answer; null for no leaf.
 	 * @param array<int, mixed>         $calls  Collects each call's arguments.
+	 * @param bool                      $throws Whether the leaf throws.
 	 *
 	 * @return object The catalogue.
 	 */
-	private function catalogue(?array $answer, array &$calls, bool $throws = false): object {
-		$leaf = ($answer === null) ? null : new class($answer, $calls, $throws) {
-			/**
-			 * @param array<string, mixed> $answer The answer.
-			 * @param array<int, mixed>    $calls  The calls.
-			 * @param bool                 $throws Whether list() throws.
-			 */
-			public function __construct(private array $answer, private array &$calls, private bool $throws) {
-			}
-
-			/**
-			 * @return array<string, mixed>
-			 */
-			public function list(string $register, string $schema, string $objectId, array $filters = []): array {
-				$this->calls[] = func_get_args();
-				if ($this->throws === true) {
-					throw new RuntimeException('leaf down');
+	private function catalogue(?array $answer, array &$calls, bool $throws=false): object {
+		$leaf = null;
+		if ($answer !== null) {
+			$leaf = new class($answer, $calls, $throws) {
+				/**
+				 * Constructor.
+				 *
+				 * @param array<string, mixed> $answer The answer.
+				 * @param array<int, mixed>    $calls  The calls.
+				 * @param bool                 $throws Whether list() throws.
+				 */
+				public function __construct(private array $answer, private array &$calls, private bool $throws) {
 				}
-				return $this->answer;
-			}
-		};
+
+				/**
+				 * The leaf's list call.
+				 *
+				 * @param string               $register The register.
+				 * @param string               $schema   The schema.
+				 * @param string               $objectId The object id.
+				 * @param array<string, mixed> $filters  The filters.
+				 *
+				 * @return array<string, mixed>
+				 */
+				public function list(string $register, string $schema, string $objectId, array $filters=[]): array {
+					$this->calls[] = [$register, $schema, $objectId, $filters];
+					if ($this->throws === true) {
+						throw new RuntimeException(message: 'leaf down');
+					}
+
+					return $this->answer;
+				}
+			};
+		}
 
 		return new class($leaf) {
 			/**
+			 * Constructor.
+			 *
 			 * @param object|null $leaf The leaf.
 			 */
 			public function __construct(private ?object $leaf) {
 			}
 
+			/**
+			 * The leaf by id.
+			 *
+			 * @param string $id The leaf id.
+			 *
+			 * @return object|null
+			 */
 			public function get(string $id): ?object {
-				return ($id === CasePageLayout::LEAF_ID) ? $this->leaf : null;
+				if ($id === CasePageLayout::LEAF_ID) {
+					return $this->leaf;
+				}
+
+				return null;
 			}
 		};
-	}
+	}//end catalogue()
 
 	/**
 	 * The service over a container that holds (or lacks) the catalogue.
@@ -77,52 +106,73 @@ class CasePageLayoutTest extends TestCase {
 	 * @return CasePageLayout
 	 */
 	private function layout(?object $catalogue): CasePageLayout {
-		$container = $this->createMock(ContainerInterface::class);
+		$container = $this->createMock(originalClassName: ContainerInterface::class);
 		$container->method('has')->willReturnCallback(fn (string $id): bool => $id === self::CATALOGUE && $catalogue !== null);
 		$container->method('get')->willReturnCallback(fn (string $id): ?object => $catalogue);
 
-		return new CasePageLayout(container: $container, logger: $this->createMock(LoggerInterface::class));
-	}
+		return new CasePageLayout(container: $container, logger: $this->createMock(originalClassName: LoggerInterface::class));
+	}//end layout()
 
+	/**
+	 * The leaf is asked with the case and nothing about who asks.
+	 *
+	 * @return void
+	 */
 	public function testItAsksWithTheCaseAndNoAudienceOfItsOwn(): void {
 		$calls  = [];
-		$answer = ['items' => [['header' => ['fields' => ['identifier', 'status']], 'tabs' => [['id' => 'overview', 'label' => 'Overzicht']]]], 'total' => 1];
+		$tabs   = [['id' => 'overview', 'label' => 'Overzicht']];
+		$answer = ['items' => [['header' => ['fields' => ['identifier', 'status']], 'tabs' => $tabs]], 'total' => 1];
 		$case   = ['id' => 'c1', 'identifier' => 'Z-1', 'status' => 'open', 'bsn' => '999'];
 
 		$result = $this->layout(catalogue: $this->catalogue(answer: $answer, calls: $calls))
-			->forCase(register: 'dossiq', schema: 'case', id: 'c1', case: $case, visible: ['identifier' => 'Z-1', 'status' => 'open']);
+			->forCase(target: self::TARGET, case: $case, visible: ['identifier' => 'Z-1', 'status' => 'open']);
 
-		self::assertSame([['dossiq', 'case', 'c1', ['object' => $case]]], $calls);
-		self::assertSame(['header' => ['fields' => ['identifier', 'status']], 'tabs' => [['id' => 'overview', 'label' => 'Overzicht']]], $result);
-	}
+		self::assertSame(expected: [['dossiq', 'case', 'c1', ['object' => $case]]], actual: $calls);
+		self::assertSame(expected: ['header' => ['fields' => ['identifier', 'status']], 'tabs' => $tabs], actual: $result);
+	}//end testItAsksWithTheCaseAndNoAudienceOfItsOwn()
 
+	/**
+	 * A header field the projection withheld is never named; a tab without an id is left out.
+	 *
+	 * @return void
+	 */
 	public function testAHeaderFieldTheResidentCannotSeeIsNeverNamed(): void {
 		$calls  = [];
 		$answer = ['items' => [['header' => ['fields' => ['identifier', 'bsn', 'identifier', 7]], 'tabs' => [['label' => 'no id'], ['id' => 'docs']]]]];
 
 		$result = $this->layout(catalogue: $this->catalogue(answer: $answer, calls: $calls))
-			->forCase(register: 'r', schema: 's', id: 'c1', case: ['bsn' => '999', 'identifier' => 'Z-1'], visible: ['identifier' => 'Z-1']);
+			->forCase(target: self::TARGET, case: ['bsn' => '999', 'identifier' => 'Z-1'], visible: ['identifier' => 'Z-1']);
 
-		self::assertSame(['header' => ['fields' => ['identifier']], 'tabs' => [['id' => 'docs', 'label' => '']]], $result);
-	}
+		self::assertSame(expected: ['header' => ['fields' => ['identifier']], 'tabs' => [['id' => 'docs', 'label' => '']]], actual: $result);
+	}//end testAHeaderFieldTheResidentCannotSeeIsNeverNamed()
 
+	/**
+	 * No layout, no leaf or no catalogue: null, and the page renders as today.
+	 *
+	 * @return void
+	 */
 	public function testNothingAnswersAndThePageRendersAsToday(): void {
 		$calls = [];
 		$empty = $this->layout(catalogue: $this->catalogue(answer: ['items' => [], 'total' => 0], calls: $calls));
-		self::assertNull($empty->forCase(register: 'r', schema: 's', id: 'c1', case: [], visible: []));
+		self::assertNull(actual: $empty->forCase(target: self::TARGET, case: [], visible: []));
 
 		$noLeaf = $this->layout(catalogue: $this->catalogue(answer: null, calls: $calls));
-		self::assertNull($noLeaf->forCase(register: 'r', schema: 's', id: 'c1', case: [], visible: []));
+		self::assertNull(actual: $noLeaf->forCase(target: self::TARGET, case: [], visible: []));
 
-		self::assertNull($this->layout(catalogue: null)->forCase(register: 'r', schema: 's', id: 'c1', case: [], visible: []));
-	}
+		self::assertNull(actual: $this->layout(catalogue: null)->forCase(target: self::TARGET, case: [], visible: []));
+	}//end testNothingAnswersAndThePageRendersAsToday()
 
+	/**
+	 * A leaf that throws leaves the page as it is today.
+	 *
+	 * @return void
+	 */
 	public function testAFailingLeafRendersAsToday(): void {
 		$calls  = [];
 		$result = $this->layout(catalogue: $this->catalogue(answer: ['items' => [['tabs' => []]]], calls: $calls, throws: true))
-			->forCase(register: 'r', schema: 's', id: 'c1', case: [], visible: []);
+			->forCase(target: self::TARGET, case: [], visible: []);
 
-		self::assertNull($result);
-		self::assertCount(1, $calls);
-	}
+		self::assertNull(actual: $result);
+		self::assertCount(expectedCount: 1, haystack: $calls);
+	}//end testAFailingLeafRendersAsToday()
 }//end class

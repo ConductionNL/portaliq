@@ -20,6 +20,7 @@ use OCA\Portaliq\Kernel\Support\PortalBranchScope;
 use OCA\Portaliq\Service\CaseActionsResolver;
 use OCA\Portaliq\Service\CaseQuestions;
 use OCA\Portaliq\Service\CasePageLayout;
+use OCA\Portaliq\Service\CasePageReaders;
 use OCA\Portaliq\Service\CaseResultLink;
 use OCA\Portaliq\Service\CaseTypeReader;
 use OCA\Portaliq\Service\CitizenWritableSetResolver;
@@ -671,18 +672,20 @@ class CitizenCaseControllerTest extends TestCase {
 	 * page layout shows, asked with the case and no audience of the portal's
 	 * own; without the reader the answer says null and the page renders as today.
 	 *
+	 * @return void
+	 *
 	 * @spec openspec/changes/competitor-parity-2026-09/tasks.md (17.3)
 	 */
 	public function testTheCaseAnswerCarriesTheLayoutAskedAsTheVisitor(): void {
-		$layout = $this->createMock(CasePageLayout::class);
+		$layout = $this->createMock(originalClassName: CasePageLayout::class);
 		$layout->expects($this->once())->method('forCase')
-			->with('zaken', 'zaak', self::CASE_ID, $this->isType('array'), $this->isType('array'))
+			->with(['register' => 'zaken', 'schema' => 'zaak', 'id' => self::CASE_ID], $this->isType(type: 'array'), $this->isType(type: 'array'))
 			->willReturn(['header' => ['fields' => ['identifier']], 'tabs' => []]);
 
 		$data = $this->controller(pageLayout: $layout)->show('zaken', 'zaak', self::CASE_ID)->getData();
-		$this->assertSame(['header' => ['fields' => ['identifier']], 'tabs' => []], $data['layout']);
+		$this->assertSame(expected: ['header' => ['fields' => ['identifier']], 'tabs' => []], actual: $data['layout']);
 
-		$this->assertNull($this->controller()->show('zaken', 'zaak', self::CASE_ID)->getData()['layout']);
+		$this->assertNull(actual: $this->controller()->show('zaken', 'zaak', self::CASE_ID)->getData()['layout']);
 	}//end testTheCaseAnswerCarriesTheLayoutAskedAsTheVisitor()
 
 	/**
@@ -1029,10 +1032,7 @@ class CitizenCaseControllerTest extends TestCase {
 			new MandateParties(),
 			$mandatedCases,
 			new PortalBranchScope(),
-			$resultLinks,
-			$questions,
-			$caseActions,
-			$pageLayout
+			new CasePageReaders(resultLinks: $resultLinks, questions: $questions, caseActions: $caseActions, pageLayout: $pageLayout)
 		);
 	}//end controller()
 

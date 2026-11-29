@@ -25,12 +25,11 @@
  * @copyright 2026 Conduction B.V.
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  *
+ * @link https://conduction.nl
+ * @spec openspec/changes/competitor-parity-2026-09/tasks.md (17.3)
+ *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
- *
- * @link https://conduction.nl
- *
- * @spec openspec/changes/competitor-parity-2026-09/tasks.md (17.3)
  */
 
 declare(strict_types=1);
@@ -39,7 +38,6 @@ namespace OCA\Portaliq\Service;
 
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
-use Throwable;
 
 /**
  * Reads the buildiq page layout for one case, as the visitor.
@@ -74,18 +72,16 @@ class CasePageLayout {
 	/**
 	 * The layout of one case page, or null to render as today.
 	 *
-	 * @param string               $register The case's register.
-	 * @param string               $schema   The case's schema.
-	 * @param string               $id       The case id.
-	 * @param array<string, mixed> $case     The case as read (the leaf evaluates its conditions on it).
-	 * @param array<string, mixed> $visible  The case as the resident sees it (projected).
+	 * @param array{register: string, schema: string, id: string} $target  The case's register, schema and id.
+	 * @param array<string, mixed>                                $case    The case as read (the leaf evaluates its conditions on it).
+	 * @param array<string, mixed>                                $visible The case as the resident sees it (projected).
 	 *
 	 * @return array{header: array{fields: list<string>}, tabs: list<array{id: string, label: string}>}|null
 	 *
 	 * @spec openspec/changes/competitor-parity-2026-09/tasks.md (17.3)
 	 */
-	public function forCase(string $register, string $schema, string $id, array $case, array $visible): ?array {
-		$item = $this->askLeaf(register: $register, schema: $schema, id: $id, case: $case);
+	public function forCase(array $target, array $case, array $visible): ?array {
+		$item = $this->askLeaf(target: $target, case: $case);
 		if ($item === null) {
 			return null;
 		}
@@ -101,14 +97,12 @@ class CasePageLayout {
 	 *
 	 * No audience goes with the call: the leaf resolves it from the caller.
 	 *
-	 * @param string               $register The case's register.
-	 * @param string               $schema   The case's schema.
-	 * @param string               $id       The case id.
-	 * @param array<string, mixed> $case     The case as read.
+	 * @param array{register: string, schema: string, id: string} $target The case's register, schema and id.
+	 * @param array<string, mixed>                                $case   The case as read.
 	 *
 	 * @return array<string, mixed>|null
 	 */
-	private function askLeaf(string $register, string $schema, string $id, array $case): ?array {
+	private function askLeaf(array $target, array $case): ?array {
 		try {
 			if ($this->container->has(self::CATALOGUE) === false) {
 				return null;
@@ -119,15 +113,22 @@ class CasePageLayout {
 				return null;
 			}
 
-			$answer = $leaf->list($register, $schema, $id, ['object' => $case]);
-		} catch (Throwable $e) {
+			$answer = $leaf->list($target['register'], $target['schema'], $target['id'], ['object' => $case]);
+		} catch (\Throwable $e) {
 			$this->logger->warning('Portaliq: the case page layout could not be read; the page renders as today', ['reason' => $e->getMessage()]);
 			return null;
 		}
 
-		$item = (is_array($answer) === true) ? (($answer['items'] ?? [])[0] ?? null) : null;
+		if (is_array($answer) === false) {
+			return null;
+		}
 
-		return (is_array($item) === true) ? $item : null;
+		$item = (((array)($answer['items'] ?? []))[0] ?? null);
+		if (is_array($item) === false) {
+			return null;
+		}
+
+		return $item;
 	}//end askLeaf()
 
 	/**
@@ -164,7 +165,12 @@ class CasePageLayout {
 				continue;
 			}
 
-			$tabs[] = ['id' => $tab['id'], 'label' => (is_string($tab['label'] ?? null) === true) ? $tab['label'] : ''];
+			$label = '';
+			if (is_string($tab['label'] ?? null) === true) {
+				$label = $tab['label'];
+			}
+
+			$tabs[] = ['id' => $tab['id'], 'label' => $label];
 		}
 
 		return $tabs;
