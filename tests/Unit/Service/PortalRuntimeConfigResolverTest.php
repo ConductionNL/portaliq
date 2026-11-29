@@ -475,7 +475,7 @@ class PortalRuntimeConfigResolverTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/example-resident-demo-login/specs/example-resident/spec.md#requirement-a-demo-may-sign-in-each-example-resident-with-one-click
+	 * @spec openspec/specs/example-resident/spec.md#requirement-a-demo-may-sign-in-each-example-resident-with-one-click
 	 */
 	public function testTheOneClickSignInIsOfferedOnlyWithTheSwitch(): void {
 		$zuiddrecht = ['slug' => 'zuiddrecht', 'organisation' => ''];
