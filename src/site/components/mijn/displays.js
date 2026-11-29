@@ -65,16 +65,20 @@ export function joined(row, fields, glue = ' · ', collection = null) {
  * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-dated-row-may-be-titled-by-a-sentence-with-fields
  */
 export function titled(row, block, collection = null) {
-	const template = typeof block?.titleTemplate === 'string' ? block.titleTemplate : ''
+	const template =
+		typeof block?.titleTemplate === 'string' ? block.titleTemplate : ''
 	if (template !== '') {
 		let complete = true
-		const text = template.replace(/\{([A-Za-z_][A-Za-z0-9_]*)\}/g, (match, name) => {
-			const value = textOf(row, name, collection)
-			if (value === '') {
-				complete = false
-			}
-			return value
-		})
+		const text = template.replace(
+			/\{([A-Za-z_][A-Za-z0-9_]*)\}/g,
+			(match, name) => {
+				const value = textOf(row, name, collection)
+				if (value === '') {
+					complete = false
+				}
+				return value
+			},
+		)
 		if (complete) {
 			return text.trim()
 		}
