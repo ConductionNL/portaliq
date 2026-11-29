@@ -12,7 +12,6 @@ use OCA\Portaliq\Service\Intake\DestinationLookup;
 use OCA\Portaliq\Service\Intake\PortalFee;
 use OCA\Portaliq\Service\Intake\PortalIntakePayments;
 use OCA\Portaliq\Service\Intake\ProductVariants;
-use OCA\Portaliq\Service\Intake\VariantFee;
 use OCA\Portaliq\Service\ScopedCollectionReaderInterface;
 use OCA\Portaliq\Service\Intake\PublishedFormFee;
 use OCA\Portaliq\Service\PortalActionForwarder;
@@ -32,7 +31,6 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(PortalFee::class)]
 #[UsesClass(\OCA\Portaliq\Service\Intake\PublishedFormFee::class)]
 #[UsesClass(ProductVariants::class)]
-#[UsesClass(VariantFee::class)]
 class PortalIntakePaymentsTest extends TestCase {
 	private const SUBJECT = ['subjectRef' => 'abc'];
 
@@ -354,18 +352,20 @@ class PortalIntakePaymentsTest extends TestCase {
 				'variants' => [['id' => 'first-car', 'name' => 'Eerste auto', 'price' => '62.4', 'per' => 'per jaar']],
 			],
 		]);
-		$forms = $this->createMock(PortalFormBindingResolverInterface::class);
-		$forms->method('publishedForm')->willReturn($form);
+		$variants = new ProductVariants(reader: $reader);
+		$forms    = $this->createMock(PortalFormBindingResolverInterface::class);
+		$forms->method('variantFee')->willReturnCallback(
+			static fn (array $binding, array $object): array => $variants->feeFor(form: $form, binding: $binding, object: $object)
+		);
 		$deepLinks = $this->createMock(PortalDeepLinkBuilder::class);
 		$deepLinks->method('forSite')->willReturn('https://portal.example/?portal=zuid');
 
 		return new PortalIntakePayments(
 			lookup: $this->lookup,
-			fees: $this->fees,
+			fees: new PublishedFormFee(fees: $this->fees, forms: $forms),
 			registry: $this->registry,
 			forwarder: $this->forwarder,
-			deepLinks: $deepLinks,
-			variantFee: new VariantFee(variants: new ProductVariants(reader: $reader), forms: $forms)
+			deepLinks: $deepLinks
 		);
 	}//end variantPayments()
 }//end class

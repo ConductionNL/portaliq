@@ -54,9 +54,6 @@ class PortalIntakePayments implements PortalIntakePaymentsInterface {
 	 * @param PortalContributionRegistryInterface|null $registry  Finds the case app's pay action in the subject's own manifest.
 	 * @param PortalActionForwarderInterface|null      $forwarder Forwards the pay action with a server-built body.
 	 * @param PortalDeepLinkBuilderInterface|null      $deepLinks Builds the address the resident returns to.
-	 * @param VariantFee|null                          $variantFee Prices the product variant a form's `productVariant` field chose.
-	 *
-	 * @spec openspec/changes/data-lookups-and-checks-in-forms/tasks.md#t06
 	 */
 	public function __construct(
 		private readonly ?DestinationLookupInterface $lookup = null,
@@ -64,7 +61,6 @@ class PortalIntakePayments implements PortalIntakePaymentsInterface {
 		private readonly ?PortalContributionRegistryInterface $registry = null,
 		private readonly ?PortalActionForwarderInterface $forwarder = null,
 		private readonly ?PortalDeepLinkBuilderInterface $deepLinks = null,
-		private readonly ?VariantFee $variantFee = null,
 	) {
 	}//end __construct()
 
@@ -142,8 +138,10 @@ class PortalIntakePayments implements PortalIntakePaymentsInterface {
 			return new JSONResponse(['error' => 'nothing_to_pay'], Http::STATUS_CONFLICT);
 		}
 
-		if ($this->variantFee !== null) {
-			$fee = $this->variantFee->priced(fee: $fee, found: $found);
+		if ($this->fees instanceof PublishedFormFee) {
+			// A form with a productVariant field pays the chosen variant's
+			// catalogue price (data-lookups-and-checks-in-forms T06).
+			$fee = $this->fees->priced(fee: $fee, found: $found);
 		}
 
 		if ($fee === null) {

@@ -86,13 +86,12 @@ class ProductVariants {
 
 		try {
 			$rows = $this->reader->readCollection(
+				filter: ['status' => 'published'],
 				register: self::REGISTER,
 				schema: self::SCHEMA,
 				scopeField: 'portal',
 				subjectRef: $portal,
-				organisation: '',
-				limit: self::ROW_LIMIT,
-				filter: ['status' => 'published']
+				limit: self::ROW_LIMIT
 			);
 		} catch (Throwable) {
 			// An unreadable catalogue offers nothing, so the field closes.

@@ -81,6 +81,13 @@ class PortalFormBindingResolver implements PortalFormBindingResolverInterface {
 	private readonly PortalFormFields $fields;
 
 	/**
+	 * Reads and prices a product's variants from the portal's catalogue.
+	 *
+	 * @var ProductVariants
+	 */
+	private readonly ProductVariants $variants;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param PortalObjectReader $reader Reads the binding and the form.
@@ -95,8 +102,6 @@ class PortalFormBindingResolver implements PortalFormBindingResolverInterface {
 	 *                                         closes it.
 	 * @param PortalFormCalculator $calculator Knows which `calculate` operations the server can repeat.
 	 * @param PortalFee|null $fees Reads the fee a case type declares. Absent means no form carries one.
-	 * @param ProductVariants|null $variants Offers a product's variants on a `productVariant` field.
-	 *                                       Absent closes such a field.
 	 */
 	public function __construct(
 		private readonly PortalObjectReader $reader,
@@ -106,9 +111,11 @@ class PortalFormBindingResolver implements PortalFormBindingResolverInterface {
 		?PortalReferenceLists $lists = null,
 		private readonly PortalFormCalculator $calculator = new PortalFormCalculator(),
 		private readonly ?PortalFee $fees = null,
-		?ProductVariants $variants = null,
 	) {
-		$this->fields = new PortalFormFields(lists: $lists, variants: $variants);
+		// A productVariant field reads its product's variants from the
+		// portal's catalogue through the same reader (REQ-DIF-006).
+		$this->variants = new ProductVariants(reader: $reader);
+		$this->fields   = new PortalFormFields(lists: $lists, variants: $this->variants);
 	}//end __construct()
 
 	/**
@@ -618,6 +625,21 @@ class PortalFormBindingResolver implements PortalFormBindingResolverInterface {
 
 		return $this->matchingForm(binding: $binding, typeId: $typeId, audience: $audience);
 	}//end publishedForm()
+
+	/**
+	 * What a stored request pays when its binding's form offers a product's
+	 * variants: see ProductVariants::feeFor().
+	 *
+	 * @param array<string, mixed> $binding The binding.
+	 * @param array<string, mixed> $object  The stored destination object.
+	 *
+	 * @return array{applies: bool, fee: array{amount: string, currency: string, description: string}|null}
+	 *
+	 * @spec openspec/changes/data-lookups-and-checks-in-forms/tasks.md#t06
+	 */
+	public function variantFee(array $binding, array $object): array {
+		return $this->variants->feeFor(form: $this->publishedForm(binding: $binding), binding: $binding, object: $object);
+	}//end variantFee()
 
 	/**
 	 * The published form of a case type and audience that answers the binding.
