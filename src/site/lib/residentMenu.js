@@ -923,14 +923,17 @@ export function perRecordRows(entry, recordRows) {
 }
 
 /**
- * The title fields of a page's record collection, as its `record` or
- * `records` declares them.
+ * The title fields a row's menu item is named by: the `records` (switcher)
+ * declaration first, as for its subline, then `record`. A page that
+ * declares both names a child "Vera" in the menu and "Vera Hulstkamp" on
+ * the page (boards wilgenboom/MijnOverzicht and Detail).
  *
  * @param {object} page The page.
  * @return {Array<string>|undefined} The fields.
+ * @spec openspec/specs/site-resident-menu/spec.md#requirement-a-per-record-page-in-a-group-lists-each-row-with-its-subtitle
  */
 function titleFieldsOf(page) {
-	return page?.record?.titleFields || page?.records?.titleFields
+	return page?.records?.titleFields || page?.record?.titleFields
 }
 
 /**

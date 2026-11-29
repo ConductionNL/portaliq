@@ -132,3 +132,28 @@ test('on /mijn itself the page shown as home is marked, when the menu holds it',
 	assert.equal(menuCurrentRoute('/mijn', { groups: [{ items: [{ link: '/mijn' }, { link: home }] }], nav }), '/mijn', 'an item for /mijn itself wins')
 	assert.equal(menuCurrentRoute('/mijn', { groups, nav: buildNav([{ ...APP, pages: APP.pages.map((page) => ({ ...page, home: false })) }], t, {}) }), '/mijn')
 })
+
+test('a row of a per-record page is named by the switcher title fields, as its subline is', () => {
+	// Live on Wilgenboom: learniq declares record.titleFields [givenName, familyName]
+	// for the page and records.titleFields [givenName] for the menu; the menu read
+	// "Fenna Berkenberg" where board MijnOverzicht has "Fenna".
+	const APP = { app: 'learniq', label: 'Learniq', collections: [{ id: 'kids', register: 'r', schema: 'k' }], pages: [
+		{ id: 'child', label: 'Kind', group: 'Mijn kinderen', perRecord: 'kids',
+			record: { collection: 'kids', titleFields: ['givenName', 'familyName'] },
+			records: { collection: 'kids', titleFields: ['givenName'], subtitleFields: ['groupLabel'] }, blocks: [] },
+	] }
+	const nav = buildNav([APP], t, {})
+	const rows = [{ id: 'f1', givenName: 'Fenna', familyName: 'Berkenberg', groupLabel: 'Groep 4' }]
+	const items = residentMenuGroups(nav, { t, hrefFor: (route) => route, recordRows: { 'learniq:kids': rows } })
+		.flatMap((group) => group.items)
+		.filter((item) => String(item.link || '').includes('/f1'))
+	assert.equal(items.length, 1)
+	assert.equal(items[0].name, 'Fenna')
+	assert.equal(items[0].subline, 'Groep 4')
+	// Only `record`: its fields, as before.
+	const only = buildNav([{ ...APP, pages: [{ ...APP.pages[0], records: undefined }] }], t, {})
+	const named = residentMenuGroups(only, { t, hrefFor: (route) => route, recordRows: { 'learniq:kids': rows } })
+		.flatMap((group) => group.items)
+		.filter((item) => String(item.link || '').includes('/f1'))
+	assert.equal(named[0].name, 'Fenna Berkenberg')
+})
