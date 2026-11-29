@@ -193,7 +193,7 @@ class PortalFormBindingResolverTest extends TestCase {
 	 * intake-pay-on-submit T03: the render carries the case type's fee, and a
 	 * fee makes the form need a session at substantial.
 	 *
-	 * @spec openspec/changes/intake-pay-on-submit/tasks.md#t03
+	 * @spec openspec/changes/archive/2026-11-29-intake-pay-on-submit/tasks.md#t03
 	 */
 	public function testFeeRequiresSession(): void {
 		$this->seedForm(audience: 'client', fields: [['name' => 'kenteken', 'order' => 1]]);
@@ -215,7 +215,7 @@ class PortalFormBindingResolverTest extends TestCase {
 	 * intake-pay-on-submit T09: the render carries the form's own fee with
 	 * the case type's pay action.
 	 *
-	 * @spec openspec/changes/intake-pay-on-submit/tasks.md#t09
+	 * @spec openspec/changes/archive/2026-11-29-intake-pay-on-submit/tasks.md#t09
 	 *
 	 * @return void
 	 */

@@ -48,7 +48,7 @@ interface PortalIntakePaymentsInterface {
 	 *
 	 * @return JSONResponse `{checkoutUrl}` or the refusal.
 	 *
-	 * @spec openspec/changes/intake-pay-on-submit/tasks.md#t04
+	 * @spec openspec/changes/archive/2026-11-29-intake-pay-on-submit/tasks.md#t04
 	 */
 	public function start(array $subject, ?array $site, string $reference): JSONResponse;
 

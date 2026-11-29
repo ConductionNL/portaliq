@@ -109,7 +109,7 @@ class PortalCatalogueCostsTest extends TestCase {
 	 * intake-pay-on-submit T09: the entry shows the published form's own fee,
 	 * the same one the form page and the pay route use.
 	 *
-	 * @spec openspec/changes/intake-pay-on-submit/tasks.md#t09
+	 * @spec openspec/changes/archive/2026-11-29-intake-pay-on-submit/tasks.md#t09
 	 *
 	 * @return void
 	 */

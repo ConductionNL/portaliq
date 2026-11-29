@@ -483,7 +483,7 @@ function submittedOutcome(parsed) {
  * @return {Promise<object|null>} The status, or null.
  *
  * @spec openspec/specs/portal-intake-form/spec.md#requirement-the-case-is-created-asynchronously-and-the-citizen-gets-a-reference-at-once-req-pifo-005
- * @spec openspec/changes/intake-pay-on-submit/tasks.md#t05
+ * @spec openspec/changes/archive/2026-11-29-intake-pay-on-submit/tasks.md#t05
  */
 export async function lookUpStatus(conn, reference) {
 	const trimmed = String(reference || '').trim()
@@ -772,7 +772,7 @@ function decisionOf(parsed) {
  * @param {IntakeConnection} conn The connection.
  * @param {string} reference The submission's reference.
  * @return {Promise<{ok: boolean, checkoutUrl: string, status: number}>} The checkout, or why not.
- * @spec openspec/changes/intake-pay-on-submit/tasks.md#t06
+ * @spec openspec/changes/archive/2026-11-29-intake-pay-on-submit/tasks.md#t06
  */
 export async function payIntake(conn, reference) {
 	try {

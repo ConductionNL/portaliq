@@ -970,7 +970,7 @@ export default {
 		 *
 		 * @return {string} "€ 45,00", or '' for a free request.
 		 *
-		 * @spec openspec/changes/intake-pay-on-submit/tasks.md#t06
+		 * @spec openspec/changes/archive/2026-11-29-intake-pay-on-submit/tasks.md#t06
 		 */
 		feeAmountText() {
 			return feeAmount(
@@ -986,7 +986,7 @@ export default {
 		 *
 		 * @return {object|null} `{key, again}`.
 		 *
-		 * @spec openspec/changes/intake-pay-on-submit/tasks.md#t06
+		 * @spec openspec/changes/archive/2026-11-29-intake-pay-on-submit/tasks.md#t06
 		 */
 		paymentWords() {
 			return paymentView(this.payment)
@@ -997,7 +997,7 @@ export default {
 		 *
 		 * @return {boolean}
 		 *
-		 * @spec openspec/changes/intake-pay-on-submit/tasks.md#t06
+		 * @spec openspec/changes/archive/2026-11-29-intake-pay-on-submit/tasks.md#t06
 		 */
 		canPay() {
 			return (
@@ -1492,7 +1492,7 @@ export default {
 		 *
 		 * @return {Promise<void>} Resolves when shown or when there is nothing to show.
 		 *
-		 * @spec openspec/changes/intake-pay-on-submit/tasks.md#t05
+		 * @spec openspec/changes/archive/2026-11-29-intake-pay-on-submit/tasks.md#t05
 		 */
 		async showReturnedPayment() {
 			const reference = this.returnedPaymentReference()
@@ -1544,7 +1544,7 @@ export default {
 		 *
 		 * @return {Promise<void>} Resolves when navigating or when it failed.
 		 *
-		 * @spec openspec/changes/intake-pay-on-submit/tasks.md#t06
+		 * @spec openspec/changes/archive/2026-11-29-intake-pay-on-submit/tasks.md#t06
 		 */
 		async pay() {
 			this.payFailed = false

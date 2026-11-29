@@ -33,7 +33,7 @@
  *
  * Written, not yet run: run in the live pass (decision 139).
  *
- * @spec openspec/changes/intake-pay-on-submit/specs/portal-intake-payment/spec.md
+ * @spec openspec/changes/archive/2026-11-29-intake-pay-on-submit/specs/portal-intake-payment/spec.md
  */
 
 import type { APIRequestContext, Page } from '@playwright/test'

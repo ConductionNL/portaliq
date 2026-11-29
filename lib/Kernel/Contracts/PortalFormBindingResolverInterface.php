@@ -134,7 +134,7 @@ interface PortalFormBindingResolverInterface {
 	 *
 	 * @return array<string, mixed>|null
 	 *
-	 * @spec openspec/changes/intake-pay-on-submit/tasks.md#t09
+	 * @spec openspec/changes/archive/2026-11-29-intake-pay-on-submit/tasks.md#t09
 	 */
 	public function publishedForm(array $binding): ?array;
 }//end interface
