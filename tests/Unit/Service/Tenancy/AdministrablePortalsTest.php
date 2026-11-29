@@ -17,6 +17,7 @@ use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -25,6 +26,7 @@ use PHPUnit\Framework\TestCase;
  * @spec openspec/changes/operate-portals-per-organisation/tasks.md#t12
  */
 #[CoversClass(AdministrablePortals::class)]
+#[UsesClass(PortalAdminScope::class)]
 class AdministrablePortalsTest extends TestCase {
 
 	/**
