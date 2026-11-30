@@ -81,7 +81,7 @@ class PortalImagesGuardListener implements IEventListener {
 	 * @return void
 	 *
 	 * @spec openspec/specs/portaliq-cms/spec.md
-	 * @spec openspec/changes/search-sort-by-relevance/tasks.md#t12
+	 * @spec openspec/changes/archive/2026-11-30-search-sort-by-relevance/tasks.md#t12
 	 */
 	protected function check(ObjectCreatingEvent|ObjectUpdatingEvent $event, object $entity): void {
 		if ($this->guardsSchema(schema: (string)$entity->getSchema()) === false) {

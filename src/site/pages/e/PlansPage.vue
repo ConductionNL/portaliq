@@ -23,7 +23,7 @@
 					type="button"
 					class="utrecht-button utrecht-button--primary-action"
 					data-testid="plans-new"
-					@click="starting = true">
+					@click="newPlan">
 					{{ words.newPlan }}
 				</button>
 			</div>
@@ -149,6 +149,17 @@
 						</div>
 					</li>
 				</ul>
+				<PlanStartModal
+					ref="start"
+					inline
+					:api="api"
+					:locale="locale"
+					@started="started" />
+				<p
+					class="utrecht-paragraph pq-plans__footnote"
+					data-testid="plans-footnote">
+					{{ words.startFootnote }}
+				</p>
 			</template>
 		</template>
 		<PlanPage
@@ -339,6 +350,21 @@ export default {
 		},
 
 		/**
+		 * "Nieuw plan": to the form on the page (board Plannen); a dialog only
+		 * while the page shows no list (still loading or failed).
+		 *
+		 * @return {void}
+		 * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t10
+		 */
+		newPlan() {
+			if (this.$refs.start) {
+				this.$refs.start.focus()
+				return
+			}
+			this.starting = true
+		},
+
+		/**
 		 * A plan was started: close the dialog and open it.
 		 *
 		 * @param {string} id The new plan.
@@ -385,6 +411,14 @@ export default {
 	flex-wrap: wrap;
 	align-items: center;
 	gap: var(--utrecht-space-inline-sm, 0.5rem);
+}
+
+.pq-plans__footnote {
+	font-size: 0.875rem;
+	color: var(
+		--thematiq-website-text-muted,
+		var(--nldesign-color-text-muted, inherit)
+	);
 }
 
 .pq-plans__head {

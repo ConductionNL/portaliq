@@ -263,7 +263,7 @@ test.describe('site-widget-palette', () => {
 
 	// @e2e site-nlds-widget-palette::a-heading-dropped-at-the-top
 	// @e2e portal-page-designer::the-grid-stays-reachable-while-the-palette-is-open
-	// @e2e openspec/changes/site-nlds-widget-palette/specs/portal-page-designer/spec.md#the-grid-stays-reachable-while-the-palette-is-open
+	// @e2e openspec/changes/archive/2026-11-30-site-nlds-widget-palette/specs/portal-page-designer/spec.md#the-grid-stays-reachable-while-the-palette-is-open
 	//
 	// THIS TEST WAS `fixme` FOR A DAY, ON A REAL DEFECT. The palette was an
 	// `aria-modal` dialog with a full-screen backdrop, so while it was open the
@@ -329,7 +329,7 @@ test.describe('site-widget-palette', () => {
 	})
 
 	// @e2e portal-page-designer::escape-closes-the-palette-and-gives-focus-back
-	// @e2e openspec/changes/site-nlds-widget-palette/specs/portal-page-designer/spec.md#escape-closes-the-palette-and-gives-focus-back
+	// @e2e openspec/changes/archive/2026-11-30-site-nlds-widget-palette/specs/portal-page-designer/spec.md#escape-closes-the-palette-and-gives-focus-back
 	//
 	// A NON-MODAL PANEL TRAPS NOTHING, so Escape and the focus return are the
 	// whole of what it owes the keyboard, and neither comes for free the way a

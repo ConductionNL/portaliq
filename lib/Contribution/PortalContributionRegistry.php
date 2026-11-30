@@ -329,7 +329,7 @@ class PortalContributionRegistry implements PortalContributionRegistryInterface 
 	 *
 	 * @return array<int, array{label: string, summary: string, audiences: array<int, string>, route: string}>
 	 *
-	 * @spec openspec/changes/site-nlds-widget-palette/specs/portal-contribution-contract/spec.md#requirement-an-action-may-offer-itself-as-a-start-tile-with-a-summary-and-its-audiences-req-snw-020
+	 * @spec openspec/changes/archive/2026-11-30-site-nlds-widget-palette/specs/portal-contribution-contract/spec.md#requirement-an-action-may-offer-itself-as-a-start-tile-with-a-summary-and-its-audiences-req-snw-020
 	 */
 	public function startTiles(): array {
 		$tiles = new StartTileCollector();
@@ -354,7 +354,7 @@ class PortalContributionRegistry implements PortalContributionRegistryInterface 
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/site-nlds-widget-palette/specs/portal-contribution-contract/spec.md#requirement-an-action-may-offer-itself-as-a-start-tile-with-a-summary-and-its-audiences-req-snw-020
+	 * @spec openspec/changes/archive/2026-11-30-site-nlds-widget-palette/specs/portal-contribution-contract/spec.md#requirement-an-action-may-offer-itself-as-a-start-tile-with-a-summary-and-its-audiences-req-snw-020
 	 */
 	private function addStartTiles(StartTileCollector $tiles, object $provider, string $appId): void {
 		$served = (new ProviderAudiences())->served(provider: $provider);
@@ -380,7 +380,7 @@ class PortalContributionRegistry implements PortalContributionRegistryInterface 
 	 *
 	 * @return array<string, mixed>|null
 	 *
-	 * @spec openspec/changes/site-nlds-widget-palette/specs/portal-contribution-contract/spec.md#requirement-an-action-may-offer-itself-as-a-start-tile-with-a-summary-and-its-audiences-req-snw-020
+	 * @spec openspec/changes/archive/2026-11-30-site-nlds-widget-palette/specs/portal-contribution-contract/spec.md#requirement-an-action-may-offer-itself-as-a-start-tile-with-a-summary-and-its-audiences-req-snw-020
 	 */
 	private function servedContribution(object $provider, mixed $audience, array $served, string $appId): array|null {
 		try {

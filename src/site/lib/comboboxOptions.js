@@ -9,7 +9,7 @@
  *
  * Kept apart from the component so a node test holds the rules without a DOM.
  *
- * @spec openspec/changes/site-nlds-widget-palette/specs/portal-page-designer/spec.md#requirement-form-fields-must-be-added-inside-a-form-widget-req-snw-003
+ * @spec openspec/changes/archive/2026-11-30-site-nlds-widget-palette/specs/portal-page-designer/spec.md#requirement-form-fields-must-be-added-inside-a-form-widget-req-snw-003
  */
 
 /**
@@ -36,7 +36,7 @@ function fold(text) {
  * @param {string} query What the visitor typed.
  * @return {Array<string>} The options to show.
  *
- * @spec openspec/changes/site-nlds-widget-palette/specs/portal-page-designer/spec.md#requirement-form-fields-must-be-added-inside-a-form-widget-req-snw-003
+ * @spec openspec/changes/archive/2026-11-30-site-nlds-widget-palette/specs/portal-page-designer/spec.md#requirement-form-fields-must-be-added-inside-a-form-widget-req-snw-003
  */
 export function filterOptions(options, labelOf, query) {
 	const list = Array.isArray(options)
@@ -58,7 +58,7 @@ export function filterOptions(options, labelOf, query) {
  * @param {number} step 1 for down, -1 for up.
  * @return {number} The new index, or -1 when nothing is shown.
  *
- * @spec openspec/changes/site-nlds-widget-palette/specs/portal-page-designer/spec.md#requirement-form-fields-must-be-added-inside-a-form-widget-req-snw-003
+ * @spec openspec/changes/archive/2026-11-30-site-nlds-widget-palette/specs/portal-page-designer/spec.md#requirement-form-fields-must-be-added-inside-a-form-widget-req-snw-003
  */
 export function moveActive(current, count, step) {
 	if (count <= 0) {
@@ -78,7 +78,7 @@ export function moveActive(current, count, step) {
  * @param {string} text What the visitor typed.
  * @return {string|null} The option.
  *
- * @spec openspec/changes/site-nlds-widget-palette/specs/portal-page-designer/spec.md#requirement-form-fields-must-be-added-inside-a-form-widget-req-snw-003
+ * @spec openspec/changes/archive/2026-11-30-site-nlds-widget-palette/specs/portal-page-designer/spec.md#requirement-form-fields-must-be-added-inside-a-form-widget-req-snw-003
  */
 export function optionNamed(options, labelOf, text) {
 	const wanted = fold(text)
@@ -104,7 +104,7 @@ export function optionNamed(options, labelOf, text) {
  * @param {object} values The values per field id.
  * @return {Record<string, string>} The message per field id.
  *
- * @spec openspec/changes/site-nlds-widget-palette/specs/portal-page-designer/spec.md#requirement-form-fields-must-be-added-inside-a-form-widget-req-snw-003
+ * @spec openspec/changes/archive/2026-11-30-site-nlds-widget-palette/specs/portal-page-designer/spec.md#requirement-form-fields-must-be-added-inside-a-form-widget-req-snw-003
  */
 export function choiceErrors(fields, values) {
 	const errors = {}

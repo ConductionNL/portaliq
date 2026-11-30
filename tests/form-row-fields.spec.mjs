@@ -17,7 +17,7 @@
 // Usage:
 //   node --test tests/form-row-fields.spec.mjs
 //
-// @spec openspec/changes/site-nlds-widget-palette/specs/portal-page-designer/spec.md#requirement-form-fields-must-be-added-inside-a-form-widget-req-snw-003
+// @spec openspec/changes/archive/2026-11-30-site-nlds-widget-palette/specs/portal-page-designer/spec.md#requirement-form-fields-must-be-added-inside-a-form-widget-req-snw-003
 
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'

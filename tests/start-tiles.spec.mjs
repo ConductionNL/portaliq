@@ -9,7 +9,7 @@
 // Usage:
 //   node --test tests/start-tiles.spec.mjs
 //
-// @spec openspec/changes/site-nlds-widget-palette/specs/portal-contribution-contract/spec.md#requirement-an-action-may-offer-itself-as-a-start-tile-with-a-summary-and-its-audiences-req-snw-020
+// @spec openspec/changes/archive/2026-11-30-site-nlds-widget-palette/specs/portal-contribution-contract/spec.md#requirement-an-action-may-offer-itself-as-a-start-tile-with-a-summary-and-its-audiences-req-snw-020
 
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'

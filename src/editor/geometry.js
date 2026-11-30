@@ -84,7 +84,7 @@ export const GRID_ROW_HEIGHT = 56
  *        getBoundingClientRect() give them.
  * @param {number} [rowHeight] The row height, for a canvas that scales it.
  * @return {{gridX: number, gridY: number}} The cell, clamped into the grid.
- * @spec openspec/changes/site-nlds-widget-palette/specs/portal-page-designer/spec.md#requirement-an-editor-must-be-able-to-drag-a-widget-from-the-palette-onto-the-grid-req-snw-002
+ * @spec openspec/changes/archive/2026-11-30-site-nlds-widget-palette/specs/portal-page-designer/spec.md#requirement-an-editor-must-be-able-to-drag-a-widget-from-the-palette-onto-the-grid-req-snw-002
  */
 export function cellFromDrop(drop, rowHeight = GRID_ROW_HEIGHT) {
 	const width = Number(drop?.width)

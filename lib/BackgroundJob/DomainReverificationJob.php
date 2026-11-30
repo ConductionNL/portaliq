@@ -73,7 +73,7 @@ class DomainReverificationJob extends TimedJob {
 	 * @return void
 	 *
 	 * @spec openspec/specs/portal-scoping-and-auth/spec.md#requirement-a-custom-domain-must-be-verified-before-it-serves
-	 * @spec openspec/changes/search-sort-by-relevance/tasks.md#t12
+	 * @spec openspec/changes/archive/2026-11-30-search-sort-by-relevance/tasks.md#t12
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) -- the base class dictates
 	 * the signature; dropping the parameter breaks the override.

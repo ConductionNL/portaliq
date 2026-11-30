@@ -20,7 +20,7 @@ import { plansApi } from '../src/shared/areaApi.js'
 import { createPortalApi } from '../src/shared/portalApi.js'
 import { buildNav, shellSections } from '../src/shared/portalNav.js'
 import { accountCrumbs } from '../src/site/lib/accountArea.js'
-import { chipCount, daysLine, endingSoon, filesIntro, fill, metaParts, nameList, personLine, personSub, plansOfChip, planWords, runningSummary, versionLine } from '../src/site/lib/plans.js'
+import { chipCount, daysLine, endingSoon, filesIntro, fill, metaParts, nameList, personLine, personSub, plansOfChip, planWords, runningSummary, templateHint, versionLine } from '../src/site/lib/plans.js'
 import { sitePageLoader } from '../src/site/pages/registry.js'
 import { loadSfc, renderSfc } from './support/render-sfc.mjs'
 
@@ -354,6 +354,44 @@ test('a card names a begeleider as such after the name, as the Plannen board dra
 		],
 	}
 	assert.equal(page.methods.peopleText.call(vm, plan), 'Sanne de Vries (u), Mark Jansen, begeleider, Piet')
+})
+
+test('Een nieuw plan starten stands on Plannen under the plans, as the board draws it; Nieuw plan brings the reader there', async () => {
+	const plans = readFileSync(PLANS, 'utf8')
+	assert.match(plans, /data-testid="plan-card"[\s\S]*<PlanStartModal\s+ref="start"\s+inline/, 'the form stands under the cards')
+	assert.match(plans, /<PlanStartModal[\s\S]{0,200}inline[\s\S]{0,400}data-testid="plans-footnote"/, 'the footnote follows it')
+	const page = await loadSfc(PLANS)
+	let focused = 0
+	const onPage = { $refs: { start: { focus: () => { focused++ } } }, starting: false }
+	page.methods.newPlan.call(onPage)
+	assert.deepEqual([focused, onPage.starting], [1, false], 'Nieuw plan goes to the form, no dialog')
+	const noList = { $refs: {}, starting: false }
+	page.methods.newPlan.call(noList)
+	assert.equal(noList.starting, true, 'without the list on screen the dialog still opens')
+
+	const modal = readFileSync(MODAL, 'utf8')
+	assert.match(modal, /:is="inline \? 'section' : 'dialog'"/)
+	assert.match(modal, /v-if="!inline"[\s\S]{0,200}data-testid="plan-start-cancel"/, 'no Annuleren on the page')
+	assert.match(modal, /v-if="inline"[\s\S]{0,100}data-testid="plan-start-intro"/)
+	const form = await loadSfc(MODAL)
+	const vm = { inline: true, templateId: 't1', title: 'x', chosen: ['c'], problem: '', busy: false, words: planWords('nl'), api: apiFor(() => ({ ok: true, status: 201, id: 'p9' })), $emit: () => {} }
+	await form.methods.submit.call(vm)
+	assert.deepEqual([vm.templateId, vm.title, vm.chosen], ['', '', []], 'the form on the page empties after a start')
+	for (const locale of ['nl', 'en']) {
+		assert.ok(planWords(locale).startIntro && planWords(locale).startFootnote, locale)
+	}
+})
+
+test('each choice says what it sets up, as the Plannen board draws the start', async () => {
+	const nl = planWords('nl')
+	assert.equal(templateHint({ actionCount: 5, durationDays: 56 }, nl), 'Vult het doel in en zet 5 acties klaar. Einddatum na 8 weken.')
+	assert.equal(templateHint({ actionCount: 1, durationDays: 10 }, nl), 'Vult het doel in en zet 1 actie klaar. Einddatum na 10 dagen.')
+	assert.equal(templateHint({ actionCount: 0, durationDays: 0 }, nl), '')
+	assert.equal(templateHint({ actionCount: 4, durationDays: 84 }, planWords('en')), 'Fills in the goal and sets out 4 actions. Ends after 12 weeks.')
+	const modal = readFileSync(MODAL, 'utf8')
+	assert.match(modal, /words\.emptyPlanHint/, 'Leeg plan says who fills it in')
+	const form = await loadSfc(MODAL)
+	assert.equal(form.methods.hint.call({ words: nl }, { actionCount: 6, durationDays: 182 }), 'Vult het doel in en zet 6 acties klaar. Einddatum na 26 weken.')
 })
 
 test('the owner-only controls show for the owner of a running plan only', () => {

@@ -1047,6 +1047,10 @@ export function createPortalApi(config, store = {}) {
 					headers: {
 						...(multipart ? {} : { 'Content-Type': 'application/json' }),
 						Accept: 'application/json',
+						// The own-area pages (plans, contacts, actions) read through
+						// here; the plan templates are the serving portal's, so the
+						// portal is named as on every other read (shared-plans T10).
+						...portalHeader,
 						...authHeaders(),
 					},
 					...(body === null
