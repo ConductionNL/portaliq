@@ -56,6 +56,7 @@ import { BASE_URL } from './base-url.ts'
 const APP_API_BASE = '/apps/portaliq/api'
 const OR_OBJECTS_BASE = '/apps/openregister/api/objects'
 const OCS_USERS = '/ocs/v2.php/cloud/users'
+const OR_ORGANISATIONS = '/apps/openregister/api/organisations'
 
 const REGISTER = 'dossiq'
 const SCHEMA = 'case'
@@ -175,6 +176,35 @@ test.describe('change proposals reach the case page', () => {
 			'the admin may create the colleague account',
 		).toBeTruthy()
 		colleague = await apiAs(COLLEAGUE, COLLEAGUE_PASSWORD)
+
+		// A colleague works in the handler's organisation. With OpenRegister's
+		// multitenancy on, a case seeded by the handler lands in the handler's
+		// active organisation (the CI seed makes that its fixture organisation),
+		// and a fresh account starts in the default one, where the case is not
+		// found. So the colleague joins the handler's active organisation and
+		// makes it theirs.
+		const active = await admin.get(`${OR_ORGANISATIONS}/active`)
+		expect(active.ok(), 'the admin has an active organisation').toBeTruthy()
+		const organisation = String(
+			(await active.json()).activeOrganisation?.uuid ?? '',
+		)
+		if (organisation !== '') {
+			const joined = await admin.post(
+				`${OR_ORGANISATIONS}/${organisation}/join`,
+				{ data: { userId: COLLEAGUE } },
+			)
+			expect(
+				joined.ok(),
+				`the colleague joins the handler's organisation: ${await joined.text()}`,
+			).toBeTruthy()
+			const madeActive = await colleague.post(
+				`${OR_ORGANISATIONS}/${organisation}/set-active`,
+			)
+			expect(
+				madeActive.ok(),
+				'the colleague works in the handler\'s organisation',
+			).toBeTruthy()
+		}
 
 		if (process.env.E2E_DOSSIQ_CASE_ID) {
 			caseId = process.env.E2E_DOSSIQ_CASE_ID
