@@ -63,6 +63,12 @@ class AudienceMediaReader {
 	private const PERMISSIONS = 'OCA\\OpenRegister\\Service\\Object\\PermissionHandler';
 
 	/**
+	 * The one question OpenRegister's permission check takes (openregister main):
+	 * hasPermission(PermissionAsk $ask, bool $_rbac).
+	 */
+	private const PERMISSION_ASK = 'OCA\\OpenRegister\\Service\\Object\\PermissionAsk';
+
+	/**
 	 * OpenRegister's schema mapper.
 	 */
 	private const SCHEMA_MAPPER = 'OCA\\OpenRegister\\Db\\SchemaMapper';
@@ -216,11 +222,17 @@ class AudienceMediaReader {
 	 * OpenRegister's own answer to "may this account read this object";
 	 * anything but true, or a throw, is no.
 	 *
+	 * OpenRegister main takes the question as one PermissionAsk; the older
+	 * named arguments (schema:, action:, ...) throw there, which the catch
+	 * below turned into a silent no for every restricted medium.
+	 *
 	 * @param object $object       The OpenRegister object.
 	 * @param object $schemaEntity The schema.
 	 * @param string $uid          The person's Nextcloud account.
 	 *
 	 * @return bool
+	 *
+	 * @spec openspec/changes/archive/2026-11-29-documents-grouped-per-record/tasks.md#task-3
 	 */
 	private function mayRead(object $object, object $schemaEntity, string $uid): bool {
 		try {
@@ -234,14 +246,16 @@ class AudienceMediaReader {
 				$owner = null;
 			}
 
-			return $permissions->hasPermission(
-				schema: $schemaEntity,
-				action: 'read',
-				userId: $uid,
-				objectOwner: $owner,
-				_rbac: true,
-				object: $object
-			) === true;
+			$askClass = self::PERMISSION_ASK;
+			if (class_exists($askClass) === false) {
+				return false;
+			}
+
+			$ask = (new $askClass(schema: $schemaEntity, action: 'read'))
+				->askedBy(userId: $uid, objectOwner: $owner)
+				->about(object: $object, register: null);
+
+			return $permissions->hasPermission(ask: $ask, _rbac: true) === true;
 		} catch (Throwable $e) {
 			$this->logger->warning('Portaliq: media permission check failed', ['reason' => $e->getMessage()]);
 			return false;

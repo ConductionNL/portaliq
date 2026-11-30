@@ -209,5 +209,11 @@ if (class_exists('\\OCA\\OpenRegister\\Service\\Relation\\ObjectTreeQuery') === 
 if (class_exists('\\OCA\\OpenRegister\\Kernel\\Contracts\\Value\\ObjectFindOptions') === false) {
 	require_once __DIR__ . '/Stubs/OpenRegister/Kernel/Contracts/Value/ObjectFindOptions.php';
 }
+
+// The one question OpenRegister's PermissionHandler::hasPermission() takes on
+// main (AudienceMediaReader builds it by class name).
+if (class_exists('\\OCA\\OpenRegister\\Service\\Object\\PermissionAsk') === false) {
+	require_once __DIR__ . '/Stubs/OpenRegister/Service/Object/PermissionAsk.php';
+}
 // Nextcloud runtime doubles (OC, Doctrine DBAL constants) for a run without Nextcloud.
 require_once __DIR__ . '/Stubs/Nextcloud/runtime.php';

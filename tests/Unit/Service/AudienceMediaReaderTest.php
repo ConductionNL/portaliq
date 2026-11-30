@@ -122,6 +122,13 @@ class AudienceMediaReaderTest extends TestCase {
 			public function getOwner(): ?string {
 				return null;
 			}//end getOwner()
+
+			/**
+			 * @return string|null
+			 */
+			public function getRegister(): ?string {
+				return '12';
+			}//end getRegister()
 		};
 	}//end mediaObject()
 
@@ -185,26 +192,15 @@ class AudienceMediaReaderTest extends TestCase {
 				}//end __construct()
 
 				/**
-				 * @param object      $schema      The schema.
-				 * @param string      $action      The action.
-				 * @param string|null $userId      The account.
-				 * @param string|null $objectOwner The owner.
-				 * @param boolean     $_rbac       RBAC.
-				 * @param object|null $object      The object.
-				 * @param string|null $register    The register.
+				 * OpenRegister main's signature: one PermissionAsk.
+				 *
+				 * @param object  $ask   The question (PermissionAsk).
+				 * @param boolean $_rbac RBAC.
 				 *
 				 * @return boolean
 				 */
-				public function hasPermission(
-					object $schema,
-					string $action,
-					?string $userId=null,
-					?string $objectOwner=null,
-					bool $_rbac=true,
-					?object $object=null,
-					?string $register=null
-				): bool {
-					return $this->test->answer(action: $action, userId: $userId, rbac: $_rbac, id: (string)$object?->getUuid(), register: $register);
+				public function hasPermission(object $ask, bool $_rbac=true): bool {
+					return $this->test->answer(action: $ask->action, userId: $ask->userId, rbac: $_rbac, id: (string)$ask->object?->getUuid(), register: $ask->register);
 				}//end hasPermission()
 			},
 			'OCA\\OpenRegister\\Db\\SchemaMapper'                  => new class ($this) {
@@ -320,7 +316,7 @@ class AudienceMediaReaderTest extends TestCase {
 		$expected = [['id' => 'guide', 'title' => 'Schoolgids 2026-2027', 'kind' => 'document', 'date' => '2026-08-20', 'size' => 2048]];
 		$this->assertSame(expected: $expected, actual: $entries);
 		foreach ($this->asked as $asked) {
-			$this->assertSame(expected: ['action' => 'read', 'userId' => 'fatima', 'rbac' => true, 'register' => null], actual: $asked);
+			$this->assertSame(expected: ['action' => 'read', 'userId' => 'fatima', 'rbac' => true, 'register' => '12'], actual: $asked);
 		}
 	}//end testOnlyWhatOpenRegisterLetsTheAccountReadIsListed()
 
