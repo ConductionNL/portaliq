@@ -23,12 +23,14 @@ declare(strict_types=1);
 namespace OCA\Portaliq\Tests\Unit\Controller;
 
 use OCA\Portaliq\Controller\DashboardController;
+use OCA\Portaliq\Controller\PreferencesController;
 use OCA\Portaliq\Service\AdminMenuAccess;
 use OCA\Portaliq\Service\Identity\NextcloudRegistrationDoor;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\RedirectResponse;
 use OCP\AppFramework\Http\TemplateResponse;
 use OCP\AppFramework\Services\IInitialState;
+use OCP\IConfig;
 use OCP\IRequest;
 use OCP\IURLGenerator;
 use OCP\IUser;
@@ -130,6 +132,57 @@ class DashboardControllerTest extends TestCase {
 
 		(new DashboardController($this->createMock(IRequest::class), $access, $state))->page();
 	}//end testThePageHandsTheAppTheAccessFlags()
+
+	/**
+	 * Staff's page carries the two walkthrough preferences lazily, as the preferences endpoint answers them.
+	 *
+	 * @return void
+	 */
+	public function testThePageCarriesTheWalkthroughPreferences(): void {
+		$lazy  = [];
+		$state = $this->createMock(IInitialState::class);
+		$state->method('provideLazyInitialState')->willReturnCallback(
+			static function (string $key, \Closure $data) use (&$lazy): void {
+				$lazy[$key] = $data;
+			}
+		);
+		$user = $this->createMock(IUser::class);
+		$user->method('getUID')->willReturn('medewerker');
+		$session = $this->createMock(IUserSession::class);
+		$session->method('getUser')->willReturn($user);
+		$config = $this->createMock(IConfig::class);
+		$config->method('getUserValue')->willReturnMap(
+			[
+				['medewerker', 'portaliq', 'pref_walkthroughcompletedversion', '', '3'],
+				['medewerker', 'portaliq', 'pref_walkthroughcompletedversion-progress', '', ''],
+			]
+		);
+		$preferences = new PreferencesController($this->createMock(IRequest::class), $config, $session);
+
+		(new DashboardController($this->createMock(IRequest::class), $this->access(staff: true), $state, null, null, null, $preferences))->page();
+
+		$this->assertArrayHasKey('walkthrough_preferences', $lazy);
+		$this->assertSame(['seen' => '3', 'progress' => null], $lazy['walkthrough_preferences']());
+	}//end testThePageCarriesTheWalkthroughPreferences()
+
+	/**
+	 * Without the preferences reader the page carries nothing, so the shell asks the endpoint as before.
+	 *
+	 * @return void
+	 */
+	public function testWithoutThePreferencesReaderThePageCarriesNoPreferences(): void {
+		$lazy  = [];
+		$state = $this->createMock(IInitialState::class);
+		$state->method('provideLazyInitialState')->willReturnCallback(
+			static function (string $key, \Closure $data) use (&$lazy): void {
+				$lazy[$key] = $data;
+			}
+		);
+
+		(new DashboardController($this->createMock(IRequest::class), $this->access(staff: true), $state))->page();
+
+		$this->assertNull($lazy['walkthrough_preferences']());
+	}//end testWithoutThePreferencesReaderThePageCarriesNoPreferences()
 
 	/**
 	 * A signed-in account that is not staff is refused, and gets no access flags.
