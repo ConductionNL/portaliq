@@ -115,7 +115,7 @@ interface ProposalServiceInterface {
 	 *
 	 * @return array<int, mixed>
 	 *
-	 * @spec openspec/changes/change-proposals-reach-the-case-page/tasks.md#t07
+	 * @spec openspec/changes/archive/2026-11-30-change-proposals-reach-the-case-page/tasks.md#t07
 	 */
 	public function titled(array $fields, string $schema): array;
 

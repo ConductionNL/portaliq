@@ -45,7 +45,7 @@
  * Optional: E2E_DOSSIQ_CASE_ID to use an existing case instead of seeding one,
  * E2E_DOSSIQ_CASE_PATH (default `/apps/dossiq/cases/{id}`) for the case page.
  *
- * @spec openspec/changes/change-proposals-reach-the-case-page/specs/change-proposal-queue/spec.md
+ * @spec openspec/changes/archive/2026-11-30-change-proposals-reach-the-case-page/specs/change-proposal-queue/spec.md
  */
 
 import type { APIRequestContext, Browser, Page } from '@playwright/test'
