@@ -141,6 +141,11 @@ const ROUTES: Record<string, Mode> = {
 	'POST /portal/api/cosign/refuse': OWN,
 	'GET /portal/api/cosign/held': 'read',
 	'GET /portal/api/intake/status': 'read',
+	'POST /portal/api/form-upload/{field}': OWN,
+	'POST /portal/api/intake/drafts': OWN,
+	'GET /portal/api/intake/drafts': 'read',
+	'POST /portal/api/intake/drafts/resume':
+		'own: resumes the draft its saver holds the code of and takes no id of another organisation',
 	'GET /portal/api/identity/challenge': 'read',
 	'POST /portal/api/identity/reference-link': OWN,
 	'POST /portal/api/identity/reference-link/redeem': OWN,
