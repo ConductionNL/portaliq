@@ -331,6 +331,12 @@ class PortalPlanServiceTest extends TestCase {
 		$this->assertSame(expected: 'Mark', actual: $plan['history']['changedBy'], message: 'the line under the title names the last editor');
 		$lines = array_column($plan['participants'], 'line', 'ref');
 		$this->assertSame(expected: ['sanne' => '', 'mark' => 'Gemeente Zuiddrecht'], actual: $lines, message: 'each participant as the viewer knows them');
+		$cards = array_column($service->overview(subject: $this->as(ref: 'sanne'), today: '2026-09-01')['plans'], null, 'id');
+		$this->assertSame(
+			expected: ['', 'begeleider'],
+			actual: array_column($cards[$id]['participants'], 'role'),
+			message: 'the card names a begeleider as such, as Plannen draws it'
+		);
 		$seenByMark = $service->detail(subject: $mark, id: $id, today: '2026-09-01');
 		$roles      = array_column($seenByMark['participants'], 'role');
 		$this->assertSame(expected: ['', ''], actual: $roles, message: 'a viewer without contact rows sees no roles');

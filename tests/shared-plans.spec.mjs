@@ -343,6 +343,19 @@ test('Uw plannen offers Lopend, Actie vereist and Afgerond, Lopend first, and sa
 	assert.equal(page.computed.summary.call({ overview: { plans: [own, shared, done] }, words: nl }), '2 lopende plannen. U maakte er 1 zelf, 1 is met u gedeeld.')
 })
 
+test('a card names a begeleider as such after the name, as the Plannen board draws', async () => {
+	const page = await loadSfc(PLANS)
+	const vm = { words: planWords('nl'), session: { subjectRef: 'sanne' } }
+	const plan = {
+		participants: [
+			{ ref: 'sanne', displayName: 'Sanne de Vries', role: '' },
+			{ ref: 'mark', displayName: 'Mark Jansen', role: 'begeleider', line: 'Gemeente Zuiddrecht' },
+			{ ref: 'piet', displayName: 'Piet', role: 'contact' },
+		],
+	}
+	assert.equal(page.methods.peopleText.call(vm, plan), 'Sanne de Vries (u), Mark Jansen, begeleider, Piet')
+})
+
 test('the owner-only controls show for the owner of a running plan only', () => {
 	const source = readFileSync(PLAN, 'utf8')
 	for (const control of ['plan-person-remove', 'plan-add-person-submit', 'plan-end-save', 'plan-done', 'plan-delete']) {

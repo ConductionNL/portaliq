@@ -287,19 +287,26 @@ export default {
 
 		/**
 		 * @param {{participants: Array<{ref: string, displayName: string}>}} plan A card.
-		 * @return {string} "Sanne de Vries (u), Mark Jansen": the people in the plan.
+		 * @return {string} "Sanne de Vries (u), Mark Jansen, begeleider": the people in the plan,
+		 *         a begeleider or organisation named as such (board Plannen).
 		 * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t10
 		 */
 		peopleText(plan) {
 			const viewer =
 				this.session?.subjectRef || this.session?.subject?.subjectRef || ''
+			const roles = {
+				begeleider: this.words.roleBegeleider,
+				organisatie: this.words.roleOrganisatie,
+			}
 			return (plan.participants || [])
 				.filter((person) => person.displayName)
-				.map((person) =>
-					person.ref === viewer
-						? `${person.displayName} (${this.words.you.toLocaleLowerCase()})`
-						: person.displayName,
-				)
+				.map((person) => {
+					if (person.ref === viewer) {
+						return `${person.displayName} (${this.words.you.toLocaleLowerCase()})`
+					}
+					const role = roles[person.role] || ''
+					return role ? `${person.displayName}, ${role}` : person.displayName
+				})
 				.join(', ')
 		},
 
