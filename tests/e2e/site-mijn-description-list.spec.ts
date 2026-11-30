@@ -19,6 +19,13 @@ const ADMIN = Buffer.from('admin:admin').toString('base64')
 const ORGANISATION = 'dev-org'
 
 /**
+ * What the test seeded, removed after it: a page left active is the first
+ * active page of its audience, and the provider reads only that one, so a
+ * second run's page would never reach the menu.
+ */
+const created: string[] = []
+
+/**
  * Create one object through OpenRegister's own object API, as the dev admin.
  *
  * @param request The request fixture.
@@ -39,9 +46,22 @@ async function seed(
 		res.ok(),
 		`OpenRegister objects#create must be reachable for ${schema}`,
 	).toBeTruthy()
+	const body = await res.json()
+	created.push(`${schema}/${String(body.id ?? body['@self']?.id)}`)
 }
 
 test.describe('site-mijn-description-list', () => {
+	test.afterEach(async ({ request }) => {
+		for (const ref of created.splice(0).reverse()) {
+			await request.delete(`${OR_OBJECTS_BASE}/portaliq/${ref}`, {
+				headers: {
+					Authorization: `Basic ${ADMIN}`,
+					'OCS-APIRequest': 'true',
+				},
+			})
+		}
+	})
+
 	test('a selected case shows its fields as a description list', async ({
 		page,
 		request,
@@ -74,8 +94,12 @@ test.describe('site-mijn-description-list', () => {
 			.filter({ hasText: label })
 			.first()
 			.click()
+		// A row opens through the button in its first cell; the first column
+		// is the collection's first field, so find the row by its reference.
 		await page
-			.getByRole('button', { name: /Kapvergunning Lindelaan/ })
+			.getByRole('row')
+			.filter({ hasText: 'Kapvergunning Lindelaan' })
+			.getByTestId('collection-table-select')
 			.first()
 			.click()
 		const list = page
