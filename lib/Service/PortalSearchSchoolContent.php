@@ -293,4 +293,57 @@ class PortalSearchSchoolContent {
 
 		return $buckets;
 	}//end buckets()
+
+	/**
+	 * One window of the answer: the pages first, in OpenRegister's order and
+	 * paging, then the news and documents that pass the applied facets. An
+	 * applied audience or year, or a kind other than the page kind, leaves
+	 * the pages out (a page has neither).
+	 *
+	 * @param array{rows: list<array<string, string>>, total: int} $pages   This window's pages and their total.
+	 * @param list<array<string, string>>                          $extras  The term's news and documents.
+	 * @param array<string, string>                                $applied The applied facets, '' for none.
+	 * @param array{page: int, limit: int}                         $window  The clamped page and limit.
+	 *
+	 * @return array{results: list<array<string, string>>, total: int}
+	 *
+	 * @spec openspec/changes/archive/2026-11-30-portal-public-search/specs/portal-public-search/spec.md#requirement-a-school-portals-public-news-and-documents-are-searchable-with-school-facets
+	 */
+	public function window(array $pages, array $extras, array $applied, array $window): array {
+		$chosen  = $this->chosen(rows: $extras, applied: $applied);
+		$offset  = ($window['page'] - 1) * $window['limit'];
+		$results = array_slice($chosen, $offset, $window['limit']);
+		$total   = count($chosen);
+
+		$withPages = ($applied[self::AUDIENCE_FIELD] ?? '') === '' && ($applied[self::YEAR_FIELD] ?? '') === ''
+			&& in_array($applied['kind'] ?? '', ['', 'page'], true);
+		if ($withPages === true) {
+			$room    = max(0, $window['limit'] - count($pages['rows']));
+			$results = array_merge($pages['rows'], array_slice($chosen, max(0, $offset - $pages['total']), $room));
+			$total  += $pages['total'];
+		}
+
+		return ['results' => $results, 'total' => $total];
+	}//end window()
+
+	/**
+	 * The audience and publish year facets over the news and documents.
+	 *
+	 * @param list<array<string, string>> $rows The term's news and documents.
+	 *
+	 * @return list<array{field: string, title: string, buckets: list<array{value: string, label: string, count: int}>}>
+	 *
+	 * @spec openspec/changes/archive/2026-11-30-portal-public-search/specs/portal-public-search/spec.md#requirement-a-school-portals-public-news-and-documents-are-searchable-with-school-facets
+	 */
+	public function rail(array $rows): array {
+		$rail = [];
+		foreach ([self::AUDIENCE_FIELD, self::YEAR_FIELD] as $field) {
+			$buckets = $this->buckets(rows: $rows, field: $field);
+			if ($buckets !== []) {
+				$rail[] = ['field' => $field, 'title' => $field, 'buckets' => $buckets];
+			}
+		}
+
+		return $rail;
+	}//end rail()
 }//end class

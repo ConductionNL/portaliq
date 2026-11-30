@@ -605,7 +605,7 @@ class PortalSearchTest extends TestCase {
 				'm1' => ['id' => 'm1', 'title' => 'Schoolgids 2026-2027', 'alt' => 'Alles over de ouderavond en de vakanties', 'kind' => 'file'],
 				'm2' => ['id' => 'm2', 'title' => 'Ouderavond rooster (los)', 'alt' => '', 'kind' => 'file'],
 			],
-			// m2 is used on no published page: it has no route and stays out.
+			// Used on no published page, m2 has no route and stays out.
 			'routes' => ['m1' => '/over-ons'],
 		];
 	}

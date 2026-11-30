@@ -313,16 +313,14 @@ class PortalSearch {
 		$pages     = array_slice($pages, 0, $limit);
 		$pageTotal = max(count($pages), (int)($answer['total'] ?? 0));
 
-		$withPages = $applied[self::AUDIENCE_FIELD] === '' && $applied[self::YEAR_FIELD] === ''
-			&& in_array($applied[self::KIND_FIELD], ['', self::KIND], true);
-		$chosen    = $this->school->chosen(rows: $extras, applied: $applied);
-		$offset    = ($page - 1) * $limit;
-		$results   = array_slice($chosen, $offset, $limit);
-		$total     = count($chosen);
-		if ($withPages === true) {
-			$results = array_merge($pages, array_slice($chosen, max(0, $offset - $pageTotal), max(0, $limit - count($pages))));
-			$total  += $pageTotal;
-		}
+		$merged = $this->school->window(
+			pages: ['rows' => $pages, 'total' => $pageTotal],
+			extras: $extras,
+			applied: $applied,
+			window: $window,
+		);
+		$results = $merged['results'];
+		$total   = $merged['total'];
 
 		return [
 			'results' => $results,
@@ -385,14 +383,7 @@ class PortalSearch {
 			$rail[] = ['field' => $field, 'title' => (string)($facet['title'] ?? $field), 'buckets' => $buckets];
 		}
 
-		foreach ([self::AUDIENCE_FIELD, self::YEAR_FIELD] as $field) {
-			$buckets = $this->school->buckets(rows: $extras, field: $field);
-			if ($buckets !== []) {
-				$rail[] = ['field' => $field, 'title' => $field, 'buckets' => $buckets];
-			}
-		}
-
-		return $rail;
+		return array_merge($rail, $this->school->rail(rows: $extras));
 	}//end facets()
 
 
