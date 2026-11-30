@@ -34,7 +34,7 @@ import { authoredSteps } from '../ownData.js'
 import '@utrecht/heading-2-css/dist/index.css'
 
 /**
- * @spec openspec/changes/site-nlds-widget-palette/specs/portaliq-cms/spec.md#requirement-every-nl-design-system-component-must-be-placeable-or-carry-a-reason-req-snw-010
+ * @spec openspec/changes/archive/2026-11-30-site-nlds-widget-palette/specs/portaliq-cms/spec.md#requirement-every-nl-design-system-component-must-be-placeable-or-carry-a-reason-req-snw-010
  */
 export default {
 	name: 'NlSteps',
@@ -55,7 +55,7 @@ export default {
 	computed: {
 		/**
 		 * @return {Array<object>} The steps with a label.
-		 * @spec openspec/changes/site-nlds-widget-palette/specs/portaliq-cms/spec.md#requirement-every-nl-design-system-component-must-be-placeable-or-carry-a-reason-req-snw-010
+		 * @spec openspec/changes/archive/2026-11-30-site-nlds-widget-palette/specs/portaliq-cms/spec.md#requirement-every-nl-design-system-component-must-be-placeable-or-carry-a-reason-req-snw-010
 		 */
 		list() {
 			return authoredSteps(this.steps)
@@ -63,7 +63,7 @@ export default {
 
 		/**
 		 * @return {(key: string) => string} The translator.
-		 * @spec openspec/changes/site-nlds-widget-palette/specs/portaliq-cms/spec.md#requirement-every-nl-design-system-component-must-be-placeable-or-carry-a-reason-req-snw-010
+		 * @spec openspec/changes/archive/2026-11-30-site-nlds-widget-palette/specs/portaliq-cms/spec.md#requirement-every-nl-design-system-component-must-be-placeable-or-carry-a-reason-req-snw-010
 		 */
 		tr() {
 			return mijnTranslator(null, this.locale)
@@ -71,7 +71,7 @@ export default {
 
 		/**
 		 * @return {string} An id for the heading.
-		 * @spec openspec/changes/site-nlds-widget-palette/specs/portaliq-cms/spec.md#requirement-every-nl-design-system-component-must-be-placeable-or-carry-a-reason-req-snw-010
+		 * @spec openspec/changes/archive/2026-11-30-site-nlds-widget-palette/specs/portaliq-cms/spec.md#requirement-every-nl-design-system-component-must-be-placeable-or-carry-a-reason-req-snw-010
 		 */
 		headingId() {
 			return `nl-steps-${this.heading.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`

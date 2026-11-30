@@ -9,6 +9,8 @@
 // @spec openspec/changes/life-domain-theme-pages/specs/life-domain-themes/spec.md
 
 import { isEndpointRowAction } from '../../../shared/rowAction.js'
+import { caseCard } from '../../components/mijn/cases.js'
+import { runningCaseRows } from './themeCases.js'
 
 export { runningCases, themeCaseCollections, themeCaseCounts } from './themeCases.js'
 
@@ -127,9 +129,10 @@ function metaParts(row, collection) {
  *
  * @param {object} row The product row.
  * @param {{collection: object, today: string, format: (date: string) => string, t: (key: string, vars?: object) => string}} reading The products collection, today as `YYYY-MM-DD`, how a date is written for the reader, and the translator.
- * @return {{id: string, title: string, state: string, tag: string, meta: string, validUntil: string}} The view.
+ * @return {{id: string, title: string, state: string, tag: string, meta: string, validUntil: string, validUntilDay: string}} The view; `validUntilDay` is the last day alone, for the card's right-hand column under its own label.
  *
  * @spec openspec/changes/life-domain-theme-pages/tasks.md#t05
+ * @spec openspec/changes/life-domain-theme-pages/tasks.md#t09
  */
 export function productView(row, reading) {
 	const { collection, today } = reading
@@ -144,6 +147,7 @@ export function productView(row, reading) {
 		tag,
 		meta,
 		validUntil: lastDayLine(until, reading),
+		validUntilDay: until === '' ? '' : reading.format(until),
 	}
 }
 
@@ -367,4 +371,34 @@ export function themesToList(themes) {
 				&& typeof theme.title === 'string',
 		)
 		.map((theme) => ({ slug: theme.slug, title: theme.title }))
+}
+
+/**
+ * The running cases of a cases collection as the ThemaOverzicht board draws
+ * them: the title with its status as a tag, one line under it with the case
+ * number and whose turn it is, and on the right the day it is due by.
+ *
+ * @param {Array<object>} rows The collection's rows.
+ * @param {object} collection The `cases` collection.
+ * @param {{tr: (key: string, vars?: object) => string, locale: string, today: Date}} reading The translator, the page language and today.
+ * @return {Array<{id: string, title: string, status: string, line: string, dueDay: string}>} The cases.
+ *
+ * @spec openspec/changes/life-domain-theme-pages/tasks.md#t09
+ */
+export function themeCaseViews(rows, collection, reading) {
+	return runningCaseRows(rows, collection).map((row) => {
+		const card = caseCard(row, collection, reading)
+		return {
+			id: String(row.id ?? row.uuid ?? ''),
+			title: card.title,
+			status: card.status,
+			line: [
+				card.number ? `${card.numberLabel} ${card.number}` : '',
+				card.turn,
+			]
+				.filter((part) => typeof part === 'string' && part !== '')
+				.join(' · '),
+			dueDay: card.dueDay,
+		}
+	})
 }

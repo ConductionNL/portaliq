@@ -21,7 +21,7 @@ use PHPUnit\Framework\TestCase;
  * search-sort-by-relevance REQ-SSR-005: the word list is made of public
  * titles and summaries only, and is kept per portal.
  *
- * @spec openspec/changes/search-sort-by-relevance/tasks.md#t08
+ * @spec openspec/changes/archive/2026-11-30-search-sort-by-relevance/tasks.md#t08
  */
 class SuggestionWordListTest extends TestCase {
 

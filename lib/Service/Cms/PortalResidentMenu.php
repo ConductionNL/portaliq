@@ -92,18 +92,20 @@ class PortalResidentMenu {
 
 	/**
 	 * The item names of one group, at most 20; anything that is not a name
-	 * is left out.
+	 * is left out. A theme's item is named by its navigation key,
+	 * `__theme__:<slug>` (board MijnMenu draws "Thema’s" as its own group).
 	 *
 	 * @param mixed $items The authored items.
 	 *
 	 * @return array<int, string>
 	 *
 	 * @spec openspec/changes/zuiddrecht-resident-pages-match-the-boards/specs/site-resident-menu/spec.md#requirement-a-portal-may-lay-out-the-resident-menu-and-its-cases-page
+	 * @spec openspec/changes/life-domain-theme-pages/tasks.md#t09
 	 */
 	private function items(mixed $items): array {
 		$out = [];
 		foreach (array_slice((array)$items, 0, 20) as $item) {
-			if (is_string($item) === true && preg_match('/^[a-z0-9][a-z0-9:_-]{0,79}$/i', $item) === 1) {
+			if ($this->isName(item: $item) === true) {
 				$out[] = $item;
 			}
 		}
@@ -120,6 +122,7 @@ class PortalResidentMenu {
 	 * @return array<int, string>
 	 *
 	 * @spec openspec/specs/site-resident-menu/spec.md#requirement-a-portal-may-leave-items-out-of-the-resident-menu
+	 * @spec openspec/changes/life-domain-theme-pages/tasks.md#t09
 	 */
 	private function leaveOut(mixed $declared): array {
 		if (is_array($declared) === false) {
@@ -128,13 +131,27 @@ class PortalResidentMenu {
 
 		$names = [];
 		foreach (array_slice($declared, 0, 20) as $item) {
-			if (is_string($item) === true && $item !== 'overview' && preg_match('/^[a-z0-9][a-z0-9:_-]{0,79}$/i', $item) === 1) {
+			if ($item !== 'overview' && $this->isName(item: $item) === true) {
 				$names[] = $item;
 			}
 		}
 
 		return array_values(array_unique($names));
 	}//end leaveOut()
+
+	/**
+	 * Whether a value is an item name: a section, `app:page`, or a theme's
+	 * navigation key `__theme__:<slug>`, at most 80 characters.
+	 *
+	 * @param mixed $item The value.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/changes/life-domain-theme-pages/tasks.md#t09
+	 */
+	private function isName(mixed $item): bool {
+		return is_string($item) === true && preg_match('/^(?:__theme__:)?[a-z0-9][a-z0-9:_-]{0,79}$/i', $item) === 1 && strlen($item) <= 80;
+	}//end isName()
 
 	/**
 	 * A scalar as trimmed text; anything else as empty.

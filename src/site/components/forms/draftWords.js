@@ -7,7 +7,7 @@
  * originals are in the change's tasks; the intake form's words are Dutch
  * only, as every string of IntakeFormBlock is today.
  *
- * @spec openspec/changes/intake-conditional-questions-and-drafts/specs/portal-intake-form/spec.md#requirement-a-resident-can-save-and-continue-later-req-icq-005
+ * @spec openspec/changes/archive/2026-11-30-intake-conditional-questions-and-drafts/specs/portal-intake-form/spec.md#requirement-a-resident-can-save-and-continue-later-req-icq-005
  */
 
 import { dayInWords } from '../../lib/formDrafts.js'
@@ -41,7 +41,7 @@ export const DRAFT_WORDS = Object.freeze({
  * @param {boolean} signedIn Whether the resident is signed in.
  * @return {string} The sentence.
  *
- * @spec openspec/changes/intake-conditional-questions-and-drafts/specs/portal-intake-form/spec.md#requirement-a-resident-can-save-and-continue-later-req-icq-005
+ * @spec openspec/changes/archive/2026-11-30-intake-conditional-questions-and-drafts/specs/portal-intake-form/spec.md#requirement-a-resident-can-save-and-continue-later-req-icq-005
  */
 export function savedSentence(saved, signedIn) {
 	const date = dayInWords(saved?.keptUntil || '')
@@ -61,7 +61,7 @@ export function savedSentence(saved, signedIn) {
  * @param {{savedAt?: string}} draft The saved answers.
  * @return {string} The sentence.
  *
- * @spec openspec/changes/intake-conditional-questions-and-drafts/specs/portal-intake-form/spec.md#requirement-a-resident-can-save-and-continue-later-req-icq-005
+ * @spec openspec/changes/archive/2026-11-30-intake-conditional-questions-and-drafts/specs/portal-intake-form/spec.md#requirement-a-resident-can-save-and-continue-later-req-icq-005
  */
 export function unsentSentence(draft) {
 	return DRAFT_WORDS.unsent.replace('{date}', dayInWords(draft?.savedAt || ''))

@@ -225,28 +225,13 @@ class AudienceMediaReader {
 	private function mayRead(object $object, object $schemaEntity, string $uid): bool {
 		try {
 			$permissions = $this->container->get(self::PERMISSIONS);
-			$owner       = null;
-			if (method_exists($object, 'getOwner') === true) {
-				$owner = $object->getOwner();
-			}
-
-			if (is_string($owner) === false) {
-				$owner = null;
-			}
-
-			return $permissions->hasPermission(
-				schema: $schemaEntity,
-				action: 'read',
-				userId: $uid,
-				objectOwner: $owner,
-				_rbac: true,
-				object: $object
-			) === true;
+			return (new OpenRegisterReadQuestion())->ask(handler: $permissions, schema: $schemaEntity, uid: $uid, object: $object) === true;
 		} catch (Throwable $e) {
 			$this->logger->warning('Portaliq: media permission check failed', ['reason' => $e->getMessage()]);
 			return false;
 		}
 	}//end mayRead()
+
 
 
 	/**

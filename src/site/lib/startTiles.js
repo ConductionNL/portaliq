@@ -7,7 +7,7 @@
 // tests/start-tiles.spec.mjs runs it in node; the widget hands in `fetch`
 // and the content API base.
 //
-// @spec openspec/changes/site-nlds-widget-palette/specs/portal-contribution-contract/spec.md#requirement-an-action-may-offer-itself-as-a-start-tile-with-a-summary-and-its-audiences-req-snw-020
+// @spec openspec/changes/archive/2026-11-30-site-nlds-widget-palette/specs/portal-contribution-contract/spec.md#requirement-an-action-may-offer-itself-as-a-start-tile-with-a-summary-and-its-audiences-req-snw-020
 
 /** Every tile route lives in the signed-in area. */
 const ACCOUNT_ROUTE = /^\/mijn\//
@@ -19,7 +19,7 @@ const ACCOUNT_ROUTE = /^\/mijn\//
  * @param {Function} fetchFn The fetch to use.
  * @param {string} apiBase The content API base, no trailing slash.
  * @return {Promise<Array<{label: string, summary: string, audiences: Array<string>, route: string}>>} The tiles.
- * @spec openspec/changes/site-nlds-widget-palette/specs/portal-contribution-contract/spec.md#requirement-an-action-may-offer-itself-as-a-start-tile-with-a-summary-and-its-audiences-req-snw-020
+ * @spec openspec/changes/archive/2026-11-30-site-nlds-widget-palette/specs/portal-contribution-contract/spec.md#requirement-an-action-may-offer-itself-as-a-start-tile-with-a-summary-and-its-audiences-req-snw-020
  */
 export async function fetchStartTiles(portal, fetchFn, apiBase) {
 	const query = portal ? `?portal=${encodeURIComponent(portal)}` : ''
@@ -43,7 +43,7 @@ export async function fetchStartTiles(portal, fetchFn, apiBase) {
  *
  * @param {Array<object>|null} tiles The tiles.
  * @return {Array<{label: string, href: string}>} The tasks.
- * @spec openspec/changes/site-nlds-widget-palette/specs/portal-contribution-contract/spec.md#requirement-an-action-may-offer-itself-as-a-start-tile-with-a-summary-and-its-audiences-req-snw-020
+ * @spec openspec/changes/archive/2026-11-30-site-nlds-widget-palette/specs/portal-contribution-contract/spec.md#requirement-an-action-may-offer-itself-as-a-start-tile-with-a-summary-and-its-audiences-req-snw-020
  */
 export function tilesToTasks(tiles) {
 	return (Array.isArray(tiles) ? tiles : [])

@@ -133,10 +133,15 @@ class PortalOverviewCombinedTest extends TestCase {
 		$numbers = $this->createMock(originalClassName: TrafficReportNumbers::class);
 		$numbers->method('fold')->willReturnCallback(static fn (array $records): array => ($folds[$records[0]['portal']] ?? []));
 		$availability = $this->createMock(originalClassName: AvailabilityReport::class);
-		$availability->method('forPortal')->willReturnCallback(
-			static function (string $portal, DateTimeImmutable $now, int $months) use (&$asked, $reports): array {
-				$asked[] = 'avail ' . $portal . ' ' . $months;
-				return ($reports[$portal] ?? []);
+		$availability->method('forPortals')->willReturnCallback(
+			static function (array $portals, DateTimeImmutable $now, int $months) use (&$asked, $reports): array {
+				$read = [];
+				foreach ($portals as $portal) {
+					$asked[]       = 'avail ' . $portal . ' ' . $months;
+					$read[$portal] = ($reports[$portal] ?? []);
+				}
+
+				return $read;
 			}
 		);
 

@@ -167,9 +167,16 @@ const site = {
 		// in the entry is the check that decides to load them and the views'
 		// strings in the en and nl bundles the translator reads. The budget is
 		// the next whole KiB above the measurement plus 1 KiB.
+		//
+		// 400 KiB, down from 433, on 2026-11-30 (portal-theme-blocks-and-
+		// contributed-pages task 1): the markdown renderer (marked and
+		// DOMPurify) left the entry for its own chunk, which `main.js` asks for
+		// at boot so it travels beside the page's content request. Measured on
+		// development af98f06e: the entry 432,093 B before, 351,640 B after; the
+		// markdown chunk 81,129 B. A lazy chunk keeps the 433 KiB asset limit.
 		hints: isDev ? false : 'error',
 		maxAssetSize: 433 * 1024,
-		maxEntrypointSize: 433 * 1024,
+		maxEntrypointSize: 400 * 1024,
 	},
 }
 

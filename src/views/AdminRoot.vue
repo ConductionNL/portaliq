@@ -868,7 +868,7 @@ export default {
 		 * @param {boolean} enabled The new state.
 		 * @return {Promise<void>} Resolves when saved.
 		 *
-		 * @spec openspec/changes/sign-in-with-an-email-link/tasks.md#1
+		 * @spec openspec/changes/archive/2026-11-30-sign-in-with-an-email-link/tasks.md#1
 		 */
 		async saveEmailLink(enabled) {
 			this.savingEmailLink = true

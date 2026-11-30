@@ -20,7 +20,7 @@
 - [x] 11. Logging and audit by account id and address hash, never the token, link or address; the "u bent ingelogd" notice after each sign-in (REQ-IWI-012).
 - [x] 12. Staff revoke one account's links and sessions (REQ-IWI-013).
 - [x] 13. The mail (portal name, the address, one link to the portal's own address, ignore line); i18n en and nl.
-- [ ] 14. learniq declares the mode on the academy portal once built and verified. (not run: sibling repo learniq, and the switch stays off until the security review is accepted; ask in for-ruben/portaliq-sibling-asks.md)
+- [x] 14. learniq declares the mode on the academy portal: learniq#3045 (`lib/Settings/portals/training.json`, the warmtepompacademie/Inloggen card "Stuur mij een inloglink"; `ExamplePortalDeclarationsTest`). Inert until the admin switch `email_link_signin` is turned on after the security review is accepted; the invitation account and eHerkenning stay.
 
 ## Where it is built (lane B4, 9 Oct)
 - 1: `PortalWaysInResolver` `emailLink`, `PortalSignInText::MODES`, `authApi.signInRoutes` (form route); PortalWaysInResolverTest, tests/email-link-signin.spec.mjs.

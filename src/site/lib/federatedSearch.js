@@ -15,7 +15,7 @@
 /**
  * The relevance order: OpenRegister's `_relevance` score, best first.
  *
- * @spec openspec/changes/search-sort-by-relevance/specs/portal-federated-search/spec.md
+ * @spec openspec/changes/archive/2026-11-30-search-sort-by-relevance/specs/portal-federated-search/spec.md
  */
 export const RELEVANCE_SORT = '_relevance:DESC'
 
@@ -36,7 +36,7 @@ export const RELEVANCE_SORT = '_relevance:DESC'
  *   no score sorts: `after` the scored rows.
  *
  * @type {Readonly<{termOrder: string, fuzzy: boolean, fuzzyFields: ReadonlyArray<string>, exactFields: ReadonlyArray<string>, federatedWithoutScore: string}>}
- * @spec openspec/changes/search-sort-by-relevance/specs/portal-federated-search/spec.md#requirement-the-publisher-can-read-how-search-ranks-req-ssr-006
+ * @spec openspec/changes/archive/2026-11-30-search-sort-by-relevance/specs/portal-federated-search/spec.md#requirement-the-publisher-can-read-how-search-ranks-req-ssr-006
  */
 export const RANKING = Object.freeze({
 	termOrder: RELEVANCE_SORT,
@@ -1039,7 +1039,7 @@ const FIELD_SENTENCES = {
  * @param {object} [ranking] The declaration; `RANKING` by default.
  * @param {(text: string) => string} [translate] Translates an English sentence.
  * @return {Array<string>} The sentences, in reading order.
- * @spec openspec/changes/search-sort-by-relevance/specs/portal-federated-search/spec.md#requirement-the-publisher-can-read-how-search-ranks-req-ssr-006
+ * @spec openspec/changes/archive/2026-11-30-search-sort-by-relevance/specs/portal-federated-search/spec.md#requirement-the-publisher-can-read-how-search-ranks-req-ssr-006
  */
 export function rankingExplanation(ranking = RANKING, translate = (text) => text) {
 	const sentences = []
@@ -1086,7 +1086,7 @@ export const SUGGEST_BELOW = 3
  * @param {string} query The term searched for.
  * @param {number} total How many results it found.
  * @return {boolean}
- * @spec openspec/changes/search-sort-by-relevance/specs/portal-federated-search/spec.md#requirement-a-search-that-finds-little-offers-a-checked-correction-req-ssr-005
+ * @spec openspec/changes/archive/2026-11-30-search-sort-by-relevance/specs/portal-federated-search/spec.md#requirement-a-search-that-finds-little-offers-a-checked-correction-req-ssr-005
  */
 export function asksForSuggestion(query, total) {
 	return String(query || '').trim() !== '' && Number(total) < SUGGEST_BELOW
@@ -1099,7 +1099,7 @@ export function asksForSuggestion(query, total) {
  * @param {string} portal The portal slug; empty lets the host decide.
  * @param {string} term The term searched for.
  * @return {string} The URL.
- * @spec openspec/changes/search-sort-by-relevance/specs/portal-federated-search/spec.md#requirement-a-search-that-finds-little-offers-a-checked-correction-req-ssr-005
+ * @spec openspec/changes/archive/2026-11-30-search-sort-by-relevance/specs/portal-federated-search/spec.md#requirement-a-search-that-finds-little-offers-a-checked-correction-req-ssr-005
  */
 export function suggestUrl(apiBase, portal, term) {
 	const base = String(apiBase || '').replace(/\/api\/content\/?$/, '')
@@ -1117,7 +1117,7 @@ export function suggestUrl(apiBase, portal, term) {
  * @param {string} url The suggest URL.
  * @param {(url: string, options: object) => Promise<object>} [fetcher] The fetch to use; the global one by default.
  * @return {Promise<{suggestion: string, results: number}|null>} The suggestion, or null.
- * @spec openspec/changes/search-sort-by-relevance/specs/portal-federated-search/spec.md#requirement-a-search-that-finds-little-offers-a-checked-correction-req-ssr-005
+ * @spec openspec/changes/archive/2026-11-30-search-sort-by-relevance/specs/portal-federated-search/spec.md#requirement-a-search-that-finds-little-offers-a-checked-correction-req-ssr-005
  */
 export async function fetchSuggestion(url, fetcher) {
 	const doFetch = fetcher || ((...args) => globalThis.fetch(...args))
@@ -1146,7 +1146,7 @@ export async function fetchSuggestion(url, fetcher) {
  *
  * @param {string} suggestion The corrected term.
  * @return {string} The link text, or '' without one.
- * @spec openspec/changes/search-sort-by-relevance/specs/portal-federated-search/spec.md#requirement-a-search-that-finds-little-offers-a-checked-correction-req-ssr-005
+ * @spec openspec/changes/archive/2026-11-30-search-sort-by-relevance/specs/portal-federated-search/spec.md#requirement-a-search-that-finds-little-offers-a-checked-correction-req-ssr-005
  */
 export function suggestionText(suggestion) {
 	return suggestion ? `Bedoelde u: ${suggestion}?` : ''
@@ -1160,7 +1160,7 @@ export function suggestionText(suggestion) {
  * @param {boolean} relevanceUnavailable Whether an answer came back unranked.
  * @return {Array<{value: string, label: string}>} The options.
  *
- * @spec openspec/changes/search-sort-by-relevance/tasks.md#t01
+ * @spec openspec/changes/archive/2026-11-30-search-sort-by-relevance/tasks.md#t01
  */
 export function sortOptionsFor(query, relevanceUnavailable) {
 	const options = [
@@ -1186,7 +1186,7 @@ export function sortOptionsFor(query, relevanceUnavailable) {
  * @param {boolean} relevanceUnavailable Whether an answer came back unranked.
  * @return {string} The order.
  *
- * @spec openspec/changes/search-sort-by-relevance/tasks.md#t01
+ * @spec openspec/changes/archive/2026-11-30-search-sort-by-relevance/tasks.md#t01
  */
 export function sortForNewSearch(query, current, relevanceUnavailable) {
 	const hasTerm = String(query || '').trim() !== ''
@@ -1205,7 +1205,7 @@ export function sortForNewSearch(query, current, relevanceUnavailable) {
  * @param {object} row One API result.
  * @return {number|null} The score.
  *
- * @spec openspec/changes/search-sort-by-relevance/tasks.md#t03
+ * @spec openspec/changes/archive/2026-11-30-search-sort-by-relevance/tasks.md#t03
  */
 export function relevanceOf(row) {
 	const value = ((row || {})['@self'] || {}).relevance
@@ -1221,7 +1221,7 @@ export function relevanceOf(row) {
  * @param {Array<object>} rows The API results.
  * @return {boolean}
  *
- * @spec openspec/changes/search-sort-by-relevance/tasks.md#t02
+ * @spec openspec/changes/archive/2026-11-30-search-sort-by-relevance/tasks.md#t02
  */
 export function relevanceApplied(rows) {
 	if (!Array.isArray(rows) || rows.length === 0) {
@@ -1236,7 +1236,7 @@ export function relevanceApplied(rows) {
  * @param {number|null} score The relevance score, 0 to 100.
  * @return {string} "Overeenkomst: {n} procent".
  *
- * @spec openspec/changes/search-sort-by-relevance/tasks.md#t03
+ * @spec openspec/changes/archive/2026-11-30-search-sort-by-relevance/tasks.md#t03
  */
 export function matchDescription(score) {
 	if (typeof score !== 'number' || !Number.isFinite(score)) {

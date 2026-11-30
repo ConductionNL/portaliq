@@ -49,6 +49,14 @@ const OR_OBJECTS_BASE = '/apps/openregister/api/objects'
 const ADMIN = Buffer.from('admin:admin').toString('base64')
 const ORGANISATION = 'dev-org'
 
+/**
+ * Every object this spec writes, as `register/schema/id`, removed after each
+ * test: a contribution page left active would be picked before the next
+ * test's own (PortalContributionProvider takes the first active page of an
+ * audience).
+ */
+const created: string[] = []
+
 /** Create one object through OpenRegister's own object API, as the dev admin. */
 async function seed(
 	request: APIRequestContext,
@@ -66,11 +74,59 @@ async function seed(
 	const body = await res.json()
 	const id = (body.id ?? body['@self']?.id) as string
 	expect(id).toBeTruthy()
+	created.push(`portaliq/${schema}/${id}`)
 	return id
+}
+
+/**
+ * The case register the contribution lists: a case app keeps the party a case
+ * is about in its own field, apart from the tenant (`organisation`), which the
+ * portal holds to the resident's organisation on every row it lists.
+ * portalCase has no such field, so the spec makes one, as the form specs make
+ * their destination.
+ */
+const CASES = `e2e-ptv-cases-${Date.now()}`
+const casesIds: { schema?: number; register?: number } = {}
+
+async function seedCaseRegister(request: APIRequestContext): Promise<void> {
+	if (casesIds.register) {
+		return
+	}
+	const headers = { Authorization: `Basic ${ADMIN}`, 'OCS-APIRequest': 'true' }
+	const schema = await request.post('/apps/openregister/api/schemas', {
+		headers,
+		data: {
+			title: `E2E ${CASES}`,
+			slug: CASES,
+			properties: {
+				subjectRef: { type: 'string' },
+				organisation: { type: 'string' },
+				party: { type: 'string' },
+				reference: { type: 'string' },
+				caseType: { type: 'string' },
+				status: { type: 'string' },
+			},
+		},
+	})
+	expect(
+		schema.ok(),
+		`the case schema is created: ${await schema.text()}`,
+	).toBeTruthy()
+	casesIds.schema = (await schema.json()).id
+	const register = await request.post('/apps/openregister/api/registers', {
+		headers,
+		data: { title: `E2E ${CASES}`, slug: CASES, schemas: [casesIds.schema] },
+	})
+	expect(
+		register.ok(),
+		`the case register is created: ${await register.text()}`,
+	).toBeTruthy()
+	casesIds.register = (await register.json()).id
 }
 
 /** The contribution whose cases collection declares one type parent-reachable. */
 async function seedContribution(request: APIRequestContext): Promise<string> {
+	await seedCaseRegister(request)
 	return seed(request, 'portalPage', {
 		label: 'Mijn zaken',
 		audience: 'client',
@@ -80,10 +136,10 @@ async function seedContribution(request: APIRequestContext): Promise<string> {
 				id: 'cases',
 				kind: 'cases',
 				label: 'Mijn zaken',
-				register: 'portaliq',
-				schema: 'portalCase',
+				register: CASES,
+				schema: CASES,
 				scopeField: 'subjectRef',
-				mandateField: 'organisation',
+				mandateField: 'party',
 				caseTypeField: 'caseType',
 				parentReachableTypes: ['vergunning'],
 				columns: [{ field: 'reference', label: 'Zaaknummer' }],
@@ -99,13 +155,51 @@ async function seedContribution(request: APIRequestContext): Promise<string> {
 	})
 }
 
-/** An entity in the party tree, optionally below a parent. */
+/** The party tree's objects: dossiq's KvK companies (PortalPartyTreeResolver). */
+const COMPANIES = `${OR_OBJECTS_BASE}/dossiq/kvkCompany`
+
+/** The object id of each company seeded here, by KvK number. */
+const companyIds: Record<string, string> = {}
+
+let kvkCounter = 0
+
+/**
+ * A fresh eight-digit KvK number: a party in the tree is found by it, and a
+ * case and a mandate name their entity with it.
+ */
+function kvk(): string {
+	kvkCounter += 1
+	return `${String(Date.now()).slice(-6)}${String(kvkCounter % 100).padStart(2, '0')}`
+}
+
+/**
+ * An entity in the party tree, optionally below a parent: a KvK company whose
+ * parentOrganisation is the parent's object, the relation OpenRegister's tree
+ * read follows.
+ */
 async function seedEntity(
 	request: APIRequestContext,
-	slug: string,
+	kvkNumber: string,
 	parent = '',
 ): Promise<string> {
-	return seed(request, 'organisation', { slug, title: slug, parent })
+	const res = await request.post(COMPANIES, {
+		headers: { Authorization: `Basic ${ADMIN}`, 'OCS-APIRequest': 'true' },
+		data: {
+			kvkNumber,
+			tradeName: `E2E groep ${kvkNumber}`,
+			...(parent === '' ? {} : { parentOrganisation: companyIds[parent] }),
+		},
+	})
+	expect(
+		res.ok(),
+		`dossiq's kvkCompany takes ${kvkNumber}: ${await res.text()}`,
+	).toBeTruthy()
+	const body = await res.json()
+	const id = (body.id ?? body['@self']?.id) as string
+	expect(id).toBeTruthy()
+	companyIds[kvkNumber] = id
+	created.push(`dossiq/kvkCompany/${id}`)
+	return id
 }
 
 /** A case belonging to one entity. */
@@ -115,13 +209,25 @@ async function seedCase(
 	reference: string,
 	caseType: string,
 ): Promise<string> {
-	return seed(request, 'portalCase', {
-		subjectRef: `owner-of-${reference}`,
-		organisation: entity,
-		reference,
-		caseType,
-		status: 'ontvangen',
+	const res = await request.post(`${OR_OBJECTS_BASE}/${CASES}/${CASES}`, {
+		headers: { Authorization: `Basic ${ADMIN}`, 'OCS-APIRequest': 'true' },
+		data: {
+			subjectRef: `owner-of-${reference}`,
+			organisation: ORGANISATION,
+			party: entity,
+			reference,
+			caseType,
+			status: 'ontvangen',
+		},
 	})
+	expect(
+		res.ok(),
+		`the case ${reference} is stored: ${await res.text()}`,
+	).toBeTruthy()
+	const body = await res.json()
+	const id = (body.id ?? body['@self']?.id) as string
+	created.push(`${CASES}/${CASES}/${id}`)
+	return id
 }
 
 /** A portal identity with a mandate on one entity, reaching down or not. */
@@ -180,14 +286,45 @@ async function myCases(
 }
 
 test.describe('portal-visibility-follows-the-party-tree', () => {
+	test.afterEach(async ({ request }) => {
+		for (const ref of created.splice(0).reverse()) {
+			await request.delete(`${OR_OBJECTS_BASE}/${ref}`, {
+				headers: {
+					Authorization: `Basic ${ADMIN}`,
+					'OCS-APIRequest': 'true',
+				},
+			})
+		}
+	})
+
+	test.afterAll(async ({ request }) => {
+		const headers = { Authorization: `Basic ${ADMIN}`, 'OCS-APIRequest': 'true' }
+		if (casesIds.register) {
+			await request.delete(
+				`/apps/openregister/api/registers/${casesIds.register}`,
+				{
+					headers,
+				},
+			)
+		}
+		if (casesIds.schema) {
+			await request.delete(
+				`/apps/openregister/api/schemas/${casesIds.schema}`,
+				{
+					headers,
+				},
+			)
+		}
+	})
+
 	test('one mandate covers the group, and each case names the entity it belongs to', async ({
 		request,
 	}) => {
 		await seedContribution(request)
 		const stamp = Date.now()
-		const parent = `holding-${stamp}`
-		const subOne = `sub-a-${stamp}`
-		const subTwo = `sub-b-${stamp}`
+		const parent = kvk()
+		const subOne = kvk()
+		const subTwo = kvk()
 
 		await seedEntity(request, parent)
 		await seedEntity(request, subOne, parent)
@@ -230,8 +367,8 @@ test.describe('portal-visibility-follows-the-party-tree', () => {
 	}) => {
 		await seedContribution(request)
 		const stamp = Date.now()
-		const parent = `holding-flat-${stamp}`
-		const sub = `sub-flat-${stamp}`
+		const parent = kvk()
+		const sub = kvk()
 
 		await seedEntity(request, parent)
 		await seedEntity(request, sub, parent)
@@ -266,8 +403,8 @@ test.describe('portal-visibility-follows-the-party-tree', () => {
 	}) => {
 		await seedContribution(request)
 		const stamp = Date.now()
-		const parent = `holding-moves-${stamp}`
-		const sold = `sold-${stamp}`
+		const parent = kvk()
+		const sold = kvk()
 
 		await seedEntity(request, parent)
 		const soldId = await seedEntity(request, sold, parent)
@@ -282,17 +419,14 @@ test.describe('portal-visibility-follows-the-party-tree', () => {
 		).toContain(`ZAAK-SOLD-${stamp}`)
 
 		// The group changes by being recorded as changed. No grant is revoked.
-		const update = await request.put(
-			`${OR_OBJECTS_BASE}/portaliq/organisation/${soldId}`,
-			{
-				headers: {
-					Authorization: `Basic ${ADMIN}`,
-					'OCS-APIRequest': 'true',
-				},
-				data: { slug: sold, title: sold, parent: '' },
+		const update = await request.patch(`${COMPANIES}/${soldId}`, {
+			headers: {
+				Authorization: `Basic ${ADMIN}`,
+				'OCS-APIRequest': 'true',
 			},
-		)
-		expect(update.ok()).toBeTruthy()
+			data: { parentOrganisation: null },
+		})
+		expect(update.ok(), await update.text()).toBeTruthy()
 
 		const after = await myCases(request, token)
 		expect(

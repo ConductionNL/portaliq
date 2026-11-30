@@ -58,7 +58,7 @@ import { pageLocale } from '../pages/inbox/translate.js'
  * "Stuur mij een inloglink". The answer is the same sentence for a known and
  * an unknown address (REQ-IWI-007).
  *
- * @spec openspec/changes/sign-in-with-an-email-link/tasks.md#7
+ * @spec openspec/changes/archive/2026-11-30-sign-in-with-an-email-link/tasks.md#7
  */
 export default {
 	name: 'EmailLinkForm',
@@ -87,7 +87,7 @@ export default {
 		/**
 		 * @param {string} key The English source.
 		 * @return {string} The words in the page language.
-		 * @spec openspec/changes/sign-in-with-an-email-link/tasks.md#7
+		 * @spec openspec/changes/archive/2026-11-30-sign-in-with-an-email-link/tasks.md#7
 		 */
 		say(key) {
 			return waysInTranslator(null, pageLocale())(key)
@@ -97,7 +97,7 @@ export default {
 		 * Ask for the link; show the one sentence or the refusal.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/sign-in-with-an-email-link/specs/portal-ways-in/spec.md#requirement-the-e-mail-link-form-reveals-nothing-about-accounts-req-iwi-007
+		 * @spec openspec/changes/archive/2026-11-30-sign-in-with-an-email-link/specs/portal-ways-in/spec.md#requirement-the-e-mail-link-form-reveals-nothing-about-accounts-req-iwi-007
 		 */
 		async send() {
 			this.busy = true

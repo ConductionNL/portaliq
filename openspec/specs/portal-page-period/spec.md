@@ -9,7 +9,7 @@ The portal detail page shows its traffic figures for one period, chosen once in 
 
 The portal detail page SHALL declare one page filter `period` with the options 7 days, 30 days and 12 months (values
 `7`, `30`, `365`) and 30 days by default, drawn in the band above the four traffic figures. Each figure SHALL ask the
-traffic summary for the days that filter holds (`content.days: "@page.period"`) and SHALL draw no period picker of its
+traffic summary for the days that filter holds (`content.days: "@workspace.period"`) and SHALL draw no period picker of its
 own. A KPI card without `content.days` SHALL keep its own `dateRange` picker.
 
 #### Scenario: choosing 7 days

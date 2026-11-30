@@ -25,9 +25,11 @@
 			</p>
 			<ul v-if="ways.length > 0">
 				<li v-for="way in ways" :key="way.id">
-					<a class="utrecht-link pq-contact-form__sign-in" :href="way.href">{{
-						way.label
-					}}</a>
+					<a
+						class="utrecht-link pq-contact-form__sign-in"
+						:href="way.href"
+						>{{ way.label }}</a
+					>
 				</li>
 			</ul>
 		</div>

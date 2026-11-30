@@ -5857,10 +5857,10 @@
 				"evidence": "src/site/components/IntakeFormBlock.vue and src/embed/EmbedForm.vue now evaluate a field's visibleWhen (evaluateVisibleWhenLocal, REQ-ICQ-001 of intake-conditional-questions-and-drafts); the drafts half of that change (T06-T09) is still open [evidence repointed 2026-10-30 from the retired src/portal React shell to src/site and src/shared]",
 				"reachedOn": "the intakeForm block on a site page and the embedded form",
 				"owner": "ConductionNL/portaliq",
-				"note": "Specified in openspec/changes/intake-conditional-questions-and-drafts (OpenSpec pass 2026-09-27).",
+				"note": "Specified in openspec/changes/archive/2026-11-30-intake-conditional-questions-and-drafts (OpenSpec pass 2026-09-27).",
 				"origin": "competitor",
 				"change": "intake-conditional-questions-and-drafts",
-				"requirement": "openspec/changes/intake-conditional-questions-and-drafts/specs/portal-intake-form/spec.md :: A field's condition decides whether the resident sees it (REQ-ICQ-001)"
+				"requirement": "openspec/changes/archive/2026-11-30-intake-conditional-questions-and-drafts/specs/portal-intake-form/spec.md :: A field's condition decides whether the resident sees it (REQ-ICQ-001)"
 			},
 			"provider": "portaliq",
 			"providerHow": "read-from-code",
@@ -5939,10 +5939,10 @@
 				"evidence": "no save-and-resume in src/site/components/IntakeFormBlock.vue or src/embed/EmbedForm.vue yet: intake-conditional-questions-and-drafts T06 (draft routes) and T07 ('Save and continue later') are open; lib/Service/Intake/PortalDraftStore.php holds the server half [evidence repointed 2026-10-30 from the retired src/portal React shell to src/site and src/shared]",
 				"reachedOn": "nothing reaches it yet",
 				"owner": "ConductionNL/portaliq",
-				"note": "Specified in openspec/changes/intake-conditional-questions-and-drafts (OpenSpec pass 2026-09-27).",
+				"note": "Specified in openspec/changes/archive/2026-11-30-intake-conditional-questions-and-drafts (OpenSpec pass 2026-09-27).",
 				"origin": "competitor",
 				"change": "intake-conditional-questions-and-drafts",
-				"requirement": "openspec/changes/intake-conditional-questions-and-drafts/specs/portal-intake-form/spec.md :: A resident can save and continue later (REQ-ICQ-005)",
+				"requirement": "openspec/changes/archive/2026-11-30-intake-conditional-questions-and-drafts/specs/portal-intake-form/spec.md :: A resident can save and continue later (REQ-ICQ-005)",
 				"plan": "form-save-and-resume-dialogs"
 			},
 			"provider": "portaliq",
@@ -6147,7 +6147,7 @@
 				"origin": "competitor",
 				"change": "2026-09-28-portal-intake-form-as-an-object",
 				"requirement": [
-					"openspec/changes/catalogue-entry-shows-costs-and-conditions/specs/portal-intake-form/spec.md :: A catalogue entry shows what it costs and what it asks of you (REQ-CSC-001)",
+					"openspec/changes/archive/2026-11-30-catalogue-entry-shows-costs-and-conditions/specs/portal-intake-form/spec.md :: A catalogue entry shows what it costs and what it asks of you (REQ-CSC-001)",
 					"openspec/specs/portal-intake-form/spec.md :: The citizen's entry point is composed content, listing the published catalogue (REQ-PIFO-006)"
 				],
 				"plan": "catalogue-entry-shows-costs-and-conditions"
@@ -7952,11 +7952,11 @@
 				"evidence": "src/site/components/FederatedSearchBlock.vue:140 sortOptions rendering, ~662-670 options are publicationDate ASC/DESC and title only; no relevance ranking anywhere in this component (opencatalogi's own relevance-capable SearchSideBar is unreachable, per opencatalogi matrix)",
 				"reachedOn": "/zoeken route",
 				"owner": "ConductionNL/portaliq",
-				"note": "Date sort works; relevance sort does not exist on any reachable path. Matches source rating (opencatalogi matrix, id srch-sort). Specified in openspec/changes/search-sort-by-relevance (OpenSpec pass 2026-09-27).",
+				"note": "Date sort works; relevance sort does not exist on any reachable path. Matches source rating (opencatalogi matrix, id srch-sort). Specified in openspec/changes/archive/2026-11-30-search-sort-by-relevance (OpenSpec pass 2026-09-27).",
 				"origin": "sibling",
 				"change": "search-sort-by-relevance",
 				"requirement": [
-					"openspec/changes/search-sort-by-relevance/specs/portal-federated-search/spec.md :: A search with a term can be sorted by relevance (REQ-SSR-001)",
+					"openspec/changes/archive/2026-11-30-search-sort-by-relevance/specs/portal-federated-search/spec.md :: A search with a term can be sorted by relevance (REQ-SSR-001)",
 					"openspec/changes/capability-rows-said-and-planned/specs/portal-federated-search/spec.md :: Results can be sorted by date (REQ-RSP-008)"
 				],
 				"plan": "capability-rows-said-and-planned"
@@ -14325,7 +14325,7 @@
 			"built": {
 				"state": "built",
 				"evidence": "lib/Controller/EmailLinkController.php; lib/Service/Identity/EmailLink/; lib/BackgroundJob/EmailLinkRequestJob.php; appinfo/routes.php emailLink#*",
-				"requirement": "openspec/changes/sign-in-with-an-email-link/specs/portal-ways-in/spec.md :: A portal may let an existing e-mail account sign in with a one-time e-mail link (REQ-IWI-006)",
+				"requirement": "openspec/specs/portal-ways-in/spec.md :: A portal may let an existing e-mail account sign in with a one-time e-mail link (REQ-IWI-006)",
 				"plan": "sign-in-with-an-email-link",
 				"note": "Row added 2026-11-12 in the closing round: the open change sign-in-with-an-email-link had no capability row (decision 395)."
 			},

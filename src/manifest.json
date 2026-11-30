@@ -3505,7 +3505,7 @@
               "label": "Page views",
               "testId": "portal-kpi-page-views",
               "variant": "primary",
-              "days": "@page.period"
+              "days": "@workspace.period"
             }
           },
           {
@@ -3515,7 +3515,7 @@
               "metric": "sessions",
               "label": "Sessions",
               "testId": "portal-kpi-sessions",
-              "days": "@page.period"
+              "days": "@workspace.period"
             }
           },
           {
@@ -3525,7 +3525,7 @@
               "metric": "visitors",
               "label": "Visitors",
               "testId": "portal-kpi-visitors",
-              "days": "@page.period"
+              "days": "@workspace.period"
             }
           },
           {
@@ -3536,7 +3536,7 @@
               "label": "Engaged sessions",
               "testId": "portal-kpi-engaged",
               "variant": "success",
-              "days": "@page.period"
+              "days": "@workspace.period"
             }
           },
           {

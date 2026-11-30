@@ -250,7 +250,7 @@ class PortalSessionService implements PortalSessionServiceInterface {
 	 * @spec openspec/changes/archive/2026-10-09-portal-auth-edge-session-hardening/tasks.md#1.3
 	 * @spec openspec/changes/archive/2026-10-09-portal-auth-edge-session-hardening/tasks.md#2.1
 	 * @spec openspec/changes/archive/2026-07-24-portal-session-hardening-v2/tasks.md#T09
-	 * @spec openspec/changes/sign-in-with-an-email-link/tasks.md#11
+	 * @spec openspec/changes/archive/2026-11-30-sign-in-with-an-email-link/tasks.md#11
 	 */
 	public function issueSession(
 		string $subjectRef,
@@ -997,7 +997,7 @@ class PortalSessionService implements PortalSessionServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-10-09-portal-auth-edge-session-hardening/tasks.md#3.2
 	 * @spec openspec/changes/archive/2026-07-24-portal-session-hardening-v2/tasks.md#T09
-	 * @spec openspec/changes/sign-in-with-an-email-link/tasks.md#12
+	 * @spec openspec/changes/archive/2026-11-30-sign-in-with-an-email-link/tasks.md#12
 	 */
 	public function revokeAllForOrganisation(string $organisation, string $admin, string $subjectRef = ''): array {
 		return $this->revoker()->revokeAll(organisation: $organisation, admin: $admin, subjectRef: $subjectRef);

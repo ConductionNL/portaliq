@@ -8,7 +8,7 @@
   declaration the public search block builds its request from, so what a
   publisher reads here is what the search asks for. Nothing is fetched.
 
-  @spec openspec/changes/search-sort-by-relevance/specs/portal-federated-search/spec.md#requirement-the-publisher-can-read-how-search-ranks-req-ssr-006
+  @spec openspec/changes/archive/2026-11-30-search-sort-by-relevance/specs/portal-federated-search/spec.md#requirement-the-publisher-can-read-how-search-ranks-req-ssr-006
 -->
 <template>
 	<div class="portal-search-ranking" data-testid="portal-search-ranking">
@@ -30,7 +30,7 @@ export default {
 		 * The explanation, translated.
 		 *
 		 * @return {Array<string>}
-		 * @spec openspec/changes/search-sort-by-relevance/specs/portal-federated-search/spec.md#requirement-the-publisher-can-read-how-search-ranks-req-ssr-006
+		 * @spec openspec/changes/archive/2026-11-30-search-sort-by-relevance/specs/portal-federated-search/spec.md#requirement-the-publisher-can-read-how-search-ranks-req-ssr-006
 		 */
 		sentences() {
 			return rankingExplanation(RANKING, (text) => t('portaliq', text))

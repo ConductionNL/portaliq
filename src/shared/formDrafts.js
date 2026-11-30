@@ -8,7 +8,7 @@
  * the code they were given. The answers live in an OpenRegister journey run;
  * saving creates no case. The code is shown once and never stored here.
  *
- * @spec openspec/changes/intake-conditional-questions-and-drafts/specs/portal-intake-form/spec.md#requirement-a-resident-can-save-and-continue-later-req-icq-005
+ * @spec openspec/changes/archive/2026-11-30-intake-conditional-questions-and-drafts/specs/portal-intake-form/spec.md#requirement-a-resident-can-save-and-continue-later-req-icq-005
  */
 
 import { bearerHeaders as headersFor } from './bearerHeaders.js'
@@ -80,7 +80,7 @@ function draftOf(body) {
  * @param {{route: string, answers: object, code?: string}} save The binding route, the answers and an earlier code.
  * @return {Promise<{ok: boolean, status: number, savedAt?: string, keptUntil?: string|null, code?: string}>} The outcome.
  *
- * @spec openspec/changes/intake-conditional-questions-and-drafts/specs/portal-intake-form/spec.md#requirement-a-resident-can-save-and-continue-later-req-icq-005
+ * @spec openspec/changes/archive/2026-11-30-intake-conditional-questions-and-drafts/specs/portal-intake-form/spec.md#requirement-a-resident-can-save-and-continue-later-req-icq-005
  */
 export async function saveFormDraft(conn, { route, answers, code = '' }) {
 	try {
@@ -111,7 +111,7 @@ export async function saveFormDraft(conn, { route, answers, code = '' }) {
  * The watch of a draft block's `initialCode`: a code resumed after the block
  * mounted becomes its own, so a later save updates that run.
  *
- * @spec openspec/changes/intake-conditional-questions-and-drafts/specs/portal-intake-form/spec.md#requirement-a-resident-can-save-and-continue-later-req-icq-005
+ * @spec openspec/changes/archive/2026-11-30-intake-conditional-questions-and-drafts/specs/portal-intake-form/spec.md#requirement-a-resident-can-save-and-continue-later-req-icq-005
  */
 export const followResumedCode = Object.freeze({
 	initialCode(code) {
@@ -129,7 +129,7 @@ export const followResumedCode = Object.freeze({
  * @param {{conn: object, route: string, values: object, code: string, busy: boolean, failed: boolean, saved: object|null}} view The block.
  * @return {Promise<object|null>} The outcome of a save that worked, or null.
  *
- * @spec openspec/changes/intake-conditional-questions-and-drafts/specs/portal-intake-form/spec.md#requirement-a-resident-can-save-and-continue-later-req-icq-005
+ * @spec openspec/changes/archive/2026-11-30-intake-conditional-questions-and-drafts/specs/portal-intake-form/spec.md#requirement-a-resident-can-save-and-continue-later-req-icq-005
  */
 export async function saveDraftInto(view) {
 	view.busy = true
@@ -158,7 +158,7 @@ export async function saveDraftInto(view) {
  * @param {string} route The binding route.
  * @return {Promise<FormDraft|null>} The draft.
  *
- * @spec openspec/changes/intake-conditional-questions-and-drafts/specs/portal-intake-form/spec.md#requirement-a-resident-can-save-and-continue-later-req-icq-005
+ * @spec openspec/changes/archive/2026-11-30-intake-conditional-questions-and-drafts/specs/portal-intake-form/spec.md#requirement-a-resident-can-save-and-continue-later-req-icq-005
  */
 export async function ownFormDraft(conn, route) {
 	if (!conn.token) {
@@ -187,7 +187,7 @@ export async function ownFormDraft(conn, route) {
  * @param {{route: string, code: string}} resume The binding route and the code the visitor kept.
  * @return {Promise<FormDraft|null>} The draft.
  *
- * @spec openspec/changes/intake-conditional-questions-and-drafts/specs/portal-intake-form/spec.md#requirement-a-resident-can-save-and-continue-later-req-icq-005
+ * @spec openspec/changes/archive/2026-11-30-intake-conditional-questions-and-drafts/specs/portal-intake-form/spec.md#requirement-a-resident-can-save-and-continue-later-req-icq-005
  */
 export async function resumeFormDraft(conn, { route, code }) {
 	const kept = String(code || '').trim()
@@ -213,7 +213,7 @@ export async function resumeFormDraft(conn, { route, code }) {
  * @param {Record<string, unknown>} answers The saved answers.
  * @return {object} The values.
  *
- * @spec openspec/changes/intake-conditional-questions-and-drafts/specs/portal-intake-form/spec.md#requirement-a-resident-can-save-and-continue-later-req-icq-005
+ * @spec openspec/changes/archive/2026-11-30-intake-conditional-questions-and-drafts/specs/portal-intake-form/spec.md#requirement-a-resident-can-save-and-continue-later-req-icq-005
  */
 export function restoredValues(values, answers) {
 	const restored = { ...values }
