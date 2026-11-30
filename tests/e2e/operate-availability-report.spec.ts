@@ -87,30 +87,38 @@ test.describe('operate-availability-report', () => {
 		await page.getByText('Availability', { exact: true }).first().click()
 		await expect(page).toHaveURL(/\/availability$/)
 
-		const select = page.getByTestId('availability-portal-select')
+		// The page is manifest widgets now: the portal is a page filter, each
+		// widget is found by its title, and Download is an API call.
+		const select = page.getByTestId('cn-page-filter-portal')
 		await select.click()
 		await page
-			.getByRole('option', { name: /Tilburg/i })
+			.getByRole('option')
+			.filter({ hasText: /^\s*Open Tilburg\s*$/ })
 			.first()
 			.click()
 
-		const months = page.getByTestId('availability-months')
-		await expect(months.locator('tbody tr')).toHaveCount(12)
+		const widget = (title: string) =>
+			page
+				.locator('section, article, div')
+				.filter({
+					has: page.getByRole('heading', { name: title, exact: true }),
+				})
+				.last()
+
+		const months = widget('Availability per month')
+		await expect(months.getByRole('row')).toHaveCount(13)
 		await expect(months).toContainText('95.83%')
-		await expect(page.getByTestId('availability-outages')).toContainText(
-			'No check ran',
-		)
-		await expect(page.getByTestId('availability-outages')).toContainText(
-			'60 minutes',
-		)
-		await expect(page.getByTestId('availability-how')).toContainText(
+		const outages = widget('Outages')
+		await expect(outages).toContainText('No check ran')
+		await expect(outages).toContainText('60 minutes')
+		await expect(widget('How we measure')).toContainText(
 			'An interval in which no check ran counts as down.',
 		)
 
-		const download = page.getByTestId('availability-download')
-		await expect(download).toHaveAttribute(
-			'href',
-			new RegExp(`/api/availability/${ENABLED}/export`),
+		const exported = page.waitForRequest((r) =>
+			r.url().includes(`/api/availability/${ENABLED}/export`),
 		)
+		await page.getByTestId('cn-action-availability-download').click()
+		await exported
 	})
 })
