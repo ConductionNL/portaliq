@@ -107,7 +107,7 @@ interface PortalIdentityMailerInterface {
 	 *
 	 * @return bool True when the mail left.
 	 *
-	 * @spec openspec/changes/sign-in-with-an-email-link/specs/portal-ways-in/spec.md#requirement-the-e-mail-link-never-reaches-a-log-an-answer-or-the-traffic-store-req-iwi-012
+	 * @spec openspec/changes/archive/2026-11-30-sign-in-with-an-email-link/specs/portal-ways-in/spec.md#requirement-the-e-mail-link-never-reaches-a-log-an-answer-or-the-traffic-store-req-iwi-012
 	 */
 	public function sendSignedInNotice(string $email, string $organisation, ?array $portal, DateTimeInterface $moment): bool;
 }//end interface

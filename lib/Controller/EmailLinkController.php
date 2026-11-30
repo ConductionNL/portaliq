@@ -21,7 +21,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/sign-in-with-an-email-link/tasks.md#5
+ * @spec openspec/changes/archive/2026-11-30-sign-in-with-an-email-link/tasks.md#5
  */
 
 declare(strict_types=1);
@@ -59,7 +59,7 @@ use OCA\Portaliq\Kernel\Contracts\RequestedPortalInterface;
 /**
  * Requests, describes and redeems e-mail links.
  *
- * @spec openspec/changes/sign-in-with-an-email-link/tasks.md#5
+ * @spec openspec/changes/archive/2026-11-30-sign-in-with-an-email-link/tasks.md#5
  *
  * @SuppressWarnings(PHPMD.ExcessiveParameterList) -- one dependency per check the
  * security review asks for; a facade would hide which one refused.
@@ -130,8 +130,8 @@ class EmailLinkController extends Controller {
 	 *
 	 * @return JSONResponse `{sent: true}`, 404 when the portal does not offer the mode, 400 for a malformed address.
 	 *
-	 * @spec openspec/changes/sign-in-with-an-email-link/specs/portal-ways-in/spec.md#requirement-the-e-mail-link-form-reveals-nothing-about-accounts-req-iwi-007
-	 * @spec openspec/changes/sign-in-with-an-email-link/specs/portal-ways-in/spec.md#requirement-the-e-mail-link-form-is-rate-limited-per-mailbox-per-client-and-per-portal-req-iwi-008
+	 * @spec openspec/changes/archive/2026-11-30-sign-in-with-an-email-link/specs/portal-ways-in/spec.md#requirement-the-e-mail-link-form-reveals-nothing-about-accounts-req-iwi-007
+	 * @spec openspec/changes/archive/2026-11-30-sign-in-with-an-email-link/specs/portal-ways-in/spec.md#requirement-the-e-mail-link-form-is-rate-limited-per-mailbox-per-client-and-per-portal-req-iwi-008
 	 */
 	#[PublicPage]
 	#[NoCSRFRequired]
@@ -176,7 +176,7 @@ class EmailLinkController extends Controller {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/sign-in-with-an-email-link/specs/portal-ways-in/spec.md#requirement-a-link-opened-in-another-browser-asks-for-the-address-first-req-iwi-010
+	 * @spec openspec/changes/archive/2026-11-30-sign-in-with-an-email-link/specs/portal-ways-in/spec.md#requirement-a-link-opened-in-another-browser-asks-for-the-address-first-req-iwi-010
 	 */
 	#[PublicPage]
 	#[NoCSRFRequired]
@@ -214,8 +214,8 @@ class EmailLinkController extends Controller {
 	 *
 	 * @return JSONResponse The bearer and its times, or a refusal.
 	 *
-	 * @spec openspec/changes/sign-in-with-an-email-link/specs/portal-ways-in/spec.md#requirement-the-e-mail-link-token-is-strong-stored-as-a-hash-and-spent-once-req-iwi-009
-	 * @spec openspec/changes/sign-in-with-an-email-link/specs/portal-ways-in/spec.md#requirement-an-e-mail-link-session-is-a-fresh-low-session-that-cannot-raise-itself-req-iwi-011
+	 * @spec openspec/changes/archive/2026-11-30-sign-in-with-an-email-link/specs/portal-ways-in/spec.md#requirement-the-e-mail-link-token-is-strong-stored-as-a-hash-and-spent-once-req-iwi-009
+	 * @spec openspec/changes/archive/2026-11-30-sign-in-with-an-email-link/specs/portal-ways-in/spec.md#requirement-an-e-mail-link-session-is-a-fresh-low-session-that-cannot-raise-itself-req-iwi-011
 	 */
 	#[PublicPage]
 	#[NoCSRFRequired]

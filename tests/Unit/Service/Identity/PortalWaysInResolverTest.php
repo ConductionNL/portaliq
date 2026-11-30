@@ -92,7 +92,7 @@ class PortalWaysInResolverTest extends TestCase {
 	 * A portal declaring only the e-mail link, with registration on: the link
 	 * is offered, and there is no "Create an account" door (REQ-IWI-014).
 	 *
-	 * @spec openspec/changes/sign-in-with-an-email-link/tasks.md#1
+	 * @spec openspec/changes/archive/2026-11-30-sign-in-with-an-email-link/tasks.md#1
 	 */
 	public function testTheEmailLinkAloneOpensNoRegistration(): void {
 		$portal = $this->portal('activation');
@@ -110,7 +110,7 @@ class PortalWaysInResolverTest extends TestCase {
 	 * The switch is off by default: a portal declaring the mode does not
 	 * offer it, and a portal not declaring it never does.
 	 *
-	 * @spec openspec/changes/sign-in-with-an-email-link/tasks.md#1
+	 * @spec openspec/changes/archive/2026-11-30-sign-in-with-an-email-link/tasks.md#1
 	 */
 	public function testTheEmailLinkNeedsTheSwitchAndTheMode(): void {
 		$declaring = $this->portal('off');
