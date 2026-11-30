@@ -1460,9 +1460,9 @@ export default {
 	);
 }
 
-/* Board Plan: a link under a panel, in the panel's own weight. */
+/* Board Plan: each link under a panel on its own line, in the panel's own weight. */
 .pq-plan__panel-link {
-	display: inline-block;
+	display: block;
 	font-weight: 600;
 }
 
