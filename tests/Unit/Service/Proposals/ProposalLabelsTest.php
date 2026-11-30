@@ -43,7 +43,7 @@ class ProposalLabelsTest extends TestCase {
 	public function testTheSchemaIsReadOncePerRequest(): void {
 		$schemas = $this->createMock(PortalSchemaReaderInterface::class);
 		$schemas->expects($this->once())->method('readSchema')->with('case')->willReturn(['properties' => []]);
-		$labels = new ProposalLabels($schemas, $this->createMock(IUserManager::class));
+		$labels = new ProposalLabels(schemas: $schemas, users: $this->createMock(originalClassName: IUserManager::class));
 
 		$labels->withTitles(fields: [['property' => 'a']], schema: 'case');
 		$labels->forProposals(proposals: [['changes' => [['property' => 'b']]]], schema: 'case');
@@ -84,7 +84,7 @@ class ProposalLabelsTest extends TestCase {
 		$users = $this->createMock(IUserManager::class);
 		$users->method('getDisplayName')->willReturnMap($names);
 
-		return new ProposalLabels($schemas, $users);
+		return new ProposalLabels(schemas: $schemas, users: $users);
 	}//end labels()
 
 }//end class
