@@ -38,7 +38,8 @@ test('the page carries the registration form, which saves into stackiq as pendin
 	assert.ok(form, 'no registration form declared')
 	assert.equal(form.requiresApp, 'stackiq')
 	assert.equal(form.status, 'active')
-	assert.deepEqual(form.destination, { register: 'stackiq', schema: 'organization', fixed: { registrationStatus: 'pending' } })
+	// It posts to stackiq's intake on this instance, which files it pending (landing-form-posts-to-an-app-endpoint T4).
+	assert.deepEqual(form.destination, { endpoint: '/index.php/apps/stackiq/api/intake/register', bodyKey: 'organisation', fixed: { registrationStatus: 'pending' } })
 	assert.deepEqual(form.fields.map((f) => f.id), ['name', 'type', 'registrationNumber', 'registrationContactName', 'registrationContactEmail', 'website'])
 	assert.ok(form.fields.every((f) => f.id !== 'registrationStatus'), 'the status is fixed by the server, never a field')
 

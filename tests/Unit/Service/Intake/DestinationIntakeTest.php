@@ -27,6 +27,7 @@ use Psr\Log\LoggerInterface;
  *
  * @spec openspec/changes/submit-creates-the-case-directly/specs/portal-intake-form/spec.md
  * @uses \OCA\Portaliq\Service\Intake\DestinationMapping
+ * @uses \OCA\Portaliq\Kernel\LocalEndpoint
  * @uses \OCA\Portaliq\Service\Intake\DestinationSubmit
  * @uses \OCA\Portaliq\Listener\RegisterProposalLeavesListener
  * @uses \OCA\Portaliq\Service\ActionAuthService
@@ -94,6 +95,26 @@ class DestinationIntakeTest extends TestCase {
 		$this->assertSame([], $intake->check(binding: [], render: ['kind' => 'external']));
 		$this->assertSame(DestinationIntake::NO_DESTINATION, $intake->check(binding: ['portal' => 'x'], render: [])[0]['code']);
 	}//end testAnExternalBindingHasNothingToCheckAndAMissingDestinationIsAFinding()
+
+	/**
+	 * A valid app endpoint is no schema finding; one that leaves this
+	 * instance, or neither form, stays destination-missing.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/landing-form-posts-to-an-app-endpoint/tasks.md#T3
+	 */
+	public function testAnEndpointDestinationIsNoFindingAndAForeignOneIsMissing(): void {
+		$intake = $this->intake(fake: new FormSubmitFake());
+
+		$local   = ['destination' => ['endpoint' => '/index.php/apps/stackiq/api/intake/register']];
+		$foreign = ['destination' => ['endpoint' => 'https://example.org/register']];
+		$neither = ['destination' => ['bodyKey' => 'x']];
+
+		$this->assertSame(expected: [], actual: $intake->check(binding: $local, render: ['fields' => $this->fields()]));
+		$this->assertSame(expected: DestinationIntake::NO_DESTINATION, actual: $intake->check(binding: $foreign, render: [])[0]['code']);
+		$this->assertSame(expected: DestinationIntake::NO_DESTINATION, actual: $intake->check(binding: $neither, render: [])[0]['code']);
+	}//end testAnEndpointDestinationIsNoFindingAndAForeignOneIsMissing()
 
 	public function testADestinationThatCannotBeCheckedIsNotValid(): void {
 		$findings = $this->intake(fake: new FormSubmitFake())->check(binding: $this->binding(), render: ['fields' => $this->fields()]);
