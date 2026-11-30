@@ -47,7 +47,7 @@ const STRINGS = {
  * @param {string} locale The frame's language.
  * @return {(key: string, vars?: object) => string} The translator.
  *
- * @spec openspec/changes/intake-conditional-questions-and-drafts/specs/portal-intake-form/spec.md#requirement-a-resident-can-save-and-continue-later-req-icq-005
+ * @spec openspec/changes/archive/2026-11-30-intake-conditional-questions-and-drafts/specs/portal-intake-form/spec.md#requirement-a-resident-can-save-and-continue-later-req-icq-005
  */
 export function draftTranslator(locale) {
 	const bundle =

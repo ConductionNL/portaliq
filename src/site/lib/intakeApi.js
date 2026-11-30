@@ -942,7 +942,7 @@ export function deskSignInUrl(base, { portal, route, returnTo }) {
  * @param {SubtleCrypto} [subtle] The browser's digest.
  * @return {Promise<{nonce: string, solution: string, expiresAt: number, signature: string}|null>} The proof, or null without a challenge.
  *
- * @spec openspec/changes/intake-conditional-questions-and-drafts/specs/portal-intake-form/spec.md#requirement-a-bound-form-can-be-filled-in-on-a-site-page-req-icq-004
+ * @spec openspec/changes/archive/2026-11-30-intake-conditional-questions-and-drafts/specs/portal-intake-form/spec.md#requirement-a-bound-form-can-be-filled-in-on-a-site-page-req-icq-004
  */
 export async function challengeProof(challenge, subtle = globalThis.crypto?.subtle) {
 	if (!challenge || !challenge.nonce) {

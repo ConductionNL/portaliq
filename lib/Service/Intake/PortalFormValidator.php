@@ -78,7 +78,7 @@ class PortalFormValidator implements PortalFormValidatorInterface {
 	 *         resident was not shown, reaches a create.
 	 *
 	 * @spec openspec/specs/portal-intake-form/spec.md
-	 * @spec openspec/changes/intake-conditional-questions-and-drafts/specs/portal-intake-form/spec.md#requirement-the-server-skips-a-hidden-field-req-icq-002
+	 * @spec openspec/changes/archive/2026-11-30-intake-conditional-questions-and-drafts/specs/portal-intake-form/spec.md#requirement-the-server-skips-a-hidden-field-req-icq-002
 	 */
 	public function validate(array $fields, array $answers): array {
 		// What a condition reads: every answer, less each field found hidden.
