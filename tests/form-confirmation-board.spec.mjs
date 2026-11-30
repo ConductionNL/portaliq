@@ -154,3 +154,62 @@ test('site: the next steps are numbered, with the title bold and the description
 	assert.match(html, /class="pq-intake-done__number"[^>]*>2</)
 	assert.doesNotMatch(await render({ state: 'done' }), /intake-form-next-steps/)
 })
+
+const { formSignInWay } = await import('../src/site/lib/authApi.js')
+
+test('the introduction offers the DigiD way in of a portal that has DigiD, and nothing otherwise', () => {
+	const ways = { authBase: '/apps/portaliq/portal/api' }
+	const digid = formSignInWay(
+		{ slug: 'zuiddrecht', authentication: { modes: ['public', 'nextcloud', 'digid'] } },
+		ways,
+	)
+	assert.equal(digid.mode, 'digid')
+	assert.match(digid.href, /digid/)
+	assert.match(digid.href, /portal=zuiddrecht/)
+	assert.equal(
+		formSignInWay({ slug: 'z', authentication: { modes: ['public', 'nextcloud'] } }, ways),
+		null,
+	)
+	assert.equal(formSignInWay({}, ways), null)
+})
+
+/**
+ * The introduction with the way in App.vue provides.
+ *
+ * @param {object|null} way The DigiD way in, or null.
+ * @return {Promise<string>} The HTML.
+ */
+async function renderIntro(way) {
+	const { h } = await import('vue')
+	return renderComponent({
+		provide: () => ({ siteFormSignInWay: () => way }),
+		render: () =>
+			h(INTRO, {
+				intro: { lead: 'Vraag de gemeente om informatie.', blocks: [{ title: 'Wat heeft u nodig' }] },
+				formName: 'Woo-verzoek indienen',
+			}),
+	})
+}
+
+test('site: a visitor who is not signed in chooses DigiD or continues without, DigiD first (board FormStart)', async () => {
+	const html = await renderIntro({ mode: 'digid', href: '/auth/digid?portal=zuiddrecht' })
+
+	assert.match(html, /data-testid="form-intro-how"[\s\S]*Hoe wilt u verdergaan\?/)
+	assert.match(
+		html,
+		/data-testid="form-intro-sign-in"><input checked type="radio"[^>]*value="signIn"[\s\S]*Inloggen met DigiD[\s\S]*Wij vullen uw naam en adres alvast in/,
+	)
+	assert.match(
+		html,
+		/data-testid="form-intro-guest"[\s\S]*Doorgaan zonder in te loggen[\s\S]*naar uw e-mailadres/,
+	)
+	// The choice sits between "Voordat u begint" and Start.
+	assert.ok(html.indexOf('form-intro-block') < html.indexOf('form-intro-how'))
+	assert.ok(html.indexOf('form-intro-how') < html.indexOf('form-intro-start'))
+})
+
+test('site: a signed-in resident, or a portal without DigiD, gets no choice, only Start', async () => {
+	const html = await renderIntro(null)
+	assert.doesNotMatch(html, /form-intro-how|Hoe wilt u verdergaan/)
+	assert.match(html, /data-testid="form-intro-start"/)
+})
