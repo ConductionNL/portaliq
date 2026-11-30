@@ -20,10 +20,57 @@
 </template>
 
 <script>
-import { cnRenderMarkdown } from '@conduction/nextcloud-vue'
+import { shallowRef } from 'vue'
 import { runtimeConfig } from '../lib/contentApi.js'
 import { isSiteRoute } from '../lib/shellData.js'
 import { addressOfRoute } from '../lib/siteAddress.js'
+
+/**
+ * The markdown renderer, once its chunk has arrived; null until then.
+ *
+ * Shared by every block on the page, so the chunk is fetched once and each
+ * block re-renders the moment it lands.
+ *
+ * @type {import('vue').ShallowRef<Function|null>}
+ */
+const renderer = shallowRef(null)
+
+/** @type {Promise<Function>|null} */
+let pending = null
+
+/**
+ * Fetch the markdown renderer (marked and DOMPurify) as its own chunk.
+ *
+ * THE RENDERER IS NOT IN THE ENTRY (portal-theme-blocks-and-contributed-pages
+ * task 1). marked and DOMPurify are about a seventh of the visitor's first
+ * download, and every page that shows markdown first fetches that markdown
+ * from the content API. `src/site/main.js` starts this load at boot, so the
+ * chunk travels beside the content request instead of behind it, and a page
+ * without markdown never waits for it. Calling it again returns the same
+ * promise.
+ *
+ * @return {Promise<Function>} The renderer, `cnRenderMarkdown`.
+ *
+ * @spec openspec/changes/portal-theme-blocks-and-contributed-pages/tasks.md#task-1-stop-shipping-the-design-systems-css-twice
+ */
+export function loadMarkdownRenderer() {
+	if (pending === null) {
+		// The module itself, not the package index: the index carries
+		// components with side effects, which would all follow into the chunk.
+		pending = import(
+			/* webpackChunkName: "markdown" */
+			'@conduction/nextcloud-vue/dist/esm/composables/cnRenderMarkdown.js'
+		).then((module) => {
+			renderer.value = module.cnRenderMarkdown
+			return module.cnRenderMarkdown
+		}).catch((error) => {
+			// A failed chunk load may succeed on the next block's attempt.
+			pending = null
+			throw error
+		})
+	}
+	return pending
+}
 
 /**
  * The design system's class for each element markdown renders bare.
@@ -112,19 +159,45 @@ export default {
 
 	computed: {
 		/**
-		 * @return {string} The rendered HTML.
+		 * @return {string} The rendered HTML; empty until the renderer has arrived.
 		 *
 		 * @spec openspec/specs/portaliq-cms/spec.md#requirement-markdown-must-not-execute-at-a-public-origin
+		 * @spec openspec/changes/portal-theme-blocks-and-contributed-pages/tasks.md#task-1-stop-shipping-the-design-systems-css-twice
 		 */
 		html() {
-			if (!this.source) {
+			const render = renderer.value
+			if (!this.source || render === null) {
 				return ''
 			}
 
 			return this.withSiteAddresses(
-				this.withDesignSystemClasses(cnRenderMarkdown(this.source)),
+				this.withDesignSystemClasses(render(this.source)),
 			)
 		},
+	},
+
+	/**
+	 * Ask for the renderer when a block with markdown appears; boot has
+	 * usually started it already.
+	 *
+	 * @return {void}
+	 * @spec openspec/changes/portal-theme-blocks-and-contributed-pages/tasks.md#task-1-stop-shipping-the-design-systems-css-twice
+	 */
+	created() {
+		if (this.source && renderer.value === null && typeof window !== 'undefined') {
+			loadMarkdownRenderer().catch(() => {})
+		}
+	},
+
+	/**
+	 * A server render (the tests render this way) waits for the renderer, so
+	 * the HTML it returns holds the markdown.
+	 *
+	 * @return {Promise<Function>|undefined} The renderer's load.
+	 * @spec openspec/changes/portal-theme-blocks-and-contributed-pages/tasks.md#task-1-stop-shipping-the-design-systems-css-twice
+	 */
+	serverPrefetch() {
+		return this.source ? loadMarkdownRenderer() : undefined
 	},
 
 	methods: {
