@@ -10,6 +10,12 @@
 
 export default {
 	nl: {
+		'(optional)': '(niet verplicht)',
+		'Answer this item.': 'Beantwoord dit onderdeel.',
+		'Fill in a number.': 'Vul een getal in.',
+		No: 'Nee',
+		'Not applicable': 'Niet van toepassing',
+		Yes: 'Ja',
 		'A file is required for this task.':
 			'Voor deze taak is een bestand verplicht.',
 		'AI translation': 'AI-vertaling',
@@ -178,6 +184,12 @@ export default {
 		'Try again': 'Opnieuw proberen',
 	},
 	en: {
+		'(optional)': '(optional)',
+		'Answer this item.': 'Answer this item.',
+		'Fill in a number.': 'Fill in a number.',
+		No: 'No',
+		'Not applicable': 'Not applicable',
+		Yes: 'Yes',
 		'A file is required for this task.': 'A file is required for this task.',
 		'AI translation': 'AI translation',
 		'Access code': 'Access code',

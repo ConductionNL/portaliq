@@ -214,6 +214,12 @@ import Skeleton from '../../components/mijn/Skeleton.vue'
 import { forwardResult } from '../../components/c/forms.js'
 import { deadlineBadge, mijnTranslator } from '../../components/mijn/rows.js'
 import {
+	checklistProblems,
+	checklistResponses,
+	taskChecklist,
+	withoutChecklistField,
+} from './checklist.js'
+import {
 	contributedTaskEntries,
 	contributedTaskSources,
 } from './contributedTasks.js'
@@ -499,6 +505,8 @@ export default {
 			this.files = []
 			this.formError = ''
 			this.completed = false
+			this.checklistAnswers = {}
+			this.checklistErrors = {}
 			this.detail = { loading: true }
 			const res = await this.api.fetchTask(uuid)
 			this.detail = res?.ok

@@ -78,7 +78,10 @@
 					:value="answers[item.itemId] || ''"
 					@change="$emit('answer', item.itemId, $event.target.value)">
 					<option value="">{{ t('Choose') }}</option>
-					<option v-for="choice in item.choices" :key="choice" :value="choice">
+					<option
+						v-for="choice in item.choices"
+						:key="choice"
+						:value="choice">
 						{{ choice }}
 					</option>
 				</select>
