@@ -31,6 +31,9 @@ namespace OCA\Portaliq\Contribution;
 use DateTimeImmutable;
 use DateTimeZone;
 use OCA\Portaliq\Kernel\Contracts\CreateBodyInterface;
+use OCA\Portaliq\Service\NamedResident;
+use OCP\AppFramework\Http;
+use OCP\AppFramework\Http\JSONResponse;
 
 /**
  * Applies an action's declared defaults over its whitelisted body.
@@ -52,6 +55,45 @@ class CreateBody implements CreateBodyInterface {
 	 * @var string
 	 */
 	private const FIELD_NAME = '/^[A-Za-z_][A-Za-z0-9_]*$/';
+
+	/**
+	 * Constructor.
+	 *
+	 * @param NamedResident|null $namedResidents Swaps a named resident's number for their subject.
+	 *                                           Absent, an action that declares one is refused.
+	 */
+	public function __construct(
+		private readonly ?NamedResident $namedResidents = null,
+	) {
+	}//end __construct()
+
+	/**
+	 * The checked body with a resident it names by citizen service number
+	 * swapped for their portal subject, or the refusal.
+	 *
+	 * Fail closed: an action that declares a named resident is refused when
+	 * the step is not wired, so the number is never written as typed.
+	 *
+	 * @param array<string, mixed> $action  The create action.
+	 * @param array<string, mixed> $data    The checked body.
+	 * @param array<string, mixed> $subject The session.
+	 * @param string               $app     The contributing app.
+	 *
+	 * @return array<string, mixed>|JSONResponse
+	 *
+	 * @spec openspec/changes/capability-rows-said-and-planned/specs/portal-contribution-contract/spec.md#requirement-a-create-action-may-name-another-resident-by-their-citizen-service-number
+	 */
+	public function named(array $action, array $data, array $subject, string $app): array|JSONResponse {
+		if (array_key_exists(NamedResident::KEY, $action) === false) {
+			return $data;
+		}
+
+		if ($this->namedResidents === null) {
+			return new JSONResponse(['error' => 'unavailable'], Http::STATUS_SERVICE_UNAVAILABLE);
+		}
+
+		return $this->namedResidents->apply(action: $action, data: $data, subject: $subject, app: $app);
+	}//end named()
 
 	/**
 	 * The whitelisted body with the action's defaults stamped over it.

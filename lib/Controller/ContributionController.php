@@ -83,6 +83,7 @@ use OCA\Portaliq\Kernel\Contracts\PortalUserDisplayNamesInterface;
 use OCA\Portaliq\Kernel\Contracts\SubmissionReceiptServiceInterface;
 use OCA\Portaliq\Kernel\Support\PortalBranchScope;
 use OCA\Portaliq\Service\OnCaseCreate;
+use OCA\Portaliq\Service\NamedResident;
 use OCA\Portaliq\Service\CaseTypeColumns\ColumnOverrides;
 use OCA\Portaliq\Service\PortalCrossRefGuard;
 use OCA\Portaliq\Service\PortalUserDisplayNames;
@@ -2211,6 +2212,13 @@ class ContributionController extends Controller implements PortalProtected {
 			return $refused;
 		}
 
+		// A resident the body names by citizen service number reaches the
+		// write as their portal subject only; the number never does.
+		$data = $this->createBody->named(action: $action, data: $data, subject: $subject, app: $match['app']);
+		if ($data instanceof JSONResponse) {
+			return $data;
+		}
+
 		// Each answer moves to where the action says it lands, after the
 		// checks that read it by its own name (create-action-field-map).
 		$data = (new FieldMap())->apply(action: $action, body: $data);
@@ -2531,6 +2539,11 @@ class ContributionController extends Controller implements PortalProtected {
 	 * @spec openspec/changes/archive/2026-11-30-landing-form-posts-to-an-app-endpoint/specs/landing-page-provisioning/spec.md#requirement-a-landing-page-form-may-post-to-an-app-endpoint-on-this-instance-req-lfe-001
 	 */
 	private function writeAnonymous(array $action, string $register, string $schema): JSONResponse {
+		// Naming another resident needs a session to provision them in.
+		if (array_key_exists(NamedResident::KEY, $action) === true) {
+			return new JSONResponse(['error' => 'forbidden'], Http::STATUS_FORBIDDEN);
+		}
+
 		// Server-forced defaults ride over the whitelist, identical discipline
 		// to the authenticated path (e.g. a placeholder ownership marker a
 		// schema's `required` set may mandate, since an anonymous write
