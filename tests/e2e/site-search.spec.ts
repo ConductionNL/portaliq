@@ -39,7 +39,7 @@ import type { APIRequestContext } from '@playwright/test'
 
 import { expect, request, test } from '@playwright/test'
 import { resolveBaseURL } from './base-url.ts'
-import { SITE_PORTAL } from './portal-nav.ts'
+import { SITE_PORTAL, siteAddress } from './portal-nav.ts'
 
 const BASE = resolveBaseURL()
 const APP = `${BASE}/index.php/apps/portaliq`
@@ -49,6 +49,9 @@ const OBJECTS = `${BASE}/index.php/apps/openregister/api/objects/portaliq/page`
 
 /** The other seeded portal, for the cross-portal scenario. */
 const OTHER_PORTAL = process.env.PORTALIQ_E2E_OTHER_PORTAL || 'open-venray'
+
+/** The route the header's search box sends to on the seeded portal. */
+const SEARCH_ROUTE = process.env.PORTALIQ_E2E_SEARCH_ROUTE || '/zoeken'
 
 /** A slug no portal claims. */
 const NO_PORTAL = `e2e-geen-portaal-${Date.now()}`
@@ -335,6 +338,39 @@ test.describe('portal public search', () => {
 		const answer = (await response.json()) as SearchAnswer
 		expect(answer.results ?? []).toHaveLength(0)
 		await visitor.dispose()
+	})
+
+	test('the header search lands on the portal search page with the page found', async ({
+		page,
+	}) => {
+		// portal-public-search task 5: a portal that authored no search page
+		// gets the generated one over the content search; results and the
+		// facet rail come from the answer, and the result opens at its route.
+		await page.goto(
+			`${BASE}/index.php${siteAddress(SEARCH_ROUTE)}&_search=${encodeURIComponent(TERM)}`,
+		)
+		const generated = page.getByTestId('site-generated-search')
+		const authored = page.getByTestId('federated-search')
+		await expect(generated.or(authored).first()).toBeVisible()
+		test.skip(
+			(await generated.count()) === 0,
+			`the seeded portal authored its own page at ${SEARCH_ROUTE}`,
+		)
+
+		await expect(generated.getByRole('heading', { level: 1 })).toBeVisible()
+		const link = generated.getByTestId('federated-search-result-link').first()
+		await expect(link).toHaveAttribute(
+			'href',
+			new RegExp(encodeURIComponent(ROUTES.published).replace(/%2F/g, '(/|%2F)')),
+		)
+		await expect(generated.getByTestId('federated-search-empty')).toHaveCount(0)
+
+		// Keyboard: the search field and the result link are reachable.
+		const field = generated.locator('#pq-federated-search')
+		await field.focus()
+		await expect(field).toBeFocused()
+		await link.focus()
+		await expect(link).toBeFocused()
 	})
 
 	test('search is throttled and capped', async () => {
