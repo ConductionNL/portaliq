@@ -261,4 +261,28 @@ class PortalFamilyMembersTest extends TestCase {
 		$this->assertSame(expected: [], actual: $provider->asked);
 		$this->assertSame(expected: '', actual: $this->members()->homeOf(subjectRef: ''));
 	}//end testHomeOfIsTheResidentsOwnStreetAndNumber()
+
+	/**
+	 * A source that answers more people than the one asked for (the mock BRP
+	 * register answers every person it holds) gives the asked BSN's own
+	 * street and number, read from either address shape; when no row carries
+	 * that BSN nobody else's address is shown.
+	 *
+	 * @spec openspec/changes/data-lookups-and-checks-in-forms/tasks.md#t08
+	 *
+	 * @return void
+	 */
+	public function testHomeOfIsTheAskedPersonsRowInAnAnswerOfMany(): void {
+		$canned = ['burgerservicenummer' => '999990019', 'verblijfplaats' => ['straat' => 'Stationsplein', 'huisnummer' => 12]];
+		$sanne  = [
+			'burgerservicenummer' => '111222333',
+			'verblijfplaats'      => ['type' => 'Adres', 'straat' => 'Lindelaan', 'huisnummer' => 14, 'postcode' => '2999AA'],
+		];
+
+		$many = $this->members(answer: ['results' => [$canned, $sanne]]);
+		$this->assertSame(expected: 'Lindelaan 14', actual: $many->homeOf(subjectRef: 'sub-1'));
+
+		$others = $this->members(answer: ['results' => [$canned]]);
+		$this->assertSame(expected: '', actual: $others->homeOf(subjectRef: 'sub-1'), message: 'another person is never the resident');
+	}//end testHomeOfIsTheAskedPersonsRowInAnAnswerOfMany()
 }

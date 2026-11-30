@@ -284,7 +284,9 @@ export default {
 .pq-family__panel-icon {
 	flex: none;
 	margin-top: 1px;
-	fill: var(--nldesign-color-primary-text, var(--nldesign-color-primary, #234a78));
+	/* The primary itself, as the board draws it: `primary-text` is the text
+	   colour ON the primary (white) and vanished on the light panel. */
+	fill: var(--nldesign-color-primary, #234a78);
 }
 
 .pq-family__panel-text {
@@ -334,7 +336,7 @@ export default {
 	height: 44px;
 	border-radius: 22px;
 	background: var(--nldesign-color-primary-light, #eaf0f7);
-	color: var(--nldesign-color-primary-text, var(--nldesign-color-primary, #234a78));
+	color: var(--nldesign-color-primary, #234a78);
 	font-size: 16px;
 	font-weight: 700;
 }
