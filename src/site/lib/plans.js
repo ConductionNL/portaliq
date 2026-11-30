@@ -330,30 +330,75 @@ export function nameList(names, words) {
 export function metaParts(plan, viewer, words, dateOf) {
 	const people = Array.isArray(plan?.participants) ? plan.participants : []
 	const history = plan?.history || {}
-	const owner = people.find((person) => person.isOwner) || null
 	const nameOf = (person) => (person.ref === viewer ? words.youObject : person.displayName)
-	const parts = []
+	return [
+		madePart(plan?.role === 'owner' ? words.youObject : maker(people, nameOf), dateOf(history.createdAt || ''), words),
+		sharedPart(people, nameOf, words),
+		changedPart(dateOf(history.changedAt || ''), String(history.changedBy || ''), words),
+	].filter((part) => part !== '')
+}
 
-	let maker = owner ? nameOf(owner) : ''
-	if (plan?.role === 'owner') {
-		maker = words.youObject
-	}
-	const made = dateOf(history.createdAt || '')
-	if (maker !== '') {
-		parts.push(fill(made !== '' ? words.madeOn : words.made, { name: maker, date: made }))
-	}
+/**
+ * The maker of the plan as the viewer reads the name, or ''.
+ *
+ * @param {Array<object>} people The participants, the maker marked `isOwner`.
+ * @param {(person: object) => string} nameOf A participant's name as the viewer reads it.
+ * @return {string} The name.
+ *
+ * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t10
+ */
+function maker(people, nameOf) {
+	const owner = people.find((person) => person.isOwner)
+	return owner ? nameOf(owner) : ''
+}
 
-	const shared = nameList(people.filter((person) => !person.isOwner).map(nameOf), words)
-	if (shared !== '') {
-		parts.push(fill(words.sharedWith, { names: shared }))
+/**
+ * "Gemaakt door u op 1 september 2026", or without the date.
+ *
+ * @param {string} name The maker, '' for none.
+ * @param {string} date The day it was made, in words, or ''.
+ * @param {Record<string, string>} words The words.
+ * @return {string} The part, or ''.
+ *
+ * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t10
+ */
+function madePart(name, date, words) {
+	if (name === '') {
+		return ''
 	}
+	return fill(date !== '' ? words.madeOn : words.made, { name, date })
+}
 
-	const changed = dateOf(history.changedAt || '')
-	if (changed !== '') {
-		const by = String(history.changedBy || '')
-		parts.push(fill(by !== '' ? words.changedOn : words.changed, { date: changed, name: by }))
+/**
+ * "Gedeeld met Mark Jansen": everyone in the plan but its maker.
+ *
+ * @param {Array<object>} people The participants.
+ * @param {(person: object) => string} nameOf A participant's name as the viewer reads it.
+ * @param {Record<string, string>} words The words.
+ * @return {string} The part, or ''.
+ *
+ * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t10
+ */
+function sharedPart(people, nameOf, words) {
+	const names = nameList(people.filter((person) => !person.isOwner).map(nameOf), words)
+	return names === '' ? '' : fill(words.sharedWith, { names })
+}
+
+/**
+ * "Laatst gewijzigd 6 oktober 2026 door Mark Jansen", or without the name.
+ *
+ * @param {string} date The day of the last change, in words, or ''.
+ * @param {string} by Who made it, or ''.
+ * @param {Record<string, string>} words The words.
+ * @return {string} The part, or ''.
+ *
+ * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t10
+ */
+function changedPart(date, by, words) {
+	if (date === '') {
+		return ''
 	}
-	return parts
+	return fill(by !== '' ? words.changedOn : words.changed, { date, name: by })
 }
 
 /**
