@@ -345,6 +345,7 @@ class ProposalControllerTest extends TestCase {
 				['property' => 'applicantPhone', 'value' => '0612345678'],
 				['property' => 'applicantEmail', 'value' => null],
 			],
+			'available' => true,
 		], $response->getData());
 	}//end testTheContextNamesTheReviewRightAndTheProposableValues()
 
@@ -360,8 +361,23 @@ class ProposalControllerTest extends TestCase {
 
 		$response = $controller->context(register: 'dossiq', schema: 'zaak', id: 'zaak-1');
 
-		$this->assertSame(['mayReview' => true, 'proposable' => []], $response->getData());
+		$this->assertSame(expected: ['mayReview' => true, 'proposable' => [], 'available' => true], actual: $response->getData());
 	}//end testTheContextOfAReviewerOnAnUndeclaredRecord()
+
+	/**
+	 * T07: a reader who may neither review nor propose here gets the context
+	 * with `available` false, so the case page shows no Proposals tab.
+	 *
+	 * @return void
+	 */
+	public function testTheContextIsNotAvailableToAReaderWhoMayNeitherReviewNorPropose(): void {
+		$controller = $this->controller(subject: null, user: $this->user(uid: 'reader-cas'), mayReview: false, aggregate: ['contributions' => []]);
+		$this->doubles['reader']->expects($this->never())->method('readObject');
+
+		$response = $controller->context(register: 'dossiq', schema: 'zaak', id: 'zaak-1');
+
+		$this->assertSame(expected: ['mayReview' => false, 'proposable' => [], 'available' => false], actual: $response->getData());
+	}//end testTheContextIsNotAvailableToAReaderWhoMayNeitherReviewNorPropose()
 
 	/**
 	 * REQ-CPC-001: a user who may not read the record learns nothing about it.

@@ -5819,7 +5819,7 @@
             "get": {
                 "operationId": "proposal-context",
                 "summary": "What the queue widget shows this user on one record",
-                "description": "Whether the signed-in user may review proposals on the record, and the properties they may propose a change on, each with its value now. Needs a signed-in Nextcloud user who may read the record.",
+                "description": "Whether the signed-in user may review proposals on the record, the properties they may propose a change on, each with its value now, and `available`: true when they may review or propose here (a case page gates its Proposals tab on it). Needs a signed-in Nextcloud user who may read the record.",
                 "tags": [
                     "proposal"
                 ],
