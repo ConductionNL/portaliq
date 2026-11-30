@@ -72,13 +72,17 @@ async function publicationId(
 	const response = await request.get(
 		`${BASE}/index.php/apps/openregister/api/objects/publication/publication`,
 		{
-			params: { title, _limit: '1' },
+			// A title= filter finds nothing on this schema; search, then match
+			// the title exactly.
+			params: { _search: title, _limit: '50' },
 			headers: { Authorization: `Basic ${auth}`, 'OCS-APIRequest': 'true' },
 		},
 	)
 	expect(response.ok(), `the seeded publication "${title}" is readable`).toBe(true)
 	const body = await response.json()
-	const rows = Array.isArray(body) ? body : (body?.results ?? [])
+	const rows = (Array.isArray(body) ? body : (body?.results ?? [])).filter(
+		(row: { title?: string }) => row.title === title,
+	)
 	const id = String(rows[0]?.id ?? rows[0]?.['@self']?.id ?? '')
 	expect(id, `ci-seed.sh seeded "${title}"`).not.toBe('')
 	return id
