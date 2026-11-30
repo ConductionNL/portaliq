@@ -159,6 +159,8 @@ return \OCA\Portaliq\Middleware\Support\ApiPathAliases::withVersionedAliases([
         ['name' => 'content#glossary', 'url' => '/api/content/glossary', 'verb' => 'GET'],
         ['name' => 'content#faq', 'url' => '/api/content/faq', 'verb' => 'GET'],
         ['name' => 'content#finder', 'url' => '/api/content/finder', 'verb' => 'GET'],
+        // The public search of the serving portal, over OpenRegister's object search (portal-public-search).
+        ['name' => 'contentSearch#search', 'url' => '/api/content/search', 'verb' => 'GET'],
         // The contribution bridge (ADR-046 + ADR-086 §1). Anonymous surfaces
         // only; a visitor with a session reads their own aggregate through
         // `/api/contributions`, which is subject-scoped and never cacheable.
