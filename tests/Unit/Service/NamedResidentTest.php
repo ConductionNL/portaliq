@@ -162,7 +162,8 @@ class NamedResidentTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailedProvisioningStopsTheWrite(): void {
-		$this->accounts->method('provision')->willReturnOnConsecutiveCalls(null, $this->throwException(exception: new RuntimeException(message: self::BSN)));
+		$failure = $this->throwException(exception: new RuntimeException(message: self::BSN));
+		$this->accounts->method('provision')->willReturnOnConsecutiveCalls(null, $failure);
 		$this->logger->expects($this->once())->method('error')->with(
 			$this->anything(),
 			['exception' => RuntimeException::class]

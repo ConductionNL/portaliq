@@ -97,7 +97,6 @@ use OCP\AppFramework\Http\Attribute\PublicPage;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\AppFramework\Http\Response;
 use OCP\IRequest;
-use OCP\Server;
 use Psr\Log\LoggerInterface;
 use OCA\Portaliq\Kernel\DestinationRefusal;
 use OCA\Portaliq\Service\Intake\EndpointFormSubmit;
@@ -2215,7 +2214,7 @@ class ContributionController extends Controller implements PortalProtected {
 
 		// A resident the body names by citizen service number reaches the
 		// write as their portal subject only; the number never does.
-		$data = $this->namedResidentBody(action: $action, data: $data, subject: $subject, app: $match['app']);
+		$data = $this->createBody->named(action: $action, data: $data, subject: $subject, app: $match['app']);
 		if ($data instanceof JSONResponse) {
 			return $data;
 		}
@@ -2274,38 +2273,6 @@ class ContributionController extends Controller implements PortalProtected {
 
 		return new JSONResponse(['object' => $created]);
 	}//end createFrom()
-
-	/**
-	 * The body with a named resident's number swapped for their subject, or the refusal.
-	 *
-	 * Fail closed: an action that declares a named resident is refused when
-	 * the step cannot be had, so the number is never written as typed. The
-	 * step is resolved here, only for an action that declares it, rather than
-	 * widening this controller's constructor.
-	 *
-	 * @param array<string, mixed> $action  The matched create action.
-	 * @param array<string, mixed> $data    The body.
-	 * @param array<string, mixed> $subject The session.
-	 * @param string               $app     The contributing app.
-	 *
-	 * @return array<string, mixed>|JSONResponse
-	 *
-	 * @spec openspec/changes/capability-rows-said-and-planned/specs/portal-contribution-contract/spec.md#requirement-a-create-action-may-name-another-resident-by-their-citizen-service-number
-	 */
-	private function namedResidentBody(array $action, array $data, array $subject, string $app): array|JSONResponse {
-		if (array_key_exists(NamedResident::KEY, $action) === false) {
-			return $data;
-		}
-
-		try {
-			$step = Server::get(NamedResident::class);
-		} catch (\Throwable $exception) {
-			$this->logger->error('Portaliq: the named-resident step is unavailable', ['exception' => get_class($exception)]);
-			return new JSONResponse(['error' => 'unavailable'], Http::STATUS_SERVICE_UNAVAILABLE);
-		}
-
-		return $step->apply(action: $action, data: $data, subject: $subject, app: $app);
-	}//end namedResidentBody()
 
 	/**
 	 * The body a create action writes: the whitelisted client fields minus the
@@ -2572,15 +2539,15 @@ class ContributionController extends Controller implements PortalProtected {
 	 * @spec openspec/changes/archive/2026-11-30-landing-form-posts-to-an-app-endpoint/specs/landing-page-provisioning/spec.md#requirement-a-landing-page-form-may-post-to-an-app-endpoint-on-this-instance-req-lfe-001
 	 */
 	private function writeAnonymous(array $action, string $register, string $schema): JSONResponse {
-		// Server-forced defaults ride over the whitelist, identical discipline
-		// to the authenticated path (e.g. a placeholder ownership marker a
-		// schema's `required` set may mandate, since an anonymous write
-		// carries no real subjectRef).
 		// Naming another resident needs a session to provision them in.
 		if (array_key_exists(NamedResident::KEY, $action) === true) {
 			return new JSONResponse(['error' => 'forbidden'], Http::STATUS_FORBIDDEN);
 		}
 
+		// Server-forced defaults ride over the whitelist, identical discipline
+		// to the authenticated path (e.g. a placeholder ownership marker a
+		// schema's `required` set may mandate, since an anonymous write
+		// carries no real subjectRef).
 		$whitelisted = $this->withoutFileFields(action: $action, data: $this->whitelist(fields: (array)($action['fields'] ?? [])));
 		$data = $this->createBody->build(action: $action, whitelisted: $whitelisted);
 
