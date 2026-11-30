@@ -67,7 +67,14 @@ class OpenRegisterReadQuestionTest extends TestCase {
 				bool $_rbac=true,
 				?object $object=null
 			): bool {
-				$this->asked = ['schema' => $schema, 'action' => $action, 'userId' => $userId, 'objectOwner' => $objectOwner, 'rbac' => $_rbac, 'object' => $object];
+				$this->asked = [
+					'schema'      => $schema,
+					'action'      => $action,
+					'userId'      => $userId,
+					'objectOwner' => $objectOwner,
+					'rbac'        => $_rbac,
+					'object'      => $object,
+				];
 				return true;
 			}//end hasPermission()
 		};
