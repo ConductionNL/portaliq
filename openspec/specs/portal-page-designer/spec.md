@@ -342,7 +342,7 @@ The page detail page SHALL carry an "Indeling" tab holding the layout editor (`P
 editor SHALL NOT draw its own title, route and status line. The tab SHALL be addressable as `?_tab=layout`. The
 standalone layout page SHALL keep working.
 
-#### Scenario: PtPagina
+#### Scenario: PtPage
 
 - **GIVEN** the page "Afval scheiden en ophalen"
 - **WHEN** an editor opens its Indeling tab

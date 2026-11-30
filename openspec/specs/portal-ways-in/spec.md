@@ -30,7 +30,7 @@ it SHALL wait for staff.
 #### Scenario: Registration under activation
 - **GIVEN** a portal with registration policy activation and an e-mail based sign-in
 - **WHEN** a visitor fills in "Create an account" and follows the activation link from the mail
-- **THEN** their account is active and the screen reads "Uw account is klaar. Log in met DigiD." (board AccountAanmaken, DigiD being the provider)
+- **THEN** their account is active and the screen reads "Uw account is klaar. Log in met DigiD." (board CreateAccount, DigiD being the provider)
 
 #### Scenario: Registration is off
 - **GIVEN** a portal with registration policy off

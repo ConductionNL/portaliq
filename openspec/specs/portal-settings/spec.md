@@ -1,7 +1,7 @@
 # portal-settings Specification
 
 ## Purpose
-A beheerder runs a portal from its settings tab: the portal's details as one form, its domains with their verification state and the end of their certificate, and the list of people who look after the portal. Boards: PtPortalInstellingen and PtPortal.
+A beheerder runs a portal from its settings tab: the portal's details as one form, its domains with their verification state and the end of their certificate, and the list of people who look after the portal. Boards: PtPortalSettings and PtPortal.
 
 ## Requirements
 

@@ -2,7 +2,7 @@
 
 ### Requirement: A form opens and closes on set dates and after a set number of submissions (REQ-FGV-001)
 
-A form binding SHALL accept `availability` with `activeFrom`, `activeUntil`, `limit` (`count` per `total`, `month` or `year`), `reopensOn`, `maintenance` and `replacedBy`. Outside its active period, during maintenance, or once the limit of the current period is reached, the route SHALL show the matching situation from the FormulierNietBeschikbaar board instead of the form, and the server MUST refuse a submission to it. A saved draft MUST stay when a form is closed.
+A form binding SHALL accept `availability` with `activeFrom`, `activeUntil`, `limit` (`count` per `total`, `month` or `year`), `reopensOn`, `maintenance` and `replacedBy`. Outside its active period, during maintenance, or once the limit of the current period is reached, the route SHALL show the matching situation from the FormNotAvailable board instead of the form, and the server MUST refuse a submission to it. A saved draft MUST stay when a form is closed.
 
 #### Scenario: The 150 places are taken
 - **WHEN** the front garden subsidy has `limit: {count: 150, per: "total"}`, `reopensOn: 2027-01-05` and 150 submissions
@@ -70,7 +70,7 @@ A form binding SHALL accept `retention` with `completedDays`, `incompleteDays`, 
 
 ### Requirement: Staff who manage a form can export its submissions (REQ-FGV-005)
 
-A user who may manage a form binding SHALL be able to download its submissions for a chosen period as CSV or XLSX, one column per visible field plus reference, submitted at and state. Every export MUST write an audit line with the user, the binding, the period and the row count. A user who may not manage the binding MUST NOT get the action or the file. The list download on PtInzendingen SHALL NOT contain answers.
+A user who may manage a form binding SHALL be able to download its submissions for a chosen period as CSV or XLSX, one column per visible field plus reference, submitted at and state. Every export MUST write an audit line with the user, the binding, the period and the row count. A user who may not manage the binding MUST NOT get the action or the file. The list download on PtSubmissions SHALL NOT contain answers.
 
 #### Scenario: September's Woo requests
 - **WHEN** the form manager downloads the Woo requests of September as XLSX

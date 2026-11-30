@@ -3,7 +3,7 @@
 // Copyright (C) 2026 Conduction B.V.
 //
 // detail-facts-board.spec.mjs: the account and message pages show the facts
-// the portaliq/PtAccount and PtBericht boards draw, not every property of the
+// the portaliq/PtAccount and PtMessage boards draw, not every property of the
 // record. The account's details leave out the token hashes, invitation codes
 // and counters; its sessions list leaves out the token id; its messages show
 // when each arrived. A message is titled by its subject and shows its body

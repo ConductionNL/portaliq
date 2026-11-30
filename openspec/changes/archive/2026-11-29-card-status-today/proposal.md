@@ -1,6 +1,6 @@
 ## Why
 
-The guardian overview of the school boards (De Wilgenboom, MijnOverzicht) shows a chip on each
+The guardian overview of the school boards (De Wilgenboom, MyOverview) shows a chip on each
 child's card: "Ziek gemeld" when the child is reported sick today, "Op school" on any other school
 day. The school portal proof (06 Oct, item 11) showed no chip. learniq now declares how to tell
 (learniq #1839, `ParentSitePages::childStatus()`): a `status` lookup on the cards block over the

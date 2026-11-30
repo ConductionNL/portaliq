@@ -798,7 +798,7 @@ export default {
 			// organisation that runs it (portal-identity-from-the-admin REQ-PIA-003).
 			siteOrganisationType: () => this.site?.organisationTypeLabel || '',
 			// The own area's name and the contact page's route, for the
-			// actions of a form that is not available (FormulierNietBeschikbaar).
+			// actions of a form that is not available (FormNotAvailable).
 			siteAccountLabel: () =>
 				this.site?.accountLabel || this.ownAreaLink?.label || '',
 
@@ -954,7 +954,7 @@ export default {
 		 * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-page-body-must-be-either-a-widget-grid-or-markdown
 		 */
 		breadcrumbs() {
-			// A missing page is no place on the site to trail to (NietGevonden).
+			// A missing page is no place on the site to trail to (NotFound).
 			if (this.error && this.error.status === 404) {
 				return []
 			}

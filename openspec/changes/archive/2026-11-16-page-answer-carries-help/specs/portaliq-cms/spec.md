@@ -7,7 +7,7 @@
 The content API's page answer (`GET /api/content/page`) SHALL carry `helpText`: the page's help text, trimmed and capped
 as the pages list serves it, or an empty string when the page has none.
 
-#### Scenario: PtStemgedrag
+#### Scenario: PtVotingRecord
 
 - **GIVEN** the published page "Hoe stemden de raadsleden" with a help text
 - **WHEN** the site asks for that page

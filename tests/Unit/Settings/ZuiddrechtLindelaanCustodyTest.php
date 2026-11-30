@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Example data for DqZaakArchivering on the Lindelaan Woo case: who held the
+ * Example data for DqCaseArchiving on the Lindelaan Woo case: who held the
  * case (KCC, then Woo en informatie) and an open takeover request from
  * Juridische zaken.
  *

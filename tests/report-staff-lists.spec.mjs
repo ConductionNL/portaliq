@@ -3,7 +3,7 @@
 // Copyright (C) 2026 Conduction B.V.
 //
 // report-staff-lists.spec.mjs: the staff lists of reports made without an
-// account (portaliq/PtMeldingZonderAccount, intake-report-pages T08/T09).
+// account (portaliq/PtReportWithoutAccount, intake-report-pages T08/T09).
 // "Meldingen zonder account" lists the reports the caller handles and "Verzoeken
 // om inzage" the reveal requests the caller guards, both read from portaliq's
 // own routes and never from a generic OpenRegister index. Allowing asks for a

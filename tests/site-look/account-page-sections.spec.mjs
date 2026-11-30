@@ -3,7 +3,7 @@
 // Copyright (C) 2026 Conduction B.V.
 //
 // account-page-sections.spec.mjs: "Mijn account" in the order and look of the
-// MijnAccount board. A lead under the title; the name's label above its field;
+// MyAccount board. A lead under the title; the name's label above its field;
 // "Contactvoorkeuren" as a section with the channel question as its legend and
 // the choices in the board's order, drawn as NL Design System radio buttons;
 // the code from a letter on the grey surface; removing the account under a

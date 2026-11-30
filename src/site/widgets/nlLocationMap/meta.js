@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * The location map widget's description for the editor: the places of an
- * organisation as a numbered list beside a sketch map (board LocatiesKaart).
+ * organisation as a numbered list beside a sketch map (board LocationsMap).
  *
  * NO IMPORTS: the editor reads every meta to build the palette.
  */

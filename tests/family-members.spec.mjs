@@ -89,7 +89,7 @@ test('toggling hands the new list to the form', async () => {
 	assert.deepEqual(emitted, [['update:modelValue', ['a', 'b']]])
 })
 
-// data-lookups-and-checks-in-forms T08: FormulierGezinsleden draws a framed
+// data-lookups-and-checks-in-forms T08: FormFamilyMembers draws a framed
 // panel naming the address, an initials avatar per card and the chosen card
 // in the primary border.
 
@@ -142,4 +142,16 @@ test('site: without an address the panel says "uw adres"; with nobody it says so
 	const all = await renderSfc(FAMILY, { initialPeople: PEOPLE, sameAddressOnly: false, locale: 'en' })
 	assert.match(all, /<strong>We found these people<\/strong>/)
 	assert.match(all, /The Personal Records Database lists them as your partner or child/)
+})
+
+test('style: the initials and the panel icon are drawn in the primary, never in the text-on-primary colour', async () => {
+	// FormFamilyMembers draws both in the primary on the light panel. The
+	// `primary-text` token is the colour of text ON the primary (white on the
+	// Zuiddrecht house style), so with it the initials vanished on the live site.
+	const { readFile } = await import('node:fs/promises')
+	const source = await readFile(new URL('../src/site/components/forms/FamilyMembers.vue', import.meta.url), 'utf8')
+	const rule = (name) => source.match(new RegExp(`\\.${name} \\{([^}]*)\\}`))?.[1] ?? ''
+	assert.match(rule('pq-family__avatar'), /\n\tcolor: var\(--nldesign-color-primary, #234a78\);/)
+	assert.match(rule('pq-family__panel-icon'), /\n\tfill: var\(--nldesign-color-primary, #234a78\);/)
+	assert.doesNotMatch(rule('pq-family__avatar') + rule('pq-family__panel-icon'), /--nldesign-color-primary-text/)
 })

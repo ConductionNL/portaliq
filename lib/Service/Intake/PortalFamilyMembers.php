@@ -219,7 +219,7 @@ class PortalFamilyMembers implements PortalFamilyMembersInterface {
 
 	/**
 	 * The resident's own street and house number as the BRP holds them, for
-	 * the line FormulierGezinsleden draws above the cards ("Ze staan op
+	 * the line FormFamilyMembers draws above the cards ("Ze staan op
 	 * Lindelaan 14 ingeschreven in de Basisregistratie Personen"). Only the
 	 * signed-in resident's own address, read from their own BSN; '' when there
 	 * is no DigiD account, no register or no street and number to show, so the

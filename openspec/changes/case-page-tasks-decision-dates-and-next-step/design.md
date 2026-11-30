@@ -12,7 +12,7 @@ The page follows the Zuiddrecht board **Zaak** ("Mijn Zuiddrecht: uw zaak", canv
 | "Volgende stap: besluit", greyed | the next status label | there is a next status |
 | Gegevens: "Verwacht besluit", "Uiterlijk klaar op" | `plannedDecisionDate`, `legalDecisionDate` | each row only when its date is set |
 
-With several open tasks the banner lists each task as a link under the sentence. Without `legalDecisionDate` the banner drops the second half of the sentence. The task link opens the task page drawn on **TaakAfronden**.
+With several open tasks the banner lists each task as a link under the sentence. Without `legalDecisionDate` the banner drops the second half of the sentence. The task link opens the task page drawn on **CompleteTask**.
 
 ## Data
 

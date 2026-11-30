@@ -10,18 +10,18 @@
 - portaliq/MobielHome Telefoon: home https://identity.conduction.nl/screens/board?id=portaliq/MobielHome
 - portaliq/MobielZaak Telefoon: uw zaak https://identity.conduction.nl/screens/board?id=portaliq/MobielZaak
 - portaliq/NietGevonden Site: pagina niet gevonden https://identity.conduction.nl/screens/board?id=portaliq/NietGevonden
-- portaliq/PtBegrippen begrippenlijst https://identity.conduction.nl/screens/board?id=portaliq/PtBegrippen
-- portaliq/PtNieuws nieuws https://identity.conduction.nl/screens/board?id=portaliq/PtNieuws
-- portaliq/PtNieuwsbericht nieuwsbericht wijzigen https://identity.conduction.nl/screens/board?id=portaliq/PtNieuwsbericht
+- portaliq/PtGlossary begrippenlijst https://identity.conduction.nl/screens/board?id=portaliq/PtGlossary
+- portaliq/PtNews nieuws https://identity.conduction.nl/screens/board?id=portaliq/PtNews
+- portaliq/PtNewsItem nieuwsbericht wijzigen https://identity.conduction.nl/screens/board?id=portaliq/PtNewsItem
 - portaliq/PtPortal portal, tabblad pagina's https://identity.conduction.nl/screens/board?id=portaliq/PtPortal
-- portaliq/PtPortalInstellingen portal, instellingen https://identity.conduction.nl/screens/board?id=portaliq/PtPortalInstellingen
+- portaliq/PtPortalSettings portal, instellingen https://identity.conduction.nl/screens/board?id=portaliq/PtPortalSettings
 - portaliq/PtPortals portals https://identity.conduction.nl/screens/board?id=portaliq/PtPortals
-- portaliq/PtThemas thema's https://identity.conduction.nl/screens/board?id=portaliq/PtThemas
+- portaliq/PtThemes thema's https://identity.conduction.nl/screens/board?id=portaliq/PtThemes
 - portaliq/Publicatie Website: publicatie https://identity.conduction.nl/screens/board?id=portaliq/Publicatie
 - portaliq/Toegankelijkheid Site: toegankelijkheidsverklaring https://identity.conduction.nl/screens/board?id=portaliq/Toegankelijkheid
 - portaliq/ZoekenGeenTreffers Site: zoeken zonder treffers https://identity.conduction.nl/screens/board?id=portaliq/ZoekenGeenTreffers
 - portaliq/Inloggen inloggen; also the header for an account without a name, which reads "Ingelogd" https://identity.conduction.nl/screens/board?id=portaliq/Inloggen
-- portaliq/PtPagina pagina-indeling https://identity.conduction.nl/screens/board?id=portaliq/PtPagina
+- portaliq/PtPage pagina-indeling https://identity.conduction.nl/screens/board?id=portaliq/PtPage
 - huisstijl/Kop Onderdeel: kop en hoofdmenu https://identity.conduction.nl/screens/board?id=huisstijl/Kop
 - huisstijl/Voet Onderdeel: voettekst https://identity.conduction.nl/screens/board?id=huisstijl/Voet
 - portaliq/Zoeken Website: Woo-publicaties zoeken https://identity.conduction.nl/screens/board?id=portaliq/Zoeken
@@ -39,7 +39,7 @@
 - esdoornveen/Contentpagina Website: informatiepagina https://identity.conduction.nl/screens/board?id=esdoornveen/Contentpagina
 - warmtepompacademie/Contentpagina Website: informatiepagina https://identity.conduction.nl/screens/board?id=warmtepompacademie/Contentpagina
 - wilgenboom/Activiteiten activities and events: signing up your own child, the waiting list and the guardian's answer https://identity.conduction.nl/screens/board?id=wilgenboom/Activiteiten
-- learniq/LqActiviteiten the staff side of an activity, specified in learniq: places, roster with photo consent, attendance (decision 286) https://identity.conduction.nl/screens/board?id=learniq/LqActiviteiten
+- learniq/LqActivities the staff side of an activity, specified in learniq: places, roster with photo consent, attendance (decision 286) https://identity.conduction.nl/screens/board?id=learniq/LqActivities
 - opencatalogi has no board of its own for row pub-house-style: the reading room's house style is set in portaliq
 - portaliq has no board of its own for row site-content-cache: caching happens on the server; editors and visitors only notice faster pages
 - portaliq has no board of its own for row thm-theme-fail-closed: a portal whose theme does not resolve renders with the base look; there is no page for the fallback itself

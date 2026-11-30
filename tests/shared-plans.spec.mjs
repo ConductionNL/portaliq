@@ -20,7 +20,7 @@ import { plansApi } from '../src/shared/areaApi.js'
 import { createPortalApi } from '../src/shared/portalApi.js'
 import { buildNav, shellSections } from '../src/shared/portalNav.js'
 import { accountCrumbs } from '../src/site/lib/accountArea.js'
-import { chipCount, daysLine, endingSoon, filesIntro, fill, metaParts, nameList, personLine, personSub, plansOfChip, planWords, runningSummary, templateHint, versionLine } from '../src/site/lib/plans.js'
+import { chipCount, daysLine, endingSoon, filesIntro, fill, isPdf, metaParts, nameList, personLine, personSub, plansOfChip, planWords, runningSummary, sizeText, templateHint, versionLine } from '../src/site/lib/plans.js'
 import { sitePageLoader } from '../src/site/pages/registry.js'
 import { loadSfc, renderSfc } from './support/render-sfc.mjs'
 
@@ -307,6 +307,19 @@ test('the side column says how the end is announced and offers the plan as a PDF
 	assert.equal(planWords('nl').keepTitle, 'Plan bewaren')
 })
 
+test('the side column links to My account and, with no contact left to add, to My contacts, as the Plan board draws', () => {
+	const source = readFileSync(PLAN, 'utf8')
+	assert.match(source, /data-testid="plan-end-notice">[\s\S]{0,200}v-if="navigate"[\s\S]{0,200}data-testid="plan-end-settings"\s+@click\.prevent="navigate\('__account__'\)">\{\{ words\.noticeSettings \}\}/, 'Meldingen instellen opens My account')
+	assert.match(source, /v-if="plan\.isOwner && plan\.canEdit && addable\.length === 0 && navigate"[\s\S]{0,200}data-testid="plan-add-person-contacts"\s+@click\.prevent="navigate\('__contacts__'\)">\{\{ words\.addParticipant \}\}/, 'Deelnemer toevoegen opens My contacts when no contact is left to add')
+	assert.match(source, /navigate: \{ type: Function, default: null \}/, 'the plan page takes the shell navigate')
+	const plans = readFileSync(PLANS, 'utf8')
+	assert.match(plans, /navigate: \{ type: Function, default: null \}/, 'the plans page declares navigate, so the shell hands it over')
+	assert.match(plans, /<PlanPage[\s\S]{0,200}:navigate="navigate"/, 'and passes it to the open plan')
+	assert.match(source, /\.pq-plan__panel-link \{\s+display: block;/, 'each panel link stands on its own line, also on a phone')
+	assert.equal(planWords('nl').noticeSettings, 'Meldingen instellen')
+	assert.equal(planWords('en').noticeSettings, 'Notification settings')
+})
+
 test('the files say who shares them and each version with its day in words, as the Plan board draws', async () => {
 	const nl = planWords('nl')
 	const people = [
@@ -394,6 +407,14 @@ test('each choice says what it sets up, as the Plannen board draws the start', a
 	assert.equal(form.methods.hint.call({ words: nl }, { actionCount: 6, durationDays: 182 }), 'Vult het doel in en zet 6 acties klaar. Einddatum na 26 weken.')
 })
 
+test('a card says how many open actions are for the viewer this week, as the Plannen board draws it', async () => {
+	const page = await loadSfc(PLANS)
+	const vm = { words: planWords('nl') }
+	assert.equal(page.methods.openText.call(vm, { openActions: 3, mineThisWeek: 1 }), '3, waarvan 1 voor u deze week')
+	assert.equal(page.methods.openText.call(vm, { openActions: 3, mineThisWeek: 0 }), '3')
+	assert.equal(page.methods.openText.call(vm, { openActions: 2 }), '2', 'an older answer without the count')
+})
+
 test('the owner-only controls show for the owner of a running plan only', () => {
 	const source = readFileSync(PLAN, 'utf8')
 	for (const control of ['plan-person-remove', 'plan-add-person-submit', 'plan-end-save', 'plan-done', 'plan-delete']) {
@@ -435,6 +456,70 @@ test('plan files: a new file and a new version go as multipart, a version line r
 	assert.equal(versionLine({ version: 3 }, true, planWords('en')), 'Version 3, newest')
 })
 
+test('Stuur Mark een bericht writes to another participant through the viewer\'s own contact row, as the Plan board draws', async () => {
+	const page = await loadSfc(PLAN)
+	const plan = {
+		participants: [
+			{ ref: 'sanne', displayName: 'Sanne de Vries', isOwner: true, contactId: '' },
+			{ ref: 'mark', displayName: 'Mark Jansen', isOwner: false, contactId: 'c-mark' },
+			{ ref: 'bea', displayName: 'Bea Bos', isOwner: false, contactId: '' },
+		],
+	}
+	assert.deepEqual(page.computed.messageable.call({ plan, viewer: 'sanne' }).map((p) => p.ref), ['mark'], 'only a participant the viewer has a contact row for, never the viewer')
+	assert.equal(page.methods.firstName('Mark Jansen'), 'Mark')
+	assert.equal(fill(planWords('nl').messageTo, { name: 'Mark' }), 'Stuur Mark een bericht')
+	assert.ok(planWords('en').messageTo && planWords('en').messageSent)
+
+	const vm = { notice: 'x', problem: 'y', writingTo: null, words: planWords('nl') }
+	page.methods.openMessage.call(vm, plan.participants[1])
+	assert.deepEqual(vm.writingTo, { id: 'c-mark', displayName: 'Mark Jansen' }, 'the dialog writes to the viewer\'s contact row')
+	assert.deepEqual([vm.notice, vm.problem], ['', ''])
+	page.methods.messageSent.call(vm)
+	assert.equal(vm.writingTo, null)
+	assert.equal(vm.notice, planWords('nl').messageSent)
+
+	const source = readFileSync(PLAN, 'utf8')
+	assert.match(source, /<template v-if="t">[\s\S]{0,200}v-for="person in messageable"[\s\S]{0,300}data-testid="plan-person-message"\s+@click\.prevent="openMessage\(person\)"/, 'the link shows only with the site translator')
+	assert.match(source, /<ContactMessageModal\s+v-if="writingTo !== null && t"/, 'the contacts page\'s message dialog')
+	assert.match(readFileSync(PLANS, 'utf8'), /<PlanPage[\s\S]{0,300}:t="t"/, 'the plans page hands its translator to the open plan')
+})
+
+test('Plan bewerken by the title lets the owner of a running plan change its title', async () => {
+	const source = readFileSync(PLAN, 'utf8')
+	assert.match(source, /data-testid="plan-pdf"[\s\S]{0,200}v-if="plan\.isOwner && plan\.canEdit && editing !== 'title'"[\s\S]{0,200}data-testid="plan-edit"\s+@click="edit\('title', plan\.title\)">\s+\{\{ words\.editPlan \}\}/, 'the button stands by Download als PDF, for the owner only')
+	assert.match(source, /v-if="editing === 'title'"[\s\S]{0,400}data-testid="plan-title-input"[\s\S]{0,300}data-testid="plan-title-save"\s+@click="saveField\('title'\)"/, 'the title is edited in place and saved')
+	assert.equal(planWords('nl').editPlan, 'Plan bewerken')
+	assert.ok(planWords('en').editPlan)
+	assert.ok(planWords('nl').planTitle && planWords('en').planTitle)
+
+	const page = await loadSfc(PLAN)
+	const sent = []
+	const vm = { draft: 'Schulden op een rij', editing: 'title', run: async (action, args) => { sent.push([action, args]); return true } }
+	await page.methods.saveField.call(vm, 'title')
+	assert.deepEqual(sent, [['update', { data: { title: 'Schulden op een rij' } }]])
+	assert.equal(vm.editing, '', 'the form closes once saved')
+})
+
+test('a file version reads its size and a PDF its icon, as the Plan board draws the files', async () => {
+	assert.equal(sizeText(188416, 'nl'), '184 kB')
+	assert.equal(sizeText(300, 'nl'), '1 kB', 'a small file still reads a size')
+	assert.equal(sizeText(2.5 * 1024 * 1024, 'nl'), '2,5 MB')
+	assert.equal(sizeText(2.5 * 1024 * 1024, 'en'), '2.5 MB')
+	assert.equal(sizeText(0, 'nl'), '', 'a file stored before sizes were kept')
+	assert.equal(sizeText(undefined, 'nl'), '')
+	assert.equal(isPdf('Budgetplan.PDF'), true)
+	assert.equal(isPdf('foto.jpg'), false)
+
+	const page = await loadSfc(PLAN)
+	const vm = { locale: 'nl', pageLocale: '', words: planWords('nl') }
+	assert.equal(page.methods.addedLine.call(vm, { addedBy: 'Mark Jansen', addedAt: '2026-10-06T10:00:00+02:00', size: 188416 }), '6 oktober 2026, Mark Jansen, 184 kB')
+	assert.equal(page.methods.addedLine.call(vm, { addedBy: 'Mark Jansen', addedAt: '2026-10-06T10:00:00+02:00' }), '6 oktober 2026, Mark Jansen')
+	assert.notEqual(page.methods.fileIcon('a.pdf'), page.methods.fileIcon('a.docx'), 'a PDF has its own icon')
+
+	const source = readFileSync(PLAN, 'utf8')
+	assert.match(source, /class="pq-plan__file-icon"[\s\S]{0,200}aria-hidden="true"[\s\S]{0,100}data-testid="plan-file-icon"[\s\S]{0,100}fileIcon\(file\.current\.name\)[\s\S]{0,200}data-testid="plan-file-open"/, 'the icon stands before the name and is decoration')
+})
+
 test('the plan page sends a picked file as a new version of the file it was asked for, then forgets it', async () => {
 	const page = await loadSfc(PLAN)
 	const sent = []
@@ -470,7 +555,7 @@ test('the plan page sends a picked file as a new version of the file it was aske
 	}
 })
 
-test('an action of the plan opens the ActieBewerken dialog with the plan, its participants and who may delete it', async () => {
+test('an action of the plan opens the EditAction dialog with the plan, its participants and who may delete it', async () => {
 	const page = await loadSfc(PLAN)
 	const plan = {
 		title: 'Schuldhulp op orde',

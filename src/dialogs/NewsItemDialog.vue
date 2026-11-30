@@ -222,7 +222,7 @@ export default {
 	computed: {
 		/**
 		 * The line above the title: the list, and for an item that exists its
-		 * state (PtNieuwsbericht "Nieuws, concept").
+		 * state (PtNewsItem "Nieuws, concept").
 		 *
 		 * @return {string}
 		 * @spec openspec/specs/staff-news/spec.md#requirement-the-news-dialog-names-the-list-and-the-items-state-above-its-title

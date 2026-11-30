@@ -650,7 +650,7 @@ export async function fetchFamily(conn, sameAddressOnly) {
 /**
  * The family answer whole: the people and, when the list is the people at
  * the resident's address, that address's street and number ("Lindelaan 14",
- * '' when the register cannot say) for the line FormulierGezinsleden draws
+ * '' when the register cannot say) for the line FormFamilyMembers draws
  * above the cards. `null` exactly when {@link fetchFamily} answers null.
  *
  * @param {IntakeConnection} conn The connection (`base`, `token`, `fetchImpl`).

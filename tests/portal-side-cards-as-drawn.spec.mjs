@@ -3,7 +3,7 @@
 // Copyright (C) 2026 Conduction B.V.
 //
 // portal-side-cards-as-drawn.spec.mjs: a portal page's side cards read as
-// board PtMededelingenActies draws them: the domain card as terms with the
+// board PtAnnouncementsActions draws them: the domain card as terms with the
 // language in words, the theme as a swatch with its name, the status as a
 // pill with the lines under it, the administrators as people with a role.
 //

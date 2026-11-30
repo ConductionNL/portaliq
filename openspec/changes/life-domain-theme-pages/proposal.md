@@ -8,7 +8,7 @@ kind: code
 
 A resident with a parking permit thinks "parkeren", not "dossiq" or "zaak 2026-0061". Today Mijn Zuiddrecht groups everything by the app it comes from. Her open tasks about the permit sit on Mijn taken, her permit sits nowhere, and changing the licence plate means finding the right form on the public site.
 
-NL Portal ships a theme page per life domain with tasks, products, "Wat kan ik regelen" decided by rules on the product, and a page to change a held product (`ThemeOverviewPage.tsx:40`, `ThemeDetailsPage.tsx:73`, `ThemeMutatePage.tsx`). They live in its component library and are routed only in its demo shell, so an implementer wires them. The Zuiddrecht board **ThemaOverzicht** draws the same page for Parkeren.
+NL Portal ships a theme page per life domain with tasks, products, "Wat kan ik regelen" decided by rules on the product, and a page to change a held product (`ThemeOverviewPage.tsx:40`, `ThemeDetailsPage.tsx:73`, `ThemeMutatePage.tsx`). They live in its component library and are routed only in its demo shell, so an implementer wires them. The Zuiddrecht board **ThemeOverview** draws the same page for Parkeren.
 
 ## What changes
 
@@ -25,7 +25,7 @@ NL Portal ships a theme page per life domain with tasks, products, "Wat kan ik r
 
 ## Decided: the products a resident holds
 
-Decision 105 (8 October 2026) reopened `dem-rm-my-products`, decided no on 27 September, because the ThemaOverzicht board draws it. The decision keeps the September boundary: portaliq builds no product register. It renders the products a domain app contributes as a collection with `kind: products` (dossiq for parking permits), with their validity, on the theme page and on a full list per theme. The domain app owns the records and their dates.
+Decision 105 (8 October 2026) reopened `dem-rm-my-products`, decided no on 27 September, because the ThemeOverview board draws it. The decision keeps the September boundary: portaliq builds no product register. It renders the products a domain app contributes as a collection with `kind: products` (dossiq for parking permits), with their validity, on the theme page and on a full list per theme. The domain app owns the records and their dates.
 
 ## Out of scope
 

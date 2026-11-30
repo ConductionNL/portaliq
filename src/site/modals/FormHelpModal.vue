@@ -4,7 +4,7 @@
   -->
 
 <!--
-	The help dialog of a form (the FormulierHulp board): intro, image, phone
+	The help dialog of a form (the FormHelp board): intro, image, phone
 	with a note on what to say, opening hours, the desk, "Vraag per e-mail" and
 	Sluiten, each part only when the details hold it. It reads the details and
 	nothing else, so it cannot change the form behind it. Escape closes it.
@@ -171,7 +171,7 @@ export default {
 
 <style scoped>
 /*
- * The dialog as board FormulierHulp draws it (help-texts-and-form-help T07):
+ * The dialog as board FormHelp draws it (help-texts-and-form-help T07):
  * a centred modal with the form's name above the title and a close button,
  * the image beside the intro, the details as rows, and the buttons in a
  * footer with "Vraag per e-mail" as the main one.

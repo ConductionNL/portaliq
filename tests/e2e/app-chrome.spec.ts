@@ -77,7 +77,7 @@ test.describe('app chrome (ADR-114)', () => {
 		page,
 	}) => {
 		// The boards draw the bottom of the menu as "Hulp en uitleg" and
-		// "Geavanceerd" (PtArtikelen and the other Pt index boards); the shell
+		// "Geavanceerd" (PtArticles and the other Pt index boards); the shell
 		// moved Documentation, the store and the roadmap into that foldout, so
 		// the footer list holds the help entry only.
 		const nav = page.locator('[data-testid="cn-nav"]')

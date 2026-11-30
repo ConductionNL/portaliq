@@ -68,7 +68,7 @@ class PortalCosignFlow {
 
 	/**
 	 * The co-sign page of the portal's site, with the code in the fragment:
-	 * the invitation's personal link (board MedeOndertekenen: no code to type).
+	 * the invitation's personal link (board CoSign: no code to type).
 	 * A fragment never reaches a server or its log.
 	 *
 	 * @param array<string, mixed> $site The portal.

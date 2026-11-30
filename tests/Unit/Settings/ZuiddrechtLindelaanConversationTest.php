@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Example data for DqZaakContact "Gesprek met de inwoner" on the Lindelaan Woo
+ * Example data for DqCaseContact "Gesprek met de inwoner" on the Lindelaan Woo
  * case: the five messages, oldest first, with the board's texts and times.
  *
  * SPDX-License-Identifier: EUPL-1.2
@@ -50,7 +50,7 @@ class ZuiddrechtLindelaanConversationTest extends TestCase {
 
 	/**
 	 * The contact-moments table shows the short summaries, and the thread the
-	 * note, subject and attachments under each message, as DqZaakContact draws them.
+	 * note, subject and attachments under each message, as DqCaseContact draws them.
 	 *
 	 * @return void
 	 */
@@ -92,7 +92,7 @@ class ZuiddrechtLindelaanConversationTest extends TestCase {
 	/**
 	 * The receipt is the one message the system sent by itself: it carries
 	 * `automatic`, so the case's contact log counts the four recorded contacts
-	 * as DqZaakContact does ("4 vastgelegd"), and the thread still shows it.
+	 * as DqCaseContact does ("4 vastgelegd"), and the thread still shows it.
 	 *
 	 * @return void
 	 */

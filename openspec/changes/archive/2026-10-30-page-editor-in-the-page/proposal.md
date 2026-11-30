@@ -2,7 +2,7 @@
 
 ## Why
 
-The PtPagina board draws a page's layout editor as the "Indeling" tab of the page itself: the page's header, pills,
+The PtPage board draws a page's layout editor as the "Indeling" tab of the page itself: the page's header, pills,
 breadcrumb and tabs above it, a toolbar with "+ Blok toevoegen", undo, redo and Media, and every block as a card named
 by what it is ("Hero", "Meldingsbalk", "Lijst met links") with its width under the name. Live, the editor was a page of
 its own with its own title line, a row of text buttons, and blocks named by their code ("Nl Paragraph").

@@ -3,8 +3,8 @@
 // Copyright (C) 2026 Conduction B.V.
 //
 // row-menus-as-drawn.spec.mjs: the admin lists' row menus open as the boards
-// draw them. View comes first and Edit second (PtUitnodigingen,
-// PtToegangsverzoeken, PtSessies), and the entry that takes something away is destructive, so the
+// draw them. View comes first and Edit second (PtInvitations,
+// PtAccessRequests, PtSessions), and the entry that takes something away is destructive, so the
 // library draws it in red (Uitnodiging intrekken, Afwijzen met een reden,
 // Sessie intrekken).
 //

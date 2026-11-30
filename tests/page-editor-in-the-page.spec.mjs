@@ -3,7 +3,7 @@
 // Copyright (C) 2026 Conduction B.V.
 //
 // page-editor-in-the-page.spec.mjs: the layout editor is the Indeling tab of
-// the page (PtPagina), its toolbar and block cards read as the board, and the
+// the page (PtPage), its toolbar and block cards read as the board, and the
 // example site seeds the board's draft for "Afval scheiden en ophalen".
 //
 // Usage:

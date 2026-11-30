@@ -2,7 +2,7 @@
 
 ## Screen
 
-Board PtZaaktypeWeergave, section "Kolommen in Mijn zaken": Veld (read-only), Weergave (Tekst, Link, QR-code, Datum), Tekst van de link, and "Zo ziet de inwoner het" with the code and the link text under it.
+Board PtCaseTypeDisplay, section "Kolommen in Mijn zaken": Veld (read-only), Weergave (Tekst, Link, QR-code, Datum), Tekst van de link, and "Zo ziet de inwoner het" with the code and the link text under it.
 
 ## Decisions
 

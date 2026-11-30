@@ -10,23 +10,23 @@ A municipality opens a subsidy for 150 front gardens on 1 January and has to clo
 
 Open Formulieren 4.0.1 sets all of this per form: open and close dates and a submission limit (`src/openforms/forms/models/form.py:321`, `:327`, `:153`), a registration backend per form (`src/openforms/registrations/contrib/`), retry and a daily digest of failures (`src/openforms/registrations/tasks.py:107`, `src/openforms/emails/digest.py:73`), removal limits per kind of submission (`form.py:335-395`, `src/openforms/data_removal/tasks.py:21`) and an export of submissions (`src/openforms/submissions/admin.py:455`).
 
-Portaliq draws these on four boards: **PtFormulierInstellingen** (the tabs Algemeen, Beschikbaarheid, Bewaartermijn, Doorsturen and "Inzendingen deze maand 41 van maximaal 500"), **FormulierNietBeschikbaar** (what the resident sees when a form is closed, full or in maintenance), **FormulierVerwerken** (processing, and "Het versturen is niet gelukt" with "Opnieuw proberen") and **PtInzendingen** with **PtInzending** (the list with "Downloaden" and the filter "Bevestiging mislukt").
+Portaliq draws these on four boards: **PtFormSettings** (the tabs Algemeen, Beschikbaarheid, Bewaartermijn, Doorsturen and "Inzendingen deze maand 41 van maximaal 500"), **FormNotAvailable** (what the resident sees when a form is closed, full or in maintenance), **FormProcessing** (processing, and "Het versturen is niet gelukt" with "Opnieuw proberen") and **PtSubmissions** with **PtSubmission** (the list with "Downloaden" and the filter "Bevestiging mislukt").
 
 ## What changes
 
-- **Availability.** A form binding gets an active-from and active-until date, a maximum number of submissions per period, a maintenance window with its own text, and a pointer to the form that replaced it. The resident sees the matching situation from FormulierNietBeschikbaar.
+- **Availability.** A form binding gets an active-from and active-until date, a maximum number of submissions per period, a maintenance window with its own text, and a pointer to the form that replaced it. The resident sees the matching situation from FormNotAvailable.
 - **Where a submission goes.** A binding names its target: the case type's app (today's only path), a mailbox, or an integriq connection for ZGW, Objects API, StUF-ZDS or a JSON endpoint, with rules that pick a target from the answers ("gaat het over milieu, dan naar milieu@zuiddrecht.nl").
 - **Retry and digest.** A failed registration is retried in the background, can be retried by the resident from the processing page and by staff from the submission, and the portal's administrators get one daily mail listing what failed.
 - **Retention.** A binding keeps completed, unfinished and failed submissions for a set number of days each, then deletes or anonymises them.
-- **Export.** Staff who manage a form can download its submissions as CSV or XLSX. The list download on PtInzendingen stays without answers, as the board says.
+- **Export.** Staff who manage a form can download its submissions as CSV or XLSX. The list download on PtSubmissions stays without answers, as the board says.
 
 ## Rows covered
 
-- `int-form-schedule-limit`, screens FormulierNietBeschikbaar and PtFormulierInstellingen.
-- `int-registration-per-form`, screen PtFormulierInstellingen.
-- `ops-registration-retry-digest`, screens FormulierVerwerken, PtInzendingen and PtInzending.
-- `ops-submission-retention`, screen PtFormulierInstellingen.
-- `ops-submissions-export`, screen PtInzendingen.
+- `int-form-schedule-limit`, screens FormNotAvailable and PtFormSettings.
+- `int-registration-per-form`, screen PtFormSettings.
+- `ops-registration-retry-digest`, screens FormProcessing, PtSubmissions and PtSubmission.
+- `ops-submission-retention`, screen PtFormSettings.
+- `ops-submissions-export`, screen PtSubmissions.
 
 All from decision 104.
 
@@ -37,8 +37,8 @@ All from decision 104.
 
 ## Out of scope
 
-- The fourth situation on FormulierNietBeschikbaar, a fault in a connection. It belongs to the service fetch in `data-lookups-and-checks-in-forms`.
-- Payment and appointment tabs of PtFormulierInstellingen (`intake-pay-on-submit`, `cmp-tsk-appointment`), and the Bevestiging, Verklaringen and Mede-ondertekenen tabs (`form-statements-intro-and-confirmation-mail`, `resident-identity-in-forms`).
+- The fourth situation on FormNotAvailable, a fault in a connection. It belongs to the service fetch in `data-lookups-and-checks-in-forms`.
+- Payment and appointment tabs of PtFormSettings (`intake-pay-on-submit`, `cmp-tsk-appointment`), and the Bevestiging, Verklaringen and Mede-ondertekenen tabs (`form-statements-intro-and-confirmation-mail`, `resident-identity-in-forms`).
 
 ## Amended by submit-creates-the-case-directly (decision 179)
 

@@ -2,7 +2,7 @@
 
 ## Why
 
-The Invitations board ([portaliq/PtUitnodigingen](https://identity.conduction.nl/screens/board?id=portaliq/PtUitnodigingen)) gives every invitation row "Bekijken", "Opnieuw versturen" and "Uitnodiging intrekken". Portaliq can send and withdraw an invitation, not send it again: when the mail landed in a spam folder or the week ran out, the clerk has to withdraw it and invite the address anew.
+The Invitations board ([portaliq/PtInvitations](https://identity.conduction.nl/screens/board?id=portaliq/PtInvitations)) gives every invitation row "Bekijken", "Opnieuw versturen" and "Uitnodiging intrekken". Portaliq can send and withdraw an invitation, not send it again: when the mail landed in a spam folder or the week ran out, the clerk has to withdraw it and invite the address anew.
 
 ## What Changes
 

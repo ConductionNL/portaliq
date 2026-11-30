@@ -2,7 +2,7 @@
 
 ## Why
 
-[wilgenboom/Documenten](https://identity.conduction.nl/screens/board?id=wilgenboom/Documenten) shows one page with a group per child ("Vera", "Groep 7", her reports) and a group "Van school" ("Voor alle ouders"), each row with "Nieuw" and "Downloaden". MijnMenu puts the page under "Van school" as "Rapporten en documenten".
+[wilgenboom/Documenten](https://identity.conduction.nl/screens/board?id=wilgenboom/Documenten) shows one page with a group per child ("Vera", "Groep 7", her reports) and a group "Van school" ("Voor alle ouders"), each row with "Nieuw" and "Downloaden". MyMenu puts the page under "Van school" as "Rapporten en documenten".
 
 The site already serves the documents of one object, after it proved that object is the subject's (`documents` on a collection, `PortalCollectionDocumentsController`). Three things stop the board's page:
 

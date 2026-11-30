@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Example data for DqZaak and DqZaakTaken on the Lindelaan Woo case: the Deck
+ * Example data for DqCase and DqCaseTasks on the Lindelaan Woo case: the Deck
  * card on the case, the appointment at the desk and the case plan's four
  * items.
  *

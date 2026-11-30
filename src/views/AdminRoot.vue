@@ -37,7 +37,7 @@
 		tabsVariant="underline"
 		lazyTabs
 		tabInFragment>
-		<!-- Board PtBeheerinstellingen draws every section as a full-width card:
+		<!-- Board PtAdminSettings draws every section as a full-width card:
 		     the wide class spans the row of the board grid. The tabs follow the
 		     board's strip (hydra admin-settings-tabs, ADR-004 Settings): General
 		     holds the version card, Organisation and Page editors; the other
@@ -471,7 +471,7 @@ import {
 import { loadGrants, saveGrants } from '../lib/actionGrants.js'
 
 /**
- * The admin page's tabs (board PtBeheerinstellingen, hydra
+ * The admin page's tabs (board PtAdminSettings, hydra
  * admin-settings-tabs). The ids are the address fragment
  * (`/settings/admin/portaliq#access`) and stay as shipped.
  *
@@ -549,7 +549,7 @@ export default {
 
 	data() {
 		return {
-			// Board PtBeheerinstellingen: the path under the title,
+			// Board PtAdminSettings: the path under the title,
 			// "Beheerinstellingen / Portaliq", the first back to the server's
 			// administration settings.
 			breadcrumbs: [

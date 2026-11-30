@@ -2,7 +2,7 @@
 // Copyright (C) 2026 Conduction B.V.
 //
 // What the side summary cards of a portal's page show (PortalSummaryCard),
-// as plain data: the board PtMededelingenActies draws the domain card as a
+// as plain data: the board PtAnnouncementsActions draws the domain card as a
 // list of terms, the theme as a swatch with its name, the status as a pill
 // with the lines under it, and the administrators as people with their role.
 

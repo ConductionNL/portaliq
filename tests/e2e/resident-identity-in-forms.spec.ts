@@ -530,7 +530,7 @@ test.describe('resident-identity-in-forms', () => {
 		}
 	})
 
-	test('REQ-RIF-003 @e2e: the co-signer arrives through the personal link and types no code (board MedeOndertekenen)', async ({
+	test('REQ-RIF-003 @e2e: the co-signer arrives through the personal link and types no code (board CoSign)', async ({
 		page,
 	}) => {
 		// The invitation mail links here, the code in the fragment

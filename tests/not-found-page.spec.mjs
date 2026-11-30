@@ -97,7 +97,7 @@ test('site: the page renders the code, the heading, the links and the search box
 	assert.doesNotMatch(bare, /not-found-search|not-found-contact|not-found-report/)
 })
 
-test('site: the page reads like board NietGevonden', async () => {
+test('site: the page reads like board NotFound', async () => {
 	const html = (
 		await renderSfc(PAGE, {
 			path: '/x',

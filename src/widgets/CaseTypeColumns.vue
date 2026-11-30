@@ -3,7 +3,7 @@
 
 <!--
   CaseTypeColumns: "Columns in My cases" for one case type in one portal
-  (board PtZaaktypeWeergave). Per field the case apps show, the administrator
+  (board PtCaseTypeDisplay). Per field the case apps show, the administrator
   picks how its value reads (text, link, QR code or date) and the words of a
   link or code, and sees what the resident sees. Saving writes the portal's
   caseTypeColumns for this case type through PortalCaseTypesController.

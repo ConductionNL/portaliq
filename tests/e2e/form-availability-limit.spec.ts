@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * form-governance-availability-retention-and-routing (T11): a form at its
- * limit shows situation 3 of the FormulierNietBeschikbaar board ("Er kunnen nu
+ * limit shows situation 3 of the FormNotAvailable board ("Er kunnen nu
  * geen aanvragen meer bij", with the reopening date) instead of the form, and
  * the server refuses a submission to it (REQ-FGV-001).
  *
@@ -312,7 +312,7 @@ test.describe('form-governance: a form at its limit', () => {
 		expect(render.unavailable?.reopensOn).toBe(REOPENS_ON)
 		expect(render.fields).toEqual([])
 
-		// The page shows situation 3 of FormulierNietBeschikbaar, and no form.
+		// The page shows situation 3 of FormNotAvailable, and no form.
 		await seedSiteSession(page, token)
 		await page.goto(siteAddress(pageRoute))
 		await page.waitForLoadState('domcontentloaded')

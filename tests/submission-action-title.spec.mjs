@@ -3,7 +3,7 @@
 // Copyright (C) 2026 Conduction B.V.
 //
 // submission-action-title.spec.mjs: the Submissions list names each row by
-// the action the resident read (board PtInzendingen: "Melding openbare
+// the action the resident read (board PtSubmissions: "Melding openbare
 // ruimte"), not by its declared id ("createExample"). A row carries that name
 // as `actionTitle`; a row written before it falls back to the id.
 //

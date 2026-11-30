@@ -659,6 +659,18 @@ export default {
 	color: var(--nldesign-color-primary-hover, #234a78);
 }
 
+/* "Wacht op u" in a folder: the board's amber pill (#FFF4DE in #7A4F00),
+   the set's warning status badge colours first, so it stays a chip on an
+   install without the set's tokens. */
+.pq-case-card--folder .pq-data-badge.nl-data-badge--warning {
+	background-color: var(
+		--nldesign-component-status-badge-warning-background-color,
+		#fff4de
+	);
+	color: var(--nldesign-component-status-badge-warning-color, #7a4f00);
+	font-weight: 600;
+}
+
 .pq-case-card--folder.pq-case-card--closed .pq-data-badge.nl-data-badge--neutral {
 	color: var(--nldesign-color-text, inherit);
 }

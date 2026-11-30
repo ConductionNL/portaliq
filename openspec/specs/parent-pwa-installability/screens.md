@@ -1,6 +1,6 @@
 # Screens
 
-- portaliq/PtPortalInstellingen portal, instellingen https://identity.conduction.nl/screens/board?id=portaliq/PtPortalInstellingen
+- portaliq/PtPortalSettings portal, instellingen https://identity.conduction.nl/screens/board?id=portaliq/PtPortalSettings
 - portaliq/MobielHome Telefoon: home https://identity.conduction.nl/screens/board?id=portaliq/MobielHome
 - wilgenboom/MobielHome Telefoon: overzicht https://identity.conduction.nl/screens/board?id=wilgenboom/MobielHome
 - vaartveld/MobielHome Telefoon: overzicht https://identity.conduction.nl/screens/board?id=vaartveld/MobielHome

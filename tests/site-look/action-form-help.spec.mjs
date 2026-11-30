@@ -3,7 +3,7 @@
 // Copyright (C) 2026 Conduction B.V.
 //
 // action-form-help.spec.mjs: "Hulp nodig?" on an action's form too, as the
-// FormulierHulp board draws it above the Woo request. The intake forms had it
+// FormHelp board draws it above the Woo request. The intake forms had it
 // (help-texts-and-form-help); a form with a page of its own in Mijn now gets
 // the portal's help from the page, merged with the action's own `help`.
 //

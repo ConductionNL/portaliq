@@ -54,7 +54,7 @@ const DocumentsBlock = await loadSfc('src/site/components/mijn/DocumentsBlock.vu
 const DetailCard = await loadSfc('src/site/components/collections/DetailCard.vue')
 const CitizenCase = await loadSfc('src/site/components/e/CitizenCase.vue')
 
-/** Dossiq's `mijnZaken`, with the turn words as the MijnOverzicht board reads them. */
+/** Dossiq's `mijnZaken`, with the turn words as the MyOverview board reads them. */
 const ZAKEN = {
 	id: 'mijnZaken',
 	register: 'dossiq',
@@ -202,6 +202,22 @@ test('a compact card reads "Wacht op u" in the warning tone when the resident mu
 	const html = await renderComponent(CaseCard, { card, display: 'compact' })
 	assert.match(html, /nl-data-badge--warning[^>]*>(<!--\[-->)?Wacht op u/)
 	assert.doesNotMatch(html, /In behandeling/)
+	// The folder draws it as the board's amber pill (#FFF4DE in #7A4F00),
+	// the set's warning badge colours first, so it is a chip on an install
+	// without them too (live pass 30 Nov: plain text there).
+	const css = readFileSync(
+		new URL('../src/site/components/mijn/CaseCard.vue', import.meta.url),
+		'utf8',
+	)
+	const rule = css.match(
+		/\.pq-case-card--folder \.pq-data-badge\.nl-data-badge--warning \{([^}]*)\}/,
+	)
+	assert.ok(rule, 'the folder has a warning pill rule')
+	assert.match(
+		rule[1],
+		/--nldesign-component-status-badge-warning-background-color,\s*#fff4de/,
+	)
+	assert.match(rule[1], /--nldesign-component-status-badge-warning-color, #7a4f00/)
 	// Without the block naming the turn values, the status stays.
 	const plain = caseCard(PARKEREN, ZAKEN, { tr: mijn, locale: 'nl', today: TODAY })
 	assert.equal(plain.yourTurn, false)
@@ -363,7 +379,7 @@ test('an inbox block as a plain list: a title and "vandaag", no badge, no chevro
 	})
 	assert.match(list, /data-testid="mijn-inbox-all"[^>]*>Alle berichten</)
 	assert.equal((list.match(/mijn-inbox-plain-row/g) || []).length, 3)
-	// Each row leads with the board's round mark (MijnOverzicht "Recent").
+	// Each row leads with the board's round mark (MyOverview "Recent").
 	assert.equal((list.match(/class="pq-inbox-block__plain-mark" aria-hidden="true"><svg/g) || []).length, 3)
 	assert.match(
 		list,
@@ -500,7 +516,7 @@ test('the case screen with display actions: the closed window as an ok notice, n
 	assert.doesNotMatch(plain, /pq-citizen-case--actions|pq-case-ok/)
 })
 
-// case-outcome-block REQ-COC-003: board ZaakAfgerond draws the outcome above
+// case-outcome-block REQ-COC-003: board CaseCompleted draws the outcome above
 // the steps, so a contributed case page mounts the case screen with
 // `display: outcome` there; the block is the outcome and nothing else.
 test('the case screen with display outcome: only the ended case outcome, nothing for a running case', async () => {

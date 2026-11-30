@@ -9,7 +9,7 @@ depends_on: [own-contacts-and-invitations]
 
 Sanne has to upload three months of bank statements by 14 October, and book an appointment with a budget coach. Nobody at the municipality asked her through a case task; these are her own steps, agreed with her caseworker. Today she keeps them on paper.
 
-Open Inwoner gives every resident a to-do list of actions with status, end date, file and reminder (`src/open_inwoner/accounts/views/actions.py:61`, `:223`; reminders `notifications/actions/notify.py:15`). The Zuiddrecht board **ActieBewerken** draws the action dialog: title, description, kind, status, end date, assignee, one file and the history.
+Open Inwoner gives every resident a to-do list of actions with status, end date, file and reminder (`src/open_inwoner/accounts/views/actions.py:61`, `:223`; reminders `notifications/actions/notify.py:15`). The Zuiddrecht board **EditAction** draws the action dialog: title, description, kind, status, end date, assignee, one file and the history.
 
 ## What changes
 
@@ -20,7 +20,7 @@ Open Inwoner gives every resident a to-do list of actions with status, end date,
 
 ## Rows covered
 
-- `tsk-personal-actions` (decision 101), screen ActieBewerken.
+- `tsk-personal-actions` (decision 101), screen EditAction.
 
 ## Depends on
 

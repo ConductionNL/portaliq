@@ -5,7 +5,7 @@
 
 <!--
 	The resident's own requests on Mijn zaken that wait for a co-signer
-	(resident-identity-in-forms REQ-RIF-003, board WooVerzoekVerstuurd): one
+	(resident-identity-in-forms REQ-RIF-003, board WooRequestSent): one
 	card per request, "Wacht op mede-ondertekening door {naam}" with the
 	deadline, or that it was not co-signed and so not sent. Such a request has
 	no case until it is co-signed and delivered, so it stands here instead of

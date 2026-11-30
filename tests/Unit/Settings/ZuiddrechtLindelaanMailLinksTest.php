@@ -1,6 +1,6 @@
 <?php
 /**
- * Example data for DqZaakEmail: the three mails linked to the Lindelaan Woo
+ * Example data for DqCaseEmail: the three mails linked to the Lindelaan Woo
  * case carry the sender's name and the details their rows show.
  *
  * @category Test
@@ -45,7 +45,7 @@ class ZuiddrechtLindelaanMailLinksTest extends TestCase {
 
 	/**
 	 * Each mail is on the Lindelaan case, by its Message-ID, with the sender's
-	 * name and the details DqZaakEmail draws.
+	 * name and the details DqCaseEmail draws.
 	 *
 	 * @return void
 	 */
@@ -92,7 +92,7 @@ class ZuiddrechtLindelaanMailLinksTest extends TestCase {
 	}//end testTheMailboxLinkNamesTheWooMailbox()
 
 	/**
-	 * The two mails DqZaakEmail draws with a time are from this week (the row
+	 * The two mails DqCaseEmail draws with a time are from this week (the row
 	 * shows the time only for a mail of the last seven days), and Sanne's
 	 * addition is the same moment as the contact moment that logs it.
 	 *

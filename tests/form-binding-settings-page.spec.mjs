@@ -3,7 +3,7 @@
 // Copyright (C) 2026 Conduction B.V.
 //
 // form-binding-settings-page.spec.mjs: one request form's settings page
-// (portaliq/PtFormulierInstellingen) at /form-bindings/:id: tabs Algemeen,
+// (portaliq/PtFormSettings) at /form-bindings/:id: tabs Algemeen,
 // Bevestiging, Verklaringen, Mede-ondertekenen and Historie. Every field the
 // forms write is a path of the portalFormBinding schema, and every choice is
 // one of that schema's enum values, so nothing the page saves is refused or

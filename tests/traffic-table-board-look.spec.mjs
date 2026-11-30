@@ -3,13 +3,13 @@
 // Copyright (C) 2026 Conduction B.V.
 //
 // traffic-table-board-look.spec.mjs: the Traffic page's ranked tables are the
-// compact table the PtVerkeer board draws in a card: on the card's 22px inset,
+// compact table the PtTraffic board draws in a card: on the card's 22px inset,
 // 14px text, a tinted 600-weight header row at 10px 12px, cells at 11px 12px.
 //
 // Usage:
 //   node --test tests/traffic-table-board-look.spec.mjs
 //
-// @spec exclude styling only: the board PtVerkeer is the specification
+// @spec exclude styling only: the board PtTraffic is the specification
 
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'

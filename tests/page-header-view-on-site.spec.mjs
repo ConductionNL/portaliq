@@ -4,7 +4,7 @@
 //
 // page-header-view-on-site.spec.mjs: a portal page's admin header carries a
 // "View" button that opens the page on its portal's site in a new tab, as the
-// PtPagina, PtPaginaVerkeer and PtPaginaZoekmachines boards draw it.
+// PtPage, PtPageTraffic and PtPageSearchEngines boards draw it.
 //
 // Usage:
 //   node --test tests/page-header-view-on-site.spec.mjs

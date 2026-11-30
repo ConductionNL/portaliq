@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Example data for the DqZaak boards: Lars de Koning of Mobiliteit en
+ * Example data for the DqCase boards: Lars de Koning of Mobiliteit en
  * verkeer gathered the Lindelaan documents, so the task list and the history
  * name him.
  *

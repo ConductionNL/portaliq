@@ -8,7 +8,7 @@ kind: code
 
 Halfway through a Woo request a resident does not know what to write in "Welke informatie wilt u ontvangen?". She closes the tab, because the only way to get help is to find the contact page and lose her answers. On Mijn taken another resident wonders what a task is and who sent it. The portal explains neither.
 
-Open Inwoner keeps a help text per section, edited in the admin (`src/open_inwoner/configurations/models.py:317`, `:325`, `:333`). Open Forms offers a help dialog on a form. The Zuiddrecht board **FormulierHulp** draws that dialog: phone, opening hours, the desk, "Vraag per e-mail", and the promise that answers stay.
+Open Inwoner keeps a help text per section, edited in the admin (`src/open_inwoner/configurations/models.py:317`, `:325`, `:333`). Open Forms offers a help dialog on a form. The Zuiddrecht board **FormHelp** draws that dialog: phone, opening hours, the desk, "Vraag per e-mail", and the promise that answers stay.
 
 ## What changes
 
@@ -18,7 +18,7 @@ Open Inwoner keeps a help text per section, edited in the admin (`src/open_inwon
 
 ## Rows covered
 
-- `int-form-help` (decision 102), screen FormulierHulp.
+- `int-form-help` (decision 102), screen FormHelp.
 - `site-page-help-text` (decision 101), no board yet: it is on the design session's missing-boards list. The builder follows design.md until a board exists.
 
 ## Out of scope

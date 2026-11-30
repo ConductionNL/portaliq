@@ -23,7 +23,7 @@ its state. The Access requests list SHALL sort on the server by `stateRank` asce
 The "Gevraagde toegang" column SHALL draw "Zaken van" (`overlineText: "Cases of"`) in muted text above the
 organisation the access is for.
 
-#### Scenario: PtToegangsverzoeken
+#### Scenario: PtAccessRequests
 
 - **GIVEN** a request on behalf of Bakkerij De Basislijn BV
 - **THEN** its cell reads "Zaken van" above "Bakkerij De Basislijn BV"

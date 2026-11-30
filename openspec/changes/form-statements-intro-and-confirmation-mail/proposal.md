@@ -10,7 +10,7 @@ A resident starts a Woo request without knowing what she needs or how long it ta
 
 Open Formulieren 4.0.1 has an introduction page per form (`src/openforms/forms/models/form.py:291`), privacy consent and a statement of truth as required checkboxes (`form.py:230`, `:239`, `sdk:src/components/StatementCheckboxes`), and a confirmation page and confirmation e-mail per form with the answers and the reference (`form.py:170`, `:223`, `src/openforms/emails/models.py:39`).
 
-Four Zuiddrecht boards draw this: **FormulierStart** ("Voordat u begint", "Hoe wilt u verdergaan?"), **WooVerzoekControleren** (the block "Verklaringen" with two checkboxes), **WooVerzoekVerstuurd** (heading, reference, "Wij hebben een bevestiging gestuurd naar ... met een samenvatting van uw aanvraag", "Wat gebeurt er nu?", PDF, print) and **PtFormulierInstellingen** (tabs Bevestiging and Verklaringen).
+Four Zuiddrecht boards draw this: **FormStart** ("Voordat u begint", "Hoe wilt u verdergaan?"), **WooRequestReview** (the block "Verklaringen" with two checkboxes), **WooRequestSent** (heading, reference, "Wij hebben een bevestiging gestuurd naar ... met een samenvatting van uw aanvraag", "Wat gebeurt er nu?", PDF, print) and **PtFormSettings** (tabs Bevestiging and Verklaringen).
 
 ## What changes
 
@@ -21,8 +21,8 @@ Four Zuiddrecht boards draw this: **FormulierStart** ("Voordat u begint", "Hoe w
 
 ## Rows covered
 
-- `int-statement-consent`, screens WooVerzoekControleren and PtFormulierInstellingen.
-- `int-form-intro-and-confirmation`, screens FormulierStart, WooVerzoekVerstuurd and PtFormulierInstellingen.
+- `int-statement-consent`, screens WooRequestReview and PtFormSettings.
+- `int-form-intro-and-confirmation`, screens FormStart, WooRequestSent and PtFormSettings.
 
 Both from decision 104.
 
@@ -35,8 +35,8 @@ Both from decision 104.
 
 ## Out of scope
 
-- The feedback question "Hoe vond u dit formulier?" on WooVerzoekVerstuurd (`cmp-ana-feedback`).
-- The co-sign and payment lines on WooVerzoekVerstuurd (`resident-identity-in-forms`, `intake-pay-on-submit`).
+- The feedback question "Hoe vond u dit formulier?" on WooRequestSent (`cmp-ana-feedback`).
+- The co-sign and payment lines on WooRequestSent (`resident-identity-in-forms`, `intake-pay-on-submit`).
 
 ## Amended by submit-creates-the-case-directly (decision 179)
 

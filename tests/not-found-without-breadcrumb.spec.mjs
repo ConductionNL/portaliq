@@ -3,7 +3,7 @@
 // Copyright (C) 2026 Conduction B.V.
 //
 // not-found-without-breadcrumb.spec.mjs: a route that answers 404 shows no
-// breadcrumb, as the NietGevonden board draws it. A trail would name the
+// breadcrumb, as the NotFound board draws it. A trail would name the
 // missing address as a place on the site ("Home › Deze-pagina-bestaat-niet").
 // Other routes keep their trail.
 //

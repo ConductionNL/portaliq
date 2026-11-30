@@ -23,7 +23,7 @@ use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 
 /**
- * The rights per group, for the admin rights page (board PtBeheerdersrechten).
+ * The rights per group, for the admin rights page (board PtAdminPermissions).
  *
  * @spec openspec/specs/portal-admin-roles/spec.md#requirement-an-administrator-reads-the-rights-per-group-req-arp-001
  */

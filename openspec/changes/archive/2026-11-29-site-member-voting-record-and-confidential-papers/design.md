@@ -10,8 +10,8 @@ No board on the Zuiddrecht canvas (https://claude.ai/artifact/5NkFW28vZUUij43xzx
 |---|---|
 | **Contentpagina** (Website: informatiepagina) | The public page frame: blue header menu, breadcrumb, h1, body column. The record list and the record sit in the body column |
 | **Publicatie** (Website: publicatie) | The detail layout: h1, a definition list of key facts ("Gepubliceerd op", "Verantwoordelijk"), then a section list. The record uses it: h1 the member's name, the key facts are role, party and body, then Stemgedrag |
-| **DcPersoon**, tab Stemgedrag (decidiq, in-app) | The summary figures: "96%" with "deelname aan 86 stemmingen", and Voor 61, Tegen 22, Onthouden 3. The public record shows the same cards from the provider's `summary`, with the provider's note under them |
-| **MijnZaken** and **Zaak** (Mijn Zuiddrecht) | The confidential paper view: the list of items as rows under the resident menu, and on the item the Documenten section with Downloaden per file, as on Zaak |
+| **DcPerson**, tab Stemgedrag (decidiq, in-app) | The summary figures: "96%" with "deelname aan 86 stemmingen", and Voor 61, Tegen 22, Onthouden 3. The public record shows the same cards from the provider's `summary`, with the provider's note under them |
+| **MyCases** and **Zaak** (Mijn Zuiddrecht) | The confidential paper view: the list of items as rows under the resident menu, and on the item the Documenten section with Downloaden per file, as on Zaak |
 | **Inloggen** (Mijn Zuiddrecht: inloggen) | The step-up: the DigiD and eHerkenning cards, with their own wording, as the prompt when trust is too low |
 
 Labels on the public record: h1 the name, subtitle role and party, section heading "Stemgedrag", figure cards "Deelname", "Voor", "Tegen", "Onthouden", table columns "Datum", "Onderwerp", "Stem", "Uitslag". On the paper view: page "Vertrouwelijke stukken", columns "Agendapunt", "Vergadering", "Datum", section "Stukken", per file "Downloaden".

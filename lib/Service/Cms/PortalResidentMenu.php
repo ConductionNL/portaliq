@@ -93,7 +93,7 @@ class PortalResidentMenu {
 	/**
 	 * The item names of one group, at most 20; anything that is not a name
 	 * is left out. A theme's item is named by its navigation key,
-	 * `__theme__:<slug>` (board MijnMenu draws "Thema’s" as its own group).
+	 * `__theme__:<slug>` (board MyMenu draws "Thema’s" as its own group).
 	 *
 	 * @param mixed $items The authored items.
 	 *

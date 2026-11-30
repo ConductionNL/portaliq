@@ -5,7 +5,7 @@
 
 <!--
 	"Wie verhuist er met u mee?" (data-lookups-and-checks-in-forms REQ-DIF-004),
-	drawn on the Zuiddrecht board FormulierGezinsleden: the partner and
+	drawn on the Zuiddrecht board FormFamilyMembers: the partner and
 	children the BRP holds on the resident's address, one checkbox card each
 	with an initials avatar, a name, the relation and the birth year, nothing
 	more, under a framed panel that names the address they are registered on.
@@ -261,7 +261,7 @@ export default {
 </script>
 
 <style scoped>
-/* FormulierGezinsleden (data-lookups-and-checks-in-forms T08): a framed
+/* FormFamilyMembers (data-lookups-and-checks-in-forms T08): a framed
    panel in the light primary, then one bordered card per person with the
    checkbox, a round initials avatar and the name over the relation; a
    chosen card takes the primary border. */
@@ -284,7 +284,9 @@ export default {
 .pq-family__panel-icon {
 	flex: none;
 	margin-top: 1px;
-	fill: var(--nldesign-color-primary-text, var(--nldesign-color-primary, #234a78));
+	/* The primary itself, as the board draws it: `primary-text` is the text
+	   colour ON the primary (white) and vanished on the light panel. */
+	fill: var(--nldesign-color-primary, #234a78);
 }
 
 .pq-family__panel-text {
@@ -334,7 +336,7 @@ export default {
 	height: 44px;
 	border-radius: 22px;
 	background: var(--nldesign-color-primary-light, #eaf0f7);
-	color: var(--nldesign-color-primary-text, var(--nldesign-color-primary, #234a78));
+	color: var(--nldesign-color-primary, #234a78);
 	font-size: 16px;
 	font-weight: 700;
 }

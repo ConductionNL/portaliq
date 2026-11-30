@@ -147,7 +147,7 @@ import {
 } from '../lib/cosign.js'
 
 /**
- * The co-signer's page (resident-identity-in-forms, board MedeOndertekenen):
+ * The co-signer's page (resident-identity-in-forms, board CoSign):
  * the personal link from the invitation (its code rides in the fragment, so
  * nobody types one), the DigiD sign-in, the request read-only, and
  * "Mede-ondertekenen" or "Weigeren".

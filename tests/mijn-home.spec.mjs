@@ -425,7 +425,7 @@ test('both headings that can own /mijn carry the same id and testid', async () =
 	}
 })
 
-// zuiddrecht-resident-pages-match-the-boards 5.1: board MijnOverzicht puts the
+// zuiddrecht-resident-pages-match-the-boards 5.1: board MyOverview puts the
 // acting-for bar first in the content column, above the e-mail prompt.
 test('on Mijn overzicht the acting-for bar stands above the e-mail prompt', async () => {
 	const source = await readFile(

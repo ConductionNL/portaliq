@@ -2,7 +2,7 @@
 
 ## Why
 
-stackiq lets anyone register an organisation for the software catalogue through the Zuiddrecht site's form "Uw organisatie aanmelden" (`lib/Settings/sites/zuiddrecht.json`, form `organisation-registration`, board SkPubliek). Today that form names the destination `stackiq/organization`, so the submit is an anonymous OpenRegister create, and stackiq's `organization` schema must keep `public` in its create rule for it to work. Anyone can then create organisations anonymously through the objects API, without stackiq's rate limit or duplicate check.
+stackiq lets anyone register an organisation for the software catalogue through the Zuiddrecht site's form "Uw organisatie aanmelden" (`lib/Settings/sites/zuiddrecht.json`, form `organisation-registration`, board SkPublic). Today that form names the destination `stackiq/organization`, so the submit is an anonymous OpenRegister create, and stackiq's `organization` schema must keep `public` in its create rule for it to work. Anyone can then create organisations anonymously through the objects API, without stackiq's rate limit or duplicate check.
 
 Decided 29 Nov 2026 23:40Z (coordinator, delegated by Ruben; FINISH-ORDER DECISIONS, stackiq REQ-CLR-019 option b): `organization` drops `public` create; the portal sign-up form posts to stackiq's intake endpoint `POST /index.php/apps/stackiq/api/intake/register` (rate limit, duplicate check, saves the registration as pending) through an endpoint destination. stackiq already saves the intake without RBAC (stackiq#2359). This change is the portaliq half.
 

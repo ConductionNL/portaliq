@@ -202,7 +202,7 @@ export default {
 </script>
 
 <style scoped>
-/* The board's news rows (MijnOverzicht): tokens only. */
+/* The board's news rows (MyOverview): tokens only. */
 .pq-news-block {
 	margin-block-end: var(--utrecht-space-block-lg, 1.5rem);
 }

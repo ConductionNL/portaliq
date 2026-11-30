@@ -4,7 +4,7 @@
   -->
 
 <!--
-	"Mijn acties" (personal-action-list, board ActieBewerken): the actions a
+	"Mijn acties" (personal-action-list, board EditAction): the actions a
 	resident owns or was given, with and without a plan, in the table the
 	board draws, and the dialog to add or edit one. The server decides what
 	the resident reads and may change.

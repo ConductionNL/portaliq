@@ -5,7 +5,7 @@
 
 <!--
 	One life domain of the resident (life-domain-theme-pages, board
-	ThemaOverzicht): what to arrange (open tasks), the running cases, what can
+	ThemeOverview): what to arrange (open tasks), the running cases, what can
 	be arranged (actions, by rules on the products held) and the products held, with their
 	validity and an update action per row. The shell shows the heading; this
 	page shows the intro and the blocks. Everything is gathered from the
@@ -619,7 +619,7 @@ export default {
 </script>
 
 <style scoped>
-/* The ThemaOverzicht board: each block a heading with its link or count on
+/* The ThemeOverview board: each block a heading with its link or count on
    the right; tasks as bordered rows with a tag and a chevron; what can be
    arranged as cards in a grid; cases and products as cards with their day on
    the right. */

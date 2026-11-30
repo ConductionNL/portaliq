@@ -3,8 +3,8 @@
 // Copyright (C) 2026 Conduction B.V.
 //
 // form-progress-stepper.spec.mjs: a form in steps shows its progress as the
-// Mijn Zuiddrecht form boards draw it (WooVerzoek, WooVerzoekGegevens,
-// WooVerzoekControleren, FormulierFouten): "Stap 1 van 3: Uw verzoek" above
+// Mijn Zuiddrecht form boards draw it (WooRequest, WooRequestDetails,
+// WooRequestReview, FormErrors): "Stap 1 van 3: Uw verzoek" above
 // one row of steps on a grey band, a 36px marker per step, the title over the
 // state in words, a tick on a done step and a line between the steps.
 //
@@ -113,7 +113,7 @@ test('markers read the theme step tokens: size, current ring, done fill', () => 
 	)
 })
 
-test('steps set as the Woo boards draw them (WooVerzoek, WooVerzoekGegevens)', () => {
+test('steps set as the Woo boards draw them (WooRequest, WooRequestDetails)', () => {
 	const css = style()
 	assert.match(css, /\.pq-form-progress__title \{ font-weight: 500;/)
 	assert.match(

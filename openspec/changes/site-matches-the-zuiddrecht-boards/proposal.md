@@ -1,7 +1,7 @@
 ## Why
 
 The Zuiddrecht example site is installed with one command and wears its theme, but held against
-the approved boards (Kop, Home, Contentpagina, Voet, MobielHome) it still differs in what the
+the approved boards (Kop, Home, Contentpagina, Voet, MobileHome) it still differs in what the
 blocks can draw: the alert strip takes text only, the hero holds its search in a card and has no
 room for "Veel gezocht", the task tiles draw their icons on a round ground and know eighteen fixed
 shapes, the "Openbare informatie" card and the grey "Bestuur en organisatie" band cannot be

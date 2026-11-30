@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Example data for DqZaakBetrokkenen: Lars de Koning advises on the Lindelaan
+ * Example data for DqCaseParties: Lars de Koning advises on the Lindelaan
  * Woo case as a colleague, a party of kind colleague (dossiq's colleague
  * schema), in the role Adviseur until the end of the month.
  *
@@ -64,7 +64,7 @@ class ZuiddrechtLarsColleaguePartyTest extends TestCase {
 	}//end testTheRequestPeriodStartsInTheYearBefore()
 
 	/**
-	 * DqZaakBesluiten's Beschikking card reads the case's decision text (besluitDocument): the concept Woo decision,
+	 * DqCaseDecisions's Beschikking card reads the case's decision text (besluitDocument): the concept Woo decision,
 	 * deels openbaar, naming the refusal grounds the assessed documents carry.
 	 *
 	 * @return void
@@ -108,7 +108,7 @@ class ZuiddrechtLarsColleaguePartyTest extends TestCase {
 			}
 		}
 
-		$this->assertSame('Besluit Woo-verzoek {{object:woo-fietspad.identifier}}.pdf', $letter['data']['title'], 'the title DqBesluit draws, with the case number');
+		$this->assertSame('Besluit Woo-verzoek {{object:woo-fietspad.identifier}}.pdf', $letter['data']['title'], 'the title DqDecision draws, with the case number');
 		$this->assertSame('{{object:iot-besluit.id}}', $letter['data']['informatieobjecttype']);
 		$this->assertStringEndsWith('.docx', $letter['data']['fileName']);
 		$this->assertSame($letter['data']['fileName'], basename($letter['files'][0]['path']));

@@ -2,7 +2,7 @@
 // Copyright (C) 2026 Conduction B.V.
 //
 // The words and rules of Mijn acties and the action dialog
-// (personal-action-list, board ActieBewerken), in Dutch and English. Imports
+// (personal-action-list, board EditAction), in Dutch and English. Imports
 // nothing, so the node specs run it as a plain script.
 
 const WORDS = {
