@@ -79,4 +79,16 @@ interface PortalFamilyMembersInterface {
 	 * @spec openspec/changes/data-lookups-and-checks-in-forms/tasks.md#t04
 	 */
 	public function forged(string $subjectRef, array $refs): array;
+
+	/**
+	 * The resident's own street and house number as the BRP holds them
+	 * ("Lindelaan 14"), or '' when the register cannot say.
+	 *
+	 * @param string $subjectRef The session's subject.
+	 *
+	 * @return string
+	 *
+	 * @spec openspec/changes/data-lookups-and-checks-in-forms/tasks.md#t08
+	 */
+	public function homeOf(string $subjectRef): string;
 }//end interface
