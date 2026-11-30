@@ -200,8 +200,9 @@ The intake catalogue (`GET /portal/api/intake/catalogue`) and the address lookup
 
 #### Scenario: The other intake routes still need a session
 - **GIVEN** a visitor without a portal session
-- **WHEN** they call the intake form route
+- **WHEN** they call an intake route that reads or writes their own data, such as the family list or their saved drafts
 - **THEN** the answer is a 401
+- The form route itself answers per its binding: an anonymous form renders, and a form that asks a sign-in answers 401 (REQ-IPS-002).
 
 ### Requirement: A closed destination is written as portaliq for the portal's organisation (REQ-PCD-001)
 
