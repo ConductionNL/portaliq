@@ -522,8 +522,9 @@ class PortaliqRegisterConfigTest extends TestCase {
 		$this->assertSame(expected: 'boolean', actual: self::$register['components']['schemas']['portal']['properties']['actionsEnabled']['type']);
 		$this->assertSame(expected: '0.2.0', actual: self::$register['components']['schemas']['media']['version']);
 		$this->assertSame(expected: 'integer', actual: self::$register['components']['schemas']['media']['properties']['usedOn']['type']);
-		$this->assertSame('0.4.0', self::$register['components']['schemas']['form']['version']);
+		$this->assertSame('0.5.0', self::$register['components']['schemas']['form']['version']);
 		$this->assertSame('object', self::$register['components']['schemas']['form']['properties']['destination']['type']);
+		$this->assertSame('string', self::$register['components']['schemas']['form']['properties']['destination']['properties']['endpoint']['type']);
 		$this->assertSame(expected: '0.13.0', actual: self::$register['components']['schemas']['portalPage']['version']);
 		$action = self::$register['components']['schemas']['portalPage']['properties']['actions']['items']['properties'];
 		$this->assertContains(needle: 'propose-change', haystack: $action['type']['enum']);
