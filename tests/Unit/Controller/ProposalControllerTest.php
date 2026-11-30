@@ -13,9 +13,6 @@ use OCA\Portaliq\Service\Tasks\PortalCaseAccessGuard;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
-use OCA\Portaliq\Kernel\Contracts\PortalSchemaReaderInterface;
-use OCA\Portaliq\Service\Proposals\ProposalLabels;
-use OCP\IUserManager;
 use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
 
@@ -306,7 +303,7 @@ class ProposalControllerTest extends TestCase {
 		$response = $controller->mineOnRecord(register: 'dossiq', schema: 'zaak', id: 'zaak-1');
 
 		$this->assertSame(Http::STATUS_OK, $response->getStatus());
-		$this->assertSame(['proposals' => [$own + ['proposedByName' => 'Bob de Collega']]], $response->getData());
+		$this->assertSame(['proposals' => [$own]], $response->getData());
 	}//end testMineOnARecordListsOnlyTheColleaguesOwnProposalsThere()
 
 	/**
@@ -345,8 +342,8 @@ class ProposalControllerTest extends TestCase {
 		$this->assertSame([
 			'mayReview' => false,
 			'proposable' => [
-				['property' => 'applicantPhone', 'value' => '0612345678', 'title' => 'Telefoonnummer'],
-				['property' => 'applicantEmail', 'value' => null, 'title' => 'applicantEmail'],
+				['property' => 'applicantPhone', 'value' => '0612345678'],
+				['property' => 'applicantEmail', 'value' => null],
 			],
 			'available' => true,
 		], $response->getData());
@@ -525,44 +522,6 @@ class ProposalControllerTest extends TestCase {
 
 
 	/**
-	 * Board PtReviewProposal: the reviewer reads the field's title and the
-	 * colleague's name; a portal proposer's reference is never shown as a name.
-	 *
-	 * @spec openspec/changes/change-proposals-reach-the-case-page/tasks.md#t07
-	 */
-	public function testTheQueueNamesTheFieldAndTheColleagueWhoProposed(): void {
-		$controller = $this->controller(subject: null, user: $this->user('handler-anna'), mayReview: true);
-		$this->doubles['proposals']->method('forSubject')->willReturn(
-			[
-				['uuid' => 'p-1', 'channel' => 'staff', 'proposedBy' => 'colleague-bob', 'changes' => [['property' => 'applicantPhone', 'currentValue' => 'a', 'proposedValue' => 'b']]],
-				['uuid' => 'p-2', 'channel' => 'portal', 'proposedBy' => 'subject-1', 'changes' => [['property' => 'unknownField', 'proposedValue' => 'c']]],
-			]
-		);
-
-		$proposals = $controller->index(register: 'dossiq', schema: 'zaak', id: 'zaak-1')->getData()['proposals'];
-
-		$this->assertSame('Telefoonnummer', $proposals[0]['changes'][0]['title']);
-		$this->assertSame('Bob de Collega', $proposals[0]['proposedByName']);
-		$this->assertSame('unknownField', $proposals[1]['changes'][0]['title'], 'a field the schema does not title keeps its key');
-		$this->assertNull($proposals[1]['proposedByName'], 'a portal proposer is not named from its reference');
-
-	}//end testTheQueueNamesTheFieldAndTheColleagueWhoProposed()
-
-	/**
-	 * The colleague's form labels each proposable field with its schema title.
-	 *
-	 * @spec openspec/changes/change-proposals-reach-the-case-page/tasks.md#t07
-	 */
-	public function testTheContextTitlesEachProposableField(): void {
-		$controller = $this->controller(subject: null, user: $this->user('colleague-bob'), mayReview: false);
-
-		$data = $controller->context(register: 'dossiq', schema: 'zaak', id: 'zaak-1')->getData();
-
-		$this->assertSame([['property' => 'applicantPhone', 'value' => '0612345678', 'title' => 'Telefoonnummer']], $data['proposable']);
-
-	}//end testTheContextTitlesEachProposableField()
-
-	/**
 	 * The controller over doubles.
 	 *
 	 * @param array<string, mixed>|null $subject The portal subject, or null.
@@ -587,8 +546,9 @@ class ProposalControllerTest extends TestCase {
 
 		$proposals = $this->getMockBuilder(ProposalService::class)
 			->disableOriginalConstructor()
-			->onlyMethods(['propose', 'accept', 'reject', 'withdraw', 'forSubject', 'mine'])
+			->onlyMethods(['propose', 'accept', 'reject', 'withdraw', 'forSubject', 'mine', 'titled'])
 			->getMock();
+		$proposals->method('titled')->willReturnArgument(0);
 
 		$registry = $this->getMockBuilder(PortalContributionRegistry::class)
 			->disableOriginalConstructor()
@@ -639,12 +599,7 @@ class ProposalControllerTest extends TestCase {
 
 		$this->doubles = ['proposals' => $proposals, 'registry' => $registry, 'reader' => $reader];
 
-		$schemas = $this->createMock(PortalSchemaReaderInterface::class);
-		$schemas->method('readSchema')->willReturn(['properties' => ['applicantPhone' => ['type' => 'string', 'title' => 'Telefoonnummer']]]);
-		$users = $this->createMock(IUserManager::class);
-		$users->method('getDisplayName')->willReturnMap([['colleague-bob', 'Bob de Collega']]);
-
-		return new ProposalController($request, $proposals, $registry, $reader, $session, $guard, $userSession, new ProposalLabels($schemas, $users));
+		return new ProposalController($request, $proposals, $registry, $reader, $session, $guard, $userSession);
 	}//end controller()
 
 	/**

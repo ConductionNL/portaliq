@@ -37,7 +37,6 @@ use OCA\Portaliq\Kernel\Contracts\PortalObjectReaderInterface;
 use OCA\Portaliq\Kernel\Contracts\BearerSessionResolverInterface;
 use OCA\Portaliq\Kernel\Contracts\ProposalServiceInterface;
 use OCA\Portaliq\Service\Proposals\DeclaredProposableProperties;
-use OCA\Portaliq\Service\Proposals\ProposalLabels;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\AnonRateLimit;
@@ -70,9 +69,6 @@ class ProposalController extends Controller {
 	 * @param BearerSessionResolverInterface $session Resolves a portal subject.
 	 * @param PortalCaseAccessGuardInterface $guard Decides who may review.
 	 * @param IUserSession $userSession The staff user, when there is one.
-	 * @param ProposalLabels $labels Field titles and the proposer's name, as people read them.
-	 *
-	 * @spec openspec/changes/change-proposals-reach-the-case-page/tasks.md#t07
 	 */
 	public function __construct(
 		IRequest $request,
@@ -82,7 +78,6 @@ class ProposalController extends Controller {
 		private readonly BearerSessionResolverInterface $session,
 		private readonly PortalCaseAccessGuardInterface $guard,
 		private readonly IUserSession $userSession,
-		private readonly ProposalLabels $labels,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
@@ -234,7 +229,7 @@ class ProposalController extends Controller {
 		return new JSONResponse(
 			[
 				'mayReview'  => $mayReview,
-				'proposable' => $this->labels->withTitles(fields: $proposable, schema: $schema),
+				'proposable' => $this->proposals->titled(fields: $proposable, schema: $schema),
 				'available'  => ($mayReview === true || $proposable !== []),
 			]
 		);
@@ -250,7 +245,6 @@ class ProposalController extends Controller {
 	 * @return JSONResponse `{proposals}`, or a refusal.
 	 *
 	 * @spec openspec/changes/change-proposals-reach-the-case-page/specs/change-proposal-queue/spec.md#requirement-a-colleague-lists-their-own-proposals-on-a-record-req-cpc-002
-	 * @spec openspec/changes/change-proposals-reach-the-case-page/tasks.md#t07
 	 */
 	#[NoAdminRequired]
 	public function mineOnRecord(string $register, string $schema, string $id): JSONResponse {
@@ -273,7 +267,7 @@ class ProposalController extends Controller {
 			}
 		}
 
-		return new JSONResponse(['proposals' => $this->labels->forProposals(proposals: $own, schema: $schema)]);
+		return new JSONResponse(['proposals' => $own]);
 	}//end mineOnRecord()
 
 	/**
@@ -322,7 +316,6 @@ class ProposalController extends Controller {
 	 * @return JSONResponse
 	 *
 	 * @spec openspec/specs/change-proposal-queue/spec.md
-	 * @spec openspec/changes/change-proposals-reach-the-case-page/tasks.md#t07
 	 */
 	#[NoAdminRequired]
 	public function index(string $register, string $schema, string $id, string $state = ProposalServiceInterface::STATE_QUEUED): JSONResponse {
@@ -353,7 +346,7 @@ class ProposalController extends Controller {
 			state: $state
 		);
 
-		return new JSONResponse(['proposals' => $this->labels->forProposals(proposals: $proposals, schema: $schema)]);
+		return new JSONResponse(['proposals' => $proposals]);
 	}//end index()
 
 	/**

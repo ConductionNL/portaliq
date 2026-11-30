@@ -65,17 +65,20 @@ class ProposalLabels {
 	/**
 	 * The proposals with field titles and, for a colleague's, the proposer's name.
 	 *
+	 * Each proposal's fields are titled from its own record's schema
+	 * (`subjectSchema`).
+	 *
 	 * @param array<int, array<string, mixed>> $proposals The proposals.
-	 * @param string $schema The schema the proposals' record lives in.
 	 *
 	 * @return array<int, array<string, mixed>>
 	 *
 	 * @spec openspec/changes/change-proposals-reach-the-case-page/tasks.md#t07
 	 */
-	public function forProposals(array $proposals, string $schema): array {
+	public function forProposals(array $proposals): array {
 		$labelled = [];
 		foreach ($proposals as $proposal) {
 			if (is_array($proposal['changes'] ?? null) === true) {
+				$schema = (string) ($proposal['subjectSchema'] ?? '');
 				$proposal['changes'] = $this->withTitles(fields: $proposal['changes'], schema: $schema);
 			}
 
@@ -149,7 +152,11 @@ class ProposalLabels {
 		}
 
 		$titles     = [];
-		$definition = $this->schemas->readSchema(slug: $schema);
+		$definition = null;
+		if ($schema !== '') {
+			$definition = $this->schemas->readSchema(slug: $schema);
+		}
+
 		$properties = ($definition['properties'] ?? []);
 		if (is_array($properties) === true) {
 			foreach ($properties as $key => $property) {

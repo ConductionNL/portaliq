@@ -28,9 +28,6 @@ use OCA\Portaliq\Service\Proposals\ProposalService;
 use OCA\Portaliq\Kernel\Support\BearerSessionResolver;
 use OCA\Portaliq\Service\Tasks\PortalCaseAccessGuard;
 use OCP\IRequest;
-use OCA\Portaliq\Kernel\Contracts\PortalSchemaReaderInterface;
-use OCA\Portaliq\Service\Proposals\ProposalLabels;
-use OCP\IUserManager;
 use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
 
@@ -81,8 +78,7 @@ class ProposalPortalProposeGoldenTest extends TestCase {
 			$reader,
 			$session,
 			$this->createMock(PortalCaseAccessGuard::class),
-			$this->createMock(IUserSession::class),
-			new ProposalLabels($this->createMock(PortalSchemaReaderInterface::class), $this->createMock(IUserManager::class))
+			$this->createMock(IUserSession::class)
 		);
 	}//end controller()
 

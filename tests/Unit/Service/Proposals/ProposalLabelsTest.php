@@ -22,51 +22,85 @@ use PHPUnit\Framework\TestCase;
  */
 class ProposalLabelsTest extends TestCase {
 
+	/**
+	 * A field takes its schema's title; one without a title keeps its key.
+	 *
+	 * @return void
+	 */
 	public function testAChangedFieldTakesItsSchemaTitle(): void {
 		$labels = $this->labels(schema: ['properties' => ['description' => ['title' => ' Omschrijving '], 'untitled' => ['type' => 'string']]]);
 
 		$fields = $labels->withTitles(fields: [['property' => 'description'], ['property' => 'untitled'], 'not-a-field'], schema: 'case');
 
-		$this->assertSame('Omschrijving', $fields[0]['title']);
-		$this->assertSame('untitled', $fields[1]['title'], 'no title: the key');
-		$this->assertSame('not-a-field', $fields[2], 'anything else passes untouched');
+		$this->assertSame(expected: 'Omschrijving', actual: $fields[0]['title']);
+		$this->assertSame(expected: 'untitled', actual: $fields[1]['title'], message: 'no title: the key');
+		$this->assertSame(expected: 'not-a-field', actual: $fields[2], message: 'anything else passes untouched');
 
 	}//end testAChangedFieldTakesItsSchemaTitle()
 
+	/**
+	 * A schema that cannot be read changes nothing but the title's fallback.
+	 *
+	 * @return void
+	 */
 	public function testAnUnreadableSchemaKeepsEveryKey(): void {
 		$labels = $this->labels(schema: null);
 
-		$this->assertSame([['property' => 'description', 'title' => 'description']], $labels->withTitles(fields: [['property' => 'description']], schema: 'case'));
+		$fields = $labels->withTitles(fields: [['property' => 'description']], schema: 'case');
+
+		$this->assertSame(expected: [['property' => 'description', 'title' => 'description']], actual: $fields);
 
 	}//end testAnUnreadableSchemaKeepsEveryKey()
 
-	public function testTheSchemaIsReadOncePerRequest(): void {
-		$schemas = $this->createMock(PortalSchemaReaderInterface::class);
-		$schemas->expects($this->once())->method('readSchema')->with('case')->willReturn(['properties' => []]);
+	/**
+	 * Each proposal is titled from its own record's schema, each schema read once.
+	 *
+	 * @return void
+	 */
+	public function testEachProposalIsTitledFromItsOwnSchemaReadOnce(): void {
+		$schemas = $this->createMock(originalClassName: PortalSchemaReaderInterface::class);
+		$titles  = ['case' => 'Telefoonnummer', 'contact' => 'Telefoon'];
+		$schemas->expects($this->exactly(count: 2))->method('readSchema')->willReturnCallback(
+			static fn (string $slug): array => ['properties' => ['phone' => ['title' => $titles[$slug]]]]
+		);
 		$labels = new ProposalLabels(schemas: $schemas, users: $this->createMock(originalClassName: IUserManager::class));
 
-		$labels->withTitles(fields: [['property' => 'a']], schema: 'case');
-		$labels->forProposals(proposals: [['changes' => [['property' => 'b']]]], schema: 'case');
+		$labelled = $labels->forProposals(
+			proposals: [
+				['subjectSchema' => 'case', 'changes' => [['property' => 'phone']]],
+				['subjectSchema' => 'case', 'changes' => [['property' => 'phone']]],
+				['subjectSchema' => 'contact', 'changes' => [['property' => 'phone']]],
+				['state' => 'queued'],
+			]
+		);
 
-	}//end testTheSchemaIsReadOncePerRequest()
+		$this->assertSame(expected: 'Telefoonnummer', actual: $labelled[1]['changes'][0]['title']);
+		$this->assertSame(expected: 'Telefoon', actual: $labelled[2]['changes'][0]['title']);
+		$this->assertArrayNotHasKey(key: 'changes', array: $labelled[3], message: 'no changes are invented');
 
+	}//end testEachProposalIsTitledFromItsOwnSchemaReadOnce()
+
+	/**
+	 * Only a colleague's proposal is named; a portal reference is never a name.
+	 *
+	 * @return void
+	 */
 	public function testOnlyAColleaguesProposalIsNamed(): void {
 		$labels = $this->labels(schema: null, names: [['colleague-bob', 'Bob de Collega'], ['nameless', null]]);
 
 		$named = $labels->forProposals(
 			proposals: [
-				['channel' => 'staff', 'proposedBy' => 'colleague-bob', 'changes' => []],
+				['channel' => 'staff', 'proposedBy' => 'colleague-bob'],
 				['channel' => 'staff', 'proposedBy' => 'nameless'],
 				['channel' => 'portal', 'proposedBy' => 'subject-1'],
 				['channel' => 'staff', 'proposedBy' => ''],
-			],
-			schema: 'case'
+			]
 		);
 
-		$this->assertSame('Bob de Collega', $named[0]['proposedByName']);
-		$this->assertSame('nameless', $named[1]['proposedByName'], 'an account without a display name reads as its uid');
-		$this->assertNull($named[2]['proposedByName'], 'a portal reference is not a name');
-		$this->assertNull($named[3]['proposedByName']);
+		$this->assertSame(expected: 'Bob de Collega', actual: $named[0]['proposedByName']);
+		$this->assertSame(expected: 'nameless', actual: $named[1]['proposedByName'], message: 'an account without a display name reads as its uid');
+		$this->assertNull(actual: $named[2]['proposedByName'], message: 'a portal reference is not a name');
+		$this->assertNull(actual: $named[3]['proposedByName']);
 
 	}//end testOnlyAColleaguesProposalIsNamed()
 
@@ -79,12 +113,13 @@ class ProposalLabelsTest extends TestCase {
 	 * @return ProposalLabels
 	 */
 	private function labels(?array $schema, array $names = []): ProposalLabels {
-		$schemas = $this->createMock(PortalSchemaReaderInterface::class);
+		$schemas = $this->createMock(originalClassName: PortalSchemaReaderInterface::class);
 		$schemas->method('readSchema')->willReturn($schema);
-		$users = $this->createMock(IUserManager::class);
+		$users = $this->createMock(originalClassName: IUserManager::class);
 		$users->method('getDisplayName')->willReturnMap($names);
 
 		return new ProposalLabels(schemas: $schemas, users: $users);
+
 	}//end labels()
 
 }//end class
