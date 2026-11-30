@@ -345,6 +345,21 @@
 						<!-- A failed load says so. Rendering an empty page instead would
 			     make a broken deployment look exactly like an empty site — the
 			     one confusion this surface can least afford. -->
+						<!-- The portal's own search when it authored no search page
+				     (portal-public-search task 5): the header's search box
+				     never lands on "not found". -->
+						<div
+							v-else-if="generatedSearch"
+							class="container"
+							data-testid="site-generated-search">
+							<h1 class="utrecht-heading-1">
+								{{ t('Search') }}
+							</h1>
+							<FederatedSearchBlock
+								v-bind="generatedSearchProps"
+								@navigate="go" />
+						</div>
+
 						<NotFoundPage
 							v-else-if="error && error.status === 404"
 							:path="route"
@@ -578,6 +593,11 @@ import {
 	withStatementLink,
 } from './lib/accessibilityStatement.js'
 import {
+	contentSearchEndpoint,
+	generatedSearchProps,
+	showsGeneratedSearch,
+} from './lib/siteSearch.js'
+import {
 	accountCrumbs,
 	accountRedirect,
 	loggedInAs,
@@ -706,6 +726,11 @@ const AccessibilityStatementPage = defineAsyncComponent(
 const DocumentPage = defineAsyncComponent(
 	() => import('./components/DocumentPage.vue'),
 )
+// The generated search page, loaded only on a portal's search route when the
+// portal authored no page there (portal-public-search task 5).
+const FederatedSearchBlock = defineAsyncComponent(
+	() => import('./components/FederatedSearchBlock.vue'),
+)
 const CosignPage = defineAsyncComponent(() => import('./components/CosignPage.vue'))
 const SharedDossierPage = defineAsyncComponent(
 	() => import('./components/SharedDossierPage.vue'),
@@ -752,6 +777,7 @@ export default {
 		CosignPage,
 		DocumentPage,
 		AccessibilityStatementPage,
+		FederatedSearchBlock,
 		SiteEditButton,
 		SiteNotices,
 		WidgetGrid,
@@ -1511,6 +1537,32 @@ export default {
 		 */
 		cosignToken() {
 			return this.session ? adoptSessionToken() || '' : ''
+		},
+
+		/**
+		 * @return {boolean} Whether the generated search is on screen: the
+		 *   search route, with no authored page there.
+		 *
+		 * @spec openspec/changes/portal-public-search/specs/portal-public-search/spec.md#requirement-an-anonymous-visitor-must-be-able-to-search-a-portals-public-content
+		 */
+		generatedSearch() {
+			return showsGeneratedSearch(this.route, {
+				searchRoute: this.searchRoute,
+				loading: this.loading,
+				error: this.error,
+			})
+		},
+
+		/**
+		 * @return {object} The search block's options for the generated search.
+		 *
+		 * @spec openspec/changes/portal-public-search/specs/portal-public-search/spec.md#requirement-search-results-must-carry-facets-discovered-from-the-result-set
+		 */
+		generatedSearchProps() {
+			return generatedSearchProps(
+				contentSearchEndpoint(resolveApiBase(), this.site?.slug || this.portalSlug),
+				this.t,
+			)
 		},
 
 		/**

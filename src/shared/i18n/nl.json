@@ -588,5 +588,11 @@
 	"You can no longer do this on this case.": "Dit kan niet meer bij deze zaak.",
 	"We have received it.": "Wij hebben het ontvangen.",
 	"We have received it. Reference {reference}.": "Wij hebben het ontvangen. Kenmerk {reference}.",
-	"You will find it as a case of its own in My cases.": "U vindt het als eigen zaak in Mijn zaken."
+	"You will find it as a case of its own in My cases.": "U vindt het als eigen zaak in Mijn zaken.",
+	"Kind": "Soort",
+	"Page": "Pagina",
+	"Search this site": "Zoek op deze website",
+	"Found in": "Gevonden in",
+	"Search is not available right now. Please try again later.": "Zoeken lukt nu niet. Probeer het later opnieuw.",
+	"Nothing found": "Niets gevonden"
 }

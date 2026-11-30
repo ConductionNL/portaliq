@@ -159,7 +159,7 @@
 						{{ countLabel }}
 					</h2>
 
-					<div v-if="total > 0" class="pq-search__sort">
+					<div v-if="total > 0 && !hideSort" class="pq-search__sort">
 						<label
 							class="utrecht-form-label"
 							for="pq-federated-search-sort">
@@ -582,7 +582,21 @@ const META_TESTIDS = Object.freeze({
 	count: 'federated-search-publication-count',
 	publication: 'federated-search-publication',
 	source: 'federated-search-source',
+	file: 'federated-search-matched-file',
 })
+
+/**
+ * Whether a result has a detail page on this portal to link to.
+ *
+ * @param {object} result A view-model row.
+ * @return {boolean} True for a content page, a row with an id, or a subject.
+ * @spec openspec/changes/portal-public-search/specs/portal-public-search/spec.md#requirement-an-anonymous-visitor-must-be-able-to-search-a-portals-public-content
+ */
+function hasDetailPage(result) {
+	return Boolean(
+		result.route || result.id || (result.kind === 'subject' && result.slug),
+	)
+}
 
 /**
  * One chip under a search result, or null when it has no text.
@@ -725,6 +739,12 @@ export default {
 			type: String,
 			default: '/document',
 		},
+
+		/**
+		 * Words before the attached file a result was found in (a page of
+		 * the portal's content search found through its file's text).
+		 */
+		matchedFileLabel: { type: String, default: 'Gevonden in' },
 
 		/** Words before the publication a document result belongs to. */
 		partOfLabel: {
@@ -886,6 +906,17 @@ export default {
 		},
 
 		/**
+		 * Leave the order choice out, for an endpoint that answers in one
+		 * order only (the portal's content search ranks by match and takes
+		 * no `_order`). Every search then asks the default order, without
+		 * first trying a relevance order the endpoint cannot prove.
+		 */
+		hideSort: {
+			type: Boolean,
+			default: false,
+		},
+
+		/**
 		 * The date field the period filters on. `publicationDate`, because
 		 * every publication has it; `period` is newer and optional.
 		 */
@@ -947,7 +978,7 @@ export default {
 			sort: '',
 			// Set once an answer to a relevance order came back unranked:
 			// the option goes for the rest of the visit (REQ-SSR-002).
-			relevanceUnavailable: false,
+			relevanceUnavailable: this.hideSort === true,
 			relevanceNotice: '',
 			// The checked correction for a search that found little
 			// (REQ-SSR-005); '' when there is none.
@@ -1281,7 +1312,7 @@ export default {
 
 			this.query = state.query
 			this.page = state.page
-			this.sort = state.sort
+			this.sort = this.hideSort === true ? '' : state.sort
 			this.facets = state.facets
 			this.periodFrom = state.periodFrom
 			this.periodTo = state.periodTo
@@ -1550,6 +1581,12 @@ export default {
 					text: partOf ? `${this.partOfLabel} ${result.publication}` : '',
 				},
 				{ key: 'source', text: result.directory, prefix: this.sourceLabel },
+				{
+					key: 'file',
+					text: result.matchedFile
+						? `${this.matchedFileLabel} ${result.matchedFile}`
+						: '',
+				},
 			]
 				.map(metaChip)
 				.filter(Boolean)
@@ -1658,6 +1695,11 @@ export default {
 		 * @spec openspec/specs/portal-federated-search/spec.md#requirement-a-visitors-search-reaches-the-text-inside-public-documents-req-pfs-content-001
 		 */
 		detailPath(result) {
+			// A page of this portal, from the portal's own content search,
+			// is its own detail page (portal-public-search task 5).
+			if (result.route) {
+				return result.route
+			}
 			if (result.kind === 'subject' && result.slug) {
 				return `${this.subjectRoute}/${result.slug}`
 			}
@@ -1676,7 +1718,7 @@ export default {
 		 * @spec openspec/specs/site-navigation/spec.md#requirement-a-link-to-a-record-or-a-search-result-keeps-the-portal-and-the-route-req-rsl-001
 		 */
 		detailHref(result) {
-			if (!result.id && !(result.kind === 'subject' && result.slug)) {
+			if (!hasDetailPage(result)) {
 				// No id means no detail page to link to; fall back to whatever
 				// the row itself points at rather than emitting a dead link.
 				return result.href || '#'
@@ -1704,7 +1746,7 @@ export default {
 		 * @spec openspec/specs/portal-federated-search/spec.md#requirement-every-result-from-another-catalogue-must-name-that-catalogue-req-snf-001
 		 */
 		openDetail(result) {
-			if (!result.id && !(result.kind === 'subject' && result.slug)) {
+			if (!hasDetailPage(result)) {
 				if (result.href) {
 					window.location.href = result.href
 				}
