@@ -20,7 +20,7 @@ import { plansApi } from '../src/shared/areaApi.js'
 import { createPortalApi } from '../src/shared/portalApi.js'
 import { buildNav, shellSections } from '../src/shared/portalNav.js'
 import { accountCrumbs } from '../src/site/lib/accountArea.js'
-import { chipCount, daysLine, endingSoon, fill, metaParts, nameList, personLine, personSub, plansOfChip, planWords, versionLine } from '../src/site/lib/plans.js'
+import { chipCount, daysLine, endingSoon, filesIntro, fill, metaParts, nameList, personLine, personSub, plansOfChip, planWords, runningSummary, versionLine } from '../src/site/lib/plans.js'
 import { sitePageLoader } from '../src/site/pages/registry.js'
 import { loadSfc, renderSfc } from './support/render-sfc.mjs'
 
@@ -305,6 +305,42 @@ test('the side column says how the end is announced and offers the plan as a PDF
 		}
 	}
 	assert.equal(planWords('nl').keepTitle, 'Plan bewaren')
+})
+
+test('the files say who shares them and each version with its day in words, as the Plan board draws', async () => {
+	const nl = planWords('nl')
+	const people = [
+		{ ref: 'sanne', displayName: 'Sanne de Vries', isOwner: true },
+		{ ref: 'mark', displayName: 'Mark Jansen', isOwner: false },
+	]
+	assert.equal(filesIntro(people, 'sanne', nl), 'U en Mark Jansen zien dezelfde bestanden en versies.')
+	assert.equal(filesIntro(people, 'mark', nl), 'U en Sanne de Vries zien dezelfde bestanden en versies.')
+	assert.equal(filesIntro([people[0]], 'sanne', nl), '', 'a plan of one person needs no line')
+	assert.equal(filesIntro(people, 'sanne', planWords('en')), 'You and Mark Jansen see the same files and versions.')
+
+	const page = await loadSfc(PLAN)
+	const line = page.methods.addedLine.call({ words: nl, locale: 'nl', pageLocale: '' }, { addedBy: 'Mark Jansen', addedAt: '2026-10-06T09:00:00+00:00' })
+	assert.equal(line, '6 oktober 2026, Mark Jansen')
+	assert.equal(page.methods.addedLine.call({ words: nl, locale: 'nl', pageLocale: '' }, { addedBy: 'Mark Jansen', addedAt: 'later' }), 'later, Mark Jansen', 'a date that does not parse is shown as given')
+	const source = readFileSync(PLAN, 'utf8')
+	assert.match(source, /class="pq-plan__version" data-newest="true"/, 'the newest version is a tag')
+})
+
+test('Uw plannen offers Lopend, Actie vereist and Afgerond, Lopend first, and says how many plans run, as the Plannen board draws', async () => {
+	const nl = planWords('nl')
+	const own = { state: 'action', role: 'owner' }
+	const shared = { state: 'running', role: 'participant' }
+	const done = { state: 'done', role: 'owner' }
+	assert.equal(runningSummary([own, shared, done], nl), '2 lopende plannen. U maakte er 1 zelf, 1 is met u gedeeld.')
+	assert.equal(runningSummary([own, shared, shared], nl), '3 lopende plannen. U maakte er 1 zelf, 2 zijn met u gedeeld.')
+	assert.equal(runningSummary([own], nl), '1 lopend plan.', 'one kind only: no split')
+	assert.equal(runningSummary([done], nl), '', 'nothing running: no line')
+	assert.equal(runningSummary([own, shared], planWords('en')), '2 running plans. You made 1 yourself, 1 was shared with you.')
+
+	const page = await loadSfc(PLANS)
+	const state = page.data.call({})
+	assert.deepEqual([state.chips, state.chipChosen], [['running', 'action', 'done'], 'running'])
+	assert.equal(page.computed.summary.call({ overview: { plans: [own, shared, done] }, words: nl }), '2 lopende plannen. U maakte er 1 zelf, 1 is met u gedeeld.')
 })
 
 test('the owner-only controls show for the owner of a running plan only', () => {
