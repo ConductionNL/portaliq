@@ -38,6 +38,8 @@ use OCP\AppFramework\Http\StreamResponse;
 use OCP\IUserManager;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use ReflectionMethod;
+use ReflectionNamedType;
 use Throwable;
 
 /**
@@ -234,19 +236,52 @@ class AudienceMediaReader {
 				$owner = null;
 			}
 
-			return $permissions->hasPermission(
-				schema: $schemaEntity,
-				action: 'read',
-				userId: $uid,
-				objectOwner: $owner,
-				_rbac: true,
-				object: $object
-			) === true;
+			return $this->ask(permissions: $permissions, schemaEntity: $schemaEntity, uid: $uid, owner: $owner, object: $object) === true;
 		} catch (Throwable $e) {
 			$this->logger->warning('Portaliq: media permission check failed', ['reason' => $e->getMessage()]);
 			return false;
 		}
 	}//end mayRead()
+
+
+	/**
+	 * Put the read question to the handler in the shape it takes.
+	 *
+	 * OpenRegister main's hasPermission() takes one PermissionAsk; older
+	 * releases took named arguments. Calling the new handler the old way
+	 * throws, and mayRead() would show the resident nothing, so the handler's
+	 * own first parameter decides the shape.
+	 *
+	 * @param object      $permissions  The permission handler.
+	 * @param object      $schemaEntity The schema.
+	 * @param string      $uid          The person's Nextcloud account.
+	 * @param string|null $owner        The object's owner.
+	 * @param object      $object       The OpenRegister object.
+	 *
+	 * @return mixed The handler's answer.
+	 *
+	 * @spec openspec/changes/archive/2026-11-29-documents-grouped-per-record/tasks.md#task-3
+	 */
+	private function ask(object $permissions, object $schemaEntity, string $uid, ?string $owner, object $object): mixed {
+		$first = ((new ReflectionMethod($permissions, 'hasPermission'))->getParameters()[0] ?? null);
+		$type  = $first?->getType();
+		if ($type instanceof ReflectionNamedType && $type->isBuiltin() === false && class_exists($type->getName()) === true) {
+			$askClass = $type->getName();
+			$ask      = (new $askClass(schema: $schemaEntity, action: 'read'))
+				->askedBy(userId: $uid, objectOwner: $owner)
+				->about(object: $object, register: null);
+			return $permissions->hasPermission($ask, _rbac: true);
+		}
+
+		return $permissions->hasPermission(
+			schema: $schemaEntity,
+			action: 'read',
+			userId: $uid,
+			objectOwner: $owner,
+			_rbac: true,
+			object: $object
+		);
+	}//end ask()
 
 
 	/**

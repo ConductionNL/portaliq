@@ -27,6 +27,7 @@ use OCA\Portaliq\Service\PortalFileReader;
 use OCP\AppFramework\Http\StreamResponse;
 use OCP\IUserManager;
 use PHPUnit\Framework\MockObject\MockObject;
+use OCA\OpenRegister\Service\Object\PermissionAsk;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -382,4 +383,131 @@ class AudienceMediaReaderTest extends TestCase {
 		$this->assertNull(actual: $reader->open(subject: self::FATIMA, register: 'school-media', schema: 'paper', id: 'letter5'));
 		$this->assertNull(actual: $reader->open(subject: self::FATIMA, register: 'school-media', schema: 'paper', id: 'unknown'));
 	}//end testOpeningAsksOpenRegisterAgain()
+
+
+	/**
+	 * OpenRegister main's handler takes one PermissionAsk: the read is asked in
+	 * that shape, as the account, with RBAC, about the object, not with the
+	 * named arguments that throw there and show the resident nothing.
+	 *
+	 * @return void
+	 */
+	public function testAHandlerTakingAPermissionAskIsAskedTheSameQuestion(): void {
+		$askClass = 'OCA\\OpenRegister\\Service\\Object\\PermissionAsk';
+		$entityClass = 'OCA\\OpenRegister\\Db\\ObjectEntity';
+		$schemaClass = 'OCA\\OpenRegister\\Db\\Schema';
+		if (class_exists($askClass) === false || class_exists($entityClass) === false || class_exists($schemaClass) === false) {
+			$this->markTestSkipped(message: 'Needs OpenRegister main\'s PermissionAsk, ObjectEntity and Schema: set PORTALIQ_OPENREGISTER_LIB.');
+		}
+
+		$guide = new $entityClass();
+		$guide->setUuid('guide');
+		$guide->setOwner('school');
+		$guide->setObject(['title' => 'Schoolgids 2026-2027', 'date' => '2026-08-20']);
+		$schema = new $schemaClass();
+		$handler = new class {
+
+			/**
+			 * The questions asked, with their RBAC flag.
+			 *
+			 * @var array<int, array{0: object, 1: bool}>
+			 */
+			public array $asked = [];
+
+			/**
+			 * As OpenRegister main's PermissionHandler::hasPermission.
+			 *
+			 * @param PermissionAsk $ask   The question.
+			 * @param boolean       $_rbac RBAC.
+			 *
+			 * @return boolean
+			 */
+			public function hasPermission(PermissionAsk $ask, bool $_rbac=true): bool {
+				$this->asked[] = [$ask, $_rbac];
+				return true;
+			}//end hasPermission()
+		};
+		$services = $this->services();
+		$services['OCA\\OpenRegister\\Service\\ObjectService'] = new class ([$guide]) {
+
+			/**
+			 * @param array<int, object> $rows The rows.
+			 */
+			public function __construct(private array $rows) {
+			}//end __construct()
+
+			/**
+			 * @param string $register The register.
+			 *
+			 * @return void
+			 */
+			public function setRegister(string $register): void {
+			}//end setRegister()
+
+			/**
+			 * @param string $schema The schema.
+			 *
+			 * @return void
+			 */
+			public function setSchema(string $schema): void {
+			}//end setSchema()
+
+			/**
+			 * @param array<string, mixed> $config        The query.
+			 * @param boolean              $_rbac         RBAC.
+			 * @param boolean              $_multitenancy Multitenancy.
+			 *
+			 * @return array<int, object>
+			 */
+			public function findAll(array $config, bool $_rbac=true, bool $_multitenancy=true): array {
+				return $this->rows;
+			}//end findAll()
+		};
+		$services['OCA\\OpenRegister\\Service\\Object\\PermissionHandler'] = $handler;
+		$services['OCA\\OpenRegister\\Db\\SchemaMapper'] = new class ($schema) {
+
+			/**
+			 * @param object $schema The schema.
+			 */
+			public function __construct(private object $schema) {
+			}//end __construct()
+
+			/**
+			 * @param string  $slug          The slug.
+			 * @param integer $limit         The limit.
+			 * @param integer $offset        The offset.
+			 * @param boolean $_rbac         RBAC.
+			 * @param boolean $_multitenancy Multitenancy.
+			 *
+			 * @return array<int, object>
+			 */
+			public function findBySlug(string $slug, int $limit, int $offset, bool $_rbac, bool $_multitenancy): array {
+				return [$this->schema];
+			}//end findBySlug()
+		};
+		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container->method('get')->willReturnCallback(static fn (string $id): object => $services[$id]);
+		$users = $this->createMock(originalClassName: IUserManager::class);
+		$users->method('userExists')->willReturn(true);
+		$files = $this->createMock(originalClassName: PortalFileReader::class);
+		$files->method('listFiles')->willReturn([['id' => 7, 'name' => 'guide.pdf', 'size' => 2048]]);
+		$reader = new AudienceMediaReader(
+			container: $container,
+			users: $users,
+			files: $files,
+			logger: $this->createMock(originalClassName: LoggerInterface::class)
+		);
+
+		$entries = $reader->list(subject: self::FATIMA, register: 'school-media', schema: 'paper');
+
+		$this->assertSame(expected: ['guide'], actual: array_column(array: $entries, column_key: 'id'));
+		$this->assertCount(expectedCount: 1, haystack: $handler->asked);
+		[$ask, $rbac] = $handler->asked[0];
+		$this->assertSame(expected: $schema, actual: $ask->schema);
+		$this->assertSame(expected: 'read', actual: $ask->action);
+		$this->assertSame(expected: 'fatima', actual: $ask->userId);
+		$this->assertSame(expected: 'school', actual: $ask->objectOwner);
+		$this->assertSame(expected: $guide, actual: $ask->object);
+		$this->assertTrue(condition: $rbac);
+	}//end testAHandlerTakingAPermissionAskIsAskedTheSameQuestion()
 }//end class
