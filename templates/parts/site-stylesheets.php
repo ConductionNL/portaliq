@@ -147,6 +147,19 @@ $themeEmblemGreyUrl = (string)(($_['themeAppSheets'] ?? [])['emblemGrey'] ?? '')
 // So dark mode waits for the surfaces to read their tokens. Painting `body`
 // from `--utrecht-document-*` was tried and verified harmless (0 pixels changed
 // in light mode) but insufficient on its own — the inner bands stayed white.
+//
+// MEASURED AGAIN 30 NOV 2026, AND THE CAUSE HAS MOVED (nldesign-theme-integration
+// 2.6; `npm run check:dark-surfaces`, Zuiddrecht example site, six pages):
+// the inner bands stayed white because the dark file scopes its values to
+// `body` while the theme bridge maps them onto the component roles on
+// `:root`, where an alias resolves against the LIGHT values. With the file's
+// selector moved to `:root` the page, every band and every card follow the
+// dark set; what stays light is painted from the set's primary (buttons, the
+// footer band). The site's surfaces read their tokens. It still stays
+// unlinked: 13 text nodes remain below AA, all pairs of the generated palette
+// (hero type #111 on the darkened hero, #111 on the primary hover, footer
+// text on the legal band the bridge darkens toward black). Both the scope and
+// the pairs are the theme app's to fix; rerun the check when they land.
 foreach (['nlds/nlds-components', 'nlds/nlds-vendor-a', 'nlds/nlds-vendor-b', 'nlds/nlds-app', 'nlds/nlds-controls'] as $sheet) {
     $stylesheets[] = $asset($appId, 'css/' . $sheet . '.css');
 }

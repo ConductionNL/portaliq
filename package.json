@@ -277,6 +277,7 @@
     "check:portal-navigation": "node --test tests/portal-navigation.spec.mjs",
     "check:site-contrast": "node --test tests/site-contrast.spec.mjs",
     "check:surfaces": "node tests/site-surfaces.spec.mjs",
+    "check:dark-surfaces": "node tests/site-dark-surfaces.spec.mjs",
     "check:site-contribution": "node --test tests/site-contribution.spec.mjs",
     "check:woo-bundle-routes": "node --test tests/woo-bundle-routes.spec.mjs",
     "test:site-surfaces": "node tests/site-surfaces.spec.mjs",
