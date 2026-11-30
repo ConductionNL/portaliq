@@ -85,11 +85,22 @@ def existing(kind):
     return int(answer.get("total", len(answer.get("results", []))))
 
 
+def active_organisation():
+    # The review asks the owning organisation; the admin's active one is the
+    # organisation the seeded rows are stamped with anyway (ci-seed.sh 5b).
+    url = os.environ["NC_URL"].rstrip("/") + "/index.php/apps/openregister/api/organisations/active"
+    return ((call("GET", url).get("activeOrganisation") or {}).get("uuid")) or ""
+
+
+ORGANISATION = active_organisation()
+
+
 def make(kind, index):
     created = call("POST", rows, {
         "title": f"{term} {kind} {index}",
         "summary": f"{kind}-{term}",
         "description": f"Proefpublicatie {index} voor zoeken op schaal.",
+        "organization": ORGANISATION,
         "audience": "public",
         "topic": topic_of(index),
     })
