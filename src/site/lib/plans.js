@@ -38,6 +38,8 @@ const WORDS = {
 		alertDetail:
 			'Er staan nog {count} acties open. Verleng het plan met uw begeleider, of rond de acties af.',
 		editGoal: 'Doel aanpassen',
+		editPlan: 'Plan bewerken',
+		planTitle: 'Titel van het plan',
 		actions: 'Acties',
 		addAction: 'Actie toevoegen',
 		actionsProgress: '{done} van {total} klaar.',
@@ -142,6 +144,8 @@ const WORDS = {
 		alertDetail:
 			'{count} actions are still open. Extend the plan with your caseworker, or finish the actions.',
 		editGoal: 'Change the goal',
+		editPlan: 'Edit the plan',
+		planTitle: 'Title of the plan',
 		actions: 'Actions',
 		addAction: 'Add an action',
 		actionsProgress: '{done} of {total} done.',

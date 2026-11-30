@@ -455,6 +455,22 @@ test('plan files: a new file and a new version go as multipart, a version line r
 	assert.equal(versionLine({ version: 3 }, true, planWords('en')), 'Version 3, newest')
 })
 
+test('Plan bewerken by the title lets the owner of a running plan change its title', async () => {
+	const source = readFileSync(PLAN, 'utf8')
+	assert.match(source, /data-testid="plan-pdf"[\s\S]{0,200}v-if="plan\.isOwner && plan\.canEdit && editing !== 'title'"[\s\S]{0,200}data-testid="plan-edit"\s+@click="edit\('title', plan\.title\)">\s+\{\{ words\.editPlan \}\}/, 'the button stands by Download als PDF, for the owner only')
+	assert.match(source, /v-if="editing === 'title'"[\s\S]{0,400}data-testid="plan-title-input"[\s\S]{0,300}data-testid="plan-title-save"\s+@click="saveField\('title'\)"/, 'the title is edited in place and saved')
+	assert.equal(planWords('nl').editPlan, 'Plan bewerken')
+	assert.ok(planWords('en').editPlan)
+	assert.ok(planWords('nl').planTitle && planWords('en').planTitle)
+
+	const page = await loadSfc(PLAN)
+	const sent = []
+	const vm = { draft: 'Schulden op een rij', editing: 'title', run: async (action, args) => { sent.push([action, args]); return true } }
+	await page.methods.saveField.call(vm, 'title')
+	assert.deepEqual(sent, [['update', { data: { title: 'Schulden op een rij' } }]])
+	assert.equal(vm.editing, '', 'the form closes once saved')
+})
+
 test('a file version reads its size and a PDF its icon, as the Plan board draws the files', async () => {
 	assert.equal(sizeText(188416, 'nl'), '184 kB')
 	assert.equal(sizeText(300, 'nl'), '1 kB', 'a small file still reads a size')
