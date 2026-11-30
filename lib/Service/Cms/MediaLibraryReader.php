@@ -202,7 +202,7 @@ class MediaLibraryReader implements MediaLibraryReaderInterface {
 	 *
 	 * @return array<string, string> Route by item id.
 	 *
-	 * @spec openspec/changes/portal-public-search/specs/portal-public-search/spec.md#requirement-a-school-portals-public-news-and-documents-are-searchable-with-school-facets
+	 * @spec openspec/changes/archive/2026-11-30-portal-public-search/specs/portal-public-search/spec.md#requirement-a-school-portals-public-news-and-documents-are-searchable-with-school-facets
 	 */
 	public function pageRoutesByItem(string $portal): array {
 		if ($portal === '') {

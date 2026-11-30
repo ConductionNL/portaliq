@@ -322,8 +322,8 @@ function summaryOf(source, self) {
  *
  * @param {object} source One row of the endpoint's answer.
  * @return {{route?: string, matchedFile?: string, date?: string, type?: string}} The fields it has.
- * @spec openspec/changes/portal-public-search/specs/portal-public-search/spec.md#requirement-search-must-reach-text-extracted-from-attached-files
- * @spec openspec/changes/portal-public-search/specs/portal-public-search/spec.md#requirement-a-school-portals-public-news-and-documents-are-searchable-with-school-facets
+ * @spec openspec/changes/archive/2026-11-30-portal-public-search/specs/portal-public-search/spec.md#requirement-search-must-reach-text-extracted-from-attached-files
+ * @spec openspec/changes/archive/2026-11-30-portal-public-search/specs/portal-public-search/spec.md#requirement-a-school-portals-public-news-and-documents-are-searchable-with-school-facets
  */
 function contentFields(source) {
 	const fields = {}
@@ -353,7 +353,7 @@ function contentFields(source) {
  *
  * @param {unknown} route The row's `route`.
  * @return {string} The route, or ''.
- * @spec openspec/changes/portal-public-search/specs/portal-public-search/spec.md#requirement-an-anonymous-visitor-must-be-able-to-search-a-portals-public-content
+ * @spec openspec/changes/archive/2026-11-30-portal-public-search/specs/portal-public-search/spec.md#requirement-an-anonymous-visitor-must-be-able-to-search-a-portals-public-content
  */
 export function contentRoute(route) {
 	if (typeof route !== 'string') {
@@ -551,7 +551,7 @@ function publicationTitleOf(row) {
  * @param {object|Array<object>} facets The `facets` envelope from the API.
  * @param {string} facetField The field whose buckets are wanted.
  * @return {Array<object>} Normalised `{value, label, count}` buckets.
- * @spec openspec/changes/portal-public-search/specs/portal-public-search/spec.md#requirement-search-results-must-carry-facets-discovered-from-the-result-set
+ * @spec openspec/changes/archive/2026-11-30-portal-public-search/specs/portal-public-search/spec.md#requirement-search-results-must-carry-facets-discovered-from-the-result-set
  */
 export function toBuckets(facets, facetField) {
 	const facet = facetOf(facets, facetField)
@@ -567,7 +567,7 @@ export function toBuckets(facets, facetField) {
  * @param {object|Array<object>} facets The `facets` envelope from the API.
  * @param {string} facetField The field whose facet is wanted.
  * @return {object} The facet, or an empty one.
- * @spec openspec/changes/portal-public-search/specs/portal-public-search/spec.md#requirement-search-results-must-carry-facets-discovered-from-the-result-set
+ * @spec openspec/changes/archive/2026-11-30-portal-public-search/specs/portal-public-search/spec.md#requirement-search-results-must-carry-facets-discovered-from-the-result-set
  */
 function facetOf(facets, facetField) {
 	if (Array.isArray(facets)) {

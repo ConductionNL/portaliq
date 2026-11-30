@@ -19,7 +19,7 @@
 #
 # Usage: eval "$(NC_URL=http://localhost:8321 ./seed-search.sh)"
 #
-# @spec openspec/changes/portal-public-search/specs/portal-public-search/spec.md#requirement-search-must-reach-text-extracted-from-attached-files
+# @spec openspec/changes/archive/2026-11-30-portal-public-search/specs/portal-public-search/spec.md#requirement-search-must-reach-text-extracted-from-attached-files
 #
 # SPDX-License-Identifier: EUPL-1.2
 set -euo pipefail

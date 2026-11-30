@@ -590,7 +590,7 @@ const META_TESTIDS = Object.freeze({
  *
  * @param {object} result A view-model row.
  * @return {boolean} True for a content page, a row with an id, or a subject.
- * @spec openspec/changes/portal-public-search/specs/portal-public-search/spec.md#requirement-an-anonymous-visitor-must-be-able-to-search-a-portals-public-content
+ * @spec openspec/changes/archive/2026-11-30-portal-public-search/specs/portal-public-search/spec.md#requirement-an-anonymous-visitor-must-be-able-to-search-a-portals-public-content
  */
 function hasDetailPage(result) {
 	return Boolean(

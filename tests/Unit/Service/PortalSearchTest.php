@@ -28,8 +28,8 @@ use RuntimeException;
  * by published status as two filters of its own, reaches file text, and
  * caps what one request may ask for.
  *
- * @spec openspec/changes/portal-public-search/specs/portal-public-search/spec.md#requirement-an-anonymous-visitor-must-be-able-to-search-a-portals-public-content
- * @spec openspec/changes/portal-public-search/specs/portal-public-search/spec.md#requirement-search-must-not-return-what-the-caller-may-not-read
+ * @spec openspec/changes/archive/2026-11-30-portal-public-search/specs/portal-public-search/spec.md#requirement-an-anonymous-visitor-must-be-able-to-search-a-portals-public-content
+ * @spec openspec/changes/archive/2026-11-30-portal-public-search/specs/portal-public-search/spec.md#requirement-search-must-not-return-what-the-caller-may-not-read
  */
 class PortalSearchTest extends TestCase {
 
@@ -344,7 +344,7 @@ class PortalSearchTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/portal-public-search/specs/portal-public-search/spec.md#requirement-search-results-must-carry-facets-discovered-from-the-result-set
+	 * @spec openspec/changes/archive/2026-11-30-portal-public-search/specs/portal-public-search/spec.md#requirement-search-results-must-carry-facets-discovered-from-the-result-set
 	 */
 	public function testFacetsAreAskedWithRbacInTheQuery(): void {
 		$store = $this->objectService(answer: ['results' => [], 'total' => 0]);
@@ -362,7 +362,7 @@ class PortalSearchTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/portal-public-search/specs/portal-public-search/spec.md#requirement-search-results-must-carry-facets-discovered-from-the-result-set
+	 * @spec openspec/changes/archive/2026-11-30-portal-public-search/specs/portal-public-search/spec.md#requirement-search-results-must-carry-facets-discovered-from-the-result-set
 	 */
 	public function testTheRailCarriesTheKindAndTheFacetableProperties(): void {
 		$store  = $this->objectService(answer: $this->facetedAnswer(schemaCount: 2, total: 2));
@@ -391,7 +391,7 @@ class PortalSearchTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/portal-public-search/specs/portal-public-search/spec.md#requirement-search-results-must-carry-facets-discovered-from-the-result-set
+	 * @spec openspec/changes/archive/2026-11-30-portal-public-search/specs/portal-public-search/spec.md#requirement-search-results-must-carry-facets-discovered-from-the-result-set
 	 */
 	public function testAFacetCountNeverExceedsWhatTheCallerMayRead(): void {
 		$store  = $this->objectService(answer: $this->facetedAnswer(schemaCount: 7, total: 2));
@@ -413,7 +413,7 @@ class PortalSearchTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/portal-public-search/specs/portal-public-search/spec.md#requirement-search-results-must-carry-facets-discovered-from-the-result-set
+	 * @spec openspec/changes/archive/2026-11-30-portal-public-search/specs/portal-public-search/spec.md#requirement-search-results-must-carry-facets-discovered-from-the-result-set
 	 */
 	public function testApplyingTheKindFacetNarrowsTheResults(): void {
 		$store  = $this->objectService(answer: $this->facetedAnswer(schemaCount: 2, total: 2));
@@ -438,7 +438,7 @@ class PortalSearchTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/portal-public-search/specs/portal-public-search/spec.md#requirement-search-results-must-carry-facets-discovered-from-the-result-set
+	 * @spec openspec/changes/archive/2026-11-30-portal-public-search/specs/portal-public-search/spec.md#requirement-search-results-must-carry-facets-discovered-from-the-result-set
 	 */
 	public function testAnAnswerWithoutFacetsCarriesAnEmptyRail(): void {
 		$bare      = $this->search(objectService: $this->objectService(answer: ['results' => [], 'total' => 0]))->search(portal: 'p', term: 't');
@@ -464,7 +464,7 @@ class PortalSearchTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/portal-public-search/specs/portal-public-search/spec.md#requirement-search-must-reach-text-extracted-from-attached-files
+	 * @spec openspec/changes/archive/2026-11-30-portal-public-search/specs/portal-public-search/spec.md#requirement-search-must-reach-text-extracted-from-attached-files
 	 */
 	public function testAFileHitIsTheOwningPageNamedWithItsFile(): void {
 		$store  = $this->objectService(
@@ -505,7 +505,7 @@ class PortalSearchTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/portal-public-search/specs/portal-public-search/spec.md#requirement-search-must-reach-text-extracted-from-attached-files
+	 * @spec openspec/changes/archive/2026-11-30-portal-public-search/specs/portal-public-search/spec.md#requirement-search-must-reach-text-extracted-from-attached-files
 	 */
 	public function testAFileHitWithoutARouteIsNotAnswered(): void {
 		$store  = $this->objectService(
@@ -526,7 +526,7 @@ class PortalSearchTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/portal-public-search/specs/portal-public-search/spec.md#requirement-search-must-reach-text-extracted-from-attached-files
+	 * @spec openspec/changes/archive/2026-11-30-portal-public-search/specs/portal-public-search/spec.md#requirement-search-must-reach-text-extracted-from-attached-files
 	 */
 	public function testTheMatchedFileIsItsBaseNameOnly(): void {
 		$store  = $this->objectService(
@@ -560,7 +560,7 @@ class PortalSearchTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/portal-public-search/specs/portal-public-search/spec.md#requirement-search-must-reach-text-extracted-from-attached-files
+	 * @spec openspec/changes/archive/2026-11-30-portal-public-search/specs/portal-public-search/spec.md#requirement-search-must-reach-text-extracted-from-attached-files
 	 */
 	public function testAFileOnAnUnreadablePageContributesNoHit(): void {
 		$store  = $this->objectService(answer: ['results' => [], 'total' => 0]);

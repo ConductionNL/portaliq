@@ -18,7 +18,7 @@
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://conduction.nl
  *
- * @spec openspec/changes/portal-public-search/specs/portal-public-search/spec.md#requirement-an-anonymous-visitor-must-be-able-to-search-a-portals-public-content
+ * @spec openspec/changes/archive/2026-11-30-portal-public-search/specs/portal-public-search/spec.md#requirement-an-anonymous-visitor-must-be-able-to-search-a-portals-public-content
  */
 
 declare(strict_types=1);
@@ -51,7 +51,7 @@ use Psr\Log\LoggerInterface;
  * (decision 30 Nov 2026, portal-public-search task 6 option (a)). Pages come
  * first in OpenRegister's order, then news newest first, then documents.
  *
- * @spec openspec/changes/portal-public-search/specs/portal-public-search/spec.md#requirement-search-must-not-return-what-the-caller-may-not-read
+ * @spec openspec/changes/archive/2026-11-30-portal-public-search/specs/portal-public-search/spec.md#requirement-search-must-not-return-what-the-caller-may-not-read
  */
 class PortalSearch {
 	use ObjectServiceLookup;
@@ -157,10 +157,10 @@ class PortalSearch {
 	 * @return array<string, mixed>|null `{results, total, page, pages, limit, facets}`, or null when the
 	 *                                   search could not run (OpenRegister missing or failing).
 	 *
-	 * @spec openspec/changes/portal-public-search/specs/portal-public-search/spec.md#requirement-an-anonymous-visitor-must-be-able-to-search-a-portals-public-content
-	 * @spec openspec/changes/portal-public-search/specs/portal-public-search/spec.md#requirement-the-search-endpoint-must-be-publicly-cacheable-and-rate-limited
-	 * @spec openspec/changes/portal-public-search/specs/portal-public-search/spec.md#requirement-search-results-must-carry-facets-discovered-from-the-result-set
-	 * @spec openspec/changes/portal-public-search/specs/portal-public-search/spec.md#requirement-a-school-portals-public-news-and-documents-are-searchable-with-school-facets
+	 * @spec openspec/changes/archive/2026-11-30-portal-public-search/specs/portal-public-search/spec.md#requirement-an-anonymous-visitor-must-be-able-to-search-a-portals-public-content
+	 * @spec openspec/changes/archive/2026-11-30-portal-public-search/specs/portal-public-search/spec.md#requirement-the-search-endpoint-must-be-publicly-cacheable-and-rate-limited
+	 * @spec openspec/changes/archive/2026-11-30-portal-public-search/specs/portal-public-search/spec.md#requirement-search-results-must-carry-facets-discovered-from-the-result-set
+	 * @spec openspec/changes/archive/2026-11-30-portal-public-search/specs/portal-public-search/spec.md#requirement-a-school-portals-public-news-and-documents-are-searchable-with-school-facets
 	 */
 	public function search(string $portal, string $term, array $window = []): ?array {
 		$page    = max(1, min(self::MAX_PAGE, $this->whole(value: $window['page'] ?? null, default: 1)));
@@ -195,7 +195,7 @@ class PortalSearch {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/portal-public-search/specs/portal-public-search/spec.md#requirement-search-results-must-carry-facets-discovered-from-the-result-set
+	 * @spec openspec/changes/archive/2026-11-30-portal-public-search/specs/portal-public-search/spec.md#requirement-search-results-must-carry-facets-discovered-from-the-result-set
 	 */
 	private function text(mixed $value): string {
 		if (is_string($value) === false) {
@@ -220,7 +220,7 @@ class PortalSearch {
 	 *
 	 * @return list<array<string, string>> The results, each with `kind`, and `audience`/`year` when known.
 	 *
-	 * @spec openspec/changes/portal-public-search/specs/portal-public-search/spec.md#requirement-a-school-portals-public-news-and-documents-are-searchable-with-school-facets
+	 * @spec openspec/changes/archive/2026-11-30-portal-public-search/specs/portal-public-search/spec.md#requirement-a-school-portals-public-news-and-documents-are-searchable-with-school-facets
 	 */
 	private function extras(string $portal, string $term): array {
 		$words = preg_split('/\s+/u', mb_strtolower($term), -1, PREG_SPLIT_NO_EMPTY);
@@ -248,7 +248,7 @@ class PortalSearch {
 	 *
 	 * @return list<array<string, string>>
 	 *
-	 * @spec openspec/changes/portal-public-search/specs/portal-public-search/spec.md#requirement-a-school-portals-public-news-and-documents-are-searchable-with-school-facets
+	 * @spec openspec/changes/archive/2026-11-30-portal-public-search/specs/portal-public-search/spec.md#requirement-a-school-portals-public-news-and-documents-are-searchable-with-school-facets
 	 */
 	private function newsResults(string $portal, array $words): array {
 		$results = [];
@@ -293,7 +293,7 @@ class PortalSearch {
 	 *
 	 * @return list<array<string, string>>
 	 *
-	 * @spec openspec/changes/portal-public-search/specs/portal-public-search/spec.md#requirement-a-school-portals-public-news-and-documents-are-searchable-with-school-facets
+	 * @spec openspec/changes/archive/2026-11-30-portal-public-search/specs/portal-public-search/spec.md#requirement-a-school-portals-public-news-and-documents-are-searchable-with-school-facets
 	 */
 	private function documentResults(string $portal, array $words): array {
 		$found = [];
@@ -340,7 +340,7 @@ class PortalSearch {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/portal-public-search/specs/portal-public-search/spec.md#requirement-a-school-portals-public-news-and-documents-are-searchable-with-school-facets
+	 * @spec openspec/changes/archive/2026-11-30-portal-public-search/specs/portal-public-search/spec.md#requirement-a-school-portals-public-news-and-documents-are-searchable-with-school-facets
 	 */
 	private function holds(string $text, array $words): bool {
 		$text = mb_strtolower($text);
@@ -361,7 +361,7 @@ class PortalSearch {
 	 *
 	 * @return int
 	 *
-	 * @spec openspec/changes/portal-public-search/specs/portal-public-search/spec.md#requirement-the-search-endpoint-must-be-publicly-cacheable-and-rate-limited
+	 * @spec openspec/changes/archive/2026-11-30-portal-public-search/specs/portal-public-search/spec.md#requirement-the-search-endpoint-must-be-publicly-cacheable-and-rate-limited
 	 */
 	private function whole(mixed $value, int $default): int {
 		if (is_int($value) === true) {
@@ -381,9 +381,9 @@ class PortalSearch {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/portal-public-search/specs/portal-public-search/spec.md#requirement-search-must-not-return-what-the-caller-may-not-read
-	 * @spec openspec/changes/portal-public-search/specs/portal-public-search/spec.md#requirement-search-must-reach-text-extracted-from-attached-files
-	 * @spec openspec/changes/portal-public-search/specs/portal-public-search/spec.md#requirement-search-results-must-carry-facets-discovered-from-the-result-set
+	 * @spec openspec/changes/archive/2026-11-30-portal-public-search/specs/portal-public-search/spec.md#requirement-search-must-not-return-what-the-caller-may-not-read
+	 * @spec openspec/changes/archive/2026-11-30-portal-public-search/specs/portal-public-search/spec.md#requirement-search-must-reach-text-extracted-from-attached-files
+	 * @spec openspec/changes/archive/2026-11-30-portal-public-search/specs/portal-public-search/spec.md#requirement-search-results-must-carry-facets-discovered-from-the-result-set
 	 */
 	private function query(string $portal, string $term, int $page, int $limit): array {
 		return [
@@ -418,7 +418,7 @@ class PortalSearch {
 	 *
 	 * @return array<string, mixed>|null OpenRegister's paginated answer.
 	 *
-	 * @spec openspec/changes/portal-public-search/specs/portal-public-search/spec.md#requirement-an-anonymous-visitor-must-be-able-to-search-a-portals-public-content
+	 * @spec openspec/changes/archive/2026-11-30-portal-public-search/specs/portal-public-search/spec.md#requirement-an-anonymous-visitor-must-be-able-to-search-a-portals-public-content
 	 */
 	private function run(array $query): ?array {
 		$objectService = $this->objectService();
@@ -458,8 +458,8 @@ class PortalSearch {
 	 *
 	 * @return array<string, mixed> `{results, total, page, pages, limit, facets}`.
 	 *
-	 * @spec openspec/changes/portal-public-search/specs/portal-public-search/spec.md#requirement-an-anonymous-visitor-must-be-able-to-search-a-portals-public-content
-	 * @spec openspec/changes/portal-public-search/specs/portal-public-search/spec.md#requirement-a-school-portals-public-news-and-documents-are-searchable-with-school-facets
+	 * @spec openspec/changes/archive/2026-11-30-portal-public-search/specs/portal-public-search/spec.md#requirement-an-anonymous-visitor-must-be-able-to-search-a-portals-public-content
+	 * @spec openspec/changes/archive/2026-11-30-portal-public-search/specs/portal-public-search/spec.md#requirement-a-school-portals-public-news-and-documents-are-searchable-with-school-facets
 	 */
 	private function page(array $answer, array $extras, array $applied, array $window): array {
 		$page  = $window['page'];
@@ -512,7 +512,7 @@ class PortalSearch {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/portal-public-search/specs/portal-public-search/spec.md#requirement-a-school-portals-public-news-and-documents-are-searchable-with-school-facets
+	 * @spec openspec/changes/archive/2026-11-30-portal-public-search/specs/portal-public-search/spec.md#requirement-a-school-portals-public-news-and-documents-are-searchable-with-school-facets
 	 */
 	private function matches(array $row, array $applied): bool {
 		foreach ($applied as $field => $value) {
@@ -544,8 +544,8 @@ class PortalSearch {
 	 *
 	 * @return list<array{field: string, title: string, buckets: list<array{value: string, label: string, count: int}>}>
 	 *
-	 * @spec openspec/changes/portal-public-search/specs/portal-public-search/spec.md#requirement-search-results-must-carry-facets-discovered-from-the-result-set
-	 * @spec openspec/changes/portal-public-search/specs/portal-public-search/spec.md#requirement-a-school-portals-public-news-and-documents-are-searchable-with-school-facets
+	 * @spec openspec/changes/archive/2026-11-30-portal-public-search/specs/portal-public-search/spec.md#requirement-search-results-must-carry-facets-discovered-from-the-result-set
+	 * @spec openspec/changes/archive/2026-11-30-portal-public-search/specs/portal-public-search/spec.md#requirement-a-school-portals-public-news-and-documents-are-searchable-with-school-facets
 	 */
 	private function facets(array $answer, int $total, array $extras = []): array {
 		$facets = $answer['facets'] ?? [];
@@ -592,7 +592,7 @@ class PortalSearch {
 	 *
 	 * @return list<array{value: string, label: string, count: int}>
 	 *
-	 * @spec openspec/changes/portal-public-search/specs/portal-public-search/spec.md#requirement-a-school-portals-public-news-and-documents-are-searchable-with-school-facets
+	 * @spec openspec/changes/archive/2026-11-30-portal-public-search/specs/portal-public-search/spec.md#requirement-a-school-portals-public-news-and-documents-are-searchable-with-school-facets
 	 */
 	private function countedBuckets(array $rows, string $field): array {
 		$counts = [];
@@ -627,8 +627,8 @@ class PortalSearch {
 	 *
 	 * @return array{field: string, title: string, buckets: list<array{value: string, label: string, count: int}>}|null
 	 *
-	 * @spec openspec/changes/portal-public-search/specs/portal-public-search/spec.md#requirement-search-results-must-carry-facets-discovered-from-the-result-set
-	 * @spec openspec/changes/portal-public-search/specs/portal-public-search/spec.md#requirement-a-school-portals-public-news-and-documents-are-searchable-with-school-facets
+	 * @spec openspec/changes/archive/2026-11-30-portal-public-search/specs/portal-public-search/spec.md#requirement-search-results-must-carry-facets-discovered-from-the-result-set
+	 * @spec openspec/changes/archive/2026-11-30-portal-public-search/specs/portal-public-search/spec.md#requirement-a-school-portals-public-news-and-documents-are-searchable-with-school-facets
 	 */
 	private function kindFacet(array $facets, int $total, array $extras): ?array {
 		$count  = 0;
@@ -663,7 +663,7 @@ class PortalSearch {
 	 *
 	 * @return list<string>
 	 *
-	 * @spec openspec/changes/portal-public-search/specs/portal-public-search/spec.md#requirement-search-results-must-carry-facets-discovered-from-the-result-set
+	 * @spec openspec/changes/archive/2026-11-30-portal-public-search/specs/portal-public-search/spec.md#requirement-search-results-must-carry-facets-discovered-from-the-result-set
 	 */
 	private function facetableFields(array $answer): array {
 		$fields = $answer['facetable']['object_fields'] ?? [];
@@ -689,7 +689,7 @@ class PortalSearch {
 	 *
 	 * @return list<array{value: string, label: string, count: int}>
 	 *
-	 * @spec openspec/changes/portal-public-search/specs/portal-public-search/spec.md#requirement-search-results-must-carry-facets-discovered-from-the-result-set
+	 * @spec openspec/changes/archive/2026-11-30-portal-public-search/specs/portal-public-search/spec.md#requirement-search-results-must-carry-facets-discovered-from-the-result-set
 	 */
 	private function buckets(array $facet, int $total): array {
 		$raw = $facet['buckets'] ?? [];
@@ -723,8 +723,8 @@ class PortalSearch {
 	 * @return array<string, string>|null `{id, kind, title, summary, route}`, plus `matchedFile` when
 	 *                                    the row was found through the text of an attached file.
 	 *
-	 * @spec openspec/changes/portal-public-search/specs/portal-public-search/spec.md#requirement-an-anonymous-visitor-must-be-able-to-search-a-portals-public-content
-	 * @spec openspec/changes/portal-public-search/specs/portal-public-search/spec.md#requirement-search-must-reach-text-extracted-from-attached-files
+	 * @spec openspec/changes/archive/2026-11-30-portal-public-search/specs/portal-public-search/spec.md#requirement-an-anonymous-visitor-must-be-able-to-search-a-portals-public-content
+	 * @spec openspec/changes/archive/2026-11-30-portal-public-search/specs/portal-public-search/spec.md#requirement-search-must-reach-text-extracted-from-attached-files
 	 */
 	private function result(mixed $row): ?array {
 		$row = $this->normalise(row: $row);
@@ -771,7 +771,7 @@ class PortalSearch {
 	 *
 	 * @return string|null
 	 *
-	 * @spec openspec/changes/portal-public-search/specs/portal-public-search/spec.md#requirement-search-must-reach-text-extracted-from-attached-files
+	 * @spec openspec/changes/archive/2026-11-30-portal-public-search/specs/portal-public-search/spec.md#requirement-search-must-reach-text-extracted-from-attached-files
 	 */
 	private function matchedFile(array $self): ?string {
 		$name = $self['matchedFile'] ?? null;

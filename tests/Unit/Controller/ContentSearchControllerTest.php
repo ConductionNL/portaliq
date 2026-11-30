@@ -29,8 +29,8 @@ use PHPUnit\Framework\TestCase;
  * The search route: the shared 404, the content gate, 503 for a search that
  * cannot run, and a public cache only for a caller without a bearer.
  *
- * @spec openspec/changes/portal-public-search/specs/portal-public-search/spec.md#requirement-an-anonymous-visitor-must-be-able-to-search-a-portals-public-content
- * @spec openspec/changes/portal-public-search/specs/portal-public-search/spec.md#requirement-the-search-endpoint-must-be-publicly-cacheable-and-rate-limited
+ * @spec openspec/changes/archive/2026-11-30-portal-public-search/specs/portal-public-search/spec.md#requirement-an-anonymous-visitor-must-be-able-to-search-a-portals-public-content
+ * @spec openspec/changes/archive/2026-11-30-portal-public-search/specs/portal-public-search/spec.md#requirement-the-search-endpoint-must-be-publicly-cacheable-and-rate-limited
  */
 class ContentSearchControllerTest extends TestCase {
 
@@ -245,7 +245,7 @@ class ContentSearchControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/portal-public-search/specs/portal-public-search/spec.md#requirement-search-results-must-carry-facets-discovered-from-the-result-set
+	 * @spec openspec/changes/archive/2026-11-30-portal-public-search/specs/portal-public-search/spec.md#requirement-search-results-must-carry-facets-discovered-from-the-result-set
 	 */
 	public function testTheKindFacetIsHandedToTheSearch(): void {
 		$this->controller(modes: ['public'], params: ['_search' => 'afval', 'kind' => 'page'])->search();

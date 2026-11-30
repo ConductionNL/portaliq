@@ -200,7 +200,7 @@ class RegisterAuthorizationTest extends TestCase {
 	 * rbac-default-authenticated narrows the public set to what a public
 	 * controller actually reads.
 	 *
-	 * @spec openspec/changes/portal-public-search/tasks.md#task-1-grant-the-public-read-group-to-the-cms-schemas
+	 * @spec openspec/changes/archive/2026-11-30-portal-public-search/tasks.md#task-1-grant-the-public-read-group-to-the-cms-schemas
 	 *
 	 * @return void
 	 */
@@ -231,7 +231,7 @@ class RegisterAuthorizationTest extends TestCase {
 	 * RBAC answers "may this caller read this row", publication answers "is
 	 * this row ready to be seen"; for pages the public rule carries both.
 	 *
-	 * @spec openspec/changes/portal-public-search/tasks.md#task-1-grant-the-public-read-group-to-the-cms-schemas
+	 * @spec openspec/changes/archive/2026-11-30-portal-public-search/tasks.md#task-1-grant-the-public-read-group-to-the-cms-schemas
 	 *
 	 * @return void
 	 */
@@ -250,7 +250,7 @@ class RegisterAuthorizationTest extends TestCase {
 	 * assertion exists so a later edit cannot quietly add them. A schema not
 	 * (or no longer) in the register trivially holds.
 	 *
-	 * @spec openspec/changes/portal-public-search/tasks.md#task-1-grant-the-public-read-group-to-the-cms-schemas
+	 * @spec openspec/changes/archive/2026-11-30-portal-public-search/tasks.md#task-1-grant-the-public-read-group-to-the-cms-schemas
 	 *
 	 * @return void
 	 */
@@ -299,7 +299,7 @@ class RegisterAuthorizationTest extends TestCase {
 	 * register-level block is not public either, so it opens nothing a schema
 	 * leaves out.
 	 *
-	 * @spec openspec/changes/portal-public-search/tasks.md#task-1-grant-the-public-read-group-to-the-cms-schemas
+	 * @spec openspec/changes/archive/2026-11-30-portal-public-search/tasks.md#task-1-grant-the-public-read-group-to-the-cms-schemas
 	 *
 	 * @return void
 	 */
