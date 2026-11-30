@@ -444,6 +444,12 @@
 								daysText
 							}}</span>
 						</p>
+						<p
+							v-if="plan.canEdit && plan.endDate"
+							class="utrecht-paragraph pq-plan__panel-note"
+							data-testid="plan-end-notice">
+							{{ words.endNotice }}
+						</p>
 						<div
 							v-if="plan.isOwner && plan.canEdit"
 							class="pq-plan__add">
@@ -461,6 +467,22 @@
 								{{ words.save }}
 							</button>
 						</div>
+					</section>
+
+					<section aria-labelledby="pq-plan-keep" class="pq-plan__panel">
+						<h2 id="pq-plan-keep" class="utrecht-heading-3">
+							{{ words.keepTitle }}
+						</h2>
+						<p class="utrecht-paragraph pq-plan__panel-note">
+							{{ words.keepText }}
+						</p>
+						<button
+							type="button"
+							class="utrecht-button utrecht-button--secondary-action"
+							data-testid="plan-keep-pdf"
+							@click="pdf">
+							{{ words.download }}
+						</button>
 					</section>
 
 					<section
@@ -1245,6 +1267,14 @@ export default {
 }
 
 .pq-plan__person-sub {
+	font-size: 0.875rem;
+	color: var(
+		--thematiq-website-text-muted,
+		var(--nldesign-color-text-muted, inherit)
+	);
+}
+
+.pq-plan__panel-note {
 	font-size: 0.875rem;
 	color: var(
 		--thematiq-website-text-muted,
