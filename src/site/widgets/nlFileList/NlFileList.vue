@@ -35,7 +35,7 @@ import { authoredFiles } from '../ownData.js'
 import '@utrecht/heading-2-css/dist/index.css'
 
 /**
- * @spec openspec/changes/site-nlds-widget-palette/specs/portaliq-cms/spec.md#requirement-every-nl-design-system-component-must-be-placeable-or-carry-a-reason-req-snw-010
+ * @spec openspec/changes/archive/2026-11-30-site-nlds-widget-palette/specs/portaliq-cms/spec.md#requirement-every-nl-design-system-component-must-be-placeable-or-carry-a-reason-req-snw-010
  */
 export default {
 	name: 'NlFileList',
@@ -52,7 +52,7 @@ export default {
 	computed: {
 		/**
 		 * @return {Array<object>} The files with a label and a usable address.
-		 * @spec openspec/changes/site-nlds-widget-palette/specs/portaliq-cms/spec.md#requirement-every-nl-design-system-component-must-be-placeable-or-carry-a-reason-req-snw-010
+		 * @spec openspec/changes/archive/2026-11-30-site-nlds-widget-palette/specs/portaliq-cms/spec.md#requirement-every-nl-design-system-component-must-be-placeable-or-carry-a-reason-req-snw-010
 		 */
 		list() {
 			return authoredFiles(this.files)
@@ -60,7 +60,7 @@ export default {
 
 		/**
 		 * @return {string} An id for the heading.
-		 * @spec openspec/changes/site-nlds-widget-palette/specs/portaliq-cms/spec.md#requirement-every-nl-design-system-component-must-be-placeable-or-carry-a-reason-req-snw-010
+		 * @spec openspec/changes/archive/2026-11-30-site-nlds-widget-palette/specs/portaliq-cms/spec.md#requirement-every-nl-design-system-component-must-be-placeable-or-carry-a-reason-req-snw-010
 		 */
 		headingId() {
 			return `nl-file-list-${this.heading.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`
@@ -73,7 +73,7 @@ export default {
 		 *
 		 * @param {{href: string}} file The file.
 		 * @return {void}
-		 * @spec openspec/changes/site-nlds-widget-palette/specs/portaliq-cms/spec.md#requirement-every-nl-design-system-component-must-be-placeable-or-carry-a-reason-req-snw-010
+		 * @spec openspec/changes/archive/2026-11-30-site-nlds-widget-palette/specs/portaliq-cms/spec.md#requirement-every-nl-design-system-component-must-be-placeable-or-carry-a-reason-req-snw-010
 		 */
 		open(file) {
 			window.location.assign(file.href)

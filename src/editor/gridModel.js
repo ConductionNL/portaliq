@@ -164,7 +164,7 @@ function withPlacement(widgets, placed) {
  * @param {{gridWidth: number, gridHeight: number}} size The first size.
  * @param {{gridX: number, gridY: number}} cell Where it was dropped.
  * @return {{widgets: Array<object>, id: string}} The new placements and the new id.
- * @spec openspec/changes/site-nlds-widget-palette/specs/portal-page-designer/spec.md#requirement-an-editor-must-be-able-to-drag-a-widget-from-the-palette-onto-the-grid-req-snw-002
+ * @spec openspec/changes/archive/2026-11-30-site-nlds-widget-palette/specs/portal-page-designer/spec.md#requirement-an-editor-must-be-able-to-drag-a-widget-from-the-palette-onto-the-grid-req-snw-002
  */
 export function addWidgetAt(widgets, key, size, cell) {
 	const x = Number(cell?.gridX)

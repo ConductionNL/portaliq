@@ -12,7 +12,7 @@ use PHPUnit\Framework\TestCase;
  * the actions that declare a summary, each with its label, summary,
  * audiences and the route of the page that offers it; nothing else.
  *
- * @spec openspec/changes/site-nlds-widget-palette/specs/portal-contribution-contract/spec.md#requirement-an-action-may-offer-itself-as-a-start-tile-with-a-summary-and-its-audiences-req-snw-020
+ * @spec openspec/changes/archive/2026-11-30-site-nlds-widget-palette/specs/portal-contribution-contract/spec.md#requirement-an-action-may-offer-itself-as-a-start-tile-with-a-summary-and-its-audiences-req-snw-020
  */
 class StartTileCollectorTest extends TestCase {
 	/**

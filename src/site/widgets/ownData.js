@@ -24,7 +24,7 @@ import { authoredLink } from '../components/mijn/links.js'
  *
  * @param {object|null} mijn What the shell handed down.
  * @return {object|null} The data, when it carries an api.
- * @spec openspec/changes/site-nlds-widget-palette/specs/portaliq-cms/spec.md#requirement-a-mijn-omgeving-widget-must-show-only-the-visitors-own-data-req-snw-012
+ * @spec openspec/changes/archive/2026-11-30-site-nlds-widget-palette/specs/portaliq-cms/spec.md#requirement-a-mijn-omgeving-widget-must-show-only-the-visitors-own-data-req-snw-012
  */
 export function ownShell(mijn) {
 	return mijn && typeof mijn === 'object' && mijn.api ? mijn : null
@@ -36,7 +36,7 @@ export function ownShell(mijn) {
  * @param {object|null} mijn The shell's data.
  * @param {string} app The app the placement names.
  * @return {object|null} The contribution, or null when the visitor has none from it.
- * @spec openspec/changes/site-nlds-widget-palette/specs/portaliq-cms/spec.md#requirement-a-mijn-omgeving-widget-must-show-only-the-visitors-own-data-req-snw-012
+ * @spec openspec/changes/archive/2026-11-30-site-nlds-widget-palette/specs/portaliq-cms/spec.md#requirement-a-mijn-omgeving-widget-must-show-only-the-visitors-own-data-req-snw-012
  */
 export function ownContribution(mijn, app) {
 	const shell = ownShell(mijn)
@@ -54,7 +54,7 @@ export function ownContribution(mijn, app) {
  * @param {string} app The app the placement names.
  * @param {string} id The collection the placement names.
  * @return {object|null} The collection, or null when the contribution does not declare it.
- * @spec openspec/changes/site-nlds-widget-palette/specs/portaliq-cms/spec.md#requirement-a-mijn-omgeving-widget-must-show-only-the-visitors-own-data-req-snw-012
+ * @spec openspec/changes/archive/2026-11-30-site-nlds-widget-palette/specs/portaliq-cms/spec.md#requirement-a-mijn-omgeving-widget-must-show-only-the-visitors-own-data-req-snw-012
  */
 export function ownCollection(mijn, app, id) {
 	const contribution = ownContribution(mijn, app)
@@ -78,7 +78,7 @@ export function ownCollection(mijn, app, id) {
  * @param {string} page The page the placement names.
  * @param {string} type The block type.
  * @return {object|null} The block, or null.
- * @spec openspec/changes/site-nlds-widget-palette/specs/portaliq-cms/spec.md#requirement-a-mijn-omgeving-widget-must-show-only-the-visitors-own-data-req-snw-012
+ * @spec openspec/changes/archive/2026-11-30-site-nlds-widget-palette/specs/portaliq-cms/spec.md#requirement-a-mijn-omgeving-widget-must-show-only-the-visitors-own-data-req-snw-012
  */
 export function ownBlock(mijn, app, page, type) {
 	const contribution = ownContribution(mijn, app)
@@ -100,7 +100,7 @@ export function ownBlock(mijn, app, page, type) {
  * @param {object|null} mijn The shell's data.
  * @param {object|null} collection A collection `ownCollection` found.
  * @return {Promise<Array<object>|null>} The rows, or null.
- * @spec openspec/changes/site-nlds-widget-palette/specs/portaliq-cms/spec.md#requirement-a-mijn-omgeving-widget-must-show-only-the-visitors-own-data-req-snw-012
+ * @spec openspec/changes/archive/2026-11-30-site-nlds-widget-palette/specs/portaliq-cms/spec.md#requirement-a-mijn-omgeving-widget-must-show-only-the-visitors-own-data-req-snw-012
  */
 export async function ownRows(mijn, collection) {
 	const shell = ownShell(mijn)
@@ -124,7 +124,7 @@ export async function ownRows(mijn, collection) {
  * @param {string} app The app.
  * @param {Array<string>} ids The collection ids.
  * @return {Promise<{store: object, failed: boolean}>} The store and whether a read failed.
- * @spec openspec/changes/site-nlds-widget-palette/specs/portaliq-cms/spec.md#requirement-a-mijn-omgeving-widget-must-show-only-the-visitors-own-data-req-snw-012
+ * @spec openspec/changes/archive/2026-11-30-site-nlds-widget-palette/specs/portaliq-cms/spec.md#requirement-a-mijn-omgeving-widget-must-show-only-the-visitors-own-data-req-snw-012
  */
 export async function ownStore(mijn, app, ids) {
 	const store = {}
@@ -146,7 +146,7 @@ export async function ownStore(mijn, app, ids) {
  *
  * @param {object|null} row The row.
  * @return {string} Its id, or ''.
- * @spec openspec/changes/site-nlds-widget-palette/specs/portaliq-cms/spec.md#requirement-a-mijn-omgeving-widget-must-show-only-the-visitors-own-data-req-snw-012
+ * @spec openspec/changes/archive/2026-11-30-site-nlds-widget-palette/specs/portaliq-cms/spec.md#requirement-a-mijn-omgeving-widget-must-show-only-the-visitors-own-data-req-snw-012
  */
 export function rowId(row) {
 	return String(row?.id || row?.uuid || row?.['@self']?.id || '')
@@ -160,7 +160,7 @@ export function rowId(row) {
  * @param {Array<object>|null} rows The visitor's rows.
  * @param {string} id The id from the route.
  * @return {object|null} The row, or null.
- * @spec openspec/changes/site-nlds-widget-palette/specs/portaliq-cms/spec.md#requirement-a-mijn-omgeving-widget-must-show-only-the-visitors-own-data-req-snw-012
+ * @spec openspec/changes/archive/2026-11-30-site-nlds-widget-palette/specs/portaliq-cms/spec.md#requirement-a-mijn-omgeving-widget-must-show-only-the-visitors-own-data-req-snw-012
  */
 export function ownRecord(rows, id) {
 	const wanted = String(id || '')
@@ -176,7 +176,7 @@ export function ownRecord(rows, id) {
  *
  * @param {Array<object>} routes The shell's sign-in routes, `{key?, mode, label, href}`.
  * @return {Array<{id: string, label: string, href: string}>} The ways in.
- * @spec openspec/changes/site-nlds-widget-palette/specs/portaliq-cms/spec.md#requirement-a-mijn-omgeving-widget-must-show-only-the-visitors-own-data-req-snw-012
+ * @spec openspec/changes/archive/2026-11-30-site-nlds-widget-palette/specs/portaliq-cms/spec.md#requirement-a-mijn-omgeving-widget-must-show-only-the-visitors-own-data-req-snw-012
  */
 export function signInWays(routes) {
 	return (Array.isArray(routes) ? routes : [])
@@ -201,7 +201,7 @@ export function signInWays(routes) {
  *
  * @param {Array<object>} items The authored figures.
  * @return {{cards: Array<{field: string, label: string}>, row: object|null}} The cards and their row.
- * @spec openspec/changes/site-nlds-widget-palette/specs/portaliq-cms/spec.md#requirement-a-mijn-omgeving-widget-must-show-only-the-visitors-own-data-req-snw-012
+ * @spec openspec/changes/archive/2026-11-30-site-nlds-widget-palette/specs/portaliq-cms/spec.md#requirement-a-mijn-omgeving-widget-must-show-only-the-visitors-own-data-req-snw-012
  */
 export function authoredFigures(items) {
 	const cards = []
@@ -231,7 +231,7 @@ const STEP_STATES = ['done', 'current', 'upcoming']
  *
  * @param {Array<object>} steps The authored steps, `{label, state?, text?, date?}`.
  * @return {Array<{label: string, state: string, description: string, date: string}>} The steps.
- * @spec openspec/changes/site-nlds-widget-palette/specs/portaliq-cms/spec.md#requirement-every-nl-design-system-component-must-be-placeable-or-carry-a-reason-req-snw-010
+ * @spec openspec/changes/archive/2026-11-30-site-nlds-widget-palette/specs/portaliq-cms/spec.md#requirement-every-nl-design-system-component-must-be-placeable-or-carry-a-reason-req-snw-010
  */
 export function authoredSteps(steps) {
 	return (Array.isArray(steps) ? steps : [])
@@ -251,7 +251,7 @@ export function authoredSteps(steps) {
  *
  * @param {Array<object>} files The authored files, `{label, href, line?}`.
  * @return {Array<{label: string, href: string, line: string}>} The files.
- * @spec openspec/changes/site-nlds-widget-palette/specs/portaliq-cms/spec.md#requirement-every-nl-design-system-component-must-be-placeable-or-carry-a-reason-req-snw-010
+ * @spec openspec/changes/archive/2026-11-30-site-nlds-widget-palette/specs/portaliq-cms/spec.md#requirement-every-nl-design-system-component-must-be-placeable-or-carry-a-reason-req-snw-010
  */
 export function authoredFiles(files) {
 	return (Array.isArray(files) ? files : [])
@@ -275,7 +275,7 @@ export function authoredFiles(files) {
  * @param {string} route The authored route.
  * @param {string} id The chosen record's id.
  * @return {string} The route, or ''.
- * @spec openspec/changes/site-nlds-widget-palette/specs/portaliq-cms/spec.md#requirement-a-mijn-omgeving-widget-must-show-only-the-visitors-own-data-req-snw-012
+ * @spec openspec/changes/archive/2026-11-30-site-nlds-widget-palette/specs/portaliq-cms/spec.md#requirement-a-mijn-omgeving-widget-must-show-only-the-visitors-own-data-req-snw-012
  */
 export function recordRouteOf(route, id) {
 	const base = String(route || '')
@@ -293,7 +293,7 @@ export function recordRouteOf(route, id) {
  *
  * @param {object|null} mijn The shell's data.
  * @return {Promise<Array<object>|null>} The tasks, or null.
- * @spec openspec/changes/site-nlds-widget-palette/specs/portaliq-cms/spec.md#requirement-a-mijn-omgeving-widget-must-show-only-the-visitors-own-data-req-snw-012
+ * @spec openspec/changes/archive/2026-11-30-site-nlds-widget-palette/specs/portaliq-cms/spec.md#requirement-a-mijn-omgeving-widget-must-show-only-the-visitors-own-data-req-snw-012
  */
 export async function portalTaskRows(mijn) {
 	const shell = ownShell(mijn)
