@@ -227,16 +227,7 @@ class AudienceMediaReader {
 	private function mayRead(object $object, object $schemaEntity, string $uid): bool {
 		try {
 			$permissions = $this->container->get(self::PERMISSIONS);
-			$owner       = null;
-			if (method_exists($object, 'getOwner') === true) {
-				$owner = $object->getOwner();
-			}
-
-			if (is_string($owner) === false) {
-				$owner = null;
-			}
-
-			return $this->ask(permissions: $permissions, schemaEntity: $schemaEntity, uid: $uid, owner: $owner, object: $object) === true;
+			return $this->ask(permissions: $permissions, schemaEntity: $schemaEntity, uid: $uid, object: $object) === true;
 		} catch (Throwable $e) {
 			$this->logger->warning('Portaliq: media permission check failed', ['reason' => $e->getMessage()]);
 			return false;
@@ -252,17 +243,17 @@ class AudienceMediaReader {
 	 * throws, and mayRead() would show the resident nothing, so the handler's
 	 * own first parameter decides the shape.
 	 *
-	 * @param object      $permissions  The permission handler.
-	 * @param object      $schemaEntity The schema.
-	 * @param string      $uid          The person's Nextcloud account.
-	 * @param string|null $owner        The object's owner.
-	 * @param object      $object       The OpenRegister object.
+	 * @param object $permissions  The permission handler.
+	 * @param object $schemaEntity The schema.
+	 * @param string $uid          The person's Nextcloud account.
+	 * @param object $object       The OpenRegister object.
 	 *
 	 * @return mixed The handler's answer.
 	 *
 	 * @spec openspec/changes/archive/2026-11-29-documents-grouped-per-record/tasks.md#task-3
 	 */
-	private function ask(object $permissions, object $schemaEntity, string $uid, ?string $owner, object $object): mixed {
+	private function ask(object $permissions, object $schemaEntity, string $uid, object $object): mixed {
+		$owner = $this->ownerOf(object: $object);
 		$first = ((new ReflectionMethod($permissions, 'hasPermission'))->getParameters()[0] ?? null);
 		$type  = $first?->getType();
 		if ($type instanceof ReflectionNamedType && $type->isBuiltin() === false && class_exists($type->getName()) === true) {
@@ -282,6 +273,27 @@ class AudienceMediaReader {
 			object: $object
 		);
 	}//end ask()
+
+
+	/**
+	 * The object's owner, or null when it names none.
+	 *
+	 * @param object $object The OpenRegister object.
+	 *
+	 * @return string|null
+	 */
+	private function ownerOf(object $object): ?string {
+		$owner = null;
+		if (method_exists($object, 'getOwner') === true) {
+			$owner = $object->getOwner();
+		}
+
+		if (is_string($owner) === false) {
+			return null;
+		}
+
+		return $owner;
+	}//end ownerOf()
 
 
 	/**
