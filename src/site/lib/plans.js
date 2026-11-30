@@ -91,6 +91,10 @@ const WORDS = {
 		endNotice:
 			'U krijgt een e-mail en een melding op uw overzicht als het plan of een actie bijna afloopt.',
 		filesIntro: '{names} zien dezelfde bestanden en versies.',
+		runningOne: '1 lopend plan.',
+		runningMany: '{count} lopende plannen.',
+		runningSplitOne: 'U maakte er {own} zelf, {shared} is met u gedeeld.',
+		runningSplitMany: 'U maakte er {own} zelf, {shared} zijn met u gedeeld.',
 		keepTitle: 'Plan bewaren',
 		keepText:
 			'Download het plan met doel, acties en notities als PDF, bijvoorbeeld voor een gesprek.',
@@ -180,6 +184,10 @@ const WORDS = {
 		endNotice:
 			'You get an e-mail and a notice on your overview when the plan or an action is about to end.',
 		filesIntro: '{names} see the same files and versions.',
+		runningOne: '1 running plan.',
+		runningMany: '{count} running plans.',
+		runningSplitOne: 'You made {own} yourself, {shared} was shared with you.',
+		runningSplitMany: 'You made {own} yourself, {shared} were shared with you.',
 		keepTitle: 'Keep the plan',
 		keepText:
 			'Download the plan with its goal, actions and notes as a PDF, for a meeting for example.',
@@ -462,6 +470,31 @@ export function filesIntro(participants, viewer, words) {
 	const others = people.filter((person) => person.ref !== viewer).map((person) => person.displayName)
 	const names = nameList([...me, ...others], words)
 	return fill(words.filesIntro, { names: names.charAt(0).toUpperCase() + names.slice(1) })
+}
+
+/**
+ * "2 lopende plannen. U maakte er 1 zelf, 1 is met u gedeeld." (board
+ * Plannen, design.md): the plans not done, split in own and shared. The
+ * split shows only when both kinds are there.
+ *
+ * @param {Array<{state: string, role: string}>} plans The cards.
+ * @param {Record<string, string>} words The words.
+ * @return {string} The line, or '' without running plans.
+ *
+ * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t10
+ */
+export function runningSummary(plans, words) {
+	const running = (Array.isArray(plans) ? plans : []).filter((plan) => plan.state !== 'done')
+	if (running.length === 0) {
+		return ''
+	}
+	const own = running.filter((plan) => plan.role === 'owner').length
+	const shared = running.length - own
+	const count = running.length === 1 ? words.runningOne : fill(words.runningMany, { count: running.length })
+	if (own === 0 || shared === 0) {
+		return count
+	}
+	return `${count} ${fill(shared === 1 ? words.runningSplitOne : words.runningSplitMany, { own, shared })}`
 }
 
 /**

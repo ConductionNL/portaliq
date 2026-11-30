@@ -43,6 +43,12 @@
 				<h2 class="utrecht-heading-3">
 					{{ words.yourPlans }}
 				</h2>
+				<p
+					v-if="summary !== ''"
+					class="utrecht-paragraph pq-plans__summary"
+					data-testid="plans-summary">
+					{{ summary }}
+				</p>
 				<div
 					class="pq-plans__chips"
 					role="group"
@@ -173,6 +179,7 @@ import {
 	fill,
 	plansOfChip,
 	planWords,
+	runningSummary,
 } from '../../lib/plans.js'
 import { initialsOf } from './contacts.js'
 import { longDate, readerLocale } from './format.js'
@@ -201,12 +208,21 @@ export default {
 			problem: '',
 			starting: false,
 			openId: '',
-			chips: ['all', 'running', 'action', 'done'],
-			chipChosen: 'all',
+			// Board Plannen and design.md: Lopend, Actie vereist, Afgerond; Lopend first.
+			chips: ['running', 'action', 'done'],
+			chipChosen: 'running',
 		}
 	},
 
 	computed: {
+		/**
+		 * @return {string} "2 lopende plannen. U maakte er 1 zelf, 1 is met u gedeeld."
+		 * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t10
+		 */
+		summary() {
+			return runningSummary(this.overview.plans, this.words)
+		},
+
 		/**
 		 * @return {Record<string, string>} The words in the reader's language.
 		 * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t03

@@ -20,7 +20,7 @@ import { plansApi } from '../src/shared/areaApi.js'
 import { createPortalApi } from '../src/shared/portalApi.js'
 import { buildNav, shellSections } from '../src/shared/portalNav.js'
 import { accountCrumbs } from '../src/site/lib/accountArea.js'
-import { chipCount, daysLine, endingSoon, filesIntro, fill, metaParts, nameList, personLine, personSub, plansOfChip, planWords, versionLine } from '../src/site/lib/plans.js'
+import { chipCount, daysLine, endingSoon, filesIntro, fill, metaParts, nameList, personLine, personSub, plansOfChip, planWords, runningSummary, versionLine } from '../src/site/lib/plans.js'
 import { sitePageLoader } from '../src/site/pages/registry.js'
 import { loadSfc, renderSfc } from './support/render-sfc.mjs'
 
@@ -324,6 +324,23 @@ test('the files say who shares them and each version with its day in words, as t
 	assert.equal(page.methods.addedLine.call({ words: nl, locale: 'nl', pageLocale: '' }, { addedBy: 'Mark Jansen', addedAt: 'later' }), 'later, Mark Jansen', 'a date that does not parse is shown as given')
 	const source = readFileSync(PLAN, 'utf8')
 	assert.match(source, /class="pq-plan__version" data-newest="true"/, 'the newest version is a tag')
+})
+
+test('Uw plannen offers Lopend, Actie vereist and Afgerond, Lopend first, and says how many plans run, as the Plannen board draws', async () => {
+	const nl = planWords('nl')
+	const own = { state: 'action', role: 'owner' }
+	const shared = { state: 'running', role: 'participant' }
+	const done = { state: 'done', role: 'owner' }
+	assert.equal(runningSummary([own, shared, done], nl), '2 lopende plannen. U maakte er 1 zelf, 1 is met u gedeeld.')
+	assert.equal(runningSummary([own, shared, shared], nl), '3 lopende plannen. U maakte er 1 zelf, 2 zijn met u gedeeld.')
+	assert.equal(runningSummary([own], nl), '1 lopend plan.', 'one kind only: no split')
+	assert.equal(runningSummary([done], nl), '', 'nothing running: no line')
+	assert.equal(runningSummary([own, shared], planWords('en')), '2 running plans. You made 1 yourself, 1 was shared with you.')
+
+	const page = await loadSfc(PLANS)
+	const state = page.data.call({})
+	assert.deepEqual([state.chips, state.chipChosen], [['running', 'action', 'done'], 'running'])
+	assert.equal(page.computed.summary.call({ overview: { plans: [own, shared, done] }, words: nl }), '2 lopende plannen. U maakte er 1 zelf, 1 is met u gedeeld.')
 })
 
 test('the owner-only controls show for the owner of a running plan only', () => {
