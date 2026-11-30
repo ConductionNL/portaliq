@@ -124,7 +124,7 @@ class ContributionTenantGuardTest extends TestCase {
 			$controller = $this->controller(organisation: 'org-a', schema: 'portalMessage', portals: $resolver);
 			$method = new \ReflectionMethod($controller, 'areaPages');
 			$pages  = $method->invoke($controller);
-			$this->assertSame($expected, array_column($pages, 'special'));
+			$this->assertSame(expected: $expected, actual: array_column($pages, 'special'));
 			$crumbs = array_column($pages, 'crumb', 'special');
 			if (in_array('samenwerken', $expected, true) === true) {
 				$this->assertSame(expected: 'Collaborate', actual: $crumbs['samenwerken'], message: 'the plans page crumbs by its title, Samenwerken');
