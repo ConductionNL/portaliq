@@ -89,9 +89,19 @@ export function generatedSearchProps(endpoint, t) {
 
 	return {
 		endpoint,
-		facetFields: [CONTENT_KIND_FIELD],
-		facetLabels: { [CONTENT_KIND_FIELD]: say('Kind') },
-		facetNames: { [CONTENT_KIND_FIELD]: { page: say('Page') } },
+		facetFields: [CONTENT_KIND_FIELD, 'audience', 'year'],
+		facetLabels: {
+			[CONTENT_KIND_FIELD]: say('Kind'),
+			audience: say('Audience'),
+			year: say('Year'),
+		},
+		facetNames: {
+			[CONTENT_KIND_FIELD]: {
+				page: say('Page'),
+				news: say('News'),
+				document: say('Document'),
+			},
+		},
 		hideKind: true,
 		hidePeriod: true,
 		hideSort: true,

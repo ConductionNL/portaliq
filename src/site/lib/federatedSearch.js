@@ -316,18 +316,26 @@ function summaryOf(source, self) {
 /**
  * The fields only a row of the portal's own content search carries: the
  * page's in-portal route (it opens there, portal-public-search task 5) and
- * the attached file the term was found in, by name only (task 4). A row of
- * any other endpoint gets neither key.
+ * the attached file the term was found in, by name only (task 4). A school
+ * news item adds its date and its audience in words, shown in the type chip
+ * (task 6). A row of any other endpoint gets none of these keys.
  *
  * @param {object} source One row of the endpoint's answer.
- * @return {{route?: string, matchedFile?: string}} The fields it has.
+ * @return {{route?: string, matchedFile?: string, date?: string, type?: string}} The fields it has.
  * @spec openspec/changes/portal-public-search/specs/portal-public-search/spec.md#requirement-search-must-reach-text-extracted-from-attached-files
+ * @spec openspec/changes/portal-public-search/specs/portal-public-search/spec.md#requirement-a-school-portals-public-news-and-documents-are-searchable-with-school-facets
  */
 function contentFields(source) {
 	const fields = {}
 	const route = contentRoute(source.route)
 	if (route !== '') {
 		fields.route = route
+		if (typeof source.date === 'string' && source.date !== '') {
+			fields.date = formatDutchDate(source.date)
+		}
+		if (typeof source.audience === 'string' && source.audience.trim() !== '') {
+			fields.type = source.audience.trim()
+		}
 	}
 	if (typeof source.matchedFile === 'string' && source.matchedFile.trim() !== '') {
 		fields.matchedFile = source.matchedFile.trim()

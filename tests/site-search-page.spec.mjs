@@ -111,6 +111,24 @@ test('a content row is a page with its route and the file it was found in', () =
 	assert.equal(result.id, 'p-9')
 })
 
+test('a school news row carries its date and its audience in words', () => {
+	const result = toResult({
+		id: 'n1',
+		kind: 'news',
+		title: 'Zo werkt de ouderavond dit jaar',
+		summary: 'Op 12 november',
+		route: '/nieuws/n1',
+		date: '2026-10-02T08:00:00+00:00',
+		audience: 'Hele school',
+	})
+	assert.equal(result.route, '/nieuws/n1')
+	assert.equal(result.date, '2 oktober 2026')
+	assert.equal(result.type, 'Hele school', 'the audience shows in the type chip')
+
+	const page = toResult(ANSWER.results[0])
+	assert.equal(page.type, '', 'a page without an audience keeps no type')
+})
+
 test('a publication row carries no route and no matched file', () => {
 	const result = toResult({ '@self': { id: 'pub-1', name: 'Besluit' }, name: 'Besluit' })
 	assert.equal(Object.hasOwn(result, 'route'), false)
@@ -155,13 +173,17 @@ test('the generated search shows only where the portal authored no search page',
 test('the generated search reads the content search in its one order', () => {
 	const props = generatedSearchProps('/api/content/search', (key) => `«${key}»`)
 	assert.equal(props.endpoint, '/api/content/search')
-	assert.deepEqual(props.facetFields, ['kind'])
+	assert.deepEqual(props.facetFields, ['kind', 'audience', 'year'])
 	assert.equal(props.hideKind, true)
 	assert.equal(props.hidePeriod, true)
 	assert.equal(props.hideSort, true)
 	assert.equal(props.searchInsideDocuments, true)
 	assert.equal(props.facetLabels.kind, '«Kind»')
 	assert.equal(props.facetNames.kind.page, '«Page»')
+	assert.equal(props.facetNames.kind.news, '«News»')
+	assert.equal(props.facetNames.kind.document, '«Document»')
+	assert.equal(props.facetLabels.audience, '«Audience»')
+	assert.equal(props.facetLabels.year, '«Year»')
 	assert.equal(props.matchedFileLabel, '«Found in»')
 	assert.notEqual(props.errorLabel, props.emptyTitle, 'unavailable and nothing found read differently')
 })
