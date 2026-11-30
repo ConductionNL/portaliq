@@ -184,23 +184,35 @@ test.describe('headless content API — live', () => {
 
 		// Spend the rest of the window. The route is warm, so every one of
 		// these is a cache hit, which is exactly what must still be counted.
+		// The reads go out in concurrent batches: sent one by one, `limit`
+		// reads on a loaded instance outlast the `period` (and the test's own
+		// timeout), the window rolls over and no read is ever refused. A batch
+		// cannot overshoot what is asserted: the server still admits at most
+		// `limit` reads in the window, however they arrive.
+		const BATCH = 20
 		let ok = 2
 		let refused = 0
-		for (let i = 0; i < limit + 5 && refused === 0; i++) {
-			const res = await anon.get(url)
-			if (res.status() === 200) {
-				ok++
-			} else if (res.status() === 429) {
-				refused++
-			} else {
-				throw new Error(
-					`unexpected status ${res.status()} while spending the window`,
-				)
+		for (let sent = 0; sent < limit + 5 && refused === 0; sent += BATCH) {
+			const statuses = await Promise.all(
+				Array.from({ length: BATCH }, async () =>
+					(await anon.get(url)).status(),
+				),
+			)
+			for (const status of statuses) {
+				if (status === 200) {
+					ok++
+				} else if (status === 429) {
+					refused++
+				} else {
+					throw new Error(
+						`unexpected status ${status} while spending the window`,
+					)
+				}
 			}
 		}
 		// Discriminator 1: the server answers 429 Too Many Requests, after at
 		// most `limit` successes in the window.
-		expect(refused, 'a read past the limit is refused').toBe(1)
+		expect(refused, 'a read past the limit is refused').toBeGreaterThan(0)
 		expect(ok, 'successes in the window').toBeLessThanOrEqual(limit)
 
 		// Discriminator 2: refused reads never reach the content read. The
