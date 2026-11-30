@@ -91,6 +91,11 @@ class PortalSearch {
 	public const MAX_TERM_LENGTH = 200;
 
 	/**
+	 * The longest matched file name a result carries.
+	 */
+	public const MAX_FILE_NAME_LENGTH = 255;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param ContainerInterface $container For resolving OpenRegister's ObjectService.
@@ -412,9 +417,11 @@ class PortalSearch {
 	 *
 	 * @param mixed $row The row as OpenRegister returns it.
 	 *
-	 * @return array<string, string>|null `{id, kind, title, summary, route}`.
+	 * @return array<string, string>|null `{id, kind, title, summary, route}`, plus `matchedFile` when
+	 *                                    the row was found through the text of an attached file.
 	 *
 	 * @spec openspec/changes/portal-public-search/specs/portal-public-search/spec.md#requirement-an-anonymous-visitor-must-be-able-to-search-a-portals-public-content
+	 * @spec openspec/changes/portal-public-search/specs/portal-public-search/spec.md#requirement-search-must-reach-text-extracted-from-attached-files
 	 */
 	private function result(mixed $row): ?array {
 		$row = $this->normalise(row: $row);
@@ -432,12 +439,48 @@ class PortalSearch {
 			$self = [];
 		}
 
-		return [
+		$result = [
 			'id'      => (string)($row['id'] ?? $self['id'] ?? $self['uuid'] ?? ''),
 			'kind'    => self::KIND,
 			'title'   => (string)($row['title'] ?? ''),
 			'summary' => (string)($row['summary'] ?? ''),
 			'route'   => $route,
 		];
+
+		$file = $this->matchedFile(self: $self);
+		if ($file !== null) {
+			$result['matchedFile'] = $file;
+		}
+
+		return $result;
 	}//end result()
+
+	/**
+	 * The name of the attached file a row was found through, or null.
+	 *
+	 * OpenRegister answers a hit in a file's extracted text as the object
+	 * that owns the file, and names that file in `@self.matchedFile`. The
+	 * result carries the name only: never the file's id, its text, the
+	 * chunk's score or a path inside an archive, so the answer says where
+	 * the term was found without handing out a way to the file itself.
+	 *
+	 * @param array<string, mixed> $self The row's `@self` envelope.
+	 *
+	 * @return string|null
+	 *
+	 * @spec openspec/changes/portal-public-search/specs/portal-public-search/spec.md#requirement-search-must-reach-text-extracted-from-attached-files
+	 */
+	private function matchedFile(array $self): ?string {
+		$name = $self['matchedFile'] ?? null;
+		if (is_string($name) === false) {
+			return null;
+		}
+
+		$name = trim(basename(str_replace('\\', '/', $name)));
+		if ($name === '') {
+			return null;
+		}
+
+		return mb_substr($name, 0, self::MAX_FILE_NAME_LENGTH);
+	}//end matchedFile()
 }//end class

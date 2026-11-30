@@ -437,4 +437,125 @@ class PortalSearchTest extends TestCase {
 		$this->assertSame(expected: [], actual: $bare['facets']);
 		$this->assertSame(expected: [], actual: $malformed['facets']);
 	}
+
+	/**
+	 * A hit in a file's text is the owning page, named with the file it came from.
+	 *
+	 * The store answers the chunk owner as OpenRegister's content search does:
+	 * the object row, with the matched file in `@self`. The result is that
+	 * page with its route; the file's id, an archive member path and any
+	 * chunk-shaped field stay out of the answer.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/portal-public-search/specs/portal-public-search/spec.md#requirement-search-must-reach-text-extracted-from-attached-files
+	 */
+	public function testAFileHitIsTheOwningPageNamedWithItsFile(): void {
+		$store  = $this->objectService(
+			answer: [
+				'results' => [
+					[
+						'@self'        => ['uuid' => 'p-9', 'matchedFile' => 'afvalkalender-2027.pdf', 'matchedFileId' => 812, 'matchedMember' => 'bijlage/a.txt'],
+						'title'        => 'Afvalkalender',
+						'summary'      => 'De ophaaldagen',
+						'route'        => '/afval/kalender',
+						'text_content' => 'gft op dinsdag',
+						'score'        => 4.2,
+					],
+				],
+				'total'   => 1,
+			]
+		);
+		$answer = $this->search(objectService: $store)->search(portal: 'open-tilburg', term: 'dinsdag');
+
+		$this->assertSame(
+			expected: [
+				[
+					'id'          => 'p-9',
+					'kind'        => 'page',
+					'title'       => 'Afvalkalender',
+					'summary'     => 'De ophaaldagen',
+					'route'       => '/afval/kalender',
+					'matchedFile' => 'afvalkalender-2027.pdf',
+				],
+			],
+			actual: $answer['results'],
+			message: 'the owning object with its route and the file name only'
+		);
+	}
+
+	/**
+	 * A file hit without an owner route is never answered as a naked chunk.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/portal-public-search/specs/portal-public-search/spec.md#requirement-search-must-reach-text-extracted-from-attached-files
+	 */
+	public function testAFileHitWithoutARouteIsNotAnswered(): void {
+		$store  = $this->objectService(
+			answer: [
+				'results' => [
+					['@self' => ['uuid' => 'c-1', 'matchedFile' => 'los.pdf'], 'text_content' => 'alleen tekst'],
+				],
+				'total'   => 1,
+			]
+		);
+		$answer = $this->search(objectService: $store)->search(portal: 'open-tilburg', term: 'tekst');
+
+		$this->assertSame(expected: [], actual: $answer['results']);
+	}
+
+	/**
+	 * The matched file is named by its base name, and an empty or odd one is left out.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/portal-public-search/specs/portal-public-search/spec.md#requirement-search-must-reach-text-extracted-from-attached-files
+	 */
+	public function testTheMatchedFileIsItsBaseNameOnly(): void {
+		$store  = $this->objectService(
+			answer: [
+				'results' => [
+					['@self' => ['id' => 'a', 'matchedFile' => 'Open Registers/portaliq/page/a/gids.pdf'], 'route' => '/a'],
+					['@self' => ['id' => 'b', 'matchedFile' => 'C:\\docs\\b.odt'], 'route' => '/b'],
+					['@self' => ['id' => 'c', 'matchedFile' => '   '], 'route' => '/c'],
+					['@self' => ['id' => 'd', 'matchedFile' => ['naam' => 'x']], 'route' => '/d'],
+					['@self' => ['id' => 'e', 'matchedFile' => str_repeat('n', 400) . '.pdf'], 'route' => '/e'],
+				],
+				'total'   => 5,
+			]
+		);
+		$results = $this->search(objectService: $store)->search(portal: 'p', term: 'gids')['results'];
+
+		$this->assertSame(expected: 'gids.pdf', actual: $results[0]['matchedFile']);
+		$this->assertSame(expected: 'b.odt', actual: $results[1]['matchedFile']);
+		$this->assertArrayNotHasKey(key: 'matchedFile', array: $results[2]);
+		$this->assertArrayNotHasKey(key: 'matchedFile', array: $results[3]);
+		$this->assertSame(expected: PortalSearch::MAX_FILE_NAME_LENGTH, actual: mb_strlen($results[4]['matchedFile']));
+	}
+
+	/**
+	 * A file on a page the caller may not read is OpenRegister's to drop.
+	 *
+	 * The content search runs inside the same RBAC-scoped delegation as the
+	 * field search: OpenRegister resolves a chunk to its owner with RBAC on,
+	 * so an owner the caller may not read never reaches the answer, and
+	 * portaliq adds no file-level rule that could disagree with it.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/portal-public-search/specs/portal-public-search/spec.md#requirement-search-must-reach-text-extracted-from-attached-files
+	 */
+	public function testAFileOnAnUnreadablePageContributesNoHit(): void {
+		$store  = $this->objectService(answer: ['results' => [], 'total' => 0]);
+		$answer = $this->search(objectService: $store)->search(portal: 'open-tilburg', term: 'verborgen');
+
+		$call = $store->calls[0];
+		$this->assertTrue(condition: $call['query']['_content_search']);
+		$this->assertTrue(condition: $call['rbac'], message: 'chunk owners resolve under RBAC');
+		$this->assertTrue(condition: $call['query']['_rbac'], message: 'and the query says so itself');
+		$this->assertSame(expected: 'published', actual: $call['query']['status'], message: 'a draft owner stays out too');
+		$this->assertSame(expected: [], actual: $answer['results']);
+		$this->assertSame(expected: 0, actual: $answer['total']);
+	}
 }

@@ -50,8 +50,8 @@
   - A fixture carries a term that exists ONLY inside an attached file's extracted text, so the test cannot pass on field matching
   - The result is the owning OBJECT with its route, never a naked chunk
   - A file attached to an object the caller may not read yields no hit — file text must not route around object visibility
-- [ ] Implement
-- [ ] Test
+- [x] Implement — `PortalSearch` already asks `_content_search: true` inside the one RBAC-scoped delegation; OpenRegister's `ContentSearchHandler` resolves each chunk to its owning object under RBAC and multitenancy and appends only owners the caller may read, so a file on a draft or unreadable page yields nothing and portaliq keeps no file rule of its own. A result found through a file now names it: `matchedFile` (the base name of OpenRegister's `@self.matchedFile`, capped at 255 characters); the file id, an archive member path and chunk fields (`text_content`, `score`) never reach the answer, and a hit whose owner has no route is dropped, never answered as a naked chunk.
+- [x] Test — `tests/Unit/Service/PortalSearchTest.php` (a file hit is the owning page with its route and file name only; a routeless file hit is not answered; the name is its base name, odd or empty names left out, long ones capped; a file on an unreadable page: content search runs under RBAC with `_rbac` in the query and the published filter, and an empty answer stays empty). The live half is `tests/e2e/site-search.spec.ts` S27 with `tests/e2e/fixtures/seed-search.sh` (written, runs in nightly).
 - **written 28 Nov**: `tests/e2e/fixtures/seed-search.sh` makes a published and a draft page on the portal, attaches a text file to each with a term found nowhere else, asks OpenRegister to extract both, and prints `PORTALIQ_E2E_FILE_TERM` and `PORTALIQ_E2E_HIDDEN_FILE_TERM`; `site-search.spec.ts` gains the refusal half (the draft page's term finds nothing). Not run: the endpoint (task 2) is not built, and the task stays blocked on OpenRegister's `rbac-default-authenticated`.
 
 ### Task 5: The search UI in the site renderer
