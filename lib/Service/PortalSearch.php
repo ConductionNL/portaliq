@@ -25,8 +25,6 @@ declare(strict_types=1);
 
 namespace OCA\Portaliq\Service;
 
-use OCA\Portaliq\Kernel\Contracts\MediaLibraryReaderInterface;
-use OCA\Portaliq\Kernel\Contracts\PublicNewsReaderInterface;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
@@ -76,27 +74,23 @@ class PortalSearch {
 	/**
 	 * The kind a public news item is reported as.
 	 */
-	public const KIND_NEWS = 'news';
+	public const KIND_NEWS = PortalSearchSchoolContent::KIND_NEWS;
 
 	/**
 	 * The kind a document of the portal's media library is reported as.
 	 */
-	public const KIND_DOCUMENT = 'document';
+	public const KIND_DOCUMENT = PortalSearchSchoolContent::KIND_DOCUMENT;
 
 	/**
 	 * The facet field of a result's audience in words.
 	 */
-	public const AUDIENCE_FIELD = 'audience';
+	public const AUDIENCE_FIELD = PortalSearchSchoolContent::AUDIENCE_FIELD;
 
 	/**
 	 * The facet field of a result's publish year.
 	 */
-	public const YEAR_FIELD = 'year';
+	public const YEAR_FIELD = PortalSearchSchoolContent::YEAR_FIELD;
 
-	/**
-	 * The route a news item opens under on the portal's website.
-	 */
-	public const NEWS_ROUTE = '/nieuws';
 
 	/**
 	 * The facet field the schema of a row is reported under.
@@ -131,16 +125,14 @@ class PortalSearch {
 	/**
 	 * Constructor.
 	 *
-	 * @param ContainerInterface          $container For resolving OpenRegister's ObjectService.
-	 * @param LoggerInterface             $logger    Records a failed search the visitor never sees.
-	 * @param PublicNewsReaderInterface   $news      The news the portal's website shows.
-	 * @param MediaLibraryReaderInterface $media     The portal's published media library.
+	 * @param ContainerInterface        $container For resolving OpenRegister's ObjectService.
+	 * @param LoggerInterface           $logger    Records a failed search the visitor never sees.
+	 * @param PortalSearchSchoolContent $school    The portal's public news and documents.
 	 */
 	public function __construct(
 		private readonly ContainerInterface $container,
 		private readonly LoggerInterface $logger,
-		private readonly PublicNewsReaderInterface $news,
-		private readonly MediaLibraryReaderInterface $media,
+		private readonly PortalSearchSchoolContent $school,
 	) {
 	}//end __construct()
 
@@ -166,11 +158,14 @@ class PortalSearch {
 		$page    = max(1, min(self::MAX_PAGE, $this->whole(value: $window['page'] ?? null, default: 1)));
 		$limit   = max(1, min(self::MAX_LIMIT, $this->whole(value: $window['limit'] ?? null, default: self::DEFAULT_LIMIT)));
 		$term    = mb_substr(trim($term), 0, self::MAX_TERM_LENGTH);
-		$applied = [
-			self::KIND_FIELD     => $this->text(value: $window['kind'] ?? ''),
-			self::AUDIENCE_FIELD => $this->text(value: $window['audience'] ?? ''),
-			self::YEAR_FIELD     => $this->text(value: $window['year'] ?? ''),
-		];
+		$applied = [];
+		foreach ([self::KIND_FIELD, self::AUDIENCE_FIELD, self::YEAR_FIELD] as $field) {
+			$value           = $window[$field] ?? '';
+			$applied[$field] = '';
+			if (is_string($value) === true) {
+				$applied[$field] = trim($value);
+			}
+		}
 
 		// Nothing to look for is an empty answer, not a listing of every
 		// published page, and costs no query. A kind this search does not
@@ -185,173 +180,11 @@ class PortalSearch {
 			return null;
 		}
 
-		return $this->page(answer: $answer, extras: $this->extras(portal: $portal, term: $term), applied: $applied, window: ['page' => $page, 'limit' => $limit]);
+		$extras = $this->school->results(portal: $portal, term: $term);
+
+		return $this->page(answer: $answer, extras: $extras, applied: $applied, window: ['page' => $page, 'limit' => $limit]);
 	}//end search()
 
-	/**
-	 * A trimmed text from the window, '' when absent or not text.
-	 *
-	 * @param mixed $value The value.
-	 *
-	 * @return string
-	 *
-	 * @spec openspec/changes/archive/2026-11-30-portal-public-search/specs/portal-public-search/spec.md#requirement-search-results-must-carry-facets-discovered-from-the-result-set
-	 */
-	private function text(mixed $value): string {
-		if (is_string($value) === false) {
-			return '';
-		}
-
-		return trim($value);
-	}//end text()
-
-	/**
-	 * The portal's public news and documents that hold every word of the
-	 * term: news newest first, then documents by title.
-	 *
-	 * Only rows the public website already shows reach this list: the news
-	 * reader's public rule (published, public, this portal, never a single
-	 * child) and the media library's (this portal, published). A document
-	 * opens on the first published page that uses it; one no page uses has
-	 * no route and is left out, never answered as a bare file.
-	 *
-	 * @param string $portal The serving portal's slug.
-	 * @param string $term   The trimmed term.
-	 *
-	 * @return list<array<string, string>> The results, each with `kind`, and `audience`/`year` when known.
-	 *
-	 * @spec openspec/changes/archive/2026-11-30-portal-public-search/specs/portal-public-search/spec.md#requirement-a-school-portals-public-news-and-documents-are-searchable-with-school-facets
-	 */
-	private function extras(string $portal, string $term): array {
-		$words = preg_split('/\s+/u', mb_strtolower($term), -1, PREG_SPLIT_NO_EMPTY);
-		if (is_array($words) === false || $words === []) {
-			return [];
-		}
-
-		try {
-			$news      = $this->newsResults(portal: $portal, words: $words);
-			$documents = $this->documentResults(portal: $portal, words: $words);
-		} catch (\Throwable $e) {
-			// The page search still answers; news and documents are left out.
-			$this->logger->warning('Portaliq: public search of news and documents failed', ['reason' => $e->getMessage()]);
-			return [];
-		}
-
-		return array_merge($news, $documents);
-	}//end extras()
-
-	/**
-	 * The portal's public news items that hold every word.
-	 *
-	 * @param string       $portal The serving portal's slug.
-	 * @param list<string> $words  The lowercased words of the term.
-	 *
-	 * @return list<array<string, string>>
-	 *
-	 * @spec openspec/changes/archive/2026-11-30-portal-public-search/specs/portal-public-search/spec.md#requirement-a-school-portals-public-news-and-documents-are-searchable-with-school-facets
-	 */
-	private function newsResults(string $portal, array $words): array {
-		$results = [];
-		foreach ($this->news->allFor(portal: $portal) as $item) {
-			$id    = (string)($item['id'] ?? '');
-			$title = trim((string)($item['title'] ?? ''));
-			$intro = trim((string)($item['intro'] ?? ''));
-			if ($id === '' || $title === '' || $this->holds(text: $title.' '.$intro, words: $words) === false) {
-				continue;
-			}
-
-			$result = [
-				'id'      => $id,
-				'kind'    => self::KIND_NEWS,
-				'title'   => $title,
-				'summary' => $intro,
-				'route'   => self::NEWS_ROUTE.'/'.rawurlencode($id),
-			];
-
-			$date = (string)($item['publishedAt'] ?? '');
-			if (preg_match('/^(\d{4})-\d{2}-\d{2}/', $date, $match) === 1) {
-				$result['date']             = $date;
-				$result[self::YEAR_FIELD] = $match[1];
-			}
-
-			$audience = trim((string)($item['audienceLabel'] ?? ''));
-			if ($audience !== '') {
-				$result[self::AUDIENCE_FIELD] = $audience;
-			}
-
-			$results[] = $result;
-		}
-
-		return $results;
-	}//end newsResults()
-
-	/**
-	 * The portal's published documents that hold every word, by title.
-	 *
-	 * @param string       $portal The serving portal's slug.
-	 * @param list<string> $words  The lowercased words of the term.
-	 *
-	 * @return list<array<string, string>>
-	 *
-	 * @spec openspec/changes/archive/2026-11-30-portal-public-search/specs/portal-public-search/spec.md#requirement-a-school-portals-public-news-and-documents-are-searchable-with-school-facets
-	 */
-	private function documentResults(string $portal, array $words): array {
-		$found = [];
-		foreach ($this->media->items(portal: $portal) as $item) {
-			$title = trim((string)($item['title'] ?? ''));
-			$alt   = trim((string)($item['alt'] ?? ''));
-			if ($title !== '' && $this->holds(text: $title.' '.$alt, words: $words) === true) {
-				$found[] = $item;
-			}
-		}
-
-		if ($found === []) {
-			return [];
-		}
-
-		$routes  = $this->media->pageRoutesByItem(portal: $portal);
-		$results = [];
-		foreach ($found as $item) {
-			$id = (string)($item['id'] ?? '');
-			if ($id === '' || isset($routes[$id]) === false) {
-				continue;
-			}
-
-			$results[] = [
-				'id'      => $id,
-				'kind'    => self::KIND_DOCUMENT,
-				'title'   => trim((string)$item['title']),
-				'summary' => trim((string)($item['alt'] ?? '')),
-				'route'   => $routes[$id],
-				'type'    => (string)($item['kind'] ?? ''),
-			];
-		}
-
-		usort($results, static fn (array $left, array $right): int => strcmp($left['title'], $right['title']));
-
-		return $results;
-	}//end documentResults()
-
-	/**
-	 * Whether a text holds every word, ignoring case.
-	 *
-	 * @param string       $text  The text.
-	 * @param list<string> $words The lowercased words.
-	 *
-	 * @return bool
-	 *
-	 * @spec openspec/changes/archive/2026-11-30-portal-public-search/specs/portal-public-search/spec.md#requirement-a-school-portals-public-news-and-documents-are-searchable-with-school-facets
-	 */
-	private function holds(string $text, array $words): bool {
-		$text = mb_strtolower($text);
-		foreach ($words as $word) {
-			if (str_contains($text, $word) === false) {
-				return false;
-			}
-		}
-
-		return true;
-	}//end holds()
 
 	/**
 	 * A whole number from the window, or the default when absent or not one.
@@ -482,16 +315,13 @@ class PortalSearch {
 
 		$withPages = $applied[self::AUDIENCE_FIELD] === '' && $applied[self::YEAR_FIELD] === ''
 			&& in_array($applied[self::KIND_FIELD], ['', self::KIND], true);
-		$chosen    = array_values(array_filter($extras, fn (array $row): bool => $this->matches(row: $row, applied: $applied)));
-
+		$chosen    = $this->school->chosen(rows: $extras, applied: $applied);
+		$offset    = ($page - 1) * $limit;
+		$results   = array_slice($chosen, $offset, $limit);
+		$total     = count($chosen);
 		if ($withPages === true) {
-			$offset  = ($page - 1) * $limit;
-			$start   = max(0, $offset - $pageTotal);
-			$results = array_merge($pages, array_slice($chosen, $start, max(0, $limit - count($pages))));
-			$total   = $pageTotal + count($chosen);
-		} else {
-			$results = array_slice($chosen, ($page - 1) * $limit, $limit);
-			$total   = count($chosen);
+			$results = array_merge($pages, array_slice($chosen, max(0, $offset - $pageTotal), max(0, $limit - count($pages))));
+			$total  += $pageTotal;
 		}
 
 		return [
@@ -504,25 +334,7 @@ class PortalSearch {
 		];
 	}//end page()
 
-	/**
-	 * Whether a news or document result passes the applied facets.
-	 *
-	 * @param array<string, string> $row     The result.
-	 * @param array<string, string> $applied The applied facets, '' for none.
-	 *
-	 * @return bool
-	 *
-	 * @spec openspec/changes/archive/2026-11-30-portal-public-search/specs/portal-public-search/spec.md#requirement-a-school-portals-public-news-and-documents-are-searchable-with-school-facets
-	 */
-	private function matches(array $row, array $applied): bool {
-		foreach ($applied as $field => $value) {
-			if ($value !== '' && ($row[$field] ?? '') !== $value) {
-				return false;
-			}
-		}
 
-		return true;
-	}//end matches()
 
 	/**
 	 * The facet rail of an answer: the kind, then each facetable property.
@@ -574,7 +386,7 @@ class PortalSearch {
 		}
 
 		foreach ([self::AUDIENCE_FIELD, self::YEAR_FIELD] as $field) {
-			$buckets = $this->countedBuckets(rows: $extras, field: $field);
+			$buckets = $this->school->buckets(rows: $extras, field: $field);
 			if ($buckets !== []) {
 				$rail[] = ['field' => $field, 'title' => $field, 'buckets' => $buckets];
 			}
@@ -583,39 +395,7 @@ class PortalSearch {
 		return $rail;
 	}//end facets()
 
-	/**
-	 * Buckets of one field over the news and documents, largest first, a
-	 * year newest first.
-	 *
-	 * @param list<array<string, string>> $rows  The term's news and documents.
-	 * @param string                      $field The field.
-	 *
-	 * @return list<array{value: string, label: string, count: int}>
-	 *
-	 * @spec openspec/changes/archive/2026-11-30-portal-public-search/specs/portal-public-search/spec.md#requirement-a-school-portals-public-news-and-documents-are-searchable-with-school-facets
-	 */
-	private function countedBuckets(array $rows, string $field): array {
-		$counts = [];
-		foreach ($rows as $row) {
-			$value = (string)($row[$field] ?? '');
-			if ($value !== '') {
-				$counts[$value] = ($counts[$value] ?? 0) + 1;
-			}
-		}
 
-		if ($field === self::YEAR_FIELD) {
-			krsort($counts, SORT_STRING);
-		} else {
-			arsort($counts);
-		}
-
-		$buckets = [];
-		foreach ($counts as $value => $count) {
-			$buckets[] = ['value' => (string)$value, 'label' => (string)$value, 'count' => $count];
-		}
-
-		return $buckets;
-	}//end countedBuckets()
 
 	/**
 	 * The kind facet: every row of SCHEMA is one KIND, and each news item
@@ -645,7 +425,7 @@ class PortalSearch {
 			$buckets[] = ['value' => self::KIND, 'label' => self::KIND, 'count' => $count];
 		}
 
-		foreach ($this->countedBuckets(rows: $extras, field: self::KIND_FIELD) as $bucket) {
+		foreach ($this->school->buckets(rows: $extras, field: self::KIND_FIELD) as $bucket) {
 			$buckets[] = $bucket;
 		}
 

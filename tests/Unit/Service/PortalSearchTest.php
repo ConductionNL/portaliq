@@ -18,6 +18,7 @@ namespace OCA\Portaliq\Tests\Unit\Service;
 use OCA\Portaliq\Kernel\Contracts\MediaLibraryReaderInterface;
 use OCA\Portaliq\Kernel\Contracts\PublicNewsReaderInterface;
 use OCA\Portaliq\Service\PortalSearch;
+use OCA\Portaliq\Service\PortalSearchSchoolContent;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -130,11 +131,12 @@ class PortalSearchTest extends TestCase {
 		$library->method('items')->willReturn($media);
 		$library->method('pageRoutesByItem')->willReturn($mediaRoutes);
 
+		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+
 		return new PortalSearch(
 			container: $container,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
-			news: $newsReader,
-			media: $library,
+			logger: $logger,
+			school: new PortalSearchSchoolContent(news: $newsReader, media: $library, logger: $logger),
 		);
 	}
 
@@ -655,7 +657,7 @@ class PortalSearchTest extends TestCase {
 			],
 			actual: $answer['facets'],
 		);
-		$this->assertCount(1, $or->calls, 'still one OpenRegister delegation, for the pages');
+		$this->assertSame(expected: 1, actual: count($or->calls), message: 'still one OpenRegister delegation, for the pages');
 	}
 
 	/**
@@ -665,8 +667,8 @@ class PortalSearchTest extends TestCase {
 	 * @return void
 	 */
 	public function testAGroupLetterStaysOutOfResultsAndFacets(): void {
-		// The reader's public rule already left the groep 7 letter out; the
-		// search adds nothing of its own around it.
+		// The reader's public rule already left the groep 7 letter out: the
+		// Search adds nothing of its own around it.
 		$set    = $this->wilgenboom();
 		$answer = $this->search(objectService: $this->objectService(answer: ['results' => [], 'total' => 0]), news: $set['news'])
 			->search(portal: 'wilgenboom', term: 'groep 7 ouderavond');
@@ -695,7 +697,11 @@ class PortalSearchTest extends TestCase {
 		$search = $this->search(objectService: $or, news: $news, media: $set['media'], mediaRoutes: $set['routes']);
 		$all    = $search->search(portal: 'wilgenboom', term: 'ouderavond');
 		$this->assertSame(expected: 4, actual: $all['total'], message: 'page, two news items and the guide');
-		$this->assertSame(expected: ['page', 'news', 'news', 'document'], actual: array_column($all['results'], 'kind'), message: 'pages first, then news newest first, then documents');
+		$this->assertSame(
+			expected: ['page', 'news', 'news', 'document'],
+			actual: array_column($all['results'], 'kind'),
+			message: 'pages first, then news newest first, then documents',
+		);
 
 		$school = $search->search(portal: 'wilgenboom', term: 'ouderavond', window: ['audience' => 'Hele school']);
 		$this->assertSame(expected: ['n1'], actual: array_column($school['results'], 'id'));
@@ -748,15 +754,17 @@ class PortalSearchTest extends TestCase {
 	 */
 	public function testAFailingNewsReadKeepsThePages(): void {
 		$container = $this->createMock(originalClassName: ContainerInterface::class);
-		$container->method('get')->willReturn($this->objectService(answer: ['results' => [['id' => 'p1', 'title' => 'Ouderavond', 'route' => '/o']], 'total' => 1]));
+		$pages = $this->objectService(answer: ['results' => [['id' => 'p1', 'title' => 'Ouderavond', 'route' => '/o']], 'total' => 1]);
+		$container->method('get')->willReturn($pages);
 		$news = $this->createMock(originalClassName: PublicNewsReaderInterface::class);
 		$news->method('allFor')->willThrowException(new RuntimeException(message: 'down'));
-		$search = new PortalSearch(
-			container: $container,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$school = new PortalSearchSchoolContent(
 			news: $news,
 			media: $this->createMock(originalClassName: MediaLibraryReaderInterface::class),
+			logger: $logger,
 		);
+		$search = new PortalSearch(container: $container, logger: $logger, school: $school);
 
 		$answer = $search->search(portal: 'p', term: 'ouderavond');
 		$this->assertSame(expected: ['p1'], actual: array_column($answer['results'], 'id'));
