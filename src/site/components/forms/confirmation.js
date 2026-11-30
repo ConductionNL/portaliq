@@ -186,3 +186,22 @@ export function momentLines(moments, text) {
 		say(moments?.deadline, text.decisionBy),
 	].filter((line) => line !== '')
 }
+
+/**
+ * A help sentence that names the portal's help phone (boards FormStart and
+ * WooRequestSent: "Lukt het niet online? Bel ..." and "Een vraag over uw
+ * verzoek? ..."), or '' when the portal and the form name no phone, so the
+ * sentence is left out rather than drawn with a gap.
+ *
+ * @param {string} words The sentence with `{phone}`.
+ * @param {string} phone The help phone, from the portal's help merged with the form's.
+ * @return {string} The sentence, or ''.
+ * @spec openspec/changes/form-statements-intro-and-confirmation-mail/tasks.md#t08
+ */
+export function phoneHelpLine(words, phone) {
+	const number = typeof phone === 'string' ? phone.trim() : ''
+	if (number === '' || typeof words !== 'string') {
+		return ''
+	}
+	return words.replace('{phone}', number)
+}
