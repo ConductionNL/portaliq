@@ -215,8 +215,9 @@ class PlanViews {
 	/**
 	 * Each participant with how the viewer knows them (board Plan: "Mark
 	 * Jansen, Begeleider, Gemeente Zuiddrecht"): the `role` and `line` of the
-	 * viewer's own approved contact for that person, '' for someone the
-	 * viewer has no contact row for.
+	 * viewer's own approved contact for that person, and its row id as
+	 * `contactId` for "Stuur Mark een bericht"; '' for someone the viewer has
+	 * no contact row for.
 	 *
 	 * @param array<int, array<string, mixed>> $participants The plan's people (card()).
 	 * @param array<int, array<string, mixed>> $contacts     The viewer's approved contacts.
@@ -234,7 +235,11 @@ class PlanViews {
 		return array_map(
 			static function (array $person) use ($byRef): array {
 				$contact = ($byRef[(string)($person['ref'] ?? '')] ?? []);
-				return $person + ['role' => (string)($contact['role'] ?? ''), 'line' => (string)($contact['line'] ?? '')];
+				return $person + [
+					'role'      => (string)($contact['role'] ?? ''),
+					'line'      => (string)($contact['line'] ?? ''),
+					'contactId' => (string)($contact['id'] ?? ''),
+				];
 			},
 			$participants
 		);

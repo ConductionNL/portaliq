@@ -455,6 +455,34 @@ test('plan files: a new file and a new version go as multipart, a version line r
 	assert.equal(versionLine({ version: 3 }, true, planWords('en')), 'Version 3, newest')
 })
 
+test('Stuur Mark een bericht writes to another participant through the viewer\'s own contact row, as the Plan board draws', async () => {
+	const page = await loadSfc(PLAN)
+	const plan = {
+		participants: [
+			{ ref: 'sanne', displayName: 'Sanne de Vries', isOwner: true, contactId: '' },
+			{ ref: 'mark', displayName: 'Mark Jansen', isOwner: false, contactId: 'c-mark' },
+			{ ref: 'bea', displayName: 'Bea Bos', isOwner: false, contactId: '' },
+		],
+	}
+	assert.deepEqual(page.computed.messageable.call({ plan, viewer: 'sanne' }).map((p) => p.ref), ['mark'], 'only a participant the viewer has a contact row for, never the viewer')
+	assert.equal(page.methods.firstName('Mark Jansen'), 'Mark')
+	assert.equal(fill(planWords('nl').messageTo, { name: 'Mark' }), 'Stuur Mark een bericht')
+	assert.ok(planWords('en').messageTo && planWords('en').messageSent)
+
+	const vm = { notice: 'x', problem: 'y', writingTo: null, words: planWords('nl') }
+	page.methods.openMessage.call(vm, plan.participants[1])
+	assert.deepEqual(vm.writingTo, { id: 'c-mark', displayName: 'Mark Jansen' }, 'the dialog writes to the viewer\'s contact row')
+	assert.deepEqual([vm.notice, vm.problem], ['', ''])
+	page.methods.messageSent.call(vm)
+	assert.equal(vm.writingTo, null)
+	assert.equal(vm.notice, planWords('nl').messageSent)
+
+	const source = readFileSync(PLAN, 'utf8')
+	assert.match(source, /<template v-if="t">[\s\S]{0,200}v-for="person in messageable"[\s\S]{0,300}data-testid="plan-person-message"\s+@click\.prevent="openMessage\(person\)"/, 'the link shows only with the site translator')
+	assert.match(source, /<ContactMessageModal\s+v-if="writingTo !== null && t"/, 'the contacts page\'s message dialog')
+	assert.match(readFileSync(PLANS, 'utf8'), /<PlanPage[\s\S]{0,300}:t="t"/, 'the plans page hands its translator to the open plan')
+})
+
 test('Plan bewerken by the title lets the owner of a running plan change its title', async () => {
 	const source = readFileSync(PLAN, 'utf8')
 	assert.match(source, /data-testid="plan-pdf"[\s\S]{0,200}v-if="plan\.isOwner && plan\.canEdit && editing !== 'title'"[\s\S]{0,200}data-testid="plan-edit"\s+@click="edit\('title', plan\.title\)">\s+\{\{ words\.editPlan \}\}/, 'the button stands by Download als PDF, for the owner only')
