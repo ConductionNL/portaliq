@@ -655,7 +655,7 @@ class PortalSearchTest extends TestCase {
 			],
 			actual: $answer['facets'],
 		);
-		$this->assertCount(expected: 1, haystack: $or->calls, message: 'still one OpenRegister delegation, for the pages');
+		$this->assertCount(1, $or->calls, 'still one OpenRegister delegation, for the pages');
 	}
 
 	/**

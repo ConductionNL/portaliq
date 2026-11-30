@@ -175,6 +175,31 @@ class MediaLibraryReaderTest extends TestCase {
 		$this->assertSame(['portal' => 'gem', 'status' => 'published'], $this->asked[0][1]['filters']);
 	}//end testPagesUsingAnItemAreItsSortedRoutesMatchingTheWholeId()
 
+	/**
+	 * Each item a published page uses maps to the first such route, sorted,
+	 * from one read of the portal's pages; a page without a route counts not.
+	 *
+	 * @spec openspec/changes/archive/2026-11-30-portal-public-search/specs/portal-public-search/spec.md#requirement-a-school-portals-public-news-and-documents-are-searchable-with-school-facets
+	 */
+	public function testPageRoutesByItemGiveEachUsedItemItsFirstRoute(): void {
+		$this->rows['page'] = [
+			['route' => '/zz', 'heroImage' => 'media:m1'],
+			['route' => '/aa', 'body' => ['blocks' => [['image' => 'media:m1'], ['image' => 'media:m2']]]],
+			['route' => '/seo', 'seoImage' => 'media:m1-b'],
+			['route' => '', 'heroImage' => 'media:m3'],
+			['route' => '/none', 'body' => 'no media'],
+		];
+
+		$this->assertSame(['m1' => '/aa', 'm2' => '/aa', 'm1-b' => '/seo'], $this->reader()->pageRoutesByItem('gem'));
+		$this->assertCount(1, $this->asked, 'one read of the pages');
+		$this->assertSame(['portal' => 'gem', 'status' => 'published'], $this->asked[0][1]['filters']);
+	}//end testPageRoutesByItemGiveEachUsedItemItsFirstRoute()
+
+	public function testPageRoutesByItemNeedAPortal(): void {
+		$this->assertSame([], $this->reader()->pageRoutesByItem(''));
+		$this->assertSame([], $this->asked);
+	}//end testPageRoutesByItemNeedAPortal()
+
 	public function testNothingIsReadWhenTheRegisterIsNotSetUp(): void {
 		$this->cache->method('get')->willReturn(null);
 
