@@ -215,7 +215,15 @@ class FormCosignMailer {
 	 *
 	 * @return bool True when the mail server took it.
 	 */
-	private function deliver(string $email, array $text, string $heading, array $lines, string $template, string $greeting='', ?array $button=null): bool {
+	private function deliver(
+		string $email,
+		array $text,
+		string $heading,
+		array $lines,
+		string $template,
+		string $greeting='',
+		?array $button=null
+	): bool {
 		try {
 			$mail = $this->mailer->createEMailTemplate($template, []);
 			$mail->setSubject($text['subject']);
