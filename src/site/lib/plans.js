@@ -88,6 +88,11 @@ const WORDS = {
 		changed: 'Laatst gewijzigd {date}',
 		roleBegeleider: 'begeleider',
 		roleOrganisatie: 'organisatie',
+		endNotice:
+			'U krijgt een e-mail en een melding op uw overzicht als het plan of een actie bijna afloopt.',
+		keepTitle: 'Plan bewaren',
+		keepText:
+			'Download het plan met doel, acties en notities als PDF, bijvoorbeeld voor een gesprek.',
 	},
 	en: {
 		title: 'Collaborate',
@@ -171,6 +176,11 @@ const WORDS = {
 		changed: 'Last changed {date}',
 		roleBegeleider: 'caseworker',
 		roleOrganisatie: 'organisation',
+		endNotice:
+			'You get an e-mail and a notice on your overview when the plan or an action is about to end.',
+		keepTitle: 'Keep the plan',
+		keepText:
+			'Download the plan with its goal, actions and notes as a PDF, for a meeting for example.',
 	},
 }
 

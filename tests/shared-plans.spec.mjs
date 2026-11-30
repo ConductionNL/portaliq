@@ -282,6 +282,18 @@ test('the participants panel shows initials, the name and how the viewer knows e
 	assert.match(source, /data-testid="plan-person"[\s\S]{0,200}class="pq-plan__initials" aria-hidden="true"/, 'the circle is decoration; the name is read')
 })
 
+test('the side column says how the end is announced and offers the plan as a PDF, as the Plan board draws', () => {
+	const source = readFileSync(PLAN, 'utf8')
+	assert.match(source, /data-testid="plan-end"[\s\S]{0,400}v-if="plan\.canEdit && plan\.endDate"[\s\S]{0,200}data-testid="plan-end-notice"/, 'the reminder note stands under the end date of a running plan')
+	assert.match(source, /words\.keepTitle[\s\S]{0,300}words\.keepText[\s\S]{0,300}data-testid="plan-keep-pdf"\s+@click="pdf"/, 'Plan bewaren downloads the same PDF')
+	for (const locale of ['nl', 'en']) {
+		for (const key of ['endNotice', 'keepTitle', 'keepText']) {
+			assert.ok(planWords(locale)[key], `${locale} ${key}`)
+		}
+	}
+	assert.equal(planWords('nl').keepTitle, 'Plan bewaren')
+})
+
 test('the owner-only controls show for the owner of a running plan only', () => {
 	const source = readFileSync(PLAN, 'utf8')
 	for (const control of ['plan-person-remove', 'plan-add-person-submit', 'plan-end-save', 'plan-done', 'plan-delete']) {
