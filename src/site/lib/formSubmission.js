@@ -110,6 +110,7 @@ export async function submitLandingPageForm(values, tracking = {}, formId = '') 
 	if (!response.ok) {
 		const error = new Error(`landing page form submission ${response.status}`)
 		error.status = response.status
+		error.body = await response.json().catch(() => null)
 		throw error
 	}
 
@@ -162,4 +163,45 @@ export async function uploadFormFiles(token, uploads, send = fetch) {
 		outcome[ok ? 'sent' : 'failed'].push(upload.file.name)
 	}
 	return outcome
+}
+
+/**
+ * The refusal a failed submit carries for the visitor, or null when it carries none.
+ *
+ * A 400, 409 or 422 with a body is the destination's own answer: its
+ * `errors` per form field become field messages, its `_form` error or
+ * `message` the message above the form. Any other failure (429, 5xx, no
+ * answer) is null, so the form keeps its "try again later" refusal.
+ *
+ * @param {Error & {status?: number, body?: object}} failure The thrown submit error.
+ * @param {Array<string>} fieldIds The form's own field ids.
+ * @return {{fields: object, message: string}|null} The refusal.
+ *
+ * @spec openspec/changes/landing-form-posts-to-an-app-endpoint/specs/landing-page-provisioning/spec.md#requirement-the-endpoints-answer-is-the-visitors-answer-req-lfe-002
+ */
+export function refusalOf(failure, fieldIds) {
+	if (![400, 409, 422].includes(failure?.status) || failure.body === null || typeof failure.body !== 'object') {
+		return null
+	}
+
+	const errors = (failure.body.errors && typeof failure.body.errors === 'object') ? failure.body.errors : {}
+	const fields = {}
+	for (const id of fieldIds) {
+		if (typeof errors[id] === 'string' && errors[id] !== '') {
+			fields[id] = errors[id]
+		}
+	}
+
+	let message = ''
+	if (typeof errors._form === 'string') {
+		message = errors._form
+	} else if (typeof failure.body.message === 'string') {
+		message = failure.body.message
+	}
+
+	if (message === '' && Object.keys(fields).length === 0) {
+		return null
+	}
+
+	return { fields, message }
 }

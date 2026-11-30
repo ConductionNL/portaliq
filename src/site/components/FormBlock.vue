@@ -350,7 +350,7 @@
 				class="utrecht-paragraph pq-form__status pq-form__status--error"
 				data-testid="form-status-error"
 				role="alert">
-				{{ errorLabel }}
+				{{ refusal || errorLabel }}
 			</p>
 		</template>
 	</form>
@@ -384,7 +384,7 @@ import {
 	isFileField,
 	pendingUploads,
 } from '../lib/formFiles.js'
-import { submitLandingPageForm, uploadFormFiles } from '../lib/formSubmission.js'
+import { refusalOf, submitLandingPageForm, uploadFormFiles } from '../lib/formSubmission.js'
 import { hasHelp, mergeHelp } from '../lib/help.js'
 import {
 	DUTCH,
@@ -582,6 +582,7 @@ export default {
 			errors: {},
 			submitting: false,
 			status: null,
+			refusal: '',
 		}
 	},
 
@@ -850,6 +851,7 @@ export default {
 		 */
 		async submit() {
 			this.status = null
+			this.refusal = ''
 			this.filesNotSent = false
 			this.errors = formErrors(
 				answerFields(this.fields),
@@ -881,11 +883,42 @@ export default {
 				this.status = 'success'
 				this.values = {}
 				this.files = {}
-			} catch {
-				this.status = 'error'
+			} catch (failure) {
+				this.showRefusal(failure)
 			} finally {
 				this.submitting = false
 			}
+		},
+
+		/**
+		 * Show a failed submit: the destination's own answer (field messages,
+		 * the message above the form) when it gave one, else the "try again
+		 * later" refusal. The answers stay in the form either way.
+		 *
+		 * @param {Error} failure The thrown submit error.
+		 * @return {void}
+		 *
+		 * @spec openspec/changes/landing-form-posts-to-an-app-endpoint/specs/landing-page-provisioning/spec.md#requirement-the-endpoints-answer-is-the-visitors-answer-req-lfe-002
+		 */
+		showRefusal(failure) {
+			const refusal = refusalOf(failure, answerFields(this.fields).map((field) => field.id))
+			if (refusal === null) {
+				this.status = 'error'
+				return
+			}
+
+			this.errors = refusal.fields
+			if (refusal.message !== '') {
+				this.refusal = refusal.message
+				this.status = 'error'
+				return
+			}
+
+			this.$nextTick(() => {
+				if (this.$refs.summary) {
+					this.$refs.summary.focus()
+				}
+			})
 		},
 	},
 }
