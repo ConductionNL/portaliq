@@ -56,6 +56,7 @@ import { BASE_URL } from './base-url.ts'
 const APP_API_BASE = '/apps/portaliq/api'
 const OR_OBJECTS_BASE = '/apps/openregister/api/objects'
 const OCS_USERS = '/ocs/v2.php/cloud/users'
+const OR_ORGANISATIONS = '/apps/openregister/api/organisations'
 
 const REGISTER = 'dossiq'
 const SCHEMA = 'case'
@@ -176,6 +177,35 @@ test.describe('change proposals reach the case page', () => {
 		).toBeTruthy()
 		colleague = await apiAs(COLLEAGUE, COLLEAGUE_PASSWORD)
 
+		// A colleague works in the handler's organisation. With OpenRegister's
+		// multitenancy on, a case seeded by the handler lands in the handler's
+		// active organisation (the CI seed makes that its fixture organisation),
+		// and a fresh account starts in the default one, where the case is not
+		// found. So the colleague joins the handler's active organisation and
+		// makes it theirs.
+		const active = await admin.get(`${OR_ORGANISATIONS}/active`)
+		expect(active.ok(), 'the admin has an active organisation').toBeTruthy()
+		const organisation = String(
+			(await active.json()).activeOrganisation?.uuid ?? '',
+		)
+		if (organisation !== '') {
+			const joined = await admin.post(
+				`${OR_ORGANISATIONS}/${organisation}/join`,
+				{ data: { userId: COLLEAGUE } },
+			)
+			expect(
+				joined.ok(),
+				`the colleague joins the handler's organisation: ${await joined.text()}`,
+			).toBeTruthy()
+			const madeActive = await colleague.post(
+				`${OR_ORGANISATIONS}/${organisation}/set-active`,
+			)
+			expect(
+				madeActive.ok(),
+				'the colleague works in the handler\'s organisation',
+			).toBeTruthy()
+		}
+
 		if (process.env.E2E_DOSSIQ_CASE_ID) {
 			caseId = process.env.E2E_DOSSIQ_CASE_ID
 			return
@@ -237,6 +267,9 @@ test.describe('change proposals reach the case page', () => {
 		).toBeTruthy()
 		const colleagueContext = await asColleague.json()
 		expect(colleagueContext.mayReview).toBe(false)
+		// The case page lists its Proposals tab on this flag (decision 30 Nov
+		// 02:45Z, option a): a colleague who may propose reaches the form.
+		expect(colleagueContext.available).toBe(true)
 		const properties = (
 			colleagueContext.proposable as Array<{ property: string }>
 		).map((field) => field.property)
@@ -246,7 +279,9 @@ test.describe('change proposals reach the case page', () => {
 			`${APP_API_BASE}/proposals/context?${recordQuery(caseId)}`,
 		)
 		expect(asHandler.ok()).toBeTruthy()
-		expect((await asHandler.json()).mayReview).toBe(true)
+		const handlerContext = await asHandler.json()
+		expect(handlerContext.mayReview).toBe(true)
+		expect(handlerContext.available).toBe(true)
 	})
 
 	test('a colleague proposes a change and it queues under their own proposals', async () => {
@@ -298,6 +333,10 @@ test.describe('change proposals reach the case page', () => {
 		const page = await pageAs(browser, COLLEAGUE, COLLEAGUE_PASSWORD)
 		await page.goto(CASE_PATH.replace('{id}', encodeURIComponent(caseId)))
 
+		// dossiq lists Proposals for a reader who may propose too: it asks
+		// /api/proposals/context for `available`, not the reviewer queue, which
+		// answers a colleague 403. The panel mounts when the tab is opened.
+		await page.getByRole('tab', { name: /Proposals|Voorstellen/ }).click()
 		const widget = page.locator('.portaliq-proposal-queue')
 		await expect(
 			widget.getByRole('heading', {
@@ -320,8 +359,8 @@ test.describe('change proposals reach the case page', () => {
 		const page = await pageAs(browser, ADMIN_USER, ADMIN_PASSWORD)
 		await page.goto(CASE_PATH.replace('{id}', encodeURIComponent(caseId)))
 
-		// dossiq's simple case page lists Proposals as a tab with its count
-		// while proposals wait and the reader may review (menu-layout.simple.json,
+		// dossiq's simple case page lists Proposals as a tab for a reader who may
+		// review or propose, with the queue's count (menu-layout.simple.json,
 		// PtReviewProposal); its panel mounts when the tab is opened.
 		await page.getByRole('tab', { name: /Proposals|Voorstellen/ }).click()
 		const widget = page.locator('.portaliq-proposal-queue')

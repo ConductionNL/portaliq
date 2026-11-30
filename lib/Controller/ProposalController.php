@@ -229,7 +229,7 @@ class ProposalController extends Controller {
 		return new JSONResponse(
 			[
 				'mayReview'  => $mayReview,
-				'proposable' => $proposable,
+				'proposable' => $this->proposals->titled(fields: $proposable, schema: $schema),
 				'available'  => ($mayReview === true || $proposable !== []),
 			]
 		);

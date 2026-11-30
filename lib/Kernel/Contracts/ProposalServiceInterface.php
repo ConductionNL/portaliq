@@ -107,6 +107,19 @@ interface ProposalServiceInterface {
 	public function mine(string $proposedBy): array;
 
 	/**
+	 * Fields with the title their schema gives them, under `title`; a field
+	 * without one keeps its key as its title.
+	 *
+	 * @param array<int, mixed> $fields Each with a `property`.
+	 * @param string $schema The schema the fields belong to.
+	 *
+	 * @return array<int, mixed>
+	 *
+	 * @spec openspec/changes/change-proposals-reach-the-case-page/tasks.md#t07
+	 */
+	public function titled(array $fields, string $schema): array;
+
+	/**
 	 * Queue a proposal against a record.
 	 *
 	 * @param array<string, string> $subject `register`, `schema` and `id`.
