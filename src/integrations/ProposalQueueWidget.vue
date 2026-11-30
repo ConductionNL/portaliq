@@ -46,100 +46,109 @@
 				class="portaliq-proposal-queue__state">
 				{{ t('portaliq', 'No proposals are waiting on this record.') }}
 			</p>
-			<ul
-				v-else-if="proposals.length > 0"
-				class="portaliq-proposal-queue__list">
-				<li
-					v-for="proposal in proposals"
-					:key="proposal.uuid || proposal.id"
-					class="portaliq-proposal-queue__item">
-					<ProposalSummary
-						:label="channelLabel(proposal)"
-						:proposedAt="proposal.proposedAt || ''"
-						:note="proposal.note || ''"
-						:changes="proposal.changes || []"
-						showCurrent />
+			<template v-else-if="proposals.length > 0">
+				<p class="portaliq-proposal-queue__intro">
+					{{
+						t(
+							'portaliq',
+							'Proposals to change this record. Accepting writes the change onto the record, with you as the reviewer. Nobody changes the record without someone reviewing the proposal.',
+						)
+					}}
+				</p>
+				<ul class="portaliq-proposal-queue__list">
+					<li
+						v-for="proposal in proposals"
+						:key="proposal.uuid || proposal.id"
+						class="portaliq-proposal-queue__item">
+						<ProposalSummary
+							:label="channelLabel(proposal)"
+							:name="proposerName(proposal)"
+							:proposedAt="proposal.proposedAt || ''"
+							:note="proposal.note || ''"
+							:changes="proposal.changes || []"
+							showCurrent />
 
-					<div
-						v-if="driftFor(proposal).length > 0"
-						class="portaliq-proposal-queue__drift"
-						role="alert">
-						<p>
-							{{
-								t(
-									'portaliq',
-									'This record changed after the proposal was made.',
-								)
-							}}
-						</p>
-						<ul>
-							<li
-								v-for="moved in driftFor(proposal)"
-								:key="moved.property">
+						<div
+							v-if="driftFor(proposal).length > 0"
+							class="portaliq-proposal-queue__drift"
+							role="alert">
+							<p>
 								{{
 									t(
 										'portaliq',
-										'{field} was {snapshot} and is now {current}.',
-										{
-											field: moved.property,
-											snapshot: formatValue(moved.snapshot),
-											current: formatValue(moved.current),
-										},
+										'This record changed after the proposal was made.',
 									)
 								}}
-							</li>
-						</ul>
-						<button
-							type="button"
-							class="primary"
-							:disabled="busy"
-							@click="acceptAnyway(proposal)">
-							{{ t('portaliq', 'Accept anyway') }}
-						</button>
-					</div>
+							</p>
+							<ul>
+								<li
+									v-for="moved in driftFor(proposal)"
+									:key="moved.property">
+									{{
+										t(
+											'portaliq',
+											'{field} was {snapshot} and is now {current}.',
+											{
+												field: moved.property,
+												snapshot: formatValue(moved.snapshot),
+												current: formatValue(moved.current),
+											},
+										)
+									}}
+								</li>
+							</ul>
+							<button
+								type="button"
+								class="primary"
+								:disabled="busy"
+								@click="acceptAnyway(proposal)">
+								{{ t('portaliq', 'Accept anyway') }}
+							</button>
+						</div>
 
-					<div
-						v-if="rejecting === idOf(proposal)"
-						class="portaliq-proposal-queue__reject">
-						<label :for="'portaliq-reject-' + idOf(proposal)">{{
-							t('portaliq', 'Reason for rejecting')
-						}}</label>
-						<textarea
-							:id="'portaliq-reject-' + idOf(proposal)"
-							v-model="reason"
-							rows="2" />
-						<button
-							type="button"
-							:disabled="busy"
-							@click="reject(proposal)">
-							{{ t('portaliq', 'Reject with this reason') }}
-						</button>
-						<button
-							type="button"
-							:disabled="busy"
-							@click="rejecting = ''">
-							{{ t('portaliq', 'Cancel') }}
-						</button>
-					</div>
-					<div
-						v-else-if="driftFor(proposal).length === 0"
-						class="portaliq-proposal-queue__actions">
-						<button
-							type="button"
-							class="primary"
-							:disabled="busy"
-							@click="accept(proposal)">
-							{{ t('portaliq', 'Accept') }}
-						</button>
-						<button
-							type="button"
-							:disabled="busy"
-							@click="startRejecting(proposal)">
-							{{ t('portaliq', 'Reject') }}
-						</button>
-					</div>
-				</li>
-			</ul>
+						<div
+							v-if="rejecting === idOf(proposal)"
+							class="portaliq-proposal-queue__reject">
+							<label :for="'portaliq-reject-' + idOf(proposal)">{{
+								t('portaliq', 'Reason for rejecting')
+							}}</label>
+							<textarea
+								:id="'portaliq-reject-' + idOf(proposal)"
+								v-model="reason"
+								rows="2" />
+							<button
+								type="button"
+								:disabled="busy"
+								@click="reject(proposal)">
+								{{ t('portaliq', 'Reject with this reason') }}
+							</button>
+							<button
+								type="button"
+								:disabled="busy"
+								@click="rejecting = ''">
+								{{ t('portaliq', 'Cancel') }}
+							</button>
+						</div>
+						<div
+							v-else-if="driftFor(proposal).length === 0"
+							class="portaliq-proposal-queue__actions">
+							<button
+								type="button"
+								class="primary"
+								:disabled="busy"
+								@click="accept(proposal)">
+								{{ t('portaliq', 'Accept') }}
+							</button>
+							<button
+								type="button"
+								:disabled="busy"
+								@click="startRejecting(proposal)">
+								{{ t('portaliq', 'Reject') }}
+							</button>
+						</div>
+					</li>
+				</ul>
+			</template>
 		</template>
 		<p
 			v-else-if="view === 'loading'"
@@ -167,7 +176,7 @@
 						:key="field.property"
 						class="portaliq-proposal-queue__field">
 						<label :for="inputId(field.property)">{{
-							field.property
+							fieldTitle(field)
 						}}</label>
 						<input
 							:id="inputId(field.property)"
@@ -237,9 +246,11 @@ import ProposalSummary from './ProposalSummary.vue'
 import { leafReportMixin } from './leafReport.js'
 import {
 	createProposalQueue,
+	fieldTitle,
 	formatDate,
 	formatValue,
 	inputValue,
+	proposerName,
 } from './proposalQueue.js'
 
 export default {
@@ -366,6 +377,8 @@ export default {
 	methods: {
 		t,
 		formatValue,
+		fieldTitle,
+		proposerName,
 
 		/**
 		 * @param {object} proposal The proposal.
@@ -641,8 +654,14 @@ export default {
 }
 
 .portaliq-proposal-queue__item {
-	padding: 8px 0;
-	border-bottom: 1px solid var(--color-border);
+	padding: 16px;
+	margin-bottom: 16px;
+	border: 1px solid var(--color-border);
+	border-radius: var(--border-radius-large, 12px);
+}
+
+.portaliq-proposal-queue__intro {
+	margin: 0 0 16px;
 }
 
 .portaliq-proposal-queue__state {

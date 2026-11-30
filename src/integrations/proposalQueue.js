@@ -68,6 +68,50 @@ export function formatDate(value) {
 }
 
 /**
+ * An ISO moment as a date and a time to the minute (board PtReviewProposal:
+ * the proposer's name, then when); an unreadable one as given.
+ *
+ * @param {string} value An ISO date-time.
+ * @return {string}
+ *
+ * @spec openspec/changes/change-proposals-reach-the-case-page/tasks.md#t07
+ */
+export function formatMoment(value) {
+	const date = new Date(value)
+	if (Number.isNaN(date.getTime())) {
+		return String(value || '')
+	}
+	return date.toLocaleDateString() + ', ' + date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+}
+
+/**
+ * The name a field reads under: its schema title, else its key.
+ *
+ * @param {{property: string, title?: string}} field A changed or proposable field.
+ * @return {string}
+ *
+ * @spec openspec/changes/change-proposals-reach-the-case-page/tasks.md#t07
+ */
+export function fieldTitle(field) {
+	const title = typeof field?.title === 'string' ? field.title.trim() : ''
+	return title !== '' ? title : String(field?.property || '')
+}
+
+/**
+ * Who proposed, as the reviewer reads it: a colleague's name. A portal
+ * proposal carries no name, so it reads by its source chip alone.
+ *
+ * @param {{proposedByName?: string|null}} proposal The proposal.
+ * @return {string}
+ *
+ * @spec openspec/changes/change-proposals-reach-the-case-page/tasks.md#t07
+ */
+export function proposerName(proposal) {
+	const name = proposal?.proposedByName
+	return typeof name === 'string' ? name.trim() : ''
+}
+
+/**
  * A proposed or current value as the reviewer reads it.
  *
  * @param {*} value The value.

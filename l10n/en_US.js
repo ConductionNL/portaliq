@@ -706,7 +706,9 @@ OC.L10N.register(
         "A condition over the answers, in the grammar of a field's visibleWhen: {field, op, value}, or all / any of them.": "A condition over the answers, in the grammar of a field's visibleWhen: {field, op, value}, or all / any of them.",
         "The register and schema the submit goes to when the condition holds, with the same keys as the form's own destination.": "The register and schema the submit goes to when the condition holds, with the same keys as the form's own destination.",
         "The register of the object the submit creates when the condition holds.": "The register of the object the submit creates when the condition holds.",
-        "The schema of the object the submit creates when the condition holds.": "The schema of the object the submit creates when the condition holds."
+        "The schema of the object the submit creates when the condition holds.": "The schema of the object the submit creates when the condition holds.",
+        "Note: {note}": "Note: {note}",
+        "Proposals to change this record. Accepting writes the change onto the record, with you as the reviewer. Nobody changes the record without someone reviewing the proposal.": "Proposals to change this record. Accepting writes the change onto the record, with you as the reviewer. Nobody changes the record without someone reviewing the proposal."
     },
     "nplurals=2; plural=(n != 1);"
 )
