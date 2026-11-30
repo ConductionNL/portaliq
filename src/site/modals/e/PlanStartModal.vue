@@ -41,7 +41,8 @@
 						type="radio"
 						value=""
 						data-testid="plan-start-empty" />
-					{{ words.emptyPlan }}
+					<strong>{{ words.emptyPlan }}</strong>
+					<span class="pq-plan-start__hint">{{ words.emptyPlanHint }}</span>
 				</label>
 				<label
 					v-for="template in templates"
@@ -53,7 +54,13 @@
 						:value="template.id"
 						data-testid="plan-start-template" />
 					<strong>{{ template.title }}</strong>
-					<span v-if="template.summary">{{ template.summary }}</span>
+					<span v-if="template.summary" class="pq-plan-start__hint">{{
+						template.summary
+					}}</span>
+					<span
+						v-if="hint(template) !== ''"
+						class="pq-plan-start__hint"
+						data-testid="plan-start-template-hint">{{ hint(template) }}</span>
 				</label>
 			</fieldset>
 			<div v-if="templateId === ''" class="utrecht-form-field">
@@ -117,7 +124,7 @@
 
 <script>
 import { contactsApi, plansApi } from '../../../shared/areaApi.js'
-import { planWords } from '../../lib/plans.js'
+import { planWords, templateHint } from '../../lib/plans.js'
 import { closeDialog, openDialog } from '../forms/draftDialog.js'
 
 /**
@@ -195,6 +202,15 @@ export default {
 
 	methods: {
 		/**
+		 * @param {{actionCount?: number, durationDays?: number}} template A template.
+		 * @return {string} "Vult het doel in en zet 5 acties klaar. Einddatum na 8 weken."
+		 * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t10
+		 */
+		hint(template) {
+			return templateHint(template, this.words)
+		},
+
+		/**
 		 * Start the plan. A refusal is told in words and the dialog stays open.
 		 *
 		 * @return {Promise<void>} Resolves when answered.
@@ -270,6 +286,15 @@ export default {
 	align-items: baseline;
 	gap: var(--utrecht-space-inline-sm, 0.5rem);
 	margin-block: var(--utrecht-space-block-xs, 0.25rem);
+}
+
+.pq-plan-start__hint {
+	flex-basis: 100%;
+	font-size: 0.875rem;
+	color: var(
+		--thematiq-website-text-muted,
+		var(--nldesign-color-text-muted, inherit)
+	);
 }
 
 .pq-plan-start input[type='text'] {
