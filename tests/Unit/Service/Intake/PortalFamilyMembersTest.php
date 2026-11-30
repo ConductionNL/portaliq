@@ -274,7 +274,10 @@ class PortalFamilyMembersTest extends TestCase {
 	 */
 	public function testHomeOfIsTheAskedPersonsRowInAnAnswerOfMany(): void {
 		$canned = ['burgerservicenummer' => '999990019', 'verblijfplaats' => ['straat' => 'Stationsplein', 'huisnummer' => 12]];
-		$sanne  = ['burgerservicenummer' => '111222333', 'verblijfplaats' => ['type' => 'Adres', 'straat' => 'Lindelaan', 'huisnummer' => 14, 'postcode' => '2999AA']];
+		$sanne  = [
+			'burgerservicenummer' => '111222333',
+			'verblijfplaats'      => ['type' => 'Adres', 'straat' => 'Lindelaan', 'huisnummer' => 14, 'postcode' => '2999AA'],
+		];
 
 		$many = $this->members(answer: ['results' => [$canned, $sanne]]);
 		$this->assertSame(expected: 'Lindelaan 14', actual: $many->homeOf(subjectRef: 'sub-1'));
