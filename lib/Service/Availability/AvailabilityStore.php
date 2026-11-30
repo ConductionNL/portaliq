@@ -165,8 +165,9 @@ class AvailabilityStore implements AvailabilityStoreInterface {
 			}
 		}
 
+		$oldestFirst = static fn (array $first, array $second): int => strcmp((string)($first['startedAt'] ?? ''), (string)($second['startedAt'] ?? ''));
 		foreach (array_keys($outages) as $portal) {
-			usort($outages[$portal], static fn (array $first, array $second): int => strcmp((string)($first['startedAt'] ?? ''), (string)($second['startedAt'] ?? '')));
+			usort($outages[$portal], $oldestFirst);
 		}
 
 		return $outages;

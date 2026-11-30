@@ -228,27 +228,32 @@ class AvailabilityStoreRecordsTest extends TestCase {
 	 * @return void
 	 */
 	public function testSeveralPortalsDailyRecordsComeFromOneWindowReadEveryPage(): void {
-		$full = [];
-		for ($i = 0; $i < 500; $i++) {
-			$full[] = ['portal' => 'other', 'date' => '2026-11-01'];
-		}
-
+		$full    = array_fill(start_index: 0, count: 500, value: ['portal' => 'other', 'date' => '2026-11-01']);
 		$full[0] = ['portal' => 'gem', 'date' => '2026-11-03', 'up' => 1];
-		$service = self::service(static fn (array $filters, int $offset): array => $offset === 0 ? $full : [
+		$later   = [
 			['portal' => 'gem', 'date' => '2026-11-01', 'up' => 2],
 			['portal' => 'mijn', 'date' => '2026-11-02', 'up' => 3],
 			['portal' => 'mijn'],
-		]);
+		];
+		$service = self::service(
+			answer: static function (array $filters, int $offset) use ($full, $later): array {
+				if ($offset === 0) {
+					return $full;
+				}
 
-		$days = $this->store($service)->dailyBetweenFor(['gem', 'mijn', 'stil'], '2026-11-01', '2026-11-30');
+				return $later;
+			}
+		);
 
-		$this->assertSame(['gem', 'mijn', 'stil'], array_keys($days));
-		$this->assertSame(['2026-11-01', '2026-11-03'], array_keys($days['gem']));
-		$this->assertSame(['2026-11-02'], array_keys($days['mijn']));
-		$this->assertSame([], $days['stil']);
-		$this->assertSame([0, 500], array_column($service->found, 'offset'));
-		$this->assertSame(['date' => ['gte' => '2026-11-01', 'lte' => '2026-11-30']], $service->found[0]['filters']);
-		$this->assertSame([false, false], array_column($service->found, '_rbac'));
+		$days = $this->store(service: $service)->dailyBetweenFor(portals: ['gem', 'mijn', 'stil'], from: '2026-11-01', until: '2026-11-30');
+
+		$this->assertSame(expected: ['gem', 'mijn', 'stil'], actual: array_keys($days));
+		$this->assertSame(expected: ['2026-11-01', '2026-11-03'], actual: array_keys($days['gem']));
+		$this->assertSame(expected: ['2026-11-02'], actual: array_keys($days['mijn']));
+		$this->assertSame(expected: [], actual: $days['stil']);
+		$this->assertSame(expected: [0, 500], actual: array_column(array: $service->found, column_key: 'offset'));
+		$this->assertSame(expected: ['date' => ['gte' => '2026-11-01', 'lte' => '2026-11-30']], actual: $service->found[0]['filters']);
+		$this->assertSame(expected: [false, false], actual: array_column(array: $service->found, column_key: '_rbac'));
 	}//end testSeveralPortalsDailyRecordsComeFromOneWindowReadEveryPage()
 
 	/**
@@ -260,22 +265,25 @@ class AvailabilityStoreRecordsTest extends TestCase {
 	 * @return void
 	 */
 	public function testSeveralPortalsOutagesComeFromOneWindowReadOldestFirst(): void {
-		$service = self::service(static fn (): array => [
-			['portal' => 'gem', 'startedAt' => '2026-11-05T10:00:00Z'],
-			['portal' => 'other', 'startedAt' => '2026-11-01T00:00:00Z'],
-			['portal' => 'gem', 'startedAt' => '2026-11-02T08:00:00Z'],
-			['startedAt' => '2026-11-03T08:00:00Z'],
-		]);
-
-		$outages = $this->store($service)->outagesBetweenFor(['gem', 'mijn'], '2026-11-01', '2026-11-30');
-
-		$this->assertSame(
-			['gem' => [['portal' => 'gem', 'startedAt' => '2026-11-02T08:00:00Z'], ['portal' => 'gem', 'startedAt' => '2026-11-05T10:00:00Z']], 'mijn' => []],
-			$outages
+		$service = self::service(
+			answer: static fn (): array => [
+				['portal' => 'gem', 'startedAt' => '2026-11-05T10:00:00Z'],
+				['portal' => 'other', 'startedAt' => '2026-11-01T00:00:00Z'],
+				['portal' => 'gem', 'startedAt' => '2026-11-02T08:00:00Z'],
+				['startedAt' => '2026-11-03T08:00:00Z'],
+			]
 		);
-		$this->assertCount(1, $service->found);
-		$this->assertSame(['startedAt' => ['gte' => '2026-11-01', 'lte' => '2026-11-30']], $service->found[0]['filters']);
-		$this->assertSame(['portalAvailabilityOutage'], $this->applied);
+
+		$outages = $this->store(service: $service)->outagesBetweenFor(portals: ['gem', 'mijn'], from: '2026-11-01', until: '2026-11-30');
+
+		$expected = [
+			'gem' => [['portal' => 'gem', 'startedAt' => '2026-11-02T08:00:00Z'], ['portal' => 'gem', 'startedAt' => '2026-11-05T10:00:00Z']],
+			'mijn' => [],
+		];
+		$this->assertSame(expected: $expected, actual: $outages);
+		$this->assertCount(expectedCount: 1, haystack: $service->found);
+		$this->assertSame(expected: ['startedAt' => ['gte' => '2026-11-01', 'lte' => '2026-11-30']], actual: $service->found[0]['filters']);
+		$this->assertSame(expected: ['portalAvailabilityOutage'], actual: $this->applied);
 	}//end testSeveralPortalsOutagesComeFromOneWindowReadOldestFirst()
 
 	/**
@@ -286,8 +294,8 @@ class AvailabilityStoreRecordsTest extends TestCase {
 	 * @return void
 	 */
 	public function testBatchedReadsWithoutOpenRegisterAnswerEveryPortalEmpty(): void {
-		$this->assertSame(['gem' => []], $this->store(null)->dailyBetweenFor(['gem'], 'a', 'b'));
-		$this->assertSame(['gem' => []], $this->store(null)->outagesBetweenFor(['gem'], 'a', 'b'));
+		$this->assertSame(expected: ['gem' => []], actual: $this->store(service: null)->dailyBetweenFor(portals: ['gem'], from: 'a', until: 'b'));
+		$this->assertSame(expected: ['gem' => []], actual: $this->store(service: null)->outagesBetweenFor(portals: ['gem'], from: 'a', until: 'b'));
 	}//end testBatchedReadsWithoutOpenRegisterAnswerEveryPortalEmpty()
 
 	public function testReadsAreEmptyWithoutOpenRegisterARegisterOrOnFailure(): void {
