@@ -424,3 +424,17 @@ test('both headings that can own /mijn carry the same id and testid', async () =
 		)
 	}
 })
+
+// zuiddrecht-resident-pages-match-the-boards 5.1: board MijnOverzicht puts the
+// acting-for bar first in the content column, above the e-mail prompt.
+test('on Mijn overzicht the acting-for bar stands above the e-mail prompt', async () => {
+	const source = await readFile(
+		new URL('../src/site/components/AccountArea.vue', import.meta.url),
+		'utf8',
+	)
+	const content = source.slice(source.indexOf('class="pq-account__content"'))
+	const bar = content.indexOf('<ActingForBar')
+	const prompt = content.indexOf('<slot name="prompt"')
+	assert.ok(bar > -1 && prompt > -1, 'both are in the content column')
+	assert.ok(bar < prompt, 'the acting-for bar comes before the prompt')
+})
