@@ -98,9 +98,9 @@ class LandingSubmissionDrainTest extends TestCase {
 
 		$result = $this->drain(outcome: ['id' => 'l-1'])->drain();
 
-		$this->assertSame(['s-1' => 'its form now posts to an app endpoint and is not drained'], $result['reasons']);
-		$this->assertArrayHasKey('s-1', $this->rows);
-		$this->assertSame([], $this->fake->calls);
+		$this->assertSame(expected: ['s-1' => 'its form now posts to an app endpoint and is not drained'], actual: $result['reasons']);
+		$this->assertArrayHasKey(key: 's-1', array: $this->rows);
+		$this->assertSame(expected: [], actual: $this->fake->calls);
 	}//end testARowOfAnEndpointFormIsSkippedAndKept()
 
 	/**

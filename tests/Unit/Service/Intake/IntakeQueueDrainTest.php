@@ -92,10 +92,11 @@ class IntakeQueueDrainTest extends TestCase {
 		$queue->expects($this->never())->method('markFailed');
 		$queue->expects($this->never())->method('markRegistered');
 
-		$result = $this->drain(queue: $queue, fake: $fake, binding: ['portal' => 'gemeente-x', 'route' => 'aanmelden', 'destination' => ['endpoint' => '/index.php/apps/stackiq/api/intake/register']])->drain();
+		$binding = ['portal' => 'gemeente-x', 'route' => 'aanmelden', 'destination' => ['endpoint' => '/index.php/apps/stackiq/api/intake/register']];
+		$result  = $this->drain(queue: $queue, fake: $fake, binding: $binding)->drain();
 
-		$this->assertSame([], $fake->calls);
-		$this->assertSame(1, $result['refused']);
+		$this->assertSame(expected: [], actual: $fake->calls);
+		$this->assertSame(expected: 1, actual: $result['refused']);
 	}//end testAnEntryOfAnEndpointFormIsSkipped()
 
 	public function testADryRunOnlyCounts(): void {

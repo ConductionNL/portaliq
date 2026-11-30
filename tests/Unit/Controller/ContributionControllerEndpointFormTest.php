@@ -135,21 +135,21 @@ class ContributionControllerEndpointFormTest extends TestCase {
 	 * @spec openspec/changes/landing-form-posts-to-an-app-endpoint/tasks.md#T2
 	 */
 	public function testTheAnswersReachTheEndpointUnderItsKeyWithTheFixedValuesOnTop(): void {
-		$writer = $this->createMock(PortalObjectWriter::class);
+		$writer = $this->createMock(originalClassName: PortalObjectWriter::class);
 		$writer->expects($this->never())->method('createAnonymousObject');
 
 		$response = $this->controller(writer: $writer, status: 202, body: ['message' => 'Registration received', 'id' => 'org-1'])
 			->create('portaliq', 'landingPageSubmission');
 
-		$this->assertSame(200, $response->getStatus());
-		$this->assertSame(['message' => 'Registration received', 'id' => 'org-1'], $response->getData()['object']);
-		$this->assertCount(1, $this->forwards);
-		$this->assertSame('/index.php/apps/stackiq/api/intake/register', $this->forwards[0]['action']['endpoint']);
-		$this->assertSame('POST', $this->forwards[0]['action']['method']);
-		$this->assertSame('', $this->forwards[0]['subject']['subjectRef'], 'an anonymous forward asserts nobody');
+		$this->assertSame(expected: 200, actual: $response->getStatus());
+		$this->assertSame(expected: ['message' => 'Registration received', 'id' => 'org-1'], actual: $response->getData()['object']);
+		$this->assertCount(expectedCount: 1, haystack: $this->forwards);
+		$this->assertSame(expected: '/index.php/apps/stackiq/api/intake/register', actual: $this->forwards[0]['action']['endpoint']);
+		$this->assertSame(expected: 'POST', actual: $this->forwards[0]['action']['method']);
+		$this->assertSame(expected: '', actual: $this->forwards[0]['subject']['subjectRef'], message: 'an anonymous forward asserts nobody');
 		$this->assertSame(
-			['organisation' => ['name' => 'Gemeente Voorbeeld', 'registrationNumber' => '12345678', 'registrationStatus' => 'pending']],
-			$this->forwards[0]['body']
+			expected: ['organisation' => ['name' => 'Gemeente Voorbeeld', 'registrationNumber' => '12345678', 'registrationStatus' => 'pending']],
+			actual: $this->forwards[0]['body']
 		);
 	}//end testTheAnswersReachTheEndpointUnderItsKeyWithTheFixedValuesOnTop()
 
@@ -161,11 +161,14 @@ class ContributionControllerEndpointFormTest extends TestCase {
 	 * @spec openspec/changes/landing-form-posts-to-an-app-endpoint/tasks.md#T2
 	 */
 	public function testA422ComesBackOnItsFields(): void {
-		$response = $this->controller(writer: $this->createMock(PortalObjectWriter::class), status: 422, body: ['errors' => ['registrationNumber' => 'Fill in a KvK number.']])
+		$response = $this->controller(writer: $this->writer(), status: 422, body: ['errors' => ['registrationNumber' => 'Fill in a KvK number.']])
 			->create('portaliq', 'landingPageSubmission');
 
-		$this->assertSame(422, $response->getStatus());
-		$this->assertSame(['error' => 'refused_by_destination', 'errors' => ['registrationNumber' => 'Fill in a KvK number.']], $response->getData());
+		$this->assertSame(expected: 422, actual: $response->getStatus());
+		$this->assertSame(
+			expected: ['error' => 'refused_by_destination', 'errors' => ['registrationNumber' => 'Fill in a KvK number.']],
+			actual: $response->getData()
+		);
 	}//end testA422ComesBackOnItsFields()
 
 	/**
@@ -176,11 +179,11 @@ class ContributionControllerEndpointFormTest extends TestCase {
 	 * @spec openspec/changes/landing-form-posts-to-an-app-endpoint/tasks.md#T2
 	 */
 	public function testADuplicateShowsTheEndpointsMessage(): void {
-		$response = $this->controller(writer: $this->createMock(PortalObjectWriter::class), status: 409, body: ['message' => 'Deze organisatie is al aangemeld'])
+		$response = $this->controller(writer: $this->writer(), status: 409, body: ['message' => 'Deze organisatie is al aangemeld'])
 			->create('portaliq', 'landingPageSubmission');
 
-		$this->assertSame(422, $response->getStatus());
-		$this->assertSame(['_form' => 'Deze organisatie is al aangemeld'], $response->getData()['errors']);
+		$this->assertSame(expected: 422, actual: $response->getStatus());
+		$this->assertSame(expected: ['_form' => 'Deze organisatie is al aangemeld'], actual: $response->getData()['errors']);
 	}//end testADuplicateShowsTheEndpointsMessage()
 
 	/**
@@ -194,11 +197,11 @@ class ContributionControllerEndpointFormTest extends TestCase {
 	 */
 	#[\PHPUnit\Framework\Attributes\DataProvider('failingAnswers')]
 	public function testAFailingEndpointSaysTryAgainLater(?int $status): void {
-		$response = $this->controller(writer: $this->createMock(PortalObjectWriter::class), status: $status, body: ['message' => 'internal'])
+		$response = $this->controller(writer: $this->writer(), status: $status, body: ['message' => 'internal'])
 			->create('portaliq', 'landingPageSubmission');
 
-		$this->assertSame(503, $response->getStatus());
-		$this->assertSame(['error' => 'try_again_later'], $response->getData());
+		$this->assertSame(expected: 503, actual: $response->getStatus());
+		$this->assertSame(expected: ['error' => 'try_again_later'], actual: $response->getData());
 	}//end testAFailingEndpointSaysTryAgainLater()
 
 	/**
@@ -218,15 +221,15 @@ class ContributionControllerEndpointFormTest extends TestCase {
 	 * @spec openspec/changes/landing-form-posts-to-an-app-endpoint/tasks.md#T2
 	 */
 	public function testTheVisitorsLimitRunsBeforeAnyForward(): void {
-		$limit = $this->createMock(PortalRateLimitInterface::class);
+		$limit = $this->createMock(originalClassName: PortalRateLimitInterface::class);
 		$limit->expects($this->once())->method('refusal')->with('form-endpoint', null)
 			->willReturn(new JSONResponse(['error' => 'rate_limited'], 429));
 
-		$response = $this->controller(writer: $this->createMock(PortalObjectWriter::class), status: 202, body: [], rateLimit: $limit)
+		$response = $this->controller(writer: $this->writer(), status: 202, body: [], rateLimit: $limit)
 			->create('portaliq', 'landingPageSubmission');
 
-		$this->assertSame(429, $response->getStatus());
-		$this->assertSame([], $this->forwards);
+		$this->assertSame(expected: 429, actual: $response->getStatus());
+		$this->assertSame(expected: [], actual: $this->forwards);
 	}//end testTheVisitorsLimitRunsBeforeAnyForward()
 
 	/**
@@ -240,7 +243,12 @@ class ContributionControllerEndpointFormTest extends TestCase {
 	 *
 	 * @return ContributionController
 	 */
-	private function controller(PortalObjectWriter $writer, ?int $status, array $body, ?PortalRateLimitInterface $rateLimit = null): ContributionController {
+	private function controller(
+		PortalObjectWriter $writer,
+		?int $status,
+		array $body,
+		?PortalRateLimitInterface $rateLimit = null
+	): ContributionController {
 		$params  = [
 			'actionId' => 'submit-org',
 			'name' => 'Gemeente Voorbeeld',
@@ -248,38 +256,38 @@ class ContributionControllerEndpointFormTest extends TestCase {
 			'registrationStatus' => 'approved',
 			'isAdmin' => true,
 		];
-		$request = $this->createMock(IRequest::class);
+		$request = $this->createMock(originalClassName: IRequest::class);
 		$request->method('getHeader')->willReturn('');
 		$request->method('getParam')->willReturnCallback(static fn (string $key, mixed $default = null) => ($params[$key] ?? $default));
 
-		$schemas = $this->createMock(PortalSchemaReader::class);
+		$schemas = $this->createMock(originalClassName: PortalSchemaReader::class);
 		$schemas->method('readSchema')->willReturn(['required' => [], 'properties' => []]);
 		$normalised = (new PortalManifestNormaliser(schemaReader: $schemas))->normalise(contribution: ['collections' => [], 'actions' => [self::ACTION]]);
 		$aggregate  = ['contributions' => [['app' => 'portaliq', 'collections' => [], 'actions' => $normalised['actions']]]];
 
-		$registry = $this->createMock(PortalContributionRegistry::class);
+		$registry = $this->createMock(originalClassName: PortalContributionRegistry::class);
 		$registry->method('aggregateAnonymous')->willReturn($aggregate);
 		$registry->method('aggregateFor')->willReturn($aggregate);
 
-		$session = $this->createMock(PortalSessionService::class);
+		$session = $this->createMock(originalClassName: PortalSessionService::class);
 		$session->method('resolveFromBearer')->willReturn(null);
 
 		return new ContributionController(
 			request: $request,
 			registry: $registry,
 			session: $session,
-			reader: $this->createMock(PortalObjectReader::class),
+			reader: $this->createMock(originalClassName: PortalObjectReader::class),
 			writer: $writer,
-			fileWriter: $this->createMock(PortalFileWriter::class),
-			fileReader: $this->createMock(PortalFileReader::class),
+			fileWriter: $this->createMock(originalClassName: PortalFileWriter::class),
+			fileReader: $this->createMock(originalClassName: PortalFileReader::class),
 			schemaReader: $schemas,
-			inboxReader: $this->createMock(PortalInboxReader::class),
-			auditHook: $this->createMock(PortalAuditHook::class),
+			inboxReader: $this->createMock(originalClassName: PortalInboxReader::class),
+			auditHook: $this->createMock(originalClassName: PortalAuditHook::class),
 			forwarder: $this->forwarder(status: $status, body: $body),
-			auditor: $this->createMock(AuditTrailService::class),
-			receiptService: $this->createMock(SubmissionReceiptService::class),
-			notificationDispatch: $this->createMock(NotificationDispatchService::class),
-			logger: $this->createMock(LoggerInterface::class),
+			auditor: $this->createMock(originalClassName: AuditTrailService::class),
+			receiptService: $this->createMock(originalClassName: SubmissionReceiptService::class),
+			notificationDispatch: $this->createMock(originalClassName: NotificationDispatchService::class),
+			logger: $this->createMock(originalClassName: LoggerInterface::class),
 			caseRowMarker: new CaseRowMarker(),
 			createActionMatcher: new CreateActionMatcher(),
 			createBody: new CreateBody(),
@@ -296,6 +304,15 @@ class ContributionControllerEndpointFormTest extends TestCase {
 	}//end controller()
 
 	/**
+	 * A writer the endpoint path must never call.
+	 *
+	 * @return PortalObjectWriter
+	 */
+	private function writer(): PortalObjectWriter {
+		return $this->createMock(originalClassName: PortalObjectWriter::class);
+	}//end writer()
+
+	/**
 	 * A forwarder that records each forward and answers `$status` with `$body`.
 	 *
 	 * @param int|null             $status The status, null for no answer.
@@ -306,19 +323,21 @@ class ContributionControllerEndpointFormTest extends TestCase {
 	private function forwarder(?int $status, array $body): PortalActionForwarderInterface {
 		$answer = null;
 		if ($status !== null) {
-			$answer = $this->createMock(IResponse::class);
+			$answer = $this->createMock(originalClassName: IResponse::class);
 			$answer->method('getStatusCode')->willReturn($status);
 			$answer->method('getBody')->willReturn((string)json_encode($body));
 		}
 
-		$forwarder = $this->createMock(PortalActionForwarderInterface::class);
+		$forwarder = $this->createMock(originalClassName: PortalActionForwarderInterface::class);
 		$forwarder->method('forward')->willReturnCallback(
 			function (array $action, array $subject, ?array $whitelisted = null) use ($answer): ?IResponse {
 				$this->forwards[] = ['action' => $action, 'subject' => $subject, 'body' => $whitelisted];
 				return $answer;
 			}
 		);
-		$forwarder->method('decodeBody')->willReturnCallback(static fn (IResponse $response): array => (array)json_decode((string)$response->getBody(), true));
+		$forwarder->method('decodeBody')->willReturnCallback(
+			static fn (IResponse $response): array => (array)json_decode((string)$response->getBody(), true)
+		);
 
 		return $forwarder;
 	}//end forwarder()

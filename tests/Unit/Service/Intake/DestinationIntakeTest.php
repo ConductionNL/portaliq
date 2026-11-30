@@ -107,9 +107,13 @@ class DestinationIntakeTest extends TestCase {
 	public function testAnEndpointDestinationIsNoFindingAndAForeignOneIsMissing(): void {
 		$intake = $this->intake(fake: new FormSubmitFake());
 
-		$this->assertSame([], $intake->check(binding: ['destination' => ['endpoint' => '/index.php/apps/stackiq/api/intake/register']], render: ['fields' => $this->fields()]));
-		$this->assertSame(DestinationIntake::NO_DESTINATION, $intake->check(binding: ['destination' => ['endpoint' => 'https://example.org/register']], render: [])[0]['code']);
-		$this->assertSame(DestinationIntake::NO_DESTINATION, $intake->check(binding: ['destination' => ['bodyKey' => 'x']], render: [])[0]['code']);
+		$local   = ['destination' => ['endpoint' => '/index.php/apps/stackiq/api/intake/register']];
+		$foreign = ['destination' => ['endpoint' => 'https://example.org/register']];
+		$neither = ['destination' => ['bodyKey' => 'x']];
+
+		$this->assertSame(expected: [], actual: $intake->check(binding: $local, render: ['fields' => $this->fields()]));
+		$this->assertSame(expected: DestinationIntake::NO_DESTINATION, actual: $intake->check(binding: $foreign, render: [])[0]['code']);
+		$this->assertSame(expected: DestinationIntake::NO_DESTINATION, actual: $intake->check(binding: $neither, render: [])[0]['code']);
 	}//end testAnEndpointDestinationIsNoFindingAndAForeignOneIsMissing()
 
 	public function testADestinationThatCannotBeCheckedIsNotValid(): void {

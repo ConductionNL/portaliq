@@ -53,24 +53,34 @@ class ZuiddrechtOrganisationRegistrationFormTest extends TestCase {
 		$form = $this->form();
 
 		$this->assertSame(
-			[
+			expected: [
 				'endpoint' => '/index.php/apps/stackiq/api/intake/register',
 				'bodyKey' => 'organisation',
 				'fixed' => ['registrationStatus' => 'pending'],
 			],
-			$form['destination']
+			actual: $form['destination']
 		);
 
-		$logger = $this->createMock(LoggerInterface::class);
+		$logger = $this->createMock(originalClassName: LoggerInterface::class);
 		$logger->expects($this->never())->method('warning');
-		$action = (new FormSubmitActions($this->createMock(ISecureRandom::class), $logger))
+		$action = (new FormSubmitActions(random: $this->createMock(originalClassName: ISecureRandom::class), logger: $logger))
 			->action(row: $form, formId: 'f-organisation-registration');
 
-		$this->assertNotNull($action);
-		$this->assertSame($form['destination'], $action['destination']);
+		$this->assertNotNull(actual: $action);
+		$this->assertSame(expected: $form['destination'], actual: $action['destination']);
 		$this->assertSame(
-			['name', 'type', 'registrationNumber', 'registrationContactName', 'registrationContactEmail', 'website', 'utmFirstTouch', 'utmLastTouch', 'referrer'],
-			$action['fields']
+			expected: [
+				'name',
+				'type',
+				'registrationNumber',
+				'registrationContactName',
+				'registrationContactEmail',
+				'website',
+				'utmFirstTouch',
+				'utmLastTouch',
+				'referrer',
+			],
+			actual: $action['fields']
 		);
 	}//end testTheFormPostsToStackiqsIntakeAndIsSubmittable()
 
@@ -86,7 +96,7 @@ class ZuiddrechtOrganisationRegistrationFormTest extends TestCase {
 		$properties = $register['components']['schemas']['form']['properties']['destination']['properties'];
 
 		foreach (array_keys($this->form()['destination']) as $key) {
-			$this->assertArrayHasKey($key, $properties, 'the form schema declares destination.' . $key);
+			$this->assertArrayHasKey(key: $key, array: $properties, message: 'the form schema declares destination.' . $key);
 		}
 	}//end testTheFormSchemaDeclaresTheDestinationKeysTheFormUses()
 
@@ -103,6 +113,6 @@ class ZuiddrechtOrganisationRegistrationFormTest extends TestCase {
 			}
 		}
 
-		$this->fail('zuiddrecht.json has no organisation-registration form');
+		$this->fail(message: 'zuiddrecht.json has no organisation-registration form');
 	}//end form()
 }//end class
