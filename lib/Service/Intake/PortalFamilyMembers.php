@@ -42,6 +42,8 @@ use Throwable;
 class PortalFamilyMembers implements PortalFamilyMembersInterface {
 	/**
 	 * Reads a person from the BRP through OpenRegister's person lookup.
+	 *
+	 * @var BrpPersonRecord
 	 */
 	private readonly BrpPersonRecord $records;
 
