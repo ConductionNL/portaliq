@@ -198,7 +198,7 @@ import { initialsOf } from './contacts.js'
 import { longDate, readerLocale } from './format.js'
 
 /**
- * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t03
+ * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/tasks.md#t03
  */
 export default {
 	name: 'PlansPage',
@@ -234,7 +234,7 @@ export default {
 	computed: {
 		/**
 		 * @return {string} "2 lopende plannen. U maakte er 1 zelf, 1 is met u gedeeld."
-		 * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t10
+		 * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/tasks.md#t10
 		 */
 		summary() {
 			return runningSummary(this.overview.plans, this.words)
@@ -242,7 +242,7 @@ export default {
 
 		/**
 		 * @return {Record<string, string>} The words in the reader's language.
-		 * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t03
+		 * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/tasks.md#t03
 		 */
 		words() {
 			return planWords(
@@ -252,7 +252,7 @@ export default {
 
 		/**
 		 * @return {Array<object>} The cards under the chosen chip.
-		 * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t03
+		 * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/tasks.md#t03
 		 */
 		shown() {
 			return plansOfChip(this.overview.plans, this.chipChosen)
@@ -262,7 +262,7 @@ export default {
 	/**
 	 * Read the plans when the page opens.
 	 *
-	 * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t03
+	 * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/tasks.md#t03
 	 */
 	async mounted() {
 		await this.load()
@@ -275,7 +275,7 @@ export default {
 		/**
 		 * @param {string} chip A chip.
 		 * @return {number} Its count.
-		 * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t03
+		 * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/tasks.md#t03
 		 */
 		count(chip) {
 			return chipCount(this.overview.counts, chip)
@@ -284,7 +284,7 @@ export default {
 		/**
 		 * @param {{daysLeft: number|null, state: string}} plan A card.
 		 * @return {string} How long it has left, or '' for a done plan.
-		 * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t03
+		 * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/tasks.md#t03
 		 */
 		daysText(plan) {
 			if (plan.state === 'done' || !endingSoon(plan.daysLeft)) {
@@ -296,7 +296,7 @@ export default {
 		/**
 		 * @param {string} date An end date, `YYYY-MM-DD`.
 		 * @return {string} "20 oktober 2026" in the reader's language, or the date as it came.
-		 * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t10
+		 * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/tasks.md#t10
 		 */
 		dateText(date) {
 			return longDate(date, readerLocale(this.locale)) || date
@@ -305,7 +305,7 @@ export default {
 		/**
 		 * @param {{openActions: number, mineThisWeek?: number}} plan A card.
 		 * @return {string} "3, waarvan 1 voor u deze week", or the count alone.
-		 * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t10
+		 * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/tasks.md#t10
 		 */
 		openText(plan) {
 			const mine = Number(plan.mineThisWeek) || 0
@@ -319,7 +319,7 @@ export default {
 		 * @param {{participants: Array<{ref: string, displayName: string}>}} plan A card.
 		 * @return {string} "Sanne de Vries (u), Mark Jansen, begeleider": the people in the plan,
 		 *         a begeleider or organisation named as such (board Plannen).
-		 * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t10
+		 * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/tasks.md#t10
 		 */
 		peopleText(plan) {
 			const viewer =
@@ -343,7 +343,7 @@ export default {
 		/**
 		 * @param {{role: string, sharedBy: string}} plan A card.
 		 * @return {string} Who made it.
-		 * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t03
+		 * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/tasks.md#t03
 		 */
 		sharedText(plan) {
 			return plan.role === 'owner'
@@ -355,7 +355,7 @@ export default {
 		 * Read the plans again.
 		 *
 		 * @return {Promise<void>} Resolves when read.
-		 * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t03
+		 * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/tasks.md#t03
 		 */
 		async load() {
 			const overview = await plansApi(this.api).fetchPlans()
@@ -373,7 +373,7 @@ export default {
 		 * while the page shows no list (still loading or failed).
 		 *
 		 * @return {void}
-		 * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t10
+		 * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/tasks.md#t10
 		 */
 		newPlan() {
 			if (this.$refs.start) {
@@ -388,7 +388,7 @@ export default {
 		 *
 		 * @param {string} id The new plan.
 		 * @return {Promise<void>} Resolves when read.
-		 * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t03
+		 * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/tasks.md#t03
 		 */
 		async started(id) {
 			this.starting = false
@@ -400,7 +400,7 @@ export default {
 		 * Back to the list, read again.
 		 *
 		 * @return {Promise<void>} Resolves when read.
-		 * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t03
+		 * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/tasks.md#t03
 		 */
 		async closed() {
 			this.openId = ''

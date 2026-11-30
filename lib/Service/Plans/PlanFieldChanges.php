@@ -17,7 +17,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/shared-plans-with-a-caseworker/specs/resident-plans/spec.md
+ * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/specs/resident-plans/spec.md
  */
 
 declare(strict_types=1);
@@ -27,7 +27,7 @@ namespace OCA\Portaliq\Service\Plans;
 /**
  * One requested change to a plan: who may make it and what it writes.
  *
- * @spec openspec/changes/shared-plans-with-a-caseworker/specs/resident-plans/spec.md
+ * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/specs/resident-plans/spec.md
  */
 class PlanFieldChanges {
 	/**
@@ -52,7 +52,7 @@ class PlanFieldChanges {
 	 *
 	 * @return array{status: string, data: array<string, mixed>}
 	 *
-	 * @spec openspec/changes/shared-plans-with-a-caseworker/specs/resident-plans/spec.md
+	 * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/specs/resident-plans/spec.md
 	 */
 	public function change(array $plan, string $editor, bool $isOwner, string $field, mixed $value, string $today): array {
 		if (in_array($field, ['title', 'endDate', 'status'], true) === true && $isOwner === false) {

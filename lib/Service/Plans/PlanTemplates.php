@@ -17,7 +17,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/shared-plans-with-a-caseworker/specs/resident-plans/spec.md
+ * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/specs/resident-plans/spec.md
  */
 
 declare(strict_types=1);
@@ -29,7 +29,7 @@ use OCA\Portaliq\Service\ScopedCollectionReaderInterface;
 /**
  * Reads the published plan templates of a portal.
  *
- * @spec openspec/changes/shared-plans-with-a-caseworker/specs/resident-plans/spec.md
+ * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/specs/resident-plans/spec.md
  */
 class PlanTemplates {
 	/**
@@ -51,7 +51,7 @@ class PlanTemplates {
 	 *
 	 * @return array<int, array<string, mixed>>
 	 *
-	 * @spec openspec/changes/shared-plans-with-a-caseworker/specs/resident-plans/spec.md
+	 * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/specs/resident-plans/spec.md
 	 */
 	public function published(string $portal): array {
 		if ($portal === '') {
@@ -78,7 +78,7 @@ class PlanTemplates {
 	 *
 	 * @return array<string, mixed>|null
 	 *
-	 * @spec openspec/changes/shared-plans-with-a-caseworker/specs/resident-plans/spec.md
+	 * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/specs/resident-plans/spec.md
 	 */
 	public function byId(string $portal, string $id): ?array {
 		foreach ($this->published(portal: $portal) as $row) {
@@ -98,7 +98,7 @@ class PlanTemplates {
 	 *
 	 * @return string The name, or ''.
 	 *
-	 * @spec openspec/changes/shared-plans-with-a-caseworker/specs/resident-plans/spec.md
+	 * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/specs/resident-plans/spec.md
 	 */
 	public function startTitle(?array $template, string $title): string {
 		$title = trim($title);

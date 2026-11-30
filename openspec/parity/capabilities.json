@@ -4634,9 +4634,9 @@
 				"readOn": "2026-10-08",
 				"change": "shared-plans-with-a-caseworker",
 				"requirement": [
-					"openspec/changes/shared-plans-with-a-caseworker/specs/resident-plans/spec.md :: Participants share the goal, actions, note and file versions (REQ-SPL-003)",
-					"openspec/changes/shared-plans-with-a-caseworker/specs/resident-plans/spec.md :: A resident works on plans with their contacts (REQ-SPL-001)",
-					"openspec/changes/shared-plans-with-a-caseworker/specs/resident-plans/spec.md :: A plan starts empty or from a template the municipality sets up (REQ-SPL-002)"
+					"openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/specs/resident-plans/spec.md :: Participants share the goal, actions, note and file versions (REQ-SPL-003)",
+					"openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/specs/resident-plans/spec.md :: A resident works on plans with their contacts (REQ-SPL-001)",
+					"openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/specs/resident-plans/spec.md :: A plan starts empty or from a template the municipality sets up (REQ-SPL-002)"
 				]
 			},
 			"provider": "portaliq",
