@@ -230,16 +230,22 @@ class PortalOverview implements PortalOverviewInterface {
 	}//end availability()
 
 	/**
-	 * Every published portal with its last full month and its outages.
+	 * Every published portal with its last full month and its outages, from
+	 * one read of the daily records and one of the outages for all portals
+	 * together rather than two reads per portal.
 	 *
 	 * @param DateTimeImmutable $now The moment asked for.
 	 *
 	 * @return array<int, array{0: array<string, string>, 1: array<string, mixed>, 2: array<mixed>}>
+	 *
+	 * @spec openspec/specs/dashboard-page/spec.md#requirement-the-dashboard-shows-traffic-and-availability-of-all-portals-together-req-dfp-001
 	 */
 	private function lastMonthReports(DateTimeImmutable $now): array {
+		$owners  = $this->published();
+		$read    = $this->availability->forPortals(portals: array_column(array: $owners, column_key: 'portal'), now: $now, months: 1);
 		$reports = [];
-		foreach ($this->published() as $owner) {
-			$report    = $this->availability->forPortal(portal: $owner['portal'], now: $now, months: 1);
+		foreach ($owners as $owner) {
+			$report    = (array)($read[$owner['portal']] ?? []);
 			$reports[] = [$owner, (array)($report['months'][0] ?? []), (array)($report['outages'] ?? [])];
 		}
 

@@ -128,9 +128,14 @@ class PortalOverviewTest extends TestCase {
 	public function testAvailabilityOfLastMonthPerPortalAndTogether(): void {
 		$store = $this->createMock(originalClassName: AvailabilityStore::class);
 		$available = ['zuiddrecht' => 1000, 'mijn-zuiddrecht' => 990];
-		$store->method('dailyBetween')->willReturnCallback(
-			static fn (string $portal): array => ['2026-09-10' => ['intervals' => 1000, 'available' => $available[$portal]]]
-		);
+		$store->expects($this->once())->method('dailyBetweenFor')
+			->with(['zuiddrecht', 'mijn-zuiddrecht'], '2026-09-01', '2026-09-30')
+			->willReturn(
+				[
+					'zuiddrecht' => ['2026-09-10' => ['intervals' => 1000, 'available' => $available['zuiddrecht']]],
+					'mijn-zuiddrecht' => ['2026-09-10' => ['intervals' => 1000, 'available' => $available['mijn-zuiddrecht']]],
+				]
+			);
 		$outages = [
 			'zuiddrecht' => [],
 			'mijn-zuiddrecht' => [
@@ -138,7 +143,11 @@ class PortalOverviewTest extends TestCase {
 				['startedAt' => '2026-09-22T10:00:00+00:00', 'durationMinutes' => 14],
 			],
 		];
-		$store->method('outagesBetween')->willReturnCallback(static fn (string $portal): array => $outages[$portal]);
+		$store->expects($this->once())->method('outagesBetweenFor')
+			->with(['zuiddrecht', 'mijn-zuiddrecht'], '2026-09-01T00:00:00+00:00', '2026-09-30T23:59:59+00:00')
+			->willReturn($outages);
+		$store->expects($this->never())->method('dailyBetween');
+		$store->expects($this->never())->method('outagesBetween');
 		$traffic = $this->createMock(originalClassName: TrafficEventStore::class);
 
 		$now      = new DateTimeImmutable(datetime: '2026-10-07T09:00:00+00:00');

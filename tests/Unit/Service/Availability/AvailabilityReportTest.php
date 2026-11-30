@@ -118,4 +118,46 @@ class AvailabilityReportTest extends TestCase {
 			actual: $report['summary']
 		);
 	}//end testSummaryOfAnUnmeasuredPeriod()
+
+	/**
+	 * Several portals' reports come from one read of the daily records and
+	 * one of the outages, each the same report forPortal() gives that portal.
+	 *
+	 * @spec openspec/specs/dashboard-page/spec.md#requirement-the-dashboard-shows-traffic-and-availability-of-all-portals-together-req-dfp-001
+	 *
+	 * @return void
+	 */
+	public function testSeveralPortalsReportFromOneReadPerSchema(): void {
+		$days    = [
+			'gem' => ['2026-08-01' => ['intervals' => 288, 'available' => 276, 'degraded' => 0, 'down' => 12, 'noCheck' => 12]],
+			'mijn' => ['2026-08-02' => ['intervals' => 100, 'available' => 100, 'degraded' => 0, 'down' => 0, 'noCheck' => 0]],
+		];
+		$outages = [
+			'gem' => [['startedAt' => '2026-08-01T03:00:00+00:00', 'endedAt' => '2026-08-01T04:00:00+00:00', 'durationMinutes' => 60, 'cause' => 'no-check', 'portal' => 'gem']],
+			'mijn' => [],
+		];
+		$store   = $this->getMockBuilder(className: AvailabilityStore::class)
+			->disableOriginalConstructor()
+			->onlyMethods(['dailyBetween', 'outagesBetween', 'dailyBetweenFor', 'outagesBetweenFor'])
+			->getMock();
+		$store->expects($this->once())->method('dailyBetweenFor')
+			->with(['gem', 'mijn'], '2026-08-01', '2026-08-31')
+			->willReturn($days);
+		$store->expects($this->once())->method('outagesBetweenFor')
+			->with(['gem', 'mijn'], '2026-08-01T00:00:00+00:00', '2026-08-31T23:59:59+00:00')
+			->willReturn($outages);
+		$store->method('dailyBetween')->willReturnCallback(static fn (string $portal): array => $days[$portal]);
+		$store->method('outagesBetween')->willReturnCallback(static fn (string $portal): array => $outages[$portal]);
+
+		$now     = new DateTimeImmutable('2026-09-29T10:00:00+00:00');
+		$report  = new AvailabilityReport($store);
+		$reports = $report->forPortals(portals: ['gem', 'mijn'], now: $now, months: 1);
+
+		$this->assertSame(['gem', 'mijn'], array_keys($reports));
+		$this->assertSame($report->forPortal(portal: 'gem', now: $now, months: 1), $reports['gem']);
+		$this->assertSame($report->forPortal(portal: 'mijn', now: $now, months: 1), $reports['mijn']);
+		$this->assertSame(95.83, $reports['gem']['months'][0]['percentage']);
+		$this->assertSame(100.0, $reports['mijn']['months'][0]['percentage']);
+		$this->assertSame([], $report->forPortals(portals: [], now: $now));
+	}//end testSeveralPortalsReportFromOneReadPerSchema()
 }//end class
