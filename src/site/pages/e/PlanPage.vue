@@ -48,6 +48,14 @@
 					@click="pdf">
 					{{ words.download }}
 				</button>
+				<button
+					v-if="plan.isOwner && plan.canEdit && editing !== 'title'"
+					type="button"
+					class="utrecht-button utrecht-button--secondary-action"
+					data-testid="plan-edit"
+					@click="edit('title', plan.title)">
+					{{ words.editPlan }}
+				</button>
 			</div>
 			<p
 				v-if="metaLine.length > 0"
@@ -58,6 +66,31 @@
 					:key="index"
 					class="pq-plan__meta-part">{{ part }}</span>
 			</p>
+			<div
+				v-if="editing === 'title'"
+				class="pq-plan__add"
+				data-testid="plan-title-form">
+				<input
+					v-model="draft"
+					class="utrecht-textbox"
+					type="text"
+					maxlength="200"
+					:aria-label="words.planTitle"
+					data-testid="plan-title-input" />
+				<button
+					type="button"
+					class="utrecht-button utrecht-button--primary-action"
+					data-testid="plan-title-save"
+					@click="saveField('title')">
+					{{ words.save }}
+				</button>
+				<button
+					type="button"
+					class="utrecht-button utrecht-button--secondary-action"
+					@click="editing = ''">
+					{{ words.cancel }}
+				</button>
+			</div>
 			<p
 				v-if="notice !== ''"
 				class="utrecht-paragraph"
@@ -903,7 +936,7 @@ export default {
 		/**
 		 * Start editing the goal or the note.
 		 *
-		 * @param {string} field `goal` or `note`.
+		 * @param {string} field `goal`, `note` or, for the owner (Plan bewerken), `title`.
 		 * @param {string} value Its current text.
 		 * @return {void}
 		 * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t04
