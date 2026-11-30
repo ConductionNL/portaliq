@@ -189,8 +189,10 @@ class PortalPlanService implements PortalPlanServiceInterface {
 		$view['files']      = $this->views->files(files: $this->rules->filesOf(plan: $plan));
 		$view['canEdit']    = ($view['state'] !== 'done');
 		$view['isOwner']    = ($view['role'] === 'owner');
+		$known = $this->contacts->approvedContacts(owner: $this->refOf(subject: $subject), organisation: $this->orgOf(subject: $subject));
+		$view['participants'] = $this->views->withContactLines(participants: $view['participants'], contacts: $known);
 		if ($view['isOwner'] === true) {
-			$view['contacts'] = $this->contacts->approvedContacts(owner: $this->refOf(subject: $subject), organisation: $this->orgOf(subject: $subject));
+			$view['contacts'] = $known;
 		}
 
 		return $view;

@@ -348,7 +348,10 @@ class PortalContactServiceTest extends TestCase {
 		$this->assertNull($service->approvedContact(owner: 'a', organisation: 'org-1', id: $pending), 'still invited');
 
 		$service->acceptInvitation(subject: $this->subject('n'), token: 'secret-token', displayName: 'Nina', now: $now);
-		$this->assertSame(['id' => $pending, 'ref' => 'n', 'displayName' => 'Nina'], $service->approvedContact(owner: 'a', organisation: 'org-1', id: $pending));
+		$this->assertSame(
+			expected: ['id' => $pending, 'ref' => 'n', 'displayName' => 'Nina', 'role' => 'contact', 'line' => ''],
+			actual: $service->approvedContact(owner: 'a', organisation: 'org-1', id: $pending)
+		);
 		$this->assertNull($service->approvedContact(owner: 'z', organisation: 'org-1', id: $pending), 'someone else');
 		$this->assertNull($service->approvedContact(owner: 'a', organisation: 'org-2', id: $pending), 'another tenant');
 		$this->assertNull($service->approvedContact(owner: 'a', organisation: 'org-1', id: ''));

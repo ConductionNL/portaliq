@@ -182,6 +182,34 @@ class PlanViews {
 	}//end history()
 
 	/**
+	 * Each participant with how the viewer knows them (board Plan: "Mark
+	 * Jansen, Begeleider, Gemeente Zuiddrecht"): the `role` and `line` of the
+	 * viewer's own approved contact for that person, '' for someone the
+	 * viewer has no contact row for.
+	 *
+	 * @param array<int, array<string, mixed>> $participants The plan's people (card()).
+	 * @param array<int, array<string, mixed>> $contacts     The viewer's approved contacts.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 *
+	 * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t10
+	 */
+	public function withContactLines(array $participants, array $contacts): array {
+		$byRef = [];
+		foreach ($contacts as $contact) {
+			$byRef[(string)($contact['ref'] ?? '')] = $contact;
+		}
+
+		return array_map(
+			static function (array $person) use ($byRef): array {
+				$contact = ($byRef[(string)($person['ref'] ?? '')] ?? []);
+				return $person + ['role' => (string)($contact['role'] ?? ''), 'line' => (string)($contact['line'] ?? '')];
+			},
+			$participants
+		);
+	}//end withContactLines()
+
+	/**
 	 * An action as the page shows it.
 	 *
 	 * @param array<string, mixed> $action The action row.

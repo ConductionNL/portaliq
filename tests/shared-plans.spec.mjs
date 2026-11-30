@@ -19,7 +19,7 @@ import { test } from 'node:test'
 import { plansApi } from '../src/shared/areaApi.js'
 import { createPortalApi } from '../src/shared/portalApi.js'
 import { buildNav, shellSections } from '../src/shared/portalNav.js'
-import { chipCount, daysLine, endingSoon, fill, metaParts, nameList, personLine, plansOfChip, planWords, versionLine } from '../src/site/lib/plans.js'
+import { chipCount, daysLine, endingSoon, fill, metaParts, nameList, personLine, personSub, plansOfChip, planWords, versionLine } from '../src/site/lib/plans.js'
 import { sitePageLoader } from '../src/site/pages/registry.js'
 import { loadSfc, renderSfc } from './support/render-sfc.mjs'
 
@@ -265,6 +265,21 @@ test('the line under the title says who made the plan, with whom it is shared an
 	assert.deepEqual(page.computed.metaLine.call(vm), ['Gemaakt door u op 1 september 2026', 'Gedeeld met Mark Jansen', 'Laatst gewijzigd 6 oktober 2026 door Mark Jansen'], 'dates in words')
 	const source = readFileSync(PLAN, 'utf8')
 	assert.match(source, /data-testid="plan-title"[\s\S]{0,1200}data-testid="plan-meta"/, 'the line stands under the title')
+})
+
+test('the participants panel shows initials, the name and how the viewer knows each person, as the Plan board draws', async () => {
+	const nl = planWords('nl')
+	assert.equal(personSub({ ref: 'sanne', isOwner: true }, 'sanne', nl), 'U, maker van het plan')
+	assert.equal(personSub({ ref: 'mark', isOwner: false, role: 'begeleider', line: 'Gemeente Zuiddrecht' }, 'sanne', nl), 'Begeleider, Gemeente Zuiddrecht')
+	assert.equal(personSub({ ref: 'sanne', isOwner: true, role: '', line: '' }, 'mark', nl), 'Maker van het plan', 'a participant sees who made the plan')
+	assert.equal(personSub({ ref: 'piet', isOwner: false, role: 'contact', line: '' }, 'sanne', nl), '', 'a plain contact has no line')
+	assert.equal(personSub({ ref: 'mark', isOwner: false, role: 'begeleider', line: '' }, 'sanne', planWords('en')), 'Caseworker')
+
+	const page = await loadSfc(PLAN)
+	assert.equal(page.methods.initials('Sanne de Vries'), 'SV')
+	assert.equal(page.methods.personSubLine.call({ viewer: 'sanne', words: nl }, { ref: 'sanne', isOwner: true }), 'U, maker van het plan')
+	const source = readFileSync(PLAN, 'utf8')
+	assert.match(source, /data-testid="plan-person"[\s\S]{0,200}class="pq-plan__initials" aria-hidden="true"/, 'the circle is decoration; the name is read')
 })
 
 test('the owner-only controls show for the owner of a running plan only', () => {
