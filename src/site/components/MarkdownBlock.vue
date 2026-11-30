@@ -26,16 +26,20 @@ import { isSiteRoute } from '../lib/shellData.js'
 import { addressOfRoute } from '../lib/siteAddress.js'
 
 /**
+ * @typedef {(source: string) => string} MarkdownRenderer
+ */
+
+/**
  * The markdown renderer, once its chunk has arrived; null until then.
  *
  * Shared by every block on the page, so the chunk is fetched once and each
  * block re-renders the moment it lands.
  *
- * @type {import('vue').ShallowRef<Function|null>}
+ * @type {import('vue').ShallowRef<MarkdownRenderer|null>}
  */
 const renderer = shallowRef(null)
 
-/** @type {Promise<Function>|null} */
+/** @type {Promise<MarkdownRenderer>|null} */
 let pending = null
 
 /**
@@ -49,7 +53,7 @@ let pending = null
  * without markdown never waits for it. Calling it again returns the same
  * promise.
  *
- * @return {Promise<Function>} The renderer, `cnRenderMarkdown`.
+ * @return {Promise<MarkdownRenderer>} The renderer, `cnRenderMarkdown`.
  *
  * @spec openspec/changes/portal-theme-blocks-and-contributed-pages/tasks.md#task-1-stop-shipping-the-design-systems-css-twice
  */
@@ -193,7 +197,7 @@ export default {
 	 * A server render (the tests render this way) waits for the renderer, so
 	 * the HTML it returns holds the markdown.
 	 *
-	 * @return {Promise<Function>|undefined} The renderer's load.
+	 * @return {Promise<MarkdownRenderer>|undefined} The renderer's load.
 	 * @spec openspec/changes/portal-theme-blocks-and-contributed-pages/tasks.md#task-1-stop-shipping-the-design-systems-css-twice
 	 */
 	serverPrefetch() {
