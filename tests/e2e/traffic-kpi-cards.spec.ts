@@ -161,7 +161,11 @@ test.describe('traffic KPI cards', () => {
 
 		// One period for the page: no card draws a picker of its own.
 		await expect(page.getByTestId('cn-stat-widget-range')).toHaveCount(0)
-		await page.getByTestId('cn-page-filter-period').getByText('7 dagen').click()
+		// The admin's language decides the label: "7 dagen" or "7 days".
+		await page
+			.getByTestId('cn-page-filter-period')
+			.getByRole('button', { name: /^7 (dagen|days)$/ })
+			.click()
 		await expect
 			.poll(() => cardValue(page, 'portal-kpi-page-views'), {
 				timeout: 15_000,
