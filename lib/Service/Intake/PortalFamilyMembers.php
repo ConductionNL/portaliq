@@ -215,6 +215,47 @@ class PortalFamilyMembers implements PortalFamilyMembersInterface {
 	}//end forged()
 
 	/**
+	 * The resident's own street and house number as the BRP holds them, for
+	 * the line FormulierGezinsleden draws above the cards ("Ze staan op
+	 * Lindelaan 14 ingeschreven in de Basisregistratie Personen"). Only the
+	 * signed-in resident's own address, read from their own BSN; '' when there
+	 * is no DigiD account, no register or no street and number to show, so the
+	 * block falls back to "op uw adres" and the list itself is never refused
+	 * for it.
+	 *
+	 * @param string $subjectRef The session's subject.
+	 *
+	 * @return string
+	 *
+	 * @spec openspec/changes/data-lookups-and-checks-in-forms/tasks.md#t08
+	 */
+	public function homeOf(string $subjectRef): string {
+		$bsn = $this->bsnOf(subjectRef: $subjectRef);
+		if ($bsn === null) {
+			return '';
+		}
+
+		$person = $this->person(bsn: $bsn);
+		if ($person === null) {
+			return '';
+		}
+
+		$address = (array)(($person['verblijfplaats'] ?? [])['verblijfadres'] ?? []);
+		$street  = trim((string)($address['officieleStraatnaam'] ?? $address['straat'] ?? $address['korteStraatnaam'] ?? ''));
+		$number  = trim((string)($address['huisnummer'] ?? ''));
+		if ($street === '' || $number === '') {
+			return '';
+		}
+
+		$suffix = trim((string)($address['huisletter'] ?? '') . (string)($address['huisnummertoevoeging'] ?? ''));
+		if ($suffix !== '' && ctype_alpha($suffix) === false) {
+			$suffix = '-' . $suffix;
+		}
+
+		return $street . ' ' . $number . $suffix;
+	}//end homeOf()
+
+	/**
 	 * The text to show for a reference that does not hold.
 	 *
 	 * @param mixed $ref The reference as given.

@@ -34,3 +34,25 @@ export function chosenNames(chosen, people) {
 		.filter(Boolean)
 		.join(', ')
 }
+
+/**
+ * The two letters FormulierGezinsleden draws in a person's round avatar: the
+ * first letter of the first name and of the last word of the surname
+ * ("Henk de Vries" is "HV"); one letter for a single name, '' for none.
+ *
+ * @param {string} name The person's full name.
+ * @return {string} The initials, upper case.
+ * @spec openspec/changes/data-lookups-and-checks-in-forms/tasks.md#t08
+ */
+export function initialsOf(name) {
+	const words = String(name || '')
+		.trim()
+		.split(/\s+/)
+		.filter(Boolean)
+	if (words.length === 0) {
+		return ''
+	}
+	const first = words[0].charAt(0)
+	const last = words.length > 1 ? words[words.length - 1].charAt(0) : ''
+	return (first + last).toUpperCase()
+}

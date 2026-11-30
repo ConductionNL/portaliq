@@ -701,14 +701,18 @@ class PortalIntakeControllerTest extends TestCase {
 	 * @spec openspec/changes/data-lookups-and-checks-in-forms/tasks.md#t04
 	 */
 	public function testTheFamilyRouteNeedsASessionAndOffersOnlyWhatTheBrpBacks(): void {
-		$family = $this->double(\OCA\Portaliq\Service\Intake\PortalFamilyMembers::class, ['forSubject']);
+		$family = $this->double(\OCA\Portaliq\Service\Intake\PortalFamilyMembers::class, ['forSubject', 'homeOf']);
 		$family->method('forSubject')->willReturn([['ref' => 'partner-aaaaaaaaaaaaaaaaaaaa', 'name' => 'Henk', 'relation' => 'partner', 'birthYear' => '1983']]);
+		$family->method('homeOf')->willReturnCallback(static fn (string $subjectRef): string => ($subjectRef === 'sub-1' ? 'Lindelaan 14' : ''));
 		$subject = ['subjectRef' => 'sub-1'];
 
 		$this->assertSame(Http::STATUS_UNAUTHORIZED, $this->controller(render: [], family: $family)->family()->getStatus());
 		$ok = $this->controller(render: [], subject: $subject, family: $family)->family();
 		$this->assertSame(Http::STATUS_OK, $ok->getStatus());
 		$this->assertSame('Henk', $ok->getData()['members'][0]['name']);
+		// data-lookups-and-checks-in-forms T08: the board's line names the
+		// resident's own street and number.
+		$this->assertSame('Lindelaan 14', $ok->getData()['address']);
 		$this->assertSame(Http::STATUS_NOT_FOUND, $this->controller(render: [], subject: $subject)->family()->getStatus());
 	}//end testTheFamilyRouteNeedsASessionAndOffersOnlyWhatTheBrpBacks()
 
@@ -720,8 +724,9 @@ class PortalIntakeControllerTest extends TestCase {
 	 * @spec openspec/changes/data-lookups-and-checks-in-forms/tasks.md#t04
 	 */
 	public function testTheFamilyRouteReadsSameAddressOnlyAsABoundBool(): void {
-		$family = $this->double(\OCA\Portaliq\Service\Intake\PortalFamilyMembers::class, ['forSubject', 'allForSubject']);
+		$family = $this->double(\OCA\Portaliq\Service\Intake\PortalFamilyMembers::class, ['forSubject', 'allForSubject', 'homeOf']);
 		$family->method('forSubject')->willReturnCallback(static fn (string $subjectRef): array => [['ref' => 'same-' . $subjectRef]]);
+		$family->method('homeOf')->willReturn('Lindelaan 14');
 		$family->method('allForSubject')->willReturnCallback(static fn (string $subjectRef): array => [['ref' => 'all-' . $subjectRef]]);
 
 		foreach ([[null, 'same'], ['true', 'same'], ['1', 'same'], ['yes', 'same'], ['false', 'all'], ['0', 'all'], ['', 'all']] as [$raw, $which]) {
@@ -730,7 +735,13 @@ class PortalIntakeControllerTest extends TestCase {
 			$request->method('getParam')->willReturnCallback(static fn (string $key): mixed => ($key === 'sameAddressOnly' ? $raw : null));
 			(new \ReflectionProperty(\OCP\AppFramework\Controller::class, 'request'))->setValue($controller, $request);
 
-			$this->assertSame(['members' => [['ref' => $which . '-sub-1']]], $controller->family()->getData(), var_export($raw, true));
+			// Only the list of the people at the address carries that address.
+			$expected = ['members' => [['ref' => $which . '-sub-1']]];
+			if ($which === 'same') {
+				$expected['address'] = 'Lindelaan 14';
+			}
+
+			$this->assertSame($expected, $controller->family()->getData(), var_export($raw, true));
 		}
 
 		$unanswered = $this->double(\OCA\Portaliq\Service\Intake\PortalFamilyMembers::class, ['forSubject']);
