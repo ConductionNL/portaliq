@@ -66,6 +66,11 @@ class PortalSearch {
 	public const KIND = 'page';
 
 	/**
+	 * The facet field the schema of a row is reported under.
+	 */
+	public const KIND_FIELD = 'kind';
+
+	/**
 	 * Rows per page when the caller names none.
 	 */
 	public const DEFAULT_LIMIT = 20;
@@ -103,23 +108,27 @@ class PortalSearch {
 	 * @param string   $portal The serving portal's slug.
 	 * @param string   $term   What the visitor searches for.
 	 * @param int|null $page   The 1-based page; 1 when absent.
-	 * @param int|null $limit  Rows per page; DEFAULT_LIMIT when absent, at most MAX_LIMIT.
+	 * @param int|null    $limit  Rows per page; DEFAULT_LIMIT when absent, at most MAX_LIMIT.
+	 * @param string|null $kind   The applied kind facet; null or '' for every kind.
 	 *
-	 * @return array{results: list<array<string, string>>, total: int, page: int, pages: int, limit: int}|null
+	 * @return array{results: list<array<string, string>>, total: int, page: int, pages: int, limit: int, facets: list<array{field: string, title: string, buckets: list<array{value: string, label: string, count: int}>}>}|null
 	 *         The page, or null when the search could not run (OpenRegister missing or failing).
 	 *
 	 * @spec openspec/changes/portal-public-search/specs/portal-public-search/spec.md#requirement-an-anonymous-visitor-must-be-able-to-search-a-portals-public-content
 	 * @spec openspec/changes/portal-public-search/specs/portal-public-search/spec.md#requirement-the-search-endpoint-must-be-publicly-cacheable-and-rate-limited
+	 * @spec openspec/changes/portal-public-search/specs/portal-public-search/spec.md#requirement-search-results-must-carry-facets-discovered-from-the-result-set
 	 */
-	public function search(string $portal, string $term, ?int $page = null, ?int $limit = null): ?array {
+	public function search(string $portal, string $term, ?int $page = null, ?int $limit = null, ?string $kind = null): ?array {
 		$page  = max(1, min(self::MAX_PAGE, ($page ?? 1)));
 		$limit = max(1, min(self::MAX_LIMIT, ($limit ?? self::DEFAULT_LIMIT)));
 		$term  = mb_substr(trim($term), 0, self::MAX_TERM_LENGTH);
+		$kind  = trim((string)$kind);
 
 		// Nothing to look for is an empty answer, not a listing of every
-		// published page, and costs no query.
-		if ($term === '' || $portal === '') {
-			return ['results' => [], 'total' => 0, 'page' => $page, 'pages' => 0, 'limit' => $limit];
+		// published page, and costs no query. A kind this search does not
+		// hold narrows to nothing, without asking OpenRegister.
+		if ($term === '' || $portal === '' || ($kind !== '' && $kind !== self::KIND)) {
+			return ['results' => [], 'total' => 0, 'page' => $page, 'pages' => 0, 'limit' => $limit, 'facets' => []];
 		}
 
 		$answer = $this->run(query: $this->query(portal: $portal, term: $term, page: $page, limit: $limit));
@@ -142,6 +151,7 @@ class PortalSearch {
 	 *
 	 * @spec openspec/changes/portal-public-search/specs/portal-public-search/spec.md#requirement-search-must-not-return-what-the-caller-may-not-read
 	 * @spec openspec/changes/portal-public-search/specs/portal-public-search/spec.md#requirement-search-must-reach-text-extracted-from-attached-files
+	 * @spec openspec/changes/portal-public-search/specs/portal-public-search/spec.md#requirement-search-results-must-carry-facets-discovered-from-the-result-set
 	 */
 	private function query(string $portal, string $term, int $page, int $limit): array {
 		return [
@@ -153,6 +163,17 @@ class PortalSearch {
 			// hit there is answered as the object that owns the file, and
 			// only when the caller may read that object.
 			'_content_search' => true,
+			// Buckets for the schema and every property the schema marks
+			// facetable, and the list of those properties, so the rail
+			// follows the schema instead of a list kept here.
+			'_facets'         => 'extend',
+			'_facetable'      => true,
+			// OpenRegister computes facets over the query alone, not over
+			// the flags of the call, and reads these two from it. They
+			// default to on there; saying so here keeps a facet count from
+			// ever being taken over rows the caller may not read.
+			'_rbac'           => true,
+			'_multitenancy'   => true,
 			'_limit'          => $limit,
 			'_page'           => $page,
 		];
@@ -196,7 +217,7 @@ class PortalSearch {
 	 * @param int                  $page   The clamped page.
 	 * @param int                  $limit  The clamped limit.
 	 *
-	 * @return array{results: list<array<string, string>>, total: int, page: int, pages: int, limit: int}
+	 * @return array{results: list<array<string, string>>, total: int, page: int, pages: int, limit: int, facets: list<array{field: string, title: string, buckets: list<array{value: string, label: string, count: int}>}>}
 	 *
 	 * @spec openspec/changes/portal-public-search/specs/portal-public-search/spec.md#requirement-an-anonymous-visitor-must-be-able-to-search-a-portals-public-content
 	 */
@@ -222,8 +243,146 @@ class PortalSearch {
 			'page'    => $page,
 			'pages'   => (int)ceil($total / $limit),
 			'limit'   => $limit,
+			'facets'  => $this->facets(answer: $answer, total: $total),
 		];
 	}//end page()
+
+	/**
+	 * The facet rail of an answer: the kind, then each facetable property.
+	 *
+	 * A property facet is shown only when OpenRegister lists the property as
+	 * facetable for this caller (`facetable.object_fields`). A count is never
+	 * larger than the total of the same answer: that total is the number of
+	 * rows the caller may read, so a bucket above it could only have counted
+	 * rows the caller may not see.
+	 *
+	 * @param array<string, mixed> $answer OpenRegister's paginated answer.
+	 * @param int                  $total  The rows the caller may read.
+	 *
+	 * @return list<array{field: string, title: string, buckets: list<array{value: string, label: string, count: int}>}>
+	 *
+	 * @spec openspec/changes/portal-public-search/specs/portal-public-search/spec.md#requirement-search-results-must-carry-facets-discovered-from-the-result-set
+	 */
+	private function facets(array $answer, int $total): array {
+		$facets = $answer['facets'] ?? [];
+		if (is_array($facets) === false) {
+			return [];
+		}
+
+		$rail = [];
+		$kind = $this->kindFacet(facets: $facets, total: $total);
+		if ($kind !== null) {
+			$rail[] = $kind;
+		}
+
+		foreach ($this->facetableFields(answer: $answer) as $field) {
+			$facet = $facets[$field] ?? null;
+			if (is_array($facet) === false) {
+				continue;
+			}
+
+			$buckets = $this->buckets(facet: $facet, total: $total);
+			if ($buckets === []) {
+				continue;
+			}
+
+			$rail[] = ['field' => $field, 'title' => (string)($facet['title'] ?? $field), 'buckets' => $buckets];
+		}
+
+		return $rail;
+	}//end facets()
+
+	/**
+	 * The kind facet: every row of SCHEMA is one KIND.
+	 *
+	 * @param array<string, mixed> $facets OpenRegister's facets.
+	 * @param int                  $total  The rows the caller may read.
+	 *
+	 * @return array{field: string, title: string, buckets: list<array{value: string, label: string, count: int}>}|null
+	 *
+	 * @spec openspec/changes/portal-public-search/specs/portal-public-search/spec.md#requirement-search-results-must-carry-facets-discovered-from-the-result-set
+	 */
+	private function kindFacet(array $facets, int $total): ?array {
+		$schema = $facets['@self']['schema'] ?? null;
+		if (is_array($schema) === false) {
+			return null;
+		}
+
+		$count = 0;
+		foreach ($this->buckets(facet: $schema, total: $total) as $bucket) {
+			$count += $bucket['count'];
+		}
+
+		$count = min($count, $total);
+		if ($count === 0) {
+			return null;
+		}
+
+		return [
+			'field'   => self::KIND_FIELD,
+			'title'   => self::KIND_FIELD,
+			'buckets' => [['value' => self::KIND, 'label' => self::KIND, 'count' => $count]],
+		];
+	}//end kindFacet()
+
+	/**
+	 * The properties OpenRegister offers as facets to this caller.
+	 *
+	 * @param array<string, mixed> $answer OpenRegister's paginated answer.
+	 *
+	 * @return list<string>
+	 *
+	 * @spec openspec/changes/portal-public-search/specs/portal-public-search/spec.md#requirement-search-results-must-carry-facets-discovered-from-the-result-set
+	 */
+	private function facetableFields(array $answer): array {
+		$fields = $answer['facetable']['object_fields'] ?? [];
+		if (is_array($fields) === false) {
+			return [];
+		}
+
+		$names = [];
+		foreach (array_keys($fields) as $name) {
+			if (is_string($name) === true && $name !== '' && $name !== '@self') {
+				$names[] = $name;
+			}
+		}
+
+		return $names;
+	}//end facetableFields()
+
+	/**
+	 * The buckets of one facet, each count at most the total.
+	 *
+	 * @param array<string, mixed> $facet One facet as OpenRegister returns it (`buckets` of `{key, results, label}`).
+	 * @param int                  $total The rows the caller may read.
+	 *
+	 * @return list<array{value: string, label: string, count: int}>
+	 *
+	 * @spec openspec/changes/portal-public-search/specs/portal-public-search/spec.md#requirement-search-results-must-carry-facets-discovered-from-the-result-set
+	 */
+	private function buckets(array $facet, int $total): array {
+		$raw = $facet['buckets'] ?? [];
+		if (is_array($raw) === false) {
+			return [];
+		}
+
+		$buckets = [];
+		foreach ($raw as $bucket) {
+			if (is_array($bucket) === false || is_scalar($bucket['key'] ?? null) === false) {
+				continue;
+			}
+
+			$count = min($total, max(0, (int)($bucket['results'] ?? $bucket['count'] ?? 0)));
+			if ($count === 0) {
+				continue;
+			}
+
+			$value     = (string)$bucket['key'];
+			$buckets[] = ['value' => $value, 'label' => (string)($bucket['label'] ?? $value), 'count' => $count];
+		}
+
+		return $buckets;
+	}//end buckets()
 
 	/**
 	 * One row as a search result, or null when it has no route to link to.

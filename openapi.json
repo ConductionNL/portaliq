@@ -1977,7 +1977,7 @@
             "get": {
                 "operationId": "content-search-search",
                 "summary": "One page of the resolved portal's public search",
-                "description": "One page of the resolved portal's public search, over OpenRegister's object search with RBAC on; published pages of this portal only, text of attached files included. Answers 503 when the search cannot run. Public: it needs no login.",
+                "description": "One page of the resolved portal's public search, over OpenRegister's object search with RBAC on; published pages of this portal only, text of attached files included. The answer carries a facet rail (`facets`: field, title and buckets of value, label and count), with counts taken over the rows the caller may read only. Answers 503 when the search cannot run. Public: it needs no login.",
                 "tags": [
                     "content-search"
                 ],
@@ -2017,6 +2017,15 @@
                         "description": "Rows per page, 1 to 50; 20 when absent.",
                         "schema": {
                             "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "kind",
+                        "in": "query",
+                        "required": false,
+                        "description": "Applies the kind facet: only results of this kind. A kind the facet rail does not offer answers no results.",
+                        "schema": {
+                            "type": "string"
                         }
                     }
                 ],

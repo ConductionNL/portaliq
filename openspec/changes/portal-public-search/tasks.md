@@ -40,8 +40,8 @@
   - Buckets come from OR's `_facets`; the available fields from `_facetable`, so the rail cannot go stale against a changed schema
   - A test proves a facet count NEVER includes rows the caller may not read — asserted on the number, since this leak is a count rather than content
   - Applying a facet narrows the result set, and the unfiltered count is asserted in the same test
-- [ ] Implement
-- [ ] Test
+- [x] Implement — `PortalSearch` asks `_facets: extend` and `_facetable: true` and answers a `facets` rail: `kind` (from OR's `@self.schema` bucket) and every property OR lists in `facetable.object_fields` for this caller (the page schema marks none today, so the rail is the kind until task 6). OR computes facet counts over the query alone (`QueryHandler::withFacets` passes the count query, not the call's flags; `MagicSearchHandler::buildFilteredQuery` reads `_rbac`/`_multitenancy` from it, default on), so the query now carries `_rbac: true` and `_multitenancy: true` itself. A bucket is never above the answer's RBAC-scoped total. `kind` is a request parameter of `GET /api/content/search`; a kind the search does not hold answers nothing without a query. Property facet filters join with task 6's audience and year.
+- [x] Test — `tests/Unit/Service/PortalSearchTest.php` (facets asked with RBAC in the query; the rail is the kind plus facetable properties only; a bucket of 7 over a readable total of 2 is shown as 2, asserted per bucket; applying `kind` narrows with the unfiltered count in the same test; malformed facets give an empty rail) and `tests/Unit/Controller/ContentSearchControllerTest.php` (`kind` reaches the search).
 
 ### Task 4: File-text hits, attributed to the owning object
 - **spec_ref**: `openspec/changes/portal-public-search/specs/portal-public-search/spec.md#requirement-search-must-reach-text-extracted-from-attached-files`
