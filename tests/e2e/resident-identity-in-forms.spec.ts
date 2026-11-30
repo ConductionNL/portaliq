@@ -534,7 +534,7 @@ test.describe('resident-identity-in-forms', () => {
 		page,
 	}) => {
 		// The invitation mail links here, the code in the fragment
-		// (FormCosignMailer::cosignLink()). A fragment never reaches a server.
+		// (PortalCosignFlow::cosignLink()). A fragment never reaches a server.
 		await page.goto(
 			`/apps/portaliq/site?portal=${encodeURIComponent(PORTAL)}&route=%2Fmede-ondertekenen#cosign=ABC-DEF`,
 		)

@@ -213,6 +213,11 @@ export default {
 		},
 	},
 
+	/**
+	 * Take the code out of the address fragment into the tab and open what it names.
+	 *
+	 * @spec openspec/changes/resident-identity-in-forms/specs/portal-form-identity/spec.md#requirement-a-form-can-require-a-second-person-to-co-sign-req-rif-003
+	 */
 	mounted() {
 		if (this.initialState) {
 			return
@@ -311,6 +316,8 @@ export default {
 		 *
 		 * @param {string} status The refusal.
 		 * @return {string}
+		 *
+		 * @spec openspec/changes/resident-identity-in-forms/specs/portal-form-identity/spec.md#requirement-a-form-can-require-a-second-person-to-co-sign-req-rif-003
 		 */
 		problemFor(status) {
 			const problems = {

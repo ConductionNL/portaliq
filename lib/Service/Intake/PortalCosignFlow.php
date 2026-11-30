@@ -27,6 +27,7 @@ declare(strict_types=1);
 namespace OCA\Portaliq\Service\Intake;
 
 use DateTimeImmutable;
+use OCA\Portaliq\Service\PortalDeepLinkBuilder;
 use OCP\IL10N;
 
 /**
@@ -39,20 +40,56 @@ use OCP\IL10N;
  * @spec openspec/changes/resident-identity-in-forms/specs/portal-form-identity/spec.md#requirement-a-form-can-require-a-second-person-to-co-sign-req-rif-003
  */
 class PortalCosignFlow {
+	/**
+	 * The in-site route of the co-sign page (src/site/lib/cosignRoute.js).
+	 */
+	private const COSIGN_ROUTE = '/mede-ondertekenen';
+
+	/**
+	 * The fragment key the site reads the code from (src/site/lib/cosign.js).
+	 */
+	private const CODE_FRAGMENT = 'cosign';
 
 	/**
 	 * Constructor.
 	 *
-	 * @param PortalCosign     $cosign The co-sign core.
-	 * @param FormCosignMailer $mailer Mails the invitation and the notice.
-	 * @param IL10N            $l10n   Words the field error.
+	 * @param PortalCosign          $cosign    The co-sign core.
+	 * @param FormCosignMailer      $mailer    Mails the invitation and the notice.
+	 * @param IL10N                 $l10n      Words the field error.
+	 * @param PortalDeepLinkBuilder $deepLinks Builds the link to the portal's site.
 	 */
 	public function __construct(
 		private readonly PortalCosign $cosign,
 		private readonly FormCosignMailer $mailer,
 		private readonly IL10N $l10n,
+		private readonly PortalDeepLinkBuilder $deepLinks,
 	) {
 	}//end __construct()
+
+	/**
+	 * The co-sign page of the portal's site, with the code in the fragment:
+	 * the invitation's personal link (board MedeOndertekenen: no code to type).
+	 * A fragment never reaches a server or its log.
+	 *
+	 * @param array<string, mixed> $site The portal.
+	 * @param string               $code The code.
+	 *
+	 * @return string
+	 *
+	 * @spec openspec/changes/resident-identity-in-forms/specs/portal-form-identity/spec.md#requirement-a-form-can-require-a-second-person-to-co-sign-req-rif-003
+	 */
+	public function cosignLink(array $site, string $code): string {
+		$base      = $this->deepLinks->forSite(
+			portalSlug: trim((string)($site['slug'] ?? '')),
+			organisation: trim((string)($site['organisation'] ?? ''))
+		);
+		$separator = '?';
+		if (str_contains($base, '?') === true) {
+			$separator = '&';
+		}
+
+		return $base . $separator . 'route=' . rawurlencode(self::COSIGN_ROUTE) . '#' . self::CODE_FRAGMENT . '=' . rawurlencode($code);
+	}//end cosignLink()
 
 	/**
 	 * Whether the binding makes its submissions wait for a co-signer.
@@ -101,12 +138,14 @@ class PortalCosignFlow {
 		}
 
 		$invited = $this->mailer->invite(
-			email: $invitee['email'],
-			code: $held['code'],
-			deadline: $held['deadline'],
-			formName: (string)($render['formName'] ?? ''),
-			site: $site,
-			name: $invitee['name']
+			invitee: ['email' => $invitee['email'], 'name' => $invitee['name']],
+			request: [
+				'code' => $held['code'],
+				'deadline' => $held['deadline'],
+				'formName' => (string)($render['formName'] ?? ''),
+				'link' => $this->cosignLink(site: $site, code: $held['code']),
+			],
+			site: $site
 		);
 
 		return [
