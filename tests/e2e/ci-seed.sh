@@ -758,8 +758,19 @@ else
 		"${OC_API}/settings/import" || echo 000)"
 	echo "[ci-seed] opencatalogi settings/import -> HTTP ${OC_IMPORT}"
 	if [ "$OC_IMPORT" != "200" ]; then
-		echo "::error::opencatalogi's configuration import failed (HTTP ${OC_IMPORT}); the plain publication scenarios need its register."
-		exit 1
+		# `occ app:enable opencatalogi` already imported its registers, under
+		# the organisation that was active then. Step 5b has since moved the
+		# admin into dev-org, and OpenRegister refuses a forced re-import of a
+		# register another organisation owns ("Security violation"), so the
+		# import answers 400 on an instance where the register is in place.
+		# What the scenarios need is the register, so that is what decides.
+		OC_REGISTER="$(curl -sS -o /dev/null -w '%{http_code}' -G -u "${USER_NAME}:${USER_PASS}" \
+			-H 'OCS-APIRequest: true' --data-urlencode '_limit=1' "$OR_OBJECTS" || echo 000)"
+		if [ "$OC_REGISTER" != "200" ]; then
+			echo "::error::opencatalogi's configuration import failed (HTTP ${OC_IMPORT}) and its publication register answers HTTP ${OC_REGISTER}; the plain publication scenarios need that register."
+			exit 1
+		fi
+		echo "[ci-seed] opencatalogi import refused (HTTP ${OC_IMPORT}), but its publication register is in place; continuing."
 	fi
 	# A catalog over the publication register, the way opencatalogi's own
 	# first-time setup makes one; tolerant, because an instance past its
