@@ -25,7 +25,7 @@
 			</p>
 			<ul v-if="ways.length > 0">
 				<li v-for="way in ways" :key="way.id">
-					<a class="pq-contact-form__sign-in" :href="way.href">{{
+					<a class="utrecht-link pq-contact-form__sign-in" :href="way.href">{{
 						way.label
 					}}</a>
 				</li>
@@ -245,6 +245,12 @@ export default {
  * 2.5.8 asks 24 by 24 CSS pixels or that much space; axe flagged them on the
  * Zuiddrecht /contact/vraag page (the only finding left in a 55-page sweep).
  * @spec openspec/changes/archive/2026-11-25-public-site-meets-wcag-aa/tasks.md#t05
+ *
+ * `utrecht-link` gives the link the set's link colour. Without it the links
+ * kept the browser's default #0000ee, the one text on the public pages that
+ * read no token: with the dark layer applied it measured 1.85:1 against the
+ * darkened page (nldesign-theme-integration 2.6, 30 Nov 2026).
+ * @spec openspec/changes/nldesign-theme-integration/tasks.md#2-generation--dark-variants-and-fonts
  */
 .pq-contact-form__sign-in {
 	display: inline-flex;

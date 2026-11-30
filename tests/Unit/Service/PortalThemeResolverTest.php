@@ -515,28 +515,6 @@ class PortalThemeResolverTest extends TestCase {
 
 
 	/**
-	 * THE DARK VARIANT IS NOT RESOLVED, AND THAT IS THE DECISION UNDER TEST.
-	 *
-	 * The theme app generates `css/tokens/dark/<id>.css`; the fixture has one
-	 * for `vng`. Serving it is one line, it was written, and it was measured on
-	 * a live portal twice:
-	 *
-	 *   before the theme app was fixed  0 of 1,152,000 pixels changed — the
-	 *                                   artefact rewrote `--nldesign-color-*`
-	 *                                   and the page is painted from
-	 *                                   `--utrecht-*`
-	 *   after                           53% of pixels changed and 10 of 11 text
-	 *                                   nodes fell below 4.5:1 — #e5e5e5
-	 *                                   headings on white bands, ratio 1.26
-	 *
-	 * The site has no token-driven surface layer, so darkening the text without
-	 * the surfaces is worse than no dark mode. This test exists so that adding
-	 * the one line back is a deliberate act with a red test attached, rather
-	 * than an obvious-looking improvement.
-	 *
-	 * @return void
-	 */
-	/**
 	 * Task 2.3: the theme app's public font stylesheet is linked by route when
 	 * the installed build has font uploads, and not at all when it has none.
 	 *
@@ -601,12 +579,42 @@ class PortalThemeResolverTest extends TestCase {
 	}//end testACustomSetResolvesOnlyWhenTheValidatorPassesItsFile()
 
 
+	/**
+	 * THE DARK VARIANT IS NOT RESOLVED, AND THAT IS THE DECISION UNDER TEST.
+	 *
+	 * The theme app generates `css/tokens/dark/<id>.css`; the fixture has one
+	 * for `vng`. Serving it is one line, it was written, and it was measured on
+	 * a live portal twice:
+	 *
+	 *   before the theme app was fixed  0 of 1,152,000 pixels changed — the
+	 *                                   artefact rewrote `--nldesign-color-*`
+	 *                                   and the page is painted from
+	 *                                   `--utrecht-*`
+	 *   after                           53% of pixels changed and 10 of 11 text
+	 *                                   nodes fell below 4.5:1 — #e5e5e5
+	 *                                   headings on white bands, ratio 1.26
+	 *
+	 * Measured again 30 Nov 2026 (`tests/site-dark-surfaces.spec.mjs`, the
+	 * Zuiddrecht example site): the site's surfaces now read their tokens, but
+	 * the file still cannot be linked. As generated it scopes its values to
+	 * `body` while the theme bridge maps them onto the component roles on
+	 * `:root`, so the bands keep their light values (25 text nodes below AA on
+	 * six pages); scoped to `:root` the page, bands and cards darken and 13
+	 * text nodes stay below AA, all pairs of the generated palette. Both are
+	 * the theme app's to fix. This test exists so that adding the one line back
+	 * is a deliberate act with a red test attached, rather than an
+	 * obvious-looking improvement.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/nldesign-theme-integration/tasks.md
+	 */
 	public function testTheDarkVariantIsDeliberatelyNotResolved(): void {
 		$this->assertFileExists($this->themeRoot . '/css/tokens/dark/vng.css');
 		$this->assertFalse(
 			method_exists($this->resolver(), 'darkStylesheetFor'),
-			'A dark variant must not be resolvable until the site paints its surfaces from tokens '
-			. '— see templates/site.php for the measurements.'
+			'A dark variant must not be resolvable until its rendering passes AA on the painted surfaces '
+			. '— see templates/parts/site-stylesheets.php and tests/site-dark-surfaces.spec.mjs for the measurements.'
 		);
 	}//end testTheDarkVariantIsDeliberatelyNotResolved()
 
