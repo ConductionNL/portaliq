@@ -180,28 +180,61 @@ export async function uploadFormFiles(token, uploads, send = fetch) {
  * @spec openspec/changes/landing-form-posts-to-an-app-endpoint/specs/landing-page-provisioning/spec.md#requirement-the-endpoints-answer-is-the-visitors-answer-req-lfe-002
  */
 export function refusalOf(failure, fieldIds) {
-	if (![400, 409, 422].includes(failure?.status) || failure.body === null || typeof failure.body !== 'object') {
+	const body = refusalBody(failure)
+	if (body === null) {
 		return null
 	}
 
-	const errors = (failure.body.errors && typeof failure.body.errors === 'object') ? failure.body.errors : {}
+	const errors = (body.errors && typeof body.errors === 'object') ? body.errors : {}
+	const fields = fieldMessages(errors, fieldIds)
+	const message = formMessage(errors, body)
+	if (message === '' && Object.keys(fields).length === 0) {
+		return null
+	}
+
+	return { fields, message }
+}
+
+/**
+ * The body of a destination refusal (400, 409, 422 with an object body), else null.
+ *
+ * @param {Error & {status?: number, body?: object}} failure The thrown submit error.
+ * @return {object|null} The body.
+ */
+function refusalBody(failure) {
+	if (![400, 409, 422].includes(failure?.status)) {
+		return null
+	}
+	return (failure.body !== null && typeof failure.body === 'object') ? failure.body : null
+}
+
+/**
+ * The non-empty messages of the form's own fields.
+ *
+ * @param {object} errors The refusal's errors.
+ * @param {Array<string>} fieldIds The form's own field ids.
+ * @return {object} Message per field id.
+ */
+function fieldMessages(errors, fieldIds) {
 	const fields = {}
 	for (const id of fieldIds) {
 		if (typeof errors[id] === 'string' && errors[id] !== '') {
 			fields[id] = errors[id]
 		}
 	}
+	return fields
+}
 
-	let message = ''
+/**
+ * The message above the form: the `_form` error, else the body's `message`.
+ *
+ * @param {object} errors The refusal's errors.
+ * @param {object} body The refusal body.
+ * @return {string} The message, '' when there is none.
+ */
+function formMessage(errors, body) {
 	if (typeof errors._form === 'string') {
-		message = errors._form
-	} else if (typeof failure.body.message === 'string') {
-		message = failure.body.message
+		return errors._form
 	}
-
-	if (message === '' && Object.keys(fields).length === 0) {
-		return null
-	}
-
-	return { fields, message }
+	return typeof body.message === 'string' ? body.message : ''
 }
