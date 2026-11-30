@@ -71,7 +71,7 @@ class PortalResidentMenuTest extends TestCase {
 			'leaveOut' => ['__theme__:afval', '__inbox__'],
 		]]);
 
-		$this->assertSame([['title' => 'Thema’s', 'items' => ['__theme__:parkeren']]], $project['groups']);
-		$this->assertSame(['__theme__:afval'], $project['leaveOut']);
+		$this->assertSame(expected: [['title' => 'Thema’s', 'items' => ['__theme__:parkeren']]], actual: $project['groups']);
+		$this->assertSame(expected: ['__theme__:afval'], actual: $project['leaveOut']);
 	}//end testAThemeIsNamedByItsNavigationKey()
 }//end class
