@@ -202,6 +202,22 @@ test('a compact card reads "Wacht op u" in the warning tone when the resident mu
 	const html = await renderComponent(CaseCard, { card, display: 'compact' })
 	assert.match(html, /nl-data-badge--warning[^>]*>(<!--\[-->)?Wacht op u/)
 	assert.doesNotMatch(html, /In behandeling/)
+	// The folder draws it as the board's amber pill (#FFF4DE in #7A4F00),
+	// the set's warning badge colours first, so it is a chip on an install
+	// without them too (live pass 30 Nov: plain text there).
+	const css = readFileSync(
+		new URL('../src/site/components/mijn/CaseCard.vue', import.meta.url),
+		'utf8',
+	)
+	const rule = css.match(
+		/\.pq-case-card--folder \.pq-data-badge\.nl-data-badge--warning \{([^}]*)\}/,
+	)
+	assert.ok(rule, 'the folder has a warning pill rule')
+	assert.match(
+		rule[1],
+		/--nldesign-component-status-badge-warning-background-color,\s*#fff4de/,
+	)
+	assert.match(rule[1], /--nldesign-component-status-badge-warning-color, #7a4f00/)
 	// Without the block naming the turn values, the status stays.
 	const plain = caseCard(PARKEREN, ZAKEN, { tr: mijn, locale: 'nl', today: TODAY })
 	assert.equal(plain.yourTurn, false)
