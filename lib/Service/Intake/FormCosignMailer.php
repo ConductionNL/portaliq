@@ -3,8 +3,13 @@
 /**
  * Portaliq Form Cosign Mailer
  *
- * Mails the co-signer the invitation with its code and deadline, and tells the
- * submitter when the co-signer refused or the deadline passed.
+ * Mails the co-signer the invitation with its personal link and deadline, and
+ * tells the submitter when the co-signer refused or the deadline passed.
+ *
+ * The link opens the portal's co-sign page with the code in its fragment
+ * (`?route=/mede-ondertekenen#cosign=<code>`, board MedeOndertekenen: "U hoeft
+ * geen code in te voeren"). A fragment never reaches a server or a log; the
+ * page keeps the code in the tab and strips it from the address.
  *
  * @category Service
  * @package  OCA\Portaliq\Service\Intake
@@ -59,37 +64,57 @@ class FormCosignMailer {
 	}//end __construct()
 
 	/**
-	 * Invite the co-signer: the code, the deadline and where to co-sign.
+	 * Invite the co-signer: a personal link to the co-sign page, and the deadline.
 	 *
-	 * @param string               $email    The co-signer's address.
-	 * @param string               $code     The six-character code in two groups.
-	 * @param string               $deadline The deadline, ISO 8601.
-	 * @param string               $formName The form's name.
-	 * @param array<string, mixed> $site     The portal.
+	 * The request carries the code (six characters in two groups), the
+	 * deadline (ISO 8601), the form's name and the personal link
+	 * (PortalCosignFlow::cosignLink()).
+	 *
+	 * @param array{email: string, name?: string} $invitee The co-signer: address, and name ('' when the form asks none).
+	 * @param array<string, string>               $request The code, deadline, formName and link.
+	 * @param array<string, mixed>                $site    The portal.
 	 *
 	 * @return bool True when the mail server took it.
 	 *
 	 * @spec openspec/changes/resident-identity-in-forms/specs/portal-form-identity/spec.md#requirement-a-form-can-require-a-second-person-to-co-sign-req-rif-003
 	 */
-	public function invite(string $email, string $code, string $deadline, string $formName, array $site): bool {
-		$l10n = $this->l10nFor(site: $site);
-		$day  = self::dayOf(value: $deadline);
-		$text = $this->text(
+	public function invite(array $invitee, array $request, array $site): bool {
+		$l10n     = $this->l10nFor(site: $site);
+		$day      = self::dayOf(value: $request['deadline']);
+		$link     = $request['link'];
+		$formName = $request['formName'];
+		$text     = $this->text(
 			site: $site,
 			key: 'form-cosign-invite',
-			values: ['portal' => trim((string)($site['title'] ?? '')), 'code' => $code, 'deadline' => $day, 'formName' => $formName],
+			values: [
+				'portal' => trim((string)($site['title'] ?? '')),
+				'code' => $request['code'],
+				'deadline' => $day,
+				'formName' => $formName,
+				'link' => $link,
+			],
 			default: [
 				'subject' => $l10n->t('Would you co-sign a request?'),
-				'body' => $l10n->t('You are asked to co-sign the request "%1$s". Your code is %2$s. Do this before %3$s.', [$formName, $code, $day]),
+				'body' => $l10n->t('You are asked to co-sign the request "%1$s". We only handle the request after that.', [$formName]),
 			]
 		);
 
+		$name     = trim((string)($invitee['name'] ?? ''));
+		$greeting = '';
+		if ($name !== '') {
+			$greeting = $l10n->t('Dear %1$s,', [$name]);
+		}
+
 		return $this->deliver(
-			email: $email,
+			email: $invitee['email'],
 			text: $text,
-			heading: $l10n->t('Co-sign a request'),
-			lines: [$l10n->t('Go to the co-sign page of the portal, enter the code and sign in with DigiD. You can read the request before you decide.')],
-			template: 'portaliq.form.cosigninvite'
+			layout: [
+				'heading' => $l10n->t('Co-sign a request'),
+				'lines' => [$l10n->t('Open the link below and sign in with your DigiD. The link is personal and works until %1$s.', [$day])],
+				'template' => 'portaliq.form.cosigninvite',
+				'greeting' => $greeting,
+				'button' => ['label' => $l10n->t('View the request and co-sign'), 'link' => $link],
+			]
 		);
 	}//end invite()
 
@@ -122,9 +147,11 @@ class FormCosignMailer {
 		return $this->deliver(
 			email: $email,
 			text: $text,
-			heading: $l10n->t('Not co-signed'),
-			lines: [$l10n->t('You can send the request again with another co-signer.')],
-			template: 'portaliq.form.cosignended'
+			layout: [
+				'heading' => $l10n->t('Not co-signed'),
+				'lines' => [$l10n->t('You can send the request again with another co-signer.')],
+				'template' => 'portaliq.form.cosignended',
+			]
 		);
 	}//end ended()
 
@@ -155,23 +182,35 @@ class FormCosignMailer {
 	/**
 	 * Write and send one mail; a failure is logged without the recipient.
 	 *
-	 * @param string                               $email    The address.
-	 * @param array{subject: string, body: string} $text     The subject and body.
-	 * @param string                               $heading  The heading.
-	 * @param array<int, string>                   $lines    More lines under the body.
-	 * @param string                               $template The mail template id.
+	 * The layout holds `heading`, `lines` (more lines under the body),
+	 * `template` (the mail template id), optionally `greeting` (the
+	 * salutation) and optionally `button` (`label` and `link`).
+	 *
+	 * @param string                               $email  The address.
+	 * @param array{subject: string, body: string} $text   The subject and body.
+	 * @param array<string, mixed>                 $layout The heading, lines, template, greeting and button.
 	 *
 	 * @return bool True when the mail server took it.
 	 */
-	private function deliver(string $email, array $text, string $heading, array $lines, string $template): bool {
+	private function deliver(string $email, array $text, array $layout): bool {
+		$greeting = (string)($layout['greeting'] ?? '');
+		$button   = (array)($layout['button'] ?? []);
 		try {
-			$mail = $this->mailer->createEMailTemplate($template, []);
+			$mail = $this->mailer->createEMailTemplate((string)$layout['template'], []);
 			$mail->setSubject($text['subject']);
 			$mail->addHeader();
-			$mail->addHeading($heading);
+			$mail->addHeading((string)$layout['heading']);
+			if ($greeting !== '') {
+				$mail->addBodyText($greeting);
+			}
+
 			$mail->addBodyText($text['body']);
-			foreach ($lines as $line) {
-				$mail->addBodyText($line);
+			foreach ((array)$layout['lines'] as $line) {
+				$mail->addBodyText((string)$line);
+			}
+
+			if ((string)($button['link'] ?? '') !== '') {
+				$mail->addBodyButton((string)($button['label'] ?? ''), (string)$button['link']);
 			}
 
 			$mail->addFooter();

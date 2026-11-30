@@ -101,12 +101,13 @@ interface MailTemplateRendererInterface {
 		],
 		'form-cosign-invite' => [
 			'label' => 'Invitation to co-sign a request',
-			'variables' => ['portal', 'code', 'deadline', 'formName'],
+			'variables' => ['portal', 'code', 'deadline', 'formName', 'link'],
 			'sample' => [
 				'portal' => 'Gemeente Voorbeeld',
 				'code' => '7RQ-K2M',
 				'deadline' => '2026-10-22',
 				'formName' => 'Woo-verzoek',
+				'link' => 'https://voorbeeld.nl/apps/portaliq/site?portal=gemeente&route=%2Fmede-ondertekenen#cosign=7RQ-K2M',
 			],
 		],
 		'form-cosign-ended' => [

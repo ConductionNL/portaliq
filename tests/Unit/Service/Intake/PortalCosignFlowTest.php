@@ -25,6 +25,7 @@ use OCA\Portaliq\Service\Intake\FormCosignMailer;
 use OCA\Portaliq\Service\Intake\PortalCosign;
 use OCA\Portaliq\Service\Intake\PortalCosignFlow;
 use OCA\Portaliq\Service\Intake\QueuedSubmission;
+use OCA\Portaliq\Service\PortalDeepLinkBuilder;
 use OCP\IL10N;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -70,8 +71,62 @@ class PortalCosignFlowTest extends TestCase {
 		$this->mailer = $this->createMock(FormCosignMailer::class);
 		$l10n         = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
-		$this->flow = new PortalCosignFlow(cosign: $this->cosign, mailer: $this->mailer, l10n: $l10n);
+		$this->flow = new PortalCosignFlow(cosign: $this->cosign, mailer: $this->mailer, l10n: $l10n, deepLinks: $this->deepLinks());
 	}//end setUp()
+
+	/**
+	 * A link builder that answers the portal's site address, or the given base.
+	 *
+	 * @param string|null $siteBase The site address to answer, null for one per portal.
+	 *
+	 * @return PortalDeepLinkBuilder
+	 */
+	private function deepLinks(?string $siteBase=null): PortalDeepLinkBuilder {
+		$deepLinks = $this->createMock(originalClassName: PortalDeepLinkBuilder::class);
+		$deepLinks->method('forSite')->willReturnCallback(
+			static function (string $portalSlug, string $organisation='') use ($siteBase): string {
+				if ($siteBase !== null) {
+					return $siteBase;
+				}
+
+				$base = 'https://portal.example/apps/portaliq/site?portal=' . $portalSlug;
+				if ($organisation !== '') {
+					$base .= '&org=' . $organisation;
+				}
+
+				return $base;
+			}
+		);
+
+		return $deepLinks;
+	}//end deepLinks()
+
+	/**
+	 * The invitation's link opens the co-sign page with the code only in the fragment.
+	 *
+	 * @return void
+	 */
+	public function testTheCodeRidesOnlyInTheFragmentSoNoServerOrLogSeesIt(): void {
+		$link = $this->flow->cosignLink(site: ['slug' => 'gemeente'], code: '7RQ-K2M');
+
+		$this->assertSame(
+			expected: 'https://portal.example/apps/portaliq/site?portal=gemeente&route=%2Fmede-ondertekenen#cosign=7RQ-K2M',
+			actual: $link
+		);
+		$this->assertStringNotContainsString(needle: '7RQ', haystack: (string)strstr($link, '#', true));
+
+		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$bare = new PortalCosignFlow(
+			cosign: $this->cosign,
+			mailer: $this->mailer,
+			l10n: $l10n,
+			deepLinks: $this->deepLinks(siteBase: 'https://gemeente.example')
+		);
+		$this->assertSame(
+			expected: 'https://gemeente.example?route=%2Fmede-ondertekenen#cosign=7RQ-K2M',
+			actual: $bare->cosignLink(site: ['slug' => 'gemeente'], code: '7RQ-K2M')
+		);
+	}//end testTheCodeRidesOnlyInTheFragmentSoNoServerOrLogSeesIt()
 
 	public function testRequiredAsksTheCore(): void {
 		$this->cosign->expects($this->once())->method('required')->with(['cosign' => ['required' => true]])->willReturn(true);
@@ -88,11 +143,20 @@ class PortalCosignFlowTest extends TestCase {
 			->willReturn(['reference' => 'AANVRAAG-1', 'state' => 'awaiting-cosign', 'code' => '7RQ-K2M', 'deadline' => '2026-10-15T10:00:00+00:00']);
 		$this->mailer->expects($this->once())
 			->method('invite')
-			->with('henk@example.nl', '7RQ-K2M', '2026-10-15T10:00:00+00:00', 'Woo-verzoek', ['slug' => 'gemeente-x'])
+			->with(
+				['email' => 'henk@example.nl', 'name' => 'Henk de Vries'],
+				[
+					'code' => '7RQ-K2M',
+					'deadline' => '2026-10-15T10:00:00+00:00',
+					'formName' => 'Woo-verzoek',
+					'link' => 'https://portal.example/apps/portaliq/site?portal=gemeente-x&org=org-1&route=%2Fmede-ondertekenen#cosign=7RQ-K2M',
+				],
+				['slug' => 'gemeente-x', 'organisation' => 'org-1']
+			)
 			->willReturn(true);
 
 		$held = $this->flow->holdAtSubmit(
-			site: ['slug' => 'gemeente-x'],
+			site: ['slug' => 'gemeente-x', 'organisation' => 'org-1'],
 			binding: ['cosign' => ['required' => true, 'deadlineDays' => 7]],
 			render: ['fields' => self::FIELDS, 'formName' => 'Woo-verzoek'],
 			submission: $submission,
