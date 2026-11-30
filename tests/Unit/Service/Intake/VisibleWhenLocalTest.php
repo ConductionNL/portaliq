@@ -15,7 +15,7 @@ use PHPUnit\Framework\TestCase;
  * tests/visible-when-local.spec.mjs runs the same file against the JS
  * predicate, so a case that changes in one evaluator fails in the other.
  *
- * @spec openspec/changes/intake-conditional-questions-and-drafts/specs/portal-intake-form/spec.md#requirement-the-server-skips-a-hidden-field-req-icq-002
+ * @spec openspec/changes/archive/2026-11-30-intake-conditional-questions-and-drafts/specs/portal-intake-form/spec.md#requirement-the-server-skips-a-hidden-field-req-icq-002
  */
 class VisibleWhenLocalTest extends TestCase {
 

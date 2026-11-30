@@ -37,7 +37,7 @@
  * Environment (optional): PORTALIQ_E2E_PORTAL, PORTALIQ_E2E_ORGANISATION,
  * PORTALIQ_E2E_ADMIN.
  *
- * @spec openspec/changes/intake-conditional-questions-and-drafts/specs/portal-intake-form/spec.md
+ * @spec openspec/changes/archive/2026-11-30-intake-conditional-questions-and-drafts/specs/portal-intake-form/spec.md
  */
 
 import type { APIRequestContext, Browser, Page } from '@playwright/test'
