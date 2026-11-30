@@ -98,6 +98,7 @@ use OCP\AppFramework\Http\Response;
 use OCP\IRequest;
 use Psr\Log\LoggerInterface;
 use OCA\Portaliq\Kernel\DestinationRefusal;
+use OCA\Portaliq\Service\Intake\EndpointFormSubmit;
 use OCA\Portaliq\Kernel\InboxDeletion;
 use OCA\Portaliq\Kernel\Contracts\CaseRowMarkerInterface;
 use OCA\Portaliq\Kernel\Contracts\CreateActionMatcherInterface;
@@ -2517,14 +2518,16 @@ class ContributionController extends Controller implements PortalProtected {
 	}//end createAnonymous()
 
 	/**
-	 * Write an anonymous create for its matched action: into the action's
-	 * destination when it names one, else as an anonymous object.
+	 * Write an anonymous create for its matched action: to the app endpoint
+	 * or into the destination it names, else as an anonymous object.
 	 *
 	 * @param array<string, mixed> $action   The matched landing-page action.
 	 * @param string               $register The register written to.
 	 * @param string               $schema   The schema written to.
 	 *
 	 * @return JSONResponse
+	 *
+	 * @spec openspec/changes/landing-form-posts-to-an-app-endpoint/specs/landing-page-provisioning/spec.md#requirement-a-landing-page-form-may-post-to-an-app-endpoint-on-this-instance-req-lfe-001
 	 */
 	private function writeAnonymous(array $action, string $register, string $schema): JSONResponse {
 		// Server-forced defaults ride over the whitelist, identical discipline
@@ -2540,6 +2543,13 @@ class ContributionController extends Controller implements PortalProtected {
 		}
 
 		$data = (new FieldMap())->apply(action: $action, body: $data);
+
+		// A form that posts to an app endpoint on this instance is forwarded
+		// there; nothing is written here (REQ-LFE-001).
+		$endpointForm = new EndpointFormSubmit(forwarder: $this->forwarder, rateLimit: $this->rateLimit);
+		if ($endpointForm->isEndpointDestination(action: $action) === true) {
+			return $endpointForm->submit(action: $action, answers: $whitelisted);
+		}
 
 		if (is_array($action['destination'] ?? null) === true) {
 			return $this->submitIntoDestination(action: $action, answers: $whitelisted);

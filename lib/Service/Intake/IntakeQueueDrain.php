@@ -26,6 +26,7 @@ declare(strict_types=1);
 
 namespace OCA\Portaliq\Service\Intake;
 
+use OCA\Portaliq\Kernel\LocalEndpoint;
 use OCA\Portaliq\Kernel\Contracts\IntakeQueueDrainInterface;
 
 /**
@@ -117,11 +118,19 @@ class IntakeQueueDrain implements IntakeQueueDrainInterface {
 	 * @param array<string, mixed> $entry The queue entry.
 	 *
 	 * @return string|null Why it did not arrive, or null when it did.
+	 *
+	 * @spec openspec/changes/landing-form-posts-to-an-app-endpoint/specs/landing-page-provisioning/spec.md#requirement-an-endpoint-destination-is-checked-and-drained-as-such-req-lfe-003
 	 */
 	private function deliver(array $entry): ?string {
 		$binding = $this->bindings->bindingFor(portal: (string)($entry['portal'] ?? ''), route: (string)($entry['route'] ?? ''));
 		if ($binding === null) {
 			return $this->refuse(entry: $entry, reason: 'The form this request came from is no longer published.');
+		}
+
+		if ((new LocalEndpoint())->endpointOf(destination: ($binding['destination'] ?? null)) !== null) {
+			// An endpoint form is forwarded live and never queued; the entry
+			// is left as it is, not marked failed (REQ-LFE-003).
+			return 'The form this request came from posts to an app endpoint and is not drained.';
 		}
 
 		$submitted = $this->submit(binding: $binding, entry: $entry);
