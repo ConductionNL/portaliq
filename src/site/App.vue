@@ -593,11 +593,6 @@ import {
 	withStatementLink,
 } from './lib/accessibilityStatement.js'
 import {
-	contentSearchEndpoint,
-	generatedSearchProps,
-	showsGeneratedSearch,
-} from './lib/siteSearch.js'
-import {
 	accountCrumbs,
 	accountRedirect,
 	loggedInAs,
@@ -669,6 +664,11 @@ import {
 	navigationGroups,
 	sideMenuOf,
 } from './lib/siteNavigation.js'
+import {
+	contentSearchEndpoint,
+	generatedSearchProps,
+	showsGeneratedSearch,
+} from './lib/siteSearch.js'
 import { menuRouteOf, subjectCrumbs, subjectOf } from './lib/subjectTrail.js'
 import { hasWayInLink, waysInFrom, waysInTranslator } from './lib/waysIn.js'
 import { openRecordEntry } from './pages/collections/index.js'
