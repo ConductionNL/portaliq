@@ -168,6 +168,7 @@
 			:api="api"
 			:session="session"
 			:locale="locale"
+			:navigate="navigate"
 			@back="closed"
 			@changed="load" />
 		<PlanStartModal
@@ -210,6 +211,8 @@ export default {
 		api: { type: Object, required: true },
 		/** The reader's locale; the page's `<html lang>` when empty. */
 		locale: { type: String, default: '' },
+		/** The shell's `navigate(target)`, handed to the open plan. */
+		navigate: { type: Function, default: null },
 	},
 
 	data() {

@@ -307,6 +307,18 @@ test('the side column says how the end is announced and offers the plan as a PDF
 	assert.equal(planWords('nl').keepTitle, 'Plan bewaren')
 })
 
+test('the side column links to My account and, with no contact left to add, to My contacts, as the Plan board draws', () => {
+	const source = readFileSync(PLAN, 'utf8')
+	assert.match(source, /data-testid="plan-end-notice">[\s\S]{0,200}v-if="navigate"[\s\S]{0,200}data-testid="plan-end-settings"\s+@click\.prevent="navigate\('__account__'\)">\{\{ words\.noticeSettings \}\}/, 'Meldingen instellen opens My account')
+	assert.match(source, /v-if="plan\.isOwner && plan\.canEdit && addable\.length === 0 && navigate"[\s\S]{0,200}data-testid="plan-add-person-contacts"\s+@click\.prevent="navigate\('__contacts__'\)">\{\{ words\.addParticipant \}\}/, 'Deelnemer toevoegen opens My contacts when no contact is left to add')
+	assert.match(source, /navigate: \{ type: Function, default: null \}/, 'the plan page takes the shell navigate')
+	const plans = readFileSync(PLANS, 'utf8')
+	assert.match(plans, /navigate: \{ type: Function, default: null \}/, 'the plans page declares navigate, so the shell hands it over')
+	assert.match(plans, /<PlanPage[\s\S]{0,200}:navigate="navigate"/, 'and passes it to the open plan')
+	assert.equal(planWords('nl').noticeSettings, 'Meldingen instellen')
+	assert.equal(planWords('en').noticeSettings, 'Notification settings')
+})
+
 test('the files say who shares them and each version with its day in words, as the Plan board draws', async () => {
 	const nl = planWords('nl')
 	const people = [

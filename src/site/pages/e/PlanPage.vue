@@ -416,6 +416,12 @@
 								</button>
 							</li>
 						</ul>
+						<a
+							v-if="plan.isOwner && plan.canEdit && addable.length === 0 && navigate"
+							href="#"
+							class="utrecht-link pq-plan__panel-link"
+							data-testid="plan-add-person-contacts"
+							@click.prevent="navigate('__contacts__')">{{ words.addParticipant }}</a>
 						<div
 							v-if="plan.isOwner && plan.canEdit && addable.length > 0"
 							class="pq-plan__add">
@@ -461,6 +467,12 @@
 							class="utrecht-paragraph pq-plan__panel-note"
 							data-testid="plan-end-notice">
 							{{ words.endNotice }}
+							<a
+								v-if="navigate"
+								href="#"
+								class="utrecht-link"
+								data-testid="plan-end-settings"
+								@click.prevent="navigate('__account__')">{{ words.noticeSettings }}</a>
 						</p>
 						<div
 							v-if="plan.isOwner && plan.canEdit"
@@ -572,6 +584,11 @@ export default {
 		session: { type: Object, default: null },
 		/** The reader's locale; the page's `<html lang>` when empty. */
 		locale: { type: String, default: '' },
+		/**
+		 * The shell's `navigate(target)`, for the links to My contacts and My
+		 * account (board Plan); without it those links do not show.
+		 */
+		navigate: { type: Function, default: null },
 	},
 
 	emits: ['back', 'changed'],
@@ -1306,6 +1323,12 @@ export default {
 		--nldesign-color-primary-light,
 		var(--utrecht-color-grey-90, Canvas)
 	);
+}
+
+/* Board Plan: a link under a panel, in the panel's own weight. */
+.pq-plan__panel-link {
+	display: inline-block;
+	font-weight: 600;
 }
 
 .pq-plan__panel-note {

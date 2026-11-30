@@ -100,6 +100,7 @@ const WORDS = {
 		roleOrganisatie: 'organisatie',
 		endNotice:
 			'U krijgt een e-mail en een melding op uw overzicht als het plan of een actie bijna afloopt.',
+		noticeSettings: 'Meldingen instellen',
 		filesIntro: '{names} zien dezelfde bestanden en versies.',
 		runningOne: '1 lopend plan.',
 		runningMany: '{count} lopende plannen.',
@@ -203,6 +204,7 @@ const WORDS = {
 		roleOrganisatie: 'organisation',
 		endNotice:
 			'You get an e-mail and a notice on your overview when the plan or an action is about to end.',
+		noticeSettings: 'Notification settings',
 		filesIntro: '{names} see the same files and versions.',
 		runningOne: '1 running plan.',
 		runningMany: '{count} running plans.',
