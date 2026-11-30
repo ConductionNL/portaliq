@@ -111,7 +111,7 @@ function metaLabel(collection, field) {
 function metaParts(row, collection) {
 	// The first and last day are written in words by the page itself ("in
 	// effect since ...", "Valid until ..."), so a collection that also lists
-	// them as meta fields does not get them twice (board ThemaOverzicht).
+	// them as meta fields does not get them twice (board ThemeOverview).
 	const days = [collection?.validFromField, collection?.validUntilField]
 	return (collection?.metaFields || [])
 		.filter((field) => !days.includes(field))
@@ -374,7 +374,7 @@ export function themesToList(themes) {
 }
 
 /**
- * The running cases of a cases collection as the ThemaOverzicht board draws
+ * The running cases of a cases collection as the ThemeOverview board draws
  * them: the title with its status as a tag, one line under it with the case
  * number and whose turn it is, and on the right the day it is due by.
  *

@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: EUPL-1.2
 // Copyright (C) 2026 Conduction B.V.
 //
-// public-records-board.spec.mjs: one public record on the PtStemgedrag board
+// public-records-board.spec.mjs: one public record on the PtVotingRecord board
 // (site-member-voting-record-and-confidential-papers T3). The heading the page
 // writes around the title, filters on the record's own columns, a count line,
 // pages of rows, and a side card with initials, the figures and links.

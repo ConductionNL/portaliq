@@ -21,7 +21,7 @@
 - portaliq/MijnGegevens mijn gegevens: the registered details (REQ-SRP-038) https://identity.conduction.nl/screens/board?id=portaliq/MijnGegevens
 - portaliq/Machtigingen toegang tot zaken: asking for access to cases, in the page's language (REQ-SRP-039) https://identity.conduction.nl/screens/board?id=portaliq/Machtigingen
 - portaliq/MobielHome Telefoon: home: the install offer with "Niet nu" (REQ-SRP-046) https://identity.conduction.nl/screens/board?id=portaliq/MobielHome
-- portaliq/PtFormulierInsluiten formulier insluiten op uw website: the embed frame of a form (REQ-SRP-047) https://identity.conduction.nl/screens/board?id=portaliq/PtFormulierInsluiten
+- portaliq/PtEmbedForm formulier insluiten op uw website: the embed frame of a form (REQ-SRP-047) https://identity.conduction.nl/screens/board?id=portaliq/PtEmbedForm
 - huisstijl/NamensBalk the acting-for bar with the selector inside it (REQ-SRP-041, "A mandate is named by its party") https://identity.conduction.nl/screens/board?id=huisstijl/NamensBalk
 - vaartveld/Toets a timed task: the time left, answers saved on each change, and the end screen (REQ-SRP-036) https://identity.conduction.nl/screens/board?id=vaartveld/Toets
 

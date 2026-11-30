@@ -1,7 +1,7 @@
 <?php
 /**
- * Example data for the dossiq case boards (DqZaak, DqZaakTaken, DqZaakGerelateerd,
- * DqZaakBesluiten): the Lindelaan Woo case carries its priority pair, its legal
+ * Example data for the dossiq case boards (DqCase, DqCaseTasks, DqCaseRelated,
+ * DqCaseDecisions): the Lindelaan Woo case carries its priority pair, its legal
  * ground, a location, the actions planned next, the case it waits on, an open
  * advice request and a concept decision letter.
  *

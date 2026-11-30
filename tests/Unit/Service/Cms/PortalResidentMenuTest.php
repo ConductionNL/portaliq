@@ -60,7 +60,7 @@ class PortalResidentMenuTest extends TestCase {
 	}//end testTheLimitsHold()
 	/**
 	 * A theme's item is named by its navigation key `__theme__:<slug>`, so a
-	 * portal can lay out "Thema’s" as its own group (board MijnMenu) and leave
+	 * portal can lay out "Thema’s" as its own group (board MyMenu) and leave
 	 * a theme out; any other leading underscore is still not a name.
 	 *
 	 * @return void

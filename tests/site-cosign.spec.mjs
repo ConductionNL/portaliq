@@ -3,7 +3,7 @@
 // Copyright (C) 2026 Conduction B.V.
 //
 // site-cosign.spec.mjs: the co-signer's page of a form that needs a second
-// signature (resident-identity-in-forms REQ-RIF-003, board MedeOndertekenen).
+// signature (resident-identity-in-forms REQ-RIF-003, board CoSign).
 // The route, the code as the mail shows it, the code kept over the DigiD round
 // trip, the calls to the co-sign routes, what the review shows, the page in
 // each state, the waiting line on the confirmation and the status page, the
@@ -185,7 +185,7 @@ test('the review leaves out what is not a plain answer', () => {
 
 const { renderSfc } = await import('./support/render-sfc.mjs')
 
-test('the start asks for no code, says the link brings it, and offers DigiD (board MedeOndertekenen)', async () => {
+test('the start asks for no code, says the link brings it, and offers DigiD (board CoSign)', async () => {
 	const html = await renderSfc('src/site/components/CosignPage.vue', { t })
 	assert.match(html, /<h1[^>]*>\s*Co-sign a request\s*<\/h1>/)
 	assert.match(html, /You are asked to co-sign a request\. You sign in with your own DigiD\. Then you see the request and decide\./)
@@ -214,7 +214,7 @@ test('the link\'s code is kept in the tab and stripped from the address at once'
 	assert.equal(replaced.length, 2, 'a code that cannot be one is still stripped')
 })
 
-test('the review shows the request read-only with its reference, the check and both choices (board MedeOndertekenen)', async () => {
+test('the review shows the request read-only with its reference, the check and both choices (board CoSign)', async () => {
 	const html = await renderSfc('src/site/components/CosignPage.vue', {
 		t,
 		initialState: { step: 'review', code: '7RQ-K2M', request: { reference: 'AANVRAAG-1', deadline: '22 oktober 2026', lines: [{ label: 'onderwerp', value: 'Parkeren' }] } },

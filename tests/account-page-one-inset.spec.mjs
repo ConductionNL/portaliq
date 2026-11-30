@@ -3,7 +3,7 @@
 // Copyright (C) 2026 Conduction B.V.
 //
 // account-page-one-inset.spec.mjs: the Mijn account page title stands where
-// the MijnAccount boards draw it (y 221), one 24px inset under the crumbs.
+// the MyAccount boards draw it (y 221), one 24px inset under the crumbs.
 // AccountPage's root is a `.pq-account` and, as the root of a child, carries
 // AccountArea's scope, so the shell's inset must name the shell alone.
 //

@@ -8,7 +8,7 @@ kind: code
 
 A municipality wants its status mail to say "Beste Sanne" and to sign off with the department's name. Today that is a code change: every subject and body portaliq sends is a constant in `lib/Service/Identity/PortalIdentityMailer.php` (`:87`-`:118`) and in the notification job. Nobody can see which mails went out either, or send a failed one again.
 
-Open Inwoner edits its mail texts in the admin with the `mail_editor` app (`src/open_inwoner/conf/base.py:372`). The Zuiddrecht board **PtMailsjablonen** draws the screen: a template per kind of notice with variables, a test mail, and a send log with resend.
+Open Inwoner edits its mail texts in the admin with the `mail_editor` app (`src/open_inwoner/conf/base.py:372`). The Zuiddrecht board **PtMailTemplates** draws the screen: a template per kind of notice with variables, a test mail, and a send log with resend.
 
 ## What changes
 
@@ -20,7 +20,7 @@ Open Inwoner edits its mail texts in the admin with the `mail_editor` app (`src/
 
 ## Rows covered
 
-- `ops-mail-templates-ui` (decisions 101 and 102), screen PtMailsjablonen.
+- `ops-mail-templates-ui` (decisions 101 and 102), screen PtMailTemplates.
 
 ## Out of scope
 

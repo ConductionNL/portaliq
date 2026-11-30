@@ -2,7 +2,7 @@
 
 ## Screens
 
-**Onderwerp** ("Parkeren en verkeer", canvas `5NkFW28vZUUij43xzxHg5a`) ends with "Veelgestelde vragen": question and answer pairs and the link "Alle veelgestelde vragen"; it also has the entry "Zelf uitzoeken wat bij u past" with "Start de productzoeker". **ProductPagina** ("Parkeervergunning bewoners") lists Veelgestelde vragen as an anchor section. Both are the `faqList` block, rendered as an NL DS Accordion with the question as the button and the answer as the panel.
+**Onderwerp** ("Parkeren en verkeer", canvas `5NkFW28vZUUij43xzxHg5a`) ends with "Veelgestelde vragen": question and answer pairs and the link "Alle veelgestelde vragen"; it also has the entry "Zelf uitzoeken wat bij u past" with "Start de productzoeker". **ProductPage** ("Parkeervergunning bewoners") lists Veelgestelde vragen as an anchor section. Both are the `faqList` block, rendered as an NL DS Accordion with the question as the button and the answer as the panel.
 
 **Productzoeker** ("Productzoeker parkeren"):
 

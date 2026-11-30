@@ -3,7 +3,7 @@
 // Copyright (C) 2026 Conduction B.V.
 //
 // account-address-cards.spec.mjs: the e-mail addresses and phone numbers on
-// "Mijn account" as the MijnAccount and MijnAccountZonderDigid boards draw
+// "Mijn account" as the MyAccount and MyAccountWithoutDigid boards draw
 // them. A section heading (an h2 under the page's h1) with "+ E-mailadres
 // toevoegen" at the end of its line; each address a row on a hairline card
 // with its state as a pill ("Voorkeur", "Wacht op bevestiging") and its

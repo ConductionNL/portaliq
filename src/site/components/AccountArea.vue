@@ -34,7 +34,7 @@
 		<div class="pq-account__content">
 			<!-- For whom the resident acts, on Mijn overzicht; Mijn zaken
 			     shows its own (site-mijn-omgeving REQ-SMO-008). First in the
-			     column, above the e-mail prompt, as board MijnOverzicht draws it
+			     column, above the e-mail prompt, as board MyOverview draws it
 			     (zuiddrecht-resident-pages-match-the-boards 5.1). -->
 			<ActingForBar
 				v-if="isHome"

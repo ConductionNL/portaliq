@@ -73,7 +73,7 @@ The resident menu MUST render each page's declared `icon` before its label, deco
 
 ### Requirement: Mijn MUST open on what the resident still has to do (REQ-SMO-007)
 
-`/mijn` MUST render a home instead of redirecting to the first menu entry. It MUST start with a greeting and, when anything is open, "Wat u nog moet doen" (board MijnOverzicht), listing open portal tasks and the rows of every `tasks` block on a home page, by deadline. It MUST then render every page a contribution marks `home: true`. Without any home page it MUST show the running cases and the newest messages. It MUST NOT be blank: with nothing to show it MUST show an empty state.
+`/mijn` MUST render a home instead of redirecting to the first menu entry. It MUST start with a greeting and, when anything is open, "Wat u nog moet doen" (board MyOverview), listing open portal tasks and the rows of every `tasks` block on a home page, by deadline. It MUST then render every page a contribution marks `home: true`. Without any home page it MUST show the running cases and the newest messages. It MUST NOT be blank: with nothing to show it MUST show an empty state.
 
 #### Scenario: Sanne's overview in `DossiqOverview.dc.html`
 - GIVEN dossiq marks `overzicht` as `home: true` with a `tasks` block on `vragenAanU`

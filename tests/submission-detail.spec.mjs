@@ -3,7 +3,7 @@
 // Copyright (C) 2026 Conduction B.V.
 //
 // submission-detail.spec.mjs: a submission's page follows the
-// portaliq/PtInzending board. The main column holds the submission's facts and
+// portaliq/PtSubmission board. The main column holds the submission's facts and
 // then, in a card of its own, what the resident sent (the whitelisted copy the
 // domain stored, `payloadCopy`). The Forms card and the history stand beside
 // it. The copy is shown once: the facts card leaves it out.

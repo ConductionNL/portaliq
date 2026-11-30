@@ -3,8 +3,8 @@
 // Copyright (C) 2026 Conduction B.V.
 //
 // list-pills.spec.mjs: the quick filter pills of four lists carry the pills
-// their boards draw (portaliq/PtSessies, PtUitnodigingen, PtMedia,
-// PtInzendingen). A pill filters on the schema's own fields and values, so a
+// their boards draw (portaliq/PtSessions, PtInvitations, PtMedia,
+// PtSubmissions). A pill filters on the schema's own fields and values, so a
 // pill on a field or enum value the schema lacks would match nothing and say
 // nothing: every filter is held against the register here.
 //

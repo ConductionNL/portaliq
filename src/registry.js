@@ -321,7 +321,7 @@ export default {
 		maxSize: { w: 12, h: 40 },
 		allowedSlots: ['body'],
 		propsSchema: null,
-		_note: 'The page layout editor as the Indeling tab of a page (page-editor-in-the-page, PtPagina). The same PageLayoutDesigner the standalone /pages/:id/layout route shows, embedded: the page header above it names the page, so it draws no title line.',
+		_note: 'The page layout editor as the Indeling tab of a page (page-editor-in-the-page, PtPage). The same PageLayoutDesigner the standalone /pages/:id/layout route shows, embedded: the page header above it names the page, so it draws no title line.',
 	},
 	// @custom-widget-ratchet exclude the body renders as formatted markdown with its hero image and agent mark, and every lifecycle move goes through ArticleController, which a data or text widget cannot do
 	ArticleContentSection: {

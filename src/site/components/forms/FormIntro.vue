@@ -5,7 +5,7 @@
 
 <!--
 	The page a form opens with (form-statements-intro-and-confirmation-mail
-	REQ-FCI-001), drawn on the Zuiddrecht board FormulierStart: the lead, the
+	REQ-FCI-001), drawn on the Zuiddrecht board FormStart: the lead, the
 	"Voordat u begint" blocks as cards with an icon, and "Start", which opens
 	step 1.
 -->
@@ -134,7 +134,7 @@ export default {
 
 	methods: {
 		/**
-		 * The icon of a card, as board FormulierStart draws it.
+		 * The icon of a card, as board FormStart draws it.
 		 *
 		 * @param {number} index The card's position.
 		 * @return {string} The icon's path.
@@ -148,7 +148,7 @@ export default {
 </script>
 
 <style scoped>
-/* Board FormulierStart: the lead under the title, then the cards. */
+/* Board FormStart: the lead under the title, then the cards. */
 .pq-form-intro {
 	display: flex;
 	flex-direction: column;

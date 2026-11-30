@@ -26,7 +26,7 @@ The citizen case screen SHALL read the `withdrawal` state the server returns wit
 
 ### Requirement: Withdrawing takes a confirmation, with an optional reason (REQ-WDS-002)
 
-Pressing "Aanvraag intrekken" SHALL open a confirmation step (board ZaakIntrekken) that states what withdrawing means, in the case app's words when it supplies them, and offers an optional reason. The withdrawal SHALL be sent only when the resident confirms, with only the reason in the request. Cancelling SHALL send nothing. A refusal SHALL be shown as the server's sentence. This realises REQ-WOC-003 on the screen.
+Pressing "Aanvraag intrekken" SHALL open a confirmation step (board WithdrawCase) that states what withdrawing means, in the case app's words when it supplies them, and offers an optional reason. The withdrawal SHALL be sent only when the resident confirms, with only the reason in the request. Cancelling SHALL send nothing. A refusal SHALL be shown as the server's sentence. This realises REQ-WOC-003 on the screen.
 
 #### Scenario: Cancelling changes nothing
 - **GIVEN** a resident on the confirmation step
@@ -46,7 +46,7 @@ Pressing "Aanvraag intrekken" SHALL open a confirmation step (board ZaakIntrekke
 
 ### Requirement: A withdrawn request stays readable and cannot be undone from the portal (REQ-WDS-003)
 
-After a withdrawal the case screen SHALL show the answers read-only, "Ingetrokken op {date}." (board ZaakAfgerond), and the reason when one was given. It SHALL NOT list the withdrawal fields as ordinary answers, and SHALL offer no control to undo, reopen or delete. This realises REQ-WOC-005 on the screen.
+After a withdrawal the case screen SHALL show the answers read-only, "Ingetrokken op {date}." (board CaseCompleted), and the reason when one was given. It SHALL NOT list the withdrawal fields as ordinary answers, and SHALL offer no control to undo, reopen or delete. This realises REQ-WOC-005 on the screen.
 
 #### Scenario: The withdrawn request after a reload
 - **GIVEN** a request the resident withdrew with a reason

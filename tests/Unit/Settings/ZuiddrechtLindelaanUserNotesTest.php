@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Example data for DqZaakEmail Notities on the Lindelaan Woo case: two notes
+ * Example data for DqCaseEmail Notities on the Lindelaan Woo case: two notes
  * by colleagues, Pieter asking Anouk to look along and Lars pointing at the
  * 2025 documents, on the case's third working day.
  *

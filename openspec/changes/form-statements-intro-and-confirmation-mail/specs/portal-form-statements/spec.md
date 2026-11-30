@@ -30,7 +30,7 @@ After a submission the confirmation page SHALL show the binding's title, its bod
 
 #### Scenario: A full mailbox
 - **WHEN** the mail server refuses the confirmation
-- **THEN** PtInzendingen lists the submission under "Bevestiging mislukt"
+- **THEN** PtSubmissions lists the submission under "Bevestiging mislukt"
 
 #### Scenario: No decision date
 - **WHEN** the case type gives no decision date

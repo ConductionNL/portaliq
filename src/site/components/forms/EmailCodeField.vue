@@ -5,7 +5,7 @@
 
 <!--
 	An e-mail field whose address must be checked with a code first
-	(resident-identity-in-forms, board FormulierVelden). The resident types the
+	(resident-identity-in-forms, board FormFields). The resident types the
 	address, asks for a code, types the six digits and gets the proof the form
 	sends along. Changing the address afterwards drops the proof. A new code can
 	be asked after a minute.

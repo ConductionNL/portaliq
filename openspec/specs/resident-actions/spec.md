@@ -3,7 +3,7 @@
 ## Purpose
 A resident keeps their own list of actions in the portal: a title, a kind (once or
 recurring), a status, an end date, one file and a reminder, alone or inside a shared
-plan. Archived from personal-action-list (boards MijnTaken and ActieBewerken).
+plan. Archived from personal-action-list (boards MyTasks and EditAction).
 
 ## Requirements
 

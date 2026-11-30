@@ -319,7 +319,7 @@
 					</li>
 				</ol>
 
-				<!-- NOTHING FOUND (board ZoekenGeenTreffers): what to try next,
+				<!-- NOTHING FOUND (board SearchNoResults): what to try next,
 				     with a way out of the filters when any are on. -->
 				<div
 					v-if="nothingFound"
@@ -1997,7 +1997,7 @@ export default {
 
 /* A filter group: the fieldset carries the legend for assistive tech and no
    frame of its own; the groups are separated by space only. */
-/* Nothing found (board ZoekenGeenTreffers): a card with what to try next. */
+/* Nothing found (board SearchNoResults): a card with what to try next. */
 .pq-search__empty {
 	display: flex;
 	flex-direction: column;

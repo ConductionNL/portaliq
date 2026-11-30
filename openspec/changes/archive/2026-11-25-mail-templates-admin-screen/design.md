@@ -2,7 +2,7 @@
 
 ## Screen
 
-Follows the Zuiddrecht board **PtMailsjablonen** ("portaliq: e-mailsjablonen en verzendlog", canvas `5NkFW28vZUUij43xzxHg5a`). A manifest page `MailTemplates` in `src/manifest.json`, breadcrumb Geavanceerd / Meldingen / E-mailsjablonen.
+Follows the Zuiddrecht board **PtMailTemplates** ("portaliq: e-mailsjablonen en verzendlog", canvas `5NkFW28vZUUij43xzxHg5a`). A manifest page `MailTemplates` in `src/manifest.json`, breadcrumb Geavanceerd / Meldingen / E-mailsjablonen.
 
 | Board element | What it does |
 |---|---|

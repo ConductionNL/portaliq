@@ -1,6 +1,6 @@
 ## Why
 
-The pupil's overview board (Vaartveld, MijnOverzicht) heads the grades with "Laatste cijfers".
+The pupil's overview board (Vaartveld, MyOverview) heads the grades with "Laatste cijfers".
 learniq declares that as the collection block's `label` (school portal proof item 10). Portaliq
 dropped a collection block's `label` on the server and headed the table with the collection's own
 label ("Mijn cijfers"), so the board's heading never showed. The same block on another page could

@@ -462,7 +462,7 @@ test('the theme page lists the running cases and is not empty with only a case',
 	assert.equal(page.computed.isEmpty.call({ allProducts: false, tasks: [], cases: [], offered: [], products: [] }), true)
 })
 
-// T09: the blocks draw as the ThemaOverzicht board draws them.
+// T09: the blocks draw as the ThemeOverview board draws them.
 test('a running case reads as the board card: number and turn on one line, the due day apart', () => {
 	const collection = {
 		...PERMIT_REQUESTS,

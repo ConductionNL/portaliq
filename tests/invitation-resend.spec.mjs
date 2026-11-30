@@ -3,7 +3,7 @@
 // Copyright (C) 2026 Conduction B.V.
 //
 // invitation-resend.spec.mjs: "Opnieuw versturen" on an Invitations row
-// (portaliq/PtUitnodigingen). It posts the row's resend route with the row's
+// (portaliq/PtInvitations). It posts the row's resend route with the row's
 // organisation, tells the clerk until when the new link works and never shows
 // the secret, names each refusal, and is offered only on an invitation that
 // is still open or ran out.

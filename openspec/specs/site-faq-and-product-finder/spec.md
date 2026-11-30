@@ -2,7 +2,7 @@
 
 ## Purpose
 
-The portal's FAQ entries, written once and shown on every page they belong to, and the product finder that narrows a set of product pages with yes or no questions in the visitor's browser, keeping no answers. Drawn by the Zuiddrecht boards Onderwerp, ProductPagina and Productzoeker.
+The portal's FAQ entries, written once and shown on every page they belong to, and the product finder that narrows a set of product pages with yes or no questions in the visitor's browser, keeping no answers. Drawn by the Zuiddrecht boards Onderwerp, ProductPage and Productzoeker.
 
 ## Requirements
 

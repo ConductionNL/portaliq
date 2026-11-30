@@ -5,7 +5,7 @@
 
 <!--
 	The Dutch address block (data-lookups-and-checks-in-forms REQ-DIF-001),
-	drawn on the Zuiddrecht board FormulierVelden: postcode, house number and
+	drawn on the Zuiddrecht board FormFields: postcode, house number and
 	an addition, then street and town. When the form's binding switches the
 	lookup on, leaving the house number asks the register for the street and
 	town and fills them. Both stay editable, and the sentence under them says

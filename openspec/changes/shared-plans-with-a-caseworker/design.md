@@ -28,7 +28,7 @@ Canvas `5NkFW28vZUUij43xzxHg5a`.
 | "Einddatum 20 oktober 2026", "Loopt over 12 dagen af", "U krijgt een e-mail en een melding op uw overzicht als het plan of een actie bijna afloopt.", "Meldingen instellen" | `endDate`; the link goes to the resident's notification settings |
 | "Plan bewaren", "Download het plan met doel, acties en notities als PDF, bijvoorbeeld voor een gesprek." | PDF |
 
-### ActieBewerken
+### EditAction
 
 The dialog of `personal-action-list` opened from the plan. Its lead reads "In het plan {plan}. Wijzigingen ziet {deelnemers} ook." and "Toegewezen aan" lists the plan's participants.
 

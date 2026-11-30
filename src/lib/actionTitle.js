@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * The name a submission row reads by in the Submissions list (board
- * PtInzendingen): the action's title as the resident read it, else, for a row
+ * PtSubmissions): the action's title as the resident read it, else, for a row
  * written without one, its declared action id.
  */
 

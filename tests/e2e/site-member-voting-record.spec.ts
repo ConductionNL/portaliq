@@ -5,7 +5,7 @@
  * site-member-voting-record-and-confidential-papers T3 (REQ-SCR-005,
  * REQ-SCR-006): an anonymous visitor finds a council member on "Hoe stemden
  * de raadsleden", searches by name, opens one member and reads the record on
- * the PtStemgedrag board, with its figures, its filters and its pages.
+ * the PtVotingRecord board, with its figures, its filters and its pages.
  *
  * 🔴 THE COUNCIL IS FIXED, NOT WHATEVER DECIDIQ HOLDS TODAY. The list and the
  * record are answered through page.route, in the shapes

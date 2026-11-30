@@ -24,7 +24,7 @@ use RuntimeException;
 class PortalFormFetchTest extends TestCase {
 
 	/**
-	 * The Kadaster ownership fetch of the FormulierVelden board.
+	 * The Kadaster ownership fetch of the FormFields board.
 	 *
 	 * @return array<string, mixed>
 	 */

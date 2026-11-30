@@ -2,7 +2,7 @@
 
 ## Screens
 
-The page follows the Zuiddrecht board **ThemaOverzicht** ("Mijn Zuiddrecht: parkeren", canvas `5NkFW28vZUUij43xzxHg5a`).
+The page follows the Zuiddrecht board **ThemeOverview** ("Mijn Zuiddrecht: parkeren", canvas `5NkFW28vZUUij43xzxHg5a`).
 
 | Board element | Source |
 |---|---|

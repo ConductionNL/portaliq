@@ -3,9 +3,9 @@
 // Copyright (C) 2026 Conduction B.V.
 //
 // admin-lists-as-drawn.spec.mjs: the staff lists name their rows and label
-// their header buttons as the boards draw them (PtInzendingen, PtNieuws,
-// PtAanvraagformulieren, PtPortals, PtAccounts, PtUitnodigingen,
-// PtToegangsverzoeken).
+// their header buttons as the boards draw them (PtSubmissions, PtNews,
+// PtApplicationForms, PtPortals, PtAccounts, PtInvitations,
+// PtAccessRequests).
 //
 // Usage:
 //   node --test tests/admin-lists-as-drawn.spec.mjs
@@ -42,12 +42,12 @@ function buttonIcon(id, label) {
 	return button.icon
 }
 
-test('PtInzendingen and PtNieuws name their rows as a 14px name in the main ink', () => {
+test('PtSubmissions and PtNews name their rows as a 14px name in the main ink', () => {
 	assert.equal(config('PortalSubmissions').rowTitle, 'strong')
 	assert.equal(config('News').rowTitle, 'strong')
 })
 
-test('PtAanvraagformulieren starts its rows with an ordinary cell', () => {
+test('PtApplicationForms starts its rows with an ordinary cell', () => {
 	assert.equal(config('FormBindings').rowTitle, 'text')
 })
 
@@ -55,7 +55,7 @@ test('PtPortals underlines the portal name, as every index list does', () => {
 	assert.equal(config('Portals').rowTitle, undefined)
 })
 
-test('PtToegangsverzoeken shows the requester with initials', () => {
+test('PtAccessRequests shows the requester with initials', () => {
 	const requester = config('AccessRequests').columns.find((c) => c.key === 'displayName')
 	assert.equal(requester.widget, 'avatar')
 })

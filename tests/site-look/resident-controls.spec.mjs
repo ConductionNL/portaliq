@@ -3,7 +3,7 @@
 // Copyright (C) 2026 Conduction B.V.
 //
 // resident-controls.spec.mjs: the controls on the Mijn Zuiddrecht pages draw
-// as the boards do (MijnAccount, Machtigingen, Zaak).
+// as the boards do (MyAccount, Machtigingen, Zaak).
 //
 // Usage:
 //   node --test tests/site-look/resident-controls.spec.mjs

@@ -6,7 +6,7 @@
 <!--
 	The organisation's places: chips per kind of place, a sketch map with a
 	numbered marker per place, and the same numbers in the list beside it
-	(board LocatiesKaart). The list carries every fact, so the map is an
+	(board LocationsMap). The list carries every fact, so the map is an
 	extra for sighted visitors and never the only way to a place. The sketch
 	is drawn from the authored coordinates; nothing is loaded from a map
 	service. "Route" opens a route planner in a new window.

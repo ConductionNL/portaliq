@@ -5,7 +5,7 @@
 
 <!--
 	"Verklaringen" on the review step (form-statements-intro-and-confirmation-
-	mail REQ-FCI-002), drawn on the board WooVerzoekControleren: the statement
+	mail REQ-FCI-002), drawn on the board WooRequestReview: the statement
 	of truth and the privacy consent the form asks, unchecked. A required
 	statement without a text is shown as blocked, never as ticked.
 -->

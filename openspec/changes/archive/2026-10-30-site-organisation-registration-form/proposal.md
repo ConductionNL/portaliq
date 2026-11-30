@@ -1,6 +1,6 @@
 ## Why
 
-Board SkPubliek has, under the software catalogue, "Uw organisatie aanmelden": a
+Board SkPublic has, under the software catalogue, "Uw organisatie aanmelden": a
 supplier or government organisation registers without an account, and an
 administrator reviews it. The decision (23 Oct) is that this is a portaliq form
 that saves into stackiq's organisation schema, with `registrationStatus: pending`

@@ -14,7 +14,7 @@ When a form takes submissions (its active period, maintenance, a limit per perio
 
 ### Requirement: A form opens and closes on set dates and after a set number of submissions (REQ-FGV-001)
 
-A form binding SHALL accept `availability` with `activeFrom`, `activeUntil`, `limit` (`count` per `total`, `month` or `year`), `reopensOn`, `maintenance` and `replacedBy`. Outside its active period, during maintenance, or once the limit of the current period is reached, the route SHALL show the matching situation from the FormulierNietBeschikbaar board instead of the form, and the server MUST refuse a submission to it. A saved draft MUST stay when a form is closed.
+A form binding SHALL accept `availability` with `activeFrom`, `activeUntil`, `limit` (`count` per `total`, `month` or `year`), `reopensOn`, `maintenance` and `replacedBy`. Outside its active period, during maintenance, or once the limit of the current period is reached, the route SHALL show the matching situation from the FormNotAvailable board instead of the form, and the server MUST refuse a submission to it. A saved draft MUST stay when a form is closed.
 
 #### Scenario: The 150 places are taken
 - **WHEN** the front garden subsidy has `limit: {count: 150, per: "total"}`, `reopensOn: 2027-01-05` and 150 submissions

@@ -4,7 +4,7 @@
 //
 // phone-display.spec.mjs: a phone number the account keeps in E.164
 // (+31612345678) reads the Dutch way on screen ("06 12 34 56 78", board
-// MijnAccount). The stored value, and what an action sends, stay E.164.
+// MyAccount). The stored value, and what an action sends, stay E.164.
 //
 // Usage:
 //   node --test tests/phone-display.spec.mjs

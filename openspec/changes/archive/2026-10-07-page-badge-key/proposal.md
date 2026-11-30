@@ -2,7 +2,7 @@
 
 ## Why
 
-The school portals' side menu shows a count beside an entry ("Oudergesprekken 1", "Berichten 2"; boards MijnOverzicht and MijnMenu, plan gap G-05). The resident menu of `resident-menu-badges-and-cards` (PR #1203) reads a page's `badge` to draw that count, but `PageMenuKeys` keeps only `menu`, `home`, `records` and `perRecord`, so the server drops `badge` and the menu shows no counts.
+The school portals' side menu shows a count beside an entry ("Oudergesprekken 1", "Berichten 2"; boards MyOverview and MyMenu, plan gap G-05). The resident menu of `resident-menu-badges-and-cards` (PR #1203) reads a page's `badge` to draw that count, but `PageMenuKeys` keeps only `menu`, `home`, `records` and `perRecord`, so the server drops `badge` and the menu shows no counts.
 
 ## What changes
 

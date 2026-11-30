@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Example data for DqZaakTaken "Wat hierna komt" on the Lindelaan Woo case:
+ * Example data for DqCaseTasks "Wat hierna komt" on the Lindelaan Woo case:
  * Besluit opstellen is Pieter's, planned by the Woo steps; Termijn controleren
  * is the Woo team's, planned by Pieter.
  *

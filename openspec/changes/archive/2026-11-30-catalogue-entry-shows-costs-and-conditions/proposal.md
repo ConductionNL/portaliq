@@ -6,7 +6,7 @@ kind: code
 
 ## Why
 
-A resident browsing what she can request wants to know, before she starts, what it costs and whether she qualifies. The intake catalogue lists the published request entries by topic with a title and a summary (`src/site/components/IntakeCatalogueBlock.vue`, `lib/Service/Intake/PortalCatalogueReader.php::topicsFor`). Costs and conditions show only when an editor types them into the summary. Yet the fee is already data: each entry's binding resolves to a case type, and `PortalFee::forBinding()` reads the fee that case type declares for the payment step. REQ-PIFO-006 says the entry point lists the catalogue; no requirement says an entry shows its costs or conditions. The boards **PtProducten** and **PtProduct** draw a cost line and a short list of conditions per product.
+A resident browsing what she can request wants to know, before she starts, what it costs and whether she qualifies. The intake catalogue lists the published request entries by topic with a title and a summary (`src/site/components/IntakeCatalogueBlock.vue`, `lib/Service/Intake/PortalCatalogueReader.php::topicsFor`). Costs and conditions show only when an editor types them into the summary. Yet the fee is already data: each entry's binding resolves to a case type, and `PortalFee::forBinding()` reads the fee that case type declares for the payment step. REQ-PIFO-006 says the entry point lists the catalogue; no requirement says an entry shows its costs or conditions. The boards **PtProducts** and **PtProduct** draw a cost line and a short list of conditions per product.
 
 ## What changes
 
@@ -15,7 +15,7 @@ A resident browsing what she can request wants to know, before she starts, what 
 
 ## Rows covered
 
-- `cmp-int-product-catalogue` (built for browsing; costs and conditions are this change). Boards: PtProducten, PtProduct, Home.
+- `cmp-int-product-catalogue` (built for browsing; costs and conditions are this change). Boards: PtProducts, PtProduct, Home.
 - `cmp-int-prefill` is already described by REQ-PIFO-003 in `specs/portal-intake-form`; this PR records that link in capabilities.json and adds no requirement for it.
 
 ## Out of scope

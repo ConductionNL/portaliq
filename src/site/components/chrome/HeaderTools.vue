@@ -195,7 +195,7 @@ export default {
 			term: '',
 			suggestListId: 'pq-header-suggest',
 			suggestState: { expanded: false, activeId: '' },
-			// Outlined, as the Zuiddrecht Kop and MobielHome boards draw them: a
+			// Outlined, as the Zuiddrecht Kop and MobileHome boards draw them: a
 			// magnifier, a person and three bars, stroked in the text colour.
 			SEARCH: 'M4 11a7 7 0 1 0 14 0a7 7 0 1 0-14 0M20 20l-4-4',
 			PERSON: 'M8 8a4 4 0 1 0 8 0a4 4 0 1 0-8 0M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6',

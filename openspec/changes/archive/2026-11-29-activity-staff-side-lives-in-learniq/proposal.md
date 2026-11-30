@@ -2,7 +2,7 @@
 
 ## Why
 
-Decision 286 (3 November 2026) put the staff side of term-long activities in learniq, on board `learniq/LqActiviteiten`. Learniq now serves all of it: the board, open, close, create, supervisors, the roster and attendance (learniq `school-activities-staff-side` and `school-activities-create-close-supervise`, merged 29 November 2026). Portaliq's admin still answered the same staff calls, so there were two staff sides.
+Decision 286 (3 November 2026) put the staff side of term-long activities in learniq, on board `learniq/LqActivities`. Learniq now serves all of it: the board, open, close, create, supervisors, the roster and attendance (learniq `school-activities-staff-side` and `school-activities-create-close-supervise`, merged 29 November 2026). Portaliq's admin still answered the same staff calls, so there were two staff sides.
 
 The coordinator decided on 29 November 2026 (option (b), delegated by Ruben): once learniq serves them, portaliq drops every staff activity route except contributions, which shillinq raises. Exactly one staff side remains. Nothing is deleted from data.
 

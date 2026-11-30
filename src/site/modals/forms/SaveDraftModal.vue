@@ -4,7 +4,7 @@
   -->
 
 <!--
-	Before a form saves its answers (board FormulierOpslaan, REQ-FSR-001):
+	Before a form saves its answers (board FormSave, REQ-FSR-001):
 	what saving does, how long the answers are kept, and three ways on.
 	Escape and "Doorgaan met invullen" both emit `continue`.
 -->

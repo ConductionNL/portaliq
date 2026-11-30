@@ -322,7 +322,7 @@ test.describe('change proposals reach the case page', () => {
 
 		// dossiq's simple case page lists Proposals as a tab with its count
 		// while proposals wait and the reader may review (menu-layout.simple.json,
-		// PtVoorstelBeoordelen); its panel mounts when the tab is opened.
+		// PtReviewProposal); its panel mounts when the tab is opened.
 		await page.getByRole('tab', { name: /Proposals|Voorstellen/ }).click()
 		const widget = page.locator('.portaliq-proposal-queue')
 		await expect(widget.getByText(proposedValue)).toBeVisible()

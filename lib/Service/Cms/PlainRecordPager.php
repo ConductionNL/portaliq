@@ -26,7 +26,7 @@ use OCP\IL10N;
 
 /**
  * One page of a record's rows, the page's count line, and previous and next
- * as plain links that keep the record (board PtStemgedrag: "1 tot 5 van 48").
+ * as plain links that keep the record (board PtVotingRecord: "1 tot 5 van 48").
  *
  * @spec openspec/specs/site-council-records/spec.md#requirement-a-visitor-must-read-one-members-voting-record-without-signing-in-req-scr-006
  */

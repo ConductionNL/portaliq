@@ -4,7 +4,7 @@
 //
 // form-unavailable.spec.mjs: what a resident sees in place of a form that
 // takes no submissions right now (form-governance-availability-retention-and-routing
-// REQ-FGV-001, board FormulierNietBeschikbaar): maintenance with its window
+// REQ-FGV-001, board FormNotAvailable): maintenance with its window
 // and the kept draft, a replaced form with a link to its successor, a full
 // form with the weekday of its reopening worked out, and the not-yet-open and
 // closed texts. loadForm and submitIntake carry the situation to the block.
@@ -86,7 +86,7 @@ test('a replaced form links to its successor on the same portal, never elsewhere
 	}
 })
 
-test('board FormulierNietBeschikbaar: the form is named and the actions follow the portal', () => {
+test('board FormNotAvailable: the form is named and the actions follow the portal', () => {
 	const site = { accountLabel: 'Mijn Zuiddrecht', contactRoute: '/contact' }
 	const maintenance = unavailableView({ situation: 'maintenance', from: '2026-10-09T18:00', until: '2026-10-09T22:00', formName: 'Woo-verzoek indienen' }, 'nl', site)
 	assert.deepEqual(maintenance.lines, ['Wij werken aan het formulier Woo-verzoek indienen. Dat doen wij op vrijdag 9 oktober 2026 van 18:00 tot 22:00 uur.'])

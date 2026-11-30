@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs'
 // Copyright (C) 2026 Conduction B.V.
 //
 // The Persoonlijke instellingen dialog shows CnAppRoot's default sections
-// (board PtPersoonlijkeInstellingen). Filling the #user-settings slot in
+// (board PtPersonalSettings). Filling the #user-settings slot in
 // App.vue replaces them, which once left the dialog on one empty "Algemeen".
 import { test } from 'node:test'
 

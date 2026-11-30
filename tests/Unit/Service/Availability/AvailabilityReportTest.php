@@ -55,7 +55,7 @@ class AvailabilityReportTest extends TestCase {
 	}//end testMonthlyPercentage()
 
 	/**
-	 * The figures over the whole period that the PtBeschikbaarheid board shows
+	 * The figures over the whole period that the PtAvailability board shows
 	 * above the tables: twelve months together, the outages, the longest.
 	 *
 	 * @return void

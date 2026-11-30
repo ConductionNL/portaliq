@@ -4,7 +4,7 @@
 A resident who gets stuck finds help where they are: "Hulp nodig?" on a form opens
 the organisation's help details without losing the answers, and a page can carry a
 short help text under its heading. Archived from help-texts-and-form-help (board
-FormulierHulp).
+FormHelp).
 
 ## Requirements
 

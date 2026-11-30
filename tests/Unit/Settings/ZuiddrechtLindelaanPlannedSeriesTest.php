@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Example data for DqZaakGerelateerd: the Lindelaan Woo case carries a yearly
+ * Example data for DqCaseRelated: the Lindelaan Woo case carries a yearly
  * planned series and the three cases that series opened before.
  *
  * @category Test

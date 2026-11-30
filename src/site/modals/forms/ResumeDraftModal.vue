@@ -4,7 +4,7 @@
   -->
 
 <!--
-	Opening a form the resident already started (board FormulierHervatten,
+	Opening a form the resident already started (board FormResume,
 	REQ-FSR-002): continue with the saved answers, or start again and throw
 	them away. Escape continues, which loses nothing.
 -->

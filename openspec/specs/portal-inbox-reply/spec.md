@@ -12,7 +12,7 @@ A `kind: inbox` collection MAY declare `reply` naming one of the same contributi
 #### Scenario: A message the case app lets you answer
 - **GIVEN** a case app whose inbox collection declares its reply action
 - **WHEN** a resident opens their inbox
-- **THEN** each message from that collection shows a "Reageren" button (board BerichtDetail)
+- **THEN** each message from that collection shows a "Reageren" button (board MessageDetail)
 
 #### Scenario: A receipt cannot be answered
 - **GIVEN** a receipt message in portaliq's own inbox collection, which declares no reply

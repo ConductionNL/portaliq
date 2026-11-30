@@ -3,7 +3,7 @@
 // Copyright (C) 2026 Conduction B.V.
 //
 // integrations-page-board.spec.mjs: the Integrations page follows the
-// portaliq/PtIntegraties board. It shows its title with a count line, "Add a
+// portaliq/PtIntegrations board. It shows its title with a count line, "Add a
 // connection" as the primary header button, the pills Alle, Werkt, Vraagt
 // aandacht and Uitgeschakeld over portaliq's own connections, and a side panel
 // with the connections that need attention and two notes on integriq. Every

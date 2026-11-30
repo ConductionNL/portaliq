@@ -2,7 +2,7 @@
 
 ## Why
 
-The Sessions board ([portaliq/PtSessies](https://identity.conduction.nl/screens/board?id=portaliq/PtSessies)) gives every session row a menu with "Bekijken", "Naar het account" and "Sessie intrekken". Portaliq can revoke every session of an organisation or of one account, but not one session: a lost phone means signing the resident out everywhere. The list also has no way to the account a session belongs to.
+The Sessions board ([portaliq/PtSessions](https://identity.conduction.nl/screens/board?id=portaliq/PtSessions)) gives every session row a menu with "Bekijken", "Naar het account" and "Sessie intrekken". Portaliq can revoke every session of an organisation or of one account, but not one session: a lost phone means signing the resident out everywhere. The list also has no way to the account a session belongs to.
 
 ## What Changes
 

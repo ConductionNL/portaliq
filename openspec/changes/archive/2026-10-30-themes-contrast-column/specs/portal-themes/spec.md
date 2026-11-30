@@ -27,7 +27,7 @@ The Themes page table SHALL read `/api/themes/portals` and show Portal (the doma
 pill (readable green, poor amber, unchecked neutral) and a "Huisstijl wijzigen" link to the portal's page. Under it a
 warning note SHALL explain a poor theme while `poorCount` is above 0.
 
-#### Scenario: PtThemas
+#### Scenario: PtThemes
 
 - **GIVEN** three portals, one with a theme whose footer text fails
 - **THEN** that row's pill reads "Slecht leesbaar" and the note under the table explains what that means and where to

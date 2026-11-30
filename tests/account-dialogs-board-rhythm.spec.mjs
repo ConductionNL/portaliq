@@ -3,8 +3,8 @@
 // Copyright (C) 2026 Conduction B.V.
 //
 // account-dialogs-board-rhythm.spec.mjs: in the board look the invite and
-// issue-account dialogs space their fields as PtUitnodigen and
-// PtAccountUitgeven draw them: help lines on the normal line, the labelled
+// issue-account dialogs space their fields as PtInvite and
+// PtIssueAccount draw them: help lines on the normal line, the labelled
 // audience select full width with no bottom margin of its own, the
 // issue-account grid rows 16px apart, the check's help right under its text
 // and the note 16px under the grid. Every rule is scoped to the board look.

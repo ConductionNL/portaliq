@@ -100,7 +100,7 @@ test('a place link to a site route takes the site address', () => {
 	assert.match(source, /linkAddress\(href, \(route\) =>\s*addressOfRoute\(/)
 })
 
-// T04: the gaps the live check found next to LocatiesKaart.
+// T04: the gaps the live check found next to LocationsMap.
 // @spec openspec/changes/archive/2026-11-26-site-location-map/tasks.md#t04
 
 test('opening hours per day read Dutch and English keys and drop what cannot be read', () => {

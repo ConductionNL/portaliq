@@ -2,12 +2,12 @@
 
 /**
  * The Zuiddrecht example set's Woo case "Verlichting fietspad Lindelaan", Sanne de
- * Vries's request through Mijn Zuiddrecht, is the case the DqZaak boards draw: in
+ * Vries's request through Mijn Zuiddrecht, is the case the DqCase boards draw: in
  * behandeling, her contact record as requester, with its contact moments,
  * documents, tasks and advice.
  *
  * The boards measure every case-page screen against one in-progress case, and
- * DqZaakContact draws four contact moments on it (telephone, Mijn Zuiddrecht
+ * DqCaseContact draws four contact moments on it (telephone, Mijn Zuiddrecht
  * twice, e-mail). The set seeds that case, so the screens have a reproducible
  * case to measure against.
  *
@@ -120,7 +120,7 @@ class ZuiddrechtSanneLindelaanCaseTest extends TestCase {
 	}//end testSannesCasesNameHerAsRequester()
 
 	/**
-	 * The five contact moments of DqZaakContact are on the case, after it,
+	 * The five contact moments of DqCaseContact are on the case, after it,
 	 * with the board's channels and directions: Pieter's acknowledgement
 	 * through Mijn Zuiddrecht follows Sanne's call.
 	 *
@@ -223,7 +223,7 @@ class ZuiddrechtSanneLindelaanCaseTest extends TestCase {
 	}//end testTheStatusHistoryDatesTheCurrentStatus()
 
 	/**
-	 * Two advice requests, as DqZaakBesluiten and DqZaak draw them: one still
+	 * Two advice requests, as DqCaseDecisions and DqCase draw them: one still
 	 * open (Mobiliteit en verkeer, its answer still due) and one received
 	 * (Juridische zaken).
 	 *
@@ -246,7 +246,7 @@ class ZuiddrechtSanneLindelaanCaseTest extends TestCase {
 
 	/**
 	 * An open case is still to archive, and its retention is not fixed yet:
-	 * DqZaakArchivering draws the destruction date as set on closing and
+	 * DqCaseArchiving draws the destruction date as set on closing and
 	 * "Vastgelegd op: nog niet".
 	 *
 	 * @return void
@@ -259,7 +259,7 @@ class ZuiddrechtSanneLindelaanCaseTest extends TestCase {
 		$this->assertArrayNotHasKey(key: 'endingAct', array: $data);
 	}//end testTheOpenCaseIsStillToArchive()
 	/**
-	 * The case's four tasks, as DqZaakTaken draws them: one open with its
+	 * The case's four tasks, as DqCaseTasks draws them: one open with its
 	 * handler, a high priority and a deadline still ahead, and three done,
 	 * each with when it was done. Only the fields OpenRegister's example-set
 	 * tasks take (ExampleSetTasks::FIELDS).

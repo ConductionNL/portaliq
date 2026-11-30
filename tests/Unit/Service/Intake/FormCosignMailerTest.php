@@ -34,7 +34,7 @@ use RuntimeException;
 /**
  * resident-identity-in-forms T04: the co-signer's invitation carries a
  * personal link to the co-sign page with the code in its fragment (board
- * MedeOndertekenen: no code to type), the deadline day and the form, the submitter hears why a request was
+ * CoSign: no code to type), the deadline day and the form, the submitter hears why a request was
  * not co-signed, a portal's own text replaces the default, and a refusing mail
  * server is a false that never quotes the transport.
  *

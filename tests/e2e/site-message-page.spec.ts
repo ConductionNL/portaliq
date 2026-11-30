@@ -7,7 +7,7 @@
  * attachments, and follows "Naar uw zaak"; a message that is not hers shows
  * the not-found sentence and nothing of the message.
  *
- * The board's message (BerichtDetail) is written by a contributing app in
+ * The board's message (MessageDetail) is written by a contributing app in
  * production. The spec seeds the same shape itself, so it runs on CI and on a
  * demo instance alike: one portalPage contribution for this run's own audience
  * with an inbox collection that declares `filesDownload` and a cases page the

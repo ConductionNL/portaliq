@@ -1240,7 +1240,7 @@ export default {
 }
 
 /* A block card is named as the board names it: the block's name in the
-   main ink, its width in a muted line under it (PtPagina "Hero" over
+   main ink, its width in a muted line under it (PtPage "Hero" over
    "12 kolommen"). */
 .page-grid-editor__cell-name {
 	display: flex;

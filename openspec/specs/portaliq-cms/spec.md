@@ -599,7 +599,7 @@ entry in the guardian's own `mySignups` SHALL carry `photoConsent`, read through
 and child (purpose `news`). An absent consent entry SHALL read as false. When
 `photosTaken` is false, `photoConsent` SHALL be absent. The staff roster with
 each child's photo consent is specified in learniq, change
-`school-activities-staff-side`, on board `learniq/LqActiviteiten` (decision 286).
+`school-activities-staff-side`, on board `learniq/LqActivities` (decision 286).
 
 #### Scenario: A guardian sees the photo consent on their own sign-up
 @e2e exclude {needs guardian consent fixtures on a live instance; asserted in tests/Unit/Service/ActivityRosterTest.php::testTheRosterShowsPhotoConsentWherePhotosAreTaken}
@@ -680,7 +680,7 @@ and `status` (`draft`, `open`, `closed`). It SHALL NOT carry an amount; a place
 that costs money SHALL be paid through a shillinq payment request (D19). How
 staff set the places by capacity and supervision, and refuse to open an
 activity without a place, is specified in learniq, change
-`school-activities-staff-side`, on board `learniq/LqActiviteiten` (decision 286).
+`school-activities-staff-side`, on board `learniq/LqActivities` (decision 286).
 Portaliq SHALL offer a guardian only the places that rule gives.
 
 #### Scenario: A guardian is offered the places supervision allows
@@ -745,7 +745,7 @@ sign-up of one of their own children.
 
 Marking a child present, absent or excused for an activity's session SHALL be
 specified in learniq, change `school-activities-staff-side`, on board
-`learniq/LqActiviteiten` (decision 286). The attendance rows SHALL refer to the
+`learniq/LqActivities` (decision 286). The attendance rows SHALL refer to the
 portaliq `activityOffer` and its sign-ups.
 
 #### Scenario: A supervisor takes the activity register in learniq
@@ -1237,7 +1237,7 @@ A grid page body MAY declare `aside` with a `width` (160 to 640 pixels) and a `g
 The content API's page answer (`GET /api/content/page`) SHALL carry `helpText`: the page's help text, trimmed and capped
 as the pages list serves it, or an empty string when the page has none.
 
-#### Scenario: PtStemgedrag
+#### Scenario: PtVotingRecord
 
 - **GIVEN** the published page "Hoe stemden de raadsleden" with a help text
 - **WHEN** the site asks for that page

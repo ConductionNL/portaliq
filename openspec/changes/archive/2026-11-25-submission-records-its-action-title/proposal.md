@@ -6,7 +6,7 @@ kind: code
 
 ## Why
 
-The admin Submissions list (board PtInzendingen) names each submission by what the resident did: "Melding openbare ruimte", "Grof afval laten ophalen", "Woo-verzoek indienen". portaliq shows the declared action id instead (`createExample`, `task.complete`). PT-DATA2 added the read side: `portalSubmission.actionTitle` (portalSubmission 0.3.0, register 0.104.0) and the `action-title` cell widget, which shows the title and falls back to the id. Nothing writes the title yet, so every live row still reads as an id.
+The admin Submissions list (board PtSubmissions) names each submission by what the resident did: "Melding openbare ruimte", "Grof afval laten ophalen", "Woo-verzoek indienen". portaliq shows the declared action id instead (`createExample`, `task.complete`). PT-DATA2 added the read side: `portalSubmission.actionTitle` (portalSubmission 0.3.0, register 0.104.0) and the `action-title` cell widget, which shows the title and falls back to the id. Nothing writes the title yet, so every live row still reads as an id.
 
 ## What changes
 

@@ -33,7 +33,7 @@ The widget palette MUST offer a public records block whose configuration names o
 
 ### Requirement: A visitor MUST read one member's voting record without signing in (REQ-SCR-006)
 
-With `?record=<id>` the block MUST show the record on the same page, laid out as the PtStemgedrag board: the title as heading (inside a sentence the page may write, "Stemgedrag van {title}"), the rows as a table in the provider's column order with a link on the subject when the row carries one, and the provider's note; beside them a side card with the title's initials, the title, the subtitle, the summary as figure cards, a link back to the list and the links the page names. A page MAY declare filters on the record's own columns (each a choice of the values the rows hold, applied with one button), a count line, and a page size; the rows then show one page at a time with a pager ("1 tot 5 van 48", page numbers, Vorige and Volgende), and a filter starts again at the first page. The list and the record MUST also render without JavaScript. An id the list does not hold MUST show "Dit overzicht bestaat niet (meer)." and answer 404.
+With `?record=<id>` the block MUST show the record on the same page, laid out as the PtVotingRecord board: the title as heading (inside a sentence the page may write, "Stemgedrag van {title}"), the rows as a table in the provider's column order with a link on the subject when the row carries one, and the provider's note; beside them a side card with the title's initials, the title, the subtitle, the summary as figure cards, a link back to the list and the links the page names. A page MAY declare filters on the record's own columns (each a choice of the values the rows hold, applied with one button), a count line, and a page size; the rows then show one page at a time with a pager ("1 tot 5 van 48", page numbers, Vorige and Volgende), and a filter starts again at the first page. The list and the record MUST also render without JavaScript. An id the list does not hold MUST show "Dit overzicht bestaat niet (meer)." and answer 404.
 
 #### Scenario: A resident checks how her councillor voted
 - GIVEN Sanne Mulder voted for "Groen dak op het stadhuis" in a public round
@@ -51,7 +51,7 @@ With `?record=<id>` the block MUST show the record on the same page, laid out as
 #### Scenario: A stale link
 - GIVEN a link to a person who is no longer listed
 - WHEN a visitor opens it
-- THEN the page says "Deze pagina bestaat niet (meer)." (the portal's not-found page, board NietGevonden) and answers 404
+- THEN the page says "Deze pagina bestaat niet (meer)." (the portal's not-found page, board NotFound) and answers 404
 - @e2e exclude pinned by `PublicRecordControllerTest::testAnUnlistedRecordIsNotFound`
 
 ### Requirement: A named reader MUST find confidential papers in the resident area (REQ-SCR-007)

@@ -7,7 +7,7 @@
  * tells the submitter when the co-signer refused or the deadline passed.
  *
  * The link opens the portal's co-sign page with the code in its fragment
- * (`?route=/mede-ondertekenen#cosign=<code>`, board MedeOndertekenen: "U hoeft
+ * (`?route=/mede-ondertekenen#cosign=<code>`, board CoSign: "U hoeft
  * geen code in te voeren"). A fragment never reaches a server or a log; the
  * page keeps the code in the tab and strips it from the address.
  *

@@ -470,7 +470,7 @@ test('the plan page sends a picked file as a new version of the file it was aske
 	}
 })
 
-test('an action of the plan opens the ActieBewerken dialog with the plan, its participants and who may delete it', async () => {
+test('an action of the plan opens the EditAction dialog with the plan, its participants and who may delete it', async () => {
 	const page = await loadSfc(PLAN)
 	const plan = {
 		title: 'Schuldhulp op orde',

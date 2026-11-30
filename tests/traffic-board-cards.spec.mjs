@@ -3,7 +3,7 @@
 // Copyright (C) 2026 Conduction B.V.
 //
 // traffic-board-cards.spec.mjs: the Traffic page lays its cards out the way
-// the portaliq/PtVerkeer board draws them. Below the headline numbers and
+// the portaliq/PtTraffic board draws them. Below the headline numbers and
 // "Per dag" the cards run in two columns, and the missing pages and the site
 // searches are cards of their own ("Ontbrekende pagina's", "Zoeken op de
 // site") instead of sub-tables under Pages and Sources. TrafficPages and

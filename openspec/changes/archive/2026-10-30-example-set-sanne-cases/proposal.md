@@ -3,7 +3,7 @@
 ## Why
 
 The Zuiddrecht example set wrote two "Verlichting fietspad Lindelaan" Woo cases: this fragment's, the request the portal
-resident Sanne de Vries made through Mijn Zuiddrecht, and dossiq's, with Linda Bakker as requester. The DqZaak boards
+resident Sanne de Vries made through Mijn Zuiddrecht, and dossiq's, with Linda Bakker as requester. The DqCase boards
 draw Sanne's (Ruben, 20 October 2026), and the contact page (DqContact) lists her cases. Dossiq's case carried the
 contact moments, documents, tasks and advice the boards draw, and Sanne's cases named no requester, so her contact page
 listed none.

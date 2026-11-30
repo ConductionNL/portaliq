@@ -2,7 +2,7 @@
 
 The guardian overview's "Deze maand op school" (a calendar block with `display: tiles` and
 `range: month`) started at today. Proof run 2 opened it on Thursday 8 October and the 7 October
-items were gone, while the board (De Wilgenboom, MijnOverzicht) shows the whole current week.
+items were gone, while the board (De Wilgenboom, MyOverview) shows the whole current week.
 
 ## What Changes
 

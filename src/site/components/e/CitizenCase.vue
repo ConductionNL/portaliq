@@ -19,7 +19,7 @@
 <template>
 	<!-- With `display: outcome` this block is the ended case's outcome and
 	     nothing else, so a contributed case page can place it above its own
-	     steps block as board ZaakAfgerond draws it (case-outcome-block).
+	     steps block as board CaseCompleted draws it (case-outcome-block).
 	     A running case, a case still loading or one that is not the
 	     resident's renders nothing here: the page's other blocks say it. -->
 	<template v-if="outcomeOnly">
@@ -645,7 +645,7 @@ export default {
 
 		/**
 		 * Whether this block shows only the ended case's outcome, so the
-		 * page can place it above its steps (board ZaakAfgerond).
+		 * page can place it above its steps (board CaseCompleted).
 		 *
 		 * @return {boolean}
 		 * @spec openspec/specs/citizen-writes-on-their-own-case/spec.md#requirement-a-case-page-may-place-the-outcome-as-its-own-block-req-coc-003

@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: EUPL-1.2
 // Copyright (C) 2026 Conduction B.V.
 //
-// form-error-look.spec.mjs: the errors of a form as the FormulierFouten board
+// form-error-look.spec.mjs: the errors of a form as the FormErrors board
 // draws them. The summary on the error tint with a thick bar at its start and
 // an icon beside its heading; a field with an error gets a red bar along its
 // start and its message in dark red with the same icon, so the error never

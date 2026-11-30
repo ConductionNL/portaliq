@@ -896,7 +896,7 @@ class PortalIntakeController extends Controller implements PortalProtected {
 		}
 
 		// The resident's own street and number for the board's line "Ze staan
-		// op <adres> ingeschreven" (FormulierGezinsleden); only when the list
+		// op <adres> ingeschreven" (FormFamilyMembers); only when the list
 		// is the people at that address.
 		$answer = ['members' => $members];
 		if ($this->sameAddressOnly() === true && $this->family !== null) {

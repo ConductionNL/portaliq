@@ -35,7 +35,7 @@ const PUBLIC_LABELS = {
 	report: 'Misstand melden',
 	reportThread: 'Uw melding met meldcode',
 	sharedBlock: 'Gedeeld blok',
-	// The NL Design System blocks, named as the boards name them (PtPagina).
+	// The NL Design System blocks, named as the boards name them (PtPage).
 	nlAccordion: 'Uitklapblokken',
 	nlActionGroup: 'Knoppengroep',
 	nlAlert: 'Meldingsbalk',
@@ -130,7 +130,7 @@ export function widgetLabel(key, registry) {
 
 /**
  * The width line under a block's name on its editor card: "over de hele
- * breedte" at the grid's full 12 columns, else "{n} kolommen" (PtPagina).
+ * breedte" at the grid's full 12 columns, else "{n} kolommen" (PtPage).
  *
  * @param {number} columns The block's width in grid columns.
  * @return {string} The line, or '' for a width that is not a positive number.
