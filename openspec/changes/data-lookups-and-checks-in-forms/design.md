@@ -4,7 +4,7 @@
 
 Canvas `5NkFW28vZUUij43xzxHg5a`.
 
-### FormulierVelden
+### FormFields
 
 | Board element | Here |
 |---|---|
@@ -17,7 +17,7 @@ Canvas `5NkFW28vZUUij43xzxHg5a`.
 | "Telefoonnummer (niet verplicht)" | `format: phone-nl` or `phone-international` |
 | "Soort woning", "De keuzes komen uit de referentielijst woningtypen van de gemeente." | `options.referenceList: "woningtypen"` |
 
-### FormulierGezinsleden
+### FormFamilyMembers
 
 | Board element | Here |
 |---|---|
@@ -28,13 +28,13 @@ Canvas `5NkFW28vZUUij43xzxHg5a`.
 
 The communication preferences half of this board belongs to `cmp-id-contact-channel`, not here.
 
-### FormulierNietBeschikbaar, situation 4
+### FormNotAvailable, situation 4
 
 "Er is een storing", "Wij kunnen uw gegevens nu niet ophalen bij een ander systeem. Daardoor kunt u dit formulier nu niet afmaken. Probeer het later opnieuw.", "Uw concept blijft bewaard", "Opnieuw proberen", "Naar Mijn Zuiddrecht". Shown inside the step when a fetch or a prefill fails.
 
 ### Price options
 
-Board `portaliq/PtFormulierPrijs`: radio cards (the `choices` widget of `site-multi-step-forms`) with the variant's name, one line and its price, "€ 62,40"; the review step repeats the chosen variant and price.
+Board `portaliq/PtFormPrice`: radio cards (the `choices` widget of `site-multi-step-forms`) with the variant's name, one line and its price, "€ 62,40"; the review step repeats the chosen variant and price.
 
 ## Server
 

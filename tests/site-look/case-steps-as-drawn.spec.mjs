@@ -3,7 +3,7 @@
 // Copyright (C) 2026 Conduction B.V.
 //
 // case-steps-as-drawn.spec.mjs: on a designed portal a case's steps stand as
-// the Zaak boards draw them (Zaak, ZaakAfgerond, ZaakWooVerzoek, MobielZaak):
+// the Zaak boards draw them (Zaak, CaseCompleted, CaseWooRequest, MobileCase):
 // the step name, its words and a done step's date stacked at the font's own
 // leading, 4px apart, the words 4px under the name.
 //

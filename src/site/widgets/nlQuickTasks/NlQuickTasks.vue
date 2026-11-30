@@ -341,7 +341,7 @@ export default {
 		grid-template-columns: minmax(0, 1fr);
 	}
 
-	/* The phone list (Zuiddrecht board MobielHome "Veel gezocht"): bare rows
+	/* The phone list (Zuiddrecht board MobileHome "Veel gezocht"): bare rows
 	   without icons or card, its own heading, the first rows only. */
 	.nl-quick-tasks--narrow-list.nl-quick-tasks--overlap {
 		margin-block-start: 0;

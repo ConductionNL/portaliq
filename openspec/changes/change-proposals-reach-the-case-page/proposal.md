@@ -12,7 +12,7 @@ Portaliq's half of the change proposal queue is built (archived `change-proposal
 - `GET /api/proposals` answers only a reviewer, so that colleague cannot see the proposals they made on the case.
 - `ProposalController::proposeAsColleague()` takes the `proposable` list from the request. The allow-list then limits nothing on the staff channel: any property the caller names is proposable.
 
-The board **PtVoorstelBeoordelen** draws the staff side: the queue on the case. Whether it also draws the colleague's propose form was not checked; if not, the board gets it before T04 is built (boards are the UI canon). **ZaakWijzigingVoorstellen** draws the resident's side, which is built and stays as it is.
+The board **PtReviewProposal** draws the staff side: the queue on the case. Whether it also draws the colleague's propose form was not checked; if not, the board gets it before T04 is built (boards are the UI canon). **ProposeCaseChange** draws the resident's side, which is built and stays as it is.
 
 ## What changes
 
@@ -22,7 +22,7 @@ The board **PtVoorstelBeoordelen** draws the staff side: the queue on the case. 
 
 ## Rows covered
 
-- `act-propose-colleague`, `act-staff-review-queue`, `sib-dossiq-2-21` (all building). Boards: PtVoorstelBeoordelen, ZaakWijzigingVoorstellen.
+- `act-propose-colleague`, `act-staff-review-queue`, `sib-dossiq-2-21` (all building). Boards: PtReviewProposal, ProposeCaseChange.
 
 ## Out of scope
 

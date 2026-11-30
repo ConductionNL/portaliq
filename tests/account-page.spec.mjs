@@ -266,7 +266,7 @@ test('site: "My account" shows the name, both kinds of address with the preferre
 	assert.match(
 		html,
 		/Your cases stay with the organisation\.[\s\S]*data-testid="account-remove"/,
-		'the removal says what it does before the button, as the MijnAccount board draws it',
+		'the removal says what it does before the button, as the MyAccount board draws it',
 	)
 	assert.doesNotMatch(html, /Yes, remove my account/, 'no confirmation yet')
 })

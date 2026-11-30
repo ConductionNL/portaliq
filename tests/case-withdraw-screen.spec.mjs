@@ -248,7 +248,7 @@ test('site: the confirmation is a modal that says what withdrawing means, asks a
 	assert.match(html, /<textarea id="pq-withdraw-reason"/)
 	assert.match(html, />Withdraw request<\/button>/)
 	assert.match(html, />Keep my request<\/button>/)
-	// Keep first, then withdraw in the danger tone (board ZaakIntrekken).
+	// Keep first, then withdraw in the danger tone (board WithdrawCase).
 	assert.ok(html.indexOf('Keep my request') < html.indexOf('Withdraw request<'))
 	assert.match(html, /utrecht-button--danger" data-testid="case-withdraw-submit"/)
 

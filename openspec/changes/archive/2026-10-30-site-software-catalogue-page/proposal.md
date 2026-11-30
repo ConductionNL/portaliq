@@ -1,6 +1,6 @@
 ## Why
 
-Board SkPubliek draws a software catalogue on the municipality website: anyone
+Board SkPublic draws a software catalogue on the municipality website: anyone
 searches which software suppliers offer to government, without signing in. The
 decision (23 Oct) is that this is a portaliq page placed through the site's
 configuration, with the content contributed by stackiq, so the public site stays

@@ -3,7 +3,7 @@
 // Copyright (C) 2026 Conduction B.V.
 //
 // themes-portal-table.spec.mjs: the Themes page carries the table the
-// portaliq/PtThemas board draws under its tiles, "Portalen en hun thema's":
+// portaliq/PtThemes board draws under its tiles, "Portalen en hun thema's":
 // every portal with the theme it wears, a row opening the portal. It is an
 // object table over the themes overview endpoint, placed full width below
 // the tiles.

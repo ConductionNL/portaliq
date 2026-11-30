@@ -3,7 +3,7 @@
 // Copyright (C) 2026 Conduction B.V.
 //
 // form-textarea-rows.spec.mjs: a long answer in a site form gets room. The
-// WooVerzoek and FormulierHulp boards draw "Welke informatie wilt u
+// WooRequest and FormHelp boards draw "Welke informatie wilt u
 // ontvangen?" as a box of seven lines (206px); the browser's default of two
 // lines left it 48px high, the height of a one-line text box.
 //

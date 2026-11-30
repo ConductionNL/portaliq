@@ -3,7 +3,7 @@
 // Copyright (C) 2026 Conduction B.V.
 //
 // news-dialog-eyebrow.spec.mjs: the news dialog names the list and the item's
-// state above its title, as the PtNieuwsbericht board draws it.
+// state above its title, as the PtNewsItem board draws it.
 //
 // Usage:
 //   node --test tests/news-dialog-eyebrow.spec.mjs

@@ -8,7 +8,7 @@ the fact (7 Oct 2026) for parity row `sig-nextcloud-login`. It describes the
 code on development: `lib/Controller/SessionController.php` `nextcloud()`
 (route `session#nextcloud`, `GET /portal/api/session/nextcloud` in
 `appinfo/routes.php`) and `src/site/lib/authApi.js` `signInRoutes()`, which
-draws the "Inloggen met uw account" choice (board PtInloggenDemo). Which sign-in choices a portal
+draws the "Inloggen met uw account" choice (board PtSignInDemo). Which sign-in choices a portal
 draws at all is `portaliq-cms` "A portal MUST offer only the sign-in routes it
 declares".
 

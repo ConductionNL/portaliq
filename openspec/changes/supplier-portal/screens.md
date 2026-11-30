@@ -15,16 +15,16 @@
 - portaliq/MobielHome Telefoon: home https://identity.conduction.nl/screens/board?id=portaliq/MobielHome
 - portaliq/MobielZaak Telefoon: uw zaak https://identity.conduction.nl/screens/board?id=portaliq/MobielZaak
 - portaliq/PtAccount account https://identity.conduction.nl/screens/board?id=portaliq/PtAccount
-- portaliq/PtBeheerdersrechten beheerdersrechten en auditlog https://identity.conduction.nl/screens/board?id=portaliq/PtBeheerdersrechten
-- portaliq/PtBericht bericht https://identity.conduction.nl/screens/board?id=portaliq/PtBericht
+- portaliq/PtAdminPermissions beheerdersrechten en auditlog https://identity.conduction.nl/screens/board?id=portaliq/PtAdminPermissions
+- portaliq/PtMessage bericht https://identity.conduction.nl/screens/board?id=portaliq/PtMessage
 - portaliq/PtDashboard dashboard https://identity.conduction.nl/screens/board?id=portaliq/PtDashboard
-- portaliq/PtInzending inzending https://identity.conduction.nl/screens/board?id=portaliq/PtInzending
-- portaliq/PtInzendingen inzendingen https://identity.conduction.nl/screens/board?id=portaliq/PtInzendingen
-- portaliq/PtPortalInstellingen portal, instellingen https://identity.conduction.nl/screens/board?id=portaliq/PtPortalInstellingen
-- portaliq/PtRegioportaal Site: samenwerken in de regio https://identity.conduction.nl/screens/board?id=portaliq/PtRegioportaal
-- portaliq/PtSessies sessies https://identity.conduction.nl/screens/board?id=portaliq/PtSessies
-- portaliq/PtStemgedrag Site: stemgedrag en nevenfuncties van een raadslid https://identity.conduction.nl/screens/board?id=portaliq/PtStemgedrag
-- portaliq/PtZaaktypeWeergave weergave van een zaaktype https://identity.conduction.nl/screens/board?id=portaliq/PtZaaktypeWeergave
+- portaliq/PtSubmission inzending https://identity.conduction.nl/screens/board?id=portaliq/PtSubmission
+- portaliq/PtSubmissions inzendingen https://identity.conduction.nl/screens/board?id=portaliq/PtSubmissions
+- portaliq/PtPortalSettings portal, instellingen https://identity.conduction.nl/screens/board?id=portaliq/PtPortalSettings
+- portaliq/PtRegionPortal Site: samenwerken in de regio https://identity.conduction.nl/screens/board?id=portaliq/PtRegionPortal
+- portaliq/PtSessions sessies https://identity.conduction.nl/screens/board?id=portaliq/PtSessions
+- portaliq/PtVotingRecord Site: stemgedrag en nevenfuncties van een raadslid https://identity.conduction.nl/screens/board?id=portaliq/PtVotingRecord
+- portaliq/PtCaseTypeDisplay weergave van een zaaktype https://identity.conduction.nl/screens/board?id=portaliq/PtCaseTypeDisplay
 - portaliq/Publicatie Website: publicatie https://identity.conduction.nl/screens/board?id=portaliq/Publicatie
 - portaliq/SessieVerloopt sessie verloopt https://identity.conduction.nl/screens/board?id=portaliq/SessieVerloopt
 - portaliq/Toegankelijkheid Site: toegankelijkheidsverklaring https://identity.conduction.nl/screens/board?id=portaliq/Toegankelijkheid
@@ -38,6 +38,6 @@
 - portaliq/FormulierGezinsleden Verhuizing doorgeven, stap 2 https://identity.conduction.nl/screens/board?id=portaliq/FormulierGezinsleden
 - portaliq/WooVerzoek Woo-verzoek: stap 1 van 3 https://identity.conduction.nl/screens/board?id=portaliq/WooVerzoek
 - portaliq/WooVerzoekControleren Woo-verzoek: controleren en versturen https://identity.conduction.nl/screens/board?id=portaliq/WooVerzoekControleren
-- portaliq/PtFormulierInstellingen instellingen van een formulier https://identity.conduction.nl/screens/board?id=portaliq/PtFormulierInstellingen
+- portaliq/PtFormSettings instellingen van een formulier https://identity.conduction.nl/screens/board?id=portaliq/PtFormSettings
 
 Components: CnActionAuthMatrix, CnActionButtons, CnActionsBar, CnActionsMenu, CnAppNav, CnAuditTrailCard, CnBreadcrumbs, CnBuildiqEditButton, CnDashboardGrid, CnDashboardPage, CnDataTable, CnDetailCard, CnDetailGrid, CnDetailPage, CnFilterBar, CnIndexPage, CnJsonViewer, CnKpiGrid, CnNextStepCard, CnNoteCard, CnObjectListWidget, CnPageHeader, CnPagination, CnQuickFilterBar, CnRelatedCollections, CnRowActions, CnSettingsPage, CnSettingsSection, CnSiteEmptyState, CnSiteSearch, CnStatsBlock, CnStatusBadge, CnTabs, CnTalkRoomCreate, CnWidgetWrapper

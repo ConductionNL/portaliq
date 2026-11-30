@@ -12,7 +12,7 @@ Open Inwoner shows the planned and the legal decision date (`src/open_inwoner/cm
 
 ## What changes
 
-- **Tasks on the case.** The case page lists the open tasks whose case reference is this case, above the status steps, in the warning-toned banner the board draws: "Wij hebben nog stukken van u nodig. Stuur ze voor 18 oktober, dan nemen wij uiterlijk 1 november een besluit." Each task links to its task page (board **TaakAfronden**).
+- **Tasks on the case.** The case page lists the open tasks whose case reference is this case, above the status steps, in the warning-toned banner the board draws: "Wij hebben nog stukken van u nodig. Stuur ze voor 18 oktober, dan nemen wij uiterlijk 1 november een besluit." Each task links to its task page (board **CompleteTask**).
 - **Two decision dates.** `portalCase` gains `plannedDecisionDate` and `legalDecisionDate`, written by the case app. Gegevens shows "Verwacht besluit" and "Uiterlijk klaar op". With only one date, only that row shows.
 - **A next step on the current status.** `portalCaseType.portalStatusActions` names, per status, a button label and where it leads: a task, a page or one of the case's actions. The current step shows the button ("Stuur de ontbrekende stukken"); the next step stays grey ("Volgende stap: besluit").
 

@@ -5,7 +5,7 @@
 // admin-lists-open-rows.spec.mjs: the invitations and access requests lists
 // tint the rows still waiting on someone, colour their states as drawn and
 // write the second line under the address and the answer
-// (PtUitnodigingen, PtToegangsverzoeken).
+// (PtInvitations, PtAccessRequests).
 //
 // Usage:
 //   node --test tests/admin-lists-open-rows.spec.mjs

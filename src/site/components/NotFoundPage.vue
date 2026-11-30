@@ -5,7 +5,7 @@
 
 <!--
 	The page for a route that does not exist or is not published, drawn on the
-	Zuiddrecht board NietGevonden (contact-page-question-form-and-not-found).
+	Zuiddrecht board NotFound (contact-page-question-form-and-not-found).
 
 	An unpublished page and a route that never existed get THIS page and
 	nothing else: the answer carries no word that tells them apart. The
@@ -236,7 +236,7 @@ export default {
 </script>
 
 <style scoped>
-/* Board NietGevonden: one column of at most 760px, its parts 24px apart.
+/* Board NotFound: one column of at most 760px, its parts 24px apart.
    The page draws no trail, so it starts 59px under the header: the 24px of
    its own column plus the 35px the trail's bar takes on every other page. */
 .pq-not-found {

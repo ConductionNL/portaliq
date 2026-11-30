@@ -44,7 +44,7 @@ interface EmailLinkLimitsInterface {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/sign-in-with-an-email-link/specs/portal-ways-in/spec.md#requirement-the-e-mail-link-form-is-rate-limited-per-mailbox-per-client-and-per-portal-req-iwi-008
+	 * @spec openspec/changes/archive/2026-11-30-sign-in-with-an-email-link/specs/portal-ways-in/spec.md#requirement-the-e-mail-link-form-is-rate-limited-per-mailbox-per-client-and-per-portal-req-iwi-008
 	 */
 	public function countAddress(string $addressHash): bool;
 }//end interface

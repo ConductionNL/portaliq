@@ -3,7 +3,7 @@
 // Copyright (C) 2026 Conduction B.V.
 //
 // page-detail-board.spec.mjs: a page's detail follows the portaliq/
-// PtPaginaVerkeer board. The four traffic cards sit in the Verkeer tab above
+// PtPageTraffic board. The four traffic cards sit in the Verkeer tab above
 // the incoming and outgoing flows instead of above the tab strip, and the
 // header carries the status pill, a breadcrumb back to the pages and the
 // page's path, without the follow button the board does not draw.

@@ -442,7 +442,7 @@ class PortalSessionServiceTest extends TestCase {
 	 * Staff revoke one account's sessions; the rest of the organisation keeps
 	 * theirs (sign-in-with-an-email-link REQ-IWI-013).
 	 *
-	 * @spec openspec/changes/sign-in-with-an-email-link/tasks.md#12
+	 * @spec openspec/changes/archive/2026-11-30-sign-in-with-an-email-link/tasks.md#12
 	 */
 	public function testRevokeAllForSubjectRevokesOnlyThatAccount(): void {
 		$store = [];
@@ -465,7 +465,7 @@ class PortalSessionServiceTest extends TestCase {
 	 * An e-mail link session is `low`, names its method, and a refresh
 	 * cannot raise it.
 	 *
-	 * @spec openspec/changes/sign-in-with-an-email-link/tasks.md#8
+	 * @spec openspec/changes/archive/2026-11-30-sign-in-with-an-email-link/tasks.md#8
 	 */
 	public function testAnEmailLinkSessionStaysLowThroughARefresh(): void {
 		$store = [];

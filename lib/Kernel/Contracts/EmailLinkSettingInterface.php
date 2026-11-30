@@ -55,7 +55,7 @@ interface EmailLinkSettingInterface {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/sign-in-with-an-email-link/tasks.md#1
+	 * @spec openspec/changes/archive/2026-11-30-sign-in-with-an-email-link/tasks.md#1
 	 */
 	public function isEnabled(): bool;
 
@@ -67,7 +67,7 @@ interface EmailLinkSettingInterface {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/sign-in-with-an-email-link/specs/portal-ways-in/spec.md#requirement-a-portal-may-let-an-existing-e-mail-account-sign-in-with-a-one-time-e-mail-link-req-iwi-006
+	 * @spec openspec/changes/archive/2026-11-30-sign-in-with-an-email-link/specs/portal-ways-in/spec.md#requirement-a-portal-may-let-an-existing-e-mail-account-sign-in-with-a-one-time-e-mail-link-req-iwi-006
 	 */
 	public function offeredBy(?array $portal): bool;
 
@@ -78,7 +78,7 @@ interface EmailLinkSettingInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/sign-in-with-an-email-link/tasks.md#1
+	 * @spec openspec/changes/archive/2026-11-30-sign-in-with-an-email-link/tasks.md#1
 	 */
 	public function setEnabled(bool $enabled): void;
 }//end interface

@@ -7,7 +7,7 @@ The Zuiddrecht example set: the parties of the Lindelaan Woo case, and who else 
 
 ### Requirement: The Lindelaan Woo case carries its parties
 
-The Zuiddrecht fragment SHALL put five parties on `woo-fietspad`, as board DqZaakBetrokkenen draws them. Each is a party link in the Woo case type's role, with the details line and the period the board draws, and a dossiq role record whose description is the line Rollen draws after the role word (Sanne none, Van Wijk "KvK 00001005", J. van Wijk "namens Aannemersbedrijf Van Wijk B.V. · Awb 2:1", the association "zonder account · via de balie", Lars "Mobiliteit en verkeer"):
+The Zuiddrecht fragment SHALL put five parties on `woo-fietspad`, as board DqCaseParties draws them. Each is a party link in the Woo case type's role, with the details line and the period the board draws, and a dossiq role record whose description is the line Rollen draws after the role word (Sanne none, Van Wijk "KvK 00001005", J. van Wijk "namens Aannemersbedrijf Van Wijk B.V. · Awb 2:1", the association "zonder account · via de balie", Lars "Mobiliteit en verkeer"):
 - Lars de Koning as Adviseur, a colleague: "Mobiliteit en verkeer · lars.dekoning@zuiddrecht.example", ending 14 days after the board's day;
 - Sanne de Vries as primary Verzoeker: "Lindelaan 14 · ingelogd met DigiD", from the case's start;
 - Aannemersbedrijf Van Wijk B.V. as Belanghebbende: "KvK 00001005 · contactpersoon J. van Wijk", from 11 days before the board's day;

@@ -5,7 +5,7 @@
 
 <!--
 	The dialog that invites someone to be a contact (own-contacts-and-invitations,
-	board ContactUitnodigen). A modal dialog: an e-mail address, an optional
+	board InviteContact). A modal dialog: an e-mail address, an optional
 	message, and what happens after sending. It sends nothing until the
 	resident presses "Send invitation"; it shows the refusal in words and
 	keeps what was typed. Escape and "Cancel" emit `cancel`.
@@ -211,7 +211,7 @@ export default {
 
 <style scoped>
 /*
- * The dialog as board ContactUitnodigen draws it (own-contacts-and-invitations
+ * The dialog as board InviteContact draws it (own-contacts-and-invitations
  * T09): centred, an overline and a close button over the title, a help line
  * under each label, the three steps numbered in a panel, and the buttons in
  * a footer with Cancel before Send.

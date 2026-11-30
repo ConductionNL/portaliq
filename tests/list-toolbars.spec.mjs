@@ -18,9 +18,9 @@ import { test } from 'node:test'
 const MANIFEST = JSON.parse(readFileSync(new URL('../src/manifest.json', import.meta.url), 'utf8'))
 const config = (id) => MANIFEST.pages.find((page) => page.id === id).config
 
-// The list pages behind PtAccounts, PtUitnodigingen, PtSessies, PtInzendingen,
-// PtPortals, PtToegangsverzoeken, PtAanvraagformulieren, PtBegrippen, PtMedia
-// and PtNieuws.
+// The list pages behind PtAccounts, PtInvitations, PtSessions, PtSubmissions,
+// PtPortals, PtAccessRequests, PtApplicationForms, PtGlossary, PtMedia
+// and PtNews.
 const BOARD_LISTS = [
 	'PortalAccounts',
 	'Invitations',

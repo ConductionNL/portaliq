@@ -2,7 +2,7 @@
 
 ## Form help
 
-Follows the Zuiddrecht board **FormulierHulp** ("Woo-verzoek indienen, hulp nodig", canvas `5NkFW28vZUUij43xzxHg5a`):
+Follows the Zuiddrecht board **FormHelp** ("Woo-verzoek indienen, hulp nodig", canvas `5NkFW28vZUUij43xzxHg5a`):
 
 | Board element | Source |
 |---|---|

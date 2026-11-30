@@ -3,7 +3,7 @@
 // Copyright (C) 2026 Conduction B.V.
 //
 // site-software-catalogue.spec.mjs: the Zuiddrecht example site places
-// stackiq's public software catalogue (board SkPubliek), and only where stackiq
+// stackiq's public software catalogue (board SkPublic), and only where stackiq
 // is installed.
 //
 // Usage:

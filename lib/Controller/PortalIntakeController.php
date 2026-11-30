@@ -876,9 +876,10 @@ class PortalIntakeController extends Controller implements PortalProtected {
 	 * The request may carry `sameAddressOnly` (default true): keep only members living at the
 	 * resident's address. It is read from the request, not bound, so the method takes no flag.
 	 *
-	 * @return JSONResponse `{members: [...]}`, 401 without a session, 404 when nothing can be offered.
+	 * @return JSONResponse `{members: [...], address?: string}`, 401 without a session, 404 when nothing can be offered.
 	 *
 	 * @spec openspec/changes/data-lookups-and-checks-in-forms/tasks.md#t04
+	 * @spec openspec/changes/data-lookups-and-checks-in-forms/tasks.md#t08
 	 */
 	#[PublicPage]
 	#[NoCSRFRequired]
@@ -894,7 +895,15 @@ class PortalIntakeController extends Controller implements PortalProtected {
 			return new JSONResponse(['error' => 'family_unavailable'], Http::STATUS_NOT_FOUND);
 		}
 
-		return new JSONResponse(['members' => $members]);
+		// The resident's own street and number for the board's line "Ze staan
+		// op <adres> ingeschreven" (FormFamilyMembers); only when the list
+		// is the people at that address.
+		$answer = ['members' => $members];
+		if ($this->sameAddressOnly() === true && $this->family !== null) {
+			$answer['address'] = $this->family->homeOf(subjectRef: (string)($subject['subjectRef'] ?? ''));
+		}
+
+		return new JSONResponse($answer);
 	}//end family()
 
 	/**

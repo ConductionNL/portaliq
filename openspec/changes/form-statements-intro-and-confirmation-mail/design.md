@@ -4,7 +4,7 @@
 
 Canvas `5NkFW28vZUUij43xzxHg5a`.
 
-### FormulierStart
+### FormStart
 
 | Board element | Here |
 |---|---|
@@ -15,11 +15,11 @@ Canvas `5NkFW28vZUUij43xzxHg5a`.
 
 A binding without `intro` opens at step 1, as today.
 
-### WooVerzoekControleren
+### WooRequestReview
 
 Under the answers, a block "Verklaringen" with "Ik heb mijn antwoorden gecontroleerd en ze kloppen." and "Ik ga akkoord met de verwerking van mijn gegevens volgens de privacyverklaring.", the last words a link to the portal's privacy page. Both unchecked. A missing required statement is an item in the error summary.
 
-### WooVerzoekVerstuurd
+### WooRequestSent
 
 | Board element | Here |
 |---|---|
@@ -30,7 +30,7 @@ Under the answers, a block "Verklaringen" with "Ik heb mijn antwoorden gecontrol
 | "Wat gebeurt er nu?" with numbered steps | `confirmation.next[]` |
 | "Download uw aanvraag als PDF", "Naar mijn zaken", "Deze pagina printen" | the receipt PDF; Mijn zaken for a signed-in resident only; `window.print()` |
 
-### PtFormulierInstellingen
+### PtFormSettings
 
 Tab "Bevestiging" ("Paginatekst en e-mail met samenvatting en PDF"): `confirmation` texts and `confirmationMail.enabled`. Tab "Verklaringen" ("Privacyverklaring en naar waarheid ingevuld, allebei verplicht"): `statements`. A tab "Algemeen" field "Introductiepagina" toggles `intro`.
 
@@ -49,4 +49,4 @@ The statement texts are the portal's (one wording per portal, translated), so a 
 
 ## Confirmation mail
 
-Sent once the submission has its reference, to the e-mail answer of the form (the verified one when `resident-identity-in-forms` applies). Template `form-confirmation` with `{reference}`, `{formName}`, `{deadline}` and `{summary}`: the visible answers per step as label and value, without file contents, signatures or BSN. The receipt PDF is attached. A refused or bounced mail marks the submission "Bevestiging mislukt" on PtInzendingen, through the existing receipt log.
+Sent once the submission has its reference, to the e-mail answer of the form (the verified one when `resident-identity-in-forms` applies). Template `form-confirmation` with `{reference}`, `{formName}`, `{deadline}` and `{summary}`: the visible answers per step as label and value, without file contents, signatures or BSN. The receipt PDF is attached. A refused or bounced mail marks the submission "Bevestiging mislukt" on PtSubmissions, through the existing receipt log.

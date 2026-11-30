@@ -2,7 +2,7 @@
 
 ## Why
 
-The board PtZaaktypeWeergave draws a section "Kolommen in Mijn zaken" on a case type's portal settings: per column the administrator chooses how the value reads (Tekst, Link, QR-code, Datum), gives a link or code its own words ("Toevoegen aan wallet"), and sees what the resident sees, with a QR code preview. The column render `qr` and `linkLabel` exist since `link-field-qr-code`, but only the case app can set them, for every portal and every case type at once. A municipality that wants the permit proof of one case type as a wallet code in its own portal has no way to say so.
+The board PtCaseTypeDisplay draws a section "Kolommen in Mijn zaken" on a case type's portal settings: per column the administrator chooses how the value reads (Tekst, Link, QR-code, Datum), gives a link or code its own words ("Toevoegen aan wallet"), and sees what the resident sees, with a QR code preview. The column render `qr` and `linkLabel` exist since `link-field-qr-code`, but only the case app can set them, for every portal and every case type at once. A municipality that wants the permit proof of one case type as a wallet code in its own portal has no way to say so.
 
 ## What changes
 
@@ -19,7 +19,7 @@ The board PtZaaktypeWeergave draws a section "Kolommen in Mijn zaken" on a case 
 
 ### Capability row
 
-`dem-tnd-show-per-casetype` (built) names PtZaaktypeWeergave; this change builds that board's columns section and does not reopen the row.
+`dem-tnd-show-per-casetype` (built) names PtCaseTypeDisplay; this change builds that board's columns section and does not reopen the row.
 
 ## Impact
 

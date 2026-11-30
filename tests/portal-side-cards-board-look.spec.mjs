@@ -3,7 +3,7 @@
 // Copyright (C) 2026 Conduction B.V.
 //
 // portal-side-cards-board-look.spec.mjs: a portal page's side summary cards
-// are the dossiq side card (PtPortal, DqZaak): 20px 22px padding, headed by a
+// are the dossiq side card (PtPortal, DqCase): 20px 22px padding, headed by a
 // 15px muted label at weight 600.
 //
 // Usage:

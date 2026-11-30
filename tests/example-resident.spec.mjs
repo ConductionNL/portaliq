@@ -297,7 +297,7 @@ test('zuiddrecht.json: every portal account and mandate fits its schema, and the
 	)
 })
 
-test('zuiddrecht.json gives Sanne the addresses of the MijnAccount board, and still the prompt for a confirmed e-mail address', () => {
+test('zuiddrecht.json gives Sanne the addresses of the MyAccount board, and still the prompt for a confirmed e-mail address', () => {
 	const zuiddrecht = fragments.find(({ file }) => file === 'zuiddrecht.json').fragment
 	const sanne = zuiddrecht.objects.find((object) => object.key === 'portaalaccount-sanne').data
 	assert.deepEqual(
@@ -307,9 +307,9 @@ test('zuiddrecht.json gives Sanne the addresses of the MijnAccount board, and st
 			['email', 's.devries@werk.example.nl', false, false],
 			['phone', '+31612345678', false, true],
 		],
-		'MijnAccount: a preferred address, one waiting for confirmation, one phone number',
+		'MyAccount: a preferred address, one waiting for confirmation, one phone number',
 	)
-	assert.ok(!('email' in sanne), 'the account keeps no notification address, so the MijnOverzicht prompt stays')
+	assert.ok(!('email' in sanne), 'the account keeps no notification address, so the MyOverview prompt stays')
 	assert.match(
 		sanne.contactAddresses.find((entry) => entry.kind === 'phone').value,
 		/^\+31\d{9}$/,
@@ -395,7 +395,7 @@ test('zuiddrecht.json keeps the six cases of the Woo journey, the Lindelaan case
 	const cases = zuiddrecht.objects
 		.filter((object) => object.schema === 'case' && object.data['@self']?.status !== 'draft')
 		.map((object) => object.data.title)
-	// The Lindelaan Woo case names a subject case and two sub-cases (DqZaakGerelateerd),
+	// The Lindelaan Woo case names a subject case and two sub-cases (DqCaseRelated),
 	// and its planned yearly series has opened three earlier cases.
 	assert.deepEqual(cases, [
 		'Aanleg fietspad Lindelaan',
@@ -483,7 +483,7 @@ test('Plannen: the municipality offers three plan templates', () => {
 	}
 })
 
-test('Plan and ActieBewerken: Schuldhulp op orde with Mark Jansen, five actions, two done, and his note', () => {
+test('Plan and EditAction: Schuldhulp op orde with Mark Jansen, five actions, two done, and his note', () => {
 	const plan = objectsOf('portalPlan').find((entry) => entry.data.title === 'Schuldhulp op orde')
 	assert.equal(days(plan.data.endDate), 12, 'loopt over 12 dagen af')
 	assert.deepEqual(plan.data.participants.map(accountNamed), ['Mark Jansen'])
@@ -502,7 +502,7 @@ test('Plan and ActieBewerken: Schuldhulp op orde with Mark Jansen, five actions,
 	)
 })
 
-test('Contacten and ContactUitnodigen: four contacts, a request from Ahmed Bakker and an open invitation', () => {
+test('Contacten and InviteContact: four contacts, a request from Ahmed Bakker and an open invitation', () => {
 	const mine = objectsOf('portalContact').filter((contact) => contact.data.owner === SANNE)
 	const approved = mine.filter((contact) => contact.data.state === 'approved')
 	assert.deepEqual(
@@ -623,7 +623,7 @@ test('Editor and EditorMenu: the zuiddrecht portal has the page "Werk in uitvoer
 	)
 })
 
-test('PtMededelingenActies: the zuiddrecht portal has 14 notices, 3 coming, 1 concept, and none showing today', () => {
+test('PtAnnouncementsActions: the zuiddrecht portal has 14 notices, 3 coming, 1 concept, and none showing today', () => {
 	const notices = portalBoardsPart().objects.filter((object) => object.schema === 'portalNotice')
 	assert.equal(notices.length, 14, '6 van 14')
 	notices.forEach(fitsSchema)
@@ -651,7 +651,7 @@ test('PtMededelingenActies: the zuiddrecht portal has 14 notices, 3 coming, 1 co
 	)
 })
 
-test('PtUitnodigingen: 24 invitations for Mijn Zuiddrecht, 6 open, 14 accepted, 3 expired, 1 withdrawn, each sent by a named person', () => {
+test('PtInvitations: 24 invitations for Mijn Zuiddrecht, 6 open, 14 accepted, 3 expired, 1 withdrawn, each sent by a named person', () => {
 	const invitations = portalBoardsPart().objects.filter((object) => object.schema === 'portalInvitation')
 	assert.equal(invitations.length, 24)
 	invitations.forEach(fitsSchema)
@@ -677,7 +677,7 @@ test('PtUitnodigingen: 24 invitations for Mijn Zuiddrecht, 6 open, 14 accepted, 
 	)
 })
 
-test('PtToegangsverzoeken: the eight drawn requests, three open, decided by Pieter Jansen, Anouk Bakker or Lars de Koning', () => {
+test('PtAccessRequests: the eight drawn requests, three open, decided by Pieter Jansen, Anouk Bakker or Lars de Koning', () => {
 	const requests = portalBoardsPart().objects.filter((object) => object.schema === 'portalAccessRequest')
 	requests.forEach(fitsSchema)
 	assert.deepEqual(
@@ -700,7 +700,7 @@ test('PtToegangsverzoeken: the eight drawn requests, three open, decided by Piet
 	}
 })
 
-test('MijnTaken: Sanne has three open tasks, none on the Woo case DqZaakTaken measures, so the menu counts 3', () => {
+test('MyTasks: Sanne has three open tasks, none on the Woo case DqCaseTasks measures, so the menu counts 3', () => {
 	const open = zuiddrechtSet().tasks.filter(
 		(task) => task.data.assignee === `party:${SANNE}` && task.data.state === 'active' && task.data.performerType === 'external',
 	)
@@ -716,7 +716,7 @@ test('MijnTaken: Sanne has three open tasks, none on the Woo case DqZaakTaken me
 	assert.deepEqual(
 		zuiddrechtSet().tasks.filter((task) => task.data.objectUuid === '{{object:woo-fietspad.id}}' && task.data.state === 'active').map((task) => task.key),
 		['woo-fietspad-taak-beoordelen'],
-		'DqZaakTaken: the Woo case keeps one open task',
+		'DqCaseTasks: the Woo case keeps one open task',
 	)
 })
 

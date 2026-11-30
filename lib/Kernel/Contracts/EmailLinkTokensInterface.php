@@ -78,7 +78,7 @@ interface EmailLinkTokensInterface {
 	 *
 	 * @return array{state: string, row: array<string, mixed>|null}
 	 *
-	 * @spec openspec/changes/sign-in-with-an-email-link/specs/portal-ways-in/spec.md#requirement-a-link-opened-in-another-browser-asks-for-the-address-first-req-iwi-010
+	 * @spec openspec/changes/archive/2026-11-30-sign-in-with-an-email-link/specs/portal-ways-in/spec.md#requirement-a-link-opened-in-another-browser-asks-for-the-address-first-req-iwi-010
 	 */
 	public function peek(string $token, ?DateTimeImmutable $now = null): array;
 
@@ -94,7 +94,7 @@ interface EmailLinkTokensInterface {
 	 *
 	 * @return array{outcome: string, row: array<string, mixed>|null}
 	 *
-	 * @spec openspec/changes/sign-in-with-an-email-link/specs/portal-ways-in/spec.md#requirement-the-e-mail-link-token-is-strong-stored-as-a-hash-and-spent-once-req-iwi-009
+	 * @spec openspec/changes/archive/2026-11-30-sign-in-with-an-email-link/specs/portal-ways-in/spec.md#requirement-the-e-mail-link-token-is-strong-stored-as-a-hash-and-spent-once-req-iwi-009
 	 */
 	public function spend(string $token, string $cookieHash, string $addressHash, ?DateTimeImmutable $now = null): array;
 
@@ -106,7 +106,7 @@ interface EmailLinkTokensInterface {
 	 *
 	 * @return int How many links were voided.
 	 *
-	 * @spec openspec/changes/sign-in-with-an-email-link/specs/portal-ways-in/spec.md#requirement-staff-can-revoke-an-accounts-e-mail-links-and-sessions-req-iwi-013
+	 * @spec openspec/changes/archive/2026-11-30-sign-in-with-an-email-link/specs/portal-ways-in/spec.md#requirement-staff-can-revoke-an-accounts-e-mail-links-and-sessions-req-iwi-013
 	 */
 	public function voidFor(string $subjectRef, string $organisation): int;
 }//end interface

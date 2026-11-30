@@ -6,7 +6,7 @@
 // server order stateRank then newest, the schema carries the rank with a
 // default for a pending request, the repair step that backfills it is
 // registered, and "Gevraagde toegang" reads "Zaken van" above the
-// organisation (PtToegangsverzoeken).
+// organisation (PtAccessRequests).
 //
 // Usage:
 //   node --test tests/access-requests-open-first.spec.mjs

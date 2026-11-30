@@ -13,7 +13,7 @@
  * @param {boolean} json Whether a JSON body is sent.
  * @return {object} The headers.
  *
- * @spec openspec/changes/intake-conditional-questions-and-drafts/specs/portal-intake-form/spec.md#requirement-a-resident-can-save-and-continue-later-req-icq-005
+ * @spec openspec/changes/archive/2026-11-30-intake-conditional-questions-and-drafts/specs/portal-intake-form/spec.md#requirement-a-resident-can-save-and-continue-later-req-icq-005
  */
 export function bearerHeaders(token, json) {
 	const headers = { Accept: 'application/json' }

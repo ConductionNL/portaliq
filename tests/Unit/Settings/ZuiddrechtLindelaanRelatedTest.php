@@ -1,6 +1,6 @@
 <?php
 /**
- * Example data for DqZaakGerelateerd: the Lindelaan Woo case has two sub-cases,
+ * Example data for DqCaseRelated: the Lindelaan Woo case has two sub-cases,
  * is about the earlier cycle-path permit, and names the objects it is about.
  *
  * @category Test

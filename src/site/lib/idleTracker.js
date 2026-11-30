@@ -138,7 +138,7 @@ export function createIdleTracker({ refresh, onTimes, onWarn, onEnd }) {
  * Whether the page asks to open the idle warning at once: only when the
  * session says this instance allows it (`idlePreview`, app flag
  * `session_idle_preview_enabled`) and the address holds `idleWarning=now`.
- * A test instance uses it to measure the warning (board SessieVerloopt).
+ * A test instance uses it to measure the warning (board SessionExpires).
  *
  * @param {object|null} session The session answer.
  * @param {string} search The address's query string.

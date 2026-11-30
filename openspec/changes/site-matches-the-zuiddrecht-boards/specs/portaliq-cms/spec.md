@@ -136,7 +136,7 @@ portal's first declared locale. With no header the language MUST stay `nl`.
 ### Requirement: The Zuiddrecht declaration follows the boards
 
 The Zuiddrecht home and content page MUST be declared with the blocks and options above so that
-they render as the boards Home, Contentpagina and MobielHome draw them, and every page reachable
+they render as the boards Home, Contentpagina and MobileHome draw them, and every page reachable
 before this change MUST stay reachable.
 
 #### Scenario: The declaration

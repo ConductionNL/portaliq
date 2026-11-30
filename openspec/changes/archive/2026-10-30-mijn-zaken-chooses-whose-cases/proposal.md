@@ -6,7 +6,7 @@ kind: code
 
 ## Why
 
-In the Zuiddrecht live test on 14 October 2026, Linda held a mandate for her father Henk but had no way to choose his cases. The designed header (`HeaderTools`) does not render the `#account` slot, so `ActingForSwitcher` never appears. The canon board MijnZakenTabel (`screens-src/zuiddrecht/`) puts the choice on Mijn zaken itself: a "Zaken van" select above the search.
+In the Zuiddrecht live test on 14 October 2026, Linda held a mandate for her father Henk but had no way to choose his cases. The designed header (`HeaderTools`) does not render the `#account` slot, so `ActingForSwitcher` never appears. The canon board MyCasesTable (`screens-src/zuiddrecht/`) puts the choice on Mijn zaken itself: a "Zaken van" select above the search.
 
 ## What changes
 
@@ -16,4 +16,4 @@ In the Zuiddrecht live test on 14 October 2026, Linda held a mandate for her fat
 
 ## Screens
 
-MijnZakenTabel: the "Zaken van" bar.
+MyCasesTable: the "Zaken van" bar.

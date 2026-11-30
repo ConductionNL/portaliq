@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: EUPL-1.2
 // Copyright (C) 2026 Conduction B.V.
 //
-// site-voting-record-board.spec.mjs: a public record reads as the PtStemgedrag
+// site-voting-record-board.spec.mjs: a public record reads as the PtVotingRecord
 // board (no side box but a 4px accent rule, the figures as a label and bold
 // number list, a tinted header row and 12px 16px cells), and the example site
 // gives the voting record page its help.

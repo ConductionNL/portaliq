@@ -2,7 +2,7 @@
 
 ## Screens
 
-| Board element (PtPortalInstellingen, PtPortal) | Source |
+| Board element (PtPortalSettings, PtPortal) | Source |
 |---|---|
 | Card "Domeinen": domain, status pill, certificate ("geldig tot 14 jan 2027" or "nog geen"), TXT instruction on a pending row, "Opnieuw controleren", "Domein toevoegen", the line "Een domein werkt pas als het geverifieerd is" | `portal.domains[]`, `GET /api/cms/domains`, `POST /api/cms/domains/verify` |
 | Side card "Domein en certificaat" | first verified domain and its `certificateValidUntil` |

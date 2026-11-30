@@ -4,7 +4,7 @@
 A resident keeps their own list of contacts (a family member, a caseworker, an
 organisation that helps them), invites someone by e-mail, and both approve each
 other before either can message the other. Archived from own-contacts-and-invitations
-(boards Contacten and ContactUitnodigen).
+(boards Contacten and InviteContact).
 
 ## Requirements
 

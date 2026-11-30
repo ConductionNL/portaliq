@@ -74,7 +74,7 @@ class PortalWaysInResolver {
 	 *         `referenceCaseTypes` holds `register`, `schema`, `caseType` and `label` per case type.
 	 *
 	 * @spec openspec/changes/archive/2026-10-02-identity-ways-in-screens/tasks.md#T07
-	 * @spec openspec/changes/sign-in-with-an-email-link/specs/portal-ways-in/spec.md#requirement-an-e-mail-link-does-not-open-registration-req-iwi-014
+	 * @spec openspec/changes/archive/2026-11-30-sign-in-with-an-email-link/specs/portal-ways-in/spec.md#requirement-an-e-mail-link-does-not-open-registration-req-iwi-014
 	 */
 	public function waysIn(array $portal, array $oidcProviders): array {
 		$emailSignIn = '';

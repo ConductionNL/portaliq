@@ -3,7 +3,7 @@
 // Copyright (C) 2026 Conduction B.V.
 //
 // submission-detail-board.spec.mjs: a submission's page follows the portaliq/
-// PtInzending board. It is titled by the action the resident submitted, a
+// PtSubmission board. It is titled by the action the resident submitted, a
 // failed receipt shows an error notice above the facts, the facts card shows
 // the board's seven facts, and the history beside it reads "Bewijslog".
 //

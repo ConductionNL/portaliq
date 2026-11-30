@@ -376,7 +376,7 @@ test.describe('marketing-articles: the screens', () => {
 
 		await signInAsEditor(page)
 		await openArticlesFromMenu(page)
-		// Board PtArtikelen: "Nieuw artikel" beside the title. It goes to another page, so it is a link styled as the primary button.
+		// Board PtArticles: "Nieuw artikel" beside the title. It goes to another page, so it is a link styled as the primary button.
 		const newArticle = /^\s*(New article|Nieuw artikel)\s*$/
 		await page
 			.getByRole('link', { name: newArticle })

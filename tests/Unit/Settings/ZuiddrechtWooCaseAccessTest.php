@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Example data for DqZaakBetrokkenen's Toegang card: Sanne's link on the
+ * Example data for DqCaseParties's Toegang card: Sanne's link on the
  * Lindelaan Woo case is a real OpenRegister access link minted by Pieter,
  * dossiq's caseShare record names it, and the case is shared with Juridische
  * zaken by Pieter until the date the board draws.

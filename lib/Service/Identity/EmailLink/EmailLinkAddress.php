@@ -19,7 +19,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/sign-in-with-an-email-link/tasks.md#6
+ * @spec openspec/changes/archive/2026-11-30-sign-in-with-an-email-link/tasks.md#6
  */
 
 declare(strict_types=1);
@@ -31,7 +31,7 @@ use OCA\Portaliq\Kernel\Contracts\EmailLinkAddressInterface;
 /**
  * Normalises, hashes and masks a sign-in address.
  *
- * @spec openspec/changes/sign-in-with-an-email-link/tasks.md#6
+ * @spec openspec/changes/archive/2026-11-30-sign-in-with-an-email-link/tasks.md#6
  */
 class EmailLinkAddress implements EmailLinkAddressInterface {
 	/**
@@ -41,7 +41,7 @@ class EmailLinkAddress implements EmailLinkAddressInterface {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/sign-in-with-an-email-link/specs/portal-ways-in/spec.md#requirement-the-e-mail-link-form-is-rate-limited-per-mailbox-per-client-and-per-portal-req-iwi-008
+	 * @spec openspec/changes/archive/2026-11-30-sign-in-with-an-email-link/specs/portal-ways-in/spec.md#requirement-the-e-mail-link-form-is-rate-limited-per-mailbox-per-client-and-per-portal-req-iwi-008
 	 */
 	public function normalise(string $address): string {
 		return strtolower(trim($address));
@@ -54,7 +54,7 @@ class EmailLinkAddress implements EmailLinkAddressInterface {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/sign-in-with-an-email-link/specs/portal-ways-in/spec.md#requirement-the-e-mail-link-form-is-rate-limited-per-mailbox-per-client-and-per-portal-req-iwi-008
+	 * @spec openspec/changes/archive/2026-11-30-sign-in-with-an-email-link/specs/portal-ways-in/spec.md#requirement-the-e-mail-link-form-is-rate-limited-per-mailbox-per-client-and-per-portal-req-iwi-008
 	 */
 	public function hash(string $address): string {
 		$normalised = $this->normalise(address: $address);
@@ -73,7 +73,7 @@ class EmailLinkAddress implements EmailLinkAddressInterface {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/sign-in-with-an-email-link/specs/portal-ways-in/spec.md#requirement-a-link-opened-in-another-browser-asks-for-the-address-first-req-iwi-010
+	 * @spec openspec/changes/archive/2026-11-30-sign-in-with-an-email-link/specs/portal-ways-in/spec.md#requirement-a-link-opened-in-another-browser-asks-for-the-address-first-req-iwi-010
 	 */
 	public function mask(string $address): string {
 		$address = $this->normalise(address: $address);

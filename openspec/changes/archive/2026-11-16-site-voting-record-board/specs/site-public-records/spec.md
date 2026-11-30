@@ -9,7 +9,7 @@ record's summary figures SHALL be a two-column list (the label, then the value i
 without bullets. The record's table SHALL draw its header row on a tinted ground at 16px and its cells with 12px 16px of padding
 and a hairline between rows.
 
-#### Scenario: PtStemgedrag
+#### Scenario: PtVotingRecord
 
 - **GIVEN** a council member's voting record with five figures
 - **THEN** the side column shows the member, then "Voor gestemd 39", "Tegen gestemd 7", "Onthouden 0", "Afwezig 2" and "Nevenfuncties 3" as label and bold number, then the

@@ -2,7 +2,7 @@
 
 ## Why
 
-live-learniq-1 (25 Nov 2026, 19:23Z) found that the wilgenboom MijnLijst line "Gezien door juf Esra om 8.12 uur" never renders. learniq archived absence-reports-seen-and-ended T5/T7 with a per-state `statusNotes` on the `parentAbsence` rows block (while a report is `submitted`, the line names who saw it and when), but portaliq's rows display only knew one `statusNoteField`/`statusNoteAtField` pair: `DisplayKeys` dropped `statusNotes`, and `displays.js`/`DateRows.vue` never read it. The data is right (`seenBy` "Juf Esra", `seenAt` 07:12Z).
+live-learniq-1 (25 Nov 2026, 19:23Z) found that the wilgenboom MyList line "Gezien door juf Esra om 8.12 uur" never renders. learniq archived absence-reports-seen-and-ended T5/T7 with a per-state `statusNotes` on the `parentAbsence` rows block (while a report is `submitted`, the line names who saw it and when), but portaliq's rows display only knew one `statusNoteField`/`statusNoteAtField` pair: `DisplayKeys` dropped `statusNotes`, and `displays.js`/`DateRows.vue` never read it. The data is right (`seenBy` "Juf Esra", `seenAt` 07:12Z).
 
 ## What changes
 

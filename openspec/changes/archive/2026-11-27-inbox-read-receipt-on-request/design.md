@@ -2,7 +2,7 @@
 
 ## Screens
 
-The staff side follows the Zuiddrecht board **PtBericht** ("portaliq: bericht", canvas `5NkFW28vZUUij43xzxHg5a`). Its detail panel has a row "Gelezen" with the value "nog niet", and a "Geschiedenis" list with lines like "In de inbox gezet door dossiq, vandaag, 08.30". This change fills those two places:
+The staff side follows the Zuiddrecht board **PtMessage** ("portaliq: bericht", canvas `5NkFW28vZUUij43xzxHg5a`). Its detail panel has a row "Gelezen" with the value "nog niet", and a "Geschiedenis" list with lines like "In de inbox gezet door dossiq, vandaag, 08.30". This change fills those two places:
 
 | Board element | What it shows |
 |---|---|

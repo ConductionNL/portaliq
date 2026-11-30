@@ -8,7 +8,7 @@ kind: code
 
 Sanne works on her debts with a caseworker from the municipality and a counsellor from a foundation. Her father helps her too. In the portal she cannot name any of them. Every message goes to "the organisation", and she cannot invite her father to look along.
 
-Open Inwoner keeps a contact list per resident (`src/open_inwoner/accounts/views/contacts.py:22`, `:57`): add someone, invite them by e-mail, approve each other. Portaliq invites people into a portal only from the staff side (`portalInvitation`, identity-staff-account-screens). The Zuiddrecht boards **Contacten** and **ContactUitnodigen** draw the resident's version.
+Open Inwoner keeps a contact list per resident (`src/open_inwoner/accounts/views/contacts.py:22`, `:57`): add someone, invite them by e-mail, approve each other. Portaliq invites people into a portal only from the staff side (`portalInvitation`, identity-staff-account-screens). The Zuiddrecht boards **Contacten** and **InviteContact** draw the resident's version.
 
 ## What changes
 
@@ -20,7 +20,7 @@ Open Inwoner keeps a contact list per resident (`src/open_inwoner/accounts/views
 
 ## Rows covered
 
-- `id-own-contacts` (decisions 101 and 102), screen Contacten and ContactUitnodigen.
+- `id-own-contacts` (decisions 101 and 102), screen Contacten and InviteContact.
 
 ## Out of scope
 

@@ -30,7 +30,7 @@ use OCA\Portaliq\Service\PortalObjectWriter;
 use PHPUnit\Framework\TestCase;
 
 /**
- * Each situation of the FormulierNietBeschikbaar board, judged at a fixed
+ * Each situation of the FormNotAvailable board, judged at a fixed
  * moment, and the limit counted over the destination's objects of the period.
  *
  * @covers \OCA\Portaliq\Service\Intake\PortalFormAvailability
@@ -214,7 +214,7 @@ class PortalFormAvailabilityTest extends TestCase {
 	/**
 	 * A binding that names its form says which form the situation is about;
 	 * one that names none adds nothing, and an open form stays null
-	 * (board FormulierNietBeschikbaar, T12).
+	 * (board FormNotAvailable, T12).
 	 *
 	 * @return void
 	 *

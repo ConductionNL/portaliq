@@ -63,9 +63,58 @@ class AvailabilityReport implements AvailabilityReportInterface {
 	 * @spec openspec/specs/portal-availability/spec.md#requirement-an-administrator-reads-a-twelve-month-report-req-oar-004
 	 */
 	public function forPortal(string $portal, DateTimeImmutable $now, int $months = 12): array {
+		$window = self::window(now: $now, months: $months);
+		$days   = $this->store->dailyBetween(portal: $portal, from: $window['from']->format('Y-m-d'), until: $window['until']->format('Y-m-d'));
+		$listed = $this->store->outagesBetween(portal: $portal, from: $window['from']->format(DATE_ATOM), until: self::lastMoment(window: $window));
+
+		return $this->report(portal: $portal, window: $window, days: $days, listed: $listed);
+	}//end forPortal()
+
+	/**
+	 * The report for several portals over the last full months before now,
+	 * keyed by portal: the same report forPortal() gives each, from one read
+	 * of the daily records and one of the outages for all of them together.
+	 *
+	 * @param array<int, string> $portals The portal slugs.
+	 * @param DateTimeImmutable  $now     The moment the report is asked for.
+	 * @param int                $months  How many full months, 1 to 12.
+	 *
+	 * @return array<string, array<string, mixed>>
+	 *
+	 * @spec openspec/specs/dashboard-page/spec.md#requirement-the-dashboard-shows-traffic-and-availability-of-all-portals-together-req-dfp-001
+	 */
+	public function forPortals(array $portals, DateTimeImmutable $now, int $months = 12): array {
+		if ($portals === []) {
+			return [];
+		}
+
 		$window  = self::window(now: $now, months: $months);
-		$totals  = $this->monthTotals(portal: $portal, window: $window);
-		$outages = $this->outages(portal: $portal, window: $window);
+		$days    = $this->store->dailyBetweenFor(portals: $portals, from: $window['from']->format('Y-m-d'), until: $window['until']->format('Y-m-d'));
+		$listed  = $this->store->outagesBetweenFor(portals: $portals, from: $window['from']->format(DATE_ATOM), until: self::lastMoment(window: $window));
+		$reports = [];
+		foreach ($portals as $portal) {
+			$reports[$portal] = $this->report(portal: $portal, window: $window, days: ($days[$portal] ?? []), listed: ($listed[$portal] ?? []));
+		}
+
+		return $reports;
+	}//end forPortals()
+
+	/**
+	 * One portal's report from its daily records and outages as read.
+	 *
+	 * @param string                               $portal The portal slug.
+	 * @param array<string, DateTimeImmutable>     $window The report window.
+	 * @param array<string, array<string, mixed>>  $days   The daily records, keyed by date.
+	 * @param array<int, array<string, mixed>>     $listed The stored outages of the window.
+	 *
+	 * @return array{portal: string, from: string, until: string, months: array<int, array<string, mixed>>,
+	 *     outages: array<int, array<string, mixed>>, summary: array<string, mixed>}
+	 *
+	 * @spec openspec/specs/portal-availability/spec.md#requirement-an-administrator-reads-a-twelve-month-report-req-oar-004
+	 */
+	private function report(string $portal, array $window, array $days, array $listed): array {
+		$totals  = self::monthTotals(window: $window, days: $days);
+		$outages = self::outages(listed: $listed);
 
 		return [
 			'portal' => $portal,
@@ -75,7 +124,20 @@ class AvailabilityReport implements AvailabilityReportInterface {
 			'outages' => $outages,
 			'summary' => $this->summary(totals: $totals, outages: $outages),
 		];
-	}//end forPortal()
+	}//end report()
+
+	/**
+	 * The last moment of the window's last day, ISO 8601.
+	 *
+	 * @param array<string, DateTimeImmutable> $window The report window.
+	 *
+	 * @return string
+	 *
+	 * @spec openspec/specs/portal-availability/spec.md#requirement-an-administrator-reads-a-twelve-month-report-req-oar-004
+	 */
+	private static function lastMoment(array $window): string {
+		return $window['until']->setTime(23, 59, 59)->format(DATE_ATOM);
+	}//end lastMoment()
 
 	/**
 	 * The full months before now, in UTC: the first day of this month, the first reported day and the last.
@@ -95,14 +157,15 @@ class AvailabilityReport implements AvailabilityReportInterface {
 	/**
 	 * Every month of the window with its stored days summed and its percentage, keyed `Y-m`.
 	 *
-	 * @param string                           $portal The portal slug.
-	 * @param array<string, DateTimeImmutable> $window The report window.
+	 * @param array<string, DateTimeImmutable>    $window The report window.
+	 * @param array<string, array<string, mixed>> $days   The stored days, keyed by date.
 	 *
 	 * @return array<string, array<string, mixed>>
+	 *
+	 * @spec openspec/specs/portal-availability/spec.md#requirement-an-administrator-reads-a-twelve-month-report-req-oar-004
 	 */
-	private function monthTotals(string $portal, array $window): array {
+	private static function monthTotals(array $window, array $days): array {
 		$totals = self::emptyMonths(window: $window);
-		$days   = $this->store->dailyBetween(portal: $portal, from: $window['from']->format('Y-m-d'), until: $window['until']->format('Y-m-d'));
 		foreach ($days as $date => $day) {
 			$key = substr((string)$date, 0, 7);
 			if (isset($totals[$key]) === true) {
@@ -169,15 +232,15 @@ class AvailabilityReport implements AvailabilityReportInterface {
 	/**
 	 * The stored outages inside the window, each with its four fields.
 	 *
-	 * @param string                           $portal The portal slug.
-	 * @param array<string, DateTimeImmutable> $window The report window.
+	 * @param array<int, array<string, mixed>> $listed The stored outages of the window.
 	 *
 	 * @return array<int, array<string, mixed>>
+	 *
+	 * @spec openspec/specs/portal-availability/spec.md#requirement-an-administrator-reads-a-twelve-month-report-req-oar-004
 	 */
-	private function outages(string $portal, array $window): array {
-		$outages    = [];
-		$lastMoment = $window['until']->setTime(23, 59, 59)->format(DATE_ATOM);
-		foreach ($this->store->outagesBetween(portal: $portal, from: $window['from']->format(DATE_ATOM), until: $lastMoment) as $outage) {
+	private static function outages(array $listed): array {
+		$outages = [];
+		foreach ($listed as $outage) {
 			$outages[] = [
 				'startedAt' => (string)($outage['startedAt'] ?? ''),
 				'endedAt' => (string)($outage['endedAt'] ?? ''),

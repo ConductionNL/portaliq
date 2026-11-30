@@ -4,7 +4,7 @@
   -->
 
 <!--
-	A signature field (resident-identity-in-forms, board FormulierKaart). The
+	A signature field (resident-identity-in-forms, board FormMap). The
 	resident draws in a box with mouse, finger or pen, or types their name
 	instead: dragging is not possible for everyone, so the typed name is drawn
 	as the signature image in a plain font (WCAG 2.2 SC 2.5.7). The value is a

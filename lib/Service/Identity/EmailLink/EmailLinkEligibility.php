@@ -21,7 +21,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/sign-in-with-an-email-link/tasks.md#3
+ * @spec openspec/changes/archive/2026-11-30-sign-in-with-an-email-link/tasks.md#3
  */
 
 declare(strict_types=1);
@@ -34,7 +34,7 @@ use OCA\Portaliq\Service\ScopedCollectionReaderInterface;
 /**
  * Finds the one account an e-mail link may sign in to.
  *
- * @spec openspec/changes/sign-in-with-an-email-link/tasks.md#3
+ * @spec openspec/changes/archive/2026-11-30-sign-in-with-an-email-link/tasks.md#3
  */
 class EmailLinkEligibility implements EmailLinkEligibilityInterface {
 	/**
@@ -74,7 +74,7 @@ class EmailLinkEligibility implements EmailLinkEligibilityInterface {
 	 *
 	 * @return array<string, mixed>|null
 	 *
-	 * @spec openspec/changes/sign-in-with-an-email-link/specs/portal-ways-in/spec.md#requirement-a-portal-may-let-an-existing-e-mail-account-sign-in-with-a-one-time-e-mail-link-req-iwi-006
+	 * @spec openspec/changes/archive/2026-11-30-sign-in-with-an-email-link/specs/portal-ways-in/spec.md#requirement-a-portal-may-let-an-existing-e-mail-account-sign-in-with-a-one-time-e-mail-link-req-iwi-006
 	 */
 	public function accountFor(string $address, string $organisation): ?array {
 		$normalised = $this->address->normalise(address: $address);
@@ -102,7 +102,7 @@ class EmailLinkEligibility implements EmailLinkEligibilityInterface {
 	 *
 	 * @return array<string, mixed>|null
 	 *
-	 * @spec openspec/changes/sign-in-with-an-email-link/specs/portal-ways-in/spec.md#requirement-the-e-mail-link-token-is-strong-stored-as-a-hash-and-spent-once-req-iwi-009
+	 * @spec openspec/changes/archive/2026-11-30-sign-in-with-an-email-link/specs/portal-ways-in/spec.md#requirement-the-e-mail-link-token-is-strong-stored-as-a-hash-and-spent-once-req-iwi-009
 	 */
 	public function stillEligible(string $subjectRef, string $organisation): ?array {
 		if (in_array('', [$subjectRef, $organisation], true) === true) {
@@ -120,7 +120,7 @@ class EmailLinkEligibility implements EmailLinkEligibilityInterface {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/sign-in-with-an-email-link/specs/portal-ways-in/spec.md#requirement-a-portal-may-let-an-existing-e-mail-account-sign-in-with-a-one-time-e-mail-link-req-iwi-006
+	 * @spec openspec/changes/archive/2026-11-30-sign-in-with-an-email-link/specs/portal-ways-in/spec.md#requirement-a-portal-may-let-an-existing-e-mail-account-sign-in-with-a-one-time-e-mail-link-req-iwi-006
 	 */
 	public function isEligible(array $account, string $organisation): bool {
 		return $this->isEmailAccountOf(account: $account, organisation: $organisation) === true && $this->holdsNoBrokerClaim(account: $account) === true;

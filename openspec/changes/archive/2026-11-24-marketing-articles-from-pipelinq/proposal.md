@@ -3,7 +3,7 @@
 Ruben's decision of 2026-10-09: marketing articles belong to portaliq. Articles for newsletters, messages and campaign pages move here from pipelinq. This is portaliq's share. The counterpart changes are:
 
 - ConductionNL/pipelinq `marketing-articles-move-to-portaliq`: pipelinq drops its article pages and write path, reads articles from portaliq, answers the usage question for its own templates, blasts and social posts, and runs the data move.
-- ConductionNL/design-system: the boards `PqArtikel` and `PqArtikelen` become `portaliq/PtArtikel` and `portaliq/PtArtikelen`, drawn in portaliq's header and side bar with an Articles entry under Website.
+- ConductionNL/design-system: the boards `PqArtikel` and `PqArtikelen` become `portaliq/PtArticle` and `portaliq/PtArticles`, drawn in portaliq's header and side bar with an Articles entry under Website.
 
 pipelinq's KCC knowledge base (xWiki, used on the customer workplace) stays in pipelinq and is not part of this.
 

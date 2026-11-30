@@ -5,7 +5,7 @@
 
 <!--
 	The follow-up of a report with the receipt code alone (intake-report-pages
-	REQ-IRP-002, board MeldingGesprek). The reporter types the code, reads the
+	REQ-IRP-002, board ReportConversation). The reporter types the code, reads the
 	messages the handler made visible and the terms, and answers. The code
 	lives in this component's state for the answer call only; a wrong code and
 	an unknown code read the same. The block sends no traffic event.

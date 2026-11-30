@@ -6,7 +6,7 @@ kind: code
 
 ## Why
 
-Board PtMededelingenActies draws a portal's page with the Mededelingen tab open. portaliq drew a compact list of notice texts and dates, a header with Bewerken and Meer only, and side cards of label and value pairs. The board draws:
+Board PtAnnouncementsActions draws a portal's page with the Mededelingen tab open. portaliq drew a compact list of notice texts and dates, a header with Bewerken and Meer only, and side cards of label and value pairs. The board draws:
 
 - the notices as a whole list: quick filters with counts (Alles, Nu zichtbaar, Komend, Concept), Filter, the view switch, search, selection, a level tile and a "where it shows" line under each notice, Zichtbaar van and Tot with the time, a status pill that says whether the notice shows now, six rows a page with a note, and the list's Acties menu beside the tabs;
 - a header with Website bekijken beside Bewerken, the primary Nieuwe mededeling on this tab, and a line naming the domain, the theme and the number of pages;

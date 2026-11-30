@@ -2,7 +2,7 @@
 
 ## Why
 
-dossiq writes a line for each message a case sent; the board DqZaakContact says "Ontvangstbevestiging via Mijn
+dossiq writes a line for each message a case sent; the board DqCaseContact says "Ontvangstbevestiging via Mijn
 Zuiddrecht". dossiq has no way to know what residents call the portal, so it said "via het portaal". The name is
 the portal's own area, which a site already declares as `accountLabel`.
 

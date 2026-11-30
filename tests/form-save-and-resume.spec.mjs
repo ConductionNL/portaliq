@@ -4,7 +4,7 @@
 //
 // form-save-and-resume.spec.mjs: saving asks first, reopening asks first,
 // and Mijn zaken lists the unfinished forms (form-save-and-resume-dialogs,
-// boards FormulierOpslaan, FormulierHervatten, MijnZaken).
+// boards FormSave, FormResume, MyCases).
 //
 // Usage:
 //   node --test tests/form-save-and-resume.spec.mjs

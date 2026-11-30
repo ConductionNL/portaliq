@@ -213,7 +213,7 @@ An external site MUST be a portal of kind external.
 A site portaliq does not serve (a Docusaurus build, a municipal website) that reports its traffic here is a `portal` record with `kind: external`: it has domains and a traffic block, and no content. Everything else in the contract applies to it unchanged.
 
 #### Scenario: An external portal collects and is listed
-@e2e exclude Static: drawn on the boards PtPortals and PtVerkeer
+@e2e exclude Static: drawn on the boards PtPortals and PtTraffic
 - **WHEN** a portal of kind external enables measurement
 - **THEN** the collector accepts events for it exactly as for a served site
 - **AND** the portals list shows it with the kind "Extern", and the Traffic page offers it in the Portal choice like any other portal
@@ -407,7 +407,7 @@ Raw events are aggregated and then deleted on a schedule the portal configures.
 - **AND** the aggregates computed from them remain
 
 #### Scenario: Retention is not configured
-@e2e exclude covered by TrafficConfigResolverTest::testRetentionAndSessionWindowAlwaysHaveAValue; drawn on the board PtVerkeer ("Paden zijn alleen voor de laatste 90 dagen bewaard")
+@e2e exclude covered by TrafficConfigResolverTest::testRetentionAndSessionWindowAlwaysHaveAValue; drawn on the board PtTraffic ("Paden zijn alleen voor de laatste 90 dagen bewaard")
 - **WHEN** a portal enables measurement without stating a retention period
 - **THEN** the shipped default applies and is visible in the admin UI
 

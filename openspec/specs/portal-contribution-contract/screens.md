@@ -8,8 +8,8 @@
 - portaliq/MijnKind mijn kind: a guardian's view of their child, scoped by list membership (sib-learniq-gua-guardian-sees-the-child) https://identity.conduction.nl/screens/board?id=portaliq/MijnKind
 - portaliq/MijnOverzicht overzicht: the overview page with blocks contributed by other apps (con-contributed-pages-render, con-contributed-blocks) https://identity.conduction.nl/screens/board?id=portaliq/MijnOverzicht
 - portaliq/ThemaOverzicht parkeren: a theme page built from contributed pages and blocks (con-contributed-pages-render, con-contributed-blocks) https://identity.conduction.nl/screens/board?id=portaliq/ThemaOverzicht
-- portaliq/PtZaaktypeWeergave weergave van een zaaktype: the admin settings for how a contributed case type shows in the portal (con-ui-config-v3) https://identity.conduction.nl/screens/board?id=portaliq/PtZaaktypeWeergave
-- portaliq/PtRegioportaal Site: samenwerken in de regio: the regional portal page where stackiq shares its catalogue (sib-stackiq-share-portal) https://identity.conduction.nl/screens/board?id=portaliq/PtRegioportaal
+- portaliq/PtCaseTypeDisplay weergave van een zaaktype: the admin settings for how a contributed case type shows in the portal (con-ui-config-v3) https://identity.conduction.nl/screens/board?id=portaliq/PtCaseTypeDisplay
+- portaliq/PtRegionPortal Site: samenwerken in de regio: the regional portal page where stackiq shares its catalogue (sib-stackiq-share-portal) https://identity.conduction.nl/screens/board?id=portaliq/PtRegionPortal
 - wilgenboom/Detail mijn kind: the record page of one child, headed "Vera Hulstkamp", with her blocks https://identity.conduction.nl/screens/board?id=wilgenboom/Detail
 - wilgenboom/MijnOverzicht overzicht: the news block as rows: who, date and title, no body https://identity.conduction.nl/screens/board?id=wilgenboom/MijnOverzicht
 - wilgenboom/MijnLijst afwezigheid: status labels such as "Goedgekeurd" and figure units "dag" and "dagen" https://identity.conduction.nl/screens/board?id=wilgenboom/MijnLijst

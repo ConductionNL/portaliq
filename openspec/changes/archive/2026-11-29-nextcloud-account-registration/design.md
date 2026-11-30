@@ -2,7 +2,7 @@
 
 ## Screen
 
-The Zuiddrecht board **Inloggen** lists "Account aanmaken" under the account sign-in, beside "Wachtwoord vergeten". This change draws it on the account route's card in `chrome/SignInPage.vue` and in the plain list in `AccountArea.vue`, in the same link style as "Wachtwoord vergeten". The board **AccountAanmaken** (`screens-src/zuiddrecht/AccountAanmaken.dc.html`) draws the e-mail form; that form is the registration app's, themed by Nextcloud's theming, not a portaliq page.
+The Zuiddrecht board **Inloggen** lists "Account aanmaken" under the account sign-in, beside "Wachtwoord vergeten". This change draws it on the account route's card in `chrome/SignInPage.vue` and in the plain list in `AccountArea.vue`, in the same link style as "Wachtwoord vergeten". The board **CreateAccount** (`screens-src/zuiddrecht/AccountAanmaken.dc.html`) draws the e-mail form; that form is the registration app's, themed by Nextcloud's theming, not a portaliq page.
 
 ## The declaration
 

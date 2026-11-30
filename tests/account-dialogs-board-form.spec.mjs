@@ -3,7 +3,7 @@
 // Copyright (C) 2026 Conduction B.V.
 //
 // account-dialogs-board-form.spec.mjs: the invite and issue-account dialogs
-// draw the boards' form (PtUitnodigen, PtAccountUitgeven): the audience is a
+// draw the boards' form (PtInvite, PtIssueAccount): the audience is a
 // select over the shared audience options, the closing sentence is an info
 // note, and the issue-account fields sit in a two-column grid.
 //

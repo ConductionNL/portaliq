@@ -12,7 +12,7 @@ Open Formulieren 4.0.1 does each of these: address lookup from BAG (`src/openfor
 
 What portaliq has: a binding flag `addressLookup` (`lib/Settings/portaliq_register.json:7206`) that travels in the render payload (`PortalFormBindingResolver.php:252`) but that nothing in `src/site` reads; type checks only in `PortalFormValidator::checkValue()` (`:143`); applicant prefill without family (`PortalApplicantPrefill`).
 
-The Zuiddrecht boards **FormulierVelden** (address block, BSN, IBAN, licence plate, phone, reference list, the Kadaster ownership check) and **FormulierGezinsleden** ("Wie verhuist er mee") draw these. **FormulierNietBeschikbaar** situation 4 draws what happens when a connection fails. Price options have no board yet.
+The Zuiddrecht boards **FormFields** (address block, BSN, IBAN, licence plate, phone, reference list, the Kadaster ownership check) and **FormFamilyMembers** ("Wie verhuist er mee") draw these. **FormNotAvailable** situation 4 draws what happens when a connection fails. Price options have no board yet.
 
 ## What changes
 
@@ -25,8 +25,8 @@ The Zuiddrecht boards **FormulierVelden** (address block, BSN, IBAN, licence pla
 
 ## Rows covered
 
-- `int-address-lookup`, `int-dutch-field-checks`, `int-reference-lists`, `int-service-fetch`: screen FormulierVelden (and FormulierNietBeschikbaar for the fault).
-- `int-family-prefill`: screen FormulierGezinsleden.
+- `int-address-lookup`, `int-dutch-field-checks`, `int-reference-lists`, `int-service-fetch`: screen FormFields (and FormNotAvailable for the fault).
+- `int-family-prefill`: screen FormFamilyMembers.
 - `int-product-price-options`: no board yet (on the missing-boards list).
 
 All from decision 104.

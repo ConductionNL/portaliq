@@ -1,10 +1,10 @@
 ## Why
 
-The FormulierOpslaan, FormulierHervatten and MijnZaken boards draw how a resident saves a half-filled form and comes back to it later:
+The FormSave, FormResume and MyCases boards draw how a resident saves a half-filled form and comes back to it later:
 
-- **FormulierOpslaan:** a dialog that says what saving does and for how long.
-- **FormulierHervatten:** a dialog on reopening that offers to continue or to start again.
-- **MijnZaken:** an "Onvoltooid formulier" card with "Formulier afmaken".
+- **FormSave:** a dialog that says what saving does and for how long.
+- **FormResume:** a dialog on reopening that offers to continue or to start again.
+- **MyCases:** an "Onvoltooid formulier" card with "Formulier afmaken".
 
 Live, saving shows only a sentence, reopening silently refills the answers, and nothing in Mijn Zuiddrecht lists an unfinished form.
 

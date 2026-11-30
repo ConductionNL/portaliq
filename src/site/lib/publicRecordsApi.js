@@ -166,7 +166,7 @@ export function recordTableCollection(columns, linkKey) {
 /**
  * The filters a page declares for a record's rows, each with the values the
  * rows hold in that column, in the order they first appear (board
- * PtStemgedrag: "Vergadering", "Stem"). A filter on a column the record does
+ * PtVotingRecord: "Vergadering", "Stem"). A filter on a column the record does
  * not have, or without a label, is left out.
  *
  * @param {Array<object>} rows The record's rows.

@@ -2,7 +2,7 @@
 
 ## Screens
 
-The page follows the Zuiddrecht board **Contacten** ("Mijn Zuiddrecht: mijn contacten"); the dialog follows **ContactUitnodigen** (canvas `5NkFW28vZUUij43xzxHg5a`).
+The page follows the Zuiddrecht board **Contacten** ("Mijn Zuiddrecht: mijn contacten"); the dialog follows **InviteContact** (canvas `5NkFW28vZUUij43xzxHg5a`).
 
 | Board element | What it does |
 |---|---|

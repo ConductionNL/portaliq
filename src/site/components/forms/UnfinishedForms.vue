@@ -4,7 +4,7 @@
   -->
 
 <!--
-	The resident's unfinished forms on Mijn zaken (board MijnZaken
+	The resident's unfinished forms on Mijn zaken (board MyCases
 	"Onvoltooid formulier", REQ-FSR-003): one card per live draft, naming the
 	form and the day it was saved, with a link that opens the form again.
 	Nothing shows while there is none, or when the list cannot be read.

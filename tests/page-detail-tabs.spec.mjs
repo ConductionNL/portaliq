@@ -3,7 +3,7 @@
 // Copyright (C) 2026 Conduction B.V.
 //
 // page-detail-tabs.spec.mjs: the Page detail's tab strip follows the
-// portaliq/PtPagina, PtPaginaVerkeer and PtPaginaZoekmachines boards:
+// portaliq/PtPage, PtPageTraffic and PtPageSearchEngines boards:
 // Overzicht, Indeling (the layout editor), Zoekmachines, Verkeer, Historie,
 // with the page's help text (Hulp, help-texts-and-form-help) after Zoekmachines.
 //

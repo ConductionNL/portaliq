@@ -4,7 +4,7 @@
   -->
 
 <!--
-	"Actie bewerken" (personal-action-list, board ActieBewerken): title,
+	"Actie bewerken" (personal-action-list, board EditAction): title,
 	description, kind, status, end date, who does it, one file and the
 	history. Opened from Mijn acties and from a plan. The server decides what
 	the viewer may change; an assignee who is not the owner sees the fields
@@ -410,7 +410,7 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-25-personal-action-list/tasks.md#t03
 		 */
 		/**
-		 * @return {string} "Plan Schuldhulp op orde" above the title, for an action in a plan (board ActieBewerken).
+		 * @return {string} "Plan Schuldhulp op orde" above the title, for an action in a plan (board EditAction).
 		 * @spec openspec/changes/archive/2026-11-25-personal-action-list/tasks.md#t07
 		 */
 		overline() {
@@ -684,7 +684,7 @@ export default {
 }
 
 /*
- * Board ActieBewerken (personal-action-list T07): the plan's name above the
+ * Board EditAction (personal-action-list T07): the plan's name above the
  * title, the history as a divided list, and "Actie verwijderen" as a red
  * text action rather than a box.
  */

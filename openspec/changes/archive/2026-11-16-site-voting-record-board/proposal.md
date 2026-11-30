@@ -2,7 +2,7 @@
 
 ## Why
 
-The PtStemgedrag board draws a council member's voting record with the page's help under the intro, a table with a
+The PtVotingRecord board draws a council member's voting record with the page's help under the intro, a table with a
 tinted header row and 12px 16px cells, and a side column topped by a 4px accent rule holding the member, the figures as
 a plain list (label left, number right in bold) and the links. Live, the side column was a bordered box with each
 figure as its own card, the table drew 1px cells, and the page carried no help.

@@ -8,7 +8,7 @@
 // signed-in user. The stub keeps a public origin free of the Nextcloud client
 // packages and the embed frame inside its size budget.
 //
-// @spec openspec/changes/intake-conditional-questions-and-drafts/specs/portal-intake-form/spec.md#requirement-a-fields-condition-decides-whether-the-resident-sees-it-req-icq-001
+// @spec openspec/changes/archive/2026-11-30-intake-conditional-questions-and-drafts/specs/portal-intake-form/spec.md#requirement-a-fields-condition-decides-whether-the-resident-sees-it-req-icq-001
 
 export const getCapabilities = () => ({})
 export const generateUrl = (path) => String(path)

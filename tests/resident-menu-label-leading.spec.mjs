@@ -3,7 +3,7 @@
 // Copyright (C) 2026 Conduction B.V.
 //
 // resident-menu-label-leading.spec.mjs: the Mijn menu draws its labels at the
-// font's own leading, as the Mijn boards do (MijnZaken, Berichten, MijnTaken:
+// font's own leading, as the Mijn boards do (MyCases, Berichten, MyTasks:
 // 17px on 20.4, not the page's 1.5).
 //
 // Usage:

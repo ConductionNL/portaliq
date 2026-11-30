@@ -4,7 +4,7 @@
 
 Canvas `5NkFW28vZUUij43xzxHg5a`.
 
-### Signature (FormulierKaart)
+### Signature (FormMap)
 
 | Board element | Here |
 |---|---|
@@ -13,7 +13,7 @@ Canvas `5NkFW28vZUUij43xzxHg5a`.
 
 Drawing is a dragging movement, so WCAG 2.2 SC 2.5.7 asks for a single-pointer alternative. Under the box sits a link "Typ uw naam in plaats van te tekenen", which swaps the box for a text input; the typed name is rendered as the signature image in a plain font. This is an addition to the board.
 
-### E-mail code (FormulierVelden)
+### E-mail code (FormFields)
 
 | Board element | Here |
 |---|---|
@@ -22,17 +22,17 @@ Drawing is a dragging movement, so WCAG 2.2 SC 2.5.7 asks for a single-pointer a
 | "Code uit de e-mail", "Code controleren" | six-digit input and its button |
 | "Geen code gekregen? Stuur een nieuwe code" | resend, available after 60 seconds |
 
-### Co-signing (MedeOndertekenen, WooVerzoekVerstuurd, PtFormulierInstellingen)
+### Co-signing (CoSign, WooRequestSent, PtFormSettings)
 
 | Board element | Here |
 |---|---|
 | Mail "Wilt u een aanvraag mede-ondertekenen?", "De link is persoonlijk en werkt tot 22 oktober 2026.", button "Aanvraag bekijken en mede-ondertekenen" | template `form-cosign-invite` (variable `link`); the code (six characters in two groups) rides only in the link's fragment, `?route=/mede-ondertekenen#cosign=<code>`; deadline from `cosign.deadlineDays` |
 | Start page "Aanvraag mede-ondertekenen", "U komt hier via de link in de e-mail die u van ons kreeg. U hoeft geen code in te voeren.", "Inloggen met DigiD en controleren" | `/mede-ondertekenen` on the portal; the page keeps the code from the fragment in the tab and strips it from the address (board redrawn 3 Nov: no code box) |
 | "Controleer en onderteken mee", the request summary, "U kunt de aanvraag niet wijzigen.", checkbox "Ik heb de aanvraag gelezen en onderteken mee.", "Mede-ondertekenen", "Weigeren" | the review page after DigiD |
-| On WooVerzoekVerstuurd: "Wacht op mede-ondertekening door Henk de Vries" and the deadline | a status line on the confirmation and on the case in Mijn zaken |
+| On WooRequestSent: "Wacht op mede-ondertekening door Henk de Vries" and the deadline | a status line on the confirmation and on the case in Mijn zaken |
 | Tab "Mede-ondertekenen" ("Uit: geen tweede ondertekenaar nodig") | `cosign` on the binding |
 
-### Employee fills in (FormulierInloggen, PtFormulierInstellingen)
+### Employee fills in (FormSignIn, PtFormSettings)
 
 | Board element | Here |
 |---|---|

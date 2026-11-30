@@ -13,6 +13,8 @@ import { loadSfc, renderComponent } from './support/render-sfc.mjs'
 
 const PageHelp = await loadSfc('src/site/components/PageHelp.vue', {
 	'@conduction/nextcloud-vue': 'export const cnRenderMarkdown = (source) => source\n',
+	// MarkdownBlock fetches the renderer as its own chunk, from the module itself.
+	'@conduction/nextcloud-vue/dist/esm/composables/cnRenderMarkdown.js': 'export const cnRenderMarkdown = (source) => source\n',
 })
 
 globalThis.document = {

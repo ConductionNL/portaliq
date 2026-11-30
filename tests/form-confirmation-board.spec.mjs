@@ -1,0 +1,156 @@
+#!/usr/bin/env node
+// SPDX-License-Identifier: EUPL-1.2
+// Copyright (C) 2026 Conduction B.V.
+//
+// form-confirmation-board.spec.mjs: the form's introduction and its
+// confirmation page follow the Zuiddrecht boards FormStart and
+// WooRequestSent (form-statements-intro-and-confirmation-mail T08):
+// introduction cards with their icon, a green panel with the thanks, a framed
+// reference and the mail line, "Status van uw aanvraag" only when a line
+// applies, and the next steps numbered with their description.
+//
+// Usage:
+//   node --test tests/form-confirmation-board.spec.mjs
+
+import assert from 'node:assert/strict'
+import { test } from 'node:test'
+import {
+	ICON_PATHS,
+	introIconPath,
+	statusTone,
+} from '../src/site/components/forms/icons.js'
+
+globalThis.window = {
+	location: { hash: '', pathname: '/', search: '' },
+	localStorage: { getItem: () => null, setItem() {}, removeItem() {} },
+	sessionStorage: { getItem: () => null, setItem() {}, removeItem() {} },
+	history: { replaceState() {} },
+}
+const { inState, t } = await import('./support/page-instance.mjs')
+const { loadSfc, renderComponent } = await import('./support/render-sfc.mjs')
+const BLOCK = await loadSfc('src/site/components/IntakeFormBlock.vue')
+const INTRO = await loadSfc('src/site/components/forms/FormIntro.vue')
+
+function render(data) {
+	return renderComponent(
+		inState(BLOCK, { reference: 'WOO-2026-4F7Q2D', ...data }),
+		{ t, route: 'woo', portal: 'zuiddrecht' },
+	)
+}
+
+const NEXT = [
+	{
+		title: 'Wij registreren uw verzoek',
+		text: 'U krijgt een ontvangstbevestiging per e-mail.',
+	},
+	{ title: 'U krijgt een besluit', text: 'Uiterlijk 4 november 2026.' },
+]
+
+test("the introduction cards carry the board's icons in order, and a fourth starts over", () => {
+	assert.equal(introIconPath(0), ICON_PATHS.checklist)
+	assert.equal(introIconPath(1), ICON_PATHS.clock)
+	assert.equal(introIconPath(2), ICON_PATHS.calendar)
+	assert.equal(introIconPath(3), ICON_PATHS.checklist)
+	assert.equal(introIconPath(-1), ICON_PATHS.checklist)
+	assert.equal(introIconPath(Number.NaN), ICON_PATHS.checklist)
+})
+
+test('a status line is done when paid, an alert when failed, and waits otherwise', () => {
+	assert.equal(statusTone('paid'), 'done')
+	assert.equal(statusTone('paymentFailed'), 'alert')
+	assert.equal(statusTone('failed'), 'alert')
+	assert.equal(statusTone('unpaid'), 'waiting')
+	assert.equal(statusTone('paymentUnknown'), 'waiting')
+	assert.equal(statusTone('waiting'), 'waiting')
+	assert.equal(statusTone(''), 'waiting')
+})
+
+test('site: the introduction draws each block as a card with an icon under "Voordat u begint"', async () => {
+	const html = await renderComponent(INTRO, {
+		intro: {
+			lead: 'Vraag de gemeente om informatie.',
+			blocks: [
+				{
+					title: 'Wat heeft u nodig',
+					text: 'Houd dit bij de hand:',
+					items: ['Uw e-mailadres'],
+				},
+				{ title: 'Hoe lang duurt het', text: 'Ongeveer 10 minuten.' },
+			],
+		},
+		formName: 'Woo-verzoek indienen',
+	})
+
+	assert.match(html, /<section[^>]*aria-labelledby="pq-form-intro-before-\d+"/)
+	assert.equal((html.match(/data-testid="form-intro-block"/g) || []).length, 2)
+	assert.equal((html.match(/class="pq-form-intro__icon"/g) || []).length, 2)
+	assert.ok(
+		html.includes(ICON_PATHS.checklist) && html.includes(ICON_PATHS.clock),
+		'the board icons in order',
+	)
+	assert.match(html, /data-testid="form-intro-start"/)
+})
+
+test('site: the confirmation shows the thanks, the framed reference and the address in bold', async () => {
+	const html = await render({
+		state: 'done',
+		mailedTo: 'sanne.devries@example.nl',
+	})
+
+	assert.match(
+		html,
+		/class="pq-intake-done__panel"[\s\S]*data-testid="intake-form-done-heading"[^>]*>\s*Bedankt, wij hebben uw aanvraag ontvangen\./,
+	)
+	assert.match(
+		html,
+		/class="pq-intake-done__reference" role="status"[\s\S]*data-testid="intake-form-reference"[^>]*>WOO-2026-4F7Q2D</,
+	)
+	assert.match(
+		html,
+		/data-testid="intake-form-mailed"[\s\S]*Wij hebben een bevestiging gestuurd naar <strong>sanne\.devries@example\.nl<\/strong>, met een samenvatting/,
+	)
+})
+
+test('site: "Status van uw aanvraag" shows only when a line applies to the request', async () => {
+	const plain = await render({ state: 'done' })
+	assert.doesNotMatch(plain, /intake-form-status|Status van uw aanvraag/)
+
+	const waiting = await render({
+		state: 'done',
+		waiting: 'Wacht op mede-ondertekening door Henk de Vries',
+	})
+	assert.match(
+		waiting,
+		/data-testid="intake-form-status"[\s\S]*Status van uw aanvraag/,
+	)
+	assert.match(
+		waiting,
+		/pq-intake-done__badge--waiting[\s\S]*Wacht op mede-ondertekening door Henk de Vries/,
+	)
+	assert.match(
+		waiting,
+		/Deze regels ziet u alleen als ze voor uw aanvraag gelden\./,
+	)
+
+	const paid = await render({
+		state: 'done',
+		render: { fee: { amount: '38.50', currency: 'EUR', payAction: 'pay' } },
+		payment: { state: 'paid' },
+	})
+	assert.match(
+		paid,
+		/pq-intake-done__badge--done[\s\S]*data-testid="intake-form-payment"/,
+	)
+})
+
+test('site: the next steps are numbered, with the title bold and the description under it', async () => {
+	const html = await render({ state: 'done', confirmation: { next: NEXT } })
+
+	assert.match(html, /Wat gebeurt er nu\?/)
+	assert.match(
+		html,
+		/class="pq-intake-done__number"[^>]*>1<[\s\S]*<strong>Wij registreren uw verzoek<\/strong>[\s\S]*class="pq-intake-done__step-more">U krijgt een ontvangstbevestiging/,
+	)
+	assert.match(html, /class="pq-intake-done__number"[^>]*>2</)
+	assert.doesNotMatch(await render({ state: 'done' }), /intake-form-next-steps/)
+})

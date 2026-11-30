@@ -3,7 +3,7 @@
 // Copyright (C) 2026 Conduction B.V.
 //
 // submission-detail-action-title.spec.mjs: a submission's page names the
-// action by the title the resident read (board PtInzending: "Grof afval laten
+// action by the title the resident read (board PtSubmission: "Grof afval laten
 // ophalen") in its header, its breadcrumb and its "Handeling" fact, and a row
 // written before `actionTitle` existed still reads by its action id. All of it
 // is manifest config over nextcloud-vue's own mechanisms, evaluated here with

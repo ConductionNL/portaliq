@@ -18,7 +18,7 @@ The same holds for the bearer that a sign-in hands to the browser. Every sign-in
 
 ## Rows covered
 
-- `sig-eherkenning` (building), `cmp-sig-eidas` (building), `sig-token-fragment` (built). Boards: Inloggen, PtPortalInstellingen.
+- `sig-eherkenning` (building), `cmp-sig-eidas` (building), `sig-token-fragment` (built). Boards: Inloggen, PtPortalSettings.
 
 ## Out of scope
 

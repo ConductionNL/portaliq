@@ -4,7 +4,7 @@
 //
 // glossary-portal-pills.spec.mjs: the glossary list draws a pill per portal
 // with the portal's name and its count, "Alles 31 / Gemeente Zuiddrecht 24 /
-// Mijn Zuiddrecht 7" (portaliq/PtBegrippen). A term names its portal by slug,
+// Mijn Zuiddrecht 7" (portaliq/PtGlossary). A term names its portal by slug,
 // so the pills come from the `portal` values and are labelled by the portal
 // whose `slug` matches (nextcloud-vue quickFiltersFrom.valueField).
 //

@@ -20,7 +20,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/sign-in-with-an-email-link/tasks.md#5
+ * @spec openspec/changes/archive/2026-11-30-sign-in-with-an-email-link/tasks.md#5
  */
 
 declare(strict_types=1);
@@ -36,7 +36,7 @@ use Psr\Log\LoggerInterface;
 /**
  * Looks the address up and mails the link, or does nothing.
  *
- * @spec openspec/changes/sign-in-with-an-email-link/tasks.md#5
+ * @spec openspec/changes/archive/2026-11-30-sign-in-with-an-email-link/tasks.md#5
  */
 class EmailLinkSender implements EmailLinkSenderInterface {
 	/**
@@ -74,7 +74,7 @@ class EmailLinkSender implements EmailLinkSenderInterface {
 	 *
 	 * @return bool True when a link was mailed (for the tests and the log only).
 	 *
-	 * @spec openspec/changes/sign-in-with-an-email-link/specs/portal-ways-in/spec.md#requirement-the-e-mail-link-form-reveals-nothing-about-accounts-req-iwi-007
+	 * @spec openspec/changes/archive/2026-11-30-sign-in-with-an-email-link/specs/portal-ways-in/spec.md#requirement-the-e-mail-link-form-reveals-nothing-about-accounts-req-iwi-007
 	 */
 	public function handle(string $portalSlug, string $address, string $cookieHash): bool {
 		$addressHash = $this->address->hash(address: $address);

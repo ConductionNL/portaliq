@@ -2,7 +2,7 @@
 
 ## Why
 
-The Gerelateerd tab of the case (board DqZaakGerelateerd) draws three things on the Lindelaan Woo case: Gerelateerde zaken, with "Onderwerp van deze zaak: Aanleg fietspad Lindelaan" (an omgevingsvergunning closed last December); Deelzaken, with "Zienswijze Aannemersbedrijf Van Wijk" (Lars de Koning) and "Lakken offerte lantaarnpalen" (Pieter Jansen); and Objecten, with the cycle path and two lamp posts. The case had none of them, so the tab drew three empty states.
+The Gerelateerd tab of the case (board DqCaseRelated) draws three things on the Lindelaan Woo case: Gerelateerde zaken, with "Onderwerp van deze zaak: Aanleg fietspad Lindelaan" (an omgevingsvergunning closed last December); Deelzaken, with "Zienswijze Aannemersbedrijf Van Wijk" (Lars de Koning) and "Lakken offerte lantaarnpalen" (Pieter Jansen); and Objecten, with the cycle path and two lamp posts. The case had none of them, so the tab drew three empty states.
 
 ## What changes
 
