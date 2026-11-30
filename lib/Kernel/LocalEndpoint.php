@@ -50,4 +50,27 @@ final class LocalEndpoint {
 			&& str_contains($endpoint, '://') === false
 			&& str_contains($endpoint, '\\') === false;
 	}//end isLocal()
+
+	/**
+	 * The instance-local endpoint a destination names, trimmed, or null when
+	 * it names none or one that leaves this instance.
+	 *
+	 * @param mixed $destination A form's or binding's `destination`.
+	 *
+	 * @return string|null
+	 *
+	 * @spec openspec/changes/landing-form-posts-to-an-app-endpoint/specs/landing-page-provisioning/spec.md#requirement-an-endpoint-destination-is-checked-and-drained-as-such-req-lfe-003
+	 */
+	public static function of(mixed $destination): ?string {
+		if (is_array($destination) === false || is_string($destination['endpoint'] ?? null) === false) {
+			return null;
+		}
+
+		$endpoint = trim($destination['endpoint']);
+		if (self::isLocal(endpoint: $endpoint) === false) {
+			return null;
+		}
+
+		return $endpoint;
+	}//end of()
 }//end class

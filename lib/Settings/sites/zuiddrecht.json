@@ -221,8 +221,8 @@
             "submitLabel": "Aanmelding versturen",
             "status": "active",
             "destination": {
-                "register": "stackiq",
-                "schema": "organization",
+                "endpoint": "/index.php/apps/stackiq/api/intake/register",
+                "bodyKey": "organisation",
                 "fixed": {
                     "registrationStatus": "pending"
                 }

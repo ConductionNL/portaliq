@@ -465,8 +465,9 @@ class PortaliqRegisterConfigTest extends TestCase {
 		// 0.134.0 (portalFormBinding 0.8.0): destinationRules (form-governance REQ-FGV-002).
 		// 0.135.0 (portalFormBinding 0.9.0): journeyRef, the journey a bound form saves its drafts in (intake-conditional-questions-and-drafts T06).
 		// 0.136.0 (portalCaseType 0.5.0): portalFee.statusAction, the live payment state (pay-returns-to-the-form-page T04).
-		$this->assertSame(expected: '0.136.0', actual: self::$register['info']['version']);
-		$this->assertSame(expected: '0.136.0', actual: self::$register['components']['registers']['portaliq']['version']);
+		// 0.137.0 (form 0.5.0): a landing-page form's `destination.endpoint` and `bodyKey`, the app endpoint on this instance a submit posts to (landing-form-posts-to-an-app-endpoint). Additive.
+		$this->assertSame(expected: '0.137.0', actual: self::$register['info']['version']);
+		$this->assertSame(expected: '0.137.0', actual: self::$register['components']['registers']['portaliq']['version']);
 		$this->assertSame(expected: '0.5.0', actual: self::$register['components']['schemas']['portalSubmission']['version']);
 		$this->assertSame(expected: 'uuid', actual: self::$register['components']['schemas']['portalSubmission']['properties']['formBinding']['format']);
 		$this->assertNotContains(needle: 'formBinding', haystack: self::$register['components']['schemas']['portalSubmission']['required']);
@@ -510,8 +511,9 @@ class PortaliqRegisterConfigTest extends TestCase {
 		// 0.134.0 (portalFormBinding 0.8.0): destinationRules (form-governance REQ-FGV-002).
 		// 0.135.0 (portalFormBinding 0.9.0): journeyRef, the journey a bound form saves its drafts in (intake-conditional-questions-and-drafts T06).
 		// 0.136.0 (portalCaseType 0.5.0): portalFee.statusAction, the live payment state (pay-returns-to-the-form-page T04).
-		$this->assertSame(expected: '0.136.0', actual: self::$register['info']['version']);
-		$this->assertSame(expected: '0.136.0', actual: self::$register['components']['registers']['portaliq']['version']);
+		// 0.137.0 (form 0.5.0): a landing-page form's `destination.endpoint` and `bodyKey`, the app endpoint on this instance a submit posts to (landing-form-posts-to-an-app-endpoint). Additive.
+		$this->assertSame(expected: '0.137.0', actual: self::$register['info']['version']);
+		$this->assertSame(expected: '0.137.0', actual: self::$register['components']['registers']['portaliq']['version']);
 		$this->assertSame(expected: 'string', actual: self::$register['components']['schemas']['portalPage']['properties']['pages']['items']['properties']['blocks']['items']['properties']['messageTo']['type']);
 		$this->assertContains(needle: 'yivi', haystack: self::$register['components']['schemas']['portalAccount']['properties']['identityType']['enum']);
 		$this->assertSame(expected: 'date-time', actual: self::$register['components']['schemas']['guardianMessage']['properties']['readAt']['format']);

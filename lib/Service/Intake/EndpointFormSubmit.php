@@ -78,9 +78,7 @@ final class EndpointFormSubmit {
 	 * @spec openspec/changes/landing-form-posts-to-an-app-endpoint/specs/landing-page-provisioning/spec.md#requirement-a-landing-page-form-may-post-to-an-app-endpoint-on-this-instance-req-lfe-001
 	 */
 	public static function isEndpointDestination(array $action): bool {
-		$destination = ($action['destination'] ?? null);
-
-		return is_array($destination) === true && LocalEndpoint::isLocal(endpoint: ($destination['endpoint'] ?? null)) === true;
+		return LocalEndpoint::of(destination: ($action['destination'] ?? null)) !== null;
 	}//end isEndpointDestination()
 
 	/**

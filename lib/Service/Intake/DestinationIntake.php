@@ -26,6 +26,7 @@ declare(strict_types=1);
 
 namespace OCA\Portaliq\Service\Intake;
 
+use OCA\Portaliq\Kernel\LocalEndpoint;
 use OCA\Portaliq\Kernel\Contracts\DestinationIntakeInterface;
 use OCA\Portaliq\Service\PortalSchemaReader;
 use OCA\Portaliq\Kernel\DestinationRefusal;
@@ -213,9 +214,16 @@ class DestinationIntake implements DestinationIntakeInterface {
 	 *
 	 * @spec openspec/changes/submit-creates-the-case-directly/specs/portal-intake-form/spec.md#requirement-a-form-binding-names-its-destination-and-is-valid-against-it-req-pifo-007
 	 * @spec openspec/specs/portal-intake-form/spec.md#requirement-a-binding-onto-a-closed-destination-is-checked-as-portal-system-req-pcd-003
+	 * @spec openspec/changes/landing-form-posts-to-an-app-endpoint/specs/landing-page-provisioning/spec.md#requirement-an-endpoint-destination-is-checked-and-drained-as-such-req-lfe-003
 	 */
 	private function checkOne(array $binding, array $render): array {
 		$destination = $this->mapping->destinationOf(binding: $binding);
+		if ($destination === null && LocalEndpoint::of(destination: ($binding['destination'] ?? null)) !== null) {
+			// An app endpoint on this instance validates its own input; there
+			// is no schema here to check the answers against (REQ-LFE-003).
+			return [];
+		}
+
 		if ($destination === null) {
 			return [[
 				'property' => '',
