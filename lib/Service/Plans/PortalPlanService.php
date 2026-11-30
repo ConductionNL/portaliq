@@ -184,6 +184,7 @@ class PortalPlanService implements PortalPlanServiceInterface {
 		$view    = $this->views->card(plan: $plan, participants: $this->participantsOf(plan: $plan), actions: $actions, subject: $subject, today: $today);
 		$view['goalDetail'] = (string)($plan['goalDetail'] ?? '');
 		$view['note']       = $this->views->note(plan: $plan);
+		$view['history']    = $this->views->history(plan: $plan, actions: $actions);
 		$view['actions']    = array_map(fn (array $action): array => $this->views->action(action: $action), $actions);
 		$view['files']      = $this->views->files(files: $this->rules->filesOf(plan: $plan));
 		$view['canEdit']    = ($view['state'] !== 'done');

@@ -79,6 +79,13 @@ const WORDS = {
 		noFiles: 'Er zijn nog geen bestanden.',
 		addedBy: '{name}, {date}',
 		chooseFile: 'Kies een bestand',
+		madeOn: 'Gemaakt door {name} op {date}',
+		made: 'Gemaakt door {name}',
+		youObject: 'u',
+		sharedWith: 'Gedeeld met {names}',
+		and: 'en',
+		changedOn: 'Laatst gewijzigd {date} door {name}',
+		changed: 'Laatst gewijzigd {date}',
 	},
 	en: {
 		title: 'Collaborate',
@@ -153,6 +160,13 @@ const WORDS = {
 		noFiles: 'There are no files yet.',
 		addedBy: '{name}, {date}',
 		chooseFile: 'Choose a file',
+		madeOn: 'Made by {name} on {date}',
+		made: 'Made by {name}',
+		youObject: 'you',
+		sharedWith: 'Shared with {names}',
+		and: 'and',
+		changedOn: 'Last changed {date} by {name}',
+		changed: 'Last changed {date}',
 	},
 }
 
@@ -280,6 +294,66 @@ export function daysLine(days, words) {
 export function personLine(person, viewer, words) {
 	const name = person.ref === viewer ? words.you : person.displayName
 	return person.isOwner ? `${name}, ${words.maker}` : name
+}
+
+/**
+ * "Mark Jansen", "u en Piet de Boer", "Piet, Kees en u": names in a sentence.
+ *
+ * @param {Array<string>} names The names.
+ * @param {Record<string, string>} words The words.
+ * @return {string} The list.
+ *
+ * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t10
+ */
+export function nameList(names, words) {
+	const list = (Array.isArray(names) ? names : []).filter((name) => name !== '')
+	if (list.length < 2) {
+		return list.join('')
+	}
+	return `${list.slice(0, -1).join(', ')} ${words.and} ${list[list.length - 1]}`
+}
+
+/**
+ * The line under a plan's title (board Plan): "Gemaakt door u op 1 september
+ * 2026", "Gedeeld met Mark Jansen", "Laatst gewijzigd 6 oktober 2026 door
+ * Mark Jansen". A part without its data is left out; a change of the plan
+ * itself names nobody.
+ *
+ * @param {object} plan The plan view: `role`, `participants` and `history`.
+ * @param {string} viewer The viewer's subject reference.
+ * @param {Record<string, string>} words The words.
+ * @param {(value: string) => string} dateOf Writes a date in words, '' when it does not parse.
+ * @return {Array<string>} The parts, in order.
+ *
+ * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t10
+ */
+export function metaParts(plan, viewer, words, dateOf) {
+	const people = Array.isArray(plan?.participants) ? plan.participants : []
+	const history = plan?.history || {}
+	const owner = people.find((person) => person.isOwner) || null
+	const nameOf = (person) => (person.ref === viewer ? words.youObject : person.displayName)
+	const parts = []
+
+	let maker = owner ? nameOf(owner) : ''
+	if (plan?.role === 'owner') {
+		maker = words.youObject
+	}
+	const made = dateOf(history.createdAt || '')
+	if (maker !== '') {
+		parts.push(fill(made !== '' ? words.madeOn : words.made, { name: maker, date: made }))
+	}
+
+	const shared = nameList(people.filter((person) => !person.isOwner).map(nameOf), words)
+	if (shared !== '') {
+		parts.push(fill(words.sharedWith, { names: shared }))
+	}
+
+	const changed = dateOf(history.changedAt || '')
+	if (changed !== '') {
+		const by = String(history.changedBy || '')
+		parts.push(fill(by !== '' ? words.changedOn : words.changed, { date: changed, name: by }))
+	}
+	return parts
 }
 
 /**

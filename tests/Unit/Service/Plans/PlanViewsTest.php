@@ -122,4 +122,48 @@ class PlanViewsTest extends TestCase {
 		$this->assertSame([], $view[1]['earlier']);
 		$this->assertSame([], $this->views()->files([]));
 	}//end testFilesGroupVersions()
+
+	/**
+	 * The line under the title: when the plan was made, and its newest
+	 * stamped change with the editor's name.
+	 *
+	 * @return void
+	 */
+	public function testHistoryNamesTheNewestStampedChange(): void {
+		$plan    = [
+			'@self' => ['created' => '2026-09-01T09:00:00+00:00', 'updated' => '2026-10-06T10:00:02+00:00'],
+			'note' => ['text' => 'n', 'editedBy' => 'owner', 'editedAt' => '2026-09-20T08:00:00+00:00'],
+		];
+		$actions = [
+			['editedBy' => 'p1', 'editedAt' => '2026-10-06T10:00:00+00:00'],
+			['title' => 'never edited'],
+		];
+
+		$this->assertSame(
+			expected: ['createdAt' => '2026-09-01T09:00:00+00:00', 'changedAt' => '2026-10-06T10:00:00+00:00', 'changedBy' => 'Piet'],
+			actual: $this->views()->history(plan: $plan, actions: $actions)
+		);
+	}//end testHistoryNamesTheNewestStampedChange()
+
+	/**
+	 * A later change of the row alone (the goal, the end date) names nobody;
+	 * a plan without any time gives empty fields.
+	 *
+	 * @return void
+	 */
+	public function testHistoryOfTheRowAloneNamesNobody(): void {
+		$plan = [
+			'@self' => ['created' => '2026-09-01T09:00:00+00:00', 'updated' => '2026-10-08T12:00:00+00:00'],
+			'note' => ['editedBy' => 'owner', 'editedAt' => '2026-09-20T08:00:00+00:00'],
+		];
+
+		$this->assertSame(
+			expected: ['createdAt' => '2026-09-01T09:00:00+00:00', 'changedAt' => '2026-10-08T12:00:00+00:00', 'changedBy' => ''],
+			actual: $this->views()->history(plan: $plan, actions: [])
+		);
+		$this->assertSame(
+			expected: ['createdAt' => '', 'changedAt' => '', 'changedBy' => ''],
+			actual: $this->views()->history(plan: ['note' => 'not a note'], actions: [['editedAt' => 'never']])
+		);
+	}//end testHistoryOfTheRowAloneNamesNobody()
 }//end class

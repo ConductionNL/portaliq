@@ -19,7 +19,7 @@ import { test } from 'node:test'
 import { plansApi } from '../src/shared/areaApi.js'
 import { createPortalApi } from '../src/shared/portalApi.js'
 import { buildNav, shellSections } from '../src/shared/portalNav.js'
-import { chipCount, daysLine, endingSoon, fill, personLine, plansOfChip, planWords, versionLine } from '../src/site/lib/plans.js'
+import { chipCount, daysLine, endingSoon, fill, metaParts, nameList, personLine, plansOfChip, planWords, versionLine } from '../src/site/lib/plans.js'
 import { sitePageLoader } from '../src/site/pages/registry.js'
 import { loadSfc, renderSfc } from './support/render-sfc.mjs'
 
@@ -236,6 +236,35 @@ test('the note names who changed it last and when, in words, in a card as the Pl
 	assert.equal(meta({ text: 'x', editedBy: '', editedAt: '' }), '', 'no editor: no line')
 	const source = readFileSync(PLAN, 'utf8')
 	assert.match(source, /class="pq-plan__note"/, 'the note stands in its own card')
+})
+
+test('the line under the title says who made the plan, with whom it is shared and its last change, as the Plan board draws', async () => {
+	const nl = planWords('nl')
+	const iso = (value) => String(value || '').slice(0, 10)
+	const people = [
+		{ ref: 'sanne', displayName: 'Sanne de Vries', isOwner: true },
+		{ ref: 'mark', displayName: 'Mark Jansen', isOwner: false },
+	]
+	const history = { createdAt: '2026-09-01T09:00:00+00:00', changedAt: '2026-10-06T10:00:00+00:00', changedBy: 'Mark Jansen' }
+	assert.deepEqual(
+		metaParts({ role: 'owner', participants: people, history }, 'sanne', nl, iso),
+		['Gemaakt door u op 2026-09-01', 'Gedeeld met Mark Jansen', 'Laatst gewijzigd 2026-10-06 door Mark Jansen'],
+	)
+	assert.deepEqual(
+		metaParts({ role: 'participant', participants: [...people, { ref: 'piet', displayName: 'Piet de Boer', isOwner: false }], history: { changedAt: '2026-10-08T12:00:00+00:00', changedBy: '' } }, 'mark', nl, iso),
+		['Gemaakt door Sanne de Vries', 'Gedeeld met u en Piet de Boer', 'Laatst gewijzigd 2026-10-08'],
+		'a participant sees the maker by name and themselves as u; a change of the plan itself names nobody',
+	)
+	assert.deepEqual(metaParts({ role: 'owner', participants: [people[0]], history: {} }, 'sanne', nl, () => ''), ['Gemaakt door u'], 'nothing shared, no dates: only the maker')
+	assert.deepEqual(metaParts(null, '', nl, iso), [], 'no plan: no line')
+	assert.equal(nameList(['A', 'B', 'C'], nl), 'A, B en C')
+	assert.equal(nameList(['A', ''], planWords('en')), 'A')
+
+	const page = await loadSfc(PLAN)
+	const vm = { plan: { role: 'owner', participants: people, history }, viewer: 'sanne', words: nl, locale: 'nl', pageLocale: '' }
+	assert.deepEqual(page.computed.metaLine.call(vm), ['Gemaakt door u op 1 september 2026', 'Gedeeld met Mark Jansen', 'Laatst gewijzigd 6 oktober 2026 door Mark Jansen'], 'dates in words')
+	const source = readFileSync(PLAN, 'utf8')
+	assert.match(source, /data-testid="plan-title"[\s\S]{0,1200}data-testid="plan-meta"/, 'the line stands under the title')
 })
 
 test('the owner-only controls show for the owner of a running plan only', () => {
