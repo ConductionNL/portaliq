@@ -592,5 +592,11 @@
 	"You are asked to co-sign a request. You sign in with your own DigiD. Then you see the request and decide.": "You are asked to co-sign a request. You sign in with your own DigiD. Then you see the request and decide.",
 	"You come here through the link in the e-mail we sent you. You do not need to enter a code.": "You come here through the link in the e-mail we sent you. You do not need to enter a code.",
 	"Open the link in the e-mail to co-sign. The link is personal.": "Open the link in the e-mail to co-sign. The link is personal.",
-	"This link is unknown or no longer valid. Open the link in the most recent e-mail.": "This link is unknown or no longer valid. Open the link in the most recent e-mail."
+	"This link is unknown or no longer valid. Open the link in the most recent e-mail.": "This link is unknown or no longer valid. Open the link in the most recent e-mail.",
+	"Kind": "Kind",
+	"Page": "Page",
+	"Search this site": "Search this site",
+	"Found in": "Found in",
+	"Search is not available right now. Please try again later.": "Search is not available right now. Please try again later.",
+	"Nothing found": "Nothing found"
 }

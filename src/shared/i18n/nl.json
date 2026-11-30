@@ -592,5 +592,11 @@
 	"You are asked to co-sign a request. You sign in with your own DigiD. Then you see the request and decide.": "U wordt gevraagd een aanvraag mede te ondertekenen. U logt in met uw eigen DigiD. Daarna ziet u de aanvraag en beslist u.",
 	"You come here through the link in the e-mail we sent you. You do not need to enter a code.": "U komt hier via de link in de e-mail die u van ons kreeg. U hoeft geen code in te voeren.",
 	"Open the link in the e-mail to co-sign. The link is personal.": "Open de link in de e-mail om mee te ondertekenen. De link is persoonlijk.",
-	"This link is unknown or no longer valid. Open the link in the most recent e-mail.": "Deze link kennen wij niet of werkt niet meer. Open de link in de laatste e-mail."
+	"This link is unknown or no longer valid. Open the link in the most recent e-mail.": "Deze link kennen wij niet of werkt niet meer. Open de link in de laatste e-mail.",
+	"Kind": "Soort",
+	"Page": "Pagina",
+	"Search this site": "Zoek op deze website",
+	"Found in": "Gevonden in",
+	"Search is not available right now. Please try again later.": "Zoeken lukt nu niet. Probeer het later opnieuw.",
+	"Nothing found": "Niets gevonden"
 }
