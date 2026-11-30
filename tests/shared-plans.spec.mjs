@@ -20,7 +20,7 @@ import { plansApi } from '../src/shared/areaApi.js'
 import { createPortalApi } from '../src/shared/portalApi.js'
 import { buildNav, shellSections } from '../src/shared/portalNav.js'
 import { accountCrumbs } from '../src/site/lib/accountArea.js'
-import { chipCount, daysLine, endingSoon, fill, metaParts, nameList, personLine, personSub, plansOfChip, planWords, versionLine } from '../src/site/lib/plans.js'
+import { chipCount, daysLine, endingSoon, filesIntro, fill, metaParts, nameList, personLine, personSub, plansOfChip, planWords, versionLine } from '../src/site/lib/plans.js'
 import { sitePageLoader } from '../src/site/pages/registry.js'
 import { loadSfc, renderSfc } from './support/render-sfc.mjs'
 
@@ -305,6 +305,25 @@ test('the side column says how the end is announced and offers the plan as a PDF
 		}
 	}
 	assert.equal(planWords('nl').keepTitle, 'Plan bewaren')
+})
+
+test('the files say who shares them and each version with its day in words, as the Plan board draws', async () => {
+	const nl = planWords('nl')
+	const people = [
+		{ ref: 'sanne', displayName: 'Sanne de Vries', isOwner: true },
+		{ ref: 'mark', displayName: 'Mark Jansen', isOwner: false },
+	]
+	assert.equal(filesIntro(people, 'sanne', nl), 'U en Mark Jansen zien dezelfde bestanden en versies.')
+	assert.equal(filesIntro(people, 'mark', nl), 'U en Sanne de Vries zien dezelfde bestanden en versies.')
+	assert.equal(filesIntro([people[0]], 'sanne', nl), '', 'a plan of one person needs no line')
+	assert.equal(filesIntro(people, 'sanne', planWords('en')), 'You and Mark Jansen see the same files and versions.')
+
+	const page = await loadSfc(PLAN)
+	const line = page.methods.addedLine.call({ words: nl, locale: 'nl', pageLocale: '' }, { addedBy: 'Mark Jansen', addedAt: '2026-10-06T09:00:00+00:00' })
+	assert.equal(line, '6 oktober 2026, Mark Jansen')
+	assert.equal(page.methods.addedLine.call({ words: nl, locale: 'nl', pageLocale: '' }, { addedBy: 'Mark Jansen', addedAt: 'later' }), 'later, Mark Jansen', 'a date that does not parse is shown as given')
+	const source = readFileSync(PLAN, 'utf8')
+	assert.match(source, /class="pq-plan__version" data-newest="true"/, 'the newest version is a tag')
 })
 
 test('the owner-only controls show for the owner of a running plan only', () => {
