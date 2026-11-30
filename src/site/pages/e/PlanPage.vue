@@ -464,6 +464,15 @@
 							class="utrecht-link pq-plan__panel-link"
 							data-testid="plan-add-person-contacts"
 							@click.prevent="navigate('__contacts__')">{{ words.addParticipant }}</a>
+						<template v-if="t">
+							<a
+								v-for="person in messageable"
+								:key="`message-${person.ref}`"
+								href="#"
+								class="utrecht-link pq-plan__panel-link"
+								data-testid="plan-person-message"
+								@click.prevent="openMessage(person)">{{ fill(words.messageTo, { name: firstName(person.displayName) }) }}</a>
+						</template>
 						<div
 							v-if="plan.isOwner && plan.canEdit && addable.length > 0"
 							class="pq-plan__add">
@@ -588,12 +597,20 @@
 					</section>
 				</aside>
 			</div>
+			<ContactMessageModal
+				v-if="writingTo !== null && t"
+				:api="api"
+				:t="t"
+				:contact="writingTo"
+				@cancel="writingTo = null"
+				@sent="messageSent" />
 		</template>
 	</article>
 </template>
 
 <script>
 import ActionEditModal from '../../modals/e/ActionEditModal.vue'
+import ContactMessageModal from '../../modals/e/ContactMessageModal.vue'
 import { plansApi } from '../../../shared/areaApi.js'
 import { actionWords, daysLeftLine, dayText } from '../../lib/actions.js'
 import {
@@ -623,7 +640,7 @@ const FILE_ICON = 'M14 2H6C4.9 2 4 2.9 4 4V20C4 21.1 4.9 22 6 22H18C19.1 22 20 2
 export default {
 	name: 'PlanPage',
 
-	components: { ActionEditModal },
+	components: { ActionEditModal, ContactMessageModal },
 
 	props: {
 		/** The plan to show. */
@@ -639,6 +656,11 @@ export default {
 		 * account (board Plan); without it those links do not show.
 		 */
 		navigate: { type: Function, default: null },
+		/**
+		 * The site translator `t(key, vars)`, for the contact message dialog
+		 * ("Stuur Mark een bericht", board Plan); without it that link does not show.
+		 */
+		t: { type: Function, default: null },
 	},
 
 	emits: ['back', 'changed'],
@@ -654,6 +676,8 @@ export default {
 			endDraft: '',
 			actionOpen: null,
 			newPerson: '',
+			// The participant the message dialog writes to: `{id, displayName}` of the viewer's contact row, or null.
+			writingTo: null,
 			confirming: false,
 			versionOf: '',
 		}
@@ -777,6 +801,17 @@ export default {
 			)
 			return (this.plan?.contacts || []).filter(
 				(contact) => !inPlan.has(contact.ref),
+			)
+		},
+
+		/**
+		 * @return {Array<object>} The other participants the viewer has an approved contact row for
+		 *   (`contactId`), each offered "Stuur Mark een bericht" (board Plan).
+		 * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t10
+		 */
+		messageable() {
+			return (this.plan?.participants || []).filter(
+				(person) => person.ref !== this.viewer && String(person.contactId || '') !== '',
 			)
 		},
 	},
@@ -931,6 +966,39 @@ export default {
 			this.$emit('changed')
 			await this.load()
 			return true
+		},
+
+		/**
+		 * @param {string} name A full name.
+		 * @return {string} The first name, as the board writes "Stuur Mark een bericht".
+		 * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t10
+		 */
+		firstName(name) {
+			return String(name || '').trim().split(/\s+/)[0] || ''
+		},
+
+		/**
+		 * Open the contact message dialog for a participant, through the viewer's own contact row.
+		 *
+		 * @param {{contactId: string, displayName: string}} person The participant.
+		 * @return {void}
+		 * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t10
+		 */
+		openMessage(person) {
+			this.notice = ''
+			this.problem = ''
+			this.writingTo = { id: person.contactId, displayName: person.displayName }
+		},
+
+		/**
+		 * The message went: close the dialog and say where the conversation is.
+		 *
+		 * @return {void}
+		 * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t10
+		 */
+		messageSent() {
+			this.writingTo = null
+			this.notice = this.words.messageSent
 		},
 
 		/**

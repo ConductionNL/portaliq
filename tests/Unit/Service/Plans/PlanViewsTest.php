@@ -185,8 +185,15 @@ class PlanViewsTest extends TestCase {
 
 		$this->assertSame(
 			expected: [
-				['ref' => 'owner', 'displayName' => 'Olga', 'isOwner' => true, 'role' => '', 'line' => ''],
-				['ref' => 'p1', 'displayName' => 'Piet', 'isOwner' => false, 'role' => 'begeleider', 'line' => 'Gemeente Zuiddrecht'],
+				['ref' => 'owner', 'displayName' => 'Olga', 'isOwner' => true, 'role' => '', 'line' => '', 'contactId' => ''],
+				[
+					'ref'         => 'p1',
+					'displayName' => 'Piet',
+					'isOwner'     => false,
+					'role'        => 'begeleider',
+					'line'        => 'Gemeente Zuiddrecht',
+					'contactId'   => 'c1',
+				],
 			],
 			actual: $this->views()->withContactLines(participants: $people, contacts: $known)
 		);

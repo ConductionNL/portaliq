@@ -169,6 +169,7 @@
 			:session="session"
 			:locale="locale"
 			:navigate="navigate"
+			:t="t"
 			@back="closed"
 			@changed="load" />
 		<PlanStartModal
@@ -213,6 +214,8 @@ export default {
 		locale: { type: String, default: '' },
 		/** The shell's `navigate(target)`, handed to the open plan. */
 		navigate: { type: Function, default: null },
+		/** The site translator `t(key, vars)`, handed to the open plan for its message dialog. */
+		t: { type: Function, default: null },
 	},
 
 	data() {
