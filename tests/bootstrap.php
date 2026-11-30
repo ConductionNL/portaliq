@@ -124,10 +124,15 @@ if (!defined('OC_CONSOLE') && $portaliqNcRoot !== null) {
 // every object update 500). Inside the container Nextcloud loads them; outside
 // it, point PORTALIQ_OPENREGISTER_LIB at an openregister checkout's lib/ and
 // they autoload from there. Without either, those tests skip and say why.
+// The loader goes FIRST: composer's dev autoload maps OCA\OpenRegister\ to
+// tests/Stubs, and a stub contract loaded beside OpenRegister's real classes
+// fatals on the first signature they no longer share (ObjectService::searchObjects
+// took a SearchOptions in OpenRegister main, 30 Nov 2026). Stubs stay the
+// fallback for classes the checkout does not have.
 $portaliqOrLib = getenv('PORTALIQ_OPENREGISTER_LIB');
 if (is_string($portaliqOrLib) === true && $portaliqOrLib !== '' && is_dir($portaliqOrLib) === true) {
 	spl_autoload_register(
-		static function (string $class) use ($portaliqOrLib): void {
+		callback: static function (string $class) use ($portaliqOrLib): void {
 			if (str_starts_with($class, 'OCA\\OpenRegister\\') === false) {
 				return;
 			}
@@ -136,7 +141,9 @@ if (is_string($portaliqOrLib) === true && $portaliqOrLib !== '' && is_dir($porta
 			if (is_file($file) === true) {
 				require_once $file;
 			}
-		}
+		},
+		throw: true,
+		prepend: true
 	);
 }
 
