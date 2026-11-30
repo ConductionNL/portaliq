@@ -3692,7 +3692,14 @@
         "Journey": "Journey",
         "The journey buildiq authored for this form (POST /api/registration-forms/{id}/journey). With it the form offers \"Save and continue later\": the answers so far are kept as an OpenRegister journey run, never as a case. Empty: the form keeps no drafts.": "The journey buildiq authored for this form (POST /api/registration-forms/{id}/journey). With it the form offers \"Save and continue later\": the answers so far are kept as an OpenRegister journey run, never as a case. Empty: the form keeps no drafts.",
         "We could not find answers for this code.": "We could not find answers for this code.",
-        "Sign-in and access": "Sign-in and access"
+        "Sign-in and access": "Sign-in and access",
+        "The object a submit of this form creates, in the same request, or the app endpoint on this instance it is posted to.": "The object a submit of this form creates, in the same request, or the app endpoint on this instance it is posted to.",
+        "App endpoint": "App endpoint",
+        "A path on this instance the submit is posted to instead of creating an object. It starts with a single / and names no host.": "A path on this instance the submit is posted to instead of creating an object. It starts with a single / and names no host.",
+        "Body key": "Body key",
+        "The key the answers are wrapped under in the body posted to the endpoint.": "The key the answers are wrapped under in the body posted to the endpoint.",
+        "Payment state action": "Payment state action",
+        "Optional. The id of the endpoint action in the case app's contribution that answers {paymentState} for the resident's own request, read live when the resident comes back from paying. Absent means the page reads the state stored on the case.": "Optional. The id of the endpoint action in the case app's contribution that answers {paymentState} for the resident's own request, read live when the resident comes back from paying. Absent means the page reads the state stored on the case."
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"
