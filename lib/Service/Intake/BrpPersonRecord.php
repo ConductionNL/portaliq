@@ -105,8 +105,36 @@ class BrpPersonRecord {
 			return null;
 		}
 
-		return $answer['results'][0];
+		return $this->personWithBsn(rows: (array)$answer['results'], bsn: $bsn);
 	}//end ofBsn()
+
+	/**
+	 * The row of the asked BSN. A source may answer more than the one person
+	 * asked for (a mock register answers every person it holds), so the row
+	 * must carry that BSN; another person's record is never taken for the
+	 * resident's. A lone row without any BSN is the answer itself.
+	 *
+	 * @param array<int|string, mixed> $rows The lookup's results.
+	 * @param string                   $bsn  The BSN asked for.
+	 *
+	 * @return array<string, mixed>|null
+	 *
+	 * @spec openspec/changes/data-lookups-and-checks-in-forms/tasks.md#t08
+	 */
+	private function personWithBsn(array $rows, string $bsn): ?array {
+		foreach ($rows as $row) {
+			if (is_array($row) === true && (string)($row['burgerservicenummer'] ?? '') === $bsn) {
+				return $row;
+			}
+		}
+
+		$only = array_values($rows);
+		if (count($only) === 1 && is_array($only[0]) === true && isset($only[0]['burgerservicenummer']) === false) {
+			return $only[0];
+		}
+
+		return null;
+	}//end personWithBsn()
 
 	/**
 	 * Where a person lives as one line, street and house number with its
@@ -120,7 +148,10 @@ class BrpPersonRecord {
 	 * @spec openspec/changes/data-lookups-and-checks-in-forms/tasks.md#t08
 	 */
 	public function streetAndNumber(array $person): string {
-		$address = (array)(($person['verblijfplaats'] ?? [])['verblijfadres'] ?? []);
+		// Haal Centraal BRP 2 nests the address in `verblijfadres`; BRP 1 and
+		// the mock register put `straat` and `huisnummer` on `verblijfplaats`.
+		$place   = (array)($person['verblijfplaats'] ?? []);
+		$address = (array)($place['verblijfadres'] ?? $place);
 		$street  = trim((string)($address['officieleStraatnaam'] ?? $address['straat'] ?? $address['korteStraatnaam'] ?? ''));
 		$number  = trim((string)($address['huisnummer'] ?? ''));
 		if ($street === '' || $number === '') {
