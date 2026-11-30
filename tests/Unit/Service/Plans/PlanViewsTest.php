@@ -166,4 +166,25 @@ class PlanViewsTest extends TestCase {
 			actual: $this->views()->history(plan: ['note' => 'not a note'], actions: [['editedAt' => 'never']])
 		);
 	}//end testHistoryOfTheRowAloneNamesNobody()
+
+	/**
+	 * A participant shows how the viewer knows them; a stranger shows nothing.
+	 *
+	 * @return void
+	 */
+	public function testParticipantsCarryTheViewersContactLine(): void {
+		$people = [
+			['ref' => 'owner', 'displayName' => 'Olga', 'isOwner' => true],
+			['ref' => 'p1', 'displayName' => 'Piet', 'isOwner' => false],
+		];
+		$known  = [['id' => 'c1', 'ref' => 'p1', 'displayName' => 'Piet', 'role' => 'begeleider', 'line' => 'Gemeente Zuiddrecht']];
+
+		$this->assertSame(
+			expected: [
+				['ref' => 'owner', 'displayName' => 'Olga', 'isOwner' => true, 'role' => '', 'line' => ''],
+				['ref' => 'p1', 'displayName' => 'Piet', 'isOwner' => false, 'role' => 'begeleider', 'line' => 'Gemeente Zuiddrecht'],
+			],
+			actual: $this->views()->withContactLines(participants: $people, contacts: $known)
+		);
+	}//end testParticipantsCarryTheViewersContactLine()
 }//end class

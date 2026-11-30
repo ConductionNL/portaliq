@@ -138,7 +138,7 @@ class PortalPlanServiceTest extends TestCase {
 		);
 		$contacts = $this->createMock(PortalContactService::class);
 		$contacts->method('approvedContacts')->willReturnCallback(
-			static fn (string $owner): array => ($owner === 'sanne') ? [['id' => 'c-mark', 'ref' => 'mark', 'displayName' => 'Mark Jansen']] : []
+			static fn (string $owner): array => ($owner === 'sanne') ? [['id' => 'c-mark', 'ref' => 'mark', 'displayName' => 'Mark Jansen', 'role' => 'begeleider', 'line' => 'Gemeente Zuiddrecht']] : []
 		);
 		$accounts = $this->createMock(PortalAccountLookup::class);
 		$accounts->method('bySubjectRef')->willReturnCallback(static fn (string $ref): array => ['displayName' => ucfirst($ref)]);
@@ -322,6 +322,10 @@ class PortalPlanServiceTest extends TestCase {
 		$this->assertSame('Mark', $plan['note']['editedBy'], 'the note says who wrote it');
 		$this->assertNotSame('', $plan['note']['editedAt']);
 		$this->assertSame(expected: 'Mark', actual: $plan['history']['changedBy'], message: 'the line under the title names the last editor');
+		$lines = array_column($plan['participants'], 'line', 'ref');
+		$this->assertSame(expected: ['sanne' => '', 'mark' => 'Gemeente Zuiddrecht'], actual: $lines, message: 'each participant as the viewer knows them');
+		$seenByMark = $service->detail(subject: $mark, id: $id, today: '2026-09-01');
+		$this->assertSame(expected: ['', ''], actual: array_column($seenByMark['participants'], 'role'), message: 'a viewer without contact rows sees no roles');
 
 		foreach ([['endDate' => '2026-12-01'], ['title' => 'Mijn titel'], ['status' => 'done']] as $changes) {
 			$this->assertSame('forbidden', $service->update(subject: $mark, id: $id, changes: $changes, today: '2026-09-01'), array_key_first($changes));

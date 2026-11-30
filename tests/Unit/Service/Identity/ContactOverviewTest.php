@@ -81,7 +81,7 @@ class ContactOverviewTest extends TestCase {
 
 	public function testApprovedContactsKeepsOnlyApprovedRowsThatNameAContactRef(): void {
 		$rows = $this->rowsReturning([
-			['id' => 'a', 'state' => 'approved', 'contactRef' => 'ref-a', 'displayName' => 'Ann'],
+			['id' => 'a', 'state' => 'approved', 'contactRef' => 'ref-a', 'displayName' => 'Ann', 'role' => 'begeleider', 'line' => 'Gemeente Zuiddrecht'],
 			// Approved but without a contact reference: not a usable contact.
 			['id' => 'b', 'state' => 'approved', 'contactRef' => ''],
 			['id' => 'c', 'state' => 'requested', 'contactRef' => 'ref-c'],
@@ -90,7 +90,10 @@ class ContactOverviewTest extends TestCase {
 
 		$contacts = $overview->approvedContacts(owner: 'owner-1', organisation: 'acme');
 
-		$this->assertSame([['id' => 'a', 'ref' => 'ref-a', 'displayName' => 'Ann']], $contacts);
+		$this->assertSame(
+			expected: [['id' => 'a', 'ref' => 'ref-a', 'displayName' => 'Ann', 'role' => 'begeleider', 'line' => 'Gemeente Zuiddrecht']],
+			actual: $contacts
+		);
 
 	}//end testApprovedContactsKeepsOnlyApprovedRowsThatNameAContactRef()
 

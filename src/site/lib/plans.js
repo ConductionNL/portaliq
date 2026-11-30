@@ -86,6 +86,8 @@ const WORDS = {
 		and: 'en',
 		changedOn: 'Laatst gewijzigd {date} door {name}',
 		changed: 'Laatst gewijzigd {date}',
+		roleBegeleider: 'begeleider',
+		roleOrganisatie: 'organisatie',
 	},
 	en: {
 		title: 'Collaborate',
@@ -167,6 +169,8 @@ const WORDS = {
 		and: 'and',
 		changedOn: 'Last changed {date} by {name}',
 		changed: 'Last changed {date}',
+		roleBegeleider: 'caseworker',
+		roleOrganisatie: 'organisation',
 	},
 }
 
@@ -399,6 +403,31 @@ function changedPart(date, by, words) {
 		return ''
 	}
 	return fill(by !== '' ? words.changedOn : words.changed, { date, name: by })
+}
+
+/**
+ * The line under a participant's name in the panel (board Plan): "U, maker
+ * van het plan", "Begeleider, Gemeente Zuiddrecht". The role and line come
+ * from the viewer's own contact for that person; a plain contact has no
+ * role word.
+ *
+ * @param {{ref: string, isOwner: boolean, role?: string, line?: string}} person The participant.
+ * @param {string} viewer The viewer's subject reference.
+ * @param {Record<string, string>} words The words.
+ * @return {string} The line, or ''.
+ *
+ * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t10
+ */
+export function personSub(person, viewer, words) {
+	const roles = { begeleider: words.roleBegeleider, organisatie: words.roleOrganisatie }
+	const parts = [
+		person?.ref === viewer ? words.you : '',
+		person?.isOwner ? words.maker : '',
+		roles[person?.role] || '',
+		String(person?.line || ''),
+	].filter((part) => part !== '')
+	const line = parts.join(', ')
+	return line.charAt(0).toUpperCase() + line.slice(1)
 }
 
 /**

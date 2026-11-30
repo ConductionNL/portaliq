@@ -374,12 +374,22 @@
 						<h2 id="pq-plan-people" class="utrecht-heading-3">
 							{{ words.participants }}
 						</h2>
-						<ul class="utrecht-unordered-list">
+						<ul class="utrecht-unordered-list pq-plan__people">
 							<li
 								v-for="person in plan.participants"
 								:key="person.ref"
+								class="pq-plan__person"
 								data-testid="plan-person">
-								{{ personName(person) }}
+								<span class="pq-plan__initials" aria-hidden="true">{{
+									initials(person.displayName)
+								}}</span>
+								<span class="pq-plan__who">
+									<strong>{{ person.displayName }}</strong>
+									<span
+										v-if="personSubLine(person) !== ''"
+										class="pq-plan__person-sub"
+										data-testid="plan-person-sub">{{ personSubLine(person) }}</span>
+								</span>
 								<button
 									v-if="
 										plan.isOwner
@@ -503,10 +513,11 @@ import {
 	endingSoon,
 	fill,
 	metaParts,
-	personLine,
+	personSub,
 	planWords,
 	versionLine,
 } from '../../lib/plans.js'
+import { initialsOf } from './contacts.js'
 import { longDate, readerLocale } from './format.js'
 
 /**
@@ -749,17 +760,15 @@ export default {
 			}
 		},
 
+		initials: initialsOf,
+
 		/**
-		 * @param {{displayName: string, isOwner: boolean, ref: string}} person A participant.
-		 * @return {string} "U, maker van het plan" for the viewer who made it.
-		 * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t04
+		 * @param {{displayName: string, isOwner: boolean, ref: string, role?: string, line?: string}} person A participant.
+		 * @return {string} "U, maker van het plan", "Begeleider, Gemeente Zuiddrecht", or ''.
+		 * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t10
 		 */
-		personName(person) {
-			return personLine(
-				person,
-				String(this.session?.subjectRef || ''),
-				this.words,
-			)
+		personSubLine(person) {
+			return personSub(person, this.viewer, this.words)
 		},
 
 		/**
@@ -1201,6 +1210,46 @@ export default {
 
 .pq-plan__meta-part + .pq-plan__meta-part::before {
 	content: ' · ';
+}
+
+.pq-plan__people {
+	padding-inline-start: 0;
+	list-style: none;
+}
+
+.pq-plan__person {
+	display: flex;
+	align-items: flex-start;
+	gap: 0.5rem;
+	margin-block-end: 0.5rem;
+}
+
+.pq-plan__initials {
+	display: inline-grid;
+	flex: none;
+	place-items: center;
+	inline-size: 2rem;
+	block-size: 2rem;
+	border-radius: 50%;
+	background: var(
+		--nldesign-color-primary-light,
+		var(--utrecht-color-grey-90, Canvas)
+	);
+	font-size: 0.75em;
+	font-weight: var(--utrecht-typography-weight-scale-bold-font-weight, bold);
+}
+
+.pq-plan__who {
+	display: flex;
+	flex-direction: column;
+}
+
+.pq-plan__person-sub {
+	font-size: 0.875rem;
+	color: var(
+		--thematiq-website-text-muted,
+		var(--nldesign-color-text-muted, inherit)
+	);
 }
 
 .pq-plan__note-meta {
