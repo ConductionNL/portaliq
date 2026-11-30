@@ -8,11 +8,15 @@
 	an empty plan or a template the municipality set up, a name, and the
 	resident's approved contacts to take part. Nothing is sent until "Plan
 	starten"; a refusal is told in words and the dialog stays open.
+	With `inline` it stands on the Plannen page itself, as the board draws it
+	under the plans, without a dialog and without Annuleren.
 -->
 <template>
-	<dialog
+	<component
+		:is="inline ? 'section' : 'dialog'"
 		ref="dialog"
 		class="pq-plan-start"
+		:class="{ 'pq-plan-start--inline': inline }"
 		aria-labelledby="pq-plan-start-title"
 		data-testid="plan-start"
 		@cancel.prevent="$emit('cancel')">
@@ -24,6 +28,9 @@
 				tabindex="-1">
 				{{ words.startTitle }}
 			</h2>
+			<p v-if="inline" class="utrecht-paragraph" data-testid="plan-start-intro">
+				{{ words.startIntro }}
+			</p>
 			<fieldset class="utrecht-form-fieldset">
 				<legend class="utrecht-form-label">
 					{{ words.startWhere }}
@@ -96,6 +103,7 @@
 					{{ words.start }}
 				</button>
 				<button
+					v-if="!inline"
 					type="button"
 					class="utrecht-button utrecht-button--secondary-action"
 					data-testid="plan-start-cancel"
@@ -104,7 +112,7 @@
 				</button>
 			</div>
 		</form>
-	</dialog>
+	</component>
 </template>
 
 <script>
@@ -123,6 +131,8 @@ export default {
 		api: { type: Object, required: true },
 		/** The language, `nl` or `en`; the page's when empty. */
 		locale: { type: String, default: '' },
+		/** On the page itself (board Plannen) rather than in a dialog. */
+		inline: { type: Boolean, default: false },
 	},
 
 	emits: ['started', 'cancel'],
@@ -159,7 +169,9 @@ export default {
 	 * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t03
 	 */
 	async mounted() {
-		openDialog(this.$refs.dialog, this.$refs.heading)
+		if (!this.inline) {
+			openDialog(this.$refs.dialog, this.$refs.heading)
+		}
 		const [templates, overview] = await Promise.all([
 			plansApi(this.api).fetchPlanTemplates(),
 			contactsApi(this.api).fetchContacts(),
@@ -176,7 +188,9 @@ export default {
 	 * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t03
 	 */
 	beforeUnmount() {
-		closeDialog(this.$refs.dialog)
+		if (!this.inline) {
+			closeDialog(this.$refs.dialog)
+		}
 	},
 
 	methods: {
@@ -203,6 +217,24 @@ export default {
 				return
 			}
 			this.$emit('started', answer.id)
+			if (this.inline) {
+				this.templateId = ''
+				this.title = ''
+				this.chosen = []
+			}
+		},
+
+		/**
+		 * Bring the reader to the form on the page ("Nieuw plan").
+		 *
+		 * @return {void}
+		 *
+		 * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t10
+		 */
+		focus() {
+			const heading = this.$refs.heading
+			heading?.scrollIntoView?.({ block: 'start' })
+			heading?.focus?.()
 		},
 	},
 }
@@ -216,6 +248,16 @@ export default {
 	background: var(--utrecht-document-background-color, Canvas);
 	border: var(--utrecht-border-width-sm, 1px) solid
 		var(--utrecht-color-grey-80, currentcolor);
+}
+
+.pq-plan-start--inline {
+	max-inline-size: none;
+	margin-block-start: var(--utrecht-space-block-lg, 1.5rem);
+	background: var(
+		--nldesign-color-primary-light,
+		var(--utrecht-color-grey-90, Canvas)
+	);
+	border: 0;
 }
 
 .pq-plan-start form > * + * {
