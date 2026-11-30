@@ -388,4 +388,32 @@ class PortalSearchSchoolContent {
 
 		return in_array($kind, ['', 'page', self::KIND_NEWS, self::KIND_DOCUMENT], true) === false;
 	}//end answersNothing()
+
+	/**
+	 * The kind facet as a rail of at most one entry: the readable pages
+	 * under `page`, each news item and document under its own kind.
+	 *
+	 * The page count is the sum of OpenRegister's schema buckets, never more
+	 * than the answer's RBAC-scoped total of pages.
+	 *
+	 * @param array{buckets: list<array{count: int}>, total: int} $pages OpenRegister's schema buckets and the readable pages.
+	 * @param list<array<string, string>>                         $rows  The term's news and documents.
+	 *
+	 * @return list<array{field: string, title: string, buckets: list<array{value: string, label: string, count: int}>}>
+	 *
+	 * @spec openspec/changes/archive/2026-11-30-portal-public-search/specs/portal-public-search/spec.md#requirement-a-school-portals-public-news-and-documents-are-searchable-with-school-facets
+	 */
+	public function kindRail(array $pages, array $rows): array {
+		$pageCount = min($pages['total'], array_sum(array_column($pages['buckets'], 'count')));
+		$buckets   = $this->buckets(rows: $rows, field: 'kind');
+		if ($pageCount > 0) {
+			array_unshift($buckets, ['value' => 'page', 'label' => 'page', 'count' => $pageCount]);
+		}
+
+		if ($buckets === []) {
+			return [];
+		}
+
+		return [['field' => 'kind', 'title' => 'kind', 'buckets' => $buckets]];
+	}//end kindRail()
 }//end class

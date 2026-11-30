@@ -348,11 +348,10 @@ class PortalSearch {
 	 */
 	private function facets(array $answer, int $total, array $extras = []): array {
 		$facets = (array)($answer['facets'] ?? []);
-		$rail   = [];
-		$kind = $this->kindFacet(facets: $facets, total: $total, extras: $extras);
-		if ($kind !== null) {
-			$rail[] = $kind;
-		}
+		$rail   = $this->school->kindRail(
+			pages: ['buckets' => $this->buckets(facet: (array)($facets['@self']['schema'] ?? []), total: $total), 'total' => $total],
+			rows: $extras,
+		);
 
 		foreach ($this->facetableFields(answer: $answer) as $field) {
 			$facet = $facets[$field] ?? null;
@@ -372,40 +371,6 @@ class PortalSearch {
 	}//end facets()
 
 
-
-	/**
-	 * The kind facet: every row of SCHEMA is one KIND, and each news item
-	 * and document counts under its own kind.
-	 *
-	 * @param array<string, mixed>        $facets OpenRegister's facets.
-	 * @param int                         $total  The pages the caller may read.
-	 * @param list<array<string, string>> $extras The term's news and documents.
-	 *
-	 * @return array{field: string, title: string, buckets: list<array{value: string, label: string, count: int}>}|null
-	 *
-	 * @spec openspec/changes/archive/2026-11-30-portal-public-search/specs/portal-public-search/spec.md#requirement-search-results-must-carry-facets-discovered-from-the-result-set
-	 * @spec openspec/changes/archive/2026-11-30-portal-public-search/specs/portal-public-search/spec.md#requirement-a-school-portals-public-news-and-documents-are-searchable-with-school-facets
-	 */
-	private function kindFacet(array $facets, int $total, array $extras): ?array {
-		$count = 0;
-		foreach ($this->buckets(facet: (array)($facets['@self']['schema'] ?? []), total: $total) as $bucket) {
-			$count += $bucket['count'];
-		}
-
-		$buckets = [];
-		$count   = min($count, $total);
-		if ($count > 0) {
-			$buckets[] = ['value' => self::KIND, 'label' => self::KIND, 'count' => $count];
-		}
-
-		$buckets = array_merge($buckets, $this->school->buckets(rows: $extras, field: self::KIND_FIELD));
-
-		if ($buckets === []) {
-			return null;
-		}
-
-		return ['field' => self::KIND_FIELD, 'title' => self::KIND_FIELD, 'buckets' => $buckets];
-	}//end kindFacet()
 
 	/**
 	 * The properties OpenRegister offers as facets to this caller.
