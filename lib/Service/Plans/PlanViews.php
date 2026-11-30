@@ -272,6 +272,7 @@ class PlanViews {
 	 *
 	 * @return array<int, array<string, mixed>> `{series, current, earlier}` each.
 	 *
+	 * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t10
 	 * @spec openspec/changes/shared-plans-with-a-caseworker/specs/resident-plans/spec.md#requirement-participants-share-the-goal-actions-note-and-file-versions-req-spl-003
 	 */
 	public function files(array $files): array {
@@ -283,6 +284,7 @@ class PlanViews {
 				'version'     => (int)$file['version'],
 				'addedBy'     => $this->nameOf(ref: (string)$file['addedBy']),
 				'addedAt'     => (string)$file['addedAt'],
+				'size'        => (int)($file['size'] ?? 0),
 			];
 			$series[(string)$file['series']][] = $version;
 		}

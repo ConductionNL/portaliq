@@ -20,7 +20,7 @@ import { plansApi } from '../src/shared/areaApi.js'
 import { createPortalApi } from '../src/shared/portalApi.js'
 import { buildNav, shellSections } from '../src/shared/portalNav.js'
 import { accountCrumbs } from '../src/site/lib/accountArea.js'
-import { chipCount, daysLine, endingSoon, filesIntro, fill, metaParts, nameList, personLine, personSub, plansOfChip, planWords, runningSummary, templateHint, versionLine } from '../src/site/lib/plans.js'
+import { chipCount, daysLine, endingSoon, filesIntro, fill, isPdf, metaParts, nameList, personLine, personSub, plansOfChip, planWords, runningSummary, sizeText, templateHint, versionLine } from '../src/site/lib/plans.js'
 import { sitePageLoader } from '../src/site/pages/registry.js'
 import { loadSfc, renderSfc } from './support/render-sfc.mjs'
 
@@ -453,6 +453,26 @@ test('plan files: a new file and a new version go as multipart, a version line r
 	assert.equal(versionLine({ version: 1 }, false, nl), 'Versie 1')
 	assert.equal(fill(nl.earlier, { count: 1 }), 'Eerdere versies (1)')
 	assert.equal(versionLine({ version: 3 }, true, planWords('en')), 'Version 3, newest')
+})
+
+test('a file version reads its size and a PDF its icon, as the Plan board draws the files', async () => {
+	assert.equal(sizeText(188416, 'nl'), '184 kB')
+	assert.equal(sizeText(300, 'nl'), '1 kB', 'a small file still reads a size')
+	assert.equal(sizeText(2.5 * 1024 * 1024, 'nl'), '2,5 MB')
+	assert.equal(sizeText(2.5 * 1024 * 1024, 'en'), '2.5 MB')
+	assert.equal(sizeText(0, 'nl'), '', 'a file stored before sizes were kept')
+	assert.equal(sizeText(undefined, 'nl'), '')
+	assert.equal(isPdf('Budgetplan.PDF'), true)
+	assert.equal(isPdf('foto.jpg'), false)
+
+	const page = await loadSfc(PLAN)
+	const vm = { locale: 'nl', pageLocale: '', words: planWords('nl') }
+	assert.equal(page.methods.addedLine.call(vm, { addedBy: 'Mark Jansen', addedAt: '2026-10-06T10:00:00+02:00', size: 188416 }), '6 oktober 2026, Mark Jansen, 184 kB')
+	assert.equal(page.methods.addedLine.call(vm, { addedBy: 'Mark Jansen', addedAt: '2026-10-06T10:00:00+02:00' }), '6 oktober 2026, Mark Jansen')
+	assert.notEqual(page.methods.fileIcon('a.pdf'), page.methods.fileIcon('a.docx'), 'a PDF has its own icon')
+
+	const source = readFileSync(PLAN, 'utf8')
+	assert.match(source, /class="pq-plan__file-icon"[\s\S]{0,200}aria-hidden="true"[\s\S]{0,100}data-testid="plan-file-icon"[\s\S]{0,100}fileIcon\(file\.current\.name\)[\s\S]{0,200}data-testid="plan-file-open"/, 'the icon stands before the name and is decoration')
 })
 
 test('the plan page sends a picked file as a new version of the file it was asked for, then forgets it', async () => {
