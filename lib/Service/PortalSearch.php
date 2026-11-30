@@ -105,24 +105,29 @@ class PortalSearch {
 	/**
 	 * One page of a portal's public search.
 	 *
-	 * @param string   $portal The serving portal's slug.
-	 * @param string   $term   What the visitor searches for.
-	 * @param int|null $page   The 1-based page; 1 when absent.
-	 * @param int|null    $limit  Rows per page; DEFAULT_LIMIT when absent, at most MAX_LIMIT.
-	 * @param string|null $kind   The applied kind facet; null or '' for every kind.
+	 * @param string               $portal The serving portal's slug.
+	 * @param string               $term   What the visitor searches for.
+	 * @param array<string, mixed> $window `page` (1-based; 1 when absent), `limit` (DEFAULT_LIMIT when
+	 *                                     absent, at most MAX_LIMIT) and `kind` (the applied kind facet;
+	 *                                     absent or '' for every kind).
 	 *
-	 * @return array{results: list<array<string, string>>, total: int, page: int, pages: int, limit: int, facets: list<array{field: string, title: string, buckets: list<array{value: string, label: string, count: int}>}>}|null
-	 *         The page, or null when the search could not run (OpenRegister missing or failing).
+	 * @return array<string, mixed>|null `{results, total, page, pages, limit, facets}`, or null when the
+	 *                                   search could not run (OpenRegister missing or failing).
 	 *
 	 * @spec openspec/changes/portal-public-search/specs/portal-public-search/spec.md#requirement-an-anonymous-visitor-must-be-able-to-search-a-portals-public-content
 	 * @spec openspec/changes/portal-public-search/specs/portal-public-search/spec.md#requirement-the-search-endpoint-must-be-publicly-cacheable-and-rate-limited
 	 * @spec openspec/changes/portal-public-search/specs/portal-public-search/spec.md#requirement-search-results-must-carry-facets-discovered-from-the-result-set
 	 */
-	public function search(string $portal, string $term, ?int $page = null, ?int $limit = null, ?string $kind = null): ?array {
-		$page  = max(1, min(self::MAX_PAGE, ($page ?? 1)));
-		$limit = max(1, min(self::MAX_LIMIT, ($limit ?? self::DEFAULT_LIMIT)));
+	public function search(string $portal, string $term, array $window = []): ?array {
+		$page  = max(1, min(self::MAX_PAGE, $this->whole(value: $window['page'] ?? null, default: 1)));
+		$limit = max(1, min(self::MAX_LIMIT, $this->whole(value: $window['limit'] ?? null, default: self::DEFAULT_LIMIT)));
 		$term  = mb_substr(trim($term), 0, self::MAX_TERM_LENGTH);
-		$kind  = trim((string)$kind);
+		$kind  = $window['kind'] ?? '';
+		if (is_string($kind) === false) {
+			$kind = '';
+		}
+
+		$kind = trim($kind);
 
 		// Nothing to look for is an empty answer, not a listing of every
 		// published page, and costs no query. A kind this search does not
@@ -138,6 +143,24 @@ class PortalSearch {
 
 		return $this->page(answer: $answer, page: $page, limit: $limit);
 	}//end search()
+
+	/**
+	 * A whole number from the window, or the default when absent or not one.
+	 *
+	 * @param mixed $value   The value.
+	 * @param int   $default The default.
+	 *
+	 * @return int
+	 *
+	 * @spec openspec/changes/portal-public-search/specs/portal-public-search/spec.md#requirement-the-search-endpoint-must-be-publicly-cacheable-and-rate-limited
+	 */
+	private function whole(mixed $value, int $default): int {
+		if (is_int($value) === true) {
+			return $value;
+		}
+
+		return $default;
+	}//end whole()
 
 	/**
 	 * The query handed to OpenRegister.
@@ -217,7 +240,7 @@ class PortalSearch {
 	 * @param int                  $page   The clamped page.
 	 * @param int                  $limit  The clamped limit.
 	 *
-	 * @return array{results: list<array<string, string>>, total: int, page: int, pages: int, limit: int, facets: list<array{field: string, title: string, buckets: list<array{value: string, label: string, count: int}>}>}
+	 * @return array<string, mixed> `{results, total, page, pages, limit, facets}`.
 	 *
 	 * @spec openspec/changes/portal-public-search/specs/portal-public-search/spec.md#requirement-an-anonymous-visitor-must-be-able-to-search-a-portals-public-content
 	 */

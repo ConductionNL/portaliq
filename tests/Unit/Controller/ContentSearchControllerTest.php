@@ -105,8 +105,8 @@ class ContentSearchControllerTest extends TestCase {
 
 		$search = $this->createMock(originalClassName: PortalSearch::class);
 		$search->method('search')->willReturnCallback(
-			function (string $portal, string $term, ?int $page = null, ?int $limit = null, ?string $kind = null) use ($answer): ?array {
-				$this->searched[] = ['portal' => $portal, 'term' => $term, 'page' => $page, 'limit' => $limit, 'kind' => $kind];
+			function (string $portal, string $term, array $window = []) use ($answer): ?array {
+				$this->searched[] = ['portal' => $portal, 'term' => $term] + $window;
 				return $answer;
 			}
 		);

@@ -98,9 +98,11 @@ class ContentSearchController extends Controller {
 		$answer = $this->portalSearch->search(
 			portal: (string)($resolved['slug'] ?? ''),
 			term: $this->textParam(name: '_search'),
-			page: $this->intParam(name: '_page'),
-			limit: $this->intParam(name: '_limit'),
-			kind: $this->textParam(name: 'kind'),
+			window: [
+				'page'  => $this->intParam(name: '_page'),
+				'limit' => $this->intParam(name: '_limit'),
+				'kind'  => $this->textParam(name: 'kind'),
+			],
 		);
 		if ($answer === null) {
 			$response = new JSONResponse(['error' => 'search_unavailable'], Http::STATUS_SERVICE_UNAVAILABLE);

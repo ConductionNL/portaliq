@@ -237,7 +237,7 @@ class PortalSearchTest extends TestCase {
 		}
 
 		$store  = $this->objectService(answer: ['results' => $rows, 'total' => 80]);
-		$answer = $this->search(objectService: $store)->search(portal: 'p', term: 't', page: 100000, limit: 100000);
+		$answer = $this->search(objectService: $store)->search(portal: 'p', term: 't', window: ['page' => 100000, 'limit' => 100000]);
 
 		$this->assertSame(expected: PortalSearch::MAX_LIMIT, actual: $store->calls[0]['query']['_limit']);
 		$this->assertSame(expected: PortalSearch::MAX_PAGE, actual: $store->calls[0]['query']['_page']);
@@ -252,7 +252,7 @@ class PortalSearchTest extends TestCase {
 	public function testDefaultsAndFloors(): void {
 		$store  = $this->objectService(answer: ['results' => [], 'total' => 0]);
 		$search = $this->search(objectService: $store);
-		$search->search(portal: 'p', term: 't', page: -3, limit: 0);
+		$search->search(portal: 'p', term: 't', window: ['page' => -3, 'limit' => 0]);
 		$search->search(portal: 'p', term: 't');
 
 		$this->assertSame(expected: 1, actual: $store->calls[0]['query']['_limit']);
@@ -307,7 +307,14 @@ class PortalSearchTest extends TestCase {
 			'total'     => $total,
 			'facets'    => [
 				'@self'    => ['schema' => ['type' => 'terms', 'buckets' => [['key' => 12, 'results' => $schemaCount, 'label' => 'Page']]]],
-				'locale'   => ['type' => 'terms', 'buckets' => [['key' => 'nl', 'results' => 2, 'label' => 'nl'], ['key' => 'en', 'results' => 9, 'label' => 'en'], ['key' => 'fy', 'results' => 0]]],
+				'locale'   => [
+					'type'    => 'terms',
+					'buckets' => [
+						['key' => 'nl', 'results' => 2, 'label' => 'nl'],
+						['key' => 'en', 'results' => 9, 'label' => 'en'],
+						['key' => 'fy', 'results' => 0],
+					],
+				],
 				'draftBody' => ['type' => 'terms', 'buckets' => [['key' => 'geheim', 'results' => 1]]],
 			],
 			'facetable' => ['@self' => ['schema' => []], 'object_fields' => ['locale' => ['type' => 'string']]],
@@ -348,7 +355,11 @@ class PortalSearchTest extends TestCase {
 		$this->assertSame(
 			expected: [
 				['field' => 'kind', 'title' => 'kind', 'buckets' => [['value' => 'page', 'label' => 'page', 'count' => 2]]],
-				['field' => 'locale', 'title' => 'locale', 'buckets' => [['value' => 'nl', 'label' => 'nl', 'count' => 2], ['value' => 'en', 'label' => 'en', 'count' => 2]]],
+				[
+					'field'   => 'locale',
+					'title'   => 'locale',
+					'buckets' => [['value' => 'nl', 'label' => 'nl', 'count' => 2], ['value' => 'en', 'label' => 'en', 'count' => 2]],
+				],
 			],
 			actual: $answer['facets'],
 			message: 'draftBody is not offered as facetable, so it is not shown; an empty bucket is left out'
@@ -396,10 +407,10 @@ class PortalSearchTest extends TestCase {
 		$this->assertSame(expected: 2, actual: $all['total'], message: 'unfiltered');
 		$this->assertCount(expectedCount: 2, haystack: $all['results']);
 
-		$pages = $search->search(portal: 'p', term: 'afval', kind: PortalSearch::KIND);
+		$pages = $search->search(portal: 'p', term: 'afval', window: ['kind' => PortalSearch::KIND]);
 		$this->assertSame(expected: 2, actual: $pages['total'], message: 'every result is a page');
 
-		$news = $search->search(portal: 'p', term: 'afval', kind: 'newsItem');
+		$news = $search->search(portal: 'p', term: 'afval', window: ['kind' => 'newsItem']);
 		$this->assertSame(expected: 0, actual: $news['total'], message: 'a kind this search does not hold narrows to nothing');
 		$this->assertSame(expected: [], actual: $news['results']);
 		$this->assertSame(expected: [], actual: $news['facets']);
@@ -415,11 +426,13 @@ class PortalSearchTest extends TestCase {
 	 */
 	public function testAnAnswerWithoutFacetsCarriesAnEmptyRail(): void {
 		$bare      = $this->search(objectService: $this->objectService(answer: ['results' => [], 'total' => 0]))->search(portal: 'p', term: 't');
-		$malformed = $this->search(
-			objectService: $this->objectService(
-				answer: ['results' => [], 'total' => 3, 'facets' => ['@self' => ['schema' => 'x'], 'locale' => ['buckets' => [['key' => ['nl'], 'results' => 1]]]], 'facetable' => ['object_fields' => 'x']]
-			)
-		)->search(portal: 'p', term: 't');
+		$broken    = [
+			'results'   => [],
+			'total'     => 3,
+			'facets'    => ['@self' => ['schema' => 'x'], 'locale' => ['buckets' => [['key' => ['nl'], 'results' => 1]]]],
+			'facetable' => ['object_fields' => 'x'],
+		];
+		$malformed = $this->search(objectService: $this->objectService(answer: $broken))->search(portal: 'p', term: 't');
 
 		$this->assertSame(expected: [], actual: $bare['facets']);
 		$this->assertSame(expected: [], actual: $malformed['facets']);
