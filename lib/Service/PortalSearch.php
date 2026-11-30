@@ -18,7 +18,7 @@
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://conduction.nl
  *
- * @spec openspec/changes/portal-public-search/specs/portal-public-search/spec.md#requirement-an-anonymous-visitor-must-be-able-to-search-a-portals-public-content
+ * @spec openspec/changes/archive/2026-11-30-portal-public-search/specs/portal-public-search/spec.md#requirement-an-anonymous-visitor-must-be-able-to-search-a-portals-public-content
  */
 
 declare(strict_types=1);
@@ -38,11 +38,18 @@ use Psr\Log\LoggerInterface;
  * editor with a Nextcloud session can read drafts, and must still not find
  * them through the public search.
  *
- * The search is scoped to this app's register and to the schemas named in
- * SCHEMAS, each of which declares its own authorization block; it never
- * reaches a schema whose read rule is left to OpenRegister's default.
+ * The search is scoped to this app's register and to the schema named in
+ * SCHEMA, which declares its own authorization block; it never reaches a
+ * schema whose read rule is left to OpenRegister's default.
  *
- * @spec openspec/changes/portal-public-search/specs/portal-public-search/spec.md#requirement-search-must-not-return-what-the-caller-may-not-read
+ * A school portal's news and documents join the answer through the readers
+ * the public website already shows them with (PublicNewsReader: published,
+ * public, this portal, never single children; MediaLibraryReader: this
+ * portal's published library), not through a wider OpenRegister read rule
+ * (decision 30 Nov 2026, portal-public-search task 6 option (a)). Pages come
+ * first in OpenRegister's order, then news newest first, then documents.
+ *
+ * @spec openspec/changes/archive/2026-11-30-portal-public-search/specs/portal-public-search/spec.md#requirement-search-must-not-return-what-the-caller-may-not-read
  */
 class PortalSearch {
 	use ObjectServiceLookup;
@@ -54,9 +61,8 @@ class PortalSearch {
 	private const REGISTER = 'portaliq';
 
 	/**
-	 * The schema searched, and the kind its rows are reported as. Only
-	 * `page` carries a route and a published status today; school news and
-	 * media join under task 6 of portal-public-search.
+	 * The schema searched through OpenRegister; school news and media join
+	 * through their readers (task 6 of portal-public-search).
 	 */
 	public const SCHEMA = 'page';
 
@@ -64,6 +70,27 @@ class PortalSearch {
 	 * The kind a result of SCHEMA is reported as.
 	 */
 	public const KIND = 'page';
+
+	/**
+	 * The kind a public news item is reported as.
+	 */
+	public const KIND_NEWS = PortalSearchSchoolContent::KIND_NEWS;
+
+	/**
+	 * The kind a document of the portal's media library is reported as.
+	 */
+	public const KIND_DOCUMENT = PortalSearchSchoolContent::KIND_DOCUMENT;
+
+	/**
+	 * The facet field of a result's audience in words.
+	 */
+	public const AUDIENCE_FIELD = PortalSearchSchoolContent::AUDIENCE_FIELD;
+
+	/**
+	 * The facet field of a result's publish year.
+	 */
+	public const YEAR_FIELD = PortalSearchSchoolContent::YEAR_FIELD;
+
 
 	/**
 	 * The facet field the schema of a row is reported under.
@@ -93,17 +120,19 @@ class PortalSearch {
 	/**
 	 * The longest matched file name a result carries.
 	 */
-	public const MAX_FILE_NAME_LENGTH = 255;
+	public const MAX_FILE_NAME_LENGTH = MatchedFileName::MAX_LENGTH;
 
 	/**
 	 * Constructor.
 	 *
-	 * @param ContainerInterface $container For resolving OpenRegister's ObjectService.
-	 * @param LoggerInterface    $logger    Records a failed search the visitor never sees.
+	 * @param ContainerInterface        $container For resolving OpenRegister's ObjectService.
+	 * @param LoggerInterface           $logger    Records a failed search the visitor never sees.
+	 * @param PortalSearchSchoolContent $school    The portal's public news and documents.
 	 */
 	public function __construct(
 		private readonly ContainerInterface $container,
 		private readonly LoggerInterface $logger,
+		private readonly PortalSearchSchoolContent $school,
 	) {
 	}//end __construct()
 
@@ -113,31 +142,28 @@ class PortalSearch {
 	 * @param string               $portal The serving portal's slug.
 	 * @param string               $term   What the visitor searches for.
 	 * @param array<string, mixed> $window `page` (1-based; 1 when absent), `limit` (DEFAULT_LIMIT when
-	 *                                     absent, at most MAX_LIMIT) and `kind` (the applied kind facet;
-	 *                                     absent or '' for every kind).
+	 *                                     absent, at most MAX_LIMIT), `kind` (the applied kind facet;
+	 *                                     absent or '' for every kind), `audience` and `year` (the
+	 *                                     applied audience and year facets; absent or '' for all).
 	 *
 	 * @return array<string, mixed>|null `{results, total, page, pages, limit, facets}`, or null when the
 	 *                                   search could not run (OpenRegister missing or failing).
 	 *
-	 * @spec openspec/changes/portal-public-search/specs/portal-public-search/spec.md#requirement-an-anonymous-visitor-must-be-able-to-search-a-portals-public-content
-	 * @spec openspec/changes/portal-public-search/specs/portal-public-search/spec.md#requirement-the-search-endpoint-must-be-publicly-cacheable-and-rate-limited
-	 * @spec openspec/changes/portal-public-search/specs/portal-public-search/spec.md#requirement-search-results-must-carry-facets-discovered-from-the-result-set
+	 * @spec openspec/changes/archive/2026-11-30-portal-public-search/specs/portal-public-search/spec.md#requirement-an-anonymous-visitor-must-be-able-to-search-a-portals-public-content
+	 * @spec openspec/changes/archive/2026-11-30-portal-public-search/specs/portal-public-search/spec.md#requirement-the-search-endpoint-must-be-publicly-cacheable-and-rate-limited
+	 * @spec openspec/changes/archive/2026-11-30-portal-public-search/specs/portal-public-search/spec.md#requirement-search-results-must-carry-facets-discovered-from-the-result-set
+	 * @spec openspec/changes/archive/2026-11-30-portal-public-search/specs/portal-public-search/spec.md#requirement-a-school-portals-public-news-and-documents-are-searchable-with-school-facets
 	 */
 	public function search(string $portal, string $term, array $window = []): ?array {
-		$page  = max(1, min(self::MAX_PAGE, $this->whole(value: $window['page'] ?? null, default: 1)));
-		$limit = max(1, min(self::MAX_LIMIT, $this->whole(value: $window['limit'] ?? null, default: self::DEFAULT_LIMIT)));
-		$term  = mb_substr(trim($term), 0, self::MAX_TERM_LENGTH);
-		$kind  = $window['kind'] ?? '';
-		if (is_string($kind) === false) {
-			$kind = '';
-		}
-
-		$kind = trim($kind);
+		$page    = max(1, min(self::MAX_PAGE, $this->whole(value: $window['page'] ?? null, default: 1)));
+		$limit   = max(1, min(self::MAX_LIMIT, $this->whole(value: $window['limit'] ?? null, default: self::DEFAULT_LIMIT)));
+		$term    = mb_substr(trim($term), 0, self::MAX_TERM_LENGTH);
+		$applied = $this->school->applied(window: $window);
 
 		// Nothing to look for is an empty answer, not a listing of every
 		// published page, and costs no query. A kind this search does not
 		// hold narrows to nothing, without asking OpenRegister.
-		if ($term === '' || $portal === '' || ($kind !== '' && $kind !== self::KIND)) {
+		if ($this->school->answersNothing(portal: $portal, term: $term, kind: $applied[self::KIND_FIELD]) === true) {
 			return ['results' => [], 'total' => 0, 'page' => $page, 'pages' => 0, 'limit' => $limit, 'facets' => []];
 		}
 
@@ -146,8 +172,11 @@ class PortalSearch {
 			return null;
 		}
 
-		return $this->page(answer: $answer, page: $page, limit: $limit);
+		$extras = $this->school->results(portal: $portal, term: $term);
+
+		return $this->page(answer: $answer, extras: $extras, applied: $applied, window: ['page' => $page, 'limit' => $limit]);
 	}//end search()
+
 
 	/**
 	 * A whole number from the window, or the default when absent or not one.
@@ -157,7 +186,7 @@ class PortalSearch {
 	 *
 	 * @return int
 	 *
-	 * @spec openspec/changes/portal-public-search/specs/portal-public-search/spec.md#requirement-the-search-endpoint-must-be-publicly-cacheable-and-rate-limited
+	 * @spec openspec/changes/archive/2026-11-30-portal-public-search/specs/portal-public-search/spec.md#requirement-the-search-endpoint-must-be-publicly-cacheable-and-rate-limited
 	 */
 	private function whole(mixed $value, int $default): int {
 		if (is_int($value) === true) {
@@ -177,9 +206,9 @@ class PortalSearch {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/portal-public-search/specs/portal-public-search/spec.md#requirement-search-must-not-return-what-the-caller-may-not-read
-	 * @spec openspec/changes/portal-public-search/specs/portal-public-search/spec.md#requirement-search-must-reach-text-extracted-from-attached-files
-	 * @spec openspec/changes/portal-public-search/specs/portal-public-search/spec.md#requirement-search-results-must-carry-facets-discovered-from-the-result-set
+	 * @spec openspec/changes/archive/2026-11-30-portal-public-search/specs/portal-public-search/spec.md#requirement-search-must-not-return-what-the-caller-may-not-read
+	 * @spec openspec/changes/archive/2026-11-30-portal-public-search/specs/portal-public-search/spec.md#requirement-search-must-reach-text-extracted-from-attached-files
+	 * @spec openspec/changes/archive/2026-11-30-portal-public-search/specs/portal-public-search/spec.md#requirement-search-results-must-carry-facets-discovered-from-the-result-set
 	 */
 	private function query(string $portal, string $term, int $page, int $limit): array {
 		return [
@@ -214,7 +243,7 @@ class PortalSearch {
 	 *
 	 * @return array<string, mixed>|null OpenRegister's paginated answer.
 	 *
-	 * @spec openspec/changes/portal-public-search/specs/portal-public-search/spec.md#requirement-an-anonymous-visitor-must-be-able-to-search-a-portals-public-content
+	 * @spec openspec/changes/archive/2026-11-30-portal-public-search/specs/portal-public-search/spec.md#requirement-an-anonymous-visitor-must-be-able-to-search-a-portals-public-content
 	 */
 	private function run(array $query): ?array {
 		$objectService = $this->objectService();
@@ -241,29 +270,40 @@ class PortalSearch {
 	/**
 	 * The answer as the content API returns it.
 	 *
-	 * @param array<string, mixed> $answer OpenRegister's paginated answer.
-	 * @param int                  $page   The clamped page.
-	 * @param int                  $limit  The clamped limit.
+	 * Pages come first, in OpenRegister's order and paging; the news and
+	 * documents follow them in the same window. A facet applied on audience
+	 * or year leaves the pages out (a page has neither); an applied kind
+	 * keeps that kind only. The rail counts the term's results before any
+	 * applied facet, so every choice stays visible.
+	 *
+	 * @param array<string, mixed>        $answer  OpenRegister's paginated answer.
+	 * @param list<array<string, string>> $extras  The term's news and documents.
+	 * @param array<string, string>       $applied The applied facets, '' for none.
+	 * @param array{page: int, limit: int} $window The clamped page and limit.
 	 *
 	 * @return array<string, mixed> `{results, total, page, pages, limit, facets}`.
 	 *
-	 * @spec openspec/changes/portal-public-search/specs/portal-public-search/spec.md#requirement-an-anonymous-visitor-must-be-able-to-search-a-portals-public-content
+	 * @spec openspec/changes/archive/2026-11-30-portal-public-search/specs/portal-public-search/spec.md#requirement-an-anonymous-visitor-must-be-able-to-search-a-portals-public-content
+	 * @spec openspec/changes/archive/2026-11-30-portal-public-search/specs/portal-public-search/spec.md#requirement-a-school-portals-public-news-and-documents-are-searchable-with-school-facets
 	 */
-	private function page(array $answer, int $page, int $limit): array {
-		$results = [];
-		$rows    = $answer['results'] ?? [];
-		if (is_array($rows) === true) {
-			foreach ($rows as $row) {
-				$result = $this->result(row: $row);
-				if ($result !== null) {
-					$results[] = $result;
-				}
-			}
-		}
+	private function page(array $answer, array $extras, array $applied, array $window): array {
+		$page  = $window['page'];
+		$limit = $window['limit'];
+
+		$pages = array_values(array_filter(array_map(fn (mixed $row): ?array => $this->result(row: $row), (array)($answer['results'] ?? []))));
 
 		// A store that ignores the limit still answers a bounded page.
-		$results = array_slice($results, 0, $limit);
-		$total   = max(count($results), (int)($answer['total'] ?? 0));
+		$pages     = array_slice($pages, 0, $limit);
+		$pageTotal = max(count($pages), (int)($answer['total'] ?? 0));
+
+		$merged = $this->school->window(
+			pages: ['rows' => $pages, 'total' => $pageTotal],
+			extras: $extras,
+			applied: $applied,
+			window: $window,
+		);
+		$results = $merged['results'];
+		$total   = $merged['total'];
 
 		return [
 			'results' => $results,
@@ -271,9 +311,11 @@ class PortalSearch {
 			'page'    => $page,
 			'pages'   => (int)ceil($total / $limit),
 			'limit'   => $limit,
-			'facets'  => $this->facets(answer: $answer, total: $total),
+			'facets'  => $this->facets(answer: $answer, total: $pageTotal, extras: $extras),
 		];
 	}//end page()
+
+
 
 	/**
 	 * The facet rail of an answer: the kind, then each facetable property.
@@ -284,24 +326,26 @@ class PortalSearch {
 	 * rows the caller may read, so a bucket above it could only have counted
 	 * rows the caller may not see.
 	 *
-	 * @param array<string, mixed> $answer OpenRegister's paginated answer.
-	 * @param int                  $total  The rows the caller may read.
+	 * The news and documents add their kinds to the kind facet, and the
+	 * audience and publish year facets are counted over them alone: they
+	 * hold only rows the public website shows, so a group, child or
+	 * signed-in item is never counted.
+	 *
+	 * @param array<string, mixed>        $answer OpenRegister's paginated answer.
+	 * @param int                         $total  The pages the caller may read.
+	 * @param list<array<string, string>> $extras The term's news and documents.
 	 *
 	 * @return list<array{field: string, title: string, buckets: list<array{value: string, label: string, count: int}>}>
 	 *
-	 * @spec openspec/changes/portal-public-search/specs/portal-public-search/spec.md#requirement-search-results-must-carry-facets-discovered-from-the-result-set
+	 * @spec openspec/changes/archive/2026-11-30-portal-public-search/specs/portal-public-search/spec.md#requirement-search-results-must-carry-facets-discovered-from-the-result-set
+	 * @spec openspec/changes/archive/2026-11-30-portal-public-search/specs/portal-public-search/spec.md#requirement-a-school-portals-public-news-and-documents-are-searchable-with-school-facets
 	 */
-	private function facets(array $answer, int $total): array {
-		$facets = $answer['facets'] ?? [];
-		if (is_array($facets) === false) {
-			return [];
-		}
-
-		$rail = [];
-		$kind = $this->kindFacet(facets: $facets, total: $total);
-		if ($kind !== null) {
-			$rail[] = $kind;
-		}
+	private function facets(array $answer, int $total, array $extras = []): array {
+		$facets = (array)($answer['facets'] ?? []);
+		$rail   = $this->school->kindRail(
+			pages: ['buckets' => $this->buckets(facet: (array)($facets['@self']['schema'] ?? []), total: $total), 'total' => $total],
+			rows: $extras,
+		);
 
 		foreach ($this->facetableFields(answer: $answer) as $field) {
 			$facet = $facets[$field] ?? null;
@@ -317,41 +361,10 @@ class PortalSearch {
 			$rail[] = ['field' => $field, 'title' => (string)($facet['title'] ?? $field), 'buckets' => $buckets];
 		}
 
-		return $rail;
+		return array_merge($rail, $this->school->rail(rows: $extras));
 	}//end facets()
 
-	/**
-	 * The kind facet: every row of SCHEMA is one KIND.
-	 *
-	 * @param array<string, mixed> $facets OpenRegister's facets.
-	 * @param int                  $total  The rows the caller may read.
-	 *
-	 * @return array{field: string, title: string, buckets: list<array{value: string, label: string, count: int}>}|null
-	 *
-	 * @spec openspec/changes/portal-public-search/specs/portal-public-search/spec.md#requirement-search-results-must-carry-facets-discovered-from-the-result-set
-	 */
-	private function kindFacet(array $facets, int $total): ?array {
-		$schema = $facets['@self']['schema'] ?? null;
-		if (is_array($schema) === false) {
-			return null;
-		}
 
-		$count = 0;
-		foreach ($this->buckets(facet: $schema, total: $total) as $bucket) {
-			$count += $bucket['count'];
-		}
-
-		$count = min($count, $total);
-		if ($count === 0) {
-			return null;
-		}
-
-		return [
-			'field'   => self::KIND_FIELD,
-			'title'   => self::KIND_FIELD,
-			'buckets' => [['value' => self::KIND, 'label' => self::KIND, 'count' => $count]],
-		];
-	}//end kindFacet()
 
 	/**
 	 * The properties OpenRegister offers as facets to this caller.
@@ -360,7 +373,7 @@ class PortalSearch {
 	 *
 	 * @return list<string>
 	 *
-	 * @spec openspec/changes/portal-public-search/specs/portal-public-search/spec.md#requirement-search-results-must-carry-facets-discovered-from-the-result-set
+	 * @spec openspec/changes/archive/2026-11-30-portal-public-search/specs/portal-public-search/spec.md#requirement-search-results-must-carry-facets-discovered-from-the-result-set
 	 */
 	private function facetableFields(array $answer): array {
 		$fields = $answer['facetable']['object_fields'] ?? [];
@@ -386,7 +399,7 @@ class PortalSearch {
 	 *
 	 * @return list<array{value: string, label: string, count: int}>
 	 *
-	 * @spec openspec/changes/portal-public-search/specs/portal-public-search/spec.md#requirement-search-results-must-carry-facets-discovered-from-the-result-set
+	 * @spec openspec/changes/archive/2026-11-30-portal-public-search/specs/portal-public-search/spec.md#requirement-search-results-must-carry-facets-discovered-from-the-result-set
 	 */
 	private function buckets(array $facet, int $total): array {
 		$raw = $facet['buckets'] ?? [];
@@ -420,8 +433,8 @@ class PortalSearch {
 	 * @return array<string, string>|null `{id, kind, title, summary, route}`, plus `matchedFile` when
 	 *                                    the row was found through the text of an attached file.
 	 *
-	 * @spec openspec/changes/portal-public-search/specs/portal-public-search/spec.md#requirement-an-anonymous-visitor-must-be-able-to-search-a-portals-public-content
-	 * @spec openspec/changes/portal-public-search/specs/portal-public-search/spec.md#requirement-search-must-reach-text-extracted-from-attached-files
+	 * @spec openspec/changes/archive/2026-11-30-portal-public-search/specs/portal-public-search/spec.md#requirement-an-anonymous-visitor-must-be-able-to-search-a-portals-public-content
+	 * @spec openspec/changes/archive/2026-11-30-portal-public-search/specs/portal-public-search/spec.md#requirement-search-must-reach-text-extracted-from-attached-files
 	 */
 	private function result(mixed $row): ?array {
 		$row = $this->normalise(row: $row);
@@ -447,40 +460,11 @@ class PortalSearch {
 			'route'   => $route,
 		];
 
-		$file = $this->matchedFile(self: $self);
+		$file = (new MatchedFileName())->nameIn(self: $self);
 		if ($file !== null) {
 			$result['matchedFile'] = $file;
 		}
 
 		return $result;
 	}//end result()
-
-	/**
-	 * The name of the attached file a row was found through, or null.
-	 *
-	 * OpenRegister answers a hit in a file's extracted text as the object
-	 * that owns the file, and names that file in `@self.matchedFile`. The
-	 * result carries the name only: never the file's id, its text, the
-	 * chunk's score or a path inside an archive, so the answer says where
-	 * the term was found without handing out a way to the file itself.
-	 *
-	 * @param array<string, mixed> $self The row's `@self` envelope.
-	 *
-	 * @return string|null
-	 *
-	 * @spec openspec/changes/portal-public-search/specs/portal-public-search/spec.md#requirement-search-must-reach-text-extracted-from-attached-files
-	 */
-	private function matchedFile(array $self): ?string {
-		$name = $self['matchedFile'] ?? null;
-		if (is_string($name) === false) {
-			return null;
-		}
-
-		$name = trim(basename(str_replace('\\', '/', $name)));
-		if ($name === '') {
-			return null;
-		}
-
-		return mb_substr($name, 0, self::MAX_FILE_NAME_LENGTH);
-	}//end matchedFile()
 }//end class

@@ -316,18 +316,26 @@ function summaryOf(source, self) {
 /**
  * The fields only a row of the portal's own content search carries: the
  * page's in-portal route (it opens there, portal-public-search task 5) and
- * the attached file the term was found in, by name only (task 4). A row of
- * any other endpoint gets neither key.
+ * the attached file the term was found in, by name only (task 4). A school
+ * news item adds its date and its audience in words, shown in the type chip
+ * (task 6). A row of any other endpoint gets none of these keys.
  *
  * @param {object} source One row of the endpoint's answer.
- * @return {{route?: string, matchedFile?: string}} The fields it has.
- * @spec openspec/changes/portal-public-search/specs/portal-public-search/spec.md#requirement-search-must-reach-text-extracted-from-attached-files
+ * @return {{route?: string, matchedFile?: string, date?: string, type?: string}} The fields it has.
+ * @spec openspec/changes/archive/2026-11-30-portal-public-search/specs/portal-public-search/spec.md#requirement-search-must-reach-text-extracted-from-attached-files
+ * @spec openspec/changes/archive/2026-11-30-portal-public-search/specs/portal-public-search/spec.md#requirement-a-school-portals-public-news-and-documents-are-searchable-with-school-facets
  */
 function contentFields(source) {
 	const fields = {}
 	const route = contentRoute(source.route)
 	if (route !== '') {
 		fields.route = route
+		if (typeof source.date === 'string' && source.date !== '') {
+			fields.date = formatDutchDate(source.date)
+		}
+		if (typeof source.audience === 'string' && source.audience.trim() !== '') {
+			fields.type = source.audience.trim()
+		}
 	}
 	if (typeof source.matchedFile === 'string' && source.matchedFile.trim() !== '') {
 		fields.matchedFile = source.matchedFile.trim()
@@ -345,7 +353,7 @@ function contentFields(source) {
  *
  * @param {unknown} route The row's `route`.
  * @return {string} The route, or ''.
- * @spec openspec/changes/portal-public-search/specs/portal-public-search/spec.md#requirement-an-anonymous-visitor-must-be-able-to-search-a-portals-public-content
+ * @spec openspec/changes/archive/2026-11-30-portal-public-search/specs/portal-public-search/spec.md#requirement-an-anonymous-visitor-must-be-able-to-search-a-portals-public-content
  */
 export function contentRoute(route) {
 	if (typeof route !== 'string') {
@@ -543,7 +551,7 @@ function publicationTitleOf(row) {
  * @param {object|Array<object>} facets The `facets` envelope from the API.
  * @param {string} facetField The field whose buckets are wanted.
  * @return {Array<object>} Normalised `{value, label, count}` buckets.
- * @spec openspec/changes/portal-public-search/specs/portal-public-search/spec.md#requirement-search-results-must-carry-facets-discovered-from-the-result-set
+ * @spec openspec/changes/archive/2026-11-30-portal-public-search/specs/portal-public-search/spec.md#requirement-search-results-must-carry-facets-discovered-from-the-result-set
  */
 export function toBuckets(facets, facetField) {
 	const facet = facetOf(facets, facetField)
@@ -559,7 +567,7 @@ export function toBuckets(facets, facetField) {
  * @param {object|Array<object>} facets The `facets` envelope from the API.
  * @param {string} facetField The field whose facet is wanted.
  * @return {object} The facet, or an empty one.
- * @spec openspec/changes/portal-public-search/specs/portal-public-search/spec.md#requirement-search-results-must-carry-facets-discovered-from-the-result-set
+ * @spec openspec/changes/archive/2026-11-30-portal-public-search/specs/portal-public-search/spec.md#requirement-search-results-must-carry-facets-discovered-from-the-result-set
  */
 function facetOf(facets, facetField) {
 	if (Array.isArray(facets)) {

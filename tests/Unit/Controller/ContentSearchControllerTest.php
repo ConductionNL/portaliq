@@ -29,8 +29,8 @@ use PHPUnit\Framework\TestCase;
  * The search route: the shared 404, the content gate, 503 for a search that
  * cannot run, and a public cache only for a caller without a bearer.
  *
- * @spec openspec/changes/portal-public-search/specs/portal-public-search/spec.md#requirement-an-anonymous-visitor-must-be-able-to-search-a-portals-public-content
- * @spec openspec/changes/portal-public-search/specs/portal-public-search/spec.md#requirement-the-search-endpoint-must-be-publicly-cacheable-and-rate-limited
+ * @spec openspec/changes/archive/2026-11-30-portal-public-search/specs/portal-public-search/spec.md#requirement-an-anonymous-visitor-must-be-able-to-search-a-portals-public-content
+ * @spec openspec/changes/archive/2026-11-30-portal-public-search/specs/portal-public-search/spec.md#requirement-the-search-endpoint-must-be-publicly-cacheable-and-rate-limited
  */
 class ContentSearchControllerTest extends TestCase {
 
@@ -162,7 +162,7 @@ class ContentSearchControllerTest extends TestCase {
 		$this->assertSame(expected: '/afval', actual: $response->getData()['results'][0]['route']);
 		$this->assertSame(expected: 'public, max-age=300, must-revalidate', actual: $this->cacheControl(response: $response));
 		$this->assertSame(
-			expected: [['portal' => 'open-tilburg', 'term' => 'afval', 'page' => 2, 'limit' => 5, 'kind' => '']],
+			expected: [['portal' => 'open-tilburg', 'term' => 'afval', 'page' => 2, 'limit' => 5, 'kind' => '', 'audience' => '', 'year' => '']],
 			actual: $this->searched
 		);
 	}
@@ -235,7 +235,7 @@ class ContentSearchControllerTest extends TestCase {
 		$this->controller(modes: ['public'], params: ['_search' => ['a'], '_page' => 'twee', '_limit' => ['9']])->search();
 
 		$this->assertSame(
-			expected: [['portal' => 'open-tilburg', 'term' => '', 'page' => null, 'limit' => null, 'kind' => '']],
+			expected: [['portal' => 'open-tilburg', 'term' => '', 'page' => null, 'limit' => null, 'kind' => '', 'audience' => '', 'year' => '']],
 			actual: $this->searched
 		);
 	}
@@ -245,7 +245,7 @@ class ContentSearchControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/portal-public-search/specs/portal-public-search/spec.md#requirement-search-results-must-carry-facets-discovered-from-the-result-set
+	 * @spec openspec/changes/archive/2026-11-30-portal-public-search/specs/portal-public-search/spec.md#requirement-search-results-must-carry-facets-discovered-from-the-result-set
 	 */
 	public function testTheKindFacetIsHandedToTheSearch(): void {
 		$this->controller(modes: ['public'], params: ['_search' => 'afval', 'kind' => 'page'])->search();
@@ -253,5 +253,21 @@ class ContentSearchControllerTest extends TestCase {
 
 		$this->assertSame(expected: 'page', actual: $this->searched[0]['kind']);
 		$this->assertSame(expected: '', actual: $this->searched[1]['kind'], message: 'a kind that is not text applies no facet');
+	}
+
+	/**
+	 * The audience and year facets are read from `audience` and `year`.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-11-30-portal-public-search/specs/portal-public-search/spec.md#requirement-a-school-portals-public-news-and-documents-are-searchable-with-school-facets
+	 */
+	public function testTheAudienceAndYearFacetsAreHandedToTheSearch(): void {
+		$this->controller(modes: ['public'], params: ['_search' => 'ouderavond', 'audience' => 'Hele school', 'year' => '2026'])->search();
+		$this->controller(modes: ['public'], params: ['_search' => 'ouderavond', 'audience' => ['x'], 'year' => 2026])->search();
+
+		$this->assertSame(expected: 'Hele school', actual: $this->searched[0]['audience']);
+		$this->assertSame(expected: '2026', actual: $this->searched[0]['year']);
+		$this->assertSame(expected: '', actual: $this->searched[1]['audience'], message: 'an audience that is not text applies no facet');
 	}
 }

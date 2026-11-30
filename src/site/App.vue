@@ -1543,7 +1543,7 @@ export default {
 		 * @return {boolean} Whether the generated search is on screen: the
 		 *   search route, with no authored page there.
 		 *
-		 * @spec openspec/changes/portal-public-search/specs/portal-public-search/spec.md#requirement-an-anonymous-visitor-must-be-able-to-search-a-portals-public-content
+		 * @spec openspec/changes/archive/2026-11-30-portal-public-search/specs/portal-public-search/spec.md#requirement-an-anonymous-visitor-must-be-able-to-search-a-portals-public-content
 		 */
 		generatedSearch() {
 			return showsGeneratedSearch(this.route, {
@@ -1556,7 +1556,7 @@ export default {
 		/**
 		 * @return {object} The search block's options for the generated search.
 		 *
-		 * @spec openspec/changes/portal-public-search/specs/portal-public-search/spec.md#requirement-search-results-must-carry-facets-discovered-from-the-result-set
+		 * @spec openspec/changes/archive/2026-11-30-portal-public-search/specs/portal-public-search/spec.md#requirement-search-results-must-carry-facets-discovered-from-the-result-set
 		 */
 		generatedSearchProps() {
 			return generatedSearchProps(
