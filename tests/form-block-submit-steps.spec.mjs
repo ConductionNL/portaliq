@@ -6,7 +6,7 @@ import { test } from 'node:test'
 const { loadSfc } = await import('./support/render-sfc.mjs')
 const formBlock = await loadSfc('src/site/components/FormBlock.vue')
 
-function stubSite(stored, answerStatus = 200) {
+function stubSite(stored, answerStatus = 200, answerBody = { object: { id: 'new' } }) {
 	const calls = []
 	const session = { getItem: (key) => stored[key] ?? null, setItem() {}, removeItem() {} }
 	globalThis.document = {
@@ -16,7 +16,7 @@ function stubSite(stored, answerStatus = 200) {
 	globalThis.window = { localStorage: session, sessionStorage: session, location: { origin: 'http://localhost', search: '', hash: '' } }
 	globalThis.fetch = async (url, init = {}) => {
 		calls.push({ url: String(url), body: JSON.parse(init.body) })
-		return { ok: answerStatus < 300, status: answerStatus, json: async () => ({ object: { id: 'new' } }) }
+		return { ok: answerStatus < 300, status: answerStatus, json: async () => answerBody }
 	}
 	return calls
 }
@@ -28,6 +28,7 @@ function block(fields, values) {
 		formId: 'f1', portal: 'gemeente', fields, values, errors: {}, submitting: false, status: 'old',
 		$refs: { summary: { focus: () => focused.push('summary') } },
 		$nextTick: (fn) => { ticks.push(fn) },
+		showRefusal: (failure) => formBlock.methods.showRefusal.call(vm, failure),
 	}
 	return { vm, ticks, focused }
 }
@@ -71,6 +72,22 @@ test('a refused submission keeps the values and says it failed', async () => {
 	const { vm } = block([{ id: 'email', label: 'E-mail' }], { email: 'a' })
 	await formBlock.methods.submit.call(vm)
 	assert.deepEqual([vm.status, vm.values, vm.submitting], ['error', { email: 'a' }, false])
+})
+
+test('the endpoint refusal is shown above the form and the values stay (REQ-LFE-002)', async () => {
+	stubSite({}, 422, { error: 'refused_by_destination', errors: { _form: 'Deze organisatie is al aangemeld' } })
+	const { vm } = block([{ id: 'name', label: 'Naam' }], { name: 'Leverancier B.V.' })
+	await formBlock.methods.submit.call(vm)
+	assert.deepEqual([vm.status, vm.refusal, vm.values], ['error', 'Deze organisatie is al aangemeld', { name: 'Leverancier B.V.' }])
+})
+
+test('field errors of the endpoint land on the fields and the summary takes focus', async () => {
+	stubSite({}, 400, { errors: { name: 'Naam is al in gebruik' } })
+	const { vm, ticks, focused } = block([{ id: 'name', label: 'Naam' }], { name: 'X' })
+	await formBlock.methods.submit.call(vm)
+	assert.deepEqual([vm.errors, vm.refusal], [{ name: 'Naam is al in gebruik' }, ''])
+	ticks.forEach((fn) => fn())
+	assert.deepEqual(focused, ['summary'])
 })
 
 test('without a stored referrer the document referrer goes along', async () => {
