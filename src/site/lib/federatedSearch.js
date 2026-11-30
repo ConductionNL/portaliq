@@ -248,7 +248,7 @@ export function toResult(row) {
 function baseResult(row) {
 	const source = row || {}
 	const self = source['@self'] || {}
-	const summary = self.summary || source.description || source.summary || ''
+	const summary = summaryOf(source, self)
 	const kind = resultKind(row)
 
 	return {
@@ -259,12 +259,7 @@ function baseResult(row) {
 		// says where it lives. Empty for a row that is not a document.
 		publication: kind === 'document' ? publicationName(row) : '',
 		key: self.id || source.id || source.sha || source.name || '',
-		title:
-			source.name
-			|| self.name
-			|| self.title
-			|| source.title
-			|| 'Zonder titel',
+		title: titleOf(source, self),
 		// Truncated here rather than by CSS: an ellipsis that hides text still
 		// ships every byte of it to a mobile connection.
 		summary: typeof summary === 'string' ? summary.slice(0, 280) : '',
@@ -289,6 +284,33 @@ function baseResult(row) {
 		type: self.schemaTitle || '',
 		...contentFields(source),
 	}
+}
+
+/**
+ * A row's title: a publication's name, else a content page's title.
+ *
+ * @param {object} source One row of the endpoint's answer.
+ * @param {object} self The row's `@self`.
+ * @return {string} The title, 'Zonder titel' without one.
+ * @spec openspec/specs/portal-federated-search/spec.md#requirement-an-anonymous-visitor-must-be-able-to-search-federated-publications
+ */
+function titleOf(source, self) {
+	return (
+		source.name || self.name || self.title || source.title || 'Zonder titel'
+	)
+}
+
+/**
+ * A row's summary: the publication's, else its description, else a
+ * content page's summary. Only a string is a summary.
+ *
+ * @param {object} source One row of the endpoint's answer.
+ * @param {object} self The row's `@self`.
+ * @return {unknown} The summary as the row has it.
+ * @spec openspec/specs/portal-federated-search/spec.md#requirement-an-anonymous-visitor-must-be-able-to-search-federated-publications
+ */
+function summaryOf(source, self) {
+	return self.summary || source.description || source.summary || ''
 }
 
 /**
