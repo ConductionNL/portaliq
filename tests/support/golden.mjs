@@ -11,6 +11,10 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
+// The golden files were recorded on Europe/Amsterdam; a value that renders a
+// date or time in the local zone must read the same on a UTC runner.
+process.env.TZ = 'Europe/Amsterdam'
+
 const DIR = join(dirname(fileURLToPath(import.meta.url)), '..', 'Fixtures', 'Golden')
 
 /**

@@ -34,7 +34,8 @@
  * and site page, and deletes them afterwards. The instance comes from the
  * environment (BASE_URL / PLAYWRIGHT_BASE_URL, see base-url.ts).
  *
- * Environment (optional): PORTALIQ_E2E_PORTAL, PORTALIQ_E2E_ADMIN.
+ * Environment (optional): PORTALIQ_E2E_PORTAL, PORTALIQ_E2E_ORGANISATION,
+ * PORTALIQ_E2E_ADMIN.
  *
  * @spec openspec/changes/intake-conditional-questions-and-drafts/specs/portal-intake-form/spec.md
  */
@@ -58,6 +59,8 @@ const ADMIN = Buffer.from(process.env.PORTALIQ_E2E_ADMIN || 'admin:admin').toStr
 )
 const ADMIN_HEADERS = { Authorization: `Basic ${ADMIN}`, 'OCS-APIRequest': 'true' }
 const EMPTY_STATE = { cookies: [], origins: [] }
+/** The organisation the dev login signs a resident in for (portal-nav.ts devLogin). */
+const ORGANISATION = process.env.PORTALIQ_E2E_ORGANISATION || 'dev-org'
 
 /** The condition under test: the partner's name only for those who live together. */
 const LIVES_TOGETHER = { field: 'samenwonen', op: 'eq', value: 'Ja' }
@@ -112,6 +115,96 @@ async function seedIn(
 }
 
 /**
+ * Store a published form through buildiq's own form API, the way its form
+ * designer does, and remember its id for the clean-up.
+ *
+ * Not through OpenRegister's `objects/buildiq/registrationForm` route: a form
+ * carries `register` and `schema` properties (where its answers go), and a
+ * JSON body's `register` and `schema` replace the route's own parameters in
+ * Nextcloud's request, so that write would land in the destination register.
+ *
+ * @param request The request fixture.
+ * @param form The form.
+ */
+async function seedRegistrationForm(
+	request: APIRequestContext,
+	form: Record<string, unknown>,
+): Promise<void> {
+	const saved = await request.put('/apps/buildiq/api/registration-forms', {
+		headers: ADMIN_HEADERS,
+		data: form,
+	})
+	expect(
+		saved.ok(),
+		`buildiq must store the form: ${await saved.text()}`,
+	).toBeTruthy()
+	const found = await request.get(`${OR_OBJECTS_BASE}/buildiq/registrationForm`, {
+		headers: ADMIN_HEADERS,
+		params: { name: String(form.name), _limit: '1' },
+	})
+	const rows = ((await found.json()).results ?? []) as Array<
+		Record<string, unknown>
+	>
+	const id = String(rows[0]?.id ?? '')
+	expect(id, `the stored form ${String(form.name)} is listed`).not.toBe('')
+	created.push(`buildiq/registrationForm/${id}`)
+}
+
+/**
+ * The register and schema the answers go to. A portal submit is an anonymous
+ * write, so the form points at a schema that lets a public visitor create; the
+ * spec makes its own and removes it afterwards. (A registrationForm's
+ * `register` and `schema` also name where OpenRegister writes the form row,
+ * so they cannot point at portalCase, which requires a subject.)
+ */
+const DESTINATION = `e2e-samenwonen-${Date.now()}`
+const destinationIds: { schema?: number; register?: number } = {}
+
+/**
+ * Create the destination register and schema, once for the run.
+ *
+ * @param request The request fixture.
+ */
+async function seedDestination(request: APIRequestContext): Promise<void> {
+	if (destinationIds.register) {
+		return
+	}
+	const schema = await request.post('/apps/openregister/api/schemas', {
+		headers: ADMIN_HEADERS,
+		data: {
+			title: `E2E ${DESTINATION}`,
+			slug: DESTINATION,
+			properties: {
+				caseType: { type: 'string' },
+				samenwonen: { type: 'string' },
+				partnerNaam: { type: 'string' },
+				reference: { type: 'string', 'x-openregister': { reference: true } },
+				subjectRef: { type: 'string' },
+			},
+			authorization: { create: ['public'], read: ['admin'] },
+		},
+	})
+	expect(
+		schema.ok(),
+		`the destination schema must be created: ${await schema.text()}`,
+	).toBeTruthy()
+	destinationIds.schema = (await schema.json()).id
+	const register = await request.post('/apps/openregister/api/registers', {
+		headers: ADMIN_HEADERS,
+		data: {
+			title: `E2E ${DESTINATION}`,
+			slug: DESTINATION,
+			schemas: [destinationIds.schema],
+		},
+	})
+	expect(
+		register.ok(),
+		`the destination register must be created: ${await register.text()}`,
+	).toBeTruthy()
+	destinationIds.register = (await register.json()).id
+}
+
+/**
  * A published form with a conditional required question, its binding (also
  * embeddable), and a site page with the intake widget on that binding.
  *
@@ -127,8 +220,16 @@ async function seedConditionalForm(
 	const route = `aanvragen/samenwonen-${stamp}`
 	const pageRoute = `/e2e/samenwonen-${stamp}`
 
-	await seed(request, 'registrationForm', {
-		caseType,
+	await seedDestination(request)
+	// The published form lives in buildiq, the binding resolver's default
+	// form register; portaliq declares no registrationForm schema.
+	await seedRegistrationForm(request, {
+		targetApp: 'portaliq',
+		register: DESTINATION,
+		schema: DESTINATION,
+		typeProperty: 'caseType',
+		typeValue: caseType,
+		isPublic: true,
 		audience: 'client',
 		name: `${caseType}-client`,
 		status: 'published',
@@ -156,9 +257,13 @@ async function seedConditionalForm(
 		typeSchema: 'portalCaseType',
 		typeId: caseType,
 		audience: 'client',
-		formRegister: 'portaliq',
+		formRegister: 'buildiq',
 		formSchema: 'registrationForm',
-		destination: { register: 'portaliq', schema: 'portalCase' },
+		destination: {
+			register: DESTINATION,
+			schema: DESTINATION,
+			subjectField: 'subjectRef',
+		},
 		intakeKind: 'hosted',
 		allowedOrigins: ['https://www.gemeente.nl'],
 		status: 'published',
@@ -204,8 +309,11 @@ async function seedJourney(
 	request: APIRequestContext,
 	access: 'anonymous' | 'authenticated',
 ): Promise<string> {
+	await seedDestination(request)
+	const name = `samenwonen-journey-${Date.now()}`
 	return seedIn(request, 'buildiq', 'journey', {
-		name: `samenwonen-journey-${Date.now()}`,
+		title: name,
+		name,
 		status: 'published',
 		access,
 		steps: [
@@ -215,12 +323,12 @@ async function seedJourney(
 				fields: ['samenwonen', 'partnerNaam'],
 				writes: [
 					{
-						register: 'portaliq',
-						schema: 'portalCase',
+						register: DESTINATION,
+						schema: DESTINATION,
 						mapping: {
 							fields: [
-								{ field: 'samenwonen', property: 'toelichting' },
-								{ field: 'partnerNaam', property: 'omschrijving' },
+								{ field: 'samenwonen', property: 'samenwonen' },
+								{ field: 'partnerNaam', property: 'partnerNaam' },
 							],
 						},
 					},
@@ -251,6 +359,22 @@ test.describe('intake-conditional-questions-and-drafts', () => {
 			await request.delete(`${OR_OBJECTS_BASE}/${path}`, {
 				headers: ADMIN_HEADERS,
 			})
+		}
+		if (destinationIds.register) {
+			await request.delete(
+				`/apps/openregister/api/registers/${destinationIds.register}`,
+				{
+					headers: ADMIN_HEADERS,
+				},
+			)
+		}
+		if (destinationIds.schema) {
+			await request.delete(
+				`/apps/openregister/api/schemas/${destinationIds.schema}`,
+				{
+					headers: ADMIN_HEADERS,
+				},
+			)
 		}
 	})
 
@@ -286,7 +410,12 @@ test.describe('intake-conditional-questions-and-drafts', () => {
 		const { route } = await seedConditionalForm(request)
 		const page = await anonymousPage(browser)
 
-		await page.goto(`${EMBED_PATH}?route=${encodeURIComponent(route)}`)
+		// A browser sends no Origin on an iframe's document GET, only the
+		// Referer of the framing page; the binding allows www.gemeente.nl
+		// (embed-frame-reads-the-referer-origin, REQ-EIF-006).
+		await page.goto(`${EMBED_PATH}?route=${encodeURIComponent(route)}`, {
+			referer: 'https://www.gemeente.nl/loket/samenwonen',
+		})
 		await expect(page.getByTestId('embed-form')).toBeVisible()
 		const livesTogether = page.getByTestId('embed-field-samenwonen')
 		const partner = page.getByTestId('embed-field-partnerNaam')
@@ -307,7 +436,16 @@ test.describe('intake-conditional-questions-and-drafts', () => {
 		request,
 	}) => {
 		const { pageRoute } = await seedConditionalForm(request)
+		// A site page sends a request for a signed-in resident; an anonymous
+		// visitor is asked to sign in first (POST /intake/submit answers 401).
+		const token = await devLogin(
+			request,
+			'bsn:999993653',
+			'client',
+			ORGANISATION,
+		)
 		const page = await anonymousPage(browser)
+		await seedSiteSession(page, token)
 
 		await page.goto(siteAddress(pageRoute))
 		await expect(page.getByTestId('intake-form')).toBeVisible()
@@ -380,7 +518,12 @@ test.describe('intake-conditional-questions-and-drafts', () => {
 	}) => {
 		const journeyRef = await seedJourney(request, 'authenticated')
 		const { pageRoute } = await seedConditionalForm(request, { journeyRef })
-		const token = await devLogin(request, 'bsn:999993653', 'client', SITE_PORTAL)
+		const token = await devLogin(
+			request,
+			'bsn:999993653',
+			'client',
+			ORGANISATION,
+		)
 
 		const first = await anonymousPage(browser)
 		await seedSiteSession(first, token)
