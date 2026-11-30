@@ -110,7 +110,7 @@
 							</div>
 							<div>
 								<dt>{{ words.openActionsLabel }}</dt>
-								<dd>{{ plan.openActions }}</dd>
+								<dd data-testid="plan-card-open">{{ openText(plan) }}</dd>
 							</div>
 							<div>
 								<dt>{{ words.shared }}</dt>
@@ -168,6 +168,7 @@
 			:api="api"
 			:session="session"
 			:locale="locale"
+			:navigate="navigate"
 			@back="closed"
 			@changed="load" />
 		<PlanStartModal
@@ -210,6 +211,8 @@ export default {
 		api: { type: Object, required: true },
 		/** The reader's locale; the page's `<html lang>` when empty. */
 		locale: { type: String, default: '' },
+		/** The shell's `navigate(target)`, handed to the open plan. */
+		navigate: { type: Function, default: null },
 	},
 
 	data() {
@@ -294,6 +297,19 @@ export default {
 		 */
 		dateText(date) {
 			return longDate(date, readerLocale(this.locale)) || date
+		},
+
+		/**
+		 * @param {{openActions: number, mineThisWeek?: number}} plan A card.
+		 * @return {string} "3, waarvan 1 voor u deze week", or the count alone.
+		 * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t10
+		 */
+		openText(plan) {
+			const mine = Number(plan.mineThisWeek) || 0
+			if (mine === 0) {
+				return String(plan.openActions)
+			}
+			return fill(this.words.openMine, { count: plan.openActions, mine })
 		},
 
 		/**

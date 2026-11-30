@@ -137,21 +137,26 @@ class PlanFiles implements PlanFilesInterface {
 			return PortalPlanService::FAILED;
 		}
 
-		return $this->identified(entry: $entry, fileId: $fileId, name: $file['name']);
+		return $this->identified(entry: $entry, fileId: $fileId, name: $file['name'], size: strlen($file['content']));
 	}//end attachedEntry()
 
 	/**
-	 * The entry with the attached file's id and name; a first version starts its own series.
+	 * The entry with the attached file's id, name and size in bytes; a first
+	 * version starts its own series.
 	 *
 	 * @param array<string, mixed> $entry  The series, version and predecessor of the file.
 	 * @param string               $fileId The attached file's id.
 	 * @param string               $name   The file name.
+	 * @param int                  $size   The file's size in bytes (board Plan: "184 kB").
 	 *
 	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t10
 	 */
-	private function identified(array $entry, string $fileId, string $name): array {
+	private function identified(array $entry, string $fileId, string $name, int $size): array {
 		$entry['id']   = $fileId;
 		$entry['name'] = $name;
+		$entry['size'] = $size;
 		if ($entry['series'] === '') {
 			$entry['series'] = $fileId;
 		}

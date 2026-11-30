@@ -28,6 +28,7 @@ const WORDS = {
 		endDate: 'Einddatum',
 		openActions: 'Open acties: {count}',
 		openActionsLabel: 'Open acties',
+		openMine: '{count}, waarvan {mine} voor u deze week',
 		shared: 'Gedeeld',
 		progress: '{done} van {total} acties klaar',
 		open: 'Openen',
@@ -37,6 +38,8 @@ const WORDS = {
 		alertDetail:
 			'Er staan nog {count} acties open. Verleng het plan met uw begeleider, of rond de acties af.',
 		editGoal: 'Doel aanpassen',
+		editPlan: 'Plan bewerken',
+		planTitle: 'Titel van het plan',
 		actions: 'Acties',
 		addAction: 'Actie toevoegen',
 		actionsProgress: '{done} van {total} klaar.',
@@ -99,6 +102,7 @@ const WORDS = {
 		roleOrganisatie: 'organisatie',
 		endNotice:
 			'U krijgt een e-mail en een melding op uw overzicht als het plan of een actie bijna afloopt.',
+		noticeSettings: 'Meldingen instellen',
 		filesIntro: '{names} zien dezelfde bestanden en versies.',
 		runningOne: '1 lopend plan.',
 		runningMany: '{count} lopende plannen.',
@@ -130,6 +134,7 @@ const WORDS = {
 		endDate: 'End date',
 		openActions: 'Open actions: {count}',
 		openActionsLabel: 'Open actions',
+		openMine: '{count}, {mine} of them yours this week',
 		shared: 'Shared',
 		progress: '{done} of {total} actions done',
 		open: 'Open',
@@ -139,6 +144,8 @@ const WORDS = {
 		alertDetail:
 			'{count} actions are still open. Extend the plan with your caseworker, or finish the actions.',
 		editGoal: 'Change the goal',
+		editPlan: 'Edit the plan',
+		planTitle: 'Title of the plan',
 		actions: 'Actions',
 		addAction: 'Add an action',
 		actionsProgress: '{done} of {total} done.',
@@ -201,6 +208,7 @@ const WORDS = {
 		roleOrganisatie: 'organisation',
 		endNotice:
 			'You get an e-mail and a notice on your overview when the plan or an action is about to end.',
+		noticeSettings: 'Notification settings',
 		filesIntro: '{names} see the same files and versions.',
 		runningOne: '1 running plan.',
 		runningMany: '{count} running plans.',
@@ -552,4 +560,38 @@ export function templateHint(template, words) {
 export function versionLine(file, newest, words) {
 	const line = fill(words.version, { version: Number(file?.version) || 1 })
 	return newest ? `${line}, ${words.newest}` : line
+}
+
+/**
+ * "184 kB": a file's size as the Plan board writes it after who added it;
+ * '' for a file stored before sizes were kept.
+ *
+ * @param {number} bytes The size in bytes.
+ * @param {string} locale The reader's locale; a decimal comma unless English.
+ * @return {string} The size in kB, or in MB with one decimal from 1 MB on.
+ *
+ * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t10
+ */
+export function sizeText(bytes, locale) {
+	const size = Number(bytes) || 0
+	if (size <= 0) {
+		return ''
+	}
+	if (size < 1024 * 1024) {
+		return `${Math.max(1, Math.round(size / 1024))} kB`
+	}
+	const megabytes = (size / (1024 * 1024)).toFixed(1)
+	return `${String(locale || '').toLowerCase().startsWith('en') ? megabytes : megabytes.replace('.', ',')} MB`
+}
+
+/**
+ * Whether a file is drawn with the PDF icon (board Plan) or the plain file icon.
+ *
+ * @param {string} name The file name.
+ * @return {boolean} True for a name ending in .pdf.
+ *
+ * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t10
+ */
+export function isPdf(name) {
+	return /\.pdf$/i.test(String(name || ''))
 }
