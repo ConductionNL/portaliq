@@ -218,7 +218,9 @@ test.beforeAll(async () => {
 							gridY: 0,
 							gridWidth: 12,
 							gridHeight: 10,
-							props: {},
+							// OpenRegister refuses an empty or null props object; this
+							// spells out the block's own default (the period filter shows).
+							props: { hidePeriod: false },
 						},
 					],
 				},

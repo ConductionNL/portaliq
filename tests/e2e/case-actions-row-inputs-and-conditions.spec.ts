@@ -145,23 +145,28 @@ async function openRows(request: APIRequestContext, page: Page): Promise<void> {
 		],
 	})
 	const subjectRef = `subject-${stamp}-${Math.floor(Math.random() * 10000)}`
+	const open = `ABO-${stamp}-1`
+	const closed = `ABO-${stamp}-2`
 	await seed(request, 'portalCase', {
 		subjectRef,
 		organisation: ORGANISATION,
-		reference: `ABO-${stamp}-1`,
+		reference: open,
 		status: 'actief',
 		omschrijving: 'Open abonnement',
-		cancellable: true,
-		cancelInputs: [{ name: 'endDate', label: 'End date', required: true }],
 	})
 	await seed(request, 'portalCase', {
 		subjectRef,
 		organisation: ORGANISATION,
-		reference: `ABO-${stamp}-2`,
+		reference: closed,
 		status: 'actief',
 		omschrijving: 'Gesloten abonnement',
-		cancellable: false,
-		blockedReason: BLOCKED,
+	})
+	await addContributedFields(page, {
+		[open]: {
+			cancellable: true,
+			cancelInputs: [{ name: 'endDate', label: 'End date', required: true }],
+		},
+		[closed]: { cancellable: false, blockedReason: BLOCKED },
 	})
 	const login = await request.post(`${PORTAL_API}/session/dev-login`, {
 		data: { subjectRef, audience: 'client', organisation: ORGANISATION },
@@ -175,6 +180,53 @@ async function openRows(request: APIRequestContext, page: Page): Promise<void> {
 	await page.goto(siteAddress())
 	await accountLink(page, 'portaliq/mijn-abonnementen').first().click()
 	await expect(page.getByText('Open abonnement')).toBeVisible()
+}
+
+/**
+ * Add the availability and row-input fields a contributing app's schema would
+ * carry to the rows the portal's collection route answers.
+ *
+ * `portalCase` declares no `cancellable`, `blockedReason` or `cancelInputs`,
+ * and OpenRegister answers only the properties a schema declares, so seeding
+ * them on the row stores nothing. The real route still answers the rows; only
+ * these fields are merged in by `reference`, the way the contributing app's
+ * own schema would hand them over.
+ *
+ * @param page The page.
+ * @param byReference The extra fields per row reference.
+ */
+async function addContributedFields(
+	page: Page,
+	byReference: Record<string, Record<string, unknown>>,
+): Promise<void> {
+	const merge = (value: unknown): unknown => {
+		if (Array.isArray(value)) {
+			return value.map(merge)
+		}
+		if (value && typeof value === 'object') {
+			const row = Object.fromEntries(
+				Object.entries(value as Record<string, unknown>).map(([k, v]) => [
+					k,
+					merge(v),
+				]),
+			)
+			const extra = byReference[String(row.reference ?? '')]
+			return extra ? { ...row, ...extra } : row
+		}
+		return value
+	}
+	await page.route(
+		'**/portal/api/collections/portaliq/portalCase**',
+		async (route: Route) => {
+			if (route.request().method() !== 'GET') {
+				await route.continue()
+				return
+			}
+			const response = await route.fetch()
+			const body = await response.json().catch(() => null)
+			await route.fulfill({ response, json: merge(body) })
+		},
+	)
 }
 
 /**

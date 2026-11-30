@@ -242,6 +242,28 @@ async function renderOf(
 	return res.json()
 }
 
+/**
+ * The UUID of the resident's organisation, as opencatalogi's publication
+ * stores its owner.
+ *
+ * @param request The request context.
+ * @return The organisation's UUID.
+ */
+async function organisationUuid(request: APIRequestContext): Promise<string> {
+	const res = await request.get('/apps/openregister/api/organisations', {
+		headers: ADMIN_HEADERS,
+		params: { _limit: '200' },
+	})
+	expect(res.ok(), 'OpenRegister lists its organisations').toBeTruthy()
+	const body = await res.json()
+	const rows = (body.results ?? body) as Array<Record<string, string>>
+	const found = rows.find(
+		(row) => row.slug === ORGANISATION || row.name === ORGANISATION,
+	)
+	expect(found?.uuid, `organisation ${ORGANISATION} exists`).toBeTruthy()
+	return String(found?.uuid)
+}
+
 test.describe('portal-intake-form-as-an-object', () => {
 	test.afterAll(async ({ request }) => {
 		for (const ref of created.splice(0).reverse()) {
@@ -471,6 +493,11 @@ test.describe('portal-intake-form-as-an-object', () => {
 			portal: SITE_PORTAL,
 			topic: `Wonen ${stamp}`,
 			title: 'Verhuizing doorgeven',
+			// opencatalogi asks a summary, a description and the owning
+			// organisation before a publication goes to review.
+			summary: 'Verhuizing doorgeven',
+			description: 'Geef uw verhuizing door aan de gemeente.',
+			organization: await organisationUuid(request),
 			route,
 			publicationDate: new Date(Date.now() - 60_000).toISOString(),
 		})

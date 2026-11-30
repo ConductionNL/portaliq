@@ -30,8 +30,8 @@
   - Scoped to the resolved portal, and to published status, as two independent filters
   - An unresolved portal returns the byte-identical shared 404
   - `#[PublicPage]` + `#[AnonRateLimit]` + a hard result cap; audience in the cache key
-- [ ] Implement
-- [ ] Test
+- [x] Implement — `GET /api/content/search` (`ContentSearchController::search`, `PortalSearch::search`): one `searchObjectsPaginated()` with `_rbac` and `_multitenancy` on and `_content_search: true`, after `setRegister('portaliq')` / `setSchema('page')`; `portal` and `status: published` are two plain filters beside RBAC. Scoped to `page` only, which declares its own read rule (published rows for `public`), so OpenRegister's default for an unmarked schema never comes into it and the search does not wait on `rbac-default-authenticated`'s flip (openregister#11461); widening the schema set (task 6) does. The content gate's shared 404 and 401/403, 503 `search_unavailable` for a search that cannot run, at most 50 rows and page 50, a 200-character term, `#[AnonRateLimit(60/60)]`; public cache only without a bearer and without a Nextcloud user. Live run of `tests/e2e/site-search.spec.ts` (now un-fixme'd except the facet scenario): not run here.
+- [x] Test — `tests/Unit/Service/PortalSearchTest.php` (one delegation with RBAC, multitenancy and file text; the two filters; register and schema scope, and the schema's read rule pinned; row mapping; the caps; empty term costs no query; failure is null, not empty) and `tests/Unit/Controller/ContentSearchControllerTest.php` (shared 404 byte-identical to news, gate 401, 503, cache headers per audience).
 
 ### Task 3: Facets, computed after RBAC
 - **spec_ref**: `openspec/changes/portal-public-search/specs/portal-public-search/spec.md#requirement-search-results-must-carry-facets-discovered-from-the-result-set`
@@ -40,8 +40,8 @@
   - Buckets come from OR's `_facets`; the available fields from `_facetable`, so the rail cannot go stale against a changed schema
   - A test proves a facet count NEVER includes rows the caller may not read — asserted on the number, since this leak is a count rather than content
   - Applying a facet narrows the result set, and the unfiltered count is asserted in the same test
-- [ ] Implement
-- [ ] Test
+- [x] Implement — `PortalSearch` asks `_facets: extend` and `_facetable: true` and answers a `facets` rail: `kind` (from OR's `@self.schema` bucket) and every property OR lists in `facetable.object_fields` for this caller (the page schema marks none today, so the rail is the kind until task 6). OR computes facet counts over the query alone (`QueryHandler::withFacets` passes the count query, not the call's flags; `MagicSearchHandler::buildFilteredQuery` reads `_rbac`/`_multitenancy` from it, default on), so the query now carries `_rbac: true` and `_multitenancy: true` itself. A bucket is never above the answer's RBAC-scoped total. `kind` is a request parameter of `GET /api/content/search`; a kind the search does not hold answers nothing without a query. Property facet filters join with task 6's audience and year.
+- [x] Test — `tests/Unit/Service/PortalSearchTest.php` (facets asked with RBAC in the query; the rail is the kind plus facetable properties only; a bucket of 7 over a readable total of 2 is shown as 2, asserted per bucket; applying `kind` narrows with the unfiltered count in the same test; malformed facets give an empty rail) and `tests/Unit/Controller/ContentSearchControllerTest.php` (`kind` reaches the search).
 
 ### Task 4: File-text hits, attributed to the owning object
 - **spec_ref**: `openspec/changes/portal-public-search/specs/portal-public-search/spec.md#requirement-search-must-reach-text-extracted-from-attached-files`
