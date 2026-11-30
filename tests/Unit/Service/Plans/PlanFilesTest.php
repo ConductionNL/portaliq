@@ -127,7 +127,16 @@ class PlanFilesTest extends TestCase {
 		$this->assertSame(PortalPlanService::OK, $status);
 		$this->assertFalse($saved[0]);
 		$this->assertSame(
-			['series' => 'f2', 'version' => 1, 'previousVersion' => '', 'id' => 'f2', 'name' => 'begroting.pdf', 'size' => strlen('bytes of begroting.pdf'), 'addedBy' => 'mark', 'addedAt' => '2026-09-02T09:00:00+02:00'],
+			[
+				'series'          => 'f2',
+				'version'         => 1,
+				'previousVersion' => '',
+				'id'              => 'f2',
+				'name'            => 'begroting.pdf',
+				'size'            => strlen('bytes of begroting.pdf'),
+				'addedBy'         => 'mark',
+				'addedAt'         => '2026-09-02T09:00:00+02:00',
+			],
 			$saved[1][1]
 		);
 	}

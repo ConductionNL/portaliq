@@ -568,10 +568,10 @@ import {
 	endingSoon,
 	filesIntro,
 	fill,
+	isPdf,
 	metaParts,
 	personSub,
 	planWords,
-	isPdf,
 	sizeText,
 	versionLine,
 } from '../../lib/plans.js'

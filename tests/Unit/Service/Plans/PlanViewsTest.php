@@ -117,8 +117,11 @@ class PlanViewsTest extends TestCase {
 		$view = $this->views()->files($files);
 
 		$this->assertSame(['f1', 'f2'], array_column($view, 'series'));
-		$this->assertSame(['id' => 'f3', 'name' => 'Budget.pdf', 'version' => 2, 'addedBy' => 'Piet', 'addedAt' => 'c', 'size' => 188416], $view[0]['current']);
-		$this->assertSame(0, $view[0]['earlier'][0]['size'], 'a file stored before sizes were kept has none');
+		$this->assertSame(
+			expected: ['id' => 'f3', 'name' => 'Budget.pdf', 'version' => 2, 'addedBy' => 'Piet', 'addedAt' => 'c', 'size' => 188416],
+			actual: $view[0]['current']
+		);
+		$this->assertSame(expected: 0, actual: $view[0]['earlier'][0]['size'], message: 'a file stored before sizes were kept has none');
 		$this->assertSame(['f1'], array_column($view[0]['earlier'], 'id'));
 		$this->assertSame([], $view[1]['earlier']);
 		$this->assertSame([], $this->views()->files([]));

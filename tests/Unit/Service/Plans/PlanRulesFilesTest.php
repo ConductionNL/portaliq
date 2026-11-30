@@ -48,15 +48,42 @@ class PlanRulesFilesTest extends TestCase {
 					['name' => 'zonder-id.pdf'],
 					['id' => ''],
 					['id' => 'f1', 'name' => 'begroting.pdf', 'version' => 0],
-					['id' => 'f2', 'name' => 'begroting.pdf', 'series' => 'f1', 'version' => '2', 'previousVersion' => 'f1', 'addedBy' => 'mark', 'addedAt' => '2026-09-02', 'size' => '188416'],
+					[
+						'id'              => 'f2',
+						'name'            => 'begroting.pdf',
+						'series'          => 'f1',
+						'version'         => '2',
+						'previousVersion' => 'f1',
+						'addedBy'         => 'mark',
+						'addedAt'         => '2026-09-02',
+						'size'            => '188416',
+					],
 				],
 			]
 		);
 
 		$this->assertSame(
 			[
-				['id' => 'f1', 'name' => 'begroting.pdf', 'series' => 'f1', 'version' => 1, 'previousVersion' => '', 'addedBy' => '', 'addedAt' => '', 'size' => 0],
-				['id' => 'f2', 'name' => 'begroting.pdf', 'series' => 'f1', 'version' => 2, 'previousVersion' => 'f1', 'addedBy' => 'mark', 'addedAt' => '2026-09-02', 'size' => 188416],
+				[
+					'id'              => 'f1',
+					'name'            => 'begroting.pdf',
+					'series'          => 'f1',
+					'version'         => 1,
+					'previousVersion' => '',
+					'addedBy'         => '',
+					'addedAt'         => '',
+					'size'            => 0,
+				],
+				[
+					'id'              => 'f2',
+					'name'            => 'begroting.pdf',
+					'series'          => 'f1',
+					'version'         => 2,
+					'previousVersion' => 'f1',
+					'addedBy'         => 'mark',
+					'addedAt'         => '2026-09-02',
+					'size'            => 188416,
+				],
 			],
 			$files
 		);
