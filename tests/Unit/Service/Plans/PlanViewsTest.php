@@ -111,13 +111,17 @@ class PlanViewsTest extends TestCase {
 		$files = [
 			['id' => 'f1', 'name' => 'Budget.pdf', 'series' => 'f1', 'version' => 1, 'addedBy' => 'owner', 'addedAt' => 'a'],
 			['id' => 'f2', 'name' => 'Brief.pdf', 'series' => 'f2', 'version' => 1, 'addedBy' => 'p1', 'addedAt' => 'b'],
-			['id' => 'f3', 'name' => 'Budget.pdf', 'series' => 'f1', 'version' => 2, 'addedBy' => 'p1', 'addedAt' => 'c'],
+			['id' => 'f3', 'name' => 'Budget.pdf', 'series' => 'f1', 'version' => 2, 'addedBy' => 'p1', 'addedAt' => 'c', 'size' => 188416],
 		];
 
 		$view = $this->views()->files($files);
 
 		$this->assertSame(['f1', 'f2'], array_column($view, 'series'));
-		$this->assertSame(['id' => 'f3', 'name' => 'Budget.pdf', 'version' => 2, 'addedBy' => 'Piet', 'addedAt' => 'c'], $view[0]['current']);
+		$this->assertSame(
+			expected: ['id' => 'f3', 'name' => 'Budget.pdf', 'version' => 2, 'addedBy' => 'Piet', 'addedAt' => 'c', 'size' => 188416],
+			actual: $view[0]['current']
+		);
+		$this->assertSame(expected: 0, actual: $view[0]['earlier'][0]['size'], message: 'a file stored before sizes were kept has none');
 		$this->assertSame(['f1'], array_column($view[0]['earlier'], 'id'));
 		$this->assertSame([], $view[1]['earlier']);
 		$this->assertSame([], $this->views()->files([]));
@@ -187,4 +191,25 @@ class PlanViewsTest extends TestCase {
 			actual: $this->views()->withContactLines(participants: $people, contacts: $known)
 		);
 	}//end testParticipantsCarryTheViewersContactLine()
+
+	/**
+	 * The viewer's open actions due within a week, overdue ones included.
+	 *
+	 * @return void
+	 */
+	public function testMineThisWeekCountsTheViewersOpenActionsDueWithinAWeek(): void {
+		$actions = [
+			['assignee' => 'p1', 'status' => 'todo', 'endDate' => '2026-10-08T00:00:00+00:00'],
+			['assignee' => 'p1', 'status' => 'busy', 'endDate' => '2026-10-01'],
+			['assignee' => 'p1', 'status' => 'todo', 'endDate' => '2026-10-15'],
+			['assignee' => 'p1', 'status' => 'done', 'endDate' => '2026-10-06'],
+			['assignee' => 'owner', 'status' => 'todo', 'endDate' => '2026-10-06'],
+			['assignee' => 'p1', 'status' => 'todo', 'endDate' => ''],
+		];
+
+		$this->assertSame(expected: 2, actual: $this->views()->mineThisWeek(actions: $actions, viewer: 'p1', today: '2026-10-05'));
+		$this->assertSame(expected: 0, actual: $this->views()->mineThisWeek(actions: $actions, viewer: '', today: '2026-10-05'));
+		$card = $this->views()->card(['id' => 'pl1', 'owner' => 'owner'], ['p1'], $actions, ['subjectRef' => 'p1'], '2026-10-05');
+		$this->assertSame(expected: 2, actual: $card['mineThisWeek']);
+	}//end testMineThisWeekCountsTheViewersOpenActionsDueWithinAWeek()
 }//end class

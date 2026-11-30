@@ -93,6 +93,7 @@ class PlanViews {
 			'role'          => $role,
 			'sharedBy'      => $sharedBy,
 			'openActions'   => $open,
+			'mineThisWeek'  => $this->mineThisWeek(actions: $actions, viewer: (string)($subject['subjectRef'] ?? ''), today: $today),
 			'doneActions'   => $done,
 			'totalActions'  => count($actions),
 			'participants'  => $names,
@@ -126,6 +127,36 @@ class PlanViews {
 			'editedAt' => (string)($note['editedAt'] ?? ''),
 		];
 	}//end note()
+
+	/**
+	 * The open actions of the plan that are the viewer's and due within a
+	 * week from today, overdue ones included (board Plannen: "Open acties 3,
+	 * waarvan 1 voor u deze week").
+	 *
+	 * @param array<int, array<string, mixed>> $actions The plan's action rows.
+	 * @param string                           $viewer  The viewer's subject reference.
+	 * @param string                           $today   Today, `Y-m-d`.
+	 *
+	 * @return int
+	 *
+	 * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t10
+	 */
+	public function mineThisWeek(array $actions, string $viewer, string $today): int {
+		$limit = strtotime($today.' +7 days');
+		if ($viewer === '' || $limit === false) {
+			return 0;
+		}
+
+		$count = 0;
+		foreach ($actions as $action) {
+			$due = strtotime(substr((string)($action['endDate'] ?? ''), 0, 10));
+			if (($action['status'] ?? '') !== 'done' && (string)($action['assignee'] ?? '') === $viewer && $due !== false && $due <= $limit) {
+				$count++;
+			}
+		}
+
+		return $count;
+	}//end mineThisWeek()
 
 	/**
 	 * When the plan was made and its last change, for the line under its
@@ -241,6 +272,7 @@ class PlanViews {
 	 *
 	 * @return array<int, array<string, mixed>> `{series, current, earlier}` each.
 	 *
+	 * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t10
 	 * @spec openspec/changes/shared-plans-with-a-caseworker/specs/resident-plans/spec.md#requirement-participants-share-the-goal-actions-note-and-file-versions-req-spl-003
 	 */
 	public function files(array $files): array {
@@ -252,6 +284,7 @@ class PlanViews {
 				'version'     => (int)$file['version'],
 				'addedBy'     => $this->nameOf(ref: (string)$file['addedBy']),
 				'addedAt'     => (string)$file['addedAt'],
+				'size'        => (int)($file['size'] ?? 0),
 			];
 			$series[(string)$file['series']][] = $version;
 		}
