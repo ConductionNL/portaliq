@@ -13,6 +13,8 @@ import { loadSfc, renderComponent } from './support/render-sfc.mjs'
 
 const PageArticleBlock = await loadSfc('src/site/components/PageArticleBlock.vue', {
 	'@conduction/nextcloud-vue': "export const cnRenderMarkdown = (source) => '<div class=\"md\">' + source + '</div>'\n",
+	// MarkdownBlock fetches the renderer as its own chunk, from the module itself.
+	'@conduction/nextcloud-vue/dist/esm/composables/cnRenderMarkdown.js': "export const cnRenderMarkdown = (source) => '<div class=\"md\">' + source + '</div>'\n",
 })
 
 // MarkdownBlock tags the markup through DOMParser; node has none.
