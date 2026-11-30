@@ -165,6 +165,8 @@ function ownAreaEntries(enabled, t) {
 		label: t(page.label),
 		icon: page.icon,
 		special: page.special,
+		// The breadcrumb's word when it differs from the menu's (shared-plans T10).
+		...(page.crumb ? { crumb: t(page.crumb) } : {}),
 	}))
 	const themes = (enabled.themes || []).map((theme) => ({
 		key: `__theme__:${theme.slug}`,
