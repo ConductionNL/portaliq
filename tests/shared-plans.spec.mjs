@@ -20,7 +20,7 @@ import { plansApi } from '../src/shared/areaApi.js'
 import { createPortalApi } from '../src/shared/portalApi.js'
 import { buildNav, shellSections } from '../src/shared/portalNav.js'
 import { accountCrumbs } from '../src/site/lib/accountArea.js'
-import { chipCount, daysLine, endingSoon, filesIntro, fill, metaParts, nameList, personLine, personSub, plansOfChip, planWords, runningSummary, versionLine } from '../src/site/lib/plans.js'
+import { chipCount, daysLine, endingSoon, filesIntro, fill, metaParts, nameList, personLine, personSub, plansOfChip, planWords, runningSummary, templateHint, versionLine } from '../src/site/lib/plans.js'
 import { sitePageLoader } from '../src/site/pages/registry.js'
 import { loadSfc, renderSfc } from './support/render-sfc.mjs'
 
@@ -380,6 +380,18 @@ test('Een nieuw plan starten stands on Plannen under the plans, as the board dra
 	for (const locale of ['nl', 'en']) {
 		assert.ok(planWords(locale).startIntro && planWords(locale).startFootnote, locale)
 	}
+})
+
+test('each choice says what it sets up, as the Plannen board draws the start', async () => {
+	const nl = planWords('nl')
+	assert.equal(templateHint({ actionCount: 5, durationDays: 56 }, nl), 'Vult het doel in en zet 5 acties klaar. Einddatum na 8 weken.')
+	assert.equal(templateHint({ actionCount: 1, durationDays: 10 }, nl), 'Vult het doel in en zet 1 actie klaar. Einddatum na 10 dagen.')
+	assert.equal(templateHint({ actionCount: 0, durationDays: 0 }, nl), '')
+	assert.equal(templateHint({ actionCount: 4, durationDays: 84 }, planWords('en')), 'Fills in the goal and sets out 4 actions. Ends after 12 weeks.')
+	const modal = readFileSync(MODAL, 'utf8')
+	assert.match(modal, /words\.emptyPlanHint/, 'Leeg plan says who fills it in')
+	const form = await loadSfc(MODAL)
+	assert.equal(form.methods.hint.call({ words: nl }, { actionCount: 6, durationDays: 182 }), 'Vult het doel in en zet 6 acties klaar. Einddatum na 26 weken.')
 })
 
 test('the owner-only controls show for the owner of a running plan only', () => {

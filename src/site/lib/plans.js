@@ -60,6 +60,11 @@ const WORDS = {
 		deletePlan: 'Plan verwijderen',
 		sure: 'Weet u het zeker?',
 		startTitle: 'Een nieuw plan starten',
+		emptyPlanHint: 'U vult zelf het doel en de acties in.',
+		templateActions: 'Vult het doel in en zet {count} acties klaar.',
+		templateActionsOne: 'Vult het doel in en zet 1 actie klaar.',
+		templateWeeks: 'Einddatum na {weeks} weken.',
+		templateDays: 'Einddatum na {days} dagen.',
 		startIntro:
 			'Begin met een leeg plan of kies een voorbeeld. Een voorbeeld vult het doel en de eerste acties al in. U kunt alles daarna nog aanpassen.',
 		startFootnote:
@@ -157,6 +162,11 @@ const WORDS = {
 		deletePlan: 'Delete the plan',
 		sure: 'Are you sure?',
 		startTitle: 'Start a new plan',
+		emptyPlanHint: 'You fill in the goal and the actions yourself.',
+		templateActions: 'Fills in the goal and sets out {count} actions.',
+		templateActionsOne: 'Fills in the goal and sets out 1 action.',
+		templateWeeks: 'Ends after {weeks} weeks.',
+		templateDays: 'Ends after {days} days.',
 		startIntro:
 			'Begin with an empty plan or choose an example. An example fills in the goal and the first actions. You can change everything afterwards.',
 		startFootnote:
@@ -503,6 +513,30 @@ export function runningSummary(plans, words) {
 		return count
 	}
 	return `${count} ${fill(shared === 1 ? words.runningSplitOne : words.runningSplitMany, { own, shared })}`
+}
+
+/**
+ * What a template sets up (board Plannen): "Vult het doel in en zet 5
+ * acties klaar. Einddatum na 8 weken." The length reads in weeks when it is
+ * whole weeks, else in days; a template without actions or length says less.
+ *
+ * @param {{actionCount?: number, durationDays?: number}} template A template.
+ * @param {Record<string, string>} words The words.
+ * @return {string} The line.
+ *
+ * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t10
+ */
+export function templateHint(template, words) {
+	const count = Number(template?.actionCount) || 0
+	const days = Number(template?.durationDays) || 0
+	const parts = []
+	if (count > 0) {
+		parts.push(count === 1 ? words.templateActionsOne : fill(words.templateActions, { count }))
+	}
+	if (days > 0) {
+		parts.push(days % 7 === 0 ? fill(words.templateWeeks, { weeks: days / 7 }) : fill(words.templateDays, { days }))
+	}
+	return parts.join(' ')
 }
 
 /**
