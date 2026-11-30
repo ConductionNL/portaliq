@@ -44,7 +44,7 @@ interface FormRunDraftsInterface {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/intake-conditional-questions-and-drafts/specs/portal-intake-form/spec.md#requirement-a-resident-can-save-and-continue-later-req-icq-005
+	 * @spec openspec/changes/archive/2026-11-30-intake-conditional-questions-and-drafts/specs/portal-intake-form/spec.md#requirement-a-resident-can-save-and-continue-later-req-icq-005
 	 */
 	public function offered(array $binding): bool;
 
@@ -59,7 +59,7 @@ interface FormRunDraftsInterface {
 	 *
 	 * @return array{ok: bool, status: int, error?: string, savedAt?: string, keptUntil?: string|null, code?: string}
 	 *
-	 * @spec openspec/changes/intake-conditional-questions-and-drafts/specs/portal-intake-form/spec.md#requirement-a-resident-can-save-and-continue-later-req-icq-005
+	 * @spec openspec/changes/archive/2026-11-30-intake-conditional-questions-and-drafts/specs/portal-intake-form/spec.md#requirement-a-resident-can-save-and-continue-later-req-icq-005
 	 */
 	public function save(array $binding, array $render, array $answers, string $subjectRef, string $code = ''): array;
 
@@ -72,7 +72,7 @@ interface FormRunDraftsInterface {
 	 *
 	 * @return array{answers: array<string, mixed>, savedAt: string, keptUntil: string|null}|null
 	 *
-	 * @spec openspec/changes/intake-conditional-questions-and-drafts/specs/portal-intake-form/spec.md#requirement-a-resident-can-save-and-continue-later-req-icq-005
+	 * @spec openspec/changes/archive/2026-11-30-intake-conditional-questions-and-drafts/specs/portal-intake-form/spec.md#requirement-a-resident-can-save-and-continue-later-req-icq-005
 	 */
 	public function own(array $binding, array $render, string $subjectRef): ?array;
 
@@ -85,7 +85,7 @@ interface FormRunDraftsInterface {
 	 *
 	 * @return array{answers: array<string, mixed>, savedAt: string, keptUntil: string|null}|null
 	 *
-	 * @spec openspec/changes/intake-conditional-questions-and-drafts/specs/portal-intake-form/spec.md#requirement-a-resident-can-save-and-continue-later-req-icq-005
+	 * @spec openspec/changes/archive/2026-11-30-intake-conditional-questions-and-drafts/specs/portal-intake-form/spec.md#requirement-a-resident-can-save-and-continue-later-req-icq-005
 	 */
 	public function resume(array $binding, array $render, string $code): ?array;
 }//end interface

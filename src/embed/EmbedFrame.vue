@@ -192,7 +192,7 @@ export default {
 		 * The connection for "Save and continue later", or null when the form keeps no drafts.
 		 *
 		 * @return {object|null}
-		 * @spec openspec/changes/intake-conditional-questions-and-drafts/specs/portal-intake-form/spec.md#requirement-a-resident-can-save-and-continue-later-req-icq-005
+		 * @spec openspec/changes/archive/2026-11-30-intake-conditional-questions-and-drafts/specs/portal-intake-form/spec.md#requirement-a-resident-can-save-and-continue-later-req-icq-005
 		 */
 		draftConnection() {
 			return draftConnectionOf(this.payload, this.draftsUrl)
