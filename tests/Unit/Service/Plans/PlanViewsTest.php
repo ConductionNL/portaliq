@@ -187,4 +187,25 @@ class PlanViewsTest extends TestCase {
 			actual: $this->views()->withContactLines(participants: $people, contacts: $known)
 		);
 	}//end testParticipantsCarryTheViewersContactLine()
+
+	/**
+	 * The viewer's open actions due within a week, overdue ones included.
+	 *
+	 * @return void
+	 */
+	public function testMineThisWeekCountsTheViewersOpenActionsDueWithinAWeek(): void {
+		$actions = [
+			['assignee' => 'p1', 'status' => 'todo', 'endDate' => '2026-10-08T00:00:00+00:00'],
+			['assignee' => 'p1', 'status' => 'busy', 'endDate' => '2026-10-01'],
+			['assignee' => 'p1', 'status' => 'todo', 'endDate' => '2026-10-15'],
+			['assignee' => 'p1', 'status' => 'done', 'endDate' => '2026-10-06'],
+			['assignee' => 'owner', 'status' => 'todo', 'endDate' => '2026-10-06'],
+			['assignee' => 'p1', 'status' => 'todo', 'endDate' => ''],
+		];
+
+		$this->assertSame(expected: 2, actual: $this->views()->mineThisWeek(actions: $actions, viewer: 'p1', today: '2026-10-05'));
+		$this->assertSame(expected: 0, actual: $this->views()->mineThisWeek(actions: $actions, viewer: '', today: '2026-10-05'));
+		$card = $this->views()->card(['id' => 'pl1', 'owner' => 'owner'], ['p1'], $actions, ['subjectRef' => 'p1'], '2026-10-05');
+		$this->assertSame(expected: 2, actual: $card['mineThisWeek']);
+	}//end testMineThisWeekCountsTheViewersOpenActionsDueWithinAWeek()
 }//end class

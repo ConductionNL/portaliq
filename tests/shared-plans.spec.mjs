@@ -394,6 +394,14 @@ test('each choice says what it sets up, as the Plannen board draws the start', a
 	assert.equal(form.methods.hint.call({ words: nl }, { actionCount: 6, durationDays: 182 }), 'Vult het doel in en zet 6 acties klaar. Einddatum na 26 weken.')
 })
 
+test('a card says how many open actions are for the viewer this week, as the Plannen board draws it', async () => {
+	const page = await loadSfc(PLANS)
+	const vm = { words: planWords('nl') }
+	assert.equal(page.methods.openText.call(vm, { openActions: 3, mineThisWeek: 1 }), '3, waarvan 1 voor u deze week')
+	assert.equal(page.methods.openText.call(vm, { openActions: 3, mineThisWeek: 0 }), '3')
+	assert.equal(page.methods.openText.call(vm, { openActions: 2 }), '2', 'an older answer without the count')
+})
+
 test('the owner-only controls show for the owner of a running plan only', () => {
 	const source = readFileSync(PLAN, 'utf8')
 	for (const control of ['plan-person-remove', 'plan-add-person-submit', 'plan-end-save', 'plan-done', 'plan-delete']) {
