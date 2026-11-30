@@ -19,6 +19,7 @@ import { test } from 'node:test'
 import { plansApi } from '../src/shared/areaApi.js'
 import { createPortalApi } from '../src/shared/portalApi.js'
 import { buildNav, shellSections } from '../src/shared/portalNav.js'
+import { accountCrumbs } from '../src/site/lib/accountArea.js'
 import { chipCount, daysLine, endingSoon, fill, metaParts, nameList, personLine, personSub, plansOfChip, planWords, versionLine } from '../src/site/lib/plans.js'
 import { sitePageLoader } from '../src/site/pages/registry.js'
 import { loadSfc, renderSfc } from './support/render-sfc.mjs'
@@ -100,6 +101,18 @@ test('the menu entry is Samenwerken under /mijn/samenwerken, only when the porta
 	assert.equal(entry.key, '__samenwerken__')
 	assert.equal(typeof sitePageLoader(entry), 'function', 'the entry opens the plans page')
 	assert.equal(buildNav([], t, shellSections({ session, contributions: { contributions: [], areaPages: [] }, threads: [], news: [] })).some((e) => e.special === 'samenwerken'), false)
+})
+
+test('the breadcrumb names the plans page Samenwerken, as the Plannen and Plan boards draw, while the menu says Mijn plannen', () => {
+	const session = { subjectRef: 'a' }
+	const areaPages = [{ special: 'samenwerken', label: 'My plans', crumb: 'Collaborate', icon: 'ClipboardCheckOutline' }]
+	const nl = (key) => ({ 'My plans': 'Mijn plannen', Collaborate: 'Samenwerken', Home: 'Home', 'My area': 'Mijn omgeving' })[key] || key
+	const entry = buildNav([], nl, shellSections({ session, contributions: { contributions: [], areaPages }, threads: [], news: [] })).find((e) => e.special === 'samenwerken')
+	assert.equal(entry.label, 'Mijn plannen', 'the menu keeps its words')
+	assert.deepEqual(accountCrumbs(entry, nl, (route) => route).map((crumb) => crumb.label), ['Home', 'Mijn omgeving', 'Samenwerken'])
+	const contacts = buildNav([], nl, shellSections({ session, contributions: { contributions: [], areaPages: [{ special: 'contacts', label: 'My contacts', icon: 'A' }] }, threads: [], news: [] })).find((e) => e.special === 'contacts')
+	assert.equal(accountCrumbs(contacts, nl, (route) => route).pop().label, 'My contacts', 'a page without its own crumb word keeps the menu word')
+	assert.match(readFileSync('lib/Controller/ContributionController.php', 'utf8'), /'special' => 'samenwerken', 'label' => 'My plans', 'crumb' => 'Collaborate'/)
 })
 
 test('the api reaches the plan routes with the right verbs and the bearer', async () => {
