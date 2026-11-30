@@ -361,7 +361,7 @@ class ProposalControllerTest extends TestCase {
 
 		$response = $controller->context(register: 'dossiq', schema: 'zaak', id: 'zaak-1');
 
-		$this->assertSame(['mayReview' => true, 'proposable' => [], 'available' => true], $response->getData());
+		$this->assertSame(expected: ['mayReview' => true, 'proposable' => [], 'available' => true], actual: $response->getData());
 	}//end testTheContextOfAReviewerOnAnUndeclaredRecord()
 
 	/**
@@ -371,12 +371,12 @@ class ProposalControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheContextIsNotAvailableToAReaderWhoMayNeitherReviewNorPropose(): void {
-		$controller = $this->controller(subject: null, user: $this->user('reader-cas'), mayReview: false, aggregate: ['contributions' => []]);
+		$controller = $this->controller(subject: null, user: $this->user(uid: 'reader-cas'), mayReview: false, aggregate: ['contributions' => []]);
 		$this->doubles['reader']->expects($this->never())->method('readObject');
 
 		$response = $controller->context(register: 'dossiq', schema: 'zaak', id: 'zaak-1');
 
-		$this->assertSame(['mayReview' => false, 'proposable' => [], 'available' => false], $response->getData());
+		$this->assertSame(expected: ['mayReview' => false, 'proposable' => [], 'available' => false], actual: $response->getData());
 	}//end testTheContextIsNotAvailableToAReaderWhoMayNeitherReviewNorPropose()
 
 	/**
