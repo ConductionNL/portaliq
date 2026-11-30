@@ -21,7 +21,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/sign-in-with-an-email-link/tasks.md#9
+ * @spec openspec/changes/archive/2026-11-30-sign-in-with-an-email-link/tasks.md#9
  */
 
 declare(strict_types=1);
@@ -36,7 +36,7 @@ use OCA\Portaliq\Service\PortalObjectWriter;
 /**
  * Changes an account's sign-in address, or refuses.
  *
- * @spec openspec/changes/sign-in-with-an-email-link/tasks.md#9
+ * @spec openspec/changes/archive/2026-11-30-sign-in-with-an-email-link/tasks.md#9
  */
 class SignInAddressChange implements SignInAddressChangeInterface {
 
@@ -82,7 +82,7 @@ class SignInAddressChange implements SignInAddressChangeInterface {
 	 *
 	 * @return string One of the constants.
 	 *
-	 * @spec openspec/changes/sign-in-with-an-email-link/specs/portal-ways-in/spec.md#requirement-an-e-mail-link-session-is-a-fresh-low-session-that-cannot-raise-itself-req-iwi-011
+	 * @spec openspec/changes/archive/2026-11-30-sign-in-with-an-email-link/specs/portal-ways-in/spec.md#requirement-an-e-mail-link-session-is-a-fresh-low-session-that-cannot-raise-itself-req-iwi-011
 	 */
 	public function change(array $account, string $newAddress, bool $byStaff, string $trust = ''): string {
 		if ($byStaff === false && in_array($trust, self::TRUSTED, true) === false) {
@@ -111,7 +111,7 @@ class SignInAddressChange implements SignInAddressChangeInterface {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/sign-in-with-an-email-link/specs/portal-ways-in/spec.md#requirement-an-e-mail-link-session-is-a-fresh-low-session-that-cannot-raise-itself-req-iwi-011
+	 * @spec openspec/changes/archive/2026-11-30-sign-in-with-an-email-link/specs/portal-ways-in/spec.md#requirement-an-e-mail-link-session-is-a-fresh-low-session-that-cannot-raise-itself-req-iwi-011
 	 */
 	private function accountIdOf(array $account): string {
 		return (string)($account['uuid'] ?? $account['id'] ?? ((array)($account['@self'] ?? []))['uuid'] ?? '');
@@ -126,7 +126,7 @@ class SignInAddressChange implements SignInAddressChangeInterface {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/sign-in-with-an-email-link/specs/portal-ways-in/spec.md#requirement-an-e-mail-link-session-is-a-fresh-low-session-that-cannot-raise-itself-req-iwi-011
+	 * @spec openspec/changes/archive/2026-11-30-sign-in-with-an-email-link/specs/portal-ways-in/spec.md#requirement-an-e-mail-link-session-is-a-fresh-low-session-that-cannot-raise-itself-req-iwi-011
 	 */
 	private function refused(string $id, array $account, string $normalised): bool {
 		return $id === ''
@@ -142,7 +142,7 @@ class SignInAddressChange implements SignInAddressChangeInterface {
 	 *
 	 * @return bool True when the write landed.
 	 *
-	 * @spec openspec/changes/sign-in-with-an-email-link/specs/portal-ways-in/spec.md#requirement-an-e-mail-link-session-is-a-fresh-low-session-that-cannot-raise-itself-req-iwi-011
+	 * @spec openspec/changes/archive/2026-11-30-sign-in-with-an-email-link/specs/portal-ways-in/spec.md#requirement-an-e-mail-link-session-is-a-fresh-low-session-that-cannot-raise-itself-req-iwi-011
 	 */
 	private function writeAddress(string $id, string $normalised): bool {
 		$written = $this->writer->updateObject(
@@ -166,7 +166,7 @@ class SignInAddressChange implements SignInAddressChangeInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/sign-in-with-an-email-link/specs/portal-ways-in/spec.md#requirement-an-e-mail-link-session-is-a-fresh-low-session-that-cannot-raise-itself-req-iwi-011
+	 * @spec openspec/changes/archive/2026-11-30-sign-in-with-an-email-link/specs/portal-ways-in/spec.md#requirement-an-e-mail-link-session-is-a-fresh-low-session-that-cannot-raise-itself-req-iwi-011
 	 */
 	private function afterChange(array $account, string $normalised): void {
 		$old          = (string)($account['signInAddress'] ?? '');

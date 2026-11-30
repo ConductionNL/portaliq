@@ -194,7 +194,7 @@ function stripFragment(location, history) {
  * @param {History|object} history The window history.
  * @return {boolean} Whether an e-mail link was taken.
  *
- * @spec openspec/changes/sign-in-with-an-email-link/specs/portal-ways-in/spec.md#requirement-the-e-mail-link-never-reaches-a-log-an-answer-or-the-traffic-store-req-iwi-012
+ * @spec openspec/changes/archive/2026-11-30-sign-in-with-an-email-link/specs/portal-ways-in/spec.md#requirement-the-e-mail-link-never-reaches-a-log-an-answer-or-the-traffic-store-req-iwi-012
  */
 export function captureEmailLink(location, history) {
 	const match = linkInFragment(location)
@@ -323,7 +323,7 @@ export function wayInRefusalText(code) {
  *
  * @return {string} The sentence key.
  *
- * @spec openspec/changes/sign-in-with-an-email-link/specs/portal-ways-in/spec.md#requirement-the-e-mail-link-form-reveals-nothing-about-accounts-req-iwi-007
+ * @spec openspec/changes/archive/2026-11-30-sign-in-with-an-email-link/specs/portal-ways-in/spec.md#requirement-the-e-mail-link-form-reveals-nothing-about-accounts-req-iwi-007
  */
 export function emailLinkSentText() {
 	return 'If this address is known to us, you will receive a link.'

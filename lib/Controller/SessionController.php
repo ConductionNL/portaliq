@@ -1317,7 +1317,7 @@ class SessionController extends Controller {
 	 * @return string
 	 *
 	 * @spec openspec/changes/archive/2026-09-30-signin-session-idle-warning-and-sso/tasks.md#T10
-	 * @spec openspec/changes/sign-in-with-an-email-link/tasks.md#8
+	 * @spec openspec/changes/archive/2026-11-30-sign-in-with-an-email-link/tasks.md#8
 	 */
 	private function brokerLogoutUrl(array $subject): string {
 		$config = $this->brokerConfig(subject: $subject);
@@ -1346,7 +1346,7 @@ class SessionController extends Controller {
 	 * @return array<string, mixed>|null
 	 *
 	 * @spec openspec/changes/archive/2026-09-30-signin-session-idle-warning-and-sso/tasks.md#T10
-	 * @spec openspec/changes/sign-in-with-an-email-link/tasks.md#8
+	 * @spec openspec/changes/archive/2026-11-30-sign-in-with-an-email-link/tasks.md#8
 	 */
 	private function brokerConfig(array $subject): array|null {
 		$provider = (string)($subject['provider'] ?? '');
@@ -1366,7 +1366,7 @@ class SessionController extends Controller {
 	 * @return string
 	 *
 	 * @spec openspec/changes/archive/2026-09-30-signin-session-idle-warning-and-sso/tasks.md#T10
-	 * @spec openspec/changes/sign-in-with-an-email-link/tasks.md#8
+	 * @spec openspec/changes/archive/2026-11-30-sign-in-with-an-email-link/tasks.md#8
 	 */
 	private function logoutQuery(array $config): string {
 		return http_build_query(

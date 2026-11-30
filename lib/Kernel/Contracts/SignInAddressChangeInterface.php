@@ -57,7 +57,7 @@ interface SignInAddressChangeInterface {
 	 *
 	 * @return string One of the constants.
 	 *
-	 * @spec openspec/changes/sign-in-with-an-email-link/specs/portal-ways-in/spec.md#requirement-an-e-mail-link-session-is-a-fresh-low-session-that-cannot-raise-itself-req-iwi-011
+	 * @spec openspec/changes/archive/2026-11-30-sign-in-with-an-email-link/specs/portal-ways-in/spec.md#requirement-an-e-mail-link-session-is-a-fresh-low-session-that-cannot-raise-itself-req-iwi-011
 	 */
 	public function change(array $account, string $newAddress, bool $byStaff, string $trust = ''): string;
 }//end interface

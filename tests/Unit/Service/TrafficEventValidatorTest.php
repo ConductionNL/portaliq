@@ -84,7 +84,7 @@ class TrafficEventValidatorTest extends TestCase {
 	/**
 	 * The stored page view keeps no fragment: it can carry a mailed secret.
 	 *
-	 * @spec openspec/changes/sign-in-with-an-email-link/tasks.md#10
+	 * @spec openspec/changes/archive/2026-11-30-sign-in-with-an-email-link/tasks.md#10
 	 */
 	public function testTheStoredPageLocationKeepsNoFragment(): void {
 		$result = $this->validator->validate(
