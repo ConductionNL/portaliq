@@ -50,3 +50,23 @@ Portaliq SHALL show a visitor who is not signed in the read-only content that co
 - **WHEN** a visitor who is not signed in opens the page that shows it
 - **THEN** they see that collection, and no collection meant for signed-in residents
 @e2e tests/e2e/site-content.spec.ts S19 and S21 (unit: tests/Unit/Contribution/PortalContributionRegistryTest.php)
+
+### Requirement: A create action may name another resident by their citizen service number (REQ-RSP-017)
+
+A create action MAY declare `namedResident: {bsnField, subjectField, nameField?, emailField?}` so the resident can name another resident who shares what they file (a co-applicant on a joint case, row `dem-tnd-joint-case-partner`). On a signed-in create Portaliq SHALL take the number out of the body before anything is written, SHALL check it with the elfproef, SHALL provision the named person's account for that number in the session's own organisation and audience (or find the account they already hold there, REQ-PIS-001), and SHALL write that account's pseudonymous `subjectRef` into `subjectField`. The contributing app SHALL never receive the number. Portaliq SHALL drop any value the client sent under `subjectField`. A provisioned account stays `pending` and unusable until the named person signs in with their own DigiD for that number (REQ-PIS-002), so the named person reaches what was filed only by proving who they are. A number that fails the elfproef SHALL be refused on its field with `422 invalid`, naming oneself SHALL be refused the same way, a provisioning that fails SHALL answer `502 write_failed` and write nothing, and an anonymous form that declares `namedResident` SHALL be refused, because there is no session to provision in.
+
+#### Scenario: The applicant names her partner on a joint case
+- **GIVEN** a create action declaring `namedResident` with `bsnField: coApplicantBsn` and `subjectField: coApplicantSubject`
+- **WHEN** a signed-in resident files it with her partner's citizen service number and name
+- **THEN** the partner has a `pending` DigiD account in her organisation and audience, the written object carries that account's `subjectRef` in `coApplicantSubject`, and nothing written carries the number
+@e2e exclude cross-app provisioning on a create; Unit: tests/Unit/Service/NamedResidentTest.php::testTheNumberBecomesTheNamedPersonsSubject; the two-DigiD-session walk is the live check of T05
+
+#### Scenario: A body cannot seat a subject of its own choosing
+- **WHEN** a client sends a value under `coApplicantSubject`
+- **THEN** that value is dropped, and only the subject Portaliq resolved from a checked number is written
+@e2e exclude server-side body rule; Unit: tests/Unit/Service/NamedResidentTest.php::testAClientSentSubjectNeverReachesTheWrite
+
+#### Scenario: A wrong number or one's own is refused on its field
+- **WHEN** the number fails the elfproef, or resolves to the applicant's own account
+- **THEN** the answer is `422` with `invalid: {coApplicantBsn: invalid|self}`, and nothing is written
+@e2e exclude server-side refusal; Unit: tests/Unit/Service/NamedResidentTest.php::testANumberThatFailsTheElfproefIsRefusedOnItsField, ::testNamingOneselfIsRefused
