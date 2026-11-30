@@ -177,7 +177,7 @@ export async function uploadFormFiles(token, uploads, send = fetch) {
  * @param {Array<string>} fieldIds The form's own field ids.
  * @return {{fields: object, message: string}|null} The refusal.
  *
- * @spec openspec/changes/landing-form-posts-to-an-app-endpoint/specs/landing-page-provisioning/spec.md#requirement-the-endpoints-answer-is-the-visitors-answer-req-lfe-002
+ * @spec openspec/changes/archive/2026-11-30-landing-form-posts-to-an-app-endpoint/specs/landing-page-provisioning/spec.md#requirement-the-endpoints-answer-is-the-visitors-answer-req-lfe-002
  */
 export function refusalOf(failure, fieldIds) {
 	const body = refusalBody(failure)

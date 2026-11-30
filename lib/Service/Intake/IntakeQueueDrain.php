@@ -119,7 +119,7 @@ class IntakeQueueDrain implements IntakeQueueDrainInterface {
 	 *
 	 * @return string|null Why it did not arrive, or null when it did.
 	 *
-	 * @spec openspec/changes/landing-form-posts-to-an-app-endpoint/specs/landing-page-provisioning/spec.md#requirement-an-endpoint-destination-is-checked-and-drained-as-such-req-lfe-003
+	 * @spec openspec/changes/archive/2026-11-30-landing-form-posts-to-an-app-endpoint/specs/landing-page-provisioning/spec.md#requirement-an-endpoint-destination-is-checked-and-drained-as-such-req-lfe-003
 	 */
 	private function deliver(array $entry): ?string {
 		$binding = $this->bindings->bindingFor(portal: (string)($entry['portal'] ?? ''), route: (string)($entry['route'] ?? ''));

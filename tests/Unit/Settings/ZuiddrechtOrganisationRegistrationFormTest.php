@@ -19,7 +19,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/landing-form-posts-to-an-app-endpoint/tasks.md#T4
+ * @spec openspec/changes/archive/2026-11-30-landing-form-posts-to-an-app-endpoint/tasks.md#T4
  */
 
 declare(strict_types=1);
@@ -38,7 +38,7 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\Portaliq\Kernel\LocalEndpoint
  * @uses   \OCA\Portaliq\Contribution\FileFieldConfigNormaliser
  *
- * @spec openspec/changes/landing-form-posts-to-an-app-endpoint/tasks.md#T4
+ * @spec openspec/changes/archive/2026-11-30-landing-form-posts-to-an-app-endpoint/tasks.md#T4
  */
 class ZuiddrechtOrganisationRegistrationFormTest extends TestCase {
 	/**
@@ -47,7 +47,7 @@ class ZuiddrechtOrganisationRegistrationFormTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/landing-form-posts-to-an-app-endpoint/tasks.md#T4
+	 * @spec openspec/changes/archive/2026-11-30-landing-form-posts-to-an-app-endpoint/tasks.md#T4
 	 */
 	public function testTheFormPostsToStackiqsIntakeAndIsSubmittable(): void {
 		$form = $this->form();
@@ -89,7 +89,7 @@ class ZuiddrechtOrganisationRegistrationFormTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/landing-form-posts-to-an-app-endpoint/tasks.md#T4
+	 * @spec openspec/changes/archive/2026-11-30-landing-form-posts-to-an-app-endpoint/tasks.md#T4
 	 */
 	public function testTheFormSchemaDeclaresTheDestinationKeysTheFormUses(): void {
 		$register   = json_decode((string)file_get_contents(__DIR__ . '/../../../lib/Settings/portaliq_register.json'), true);

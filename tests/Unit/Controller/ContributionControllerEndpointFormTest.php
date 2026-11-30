@@ -10,7 +10,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/landing-form-posts-to-an-app-endpoint/tasks.md#T2
+ * @spec openspec/changes/archive/2026-11-30-landing-form-posts-to-an-app-endpoint/tasks.md#T2
  */
 
 declare(strict_types=1);
@@ -132,7 +132,7 @@ class ContributionControllerEndpointFormTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/landing-form-posts-to-an-app-endpoint/tasks.md#T2
+	 * @spec openspec/changes/archive/2026-11-30-landing-form-posts-to-an-app-endpoint/tasks.md#T2
 	 */
 	public function testTheAnswersReachTheEndpointUnderItsKeyWithTheFixedValuesOnTop(): void {
 		$writer = $this->createMock(originalClassName: PortalObjectWriter::class);
@@ -158,7 +158,7 @@ class ContributionControllerEndpointFormTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/landing-form-posts-to-an-app-endpoint/tasks.md#T2
+	 * @spec openspec/changes/archive/2026-11-30-landing-form-posts-to-an-app-endpoint/tasks.md#T2
 	 */
 	public function testA422ComesBackOnItsFields(): void {
 		$response = $this->controller(writer: $this->writer(), status: 422, body: ['errors' => ['registrationNumber' => 'Fill in a KvK number.']])
@@ -176,7 +176,7 @@ class ContributionControllerEndpointFormTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/landing-form-posts-to-an-app-endpoint/tasks.md#T2
+	 * @spec openspec/changes/archive/2026-11-30-landing-form-posts-to-an-app-endpoint/tasks.md#T2
 	 */
 	public function testADuplicateShowsTheEndpointsMessage(): void {
 		$response = $this->controller(writer: $this->writer(), status: 409, body: ['message' => 'Deze organisatie is al aangemeld'])
@@ -193,7 +193,7 @@ class ContributionControllerEndpointFormTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/landing-form-posts-to-an-app-endpoint/tasks.md#T2
+	 * @spec openspec/changes/archive/2026-11-30-landing-form-posts-to-an-app-endpoint/tasks.md#T2
 	 */
 	#[\PHPUnit\Framework\Attributes\DataProvider('failingAnswers')]
 	public function testAFailingEndpointSaysTryAgainLater(?int $status): void {
@@ -218,7 +218,7 @@ class ContributionControllerEndpointFormTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/landing-form-posts-to-an-app-endpoint/tasks.md#T2
+	 * @spec openspec/changes/archive/2026-11-30-landing-form-posts-to-an-app-endpoint/tasks.md#T2
 	 */
 	public function testTheVisitorsLimitRunsBeforeAnyForward(): void {
 		$limit = $this->createMock(originalClassName: PortalRateLimitInterface::class);
