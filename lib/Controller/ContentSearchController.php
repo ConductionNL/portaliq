@@ -76,7 +76,7 @@ class ContentSearchController extends Controller {
 	 *
 	 * The term, page and limit are read as `_search`, `_page` and `_limit`,
 	 * the names OpenRegister's own search takes.
-	 * `kind` applies the kind facet of the answer's facet rail.
+	 * `kind`, `audience` and `year` apply those facets of the answer's rail.
 	 *
 	 * @param string|null $portal Explicit portal slug, for a consumer not using the host.
 	 *
@@ -85,6 +85,7 @@ class ContentSearchController extends Controller {
 	 * @spec openspec/changes/portal-public-search/specs/portal-public-search/spec.md#requirement-an-anonymous-visitor-must-be-able-to-search-a-portals-public-content
 	 * @spec openspec/changes/portal-public-search/specs/portal-public-search/spec.md#requirement-the-search-endpoint-must-be-publicly-cacheable-and-rate-limited
 	 * @spec openspec/changes/portal-public-search/specs/portal-public-search/spec.md#requirement-search-results-must-carry-facets-discovered-from-the-result-set
+	 * @spec openspec/changes/portal-public-search/specs/portal-public-search/spec.md#requirement-a-school-portals-public-news-and-documents-are-searchable-with-school-facets
 	 */
 	#[PublicPage]
 	#[NoCSRFRequired]
@@ -99,9 +100,11 @@ class ContentSearchController extends Controller {
 			portal: (string)($resolved['slug'] ?? ''),
 			term: $this->textParam(name: '_search'),
 			window: [
-				'page'  => $this->intParam(name: '_page'),
-				'limit' => $this->intParam(name: '_limit'),
-				'kind'  => $this->textParam(name: 'kind'),
+				'page'     => $this->intParam(name: '_page'),
+				'limit'    => $this->intParam(name: '_limit'),
+				'kind'     => $this->textParam(name: 'kind'),
+				'audience' => $this->textParam(name: 'audience'),
+				'year'     => $this->textParam(name: 'year'),
 			],
 		);
 		if ($answer === null) {

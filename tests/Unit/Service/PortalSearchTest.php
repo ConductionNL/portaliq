@@ -15,6 +15,8 @@ declare(strict_types=1);
 
 namespace OCA\Portaliq\Tests\Unit\Service;
 
+use OCA\Portaliq\Kernel\Contracts\MediaLibraryReaderInterface;
+use OCA\Portaliq\Kernel\Contracts\PublicNewsReaderInterface;
 use OCA\Portaliq\Service\PortalSearch;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -107,11 +109,14 @@ class PortalSearchTest extends TestCase {
 	/**
 	 * The search, over this object service (or none).
 	 *
-	 * @param object|null $objectService The stand-in, or null for OpenRegister absent.
+	 * @param object|null                          $objectService The stand-in, or null for OpenRegister absent.
+	 * @param list<array<string, mixed>>           $news          What the news reader shows on the website.
+	 * @param array<string, array<string, string>> $media         The portal's published media items.
+	 * @param array<string, string>                $mediaRoutes   Route by media id of a page that uses it.
 	 *
 	 * @return PortalSearch
 	 */
-	private function search(?object $objectService): PortalSearch {
+	private function search(?object $objectService, array $news = [], array $media = [], array $mediaRoutes = []): PortalSearch {
 		$container = $this->createMock(originalClassName: ContainerInterface::class);
 		$container->method('get')->willReturn($objectService);
 		if ($objectService === null) {
@@ -119,7 +124,18 @@ class PortalSearchTest extends TestCase {
 			$container->method('get')->willThrowException(new RuntimeException(message: 'no openregister'));
 		}
 
-		return new PortalSearch(container: $container, logger: $this->createMock(originalClassName: LoggerInterface::class));
+		$newsReader = $this->createMock(originalClassName: PublicNewsReaderInterface::class);
+		$newsReader->method('allFor')->willReturn($news);
+		$library = $this->createMock(originalClassName: MediaLibraryReaderInterface::class);
+		$library->method('items')->willReturn($media);
+		$library->method('pageRoutesByItem')->willReturn($mediaRoutes);
+
+		return new PortalSearch(
+			container: $container,
+			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			news: $newsReader,
+			media: $library,
+		);
 	}
 
 	/**
@@ -557,5 +573,192 @@ class PortalSearchTest extends TestCase {
 		$this->assertSame(expected: 'published', actual: $call['query']['status'], message: 'a draft owner stays out too');
 		$this->assertSame(expected: [], actual: $answer['results']);
 		$this->assertSame(expected: 0, actual: $answer['total']);
+	}
+	/**
+	 * De Wilgenboom's public news and the school guide, as the website's
+	 * readers show them (task 6): the news item for the whole school, and the
+	 * guide used on the school's "Over ons" page.
+	 *
+	 * @return array{news: list<array<string, mixed>>, media: array<string, array<string, string>>, routes: array<string, string>}
+	 */
+	private function wilgenboom(): array {
+		return [
+			'news'   => [
+				[
+					'id'            => 'n1',
+					'title'         => 'Zo werkt de ouderavond dit jaar',
+					'intro'         => 'Op 12 november spreekt u de leerkracht tien minuten.',
+					'publishedAt'   => '2026-10-02T08:00:00+00:00',
+					'audienceLabel' => 'Hele school',
+				],
+				[
+					'id'            => 'n2',
+					'title'         => 'Schoolreisje groep 3',
+					'intro'         => 'We gaan naar de kinderboerderij.',
+					'publishedAt'   => '2025-06-01T08:00:00+00:00',
+					'audienceLabel' => 'Groep 3',
+				],
+			],
+			'media'  => [
+				'm1' => ['id' => 'm1', 'title' => 'Schoolgids 2026-2027', 'alt' => 'Alles over de ouderavond en de vakanties', 'kind' => 'file'],
+				'm2' => ['id' => 'm2', 'title' => 'Ouderavond rooster (los)', 'alt' => '', 'kind' => 'file'],
+			],
+			// m2 is used on no published page: it has no route and stays out.
+			'routes' => ['m1' => '/over-ons'],
+		];
+	}
+
+	/**
+	 * "ouderavond" finds the news item with its audience and date, and the
+	 * school guide, each with its own kind; the facet counts them.
+	 *
+	 * @return void
+	 */
+	public function testSchoolNewsAndGuideAreFoundWithTheirFacets(): void {
+		$set    = $this->wilgenboom();
+		$or     = $this->objectService(answer: ['results' => [], 'total' => 0]);
+		$answer = $this->search(objectService: $or, news: $set['news'], media: $set['media'], mediaRoutes: $set['routes'])
+			->search(portal: 'wilgenboom', term: 'Ouderavond');
+
+		$this->assertSame(
+			expected: [
+				[
+					'id'       => 'n1',
+					'kind'     => 'news',
+					'title'    => 'Zo werkt de ouderavond dit jaar',
+					'summary'  => 'Op 12 november spreekt u de leerkracht tien minuten.',
+					'route'    => '/nieuws/n1',
+					'date'     => '2026-10-02T08:00:00+00:00',
+					'year'     => '2026',
+					'audience' => 'Hele school',
+				],
+				[
+					'id'      => 'm1',
+					'kind'    => 'document',
+					'title'   => 'Schoolgids 2026-2027',
+					'summary' => 'Alles over de ouderavond en de vakanties',
+					'route'   => '/over-ons',
+					'type'    => 'file',
+				],
+			],
+			actual: $answer['results'],
+		);
+		$this->assertSame(expected: 2, actual: $answer['total']);
+		$this->assertSame(
+			expected: [
+				['field' => 'kind', 'title' => 'kind', 'buckets' => [
+					['value' => 'news', 'label' => 'news', 'count' => 1],
+					['value' => 'document', 'label' => 'document', 'count' => 1],
+				]],
+				['field' => 'audience', 'title' => 'audience', 'buckets' => [['value' => 'Hele school', 'label' => 'Hele school', 'count' => 1]]],
+				['field' => 'year', 'title' => 'year', 'buckets' => [['value' => '2026', 'label' => '2026', 'count' => 1]]],
+			],
+			actual: $answer['facets'],
+		);
+		$this->assertCount(expected: 1, haystack: $or->calls, message: 'still one OpenRegister delegation, for the pages');
+	}
+
+	/**
+	 * A group letter the website does not show (not public) is never
+	 * returned nor counted: only the news reader's public rows are read.
+	 *
+	 * @return void
+	 */
+	public function testAGroupLetterStaysOutOfResultsAndFacets(): void {
+		// The reader's public rule already left the groep 7 letter out; the
+		// search adds nothing of its own around it.
+		$set    = $this->wilgenboom();
+		$answer = $this->search(objectService: $this->objectService(answer: ['results' => [], 'total' => 0]), news: $set['news'])
+			->search(portal: 'wilgenboom', term: 'groep 7 ouderavond');
+
+		$this->assertSame(expected: [], actual: $answer['results']);
+		$this->assertSame(expected: 0, actual: $answer['total']);
+		$this->assertSame(expected: [], actual: $answer['facets'], message: 'no facet counts a row the visitor cannot see');
+	}
+
+	/**
+	 * Applying audience or year narrows to the news that carry it and
+	 * leaves the pages out; the rail keeps the unfiltered counts.
+	 *
+	 * @return void
+	 */
+	public function testAudienceAndYearNarrowAndKeepTheRail(): void {
+		$set  = $this->wilgenboom();
+		$page = ['@self' => ['id' => 'p1', 'schema' => 'page'], 'title' => 'De ouderavond', 'route' => '/ouderavond'];
+		$or   = $this->objectService(answer: [
+			'results' => [$page],
+			'total'   => 1,
+			'facets'  => ['@self' => ['schema' => ['buckets' => [['key' => '9', 'results' => 1]]]]],
+		]);
+		$news = [$set['news'][0], array_merge($set['news'][1], ['title' => 'Ouderavond groep 3'])];
+
+		$search = $this->search(objectService: $or, news: $news, media: $set['media'], mediaRoutes: $set['routes']);
+		$all    = $search->search(portal: 'wilgenboom', term: 'ouderavond');
+		$this->assertSame(expected: 4, actual: $all['total'], message: 'page, two news items and the guide');
+		$this->assertSame(expected: ['page', 'news', 'news', 'document'], actual: array_column($all['results'], 'kind'), message: 'pages first, then news newest first, then documents');
+
+		$school = $search->search(portal: 'wilgenboom', term: 'ouderavond', window: ['audience' => 'Hele school']);
+		$this->assertSame(expected: ['n1'], actual: array_column($school['results'], 'id'));
+		$this->assertSame(expected: 1, actual: $school['total']);
+		$this->assertSame(expected: $all['facets'], actual: $school['facets'], message: 'the rail counts before the applied facet');
+
+		$year = $search->search(portal: 'wilgenboom', term: 'ouderavond', window: ['year' => '2025']);
+		$this->assertSame(expected: ['n2'], actual: array_column($year['results'], 'id'));
+
+		$documents = $search->search(portal: 'wilgenboom', term: 'ouderavond', window: ['kind' => PortalSearch::KIND_DOCUMENT]);
+		$this->assertSame(expected: ['m1'], actual: array_column($documents['results'], 'id'));
+
+		$pages = $search->search(portal: 'wilgenboom', term: 'ouderavond', window: ['kind' => PortalSearch::KIND]);
+		$this->assertSame(expected: ['p1'], actual: array_column($pages['results'], 'id'));
+		$this->assertSame(expected: 1, actual: $pages['total']);
+	}
+
+	/**
+	 * News and documents follow the pages over the pages of the answer.
+	 *
+	 * @return void
+	 */
+	public function testNewsFollowThePagesAcrossPagination(): void {
+		$set = $this->wilgenboom();
+		// OpenRegister holds 3 pages; at a limit of 2, page 2 has the third
+		// page and the first news item, page 3 the guide.
+		$second = $this->search(
+			objectService: $this->objectService(answer: ['results' => [['id' => 'p3', 'title' => 'Ouderavond 3', 'route' => '/c']], 'total' => 3]),
+			news: [$set['news'][0]],
+			media: $set['media'],
+			mediaRoutes: $set['routes'],
+		)->search(portal: 'wilgenboom', term: 'ouderavond', window: ['page' => 2, 'limit' => 2]);
+		$this->assertSame(expected: ['p3', 'n1'], actual: array_column($second['results'], 'id'));
+		$this->assertSame(expected: 5, actual: $second['total']);
+		$this->assertSame(expected: 3, actual: $second['pages']);
+
+		$third = $this->search(
+			objectService: $this->objectService(answer: ['results' => [], 'total' => 3]),
+			news: [$set['news'][0]],
+			media: $set['media'],
+			mediaRoutes: $set['routes'],
+		)->search(portal: 'wilgenboom', term: 'ouderavond', window: ['page' => 3, 'limit' => 2]);
+		$this->assertSame(expected: ['m1'], actual: array_column($third['results'], 'id'));
+	}
+
+	/**
+	 * A failing news or media read leaves the page search standing.
+	 *
+	 * @return void
+	 */
+	public function testAFailingNewsReadKeepsThePages(): void {
+		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container->method('get')->willReturn($this->objectService(answer: ['results' => [['id' => 'p1', 'title' => 'Ouderavond', 'route' => '/o']], 'total' => 1]));
+		$news = $this->createMock(originalClassName: PublicNewsReaderInterface::class);
+		$news->method('allFor')->willThrowException(new RuntimeException(message: 'down'));
+		$search = new PortalSearch(
+			container: $container,
+			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			news: $news,
+			media: $this->createMock(originalClassName: MediaLibraryReaderInterface::class),
+		);
+
+		$answer = $search->search(portal: 'p', term: 'ouderavond');
+		$this->assertSame(expected: ['p1'], actual: array_column($answer['results'], 'id'));
 	}
 }

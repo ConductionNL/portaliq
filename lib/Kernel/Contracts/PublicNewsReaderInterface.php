@@ -61,4 +61,15 @@ interface PublicNewsReaderInterface {
 	 * @spec openspec/changes/site-school-blocks/specs/portaliq-cms/spec.md#requirement-a-news-item-shows-on-a-portals-public-website-only-when-staff-put-it-there
 	 */
 	public function listFor(string $portal, int $limit): array;
+
+	/**
+	 * Every public item of a portal, newest first, at most ALL_LIMIT.
+	 *
+	 * @param string $portal The portal slug.
+	 *
+	 * @return array<int, array<string, mixed>> Each `{id, title, intro, publishedAt, audienceLabel, image}`.
+	 *
+	 * @spec openspec/specs/portal-public-catalogue/spec.md#requirement-a-visitor-may-search-and-filter-a-portals-public-catalogue
+	 */
+	public function allFor(string $portal): array;
 }//end interface
