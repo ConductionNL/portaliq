@@ -36,11 +36,15 @@
  * @spec openspec/changes/leaf-integrations/specs/portaliq-leaf-integrations/spec.md
  */
 
-import type { APIRequestContext } from '@playwright/test'
+import type { APIRequestContext, Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
+import { SITE_PORTAL } from './portal-nav.ts'
 
 const API_BASE = '/apps/portaliq/portal/api'
+const CONTENT_BASE = '/apps/portaliq/api/content'
+const ADMIN_USER = process.env.ADMIN_USER ?? process.env.NC_ADMIN_USER ?? 'admin'
+const ADMIN_PASS = process.env.ADMIN_PASSWORD ?? process.env.NC_ADMIN_PASS ?? 'admin'
 const OR_OBJECTS_BASE = '/apps/openregister/api/objects'
 
 const ADMIN = Buffer.from('admin:admin').toString('base64')
@@ -73,12 +77,26 @@ async function seed(
 	return id
 }
 
+/**
+ * Sign in to Nextcloud with the login form; the staff pages need an account.
+ *
+ * @param page The page.
+ */
+async function login(page: Page): Promise<void> {
+	await page.goto('/index.php/login')
+	await page.locator('input[name="user"]').fill(ADMIN_USER)
+	await page.locator('input[name="password"]').fill(ADMIN_PASS)
+	await page.locator('button[type="submit"], input[type="submit"]').first().click()
+	await page.waitForSelector('#header, header.header', { timeout: 60_000 })
+}
+
 test.describe('leaf-integrations', () => {
 	// REQ: the forms/talk/calendar leaves, and "a missing app is visible, not
 	// invisible". The registry is the authority for whether a leaf reached the
 	// page: the DOM can only say a card is absent, which is equally what an
 	// uninstalled Nextcloud app looks like.
 	test('the staff bundle registers the three adopted leaves', async ({ page }) => {
+		await login(page)
 		await page.goto('/apps/portaliq/accounts')
 		await page.waitForFunction(
 			() => (window as never as Record<string, never>).OCA !== undefined,
@@ -129,6 +147,7 @@ test.describe('leaf-integrations', () => {
 			payloadCopy: { geheimVeld: `payload-${stamp}` },
 		})
 
+		await login(page)
 		await page.goto('/apps/portaliq/submissions')
 		await expect(page.getByText(`melding-${stamp}`)).toBeVisible({
 			timeout: 20000,
@@ -145,8 +164,13 @@ test.describe('leaf-integrations', () => {
 	test('an anonymous visitor is served no leaf and no leaf artifact', async ({
 		request,
 	}) => {
+		// The anonymous surfaces are the headless content API (ADR-086 §1);
+		// the old portal/api/site and portal/api/pages are gone and the SPA
+		// catch-all now redirects them to the site.
 		for (const kind of ['site', 'pages', 'contributions']) {
-			const res = await request.get(`${API_BASE}/${kind}`)
+			const res = await request.get(
+				`${CONTENT_BASE}/${kind}?portal=${encodeURIComponent(SITE_PORTAL)}`,
+			)
 			if (res.status() === 404) {
 				// No portal is configured on this instance for this endpoint;
 				// a 404 is the honest answer and carries no payload to inspect.
