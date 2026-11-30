@@ -16,6 +16,7 @@ use PHPUnit\Framework\TestCase;
  *
  * @spec openspec/changes/zuiddrecht-resident-pages-match-the-boards/specs/site-resident-menu/spec.md#requirement-a-portal-may-lay-out-the-resident-menu-and-its-cases-page
  * @spec openspec/specs/site-resident-menu/spec.md#requirement-a-portal-may-leave-items-out-of-the-resident-menu
+ * @spec openspec/changes/life-domain-theme-pages/tasks.md#t09
  */
 class PortalResidentMenuTest extends TestCase {
 
@@ -57,4 +58,20 @@ class PortalResidentMenuTest extends TestCase {
 		$this->assertCount(20, $project['groups'][0]['items']);
 		$this->assertSame(array_merge(['tasks'], array_slice($items, 0, 18)), $project['leaveOut']);
 	}//end testTheLimitsHold()
+	/**
+	 * A theme's item is named by its navigation key `__theme__:<slug>`, so a
+	 * portal can lay out "Thema’s" as its own group (board MijnMenu) and leave
+	 * a theme out; any other leading underscore is still not a name.
+	 *
+	 * @return void
+	 */
+	public function testAThemeIsNamedByItsNavigationKey(): void {
+		$project = (new PortalResidentMenu())->project(portal: ['residentMenu' => [
+			'groups'   => [['title' => 'Thema’s', 'items' => ['__theme__:parkeren', '__tasks__', '_x', '__theme__:']]],
+			'leaveOut' => ['__theme__:afval', '__inbox__'],
+		]]);
+
+		$this->assertSame([['title' => 'Thema’s', 'items' => ['__theme__:parkeren']]], $project['groups']);
+		$this->assertSame(['__theme__:afval'], $project['leaveOut']);
+	}//end testAThemeIsNamedByItsNavigationKey()
 }//end class
