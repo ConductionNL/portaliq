@@ -105,8 +105,8 @@ class ContentSearchControllerTest extends TestCase {
 
 		$search = $this->createMock(originalClassName: PortalSearch::class);
 		$search->method('search')->willReturnCallback(
-			function (string $portal, string $term, ?int $page = null, ?int $limit = null) use ($answer): ?array {
-				$this->searched[] = ['portal' => $portal, 'term' => $term, 'page' => $page, 'limit' => $limit];
+			function (string $portal, string $term, array $window = []) use ($answer): ?array {
+				$this->searched[] = ['portal' => $portal, 'term' => $term] + $window;
 				return $answer;
 			}
 		);
@@ -162,7 +162,7 @@ class ContentSearchControllerTest extends TestCase {
 		$this->assertSame(expected: '/afval', actual: $response->getData()['results'][0]['route']);
 		$this->assertSame(expected: 'public, max-age=300, must-revalidate', actual: $this->cacheControl(response: $response));
 		$this->assertSame(
-			expected: [['portal' => 'open-tilburg', 'term' => 'afval', 'page' => 2, 'limit' => 5]],
+			expected: [['portal' => 'open-tilburg', 'term' => 'afval', 'page' => 2, 'limit' => 5, 'kind' => '']],
 			actual: $this->searched
 		);
 	}
@@ -235,8 +235,23 @@ class ContentSearchControllerTest extends TestCase {
 		$this->controller(modes: ['public'], params: ['_search' => ['a'], '_page' => 'twee', '_limit' => ['9']])->search();
 
 		$this->assertSame(
-			expected: [['portal' => 'open-tilburg', 'term' => '', 'page' => null, 'limit' => null]],
+			expected: [['portal' => 'open-tilburg', 'term' => '', 'page' => null, 'limit' => null, 'kind' => '']],
 			actual: $this->searched
 		);
+	}
+
+	/**
+	 * The kind facet is read from `kind` and handed to the search.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/portal-public-search/specs/portal-public-search/spec.md#requirement-search-results-must-carry-facets-discovered-from-the-result-set
+	 */
+	public function testTheKindFacetIsHandedToTheSearch(): void {
+		$this->controller(modes: ['public'], params: ['_search' => 'afval', 'kind' => 'page'])->search();
+		$this->controller(modes: ['public'], params: ['_search' => 'afval', 'kind' => ['page']])->search();
+
+		$this->assertSame(expected: 'page', actual: $this->searched[0]['kind']);
+		$this->assertSame(expected: '', actual: $this->searched[1]['kind'], message: 'a kind that is not text applies no facet');
 	}
 }

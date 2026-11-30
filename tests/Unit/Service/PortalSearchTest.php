@@ -237,7 +237,7 @@ class PortalSearchTest extends TestCase {
 		}
 
 		$store  = $this->objectService(answer: ['results' => $rows, 'total' => 80]);
-		$answer = $this->search(objectService: $store)->search(portal: 'p', term: 't', page: 100000, limit: 100000);
+		$answer = $this->search(objectService: $store)->search(portal: 'p', term: 't', window: ['page' => 100000, 'limit' => 100000]);
 
 		$this->assertSame(expected: PortalSearch::MAX_LIMIT, actual: $store->calls[0]['query']['_limit']);
 		$this->assertSame(expected: PortalSearch::MAX_PAGE, actual: $store->calls[0]['query']['_page']);
@@ -252,7 +252,7 @@ class PortalSearchTest extends TestCase {
 	public function testDefaultsAndFloors(): void {
 		$store  = $this->objectService(answer: ['results' => [], 'total' => 0]);
 		$search = $this->search(objectService: $store);
-		$search->search(portal: 'p', term: 't', page: -3, limit: 0);
+		$search->search(portal: 'p', term: 't', window: ['page' => -3, 'limit' => 0]);
 		$search->search(portal: 'p', term: 't');
 
 		$this->assertSame(expected: 1, actual: $store->calls[0]['query']['_limit']);
@@ -287,5 +287,154 @@ class PortalSearchTest extends TestCase {
 		$failing = $this->search(objectService: $this->objectService(answer: null));
 		$this->assertNull(actual: $failing->search(portal: 'p', term: 't'), message: 'OpenRegister failing');
 		$this->assertNull(actual: $this->search(objectService: null)->search(portal: 'p', term: 't'), message: 'OpenRegister absent');
+	}
+
+	/**
+	 * An answer with a facet rail: one page row of each readable kind, a
+	 * facetable property, and a property OpenRegister does not offer.
+	 *
+	 * @param int $schemaCount The count OpenRegister puts in the schema bucket.
+	 * @param int $total       The total of the same answer.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function facetedAnswer(int $schemaCount, int $total): array {
+		return [
+			'results'   => [
+				['id' => 'p1', 'title' => 'Afval', 'route' => '/afval'],
+				['id' => 'p2', 'title' => 'Afvalpas', 'route' => '/afvalpas'],
+			],
+			'total'     => $total,
+			'facets'    => [
+				'@self'    => ['schema' => ['type' => 'terms', 'buckets' => [['key' => 12, 'results' => $schemaCount, 'label' => 'Page']]]],
+				'locale'   => [
+					'type'    => 'terms',
+					'buckets' => [
+						['key' => 'nl', 'results' => 2, 'label' => 'nl'],
+						['key' => 'en', 'results' => 9, 'label' => 'en'],
+						['key' => 'fy', 'results' => 0],
+					],
+				],
+				'draftBody' => ['type' => 'terms', 'buckets' => [['key' => 'geheim', 'results' => 1]]],
+			],
+			'facetable' => ['@self' => ['schema' => []], 'object_fields' => ['locale' => ['type' => 'string']]],
+		];
+	}
+
+	/**
+	 * The facets are asked from OpenRegister, with RBAC and multitenancy in
+	 * the query itself: OpenRegister computes facets over the query, not over
+	 * the flags of the call.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/portal-public-search/specs/portal-public-search/spec.md#requirement-search-results-must-carry-facets-discovered-from-the-result-set
+	 */
+	public function testFacetsAreAskedWithRbacInTheQuery(): void {
+		$store = $this->objectService(answer: ['results' => [], 'total' => 0]);
+		$this->search(objectService: $store)->search(portal: 'p', term: 'afval');
+
+		$query = $store->calls[0]['query'];
+		$this->assertSame(expected: 'extend', actual: $query['_facets'], message: 'buckets for the schema and its facetable properties');
+		$this->assertTrue(condition: $query['_facetable'], message: 'the available fields come from the schema');
+		$this->assertTrue(condition: $query['_rbac'], message: 'the facet count runs over what the caller may read');
+		$this->assertTrue(condition: $query['_multitenancy']);
+	}
+
+	/**
+	 * The rail carries the kind and the facetable properties only.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/portal-public-search/specs/portal-public-search/spec.md#requirement-search-results-must-carry-facets-discovered-from-the-result-set
+	 */
+	public function testTheRailCarriesTheKindAndTheFacetableProperties(): void {
+		$store  = $this->objectService(answer: $this->facetedAnswer(schemaCount: 2, total: 2));
+		$answer = $this->search(objectService: $store)->search(portal: 'p', term: 'afval');
+
+		$this->assertSame(
+			expected: [
+				['field' => 'kind', 'title' => 'kind', 'buckets' => [['value' => 'page', 'label' => 'page', 'count' => 2]]],
+				[
+					'field'   => 'locale',
+					'title'   => 'locale',
+					'buckets' => [['value' => 'nl', 'label' => 'nl', 'count' => 2], ['value' => 'en', 'label' => 'en', 'count' => 2]],
+				],
+			],
+			actual: $answer['facets'],
+			message: 'draftBody is not offered as facetable, so it is not shown; an empty bucket is left out'
+		);
+	}
+
+	/**
+	 * No facet count is larger than the number of rows the caller may read.
+	 *
+	 * The schema bucket says 7 while the RBAC-scoped total of the same answer
+	 * is 2: the five more could only be rows the caller may not read, so the
+	 * number shown is 2.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/portal-public-search/specs/portal-public-search/spec.md#requirement-search-results-must-carry-facets-discovered-from-the-result-set
+	 */
+	public function testAFacetCountNeverExceedsWhatTheCallerMayRead(): void {
+		$store  = $this->objectService(answer: $this->facetedAnswer(schemaCount: 7, total: 2));
+		$answer = $this->search(objectService: $store)->search(portal: 'p', term: 'afval');
+
+		$this->assertSame(expected: 2, actual: $answer['total']);
+		$this->assertSame(expected: 2, actual: $answer['facets'][0]['buckets'][0]['count'], message: 'the kind count');
+		$this->assertSame(expected: 2, actual: $answer['facets'][1]['buckets'][1]['count'], message: 'the en bucket said 9');
+		foreach ($answer['facets'] as $facet) {
+			foreach ($facet['buckets'] as $bucket) {
+				$this->assertLessThanOrEqual(expected: $answer['total'], actual: $bucket['count']);
+			}
+		}
+	}
+
+	/**
+	 * Applying the kind facet narrows the result set; the unfiltered count is
+	 * asserted in the same test.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/portal-public-search/specs/portal-public-search/spec.md#requirement-search-results-must-carry-facets-discovered-from-the-result-set
+	 */
+	public function testApplyingTheKindFacetNarrowsTheResults(): void {
+		$store  = $this->objectService(answer: $this->facetedAnswer(schemaCount: 2, total: 2));
+		$search = $this->search(objectService: $store);
+
+		$all = $search->search(portal: 'p', term: 'afval');
+		$this->assertSame(expected: 2, actual: $all['total'], message: 'unfiltered');
+		$this->assertCount(expectedCount: 2, haystack: $all['results']);
+
+		$pages = $search->search(portal: 'p', term: 'afval', window: ['kind' => PortalSearch::KIND]);
+		$this->assertSame(expected: 2, actual: $pages['total'], message: 'every result is a page');
+
+		$news = $search->search(portal: 'p', term: 'afval', window: ['kind' => 'newsItem']);
+		$this->assertSame(expected: 0, actual: $news['total'], message: 'a kind this search does not hold narrows to nothing');
+		$this->assertSame(expected: [], actual: $news['results']);
+		$this->assertSame(expected: [], actual: $news['facets']);
+		$this->assertCount(expectedCount: 2, haystack: $store->calls, message: 'and costs no query');
+	}
+
+	/**
+	 * An answer without facets, or with malformed ones, carries an empty rail.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/portal-public-search/specs/portal-public-search/spec.md#requirement-search-results-must-carry-facets-discovered-from-the-result-set
+	 */
+	public function testAnAnswerWithoutFacetsCarriesAnEmptyRail(): void {
+		$bare      = $this->search(objectService: $this->objectService(answer: ['results' => [], 'total' => 0]))->search(portal: 'p', term: 't');
+		$broken    = [
+			'results'   => [],
+			'total'     => 3,
+			'facets'    => ['@self' => ['schema' => 'x'], 'locale' => ['buckets' => [['key' => ['nl'], 'results' => 1]]]],
+			'facetable' => ['object_fields' => 'x'],
+		];
+		$malformed = $this->search(objectService: $this->objectService(answer: $broken))->search(portal: 'p', term: 't');
+
+		$this->assertSame(expected: [], actual: $bare['facets']);
+		$this->assertSame(expected: [], actual: $malformed['facets']);
 	}
 }
