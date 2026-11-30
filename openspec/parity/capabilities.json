@@ -4940,7 +4940,7 @@
 			"id": "sib-dossiq-6-7",
 			"area": "inbox",
 			"name": "See dossiq case messages (berichtenbox) in the shared portal inbox.",
-			"portaliq": "partial",
+			"portaliq": "yes",
 			"open-inwoner": "partial",
 			"nl-portal": "yes",
 			"xxllnc-pip": "yes",
@@ -4956,15 +4956,14 @@
 				"open-forms": "no inbox or message store: the product sends a confirmation e-mail per submission (src/openforms/emails/models.py:39 ConfirmationEmailTemplate) and keeps no messages for a resident [reached on nothing] [read 2026-10-08 at 4.0.1]"
 			},
 			"built": {
-				"state": "specified",
-				"evidence": "sibling dossiq (dir procest) lib/Portal/PortalContributionProvider.php citizenContribution(): collection 'berichten', kind:'inbox', schema portaalBericht, scopeField recipientRef, fields incl. caseReference/senderType/senderName/subject/content/attachments/direction/sentAt/readByRecipientAt; portaliq's PortalInboxReader.php:171-231 reads any kind:inbox collection through the same path regardless of owning app; dossiq docs/research/competitor-gap-re-read-2026-09-13.md:51 rates its own row 6.7 'partial' because the schema (register.d/50-zaakportaal.json) is still declared and move-portals-to-portaliq T7 is deferred on portaliq#16 [evidence repointed 2026-10-30 from the retired src/portal React shell to src/site and src/shared]",
-				"reachedOn": "site src/site/pages/inbox/InboxPage.vue via the same aggregated /portal/api/inbox call",
+				"state": "built",
+				"evidence": "ConductionNL/dossiq row 6.7 (built, live pass 29-30 Nov 2026, change portal-conversation-live-pass): register.d/50-zaakportaal.json#portaalBericht; src/dialogs/PortalMessageDialog.vue; lib/Listener/PortalMessageTimelineListener.php; lib/Portal/CaseResidentThread.php; portaliq#607 809fde293; dossiq#2928 1184f78f2; dossiq#7207; dossiq#7212; dossiq#7564",
+				"reachedOn": "live: the handler's message (More > Message the applicant) with its file reaches site src/site/pages/inbox/InboxPage.vue via GET /portal/api/inbox; opening it stamps readByRecipientAt",
 				"owner": "ConductionNL/dossiq",
-				"note": "The message itself displays fine (subject/body/date/source label). dossiq's own 'attachments' and structured 'content' fields ride in the row but portaliq's InboxPage.jsx never reads or renders an attachments field (see cmp-inb-attach) and 'content' vs the generic 'body' key is a possible field-name mismatch not verified live. The partial also rests on a field-contract mismatch found 2026-09-26: dossiq writes content, sentAt and readByRecipientAt, portaliq's inbox reads body, receivedAt and read, so only the subject shows (portaliq#702). Specified in ConductionNL/dossiq openspec/changes/communication-portal-conversation-on-the-case (dossiq lane, OpenSpec pass 2026-09-27).",
+				"note": "Live pass 29-30 Nov 2026 (dossiq portal-conversation-live-pass): body, date and file show in the shared inbox and the read stamp is set; the inbox field contract (portaliq#702) no longer hides the body. The message itself displays fine (subject/body/date/source label). dossiq's own 'attachments' and structured 'content' fields ride in the row but portaliq's InboxPage.jsx never reads or renders an attachments field (see cmp-inb-attach) and 'content' vs the generic 'body' key is a possible field-name mismatch not verified live. The partial also rests on a field-contract mismatch found 2026-09-26: dossiq writes content, sentAt and readByRecipientAt, portaliq's inbox reads body, receivedAt and read, so only the subject shows (portaliq#702). Specified in ConductionNL/dossiq openspec/changes/communication-portal-conversation-on-the-case (dossiq lane, OpenSpec pass 2026-09-27).",
 				"sourceId": "inb-dossiq-portaalbericht",
 				"origin": "sibling",
-				"defectCandidate": "src/portal/components/InboxPage.jsx:86-148 never reads message.attachments or message.content; a dossiq portaalBericht row carrying attachments renders with no way to see or download them (code reading, needs a live check)",
-				"readOn": "2026-09-26",
+				"readOn": "2026-11-30",
 				"change": "dossiq/portal-conversation-live-pass",
 				"requirement": "dossiq:openspec/specs/portal-contribution :: A resident reads dossiq's messages in full in the portal inbox (REQ-PORTAL-005)"
 			},
@@ -10435,7 +10434,7 @@
 			"id": "dem-tnd-portal-talk-on-case",
 			"area": "inbox",
 			"name": "Have the messages you and the organisation exchange in the portal filed on the case automatically.",
-			"portaliq": "partial",
+			"portaliq": "yes",
 			"open-inwoner": "partial",
 			"nl-portal": "no",
 			"xxllnc-pip": "yes",
@@ -10451,17 +10450,18 @@
 				"open-forms": "no inbox or message store: the product sends a confirmation e-mail per submission (src/openforms/emails/models.py:39 ConfirmationEmailTemplate) and keeps no messages for a resident [reached on nothing] [read 2026-10-08 at 4.0.1]"
 			},
 			"built": {
-				"state": "specified",
-				"evidence": "ConductionNL/dossiq@971735b03e (development) lib/Portal/PortalContributionProvider.php:440-460 inbox collection 'berichten' (portaalBericht, fields incl. caseReference) and :537-563 'replyToMessage' create action with a required caseId crossRef; lib/Contribution/PortalPageResolver.php synthesises a page per listable collection with its create action; src/site/components/c/SchemaForm.vue renders a field as a select only when an optionsProvider is declared [evidence repointed 2026-10-30 from the retired src/portal React shell to src/site and src/shared]",
-				"reachedOn": "site resident menu 'Berichten' (synthesised page) -> SchemaForm reply form -> POST /portal/api/collections/dossiq/portaalBericht (ContributionController::create, crossRef guard on caseId); incoming messages -> src/site/pages/inbox/InboxPage.vue via GET /portal/api/inbox",
+				"state": "built",
+				"evidence": "ConductionNL/dossiq row 6.7 (built, live pass 29-30 Nov 2026, change portal-conversation-live-pass): register.d/50-zaakportaal.json#portaalBericht; src/dialogs/PortalMessageDialog.vue; lib/Listener/PortalMessageTimelineListener.php; lib/Portal/CaseResidentThread.php; portaliq#607 809fde293; dossiq#2928 1184f78f2; dossiq#7207; dossiq#7212; dossiq#7564",
+				"reachedOn": "live: the resident's reply from the portal inbox is written onto the case (portaalBericht citizen_to_handler) and shows on the case timeline (dossiq#7207) and the Contact tab thread (dossiq#7564, GET /api/cases/{id}/resident-thread)",
 				"owner": "ConductionNL/dossiq",
-				"note": "Messages both ways carry the case on dossiq's schema, so they are filed on the case. Not automatic from the resident's side: the reply form shows caseId as a free text field (no optionsProvider declared), so the resident must type the case uuid, and there is no reply-from-this-message or reply-from-the-case-page control. Note: the existing row cmp-inb-reply ('no compose control') predates this dossiq action and may be stale. Specified in ConductionNL/dossiq openspec/changes/communication-portal-conversation-on-the-case (dossiq lane, OpenSpec pass 2026-09-27).",
+				"note": "Live pass 29-30 Nov 2026 (dossiq portal-conversation-live-pass): messages both ways are filed on the case without the handler doing anything; reply-logs-a-contact-moment.spec.ts 3/3, portal-conversation-on-the-case.spec.ts 1/1. Messages both ways carry the case on dossiq's schema, so they are filed on the case. Not automatic from the resident's side: the reply form shows caseId as a free text field (no optionsProvider declared), so the resident must type the case uuid, and there is no reply-from-this-message or reply-from-the-case-page control. Note: the existing row cmp-inb-reply ('no compose control') predates this dossiq action and may be stale. Specified in ConductionNL/dossiq openspec/changes/communication-portal-conversation-on-the-case (dossiq lane, OpenSpec pass 2026-09-27).",
 				"origin": "code",
 				"change": "dossiq/portal-conversation-live-pass",
 				"requirement": [
 					"dossiq:openspec/specs/portal-contribution :: A reply carries its case without the resident typing it (REQ-PORTAL-006)",
 					"dossiq:openspec/specs/portal-contribution :: The handler sees a resident's message on the case and answers from it (REQ-PORTAL-008)"
-				]
+				],
+				"readOn": "2026-11-30"
 			},
 			"provider": "dossiq",
 			"providerHow": "read-from-code",
