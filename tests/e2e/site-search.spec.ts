@@ -8,16 +8,13 @@
  * inside an attached file, answers an unresolved portal with the shared
  * 404, and caps what it returns.
  *
- * WRITTEN AHEAD OF THE BUILD. The search endpoint (tasks 2 to 5) is not
- * built: the change is blocked on OpenRegister's
- * `rbac-default-authenticated`, because granting anonymous read to the CMS
- * schemas while an unmarked schema still reads fail-open would make every
- * unmarked schema searchable. So the whole file is `describe.fixme` and the
- * address below is the proposed one, beside the other public content reads
- * (`/api/content/pages`, `/api/content/menus`): `GET /api/content/search`
- * with `portal` and `_search`, answering `{results: [{route, title, kind}],
- * total, _facets}`. Whoever builds task 2 drops the `fixme` and aligns the
- * address and the keys with what the controller answers.
+ * The endpoint is `GET /api/content/search` (task 2), beside the other
+ * public content reads (`/api/content/pages`, `/api/content/menus`), with
+ * `portal`, `_search`, `_page` and `_limit`, answering `{results: [{id,
+ * kind, title, summary, route}], total, page, pages, limit}`. It searches the
+ * `page` schema of portaliq's own register only, which declares its own read
+ * rule, so OpenRegister's default for an unmarked schema never comes into
+ * it. Facets are task 3: that scenario stays `fixme` until it lands.
  *
  * The fixture is this file's own: pages on the seeded portals (`open-tilburg`
  * or PORTALIQ_E2E_PORTAL, and `open-venray` as the other portal), created
@@ -190,7 +187,7 @@ function bucketsOf(answer: SearchAnswer, field: string): FacetBucket[] {
 	return facet?.buckets ?? []
 }
 
-test.describe.fixme('portal public search (endpoint not built yet)', () => {
+test.describe('portal public search', () => {
 	test.beforeAll(async () => {
 		const api = await adminApi()
 		const records = [
@@ -275,7 +272,8 @@ test.describe.fixme('portal public search (endpoint not built yet)', () => {
 		await visitor.dispose()
 	})
 
-	test('facets narrow the result set', async () => {
+	// Facets are task 3 of portal-public-search; the endpoint answers none yet.
+	test.fixme('facets narrow the result set', async () => {
 		// @e2e portal-public-search::facets-narrow-the-result-set (S26)
 		const visitor = await request.newContext()
 		const whole = (await (

@@ -30,8 +30,8 @@
   - Scoped to the resolved portal, and to published status, as two independent filters
   - An unresolved portal returns the byte-identical shared 404
   - `#[PublicPage]` + `#[AnonRateLimit]` + a hard result cap; audience in the cache key
-- [ ] Implement
-- [ ] Test
+- [x] Implement — `GET /api/content/search` (`ContentSearchController::search`, `PortalSearch::search`): one `searchObjectsPaginated()` with `_rbac` and `_multitenancy` on and `_content_search: true`, after `setRegister('portaliq')` / `setSchema('page')`; `portal` and `status: published` are two plain filters beside RBAC. Scoped to `page` only, which declares its own read rule (published rows for `public`), so OpenRegister's default for an unmarked schema never comes into it and the search does not wait on `rbac-default-authenticated`'s flip (openregister#11461); widening the schema set (task 6) does. The content gate's shared 404 and 401/403, 503 `search_unavailable` for a search that cannot run, at most 50 rows and page 50, a 200-character term, `#[AnonRateLimit(60/60)]`; public cache only without a bearer and without a Nextcloud user. Live run of `tests/e2e/site-search.spec.ts` (now un-fixme'd except the facet scenario): not run here.
+- [x] Test — `tests/Unit/Service/PortalSearchTest.php` (one delegation with RBAC, multitenancy and file text; the two filters; register and schema scope, and the schema's read rule pinned; row mapping; the caps; empty term costs no query; failure is null, not empty) and `tests/Unit/Controller/ContentSearchControllerTest.php` (shared 404 byte-identical to news, gate 401, 503, cache headers per audience).
 
 ### Task 3: Facets, computed after RBAC
 - **spec_ref**: `openspec/changes/portal-public-search/specs/portal-public-search/spec.md#requirement-search-results-must-carry-facets-discovered-from-the-result-set`

@@ -1,0 +1,291 @@
+<?php
+
+/**
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ *
+ * @category Tests
+ * @package  OCA\Portaliq\Tests\Unit\Service
+ * @author   Conduction Development Team <info@conduction.nl>
+ * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ * @link     https://conduction.nl
+ */
+
+declare(strict_types=1);
+
+namespace OCA\Portaliq\Tests\Unit\Service;
+
+use OCA\Portaliq\Service\PortalSearch;
+use PHPUnit\Framework\TestCase;
+use Psr\Container\ContainerInterface;
+use Psr\Log\LoggerInterface;
+use RuntimeException;
+
+/**
+ * The public search hands visibility to OpenRegister, scopes by portal and
+ * by published status as two filters of its own, reaches file text, and
+ * caps what one request may ask for.
+ *
+ * @spec openspec/changes/portal-public-search/specs/portal-public-search/spec.md#requirement-an-anonymous-visitor-must-be-able-to-search-a-portals-public-content
+ * @spec openspec/changes/portal-public-search/specs/portal-public-search/spec.md#requirement-search-must-not-return-what-the-caller-may-not-read
+ */
+class PortalSearchTest extends TestCase {
+
+	/**
+	 * A stand-in for OpenRegister's ObjectService that records every call.
+	 *
+	 * @param array<string, mixed>|null $answer What the search answers; null throws.
+	 *
+	 * @return object
+	 */
+	private function objectService(?array $answer): object {
+		return new class(answer: $answer) {
+			/**
+			 * Every search call, with its flags.
+			 *
+			 * @var list<array<string, mixed>>
+			 */
+			public array $calls = [];
+
+			/**
+			 * The register and schema set, in order.
+			 *
+			 * @var list<string>
+			 */
+			public array $context = [];
+
+			/**
+			 * Constructor.
+			 *
+			 * @param array<string, mixed>|null $answer What the search answers; null throws.
+			 */
+			public function __construct(private readonly ?array $answer) {
+			}
+
+			/**
+			 * Records the register.
+			 *
+			 * @param string $register The register.
+			 *
+			 * @return void
+			 */
+			public function setRegister(string $register): void {
+				$this->context[] = 'register:' . $register;
+			}
+
+			/**
+			 * Records the schema.
+			 *
+			 * @param string $schema The schema.
+			 *
+			 * @return void
+			 */
+			public function setSchema(string $schema): void {
+				$this->context[] = 'schema:' . $schema;
+			}
+
+			/**
+			 * Records the call and answers.
+			 *
+			 * @param array<string, mixed> $query         The query.
+			 * @param bool                 $_rbac         Whether RBAC applies.
+			 * @param bool                 $_multitenancy Whether multitenancy applies.
+			 *
+			 * @return array<string, mixed>
+			 */
+			public function searchObjectsPaginated(array $query = [], bool $_rbac = true, bool $_multitenancy = true): array {
+				$this->calls[] = ['query' => $query, 'rbac' => $_rbac, 'multitenancy' => $_multitenancy];
+				if ($this->answer === null) {
+					throw new RuntimeException(message: 'index down');
+				}
+
+				return $this->answer;
+			}
+		};
+	}
+
+	/**
+	 * The search, over this object service (or none).
+	 *
+	 * @param object|null $objectService The stand-in, or null for OpenRegister absent.
+	 *
+	 * @return PortalSearch
+	 */
+	private function search(?object $objectService): PortalSearch {
+		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container->method('get')->willReturn($objectService);
+		if ($objectService === null) {
+			$container = $this->createMock(originalClassName: ContainerInterface::class);
+			$container->method('get')->willThrowException(new RuntimeException(message: 'no openregister'));
+		}
+
+		return new PortalSearch(container: $container, logger: $this->createMock(originalClassName: LoggerInterface::class));
+	}
+
+	/**
+	 * One delegation, with RBAC, multitenancy and file text on.
+	 *
+	 * @return void
+	 */
+	public function testOneDelegationWithRbacMultitenancyAndFileText(): void {
+		$store = $this->objectService(answer: ['results' => [], 'total' => 0]);
+		$this->search(objectService: $store)->search(portal: 'open-tilburg', term: 'afval');
+
+		$this->assertCount(expectedCount: 1, haystack: $store->calls, message: 'one delegation to searchObjectsPaginated');
+		$call = $store->calls[0];
+		$this->assertTrue(condition: $call['rbac'], message: 'visibility is the RBAC of OpenRegister');
+		$this->assertTrue(condition: $call['multitenancy']);
+		$this->assertTrue(condition: $call['query']['_content_search'], message: 'file text is searched');
+		$this->assertSame(expected: 'afval', actual: $call['query']['_search']);
+	}
+
+	/**
+	 * The portal and the published status are two filters besides RBAC.
+	 *
+	 * @return void
+	 */
+	public function testPortalAndPublishedAreTwoIndependentFilters(): void {
+		$store = $this->objectService(answer: ['results' => [], 'total' => 0]);
+		$this->search(objectService: $store)->search(portal: 'open-tilburg', term: 'afval');
+
+		$query = $store->calls[0]['query'];
+		$this->assertSame(expected: 'open-tilburg', actual: $query['portal']);
+		$this->assertSame(expected: 'published', actual: $query['status'], message: 'drafts stay out even for a caller RBAC lets read them');
+	}
+
+	/**
+	 * The search stays in this app's register and its one public schema,
+	 * whose own read rule is pinned here.
+	 *
+	 * @return void
+	 */
+	public function testTheSearchStaysInsideThisAppsRegisterAndItsPublicSchema(): void {
+		$store = $this->objectService(answer: ['results' => [], 'total' => 0]);
+		$this->search(objectService: $store)->search(portal: 'open-tilburg', term: 'afval');
+
+		$this->assertSame(expected: ['register:portaliq', 'schema:page'], actual: $store->context);
+		$this->assertArrayNotHasKey(key: '_schemas', array: $store->calls[0]['query']);
+		$this->assertArrayNotHasKey(key: '_register', array: $store->calls[0]['query']);
+
+		$register = json_decode(json: (string)file_get_contents(filename: __DIR__ . '/../../../lib/Settings/portaliq_register.json'), associative: true);
+		$auth     = $register['components']['schemas'][PortalSearch::SCHEMA]['authorization'];
+		$this->assertSame(
+			expected: [['group' => 'public', 'match' => ['status' => 'published']], 'portaliq-medewerkers'],
+			actual: $auth['read']
+		);
+	}
+
+	/**
+	 * Rows become results with their route; a row without one is dropped.
+	 *
+	 * @return void
+	 */
+	public function testRowsBecomeResultsWithTheirRoute(): void {
+		$store  = $this->objectService(
+			answer: [
+				'results' => [
+					['id' => 'p1', 'title' => 'Afval', 'summary' => 'Wanneer de bak', 'route' => '/afval', 'body' => 'lang'],
+					['@self' => ['id' => 'p2'], 'title' => 'Zonder route'],
+				],
+				'total'   => 2,
+			]
+		);
+		$answer = $this->search(objectService: $store)->search(portal: 'open-tilburg', term: 'afval');
+
+		$this->assertSame(
+			expected: [['id' => 'p1', 'kind' => 'page', 'title' => 'Afval', 'summary' => 'Wanneer de bak', 'route' => '/afval']],
+			actual: $answer['results'],
+			message: 'only routed rows, and only the fields a result shows'
+		);
+		$this->assertSame(expected: 2, actual: $answer['total']);
+		$this->assertSame(expected: 1, actual: $answer['page']);
+		$this->assertSame(expected: 1, actual: $answer['pages']);
+	}
+
+	/**
+	 * An entity row is serialised before it is read.
+	 *
+	 * @return void
+	 */
+	public function testAnEntityRowIsSerialised(): void {
+		$entity = new class implements \JsonSerializable {
+			/**
+			 * The row.
+			 *
+			 * @return array<string, mixed>
+			 */
+			public function jsonSerialize(): array {
+				return ['@self' => ['uuid' => 'u-1'], 'title' => 'Paspoort', 'route' => '/paspoort'];
+			}
+		};
+		$store  = $this->objectService(answer: ['results' => [$entity], 'total' => 1]);
+		$answer = $this->search(objectService: $store)->search(portal: 'p', term: 'pas');
+
+		$this->assertSame(expected: 'u-1', actual: $answer['results'][0]['id']);
+		$this->assertSame(expected: '/paspoort', actual: $answer['results'][0]['route']);
+	}
+
+	/**
+	 * An unbounded request is capped, also when the store ignores the limit.
+	 *
+	 * @return void
+	 */
+	public function testAnUnboundedRequestIsCapped(): void {
+		$rows = [];
+		for ($i = 0; $i < 80; $i++) {
+			$rows[] = ['id' => 'p' . $i, 'title' => 'T', 'route' => '/r' . $i];
+		}
+
+		$store  = $this->objectService(answer: ['results' => $rows, 'total' => 80]);
+		$answer = $this->search(objectService: $store)->search(portal: 'p', term: 't', page: 100000, limit: 100000);
+
+		$this->assertSame(expected: PortalSearch::MAX_LIMIT, actual: $store->calls[0]['query']['_limit']);
+		$this->assertSame(expected: PortalSearch::MAX_PAGE, actual: $store->calls[0]['query']['_page']);
+		$this->assertCount(expectedCount: PortalSearch::MAX_LIMIT, haystack: $answer['results'], message: 'a bounded page');
+	}
+
+	/**
+	 * The defaults, and the floors of page and limit.
+	 *
+	 * @return void
+	 */
+	public function testDefaultsAndFloors(): void {
+		$store  = $this->objectService(answer: ['results' => [], 'total' => 0]);
+		$search = $this->search(objectService: $store);
+		$search->search(portal: 'p', term: 't', page: -3, limit: 0);
+		$search->search(portal: 'p', term: 't');
+
+		$this->assertSame(expected: 1, actual: $store->calls[0]['query']['_limit']);
+		$this->assertSame(expected: 1, actual: $store->calls[0]['query']['_page']);
+		$this->assertSame(expected: PortalSearch::DEFAULT_LIMIT, actual: $store->calls[1]['query']['_limit']);
+	}
+
+	/**
+	 * A long term is cut; an empty one lists nothing and costs no query.
+	 *
+	 * @return void
+	 */
+	public function testALongTermIsCutAndAnEmptyOneSearchesNothing(): void {
+		$store  = $this->objectService(answer: ['results' => [], 'total' => 0]);
+		$search = $this->search(objectService: $store);
+
+		$empty = $search->search(portal: 'p', term: '   ');
+		$this->assertSame(expected: [], actual: $empty['results']);
+		$this->assertSame(expected: 0, actual: $empty['total']);
+		$this->assertCount(expectedCount: 0, haystack: $store->calls, message: 'an empty term costs no query');
+
+		$search->search(portal: 'p', term: str_repeat(string: 'a', times: 500));
+		$this->assertSame(expected: PortalSearch::MAX_TERM_LENGTH, actual: mb_strlen(string: $store->calls[0]['query']['_search']));
+	}
+
+	/**
+	 * A search that fails or has no OpenRegister is null, never an empty answer.
+	 *
+	 * @return void
+	 */
+	public function testAFailedOrMissingSearchIsNotAnEmptyAnswer(): void {
+		$failing = $this->search(objectService: $this->objectService(answer: null));
+		$this->assertNull(actual: $failing->search(portal: 'p', term: 't'), message: 'OpenRegister failing');
+		$this->assertNull(actual: $this->search(objectService: null)->search(portal: 'p', term: 't'), message: 'OpenRegister absent');
+	}
+}
