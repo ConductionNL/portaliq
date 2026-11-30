@@ -161,7 +161,10 @@ class PortalIntakePaymentsTest extends TestCase {
 		$this->forwarder->expects($this->once())->method('forward')->with(
 			['id' => 'pay'],
 			self::SUBJECT,
-			$this->callback(static fn (array $body): bool => $body['reference'] === '2026-0042' && $body['amount'] === 10 && str_contains($body['returnUrl'], 'route=%2Fleges') && ($body['intakeChannel'] ?? '') === 'portal')
+			$this->callback(
+				callback: static fn (array $body): bool => $body['reference'] === '2026-0042' && $body['amount'] === 10
+					&& str_contains($body['returnUrl'], 'route=%2Fleges') && ($body['intakeChannel'] ?? '') === 'portal'
+			)
 		)->willReturn($response);
 		$this->forwarder->method('decodeBody')->willReturn(['checkoutUrl' => 'https://pay.example/c', 'paymentIntentId' => 'pi-1']);
 		$this->fees->method('checkoutAllowed')->willReturn(true);
@@ -236,7 +239,8 @@ class PortalIntakePaymentsTest extends TestCase {
 		$formFee  = ['fee' => ['amount' => 25, 'currency' => 'EUR', 'description' => 'Leges']];
 		$forms->expects($this->once())->method('publishedForm')->with($this->found()['binding'])->willReturn($formFee);
 		// A form's own fee is charged as the form sets it: no intake channel, so no schedule reprices it.
-		$charged  = static fn (array $body): bool => (string) $body['amount'] === '25.00' && $body['currency'] === 'EUR' && isset($body['intakeChannel']) === false;
+		$charged  = static fn (array $body): bool => (string) $body['amount'] === '25.00' && $body['currency'] === 'EUR'
+			&& isset($body['intakeChannel']) === false;
 		$this->forwarder->expects($this->once())->method('forward')
 			->with(['id' => 'pay'], self::SUBJECT, $this->callback(callback: $charged))
 			->willReturn($this->okResponse());
@@ -396,7 +400,8 @@ class PortalIntakePaymentsTest extends TestCase {
 		$this->checkoutAnswers();
 
 		$charged = static function (array $body): bool {
-			return $body['amount'] === '62.40' && $body['currency'] === 'EUR' && $body['description'] === 'Eerste auto' && isset($body['intakeChannel']) === false;
+			return $body['amount'] === '62.40' && $body['currency'] === 'EUR' && $body['description'] === 'Eerste auto'
+				&& isset($body['intakeChannel']) === false;
 		};
 		$this->forwarder->expects(matcher: $this->once())->method(constraint: 'forward')
 			->with(['id' => 'pay'], self::SUBJECT, $this->callback(callback: $charged))
