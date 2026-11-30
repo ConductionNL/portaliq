@@ -237,6 +237,9 @@ test.describe('change proposals reach the case page', () => {
 		).toBeTruthy()
 		const colleagueContext = await asColleague.json()
 		expect(colleagueContext.mayReview).toBe(false)
+		// The case page lists its Proposals tab on this flag (decision 30 Nov
+		// 02:45Z, option a): a colleague who may propose reaches the form.
+		expect(colleagueContext.available).toBe(true)
 		const properties = (
 			colleagueContext.proposable as Array<{ property: string }>
 		).map((field) => field.property)
@@ -246,7 +249,9 @@ test.describe('change proposals reach the case page', () => {
 			`${APP_API_BASE}/proposals/context?${recordQuery(caseId)}`,
 		)
 		expect(asHandler.ok()).toBeTruthy()
-		expect((await asHandler.json()).mayReview).toBe(true)
+		const handlerContext = await asHandler.json()
+		expect(handlerContext.mayReview).toBe(true)
+		expect(handlerContext.available).toBe(true)
 	})
 
 	test('a colleague proposes a change and it queues under their own proposals', async () => {
@@ -298,6 +303,10 @@ test.describe('change proposals reach the case page', () => {
 		const page = await pageAs(browser, COLLEAGUE, COLLEAGUE_PASSWORD)
 		await page.goto(CASE_PATH.replace('{id}', encodeURIComponent(caseId)))
 
+		// dossiq lists Proposals for a reader who may propose too: it asks
+		// /api/proposals/context for `available`, not the reviewer queue, which
+		// answers a colleague 403. The panel mounts when the tab is opened.
+		await page.getByRole('tab', { name: /Proposals|Voorstellen/ }).click()
 		const widget = page.locator('.portaliq-proposal-queue')
 		await expect(
 			widget.getByRole('heading', {
@@ -320,8 +329,8 @@ test.describe('change proposals reach the case page', () => {
 		const page = await pageAs(browser, ADMIN_USER, ADMIN_PASSWORD)
 		await page.goto(CASE_PATH.replace('{id}', encodeURIComponent(caseId)))
 
-		// dossiq's simple case page lists Proposals as a tab with its count
-		// while proposals wait and the reader may review (menu-layout.simple.json,
+		// dossiq's simple case page lists Proposals as a tab for a reader who may
+		// review or propose, with the queue's count (menu-layout.simple.json,
 		// PtVoorstelBeoordelen); its panel mounts when the tab is opened.
 		await page.getByRole('tab', { name: /Proposals|Voorstellen/ }).click()
 		const widget = page.locator('.portaliq-proposal-queue')
