@@ -250,3 +250,54 @@ test('site: the current step shows its button and the next step in grey', async 
 	})
 	assert.doesNotMatch(done, /case-next-action/)
 })
+
+// T08 live (30 Nov 2026, Zuiddrecht example site): dossiq's case page splits
+// the case into blocks and keeps the case screen only as `display: outcome`
+// above the steps and `display: actions` at the bottom, so the banner never
+// showed; and its questions carry their day in `hersteltermijn`, which the
+// collection names as `dueField`.
+
+test('a task takes its due day from the field the collection names', () => {
+	const collection = { ...TASKS, dueField: 'hersteltermijn' }
+	const tasks = tasksOfCase(
+		[{ collection, rows: [{ id: 't1', title: 'Bouwtekening', zaak: '2026-0082', hersteltermijn: '2026-12-13', due: '2026-01-01' }] }],
+		['2026-0082'],
+	)
+	assert.equal(tasks[0].due, '2026-12-13')
+	assert.equal(
+		bannerSentence(tasks, '', t, 'nl'),
+		'We still need documents from you. Send them before 13 december.',
+	)
+	const plain = tasksOfCase(reads([{ id: 't2', title: 'x', zaak: '2026-0082', due: '2026-10-18' }]), ['2026-0082'])
+	assert.equal(plain[0].due, '2026-10-18', 'without dueField the row\'s due')
+})
+
+test('site: the block above the steps (display outcome) shows the banner of a running case', async () => {
+	const html = await render({
+		block: { display: 'outcome' },
+		initialTaskReads: reads([
+			{ id: 't1', title: 'Stuur de bouwtekening', zaak: '2026-0082', due: '2026-12-13' },
+		]),
+		nav: [],
+	})
+	assert.match(html, /data-testid="case-tasks"/)
+	assert.match(html, /Send them before 13 december, and we will decide by 1 november/)
+	assert.doesNotMatch(html, /data-testid="case-status"/, 'the steps stay the steps block\'s')
+
+	const quiet = await render({ block: { display: 'outcome' }, initialTaskReads: reads([]) })
+	assert.doesNotMatch(quiet, /data-testid="case-tasks"/)
+})
+
+test('site: the case screen at the bottom (display actions) draws no second banner', async () => {
+	const html = await render({
+		block: { display: 'actions' },
+		initialTaskReads: reads([{ id: 't1', title: 'x', zaak: '2026-0082', due: '2026-12-13' }]),
+	})
+	assert.doesNotMatch(html, /data-testid="case-tasks"/)
+})
+
+test('a question without a title reads under its summary', () => {
+	const collection = { id: 'vragenAanU', caseField: 'case', label: 'Wat wij nog van u nodig hebben' }
+	const tasks = tasksOfCase([{ collection, rows: [{ id: 'q1', case: 'c-1', summary: 'Stuur de bouwtekening van uw dakkapel' }] }], ['c-1'])
+	assert.equal(tasks[0].title, 'Stuur de bouwtekening van uw dakkapel')
+})
