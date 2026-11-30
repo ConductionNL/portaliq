@@ -132,7 +132,10 @@ test.describe('portal-inbox-v2', () => {
 		request,
 	}) => {
 		const subjectRef = `e2e-inbox-${Date.now()}`
-		const organisation = 'e2e-org'
+		// The organisation the admin works in (ci-seed.sh 5b): OpenRegister
+		// stamps the rows seeded below with it, and a session of any other
+		// organisation never lists them.
+		const organisation = 'dev-org'
 
 		// Two messages: one unread carrying the WMEBV 2:10 readiness fields
 		// (newer), one already read with none of them (older) — proves both
