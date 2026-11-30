@@ -21,7 +21,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/search-sort-by-relevance/specs/portal-federated-search/spec.md#requirement-a-search-that-finds-little-offers-a-checked-correction-req-ssr-005
+ * @spec openspec/changes/archive/2026-11-30-search-sort-by-relevance/specs/portal-federated-search/spec.md#requirement-a-search-that-finds-little-offers-a-checked-correction-req-ssr-005
  */
 
 declare(strict_types=1);
@@ -82,7 +82,7 @@ class SuggestionWordList {
 	 *
 	 * @return array<string, int> The words and how often each occurs.
 	 *
-	 * @spec openspec/changes/search-sort-by-relevance/specs/portal-federated-search/spec.md#requirement-a-search-that-finds-little-offers-a-checked-correction-req-ssr-005
+	 * @spec openspec/changes/archive/2026-11-30-search-sort-by-relevance/specs/portal-federated-search/spec.md#requirement-a-search-that-finds-little-offers-a-checked-correction-req-ssr-005
 	 */
 	public function rebuild(string $portal): array {
 		$words = $this->build();
@@ -96,7 +96,7 @@ class SuggestionWordList {
 	 *
 	 * @return array<string, int> The words and how often each occurs.
 	 *
-	 * @spec openspec/changes/search-sort-by-relevance/specs/portal-federated-search/spec.md#requirement-a-search-that-finds-little-offers-a-checked-correction-req-ssr-005
+	 * @spec openspec/changes/archive/2026-11-30-search-sort-by-relevance/specs/portal-federated-search/spec.md#requirement-a-search-that-finds-little-offers-a-checked-correction-req-ssr-005
 	 */
 	public function build(): array {
 		$words = [];
@@ -126,7 +126,7 @@ class SuggestionWordList {
 	 *
 	 * @return array<string, int> The words and how often each occurs.
 	 *
-	 * @spec openspec/changes/search-sort-by-relevance/specs/portal-federated-search/spec.md#requirement-a-search-that-finds-little-offers-a-checked-correction-req-ssr-005
+	 * @spec openspec/changes/archive/2026-11-30-search-sort-by-relevance/specs/portal-federated-search/spec.md#requirement-a-search-that-finds-little-offers-a-checked-correction-req-ssr-005
 	 */
 	public function load(string $portal): array {
 		try {
@@ -157,7 +157,7 @@ class SuggestionWordList {
 	 *
 	 * @return list<string> The words, in order, repeats kept.
 	 *
-	 * @spec openspec/changes/search-sort-by-relevance/specs/portal-federated-search/spec.md#requirement-a-search-that-finds-little-offers-a-checked-correction-req-ssr-005
+	 * @spec openspec/changes/archive/2026-11-30-search-sort-by-relevance/specs/portal-federated-search/spec.md#requirement-a-search-that-finds-little-offers-a-checked-correction-req-ssr-005
 	 */
 	public static function wordsOf(string $text): array {
 		$parts = preg_split('/[^\p{L}]+/u', mb_strtolower($text));
@@ -245,7 +245,7 @@ class SuggestionWordList {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/search-sort-by-relevance/specs/portal-federated-search/spec.md#requirement-a-search-that-finds-little-offers-a-checked-correction-req-ssr-005
+	 * @spec openspec/changes/archive/2026-11-30-search-sort-by-relevance/specs/portal-federated-search/spec.md#requirement-a-search-that-finds-little-offers-a-checked-correction-req-ssr-005
 	 */
 	public function store(string $portal, array $words): void {
 		$folder = $this->folder();

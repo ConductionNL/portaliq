@@ -1158,7 +1158,7 @@ export default {
 
 		/**
 		 * @return {string} "Bedoelde u: {suggestion}?", or '' without one.
-		 * @spec openspec/changes/search-sort-by-relevance/specs/portal-federated-search/spec.md#requirement-a-search-that-finds-little-offers-a-checked-correction-req-ssr-005
+		 * @spec openspec/changes/archive/2026-11-30-search-sort-by-relevance/specs/portal-federated-search/spec.md#requirement-a-search-that-finds-little-offers-a-checked-correction-req-ssr-005
 		 */
 		suggestionLabel() {
 			return suggestionText(this.spellingSuggestion)
@@ -1169,7 +1169,7 @@ export default {
 		 * a new tab.
 		 *
 		 * @return {string}
-		 * @spec openspec/changes/search-sort-by-relevance/specs/portal-federated-search/spec.md#requirement-a-search-that-finds-little-offers-a-checked-correction-req-ssr-005
+		 * @spec openspec/changes/archive/2026-11-30-search-sort-by-relevance/specs/portal-federated-search/spec.md#requirement-a-search-that-finds-little-offers-a-checked-correction-req-ssr-005
 		 */
 		suggestionHref() {
 			const url = new URL(window.location.href)
@@ -1183,7 +1183,7 @@ export default {
 
 		/**
 		 * @return {(result: object) => string} The visually hidden match words of a result, '' without a score.
-		 * @spec openspec/changes/search-sort-by-relevance/tasks.md#t03
+		 * @spec openspec/changes/archive/2026-11-30-search-sort-by-relevance/tasks.md#t03
 		 */
 		matchWords() {
 			return (result) => matchDescription(result.relevance ?? null)
@@ -1263,7 +1263,7 @@ export default {
 		 * @return {Array<object>} `{value, label}` options.
 		 *
 		 * @spec openspec/specs/portal-federated-search/spec.md#requirement-an-anonymous-visitor-must-be-able-to-search-federated-publications
-		 * @spec openspec/changes/search-sort-by-relevance/tasks.md#t01
+		 * @spec openspec/changes/archive/2026-11-30-search-sort-by-relevance/tasks.md#t01
 		 */
 		sortOptions() {
 			return sortOptionsFor(this.query, this.relevanceUnavailable)
@@ -1503,7 +1503,7 @@ export default {
 		 * @param {number} mine The sequence number of the search that asks.
 		 * @return {Promise<void>}
 		 *
-		 * @spec openspec/changes/search-sort-by-relevance/specs/portal-federated-search/spec.md#requirement-a-search-that-finds-little-offers-a-checked-correction-req-ssr-005
+		 * @spec openspec/changes/archive/2026-11-30-search-sort-by-relevance/specs/portal-federated-search/spec.md#requirement-a-search-that-finds-little-offers-a-checked-correction-req-ssr-005
 		 */
 		async askSuggestion(mine) {
 			const found = await fetchSuggestion(
