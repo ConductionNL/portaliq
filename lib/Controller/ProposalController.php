@@ -190,14 +190,20 @@ class ProposalController extends Controller {
 	 * each with its value now.
 	 *
 	 * A user who may not read the record gets 403 and nothing about it.
+	 * `available` is the one flag a case page gates its Proposals tab on:
+	 * true for a reader who may review here or may propose a change here
+	 * (decision 30 Nov 02:45Z, option a), so a colleague who may only
+	 * propose reaches the widget too, while the reviewer queue
+	 * (`GET /api/proposals`) stays reviewers-only.
 	 *
 	 * @param string $register The register the record lives in.
 	 * @param string $schema The schema the record lives in.
 	 * @param string $id The record.
 	 *
-	 * @return JSONResponse `{mayReview, proposable: [{property, value}]}`, or a refusal.
+	 * @return JSONResponse `{mayReview, proposable: [{property, value}], available}`, or a refusal.
 	 *
 	 * @spec openspec/changes/change-proposals-reach-the-case-page/specs/change-proposal-queue/spec.md#requirement-a-colleague-who-may-read-a-record-proposes-from-the-queue-widget-req-cpc-001
+	 * @spec openspec/changes/change-proposals-reach-the-case-page/tasks.md#t07
 	 */
 	#[NoAdminRequired]
 	public function context(string $register, string $schema, string $id): JSONResponse {
@@ -220,7 +226,13 @@ class ProposalController extends Controller {
 			$proposable[] = ['property' => $property, 'value' => ($row[$property] ?? null)];
 		}
 
-		return new JSONResponse(['mayReview' => $mayReview, 'proposable' => $proposable]);
+		return new JSONResponse(
+			[
+				'mayReview'  => $mayReview,
+				'proposable' => $proposable,
+				'available'  => ($mayReview === true || $proposable !== []),
+			]
+		);
 	}//end context()
 
 	/**

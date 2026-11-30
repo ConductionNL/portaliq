@@ -27,6 +27,12 @@
 - **WHEN** the case page would place the widget
 - **THEN** the widget shows nothing
 
+#### Scenario: The case page lists the tab for whoever may review or propose
+- **GIVEN** a colleague with read but no review right on case 2026-0082, whose proposable properties are `applicantPhone` and `applicantEmail`
+- **WHEN** the case page asks `GET /apps/portaliq/api/proposals/context` for the case
+- **THEN** the answer carries `available: true`, so the Proposals tab is listed for them although the reviewer queue answers them 403
+- **AND** a reader who may neither review nor propose there gets `available: false`, and the tab is absent
+
 ### Requirement: A colleague lists their own proposals on a record (REQ-CPC-002)
 
 `GET /apps/portaliq/api/proposals/mine` with `register`, `schema` and `id` SHALL return the proposals on that record whose `proposedBy` is the signed-in user, in any state, and only when that user may read the record. A user who may not read it SHALL get 403 and no proposal.
