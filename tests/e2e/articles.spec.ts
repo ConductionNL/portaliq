@@ -334,6 +334,12 @@ test.describe('marketing-articles: the screens', () => {
 		await page.goto(`${BASE}${app}/articles/${id}`)
 
 		const usage = page.getByTestId('article-usage')
+		// The detail grid renders a cell's content once the cell scrolls near
+		// the viewport (CnDetailGridCell); the usage cell sits below the fold,
+		// so go to it as a reader would.
+		await page
+			.getByRole('group', { name: 'article-usage' })
+			.scrollIntoViewIfNeeded()
 		const group = usage.locator('section', {
 			has: page.getByRole('heading', { name: /^\s*Marketing\s*$/ }),
 		})
