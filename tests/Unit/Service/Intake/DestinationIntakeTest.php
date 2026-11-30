@@ -102,7 +102,7 @@ class DestinationIntakeTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/landing-form-posts-to-an-app-endpoint/tasks.md#T3
+	 * @spec openspec/changes/archive/2026-11-30-landing-form-posts-to-an-app-endpoint/tasks.md#T3
 	 */
 	public function testAnEndpointDestinationIsNoFindingAndAForeignOneIsMissing(): void {
 		$intake = $this->intake(fake: new FormSubmitFake());

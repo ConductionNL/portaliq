@@ -17,7 +17,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/landing-form-posts-to-an-app-endpoint/specs/landing-page-provisioning/spec.md#requirement-a-landing-page-form-may-post-to-an-app-endpoint-on-this-instance-req-lfe-001
+ * @spec openspec/changes/archive/2026-11-30-landing-form-posts-to-an-app-endpoint/specs/landing-page-provisioning/spec.md#requirement-a-landing-page-form-may-post-to-an-app-endpoint-on-this-instance-req-lfe-001
  */
 
 declare(strict_types=1);
@@ -37,7 +37,7 @@ use Throwable;
  * instance-local endpoint its destination names, and turns the endpoint's
  * answer into the visitor's answer. Nothing is stored in portaliq.
  *
- * @spec openspec/changes/landing-form-posts-to-an-app-endpoint/specs/landing-page-provisioning/spec.md#requirement-a-landing-page-form-may-post-to-an-app-endpoint-on-this-instance-req-lfe-001
+ * @spec openspec/changes/archive/2026-11-30-landing-form-posts-to-an-app-endpoint/specs/landing-page-provisioning/spec.md#requirement-a-landing-page-form-may-post-to-an-app-endpoint-on-this-instance-req-lfe-001
  */
 final class EndpointFormSubmit {
 	/**
@@ -75,7 +75,7 @@ final class EndpointFormSubmit {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/landing-form-posts-to-an-app-endpoint/specs/landing-page-provisioning/spec.md#requirement-a-landing-page-form-may-post-to-an-app-endpoint-on-this-instance-req-lfe-001
+	 * @spec openspec/changes/archive/2026-11-30-landing-form-posts-to-an-app-endpoint/specs/landing-page-provisioning/spec.md#requirement-a-landing-page-form-may-post-to-an-app-endpoint-on-this-instance-req-lfe-001
 	 */
 	public function isEndpointDestination(array $action): bool {
 		return (new LocalEndpoint())->endpointOf(destination: ($action['destination'] ?? null)) !== null;
@@ -91,7 +91,7 @@ final class EndpointFormSubmit {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/landing-form-posts-to-an-app-endpoint/specs/landing-page-provisioning/spec.md#requirement-the-endpoints-answer-is-the-visitors-answer-req-lfe-002
+	 * @spec openspec/changes/archive/2026-11-30-landing-form-posts-to-an-app-endpoint/specs/landing-page-provisioning/spec.md#requirement-the-endpoints-answer-is-the-visitors-answer-req-lfe-002
 	 */
 	public function submit(array $action, array $answers): JSONResponse {
 		$limited = $this->rateLimit?->refusal(endpoint: self::RATE_LIMIT_ENDPOINT, subject: null);
@@ -117,7 +117,7 @@ final class EndpointFormSubmit {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/landing-form-posts-to-an-app-endpoint/specs/landing-page-provisioning/spec.md#requirement-a-landing-page-form-may-post-to-an-app-endpoint-on-this-instance-req-lfe-001
+	 * @spec openspec/changes/archive/2026-11-30-landing-form-posts-to-an-app-endpoint/specs/landing-page-provisioning/spec.md#requirement-a-landing-page-form-may-post-to-an-app-endpoint-on-this-instance-req-lfe-001
 	 */
 	public function body(array $destination, array $answers): array {
 		$body = array_merge($answers, (array)($destination['fixed'] ?? []));
@@ -159,7 +159,7 @@ final class EndpointFormSubmit {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/landing-form-posts-to-an-app-endpoint/specs/landing-page-provisioning/spec.md#requirement-the-endpoints-answer-is-the-visitors-answer-req-lfe-002
+	 * @spec openspec/changes/archive/2026-11-30-landing-form-posts-to-an-app-endpoint/specs/landing-page-provisioning/spec.md#requirement-the-endpoints-answer-is-the-visitors-answer-req-lfe-002
 	 */
 	private function answer(IResponse $response): JSONResponse {
 		$status = $response->getStatusCode();

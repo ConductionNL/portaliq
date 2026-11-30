@@ -898,7 +898,7 @@ export default {
 		 * @param {Error} failure The thrown submit error.
 		 * @return {void}
 		 *
-		 * @spec openspec/changes/landing-form-posts-to-an-app-endpoint/specs/landing-page-provisioning/spec.md#requirement-the-endpoints-answer-is-the-visitors-answer-req-lfe-002
+		 * @spec openspec/changes/archive/2026-11-30-landing-form-posts-to-an-app-endpoint/specs/landing-page-provisioning/spec.md#requirement-the-endpoints-answer-is-the-visitors-answer-req-lfe-002
 		 */
 		showRefusal(failure) {
 			const refusal = refusalOf(failure, answerFields(this.fields).map((field) => field.id))

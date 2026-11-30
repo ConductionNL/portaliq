@@ -251,7 +251,7 @@ class FormSubmitActionsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/landing-form-posts-to-an-app-endpoint/tasks.md#T1
+	 * @spec openspec/changes/archive/2026-11-30-landing-form-posts-to-an-app-endpoint/tasks.md#T1
 	 */
 	public function testAnEndpointDestinationOnThisInstanceIsKept(): void {
 		$logger = $this->createMock(originalClassName: LoggerInterface::class);
@@ -283,7 +283,7 @@ class FormSubmitActionsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/landing-form-posts-to-an-app-endpoint/tasks.md#T1
+	 * @spec openspec/changes/archive/2026-11-30-landing-form-posts-to-an-app-endpoint/tasks.md#T1
 	 */
 	public function testABareEndpointIsKeptAlone(): void {
 		$logger = $this->createMock(originalClassName: LoggerInterface::class);
@@ -300,7 +300,7 @@ class FormSubmitActionsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/landing-form-posts-to-an-app-endpoint/tasks.md#T1
+	 * @spec openspec/changes/archive/2026-11-30-landing-form-posts-to-an-app-endpoint/tasks.md#T1
 	 */
 	#[\PHPUnit\Framework\Attributes\DataProvider('foreignEndpoints')]
 	public function testAnEndpointOnAnotherHostIsRefused(mixed $endpoint): void {
@@ -339,7 +339,7 @@ class FormSubmitActionsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/landing-form-posts-to-an-app-endpoint/tasks.md#T1
+	 * @spec openspec/changes/archive/2026-11-30-landing-form-posts-to-an-app-endpoint/tasks.md#T1
 	 */
 	public function testAnEndpointFormWithAFileFieldIsRefused(): void {
 		$logger = $this->createMock(originalClassName: LoggerInterface::class);
