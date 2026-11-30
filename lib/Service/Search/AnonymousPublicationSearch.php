@@ -22,7 +22,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/search-sort-by-relevance/specs/portal-federated-search/spec.md#requirement-a-search-that-finds-little-offers-a-checked-correction-req-ssr-005
+ * @spec openspec/changes/archive/2026-11-30-search-sort-by-relevance/specs/portal-federated-search/spec.md#requirement-a-search-that-finds-little-offers-a-checked-correction-req-ssr-005
  */
 
 declare(strict_types=1);
@@ -71,7 +71,7 @@ class AnonymousPublicationSearch {
 	 *
 	 * @return array{results: list<array<string, mixed>>, total: int} The rows and the total count.
 	 *
-	 * @spec openspec/changes/search-sort-by-relevance/specs/portal-federated-search/spec.md#requirement-a-search-that-finds-little-offers-a-checked-correction-req-ssr-005
+	 * @spec openspec/changes/archive/2026-11-30-search-sort-by-relevance/specs/portal-federated-search/spec.md#requirement-a-search-that-finds-little-offers-a-checked-correction-req-ssr-005
 	 */
 	public function search(string $term, int $page=1, int $limit=100): array {
 		$query = ['_limit' => max(1, $limit), '_page' => max(1, $page)];

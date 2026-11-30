@@ -25,7 +25,7 @@ use ReflectionMethod;
 /**
  * search-sort-by-relevance REQ-SSR-005: the public suggest route.
  *
- * @spec openspec/changes/search-sort-by-relevance/tasks.md#t09
+ * @spec openspec/changes/archive/2026-11-30-search-sort-by-relevance/tasks.md#t09
  */
 class SearchSuggestControllerTest extends TestCase {
 

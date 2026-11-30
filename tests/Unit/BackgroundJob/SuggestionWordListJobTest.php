@@ -19,7 +19,7 @@ use PHPUnit\Framework\TestCase;
  * search-sort-by-relevance REQ-SSR-005: the word list is rebuilt daily for
  * every published portal.
  *
- * @spec openspec/changes/search-sort-by-relevance/tasks.md#t08
+ * @spec openspec/changes/archive/2026-11-30-search-sort-by-relevance/tasks.md#t08
  */
 class SuggestionWordListJobTest extends TestCase {
 

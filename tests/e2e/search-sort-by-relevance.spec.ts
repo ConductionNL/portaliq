@@ -39,7 +39,7 @@
  * The labels are the block's Dutch ones: "Beste match" (board Zoeken) and
  * "Overeenkomst: {n} procent" (T05: the block's strings are Dutch only).
  *
- * @spec openspec/changes/search-sort-by-relevance/specs/portal-federated-search/spec.md
+ * @spec openspec/changes/archive/2026-11-30-search-sort-by-relevance/specs/portal-federated-search/spec.md
  */
 
 import type { APIRequestContext, Page, Request, Route } from '@playwright/test'
@@ -369,7 +369,7 @@ test.afterAll(async () => {
 test.describe('a search with a term can be sorted by relevance', () => {
 	test.setTimeout(120_000)
 
-	// @e2e openspec/changes/search-sort-by-relevance/specs/portal-federated-search/spec.md#scenario-a-visitor-gets-the-best-matches-first
+	// @e2e openspec/changes/archive/2026-11-30-search-sort-by-relevance/specs/portal-federated-search/spec.md#scenario-a-visitor-gets-the-best-matches-first
 	test('REQ-SSR-001: a search for "parkeervergunning" opens on "Beste match" with the matching publication first', async ({
 		page,
 	}) => {
@@ -396,7 +396,7 @@ test.describe('a search with a term can be sorted by relevance', () => {
 		)
 	})
 
-	// @e2e openspec/changes/search-sort-by-relevance/specs/portal-federated-search/spec.md#scenario-no-term-no-relevance-option
+	// @e2e openspec/changes/archive/2026-11-30-search-sort-by-relevance/specs/portal-federated-search/spec.md#scenario-no-term-no-relevance-option
 	test('REQ-SSR-001: without a term "Beste match" is not among the options', async ({
 		page,
 	}) => {
@@ -418,7 +418,7 @@ test.describe('a search with a term can be sorted by relevance', () => {
 		])
 	})
 
-	// @e2e openspec/changes/search-sort-by-relevance/specs/portal-federated-search/spec.md#scenario-a-screen-reader-user-hears-the-match
+	// @e2e openspec/changes/archive/2026-11-30-search-sort-by-relevance/specs/portal-federated-search/spec.md#scenario-a-screen-reader-user-hears-the-match
 	test('REQ-SSR-003: a ranked result link is described to assistive technology with its score, hidden from sight', async ({
 		page,
 	}) => {
