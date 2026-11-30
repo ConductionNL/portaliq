@@ -25,10 +25,10 @@ A landing-page form's `destination` MAY name an `endpoint` instead of a `registe
 
 ### Requirement: The endpoint's answer is the visitor's answer (REQ-LFE-002)
 
-A 2xx answer of the endpoint SHALL be the success screen. A 422 SHALL show the endpoint's message per field where its body names the field, else its message above the form. A 429, any other status and no answer SHALL show the existing refusal that keeps the answers and says to try again later. portaliq SHALL count anonymous submits per visitor address before it forwards and answer 429 itself past its limit, without calling the endpoint.
+A 2xx answer of the endpoint SHALL be the success screen. A 400, 409 or 422 SHALL show the endpoint's message per field where its body names the field (`errors: {field: message}`), else its `message` above the form. A 429, any other status and no answer SHALL show the existing refusal that keeps the answers and says to try again later. portaliq SHALL count anonymous submits per visitor address before it forwards and answer 429 itself past its limit, without calling the endpoint.
 
 #### Scenario: The same organisation registers twice
-- **WHEN** the endpoint answers 409 or 422 with "Deze organisatie is al aangemeld"
+- **WHEN** the endpoint answers 400, 409 or 422 with "Deze organisatie is al aangemeld"
 - **THEN** the visitor sees that message and the answers stay in the form
 
 #### Scenario: One visitor floods the form
