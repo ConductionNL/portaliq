@@ -14,6 +14,7 @@
  * @category Service
  * @package  OCA\Portaliq\Service
  * @author   Conduction Development Team <info@conduction.nl>
+ * @copyright 2026 Conduction B.V.
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://conduction.nl
  *
@@ -26,7 +27,6 @@ namespace OCA\Portaliq\Service;
 
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
-use Throwable;
 
 /**
  * Searches the public content of one portal through OpenRegister.
@@ -177,7 +177,7 @@ class PortalSearch {
 			$objectService->setRegister(register: self::REGISTER);
 			$objectService->setSchema(schema: self::SCHEMA);
 			$answer = $objectService->searchObjectsPaginated(query: $query, _rbac: true, _multitenancy: true);
-		} catch (Throwable $e) {
+		} catch (\Throwable $e) {
 			$this->logger->warning('Portaliq: public search failed', ['reason' => $e->getMessage()]);
 			return null;
 		}
