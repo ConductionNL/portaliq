@@ -1925,7 +1925,7 @@ export default {
 
 /* Utrecht's pagination draws flat links; the list layout and a usable
    fallback size are ours, each value overridable by the theme's
-   `--utrecht-pagination-*` tokens. @spec openspec/changes/site-nlds-widget-palette/tasks.md#T8b */
+   `--utrecht-pagination-*` tokens. @spec openspec/changes/archive/2026-11-30-site-nlds-widget-palette/tasks.md#T8b */
 .pq-search__page-list {
 	display: flex;
 	flex-wrap: wrap;

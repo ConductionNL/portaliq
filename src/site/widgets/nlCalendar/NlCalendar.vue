@@ -40,7 +40,7 @@ import '@utrecht/paragraph-css/dist/index.css'
 const RANGES = ['day', 'week', 'month']
 
 /**
- * @spec openspec/changes/site-nlds-widget-palette/specs/portaliq-cms/spec.md#requirement-a-mijn-omgeving-widget-must-show-only-the-visitors-own-data-req-snw-012
+ * @spec openspec/changes/archive/2026-11-30-site-nlds-widget-palette/specs/portaliq-cms/spec.md#requirement-a-mijn-omgeving-widget-must-show-only-the-visitors-own-data-req-snw-012
  */
 export default {
 	name: 'NlCalendar',
@@ -63,7 +63,7 @@ export default {
 	computed: {
 		/**
 		 * @return {object|null} The app's calendar block the placement names.
-		 * @spec openspec/changes/site-nlds-widget-palette/specs/portaliq-cms/spec.md#requirement-a-mijn-omgeving-widget-must-show-only-the-visitors-own-data-req-snw-012
+		 * @spec openspec/changes/archive/2026-11-30-site-nlds-widget-palette/specs/portaliq-cms/spec.md#requirement-a-mijn-omgeving-widget-must-show-only-the-visitors-own-data-req-snw-012
 		 */
 		calendarBlock() {
 			return ownBlock(this.mijn, this.app, this.page, 'calendar')
@@ -71,7 +71,7 @@ export default {
 
 		/**
 		 * @return {string} The range in effect.
-		 * @spec openspec/changes/site-nlds-widget-palette/specs/portaliq-cms/spec.md#requirement-a-mijn-omgeving-widget-must-show-only-the-visitors-own-data-req-snw-012
+		 * @spec openspec/changes/archive/2026-11-30-site-nlds-widget-palette/specs/portaliq-cms/spec.md#requirement-a-mijn-omgeving-widget-must-show-only-the-visitors-own-data-req-snw-012
 		 */
 		chosenRange() {
 			return RANGES.includes(this.range)
@@ -81,7 +81,7 @@ export default {
 
 		/**
 		 * @return {Array<object>} The block's items in the range, in date order.
-		 * @spec openspec/changes/site-nlds-widget-palette/specs/portaliq-cms/spec.md#requirement-a-mijn-omgeving-widget-must-show-only-the-visitors-own-data-req-snw-012
+		 * @spec openspec/changes/archive/2026-11-30-site-nlds-widget-palette/specs/portaliq-cms/spec.md#requirement-a-mijn-omgeving-widget-must-show-only-the-visitors-own-data-req-snw-012
 		 */
 		items() {
 			if (!this.calendarBlock) {
@@ -100,7 +100,7 @@ export default {
 		 * Read every source collection of the calendar block.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/site-nlds-widget-palette/specs/portaliq-cms/spec.md#requirement-a-mijn-omgeving-widget-must-show-only-the-visitors-own-data-req-snw-012
+		 * @spec openspec/changes/archive/2026-11-30-site-nlds-widget-palette/specs/portaliq-cms/spec.md#requirement-a-mijn-omgeving-widget-must-show-only-the-visitors-own-data-req-snw-012
 		 */
 		async load() {
 			if (!this.signedIn || !this.calendarBlock) {

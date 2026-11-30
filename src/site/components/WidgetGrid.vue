@@ -129,7 +129,7 @@ const FederatedSearchBlock = defineAsyncComponent(
 /**
  * The blocks whose props are the authored ones plus this portal's slug.
  *
- * @spec openspec/changes/site-nlds-widget-palette/specs/portaliq-cms/spec.md
+ * @spec openspec/changes/archive/2026-11-30-site-nlds-widget-palette/specs/portaliq-cms/spec.md
  */
 const PORTAL_ONLY_WIDGETS = new Set(['nlStartTiles', 'nlProductFinder', 'assistant'])
 
@@ -581,7 +581,7 @@ export default {
 		 * @param {object} widget The placement.
 		 * @return {object} The component props.
 		 *
-		 * @spec openspec/changes/site-nlds-widget-palette/specs/portaliq-cms/spec.md#requirement-a-mijn-omgeving-widget-must-show-only-the-visitors-own-data-req-snw-012
+		 * @spec openspec/changes/archive/2026-11-30-site-nlds-widget-palette/specs/portaliq-cms/spec.md#requirement-a-mijn-omgeving-widget-must-show-only-the-visitors-own-data-req-snw-012
 		 */
 		widgetProps(widget) {
 			return SIGNED_IN_WIDGETS.includes(widget.widgetKey)
@@ -597,7 +597,7 @@ export default {
 		 * @param {object} props The authored props.
 		 * @return {object} The component props.
 		 *
-		 * @spec openspec/changes/site-nlds-widget-palette/specs/portaliq-cms/spec.md#requirement-a-mijn-omgeving-widget-must-show-only-the-visitors-own-data-req-snw-012
+		 * @spec openspec/changes/archive/2026-11-30-site-nlds-widget-palette/specs/portaliq-cms/spec.md#requirement-a-mijn-omgeving-widget-must-show-only-the-visitors-own-data-req-snw-012
 		 */
 		signedInProps(props) {
 			return {

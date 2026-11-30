@@ -16,7 +16,7 @@
 // Usage:
 //   node --test tests/federated-search-utrecht-pagination.spec.mjs
 //
-// @spec openspec/changes/site-nlds-widget-palette/tasks.md#T8b
+// @spec openspec/changes/archive/2026-11-30-site-nlds-widget-palette/tasks.md#T8b
 
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'

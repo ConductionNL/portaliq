@@ -104,7 +104,7 @@ interface PortalContributionRegistryInterface {
 	 *
 	 * @return array<int, array{label: string, summary: string, audiences: array<int, string>, route: string}>
 	 *
-	 * @spec openspec/changes/site-nlds-widget-palette/specs/portal-contribution-contract/spec.md#requirement-an-action-may-offer-itself-as-a-start-tile-with-a-summary-and-its-audiences-req-snw-020
+	 * @spec openspec/changes/archive/2026-11-30-site-nlds-widget-palette/specs/portal-contribution-contract/spec.md#requirement-an-action-may-offer-itself-as-a-start-tile-with-a-summary-and-its-audiences-req-snw-020
 	 */
 	public function startTiles(): array;
 }//end interface

@@ -156,7 +156,7 @@ class PortalContributionRegistryTest extends TestCase {
 	 * A start tile's audiences are bounded by what the provider serves, in
 	 * both aggregates, and the served list itself never leaves the registry.
 	 *
-	 * @spec openspec/changes/site-nlds-widget-palette/specs/portal-contribution-contract/spec.md#requirement-an-action-may-offer-itself-as-a-start-tile-with-a-summary-and-its-audiences-req-snw-020
+	 * @spec openspec/changes/archive/2026-11-30-site-nlds-widget-palette/specs/portal-contribution-contract/spec.md#requirement-an-action-may-offer-itself-as-a-start-tile-with-a-summary-and-its-audiences-req-snw-020
 	 */
 	public function testAStartTileKeepsOnlyAudiencesTheProviderServes(): void {
 		$provider = new class {
@@ -200,7 +200,7 @@ class PortalContributionRegistryTest extends TestCase {
 	 * The public start tiles read every audience the provider serves, keep
 	 * the audiences it serves, and drop an unknown one.
 	 *
-	 * @spec openspec/changes/site-nlds-widget-palette/specs/portal-contribution-contract/spec.md#requirement-an-action-may-offer-itself-as-a-start-tile-with-a-summary-and-its-audiences-req-snw-020
+	 * @spec openspec/changes/archive/2026-11-30-site-nlds-widget-palette/specs/portal-contribution-contract/spec.md#requirement-an-action-may-offer-itself-as-a-start-tile-with-a-summary-and-its-audiences-req-snw-020
 	 */
 	public function testStartTilesListEveryActionWithASummaryOnAPage(): void {
 		$provider = new class {
