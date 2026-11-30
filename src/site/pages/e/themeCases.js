@@ -23,13 +23,27 @@ import { isClosedCase } from '../../components/mijn/closedCase.js'
  * @spec openspec/changes/life-domain-theme-pages/tasks.md#t10
  */
 export function runningCases(rows, collection) {
-	return (Array.isArray(rows) ? rows : [])
-		.filter((row) => row && !isClosedCase(row, collection))
-		.map((row) => ({
-			id: String(row.id ?? row.uuid ?? ''),
-			title: caseTitle(row),
-			status: caseStatus(row),
-		}))
+	return runningCaseRows(rows, collection).map((row) => ({
+		id: String(row.id ?? row.uuid ?? ''),
+		title: caseTitle(row),
+		status: caseStatus(row),
+	}))
+}
+
+/**
+ * The rows of the running cases, as the app gave them: the theme page draws
+ * each as the board's case card from the row itself.
+ *
+ * @param {Array<object>} rows The collection's rows.
+ * @param {object} collection The `cases` collection.
+ * @return {Array<object>} The rows of the cases that are not closed.
+ *
+ * @spec openspec/changes/life-domain-theme-pages/tasks.md#t09
+ */
+export function runningCaseRows(rows, collection) {
+	return (Array.isArray(rows) ? rows : []).filter(
+		(row) => row && !isClosedCase(row, collection),
+	)
 }
 
 /**
