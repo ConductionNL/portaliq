@@ -68,8 +68,8 @@ class NamedResidentTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->accounts = $this->createMock(PortalAccountServiceInterface::class);
-		$this->logger   = $this->createMock(LoggerInterface::class);
+		$this->accounts = $this->createMock(originalClassName: PortalAccountServiceInterface::class);
+		$this->logger   = $this->createMock(originalClassName: LoggerInterface::class);
 	}//end setUp()
 
 	/**
@@ -102,11 +102,11 @@ class NamedResidentTest extends TestCase {
 
 		$out = $this->step()->apply(action: self::ACTION, data: $body, subject: self::SESSION, app: 'dossiq');
 
-		$this->assertIsArray($out);
-		$this->assertArrayNotHasKey('coApplicantBsn', $out);
-		$this->assertSame('subject-co', $out['coApplicantSubject']);
-		$this->assertSame('Jan Jansen', $out['coApplicantName']);
-		$this->assertStringNotContainsString(self::BSN, json_encode($out));
+		$this->assertIsArray(actual: $out);
+		$this->assertArrayNotHasKey(key: 'coApplicantBsn', array: $out);
+		$this->assertSame(expected: 'subject-co', actual: $out['coApplicantSubject']);
+		$this->assertSame(expected: 'Jan Jansen', actual: $out['coApplicantName']);
+		$this->assertStringNotContainsString(needle: self::BSN, haystack: (string)json_encode(value: $out));
 	}//end testTheNumberBecomesTheNamedPersonsSubject()
 
 	/**
@@ -124,7 +124,7 @@ class NamedResidentTest extends TestCase {
 			app: 'dossiq'
 		);
 
-		$this->assertSame(['title' => 'Samen'], $out);
+		$this->assertSame(expected: ['title' => 'Samen'], actual: $out);
 	}//end testAClientSentSubjectNeverReachesTheWrite()
 
 	/**
@@ -137,9 +137,9 @@ class NamedResidentTest extends TestCase {
 
 		$out = $this->step()->apply(action: self::ACTION, data: ['coApplicantBsn' => '123456789'], subject: self::SESSION, app: 'dossiq');
 
-		$this->assertInstanceOf(JSONResponse::class, $out);
-		$this->assertSame(422, $out->getStatus());
-		$this->assertSame(['error' => 'invalid', 'invalid' => ['coApplicantBsn' => 'invalid']], $out->getData());
+		$this->assertInstanceOf(expected: JSONResponse::class, actual: $out);
+		$this->assertSame(expected: 422, actual: $out->getStatus());
+		$this->assertSame(expected: ['error' => 'invalid', 'invalid' => ['coApplicantBsn' => 'invalid']], actual: $out->getData());
 	}//end testANumberThatFailsTheElfproefIsRefusedOnItsField()
 
 	/**
@@ -152,8 +152,8 @@ class NamedResidentTest extends TestCase {
 
 		$out = $this->step()->apply(action: self::ACTION, data: ['coApplicantBsn' => self::BSN], subject: self::SESSION, app: 'dossiq');
 
-		$this->assertInstanceOf(JSONResponse::class, $out);
-		$this->assertSame(['error' => 'invalid', 'invalid' => ['coApplicantBsn' => 'self']], $out->getData());
+		$this->assertInstanceOf(expected: JSONResponse::class, actual: $out);
+		$this->assertSame(expected: ['error' => 'invalid', 'invalid' => ['coApplicantBsn' => 'self']], actual: $out->getData());
 	}//end testNamingOneselfIsRefused()
 
 	/**
@@ -162,7 +162,7 @@ class NamedResidentTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailedProvisioningStopsTheWrite(): void {
-		$this->accounts->method('provision')->willReturnOnConsecutiveCalls(null, $this->throwException(new RuntimeException(self::BSN)));
+		$this->accounts->method('provision')->willReturnOnConsecutiveCalls(null, $this->throwException(exception: new RuntimeException(message: self::BSN)));
 		$this->logger->expects($this->once())->method('error')->with(
 			$this->anything(),
 			['exception' => RuntimeException::class]
@@ -170,8 +170,8 @@ class NamedResidentTest extends TestCase {
 
 		foreach ([1, 2] as $attempt) {
 			$out = $this->step()->apply(action: self::ACTION, data: ['coApplicantBsn' => self::BSN], subject: self::SESSION, app: 'dossiq');
-			$this->assertInstanceOf(JSONResponse::class, $out, 'attempt ' . $attempt);
-			$this->assertSame(502, $out->getStatus());
+			$this->assertInstanceOf(expected: JSONResponse::class, actual: $out, message: 'attempt ' . $attempt);
+			$this->assertSame(expected: 502, actual: $out->getStatus());
 		}
 	}//end testAFailedProvisioningStopsTheWrite()
 
@@ -184,10 +184,11 @@ class NamedResidentTest extends TestCase {
 		$this->accounts->expects($this->never())->method('provision');
 		$body = ['coApplicantBsn' => self::BSN, 'coApplicantSubject' => 'x'];
 
-		$this->assertSame($body, $this->step()->apply(action: ['id' => 'a'], data: $body, subject: self::SESSION, app: 'dossiq'));
+		$this->assertSame(expected: $body, actual: $this->step()->apply(action: ['id' => 'a'], data: $body, subject: self::SESSION, app: 'dossiq'));
+		$unusable = ['namedResident' => ['bsnField' => 'coApplicantBsn', 'subjectField' => 'not a field']];
 		$this->assertSame(
-			$body,
-			$this->step()->apply(action: ['namedResident' => ['bsnField' => 'coApplicantBsn', 'subjectField' => 'not a field']], data: $body, subject: self::SESSION, app: 'dossiq')
+			expected: $body,
+			actual: $this->step()->apply(action: $unusable, data: $body, subject: self::SESSION, app: 'dossiq')
 		);
 	}//end testAnActionWithoutTheDeclarationPassesTheBodyUntouched()
 }//end class

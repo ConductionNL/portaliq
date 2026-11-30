@@ -97,6 +97,7 @@ use OCP\AppFramework\Http\Attribute\PublicPage;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\AppFramework\Http\Response;
 use OCP\IRequest;
+use OCP\Server;
 use Psr\Log\LoggerInterface;
 use OCA\Portaliq\Kernel\DestinationRefusal;
 use OCA\Portaliq\Service\Intake\EndpointFormSubmit;
@@ -228,8 +229,6 @@ class ContributionController extends Controller implements PortalProtected {
 	 * @param OnCaseCreate|null $onCase The case a create filed from a case page is about (REQ-COC-004).
 	 * @param FormUploadGrantsInterface|null $uploadGrants Mints the one-time upload token of a landing-page
 	 *                                                   form with file fields. Absent, such a form sends no files.
-	 * @param NamedResident|null $namedResidents Swaps a named co-resident's citizen service number for their
-	 *                                           portal subject. Absent, an action that declares it is refused.
 	 */
 	public function __construct(
 		IRequest $request,
@@ -273,7 +272,6 @@ class ContributionController extends Controller implements PortalProtected {
 		private readonly ?DestinationIntakeInterface $intake = null,
 		private readonly ?OnCaseCreate $onCase = null,
 		private readonly ?FormUploadGrantsInterface $uploadGrants = null,
-		private readonly ?NamedResident $namedResidents = null,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
@@ -2281,7 +2279,9 @@ class ContributionController extends Controller implements PortalProtected {
 	 * The body with a named resident's number swapped for their subject, or the refusal.
 	 *
 	 * Fail closed: an action that declares a named resident is refused when
-	 * the step is not wired, so the number is never written as typed.
+	 * the step cannot be had, so the number is never written as typed. The
+	 * step is resolved here, only for an action that declares it, rather than
+	 * widening this controller's constructor.
 	 *
 	 * @param array<string, mixed> $action  The matched create action.
 	 * @param array<string, mixed> $data    The body.
@@ -2297,11 +2297,14 @@ class ContributionController extends Controller implements PortalProtected {
 			return $data;
 		}
 
-		if ($this->namedResidents === null) {
+		try {
+			$step = Server::get(NamedResident::class);
+		} catch (\Throwable $exception) {
+			$this->logger->error('Portaliq: the named-resident step is unavailable', ['exception' => get_class($exception)]);
 			return new JSONResponse(['error' => 'unavailable'], Http::STATUS_SERVICE_UNAVAILABLE);
 		}
 
-		return $this->namedResidents->apply(action: $action, data: $data, subject: $subject, app: $app);
+		return $step->apply(action: $action, data: $data, subject: $subject, app: $app);
 	}//end namedResidentBody()
 
 	/**

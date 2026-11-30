@@ -105,10 +105,9 @@ class NamedResident {
 			return $data;
 		}
 
-		$typed = $data[$config['bsnField']] ?? '';
+		$number = $this->answer(data: $data, field: $config['bsnField']);
 		unset($data[$config['bsnField']], $data[$config['subjectField']]);
 
-		$number = trim((string)(is_scalar($typed) === true ? $typed : ''));
 		if ($number === '') {
 			return $data;
 		}
@@ -118,7 +117,12 @@ class NamedResident {
 			return $this->refusal(field: $config['bsnField'], kind: 'invalid');
 		}
 
-		$named = $this->subjectOf(bsn: $bsn, data: $data, config: $config, session: $subject, app: $app);
+		$person = [
+			'bsn' => $bsn,
+			'name' => $this->answer(data: $data, field: $config['nameField']),
+			'email' => $this->answer(data: $data, field: $config['emailField']),
+		];
+		$named  = $this->subjectOf(person: $person, session: $subject, app: $app);
 		if ($named === null) {
 			return new JSONResponse(['error' => 'write_failed'], Http::STATUS_BAD_GATEWAY);
 		}
@@ -163,25 +167,23 @@ class NamedResident {
 	/**
 	 * The subject of the account the number belongs to in the session's tenant and audience, or null.
 	 *
-	 * @param string                                                  $bsn     The checked number.
-	 * @param array<string, mixed>                                    $data    The body (the name and address answers).
-	 * @param array{nameField: string, emailField: string}            $config  The declaration.
-	 * @param array<string, mixed>                                    $session The session.
-	 * @param string                                                  $app     The contributing app.
+	 * @param array{bsn: string, name: string, email: string} $person  The checked number and the typed name and address.
+	 * @param array<string, mixed>                            $session The session.
+	 * @param string                                          $app     The contributing app.
 	 *
 	 * @return string|null
 	 */
-	private function subjectOf(string $bsn, array $data, array $config, array $session, string $app): ?string {
+	private function subjectOf(array $person, array $session, string $app): ?string {
 		try {
 			$account = $this->accounts->provision(
 				audience: (string)($session['audience'] ?? ''),
 				organisation: (string)($session['organisation'] ?? ''),
 				identityType: self::IDENTITY_TYPE,
-				identityRef: $bsn,
-				email: $this->answer(data: $data, field: $config['emailField']),
+				identityRef: $person['bsn'],
+				email: $person['email'],
 				verifiedEmail: false,
 				provisionedBy: $app,
-				displayName: $this->answer(data: $data, field: $config['nameField'])
+				displayName: $person['name']
 			);
 		} catch (Throwable $exception) {
 			$this->logger->error('Portaliq: a named resident could not be provisioned', ['exception' => get_class($exception)]);
@@ -197,7 +199,7 @@ class NamedResident {
 	}//end subjectOf()
 
 	/**
-	 * A text answer of the body, or ''.
+	 * A text answer of the body, trimmed, or ''.
 	 *
 	 * @param array<string, mixed> $data  The body.
 	 * @param string               $field The answer's name, '' when the action names none.
@@ -205,11 +207,12 @@ class NamedResident {
 	 * @return string
 	 */
 	private function answer(array $data, string $field): string {
-		if ($field === '' || is_string($data[$field] ?? null) === false) {
+		$value = ($data[$field] ?? null);
+		if ($field === '' || is_scalar($value) === false) {
 			return '';
 		}
 
-		return trim($data[$field]);
+		return trim((string)$value);
 	}//end answer()
 
 	/**
