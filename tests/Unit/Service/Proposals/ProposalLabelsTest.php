@@ -18,7 +18,7 @@ use PHPUnit\Framework\TestCase;
  * Board PtReviewProposal: a proposal reads with the field's title and the
  * colleague's name, not the stored key and uid.
  *
- * @spec openspec/changes/change-proposals-reach-the-case-page/tasks.md#t07
+ * @spec openspec/changes/archive/2026-11-30-change-proposals-reach-the-case-page/tasks.md#t07
  */
 class ProposalLabelsTest extends TestCase {
 

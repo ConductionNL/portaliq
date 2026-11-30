@@ -23,7 +23,7 @@ use PHPUnit\Framework\TestCase;
  * field titles and the colleague's name (board PtReviewProposal); the
  * colleague's form fields come with their titles.
  *
- * @spec openspec/changes/change-proposals-reach-the-case-page/tasks.md#t07
+ * @spec openspec/changes/archive/2026-11-30-change-proposals-reach-the-case-page/tasks.md#t07
  */
 class ProposalServiceLabelsTest extends TestCase {
 

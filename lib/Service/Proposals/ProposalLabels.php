@@ -21,7 +21,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/change-proposals-reach-the-case-page/tasks.md#t07
+ * @spec openspec/changes/archive/2026-11-30-change-proposals-reach-the-case-page/tasks.md#t07
  */
 
 declare(strict_types=1);
@@ -39,7 +39,7 @@ use OCP\IUserManager;
  * it. Only a staff proposal is named: its proposer is a Nextcloud account. A
  * portal proposer's reference is not a name, so it stays unnamed here.
  *
- * @spec openspec/changes/change-proposals-reach-the-case-page/tasks.md#t07
+ * @spec openspec/changes/archive/2026-11-30-change-proposals-reach-the-case-page/tasks.md#t07
  */
 class ProposalLabels {
 
@@ -72,7 +72,7 @@ class ProposalLabels {
 	 *
 	 * @return array<int, array<string, mixed>>
 	 *
-	 * @spec openspec/changes/change-proposals-reach-the-case-page/tasks.md#t07
+	 * @spec openspec/changes/archive/2026-11-30-change-proposals-reach-the-case-page/tasks.md#t07
 	 */
 	public function forProposals(array $proposals): array {
 		$labelled = [];
@@ -97,7 +97,7 @@ class ProposalLabels {
 	 *
 	 * @return array<int, mixed>
 	 *
-	 * @spec openspec/changes/change-proposals-reach-the-case-page/tasks.md#t07
+	 * @spec openspec/changes/archive/2026-11-30-change-proposals-reach-the-case-page/tasks.md#t07
 	 */
 	public function withTitles(array $fields, string $schema): array {
 		$titles   = $this->titlesOf(schema: $schema);
@@ -121,7 +121,7 @@ class ProposalLabels {
 	 *
 	 * @return string|null
 	 *
-	 * @spec openspec/changes/change-proposals-reach-the-case-page/tasks.md#t07
+	 * @spec openspec/changes/archive/2026-11-30-change-proposals-reach-the-case-page/tasks.md#t07
 	 */
 	private function proposerName(array $proposal): ?string {
 		$uid = (string) ($proposal['proposedBy'] ?? '');
@@ -144,7 +144,7 @@ class ProposalLabels {
 	 *
 	 * @return array<string, string>
 	 *
-	 * @spec openspec/changes/change-proposals-reach-the-case-page/tasks.md#t07
+	 * @spec openspec/changes/archive/2026-11-30-change-proposals-reach-the-case-page/tasks.md#t07
 	 */
 	private function titlesOf(string $schema): array {
 		if (isset($this->titles[$schema]) === true) {

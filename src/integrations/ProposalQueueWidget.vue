@@ -417,7 +417,7 @@ export default {
 		/**
 		 * Ask which view this user gets, then read what that view shows.
 		 *
-		 * @spec openspec/changes/change-proposals-reach-the-case-page/specs/change-proposal-queue/spec.md#requirement-a-colleague-who-may-read-a-record-proposes-from-the-queue-widget-req-cpc-001
+		 * @spec openspec/changes/archive/2026-11-30-change-proposals-reach-the-case-page/specs/change-proposal-queue/spec.md#requirement-a-colleague-who-may-read-a-record-proposes-from-the-queue-widget-req-cpc-001
 		 */
 		async start() {
 			const context = await this.queue.loadContext(this.host())
@@ -436,7 +436,7 @@ export default {
 		/**
 		 * @return {object} The host record.
 		 *
-		 * @spec openspec/changes/change-proposals-reach-the-case-page/specs/change-proposal-queue/spec.md#requirement-a-colleague-who-may-read-a-record-proposes-from-the-queue-widget-req-cpc-001
+		 * @spec openspec/changes/archive/2026-11-30-change-proposals-reach-the-case-page/specs/change-proposal-queue/spec.md#requirement-a-colleague-who-may-read-a-record-proposes-from-the-queue-widget-req-cpc-001
 		 */
 		host() {
 			return {
@@ -449,7 +449,7 @@ export default {
 		/**
 		 * Prefill every proposable field with its value now, and clear the note.
 		 *
-		 * @spec openspec/changes/change-proposals-reach-the-case-page/specs/change-proposal-queue/spec.md#requirement-a-colleague-who-may-read-a-record-proposes-from-the-queue-widget-req-cpc-001
+		 * @spec openspec/changes/archive/2026-11-30-change-proposals-reach-the-case-page/specs/change-proposal-queue/spec.md#requirement-a-colleague-who-may-read-a-record-proposes-from-the-queue-widget-req-cpc-001
 		 */
 		resetValues() {
 			const values = {}
@@ -463,7 +463,7 @@ export default {
 		/**
 		 * Read the colleague's own proposals on the host record.
 		 *
-		 * @spec openspec/changes/change-proposals-reach-the-case-page/specs/change-proposal-queue/spec.md#requirement-a-colleague-lists-their-own-proposals-on-a-record-req-cpc-002
+		 * @spec openspec/changes/archive/2026-11-30-change-proposals-reach-the-case-page/specs/change-proposal-queue/spec.md#requirement-a-colleague-lists-their-own-proposals-on-a-record-req-cpc-002
 		 */
 		async loadMine() {
 			const result = await this.queue.loadMine(this.host())
@@ -475,7 +475,7 @@ export default {
 		 * @param {string} name A property, or `note`.
 		 * @return {string} The input's id, unique to this record.
 		 *
-		 * @spec openspec/changes/change-proposals-reach-the-case-page/specs/change-proposal-queue/spec.md#requirement-a-colleague-who-may-read-a-record-proposes-from-the-queue-widget-req-cpc-001
+		 * @spec openspec/changes/archive/2026-11-30-change-proposals-reach-the-case-page/specs/change-proposal-queue/spec.md#requirement-a-colleague-who-may-read-a-record-proposes-from-the-queue-widget-req-cpc-001
 		 */
 		inputId(name) {
 			return 'portaliq-propose-' + this.objectId + '-' + name
@@ -485,7 +485,7 @@ export default {
 		 * @param {string} state A proposal's state.
 		 * @return {string} The state as the colleague reads it.
 		 *
-		 * @spec openspec/changes/change-proposals-reach-the-case-page/specs/change-proposal-queue/spec.md#requirement-a-colleague-who-may-read-a-record-proposes-from-the-queue-widget-req-cpc-001
+		 * @spec openspec/changes/archive/2026-11-30-change-proposals-reach-the-case-page/specs/change-proposal-queue/spec.md#requirement-a-colleague-who-may-read-a-record-proposes-from-the-queue-widget-req-cpc-001
 		 */
 		stateLabel(state) {
 			const labels = {
@@ -500,7 +500,7 @@ export default {
 		/**
 		 * Send the changed fields as a proposal.
 		 *
-		 * @spec openspec/changes/change-proposals-reach-the-case-page/specs/change-proposal-queue/spec.md#requirement-a-colleague-who-may-read-a-record-proposes-from-the-queue-widget-req-cpc-001
+		 * @spec openspec/changes/archive/2026-11-30-change-proposals-reach-the-case-page/specs/change-proposal-queue/spec.md#requirement-a-colleague-who-may-read-a-record-proposes-from-the-queue-widget-req-cpc-001
 		 */
 		async propose() {
 			this.busy = true
@@ -533,7 +533,7 @@ export default {
 		 *
 		 * @param {object} proposal The proposal.
 		 *
-		 * @spec openspec/changes/change-proposals-reach-the-case-page/specs/change-proposal-queue/spec.md#requirement-a-colleague-who-may-read-a-record-proposes-from-the-queue-widget-req-cpc-001
+		 * @spec openspec/changes/archive/2026-11-30-change-proposals-reach-the-case-page/specs/change-proposal-queue/spec.md#requirement-a-colleague-who-may-read-a-record-proposes-from-the-queue-widget-req-cpc-001
 		 */
 		async withdraw(proposal) {
 			this.busy = true

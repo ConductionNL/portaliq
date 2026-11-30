@@ -3831,12 +3831,12 @@
 				"owner": "ConductionNL/portaliq",
 				"note": "Re-read 2026-11-30 live (NC 34.0.6 + PostgreSQL 16, OpenRegister main ca9d8d15, dossiq development 1728f601, portaliq development): dossiq's case page lists the Proposals tab for whoever may review or propose (dossiq#7570, gated on /api/proposals/context `available`, portaliq#3188); tests/e2e/change-proposals-reach-the-case-page.spec.ts 5/5 twice: a colleague proposes from the widget, the handler sees the queue and accepts, the case carries the value and its audit trail names the handler.",
 				"origin": "code",
-				"change": "change-proposals-reach-the-case-page",
+				"change": "2026-11-30-change-proposals-reach-the-case-page",
 				"readOn": "2026-11-30",
 				"requirement": [
 					"openspec/specs/change-proposal-queue/spec.md :: Portal subjects and colleagues can propose, never edit (REQ-CPQ-002)",
-					"openspec/changes/change-proposals-reach-the-case-page/specs/change-proposal-queue/spec.md :: A colleague who may read a record proposes from the queue widget (REQ-CPC-001)",
-					"openspec/changes/change-proposals-reach-the-case-page/specs/change-proposal-queue/spec.md :: The colleague route takes the allow-list from the server (REQ-CPC-003)"
+					"openspec/changes/archive/2026-11-30-change-proposals-reach-the-case-page/specs/change-proposal-queue/spec.md :: A colleague who may read a record proposes from the queue widget (REQ-CPC-001)",
+					"openspec/changes/archive/2026-11-30-change-proposals-reach-the-case-page/specs/change-proposal-queue/spec.md :: The colleague route takes the allow-list from the server (REQ-CPC-003)"
 				]
 			},
 			"provider": "portaliq",
@@ -3919,12 +3919,12 @@
 				"owner": "ConductionNL/portaliq",
 				"note": "Re-read 2026-11-30 live (NC 34.0.6 + PostgreSQL 16, OpenRegister main ca9d8d15, dossiq development 1728f601, portaliq development): dossiq's case page lists the Proposals tab for whoever may review or propose (dossiq#7570, gated on /api/proposals/context `available`, portaliq#3188); tests/e2e/change-proposals-reach-the-case-page.spec.ts 5/5 twice: a colleague proposes from the widget, the handler sees the queue and accepts, the case carries the value and its audit trail names the handler.",
 				"origin": "code",
-				"change": "change-proposals-reach-the-case-page",
+				"change": "2026-11-30-change-proposals-reach-the-case-page",
 				"readOn": "2026-11-30",
 				"requirement": [
 					"openspec/specs/change-proposal-queue/spec.md :: Accept writes the subject as the reviewer (REQ-CPQ-003)",
 					"openspec/specs/change-proposal-queue/spec.md :: The queue is a leaf on the subject (REQ-CPQ-004)",
-					"openspec/changes/change-proposals-reach-the-case-page/specs/change-proposal-queue/spec.md :: A colleague who may read a record proposes from the queue widget (REQ-CPC-001)"
+					"openspec/changes/archive/2026-11-30-change-proposals-reach-the-case-page/specs/change-proposal-queue/spec.md :: A colleague who may read a record proposes from the queue widget (REQ-CPC-001)"
 				]
 			},
 			"provider": "portaliq",
@@ -4126,7 +4126,7 @@
 				"note": "Re-read 2026-11-30 live (NC 34.0.6 + PostgreSQL 16, OpenRegister main ca9d8d15, dossiq development 1728f601, portaliq development): dossiq's case page lists the Proposals tab for whoever may review or propose (dossiq#7570, gated on /api/proposals/context `available`, portaliq#3188); tests/e2e/change-proposals-reach-the-case-page.spec.ts 5/5 twice: a colleague proposes from the widget, the handler sees the queue and accepts, the case carries the value and its audit trail names the handler.",
 				"sourceId": "sib-2.21",
 				"origin": "sibling",
-				"change": "change-proposals-reach-the-case-page",
+				"change": "2026-11-30-change-proposals-reach-the-case-page",
 				"readOn": "2026-11-30",
 				"requirement": [
 					"openspec/specs/change-proposal-queue/spec.md :: A change proposal is a queued object on its subject (REQ-CPQ-001)",
@@ -4135,9 +4135,9 @@
 					"openspec/specs/change-proposal-queue/spec.md :: The queue is a leaf on the subject (REQ-CPQ-004)",
 					"openspec/specs/change-proposal-queue/spec.md :: A proposer can list their own proposals (REQ-CPQ-005)",
 					"openspec/specs/change-proposal-queue/spec.md :: The portal SPA can submit and withdraw a proposal (REQ-CPQ-006)",
-					"openspec/changes/change-proposals-reach-the-case-page/specs/change-proposal-queue/spec.md :: A colleague who may read a record proposes from the queue widget (REQ-CPC-001)",
-					"openspec/changes/change-proposals-reach-the-case-page/specs/change-proposal-queue/spec.md :: A colleague lists their own proposals on a record (REQ-CPC-002)",
-					"openspec/changes/change-proposals-reach-the-case-page/specs/change-proposal-queue/spec.md :: The colleague route takes the allow-list from the server (REQ-CPC-003)"
+					"openspec/changes/archive/2026-11-30-change-proposals-reach-the-case-page/specs/change-proposal-queue/spec.md :: A colleague who may read a record proposes from the queue widget (REQ-CPC-001)",
+					"openspec/changes/archive/2026-11-30-change-proposals-reach-the-case-page/specs/change-proposal-queue/spec.md :: A colleague lists their own proposals on a record (REQ-CPC-002)",
+					"openspec/changes/archive/2026-11-30-change-proposals-reach-the-case-page/specs/change-proposal-queue/spec.md :: The colleague route takes the allow-list from the server (REQ-CPC-003)"
 				]
 			},
 			"provider": "portaliq",
