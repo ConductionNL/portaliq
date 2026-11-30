@@ -33,8 +33,8 @@ import {
 	runningCases,
 	sortedProducts,
 	themeCaseCollections,
-	themeCaseViews,
 	themeCaseCounts,
+	themeCaseViews,
 	themesToList,
 	whenHolds,
 } from '../src/site/pages/e/themes.js'
