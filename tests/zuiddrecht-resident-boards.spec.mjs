@@ -54,7 +54,7 @@ const DocumentsBlock = await loadSfc('src/site/components/mijn/DocumentsBlock.vu
 const DetailCard = await loadSfc('src/site/components/collections/DetailCard.vue')
 const CitizenCase = await loadSfc('src/site/components/e/CitizenCase.vue')
 
-/** Dossiq's `mijnZaken`, with the turn words as the MijnOverzicht board reads them. */
+/** Dossiq's `mijnZaken`, with the turn words as the MyOverview board reads them. */
 const ZAKEN = {
 	id: 'mijnZaken',
 	register: 'dossiq',
@@ -363,7 +363,7 @@ test('an inbox block as a plain list: a title and "vandaag", no badge, no chevro
 	})
 	assert.match(list, /data-testid="mijn-inbox-all"[^>]*>Alle berichten</)
 	assert.equal((list.match(/mijn-inbox-plain-row/g) || []).length, 3)
-	// Each row leads with the board's round mark (MijnOverzicht "Recent").
+	// Each row leads with the board's round mark (MyOverview "Recent").
 	assert.equal((list.match(/class="pq-inbox-block__plain-mark" aria-hidden="true"><svg/g) || []).length, 3)
 	assert.match(
 		list,
@@ -500,7 +500,7 @@ test('the case screen with display actions: the closed window as an ok notice, n
 	assert.doesNotMatch(plain, /pq-citizen-case--actions|pq-case-ok/)
 })
 
-// case-outcome-block REQ-COC-003: board ZaakAfgerond draws the outcome above
+// case-outcome-block REQ-COC-003: board CaseCompleted draws the outcome above
 // the steps, so a contributed case page mounts the case screen with
 // `display: outcome` there; the block is the outcome and nothing else.
 test('the case screen with display outcome: only the ended case outcome, nothing for a running case', async () => {

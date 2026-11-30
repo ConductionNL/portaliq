@@ -5,7 +5,7 @@
 
 <!--
 	What a resident sees in place of a form that takes no submissions right
-	now, drawn on the board FormulierNietBeschikbaar: maintenance, replaced,
+	now, drawn on the board FormNotAvailable: maintenance, replaced,
 	full, and the not-yet-open and closed texts
 	(form-governance-availability-retention-and-routing REQ-FGV-001). Each
 	situation has its icon, its heading and sentence, the grey note where the

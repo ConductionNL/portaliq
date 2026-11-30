@@ -1,6 +1,6 @@
 ## Why
 
-The guardian overview board (De Wilgenboom, MijnOverzicht) shows "Nieuw van school" as rows: who
+The guardian overview board (De Wilgenboom, MyOverview) shows "Nieuw van school" as rows: who
 an item is for, when, and its title as a link. The school portal proof (06 Oct, item 11) showed
 every item's full body instead, with its markdown as raw text (`**`, `[link](...)`), because the
 account page's news block rendered each item as a whole article.

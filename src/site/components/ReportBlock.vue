@@ -5,7 +5,7 @@
 
 <!--
 	A report without an account, on a public page (intake-report-pages
-	REQ-IRP-001, board MeldenZonderAccount). The visitor describes what
+	REQ-IRP-001, board ReportWithoutAccount). The visitor describes what
 	happened and may say who they are; the block solves the portal's own
 	challenge and files through POST /portal/api/reports. The receipt code is
 	shown once and kept in this component's state only. The block sends no

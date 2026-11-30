@@ -3,7 +3,7 @@
 // Copyright (C) 2026 Conduction B.V.
 //
 // search-nothing-found.spec.mjs: a search that finds nothing says what to try
-// next (board ZoekenGeenTreffers): check the spelling, use fewer words (named
+// next (board SearchNoResults): check the spelling, use fewer words (named
 // from the term), take filters off when any are on with a button that does
 // it, and the way on the portal offers. Before any answer, nothing is said.
 //

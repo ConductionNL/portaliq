@@ -171,7 +171,7 @@ Four switches change what a portal knows about a person rather than how much tra
 - **THEN** the dimension is not stored
 
 #### Scenario: The warning is shown where the switch is
-@e2e exclude Static: drawn on the boards PtPortalInstellingen and PtVerkeer
+@e2e exclude Static: drawn on the boards PtPortalSettings and PtTraffic
 - **WHEN** an editor opens a portal's traffic settings
 - **THEN** each sensitive switch shows the consequence of turning it on, under "Gevoelige metingen"
 - **AND** the Traffic page of a portal with any of them on shows "Deze portal meet meer dan verkeer" above the figures, naming the switches that are on

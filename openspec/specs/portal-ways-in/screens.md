@@ -6,8 +6,8 @@
 - portaliq/MijnAccount mijn account https://identity.conduction.nl/screens/board?id=portaliq/MijnAccount
 - portaliq/MijnAccountZonderDigid account zonder DigiD https://identity.conduction.nl/screens/board?id=portaliq/MijnAccountZonderDigid
 - portaliq/MijnZaken mijn zaken https://identity.conduction.nl/screens/board?id=portaliq/MijnZaken
-- portaliq/PtUitnodigen iemand uitnodigen https://identity.conduction.nl/screens/board?id=portaliq/PtUitnodigen
-- portaliq/PtUitnodigingen uitnodigingen https://identity.conduction.nl/screens/board?id=portaliq/PtUitnodigingen
+- portaliq/PtInvite iemand uitnodigen https://identity.conduction.nl/screens/board?id=portaliq/PtInvite
+- portaliq/PtInvitations uitnodigingen https://identity.conduction.nl/screens/board?id=portaliq/PtInvitations
 - portaliq/ZaakVolgen een zaak volgen https://identity.conduction.nl/screens/board?id=portaliq/ZaakVolgen
 - wilgenboom/Inloggen inloggen https://identity.conduction.nl/screens/board?id=wilgenboom/Inloggen
 - vaartveld/Inloggen inloggen https://identity.conduction.nl/screens/board?id=vaartveld/Inloggen

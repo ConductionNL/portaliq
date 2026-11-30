@@ -8,7 +8,7 @@ kind: code
 
 A resident who asks for a street party has to list the neighbours who agree. Today a portal form has one field per question, so the form designer has to guess "Bewoner 1, Bewoner 2, Bewoner 3" and hope nobody brings a fourth. A form also cannot work out an amount or a date while it is filled in, and it cannot let a decision table decide which question comes next. Open Formulieren 4.0.1 does all three: a repeating group (`editgrid`, `src/openforms/formio/components/vanilla.py:1147`), user-defined variables that logic rules set (`src/openforms/forms/models/form_variable.py:246`, `src/openforms/forms/models/logic.py:21`) and DMN evaluation from a logic rule (`src/openforms/dmn/contrib/camunda/plugin.py:56`).
 
-The Zuiddrecht board **FormulierKaart** ("Buurtfeest aanvragen, stap 2") draws the repeating group: "Bewoners", "Voeg minstens twee bewoners toe", one card per neighbour with "Wijzigen" and "Verwijderen", and "Nog een bewoner toevoegen".
+The Zuiddrecht board **FormMap** ("Buurtfeest aanvragen, stap 2") draws the repeating group: "Bewoners", "Voeg minstens twee bewoners toe", one card per neighbour with "Wijzigen" and "Verwijderen", and "Nog een bewoner toevoegen".
 
 ## What changes
 
@@ -18,9 +18,9 @@ The Zuiddrecht board **FormulierKaart** ("Buurtfeest aanvragen, stap 2") draws t
 
 ## Rows covered
 
-- `int-repeating-group` (decision 104), screen FormulierKaart.
+- `int-repeating-group` (decision 104), screen FormMap.
 - `int-calculated-value` (decision 104), no board yet.
-- `int-decision-table-logic` (decision 104), no board yet: the resident sees only the outcome; the table itself is drawn as buildiq's BqBeslistabel.
+- `int-decision-table-logic` (decision 104), no board yet: the resident sees only the outcome; the table itself is drawn as buildiq's BqDecisionTable.
 
 ## Who owns what
 

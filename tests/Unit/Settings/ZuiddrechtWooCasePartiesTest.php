@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Example data for DqZaakBetrokkenen: the parties of the Lindelaan Woo case,
+ * Example data for DqCaseParties: the parties of the Lindelaan Woo case,
  * as role records and as links in OpenRegister's party model, each in the
  * Woo case type's role and with its period.
  *
@@ -37,7 +37,7 @@ class ZuiddrechtWooCasePartiesTest extends TestCase {
 
 	/**
 	 * Four party links on the case besides Lars, each pointing at its role record's participant, Sanne primary, as
-	 * DqZaakBetrokkenen draws five parties: J. van Wijk acts for the contractor and the residents' association reported
+	 * DqCaseParties draws five parties: J. van Wijk acts for the contractor and the residents' association reported
 	 * the dark cycle path.
 	 *
 	 * @return void

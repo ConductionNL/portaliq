@@ -3,8 +3,8 @@
 // Copyright (C) 2026 Conduction B.V.
 //
 // form-confirmation-board.spec.mjs: the form's introduction and its
-// confirmation page follow the Zuiddrecht boards FormulierStart and
-// WooVerzoekVerstuurd (form-statements-intro-and-confirmation-mail T08):
+// confirmation page follow the Zuiddrecht boards FormStart and
+// WooRequestSent (form-statements-intro-and-confirmation-mail T08):
 // introduction cards with their icon, a green panel with the thanks, a framed
 // reference and the mail line, "Status van uw aanvraag" only when a line
 // applies, and the next steps numbered with their description.

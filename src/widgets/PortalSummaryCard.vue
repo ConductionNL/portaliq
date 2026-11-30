@@ -320,9 +320,9 @@ export default {
 </script>
 
 <style scoped>
-/* A side card as the dossiq boards draw one (DqZaak, PtPortal): the board
+/* A side card as the dossiq boards draw one (DqCase, PtPortal): the board
    card's 20px 22px padding, headed by a 15px muted label at weight 600, its
-   parts 12px apart (PtMededelingenActies). The heading ink carries
+   parts 12px apart (PtAnnouncementsActions). The heading ink carries
    `!important` against a theme that colours every heading (thematiq). */
 .portal-summary {
 	display: flex;

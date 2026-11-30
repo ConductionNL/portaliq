@@ -5,7 +5,7 @@
 
 <!--
 	A repeating group on a form (form-flow-repeating-groups-calculations-and-
-	decisions REQ-FFL-001), as the Zuiddrecht board FormulierKaart draws it: one
+	decisions REQ-FFL-001), as the Zuiddrecht board FormMap draws it: one
 	card per item with "Wijzigen" and "Verwijderen", and a button to add another
 	that is gone once the maximum is reached. Adding or changing an item opens
 	its questions inline under the list with "Opslaan" and "Annuleren". Focus
@@ -330,7 +330,7 @@ export default {
 
 <style scoped>
 /*
- * The cards the FormulierKaart board draws for a repeating group: one bordered
+ * The cards the FormMap board draws for a repeating group: one bordered
  * card per item, its title, lines and actions beside each other, the add
  * button under the list (form-flow-repeating-groups-calculations-and-decisions
  * T09, found live: the group had no styles of its own, so the cards ran

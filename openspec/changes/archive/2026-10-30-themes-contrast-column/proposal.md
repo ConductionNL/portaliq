@@ -2,7 +2,7 @@
 
 ## Why
 
-The PtThemas board lists each portal with its domain, its theme, whether that theme is readable, and a link to change
+The PtThemes board lists each portal with its domain, its theme, whether that theme is readable, and a link to change
 the house style, with a note under the table explaining a theme that is not. The live page listed portal, theme and
 status straight from the portal records: there was no contrast column, no link and no note, because contrast is not a
 stored field.

@@ -2,7 +2,7 @@
 
 ## Why
 
-The DqZaak task list and history say Lars de Koning of Mobiliteit en verkeer finished "Stukken opvragen bij Mobiliteit en verkeer" on the Lindelaan Woo case. The set gave that task to Daan Verbeek of the KCC.
+The DqCase task list and history say Lars de Koning of Mobiliteit en verkeer finished "Stukken opvragen bij Mobiliteit en verkeer" on the Lindelaan Woo case. The set gave that task to Daan Verbeek of the KCC.
 
 ## What changes
 

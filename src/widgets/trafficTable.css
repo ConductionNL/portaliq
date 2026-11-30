@@ -2,7 +2,7 @@
 /* SPDX-FileCopyrightText: 2026 Conduction B.V. */
 
 /* The ranked tables on the Traffic page share one look: the compact table a
-   board draws in a card (PtVerkeer, as DqInstellingen), on the card's 22px
+   board draws in a card (PtTraffic, as DqSettings), on the card's 22px
    inset, a tinted header row at 10px 12px and cells at 11px 12px. */
 
 .traffic-table {

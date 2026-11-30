@@ -815,9 +815,9 @@ test('a trail keeps its own room under the menu line', () => {
 	assert.ok(start > css.indexOf('the breadcrumb starts under it. */'))
 })
 
-test('the Zuiddrecht site lays out its own area as the MijnMenu and MijnZaken boards draw it', () => {
+test('the Zuiddrecht site lays out its own area as the MyMenu and MyCases boards draw it', () => {
 	const site = sites.find((entry) => entry.site.id === 'zuiddrecht').site
-	// The menu groups of the MijnMenu board, in order; Afspraken, Mijn
+	// The menu groups of the MyMenu board, in order; Afspraken, Mijn
 	// dossiers, Mijn zoekopdrachten, Mijn vragen and Mijn meldingen have no
 	// page on this site, so they are not named (an item named here must exist).
 	assert.deepEqual(
@@ -830,7 +830,7 @@ test('the Zuiddrecht site lays out its own area as the MijnMenu and MijnZaken bo
 			['Uw gegevens', ['details', 'account']],
 		],
 	)
-	// Mijn zaken as the board folders (the MijnZaken board).
+	// Mijn zaken as the board folders (the MyCases board).
 	assert.equal(site.portal.myCases.display, 'folders')
 	// Both keys are in the portal schema, so OpenRegister keeps them.
 	const portal = schemas.portal

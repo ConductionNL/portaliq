@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Example data for the DqZaak board: Anouk Bakker, a colleague of the
+ * Example data for the DqCase board: Anouk Bakker, a colleague of the
  * handler, follows the Lindelaan Woo case, so the case page shows AB among
  * its followers.
  *
@@ -29,7 +29,7 @@ namespace OCA\Portaliq\Tests\Unit\Settings;
 use PHPUnit\Framework\TestCase;
 
 /**
- * Anouk follows the Woo case the DqZaak boards open.
+ * Anouk follows the Woo case the DqCase boards open.
  *
  * @spec openspec/specs/example-set-anouk-follows-woo/spec.md#requirement-anouk-bakker-follows-the-lindelaan-woo-case
  */

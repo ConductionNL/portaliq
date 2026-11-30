@@ -1,6 +1,6 @@
 # Screens
 
-- portaliq/PtOpdrachtnemerProjecten Mijn projecten als opdrachtnemer https://identity.conduction.nl/screens/board?id=portaliq/PtOpdrachtnemerProjecten
+- portaliq/PtContractorProjects Mijn projecten als opdrachtnemer https://identity.conduction.nl/screens/board?id=portaliq/PtContractorProjects
 - portaliq/MijnTaken mijn taken https://identity.conduction.nl/screens/board?id=portaliq/MijnTaken
 - portaliq/MeldingIndienen melding indienen https://identity.conduction.nl/screens/board?id=portaliq/MeldingIndienen
 - portaliq/FormulierStart Woo-verzoek indienen, voordat u begint https://identity.conduction.nl/screens/board?id=portaliq/FormulierStart
@@ -11,7 +11,7 @@
 - portaliq/FormulierGezinsleden Verhuizing doorgeven, stap 2 https://identity.conduction.nl/screens/board?id=portaliq/FormulierGezinsleden
 - portaliq/WooVerzoek Woo-verzoek: stap 1 van 3 https://identity.conduction.nl/screens/board?id=portaliq/WooVerzoek
 - portaliq/WooVerzoekControleren Woo-verzoek: controleren en versturen https://identity.conduction.nl/screens/board?id=portaliq/WooVerzoekControleren
-- portaliq/PtFormulierInstellingen instellingen van een formulier https://identity.conduction.nl/screens/board?id=portaliq/PtFormulierInstellingen
+- portaliq/PtFormSettings instellingen van een formulier https://identity.conduction.nl/screens/board?id=portaliq/PtFormSettings
 - huisstijl/Kop Onderdeel: kop en hoofdmenu https://identity.conduction.nl/screens/board?id=huisstijl/Kop
 - portaliq/Publicatie Website: publicatie https://identity.conduction.nl/screens/board?id=portaliq/Publicatie
 - portaliq/Contentpagina Website: informatiepagina https://identity.conduction.nl/screens/board?id=portaliq/Contentpagina
@@ -20,16 +20,16 @@
 - portaliq/WooVerzoekVerstuurd Woo-verzoek: bevestiging https://identity.conduction.nl/screens/board?id=portaliq/WooVerzoekVerstuurd
 - portaliq/Dossiers Dossiers (opgegaan in Mijn zaken) https://identity.conduction.nl/screens/board?id=portaliq/Dossiers
 - portaliq/PtDashboard dashboard https://identity.conduction.nl/screens/board?id=portaliq/PtDashboard
-- portaliq/PtInzending inzending https://identity.conduction.nl/screens/board?id=portaliq/PtInzending
-- portaliq/PtInzendingen inzendingen https://identity.conduction.nl/screens/board?id=portaliq/PtInzendingen
+- portaliq/PtSubmission inzending https://identity.conduction.nl/screens/board?id=portaliq/PtSubmission
+- portaliq/PtSubmissions inzendingen https://identity.conduction.nl/screens/board?id=portaliq/PtSubmissions
 - portaliq/Inloggen inloggen: the sign-in page with the organisation's own OIDC provider next to DigiD and eHerkenning (sig-generic-oidc, sig-oidc-validation) https://identity.conduction.nl/screens/board?id=portaliq/Inloggen
-- portaliq/PtPortalInstellingen portal, instellingen: the per-organisation broker and OIDC settings an admin fills in (sig-generic-oidc, sig-per-org-broker-config) https://identity.conduction.nl/screens/board?id=portaliq/PtPortalInstellingen
+- portaliq/PtPortalSettings portal, instellingen: the per-organisation broker and OIDC settings an admin fills in (sig-generic-oidc, sig-per-org-broker-config) https://identity.conduction.nl/screens/board?id=portaliq/PtPortalSettings
 - portaliq/SessieVerloopt sessie verloopt: the warning before a session ends, with the choice to stay signed in (sig-session-refresh) https://identity.conduction.nl/screens/board?id=portaliq/SessieVerloopt
-- portaliq/PtSessies sessies: the admin list of active portal sessions, revoked per organisation (sig-revoke-org) https://identity.conduction.nl/screens/board?id=portaliq/PtSessies
+- portaliq/PtSessions sessies: the admin list of active portal sessions, revoked per organisation (sig-revoke-org) https://identity.conduction.nl/screens/board?id=portaliq/PtSessions
 - portaliq/Zaak uw zaak: the resident's case page with its documents to download (cas-download-generic) https://identity.conduction.nl/screens/board?id=portaliq/Zaak
 - huisstijl/MijnMenu Onderdeel: menu Mijn Zuiddrecht: the resident menu with the unread count on messages (inb-unread-badge) https://identity.conduction.nl/screens/board?id=huisstijl/MijnMenu
-- portaliq/PtBericht bericht: the staff view of one portal message, with its read receipt (inb-staff-admin-list, cmp-inb-read-receipt) https://identity.conduction.nl/screens/board?id=portaliq/PtBericht
-- wilgenboom/LqVandaag vandaag (leerkracht): the teacher's today page, where a read receipt on a parent message shows (cmp-inb-read-receipt) https://identity.conduction.nl/screens/board?id=wilgenboom/LqVandaag
+- portaliq/PtMessage bericht: the staff view of one portal message, with its read receipt (inb-staff-admin-list, cmp-inb-read-receipt) https://identity.conduction.nl/screens/board?id=portaliq/PtMessage
+- wilgenboom/LqToday vandaag (leerkracht): the teacher's today page, where a read receipt on a parent message shows (cmp-inb-read-receipt) https://identity.conduction.nl/screens/board?id=wilgenboom/LqToday
 - portaliq/MobielHome Telefoon: home: the portal home on a phone (thm-mobile-responsive) https://identity.conduction.nl/screens/board?id=portaliq/MobielHome
 - portaliq/MobielZaak Telefoon: uw zaak: the case page on a phone (thm-mobile-responsive) https://identity.conduction.nl/screens/board?id=portaliq/MobielZaak
 - portaliq/Toegankelijkheid Site: toegankelijkheidsverklaring: the accessibility statement of the portal (dem-tnd-wcag22-portal) https://identity.conduction.nl/screens/board?id=portaliq/Toegankelijkheid

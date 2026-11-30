@@ -1,7 +1,7 @@
 # Screens
 
 - portaliq/Inloggen inloggen https://identity.conduction.nl/screens/board?id=portaliq/Inloggen
-- portaliq/PtPortalInstellingen portal, instellingen https://identity.conduction.nl/screens/board?id=portaliq/PtPortalInstellingen
+- portaliq/PtPortalSettings portal, instellingen https://identity.conduction.nl/screens/board?id=portaliq/PtPortalSettings
 - huisstijl/Kop Onderdeel: kop en hoofdmenu https://identity.conduction.nl/screens/board?id=huisstijl/Kop
 - wilgenboom/Inloggen inloggen https://identity.conduction.nl/screens/board?id=wilgenboom/Inloggen
 - vaartveld/Inloggen inloggen https://identity.conduction.nl/screens/board?id=vaartveld/Inloggen

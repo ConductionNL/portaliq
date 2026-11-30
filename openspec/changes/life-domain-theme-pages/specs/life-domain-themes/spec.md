@@ -22,7 +22,7 @@ The block "Wat kan ik regelen" SHALL list the actions tagged with the theme. An 
 
 ### Requirement: A resident sees the products they hold with their validity (REQ-LDT-004)
 
-A theme page SHALL show the rows of every contributed collection with `kind: products` tagged with the theme, as the ThemaOverzicht board draws them: a count line, and per product its title, a tag "Geldig", "Verlopen" or "Gaat in op {datum}" computed from `validFromField` and `validUntilField`, the meta line and "Geldig tot en met {datum}". The page SHALL show at most three products, valid ones first, and link to a full list per theme. A resident MUST only see products the contribution's scope gives them.
+A theme page SHALL show the rows of every contributed collection with `kind: products` tagged with the theme, as the ThemeOverview board draws them: a count line, and per product its title, a tag "Geldig", "Verlopen" or "Gaat in op {datum}" computed from `validFromField` and `validUntilField`, the meta line and "Geldig tot en met {datum}". The page SHALL show at most three products, valid ones first, and link to a full list per theme. A resident MUST only see products the contribution's scope gives them.
 
 #### Scenario: Two parking permits
 - **WHEN** dossiq contributes Sanne's resident permit and visitor permit, both valid until 31 December 2026

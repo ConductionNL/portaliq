@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Example data for the DqZaak boards: Pieter Jansen of the team Woo en
+ * Example data for the DqCase boards: Pieter Jansen of the team Woo en
  * informatie handles the Lindelaan Woo case and reviews its documents.
  *
  * @category Test
@@ -28,7 +28,7 @@ namespace OCA\Portaliq\Tests\Unit\Settings;
 use PHPUnit\Framework\TestCase;
 
 /**
- * The handler and team the DqZaak boards draw on the Woo case.
+ * The handler and team the DqCase boards draw on the Woo case.
  *
  * @spec openspec/specs/example-set-lindelaan-woo-team/spec.md#requirement-pieter-jansen-of-woo-en-informatie-handles-the-lindelaan-woo-case
  */

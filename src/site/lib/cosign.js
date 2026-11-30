@@ -2,10 +2,10 @@
 // SPDX-License-Identifier: EUPL-1.2
 //
 // The co-signer's page of a form that needs a second signature
-// (resident-identity-in-forms REQ-RIF-003, board MedeOndertekenen).
+// (resident-identity-in-forms REQ-RIF-003, board CoSign).
 //
 // `/mede-ondertekenen` opens on every portal without a CMS page. The co-signer
-// arrives through the personal link in the invitation (board MedeOndertekenen:
+// arrives through the personal link in the invitation (board CoSign:
 // "U hoeft geen code in te voeren"), signs in with DigiD, reads the request and
 // co-signs or refuses. The link carries the code in its fragment
 // (`#cosign=<code>`), which never reaches a server; the page moves it into the

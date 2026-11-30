@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Example data for PqEvenement: the registration form of Informatieavond warmtenet Oost.
+ * Example data for PqEvent: the registration form of Informatieavond warmtenet Oost.
  *
  * @category Test
  * @package  OCA\Portaliq\Tests\Unit\Settings

@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Example data for DqZaakHistorie on the Lindelaan Woo case: the ten entries
+ * Example data for DqCaseHistory on the Lindelaan Woo case: the ten entries
  * the board draws, under the chips Status 2, Documenten 3, Berichten 3,
  * Taken 1 and Toewijzing 1, by the people who did them.
  *

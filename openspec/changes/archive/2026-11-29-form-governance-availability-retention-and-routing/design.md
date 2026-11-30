@@ -2,7 +2,7 @@
 
 ## Screens
 
-### PtFormulierInstellingen (admin)
+### PtFormSettings (admin)
 
 The settings page of one form binding, canvas `5NkFW28vZUUij43xzxHg5a`. This change builds the tabs it owns and the status panel.
 
@@ -14,7 +14,7 @@ The settings page of one form binding, canvas `5NkFW28vZUUij43xzxHg5a`. This cha
 | Tab "Doorsturen" (summary "Naar dossiq; gaat het over milieu, dan naar milieu@zuiddrecht.nl") | `delivery` |
 | Status panel "Inzendingen deze maand 41 van maximaal 500" | the counter of the current period |
 
-### FormulierNietBeschikbaar (resident)
+### FormNotAvailable (resident)
 
 | Situation | Text on the board | Source |
 |---|---|---|
@@ -24,11 +24,11 @@ The settings page of one form binding, canvas `5NkFW28vZUUij43xzxHg5a`. This cha
 
 Before `activeFrom` the route shows situation 3's layout with "Dit formulier opent op {datum}." After `activeUntil` without a replacement it shows "Dit formulier is niet meer beschikbaar" and the portal's contact line.
 
-### FormulierVerwerken (resident)
+### FormProcessing (resident)
 
 Situation 1 is the existing reference page while the queue creates the case. Situation 2 is new: "Het versturen is niet gelukt", "Uw antwoorden zijn bewaard", the date the answers are kept until (from `retention.failedDays`), "Opnieuw proberen", "Neem contact op" and the error code. The error code is `OF-` plus the first four characters of the submission reference, so the desk can find it without the resident reading out a UUID.
 
-### PtInzendingen and PtInzending (admin)
+### PtSubmissions and PtSubmission (admin)
 
 The list keeps its columns; the filter "Bevestiging mislukt" gains a sibling "Doorsturen mislukt". A failed submission shows "Opnieuw doorsturen" on its own page, next to the evidence log, which records each attempt.
 
@@ -58,7 +58,7 @@ The counter is the number of `portalIntakeSubmission` objects for the binding in
 
 ## Digest
 
-A daily job at 07:00 mails the portal's administrators (the portal's admin group) one message listing, for the past 24 hours: failed deliveries, failed confirmations, failed prefills and bindings that open no form (the "Opent niets" count on PtAanvraagformulieren). No mail when the list is empty. Template `form-failure-digest` in the mail templates screen.
+A daily job at 07:00 mails the portal's administrators (the portal's admin group) one message listing, for the past 24 hours: failed deliveries, failed confirmations, failed prefills and bindings that open no form (the "Opent niets" count on PtApplicationForms). No mail when the list is empty. Template `form-failure-digest` in the mail templates screen.
 
 ## Retention
 
@@ -66,4 +66,4 @@ On every state change the submission object gets an expiry date from the binding
 
 ## Export
 
-"Inzendingen downloaden" under "Meer" asks for a period and a format (CSV or XLSX) and downloads the visible answers of the binding's submissions in that period, one column per field, plus reference, submitted at and state. Only a user who may manage the binding gets the action. Each export writes an audit line with who, which binding, which period and how many rows. The PtInzendingen "Downloaden" exports the list columns only, without answers.
+"Inzendingen downloaden" under "Meer" asks for a period and a format (CSV or XLSX) and downloads the visible answers of the binding's submissions in that period, one column per field, plus reference, submitted at and state. Only a user who may manage the binding gets the action. Each export writes an audit line with who, which binding, which period and how many rows. The PtSubmissions "Downloaden" exports the list columns only, without answers.

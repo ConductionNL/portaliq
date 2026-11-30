@@ -38,7 +38,7 @@ use Psr\Log\LoggerInterface;
  * A kind no portal changed reads as one row with the default text; a kind with
  * stored texts reads as one row per stored text, with its own subject, portal
  * and change date. So a fresh portal lists every kind it sends, as the
- * PtMailsjablonen board draws, instead of an empty list.
+ * PtMailTemplates board draws, instead of an empty list.
  *
  * @spec openspec/changes/archive/2026-11-25-mail-templates-admin-screen/tasks.md#t09
  */

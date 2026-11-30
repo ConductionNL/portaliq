@@ -73,7 +73,7 @@ these.
 The pay route SHALL return a `checkoutUrl` only when it uses `https` and its
 host is in the portal's `paymentHosts`. Any other URL SHALL give 502
 `payment_unavailable`, and the resident SHALL see "U kunt nu niet betalen" with
-"Probeer het later opnieuw." (board BetalingResultaat).
+"Probeer het later opnieuw." (board PaymentResult).
 
 #### Scenario: A checkout on an unknown host is refused
 - **GIVEN** a portal whose `paymentHosts` is `["www.mollie.com"]` and a case app that returns `https://pay.example.org/checkout`

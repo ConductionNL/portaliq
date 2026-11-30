@@ -5,7 +5,7 @@
 
 <!--
 	"Wie verhuist er met u mee?" (data-lookups-and-checks-in-forms REQ-DIF-004),
-	drawn on the Zuiddrecht board FormulierGezinsleden: the partner and
+	drawn on the Zuiddrecht board FormFamilyMembers: the partner and
 	children the BRP holds on the resident's address, one checkbox card each
 	with an initials avatar, a name, the relation and the birth year, nothing
 	more, under a framed panel that names the address they are registered on.
@@ -261,7 +261,7 @@ export default {
 </script>
 
 <style scoped>
-/* FormulierGezinsleden (data-lookups-and-checks-in-forms T08): a framed
+/* FormFamilyMembers (data-lookups-and-checks-in-forms T08): a framed
    panel in the light primary, then one bordered card per person with the
    checkbox, a round initials avatar and the name over the relation; a
    chosen card takes the primary border. */

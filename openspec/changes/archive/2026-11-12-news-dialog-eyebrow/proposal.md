@@ -2,7 +2,7 @@
 
 ## Why
 
-The PtNieuwsbericht board draws the news dialog as every staff dialog is drawn: a small line above the title that names
+The PtNewsItem board draws the news dialog as every staff dialog is drawn: a small line above the title that names
 the list and, for an item that exists, its state ("Nieuws, concept"). The dialog had no such line, so its title sat
 18px from the top instead of 41px and the form started 34px under it instead of 22px.
 

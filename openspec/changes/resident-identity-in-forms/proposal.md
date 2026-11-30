@@ -10,7 +10,7 @@ Some requests need more than a DigiD login. A street party needs the organiser's
 
 Open Formulieren 4.0.1 has all five: a signature component (`src/openforms/formio/components/vanilla.py:997`), e-mail verification with a one-time code (`src/openforms/submissions/models/email_verification.py:35`), co-signing after an invitation (`src/openforms/formio/components/custom.py:1373`, `sdk:src/routes/cosign.tsx`), Yivi login with attribute prefill (`src/openforms/authentication/contrib/yivi_oidc/plugin.py:66`, `src/openforms/prefill/contrib/yivi/plugin.py:30`) and an employee filling in for someone, recorded on the submission (`src/openforms/authentication/models.py:413` RegistratorInfo). Portaliq has none of them: the signature in `PortalIntakeController.php:163` is the instance's nonce signature, `src/formFields/EmailField.vue` is a plain field, and no submission records who filled it in.
 
-Four Zuiddrecht boards draw them: **FormulierKaart** (the signature box), **FormulierVelden** (the e-mail code), **MedeOndertekenen** with **WooVerzoekVerstuurd** (the invitation, the co-signer's check, and "Wacht op mede-ondertekening") and **FormulierInloggen** with **PtFormulierInstellingen** ("Voor medewerkers", "Medewerker vult in voor een inwoner"). Yivi has no board yet.
+Four Zuiddrecht boards draw them: **FormMap** (the signature box), **FormFields** (the e-mail code), **CoSign** with **WooRequestSent** (the invitation, the co-signer's check, and "Wacht op mede-ondertekening") and **FormSignIn** with **PtFormSettings** ("Voor medewerkers", "Medewerker vult in voor een inwoner"). Yivi has no board yet.
 
 ## What changes
 
@@ -22,11 +22,11 @@ Four Zuiddrecht boards draw them: **FormulierKaart** (the signature box), **Form
 
 ## Rows covered
 
-- `int-signature-field`, screen FormulierKaart.
-- `int-email-verification`, screen FormulierVelden.
-- `int-cosign`, screens MedeOndertekenen, WooVerzoekVerstuurd, PtFormulierInstellingen.
+- `int-signature-field`, screen FormMap.
+- `int-email-verification`, screen FormFields.
+- `int-cosign`, screens CoSign, WooRequestSent, PtFormSettings.
 - `sig-yivi`, no board yet (on the missing-boards list).
-- `id-staff-fills-on-behalf`, screens FormulierInloggen, PtFormulierInstellingen.
+- `id-staff-fills-on-behalf`, screens FormSignIn, PtFormSettings.
 
 All from decision 104.
 
@@ -38,7 +38,7 @@ All from decision 104.
 
 ## Out of scope
 
-- Signing a prepared document (`dem-tnd-sign-in-portal`, `2026-09-28-case-actions-sign-a-document`). The MedeOndertekenen board is shared with that row; this change uses only its co-sign half.
+- Signing a prepared document (`dem-tnd-sign-in-portal`, `2026-09-28-case-actions-sign-a-document`). The CoSign board is shared with that row; this change uses only its co-sign half.
 - Qualified electronic signatures.
 
 ## Amended by submit-creates-the-case-directly (decision 179)

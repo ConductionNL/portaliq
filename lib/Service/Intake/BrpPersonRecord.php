@@ -5,7 +5,7 @@
  *
  * One person as OpenRegister's BrpPersonProvider answers for a BSN, and the
  * street and house number of where that person lives. The family list and
- * the line FormulierGezinsleden draws above it both read through here.
+ * the line FormFamilyMembers draws above it both read through here.
  *
  * @category Intake
  * @package  OCA\Portaliq\Service\Intake

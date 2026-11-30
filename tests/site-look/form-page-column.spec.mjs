@@ -4,8 +4,8 @@
 //
 // form-page-column.spec.mjs: a Mijn page that is only a form (a start point
 // such as "Woo-verzoek indienen") stands on one centred column without the
-// resident menu, as the WooVerzoek, FormulierStart, FormulierFouten and
-// FormulierHulp boards draw it: the title at x 280, not 380 beside the menu.
+// resident menu, as the WooRequest, FormStart, FormErrors and
+// FormHelp boards draw it: the title at x 280, not 380 beside the menu.
 //
 // Usage:
 //   node --test tests/site-look/form-page-column.spec.mjs

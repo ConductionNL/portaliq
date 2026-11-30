@@ -3,7 +3,7 @@
 // Copyright (C) 2026 Conduction B.V.
 //
 // idle-warning-dialog.spec.mjs: the warning before an inactivity sign-out as
-// the SessieVerloopt board draws it. The sentence also says what is lost
+// the SessionExpires board draws it. The sentence also says what is lost
 // (WCAG 2.2.6), a countdown to the second as a warning chip, and a footer
 // under a rule with "Uitloggen" and then "Ingelogd blijven" at the end.
 //

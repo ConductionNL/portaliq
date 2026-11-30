@@ -7,7 +7,7 @@
 - portaliq/MijnTakenTabel Mijn taken als tabel https://identity.conduction.nl/screens/board?id=portaliq/MijnTakenTabel
 - portaliq/Plan plan Schuldhulp op orde https://identity.conduction.nl/screens/board?id=portaliq/Plan
 - portaliq/Plannen samenwerken https://identity.conduction.nl/screens/board?id=portaliq/Plannen
-- portaliq/PtPlansjablonen plansjablonen https://identity.conduction.nl/screens/board?id=portaliq/PtPlansjablonen
+- portaliq/PtPlanTemplates plansjablonen https://identity.conduction.nl/screens/board?id=portaliq/PtPlanTemplates
 - portaliq/TaakAfronden Taak: stuur een kopie van uw ID-bewijs https://identity.conduction.nl/screens/board?id=portaliq/TaakAfronden
 
 Components: CnAppNav, CnBreadcrumbs, CnBuildiqEditButton, CnDataTable, CnPageHeader, CnSiteSearch

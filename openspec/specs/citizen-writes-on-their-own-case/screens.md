@@ -1,7 +1,7 @@
 # Screens
 
 - portaliq/MobielZaak Telefoon: uw zaak https://identity.conduction.nl/screens/board?id=portaliq/MobielZaak
-- portaliq/PtVoorstelBeoordelen voorstellen beoordelen in dossiq https://identity.conduction.nl/screens/board?id=portaliq/PtVoorstelBeoordelen
+- portaliq/PtReviewProposal voorstellen beoordelen in dossiq https://identity.conduction.nl/screens/board?id=portaliq/PtReviewProposal
 - portaliq/Zaak uw zaak https://identity.conduction.nl/screens/board?id=portaliq/Zaak
 - portaliq/ZaakWijzigingVoorstellen Uw zaak: wijziging voorstellen https://identity.conduction.nl/screens/board?id=portaliq/ZaakWijzigingVoorstellen
 - portaliq/MeldingIndienen melding indienen https://identity.conduction.nl/screens/board?id=portaliq/MeldingIndienen

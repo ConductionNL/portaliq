@@ -235,7 +235,7 @@ class PortalFamilyMembersTest extends TestCase {
 	}//end livingAt()
 
 	/**
-	 * FormulierGezinsleden names the resident's own street and number above
+	 * FormFamilyMembers names the resident's own street and number above
 	 * the cards; nothing when it is not a DigiD session, the register is down
 	 * or the BRP holds no street and number.
 	 *

@@ -5,7 +5,7 @@
 
 <!--
 	"Voor medewerkers" (resident-identity-in-forms REQ-RIF-005, board
-	FormulierInloggen). Before an employee has signed in it offers "Inloggen met
+	FormSignIn). Before an employee has signed in it offers "Inloggen met
 	werkaccount"; after, it asks whom the form is for: a resident by BSN, a
 	company by KvK number, or the employee under their own name with the
 	resident noted as applicant. The lookup prefills the form; the server

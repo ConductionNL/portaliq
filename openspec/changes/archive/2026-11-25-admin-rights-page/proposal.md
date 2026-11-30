@@ -2,7 +2,7 @@
 
 ## Why
 
-The board [portaliq/PtBeheerdersrechten](https://identity.conduction.nl/screens/board?id=portaliq/PtBeheerdersrechten) gives an in-app page "Beheerdersrechten" that lists the admin groups with their members and what they may do. Portaliq stores which group may perform which action (operate-roles-for-content-and-actions) and edits it in the administration settings, but nowhere shows it per group.
+The board [portaliq/PtAdminPermissions](https://identity.conduction.nl/screens/board?id=portaliq/PtAdminPermissions) gives an in-app page "Beheerdersrechten" that lists the admin groups with their members and what they may do. Portaliq stores which group may perform which action (operate-roles-for-content-and-actions) and edits it in the administration settings, but nowhere shows it per group.
 
 ## What Changes
 

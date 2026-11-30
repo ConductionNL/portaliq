@@ -79,7 +79,7 @@
 			v-else-if="state === 'done'"
 			class="pq-intake-done"
 			data-testid="intake-form-done">
-			<!-- Board WooVerzoekVerstuurd: the green panel with the thanks, the reference and the mail. -->
+			<!-- Board WooRequestSent: the green panel with the thanks, the reference and the mail. -->
 			<div class="pq-intake-done__panel">
 				<div class="pq-intake-done__title">
 					<svg
@@ -323,7 +323,7 @@
 				:route="bindingRoute"
 				:signedIn="signedInForDrafts"
 				@restore="onDraftRestore" />
-			<!-- The form's title with "Hulp nodig?" to its right (board FormulierHulp). -->
+			<!-- The form's title with "Hulp nodig?" to its right (board FormHelp). -->
 			<div
 				v-if="(render.formName && !hideFormName) || offersHelp"
 				class="pq-intake-form__header">
@@ -469,7 +469,7 @@
 					:invalid="!!errors[field.name]"
 					:testid="`intake-field-${field.name}`" />
 
-				<!-- A product's variants with their price as radio cards (board PtFormulierPrijs, REQ-DIF-006); the server fills the options from the catalogue. -->
+				<!-- A product's variants with their price as radio cards (board PtFormPrice, REQ-DIF-006); the server fills the options from the catalogue. -->
 				<ChoiceCards
 					v-else-if="
 						field.type === 'productVariant'
@@ -1221,7 +1221,7 @@ export default {
 		/**
 		 * Whether the confirmation has a status line to show (co-signing, a
 		 * fee, a payment), so "Status van uw aanvraag" shows only then, as
-		 * board WooVerzoekVerstuurd says ("Deze regels ziet u alleen als ze
+		 * board WooRequestSent says ("Deze regels ziet u alleen als ze
 		 * voor uw aanvraag gelden.").
 		 *
 		 * @return {boolean}
@@ -2252,7 +2252,7 @@ export default {
 </script>
 
 <style scoped>
-/* Board WooVerzoekVerstuurd: a green panel, the status lines, the numbered steps. */
+/* Board WooRequestSent: a green panel, the status lines, the numbered steps. */
 .pq-intake-done {
 	--pq-done-success: var(
 		--nldesign-color-success,

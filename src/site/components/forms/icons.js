@@ -3,8 +3,8 @@
 
 /**
  * The Material Design icon paths the form's introduction and confirmation
- * pages draw, as the Zuiddrecht boards FormulierStart and
- * WooVerzoekVerstuurd draw them (24 by 24 viewBox, decorative only).
+ * pages draw, as the Zuiddrecht boards FormStart and
+ * WooRequestSent draw them (24 by 24 viewBox, decorative only).
  *
  * @spec openspec/changes/form-statements-intro-and-confirmation-mail/tasks.md#t08
  */
@@ -24,7 +24,7 @@ export const ICON_PATHS = Object.freeze({
 	alert: 'M13,13H11V7H13M13,17H11V15H13M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2Z',
 	fee: 'M3,6H21V18H3V6M12,9A3,3 0 0,1 15,12A3,3 0 0,1 12,15A3,3 0 0,1 9,12A3,3 0 0,1 12,9M7,8A2,2 0 0,1 5,10V14A2,2 0 0,1 7,16H17A2,2 0 0,1 19,14V10A2,2 0 0,1 17,8H7Z',
 	print: 'M18,3H6V7H18M19,12A1,1 0 0,1 18,11A1,1 0 0,1 19,10A1,1 0 0,1 20,11A1,1 0 0,1 19,12M16,19H8V14H16M19,8H5A3,3 0 0,0 2,11V17H6V21H18V17H22V11A3,3 0 0,0 19,8Z',
-	// FormulierGezinsleden's panel above the family cards
+	// FormFamilyMembers's panel above the family cards
 	// (data-lookups-and-checks-in-forms T08).
 	people: 'M16 17V19H2V17S2 13 9 13 16 17 16 17M12.5 7.5A3.5 3.5 0 1 0 9 11A3.5 3.5 0 0 0 12.5 7.5M15.94 13A5.32 5.32 0 0 1 18 17V19H22V17S22 13.37 15.94 13M15 4A3.39 3.39 0 0 0 13.07 4.59A5 5 0 0 1 13.07 10.41A3.39 3.39 0 0 0 15 11A3.5 3.5 0 0 0 15 4Z',
 })
@@ -34,7 +34,7 @@ const INTRO_ICONS = Object.freeze(['checklist', 'clock', 'calendar'])
 
 /**
  * The icon of the introduction card at a position: what you need, how long
- * it takes, what happens next, as FormulierStart draws them; a fourth card
+ * it takes, what happens next, as FormStart draws them; a fourth card
  * starts over.
  *
  * @param {number} index The card's position, from 0.

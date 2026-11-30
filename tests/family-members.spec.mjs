@@ -89,7 +89,7 @@ test('toggling hands the new list to the form', async () => {
 	assert.deepEqual(emitted, [['update:modelValue', ['a', 'b']]])
 })
 
-// data-lookups-and-checks-in-forms T08: FormulierGezinsleden draws a framed
+// data-lookups-and-checks-in-forms T08: FormFamilyMembers draws a framed
 // panel naming the address, an initials avatar per card and the chosen card
 // in the primary border.
 

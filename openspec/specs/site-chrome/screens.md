@@ -2,7 +2,7 @@
 
 - portaliq/Home Website: home https://identity.conduction.nl/screens/board?id=portaliq/Home
 - portaliq/Inloggen inloggen https://identity.conduction.nl/screens/board?id=portaliq/Inloggen
-- portaliq/PtInloggenDemo inloggen op de demo https://identity.conduction.nl/screens/board?id=portaliq/PtInloggenDemo
+- portaliq/PtSignInDemo inloggen op de demo https://identity.conduction.nl/screens/board?id=portaliq/PtSignInDemo
 - wilgenboom/Main Huisstijl en tokens https://identity.conduction.nl/screens/board?id=wilgenboom/Main
 - wilgenboom/Kop Onderdeel: kop en hoofdmenu https://identity.conduction.nl/screens/board?id=wilgenboom/Kop
 - wilgenboom/Voet Onderdeel: voettekst https://identity.conduction.nl/screens/board?id=wilgenboom/Voet

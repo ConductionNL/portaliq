@@ -6,7 +6,7 @@ kind: code
 
 ## Why
 
-Board PtInzendingen opens a submission's row menu on a failed receipt ("Grof afval laten ophalen", Mislukt) and draws four entries: Bewerken, Formulier koppelen, Gesprek in Talk and Opnieuw registreren. portaliq draws the index page's built-in Bewerken, Kopiëren and Verwijderen. Three of the board's entries are features that do not exist:
+Board PtSubmissions opens a submission's row menu on a failed receipt ("Grof afval laten ophalen", Mislukt) and draws four entries: Bewerken, Formulier koppelen, Gesprek in Talk and Opnieuw registreren. portaliq draws the index page's built-in Bewerken, Kopiëren and Verwijderen. Three of the board's entries are features that do not exist:
 
 - **Opnieuw registreren.** supplier-portal already promises that a failed receipt stays retriable ("A receipt or log failure never loses the submission"), but nothing retries it. An employee who sees Mislukt can only read the row.
 - **Gesprek in Talk.** An employee who has to discuss a submission with colleagues starts a Talk room by hand and pastes the reference in.

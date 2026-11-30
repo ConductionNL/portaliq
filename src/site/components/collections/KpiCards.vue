@@ -94,7 +94,7 @@ export default {
 		/**
 		 * `cards` (the default) draws a tile per figure; `list` draws the figures
 		 * as rows, the label then the number in bold, as a side column does
-		 * (PtStemgedrag "Voor gestemd 39").
+		 * (PtVotingRecord "Voor gestemd 39").
 		 *
 		 * @spec openspec/changes/site-voting-record-board/specs/site-public-records/spec.md#requirement-a-public-record-reads-as-the-voting-record-board
 		 */

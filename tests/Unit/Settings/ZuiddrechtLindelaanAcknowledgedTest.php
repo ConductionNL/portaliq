@@ -3,7 +3,7 @@
 /**
  * The Lindelaan Woo case arrives already acknowledged: its acknowledgement duty
  * reads met, at the moment of the seeded "Ontvangstbevestiging verstuurd" entry,
- * so dossiq's automatic acknowledgement leaves it alone and DqZaakHistorie draws
+ * so dossiq's automatic acknowledgement leaves it alone and DqCaseHistory draws
  * the board's ten entries, not an eleventh "Ontvangstbevestiging verzonden".
  *
  * @category Test

@@ -1,6 +1,6 @@
 ## Why
 
-The resident menu of the school designs (MijnMenu board, all four schools) shows each child as an
+The resident menu of the school designs (MyMenu board, all four schools) shows each child as an
 entry with a second line ("Vera, Groep 7 · Meester Daan"), counts beside entries ("Berichten 2",
 "Oudergesprekken 1"), the total on the phone button ("Mijn Wilgenboom, 2 nieuw"), the page on
 screen on the accent's light wash, and for an employer a card at the top ("U regelt het voor,
