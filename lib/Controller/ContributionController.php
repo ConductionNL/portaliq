@@ -484,8 +484,9 @@ class ContributionController extends Controller implements PortalProtected {
 		}
 
 		if (($portal['plansEnabled'] ?? false) === true) {
-			// The menu item reads "Mijn plannen" under the group "Samenwerken" (board Plannen); the page keeps its title.
-			$pages[] = ['special' => 'samenwerken', 'label' => 'My plans', 'icon' => 'ClipboardCheckOutline'];
+			// The menu item reads "Mijn plannen" under the group "Samenwerken" (board Plannen); the page keeps its title,
+			// and the breadcrumb names it by that title ("Home › Mijn Zuiddrecht › Samenwerken", boards Plannen and Plan).
+			$pages[] = ['special' => 'samenwerken', 'label' => 'My plans', 'crumb' => 'Collaborate', 'icon' => 'ClipboardCheckOutline'];
 		}
 
 		if (($portal['actionsEnabled'] ?? false) === true) {

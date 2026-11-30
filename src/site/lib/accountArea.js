@@ -154,7 +154,7 @@ export function accountCrumbs(entry, t, hrefFor, here = {}) {
 						label: record.name,
 						href: hrefFor(record.link),
 					}
-				: { route, label: entry.label, href: hrefFor(route) },
+				: { route, label: entry.crumb || entry.label, href: hrefFor(route) },
 		)
 	}
 	return crumbs

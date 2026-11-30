@@ -3851,7 +3851,14 @@
         "Journey": "Klantreis",
         "The journey buildiq authored for this form (POST /api/registration-forms/{id}/journey). With it the form offers \"Save and continue later\": the answers so far are kept as an OpenRegister journey run, never as a case. Empty: the form keeps no drafts.": "De klantreis die buildiq voor dit formulier maakte (POST /api/registration-forms/{id}/journey). Daarmee biedt het formulier \"Opslaan en later verdergaan\": de antwoorden tot nu toe worden bewaard als een run van een OpenRegister-klantreis, nooit als zaak. Leeg: het formulier bewaart geen concepten.",
         "We could not find answers for this code.": "We konden geen antwoorden vinden bij deze code.",
-        "Sign-in and access": "Inloggen en toegang"
+        "Sign-in and access": "Inloggen en toegang",
+        "The object a submit of this form creates, in the same request, or the app endpoint on this instance it is posted to.": "Het object dat een verzending van dit formulier in hetzelfde verzoek aanmaakt, of het app-endpoint op deze omgeving waar het naartoe wordt verstuurd.",
+        "App endpoint": "App-endpoint",
+        "A path on this instance the submit is posted to instead of creating an object. It starts with a single / and names no host.": "Een pad op deze omgeving waar de verzending naartoe gaat in plaats van een object aan te maken. Het begint met één / en noemt geen host.",
+        "Body key": "Sleutel in de body",
+        "The key the answers are wrapped under in the body posted to the endpoint.": "De sleutel waaronder de antwoorden in de body naar het endpoint worden verstuurd.",
+        "Payment state action": "Actie voor de betaalstatus",
+        "Optional. The id of the endpoint action in the case app's contribution that answers {paymentState} for the resident's own request, read live when the resident comes back from paying. Absent means the page reads the state stored on the case.": "Optioneel. Het id van de endpointactie in de bijdrage van de zaak-app die {paymentState} beantwoordt voor de eigen aanvraag van de inwoner, live gelezen als de inwoner terugkomt van het betalen. Ontbreekt het, dan leest de pagina de status die op de zaak staat."
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"
