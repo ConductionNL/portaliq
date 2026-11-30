@@ -69,7 +69,7 @@ class SessionAdminControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/sign-in-with-an-email-link/tasks.md#12
+	 * @spec openspec/changes/archive/2026-11-30-sign-in-with-an-email-link/tasks.md#12
 	 */
 	public function testRevokeAccountVoidsTheLinksAndTheSessionsOfOneAccount(): void {
 		$session = $this->createMock(PortalSessionService::class);

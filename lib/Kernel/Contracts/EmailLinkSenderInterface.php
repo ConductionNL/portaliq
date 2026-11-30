@@ -46,7 +46,7 @@ interface EmailLinkSenderInterface {
 	 *
 	 * @return bool True when a link was mailed (for the tests and the log only).
 	 *
-	 * @spec openspec/changes/sign-in-with-an-email-link/specs/portal-ways-in/spec.md#requirement-the-e-mail-link-form-reveals-nothing-about-accounts-req-iwi-007
+	 * @spec openspec/changes/archive/2026-11-30-sign-in-with-an-email-link/specs/portal-ways-in/spec.md#requirement-the-e-mail-link-form-reveals-nothing-about-accounts-req-iwi-007
 	 */
 	public function handle(string $portalSlug, string $address, string $cookieHash): bool;
 }//end interface

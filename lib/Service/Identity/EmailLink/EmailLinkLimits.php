@@ -20,7 +20,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/sign-in-with-an-email-link/tasks.md#6
+ * @spec openspec/changes/archive/2026-11-30-sign-in-with-an-email-link/tasks.md#6
  */
 
 declare(strict_types=1);
@@ -34,7 +34,7 @@ use OCP\Security\RateLimiting\IRateLimitExceededException;
 /**
  * Counts link requests per mailbox and link mails per portal.
  *
- * @spec openspec/changes/sign-in-with-an-email-link/tasks.md#6
+ * @spec openspec/changes/archive/2026-11-30-sign-in-with-an-email-link/tasks.md#6
  */
 class EmailLinkLimits implements EmailLinkLimitsInterface {
 	/**
@@ -69,7 +69,7 @@ class EmailLinkLimits implements EmailLinkLimitsInterface {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/sign-in-with-an-email-link/specs/portal-ways-in/spec.md#requirement-the-e-mail-link-form-is-rate-limited-per-mailbox-per-client-and-per-portal-req-iwi-008
+	 * @spec openspec/changes/archive/2026-11-30-sign-in-with-an-email-link/specs/portal-ways-in/spec.md#requirement-the-e-mail-link-form-is-rate-limited-per-mailbox-per-client-and-per-portal-req-iwi-008
 	 */
 	public function countAddress(string $addressHash): bool {
 		return $this->count(identifier: 'portaliq-email-link-address', limit: self::PER_ADDRESS, key: 'address:' . $addressHash);
@@ -82,7 +82,7 @@ class EmailLinkLimits implements EmailLinkLimitsInterface {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/sign-in-with-an-email-link/specs/portal-ways-in/spec.md#requirement-the-e-mail-link-form-is-rate-limited-per-mailbox-per-client-and-per-portal-req-iwi-008
+	 * @spec openspec/changes/archive/2026-11-30-sign-in-with-an-email-link/specs/portal-ways-in/spec.md#requirement-the-e-mail-link-form-is-rate-limited-per-mailbox-per-client-and-per-portal-req-iwi-008
 	 */
 	public function countPortalMail(string $portal): bool {
 		return $this->count(identifier: 'portaliq-email-link-portal', limit: self::PER_PORTAL, key: 'portal:' . hash('sha256', $portal));

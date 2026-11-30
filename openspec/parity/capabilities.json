@@ -14325,7 +14325,7 @@
 			"built": {
 				"state": "built",
 				"evidence": "lib/Controller/EmailLinkController.php; lib/Service/Identity/EmailLink/; lib/BackgroundJob/EmailLinkRequestJob.php; appinfo/routes.php emailLink#*",
-				"requirement": "openspec/changes/sign-in-with-an-email-link/specs/portal-ways-in/spec.md :: A portal may let an existing e-mail account sign in with a one-time e-mail link (REQ-IWI-006)",
+				"requirement": "openspec/specs/portal-ways-in/spec.md :: A portal may let an existing e-mail account sign in with a one-time e-mail link (REQ-IWI-006)",
 				"plan": "sign-in-with-an-email-link",
 				"note": "Row added 2026-11-12 in the closing round: the open change sign-in-with-an-email-link had no capability row (decision 395)."
 			},
