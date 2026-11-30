@@ -126,9 +126,10 @@ test.describe('site-mijn-widgets: signed out', () => {
 				cell.getByTestId('mijn-sign-in-prompt'),
 				`${key} prompts`,
 			).toBeVisible()
-			await expect(cell).toContainText(
-				oneOf('Log in om dit te zien.', 'Sign in to see this.'),
-			)
+			// The prompt's sentence; the way(s) in follow it as buttons.
+			await expect(
+				cell.getByTestId('mijn-sign-in-prompt').locator('p').first(),
+			).toHaveText(oneOf('Log in om dit te zien.', 'Sign in to see this.'))
 		}
 		await expect(page.getByTestId('mijn-cases-block')).toHaveCount(0)
 		expect(reads, 'a signed-out page reads no subject data').toEqual([])
