@@ -145,6 +145,7 @@ class PortalPlanService implements PortalPlanServiceInterface {
 	public function overview(array $subject, string $today): array {
 		$cards  = [];
 		$counts = ['running' => 0, 'action' => 0, 'done' => 0];
+		$known  = null;
 		foreach ($this->plansOf(subject: $subject) as $plan) {
 			if ($this->rules->visible(plan: $plan, today: $today) === false) {
 				continue;
@@ -152,6 +153,9 @@ class PortalPlanService implements PortalPlanServiceInterface {
 
 			$actions = $this->actionsOf(planId: $this->idOf(row: $plan), organisation: (string)($subject['organisation'] ?? ''));
 			$card    = $this->views->card(plan: $plan, participants: $this->participantsOf(plan: $plan), actions: $actions, subject: $subject, today: $today);
+			// Board Plannen names a begeleider as such on the card; the viewer's contacts are read once.
+			$known = ($known ?? $this->contacts->approvedContacts(owner: $this->refOf(subject: $subject), organisation: $this->orgOf(subject: $subject)));
+			$card['participants'] = $this->views->withContactLines(participants: $card['participants'], contacts: $known);
 			$counts[$card['state']]++;
 			$cards[] = $card;
 		}
