@@ -28,7 +28,6 @@ namespace OCA\Portaliq\Service\Intake;
 
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
-use Throwable;
 
 /**
  * Reads one person from the BRP and says where they live.
@@ -63,7 +62,7 @@ class BrpPersonRecord {
 	public function provider(): ?object {
 		try {
 			$provider = $this->container->get(self::PERSON_PROVIDER);
-		} catch (Throwable $failure) {
+		} catch (\Throwable $failure) {
 			$provider = null;
 		}
 
@@ -94,7 +93,7 @@ class BrpPersonRecord {
 
 		try {
 			$answer = (array)$provider->lookupByBsn($bsn);
-		} catch (Throwable $failure) {
+		} catch (\Throwable $failure) {
 			$this->logger->warning('Portaliq: family members cannot be read', ['cause' => 'upstream_service_down']);
 
 			return null;

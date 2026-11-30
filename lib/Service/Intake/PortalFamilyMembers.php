@@ -48,20 +48,18 @@ class PortalFamilyMembers implements PortalFamilyMembersInterface {
 	/**
 	 * Constructor.
 	 *
-	 * @param PortalAccountLookup  $accounts  Reads the account's identity.
-	 * @param ContainerInterface   $container Resolves the BRP provider.
-	 * @param DutchFormats         $formats   Checks the BSN.
-	 * @param LoggerInterface      $logger    Logs a lookup that failed.
-	 * @param BrpPersonRecord|null $records   Reads a person from the BRP; built from the container when absent.
+	 * @param PortalAccountLookup $accounts  Reads the account's identity.
+	 * @param ContainerInterface  $container Resolves the BRP provider.
+	 * @param DutchFormats        $formats   Checks the BSN.
+	 * @param LoggerInterface     $logger    Logs a lookup that failed.
 	 */
 	public function __construct(
 		private readonly PortalAccountLookup $accounts,
 		ContainerInterface $container,
 		private readonly DutchFormats $formats,
 		private readonly LoggerInterface $logger,
-		?BrpPersonRecord $records = null,
 	) {
-		$this->records = $records ?? new BrpPersonRecord(container: $container, logger: $logger);
+		$this->records = new BrpPersonRecord(container: $container, logger: $logger);
 	}//end __construct()
 
 	/**
