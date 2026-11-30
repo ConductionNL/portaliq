@@ -138,6 +138,9 @@ async function choosePublish(page: Page) {
 async function pageRow(page: Page) {
 	const app = await spaBase(page)
 	await page.goto(`${BASE}${app}/pages`)
+	// The list is paged; on an instance with more than one page of pages the
+	// row is found through the list's own search, as an editor would.
+	await page.getByRole('searchbox', { name: 'Search in this list' }).fill(TITLE)
 	const row = page.locator('tr', { hasText: ROUTE }).first()
 	await expect(row).toBeVisible({ timeout: 60_000 })
 	return row

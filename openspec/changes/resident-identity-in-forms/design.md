@@ -26,8 +26,8 @@ Drawing is a dragging movement, so WCAG 2.2 SC 2.5.7 asks for a single-pointer a
 
 | Board element | Here |
 |---|---|
-| Mail "Wilt u een aanvraag mede-ondertekenen?", code "7RQ-K2M", "Doe dit voor 22 oktober 2026." | template `form-cosign-invite`; code of six characters in two groups; deadline from `cosign.deadlineDays` |
-| Start page "Aanvraag mede-ondertekenen", "Uw code", "Inloggen met DigiD en controleren" | `/mede-ondertekenen` on the portal |
+| Mail "Wilt u een aanvraag mede-ondertekenen?", "De link is persoonlijk en werkt tot 22 oktober 2026.", button "Aanvraag bekijken en mede-ondertekenen" | template `form-cosign-invite` (variable `link`); the code (six characters in two groups) rides only in the link's fragment, `?route=/mede-ondertekenen#cosign=<code>`; deadline from `cosign.deadlineDays` |
+| Start page "Aanvraag mede-ondertekenen", "U komt hier via de link in de e-mail die u van ons kreeg. U hoeft geen code in te voeren.", "Inloggen met DigiD en controleren" | `/mede-ondertekenen` on the portal; the page keeps the code from the fragment in the tab and strips it from the address (board redrawn 3 Nov: no code box) |
 | "Controleer en onderteken mee", the request summary, "U kunt de aanvraag niet wijzigen.", checkbox "Ik heb de aanvraag gelezen en onderteken mee.", "Mede-ondertekenen", "Weigeren" | the review page after DigiD |
 | On WooVerzoekVerstuurd: "Wacht op mede-ondertekening door Henk de Vries" and the deadline | a status line on the confirmation and on the case in Mijn zaken |
 | Tab "Mede-ondertekenen" ("Uit: geen tweede ondertekenaar nodig") | `cosign` on the binding |
