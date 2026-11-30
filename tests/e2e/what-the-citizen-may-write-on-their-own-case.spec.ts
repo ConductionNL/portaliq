@@ -226,7 +226,7 @@ test.describe('what a citizen may write on their own case', () => {
 		request,
 	}) => {
 		const subjectRef = `e2e-client-${Date.now()}`
-		const organisation = 'e2e-org'
+		const organisation = 'dev-org'
 		const reference = `Z-${Date.now()}`
 
 		const caseType = await seedCaseType(
@@ -255,11 +255,13 @@ test.describe('what a citizen may write on their own case', () => {
 		await expect(page.getByTestId('case-input-omschrijving')).toBeVisible()
 		await expect(page.getByTestId('case-input-toelichting')).toBeVisible()
 
-		// … and the case number, which carries no flag, is not: it is text with
-		// a sentence beside it, never a control that fails on submit.
+		// … and the case number, which carries no flag, is not: never a control
+		// that fails on submit. The case screen lists only the answers the
+		// writable set names (citizen-case-shows-only-its-fields), so the number
+		// is not listed there at all; the case list on the page shows it.
 		await expect(page.getByTestId('case-input-reference')).toHaveCount(0)
-		await expect(page.getByTestId('case-value-reference')).toHaveText(reference)
-		await expect(page.getByTestId('case-reason-reference')).not.toHaveText('')
+		await expect(page.getByTestId('case-value-reference')).toHaveCount(0)
+		await expect(page.getByRole('cell', { name: reference })).toBeVisible()
 
 		// The correction lands.
 		await page
@@ -271,11 +273,7 @@ test.describe('what a citizen may write on their own case', () => {
 		// It is on the case after a reload, so this is the stored answer and
 		// not a screen that only looks saved.
 		await page.reload()
-		await page
-			.getByRole('button', { name: /Mijn zaken/ })
-			.first()
-			.click()
-		await page.getByText(reference).first().click()
+		await openTheCase(page, reference)
 		await expect(page.getByTestId('case-input-omschrijving')).toHaveValue(
 			'Een dakkapel aan de achterzijde',
 		)
@@ -297,15 +295,17 @@ test.describe('what a citizen may write on their own case', () => {
 			buffer: Buffer.from('%PDF-1.4 tweede aanvulling'),
 		})
 		await expect(page.getByTestId('case-document')).toHaveCount(2)
+		// The row reads the name and then who sent it and its size ("Van u.
+		// PDF, 1 kB"); the name itself must be the one given, not a renamed copy.
 		await expect(page.getByTestId('case-document').first()).toHaveText(
-			'aanvulling.pdf',
+			/^aanvulling\.pdf(?!\s*\(\d)/,
 		)
 	})
 
 	// @e2e citizen-writes-on-their-own-case::the-window-closes
 	test('the window closes and the case says why', async ({ page, request }) => {
 		const subjectRef = `e2e-client-closed-${Date.now()}`
-		const organisation = 'e2e-org'
+		const organisation = 'dev-org'
 		const reference = `Z-closed-${Date.now()}`
 
 		// The windows are open only in `concept`; the case is past it.
