@@ -346,4 +346,46 @@ class PortalSearchSchoolContent {
 
 		return $rail;
 	}//end rail()
+
+	/**
+	 * The applied facets of a search window: `kind`, `audience` and `year`,
+	 * each trimmed, '' when absent or not text.
+	 *
+	 * @param array<string, mixed> $window The search window.
+	 *
+	 * @return array{kind: string, audience: string, year: string}
+	 *
+	 * @spec openspec/changes/archive/2026-11-30-portal-public-search/specs/portal-public-search/spec.md#requirement-a-school-portals-public-news-and-documents-are-searchable-with-school-facets
+	 */
+	public function applied(array $window): array {
+		$applied = ['kind' => '', self::AUDIENCE_FIELD => '', self::YEAR_FIELD => ''];
+		foreach (array_keys($applied) as $field) {
+			$value = $window[$field] ?? '';
+			if (is_string($value) === true) {
+				$applied[$field] = trim($value);
+			}
+		}
+
+		return $applied;
+	}//end applied()
+
+	/**
+	 * Whether a search is answered empty without a query: no term, no
+	 * portal, or a kind the search does not hold.
+	 *
+	 * @param string $portal The serving portal's slug.
+	 * @param string $term   The trimmed term.
+	 * @param string $kind   The applied kind, '' for every kind.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/changes/archive/2026-11-30-portal-public-search/specs/portal-public-search/spec.md#requirement-a-school-portals-public-news-and-documents-are-searchable-with-school-facets
+	 */
+	public function answersNothing(string $portal, string $term, string $kind): bool {
+		if ($term === '' || $portal === '') {
+			return true;
+		}
+
+		return in_array($kind, ['', 'page', self::KIND_NEWS, self::KIND_DOCUMENT], true) === false;
+	}//end answersNothing()
 }//end class

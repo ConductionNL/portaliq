@@ -158,20 +158,12 @@ class PortalSearch {
 		$page    = max(1, min(self::MAX_PAGE, $this->whole(value: $window['page'] ?? null, default: 1)));
 		$limit   = max(1, min(self::MAX_LIMIT, $this->whole(value: $window['limit'] ?? null, default: self::DEFAULT_LIMIT)));
 		$term    = mb_substr(trim($term), 0, self::MAX_TERM_LENGTH);
-		$applied = [];
-		foreach ([self::KIND_FIELD, self::AUDIENCE_FIELD, self::YEAR_FIELD] as $field) {
-			$value           = $window[$field] ?? '';
-			$applied[$field] = '';
-			if (is_string($value) === true) {
-				$applied[$field] = trim($value);
-			}
-		}
+		$applied = $this->school->applied(window: $window);
 
 		// Nothing to look for is an empty answer, not a listing of every
 		// published page, and costs no query. A kind this search does not
 		// hold narrows to nothing, without asking OpenRegister.
-		$kinds = [self::KIND, self::KIND_NEWS, self::KIND_DOCUMENT];
-		if ($term === '' || $portal === '' || ($applied[self::KIND_FIELD] !== '' && in_array($applied[self::KIND_FIELD], $kinds, true) === false)) {
+		if ($this->school->answersNothing(portal: $portal, term: $term, kind: $applied[self::KIND_FIELD]) === true) {
 			return ['results' => [], 'total' => 0, 'page' => $page, 'pages' => 0, 'limit' => $limit, 'facets' => []];
 		}
 
@@ -299,13 +291,10 @@ class PortalSearch {
 		$limit = $window['limit'];
 
 		$pages = [];
-		$rows  = $answer['results'] ?? [];
-		if (is_array($rows) === true) {
-			foreach ($rows as $row) {
-				$result = $this->result(row: $row);
-				if ($result !== null) {
-					$pages[] = $result;
-				}
+		foreach ((array)($answer['results'] ?? []) as $row) {
+			$result = $this->result(row: $row);
+			if ($result !== null) {
+				$pages[] = $result;
 			}
 		}
 
@@ -358,12 +347,8 @@ class PortalSearch {
 	 * @spec openspec/changes/archive/2026-11-30-portal-public-search/specs/portal-public-search/spec.md#requirement-a-school-portals-public-news-and-documents-are-searchable-with-school-facets
 	 */
 	private function facets(array $answer, int $total, array $extras = []): array {
-		$facets = $answer['facets'] ?? [];
-		if (is_array($facets) === false) {
-			$facets = [];
-		}
-
-		$rail = [];
+		$facets = (array)($answer['facets'] ?? []);
+		$rail   = [];
 		$kind = $this->kindFacet(facets: $facets, total: $total, extras: $extras);
 		if ($kind !== null) {
 			$rail[] = $kind;
@@ -402,12 +387,9 @@ class PortalSearch {
 	 * @spec openspec/changes/archive/2026-11-30-portal-public-search/specs/portal-public-search/spec.md#requirement-a-school-portals-public-news-and-documents-are-searchable-with-school-facets
 	 */
 	private function kindFacet(array $facets, int $total, array $extras): ?array {
-		$count  = 0;
-		$schema = $facets['@self']['schema'] ?? null;
-		if (is_array($schema) === true) {
-			foreach ($this->buckets(facet: $schema, total: $total) as $bucket) {
-				$count += $bucket['count'];
-			}
+		$count = 0;
+		foreach ($this->buckets(facet: (array)($facets['@self']['schema'] ?? []), total: $total) as $bucket) {
+			$count += $bucket['count'];
 		}
 
 		$buckets = [];
@@ -416,9 +398,7 @@ class PortalSearch {
 			$buckets[] = ['value' => self::KIND, 'label' => self::KIND, 'count' => $count];
 		}
 
-		foreach ($this->school->buckets(rows: $extras, field: self::KIND_FIELD) as $bucket) {
-			$buckets[] = $bucket;
-		}
+		$buckets = array_merge($buckets, $this->school->buckets(rows: $extras, field: self::KIND_FIELD));
 
 		if ($buckets === []) {
 			return null;
