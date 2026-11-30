@@ -701,18 +701,18 @@ class PortalIntakeControllerTest extends TestCase {
 	 * @spec openspec/changes/data-lookups-and-checks-in-forms/tasks.md#t04
 	 */
 	public function testTheFamilyRouteNeedsASessionAndOffersOnlyWhatTheBrpBacks(): void {
-		$family = $this->double(\OCA\Portaliq\Service\Intake\PortalFamilyMembers::class, ['forSubject', 'homeOf']);
+		$family = $this->double(class: \OCA\Portaliq\Service\Intake\PortalFamilyMembers::class, methods: ['forSubject', 'homeOf']);
 		$family->method('forSubject')->willReturn([['ref' => 'partner-aaaaaaaaaaaaaaaaaaaa', 'name' => 'Henk', 'relation' => 'partner', 'birthYear' => '1983']]);
-		$family->method('homeOf')->willReturnCallback(static fn (string $subjectRef): string => ($subjectRef === 'sub-1' ? 'Lindelaan 14' : ''));
+		$family->method('homeOf')->willReturnMap([['sub-1', 'Lindelaan 14']]);
 		$subject = ['subjectRef' => 'sub-1'];
 
 		$this->assertSame(Http::STATUS_UNAUTHORIZED, $this->controller(render: [], family: $family)->family()->getStatus());
 		$ok = $this->controller(render: [], subject: $subject, family: $family)->family();
 		$this->assertSame(Http::STATUS_OK, $ok->getStatus());
 		$this->assertSame('Henk', $ok->getData()['members'][0]['name']);
-		// data-lookups-and-checks-in-forms T08: the board's line names the
+		// Data-lookups-and-checks-in-forms T08: the board's line names the
 		// resident's own street and number.
-		$this->assertSame('Lindelaan 14', $ok->getData()['address']);
+		$this->assertSame(expected: 'Lindelaan 14', actual: $ok->getData()['address']);
 		$this->assertSame(Http::STATUS_NOT_FOUND, $this->controller(render: [], subject: $subject)->family()->getStatus());
 	}//end testTheFamilyRouteNeedsASessionAndOffersOnlyWhatTheBrpBacks()
 
@@ -724,7 +724,7 @@ class PortalIntakeControllerTest extends TestCase {
 	 * @spec openspec/changes/data-lookups-and-checks-in-forms/tasks.md#t04
 	 */
 	public function testTheFamilyRouteReadsSameAddressOnlyAsABoundBool(): void {
-		$family = $this->double(\OCA\Portaliq\Service\Intake\PortalFamilyMembers::class, ['forSubject', 'allForSubject', 'homeOf']);
+		$family = $this->double(class: \OCA\Portaliq\Service\Intake\PortalFamilyMembers::class, methods: ['forSubject', 'allForSubject', 'homeOf']);
 		$family->method('forSubject')->willReturnCallback(static fn (string $subjectRef): array => [['ref' => 'same-' . $subjectRef]]);
 		$family->method('homeOf')->willReturn('Lindelaan 14');
 		$family->method('allForSubject')->willReturnCallback(static fn (string $subjectRef): array => [['ref' => 'all-' . $subjectRef]]);
@@ -741,7 +741,7 @@ class PortalIntakeControllerTest extends TestCase {
 				$expected['address'] = 'Lindelaan 14';
 			}
 
-			$this->assertSame($expected, $controller->family()->getData(), var_export($raw, true));
+			$this->assertSame(expected: $expected, actual: $controller->family()->getData(), message: var_export(value: $raw, return: true));
 		}
 
 		$unanswered = $this->double(\OCA\Portaliq\Service\Intake\PortalFamilyMembers::class, ['forSubject']);

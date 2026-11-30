@@ -11,8 +11,9 @@
 
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { chosenNames, initialsOf, toggleRef } from '../src/site/components/forms/family.js'
+import { chosenNames, toggleRef } from '../src/site/components/forms/family.js'
 import { fetchFamily, fetchFamilyAnswer, initialValues } from '../src/site/lib/intakeApi.js'
+import { initialsOf } from '../src/site/lib/publicRecordsApi.js'
 import { loadSfc, renderSfc } from './support/render-sfc.mjs'
 
 const FAMILY = 'src/site/components/forms/FamilyMembers.vue'
@@ -92,7 +93,7 @@ test('toggling hands the new list to the form', async () => {
 // panel naming the address, an initials avatar per card and the chosen card
 // in the primary border.
 
-test('initialsOf takes the first name and the last word of the surname', () => {
+test('the avatar takes the first name and the last word of the surname', () => {
 	assert.equal(initialsOf('Henk de Vries'), 'HV')
 	assert.equal(initialsOf('  noor  '), 'N')
 	assert.equal(initialsOf(''), '')

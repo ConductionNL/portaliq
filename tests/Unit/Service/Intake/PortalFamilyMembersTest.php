@@ -224,6 +224,17 @@ class PortalFamilyMembersTest extends TestCase {
 	}//end testAFamilyLookupThatIsDownAnswersNull()
 
 	/**
+	 * A lookupByBsn answer for one person living at an address.
+	 *
+	 * @param array<string, mixed> $address The verblijfadres.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function livingAt(array $address): array {
+		return ['results' => [['verblijfplaats' => ['verblijfadres' => $address]]]];
+	}//end livingAt()
+
+	/**
 	 * FormulierGezinsleden names the resident's own street and number above
 	 * the cards; nothing when it is not a DigiD session, the register is down
 	 * or the BRP holds no street and number.
@@ -233,16 +244,20 @@ class PortalFamilyMembersTest extends TestCase {
 	 * @return void
 	 */
 	public function testHomeOfIsTheResidentsOwnStreetAndNumber(): void {
-		$at = static fn (array $address): array => ['results' => [['verblijfplaats' => ['verblijfadres' => $address]]]];
-
-		$this->assertSame(expected: 'Lindelaan 14', actual: $this->members(answer: $at(['officieleStraatnaam' => 'Lindelaan', 'huisnummer' => 14, 'postcode' => '1234AB']), provider: $provider)->homeOf(subjectRef: 'sub-1'));
+		$lindelaan = $this->members(answer: $this->livingAt(address: ['officieleStraatnaam' => 'Lindelaan', 'huisnummer' => 14]), provider: $provider);
+		$this->assertSame(expected: 'Lindelaan 14', actual: $lindelaan->homeOf(subjectRef: 'sub-1'));
 		$this->assertSame(expected: ['111222333'], actual: $provider->asked, message: 'the BSN comes from the account');
-		$this->assertSame(expected: 'Kerkstraat 3a', actual: $this->members(answer: $at(['straat' => 'Kerkstraat', 'huisnummer' => '3', 'huisletter' => 'a']))->homeOf(subjectRef: 'sub-1'));
-		$this->assertSame(expected: 'Dorpsweg 7-2', actual: $this->members(answer: $at(['korteStraatnaam' => 'Dorpsweg', 'huisnummer' => '7', 'huisnummertoevoeging' => '2']))->homeOf(subjectRef: 'sub-1'));
 
-		$this->assertSame(expected: '', actual: $this->members(answer: $at(['postcode' => '1234AB', 'huisnummer' => '12']))->homeOf(subjectRef: 'sub-1'));
+		$letter = $this->livingAt(address: ['straat' => 'Kerkstraat', 'huisnummer' => '3', 'huisletter' => 'a']);
+		$this->assertSame(expected: 'Kerkstraat 3a', actual: $this->members(answer: $letter)->homeOf(subjectRef: 'sub-1'));
+		$addition = $this->livingAt(address: ['korteStraatnaam' => 'Dorpsweg', 'huisnummer' => '7', 'huisnummertoevoeging' => '2']);
+		$this->assertSame(expected: 'Dorpsweg 7-2', actual: $this->members(answer: $addition)->homeOf(subjectRef: 'sub-1'));
+		$noStreet = $this->livingAt(address: ['postcode' => '1234AB', 'huisnummer' => '12']);
+		$this->assertSame(expected: '', actual: $this->members(answer: $noStreet)->homeOf(subjectRef: 'sub-1'));
 		$this->assertSame(expected: '', actual: $this->members(answer: ['unavailable' => true])->homeOf(subjectRef: 'sub-1'));
-		$this->assertSame(expected: '', actual: $this->members(account: ['identityType' => 'eherkenning', 'identityRef' => '12345678'], provider: $provider)->homeOf(subjectRef: 'sub-1'));
+
+		$company = ['identityType' => 'eherkenning', 'identityRef' => '12345678'];
+		$this->assertSame(expected: '', actual: $this->members(account: $company, provider: $provider)->homeOf(subjectRef: 'sub-1'));
 		$this->assertSame(expected: [], actual: $provider->asked);
 		$this->assertSame(expected: '', actual: $this->members()->homeOf(subjectRef: ''));
 	}//end testHomeOfIsTheResidentsOwnStreetAndNumber()

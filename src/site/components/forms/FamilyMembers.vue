@@ -68,8 +68,9 @@
 <script>
 import { adoptSessionToken } from '../../lib/authApi.js'
 import { fetchFamilyAnswer } from '../../lib/intakeApi.js'
+import { initialsOf } from '../../lib/publicRecordsApi.js'
 import { pageLocale } from '../../pages/inbox/translate.js'
-import { initialsOf, toggleRef } from './family.js'
+import { toggleRef } from './family.js'
 import { ICON_PATHS } from './icons.js'
 
 import '@utrecht/paragraph-css/dist/index.css'
