@@ -26,8 +26,8 @@ namespace OCA\Portaliq\Service\Intake;
 
 use OCA\Portaliq\Kernel\Contracts\PortalActionForwarderInterface;
 use OCA\Portaliq\Kernel\Contracts\PortalRateLimitInterface;
-use OCA\Portaliq\Kernel\DestinationRefusal;
 use OCA\Portaliq\Kernel\LocalEndpoint;
+use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\Http\Client\IResponse;
 use Throwable;
@@ -77,8 +77,8 @@ final class EndpointFormSubmit {
 	 *
 	 * @spec openspec/changes/landing-form-posts-to-an-app-endpoint/specs/landing-page-provisioning/spec.md#requirement-a-landing-page-form-may-post-to-an-app-endpoint-on-this-instance-req-lfe-001
 	 */
-	public static function isEndpointDestination(array $action): bool {
-		return LocalEndpoint::of(destination: ($action['destination'] ?? null)) !== null;
+	public function isEndpointDestination(array $action): bool {
+		return (new LocalEndpoint())->endpointOf(destination: ($action['destination'] ?? null)) !== null;
 	}//end isEndpointDestination()
 
 	/**
@@ -170,8 +170,8 @@ final class EndpointFormSubmit {
 		if (in_array($status, self::REFUSING_STATUSES, true) === true) {
 			$errors = $this->errorsOf(body: $this->forwarder->decodeBody(response: $response));
 			if ($errors !== []) {
-				$refusal = DestinationRefusal::of(submitted: ['status' => 422, 'errors' => $errors]);
-				return new JSONResponse($refusal['body'], $refusal['status']);
+				// The same shape as a destination's 422 (DestinationRefusal).
+				return new JSONResponse(['error' => 'refused_by_destination', 'errors' => $errors], Http::STATUS_UNPROCESSABLE_ENTITY);
 			}
 		}
 
@@ -207,8 +207,7 @@ final class EndpointFormSubmit {
 	 * @return JSONResponse
 	 */
 	private function tryAgainLater(): JSONResponse {
-		$refusal = DestinationRefusal::of(submitted: null);
-
-		return new JSONResponse($refusal['body'], $refusal['status']);
+		// The same shape as an unanswered destination submit (DestinationRefusal).
+		return new JSONResponse(['error' => 'try_again_later'], Http::STATUS_SERVICE_UNAVAILABLE);
 	}//end tryAgainLater()
 }//end class

@@ -127,7 +127,7 @@ class IntakeQueueDrain implements IntakeQueueDrainInterface {
 			return $this->refuse(entry: $entry, reason: 'The form this request came from is no longer published.');
 		}
 
-		if (LocalEndpoint::of(destination: ($binding['destination'] ?? null)) !== null) {
+		if ((new LocalEndpoint())->endpointOf(destination: ($binding['destination'] ?? null)) !== null) {
 			// An endpoint form is forwarded live and never queued; the entry
 			// is left as it is, not marked failed (REQ-LFE-003).
 			return 'The form this request came from posts to an app endpoint and is not drained.';

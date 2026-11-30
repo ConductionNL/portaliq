@@ -43,7 +43,7 @@ final class LocalEndpoint {
 	 * @spec openspec/changes/landing-form-posts-to-an-app-endpoint/specs/landing-page-provisioning/spec.md#requirement-a-landing-page-form-may-post-to-an-app-endpoint-on-this-instance-req-lfe-001
 	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-row-scoped-forward-must-prove-the-row-before-it-forwards
 	 */
-	public static function isLocal(mixed $endpoint): bool {
+	public function isLocal(mixed $endpoint): bool {
 		return is_string($endpoint) === true
 			&& str_starts_with($endpoint, '/') === true
 			&& str_starts_with($endpoint, '//') === false
@@ -61,16 +61,16 @@ final class LocalEndpoint {
 	 *
 	 * @spec openspec/changes/landing-form-posts-to-an-app-endpoint/specs/landing-page-provisioning/spec.md#requirement-an-endpoint-destination-is-checked-and-drained-as-such-req-lfe-003
 	 */
-	public static function of(mixed $destination): ?string {
+	public function endpointOf(mixed $destination): ?string {
 		if (is_array($destination) === false || is_string($destination['endpoint'] ?? null) === false) {
 			return null;
 		}
 
 		$endpoint = trim($destination['endpoint']);
-		if (self::isLocal(endpoint: $endpoint) === false) {
+		if ($this->isLocal(endpoint: $endpoint) === false) {
 			return null;
 		}
 
 		return $endpoint;
-	}//end of()
+	}//end endpointOf()
 }//end class

@@ -218,7 +218,7 @@ class DestinationIntake implements DestinationIntakeInterface {
 	 */
 	private function checkOne(array $binding, array $render): array {
 		$destination = $this->mapping->destinationOf(binding: $binding);
-		if ($destination === null && LocalEndpoint::of(destination: ($binding['destination'] ?? null)) !== null) {
+		if ($destination === null && (new LocalEndpoint())->endpointOf(destination: ($binding['destination'] ?? null)) !== null) {
 			// An app endpoint on this instance validates its own input; there
 			// is no schema here to check the answers against (REQ-LFE-003).
 			return [];

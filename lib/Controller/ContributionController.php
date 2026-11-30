@@ -2546,8 +2546,9 @@ class ContributionController extends Controller implements PortalProtected {
 
 		// A form that posts to an app endpoint on this instance is forwarded
 		// there; nothing is written here (REQ-LFE-001).
-		if (EndpointFormSubmit::isEndpointDestination(action: $action) === true) {
-			return (new EndpointFormSubmit(forwarder: $this->forwarder, rateLimit: $this->rateLimit))->submit(action: $action, answers: $whitelisted);
+		$endpointForm = new EndpointFormSubmit(forwarder: $this->forwarder, rateLimit: $this->rateLimit);
+		if ($endpointForm->isEndpointDestination(action: $action) === true) {
+			return $endpointForm->submit(action: $action, answers: $whitelisted);
 		}
 
 		if (is_array($action['destination'] ?? null) === true) {

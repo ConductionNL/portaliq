@@ -137,8 +137,11 @@ final class FormSubmitActions {
 			$endpoint = trim($destination['endpoint']);
 		}
 
-		if (LocalEndpoint::isLocal(endpoint: $endpoint) === false) {
-			$this->logger->warning('Portaliq: a landing-page form posts to an address that is not on this instance and cannot be submitted', ['form' => $formId]);
+		if ((new LocalEndpoint())->isLocal(endpoint: $endpoint) === false) {
+			$this->logger->warning(
+				'Portaliq: a landing-page form posts to an address that is not on this instance and cannot be submitted',
+				['form' => $formId]
+			);
 			return null;
 		}
 

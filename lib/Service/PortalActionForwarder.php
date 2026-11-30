@@ -435,7 +435,7 @@ class PortalActionForwarder implements PortalActionForwarderInterface {
 	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-row-scoped-forward-must-prove-the-row-before-it-forwards
 	 */
 	public function isForwardable(array $action): bool {
-		if (LocalEndpoint::isLocal(endpoint: ($action['endpoint'] ?? null)) === false) {
+		if ((new LocalEndpoint())->isLocal(endpoint: ($action['endpoint'] ?? null)) === false) {
 			return false;
 		}
 

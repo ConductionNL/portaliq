@@ -125,7 +125,7 @@ class LandingSubmissionDrain implements LandingSubmissionDrainInterface {
 	 */
 	private function deliver(array $row, ?array $form): ?string {
 		$destination = (array)($form['destination'] ?? []);
-		if (LocalEndpoint::of(destination: $destination) !== null) {
+		if ((new LocalEndpoint())->endpointOf(destination: $destination) !== null) {
 			// An endpoint form stores nothing, so a stored row of it predates
 			// the endpoint; it is kept and reported, not sent (REQ-LFE-003).
 			return 'its form now posts to an app endpoint and is not drained';
