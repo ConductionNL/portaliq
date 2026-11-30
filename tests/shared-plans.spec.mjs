@@ -20,7 +20,7 @@ import { plansApi } from '../src/shared/areaApi.js'
 import { createPortalApi } from '../src/shared/portalApi.js'
 import { buildNav, shellSections } from '../src/shared/portalNav.js'
 import { accountCrumbs } from '../src/site/lib/accountArea.js'
-import { chipCount, daysLine, endingSoon, fill, metaParts, nameList, personLine, personSub, plansOfChip, planWords, versionLine } from '../src/site/lib/plans.js'
+import { chipCount, daysLine, endingSoon, filesIntro, fill, metaParts, nameList, personLine, personSub, plansOfChip, planWords, runningSummary, templateHint, versionLine } from '../src/site/lib/plans.js'
 import { sitePageLoader } from '../src/site/pages/registry.js'
 import { loadSfc, renderSfc } from './support/render-sfc.mjs'
 
@@ -305,6 +305,93 @@ test('the side column says how the end is announced and offers the plan as a PDF
 		}
 	}
 	assert.equal(planWords('nl').keepTitle, 'Plan bewaren')
+})
+
+test('the files say who shares them and each version with its day in words, as the Plan board draws', async () => {
+	const nl = planWords('nl')
+	const people = [
+		{ ref: 'sanne', displayName: 'Sanne de Vries', isOwner: true },
+		{ ref: 'mark', displayName: 'Mark Jansen', isOwner: false },
+	]
+	assert.equal(filesIntro(people, 'sanne', nl), 'U en Mark Jansen zien dezelfde bestanden en versies.')
+	assert.equal(filesIntro(people, 'mark', nl), 'U en Sanne de Vries zien dezelfde bestanden en versies.')
+	assert.equal(filesIntro([people[0]], 'sanne', nl), '', 'a plan of one person needs no line')
+	assert.equal(filesIntro(people, 'sanne', planWords('en')), 'You and Mark Jansen see the same files and versions.')
+
+	const page = await loadSfc(PLAN)
+	const line = page.methods.addedLine.call({ words: nl, locale: 'nl', pageLocale: '' }, { addedBy: 'Mark Jansen', addedAt: '2026-10-06T09:00:00+00:00' })
+	assert.equal(line, '6 oktober 2026, Mark Jansen')
+	assert.equal(page.methods.addedLine.call({ words: nl, locale: 'nl', pageLocale: '' }, { addedBy: 'Mark Jansen', addedAt: 'later' }), 'later, Mark Jansen', 'a date that does not parse is shown as given')
+	const source = readFileSync(PLAN, 'utf8')
+	assert.match(source, /class="pq-plan__version" data-newest="true"/, 'the newest version is a tag')
+})
+
+test('Uw plannen offers Lopend, Actie vereist and Afgerond, Lopend first, and says how many plans run, as the Plannen board draws', async () => {
+	const nl = planWords('nl')
+	const own = { state: 'action', role: 'owner' }
+	const shared = { state: 'running', role: 'participant' }
+	const done = { state: 'done', role: 'owner' }
+	assert.equal(runningSummary([own, shared, done], nl), '2 lopende plannen. U maakte er 1 zelf, 1 is met u gedeeld.')
+	assert.equal(runningSummary([own, shared, shared], nl), '3 lopende plannen. U maakte er 1 zelf, 2 zijn met u gedeeld.')
+	assert.equal(runningSummary([own], nl), '1 lopend plan.', 'one kind only: no split')
+	assert.equal(runningSummary([done], nl), '', 'nothing running: no line')
+	assert.equal(runningSummary([own, shared], planWords('en')), '2 running plans. You made 1 yourself, 1 was shared with you.')
+
+	const page = await loadSfc(PLANS)
+	const state = page.data.call({})
+	assert.deepEqual([state.chips, state.chipChosen], [['running', 'action', 'done'], 'running'])
+	assert.equal(page.computed.summary.call({ overview: { plans: [own, shared, done] }, words: nl }), '2 lopende plannen. U maakte er 1 zelf, 1 is met u gedeeld.')
+})
+
+test('a card names a begeleider as such after the name, as the Plannen board draws', async () => {
+	const page = await loadSfc(PLANS)
+	const vm = { words: planWords('nl'), session: { subjectRef: 'sanne' } }
+	const plan = {
+		participants: [
+			{ ref: 'sanne', displayName: 'Sanne de Vries', role: '' },
+			{ ref: 'mark', displayName: 'Mark Jansen', role: 'begeleider', line: 'Gemeente Zuiddrecht' },
+			{ ref: 'piet', displayName: 'Piet', role: 'contact' },
+		],
+	}
+	assert.equal(page.methods.peopleText.call(vm, plan), 'Sanne de Vries (u), Mark Jansen, begeleider, Piet')
+})
+
+test('Een nieuw plan starten stands on Plannen under the plans, as the board draws it; Nieuw plan brings the reader there', async () => {
+	const plans = readFileSync(PLANS, 'utf8')
+	assert.match(plans, /data-testid="plan-card"[\s\S]*<PlanStartModal\s+ref="start"\s+inline/, 'the form stands under the cards')
+	assert.match(plans, /<PlanStartModal[\s\S]{0,200}inline[\s\S]{0,400}data-testid="plans-footnote"/, 'the footnote follows it')
+	const page = await loadSfc(PLANS)
+	let focused = 0
+	const onPage = { $refs: { start: { focus: () => { focused++ } } }, starting: false }
+	page.methods.newPlan.call(onPage)
+	assert.deepEqual([focused, onPage.starting], [1, false], 'Nieuw plan goes to the form, no dialog')
+	const noList = { $refs: {}, starting: false }
+	page.methods.newPlan.call(noList)
+	assert.equal(noList.starting, true, 'without the list on screen the dialog still opens')
+
+	const modal = readFileSync(MODAL, 'utf8')
+	assert.match(modal, /:is="inline \? 'section' : 'dialog'"/)
+	assert.match(modal, /v-if="!inline"[\s\S]{0,200}data-testid="plan-start-cancel"/, 'no Annuleren on the page')
+	assert.match(modal, /v-if="inline"[\s\S]{0,100}data-testid="plan-start-intro"/)
+	const form = await loadSfc(MODAL)
+	const vm = { inline: true, templateId: 't1', title: 'x', chosen: ['c'], problem: '', busy: false, words: planWords('nl'), api: apiFor(() => ({ ok: true, status: 201, id: 'p9' })), $emit: () => {} }
+	await form.methods.submit.call(vm)
+	assert.deepEqual([vm.templateId, vm.title, vm.chosen], ['', '', []], 'the form on the page empties after a start')
+	for (const locale of ['nl', 'en']) {
+		assert.ok(planWords(locale).startIntro && planWords(locale).startFootnote, locale)
+	}
+})
+
+test('each choice says what it sets up, as the Plannen board draws the start', async () => {
+	const nl = planWords('nl')
+	assert.equal(templateHint({ actionCount: 5, durationDays: 56 }, nl), 'Vult het doel in en zet 5 acties klaar. Einddatum na 8 weken.')
+	assert.equal(templateHint({ actionCount: 1, durationDays: 10 }, nl), 'Vult het doel in en zet 1 actie klaar. Einddatum na 10 dagen.')
+	assert.equal(templateHint({ actionCount: 0, durationDays: 0 }, nl), '')
+	assert.equal(templateHint({ actionCount: 4, durationDays: 84 }, planWords('en')), 'Fills in the goal and sets out 4 actions. Ends after 12 weeks.')
+	const modal = readFileSync(MODAL, 'utf8')
+	assert.match(modal, /words\.emptyPlanHint/, 'Leeg plan says who fills it in')
+	const form = await loadSfc(MODAL)
+	assert.equal(form.methods.hint.call({ words: nl }, { actionCount: 6, durationDays: 182 }), 'Vult het doel in en zet 6 acties klaar. Einddatum na 26 weken.')
 })
 
 test('the owner-only controls show for the owner of a running plan only', () => {

@@ -19,7 +19,7 @@ use RuntimeException;
  * search-sort-by-relevance REQ-SSR-005: the server reads the public search
  * as an anonymous visitor would.
  *
- * @spec openspec/changes/search-sort-by-relevance/tasks.md#t08
+ * @spec openspec/changes/archive/2026-11-30-search-sort-by-relevance/tasks.md#t08
  */
 class AnonymousPublicationSearchTest extends TestCase {
 

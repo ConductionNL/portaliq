@@ -69,7 +69,7 @@ class FormFailureDigestJob extends TimedJob {
 	 * @return void
 	 *
 	 * @spec openspec/changes/archive/2026-11-29-form-governance-availability-retention-and-routing/specs/portal-form-governance/spec.md#requirement-a-failed-submit-is-reported-and-can-be-sent-again-req-fgv-003
-	 * @spec openspec/changes/search-sort-by-relevance/tasks.md#t12
+	 * @spec openspec/changes/archive/2026-11-30-search-sort-by-relevance/tasks.md#t12
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) -- the base class dictates
 	 * the signature; dropping the parameter breaks the override.

@@ -291,6 +291,12 @@
 						<h2 id="pq-plan-files" class="utrecht-heading-3">
 							{{ words.files }}
 						</h2>
+						<p
+							v-if="filesIntroLine !== ''"
+							class="utrecht-paragraph pq-plan__panel-note"
+							data-testid="plan-files-intro">
+							{{ filesIntroLine }}
+						</p>
 						<input
 							ref="fileInput"
 							type="file"
@@ -318,10 +324,12 @@
 									@click="openFile(file.current)">
 									{{ file.current.name }}
 								</button>
-								<span class="pq-plan__file-meta">
-									{{ versionLine(file.current, true, words) }} ·
-									{{ addedLine(file.current) }}
-								</span>
+								<span class="pq-plan__version" data-newest="true">{{
+									versionLine(file.current, true, words)
+								}}</span>
+								<span class="pq-plan__file-meta">{{
+									addedLine(file.current)
+								}}</span>
 								<button
 									v-if="plan.canEdit"
 									type="button"
@@ -348,8 +356,12 @@
 												@click="openFile(older)">
 												{{ older.name }}
 											</button>
-											{{ versionLine(older, false, words) }} ·
-											{{ addedLine(older) }}
+											<span class="pq-plan__version">{{
+												versionLine(older, false, words)
+											}}</span>
+											<span class="pq-plan__file-meta">{{
+												addedLine(older)
+											}}</span>
 										</li>
 									</ul>
 								</details>
@@ -533,6 +545,7 @@ import { actionWords, daysLeftLine, dayText } from '../../lib/actions.js'
 import {
 	daysLine,
 	endingSoon,
+	filesIntro,
 	fill,
 	metaParts,
 	personSub,
@@ -656,6 +669,14 @@ export default {
 		 * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t10
 		 */
 		/**
+		 * @return {string} Who shares the files, '' for a plan of one person.
+		 * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t10
+		 */
+		filesIntroLine() {
+			return filesIntro(this.plan?.participants, this.viewer, this.words)
+		},
+
+		/**
 		 * The line under the title (board Plan): made, shared and last changed.
 		 *
 		 * @return {Array<string>} The parts.
@@ -709,14 +730,15 @@ export default {
 
 		/**
 		 * @param {{addedBy: string, addedAt: string}} file A file version.
-		 * @return {string} "Mark Jansen, 2026-10-06".
-		 * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t04
+		 * @return {string} "6 oktober 2026, Mark Jansen", as Plan draws it.
+		 * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t10
 		 */
 		addedLine(file) {
-			return fill(this.words.addedBy, {
-				name: file.addedBy,
-				date: String(file.addedAt || '').slice(0, 10),
-			})
+			const raw = String(file.addedAt || '')
+			const date =
+				longDate(raw, readerLocale(this.locale || this.pageLocale))
+				|| raw.slice(0, 10)
+			return fill(this.words.addedBy, { name: file.addedBy, date })
 		},
 
 		/**
@@ -1271,6 +1293,18 @@ export default {
 	color: var(
 		--thematiq-website-text-muted,
 		var(--nldesign-color-text-muted, inherit)
+	);
+}
+
+.pq-plan__version {
+	display: inline-block;
+	margin-inline: 0.5rem;
+	padding: 0 0.5rem;
+	border-radius: 999px;
+	font-size: 0.75rem;
+	background: var(
+		--nldesign-color-primary-light,
+		var(--utrecht-color-grey-90, Canvas)
 	);
 }
 

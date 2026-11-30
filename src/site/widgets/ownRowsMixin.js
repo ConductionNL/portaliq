@@ -38,7 +38,7 @@ export default {
 	computed: {
 		/**
 		 * @return {boolean} Whether the shell holds a signed-in visitor.
-		 * @spec openspec/changes/site-nlds-widget-palette/specs/portaliq-cms/spec.md#requirement-a-mijn-omgeving-widget-must-show-only-the-visitors-own-data-req-snw-012
+		 * @spec openspec/changes/archive/2026-11-30-site-nlds-widget-palette/specs/portaliq-cms/spec.md#requirement-a-mijn-omgeving-widget-must-show-only-the-visitors-own-data-req-snw-012
 		 */
 		signedIn() {
 			return ownShell(this.mijn) !== null
@@ -46,7 +46,7 @@ export default {
 
 		/**
 		 * @return {object|null} The collection the placement names, as the visitor's contribution declares it.
-		 * @spec openspec/changes/site-nlds-widget-palette/specs/portaliq-cms/spec.md#requirement-a-mijn-omgeving-widget-must-show-only-the-visitors-own-data-req-snw-012
+		 * @spec openspec/changes/archive/2026-11-30-site-nlds-widget-palette/specs/portaliq-cms/spec.md#requirement-a-mijn-omgeving-widget-must-show-only-the-visitors-own-data-req-snw-012
 		 */
 		ownCollection() {
 			return ownCollection(this.mijn, this.app, this.collection)
@@ -54,7 +54,7 @@ export default {
 
 		/**
 		 * @return {{nav: Array<object>, t: Function|null, locale: string}} What every mijn block takes from the shell.
-		 * @spec openspec/changes/site-nlds-widget-palette/specs/portaliq-cms/spec.md#requirement-a-mijn-omgeving-widget-must-show-only-the-visitors-own-data-req-snw-012
+		 * @spec openspec/changes/archive/2026-11-30-site-nlds-widget-palette/specs/portaliq-cms/spec.md#requirement-a-mijn-omgeving-widget-must-show-only-the-visitors-own-data-req-snw-012
 		 */
 		shellProps() {
 			return {
@@ -66,7 +66,7 @@ export default {
 
 		/**
 		 * @return {{rows: Array<object>, loading: boolean, failed: boolean}} The read's state, as the mijn blocks take it.
-		 * @spec openspec/changes/site-nlds-widget-palette/specs/portaliq-cms/spec.md#requirement-a-mijn-omgeving-widget-must-show-only-the-visitors-own-data-req-snw-012
+		 * @spec openspec/changes/archive/2026-11-30-site-nlds-widget-palette/specs/portaliq-cms/spec.md#requirement-a-mijn-omgeving-widget-must-show-only-the-visitors-own-data-req-snw-012
 		 */
 		readProps() {
 			return { rows: this.rows, loading: this.loading, failed: this.failed }
@@ -74,7 +74,7 @@ export default {
 
 		/**
 		 * @return {{label: string, signInRoutes: Array<object>, locale: string}} The signed-out prompt's props.
-		 * @spec openspec/changes/site-nlds-widget-palette/specs/portaliq-cms/spec.md#requirement-a-mijn-omgeving-widget-must-show-only-the-visitors-own-data-req-snw-012
+		 * @spec openspec/changes/archive/2026-11-30-site-nlds-widget-palette/specs/portaliq-cms/spec.md#requirement-a-mijn-omgeving-widget-must-show-only-the-visitors-own-data-req-snw-012
 		 */
 		promptProps() {
 			return {
@@ -86,7 +86,7 @@ export default {
 
 		/**
 		 * @return {number} The limit, between 1 and 20.
-		 * @spec openspec/changes/site-nlds-widget-palette/specs/portaliq-cms/spec.md#requirement-a-mijn-omgeving-widget-must-show-only-the-visitors-own-data-req-snw-012
+		 * @spec openspec/changes/archive/2026-11-30-site-nlds-widget-palette/specs/portaliq-cms/spec.md#requirement-a-mijn-omgeving-widget-must-show-only-the-visitors-own-data-req-snw-012
 		 */
 		rowLimit() {
 			const count = Math.trunc(Number(this.limit))
@@ -100,7 +100,7 @@ export default {
 		 * they arrive, and again when a sign-in or sign-out replaces them.
 		 *
 		 * @return {void}
-		 * @spec openspec/changes/site-nlds-widget-palette/specs/portaliq-cms/spec.md#requirement-a-mijn-omgeving-widget-must-show-only-the-visitors-own-data-req-snw-012
+		 * @spec openspec/changes/archive/2026-11-30-site-nlds-widget-palette/specs/portaliq-cms/spec.md#requirement-a-mijn-omgeving-widget-must-show-only-the-visitors-own-data-req-snw-012
 		 */
 		'mijn.contributions': function () {
 			this.load()
@@ -116,7 +116,7 @@ export default {
 		 * Read the named collection, once the shell holds a visitor.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/site-nlds-widget-palette/specs/portaliq-cms/spec.md#requirement-a-mijn-omgeving-widget-must-show-only-the-visitors-own-data-req-snw-012
+		 * @spec openspec/changes/archive/2026-11-30-site-nlds-widget-palette/specs/portaliq-cms/spec.md#requirement-a-mijn-omgeving-widget-must-show-only-the-visitors-own-data-req-snw-012
 		 */
 		async load() {
 			if (!this.signedIn || !this.ownCollection) {

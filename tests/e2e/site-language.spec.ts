@@ -14,7 +14,7 @@
  * page places the `nlLanguageNav` widget and links to the second page. The
  * visitor reads anonymously in a fresh context. Nothing is stubbed.
  *
- * @spec openspec/changes/site-nlds-widget-palette/tasks.md#t8c
+ * @spec openspec/changes/archive/2026-11-30-site-nlds-widget-palette/tasks.md#t8c
  */
 
 import type { APIRequestContext } from '@playwright/test'

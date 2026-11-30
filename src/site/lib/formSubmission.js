@@ -110,6 +110,7 @@ export async function submitLandingPageForm(values, tracking = {}, formId = '') 
 	if (!response.ok) {
 		const error = new Error(`landing page form submission ${response.status}`)
 		error.status = response.status
+		error.body = await response.json().catch(() => null)
 		throw error
 	}
 
@@ -162,4 +163,78 @@ export async function uploadFormFiles(token, uploads, send = fetch) {
 		outcome[ok ? 'sent' : 'failed'].push(upload.file.name)
 	}
 	return outcome
+}
+
+/**
+ * The refusal a failed submit carries for the visitor, or null when it carries none.
+ *
+ * A 400, 409 or 422 with a body is the destination's own answer: its
+ * `errors` per form field become field messages, its `_form` error or
+ * `message` the message above the form. Any other failure (429, 5xx, no
+ * answer) is null, so the form keeps its "try again later" refusal.
+ *
+ * @param {Error & {status?: number, body?: object}} failure The thrown submit error.
+ * @param {Array<string>} fieldIds The form's own field ids.
+ * @return {{fields: object, message: string}|null} The refusal.
+ *
+ * @spec openspec/changes/archive/2026-11-30-landing-form-posts-to-an-app-endpoint/specs/landing-page-provisioning/spec.md#requirement-the-endpoints-answer-is-the-visitors-answer-req-lfe-002
+ */
+export function refusalOf(failure, fieldIds) {
+	const body = refusalBody(failure)
+	if (body === null) {
+		return null
+	}
+
+	const errors = (body.errors && typeof body.errors === 'object') ? body.errors : {}
+	const fields = fieldMessages(errors, fieldIds)
+	const message = formMessage(errors, body)
+	if (message === '' && Object.keys(fields).length === 0) {
+		return null
+	}
+
+	return { fields, message }
+}
+
+/**
+ * The body of a destination refusal (400, 409, 422 with an object body), else null.
+ *
+ * @param {Error & {status?: number, body?: object}} failure The thrown submit error.
+ * @return {object|null} The body.
+ */
+function refusalBody(failure) {
+	if (![400, 409, 422].includes(failure?.status)) {
+		return null
+	}
+	return (failure.body !== null && typeof failure.body === 'object') ? failure.body : null
+}
+
+/**
+ * The non-empty messages of the form's own fields.
+ *
+ * @param {object} errors The refusal's errors.
+ * @param {Array<string>} fieldIds The form's own field ids.
+ * @return {object} Message per field id.
+ */
+function fieldMessages(errors, fieldIds) {
+	const fields = {}
+	for (const id of fieldIds) {
+		if (typeof errors[id] === 'string' && errors[id] !== '') {
+			fields[id] = errors[id]
+		}
+	}
+	return fields
+}
+
+/**
+ * The message above the form: the `_form` error, else the body's `message`.
+ *
+ * @param {object} errors The refusal's errors.
+ * @param {object} body The refusal body.
+ * @return {string} The message, '' when there is none.
+ */
+function formMessage(errors, body) {
+	if (typeof errors._form === 'string') {
+		return errors._form
+	}
+	return typeof body.message === 'string' ? body.message : ''
 }

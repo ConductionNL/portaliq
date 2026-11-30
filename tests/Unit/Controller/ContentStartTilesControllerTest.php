@@ -19,7 +19,7 @@ use ReflectionMethod;
  * site-nlds-widget-palette T10: the public start tiles endpoint answers
  * label, summary, audiences and route only, for a portal that exists.
  *
- * @spec openspec/changes/site-nlds-widget-palette/specs/portal-contribution-contract/spec.md#requirement-an-action-may-offer-itself-as-a-start-tile-with-a-summary-and-its-audiences-req-snw-020
+ * @spec openspec/changes/archive/2026-11-30-site-nlds-widget-palette/specs/portal-contribution-contract/spec.md#requirement-an-action-may-offer-itself-as-a-start-tile-with-a-summary-and-its-audiences-req-snw-020
  */
 class ContentStartTilesControllerTest extends TestCase {
 	/**

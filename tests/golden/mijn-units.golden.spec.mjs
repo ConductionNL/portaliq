@@ -59,7 +59,9 @@ test('the mijn helpers answer as pinned', () => {
 		file.check(`buildNav:none:${e}`, buildNav(null, t, enabled))
 	}
 	for (const due of DUES) {
-		const key = due instanceof Date ? due.toISOString() : String(due)
+		// A Date due is keyed by its local calendar day, so the key reads the
+		// same in every time zone (toISOString shifted it under UTC).
+		const key = due instanceof Date ? `local:${due.getFullYear()}-${String(due.getMonth() + 1).padStart(2, '0')}-${String(due.getDate()).padStart(2, '0')}` : String(due)
 		file.check(`deadline:${key}`, deadlineBadge(due, TODAY, t, 'nl'))
 		file.check(`deadline:en:${key}`, deadlineBadge(due, TODAY, t, 'en'))
 		file.check(`deadline:default:${key}`, deadlineBadge(due, TODAY, t))

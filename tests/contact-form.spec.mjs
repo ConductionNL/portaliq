@@ -42,6 +42,27 @@ test('signed out: no form, the sign-in routes, and nothing is read', async () =>
 	assert.equal(calls, 0)
 })
 
+// nldesign-theme-integration 2.6: a sign-in way is a themed link, not a bare
+// anchor in the browser's default #0000ee (1.85:1 on the dark layer).
+test('signed out: every sign-in way reads the theme link colour', async () => {
+	const html = await renderSfc(FORM, {
+		app: 'pipelinq',
+		action: 'askQuestion',
+		signedIn: false,
+		ways: [
+			{ id: 'digid', label: 'Inloggen met DigiD', href: '/inloggen' },
+			{ id: 'eherkenning', label: 'Inloggen met eHerkenning', href: '/inloggen/eh' },
+		],
+		locale: 'nl',
+		apiOverride: { getContributions: async () => {} },
+	})
+	const anchors = html.match(/<a\b[^>]*>/g) ?? []
+	assert.equal(anchors.length, 2)
+	for (const anchor of anchors) {
+		assert.match(anchor, /class="[^"]*\butrecht-link\b[^"]*"/)
+	}
+})
+
 test('load finds the create action of the named app and shows the form', async () => {
 	const screen = await loadSfc(FORM)
 	const vm = (contributions) => ({

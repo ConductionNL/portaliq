@@ -15,7 +15,7 @@
 /**
  * The relevance order: OpenRegister's `_relevance` score, best first.
  *
- * @spec openspec/changes/search-sort-by-relevance/specs/portal-federated-search/spec.md
+ * @spec openspec/changes/archive/2026-11-30-search-sort-by-relevance/specs/portal-federated-search/spec.md
  */
 export const RELEVANCE_SORT = '_relevance:DESC'
 
@@ -36,7 +36,7 @@ export const RELEVANCE_SORT = '_relevance:DESC'
  *   no score sorts: `after` the scored rows.
  *
  * @type {Readonly<{termOrder: string, fuzzy: boolean, fuzzyFields: ReadonlyArray<string>, exactFields: ReadonlyArray<string>, federatedWithoutScore: string}>}
- * @spec openspec/changes/search-sort-by-relevance/specs/portal-federated-search/spec.md#requirement-the-publisher-can-read-how-search-ranks-req-ssr-006
+ * @spec openspec/changes/archive/2026-11-30-search-sort-by-relevance/specs/portal-federated-search/spec.md#requirement-the-publisher-can-read-how-search-ranks-req-ssr-006
  */
 export const RANKING = Object.freeze({
 	termOrder: RELEVANCE_SORT,
@@ -316,18 +316,26 @@ function summaryOf(source, self) {
 /**
  * The fields only a row of the portal's own content search carries: the
  * page's in-portal route (it opens there, portal-public-search task 5) and
- * the attached file the term was found in, by name only (task 4). A row of
- * any other endpoint gets neither key.
+ * the attached file the term was found in, by name only (task 4). A school
+ * news item adds its date and its audience in words, shown in the type chip
+ * (task 6). A row of any other endpoint gets none of these keys.
  *
  * @param {object} source One row of the endpoint's answer.
- * @return {{route?: string, matchedFile?: string}} The fields it has.
- * @spec openspec/changes/portal-public-search/specs/portal-public-search/spec.md#requirement-search-must-reach-text-extracted-from-attached-files
+ * @return {{route?: string, matchedFile?: string, date?: string, type?: string}} The fields it has.
+ * @spec openspec/changes/archive/2026-11-30-portal-public-search/specs/portal-public-search/spec.md#requirement-search-must-reach-text-extracted-from-attached-files
+ * @spec openspec/changes/archive/2026-11-30-portal-public-search/specs/portal-public-search/spec.md#requirement-a-school-portals-public-news-and-documents-are-searchable-with-school-facets
  */
 function contentFields(source) {
 	const fields = {}
 	const route = contentRoute(source.route)
 	if (route !== '') {
 		fields.route = route
+		if (typeof source.date === 'string' && source.date !== '') {
+			fields.date = formatDutchDate(source.date)
+		}
+		if (typeof source.audience === 'string' && source.audience.trim() !== '') {
+			fields.type = source.audience.trim()
+		}
 	}
 	if (typeof source.matchedFile === 'string' && source.matchedFile.trim() !== '') {
 		fields.matchedFile = source.matchedFile.trim()
@@ -345,7 +353,7 @@ function contentFields(source) {
  *
  * @param {unknown} route The row's `route`.
  * @return {string} The route, or ''.
- * @spec openspec/changes/portal-public-search/specs/portal-public-search/spec.md#requirement-an-anonymous-visitor-must-be-able-to-search-a-portals-public-content
+ * @spec openspec/changes/archive/2026-11-30-portal-public-search/specs/portal-public-search/spec.md#requirement-an-anonymous-visitor-must-be-able-to-search-a-portals-public-content
  */
 export function contentRoute(route) {
 	if (typeof route !== 'string') {
@@ -543,7 +551,7 @@ function publicationTitleOf(row) {
  * @param {object|Array<object>} facets The `facets` envelope from the API.
  * @param {string} facetField The field whose buckets are wanted.
  * @return {Array<object>} Normalised `{value, label, count}` buckets.
- * @spec openspec/changes/portal-public-search/specs/portal-public-search/spec.md#requirement-search-results-must-carry-facets-discovered-from-the-result-set
+ * @spec openspec/changes/archive/2026-11-30-portal-public-search/specs/portal-public-search/spec.md#requirement-search-results-must-carry-facets-discovered-from-the-result-set
  */
 export function toBuckets(facets, facetField) {
 	const facet = facetOf(facets, facetField)
@@ -559,7 +567,7 @@ export function toBuckets(facets, facetField) {
  * @param {object|Array<object>} facets The `facets` envelope from the API.
  * @param {string} facetField The field whose facet is wanted.
  * @return {object} The facet, or an empty one.
- * @spec openspec/changes/portal-public-search/specs/portal-public-search/spec.md#requirement-search-results-must-carry-facets-discovered-from-the-result-set
+ * @spec openspec/changes/archive/2026-11-30-portal-public-search/specs/portal-public-search/spec.md#requirement-search-results-must-carry-facets-discovered-from-the-result-set
  */
 function facetOf(facets, facetField) {
 	if (Array.isArray(facets)) {
@@ -1031,7 +1039,7 @@ const FIELD_SENTENCES = {
  * @param {object} [ranking] The declaration; `RANKING` by default.
  * @param {(text: string) => string} [translate] Translates an English sentence.
  * @return {Array<string>} The sentences, in reading order.
- * @spec openspec/changes/search-sort-by-relevance/specs/portal-federated-search/spec.md#requirement-the-publisher-can-read-how-search-ranks-req-ssr-006
+ * @spec openspec/changes/archive/2026-11-30-search-sort-by-relevance/specs/portal-federated-search/spec.md#requirement-the-publisher-can-read-how-search-ranks-req-ssr-006
  */
 export function rankingExplanation(ranking = RANKING, translate = (text) => text) {
 	const sentences = []
@@ -1078,7 +1086,7 @@ export const SUGGEST_BELOW = 3
  * @param {string} query The term searched for.
  * @param {number} total How many results it found.
  * @return {boolean}
- * @spec openspec/changes/search-sort-by-relevance/specs/portal-federated-search/spec.md#requirement-a-search-that-finds-little-offers-a-checked-correction-req-ssr-005
+ * @spec openspec/changes/archive/2026-11-30-search-sort-by-relevance/specs/portal-federated-search/spec.md#requirement-a-search-that-finds-little-offers-a-checked-correction-req-ssr-005
  */
 export function asksForSuggestion(query, total) {
 	return String(query || '').trim() !== '' && Number(total) < SUGGEST_BELOW
@@ -1091,7 +1099,7 @@ export function asksForSuggestion(query, total) {
  * @param {string} portal The portal slug; empty lets the host decide.
  * @param {string} term The term searched for.
  * @return {string} The URL.
- * @spec openspec/changes/search-sort-by-relevance/specs/portal-federated-search/spec.md#requirement-a-search-that-finds-little-offers-a-checked-correction-req-ssr-005
+ * @spec openspec/changes/archive/2026-11-30-search-sort-by-relevance/specs/portal-federated-search/spec.md#requirement-a-search-that-finds-little-offers-a-checked-correction-req-ssr-005
  */
 export function suggestUrl(apiBase, portal, term) {
 	const base = String(apiBase || '').replace(/\/api\/content\/?$/, '')
@@ -1109,7 +1117,7 @@ export function suggestUrl(apiBase, portal, term) {
  * @param {string} url The suggest URL.
  * @param {(url: string, options: object) => Promise<object>} [fetcher] The fetch to use; the global one by default.
  * @return {Promise<{suggestion: string, results: number}|null>} The suggestion, or null.
- * @spec openspec/changes/search-sort-by-relevance/specs/portal-federated-search/spec.md#requirement-a-search-that-finds-little-offers-a-checked-correction-req-ssr-005
+ * @spec openspec/changes/archive/2026-11-30-search-sort-by-relevance/specs/portal-federated-search/spec.md#requirement-a-search-that-finds-little-offers-a-checked-correction-req-ssr-005
  */
 export async function fetchSuggestion(url, fetcher) {
 	const doFetch = fetcher || ((...args) => globalThis.fetch(...args))
@@ -1138,7 +1146,7 @@ export async function fetchSuggestion(url, fetcher) {
  *
  * @param {string} suggestion The corrected term.
  * @return {string} The link text, or '' without one.
- * @spec openspec/changes/search-sort-by-relevance/specs/portal-federated-search/spec.md#requirement-a-search-that-finds-little-offers-a-checked-correction-req-ssr-005
+ * @spec openspec/changes/archive/2026-11-30-search-sort-by-relevance/specs/portal-federated-search/spec.md#requirement-a-search-that-finds-little-offers-a-checked-correction-req-ssr-005
  */
 export function suggestionText(suggestion) {
 	return suggestion ? `Bedoelde u: ${suggestion}?` : ''
@@ -1152,7 +1160,7 @@ export function suggestionText(suggestion) {
  * @param {boolean} relevanceUnavailable Whether an answer came back unranked.
  * @return {Array<{value: string, label: string}>} The options.
  *
- * @spec openspec/changes/search-sort-by-relevance/tasks.md#t01
+ * @spec openspec/changes/archive/2026-11-30-search-sort-by-relevance/tasks.md#t01
  */
 export function sortOptionsFor(query, relevanceUnavailable) {
 	const options = [
@@ -1178,7 +1186,7 @@ export function sortOptionsFor(query, relevanceUnavailable) {
  * @param {boolean} relevanceUnavailable Whether an answer came back unranked.
  * @return {string} The order.
  *
- * @spec openspec/changes/search-sort-by-relevance/tasks.md#t01
+ * @spec openspec/changes/archive/2026-11-30-search-sort-by-relevance/tasks.md#t01
  */
 export function sortForNewSearch(query, current, relevanceUnavailable) {
 	const hasTerm = String(query || '').trim() !== ''
@@ -1197,7 +1205,7 @@ export function sortForNewSearch(query, current, relevanceUnavailable) {
  * @param {object} row One API result.
  * @return {number|null} The score.
  *
- * @spec openspec/changes/search-sort-by-relevance/tasks.md#t03
+ * @spec openspec/changes/archive/2026-11-30-search-sort-by-relevance/tasks.md#t03
  */
 export function relevanceOf(row) {
 	const value = ((row || {})['@self'] || {}).relevance
@@ -1213,7 +1221,7 @@ export function relevanceOf(row) {
  * @param {Array<object>} rows The API results.
  * @return {boolean}
  *
- * @spec openspec/changes/search-sort-by-relevance/tasks.md#t02
+ * @spec openspec/changes/archive/2026-11-30-search-sort-by-relevance/tasks.md#t02
  */
 export function relevanceApplied(rows) {
 	if (!Array.isArray(rows) || rows.length === 0) {
@@ -1228,7 +1236,7 @@ export function relevanceApplied(rows) {
  * @param {number|null} score The relevance score, 0 to 100.
  * @return {string} "Overeenkomst: {n} procent".
  *
- * @spec openspec/changes/search-sort-by-relevance/tasks.md#t03
+ * @spec openspec/changes/archive/2026-11-30-search-sort-by-relevance/tasks.md#t03
  */
 export function matchDescription(score) {
 	if (typeof score !== 'number' || !Number.isFinite(score)) {

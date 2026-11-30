@@ -60,7 +60,7 @@ export default {
 	computed: {
 		/**
 		 * @return {Array<{label: string, href: string}>} The tiles as tasks.
-		 * @spec openspec/changes/site-nlds-widget-palette/specs/portal-contribution-contract/spec.md#requirement-an-action-may-offer-itself-as-a-start-tile-with-a-summary-and-its-audiences-req-snw-020
+		 * @spec openspec/changes/archive/2026-11-30-site-nlds-widget-palette/specs/portal-contribution-contract/spec.md#requirement-an-action-may-offer-itself-as-a-start-tile-with-a-summary-and-its-audiences-req-snw-020
 		 */
 		tasks() {
 			return tilesToTasks(this.tiles)
@@ -80,7 +80,7 @@ export default {
 		 * Read the portal's start tiles.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/site-nlds-widget-palette/specs/portal-contribution-contract/spec.md#requirement-an-action-may-offer-itself-as-a-start-tile-with-a-summary-and-its-audiences-req-snw-020
+		 * @spec openspec/changes/archive/2026-11-30-site-nlds-widget-palette/specs/portal-contribution-contract/spec.md#requirement-an-action-may-offer-itself-as-a-start-tile-with-a-summary-and-its-audiences-req-snw-020
 		 */
 		async load() {
 			this.tiles = await fetchStartTiles(

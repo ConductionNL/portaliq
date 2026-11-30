@@ -55,7 +55,7 @@ function sharedKeys() {
 
 /** The design that fixes the record, read as the authority it is. */
 const DESIGN = new URL(
-	'../openspec/changes/site-nlds-widget-palette/design.md',
+	'../openspec/changes/archive/2026-11-30-site-nlds-widget-palette/design.md',
 	import.meta.url,
 )
 

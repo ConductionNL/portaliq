@@ -11,7 +11,7 @@
 // of the block's options apply to it. Framework-free, so it is tested as a
 // plain node script.
 //
-// @spec openspec/changes/portal-public-search/specs/portal-public-search/spec.md#requirement-an-anonymous-visitor-must-be-able-to-search-a-portals-public-content
+// @spec openspec/changes/archive/2026-11-30-portal-public-search/specs/portal-public-search/spec.md#requirement-an-anonymous-visitor-must-be-able-to-search-a-portals-public-content
 
 /** The facet field the content search reports a row's kind under. */
 export const CONTENT_KIND_FIELD = 'kind'
@@ -25,7 +25,7 @@ export const CONTENT_KIND_FIELD = 'kind'
  * @param {string} apiBase The content API base, no trailing slash.
  * @param {string} portalSlug The portal shown, or '' when the host names it.
  * @return {string} The endpoint.
- * @spec openspec/changes/portal-public-search/specs/portal-public-search/spec.md#requirement-an-anonymous-visitor-must-be-able-to-search-a-portals-public-content
+ * @spec openspec/changes/archive/2026-11-30-portal-public-search/specs/portal-public-search/spec.md#requirement-an-anonymous-visitor-must-be-able-to-search-a-portals-public-content
  */
 export function contentSearchEndpoint(apiBase, portalSlug) {
 	const base = `${String(apiBase || '').replace(/\/+$/, '')}/search`
@@ -43,7 +43,7 @@ export function contentSearchEndpoint(apiBase, portalSlug) {
  * @param {string} route The in-portal route.
  * @param {string} searchRoute The route the header's search box sends to.
  * @return {boolean}
- * @spec openspec/changes/portal-public-search/specs/portal-public-search/spec.md#requirement-an-anonymous-visitor-must-be-able-to-search-a-portals-public-content
+ * @spec openspec/changes/archive/2026-11-30-portal-public-search/specs/portal-public-search/spec.md#requirement-an-anonymous-visitor-must-be-able-to-search-a-portals-public-content
  */
 export function isSearchRoute(route, searchRoute) {
 	const trim = (value) => String(value || '').replace(/\/+$/, '')
@@ -61,7 +61,7 @@ export function isSearchRoute(route, searchRoute) {
  * @param {string} route The in-portal route.
  * @param {{searchRoute: string, loading: boolean, error: (object|null)}} state The read's state.
  * @return {boolean}
- * @spec openspec/changes/portal-public-search/specs/portal-public-search/spec.md#requirement-an-anonymous-visitor-must-be-able-to-search-a-portals-public-content
+ * @spec openspec/changes/archive/2026-11-30-portal-public-search/specs/portal-public-search/spec.md#requirement-an-anonymous-visitor-must-be-able-to-search-a-portals-public-content
  */
 export function showsGeneratedSearch(route, { searchRoute, loading, error }) {
 	return (
@@ -82,16 +82,26 @@ export function showsGeneratedSearch(route, { searchRoute, loading, error }) {
  * @param {string} endpoint The content search endpoint.
  * @param {(key: string) => string} t The site's translator.
  * @return {object} The block's props.
- * @spec openspec/changes/portal-public-search/specs/portal-public-search/spec.md#requirement-search-results-must-carry-facets-discovered-from-the-result-set
+ * @spec openspec/changes/archive/2026-11-30-portal-public-search/specs/portal-public-search/spec.md#requirement-search-results-must-carry-facets-discovered-from-the-result-set
  */
 export function generatedSearchProps(endpoint, t) {
 	const say = typeof t === 'function' ? t : (key) => key
 
 	return {
 		endpoint,
-		facetFields: [CONTENT_KIND_FIELD],
-		facetLabels: { [CONTENT_KIND_FIELD]: say('Kind') },
-		facetNames: { [CONTENT_KIND_FIELD]: { page: say('Page') } },
+		facetFields: [CONTENT_KIND_FIELD, 'audience', 'year'],
+		facetLabels: {
+			[CONTENT_KIND_FIELD]: say('Kind'),
+			audience: say('Audience'),
+			year: say('Year'),
+		},
+		facetNames: {
+			[CONTENT_KIND_FIELD]: {
+				page: say('Page'),
+				news: say('News'),
+				document: say('Document'),
+			},
+		},
 		hideKind: true,
 		hidePeriod: true,
 		hideSort: true,

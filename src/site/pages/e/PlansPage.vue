@@ -23,7 +23,7 @@
 					type="button"
 					class="utrecht-button utrecht-button--primary-action"
 					data-testid="plans-new"
-					@click="starting = true">
+					@click="newPlan">
 					{{ words.newPlan }}
 				</button>
 			</div>
@@ -43,6 +43,12 @@
 				<h2 class="utrecht-heading-3">
 					{{ words.yourPlans }}
 				</h2>
+				<p
+					v-if="summary !== ''"
+					class="utrecht-paragraph pq-plans__summary"
+					data-testid="plans-summary">
+					{{ summary }}
+				</p>
 				<div
 					class="pq-plans__chips"
 					role="group"
@@ -143,6 +149,17 @@
 						</div>
 					</li>
 				</ul>
+				<PlanStartModal
+					ref="start"
+					inline
+					:api="api"
+					:locale="locale"
+					@started="started" />
+				<p
+					class="utrecht-paragraph pq-plans__footnote"
+					data-testid="plans-footnote">
+					{{ words.startFootnote }}
+				</p>
 			</template>
 		</template>
 		<PlanPage
@@ -173,6 +190,7 @@ import {
 	fill,
 	plansOfChip,
 	planWords,
+	runningSummary,
 } from '../../lib/plans.js'
 import { initialsOf } from './contacts.js'
 import { longDate, readerLocale } from './format.js'
@@ -201,12 +219,21 @@ export default {
 			problem: '',
 			starting: false,
 			openId: '',
-			chips: ['all', 'running', 'action', 'done'],
-			chipChosen: 'all',
+			// Board Plannen and design.md: Lopend, Actie vereist, Afgerond; Lopend first.
+			chips: ['running', 'action', 'done'],
+			chipChosen: 'running',
 		}
 	},
 
 	computed: {
+		/**
+		 * @return {string} "2 lopende plannen. U maakte er 1 zelf, 1 is met u gedeeld."
+		 * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t10
+		 */
+		summary() {
+			return runningSummary(this.overview.plans, this.words)
+		},
+
 		/**
 		 * @return {Record<string, string>} The words in the reader's language.
 		 * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t03
@@ -271,19 +298,26 @@ export default {
 
 		/**
 		 * @param {{participants: Array<{ref: string, displayName: string}>}} plan A card.
-		 * @return {string} "Sanne de Vries (u), Mark Jansen": the people in the plan.
+		 * @return {string} "Sanne de Vries (u), Mark Jansen, begeleider": the people in the plan,
+		 *         a begeleider or organisation named as such (board Plannen).
 		 * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t10
 		 */
 		peopleText(plan) {
 			const viewer =
 				this.session?.subjectRef || this.session?.subject?.subjectRef || ''
+			const roles = {
+				begeleider: this.words.roleBegeleider,
+				organisatie: this.words.roleOrganisatie,
+			}
 			return (plan.participants || [])
 				.filter((person) => person.displayName)
-				.map((person) =>
-					person.ref === viewer
-						? `${person.displayName} (${this.words.you.toLocaleLowerCase()})`
-						: person.displayName,
-				)
+				.map((person) => {
+					if (person.ref === viewer) {
+						return `${person.displayName} (${this.words.you.toLocaleLowerCase()})`
+					}
+					const role = roles[person.role] || ''
+					return role ? `${person.displayName}, ${role}` : person.displayName
+				})
 				.join(', ')
 		},
 
@@ -313,6 +347,21 @@ export default {
 				this.problem = ''
 			}
 			this.loading = false
+		},
+
+		/**
+		 * "Nieuw plan": to the form on the page (board Plannen); a dialog only
+		 * while the page shows no list (still loading or failed).
+		 *
+		 * @return {void}
+		 * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t10
+		 */
+		newPlan() {
+			if (this.$refs.start) {
+				this.$refs.start.focus()
+				return
+			}
+			this.starting = true
 		},
 
 		/**
@@ -362,6 +411,14 @@ export default {
 	flex-wrap: wrap;
 	align-items: center;
 	gap: var(--utrecht-space-inline-sm, 0.5rem);
+}
+
+.pq-plans__footnote {
+	font-size: 0.875rem;
+	color: var(
+		--thematiq-website-text-muted,
+		var(--nldesign-color-text-muted, inherit)
+	);
 }
 
 .pq-plans__head {

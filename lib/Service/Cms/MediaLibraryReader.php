@@ -194,6 +194,41 @@ class MediaLibraryReader implements MediaLibraryReaderInterface {
 	}//end pagesUsing()
 
 	/**
+	 * For each media item a published page of the portal uses (hero image,
+	 * share image or body), the first route of such a page, sorted, from one
+	 * read of the portal's published pages.
+	 *
+	 * @param string $portal The portal slug.
+	 *
+	 * @return array<string, string> Route by item id.
+	 *
+	 * @spec openspec/changes/archive/2026-11-30-portal-public-search/specs/portal-public-search/spec.md#requirement-a-school-portals-public-news-and-documents-are-searchable-with-school-facets
+	 */
+	public function pageRoutesByItem(string $portal): array {
+		if ($portal === '') {
+			return [];
+		}
+
+		$pattern = '/'.preg_quote(MediaReferences::PREFIX, '/').'([A-Za-z0-9-]+)/';
+		$routes  = [];
+		foreach ($this->query(schema: 'page', filters: ['portal' => $portal, 'status' => 'published']) as $row) {
+			$route = (string)($row['route'] ?? '');
+			$used  = json_encode([$row['heroImage'] ?? null, $row['seoImage'] ?? null, $row['body'] ?? null]);
+			if ($route === '' || is_string($used) === false || preg_match_all($pattern, $used, $found) === 0) {
+				continue;
+			}
+
+			foreach (array_unique($found[1]) as $id) {
+				if (isset($routes[$id]) === false || strcmp($route, $routes[$id]) < 0) {
+					$routes[$id] = $route;
+				}
+			}
+		}
+
+		return $routes;
+	}//end pageRoutesByItem()
+
+	/**
 	 * Query one of this app's schemas, scoped to a portal, RBAC off (the
 	 * filters are the scope).
 	 *

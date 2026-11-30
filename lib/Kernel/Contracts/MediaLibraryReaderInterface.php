@@ -52,4 +52,27 @@ interface MediaLibraryReaderInterface {
 	 * @spec openspec/specs/site-page-seo-history-and-media/spec.md
 	 */
 	public function pagesUsing(string $portal, string $id): array;
+
+	/**
+	 * The published media items of a portal, by id.
+	 *
+	 * @param string $portal The portal slug.
+	 *
+	 * @return array<string, array{id: string, title: string, alt: string, kind: string}>
+	 *
+	 * @spec openspec/specs/site-page-seo-history-and-media/spec.md
+	 */
+	public function items(string $portal): array;
+
+	/**
+	 * For each media item a published page of the portal uses, the first
+	 * route (sorted) of such a page, in one read of the portal's pages.
+	 *
+	 * @param string $portal The portal slug.
+	 *
+	 * @return array<string, string> Route by item id.
+	 *
+	 * @spec openspec/changes/archive/2026-11-30-portal-public-search/specs/portal-public-search/spec.md#requirement-a-school-portals-public-news-and-documents-are-searchable-with-school-facets
+	 */
+	public function pageRoutesByItem(string $portal): array;
 }//end interface

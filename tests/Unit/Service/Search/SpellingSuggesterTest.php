@@ -18,7 +18,7 @@ use PHPUnit\Framework\TestCase;
  * search-sort-by-relevance REQ-SSR-005: the correction rule and the check
  * that the corrected search finds something.
  *
- * @spec openspec/changes/search-sort-by-relevance/tasks.md#t08
+ * @spec openspec/changes/archive/2026-11-30-search-sort-by-relevance/tasks.md#t08
  */
 class SpellingSuggesterTest extends TestCase {
 

@@ -100,7 +100,7 @@ final class FormSubmitActions {
 	 *
 	 * @return array<string, mixed>|null The destination.
 	 *
-	 * @spec openspec/changes/landing-form-posts-to-an-app-endpoint/specs/landing-page-provisioning/spec.md#requirement-a-landing-page-form-may-post-to-an-app-endpoint-on-this-instance-req-lfe-001
+	 * @spec openspec/changes/archive/2026-11-30-landing-form-posts-to-an-app-endpoint/specs/landing-page-provisioning/spec.md#requirement-a-landing-page-form-may-post-to-an-app-endpoint-on-this-instance-req-lfe-001
 	 */
 	private function destinationOf(array $row, string $formId): ?array {
 		$destination = (array)($row['destination'] ?? []);
@@ -129,7 +129,7 @@ final class FormSubmitActions {
 	 *
 	 * @return array{endpoint: string, bodyKey?: string, fixed?: array<string, mixed>}|null
 	 *
-	 * @spec openspec/changes/landing-form-posts-to-an-app-endpoint/specs/landing-page-provisioning/spec.md#requirement-a-landing-page-form-may-post-to-an-app-endpoint-on-this-instance-req-lfe-001
+	 * @spec openspec/changes/archive/2026-11-30-landing-form-posts-to-an-app-endpoint/specs/landing-page-provisioning/spec.md#requirement-a-landing-page-form-may-post-to-an-app-endpoint-on-this-instance-req-lfe-001
 	 */
 	private function endpointDestination(array $destination, array $row, string $formId): ?array {
 		$endpoint = '';
@@ -280,7 +280,7 @@ final class FormSubmitActions {
 	 *
 	 * @return array<int, string>
 	 *
-	 * @spec openspec/changes/site-nlds-widget-palette/specs/portal-page-designer/spec.md#requirement-form-fields-must-be-added-inside-a-form-widget-req-snw-003
+	 * @spec openspec/changes/archive/2026-11-30-site-nlds-widget-palette/specs/portal-page-designer/spec.md#requirement-form-fields-must-be-added-inside-a-form-widget-req-snw-003
 	 */
 	private function fieldIdsOf(array $row): array {
 		return $this->idsIn(fields: (array)($row['fields'] ?? []), inGroup: false);
@@ -295,7 +295,7 @@ final class FormSubmitActions {
 	 *
 	 * @return array<int, string>
 	 *
-	 * @spec openspec/changes/site-nlds-widget-palette/specs/portal-page-designer/spec.md#requirement-form-fields-must-be-added-inside-a-form-widget-req-snw-003
+	 * @spec openspec/changes/archive/2026-11-30-site-nlds-widget-palette/specs/portal-page-designer/spec.md#requirement-form-fields-must-be-added-inside-a-form-widget-req-snw-003
 	 */
 	private function idsIn(array $fields, bool $inGroup): array {
 		$fieldIds = [];

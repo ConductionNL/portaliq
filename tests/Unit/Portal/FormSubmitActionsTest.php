@@ -159,7 +159,7 @@ class FormSubmitActionsTest extends TestCase {
 	 * A group's fields are accepted under their own ids, in the group's place;
 	 * the group's own id, a group inside a group and a non-field are not.
 	 *
-	 * @spec openspec/changes/site-nlds-widget-palette/specs/portal-page-designer/spec.md#requirement-form-fields-must-be-added-inside-a-form-widget-req-snw-003
+	 * @spec openspec/changes/archive/2026-11-30-site-nlds-widget-palette/specs/portal-page-designer/spec.md#requirement-form-fields-must-be-added-inside-a-form-widget-req-snw-003
 	 *
 	 * @return void
 	 */
@@ -194,7 +194,7 @@ class FormSubmitActionsTest extends TestCase {
 	/**
 	 * A form whose only field is an empty group has nothing to submit.
 	 *
-	 * @spec openspec/changes/site-nlds-widget-palette/specs/portal-page-designer/spec.md#requirement-form-fields-must-be-added-inside-a-form-widget-req-snw-003
+	 * @spec openspec/changes/archive/2026-11-30-site-nlds-widget-palette/specs/portal-page-designer/spec.md#requirement-form-fields-must-be-added-inside-a-form-widget-req-snw-003
 	 *
 	 * @return void
 	 */
@@ -251,7 +251,7 @@ class FormSubmitActionsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/landing-form-posts-to-an-app-endpoint/tasks.md#T1
+	 * @spec openspec/changes/archive/2026-11-30-landing-form-posts-to-an-app-endpoint/tasks.md#T1
 	 */
 	public function testAnEndpointDestinationOnThisInstanceIsKept(): void {
 		$logger = $this->createMock(originalClassName: LoggerInterface::class);
@@ -283,7 +283,7 @@ class FormSubmitActionsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/landing-form-posts-to-an-app-endpoint/tasks.md#T1
+	 * @spec openspec/changes/archive/2026-11-30-landing-form-posts-to-an-app-endpoint/tasks.md#T1
 	 */
 	public function testABareEndpointIsKeptAlone(): void {
 		$logger = $this->createMock(originalClassName: LoggerInterface::class);
@@ -300,7 +300,7 @@ class FormSubmitActionsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/landing-form-posts-to-an-app-endpoint/tasks.md#T1
+	 * @spec openspec/changes/archive/2026-11-30-landing-form-posts-to-an-app-endpoint/tasks.md#T1
 	 */
 	#[\PHPUnit\Framework\Attributes\DataProvider('foreignEndpoints')]
 	public function testAnEndpointOnAnotherHostIsRefused(mixed $endpoint): void {
@@ -339,7 +339,7 @@ class FormSubmitActionsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/landing-form-posts-to-an-app-endpoint/tasks.md#T1
+	 * @spec openspec/changes/archive/2026-11-30-landing-form-posts-to-an-app-endpoint/tasks.md#T1
 	 */
 	public function testAnEndpointFormWithAFileFieldIsRefused(): void {
 		$logger = $this->createMock(originalClassName: LoggerInterface::class);

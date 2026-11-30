@@ -121,7 +121,7 @@ class LandingSubmissionDrain implements LandingSubmissionDrainInterface {
 	 *
 	 * @return string|null
 	 *
-	 * @spec openspec/changes/landing-form-posts-to-an-app-endpoint/specs/landing-page-provisioning/spec.md#requirement-an-endpoint-destination-is-checked-and-drained-as-such-req-lfe-003
+	 * @spec openspec/changes/archive/2026-11-30-landing-form-posts-to-an-app-endpoint/specs/landing-page-provisioning/spec.md#requirement-an-endpoint-destination-is-checked-and-drained-as-such-req-lfe-003
 	 */
 	private function deliver(array $row, ?array $form): ?string {
 		$destination = (array)($form['destination'] ?? []);
