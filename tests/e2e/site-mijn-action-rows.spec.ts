@@ -18,9 +18,21 @@ import { PORTAL_API, seedSiteSession, siteAddress } from './portal-nav.ts'
 const OR_OBJECTS_BASE = '/apps/openregister/api/objects'
 const ADMIN = Buffer.from('admin:admin').toString('base64')
 // A demo instance names its own organisation and audience (see
-// site-mijn-omgeving-live.spec.ts for the variables).
-const ORGANISATION = process.env.PORTALIQ_E2E_ORG || 'e2e-org'
-const AUDIENCE = process.env.PORTALIQ_E2E_AUDIENCE || 'supplier'
+// site-mijn-omgeving-live.spec.ts for the variables). The default is the
+// organisation the admin works in (ci-seed.sh 5b): OpenRegister stamps the
+// rows seeded below with it, and a session of another organisation reads none.
+const ORGANISATION = process.env.PORTALIQ_E2E_ORG || 'dev-org'
+// client, as the other Mijn omgeving specs: ci-seed.sh seeds a supplier page
+// of its own, and the provider reads only the active page with the lowest id,
+// so a supplier page seeded here reached the menu about half the time.
+const AUDIENCE = process.env.PORTALIQ_E2E_AUDIENCE || 'client'
+
+/**
+ * What each test seeded, removed after it: a page left active is the first
+ * active page of its audience, and the provider reads only that one, so the
+ * next test's page would never reach the menu.
+ */
+const created: string[] = []
 
 /**
  * Create one object through OpenRegister's own object API, as the dev admin.
@@ -43,6 +55,8 @@ async function seed(
 		res.ok(),
 		`OpenRegister objects#create must be reachable for ${schema}`,
 	).toBeTruthy()
+	const body = await res.json()
+	created.push(`${schema}/${String(body.id ?? body['@self']?.id)}`)
 }
 
 /**
@@ -89,6 +103,17 @@ async function openOverview(
 }
 
 test.describe('site-mijn-action-rows', () => {
+	test.afterEach(async ({ request }) => {
+		for (const ref of created.splice(0).reverse()) {
+			await request.delete(`${OR_OBJECTS_BASE}/portaliq/${ref}`, {
+				headers: {
+					Authorization: `Basic ${ADMIN}`,
+					'OCS-APIRequest': 'true',
+				},
+			})
+		}
+	})
+
 	// @e2e site-mijn-omgeving::an-unread-message
 	test('an unread message carries "Nieuw" inside its link', async ({
 		page,
