@@ -83,6 +83,7 @@ use OCA\Portaliq\Kernel\Contracts\PortalUserDisplayNamesInterface;
 use OCA\Portaliq\Kernel\Contracts\SubmissionReceiptServiceInterface;
 use OCA\Portaliq\Kernel\Support\PortalBranchScope;
 use OCA\Portaliq\Service\OnCaseCreate;
+use OCA\Portaliq\Service\NamedResident;
 use OCA\Portaliq\Service\CaseTypeColumns\ColumnOverrides;
 use OCA\Portaliq\Service\PortalCrossRefGuard;
 use OCA\Portaliq\Service\PortalUserDisplayNames;
@@ -227,6 +228,8 @@ class ContributionController extends Controller implements PortalProtected {
 	 * @param OnCaseCreate|null $onCase The case a create filed from a case page is about (REQ-COC-004).
 	 * @param FormUploadGrantsInterface|null $uploadGrants Mints the one-time upload token of a landing-page
 	 *                                                   form with file fields. Absent, such a form sends no files.
+	 * @param NamedResident|null $namedResidents Swaps a named co-resident's citizen service number for their
+	 *                                           portal subject. Absent, an action that declares it is refused.
 	 */
 	public function __construct(
 		IRequest $request,
@@ -270,6 +273,7 @@ class ContributionController extends Controller implements PortalProtected {
 		private readonly ?DestinationIntakeInterface $intake = null,
 		private readonly ?OnCaseCreate $onCase = null,
 		private readonly ?FormUploadGrantsInterface $uploadGrants = null,
+		private readonly ?NamedResident $namedResidents = null,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
@@ -2211,6 +2215,13 @@ class ContributionController extends Controller implements PortalProtected {
 			return $refused;
 		}
 
+		// A resident the body names by citizen service number reaches the
+		// write as their portal subject only; the number never does.
+		$data = $this->namedResidentBody(action: $action, data: $data, subject: $subject, app: $match['app']);
+		if ($data instanceof JSONResponse) {
+			return $data;
+		}
+
 		// Each answer moves to where the action says it lands, after the
 		// checks that read it by its own name (create-action-field-map).
 		$data = (new FieldMap())->apply(action: $action, body: $data);
@@ -2265,6 +2276,33 @@ class ContributionController extends Controller implements PortalProtected {
 
 		return new JSONResponse(['object' => $created]);
 	}//end createFrom()
+
+	/**
+	 * The body with a named resident's number swapped for their subject, or the refusal.
+	 *
+	 * Fail closed: an action that declares a named resident is refused when
+	 * the step is not wired, so the number is never written as typed.
+	 *
+	 * @param array<string, mixed> $action  The matched create action.
+	 * @param array<string, mixed> $data    The body.
+	 * @param array<string, mixed> $subject The session.
+	 * @param string               $app     The contributing app.
+	 *
+	 * @return array<string, mixed>|JSONResponse
+	 *
+	 * @spec openspec/changes/capability-rows-said-and-planned/specs/portal-contribution-contract/spec.md#requirement-a-create-action-may-name-another-resident-by-their-citizen-service-number
+	 */
+	private function namedResidentBody(array $action, array $data, array $subject, string $app): array|JSONResponse {
+		if (array_key_exists(NamedResident::KEY, $action) === false) {
+			return $data;
+		}
+
+		if ($this->namedResidents === null) {
+			return new JSONResponse(['error' => 'unavailable'], Http::STATUS_SERVICE_UNAVAILABLE);
+		}
+
+		return $this->namedResidents->apply(action: $action, data: $data, subject: $subject, app: $app);
+	}//end namedResidentBody()
 
 	/**
 	 * The body a create action writes: the whitelisted client fields minus the
@@ -2535,6 +2573,11 @@ class ContributionController extends Controller implements PortalProtected {
 		// to the authenticated path (e.g. a placeholder ownership marker a
 		// schema's `required` set may mandate, since an anonymous write
 		// carries no real subjectRef).
+		// Naming another resident needs a session to provision them in.
+		if (array_key_exists(NamedResident::KEY, $action) === true) {
+			return new JSONResponse(['error' => 'forbidden'], Http::STATUS_FORBIDDEN);
+		}
+
 		$whitelisted = $this->withoutFileFields(action: $action, data: $this->whitelist(fields: (array)($action['fields'] ?? [])));
 		$data = $this->createBody->build(action: $action, whitelisted: $whitelisted);
 
