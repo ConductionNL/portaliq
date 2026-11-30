@@ -33,6 +33,7 @@ import {
 	runningCases,
 	sortedProducts,
 	themeCaseCollections,
+	themeCaseViews,
 	themeCaseCounts,
 	themesToList,
 	whenHolds,
@@ -101,6 +102,7 @@ test('a product row reads as the board draws it', () => {
 		tag: 'Valid',
 		meta: 'Kenteken GZ-482-K · Lindelaan 12 · in effect since <2026-01-01>',
 		validUntil: 'Valid until <2026-12-31>',
+		validUntilDay: '<2026-12-31>',
 	})
 	const expired = productView(ROWS[1], { collection: PERMITS, today: TODAY, format: (d) => d, t })
 	assert.equal(expired.tag, 'Expired')
@@ -458,4 +460,72 @@ test('the theme page lists the running cases and is not empty with only a case',
 	])
 	assert.equal(page.computed.isEmpty.call({ allProducts: false, tasks: [], cases: vm.cases, offered: [], products: [] }), false)
 	assert.equal(page.computed.isEmpty.call({ allProducts: false, tasks: [], cases: [], offered: [], products: [] }), true)
+})
+
+// T09: the blocks draw as the ThemaOverzicht board draws them.
+test('a running case reads as the board card: number and turn on one line, the due day apart', () => {
+	const collection = {
+		...PERMIT_REQUESTS,
+		dueField: 'dueDate',
+		turnField: 'turn',
+		fieldConfigs: { turn: { valueLabels: { resident: 'wij wachten op een document' } } },
+	}
+	const rows = [
+		{ id: 'z1', title: 'Parkeervergunning binnenstad', reference: '2026-0061', statusLabel: 'Wacht op u', turn: 'resident', dueDate: '2026-11-14' },
+		{ id: 'z2', title: 'Klaar', closedAt: '2026-09-01' },
+		{ id: 'z3', title: 'Ontheffing laden en lossen' },
+	]
+	const views = themeCaseViews(rows, collection, { tr: t, locale: 'nl', today: new Date('2026-10-08T12:00:00') })
+	assert.deepEqual(views, [
+		{ id: 'z1', title: 'Parkeervergunning binnenstad', status: 'Wacht op u', line: 'Case number 2026-0061 · wij wachten op een document', dueDay: '14 november' },
+		{ id: 'z3', title: 'Ontheffing laden en lossen', status: '', line: '', dueDay: '' },
+	], 'the closed case stays out; a case without number, turn or due day has an empty line and no day')
+	assert.deepEqual(themeCaseViews(null, collection, { tr: t, locale: 'nl', today: new Date() }), [])
+})
+
+test('the theme page draws the board: task rows with a due tag, product cards with their last day on the right', async () => {
+	const { page, went } = await mountTheme('/mijn/thema/parkeren', FOUR)
+
+	const task = page.find('theme-task')
+	assert.equal(task.tag, 'li', 'a task is a row of the list')
+	assert.match(page.textOf(task), /Kenteken doorgeven/)
+	assert.match(page.textOf(task), /Due 18 oktober 2026/, 'its due day as a tag')
+	const control = page.findAll((n) => n.tag === 'button' && n.parent === task)[0]
+	assert.ok(control, 'the row is one control')
+	await page.fire(control, 'click')
+	assert.deepEqual(went, ['__tasks__'], 'the row opens my tasks')
+
+	const product = page.findAll((n) => n.props?.['data-testid'] === 'theme-product')[0]
+	assert.match(page.textOf(product), /Bewonersvergunning binnenstad/)
+	assert.match(page.textOf(product), /Valid/)
+	const until = page.findAll((n) => n.props?.['data-testid'] === 'theme-product-until')[0]
+	assert.match(page.textOf(until), /^Valid until 31 december 2026$/, 'the label over the day, on the right')
+	assert.doesNotMatch(page.textOf(product), /Valid until 31 december 2026.*Valid until/, 'the last day is said once')
+
+	const head = page.find('theme-products-count')
+	assert.equal(head.parent.props.class, 'pq-theme__head', 'the count stands beside the heading')
+	assert.equal(page.find('theme-actions').children.find((n) => n.tag === 'ul').props.class, 'pq-theme__cards')
+
+	const order = page.findAll((n) => ['theme-tasks', 'theme-actions', 'theme-products'].includes(n.props?.['data-testid'])).map((n) => n.props['data-testid'])
+	assert.deepEqual(order, ['theme-tasks', 'theme-actions', 'theme-products'], 'the board\'s order')
+})
+
+test('the theme page draws a running case as a card with its due day on the right', async () => {
+	const collection = { ...PERMIT_REQUESTS, dueField: 'dueDate' }
+	const page = await mountSfc('src/site/pages/e/ThemePage.vue', {
+		entry: { theme: { slug: 'parkeren', title: 'Parkeren', intro: '', productsLabel: '' } },
+		contributions: { contributions: [{ app: 'dossiq', collections: [collection], actions: [] }] },
+		api: { fetchCollection: async () => [{ id: 'z1', title: 'Parkeervergunning binnenstad', reference: '2026-0061', statusLabel: 'In behandeling', dueDate: '2026-11-14' }] },
+		t,
+		locale: 'nl',
+		today: TODAY,
+	})
+	for (let i = 0; i < 5; i++) {
+		await new Promise((resolve) => setTimeout(resolve, 10))
+		await page.flush()
+	}
+	const card = page.find('theme-case')
+	assert.match(page.textOf(card), /Parkeervergunning binnenstad In behandeling/)
+	assert.match(page.textOf(card), /Zaaknummer 2026-0061/)
+	assert.equal(page.textOf(page.find('theme-case-due')), 'Due by 14 november')
 })
