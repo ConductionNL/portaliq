@@ -27,6 +27,7 @@ declare(strict_types=1);
 
 namespace OCA\Portaliq\Controller;
 
+use OCA\Portaliq\Kernel\AppIdentity;
 use OCA\Portaliq\Kernel\Contracts\BearerSessionResolverInterface;
 use OCA\Portaliq\Kernel\Contracts\PortalResolverInterface;
 use OCA\Portaliq\Service\PortalSearch;
@@ -37,7 +38,6 @@ use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
 use OCP\AppFramework\Http\Attribute\PublicPage;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
-use OCP\IUserSession;
 
 /**
  * Serves a portal's public search.
@@ -54,26 +54,21 @@ class ContentSearchController extends Controller {
 	use BearerCachedJson;
 
 	/**
-	 * Constructor.
+	 * Wires the search route to the portal resolution, the content gate and
+	 * the OpenRegister search.
 	 *
-	 * @param string                         $appName     The app id.
-	 * @param IRequest                       $request     The request.
-	 * @param PortalResolverInterface        $resolver    Resolves the serving portal.
-	 * @param BearerSessionResolverInterface $session     Resolves the caller's portal session for the content gate.
+	 * @param IRequest                       $request      The incoming search request.
+	 * @param PortalResolverInterface        $resolver     Finds the portal this host or slug serves.
+	 * @param BearerSessionResolverInterface $session      Reads a portal bearer, for portals that are not public.
 	 * @param PortalSearch                   $portalSearch Runs the search through OpenRegister.
-	 * @param IUserSession                   $userSession Tells a signed-in Nextcloud user from a visitor.
-	 *
-	 * @return void
 	 */
 	public function __construct(
-		string $appName,
 		IRequest $request,
 		private readonly PortalResolverInterface $resolver,
 		private readonly BearerSessionResolverInterface $session,
 		private readonly PortalSearch $portalSearch,
-		private readonly IUserSession $userSession,
 	) {
-		parent::__construct(appName: $appName, request: $request);
+		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
 
 	/**
@@ -111,16 +106,9 @@ class ContentSearchController extends Controller {
 			return $response;
 		}
 
-		// A signed-in Nextcloud user (an editor) is searched under their own
-		// rights; the published filter keeps drafts out, but their answer is
-		// never pooled with the visitors' at a cache.
-		if ($this->userSession->isLoggedIn() === true) {
-			$response = new JSONResponse($answer);
-			$response->addHeader('Cache-Control', 'private, no-store');
-
-			return $response;
-		}
-
+		// Pooled at a cache only without a bearer (BearerCachedJson). A
+		// Nextcloud editor's answer may be pooled too: the published filter
+		// and the page schema's public read rule give the same rows to both.
 		return $this->publicJson(payload: $answer);
 	}//end search()
 

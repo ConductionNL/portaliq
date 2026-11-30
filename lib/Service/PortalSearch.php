@@ -1,28 +1,21 @@
 <?php
 
 /**
- * Portaliq Portal Search
- *
- * The public search of one portal's content: a single delegation to
- * OpenRegister's paginated object search, with RBAC and multitenancy on and
- * the text OpenRegister extracts from attached files included. Who may read
- * a row is OpenRegister's answer (the schema's `public` read rule); portaliq
- * only scopes the search to the serving portal and to published rows, and
- * caps what one request may ask for.
- *
- * @category Service
- * @package  OCA\Portaliq\Service
- *
- * @author    Conduction Development Team <info@conduction.nl>
- * @copyright 2026 Conduction B.V.
- * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
- *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @version GIT: <git-id>
+ * Portal Search: the public search of one portal's content, a single
+ * delegation to OpenRegister's paginated object search with RBAC and
+ * multitenancy on and the text OpenRegister extracts from attached files
+ * included. Who may read a row is OpenRegister's answer (the schema's
+ * `public` read rule); portaliq scopes the search to the serving portal and
+ * to published rows, and caps what one request may ask for.
  *
- * @link https://conduction.nl
+ * @category Service
+ * @package  OCA\Portaliq\Service
+ * @author   Conduction Development Team <info@conduction.nl>
+ * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ * @link     https://conduction.nl
  *
  * @spec openspec/changes/portal-public-search/specs/portal-public-search/spec.md#requirement-an-anonymous-visitor-must-be-able-to-search-a-portals-public-content
  */
@@ -53,6 +46,7 @@ use Throwable;
  */
 class PortalSearch {
 	use ObjectServiceLookup;
+	use ObjectRowNormaliser;
 
 	/**
 	 * This app's register.
@@ -241,11 +235,8 @@ class PortalSearch {
 	 * @spec openspec/changes/portal-public-search/specs/portal-public-search/spec.md#requirement-an-anonymous-visitor-must-be-able-to-search-a-portals-public-content
 	 */
 	private function result(mixed $row): ?array {
-		if (is_object($row) === true && method_exists($row, 'jsonSerialize') === true) {
-			$row = $row->jsonSerialize();
-		}
-
-		if (is_array($row) === false) {
+		$row = $this->normalise(row: $row);
+		if ($row === null) {
 			return null;
 		}
 

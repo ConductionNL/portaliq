@@ -3,6 +3,12 @@
 /**
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
+ *
+ * @category Tests
+ * @package  OCA\Portaliq\Tests\Unit\Controller
+ * @author   Conduction Development Team <info@conduction.nl>
+ * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ * @link     https://conduction.nl
  */
 
 declare(strict_types=1);
@@ -17,19 +23,22 @@ use OCA\Portaliq\Service\PortalSearch;
 use OCA\Portaliq\Service\PublicNewsReader;
 use OCP\AppFramework\Http\Response;
 use OCP\IRequest;
-use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The search route: the shared 404, the content gate, 503 for a search that
- * cannot run, and a public cache only for an anonymous visitor.
+ * cannot run, and a public cache only for a caller without a bearer.
  *
  * @spec openspec/changes/portal-public-search/specs/portal-public-search/spec.md#requirement-an-anonymous-visitor-must-be-able-to-search-a-portals-public-content
  * @spec openspec/changes/portal-public-search/specs/portal-public-search/spec.md#requirement-the-search-endpoint-must-be-publicly-cacheable-and-rate-limited
  */
 class ContentSearchControllerTest extends TestCase {
 
-	/** @var list<array<string, mixed>> */
+	/**
+	 * What the search was asked, per call.
+	 *
+	 * @var list<array<string, mixed>>
+	 */
 	private array $searched = [];
 
 	/**
@@ -41,8 +50,16 @@ class ContentSearchControllerTest extends TestCase {
 	 * @return IRequest
 	 */
 	private function request(array $params = [], string $bearer = ''): IRequest {
-		$request = $this->createMock(IRequest::class);
-		$request->method('getHeader')->willReturnCallback(static fn (string $name): string => ($name === 'Authorization') ? $bearer : '');
+		$request = $this->createMock(originalClassName: IRequest::class);
+		$request->method('getHeader')->willReturnCallback(
+			static function (string $name) use ($bearer): string {
+				if ($name === 'Authorization') {
+					return $bearer;
+				}
+
+				return '';
+			}
+		);
 		$request->method('getParam')->willReturnCallback(static fn (string $name): mixed => ($params[$name] ?? null));
 
 		return $request;
@@ -56,45 +73,67 @@ class ContentSearchControllerTest extends TestCase {
 	 * @return PortalResolver
 	 */
 	private function resolver(?array $modes): PortalResolver {
-		$resolver = $this->createMock(PortalResolver::class);
-		$resolver->method('resolve')->willReturn(
-			($modes === null) ? null : ['slug' => 'open-tilburg', 'authentication' => ['modes' => $modes]]
-		);
+		$portal = null;
+		if ($modes !== null) {
+			$portal = ['slug' => 'open-tilburg', 'authentication' => ['modes' => $modes]];
+		}
+
+		$resolver = $this->createMock(originalClassName: PortalResolver::class);
+		$resolver->method('resolve')->willReturn($portal);
 
 		return $resolver;
 	}
 
 	/**
-	 * A controller over a portal with these modes.
+	 * The search stand-in, recording what it is asked.
 	 *
-	 * @param array<int, string>|null $modes    The portal's modes; null for no portal.
-	 * @param array<string, mixed>    $params   The query parameters.
-	 * @param bool                    $failing  Whether the search cannot run.
-	 * @param bool                    $loggedIn Whether a Nextcloud user is signed in.
-	 * @param string                  $bearer   The Authorization header.
+	 * @param bool $failing Whether the search cannot run.
 	 *
-	 * @return ContentSearchController
+	 * @return PortalSearch
 	 */
-	private function controller(?array $modes, array $params = [], bool $failing = false, bool $loggedIn = false, string $bearer = ''): ContentSearchController {
-		$session = $this->createMock(BearerSessionResolver::class);
-		$session->method('resolveFromBearer')->willReturn(null);
+	private function portalSearch(bool $failing): PortalSearch {
+		$answer = [
+			'results' => [['id' => 'p1', 'kind' => 'page', 'title' => 'Afval', 'summary' => '', 'route' => '/afval']],
+			'total'   => 1,
+			'page'    => 1,
+			'pages'   => 1,
+			'limit'   => 20,
+		];
+		if ($failing === true) {
+			$answer = null;
+		}
 
-		$search = $this->createMock(PortalSearch::class);
+		$search = $this->createMock(originalClassName: PortalSearch::class);
 		$search->method('search')->willReturnCallback(
-			function (string $portal, string $term, ?int $page = null, ?int $limit = null) use ($failing): ?array {
+			function (string $portal, string $term, ?int $page = null, ?int $limit = null) use ($answer): ?array {
 				$this->searched[] = ['portal' => $portal, 'term' => $term, 'page' => $page, 'limit' => $limit];
-				if ($failing === true) {
-					return null;
-				}
-
-				return ['results' => [['id' => 'p1', 'kind' => 'page', 'title' => 'Afval', 'summary' => '', 'route' => '/afval']], 'total' => 1, 'page' => 1, 'pages' => 1, 'limit' => 20];
+				return $answer;
 			}
 		);
 
-		$user = $this->createMock(IUserSession::class);
-		$user->method('isLoggedIn')->willReturn($loggedIn);
+		return $search;
+	}
 
-		return new ContentSearchController('portaliq', $this->request(params: $params, bearer: $bearer), $this->resolver(modes: $modes), $session, $search, $user);
+	/**
+	 * A controller over a portal with these modes.
+	 *
+	 * @param array<int, string>|null $modes   The portal's modes; null for no portal.
+	 * @param array<string, mixed>    $params  The query parameters.
+	 * @param bool                    $failing Whether the search cannot run.
+	 * @param string                  $bearer  The Authorization header.
+	 *
+	 * @return ContentSearchController
+	 */
+	private function controller(?array $modes, array $params = [], bool $failing = false, string $bearer = ''): ContentSearchController {
+		$session = $this->createMock(originalClassName: BearerSessionResolver::class);
+		$session->method('resolveFromBearer')->willReturn(null);
+
+		return new ContentSearchController(
+			request: $this->request(params: $params, bearer: $bearer),
+			resolver: $this->resolver(modes: $modes),
+			session: $session,
+			portalSearch: $this->portalSearch(failing: $failing)
+		);
 	}
 
 	/**
@@ -110,59 +149,94 @@ class ContentSearchControllerTest extends TestCase {
 		return (string)($headers['Cache-Control'] ?? '');
 	}
 
+	/**
+	 * An anonymous search is answered, and cacheable.
+	 *
+	 * @return void
+	 */
 	public function testAnAnonymousSearchIsAnsweredAndCacheable(): void {
-		$response = $this->controller(['public'], ['_search' => 'afval', '_page' => '2', '_limit' => '5'])->search();
+		$controller = $this->controller(modes: ['public'], params: ['_search' => 'afval', '_page' => '2', '_limit' => '5']);
+		$response   = $controller->search();
 
-		$this->assertSame(200, $response->getStatus());
-		$this->assertSame('/afval', $response->getData()['results'][0]['route']);
-		$this->assertSame('public, max-age=300, must-revalidate', $this->cacheControl($response));
-		$this->assertSame([['portal' => 'open-tilburg', 'term' => 'afval', 'page' => 2, 'limit' => 5]], $this->searched);
+		$this->assertSame(expected: 200, actual: $response->getStatus());
+		$this->assertSame(expected: '/afval', actual: $response->getData()['results'][0]['route']);
+		$this->assertSame(expected: 'public, max-age=300, must-revalidate', actual: $this->cacheControl(response: $response));
+		$this->assertSame(
+			expected: [['portal' => 'open-tilburg', 'term' => 'afval', 'page' => 2, 'limit' => 5]],
+			actual: $this->searched
+		);
 	}
 
+	/**
+	 * An unresolved portal answers the 404 every content miss shares.
+	 *
+	 * @return void
+	 */
 	public function testAnUnresolvedPortalAnswersTheShared404(): void {
-		$searched = $this->controller(null, ['_search' => 'afval'])->search(portal: 'nobody');
+		$searched = $this->controller(modes: null, params: ['_search' => 'afval'])->search(portal: 'nobody');
 
-		$news = $this->createMock(PublicNewsReader::class);
-		$session = $this->createMock(BearerSessionResolver::class);
-		$other = (new ContentNewsController('portaliq', $this->request(), $this->resolver(modes: null), $session, $news))->index();
+		$news    = new ContentNewsController(
+			appName: 'portaliq',
+			request: $this->request(),
+			resolver: $this->resolver(modes: null),
+			session: $this->createMock(originalClassName: BearerSessionResolver::class),
+			news: $this->createMock(originalClassName: PublicNewsReader::class)
+		);
+		$missing = $news->index();
 
-		$this->assertSame(404, $searched->getStatus());
-		$this->assertSame($other->getData(), $searched->getData(), 'byte-identical to every other content miss');
-		$this->assertSame('private, no-store', $this->cacheControl($searched));
-		$this->assertSame([], $this->searched, 'no search runs for a host no portal claims');
+		$this->assertSame(expected: 404, actual: $searched->getStatus());
+		$this->assertSame(expected: $missing->getData(), actual: $searched->getData(), message: 'the same body as every other content miss');
+		$this->assertSame(expected: 'private, no-store', actual: $this->cacheControl(response: $searched));
+		$this->assertSame(expected: [], actual: $this->searched, message: 'no search runs for a host no portal claims');
 	}
 
+	/**
+	 * A portal that asks a sign-in refuses an anonymous search.
+	 *
+	 * @return void
+	 */
 	public function testASignedInPortalRefusesAnAnonymousSearch(): void {
-		$response = $this->controller(['digid'], ['_search' => 'afval'])->search();
+		$response = $this->controller(modes: ['digid'], params: ['_search' => 'afval'])->search();
 
-		$this->assertSame(401, $response->getStatus());
-		$this->assertSame([], $this->searched);
+		$this->assertSame(expected: 401, actual: $response->getStatus());
+		$this->assertSame(expected: [], actual: $this->searched);
 	}
 
+	/**
+	 * A search that cannot run answers 503, not an empty portal.
+	 *
+	 * @return void
+	 */
 	public function testASearchThatCannotRunIsNotAnEmptyPortal(): void {
-		$response = $this->controller(['public'], ['_search' => 'afval'], failing: true)->search();
+		$response = $this->controller(modes: ['public'], params: ['_search' => 'afval'], failing: true)->search();
 
-		$this->assertSame(503, $response->getStatus());
-		$this->assertSame(['error' => 'search_unavailable'], $response->getData());
-		$this->assertSame('private, no-store', $this->cacheControl($response));
+		$this->assertSame(expected: 503, actual: $response->getStatus());
+		$this->assertSame(expected: ['error' => 'search_unavailable'], actual: $response->getData());
+		$this->assertSame(expected: 'private, no-store', actual: $this->cacheControl(response: $response));
 	}
 
-	public function testAnEditorsAnswerIsNeverPooled(): void {
-		$response = $this->controller(['public'], ['_search' => 'afval'], loggedIn: true)->search();
+	/**
+	 * An answer to a caller with a bearer is never pooled.
+	 *
+	 * @return void
+	 */
+	public function testAnAnswerWithABearerIsNotPooled(): void {
+		$response = $this->controller(modes: ['public'], params: ['_search' => 'afval'], bearer: 'Bearer x')->search();
 
-		$this->assertSame(200, $response->getStatus());
-		$this->assertSame('private, no-store', $this->cacheControl($response));
+		$this->assertSame(expected: 'private, no-store', actual: $this->cacheControl(response: $response));
 	}
 
-	public function testAVisitorWithABearerIsNotPooledEither(): void {
-		$response = $this->controller(['public'], ['_search' => 'afval'], bearer: 'Bearer x')->search();
-
-		$this->assertSame('private, no-store', $this->cacheControl($response));
-	}
-
+	/**
+	 * Parameters that are not text or numbers are ignored.
+	 *
+	 * @return void
+	 */
 	public function testParametersThatAreNotTextOrNumbersAreIgnored(): void {
-		$this->controller(['public'], ['_search' => ['a'], '_page' => 'twee', '_limit' => ['9']])->search();
+		$this->controller(modes: ['public'], params: ['_search' => ['a'], '_page' => 'twee', '_limit' => ['9']])->search();
 
-		$this->assertSame([['portal' => 'open-tilburg', 'term' => '', 'page' => null, 'limit' => null]], $this->searched);
+		$this->assertSame(
+			expected: [['portal' => 'open-tilburg', 'term' => '', 'page' => null, 'limit' => null]],
+			actual: $this->searched
+		);
 	}
 }
