@@ -317,6 +317,15 @@
 								:key="file.series"
 								class="pq-plan__file"
 								data-testid="plan-file">
+								<svg
+									class="pq-plan__file-icon"
+									width="26"
+									height="26"
+									viewBox="0 0 24 24"
+									aria-hidden="true"
+									data-testid="plan-file-icon">
+									<path :d="fileIcon(file.current.name)" />
+								</svg>
 								<button
 									type="button"
 									class="utrecht-link utrecht-link--button pq-plan__file-name"
@@ -562,10 +571,18 @@ import {
 	metaParts,
 	personSub,
 	planWords,
+	isPdf,
+	sizeText,
 	versionLine,
 } from '../../lib/plans.js'
 import { initialsOf } from './contacts.js'
 import { longDate, readerLocale } from './format.js'
+
+/** Board Plan's PDF icon (24 px grid). */
+const PDF_ICON = 'M19 3H5C3.9 3 3 3.9 3 5V19C3 20.1 3.9 21 5 21H19C20.1 21 21 20.1 21 19V5C21 3.9 20.1 3 19 3M9.5 11.5C9.5 12.3 8.8 13 8 13H7V15H5.5V9H8C8.8 9 9.5 9.7 9.5 10.5V11.5M14.5 13.5C14.5 14.3 13.8 15 13 15H10.5V9H13C13.8 9 14.5 9.7 14.5 10.5V13.5M18.5 10.5H17V11.5H18.5V13H17V15H15.5V9H18.5V10.5M12 10.5H13V13.5H12V10.5M7 10.5H8V11.5H7V10.5Z'
+
+/** A plain file icon for any other file (24 px grid). */
+const FILE_ICON = 'M14 2H6C4.9 2 4 2.9 4 4V20C4 21.1 4.9 22 6 22H18C19.1 22 20 21.1 20 20V8L14 2M16 18H8V16H16V18M16 14H8V12H16V14M13 9V3.5L18.5 9H13Z'
 
 /**
  * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t04
@@ -746,16 +763,26 @@ export default {
 		versionLine,
 
 		/**
-		 * @param {{addedBy: string, addedAt: string}} file A file version.
-		 * @return {string} "6 oktober 2026, Mark Jansen", as Plan draws it.
+		 * @param {string} name The file name.
+		 * @return {string} The icon path: the PDF icon Plan draws for a PDF, a plain file icon otherwise.
+		 * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t10
+		 */
+		fileIcon(name) {
+			return isPdf(name) ? PDF_ICON : FILE_ICON
+		},
+
+		/**
+		 * @param {{addedBy: string, addedAt: string, size?: number}} file A file version.
+		 * @return {string} "6 oktober 2026, Mark Jansen, 184 kB", as Plan draws it; without the size when none was kept.
 		 * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t10
 		 */
 		addedLine(file) {
 			const raw = String(file.addedAt || '')
-			const date =
-				longDate(raw, readerLocale(this.locale || this.pageLocale))
-				|| raw.slice(0, 10)
-			return fill(this.words.addedBy, { name: file.addedBy, date })
+			const locale = this.locale || this.pageLocale
+			const date = longDate(raw, readerLocale(locale)) || raw.slice(0, 10)
+			const line = fill(this.words.addedBy, { name: file.addedBy, date })
+			const size = sizeText(file.size, locale)
+			return size === '' ? line : `${line}, ${size}`
 		},
 
 		/**
@@ -1235,6 +1262,13 @@ export default {
 
 .pq-plan__file details {
 	flex-basis: 100%;
+}
+
+/* Board Plan: the file's icon before its name, in the accent colour. */
+.pq-plan__file-icon {
+	flex: none;
+	align-self: center;
+	fill: var(--nldesign-color-accent, currentcolor);
 }
 
 .pq-plan__file-name {

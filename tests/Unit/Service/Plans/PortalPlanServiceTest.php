@@ -527,7 +527,7 @@ class PortalPlanServiceTest extends TestCase {
 		$plan = $service->detail(subject: $this->as('sanne'), id: $id, today: '2026-10-08');
 		$this->assertCount(1, $plan['files'], 'one file with two versions');
 		$file = $plan['files'][0];
-		$this->assertSame(['id' => 'f2', 'name' => 'Budgetplan.pdf', 'version' => 2, 'addedBy' => 'Mark', 'addedAt' => '2026-10-06T10:00:00+02:00'], $file['current']);
+		$this->assertSame(['id' => 'f2', 'name' => 'Budgetplan.pdf', 'version' => 2, 'addedBy' => 'Mark', 'addedAt' => '2026-10-06T10:00:00+02:00', 'size' => 23], $file['current']);
 		$this->assertSame(['f1'], array_column($file['earlier'], 'id'));
 		$this->assertSame(1, $file['earlier'][0]['version']);
 		$this->assertSame(['f1' => 'Budgetplan.pdf', 'f2' => 'Budgetplan-2.pdf'], $this->stored, 'a new version never overwrites the stored file');

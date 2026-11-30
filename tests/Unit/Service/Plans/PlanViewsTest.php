@@ -111,13 +111,14 @@ class PlanViewsTest extends TestCase {
 		$files = [
 			['id' => 'f1', 'name' => 'Budget.pdf', 'series' => 'f1', 'version' => 1, 'addedBy' => 'owner', 'addedAt' => 'a'],
 			['id' => 'f2', 'name' => 'Brief.pdf', 'series' => 'f2', 'version' => 1, 'addedBy' => 'p1', 'addedAt' => 'b'],
-			['id' => 'f3', 'name' => 'Budget.pdf', 'series' => 'f1', 'version' => 2, 'addedBy' => 'p1', 'addedAt' => 'c'],
+			['id' => 'f3', 'name' => 'Budget.pdf', 'series' => 'f1', 'version' => 2, 'addedBy' => 'p1', 'addedAt' => 'c', 'size' => 188416],
 		];
 
 		$view = $this->views()->files($files);
 
 		$this->assertSame(['f1', 'f2'], array_column($view, 'series'));
-		$this->assertSame(['id' => 'f3', 'name' => 'Budget.pdf', 'version' => 2, 'addedBy' => 'Piet', 'addedAt' => 'c'], $view[0]['current']);
+		$this->assertSame(['id' => 'f3', 'name' => 'Budget.pdf', 'version' => 2, 'addedBy' => 'Piet', 'addedAt' => 'c', 'size' => 188416], $view[0]['current']);
+		$this->assertSame(0, $view[0]['earlier'][0]['size'], 'a file stored before sizes were kept has none');
 		$this->assertSame(['f1'], array_column($view[0]['earlier'], 'id'));
 		$this->assertSame([], $view[1]['earlier']);
 		$this->assertSame([], $this->views()->files([]));

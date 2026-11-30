@@ -305,6 +305,7 @@ class PlanRules {
 	 *
 	 * @return array<int, array<string, mixed>>
 	 *
+	 * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t10
 	 * @spec openspec/changes/shared-plans-with-a-caseworker/specs/resident-plans/spec.md#requirement-participants-share-the-goal-actions-note-and-file-versions-req-spl-003
 	 */
 	public function filesOf(array $plan): array {
@@ -327,6 +328,7 @@ class PlanRules {
 				'previousVersion' => (string)($file['previousVersion'] ?? ''),
 				'addedBy'         => (string)($file['addedBy'] ?? ''),
 				'addedAt'         => (string)($file['addedAt'] ?? ''),
+				'size'            => max(0, (int)($file['size'] ?? 0)),
 			];
 		}
 

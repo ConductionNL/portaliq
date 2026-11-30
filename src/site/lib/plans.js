@@ -557,3 +557,37 @@ export function versionLine(file, newest, words) {
 	const line = fill(words.version, { version: Number(file?.version) || 1 })
 	return newest ? `${line}, ${words.newest}` : line
 }
+
+/**
+ * "184 kB": a file's size as the Plan board writes it after who added it;
+ * '' for a file stored before sizes were kept.
+ *
+ * @param {number} bytes The size in bytes.
+ * @param {string} locale The reader's locale; a decimal comma unless English.
+ * @return {string} The size in kB, or in MB with one decimal from 1 MB on.
+ *
+ * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t10
+ */
+export function sizeText(bytes, locale) {
+	const size = Number(bytes) || 0
+	if (size <= 0) {
+		return ''
+	}
+	if (size < 1024 * 1024) {
+		return `${Math.max(1, Math.round(size / 1024))} kB`
+	}
+	const megabytes = (size / (1024 * 1024)).toFixed(1)
+	return `${String(locale || '').toLowerCase().startsWith('en') ? megabytes : megabytes.replace('.', ',')} MB`
+}
+
+/**
+ * Whether a file is drawn with the PDF icon (board Plan) or the plain file icon.
+ *
+ * @param {string} name The file name.
+ * @return {boolean} True for a name ending in .pdf.
+ *
+ * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t10
+ */
+export function isPdf(name) {
+	return /\.pdf$/i.test(String(name || ''))
+}
