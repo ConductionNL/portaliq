@@ -46,12 +46,15 @@ function locationsPage(): string {
 // @e2e portaliq-cms::three-places-of-the-municipality
 test('Three places of the municipality, and the Afval chip narrows list and map', async ({
 	page,
+	baseURL,
 }) => {
+	// The instance's own origin. page.url() is about:blank while the first
+	// navigation is on its way, which made the page's own load count as foreign.
+	const home = new URL(baseURL ?? 'http://localhost').origin
 	const foreign: string[] = []
 	page.on('request', (request) => {
 		const url = new URL(request.url())
-		const base = new URL(page.url() || request.url())
-		if (url.origin !== base.origin && url.protocol.startsWith('http')) {
+		if (url.origin !== home && url.protocol.startsWith('http')) {
 			foreign.push(request.url())
 		}
 	})
@@ -93,7 +96,10 @@ test('Three places of the municipality, and the Afval chip narrows list and map'
 	await expect(map.locator('.nl-location-map__marker')).toHaveCount(1)
 
 	// Route is a button link that opens the route planner in a new window.
-	const route = block.getByRole('link', { name: /^Route, Milieustraat/ })
+	// Chrome puts a space before the visually hidden ", Milieustraat, …" (an
+	// absolutely positioned span counts as a block in the name), which a
+	// screen reader reads the same.
+	const route = block.getByRole('link', { name: /^Route\s*, Milieustraat/ })
 	await expect(route).toHaveAttribute('target', '_blank')
 	await expect(route).toHaveClass(/utrecht-button-link--secondary-action/)
 
