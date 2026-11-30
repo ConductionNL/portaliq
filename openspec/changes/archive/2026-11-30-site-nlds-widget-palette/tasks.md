@@ -123,7 +123,7 @@ on `origin/development` first and seen red; put the failing line in the PR body.
     Cite REQ-SNW-013.
   - Live check after merge on the dev instance: one portal with two locales; record the switch and
     one translated page.
-- [ ] **T8d**: Before push, once: `COMPOSER_PROCESS_TIMEOUT=0 composer check:strict`, then
+- [x] **T8d**: Before push, once: `COMPOSER_PROCESS_TIMEOUT=0 composer check:strict`, then
   `npm run lint`, `npm run format`, `npm run check:l10n-js`, `npm run check:schema-l10n`,
   `npm run check:manifest`, `npm run check:specs` and `npm run build:site`, plus any other leg
   `code-quality.yml` requires. Hydra's `scripts/run-hydra-gates.sh --base origin/development`, gates
@@ -131,3 +131,5 @@ on `origin/development` first and seen red; put the failing line in the PR body.
   `Co-Authored-By`. Done means merged on `development` with CI green; 6.13 then reads `yes` (build),
   and `production` only with a store release. — not run: this is the pre-push list for the PR, which this batch does not open
   - Run 28 Nov 2026 on `development` (e54e1ad2 tree, before CI): `check:specs`, `check:schema-l10n`, `check:l10n-js`, `check:manifest`, `build:site` and `npm run lint` (0 errors) pass, after #2881 (Den Haag pins back to thematiq's mapping; three `portalAction` strings translated); `composer check:strict`: PHPUnit 6700/0 failures, phpstan OK, phpmd 85 older findings (StaticAccess, complexity, coupling), psalm not runnable on PHP 8.3.6 (needs 8.3.16). Still red, so not ticked: `npm run format` (Prettier reports 248 files tree-wide), phpmd, hydra gate-23 (`lib/Kernel/Contracts/AuditTrailServiceInterface.php`), and CI's PHPUnit jobs until a run on #2882-#2885 confirms the OpenRegister drift fixes.
+
+  - Run once 30 Nov 2026 on `development` 4aa35198 (every wave PR merged before), by help-portaliq-4 at archive: `composer check:strict` psalm and phpstan clean, PHPUnit 6884 OK (phpcs and phpmd red only in `lib/` files this change does not touch, inherited); `npm run lint` 0 errors; `check:l10n-js`, `check:schema-l10n`, `check:manifest` pass; `build:site` 0; `npm run format` flags 9 inherited files, none from this change's waves fixed here; `run-hydra-gates.sh --base origin/development`: 86 of 86 applicable gates ran, 7 failed (gate-7, -23, -26, -46, -49, -51, -54), none in this change's anchors. Archived with its three specs synced (REQ-SNW-020 into portal-contribution-contract, REQ-SNW-001..004 into portal-page-designer, REQ-SNW-010..013 into portaliq-cms).

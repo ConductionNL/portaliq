@@ -280,7 +280,7 @@ final class FormSubmitActions {
 	 *
 	 * @return array<int, string>
 	 *
-	 * @spec openspec/changes/site-nlds-widget-palette/specs/portal-page-designer/spec.md#requirement-form-fields-must-be-added-inside-a-form-widget-req-snw-003
+	 * @spec openspec/changes/archive/2026-11-30-site-nlds-widget-palette/specs/portal-page-designer/spec.md#requirement-form-fields-must-be-added-inside-a-form-widget-req-snw-003
 	 */
 	private function fieldIdsOf(array $row): array {
 		return $this->idsIn(fields: (array)($row['fields'] ?? []), inGroup: false);
@@ -295,7 +295,7 @@ final class FormSubmitActions {
 	 *
 	 * @return array<int, string>
 	 *
-	 * @spec openspec/changes/site-nlds-widget-palette/specs/portal-page-designer/spec.md#requirement-form-fields-must-be-added-inside-a-form-widget-req-snw-003
+	 * @spec openspec/changes/archive/2026-11-30-site-nlds-widget-palette/specs/portal-page-designer/spec.md#requirement-form-fields-must-be-added-inside-a-form-widget-req-snw-003
 	 */
 	private function idsIn(array $fields, bool $inGroup): array {
 		$fieldIds = [];

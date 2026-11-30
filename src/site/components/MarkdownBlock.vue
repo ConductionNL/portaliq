@@ -173,7 +173,7 @@ export default {
 		 * @param {string} html Sanitised HTML.
 		 * @return {string} The same HTML, site links addressed.
 		 *
-		 * @spec openspec/changes/site-nlds-widget-palette/tasks.md#t8c
+		 * @spec openspec/changes/archive/2026-11-30-site-nlds-widget-palette/tasks.md#t8c
 		 */
 		withSiteAddresses(html) {
 			if (typeof window === 'undefined' || !html.includes('href="/')) {

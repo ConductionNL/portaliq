@@ -16,7 +16,7 @@
  * The HTTP calls are handed in (`@nextcloud/axios` in the app, a fake in
  * tests/form-row-fields.spec.mjs), so this module runs anywhere.
  *
- * @spec openspec/changes/site-nlds-widget-palette/specs/portal-page-designer/spec.md#requirement-form-fields-must-be-added-inside-a-form-widget-req-snw-003
+ * @spec openspec/changes/archive/2026-11-30-site-nlds-widget-palette/specs/portal-page-designer/spec.md#requirement-form-fields-must-be-added-inside-a-form-widget-req-snw-003
  */
 
 import { fieldList } from '../lib/formFieldTypes.js'
@@ -29,7 +29,7 @@ import { createPageSaver } from './pageSaver.js'
  * @param {object|null|undefined} props The widget's props.
  * @return {string} The trimmed `formId`, or '' for an unbound widget.
  *
- * @spec openspec/changes/site-nlds-widget-palette/specs/portal-page-designer/spec.md#requirement-form-fields-must-be-added-inside-a-form-widget-req-snw-003
+ * @spec openspec/changes/archive/2026-11-30-site-nlds-widget-palette/specs/portal-page-designer/spec.md#requirement-form-fields-must-be-added-inside-a-form-widget-req-snw-003
  */
 export function boundFormId(props) {
 	const formId = props?.formId
@@ -43,7 +43,7 @@ export function boundFormId(props) {
  * @return {string} `conflict` (someone else saved the row), `forbidden`
  *   (OpenRegister refused this user), `missing` (no such row) or `failed`.
  *
- * @spec openspec/changes/site-nlds-widget-palette/specs/portal-page-designer/spec.md#requirement-form-fields-must-be-added-inside-a-form-widget-req-snw-003
+ * @spec openspec/changes/archive/2026-11-30-site-nlds-widget-palette/specs/portal-page-designer/spec.md#requirement-form-fields-must-be-added-inside-a-form-widget-req-snw-003
  */
 export function refusalOf(error) {
 	if (error?.response?.status === 404) {
@@ -59,7 +59,7 @@ export function refusalOf(error) {
  * @param {object|null} formRow A state from `load()` or `save()`, or null for an unbound widget.
  * @return {boolean} True for an unbound widget or a row that was read and not refused.
  *
- * @spec openspec/changes/site-nlds-widget-palette/specs/portal-page-designer/spec.md#requirement-form-fields-must-be-added-inside-a-form-widget-req-snw-003
+ * @spec openspec/changes/archive/2026-11-30-site-nlds-widget-palette/specs/portal-page-designer/spec.md#requirement-form-fields-must-be-added-inside-a-form-widget-req-snw-003
  */
 export function formRowEditable(formRow) {
 	return formRow === null || formRow?.state === 'ready'
@@ -79,7 +79,7 @@ export function formRowEditable(formRow) {
  * @param {(formId: string) => string} deps.url The `form` object URL.
  * @return {object} The client: `load(formId)` and `save(current, fields)`.
  *
- * @spec openspec/changes/site-nlds-widget-palette/specs/portal-page-designer/spec.md#requirement-form-fields-must-be-added-inside-a-form-widget-req-snw-003
+ * @spec openspec/changes/archive/2026-11-30-site-nlds-widget-palette/specs/portal-page-designer/spec.md#requirement-form-fields-must-be-added-inside-a-form-widget-req-snw-003
  */
 export function createFormRowFields({ get, put, url }) {
 	const saver = createPageSaver({ get, put, url })

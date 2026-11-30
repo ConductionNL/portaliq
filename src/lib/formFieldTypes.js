@@ -17,7 +17,7 @@
  * Name, label and whether the field is required are always editable (D4); the
  * rest comes from each type's `settings`, which are D1's "editable fields".
  *
- * @spec openspec/changes/site-nlds-widget-palette/specs/portal-page-designer/spec.md#requirement-form-fields-must-be-added-inside-a-form-widget-req-snw-003
+ * @spec openspec/changes/archive/2026-11-30-site-nlds-widget-palette/specs/portal-page-designer/spec.md#requirement-form-fields-must-be-added-inside-a-form-widget-req-snw-003
  */
 
 /**
@@ -219,7 +219,7 @@ export const GROUP_TYPE = 'group'
  * @param {string} type The field type.
  * @return {object|null} The type.
  *
- * @spec openspec/changes/site-nlds-widget-palette/specs/portal-page-designer/spec.md#requirement-form-fields-must-be-added-inside-a-form-widget-req-snw-003
+ * @spec openspec/changes/archive/2026-11-30-site-nlds-widget-palette/specs/portal-page-designer/spec.md#requirement-form-fields-must-be-added-inside-a-form-widget-req-snw-003
  */
 export function fieldType(type) {
 	return FORM_FIELD_TYPES.find((entry) => entry.type === type) || null
@@ -232,7 +232,7 @@ export function fieldType(type) {
  * @param {string} type The field type.
  * @return {Array<FieldSetting|{name: string, kind: string, label: string}>} The settings.
  *
- * @spec openspec/changes/site-nlds-widget-palette/specs/portal-page-designer/spec.md#requirement-form-fields-must-be-added-inside-a-form-widget-req-snw-003
+ * @spec openspec/changes/archive/2026-11-30-site-nlds-widget-palette/specs/portal-page-designer/spec.md#requirement-form-fields-must-be-added-inside-a-form-widget-req-snw-003
  */
 export function fieldSettings(type) {
 	if (type === GROUP_TYPE) {
@@ -258,7 +258,7 @@ export function fieldSettings(type) {
  * @param {*} field A field.
  * @return {boolean} True for a `group`.
  *
- * @spec openspec/changes/site-nlds-widget-palette/specs/portal-page-designer/spec.md#requirement-form-fields-must-be-added-inside-a-form-widget-req-snw-003
+ * @spec openspec/changes/archive/2026-11-30-site-nlds-widget-palette/specs/portal-page-designer/spec.md#requirement-form-fields-must-be-added-inside-a-form-widget-req-snw-003
  */
 export function isFieldGroup(field) {
 	return !!field && field.type === GROUP_TYPE
@@ -271,7 +271,7 @@ export function isFieldGroup(field) {
  * @param {object} group A `group` field.
  * @return {Array<object>} Its fields.
  *
- * @spec openspec/changes/site-nlds-widget-palette/specs/portal-page-designer/spec.md#requirement-form-fields-must-be-added-inside-a-form-widget-req-snw-003
+ * @spec openspec/changes/archive/2026-11-30-site-nlds-widget-palette/specs/portal-page-designer/spec.md#requirement-form-fields-must-be-added-inside-a-form-widget-req-snw-003
  */
 export function groupFields(group) {
 	return fieldList(group?.fields).filter((field) => !isFieldGroup(field))
@@ -286,7 +286,7 @@ export function groupFields(group) {
  * @param {*} fields The `fields` prop.
  * @return {Array<object>} The answering fields.
  *
- * @spec openspec/changes/site-nlds-widget-palette/specs/portal-page-designer/spec.md#requirement-form-fields-must-be-added-inside-a-form-widget-req-snw-003
+ * @spec openspec/changes/archive/2026-11-30-site-nlds-widget-palette/specs/portal-page-designer/spec.md#requirement-form-fields-must-be-added-inside-a-form-widget-req-snw-003
  */
 export function answerFields(fields) {
 	return fieldList(fields).flatMap((field) =>
@@ -302,7 +302,7 @@ export function answerFields(fields) {
  * @param {*} fields The `fields` prop.
  * @return {Array<{group: object|null, fields: Array<object>}>} The parts.
  *
- * @spec openspec/changes/site-nlds-widget-palette/specs/portal-page-designer/spec.md#requirement-form-fields-must-be-added-inside-a-form-widget-req-snw-003
+ * @spec openspec/changes/archive/2026-11-30-site-nlds-widget-palette/specs/portal-page-designer/spec.md#requirement-form-fields-must-be-added-inside-a-form-widget-req-snw-003
  */
 export function fieldSections(fields) {
 	const sections = []
@@ -382,7 +382,7 @@ function withSiblings(list, group, siblings) {
  * @param {*} fields The `fields` prop.
  * @return {Array<object>} The fields that are objects with an id.
  *
- * @spec openspec/changes/site-nlds-widget-palette/specs/portal-page-designer/spec.md#requirement-form-fields-must-be-added-inside-a-form-widget-req-snw-003
+ * @spec openspec/changes/archive/2026-11-30-site-nlds-widget-palette/specs/portal-page-designer/spec.md#requirement-form-fields-must-be-added-inside-a-form-widget-req-snw-003
  */
 export function fieldList(fields) {
 	return Array.isArray(fields)
@@ -430,7 +430,7 @@ function freeId(fields, type) {
  * @param {string} [into] The group to add it to; '' for the form itself.
  * @return {Array<object>} The new list.
  *
- * @spec openspec/changes/site-nlds-widget-palette/specs/portal-page-designer/spec.md#requirement-form-fields-must-be-added-inside-a-form-widget-req-snw-003
+ * @spec openspec/changes/archive/2026-11-30-site-nlds-widget-palette/specs/portal-page-designer/spec.md#requirement-form-fields-must-be-added-inside-a-form-widget-req-snw-003
  */
 export function addField(fields, type, into = '') {
 	const list = fieldList(fields)
@@ -501,7 +501,7 @@ function settingValue(kind, value) {
  * @param {*} value The new value.
  * @return {Array<object>} The new list.
  *
- * @spec openspec/changes/site-nlds-widget-palette/specs/portal-page-designer/spec.md#requirement-form-fields-must-be-added-inside-a-form-widget-req-snw-003
+ * @spec openspec/changes/archive/2026-11-30-site-nlds-widget-palette/specs/portal-page-designer/spec.md#requirement-form-fields-must-be-added-inside-a-form-widget-req-snw-003
  */
 export function updateField(fields, id, name, value) {
 	const list = fieldList(fields)
@@ -545,7 +545,7 @@ export function updateField(fields, id, name, value) {
  * @param {string} id The field to remove.
  * @return {Array<object>} The new list.
  *
- * @spec openspec/changes/site-nlds-widget-palette/specs/portal-page-designer/spec.md#requirement-form-fields-must-be-added-inside-a-form-widget-req-snw-003
+ * @spec openspec/changes/archive/2026-11-30-site-nlds-widget-palette/specs/portal-page-designer/spec.md#requirement-form-fields-must-be-added-inside-a-form-widget-req-snw-003
  */
 export function removeField(fields, id) {
 	const list = fieldList(fields)
@@ -570,7 +570,7 @@ export function removeField(fields, id) {
  * @param {number} by -1 or +1.
  * @return {Array<object>} The new list.
  *
- * @spec openspec/changes/site-nlds-widget-palette/specs/portal-page-designer/spec.md#requirement-form-fields-must-be-added-inside-a-form-widget-req-snw-003
+ * @spec openspec/changes/archive/2026-11-30-site-nlds-widget-palette/specs/portal-page-designer/spec.md#requirement-form-fields-must-be-added-inside-a-form-widget-req-snw-003
  */
 export function moveField(fields, id, by) {
 	const list = fieldList(fields)
@@ -604,7 +604,7 @@ export function moveField(fields, id, by) {
  * @param {boolean} formSelected Whether a `form` widget is selected.
  * @return {{group: string, label: string, enabled: boolean, note: string, entries: Array<object>}|null} The group, or null when the search matches no field type.
  *
- * @spec openspec/changes/site-nlds-widget-palette/specs/portal-page-designer/spec.md#requirement-form-fields-must-be-added-inside-a-form-widget-req-snw-003
+ * @spec openspec/changes/archive/2026-11-30-site-nlds-widget-palette/specs/portal-page-designer/spec.md#requirement-form-fields-must-be-added-inside-a-form-widget-req-snw-003
  */
 export function formFieldGroup(query, formSelected) {
 	const needle = String(query || '')
@@ -645,7 +645,7 @@ export function formFieldGroup(query, formSelected) {
  * @param {object|null} fieldGroup The group from `formFieldGroup()`.
  * @return {Array<object>} The groups.
  *
- * @spec openspec/changes/site-nlds-widget-palette/specs/portal-page-designer/spec.md#requirement-form-fields-must-be-added-inside-a-form-widget-req-snw-003
+ * @spec openspec/changes/archive/2026-11-30-site-nlds-widget-palette/specs/portal-page-designer/spec.md#requirement-form-fields-must-be-added-inside-a-form-widget-req-snw-003
  */
 export function withFormFieldGroup(groups, fieldGroup) {
 	const list = Array.isArray(groups) ? groups : []
