@@ -35,6 +35,7 @@ declare(strict_types=1);
 
 namespace OCA\Portaliq\Service;
 
+use OCA\Portaliq\Kernel\LocalEndpoint;
 use OCA\Portaliq\Kernel\Support\SubjectAssertionIssuer;
 use OCA\Portaliq\Kernel\Contracts\PortalActionForwarderInterface;
 use OCP\AppFramework\Http;
@@ -434,12 +435,7 @@ class PortalActionForwarder implements PortalActionForwarderInterface {
 	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-row-scoped-forward-must-prove-the-row-before-it-forwards
 	 */
 	public function isForwardable(array $action): bool {
-		$endpoint = ($action['endpoint'] ?? null);
-		if (is_string($endpoint) === false
-			|| str_starts_with($endpoint, '/') === false
-			|| str_starts_with($endpoint, '//') === true
-			|| str_contains($endpoint, '://') === true
-		) {
+		if (LocalEndpoint::isLocal(endpoint: ($action['endpoint'] ?? null)) === false) {
 			return false;
 		}
 

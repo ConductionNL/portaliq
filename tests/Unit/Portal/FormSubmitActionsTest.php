@@ -21,6 +21,7 @@ use Psr\Log\LoggerInterface;
  * field whitelist and server values a submittable form gets.
  */
 #[CoversClass(FormSubmitActions::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Portaliq\Kernel\LocalEndpoint::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Portaliq\Contribution\FileFieldConfigNormaliser::class)]
 class FormSubmitActionsTest extends TestCase {
 	/**
@@ -243,6 +244,108 @@ class FormSubmitActionsTest extends TestCase {
 		$plain = (new FormSubmitActions(random: $random, logger: $logger))->action(row: $this->row(), formId: 'f-6');
 		$this->assertArrayNotHasKey(key: 'fieldConfigs', array: $plain);
 	}//end testAFileFieldDeclaresItsFileConfig()
+
+	/**
+	 * An endpoint destination on this instance is kept with its body key and
+	 * fixed values; a register or schema next to it is dropped.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/landing-form-posts-to-an-app-endpoint/tasks.md#T1
+	 */
+	public function testAnEndpointDestinationOnThisInstanceIsKept(): void {
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->never())->method('warning');
+
+		$destination = [
+			'endpoint' => ' /index.php/apps/stackiq/api/intake/register ',
+			'bodyKey' => 'organisation',
+			'fixed' => ['registrationStatus' => 'pending'],
+			'register' => 'ignored',
+		];
+		$action = (new FormSubmitActions($this->createMock(ISecureRandom::class), $logger))
+			->action(row: $this->row(destination: $destination), formId: 'f-org');
+
+		$this->assertNotNull($action);
+		$this->assertSame(
+			['endpoint' => '/index.php/apps/stackiq/api/intake/register', 'bodyKey' => 'organisation', 'fixed' => ['registrationStatus' => 'pending']],
+			$action['destination']
+		);
+		$this->assertSame('landingPageSubmission', $action['schema']);
+	}//end testAnEndpointDestinationOnThisInstanceIsKept()
+
+	/**
+	 * An endpoint without a body key or fixed values is kept as the bare endpoint.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/landing-form-posts-to-an-app-endpoint/tasks.md#T1
+	 */
+	public function testABareEndpointIsKeptAlone(): void {
+		$action = (new FormSubmitActions($this->createMock(ISecureRandom::class), $this->createMock(LoggerInterface::class)))
+			->action(row: $this->row(destination: ['endpoint' => '/apps/x/api/in', 'bodyKey' => '  ', 'fixed' => []]), formId: 'f-x');
+
+		$this->assertSame(['endpoint' => '/apps/x/api/in'], $action['destination'] ?? null);
+	}//end testABareEndpointIsKeptAlone()
+
+	/**
+	 * An endpoint that is not a path on this instance is refused and logged.
+	 *
+	 * @param mixed $endpoint The declared endpoint.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/landing-form-posts-to-an-app-endpoint/tasks.md#T1
+	 */
+	#[\PHPUnit\Framework\Attributes\DataProvider('foreignEndpoints')]
+	public function testAnEndpointOnAnotherHostIsRefused(mixed $endpoint): void {
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('warning')->with(
+			'Portaliq: a landing-page form posts to an address that is not on this instance and cannot be submitted',
+			['form' => 'f-1']
+		);
+
+		$row = $this->row(destination: ['endpoint' => $endpoint, 'register' => 'pipelinq', 'schema' => 'lead']);
+
+		$this->assertNull((new FormSubmitActions($this->createMock(ISecureRandom::class), $logger))->action(row: $row, formId: 'f-1'));
+	}//end testAnEndpointOnAnotherHostIsRefused()
+
+	/**
+	 * Endpoints that leave this instance, or are no path at all.
+	 *
+	 * @return array<string, array{0: mixed}>
+	 */
+	public static function foreignEndpoints(): array {
+		return [
+			'absolute url' => ['https://example.org/register'],
+			'protocol-relative' => ['//example.org/register'],
+			'scheme inside' => ['/redirect?to=https://example.org'],
+			'backslash host' => ['/\\example.org/register'],
+			'relative path' => ['apps/stackiq/api/intake/register'],
+			'empty' => [''],
+			'not a string' => [['/apps/x']],
+		];
+	}//end foreignEndpoints()
+
+	/**
+	 * A form with a file field cannot post to an endpoint: it gets no action, and that is logged.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/landing-form-posts-to-an-app-endpoint/tasks.md#T1
+	 */
+	public function testAnEndpointFormWithAFileFieldIsRefused(): void {
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('warning')->with(
+			'Portaliq: a landing-page form with a file field cannot post to an app endpoint',
+			['form' => 'f-1']
+		);
+
+		$fields = [['id' => 'name'], ['type' => 'group', 'fields' => [['id' => 'statutes', 'type' => 'file']]]];
+		$row    = $this->row(fields: $fields, destination: ['endpoint' => '/apps/stackiq/api/intake/register']);
+
+		$this->assertNull((new FormSubmitActions($this->createMock(ISecureRandom::class), $logger))->action(row: $row, formId: 'f-1'));
+	}//end testAnEndpointFormWithAFileFieldIsRefused()
 
 	/**
 	 * A `form` row.
