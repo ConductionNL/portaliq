@@ -50,6 +50,15 @@
 				</button>
 			</div>
 			<p
+				v-if="metaLine.length > 0"
+				class="utrecht-paragraph pq-plan__meta"
+				data-testid="plan-meta">
+				<span
+					v-for="(part, index) in metaLine"
+					:key="index"
+					class="pq-plan__meta-part">{{ part }}</span>
+			</p>
+			<p
 				v-if="notice !== ''"
 				class="utrecht-paragraph"
 				role="status"
@@ -493,6 +502,7 @@ import {
 	daysLine,
 	endingSoon,
 	fill,
+	metaParts,
 	personLine,
 	planWords,
 	versionLine,
@@ -612,6 +622,19 @@ export default {
 		 * @return {string} The end date as "20 oktober 2026" in the reader's language.
 		 * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t10
 		 */
+		/**
+		 * The line under the title (board Plan): made, shared and last changed.
+		 *
+		 * @return {Array<string>} The parts.
+		 * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t10
+		 */
+		metaLine() {
+			const locale = readerLocale(this.locale || this.pageLocale)
+			return metaParts(this.plan, this.viewer, this.words, (value) =>
+				longDate(value, locale),
+			)
+		},
+
 		endText() {
 			return (
 				longDate(
@@ -1165,6 +1188,19 @@ export default {
 		--thematiq-surface-color,
 		var(--nldesign-color-background-hover, #f3f4f6)
 	);
+}
+
+.pq-plan__meta {
+	margin: 0 0 0.5rem;
+	font-size: 0.875rem;
+	color: var(
+		--thematiq-website-text-muted,
+		var(--nldesign-color-text-muted, inherit)
+	);
+}
+
+.pq-plan__meta-part + .pq-plan__meta-part::before {
+	content: ' · ';
 }
 
 .pq-plan__note-meta {

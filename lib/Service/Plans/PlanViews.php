@@ -33,6 +33,12 @@ use OCA\Portaliq\Service\Identity\PortalAccountLookup;
  */
 class PlanViews {
 	/**
+	 * Seconds a row's own update time may trail the stamp of the write that
+	 * saved it and still count as that write.
+	 */
+	private const STAMP_SLACK = 5;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param PortalAccountLookup $accounts Reads an account's name.
@@ -120,6 +126,60 @@ class PlanViews {
 			'editedAt' => (string)($note['editedAt'] ?? ''),
 		];
 	}//end note()
+
+	/**
+	 * When the plan was made and its last change, for the line under its
+	 * title (board Plan: "Gemaakt door u op 1 september 2026 · Laatst
+	 * gewijzigd 6 oktober door Mark Jansen"). The last change is the newest
+	 * of the plan row itself and every stamped write on the plan: the note and
+	 * each action carry `editedBy` and `editedAt`. A change of the row alone
+	 * names nobody, since the row keeps no editor.
+	 *
+	 * @param array<string, mixed>             $plan    The plan row.
+	 * @param array<int, array<string, mixed>> $actions The plan's action rows.
+	 *
+	 * @return array{createdAt: string, changedAt: string, changedBy: string}
+	 *
+	 * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t10
+	 */
+	public function history(array $plan, array $actions): array {
+		$self    = (array)($plan['@self'] ?? []);
+		$created = (string)($self['created'] ?? '');
+
+		$stamped = [];
+		$note    = $plan['note'] ?? [];
+		if (is_array($note) === true) {
+			$stamped[] = ['at' => (string)($note['editedAt'] ?? ''), 'by' => (string)($note['editedBy'] ?? '')];
+		}
+
+		foreach ($actions as $action) {
+			$stamped[] = ['at' => (string)($action['editedAt'] ?? ''), 'by' => (string)($action['editedBy'] ?? '')];
+		}
+
+		$last     = ['at' => '', 'by' => ''];
+		$lastTime = null;
+		foreach ($stamped as $change) {
+			$time = strtotime($change['at']);
+			if ($time !== false && ($lastTime === null || $time > $lastTime)) {
+				$last     = $change;
+				$lastTime = $time;
+			}
+		}
+
+		// The row's own time wins only when it is clearly later: a stamped
+		// write saves the row a moment after its stamp.
+		$rowAt   = (string)($self['updated'] ?? '');
+		$rowTime = strtotime($rowAt);
+		if ($rowTime !== false && ($lastTime === null || $rowTime > ($lastTime + self::STAMP_SLACK))) {
+			$last = ['at' => $rowAt, 'by' => ''];
+		}
+
+		return [
+			'createdAt' => $created,
+			'changedAt' => $last['at'],
+			'changedBy' => $this->nameOf(ref: $last['by']),
+		];
+	}//end history()
 
 	/**
 	 * An action as the page shows it.

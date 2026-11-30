@@ -321,6 +321,7 @@ class PortalPlanServiceTest extends TestCase {
 		$this->assertSame('Eerst de brieven.', $plan['note']['text']);
 		$this->assertSame('Mark', $plan['note']['editedBy'], 'the note says who wrote it');
 		$this->assertNotSame('', $plan['note']['editedAt']);
+		$this->assertSame(expected: 'Mark', actual: $plan['history']['changedBy'], message: 'the line under the title names the last editor');
 
 		foreach ([['endDate' => '2026-12-01'], ['title' => 'Mijn titel'], ['status' => 'done']] as $changes) {
 			$this->assertSame('forbidden', $service->update(subject: $mark, id: $id, changes: $changes, today: '2026-09-01'), array_key_first($changes));
