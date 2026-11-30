@@ -41,24 +41,27 @@ use Throwable;
  */
 class PortalFamilyMembers implements PortalFamilyMembersInterface {
 	/**
-	 * OpenRegister's person lookup.
+	 * Reads a person from the BRP through OpenRegister's person lookup.
+	 *
+	 * @var BrpPersonRecord
 	 */
-	private const PERSON_PROVIDER = 'OCA\\OpenRegister\\Service\\Integration\\Providers\\BrpPersonProvider';
+	private readonly BrpPersonRecord $records;
 
 	/**
 	 * Constructor.
 	 *
-	 * @param PortalAccountLookup  $accounts  Reads the account's identity.
-	 * @param ContainerInterface   $container Resolves the BRP provider.
-	 * @param DutchFormats         $formats   Checks the BSN.
-	 * @param LoggerInterface      $logger    Logs a lookup that failed.
+	 * @param PortalAccountLookup $accounts  Reads the account's identity.
+	 * @param ContainerInterface  $container Resolves the BRP provider.
+	 * @param DutchFormats        $formats   Checks the BSN.
+	 * @param LoggerInterface     $logger    Logs a lookup that failed.
 	 */
 	public function __construct(
 		private readonly PortalAccountLookup $accounts,
-		private readonly ContainerInterface $container,
+		ContainerInterface $container,
 		private readonly DutchFormats $formats,
 		private readonly LoggerInterface $logger,
 	) {
+		$this->records = new BrpPersonRecord(container: $container, logger: $logger);
 	}//end __construct()
 
 	/**
@@ -107,7 +110,7 @@ class PortalFamilyMembers implements PortalFamilyMembersInterface {
 			return null;
 		}
 
-		$provider = $this->provider();
+		$provider = $this->records->provider();
 		if ($provider === null) {
 			return null;
 		}
@@ -116,7 +119,7 @@ class PortalFamilyMembers implements PortalFamilyMembersInterface {
 			return $this->fromFamilyLookup(provider: $provider, bsn: $bsn, subjectRef: $subjectRef, atHomeOnly: $atHomeOnly);
 		}
 
-		$person = $this->person(bsn: $bsn);
+		$person = $this->records->ofBsn(bsn: $bsn);
 		if ($person === null) {
 			return null;
 		}
@@ -215,6 +218,30 @@ class PortalFamilyMembers implements PortalFamilyMembersInterface {
 	}//end forged()
 
 	/**
+	 * The resident's own street and house number as the BRP holds them, for
+	 * the line FormulierGezinsleden draws above the cards ("Ze staan op
+	 * Lindelaan 14 ingeschreven in de Basisregistratie Personen"). Only the
+	 * signed-in resident's own address, read from their own BSN; '' when there
+	 * is no DigiD account, no register or no street and number to show, so the
+	 * block falls back to "op uw adres" and the list itself is never refused
+	 * for it.
+	 *
+	 * @param string $subjectRef The session's subject.
+	 *
+	 * @return string
+	 *
+	 * @spec openspec/changes/data-lookups-and-checks-in-forms/tasks.md#t08
+	 */
+	public function homeOf(string $subjectRef): string {
+		$bsn = $this->bsnOf(subjectRef: $subjectRef);
+		if ($bsn === null) {
+			return '';
+		}
+
+		return $this->records->streetAndNumber(person: $this->records->ofBsn(bsn: $bsn) ?? []);
+	}//end homeOf()
+
+	/**
 	 * The text to show for a reference that does not hold.
 	 *
 	 * @param mixed $ref The reference as given.
@@ -248,59 +275,6 @@ class PortalFamilyMembers implements PortalFamilyMembersInterface {
 
 		return $this->formats->normalise(format: 'bsn', value: (string)($account['identityRef'] ?? ''));
 	}//end bsnOf()
-
-	/**
-	 * The BRP record of a BSN, or null.
-	 *
-	 * @param string $bsn The BSN.
-	 *
-	 * @return array<string, mixed>|null
-	 */
-	private function person(string $bsn): ?array {
-		$provider = $this->provider();
-		if ($provider === null) {
-			return null;
-		}
-
-		try {
-			$answer = (array)$provider->lookupByBsn($bsn);
-		} catch (Throwable $failure) {
-			$this->logger->warning('Portaliq: family members cannot be read', ['cause' => 'upstream_service_down']);
-
-			return null;
-		}
-
-		if (($answer['unavailable'] ?? false) === true || is_array($answer['results'][0] ?? null) === false) {
-			$this->logger->warning('Portaliq: family members cannot be read', ['cause' => (string)($answer['cause'] ?? 'unavailable')]);
-
-			return null;
-		}
-
-		return $answer['results'][0];
-	}//end person()
-
-	/**
-	 * OpenRegister's person lookup, or null when it is not there.
-	 *
-	 * @return object|null
-	 *
-	 * @spec openspec/changes/data-lookups-and-checks-in-forms/tasks.md#t08
-	 */
-	private function provider(): ?object {
-		try {
-			$provider = $this->container->get(self::PERSON_PROVIDER);
-		} catch (Throwable $failure) {
-			$provider = null;
-		}
-
-		if (is_object($provider) === false) {
-			$this->logger->warning('Portaliq: family members cannot be read', ['cause' => 'provider_missing']);
-
-			return null;
-		}
-
-		return $provider;
-	}//end provider()
 
 	/**
 	 * The family through OpenRegister's own family lookup: current partner and
