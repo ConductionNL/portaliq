@@ -52,7 +52,7 @@ class PublishedFormFee implements PortalFeeInterface {
 	 * @param array<string, mixed>              $binding The binding.
 	 * @param array<string, mixed>|Closure|null $form    The published form, or null to look it up.
 	 *
-	 * @return array{amount: string, currency: string, description: string, payAction: string, statusAction: string}|null
+	 * @return array{amount: string, currency: string, description: string, payAction: string, statusAction: string, priceSource: string}|null
 	 *
 	 * @spec openspec/changes/archive/2026-11-29-intake-pay-on-submit/tasks.md#t09
 	 */
@@ -89,7 +89,7 @@ class PublishedFormFee implements PortalFeeInterface {
 			return null;
 		}
 
-		return array_merge($fee, $priced['fee']);
+		return array_merge($fee, $priced['fee'], ['priceSource' => PortalFee::PRICED_BY_VARIANT]);
 	}//end priced()
 
 	/**

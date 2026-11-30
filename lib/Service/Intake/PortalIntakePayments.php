@@ -292,7 +292,7 @@ class PortalIntakePayments implements PortalIntakePaymentsInterface {
 		$response = $forwarder->forward(
 			action: $context['action'],
 			subject: $context['subject'],
-			whitelisted: [
+			whitelisted: self::withIntakeChannel(fee: $fee, body: [
 				'reference' => $context['reference'],
 				'amount' => $fee['amount'],
 				'currency' => $fee['currency'],
@@ -305,7 +305,7 @@ class PortalIntakePayments implements PortalIntakePaymentsInterface {
 					),
 					reference: $context['reference']
 				),
-			]
+			])
 		);
 		if ($response === null || $response->getStatusCode() < 200 || $response->getStatusCode() > 299) {
 			return new JSONResponse(['error' => 'payment_unavailable'], Http::STATUS_BAD_GATEWAY);
@@ -358,4 +358,26 @@ class PortalIntakePayments implements PortalIntakePaymentsInterface {
 
 		return $base . '&route=' . rawurlencode('/' . ltrim($route, '/')) . '&reference=' . rawurlencode($reference);
 	}//end returnUrl()
+
+	/**
+	 * The forwarded body, naming the portal as intake channel when the amount
+	 * is the case type's own fee, so the money app may price it from a
+	 * published fee schedule for the portal (shillinq REQ-FPCR-002). A form's
+	 * own fee or a chosen variant's price is sent without it and charged as
+	 * the form sets it (decision 29 Nov 2026, REQ-DIF-006).
+	 *
+	 * @param array<string, mixed> $fee  The fee to pay.
+	 * @param array<string, mixed> $body The whitelisted body.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/changes/archive/2026-11-29-intake-pay-on-submit/tasks.md#t04
+	 */
+	private static function withIntakeChannel(array $fee, array $body): array {
+		if ((string)($fee['priceSource'] ?? PortalFee::PRICED_BY_CASE_TYPE) === PortalFee::PRICED_BY_CASE_TYPE) {
+			$body['intakeChannel'] = 'portal';
+		}
+
+		return $body;
+	}//end withIntakeChannel()
 }//end class

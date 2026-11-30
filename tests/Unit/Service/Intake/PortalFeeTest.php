@@ -30,7 +30,7 @@ class PortalFeeTest extends TestCase {
 		$fee      = $this->fee(caseType: ['portalFee' => $declared]);
 
 		$this->assertSame(
-			['amount' => '38.50', 'currency' => 'EUR', 'description' => 'Parkeren', 'payAction' => 'create-payment', 'statusAction' => ''],
+			['amount' => '38.50', 'currency' => 'EUR', 'description' => 'Parkeren', 'payAction' => 'create-payment', 'statusAction' => '', 'priceSource' => 'caseType'],
 			$fee->forBinding(['typeRegister' => 'dossiq', 'typeSchema' => 'zaaktype', 'typeId' => 't1'])
 		);
 	}//end testTheDeclaredFeeIsReadFromTheCaseType()
@@ -67,7 +67,7 @@ class PortalFeeTest extends TestCase {
 		$binding  = ['typeRegister' => 'dossiq', 'typeSchema' => 'zaaktype', 'typeId' => 't1'];
 		$caseType = ['portalFee' => ['amount' => '38.50', 'currency' => 'EUR', 'description' => 'Parkeren', 'payAction' => 'create-payment']];
 		$form     = ['name' => 'Standplaats', 'fee' => ['amount' => 25, 'currency' => 'EUR', 'description' => 'Leges standplaats']];
-		$expected = ['amount' => '25.00', 'currency' => 'EUR', 'description' => 'Leges standplaats', 'payAction' => 'create-payment', 'statusAction' => ''];
+		$expected = ['amount' => '25.00', 'currency' => 'EUR', 'description' => 'Leges standplaats', 'payAction' => 'create-payment', 'statusAction' => '', 'priceSource' => 'form'];
 
 		$this->assertSame(expected: $expected, actual: $this->fee(caseType: $caseType)->forBinding(binding: $binding, form: $form));
 		$fromCallable = $this->fee(caseType: $caseType)->forBinding(binding: $binding, form: static fn (): array => $form);
@@ -75,7 +75,7 @@ class PortalFeeTest extends TestCase {
 
 		$named = $this->fee(caseType: $caseType)->forBinding(binding: $binding, form: ['fee' => ['amount' => 12.5, 'currency' => 'usd']]);
 		$this->assertSame(
-			expected: ['amount' => '12.50', 'currency' => 'USD', 'description' => '', 'payAction' => 'create-payment', 'statusAction' => ''],
+			expected: ['amount' => '12.50', 'currency' => 'USD', 'description' => '', 'payAction' => 'create-payment', 'statusAction' => '', 'priceSource' => 'form'],
 			actual: $named,
 			message: 'a currency the form names is used, a missing description stays empty'
 		);

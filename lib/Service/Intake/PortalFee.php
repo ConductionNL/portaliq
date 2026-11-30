@@ -40,6 +40,27 @@ use OCA\Portaliq\Service\CaseTypeReader;
  */
 class PortalFee implements PortalFeeInterface {
 	/**
+	 * The amount is the case type's own fee declaration.
+	 *
+	 * @var string
+	 */
+	public const PRICED_BY_CASE_TYPE = 'caseType';
+
+	/**
+	 * The amount is the published form's own fee.
+	 *
+	 * @var string
+	 */
+	public const PRICED_BY_FORM = 'form';
+
+	/**
+	 * The amount is the chosen product variant's catalogue price.
+	 *
+	 * @var string
+	 */
+	public const PRICED_BY_VARIANT = 'variant';
+
+	/**
 	 * Constructor.
 	 *
 	 * @param CaseTypeReader $caseTypes Reads the binding's case type.
@@ -58,7 +79,7 @@ class PortalFee implements PortalFeeInterface {
 	 * @param array<string, mixed>|Closure|null  $form    The published form, a callable that reads it
 	 *                                                    (called only when the case type declares a fee), or null.
 	 *
-	 * @return array{amount: string, currency: string, description: string, payAction: string, statusAction: string}|null
+	 * @return array{amount: string, currency: string, description: string, payAction: string, statusAction: string, priceSource: string}|null
 	 *
 	 * @spec openspec/changes/archive/2026-11-29-intake-pay-on-submit/tasks.md#t03
 	 * @spec openspec/changes/archive/2026-11-29-intake-pay-on-submit/tasks.md#t09
@@ -116,6 +137,7 @@ class PortalFee implements PortalFeeInterface {
 			'description' => (string)($own['description'] ?? ''),
 			'payAction' => (string)($declared['payAction'] ?? ''),
 			'statusAction' => (string)($declared['statusAction'] ?? ''),
+			'priceSource' => self::PRICED_BY_FORM,
 		];
 	}//end withFormFee()
 
@@ -146,7 +168,7 @@ class PortalFee implements PortalFeeInterface {
 	 *
 	 * @param mixed $declared The `portalFee` object.
 	 *
-	 * @return array{amount: string, currency: string, description: string, payAction: string, statusAction: string}|null
+	 * @return array{amount: string, currency: string, description: string, payAction: string, statusAction: string, priceSource: string}|null
 	 *
 	 * @spec openspec/changes/archive/2026-11-29-intake-pay-on-submit/tasks.md#t03
 	 * @spec openspec/changes/archive/2026-11-29-pay-returns-to-the-form-page/tasks.md#t04
@@ -171,8 +193,31 @@ class PortalFee implements PortalFeeInterface {
 			// Optional: the case app's action that answers the payment state
 			// live, so the return page need not wait for a stored projection.
 			'statusAction' => trim((string)($declared['statusAction'] ?? '')),
+			// Where the amount comes from: the case type's own declaration, or
+			// a price the form sets. Only the case type's amount is the default
+			// a published fee schedule replaces (shillinq REQ-FPCR-002).
+			'priceSource' => self::priceSourceOf(declared: $declared),
 		];
 	}//end normalise()
+
+	/**
+	 * Where a declared fee's amount comes from: the form, a chosen variant, or
+	 * the case type when nothing else says so.
+	 *
+	 * @param array<string, mixed> $declared The declared fee.
+	 *
+	 * @return string `caseType`, `form` or `variant`.
+	 *
+	 * @spec openspec/changes/archive/2026-11-29-intake-pay-on-submit/tasks.md#t03
+	 */
+	private static function priceSourceOf(array $declared): string {
+		$source = (string)($declared['priceSource'] ?? '');
+		if (in_array($source, [self::PRICED_BY_FORM, self::PRICED_BY_VARIANT], true) === true) {
+			return $source;
+		}
+
+		return self::PRICED_BY_CASE_TYPE;
+	}//end priceSourceOf()
 
 	/**
 	 * Whether the resident may be sent to an address to pay.

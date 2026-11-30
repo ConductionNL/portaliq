@@ -46,7 +46,7 @@ interface PortalFeeInterface {
 	 * @param array<string, mixed>|\Closure|null      $form    The published form, a callable that reads it
 	 *                                                         (called only when the case type declares a fee), or null.
 	 *
-	 * @return array{amount: string, currency: string, description: string, payAction: string, statusAction: string}|null
+	 * @return array{amount: string, currency: string, description: string, payAction: string, statusAction: string, priceSource: string}|null
 	 *
 	 * @spec openspec/changes/archive/2026-11-29-intake-pay-on-submit/tasks.md#t03
 	 * @spec openspec/changes/archive/2026-11-29-intake-pay-on-submit/tasks.md#t09
