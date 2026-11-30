@@ -89,3 +89,23 @@ test('site: the citizen case block reads the case through the adapter, which nam
 		'the block reads through the adapter',
 	)
 })
+
+// shared-plans-with-a-caseworker T10: the own-area pages read through the
+// generic request, and the plan templates are the serving portal's. Without
+// the header the site asked without a portal and offered no template.
+
+test('the generic request names the serving portal too, so Plannen offers its templates', async () => {
+	const calls = stubBrowser()
+	const api = createPortalApi({ apiBase: '/api', organisationSlug: 'zuiddrecht' })
+	await api.request('GET', '/plans/templates')
+	await api.request('POST', '/plans', { templateId: 't1' })
+	assert.equal(calls.length, 2)
+	for (const call of calls) {
+		assert.equal(call.headers['X-Portaliq-Portal'], 'zuiddrecht')
+		assert.equal(call.headers.Authorization, 'Bearer token-1')
+	}
+
+	const none = stubBrowser()
+	await createPortalApi({ apiBase: '/api', organisationSlug: '' }).request('GET', '/plans/templates')
+	assert.equal('X-Portaliq-Portal' in none[0].headers, false)
+})

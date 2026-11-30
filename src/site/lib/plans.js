@@ -60,6 +60,10 @@ const WORDS = {
 		deletePlan: 'Plan verwijderen',
 		sure: 'Weet u het zeker?',
 		startTitle: 'Een nieuw plan starten',
+		startIntro:
+			'Begin met een leeg plan of kies een voorbeeld. Een voorbeeld vult het doel en de eerste acties al in. U kunt alles daarna nog aanpassen.',
+		startFootnote:
+			'De voorbeelden zet de gemeente klaar. Een afgerond plan blijft een jaar zichtbaar onder "Afgerond".',
 		startWhere: 'Waar wilt u mee beginnen?',
 		emptyPlan: 'Leeg plan',
 		planName: 'Naam van het plan',
@@ -153,6 +157,10 @@ const WORDS = {
 		deletePlan: 'Delete the plan',
 		sure: 'Are you sure?',
 		startTitle: 'Start a new plan',
+		startIntro:
+			'Begin with an empty plan or choose an example. An example fills in the goal and the first actions. You can change everything afterwards.',
+		startFootnote:
+			'The municipality sets up the examples. A finished plan stays visible for a year under "Done".',
 		startWhere: 'Where do you want to begin?',
 		emptyPlan: 'Empty plan',
 		planName: 'Name of the plan',

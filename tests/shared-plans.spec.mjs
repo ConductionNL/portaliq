@@ -356,6 +356,32 @@ test('a card names a begeleider as such after the name, as the Plannen board dra
 	assert.equal(page.methods.peopleText.call(vm, plan), 'Sanne de Vries (u), Mark Jansen, begeleider, Piet')
 })
 
+test('Een nieuw plan starten stands on Plannen under the plans, as the board draws it; Nieuw plan brings the reader there', async () => {
+	const plans = readFileSync(PLANS, 'utf8')
+	assert.match(plans, /data-testid="plan-card"[\s\S]*<PlanStartModal\s+ref="start"\s+inline/, 'the form stands under the cards')
+	assert.match(plans, /<PlanStartModal[\s\S]{0,200}inline[\s\S]{0,400}data-testid="plans-footnote"/, 'the footnote follows it')
+	const page = await loadSfc(PLANS)
+	let focused = 0
+	const onPage = { $refs: { start: { focus: () => { focused++ } } }, starting: false }
+	page.methods.newPlan.call(onPage)
+	assert.deepEqual([focused, onPage.starting], [1, false], 'Nieuw plan goes to the form, no dialog')
+	const noList = { $refs: {}, starting: false }
+	page.methods.newPlan.call(noList)
+	assert.equal(noList.starting, true, 'without the list on screen the dialog still opens')
+
+	const modal = readFileSync(MODAL, 'utf8')
+	assert.match(modal, /:is="inline \? 'section' : 'dialog'"/)
+	assert.match(modal, /v-if="!inline"[\s\S]{0,200}data-testid="plan-start-cancel"/, 'no Annuleren on the page')
+	assert.match(modal, /v-if="inline"[\s\S]{0,100}data-testid="plan-start-intro"/)
+	const form = await loadSfc(MODAL)
+	const vm = { inline: true, templateId: 't1', title: 'x', chosen: ['c'], problem: '', busy: false, words: planWords('nl'), api: apiFor(() => ({ ok: true, status: 201, id: 'p9' })), $emit: () => {} }
+	await form.methods.submit.call(vm)
+	assert.deepEqual([vm.templateId, vm.title, vm.chosen], ['', '', []], 'the form on the page empties after a start')
+	for (const locale of ['nl', 'en']) {
+		assert.ok(planWords(locale).startIntro && planWords(locale).startFootnote, locale)
+	}
+})
+
 test('the owner-only controls show for the owner of a running plan only', () => {
 	const source = readFileSync(PLAN, 'utf8')
 	for (const control of ['plan-person-remove', 'plan-add-person-submit', 'plan-end-save', 'plan-done', 'plan-delete']) {
