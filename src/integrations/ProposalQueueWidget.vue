@@ -90,7 +90,9 @@
 											'{field} was {snapshot} and is now {current}.',
 											{
 												field: moved.property,
-												snapshot: formatValue(moved.snapshot),
+												snapshot: formatValue(
+													moved.snapshot,
+												),
 												current: formatValue(moved.current),
 											},
 										)

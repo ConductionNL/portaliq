@@ -109,7 +109,9 @@ export function generatedSearchProps(endpoint, t) {
 		inputLabel: say('Search this site'),
 		submitLabel: say('Search'),
 		matchedFileLabel: say('Found in'),
-		errorLabel: say('Search is not available right now. Please try again later.'),
+		errorLabel: say(
+			'Search is not available right now. Please try again later.',
+		),
 		emptyTitle: say('Nothing found'),
 	}
 }

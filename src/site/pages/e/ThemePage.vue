@@ -67,11 +67,13 @@
 						:badges="
 							task.due
 								? [
-									{
-										text: t('Due {date}', { date: task.due }),
-										state: 'neutral',
-									},
-								]
+										{
+											text: t('Due {date}', {
+												date: task.due,
+											}),
+											state: 'neutral',
+										},
+									]
 								: []
 						"
 						button
@@ -96,8 +98,8 @@
 						data-testid="theme-action">
 						<strong class="pq-theme__name">{{
 							entry.action.label
-								|| entry.action.title
-								|| entry.action.id
+							|| entry.action.title
+							|| entry.action.id
 						}}</strong>
 						<span
 							v-if="entry.action.summary || entry.action.description"
@@ -135,7 +137,9 @@
 						data-testid="theme-case">
 						<span class="pq-theme__main">
 							<span class="pq-theme__title">
-								<strong class="pq-theme__name">{{ item.title }}</strong>
+								<strong class="pq-theme__name">{{
+									item.title
+								}}</strong>
 								<DataBadge
 									v-if="item.status"
 									:text="item.status"
@@ -149,7 +153,9 @@
 							v-if="item.dueDay"
 							class="pq-theme__end"
 							data-testid="theme-case-due">
-							<span class="pq-theme__end-label">{{ t('Due by') }}</span>
+							<span class="pq-theme__end-label">{{
+								t('Due by')
+							}}</span>
 							<strong>{{ item.dueDay }}</strong>
 						</span>
 					</li>
@@ -184,7 +190,9 @@
 						data-testid="theme-product">
 						<span class="pq-theme__main">
 							<span class="pq-theme__title">
-								<strong class="pq-theme__name">{{ item.view.title }}</strong>
+								<strong class="pq-theme__name">{{
+									item.view.title
+								}}</strong>
 								<DataBadge
 									:text="item.view.tag"
 									:state="toneOf(item.view.state)" />
@@ -192,7 +200,9 @@
 							<span v-if="item.view.meta" class="pq-theme__sub">{{
 								item.view.meta
 							}}</span>
-							<span v-if="item.actions.length > 0" class="pq-theme__buttons">
+							<span
+								v-if="item.actions.length > 0"
+								class="pq-theme__buttons">
 								<button
 									v-for="action in item.actions"
 									:key="action.id"
@@ -214,7 +224,9 @@
 							v-if="item.view.validUntilDay"
 							class="pq-theme__end"
 							data-testid="theme-product-until">
-							<span class="pq-theme__end-label">{{ t('Valid until') }}</span>
+							<span class="pq-theme__end-label">{{
+								t('Valid until')
+							}}</span>
 							<strong>{{ item.view.validUntilDay }}</strong>
 						</span>
 						<RowActionDialog
@@ -655,12 +667,18 @@ export default {
 
 .pq-theme__rows {
 	border-block-start: 1px solid
-		var(--nldesign-website-card-border-color, var(--nldesign-color-border, currentcolor));
+		var(
+			--nldesign-website-card-border-color,
+			var(--nldesign-color-border, currentcolor)
+		);
 }
 
 .pq-theme__rows > li {
 	border-block-end: 1px solid
-		var(--nldesign-website-card-border-color, var(--nldesign-color-border, currentcolor));
+		var(
+			--nldesign-website-card-border-color,
+			var(--nldesign-color-border, currentcolor)
+		);
 }
 
 .pq-theme__stack {
@@ -679,7 +697,10 @@ export default {
 	box-sizing: border-box;
 	padding: 1.25rem 1.5rem;
 	border: 1px solid
-		var(--nldesign-website-card-border-color, var(--nldesign-color-border, currentcolor));
+		var(
+			--nldesign-website-card-border-color,
+			var(--nldesign-color-border, currentcolor)
+		);
 	border-radius: var(--nldesign-website-border-radius-large, 0.375rem);
 	background-color: var(--nldesign-color-background, Canvas);
 }
@@ -721,7 +742,10 @@ export default {
 .pq-theme__sub,
 .pq-theme__count,
 .pq-theme__end-label {
-	color: var(--thematiq-website-text-muted, var(--nldesign-color-text-muted, inherit));
+	color: var(
+		--thematiq-website-text-muted,
+		var(--nldesign-color-text-muted, inherit)
+	);
 }
 
 .pq-theme__end {

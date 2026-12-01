@@ -26,7 +26,9 @@
 				<a
 					:href="hrefOf(task)"
 					data-testid="case-task"
-					@click.prevent="$emit('open', task)">{{ task.title }}</a>
+					@click.prevent="$emit('open', task)"
+					>{{ task.title }}</a
+				>
 			</li>
 		</ul>
 	</div>

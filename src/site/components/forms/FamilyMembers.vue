@@ -45,13 +45,17 @@
 					v-for="person in people"
 					:key="person.ref"
 					class="pq-family__card"
-					:class="{ 'pq-family__card--chosen': chosen.includes(person.ref) }">
+					:class="{
+						'pq-family__card--chosen': chosen.includes(person.ref),
+					}">
 					<input
 						type="checkbox"
 						:checked="chosen.includes(person.ref)"
 						:data-testid="`family-${person.ref}`"
 						@change="toggle(person.ref)" />
-					<span class="pq-family__avatar" aria-hidden="true">{{ initials(person) }}</span>
+					<span class="pq-family__avatar" aria-hidden="true">{{
+						initials(person)
+					}}</span>
 					<span class="pq-family__who">
 						<strong class="pq-family__name">{{ person.name }}</strong>
 						<span class="pq-family__meta">{{ metaOf(person) }}</span>
@@ -177,9 +181,13 @@ export default {
 		 */
 		panelTitle() {
 			if (this.people.length) {
-				return this.sameAddressOnly ? this.words.foundTitle : this.words.foundAllTitle
+				return this.sameAddressOnly
+					? this.words.foundTitle
+					: this.words.foundAllTitle
 			}
-			return this.sameAddressOnly ? this.words.noneTitle : this.words.noneAllTitle
+			return this.sameAddressOnly
+				? this.words.noneTitle
+				: this.words.noneAllTitle
 		},
 
 		/**

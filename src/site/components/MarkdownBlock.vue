@@ -64,14 +64,16 @@ export function loadMarkdownRenderer() {
 		pending = import(
 			/* webpackChunkName: "markdown" */
 			'@conduction/nextcloud-vue/dist/esm/composables/cnRenderMarkdown.js'
-		).then((module) => {
-			renderer.value = module.cnRenderMarkdown
-			return module.cnRenderMarkdown
-		}).catch((error) => {
-			// A failed chunk load may succeed on the next block's attempt.
-			pending = null
-			throw error
-		})
+		)
+			.then((module) => {
+				renderer.value = module.cnRenderMarkdown
+				return module.cnRenderMarkdown
+			})
+			.catch((error) => {
+				// A failed chunk load may succeed on the next block's attempt.
+				pending = null
+				throw error
+			})
 	}
 	return pending
 }
@@ -188,7 +190,11 @@ export default {
 	 * @spec openspec/changes/portal-theme-blocks-and-contributed-pages/tasks.md#task-1-stop-shipping-the-design-systems-css-twice
 	 */
 	created() {
-		if (this.source && renderer.value === null && typeof window !== 'undefined') {
+		if (
+			this.source
+			&& renderer.value === null
+			&& typeof window !== 'undefined'
+		) {
 			loadMarkdownRenderer().catch(() => {})
 		}
 	},
