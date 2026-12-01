@@ -56,12 +56,53 @@
 				</div>
 			</section>
 		</section>
+		<!-- Board FormStart: a visitor who is not signed in chooses DigiD or goes on without. -->
+		<fieldset
+			v-if="signInWay"
+			class="pq-form-intro__how"
+			data-testid="form-intro-how">
+			<legend class="pq-form-intro__how-title">
+				{{ words.how }}
+			</legend>
+			<p class="utrecht-paragraph pq-form-intro__lead">
+				{{ words.howHint }}
+			</p>
+			<label
+				class="pq-form-intro__option"
+				:class="{ 'pq-form-intro__option--chosen': choice === 'signIn' }"
+				data-testid="form-intro-sign-in">
+				<input
+					v-model="choice"
+					type="radio"
+					:name="howName"
+					value="signIn">
+				<span class="pq-form-intro__option-text">
+					<strong>{{ words.signIn }}</strong>
+					<span>{{ words.signInText }}</span>
+				</span>
+				<span class="pq-form-intro__badge" aria-hidden="true">DigiD</span>
+			</label>
+			<label
+				class="pq-form-intro__option"
+				:class="{ 'pq-form-intro__option--chosen': choice === 'guest' }"
+				data-testid="form-intro-guest">
+				<input
+					v-model="choice"
+					type="radio"
+					:name="howName"
+					value="guest">
+				<span class="pq-form-intro__option-text">
+					<strong>{{ words.guest }}</strong>
+					<span>{{ words.guestText }}</span>
+				</span>
+			</label>
+		</fieldset>
 		<p class="pq-form-intro__start">
 			<button
 				type="button"
 				class="utrecht-button utrecht-button--primary-action"
 				data-testid="form-intro-start"
-				@click="$emit('start')">
+				@click="start">
 				{{ words.start }}
 				<svg
 					class="pq-form-intro__chevron"
@@ -99,11 +140,27 @@ const WORDS = {
 	nl: {
 		before: 'Voordat u begint',
 		start: 'Start',
+		how: 'Hoe wilt u verdergaan?',
+		howHint: 'Met DigiD is het korter en vindt u uw verzoek terug. Zonder DigiD kan ook.',
+		signIn: 'Inloggen met DigiD',
+		signInText:
+			'Wij vullen uw naam en adres alvast in. Uw verzoek komt daarna in Mijn zaken, waar u ziet hoe het ervoor staat.',
+		guest: 'Doorgaan zonder in te loggen',
+		guestText:
+			'U vult alles zelf in. Wij sturen alle berichten over uw verzoek naar uw e-mailadres.',
 		help: 'Lukt het niet online? Bel {phone}. Wij helpen u verder.',
 	},
 	en: {
 		before: 'Before you start',
 		start: 'Start',
+		how: 'How do you want to continue?',
+		howHint: 'With DigiD it is shorter and you can find your request again. Without DigiD is possible too.',
+		signIn: 'Log in with DigiD',
+		signInText:
+			'We fill in your name and address for you. Your request then appears in My cases, where you see how it stands.',
+		guest: 'Continue without logging in',
+		guestText:
+			'You fill in everything yourself. We send every message about your request to your e-mail address.',
 		help: 'Not working online? Call {phone}. We will help you.',
 	},
 }
@@ -113,6 +170,11 @@ const WORDS = {
  */
 export default {
 	name: 'FormIntro',
+
+	inject: {
+		/** The DigiD way in for a visitor who is not signed in, or null (App.vue). */
+		siteFormSignInWay: { default: () => () => null },
+	},
 
 	props: {
 		/** The binding's `intro`: `{lead, blocks: [{title, text, items}]}`. */
@@ -129,7 +191,8 @@ export default {
 
 	data() {
 		sequence += 1
-		return { uid: sequence }
+		// DigiD is chosen first, as the board draws it.
+		return { uid: sequence, choice: 'signIn' }
 	},
 
 	computed: {
@@ -158,6 +221,24 @@ export default {
 		},
 
 		/**
+		 * @return {string} The name that groups the two choices.
+		 * @spec openspec/changes/form-statements-intro-and-confirmation-mail/tasks.md#t08
+		 */
+		howName() {
+			return `pq-form-intro-how-${this.uid}`
+		},
+
+		/**
+		 * @return {{href: string}|null} The DigiD way in, or null when the
+		 *         visitor is signed in or the portal has no DigiD.
+		 * @spec openspec/changes/form-statements-intro-and-confirmation-mail/tasks.md#t08
+		 */
+		signInWay() {
+			const way = this.siteFormSignInWay()
+			return way && way.href ? way : null
+		},
+
+		/**
 		 * "Lukt het niet online? Bel ..." under "Start", as board FormStart
 		 * draws it; left out when no help phone is known.
 		 *
@@ -178,6 +259,21 @@ export default {
 	},
 
 	methods: {
+		/**
+		 * Start: to DigiD when chosen, which returns to this page; otherwise
+		 * open step 1.
+		 *
+		 * @return {void}
+		 * @spec openspec/changes/form-statements-intro-and-confirmation-mail/tasks.md#t08
+		 */
+		start() {
+			if (this.signInWay && this.choice === 'signIn') {
+				window.location.assign(this.signInWay.href)
+				return
+			}
+			this.$emit('start')
+		},
+
 		/**
 		 * The icon of a card, as board FormStart draws it.
 		 *
@@ -247,6 +343,68 @@ export default {
 	border-radius: 50%;
 	background: var(--nldesign-color-primary-light, transparent);
 	color: var(--nldesign-color-primary, currentcolor);
+}
+
+.pq-form-intro__how {
+	display: flex;
+	flex-direction: column;
+	gap: var(--utrecht-space-block-md, 0.75rem);
+	margin: 0;
+	padding: 0;
+	border: 0;
+}
+
+.pq-form-intro__how-title {
+	margin: 0 0 0.25rem;
+	padding: 0;
+	font-size: var(--utrecht-heading-3-font-size, 1.375rem);
+	font-weight: var(--utrecht-heading-3-font-weight, 700);
+}
+
+.pq-form-intro__option {
+	display: flex;
+	gap: var(--utrecht-space-inline-md, 1rem);
+	align-items: flex-start;
+	padding: 1rem 1.25rem;
+	border: 1px solid var(--nldesign-color-primary, currentcolor);
+	border-radius: 4px;
+	cursor: pointer;
+}
+
+.pq-form-intro__option--chosen {
+	border-width: 2px;
+	padding: calc(1rem - 1px) calc(1.25rem - 1px);
+}
+
+.pq-form-intro__option input {
+	flex: none;
+	margin: 0.2rem 0 0;
+}
+
+.pq-form-intro__option-text {
+	display: flex;
+	flex: 1;
+	flex-direction: column;
+	gap: 0.25rem;
+	min-width: 0;
+}
+
+.pq-form-intro__option-text > span {
+	color: var(--nldesign-color-text-muted, inherit);
+}
+
+.pq-form-intro__badge {
+	display: flex;
+	flex: none;
+	align-items: center;
+	justify-content: center;
+	width: 36px;
+	height: 36px;
+	border-radius: 4px;
+	background: #000;
+	color: #fff;
+	font-size: 0.625rem;
+	font-weight: 700;
 }
 
 .pq-form-intro__start .utrecht-button {

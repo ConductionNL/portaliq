@@ -68,6 +68,9 @@ const PORTAL = `e2e-verklaringen-${STAMP}`
 const ROUTE = `aanvragen/woo-verzoek-${STAMP}`
 const PAGE_ROUTE = `/e2e/woo-verzoek-${STAMP}`
 
+/** The portal's help phone, which both help lines name (T08). */
+const HELP_PHONE = '14 0123'
+
 /** The statement wording, as the portal owns it. */
 const TRUTH = 'Ik heb dit formulier naar waarheid ingevuld.'
 const PRIVACY = 'Ik ga akkoord met de privacyverklaring.'
@@ -210,6 +213,8 @@ async function seedForm(request: APIRequestContext): Promise<void> {
 		organisation: 'dev-org',
 		locales: ['nl'],
 		authentication: { modes: ['public'] },
+		// The help phone the FormStart and WooRequestSent boards name (T08).
+		help: { phone: HELP_PHONE },
 		statementTexts: {
 			truth: { text: TRUTH, version: '2026-1' },
 			privacy: { text: PRIVACY, version: '2026-2' },
@@ -398,6 +403,10 @@ test.describe('form-statements-intro-and-confirmation-mail', () => {
 			'Wat heeft u nodig?',
 		)
 		await expect(page.getByTestId('intake-field-naam')).toHaveCount(0)
+		// Board FormStart: the help phone under Start.
+		await expect(page.getByTestId('form-intro-help')).toHaveText(
+			`Lukt het niet online? Bel ${HELP_PHONE}. Wij helpen u verder.`,
+		)
 
 		await tabTo(page, page.getByTestId('form-intro-start'))
 		await page.keyboard.press('Enter')
@@ -495,6 +504,11 @@ test.describe('form-statements-intro-and-confirmation-mail', () => {
 			`Wij hebben een bevestiging gestuurd naar ${EMAIL}`,
 		)
 		await expect(page.getByTestId('intake-form-print')).toBeVisible()
+		// Board WooRequestSent: the help line under the actions, with the
+		// Mijn zaken clause because this resident has Mijn zaken.
+		await expect(page.getByTestId('intake-form-help')).toHaveText(
+			`Een vraag over uw verzoek? Noem uw kenmerk als u ons belt op ${HELP_PHONE}, of stuur een bericht via Mijn zaken.`,
+		)
 		// A signed-in resident goes on to her cases from here (REQ-FCI-003).
 		await expect(page.getByTestId('intake-form-my-cases')).toHaveText(
 			'Naar mijn zaken',
