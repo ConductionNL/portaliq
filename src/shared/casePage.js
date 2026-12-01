@@ -97,9 +97,10 @@ function taskType(row) {
  * @spec openspec/changes/case-page-tasks-decision-dates-and-next-step/tasks.md#t08
  */
 function taskDue(collection, row) {
-	const field = typeof collection.dueField === 'string' && collection.dueField !== ''
-		? collection.dueField
-		: 'due'
+	const field =
+		typeof collection.dueField === 'string' && collection.dueField !== ''
+			? collection.dueField
+			: 'due'
 	return typeof row[field] === 'string' ? row[field] : ''
 }
 

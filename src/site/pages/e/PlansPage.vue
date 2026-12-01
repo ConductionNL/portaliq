@@ -110,7 +110,9 @@
 							</div>
 							<div>
 								<dt>{{ words.openActionsLabel }}</dt>
-								<dd data-testid="plan-card-open">{{ openText(plan) }}</dd>
+								<dd data-testid="plan-card-open">
+									{{ openText(plan) }}
+								</dd>
 							</div>
 							<div>
 								<dt>{{ words.shared }}</dt>
@@ -335,7 +337,9 @@ export default {
 						return `${person.displayName} (${this.words.you.toLocaleLowerCase()})`
 					}
 					const role = roles[person.role] || ''
-					return role ? `${person.displayName}, ${role}` : person.displayName
+					return role
+						? `${person.displayName}, ${role}`
+						: person.displayName
 				})
 				.join(', ')
 		},

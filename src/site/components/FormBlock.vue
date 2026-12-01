@@ -384,7 +384,11 @@ import {
 	isFileField,
 	pendingUploads,
 } from '../lib/formFiles.js'
-import { refusalOf, submitLandingPageForm, uploadFormFiles } from '../lib/formSubmission.js'
+import {
+	refusalOf,
+	submitLandingPageForm,
+	uploadFormFiles,
+} from '../lib/formSubmission.js'
 import { hasHelp, mergeHelp } from '../lib/help.js'
 import {
 	DUTCH,
@@ -901,7 +905,10 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-30-landing-form-posts-to-an-app-endpoint/specs/landing-page-provisioning/spec.md#requirement-the-endpoints-answer-is-the-visitors-answer-req-lfe-002
 		 */
 		showRefusal(failure) {
-			const refusal = refusalOf(failure, answerFields(this.fields).map((field) => field.id))
+			const refusal = refusalOf(
+				failure,
+				answerFields(this.fields).map((field) => field.id),
+			)
 			if (refusal === null) {
 				this.status = 'error'
 				return

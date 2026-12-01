@@ -185,7 +185,7 @@ export function refusalOf(failure, fieldIds) {
 		return null
 	}
 
-	const errors = (body.errors && typeof body.errors === 'object') ? body.errors : {}
+	const errors = body.errors && typeof body.errors === 'object' ? body.errors : {}
 	const fields = fieldMessages(errors, fieldIds)
 	const message = formMessage(errors, body)
 	if (message === '' && Object.keys(fields).length === 0) {
@@ -205,7 +205,9 @@ function refusalBody(failure) {
 	if (![400, 409, 422].includes(failure?.status)) {
 		return null
 	}
-	return (failure.body !== null && typeof failure.body === 'object') ? failure.body : null
+	return failure.body !== null && typeof failure.body === 'object'
+		? failure.body
+		: null
 }
 
 /**

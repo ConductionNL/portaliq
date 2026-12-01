@@ -148,7 +148,8 @@ const WORDS = {
 		editGoal: 'Change the goal',
 		editPlan: 'Edit the plan',
 		messageTo: 'Send {name} a message',
-		messageSent: 'Your message has been sent. You find the conversation under Messages.',
+		messageSent:
+			'Your message has been sent. You find the conversation under Messages.',
 		planTitle: 'Title of the plan',
 		actions: 'Actions',
 		addAction: 'Add an action',
@@ -384,11 +385,20 @@ export function nameList(names, words) {
 export function metaParts(plan, viewer, words, dateOf) {
 	const people = Array.isArray(plan?.participants) ? plan.participants : []
 	const history = plan?.history || {}
-	const nameOf = (person) => (person.ref === viewer ? words.youObject : person.displayName)
+	const nameOf = (person) =>
+		person.ref === viewer ? words.youObject : person.displayName
 	return [
-		madePart(plan?.role === 'owner' ? words.youObject : maker(people, nameOf), dateOf(history.createdAt || ''), words),
+		madePart(
+			plan?.role === 'owner' ? words.youObject : maker(people, nameOf),
+			dateOf(history.createdAt || ''),
+			words,
+		),
 		sharedPart(people, nameOf, words),
-		changedPart(dateOf(history.changedAt || ''), String(history.changedBy || ''), words),
+		changedPart(
+			dateOf(history.changedAt || ''),
+			String(history.changedBy || ''),
+			words,
+		),
 	].filter((part) => part !== '')
 }
 
@@ -434,7 +444,10 @@ function madePart(name, date, words) {
  * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/tasks.md#t10
  */
 function sharedPart(people, nameOf, words) {
-	const names = nameList(people.filter((person) => !person.isOwner).map(nameOf), words)
+	const names = nameList(
+		people.filter((person) => !person.isOwner).map(nameOf),
+		words,
+	)
 	return names === '' ? '' : fill(words.sharedWith, { names })
 }
 
@@ -469,7 +482,10 @@ function changedPart(date, by, words) {
  * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/tasks.md#t10
  */
 export function personSub(person, viewer, words) {
-	const roles = { begeleider: words.roleBegeleider, organisatie: words.roleOrganisatie }
+	const roles = {
+		begeleider: words.roleBegeleider,
+		organisatie: words.roleOrganisatie,
+	}
 	const parts = [
 		person?.ref === viewer ? words.you : '',
 		person?.isOwner ? words.maker : '',
@@ -496,10 +512,16 @@ export function filesIntro(participants, viewer, words) {
 	if (people.length < 2) {
 		return ''
 	}
-	const me = people.filter((person) => person.ref === viewer).map(() => words.youObject)
-	const others = people.filter((person) => person.ref !== viewer).map((person) => person.displayName)
+	const me = people
+		.filter((person) => person.ref === viewer)
+		.map(() => words.youObject)
+	const others = people
+		.filter((person) => person.ref !== viewer)
+		.map((person) => person.displayName)
 	const names = nameList([...me, ...others], words)
-	return fill(words.filesIntro, { names: names.charAt(0).toUpperCase() + names.slice(1) })
+	return fill(words.filesIntro, {
+		names: names.charAt(0).toUpperCase() + names.slice(1),
+	})
 }
 
 /**
@@ -514,13 +536,18 @@ export function filesIntro(participants, viewer, words) {
  * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/tasks.md#t10
  */
 export function runningSummary(plans, words) {
-	const running = (Array.isArray(plans) ? plans : []).filter((plan) => plan.state !== 'done')
+	const running = (Array.isArray(plans) ? plans : []).filter(
+		(plan) => plan.state !== 'done',
+	)
 	if (running.length === 0) {
 		return ''
 	}
 	const own = running.filter((plan) => plan.role === 'owner').length
 	const shared = running.length - own
-	const count = running.length === 1 ? words.runningOne : fill(words.runningMany, { count: running.length })
+	const count =
+		running.length === 1
+			? words.runningOne
+			: fill(words.runningMany, { count: running.length })
 	if (own === 0 || shared === 0) {
 		return count
 	}
@@ -543,10 +570,18 @@ export function templateHint(template, words) {
 	const days = Number(template?.durationDays) || 0
 	const parts = []
 	if (count > 0) {
-		parts.push(count === 1 ? words.templateActionsOne : fill(words.templateActions, { count }))
+		parts.push(
+			count === 1
+				? words.templateActionsOne
+				: fill(words.templateActions, { count }),
+		)
 	}
 	if (days > 0) {
-		parts.push(days % 7 === 0 ? fill(words.templateWeeks, { weeks: days / 7 }) : fill(words.templateDays, { days }))
+		parts.push(
+			days % 7 === 0
+				? fill(words.templateWeeks, { weeks: days / 7 })
+				: fill(words.templateDays, { days }),
+		)
 	}
 	return parts.join(' ')
 }
@@ -585,7 +620,13 @@ export function sizeText(bytes, locale) {
 		return `${Math.max(1, Math.round(size / 1024))} kB`
 	}
 	const megabytes = (size / (1024 * 1024)).toFixed(1)
-	return `${String(locale || '').toLowerCase().startsWith('en') ? megabytes : megabytes.replace('.', ',')} MB`
+	return `${
+		String(locale || '')
+			.toLowerCase()
+			.startsWith('en')
+			? megabytes
+			: megabytes.replace('.', ',')
+	} MB`
 }
 
 /**
