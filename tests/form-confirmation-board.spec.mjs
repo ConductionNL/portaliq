@@ -14,6 +14,7 @@
 
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
+import { phoneHelpLine } from '../src/site/components/forms/confirmation.js'
 import {
 	ICON_PATHS,
 	introIconPath,
@@ -31,10 +32,10 @@ const { loadSfc, renderComponent } = await import('./support/render-sfc.mjs')
 const BLOCK = await loadSfc('src/site/components/IntakeFormBlock.vue')
 const INTRO = await loadSfc('src/site/components/forms/FormIntro.vue')
 
-function render(data) {
+function render(data, props = {}) {
 	return renderComponent(
 		inState(BLOCK, { reference: 'WOO-2026-4F7Q2D', ...data }),
-		{ t, route: 'woo', portal: 'zuiddrecht' },
+		{ t, route: 'woo', portal: 'zuiddrecht', ...props },
 	)
 }
 
@@ -153,4 +154,49 @@ test('site: the next steps are numbered, with the title bold and the description
 	)
 	assert.match(html, /class="pq-intake-done__number"[^>]*>2</)
 	assert.doesNotMatch(await render({ state: 'done' }), /intake-form-next-steps/)
+})
+
+test('a help sentence names the phone, and is left out without one', () => {
+	assert.equal(
+		phoneHelpLine('Bel {phone}. Wij helpen u verder.', ' 14 0999 '),
+		'Bel 14 0999. Wij helpen u verder.',
+	)
+	assert.equal(phoneHelpLine('Bel {phone}.', ''), '')
+	assert.equal(phoneHelpLine('Bel {phone}.', '   '), '')
+	assert.equal(phoneHelpLine('Bel {phone}.', null), '')
+	assert.equal(phoneHelpLine(undefined, '14 0999'), '')
+})
+
+test('site: "Start" carries the chevron, and the help line names the phone under it', async () => {
+	const intro = { lead: 'Vraag de gemeente om informatie.', blocks: [] }
+	const html = await renderComponent(INTRO, { intro, helpPhone: '14 0999' })
+
+	assert.match(
+		html,
+		/data-testid="form-intro-start"[\s\S]*class="pq-form-intro__chevron"[\s\S]*<\/button>/,
+	)
+	assert.ok(html.includes(ICON_PATHS.chevron), 'the chevron path')
+	assert.match(
+		html,
+		/data-testid="form-intro-help"[^>]*>\s*Lukt het niet online\? Bel 14 0999\. Wij helpen u verder\./,
+	)
+
+	const silent = await renderComponent(INTRO, { intro })
+	assert.doesNotMatch(silent, /form-intro-help/)
+})
+
+test('site: the confirmation ends with the help phone; the form\'s own phone wins over the portal\'s', async () => {
+	const html = await render(
+		{ state: 'done' },
+		{ portalHelp: { phone: '14 0999' }, formHelp: { phone: '14 0123' } },
+	)
+	assert.match(
+		html,
+		/data-testid="intake-form-help"[^>]*>\s*Een vraag over uw verzoek\? Noem uw kenmerk als u ons belt op 14 0123\./,
+	)
+
+	const portalOnly = await render({ state: 'done' }, { portalHelp: { phone: '14 0999' } })
+	assert.match(portalOnly, /als u ons belt op 14 0999/)
+
+	assert.doesNotMatch(await render({ state: 'done' }), /intake-form-help/)
 })

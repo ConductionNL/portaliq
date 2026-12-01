@@ -232,6 +232,9 @@ export const DUTCH = Object.freeze({
 	statusNote: 'Deze regels ziet u alleen als ze voor uw aanvraag gelden.',
 	print: 'Deze pagina printen',
 	myCases: 'Naar mijn zaken',
+	doneHelp:
+		'Een vraag over uw verzoek? Noem uw kenmerk als u ons belt op {phone}, of stuur een bericht via Mijn zaken.',
+	doneHelpCall: 'Een vraag over uw verzoek? Noem uw kenmerk als u ons belt op {phone}.',
 	statementRequired: 'Vink deze verklaring aan voordat u verstuurt.',
 	decisionDown: 'Er is een storing bij een koppeling. Uw antwoorden zijn bewaard.',
 	retry: 'Opnieuw proberen',
