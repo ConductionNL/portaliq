@@ -733,6 +733,18 @@ WT_CODE="$(curl -sS -o /dev/null -w '%{http_code}' --max-time 60 \
 	"${WT_BASE}/index.php/apps/portaliq/api/preferences/walkthrough_completed_version" || echo 000)"
 echo "[ci-seed] PUT preferences/walkthrough_completed_version -> HTTP ${WT_CODE}"
 
+# The first-open support note (nextcloud-vue CnSupportDialog) covers the page
+# for the admin's first visit and records itself seen as it shows, so it
+# intercepted the first click of whichever spec ran first (live 1 Dec 2026:
+# operate-availability-report on a fresh sandbox). Mark it seen, as a real
+# operator does by closing it once. Same tolerance as above.
+SD_CODE="$(curl -sS -o /dev/null -w '%{http_code}' --max-time 60 \
+	-u "${ADMIN_USER:-admin}:${ADMIN_PASSWORD:-admin}" -X PUT \
+	-H 'Content-Type: application/json' -H 'OCS-APIRequest: true' \
+	--data '{"value":"1"}' \
+	"${WT_BASE}/index.php/apps/portaliq/api/preferences/support-dialog-seen" || echo 000)"
+echo "[ci-seed] PUT preferences/support-dialog-seen -> HTTP ${SD_CODE}"
+
 # ── One published publication for the plain pages ───────────────────────────
 # site-honest-without-javascript task 3.4 (REQ-SHJ-003, REQ-SHJ-004): the
 # plain search and the plain publication page read opencatalogi's federation

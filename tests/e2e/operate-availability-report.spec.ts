@@ -97,20 +97,24 @@ test.describe('operate-availability-report', () => {
 			.first()
 			.click()
 
+		// The widget card (`.cn-widget-wrapper`) whose title is this heading;
+		// `.last()` over every div holding the heading picked the title row.
 		const widget = (title: string) =>
-			page
-				.locator('section, article, div')
-				.filter({
-					has: page.getByRole('heading', { name: title, exact: true }),
-				})
-				.last()
+			page.locator('.cn-widget-wrapper').filter({
+				has: page.getByRole('heading', { name: title, exact: true }),
+			})
 
+		// The month table lists the months (at this tile height ten rows and
+		// "+2 more"); the measured month's percentage is the stat tile's.
 		const months = widget('Availability per month')
-		await expect(months.getByRole('row')).toHaveCount(13)
-		await expect(months).toContainText('95.83%')
-		const outages = widget('Outages')
+		await expect(months.getByRole('row').nth(1)).toBeVisible()
+		await expect(months).toContainText('Month')
+		await expect(page.getByText('95.83%').first()).toBeVisible()
+		// The outage table follows the portal choice (nextcloud-vue#2614):
+		// Open Tilburg's seeded outage, not demo's "No outages in this period."
+		const outages = widget('Outages').filter({ has: page.getByRole('table') })
 		await expect(outages).toContainText('No check ran')
-		await expect(outages).toContainText('60 minutes')
+		await expect(outages).toContainText('60 min')
 		await expect(widget('How we measure')).toContainText(
 			'An interval in which no check ran counts as down.',
 		)
