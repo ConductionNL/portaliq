@@ -71,8 +71,8 @@ class CaseFieldDisplayHintsTest extends TestCase {
 				'f' => [],
 			])
 		);
-		$this->assertSame([], (new CaseFieldDisplayHints())->normalise(declared: null));
-		$this->assertSame([], (new CaseFieldDisplayHints())->normalise(declared: 'kenteken'));
+		$this->assertSame(expected: [], actual: (new CaseFieldDisplayHints())->normalise(declared: null));
+		$this->assertSame(expected: [], actual: (new CaseFieldDisplayHints())->normalise(declared: 'kenteken'));
 	}//end testWhatSaysNothingIsDropped()
 
 	/**
@@ -111,8 +111,8 @@ class CaseFieldDisplayHintsTest extends TestCase {
 	public function testWithoutHintsNothingChanges(): void {
 		$fields = ['kenteken' => ['writable' => true, 'reason' => '']];
 
-		$this->assertSame($fields, (new CaseFieldDisplayHints())->apply(fields: $fields, hints: null));
-		$this->assertSame($fields, (new CaseFieldDisplayHints())->apply(fields: $fields, hints: []));
-		$this->assertSame($fields, (new CaseFieldDisplayHints())->apply(fields: $fields, hints: ['kenteken' => 'personal']));
+		$this->assertSame(expected: $fields, actual: (new CaseFieldDisplayHints())->apply(fields: $fields, hints: null));
+		$this->assertSame(expected: $fields, actual: (new CaseFieldDisplayHints())->apply(fields: $fields, hints: []));
+		$this->assertSame(expected: $fields, actual: (new CaseFieldDisplayHints())->apply(fields: $fields, hints: ['kenteken' => 'personal']));
 	}//end testWithoutHintsNothingChanges()
 }//end class

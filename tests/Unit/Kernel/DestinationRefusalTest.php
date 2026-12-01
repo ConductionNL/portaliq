@@ -80,7 +80,9 @@ class DestinationRefusalTest extends TestCase {
 	public function testWhichMessagesAResidentMayDelete(): void {
 		$own = PortalInboxReaderInterface::OWN_MESSAGES;
 		$this->assertTrue(condition: (new InboxDeletion())->residentMayDelete(collection: ['register' => $own['register'], 'schema' => $own['schema']]));
-		$this->assertTrue(condition: (new InboxDeletion())->residentMayDelete(collection: ['register' => 'zaken', 'schema' => 'bericht', 'deletable' => true]));
+		$this->assertTrue(
+			condition: (new InboxDeletion())->residentMayDelete(collection: ['register' => 'zaken', 'schema' => 'bericht', 'deletable' => true])
+		);
 		$this->assertFalse(condition: (new InboxDeletion())->residentMayDelete(collection: ['register' => 'zaken', 'schema' => 'bericht']));
 		$loose = ['register' => 'zaken', 'schema' => 'bericht', 'deletable' => 'true'];
 		$this->assertFalse(condition: (new InboxDeletion())->residentMayDelete(collection: $loose));
