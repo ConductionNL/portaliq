@@ -221,9 +221,15 @@ assertEqual(
 	),
 	[
 		{ value: 'publication', label: 'publication', count: 18 },
-		{ value: 'document', label: 'document', count: 0 },
 		{ value: 'subject', label: 'subject', count: 1 },
 	],
+)
+// A kind counted 0 is no option: opencatalogi answers a kind it cannot narrow
+// to with every kind, so choosing it would not filter (live 1 Dec 2026).
+assertEqual(
+	'leaves a kind counted 0 out of the count map',
+	toBuckets({ resultType: { publication: 0, document: 0, subject: 0 } }, 'resultType'),
+	[],
 )
 assertEqual(
 	'reads no buckets out of a map that is not all counts',
