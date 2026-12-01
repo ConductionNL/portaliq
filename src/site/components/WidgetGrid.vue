@@ -133,6 +133,213 @@ const FederatedSearchBlock = defineAsyncComponent(
  */
 const PORTAL_ONLY_WIDGETS = new Set(['nlStartTiles', 'nlProductFinder', 'assistant'])
 
+/**
+ * The authored props with this portal named after them, so a placement
+ * cannot point a block at another portal.
+ *
+ * @param {object} vm The grid.
+ * @param {object} props The authored props.
+ * @return {object} The props with `portal`.
+ */
+function withPortal(vm, props) {
+	return { ...props, portal: vm.portal }
+}
+
+/**
+ * The portal's ways in as a block lists them.
+ *
+ * @param {Array<object>} routes The grid's sign-in routes.
+ * @return {Array<{id: string, label: string, href: string}>} The ways in.
+ */
+function waysIn(routes) {
+	return routes.map((r) => ({
+		id: r.key || r.mode,
+		label: r.label,
+		href: r.href,
+	}))
+}
+
+/**
+ * The authored props with the session and the portal's ways in after them.
+ *
+ * @param {object} vm The grid.
+ * @param {object} props The authored props.
+ * @return {object} The props with `signedIn` and `ways`.
+ */
+function withSignIn(vm, props) {
+	return {
+		...props,
+		signedIn: vm.signedIn === true,
+		ways: waysIn(vm.signInRoutes),
+	}
+}
+
+/**
+ * The news widgets read this portal's public news, and the article takes its
+ * item from the route (site-school-blocks), after the authored props.
+ *
+ * @param {object} vm The grid.
+ * @param {object} props The authored props.
+ * @return {object} The props.
+ */
+function newsProps(vm, props) {
+	return { ...props, portal: vm.portal, routeParam: vm.routeParam }
+}
+
+/**
+ * The organisation filter reads the portal's organisation by name, not by
+ * id (woo-search-names-the-organisation).
+ *
+ * @param {object|null} organisation The portal's organisation.
+ * @return {object} The facet names.
+ */
+function organisationFacetNames(organisation) {
+	if (!organisation?.id) {
+		return {}
+	}
+	return { organization: { [organisation.id]: organisation.name } }
+}
+
+/**
+ * What the host adds to a block's authored props, per widget key. Each entry
+ * gets the grid and the authored props (without styling) and answers the
+ * props the block mounts with. A key not listed here gets its authored props,
+ * or `portal` too when it is in PORTAL_ONLY_WIDGETS.
+ *
+ * The rule throughout: what is data the host fetched, or a property of the
+ * route or the site, comes from the host; the author supplies the wording.
+ * Where the host value must not be overridable from page configuration it
+ * comes AFTER the authored props.
+ *
+ * @spec openspec/changes/portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-blocks-must-take-their-data-as-props-and-nothing-else-req-ptb-007
+ */
+const HOST_PROPS = {
+	markdown: (vm, props) => ({ source: props.markdown || '' }),
+
+	// The menu block: the host supplies the groups and the route on screen,
+	// after the authored props, so a placement can rename the landmark but
+	// cannot change where the links lead (site-navigation-block).
+	siteNavigation: (vm, props) => {
+		const navigation = vm.navigation || {}
+		return {
+			label: navigation.label,
+			toggleLabel: navigation.toggleLabel,
+			...props,
+			groups: navigation.groups || [],
+			currentRoute: navigation.currentRoute || '/',
+		}
+	},
+
+	// THE GLOSSARY'S ROWS ARE DATA, NOT PAGE CONFIGURATION. The terms live in
+	// the portal's own store and this app already fetched them over the
+	// public contract, so the host supplies the rows and the author the
+	// wording; a block that fetched for itself could not render at a public
+	// origin. Authored props win, so a page can override any label.
+	glossary: (vm, props) => ({ terms: vm.glossary, ...props }),
+
+	// SAME RULE, SECOND SUBJECT: the contributed surfaces are data the host
+	// fetched over the public contract (ADR-046).
+	contributions: (vm, props) => ({ contributions: vm.contributions, ...props }),
+
+	// SAME RULE, THIRD SUBJECT. Which publication the detail block shows is a
+	// property of the ROUTE, so `subjectId` comes after the authored props: a
+	// placement cannot pin the page to one publication. Inline rather than
+	// `withSignedIn()` from residentActions.js, which would pull that module
+	// into the visitor's first-load entry (webpack.site.js budget). The two
+	// opt-in publication features come from the site record, after the
+	// authored props (publication-error-reports-and-withheld-notices).
+	publicationDetail: (vm, props) => ({
+		...props,
+		subjectId: vm.routeParam,
+		signedIn: vm.signedIn === true,
+		publications: vm.publications,
+		portal: vm.portal,
+	}),
+
+	// The subject page takes its subject from the route, after the authored
+	// props (home-and-theme-landing-pages REQ-HTL-002).
+	nlSubjectLanding: (vm, props) => ({ ...props, routeParam: vm.routeParam }),
+
+	// The search block learns the signed-in state the same way
+	// (woo-journey-entry-points D1).
+	federatedSearch: (vm, props) => ({
+		...props,
+		signedIn: vm.signedIn === true,
+		searchInsideDocuments: vm.searchInsideDocuments !== false,
+		facetNames: organisationFacetNames(vm.organisation),
+	}),
+
+	// SAME RULE, FOURTH SUBJECT. Which portal a form's UTM capture is scoped
+	// to is a property of the SITE (see
+	// LandingPageProvisioningService::buildBody()).
+	form: (vm, props) => ({
+		...props,
+		portal: vm.portal,
+		portalHelp: vm.portalHelp,
+	}),
+
+	// SAME RULE, FIFTH SUBJECT. The intake blocks ask this portal's
+	// endpoints; the form block also takes the catalogue link's segment from
+	// the route. Both after the authored props.
+	intakeForm: (vm, props) => ({
+		...props,
+		portal: vm.portal,
+		routeParam: vm.routeParam,
+		portalHelp: vm.portalHelp,
+	}),
+	intakeCatalogue: withPortal,
+	intakeStatus: withPortal,
+
+	// SAME RULE, SIXTH SUBJECT. The languages on offer are the PORTAL's; see
+	// languageNavProps().
+	nlLanguageNav: (vm, props) => languageNavProps(props, vm.languages),
+
+	// site-school-blocks: the news list reads this portal's news; the article
+	// and the public detail also ask a visitor who is not signed in to sign
+	// in first, and send them back.
+	nlNewsList: newsProps,
+	nlNewsArticle: (vm, props) => withSignIn(vm, newsProps(vm, props)),
+	nlPublicDetail: (vm, props) => withSignIn(vm, newsProps(vm, props)),
+
+	// portal-public-catalogue: the catalogue and a dated list that fills
+	// itself from it read THIS portal's catalogue.
+	nlCatalogue: withPortal,
+	nlEventList: withPortal,
+	nlPublicTable: withPortal,
+
+	// site-shared-page-blocks: the nested grid gets the page's own props.
+	sharedBlock: (vm, props) => ({
+		...props,
+		host: { ...vm.$props, widgets: undefined },
+	}),
+
+	// public-faq-and-product-finder: the FAQ reads this portal's entries for
+	// the page on screen.
+	nlFaqList: (vm, props) => ({
+		...props,
+		portal: vm.portal,
+		currentRoute: (vm.navigation || {}).currentRoute || '',
+	}),
+
+	// The hero hands the portal on to the list beside it
+	// (hero-on-the-school-boards); a hero without its own image shows the
+	// portal's (portal-identity-from-the-admin REQ-PIA-002).
+	hero: (vm, props) => ({
+		...heroWithPortalImage(props, vm.heroImage),
+		portal: vm.portal,
+	}),
+
+	// The host names the portal, the session and the ways in; the author
+	// names the action and the wording (contactForm).
+	contactForm: (vm, props) => withSignIn(vm, withPortal(vm, props)),
+
+	// The report blocks file and read on THIS portal's report routes.
+	report: withPortal,
+	reportThread: withPortal,
+
+	nlSignIn: withSignIn,
+}
+
 const FormBlock = defineAsyncComponent(() => import('./FormBlock.vue'))
 
 /**
@@ -628,240 +835,16 @@ export default {
 		propsFor(widget) {
 			// `style` and `class` never reach a block (REQ-PTB-007).
 			const props = withoutStyling(widget.props)
+			const key = widget.widgetKey
 
-			if (widget.widgetKey === 'markdown') {
-				return { source: props.markdown || '' }
-			}
-
-			// The menu block: the host supplies the groups and the route on
-			// screen, after the authored props, so a placement can rename the
-			// landmark but cannot change where the links lead
-			// (site-navigation-block).
-			if (widget.widgetKey === 'siteNavigation') {
-				const navigation = this.navigation || {}
-				return {
-					label: navigation.label,
-					toggleLabel: navigation.toggleLabel,
-					...props,
-					groups: navigation.groups || [],
-					currentRoute: navigation.currentRoute || '/',
-				}
-			}
-
-			// THE GLOSSARY'S ROWS ARE DATA, NOT PAGE CONFIGURATION.
-			//
-			// Every other block is fully described by what its author typed.
-			// This one is not: the terms live in the portal's own store and
-			// this app already fetched them over the public contract. So the
-			// host supplies the rows and the author supplies the wording — a
-			// block that fetched for itself could not render at a public
-			// origin, which is the entire premise of that entry point.
-			//
-			// Authored props win, so a page can override any label; `terms`
-			// comes first so a page that names none still gets them.
-			if (widget.widgetKey === 'glossary') {
-				return { terms: this.glossary, ...props }
-			}
-
-			// SAME RULE, SECOND SUBJECT. The contributed surfaces are data the
-			// host fetched over the public contract (ADR-046), not page
-			// configuration, so the host supplies the rows and the author
-			// supplies the wording.
-			if (widget.widgetKey === 'contributions') {
-				return { contributions: this.contributions, ...props }
-			}
-
-			// SAME RULE, THIRD SUBJECT. Which publication the detail block
-			// shows is a property of the ROUTE, not of the placement, so the
-			// host supplies it and the author supplies the rest.
-			//
-			// The authored props come FIRST here, unlike above: `subjectId`
-			// must not be overridable from page configuration, or a placement
-			// could pin the page to one publication regardless of its URL.
-			if (widget.widgetKey === 'publicationDetail') {
-				// Inline rather than `withSignedIn()` from residentActions.js:
-				// importing that module here would pull all of it into the
-				// visitor's first-load entry (webpack.site.js budget).
-				return {
-					...props,
-					subjectId: this.routeParam,
-					signedIn: this.signedIn === true,
-					// The two opt-in publication features, from the site
-					// record, after the authored props so a page cannot
-					// switch them on (publication-error-reports-and-withheld-notices).
-					publications: this.publications,
-					portal: this.portal,
-				}
-			}
-
-			// The subject page takes its subject from the route, like the
-			// publication detail: after the authored props, so a placement
-			// cannot pin the page to one subject. Read from the address itself
-			// it found `site` under `?route=` addressing
-			// (home-and-theme-landing-pages REQ-HTL-002).
-			if (widget.widgetKey === 'nlSubjectLanding') {
-				return { ...props, routeParam: this.routeParam }
-			}
-
-			// The search block learns the signed-in state the same way
-			// (woo-journey-entry-points D1).
-			if (widget.widgetKey === 'federatedSearch') {
-				return {
-					...props,
-					signedIn: this.signedIn === true,
-					searchInsideDocuments: this.searchInsideDocuments !== false,
-					// The organisation filter reads the portal's organisation
-					// by name, not by id (woo-search-names-the-organisation).
-					facetNames: this.organisation?.id
-						? {
-								organization: {
-									[this.organisation.id]: this.organisation.name,
-								},
-							}
-						: {},
-				}
-			}
-
-			// SAME RULE, FOURTH SUBJECT. Which portal a form's UTM capture is
-			// scoped to is a property of the SITE, not of the placement, so
-			// the host supplies it and the author supplies the rest
-			// (fields/submitLabel/consentText, embedded at creation time —
-			// see LandingPageProvisioningService::buildBody()).
-			if (widget.widgetKey === 'form') {
-				return { ...props, portal: this.portal, portalHelp: this.portalHelp }
-			}
-
-			// SAME RULE, FIFTH SUBJECT. The intake blocks ask this portal's
-			// endpoints, so the host names the portal; the form block also
-			// takes the catalogue link's segment from the route. Both come
-			// after the authored props so a placement cannot point elsewhere.
-			if (widget.widgetKey === 'intakeForm') {
-				return {
-					...props,
-					portal: this.portal,
-					routeParam: this.routeParam,
-					portalHelp: this.portalHelp,
-				}
-			}
-
-			if (
-				widget.widgetKey === 'intakeCatalogue'
-				|| widget.widgetKey === 'intakeStatus'
-			) {
-				return { ...props, portal: this.portal }
-			}
-
-			// SAME RULE, SIXTH SUBJECT. The languages on offer are the
-			// PORTAL's; see languageNavProps().
-			if (widget.widgetKey === 'nlLanguageNav') {
-				return languageNavProps(props, this.languages)
-			}
-
-			// site-school-blocks: the news widgets read this portal's public
-			// news, and the article takes its item from the route; the sign-in
-			// card gets the portal's own ways in. All after the authored props.
-			if (
-				widget.widgetKey === 'nlNewsList'
-				|| widget.widgetKey === 'nlNewsArticle'
-				|| widget.widgetKey === 'nlPublicDetail'
-			) {
-				const news = {
-					...props,
-					portal: this.portal,
-					routeParam: this.routeParam,
-				}
-				if (widget.widgetKey === 'nlNewsList') {
-					return news
-				}
-				// The article's event card asks a visitor who is not signed in to
-				// sign in first, and sends them back to the article.
-				return {
-					...news,
-					signedIn: this.signedIn === true,
-					ways: this.signInRoutes.map((r) => ({
-						id: r.key || r.mode,
-						label: r.label,
-						href: r.href,
-					})),
-				}
-			}
-
-			// portal-public-catalogue: the catalogue and a dated list that
-			// fills itself from it read THIS portal's catalogue.
-			if (
-				widget.widgetKey === 'nlCatalogue'
-				|| widget.widgetKey === 'nlEventList'
-				|| widget.widgetKey === 'nlPublicTable'
-			) {
-				return { ...props, portal: this.portal }
-			}
-
-			// site-shared-page-blocks: the nested grid gets the page's own props.
-			if (widget.widgetKey === 'sharedBlock') {
-				return { ...props, host: { ...this.$props, widgets: undefined } }
-			}
-
-			// public-faq-and-product-finder: the FAQ reads this portal's entries
-			// for the page on screen; the finder reads this portal's finder.
-			if (widget.widgetKey === 'nlFaqList') {
-				const navigation = this.navigation || {}
-				return {
-					...props,
-					portal: this.portal,
-					currentRoute: navigation.currentRoute || '',
-				}
+			if (Object.hasOwn(HOST_PROPS, key)) {
+				return HOST_PROPS[key](this, props)
 			}
 
 			// The start tiles (site-nlds-widget-palette T10), the product
 			// finder and the assistant read THIS portal and nothing else.
-			if (PORTAL_ONLY_WIDGETS.has(widget.widgetKey)) {
-				return { ...props, portal: this.portal }
-			}
-
-			// The hero hands the portal on to the list beside it, which reads
-			// this portal's catalogue or news (hero-on-the-school-boards).
-			// A hero without its own image shows the portal's
-			// (portal-identity-from-the-admin REQ-PIA-002).
-			if (widget.widgetKey === 'hero') {
-				return {
-					...heroWithPortalImage(props, this.heroImage),
-					portal: this.portal,
-				}
-			}
-
-			// The host names the portal, the session and the ways in; the
-			// author names the action and the wording (contactForm).
-			if (widget.widgetKey === 'contactForm') {
-				return {
-					...props,
-					portal: this.portal,
-					signedIn: this.signedIn === true,
-					ways: this.signInRoutes.map((r) => ({
-						id: r.key || r.mode,
-						label: r.label,
-						href: r.href,
-					})),
-				}
-			}
-
-			// The report blocks file and read on THIS portal's report routes.
-			if (
-				widget.widgetKey === 'report'
-				|| widget.widgetKey === 'reportThread'
-			) {
-				return { ...props, portal: this.portal }
-			}
-
-			if (widget.widgetKey === 'nlSignIn') {
-				return {
-					...props,
-					signedIn: this.signedIn === true,
-					ways: this.signInRoutes.map((r) => ({
-						id: r.key || r.mode,
-						label: r.label,
-						href: r.href,
-					})),
-				}
+			if (PORTAL_ONLY_WIDGETS.has(key)) {
+				return withPortal(this, props)
 			}
 
 			return props

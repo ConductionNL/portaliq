@@ -239,6 +239,18 @@ export function toResult(row) {
 }
 
 /**
+ * The first value that is set (truthy), else ''. Reads a field that one
+ * catalogue writes under one name and another catalogue under the next.
+ *
+ * @param {...*} values Candidates, in order of preference.
+ * @return {*} The first truthy candidate, or ''.
+ * @spec openspec/specs/portal-federated-search/spec.md#requirement-an-anonymous-visitor-must-be-able-to-search-federated-publications
+ */
+function firstOf(...values) {
+	return values.find(Boolean) || ''
+}
+
+/**
  * The view-model row every kind shares.
  *
  * @param {object} row One row of the endpoint's answer.
@@ -258,12 +270,12 @@ function baseResult(row) {
 		// The publication a document belongs to, so a hit inside a PDF still
 		// says where it lives. Empty for a row that is not a document.
 		publication: kind === 'document' ? publicationName(row) : '',
-		key: self.id || source.id || source.sha || source.name || '',
+		key: firstOf(self.id, source.id, source.sha, source.name),
 		title: titleOf(source, self),
 		// Truncated here rather than by CSS: an ellipsis that hides text still
 		// ships every byte of it to a mobile connection.
 		summary: typeof summary === 'string' ? summary.slice(0, 280) : '',
-		href: source.landingUrl || source.url || self.uri || '',
+		href: firstOf(source.landingUrl, source.url, self.uri),
 		// The directory of a row from ANOTHER catalogue, else ''. `local` is
 		// the API's word for a row this instance owns, and so is no
 		// directory at all; a visitor on the portal's own site reads that as
@@ -272,8 +284,8 @@ function baseResult(row) {
 		directory: foreignDirectory(self.directory),
 		// The id the portal's own detail route addresses. Falls back through
 		// the same chain as `key` so a row from an older peer still links.
-		id: self.id || source.id || '',
-		date: formatDutchDate(source.publicationDate || self.published || ''),
+		id: firstOf(self.id, source.id),
+		date: formatDutchDate(firstOf(source.publicationDate, self.published)),
 		// THE TYPE IS OFTEN NOT KNOWABLE FROM THIS ENVELOPE.
 		//
 		// The reference shows a type chip reading "Publiccode" — the SCHEMA
@@ -281,7 +293,7 @@ function baseResult(row) {
 		// title, so rendering it would put "17" on every card. Empty means the
 		// component omits the chip rather than showing a number nobody can
 		// read; a page that knows its corpus supplies `typeLabel` instead.
-		type: self.schemaTitle || '',
+		type: firstOf(self.schemaTitle),
 		...contentFields(source),
 	}
 }

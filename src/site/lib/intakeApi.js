@@ -204,27 +204,42 @@ export async function loadForm(conn, route) {
 	)
 	const body = await response.json().catch(() => ({}))
 
+	return refusedView(response, body) || answeredView(body)
+}
+
+/**
+ * The view for a form request the server refused, or null when it answered.
+ *
+ * @param {Response} response The form request's response.
+ * @param {object} body Its parsed body.
+ * @return {{state: string, render: object}|null} `signIn`, `notFound`, or null.
+ */
+function refusedView(response, body) {
 	if (response.status === 401 || response.status === 403) {
 		return { state: 'signIn', render: body || {} }
 	}
-
 	if (!response.ok) {
 		return { state: 'notFound', render: {} }
 	}
+	return null
+}
 
-	if (body?.kind === 'external' && body?.resolvesToNoForm !== true) {
+/**
+ * The view for an answered form request: an external form, a form that is
+ * not available, a route with no form, or the form itself.
+ *
+ * @param {object} body The answer's body.
+ * @return {{state: string, render: object}} The view.
+ */
+function answeredView(body) {
+	const noForm = body?.resolvesToNoForm === true
+	if (body?.kind === 'external' && !noForm) {
 		return { state: 'external', render: body }
 	}
-
-	if (body?.resolvesToNoForm === true && body?.unavailable) {
+	if (noForm) {
 		// Closed, replaced, in maintenance or full (REQ-FGV-001).
-		return { state: 'unavailable', render: body }
+		return { state: body?.unavailable ? 'unavailable' : 'noForm', render: body }
 	}
-
-	if (body?.resolvesToNoForm === true) {
-		return { state: 'noForm', render: body }
-	}
-
 	return { state: 'form', render: body || {} }
 }
 
@@ -392,25 +407,49 @@ function submissionBody(
 ) {
 	const body = { route, answers: answers || {} }
 	// The solved challenge the form was issued with, checked by the submit route.
-	if (proof && typeof proof.nonce === 'string' && proof.nonce !== '') {
+	if (isSolvedProof(proof)) {
 		Object.assign(body, proof)
 	}
 	if (verifiedEmails && Object.keys(verifiedEmails).length > 0) {
 		body.verifiedEmails = verifiedEmails
 	}
 	// The applicant a desk employee fills the form in for (resident-identity-in-forms T06).
-	if (
-		onBehalf
-		&& typeof onBehalf.kind === 'string'
-		&& typeof onBehalf.value === 'string'
-	) {
-		body.onBehalf = { kind: onBehalf.kind, value: onBehalf.value }
+	const applicant = applicantOf(onBehalf)
+	if (applicant !== null) {
+		body.onBehalf = applicant
 	}
 	withPortal(body, portal)
 	if (Array.isArray(statements) && statements.length > 0) {
 		body.statements = statements
 	}
 	return body
+}
+
+/**
+ * Whether a challenge proof is one the form was issued and solved.
+ *
+ * @param {object|null} proof The proof, or null.
+ * @return {boolean} True when it carries a nonce.
+ */
+function isSolvedProof(proof) {
+	return Boolean(proof) && typeof proof.nonce === 'string' && proof.nonce !== ''
+}
+
+/**
+ * The applicant a desk employee names, as the submit route reads it, or null.
+ *
+ * @param {{kind: string, value: string}|null} onBehalf What the employee entered.
+ * @return {{kind: string, value: string}|null} The applicant, or null for none.
+ */
+function applicantOf(onBehalf) {
+	if (
+		!onBehalf
+		|| typeof onBehalf.kind !== 'string'
+		|| typeof onBehalf.value !== 'string'
+	) {
+		return null
+	}
+	return { kind: onBehalf.kind, value: onBehalf.value }
 }
 
 /**

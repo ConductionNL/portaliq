@@ -32,6 +32,7 @@ import {
 } from '../src/site/lib/shellData.js'
 import { addressOfRoute } from '../src/site/lib/siteAddress.js'
 import { renderSfc } from './support/render-sfc.mjs'
+import { hostProps } from './support/widget-grid-props.mjs'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 
@@ -612,15 +613,15 @@ test('a block link with a query keeps the query beside the route in the site add
 
 // portal-identity-from-the-admin REQ-PIA-002: the portal's hero image fills a
 // hero block that sets none of its own; the block's own image always wins.
-test('a hero without its own image uses the portal\'s', () => {
+test('a hero without its own image uses the portal\'s', async () => {
 	const portalImage = 'https://zuid.nl/apps/portaliq/api/content/media/hero?portal=zuid'
 	assert.equal(heroWithPortalImage({ title: 'Welkom' }, portalImage).backgroundImage, portalImage)
 	assert.equal(heroWithPortalImage({ title: 'Welkom', backgroundImage: '  ' }, portalImage).backgroundImage, portalImage)
 	assert.equal(heroWithPortalImage({ backgroundImage: '/eigen.jpg' }, portalImage).backgroundImage, '/eigen.jpg')
 	assert.deepEqual(heroWithPortalImage({ title: 'Welkom' }, ''), { title: 'Welkom' })
 
-	const grid = readFileSync(join(ROOT, 'src/site/components/WidgetGrid.vue'), 'utf8')
-	assert.match(grid, /widgetKey === 'hero'\) \{\s*return \{\s*\.\.\.heroWithPortalImage\(props, this\.heroImage\)/)
+	const hero = await hostProps('hero', { title: 'Welkom' }, { heroImage: portalImage, portal: 'zuid' })
+	assert.deepEqual(hero, { title: 'Welkom', backgroundImage: portalImage, portal: 'zuid' })
 	const app = readFileSync(join(ROOT, 'src/site/App.vue'), 'utf8')
 	assert.match(app, /heroImage: this\.site\.heroImage \|\| ''/, 'the shell hands the site payload\'s hero image to every grid')
 })
