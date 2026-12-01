@@ -18,7 +18,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/shared-plans-with-a-caseworker/specs/resident-plans/spec.md#requirement-a-plan-near-its-end-date-asks-for-action-req-spl-004
+ * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/specs/resident-plans/spec.md#requirement-a-plan-near-its-end-date-asks-for-action-req-spl-004
  */
 
 declare(strict_types=1);
@@ -31,7 +31,7 @@ use OCP\IL10N;
 /**
  * Mails one participant that a plan is nearly ending (template `plan-ending`).
  *
- * @spec openspec/changes/shared-plans-with-a-caseworker/specs/resident-plans/spec.md#requirement-a-plan-near-its-end-date-asks-for-action-req-spl-004
+ * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/specs/resident-plans/spec.md#requirement-a-plan-near-its-end-date-asks-for-action-req-spl-004
  */
 class PlanEndingMailer extends ReminderMailer {
 	/**
@@ -60,7 +60,7 @@ class PlanEndingMailer extends ReminderMailer {
 	 *
 	 * @return bool Whether a mail left; false for a participant without a usable address or with a withdrawn account.
 	 *
-	 * @spec openspec/changes/shared-plans-with-a-caseworker/specs/resident-plans/spec.md#requirement-a-plan-near-its-end-date-asks-for-action-req-spl-004
+	 * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/specs/resident-plans/spec.md#requirement-a-plan-near-its-end-date-asks-for-action-req-spl-004
 	 */
 	public function send(string $subjectRef, string $organisation, string $plan, string $endDate, int $open): bool {
 		return $this->deliver(
@@ -78,7 +78,7 @@ class PlanEndingMailer extends ReminderMailer {
 	 *
 	 * @return array{heading: string, subject: string, body: string}
 	 *
-	 * @spec openspec/changes/shared-plans-with-a-caseworker/specs/resident-plans/spec.md#requirement-a-plan-near-its-end-date-asks-for-action-req-spl-004
+	 * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/specs/resident-plans/spec.md#requirement-a-plan-near-its-end-date-asks-for-action-req-spl-004
 	 */
 	protected function text(IL10N $l10n, array $values): array {
 		return [

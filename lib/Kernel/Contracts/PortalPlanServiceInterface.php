@@ -56,7 +56,7 @@ interface PortalPlanServiceInterface {
 	 *
 	 * @return string OK, NOT_FOUND, FORBIDDEN (a done plan), INVALID or FAILED.
 	 *
-	 * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t04
+	 * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/tasks.md#t04
 	 */
 	public function addAction(array $subject, string $id, array $data): string;
 
@@ -69,7 +69,7 @@ interface PortalPlanServiceInterface {
 	 *
 	 * @return string OK, NOT_FOUND, FORBIDDEN (not the owner, a done plan, or a person who is no approved contact) or FAILED.
 	 *
-	 * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t02
+	 * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/tasks.md#t02
 	 */
 	public function addParticipants(array $subject, string $id, array $contactIds): string;
 
@@ -81,7 +81,7 @@ interface PortalPlanServiceInterface {
 	 *
 	 * @return string OK, NOT_FOUND, FORBIDDEN or FAILED.
 	 *
-	 * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t02
+	 * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/tasks.md#t02
 	 */
 	public function delete(array $subject, string $id): string;
 
@@ -94,7 +94,7 @@ interface PortalPlanServiceInterface {
 	 *
 	 * @return array<string, mixed>|null The plan, or null for one the viewer is not part of.
 	 *
-	 * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t04
+	 * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/tasks.md#t04
 	 */
 	public function detail(array $subject, string $id, string $today): ?array;
 
@@ -106,7 +106,7 @@ interface PortalPlanServiceInterface {
 	 *
 	 * @return array{plans: array<int, array<string, mixed>>, counts: array<string, int>} The cards, and the plans running, needing action and done.
 	 *
-	 * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t03
+	 * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/tasks.md#t03
 	 */
 	public function overview(array $subject, string $today): array;
 
@@ -120,7 +120,7 @@ interface PortalPlanServiceInterface {
 	 *
 	 * @return array{title: string, columns: array<int, array<string, string>>, rows: array<int, array<string, string>>}|null Null for a stranger.
 	 *
-	 * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t06
+	 * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/tasks.md#t06
 	 */
 	public function pdfRows(array $subject, string $id, string $today): ?array;
 
@@ -133,7 +133,7 @@ interface PortalPlanServiceInterface {
 	 *
 	 * @return string OK, NOT_FOUND, FORBIDDEN or FAILED.
 	 *
-	 * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t02
+	 * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/tasks.md#t02
 	 */
 	public function removeParticipant(array $subject, string $id, string $ref): string;
 
@@ -149,7 +149,7 @@ interface PortalPlanServiceInterface {
 	 *
 	 * @return array{status: string, id: string} FORBIDDEN names a participant who is no approved contact.
 	 *
-	 * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t03
+	 * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/tasks.md#t03
 	 */
 	public function start(array $subject, string $portal, string $templateId, string $title, array $contactIds, string $today): array;
 
@@ -160,7 +160,7 @@ interface PortalPlanServiceInterface {
 	 *
 	 * @return array<int, array<string, mixed>> `{id, title, summary, durationDays, actionCount}` each.
 	 *
-	 * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t03
+	 * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/tasks.md#t03
 	 */
 	public function templates(string $portal): array;
 
@@ -175,7 +175,7 @@ interface PortalPlanServiceInterface {
 	 *
 	 * @return string OK, NOT_FOUND, FORBIDDEN (an owner-only field, or a done plan), INVALID or FAILED.
 	 *
-	 * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t02
+	 * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/tasks.md#t02
 	 */
 	public function update(array $subject, string $id, array $changes, string $today): string;
 
@@ -189,7 +189,7 @@ interface PortalPlanServiceInterface {
 	 *
 	 * @return string OK, NOT_FOUND, FORBIDDEN (a done plan), INVALID or FAILED.
 	 *
-	 * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t04
+	 * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/tasks.md#t04
 	 */
 	public function updateAction(array $subject, string $id, string $actionId, array $data): string;
 }//end interface
