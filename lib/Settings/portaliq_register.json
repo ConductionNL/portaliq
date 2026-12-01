@@ -5340,7 +5340,7 @@
             "page": {
                 "slug": "page",
                 "icon": "FileDocument",
-                "version": "0.8.0",
+                "version": "0.8.1",
                 "title": "Page",
                 "authorization": {
                     "read": [
@@ -5446,6 +5446,7 @@
                         "title": "Body",
                         "type": "object",
                         "description": "The page content. Exactly one of `markdown` or `widgets` is meaningful, selected by `type`.",
+                        "matchType": "fulltext",
                         "required": [
                             "type"
                         ],
