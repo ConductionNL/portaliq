@@ -63,15 +63,31 @@
 				data-testid="form-intro-start"
 				@click="$emit('start')">
 				{{ words.start }}
+				<svg
+					class="pq-form-intro__chevron"
+					width="18"
+					height="18"
+					viewBox="0 0 24 24"
+					fill="currentColor"
+					aria-hidden="true"
+					focusable="false">
+					<path :d="chevron" />
+				</svg>
 			</button>
+		</p>
+		<p
+			v-if="helpLine"
+			class="utrecht-paragraph pq-form-intro__help"
+			data-testid="form-intro-help">
+			{{ helpLine }}
 		</p>
 	</div>
 </template>
 
 <script>
 import { pageLocale } from '../../pages/inbox/translate.js'
-import { introView } from './confirmation.js'
-import { introIconPath } from './icons.js'
+import { introView, phoneHelpLine } from './confirmation.js'
+import { ICON_PATHS, introIconPath } from './icons.js'
 
 import '@utrecht/button-css/dist/index.css'
 import '@utrecht/paragraph-css/dist/index.css'
@@ -80,8 +96,16 @@ import '@utrecht/paragraph-css/dist/index.css'
 let sequence = 0
 
 const WORDS = {
-	nl: { before: 'Voordat u begint', start: 'Start' },
-	en: { before: 'Before you start', start: 'Start' },
+	nl: {
+		before: 'Voordat u begint',
+		start: 'Start',
+		help: 'Lukt het niet online? Bel {phone}. Wij helpen u verder.',
+	},
+	en: {
+		before: 'Before you start',
+		start: 'Start',
+		help: 'Not working online? Call {phone}. We will help you.',
+	},
 }
 
 /**
@@ -97,6 +121,8 @@ export default {
 		formName: { type: String, default: '' },
 		/** The reader's locale; the page language when empty. */
 		locale: { type: String, default: '' },
+		/** The portal's help phone (merged with the form's), for the line under "Start". */
+		helpPhone: { type: String, default: '' },
 	},
 
 	emits: ['start'],
@@ -129,6 +155,25 @@ export default {
 		 */
 		beforeId() {
 			return `pq-form-intro-before-${this.uid}`
+		},
+
+		/**
+		 * "Lukt het niet online? Bel ..." under "Start", as board FormStart
+		 * draws it; left out when no help phone is known.
+		 *
+		 * @return {string} The sentence, or ''.
+		 * @spec openspec/changes/form-statements-intro-and-confirmation-mail/tasks.md#t08
+		 */
+		helpLine() {
+			return phoneHelpLine(this.words.help, this.helpPhone)
+		},
+
+		/**
+		 * @return {string} The chevron after "Start", as board FormStart draws it.
+		 * @spec openspec/changes/form-statements-intro-and-confirmation-mail/tasks.md#t08
+		 */
+		chevron() {
+			return ICON_PATHS.chevron
 		},
 	},
 
@@ -202,6 +247,21 @@ export default {
 	border-radius: 50%;
 	background: var(--nldesign-color-primary-light, transparent);
 	color: var(--nldesign-color-primary, currentcolor);
+}
+
+.pq-form-intro__start .utrecht-button {
+	display: inline-flex;
+	gap: 0.375rem;
+	align-items: center;
+}
+
+.pq-form-intro__chevron {
+	flex: none;
+}
+
+.pq-form-intro__help {
+	margin: 0;
+	color: var(--nldesign-color-text-muted, inherit);
 }
 
 .pq-form-intro__items {
