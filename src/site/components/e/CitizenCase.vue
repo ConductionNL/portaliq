@@ -503,7 +503,13 @@ import { caseActionsView, onCaseTarget } from './caseActions.js'
 export default {
 	name: 'CitizenCase',
 
-	components: { CaseActionForm, CaseField, CaseTasksBanner, FileItem, WithdrawCaseConfirm },
+	components: {
+		CaseActionForm,
+		CaseField,
+		CaseTasksBanner,
+		FileItem,
+		WithdrawCaseConfirm,
+	},
 
 	// The portal's organisation type label, from the site shell (App.vue);
 	// none reads "de organisatie" (portal-identity-from-the-admin REQ-PIA-003).

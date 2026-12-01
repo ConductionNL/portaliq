@@ -28,7 +28,10 @@
 				tabindex="-1">
 				{{ words.startTitle }}
 			</h2>
-			<p v-if="inline" class="utrecht-paragraph" data-testid="plan-start-intro">
+			<p
+				v-if="inline"
+				class="utrecht-paragraph"
+				data-testid="plan-start-intro">
 				{{ words.startIntro }}
 			</p>
 			<fieldset class="utrecht-form-fieldset">
@@ -42,7 +45,9 @@
 						value=""
 						data-testid="plan-start-empty" />
 					<strong>{{ words.emptyPlan }}</strong>
-					<span class="pq-plan-start__hint">{{ words.emptyPlanHint }}</span>
+					<span class="pq-plan-start__hint">{{
+						words.emptyPlanHint
+					}}</span>
 				</label>
 				<label
 					v-for="template in templates"
@@ -60,7 +65,9 @@
 					<span
 						v-if="hint(template) !== ''"
 						class="pq-plan-start__hint"
-						data-testid="plan-start-template-hint">{{ hint(template) }}</span>
+						data-testid="plan-start-template-hint"
+						>{{ hint(template) }}</span
+					>
 				</label>
 			</fieldset>
 			<div v-if="templateId === ''" class="utrecht-form-field">

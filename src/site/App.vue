@@ -1560,7 +1560,10 @@ export default {
 		 */
 		generatedSearchProps() {
 			return generatedSearchProps(
-				contentSearchEndpoint(resolveApiBase(), this.site?.slug || this.portalSlug),
+				contentSearchEndpoint(
+					resolveApiBase(),
+					this.site?.slug || this.portalSlug,
+				),
 				this.t,
 			)
 		},

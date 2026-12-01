@@ -361,7 +361,9 @@ test.describe('portal public search', () => {
 		const link = generated.getByTestId('federated-search-result-link').first()
 		await expect(link).toHaveAttribute(
 			'href',
-			new RegExp(encodeURIComponent(ROUTES.published).replace(/%2F/g, '(/|%2F)')),
+			new RegExp(
+				encodeURIComponent(ROUTES.published).replace(/%2F/g, '(/|%2F)'),
+			),
 		)
 		await expect(generated.getByTestId('federated-search-empty')).toHaveCount(0)
 

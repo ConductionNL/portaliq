@@ -295,9 +295,7 @@ function baseResult(row) {
  * @spec openspec/specs/portal-federated-search/spec.md#requirement-an-anonymous-visitor-must-be-able-to-search-federated-publications
  */
 function titleOf(source, self) {
-	return (
-		source.name || self.name || self.title || source.title || 'Zonder titel'
-	)
+	return source.name || self.name || self.title || source.title || 'Zonder titel'
 }
 
 /**
@@ -578,7 +576,10 @@ function countMapBuckets(facet) {
 		return []
 	}
 	const entries = Object.entries(facet)
-	if (entries.length === 0 || !entries.every(([, count]) => Number.isFinite(count))) {
+	if (
+		entries.length === 0
+		|| !entries.every(([, count]) => Number.isFinite(count))
+	) {
 		return []
 	}
 
@@ -596,9 +597,7 @@ function countMapBuckets(facet) {
  */
 function facetOf(facets, facetField) {
 	if (Array.isArray(facets)) {
-		return (
-			facets.find((facet) => facet && facet.field === facetField) || {}
-		)
+		return facets.find((facet) => facet && facet.field === facetField) || {}
 	}
 
 	return (facets || {})[facetField] || {}
