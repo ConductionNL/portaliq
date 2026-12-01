@@ -548,16 +548,41 @@ function publicationTitleOf(row) {
  * `[{field, title, buckets: [{value, label, count}]}]`, already counted over
  * what the caller may read.
  *
+ * A FOURTH SHAPE is opencatalogi's public search (`/api/search`, REQ-SUB-004):
+ * the kinds of record counted as a plain map,
+ * `{resultType: {publication: 18, document: 0, subject: 1}}`.
+ *
  * @param {object|Array<object>} facets The `facets` envelope from the API.
  * @param {string} facetField The field whose buckets are wanted.
  * @return {Array<object>} Normalised `{value, label, count}` buckets.
  * @spec openspec/changes/archive/2026-11-30-portal-public-search/specs/portal-public-search/spec.md#requirement-search-results-must-carry-facets-discovered-from-the-result-set
+ * @spec openspec/changes/search-filter-by-kind/specs/portal-federated-search/spec.md#requirement-results-filter-by-kind-req-sfk-001
  */
 export function toBuckets(facets, facetField) {
 	const facet = facetOf(facets, facetField)
-	const raw = (facet.data || {}).buckets || facet.buckets || []
+	const raw = (facet.data || {}).buckets || facet.buckets || countMapBuckets(facet)
 
 	return raw.map(toBucket).filter((bucket) => bucket.value !== '')
+}
+
+/**
+ * The buckets of a facet answered as a plain count map (`{value: count}`),
+ * or none when the facet is anything else.
+ *
+ * @param {object} facet One field's facet.
+ * @return {Array<object>} `{value, count}` buckets in the map's order.
+ * @spec openspec/changes/search-filter-by-kind/specs/portal-federated-search/spec.md#requirement-results-filter-by-kind-req-sfk-001
+ */
+function countMapBuckets(facet) {
+	if (facet === null || typeof facet !== 'object' || Array.isArray(facet)) {
+		return []
+	}
+	const entries = Object.entries(facet)
+	if (entries.length === 0 || !entries.every(([, count]) => Number.isFinite(count))) {
+		return []
+	}
+
+	return entries.map(([value, count]) => ({ value, count }))
 }
 
 /**
