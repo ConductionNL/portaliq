@@ -33,7 +33,7 @@ class CaseFieldDisplayHintsTest extends TestCase {
 				'email' => ['format' => 'email'],
 				'telefoon' => ['personal' => true, 'format' => 'telephone'],
 			],
-			CaseFieldDisplayHints::normalise(declared: [
+			(new CaseFieldDisplayHints())->normalise(declared: [
 				'kenteken' => ['personal' => true],
 				'email' => ['format' => 'Email'],
 				'telefoon' => ['personal' => true, 'format' => 'telephone'],
@@ -47,7 +47,7 @@ class CaseFieldDisplayHintsTest extends TestCase {
 	public function testAListNamesItsFields(): void {
 		$this->assertSame(
 			['kenteken' => ['personal' => true], 'site' => ['format' => 'uri']],
-			CaseFieldDisplayHints::normalise(declared: [
+			(new CaseFieldDisplayHints())->normalise(declared: [
 				['field' => 'kenteken', 'personal' => true],
 				['field' => 'site', 'format' => 'uri'],
 				['personal' => true],
@@ -62,7 +62,7 @@ class CaseFieldDisplayHintsTest extends TestCase {
 	public function testWhatSaysNothingIsDropped(): void {
 		$this->assertSame(
 			[],
-			CaseFieldDisplayHints::normalise(declared: [
+			(new CaseFieldDisplayHints())->normalise(declared: [
 				'a' => ['personal' => 'yes'],
 				'b' => ['personal' => 1],
 				'c' => ['format' => 'date'],
@@ -71,8 +71,8 @@ class CaseFieldDisplayHintsTest extends TestCase {
 				'f' => [],
 			])
 		);
-		$this->assertSame([], CaseFieldDisplayHints::normalise(declared: null));
-		$this->assertSame([], CaseFieldDisplayHints::normalise(declared: 'kenteken'));
+		$this->assertSame([], (new CaseFieldDisplayHints())->normalise(declared: null));
+		$this->assertSame([], (new CaseFieldDisplayHints())->normalise(declared: 'kenteken'));
 	}//end testWhatSaysNothingIsDropped()
 
 	/**
@@ -89,7 +89,7 @@ class CaseFieldDisplayHintsTest extends TestCase {
 				'kenteken' => ['writable' => false, 'reason' => 'Vast.', 'personal' => true],
 				'omschrijving' => ['writable' => true, 'reason' => ''],
 			],
-			CaseFieldDisplayHints::apply(fields: $fields, hints: ['kenteken' => ['personal' => true], 'elders' => ['format' => 'email']])
+			(new CaseFieldDisplayHints())->apply(fields: $fields, hints: ['kenteken' => ['personal' => true], 'elders' => ['format' => 'email']])
 		);
 	}//end testHintsAreLaidOverTheirFieldsOnly()
 
@@ -101,7 +101,7 @@ class CaseFieldDisplayHintsTest extends TestCase {
 
 		$this->assertSame(
 			['kenteken' => ['writable' => false, 'reason' => 'Vast.']],
-			CaseFieldDisplayHints::apply(fields: $fields, hints: ['kenteken' => ['writable' => true, 'reason' => '']])
+			(new CaseFieldDisplayHints())->apply(fields: $fields, hints: ['kenteken' => ['writable' => true, 'reason' => '']])
 		);
 	}//end testAHintCannotOpenAField()
 
@@ -111,8 +111,8 @@ class CaseFieldDisplayHintsTest extends TestCase {
 	public function testWithoutHintsNothingChanges(): void {
 		$fields = ['kenteken' => ['writable' => true, 'reason' => '']];
 
-		$this->assertSame($fields, CaseFieldDisplayHints::apply(fields: $fields, hints: null));
-		$this->assertSame($fields, CaseFieldDisplayHints::apply(fields: $fields, hints: []));
-		$this->assertSame($fields, CaseFieldDisplayHints::apply(fields: $fields, hints: ['kenteken' => 'personal']));
+		$this->assertSame($fields, (new CaseFieldDisplayHints())->apply(fields: $fields, hints: null));
+		$this->assertSame($fields, (new CaseFieldDisplayHints())->apply(fields: $fields, hints: []));
+		$this->assertSame($fields, (new CaseFieldDisplayHints())->apply(fields: $fields, hints: ['kenteken' => 'personal']));
 	}//end testWithoutHintsNothingChanges()
 }//end class

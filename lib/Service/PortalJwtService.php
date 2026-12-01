@@ -416,7 +416,7 @@ class PortalJwtService implements PortalJwtServiceInterface {
 	 * @spec openspec/changes/archive/2026-09-28-case-actions-sign-a-document/tasks.md#T03
 	 */
 	public static function isReservedScopeClaim(mixed $scopeClaim): bool {
-		return ScopeClaims::isReserved(scopeClaim: $scopeClaim);
+		return (new ScopeClaims())->isReserved(scopeClaim: $scopeClaim);
 	}//end isReservedScopeClaim()
 
 	/**

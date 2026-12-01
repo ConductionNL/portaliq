@@ -68,6 +68,6 @@ class InboxDeletionTest extends TestCase {
 	 */
 	#[DataProvider('collections')]
 	public function testWhetherAResidentMayDelete(array $collection, bool $mayDelete): void {
-		$this->assertSame(expected: $mayDelete, actual: InboxDeletion::residentMayDelete(collection: $collection));
+		$this->assertSame(expected: $mayDelete, actual: (new InboxDeletion())->residentMayDelete(collection: $collection));
 	}//end testWhetherAResidentMayDelete()
 }//end class

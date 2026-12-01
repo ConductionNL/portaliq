@@ -377,7 +377,7 @@ class PortalInboxReader implements PortalInboxReaderInterface {
 	 * @spec openspec/specs/portal-notifications-and-preferences/spec.md#requirement-a-resident-can-delete-their-own-inbox-messages
 	 */
 	public static function residentMayDelete(array $collection): bool {
-		return InboxDeletion::residentMayDelete(collection: $collection);
+		return (new InboxDeletion())->residentMayDelete(collection: $collection);
 	}//end residentMayDelete()
 
 	/**

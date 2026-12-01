@@ -70,7 +70,7 @@ final class ActionGuards {
 		// A declared scope claim rides in the signed assertion; one that
 		// names a frozen assertion claim (`sub`, `iss`, ...) is removed with
 		// its action, so it can never stand in for that claim.
-		if (ScopeClaims::isReserved(scopeClaim: ($action['scopeClaim'] ?? null)) === true) {
+		if ((new ScopeClaims())->isReserved(scopeClaim: ($action['scopeClaim'] ?? null)) === true) {
 			return null;
 		}
 
