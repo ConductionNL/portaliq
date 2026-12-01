@@ -75,7 +75,7 @@
 					v-model="choice"
 					type="radio"
 					:name="howName"
-					value="signIn">
+					value="signIn" />
 				<span class="pq-form-intro__option-text">
 					<strong>{{ words.signIn }}</strong>
 					<span>{{ words.signInText }}</span>
@@ -86,11 +86,7 @@
 				class="pq-form-intro__option"
 				:class="{ 'pq-form-intro__option--chosen': choice === 'guest' }"
 				data-testid="form-intro-guest">
-				<input
-					v-model="choice"
-					type="radio"
-					:name="howName"
-					value="guest">
+				<input v-model="choice" type="radio" :name="howName" value="guest" />
 				<span class="pq-form-intro__option-text">
 					<strong>{{ words.guest }}</strong>
 					<span>{{ words.guestText }}</span>
@@ -141,7 +137,8 @@ const WORDS = {
 		before: 'Voordat u begint',
 		start: 'Start',
 		how: 'Hoe wilt u verdergaan?',
-		howHint: 'Met DigiD is het korter en vindt u uw verzoek terug. Zonder DigiD kan ook.',
+		howHint:
+			'Met DigiD is het korter en vindt u uw verzoek terug. Zonder DigiD kan ook.',
 		signIn: 'Inloggen met DigiD',
 		signInText:
 			'Wij vullen uw naam en adres alvast in. Uw verzoek komt daarna in Mijn zaken, waar u ziet hoe het ervoor staat.',
@@ -154,7 +151,8 @@ const WORDS = {
 		before: 'Before you start',
 		start: 'Start',
 		how: 'How do you want to continue?',
-		howHint: 'With DigiD it is shorter and you can find your request again. Without DigiD is possible too.',
+		howHint:
+			'With DigiD it is shorter and you can find your request again. Without DigiD is possible too.',
 		signIn: 'Log in with DigiD',
 		signInText:
 			'We fill in your name and address for you. Your request then appears in My cases, where you see how it stands.',
