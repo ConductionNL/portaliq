@@ -37,7 +37,7 @@
  *
  * Environment (optional): PORTALIQ_E2E_ADMIN.
  *
- * @spec openspec/changes/form-statements-intro-and-confirmation-mail/specs/portal-form-statements/spec.md
+ * @spec openspec/changes/archive/2026-12-01-form-statements-intro-and-confirmation-mail/specs/portal-form-statements/spec.md
  */
 
 import type {

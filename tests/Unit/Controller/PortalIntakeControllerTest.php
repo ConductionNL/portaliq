@@ -794,7 +794,7 @@ class PortalIntakeControllerTest extends TestCase {
 	 * form-statements-intro-and-confirmation-mail T03: a required statement
 	 * that is not ticked stops the submission and names the statement.
 	 *
-	 * @spec openspec/changes/form-statements-intro-and-confirmation-mail/tasks.md#t03
+	 * @spec openspec/changes/archive/2026-12-01-form-statements-intro-and-confirmation-mail/tasks.md#t03
 	 */
 	public function testAMissingRequiredStatementStopsTheSubmission(): void {
 		$l10n = $this->createMock(IL10N::class);
@@ -811,7 +811,7 @@ class PortalIntakeControllerTest extends TestCase {
 	/**
 	 * Both statements ticked: the submission records each with its text version.
 	 *
-	 * @spec openspec/changes/form-statements-intro-and-confirmation-mail/tasks.md#t03
+	 * @spec openspec/changes/archive/2026-12-01-form-statements-intro-and-confirmation-mail/tasks.md#t03
 	 */
 	public function testAcceptedStatementsAreRecordedWithTheirTextVersion(): void {
 		$l10n = $this->createMock(IL10N::class);
@@ -828,7 +828,7 @@ class PortalIntakeControllerTest extends TestCase {
 	/**
 	 * A required statement the portal has no wording for cannot be accepted.
 	 *
-	 * @spec openspec/changes/form-statements-intro-and-confirmation-mail/tasks.md#t03
+	 * @spec openspec/changes/archive/2026-12-01-form-statements-intro-and-confirmation-mail/tasks.md#t03
 	 */
 	public function testARequiredStatementWithoutTextBlocksTheForm(): void {
 		$l10n = $this->createMock(IL10N::class);
@@ -846,7 +846,7 @@ class PortalIntakeControllerTest extends TestCase {
 	 * With the confirmation mail on, the mail goes to the form's e-mail answer,
 	 * the page learns where, and a refusal is recorded as failed.
 	 *
-	 * @spec openspec/changes/form-statements-intro-and-confirmation-mail/tasks.md#t05
+	 * @spec openspec/changes/archive/2026-12-01-form-statements-intro-and-confirmation-mail/tasks.md#t05
 	 */
 	public function testTheConfirmationMailIsSentRecordedAndNamedOnThePage(): void {
 		foreach ([true, false] as $sent) {
@@ -874,7 +874,7 @@ class PortalIntakeControllerTest extends TestCase {
 	/**
 	 * No mail is sent when the form does not ask for one.
 	 *
-	 * @spec openspec/changes/form-statements-intro-and-confirmation-mail/tasks.md#t05
+	 * @spec openspec/changes/archive/2026-12-01-form-statements-intro-and-confirmation-mail/tasks.md#t05
 	 */
 	public function testNoMailGoesWhenTheFormDoesNotAskForOne(): void {
 		$mailer = $this->double(\OCA\Portaliq\Service\Intake\FormConfirmationMailer::class, ['addressIn', 'send']);

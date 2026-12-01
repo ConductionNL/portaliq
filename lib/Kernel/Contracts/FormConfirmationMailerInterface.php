@@ -45,7 +45,7 @@ interface FormConfirmationMailerInterface {
 	 *
 	 * @return string The address, or ''.
 	 *
-	 * @spec openspec/changes/form-statements-intro-and-confirmation-mail/tasks.md#t05
+	 * @spec openspec/changes/archive/2026-12-01-form-statements-intro-and-confirmation-mail/tasks.md#t05
 	 */
 	public function addressIn(array $fields, array $answers): string;
 
@@ -61,7 +61,7 @@ interface FormConfirmationMailerInterface {
 	 *
 	 * @return bool True when the mail server took it.
 	 *
-	 * @spec openspec/changes/form-statements-intro-and-confirmation-mail/tasks.md#t05
+	 * @spec openspec/changes/archive/2026-12-01-form-statements-intro-and-confirmation-mail/tasks.md#t05
 	 */
 	public function send(string $email, array $site, string $reference, string $formName, array $summary, array $moments = []): bool;
 }//end interface

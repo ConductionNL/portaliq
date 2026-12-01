@@ -47,7 +47,7 @@ interface PortalSubmissionChecksInterface {
 	 *
 	 * @return array<int, array{key: string, required: bool, text: string, version: string}>
 	 *
-	 * @spec openspec/changes/form-statements-intro-and-confirmation-mail/tasks.md#t03
+	 * @spec openspec/changes/archive/2026-12-01-form-statements-intro-and-confirmation-mail/tasks.md#t03
 	 */
 	public function askedStatements(array $render, array $site): array;
 

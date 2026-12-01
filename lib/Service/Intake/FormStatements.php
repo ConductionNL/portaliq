@@ -21,7 +21,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/form-statements-intro-and-confirmation-mail/tasks.md#t03
+ * @spec openspec/changes/archive/2026-12-01-form-statements-intro-and-confirmation-mail/tasks.md#t03
  */
 
 declare(strict_types=1);
@@ -35,7 +35,7 @@ use OCP\IL10N;
 /**
  * Resolves, checks and records the statements of a form.
  *
- * @spec openspec/changes/form-statements-intro-and-confirmation-mail/tasks.md#t03
+ * @spec openspec/changes/archive/2026-12-01-form-statements-intro-and-confirmation-mail/tasks.md#t03
  */
 class FormStatements implements FormStatementsInterface {
 	/**
@@ -65,7 +65,7 @@ class FormStatements implements FormStatementsInterface {
 	 *
 	 * @return array<int, array{key: string, required: bool, text: string, version: string}>
 	 *
-	 * @spec openspec/changes/form-statements-intro-and-confirmation-mail/tasks.md#t03
+	 * @spec openspec/changes/archive/2026-12-01-form-statements-intro-and-confirmation-mail/tasks.md#t03
 	 */
 	public function asked(mixed $declared, array $site): array {
 		if (is_array($declared) === false) {
@@ -103,7 +103,7 @@ class FormStatements implements FormStatementsInterface {
 	 *
 	 * @return array{errors: array<string, string>, record: array<int, array{key: string, textVersion: string, acceptedAt: string}>}
 	 *
-	 * @spec openspec/changes/form-statements-intro-and-confirmation-mail/tasks.md#t03
+	 * @spec openspec/changes/archive/2026-12-01-form-statements-intro-and-confirmation-mail/tasks.md#t03
 	 */
 	public function check(array $asked, mixed $accepted): array {
 		$ticked = $this->ticked(accepted: $accepted);

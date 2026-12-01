@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/form-statements-intro-and-confirmation-mail/tasks.md#t05
+ * @spec openspec/changes/archive/2026-12-01-form-statements-intro-and-confirmation-mail/tasks.md#t05
  */
 
 declare(strict_types=1);
@@ -28,7 +28,7 @@ namespace OCA\Portaliq\Service\Intake;
  * Nothing sensitive leaves with it: no file, no signature, no BSN, no
  * family reference, and no answer to a question that is not a plain value.
  *
- * @spec openspec/changes/form-statements-intro-and-confirmation-mail/tasks.md#t05
+ * @spec openspec/changes/archive/2026-12-01-form-statements-intro-and-confirmation-mail/tasks.md#t05
  */
 class FormConfirmationSummary {
 	/**
@@ -46,7 +46,7 @@ class FormConfirmationSummary {
 	 *
 	 * @return array<int, array{label: string, value: string}>
 	 *
-	 * @spec openspec/changes/form-statements-intro-and-confirmation-mail/tasks.md#t05
+	 * @spec openspec/changes/archive/2026-12-01-form-statements-intro-and-confirmation-mail/tasks.md#t05
 	 */
 	public function build(array $fields, array $answers): array {
 		$lines = [];
