@@ -811,9 +811,9 @@ export default {
 			siteFormSignInWay: () =>
 				this.sessionKnown && !this.session
 					? formSignInWay(this.site, {
-						authBase: authBaseFrom(resolveApiBase()),
-						t: this.t,
-					})
+							authBase: authBaseFrom(resolveApiBase()),
+							t: this.t,
+						})
 					: null,
 		}
 	},
