@@ -166,7 +166,6 @@ export function readableDay(value) {
  * @param {{receivedOn: string, termStartsOn: string, decisionBy: string, firstWorkingDay?: string}} text The sentences, with `{date}`.
  * @return {string[]} The lines that can be said.
  * @spec openspec/changes/submit-creates-the-case-directly/tasks.md#2.4
- * @spec openspec/changes/intake-says-when-the-term-starts/tasks.md#2.1
  */
 export function momentLines(moments, text) {
 	const say = (value, sentence) => {
