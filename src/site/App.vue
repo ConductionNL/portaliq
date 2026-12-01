@@ -604,6 +604,7 @@ import {
 	authBaseFrom,
 	clearSessionToken,
 	fetchSession,
+	formSignInWay,
 	refreshSession,
 	signInRoutes,
 	storeSessionToken,
@@ -804,6 +805,16 @@ export default {
 
 			siteContactRoute: () => this.site?.contactRoute || '',
 			siteHref: (route) => this.hrefForRoute(route),
+			// The DigiD way in a form's introduction offers to a visitor who is
+			// not signed in (board FormStart), worked out when asked so it
+			// returns to the page the form is on.
+			siteFormSignInWay: () =>
+				this.sessionKnown && !this.session
+					? formSignInWay(this.site, {
+							authBase: authBaseFrom(resolveApiBase()),
+							t: this.t,
+						})
+					: null,
 		}
 	},
 

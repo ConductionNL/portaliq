@@ -11,7 +11,7 @@ use PHPUnit\Framework\TestCase;
  * form-statements-intro-and-confirmation-mail T05: the summary repeats the
  * visible answers and nothing sensitive.
  *
- * @spec openspec/changes/form-statements-intro-and-confirmation-mail/tasks.md#t05
+ * @spec openspec/changes/archive/2026-12-01-form-statements-intro-and-confirmation-mail/tasks.md#t05
  */
 class FormConfirmationSummaryTest extends TestCase {
 

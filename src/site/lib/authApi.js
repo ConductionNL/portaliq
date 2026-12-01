@@ -446,6 +446,25 @@ export function signInRoutes(site, ways) {
 }
 
 /**
+ * The way in a form's introduction offers beside "continue without signing
+ * in" (board FormStart, "Hoe wilt u verdergaan?"): the portal's DigiD route,
+ * returning to the page the form is on. Null when the portal does not sign
+ * residents in with DigiD, so the introduction offers no choice.
+ *
+ * @param {object} site The portal record from /api/content/site.
+ * @param {object} ways What the ways in are built from, as for signInRoutes.
+ * @return {{key: string, mode: string, label: string, href: string}|null} The route, or null.
+ * @spec openspec/changes/archive/2026-12-01-form-statements-intro-and-confirmation-mail/tasks.md#t08
+ */
+export function formSignInWay(site, ways) {
+	return (
+		signInRoutes(site, { authBase: ways.authBase, t: ways.t }).find(
+			(route) => route.mode === 'digid',
+		) || null
+	)
+}
+
+/**
  * The standard label of each way in. The e-mail link is a form, not a link:
  * only where the auth edge says the switch is on and the portal declares it
  * (sign-in-with-an-email-link).

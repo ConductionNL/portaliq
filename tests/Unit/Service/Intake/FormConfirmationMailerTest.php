@@ -21,7 +21,7 @@ use RuntimeException;
  * reference and the summary to the form's own address; a refusal is a false,
  * never an exception, and never quotes the transport.
  *
- * @spec openspec/changes/form-statements-intro-and-confirmation-mail/tasks.md#t05
+ * @spec openspec/changes/archive/2026-12-01-form-statements-intro-and-confirmation-mail/tasks.md#t05
  */
 class FormConfirmationMailerTest extends TestCase {
 

@@ -251,7 +251,7 @@ class PortalSubmissionChecks implements PortalSubmissionChecksInterface {
 	 *
 	 * @return array<int, array<string, string>>|JSONResponse What to record, or the refusal.
 	 *
-	 * @spec openspec/changes/form-statements-intro-and-confirmation-mail/tasks.md#t05
+	 * @spec openspec/changes/archive/2026-12-01-form-statements-intro-and-confirmation-mail/tasks.md#t05
 	 */
 	private function checkedStatements(array $render, array $site, array $accepted): array|JSONResponse {
 		$asked = $this->askedStatements(render: $render, site: $site);
@@ -309,7 +309,7 @@ class PortalSubmissionChecks implements PortalSubmissionChecksInterface {
 	 *
 	 * @return array<int, array{key: string, required: bool, text: string, version: string}>
 	 *
-	 * @spec openspec/changes/form-statements-intro-and-confirmation-mail/tasks.md#t03
+	 * @spec openspec/changes/archive/2026-12-01-form-statements-intro-and-confirmation-mail/tasks.md#t03
 	 */
 	public function askedStatements(array $render, array $site): array {
 		$declared = ($render['settings']['statementsDeclared'] ?? null);
