@@ -576,7 +576,10 @@ function countMapBuckets(facet) {
 		return []
 	}
 	const entries = Object.entries(facet)
-	if (entries.length === 0 || !entries.every(([, count]) => Number.isFinite(count))) {
+	if (
+		entries.length === 0
+		|| !entries.every(([, count]) => Number.isFinite(count))
+	) {
 		return []
 	}
 

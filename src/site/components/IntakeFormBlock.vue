@@ -1189,7 +1189,9 @@ export default {
 		 * @spec openspec/changes/form-statements-intro-and-confirmation-mail/tasks.md#t08
 		 */
 		doneHelpLine() {
-			const words = this.myCasesHref ? this.text.doneHelp : this.text.doneHelpCall
+			const words = this.myCasesHref
+				? this.text.doneHelp
+				: this.text.doneHelpCall
 			return phoneHelpLine(words, this.helpPhone)
 		},
 
