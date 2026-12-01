@@ -22,7 +22,7 @@
  *
  *     PLAYWRIGHT_BASE_URL=http://localhost:8095 npx playwright test shared-plans-with-a-caseworker
  *
- * @spec openspec/changes/shared-plans-with-a-caseworker/specs/resident-plans/spec.md
+ * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/specs/resident-plans/spec.md
  */
 
 import type { APIRequestContext } from '@playwright/test'

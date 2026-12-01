@@ -18,7 +18,7 @@ use PHPUnit\Framework\TestCase;
  * takes a proposal on are the ones the contributions declare on a
  * propose-change for its register and schema, joined across audiences.
  *
- * @spec openspec/changes/change-proposals-reach-the-case-page/specs/change-proposal-queue/spec.md
+ * @spec openspec/changes/archive/2026-11-30-change-proposals-reach-the-case-page/specs/change-proposal-queue/spec.md
  */
 class DeclaredProposablePropertiesTest extends TestCase {
 

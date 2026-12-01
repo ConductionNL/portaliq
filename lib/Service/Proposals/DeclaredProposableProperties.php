@@ -18,7 +18,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/change-proposals-reach-the-case-page/specs/change-proposal-queue/spec.md
+ * @spec openspec/changes/archive/2026-11-30-change-proposals-reach-the-case-page/specs/change-proposal-queue/spec.md
  */
 
 declare(strict_types=1);
@@ -36,7 +36,7 @@ use OCA\Portaliq\Kernel\Contracts\PortalContributionRegistryInterface;
  * so for them the declarations of every audience are joined (`forRecord()`).
  * An action with an empty or missing `proposable` list allows nothing.
  *
- * @spec openspec/changes/change-proposals-reach-the-case-page/specs/change-proposal-queue/spec.md
+ * @spec openspec/changes/archive/2026-11-30-change-proposals-reach-the-case-page/specs/change-proposal-queue/spec.md
  */
 class DeclaredProposableProperties {
 
@@ -65,7 +65,7 @@ class DeclaredProposableProperties {
 	 *
 	 * @return array<int, string> The properties; empty when nothing declares a propose-change there.
 	 *
-	 * @spec openspec/changes/change-proposals-reach-the-case-page/specs/change-proposal-queue/spec.md#requirement-the-colleague-route-takes-the-allow-list-from-the-server-req-cpc-003
+	 * @spec openspec/changes/archive/2026-11-30-change-proposals-reach-the-case-page/specs/change-proposal-queue/spec.md#requirement-the-colleague-route-takes-the-allow-list-from-the-server-req-cpc-003
 	 */
 	public function forRecord(string $register, string $schema): array {
 		if ($register === '' || $schema === '') {
@@ -98,7 +98,7 @@ class DeclaredProposableProperties {
 	 *
 	 * @return array<int, array{action: array<string, mixed>, app: string, proposable: array<int, string>}>
 	 *
-	 * @spec openspec/changes/change-proposals-reach-the-case-page/specs/change-proposal-queue/spec.md#requirement-the-colleague-route-takes-the-allow-list-from-the-server-req-cpc-003
+	 * @spec openspec/changes/archive/2026-11-30-change-proposals-reach-the-case-page/specs/change-proposal-queue/spec.md#requirement-the-colleague-route-takes-the-allow-list-from-the-server-req-cpc-003
 	 */
 	public function matchIn(array $aggregate, string $register, string $schema): array {
 		$matches = [];

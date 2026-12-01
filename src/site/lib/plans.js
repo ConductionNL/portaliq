@@ -230,7 +230,7 @@ const WORDS = {
  * @param {string} locale The locale.
  * @return {Record<string, string>} The words.
  *
- * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t03
+ * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/tasks.md#t03
  */
 export function planWords(locale) {
 	return String(locale || '')
@@ -247,7 +247,7 @@ export function planWords(locale) {
  * @param {Record<string, string|number>} vars The values.
  * @return {string} The text.
  *
- * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t03
+ * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/tasks.md#t03
  */
 export function fill(text, vars = {}) {
 	return text.replace(/\{(\w+)\}/g, (_, key) => String(vars[key] ?? ''))
@@ -261,7 +261,7 @@ export function fill(text, vars = {}) {
  * @param {string} chip `all`, `running`, `action` or `done`.
  * @return {Array<object>} The plans.
  *
- * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t03
+ * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/tasks.md#t03
  */
 export function plansOfChip(plans, chip) {
 	const list = Array.isArray(plans) ? plans : []
@@ -281,7 +281,7 @@ export function plansOfChip(plans, chip) {
  * @param {string} chip The chip.
  * @return {number} The count.
  *
- * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t03
+ * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/tasks.md#t03
  */
 export function chipCount(counts, chip) {
 	const c = counts || {}
@@ -307,7 +307,7 @@ export const ENDING_SOON_DAYS = 14
  * @param {number|null} days Whole days left, null without an end date.
  * @return {boolean} True when the warning shows.
  *
- * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t10
+ * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/tasks.md#t10
  */
 export function endingSoon(days) {
 	return typeof days === 'number' && days <= ENDING_SOON_DAYS
@@ -320,7 +320,7 @@ export function endingSoon(days) {
  * @param {Record<string, string>} words The words.
  * @return {string} The line, or ''.
  *
- * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t03
+ * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/tasks.md#t03
  */
 export function daysLine(days, words) {
 	if (typeof days !== 'number') {
@@ -343,7 +343,7 @@ export function daysLine(days, words) {
  * @param {Record<string, string>} words The words.
  * @return {string} The line.
  *
- * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t04
+ * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/tasks.md#t04
  */
 export function personLine(person, viewer, words) {
 	const name = person.ref === viewer ? words.you : person.displayName
@@ -357,7 +357,7 @@ export function personLine(person, viewer, words) {
  * @param {Record<string, string>} words The words.
  * @return {string} The list.
  *
- * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t10
+ * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/tasks.md#t10
  */
 export function nameList(names, words) {
 	const list = (Array.isArray(names) ? names : []).filter((name) => name !== '')
@@ -379,7 +379,7 @@ export function nameList(names, words) {
  * @param {(value: string) => string} dateOf Writes a date in words, '' when it does not parse.
  * @return {Array<string>} The parts, in order.
  *
- * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t10
+ * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/tasks.md#t10
  */
 export function metaParts(plan, viewer, words, dateOf) {
 	const people = Array.isArray(plan?.participants) ? plan.participants : []
@@ -399,7 +399,7 @@ export function metaParts(plan, viewer, words, dateOf) {
  * @param {(person: object) => string} nameOf A participant's name as the viewer reads it.
  * @return {string} The name.
  *
- * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t10
+ * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/tasks.md#t10
  */
 function maker(people, nameOf) {
 	const owner = people.find((person) => person.isOwner)
@@ -414,7 +414,7 @@ function maker(people, nameOf) {
  * @param {Record<string, string>} words The words.
  * @return {string} The part, or ''.
  *
- * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t10
+ * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/tasks.md#t10
  */
 function madePart(name, date, words) {
 	if (name === '') {
@@ -431,7 +431,7 @@ function madePart(name, date, words) {
  * @param {Record<string, string>} words The words.
  * @return {string} The part, or ''.
  *
- * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t10
+ * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/tasks.md#t10
  */
 function sharedPart(people, nameOf, words) {
 	const names = nameList(people.filter((person) => !person.isOwner).map(nameOf), words)
@@ -446,7 +446,7 @@ function sharedPart(people, nameOf, words) {
  * @param {Record<string, string>} words The words.
  * @return {string} The part, or ''.
  *
- * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t10
+ * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/tasks.md#t10
  */
 function changedPart(date, by, words) {
 	if (date === '') {
@@ -466,7 +466,7 @@ function changedPart(date, by, words) {
  * @param {Record<string, string>} words The words.
  * @return {string} The line, or ''.
  *
- * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t10
+ * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/tasks.md#t10
  */
 export function personSub(person, viewer, words) {
 	const roles = { begeleider: words.roleBegeleider, organisatie: words.roleOrganisatie }
@@ -489,7 +489,7 @@ export function personSub(person, viewer, words) {
  * @param {Record<string, string>} words The words.
  * @return {string} The line, or ''.
  *
- * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t10
+ * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/tasks.md#t10
  */
 export function filesIntro(participants, viewer, words) {
 	const people = Array.isArray(participants) ? participants : []
@@ -511,7 +511,7 @@ export function filesIntro(participants, viewer, words) {
  * @param {Record<string, string>} words The words.
  * @return {string} The line, or '' without running plans.
  *
- * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t10
+ * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/tasks.md#t10
  */
 export function runningSummary(plans, words) {
 	const running = (Array.isArray(plans) ? plans : []).filter((plan) => plan.state !== 'done')
@@ -536,7 +536,7 @@ export function runningSummary(plans, words) {
  * @param {Record<string, string>} words The words.
  * @return {string} The line.
  *
- * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t10
+ * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/tasks.md#t10
  */
 export function templateHint(template, words) {
 	const count = Number(template?.actionCount) || 0
@@ -559,7 +559,7 @@ export function templateHint(template, words) {
  * @param {Record<string, string>} words The words.
  * @return {string} The line.
  *
- * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t04
+ * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/tasks.md#t04
  */
 export function versionLine(file, newest, words) {
 	const line = fill(words.version, { version: Number(file?.version) || 1 })
@@ -574,7 +574,7 @@ export function versionLine(file, newest, words) {
  * @param {string} locale The reader's locale; a decimal comma unless English.
  * @return {string} The size in kB, or in MB with one decimal from 1 MB on.
  *
- * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t10
+ * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/tasks.md#t10
  */
 export function sizeText(bytes, locale) {
 	const size = Number(bytes) || 0
@@ -594,7 +594,7 @@ export function sizeText(bytes, locale) {
  * @param {string} name The file name.
  * @return {boolean} True for a name ending in .pdf.
  *
- * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t10
+ * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/tasks.md#t10
  */
 export function isPdf(name) {
 	return /\.pdf$/i.test(String(name || ''))

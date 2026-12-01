@@ -73,6 +73,7 @@
 			v-else-if="state === 'intro'"
 			:intro="render.settings && render.settings.intro"
 			:formName="hideFormName ? '' : render.formName || ''"
+			:helpPhone="helpPhone"
 			@start="state = 'form'" />
 
 		<div
@@ -300,6 +301,12 @@
 					</svg>
 					{{ text.print }}
 				</button>
+			</p>
+			<p
+				v-if="doneHelpLine"
+				class="utrecht-paragraph pq-intake-done__help"
+				data-testid="intake-form-help">
+				{{ doneHelpLine }}
 			</p>
 		</div>
 
@@ -687,6 +694,7 @@ import {
 	introView,
 	missingStatements,
 	momentLines,
+	phoneHelpLine,
 	readableDay,
 } from './forms/confirmation.js'
 import {
@@ -1160,6 +1168,29 @@ export default {
 		 */
 		offersHelp() {
 			return hasHelp(mergeHelp(this.portalHelp, this.formHelp))
+		},
+
+		/**
+		 * The help phone: the form's own, else the portal's.
+		 *
+		 * @return {string} The phone number, or ''.
+		 * @spec openspec/changes/form-statements-intro-and-confirmation-mail/tasks.md#t08
+		 */
+		helpPhone() {
+			return mergeHelp(this.portalHelp, this.formHelp).phone || ''
+		},
+
+		/**
+		 * "Een vraag over uw verzoek? ..." under the actions, as board
+		 * WooRequestSent draws it; "of stuur een bericht via Mijn zaken" only
+		 * for a resident who has Mijn zaken. Left out without a help phone.
+		 *
+		 * @return {string} The sentence, or ''.
+		 * @spec openspec/changes/form-statements-intro-and-confirmation-mail/tasks.md#t08
+		 */
+		doneHelpLine() {
+			const words = this.myCasesHref ? this.text.doneHelp : this.text.doneHelpCall
+			return phoneHelpLine(words, this.helpPhone)
 		},
 
 		/**
@@ -2433,6 +2464,11 @@ export default {
 	display: flex;
 	flex-wrap: wrap;
 	gap: var(--utrecht-space-inline-md, 0.75rem);
+}
+
+.pq-intake-done__help {
+	margin: 0;
+	color: var(--nldesign-color-text-muted, inherit);
 }
 
 .pq-intake-form__done-actions svg {

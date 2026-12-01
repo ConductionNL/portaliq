@@ -104,15 +104,31 @@
 				data-testid="form-intro-start"
 				@click="start">
 				{{ words.start }}
+				<svg
+					class="pq-form-intro__chevron"
+					width="18"
+					height="18"
+					viewBox="0 0 24 24"
+					fill="currentColor"
+					aria-hidden="true"
+					focusable="false">
+					<path :d="chevron" />
+				</svg>
 			</button>
+		</p>
+		<p
+			v-if="helpLine"
+			class="utrecht-paragraph pq-form-intro__help"
+			data-testid="form-intro-help">
+			{{ helpLine }}
 		</p>
 	</div>
 </template>
 
 <script>
 import { pageLocale } from '../../pages/inbox/translate.js'
-import { introView } from './confirmation.js'
-import { introIconPath } from './icons.js'
+import { introView, phoneHelpLine } from './confirmation.js'
+import { ICON_PATHS, introIconPath } from './icons.js'
 
 import '@utrecht/button-css/dist/index.css'
 import '@utrecht/paragraph-css/dist/index.css'
@@ -132,6 +148,7 @@ const WORDS = {
 		guest: 'Doorgaan zonder in te loggen',
 		guestText:
 			'U vult alles zelf in. Wij sturen alle berichten over uw verzoek naar uw e-mailadres.',
+		help: 'Lukt het niet online? Bel {phone}. Wij helpen u verder.',
 	},
 	en: {
 		before: 'Before you start',
@@ -144,6 +161,7 @@ const WORDS = {
 		guest: 'Continue without logging in',
 		guestText:
 			'You fill in everything yourself. We send every message about your request to your e-mail address.',
+		help: 'Not working online? Call {phone}. We will help you.',
 	},
 }
 
@@ -165,6 +183,8 @@ export default {
 		formName: { type: String, default: '' },
 		/** The reader's locale; the page language when empty. */
 		locale: { type: String, default: '' },
+		/** The portal's help phone (merged with the form's), for the line under "Start". */
+		helpPhone: { type: String, default: '' },
 	},
 
 	emits: ['start'],
@@ -216,6 +236,25 @@ export default {
 		signInWay() {
 			const way = this.siteFormSignInWay()
 			return way && way.href ? way : null
+		},
+
+		/**
+		 * "Lukt het niet online? Bel ..." under "Start", as board FormStart
+		 * draws it; left out when no help phone is known.
+		 *
+		 * @return {string} The sentence, or ''.
+		 * @spec openspec/changes/form-statements-intro-and-confirmation-mail/tasks.md#t08
+		 */
+		helpLine() {
+			return phoneHelpLine(this.words.help, this.helpPhone)
+		},
+
+		/**
+		 * @return {string} The chevron after "Start", as board FormStart draws it.
+		 * @spec openspec/changes/form-statements-intro-and-confirmation-mail/tasks.md#t08
+		 */
+		chevron() {
+			return ICON_PATHS.chevron
 		},
 	},
 
@@ -366,6 +405,21 @@ export default {
 	color: #fff;
 	font-size: 0.625rem;
 	font-weight: 700;
+}
+
+.pq-form-intro__start .utrecht-button {
+	display: inline-flex;
+	gap: 0.375rem;
+	align-items: center;
+}
+
+.pq-form-intro__chevron {
+	flex: none;
+}
+
+.pq-form-intro__help {
+	margin: 0;
+	color: var(--nldesign-color-text-muted, inherit);
 }
 
 .pq-form-intro__items {

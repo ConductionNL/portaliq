@@ -468,7 +468,7 @@ class ContributionController extends Controller implements PortalProtected {
 	 * @return array<int, array{special: string, label: string, icon: string}> The pages, in menu order.
 	 *
 	 * @spec openspec/changes/archive/2026-11-25-own-contacts-and-invitations/tasks.md#t06
-	 * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t08
+	 * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/tasks.md#t08
 	 * @spec openspec/changes/archive/2026-11-25-personal-action-list/tasks.md#t05
 	 */
 	private function areaPages(): array {
