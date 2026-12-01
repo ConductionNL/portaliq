@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec exclude OpenRegister's openspec/changes/app-leaf-provider-registration/specs/leaf-provider-registration/spec.md; this file stubs an OpenRegister class
+ * @spec exclude OpenRegister stub, its spec: openspec/changes/app-leaf-provider-registration/specs/leaf-provider-registration/spec.md
  */
 
 declare(strict_types=1);
@@ -25,7 +25,7 @@ namespace OCA\OpenRegister\Service\Integration;
 /**
  * The identity and presentation of one leaf: its id, label, icon and group.
  *
- * @spec exclude OpenRegister's openspec/specs/integration-leaf-foundation/spec.md; this file stubs an OpenRegister class
+ * @spec exclude OpenRegister stub, its spec: openspec/specs/integration-leaf-foundation/spec.md
  */
 final class LeafIdentity {
 

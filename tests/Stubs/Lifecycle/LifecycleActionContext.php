@@ -28,7 +28,7 @@ namespace OCA\OpenRegister\Lifecycle;
 /**
  * Read-only input of LifecycleActionInterface::execute().
  *
- * @spec exclude OpenRegister's openspec/specs/object-lifecycle/spec.md; this file stubs an OpenRegister class
+ * @spec exclude OpenRegister stub, its spec: openspec/specs/object-lifecycle/spec.md
  */
 final class LifecycleActionContext {
 

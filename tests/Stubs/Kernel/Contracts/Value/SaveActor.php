@@ -17,7 +17,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec exclude OpenRegister's openspec/specs/object-lifecycle/spec.md; this file stubs an OpenRegister class
+ * @spec exclude OpenRegister stub, its spec: openspec/specs/object-lifecycle/spec.md
  */
 
 namespace OCA\OpenRegister\Kernel\Contracts\Value;
@@ -27,7 +27,7 @@ use OCP\IUser;
 /**
  * On whose behalf one object save is written, and who owns a row it creates.
  *
- * @spec exclude OpenRegister's openspec/specs/object-lifecycle/spec.md; this file stubs an OpenRegister class
+ * @spec exclude OpenRegister stub, its spec: openspec/specs/object-lifecycle/spec.md
  */
 final class SaveActor {
 
@@ -47,7 +47,7 @@ final class SaveActor {
 	 *
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Attributed writes are the default.
 	 *
-	 * @spec exclude OpenRegister's openspec/specs/object-lifecycle/spec.md; this file stubs an OpenRegister class
+	 * @spec exclude OpenRegister stub, its spec: openspec/specs/object-lifecycle/spec.md
 	 */
 	public function __construct(
 		public readonly ?IUser $currentUser=null,
