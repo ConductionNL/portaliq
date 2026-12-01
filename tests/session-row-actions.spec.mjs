@@ -3,7 +3,7 @@
 // Copyright (C) 2026 Conduction B.V.
 //
 // session-row-actions.spec.mjs: the Sessions list offers "Naar het account"
-// and "Sessie intrekken" on a row (portaliq/PtSessies). Revoking asks first,
+// and "Sessie intrekken" on a row (portaliq/PtSessions). Revoking asks first,
 // posts the row's token id to the admin route and names a refusal; the
 // account link opens the account the session was issued for.
 //

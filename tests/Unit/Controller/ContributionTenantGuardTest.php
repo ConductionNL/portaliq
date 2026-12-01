@@ -106,7 +106,7 @@ class ContributionTenantGuardTest extends TestCase {
 	 * Own-area pages are announced only for a portal that switched them on.
 	 *
 	 * @spec openspec/changes/archive/2026-11-25-own-contacts-and-invitations/tasks.md#t06
-	 * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t08
+	 * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/tasks.md#t08
 	 */
 	public function testAreaPagesAreAnnouncedOnlyWhenThePortalSwitchedThemOn(): void {
 		$cases = [
@@ -123,7 +123,12 @@ class ContributionTenantGuardTest extends TestCase {
 			$resolver->method('resolve')->willReturn($portal);
 			$controller = $this->controller(organisation: 'org-a', schema: 'portalMessage', portals: $resolver);
 			$method = new \ReflectionMethod($controller, 'areaPages');
-			$this->assertSame($expected, array_column($method->invoke($controller), 'special'));
+			$pages  = $method->invoke($controller);
+			$this->assertSame(expected: $expected, actual: array_column($pages, 'special'));
+			$crumbs = array_column($pages, 'crumb', 'special');
+			if (in_array('samenwerken', $expected, true) === true) {
+				$this->assertSame(expected: 'Collaborate', actual: $crumbs['samenwerken'], message: 'the plans page crumbs by its title, Samenwerken');
+			}
 		}
 
 		$bare = $this->controller(organisation: 'org-a', schema: 'portalMessage');

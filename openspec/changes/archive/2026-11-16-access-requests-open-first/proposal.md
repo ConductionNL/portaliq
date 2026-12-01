@@ -2,7 +2,7 @@
 
 ## Why
 
-The PtToegangsverzoeken board lists the open requests on top, tinted, then the decided ones, and draws "Gevraagde
+The PtAccessRequests board lists the open requests on top, tinted, then the decided ones, and draws "Gevraagde
 toegang" on two lines: a muted "Zaken van" above the organisation. Live listed them in storage order, and OpenRegister
 can only sort a field alphabetically, which puts `granted` before `pending`.
 

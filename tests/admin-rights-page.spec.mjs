@@ -3,7 +3,7 @@
 // Copyright (C) 2026 Conduction B.V.
 //
 // admin-rights-page.spec.mjs: the Beheerdersrechten page (portaliq/
-// PtBeheerdersrechten) lists, per group, its members and the rights it holds.
+// PtAdminPermissions) lists, per group, its members and the rights it holds.
 // It reads the admin-only per-group route, sits under Geavanceerd for
 // administrators only, and every row key it shows is one the route answers.
 //

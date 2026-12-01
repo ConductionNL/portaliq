@@ -11,7 +11,7 @@
 // Usage:
 //   node --test tests/shared-plans.spec.mjs
 //
-// @spec openspec/changes/shared-plans-with-a-caseworker/specs/resident-plans/spec.md
+// @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/specs/resident-plans/spec.md
 
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
@@ -19,7 +19,8 @@ import { test } from 'node:test'
 import { plansApi } from '../src/shared/areaApi.js'
 import { createPortalApi } from '../src/shared/portalApi.js'
 import { buildNav, shellSections } from '../src/shared/portalNav.js'
-import { chipCount, daysLine, endingSoon, fill, personLine, plansOfChip, planWords, versionLine } from '../src/site/lib/plans.js'
+import { accountCrumbs } from '../src/site/lib/accountArea.js'
+import { chipCount, daysLine, endingSoon, filesIntro, fill, isPdf, metaParts, nameList, personLine, personSub, plansOfChip, planWords, runningSummary, sizeText, templateHint, versionLine } from '../src/site/lib/plans.js'
 import { sitePageLoader } from '../src/site/pages/registry.js'
 import { loadSfc, renderSfc } from './support/render-sfc.mjs'
 
@@ -100,6 +101,18 @@ test('the menu entry is Samenwerken under /mijn/samenwerken, only when the porta
 	assert.equal(entry.key, '__samenwerken__')
 	assert.equal(typeof sitePageLoader(entry), 'function', 'the entry opens the plans page')
 	assert.equal(buildNav([], t, shellSections({ session, contributions: { contributions: [], areaPages: [] }, threads: [], news: [] })).some((e) => e.special === 'samenwerken'), false)
+})
+
+test('the breadcrumb names the plans page Samenwerken, as the Plannen and Plan boards draw, while the menu says Mijn plannen', () => {
+	const session = { subjectRef: 'a' }
+	const areaPages = [{ special: 'samenwerken', label: 'My plans', crumb: 'Collaborate', icon: 'ClipboardCheckOutline' }]
+	const nl = (key) => ({ 'My plans': 'Mijn plannen', Collaborate: 'Samenwerken', Home: 'Home', 'My area': 'Mijn omgeving' })[key] || key
+	const entry = buildNav([], nl, shellSections({ session, contributions: { contributions: [], areaPages }, threads: [], news: [] })).find((e) => e.special === 'samenwerken')
+	assert.equal(entry.label, 'Mijn plannen', 'the menu keeps its words')
+	assert.deepEqual(accountCrumbs(entry, nl, (route) => route).map((crumb) => crumb.label), ['Home', 'Mijn omgeving', 'Samenwerken'])
+	const contacts = buildNav([], nl, shellSections({ session, contributions: { contributions: [], areaPages: [{ special: 'contacts', label: 'My contacts', icon: 'A' }] }, threads: [], news: [] })).find((e) => e.special === 'contacts')
+	assert.equal(accountCrumbs(contacts, nl, (route) => route).pop().label, 'My contacts', 'a page without its own crumb word keeps the menu word')
+	assert.match(readFileSync('lib/Controller/ContributionController.php', 'utf8'), /'special' => 'samenwerken', 'label' => 'My plans', 'crumb' => 'Collaborate'/)
 })
 
 test('the api reaches the plan routes with the right verbs and the bearer', async () => {
@@ -238,6 +251,172 @@ test('the note names who changed it last and when, in words, in a card as the Pl
 	assert.match(source, /class="pq-plan__note"/, 'the note stands in its own card')
 })
 
+test('the line under the title says who made the plan, with whom it is shared and its last change, as the Plan board draws', async () => {
+	const nl = planWords('nl')
+	const iso = (value) => String(value || '').slice(0, 10)
+	const people = [
+		{ ref: 'sanne', displayName: 'Sanne de Vries', isOwner: true },
+		{ ref: 'mark', displayName: 'Mark Jansen', isOwner: false },
+	]
+	const history = { createdAt: '2026-09-01T09:00:00+00:00', changedAt: '2026-10-06T10:00:00+00:00', changedBy: 'Mark Jansen' }
+	assert.deepEqual(
+		metaParts({ role: 'owner', participants: people, history }, 'sanne', nl, iso),
+		['Gemaakt door u op 2026-09-01', 'Gedeeld met Mark Jansen', 'Laatst gewijzigd 2026-10-06 door Mark Jansen'],
+	)
+	assert.deepEqual(
+		metaParts({ role: 'participant', participants: [...people, { ref: 'piet', displayName: 'Piet de Boer', isOwner: false }], history: { changedAt: '2026-10-08T12:00:00+00:00', changedBy: '' } }, 'mark', nl, iso),
+		['Gemaakt door Sanne de Vries', 'Gedeeld met u en Piet de Boer', 'Laatst gewijzigd 2026-10-08'],
+		'a participant sees the maker by name and themselves as u; a change of the plan itself names nobody',
+	)
+	assert.deepEqual(metaParts({ role: 'owner', participants: [people[0]], history: {} }, 'sanne', nl, () => ''), ['Gemaakt door u'], 'nothing shared, no dates: only the maker')
+	assert.deepEqual(metaParts(null, '', nl, iso), [], 'no plan: no line')
+	assert.equal(nameList(['A', 'B', 'C'], nl), 'A, B en C')
+	assert.equal(nameList(['A', ''], planWords('en')), 'A')
+
+	const page = await loadSfc(PLAN)
+	const vm = { plan: { role: 'owner', participants: people, history }, viewer: 'sanne', words: nl, locale: 'nl', pageLocale: '' }
+	assert.deepEqual(page.computed.metaLine.call(vm), ['Gemaakt door u op 1 september 2026', 'Gedeeld met Mark Jansen', 'Laatst gewijzigd 6 oktober 2026 door Mark Jansen'], 'dates in words')
+	const source = readFileSync(PLAN, 'utf8')
+	assert.match(source, /data-testid="plan-title"[\s\S]{0,1200}data-testid="plan-meta"/, 'the line stands under the title')
+})
+
+test('the participants panel shows initials, the name and how the viewer knows each person, as the Plan board draws', async () => {
+	const nl = planWords('nl')
+	assert.equal(personSub({ ref: 'sanne', isOwner: true }, 'sanne', nl), 'U, maker van het plan')
+	assert.equal(personSub({ ref: 'mark', isOwner: false, role: 'begeleider', line: 'Gemeente Zuiddrecht' }, 'sanne', nl), 'Begeleider, Gemeente Zuiddrecht')
+	assert.equal(personSub({ ref: 'sanne', isOwner: true, role: '', line: '' }, 'mark', nl), 'Maker van het plan', 'a participant sees who made the plan')
+	assert.equal(personSub({ ref: 'piet', isOwner: false, role: 'contact', line: '' }, 'sanne', nl), '', 'a plain contact has no line')
+	assert.equal(personSub({ ref: 'mark', isOwner: false, role: 'begeleider', line: '' }, 'sanne', planWords('en')), 'Caseworker')
+
+	const page = await loadSfc(PLAN)
+	assert.equal(page.methods.initials('Sanne de Vries'), 'SV')
+	assert.equal(page.methods.personSubLine.call({ viewer: 'sanne', words: nl }, { ref: 'sanne', isOwner: true }), 'U, maker van het plan')
+	const source = readFileSync(PLAN, 'utf8')
+	assert.match(source, /data-testid="plan-person"[\s\S]{0,200}class="pq-plan__initials" aria-hidden="true"/, 'the circle is decoration; the name is read')
+})
+
+test('the side column says how the end is announced and offers the plan as a PDF, as the Plan board draws', () => {
+	const source = readFileSync(PLAN, 'utf8')
+	assert.match(source, /data-testid="plan-end"[\s\S]{0,400}v-if="plan\.canEdit && plan\.endDate"[\s\S]{0,200}data-testid="plan-end-notice"/, 'the reminder note stands under the end date of a running plan')
+	assert.match(source, /words\.keepTitle[\s\S]{0,300}words\.keepText[\s\S]{0,300}data-testid="plan-keep-pdf"\s+@click="pdf"/, 'Plan bewaren downloads the same PDF')
+	for (const locale of ['nl', 'en']) {
+		for (const key of ['endNotice', 'keepTitle', 'keepText']) {
+			assert.ok(planWords(locale)[key], `${locale} ${key}`)
+		}
+	}
+	assert.equal(planWords('nl').keepTitle, 'Plan bewaren')
+})
+
+test('the side column links to My account and, with no contact left to add, to My contacts, as the Plan board draws', () => {
+	const source = readFileSync(PLAN, 'utf8')
+	assert.match(source, /data-testid="plan-end-notice">[\s\S]{0,200}v-if="navigate"[\s\S]{0,200}data-testid="plan-end-settings"\s+@click\.prevent="navigate\('__account__'\)"\s*>\{\{\s*words\.noticeSettings\s*\}\}/, 'Meldingen instellen opens My account')
+	// Whitespace collapsed: Prettier may wrap a long v-if or mustache over lines.
+	const flat = source.replace(/\s+/g, ' ')
+	assert.match(flat, /v-if=" ?plan\.isOwner && plan\.canEdit && addable\.length === 0 && navigate ?"[\s\S]{0,200}data-testid="plan-add-person-contacts" @click\.prevent="navigate\('__contacts__'\)" ?>\{\{ words\.addParticipant \}\}/, 'Deelnemer toevoegen opens My contacts when no contact is left to add')
+	assert.match(source, /navigate: \{ type: Function, default: null \}/, 'the plan page takes the shell navigate')
+	const plans = readFileSync(PLANS, 'utf8')
+	assert.match(plans, /navigate: \{ type: Function, default: null \}/, 'the plans page declares navigate, so the shell hands it over')
+	assert.match(plans, /<PlanPage[\s\S]{0,200}:navigate="navigate"/, 'and passes it to the open plan')
+	assert.match(source, /\.pq-plan__panel-link \{\s+display: block;/, 'each panel link stands on its own line, also on a phone')
+	assert.equal(planWords('nl').noticeSettings, 'Meldingen instellen')
+	assert.equal(planWords('en').noticeSettings, 'Notification settings')
+})
+
+test('the files say who shares them and each version with its day in words, as the Plan board draws', async () => {
+	const nl = planWords('nl')
+	const people = [
+		{ ref: 'sanne', displayName: 'Sanne de Vries', isOwner: true },
+		{ ref: 'mark', displayName: 'Mark Jansen', isOwner: false },
+	]
+	assert.equal(filesIntro(people, 'sanne', nl), 'U en Mark Jansen zien dezelfde bestanden en versies.')
+	assert.equal(filesIntro(people, 'mark', nl), 'U en Sanne de Vries zien dezelfde bestanden en versies.')
+	assert.equal(filesIntro([people[0]], 'sanne', nl), '', 'a plan of one person needs no line')
+	assert.equal(filesIntro(people, 'sanne', planWords('en')), 'You and Mark Jansen see the same files and versions.')
+
+	const page = await loadSfc(PLAN)
+	const line = page.methods.addedLine.call({ words: nl, locale: 'nl', pageLocale: '' }, { addedBy: 'Mark Jansen', addedAt: '2026-10-06T09:00:00+00:00' })
+	assert.equal(line, '6 oktober 2026, Mark Jansen')
+	assert.equal(page.methods.addedLine.call({ words: nl, locale: 'nl', pageLocale: '' }, { addedBy: 'Mark Jansen', addedAt: 'later' }), 'later, Mark Jansen', 'a date that does not parse is shown as given')
+	const source = readFileSync(PLAN, 'utf8')
+	assert.match(source, /class="pq-plan__version" data-newest="true"/, 'the newest version is a tag')
+})
+
+test('Uw plannen offers Lopend, Actie vereist and Afgerond, Lopend first, and says how many plans run, as the Plannen board draws', async () => {
+	const nl = planWords('nl')
+	const own = { state: 'action', role: 'owner' }
+	const shared = { state: 'running', role: 'participant' }
+	const done = { state: 'done', role: 'owner' }
+	assert.equal(runningSummary([own, shared, done], nl), '2 lopende plannen. U maakte er 1 zelf, 1 is met u gedeeld.')
+	assert.equal(runningSummary([own, shared, shared], nl), '3 lopende plannen. U maakte er 1 zelf, 2 zijn met u gedeeld.')
+	assert.equal(runningSummary([own], nl), '1 lopend plan.', 'one kind only: no split')
+	assert.equal(runningSummary([done], nl), '', 'nothing running: no line')
+	assert.equal(runningSummary([own, shared], planWords('en')), '2 running plans. You made 1 yourself, 1 was shared with you.')
+
+	const page = await loadSfc(PLANS)
+	const state = page.data.call({})
+	assert.deepEqual([state.chips, state.chipChosen], [['running', 'action', 'done'], 'running'])
+	assert.equal(page.computed.summary.call({ overview: { plans: [own, shared, done] }, words: nl }), '2 lopende plannen. U maakte er 1 zelf, 1 is met u gedeeld.')
+})
+
+test('a card names a begeleider as such after the name, as the Plannen board draws', async () => {
+	const page = await loadSfc(PLANS)
+	const vm = { words: planWords('nl'), session: { subjectRef: 'sanne' } }
+	const plan = {
+		participants: [
+			{ ref: 'sanne', displayName: 'Sanne de Vries', role: '' },
+			{ ref: 'mark', displayName: 'Mark Jansen', role: 'begeleider', line: 'Gemeente Zuiddrecht' },
+			{ ref: 'piet', displayName: 'Piet', role: 'contact' },
+		],
+	}
+	assert.equal(page.methods.peopleText.call(vm, plan), 'Sanne de Vries (u), Mark Jansen, begeleider, Piet')
+})
+
+test('Een nieuw plan starten stands on Plannen under the plans, as the board draws it; Nieuw plan brings the reader there', async () => {
+	const plans = readFileSync(PLANS, 'utf8')
+	assert.match(plans, /data-testid="plan-card"[\s\S]*<PlanStartModal\s+ref="start"\s+inline/, 'the form stands under the cards')
+	assert.match(plans, /<PlanStartModal[\s\S]{0,200}inline[\s\S]{0,400}data-testid="plans-footnote"/, 'the footnote follows it')
+	const page = await loadSfc(PLANS)
+	let focused = 0
+	const onPage = { $refs: { start: { focus: () => { focused++ } } }, starting: false }
+	page.methods.newPlan.call(onPage)
+	assert.deepEqual([focused, onPage.starting], [1, false], 'Nieuw plan goes to the form, no dialog')
+	const noList = { $refs: {}, starting: false }
+	page.methods.newPlan.call(noList)
+	assert.equal(noList.starting, true, 'without the list on screen the dialog still opens')
+
+	const modal = readFileSync(MODAL, 'utf8')
+	assert.match(modal, /:is="inline \? 'section' : 'dialog'"/)
+	assert.match(modal, /v-if="!inline"[\s\S]{0,200}data-testid="plan-start-cancel"/, 'no Annuleren on the page')
+	assert.match(modal, /v-if="inline"[\s\S]{0,100}data-testid="plan-start-intro"/)
+	const form = await loadSfc(MODAL)
+	const vm = { inline: true, templateId: 't1', title: 'x', chosen: ['c'], problem: '', busy: false, words: planWords('nl'), api: apiFor(() => ({ ok: true, status: 201, id: 'p9' })), $emit: () => {} }
+	await form.methods.submit.call(vm)
+	assert.deepEqual([vm.templateId, vm.title, vm.chosen], ['', '', []], 'the form on the page empties after a start')
+	for (const locale of ['nl', 'en']) {
+		assert.ok(planWords(locale).startIntro && planWords(locale).startFootnote, locale)
+	}
+})
+
+test('each choice says what it sets up, as the Plannen board draws the start', async () => {
+	const nl = planWords('nl')
+	assert.equal(templateHint({ actionCount: 5, durationDays: 56 }, nl), 'Vult het doel in en zet 5 acties klaar. Einddatum na 8 weken.')
+	assert.equal(templateHint({ actionCount: 1, durationDays: 10 }, nl), 'Vult het doel in en zet 1 actie klaar. Einddatum na 10 dagen.')
+	assert.equal(templateHint({ actionCount: 0, durationDays: 0 }, nl), '')
+	assert.equal(templateHint({ actionCount: 4, durationDays: 84 }, planWords('en')), 'Fills in the goal and sets out 4 actions. Ends after 12 weeks.')
+	const modal = readFileSync(MODAL, 'utf8')
+	assert.match(modal, /words\.emptyPlanHint/, 'Leeg plan says who fills it in')
+	const form = await loadSfc(MODAL)
+	assert.equal(form.methods.hint.call({ words: nl }, { actionCount: 6, durationDays: 182 }), 'Vult het doel in en zet 6 acties klaar. Einddatum na 26 weken.')
+})
+
+test('a card says how many open actions are for the viewer this week, as the Plannen board draws it', async () => {
+	const page = await loadSfc(PLANS)
+	const vm = { words: planWords('nl') }
+	assert.equal(page.methods.openText.call(vm, { openActions: 3, mineThisWeek: 1 }), '3, waarvan 1 voor u deze week')
+	assert.equal(page.methods.openText.call(vm, { openActions: 3, mineThisWeek: 0 }), '3')
+	assert.equal(page.methods.openText.call(vm, { openActions: 2 }), '2', 'an older answer without the count')
+})
+
 test('the owner-only controls show for the owner of a running plan only', () => {
 	const source = readFileSync(PLAN, 'utf8')
 	for (const control of ['plan-person-remove', 'plan-add-person-submit', 'plan-end-save', 'plan-done', 'plan-delete']) {
@@ -279,6 +458,70 @@ test('plan files: a new file and a new version go as multipart, a version line r
 	assert.equal(versionLine({ version: 3 }, true, planWords('en')), 'Version 3, newest')
 })
 
+test('Stuur Mark een bericht writes to another participant through the viewer\'s own contact row, as the Plan board draws', async () => {
+	const page = await loadSfc(PLAN)
+	const plan = {
+		participants: [
+			{ ref: 'sanne', displayName: 'Sanne de Vries', isOwner: true, contactId: '' },
+			{ ref: 'mark', displayName: 'Mark Jansen', isOwner: false, contactId: 'c-mark' },
+			{ ref: 'bea', displayName: 'Bea Bos', isOwner: false, contactId: '' },
+		],
+	}
+	assert.deepEqual(page.computed.messageable.call({ plan, viewer: 'sanne' }).map((p) => p.ref), ['mark'], 'only a participant the viewer has a contact row for, never the viewer')
+	assert.equal(page.methods.firstName('Mark Jansen'), 'Mark')
+	assert.equal(fill(planWords('nl').messageTo, { name: 'Mark' }), 'Stuur Mark een bericht')
+	assert.ok(planWords('en').messageTo && planWords('en').messageSent)
+
+	const vm = { notice: 'x', problem: 'y', writingTo: null, words: planWords('nl') }
+	page.methods.openMessage.call(vm, plan.participants[1])
+	assert.deepEqual(vm.writingTo, { id: 'c-mark', displayName: 'Mark Jansen' }, 'the dialog writes to the viewer\'s contact row')
+	assert.deepEqual([vm.notice, vm.problem], ['', ''])
+	page.methods.messageSent.call(vm)
+	assert.equal(vm.writingTo, null)
+	assert.equal(vm.notice, planWords('nl').messageSent)
+
+	const source = readFileSync(PLAN, 'utf8')
+	assert.match(source, /<template v-if="t">[\s\S]{0,200}v-for="person in messageable"[\s\S]{0,300}data-testid="plan-person-message"\s+@click\.prevent="openMessage\(person\)"/, 'the link shows only with the site translator')
+	assert.match(source, /<ContactMessageModal\s+v-if="writingTo !== null && t"/, 'the contacts page\'s message dialog')
+	assert.match(readFileSync(PLANS, 'utf8'), /<PlanPage[\s\S]{0,300}:t="t"/, 'the plans page hands its translator to the open plan')
+})
+
+test('Plan bewerken by the title lets the owner of a running plan change its title', async () => {
+	const source = readFileSync(PLAN, 'utf8')
+	assert.match(source, /data-testid="plan-pdf"[\s\S]{0,200}v-if="plan\.isOwner && plan\.canEdit && editing !== 'title'"[\s\S]{0,200}data-testid="plan-edit"\s+@click="edit\('title', plan\.title\)">\s+\{\{ words\.editPlan \}\}/, 'the button stands by Download als PDF, for the owner only')
+	assert.match(source, /v-if="editing === 'title'"[\s\S]{0,400}data-testid="plan-title-input"[\s\S]{0,300}data-testid="plan-title-save"\s+@click="saveField\('title'\)"/, 'the title is edited in place and saved')
+	assert.equal(planWords('nl').editPlan, 'Plan bewerken')
+	assert.ok(planWords('en').editPlan)
+	assert.ok(planWords('nl').planTitle && planWords('en').planTitle)
+
+	const page = await loadSfc(PLAN)
+	const sent = []
+	const vm = { draft: 'Schulden op een rij', editing: 'title', run: async (action, args) => { sent.push([action, args]); return true } }
+	await page.methods.saveField.call(vm, 'title')
+	assert.deepEqual(sent, [['update', { data: { title: 'Schulden op een rij' } }]])
+	assert.equal(vm.editing, '', 'the form closes once saved')
+})
+
+test('a file version reads its size and a PDF its icon, as the Plan board draws the files', async () => {
+	assert.equal(sizeText(188416, 'nl'), '184 kB')
+	assert.equal(sizeText(300, 'nl'), '1 kB', 'a small file still reads a size')
+	assert.equal(sizeText(2.5 * 1024 * 1024, 'nl'), '2,5 MB')
+	assert.equal(sizeText(2.5 * 1024 * 1024, 'en'), '2.5 MB')
+	assert.equal(sizeText(0, 'nl'), '', 'a file stored before sizes were kept')
+	assert.equal(sizeText(undefined, 'nl'), '')
+	assert.equal(isPdf('Budgetplan.PDF'), true)
+	assert.equal(isPdf('foto.jpg'), false)
+
+	const page = await loadSfc(PLAN)
+	const vm = { locale: 'nl', pageLocale: '', words: planWords('nl') }
+	assert.equal(page.methods.addedLine.call(vm, { addedBy: 'Mark Jansen', addedAt: '2026-10-06T10:00:00+02:00', size: 188416 }), '6 oktober 2026, Mark Jansen, 184 kB')
+	assert.equal(page.methods.addedLine.call(vm, { addedBy: 'Mark Jansen', addedAt: '2026-10-06T10:00:00+02:00' }), '6 oktober 2026, Mark Jansen')
+	assert.notEqual(page.methods.fileIcon('a.pdf'), page.methods.fileIcon('a.docx'), 'a PDF has its own icon')
+
+	const source = readFileSync(PLAN, 'utf8')
+	assert.match(source, /class="pq-plan__file-icon"[\s\S]{0,200}aria-hidden="true"[\s\S]{0,100}data-testid="plan-file-icon"[\s\S]{0,100}fileIcon\(file\.current\.name\)[\s\S]{0,200}data-testid="plan-file-open"/, 'the icon stands before the name and is decoration')
+})
+
 test('the plan page sends a picked file as a new version of the file it was asked for, then forgets it', async () => {
 	const page = await loadSfc(PLAN)
 	const sent = []
@@ -314,7 +557,7 @@ test('the plan page sends a picked file as a new version of the file it was aske
 	}
 })
 
-test('an action of the plan opens the ActieBewerken dialog with the plan, its participants and who may delete it', async () => {
+test('an action of the plan opens the EditAction dialog with the plan, its participants and who may delete it', async () => {
 	const page = await loadSfc(PLAN)
 	const plan = {
 		title: 'Schuldhulp op orde',

@@ -1367,7 +1367,7 @@
         "showReportBug": false,
         "showDocumentation": false
       },
-      "_note": "portal-traffic-analytics. The three stats-blocks this page used to carry counted portalSession, revoked portalSession and portalMessage rows: authenticated-session bookkeeping that said nothing about visitors (task 0.1). The six widgets here read portalTrafficDaily through the object API and say 'not measured' for a portal with measurement off instead of drawing a zero. portal-traffic-visitors-and-geo added the period selector (on the overview, read by every widget through the report store) and the Visitors widget. portal-traffic-outcomes added Goals, Funnels, Forms and Custom dimensions, the missing pages under Pages and the searches under Sources. portal-traffic-reporting added the segment selector and the Export button on the overview, the roll-up note, and the Script errors widget. The Export is a button on the overview widget rather than a manifest headerAction: nc-vue's dashboard header actions cannot read the portal, period and segment the page has selected, and a download of the wrong selection is worse than none. portal-traffic-experiments added Experiments, Heatmap and Session recordings; the last two say \"off for this portal\" unless the operator accepted the switch's warning. portal-traffic-kpi-cards moved the four headline numbers out of the overview into four TrafficKpi cards below it. They follow the overview's portal, period and segment and carry no picker of their own: the page has one period. The page selects the portal named in ?portal=, which is how a portal page's KPI cards link here. The cards follow the portaliq/PtVerkeer board: two columns from Pages and Sources down, with the missing pages and the site searches as cards of their own (content.part on TrafficPages and TrafficSources)."
+      "_note": "portal-traffic-analytics. The three stats-blocks this page used to carry counted portalSession, revoked portalSession and portalMessage rows: authenticated-session bookkeeping that said nothing about visitors (task 0.1). The six widgets here read portalTrafficDaily through the object API and say 'not measured' for a portal with measurement off instead of drawing a zero. portal-traffic-visitors-and-geo added the period selector (on the overview, read by every widget through the report store) and the Visitors widget. portal-traffic-outcomes added Goals, Funnels, Forms and Custom dimensions, the missing pages under Pages and the searches under Sources. portal-traffic-reporting added the segment selector and the Export button on the overview, the roll-up note, and the Script errors widget. The Export is a button on the overview widget rather than a manifest headerAction: nc-vue's dashboard header actions cannot read the portal, period and segment the page has selected, and a download of the wrong selection is worse than none. portal-traffic-experiments added Experiments, Heatmap and Session recordings; the last two say \"off for this portal\" unless the operator accepted the switch's warning. portal-traffic-kpi-cards moved the four headline numbers out of the overview into four TrafficKpi cards below it. They follow the overview's portal, period and segment and carry no picker of their own: the page has one period. The page selects the portal named in ?portal=, which is how a portal page's KPI cards link here. The cards follow the portaliq/PtTraffic board: two columns from Pages and Sources down, with the missing pages and the site searches as cards of their own (content.part on TrafficPages and TrafficSources)."
     },
     {
       "id": "Availability",
@@ -1624,7 +1624,7 @@
         "showReportBug": false,
         "showDocumentation": false
       },
-      "_note": "operate-availability-report, as the portaliq/PtBeschikbaarheid board: the portal is a page filter (published portals, by slug) that every card reads through @page.portal; three KPI cards from the report's summary, the months and the outages as tables over the same AvailabilityController answer (admin-only), 'How we measure' as an info note, and Download in the header. Reached from the Reports hub's Availability card; not in the main navigation (ADR-114 Decision 3)."
+      "_note": "operate-availability-report, as the portaliq/PtAvailability board: the portal is a page filter (published portals, by slug) that every card reads through @page.portal; three KPI cards from the report's summary, the months and the outages as tables over the same AvailabilityController answer (admin-only), 'How we measure' as an info note, and Download in the header. Reached from the Reports hub's Availability card; not in the main navigation (ADR-114 Decision 3)."
     },
     {
       "id": "PortalAccounts",
@@ -3495,7 +3495,7 @@
       "config": {
         "register": "portaliq",
         "schema": "portal",
-        "_note": "A portal's menus, pages and glossary live HERE rather than as their own top-level navigation entries: they are not free-standing collections, they are what one portal is made of, and a fleet-wide list of 'all pages' answers no question an editor actually has. They are `object-list` widgets filtered on `portal: @object.slug` — the token resolves against the portal being viewed. NOT `@objectId`: these children reference their portal by SLUG, not by object id, and a filter naming a property the rows do not carry matches nothing and says nothing (see PortalAccountDetail, where exactly that went unnoticed). Each filter was run against the API before being written here: 7 pages, 1 menu, 2 glossary terms for open-tilburg. portal-traffic-kpi-cards: four traffic KPI cards head the page (page views, sessions, visitors, engaged sessions), the same four numbers the Traffic page shows. Each is a PortalTrafficKpi around nc-vue's CnStatWidget with its own period picker; the picker opens on its `default`, 30 days, and the card sends the picked preset as `days` through the `@range.preset` token. A card opens the Traffic page with this portal selected. A portal with measurement off reads 'Not measured' and asks for nothing. portal-home-page sits DIRECTLY under the KPI row and above the portal's own fields, because it reports a configuration error and an error nobody scrolls to is not reported. It is the only widget on this page whose subject is a route rather than a record: a portal with no published page at `/` serves not-found at its own address, which no other widget here can show. Its placement, not its registration, is what puts it in front of an administrator, and tests/portal-home-page.spec.mjs asserts both. Detail in the v2 shape: the body is one tab strip (Overzicht first, Historie last) and the facts that sit beside it are the sideColumn. The tab children stay in `widgets` and out of `layout`, or the grid and the strip would each draw them once. The four summary cards (domain, theme, status, administrators) are the sideColumn beside every tab except Instellingen and Historie, and Measure traffic sits beside Instellingen, as the portaliq/PtPortal and PtPortalInstellingen boards draw them.",
+        "_note": "A portal's menus, pages and glossary live HERE rather than as their own top-level navigation entries: they are not free-standing collections, they are what one portal is made of, and a fleet-wide list of 'all pages' answers no question an editor actually has. They are `object-list` widgets filtered on `portal: @object.slug` — the token resolves against the portal being viewed. NOT `@objectId`: these children reference their portal by SLUG, not by object id, and a filter naming a property the rows do not carry matches nothing and says nothing (see PortalAccountDetail, where exactly that went unnoticed). Each filter was run against the API before being written here: 7 pages, 1 menu, 2 glossary terms for open-tilburg. portal-traffic-kpi-cards: four traffic KPI cards head the page (page views, sessions, visitors, engaged sessions), the same four numbers the Traffic page shows. Each is a PortalTrafficKpi around nc-vue's CnStatWidget with its own period picker; the picker opens on its `default`, 30 days, and the card sends the picked preset as `days` through the `@range.preset` token. A card opens the Traffic page with this portal selected. A portal with measurement off reads 'Not measured' and asks for nothing. portal-home-page sits DIRECTLY under the KPI row and above the portal's own fields, because it reports a configuration error and an error nobody scrolls to is not reported. It is the only widget on this page whose subject is a route rather than a record: a portal with no published page at `/` serves not-found at its own address, which no other widget here can show. Its placement, not its registration, is what puts it in front of an administrator, and tests/portal-home-page.spec.mjs asserts both. Detail in the v2 shape: the body is one tab strip (Overzicht first, Historie last) and the facts that sit beside it are the sideColumn. The tab children stay in `widgets` and out of `layout`, or the grid and the strip would each draw them once. The four summary cards (domain, theme, status, administrators) are the sideColumn beside every tab except Instellingen and Historie, and Measure traffic sits beside Instellingen, as the portaliq/PtPortal and PtPortalSettings boards draw them.",
         "widgets": [
           {
             "id": "portal-kpi-page-views",
@@ -3505,7 +3505,7 @@
               "label": "Page views",
               "testId": "portal-kpi-page-views",
               "variant": "primary",
-              "days": "@page.period"
+              "days": "@workspace.period"
             }
           },
           {
@@ -3515,7 +3515,7 @@
               "metric": "sessions",
               "label": "Sessions",
               "testId": "portal-kpi-sessions",
-              "days": "@page.period"
+              "days": "@workspace.period"
             }
           },
           {
@@ -3525,7 +3525,7 @@
               "metric": "visitors",
               "label": "Visitors",
               "testId": "portal-kpi-visitors",
-              "days": "@page.period"
+              "days": "@workspace.period"
             }
           },
           {
@@ -3536,7 +3536,7 @@
               "label": "Engaged sessions",
               "testId": "portal-kpi-engaged",
               "variant": "success",
-              "days": "@page.period"
+              "days": "@workspace.period"
             }
           },
           {
@@ -5034,7 +5034,7 @@
       "config": {
         "register": "portaliq",
         "schema": "page",
-        "_note": "portal-page-traffic: four traffic KPI cards (in the Verkeer tab, as the portaliq/PtPaginaVerkeer board draws them) (page views, sessions, visitors, engaged sessions) for this one page, then the page details, then Incoming and Outgoing traffic side by side. The cards are the portal page's PortalTrafficKpi with scope 'page': they read GET /api/traffic/page with the page's `portal` slug and `route`, each with its own period picker, and open the Traffic page with the portal selected. A page is matched to its traffic by its route within its portal; see openspec/changes/portal-page-traffic/proposal.md. Adding widgets replaces the default detail body, so the page details are a `data` widget here, as on PortalDetail. Detail in the v2 shape: the body is one tab strip (Overzicht first, Historie last) and the facts that sit beside it are the sideColumn. The tab children stay in `widgets` and out of `layout`, or the grid and the strip would each draw them once.",
+        "_note": "portal-page-traffic: four traffic KPI cards (in the Verkeer tab, as the portaliq/PtPageTraffic board draws them) (page views, sessions, visitors, engaged sessions) for this one page, then the page details, then Incoming and Outgoing traffic side by side. The cards are the portal page's PortalTrafficKpi with scope 'page': they read GET /api/traffic/page with the page's `portal` slug and `route`, each with its own period picker, and open the Traffic page with the portal selected. A page is matched to its traffic by its route within its portal; see openspec/changes/portal-page-traffic/proposal.md. Adding widgets replaces the default detail body, so the page details are a `data` widget here, as on PortalDetail. Detail in the v2 shape: the body is one tab strip (Overzicht first, Historie last) and the facts that sit beside it are the sideColumn. The tab children stay in `widgets` and out of `layout`, or the grid and the strip would each draw them once.",
         "layout": [
           {
             "id": "page-tabs",
@@ -6976,7 +6976,7 @@
             "href": "/apps/portaliq/articles/new"
           }
         ],
-        "_headerButtonsNote": "Board PtArtikelen draws Downloaden and the primary Nieuw artikel beside the title; headerActions alone put New article inside the Actions menu, and a header button follows only an href action, not a router navigate (live check 25 Nov 2026).",
+        "_headerButtonsNote": "Board PtArticles draws Downloaden and the primary Nieuw artikel beside the title; headerActions alone put New article inside the Actions menu, and a header button follows only an href action, not a router navigate (live check 25 Nov 2026).",
         "headerButtons": [{"action": "export", "label": "Download"}, {"action": "new-article", "variant": "primary", "label": "New article", "icon": "Plus"}],
         "quickFilters": [
           {
@@ -7294,7 +7294,7 @@
           }
         ]
       },
-      "_note": "adopt-connection-registry (hydra connection-registry D8, hydra#667, #673, #674 and #676). The rows are integriq's `app_connection` objects, synced from lib/Settings/connections.json; integriq works out each status. The app=portaliq preset is the IntegrationsMenu entry's `query` (ADR-097 decision 5), which the index page merges into the fetch as a bare filter key. `showAdd` is false because a row nothing declared has nothing to check (D9). Add integration leaves for integriq's overview through the openIntegriqConnections handler in src/customComponents.js, because a header action's `navigate` only pushes a route inside this app. The page follows the portaliq/PtIntegraties board: its title with a count line, Add integration as the primary header button, pills All, Works, Needs attention and Switched off over portaliq's own connections (each pill carries app=portaliq, so the page shows only them also when opened without the menu's query), and a side panel with the connections that need attention and two notes on integriq."
+      "_note": "adopt-connection-registry (hydra connection-registry D8, hydra#667, #673, #674 and #676). The rows are integriq's `app_connection` objects, synced from lib/Settings/connections.json; integriq works out each status. The app=portaliq preset is the IntegrationsMenu entry's `query` (ADR-097 decision 5), which the index page merges into the fetch as a bare filter key. `showAdd` is false because a row nothing declared has nothing to check (D9). Add integration leaves for integriq's overview through the openIntegriqConnections handler in src/customComponents.js, because a header action's `navigate` only pushes a route inside this app. The page follows the portaliq/PtIntegrations board: its title with a count line, Add integration as the primary header button, pills All, Works, Needs attention and Switched off over portaliq's own connections (each pill carries app=portaliq, so the page shows only them also when opened without the menu's query), and a side panel with the connections that need attention and two notes on integriq."
     },
     {
       "id": "MailTemplates",
@@ -7477,7 +7477,7 @@
       "config": {
         "register": "portaliq",
         "schema": "portalPlanTemplate",
-        "_note": "Where a resident's shared plan can begin (shared-plans-with-a-caseworker T07, board PtPlansjablonen). An editor lists, writes and publishes a portal's templates through the object form; only a published template is offered to residents.",
+        "_note": "Where a resident's shared plan can begin (shared-plans-with-a-caseworker T07, board PtPlanTemplates). An editor lists, writes and publishes a portal's templates through the object form; only a published template is offered to residents.",
         "columns": [
           {
             "key": "title",

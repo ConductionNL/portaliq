@@ -3,7 +3,7 @@
 
 <!--
   MailTemplateDialog: the text of one kind of mail for one portal (the
-  PtMailsjablonen board). The text is written in CnMarkdownEditor, whose menu
+  PtMailTemplates board). The text is written in CnMarkdownEditor, whose menu
   inserts the variables the kind declares and which names an unknown one
   under the text. Save, Preview and Send test mail go through the actions of
   src/lib/mailTemplateEditing.js; a refusal shows here, where the admin can

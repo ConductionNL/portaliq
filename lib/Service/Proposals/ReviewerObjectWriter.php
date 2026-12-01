@@ -112,7 +112,7 @@ class ReviewerObjectWriter {
 	 * @return bool True when the write landed.
 	 *
 	 * @spec openspec/specs/change-proposal-queue/spec.md
-	 * @spec openspec/changes/change-proposals-reach-the-case-page/tasks.md#t07
+	 * @spec openspec/changes/archive/2026-11-30-change-proposals-reach-the-case-page/tasks.md#t07
 	 */
 	private function saveAsReviewer(string $register, string $schema, string $id, array $values): bool {
 		$objectService = $this->objectService();
@@ -164,7 +164,7 @@ class ReviewerObjectWriter {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/change-proposals-reach-the-case-page/tasks.md#t07
+	 * @spec openspec/changes/archive/2026-11-30-change-proposals-reach-the-case-page/tasks.md#t07
 	 */
 	private function canPatch(object $objectService): bool {
 		return class_exists(ObjectPatch::class) === true && method_exists($objectService, 'patchObject') === true;

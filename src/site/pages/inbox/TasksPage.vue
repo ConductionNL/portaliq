@@ -59,9 +59,16 @@
 				</p>
 
 				<template v-else-if="via.named">
+					<ChecklistAnswers
+						v-if="via.action && checklist"
+						:checklist="checklist"
+						:answers="checklistAnswers"
+						:errors="checklistErrors"
+						:t="tr"
+						@answer="answerItem" />
 					<SchemaForm
 						v-if="via.action"
-						:action="via.action"
+						:action="viaAction"
 						:api="api"
 						:t="tr"
 						:preset="{ [via.taskField]: detail.task.uuid }"
@@ -199,12 +206,19 @@
 <script>
 import SchemaForm from '../../components/c/SchemaForm.vue'
 import BusyStatus from '../../components/inbox/BusyStatus.vue'
+import ChecklistAnswers from '../../components/inbox/ChecklistAnswers.vue'
 import ActionRow from '../../components/mijn/ActionRow.vue'
 import EmptyState from '../../components/mijn/EmptyState.vue'
 import LoadError from '../../components/mijn/LoadError.vue'
 import Skeleton from '../../components/mijn/Skeleton.vue'
 import { forwardResult } from '../../components/c/forms.js'
 import { deadlineBadge, mijnTranslator } from '../../components/mijn/rows.js'
+import {
+	checklistProblems,
+	checklistResponses,
+	taskChecklist,
+	withoutChecklistField,
+} from './checklist.js'
 import {
 	contributedTaskEntries,
 	contributedTaskSources,
@@ -235,6 +249,7 @@ export default {
 	components: {
 		ActionRow,
 		BusyStatus,
+		ChecklistAnswers,
 		EmptyState,
 		LoadError,
 		SchemaForm,
@@ -261,6 +276,8 @@ export default {
 			formError: '',
 			busy: false,
 			completed: false,
+			checklistAnswers: {},
+			checklistErrors: {},
 		}
 	},
 
@@ -307,6 +324,28 @@ export default {
 		 */
 		via() {
 			return completeViaAction(this.detail?.task, this.contributions)
+		},
+
+		/**
+		 * The checklist the open task carries for its app action, asked one
+		 * answer per item instead of in one text field.
+		 *
+		 * @return {object|null} The checklist.
+		 * @spec openspec/changes/a-task-opens-the-app-action-that-completes-it/specs/site-portal-parity/spec.md#requirement-a-task-that-carries-a-checklist-must-ask-one-answer-per-item
+		 */
+		checklist() {
+			return this.via.action ? taskChecklist(this.detail?.task) : null
+		},
+
+		/**
+		 * The app action as its form shows it: without the field the
+		 * checklist answers.
+		 *
+		 * @return {object|null} The action.
+		 * @spec openspec/changes/a-task-opens-the-app-action-that-completes-it/specs/site-portal-parity/spec.md#requirement-a-task-that-carries-a-checklist-must-ask-one-answer-per-item
+		 */
+		viaAction() {
+			return withoutChecklistField(this.via.action, this.checklist)
 		},
 
 		/**
@@ -466,6 +505,8 @@ export default {
 			this.files = []
 			this.formError = ''
 			this.completed = false
+			this.checklistAnswers = {}
+			this.checklistErrors = {}
 			this.detail = { loading: true }
 			const res = await this.api.fetchTask(uuid)
 			this.detail = res?.ok
@@ -526,12 +567,52 @@ export default {
 		 * @spec openspec/changes/a-task-opens-the-app-action-that-completes-it/specs/site-portal-parity/spec.md#requirement-a-task-that-names-its-app-action-must-open-that-action
 		 */
 		async sendVia(body) {
+			let sent = body
+			if (this.checklist) {
+				this.checklistErrors = checklistProblems(
+					this.checklist,
+					this.checklistAnswers,
+				)
+				if (Object.keys(this.checklistErrors).length > 0) {
+					// Nothing leaves while an item is open: the items say which.
+					return {
+						ok: false,
+						status: 422,
+						object: null,
+						errors: {},
+						invalid: {},
+					}
+				}
+				sent = {
+					...body,
+					[this.checklist.field]: checklistResponses(
+						this.checklist,
+						this.checklistAnswers,
+					),
+				}
+			}
 			const result = await this.api.forwardAction(
 				this.via.app,
 				this.via.action.id,
-				body,
+				sent,
 			)
 			return forwardResult(result)
+		},
+
+		/**
+		 * Keep one checklist answer, and drop that item's error.
+		 *
+		 * @param {string} itemId The item.
+		 * @param {string} value The answer as typed.
+		 * @return {void}
+		 * @spec openspec/changes/a-task-opens-the-app-action-that-completes-it/specs/site-portal-parity/spec.md#requirement-a-task-that-carries-a-checklist-must-ask-one-answer-per-item
+		 */
+		answerItem(itemId, value) {
+			this.checklistAnswers = { ...this.checklistAnswers, [itemId]: value }
+			if (this.checklistErrors[itemId]) {
+				const { [itemId]: _dropped, ...rest } = this.checklistErrors
+				this.checklistErrors = rest
+			}
 		},
 
 		/**

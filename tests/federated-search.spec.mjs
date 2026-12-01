@@ -211,6 +211,32 @@ assertEqual(
 	[{ value: 'opencatalogi.nl', label: 'opencatalogi.nl', count: 1 }],
 )
 
+// opencatalogi's public search counts the kinds as a plain map (REQ-SUB-004),
+// which /api/search answers for `resultType` (REQ-SFK-001).
+assertEqual(
+	'reads the count-map dialect (value: count)',
+	toBuckets(
+		{ resultType: { publication: 18, document: 0, subject: 1 } },
+		'resultType',
+	),
+	[
+		{ value: 'publication', label: 'publication', count: 18 },
+		{ value: 'subject', label: 'subject', count: 1 },
+	],
+)
+// A kind counted 0 is no option: opencatalogi answers a kind it cannot narrow
+// to with every kind, so choosing it would not filter (live 1 Dec 2026).
+assertEqual(
+	'leaves a kind counted 0 out of the count map',
+	toBuckets({ resultType: { publication: 0, document: 0, subject: 0 } }, 'resultType'),
+	[],
+)
+assertEqual(
+	'reads no buckets out of a map that is not all counts',
+	toBuckets({ resultType: { name: 'resultType', type: 'terms' } }, 'resultType'),
+	[],
+)
+
 assertEqual(
 	'survives a missing facet envelope',
 	toBuckets(undefined, 'categories'),

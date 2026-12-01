@@ -3,7 +3,7 @@
 // Copyright (C) 2026 Conduction B.V.
 //
 // form-step-note.spec.mjs: a step may carry a note, shown as an info alert
-// after its questions, as the WooVerzoek and FormulierHulp boards draw "Is de
+// after its questions, as the WooRequest and FormHelp boards draw "Is de
 // informatie misschien al openbaar?" under the question. Only on its own
 // step; a note without words is left out.
 //

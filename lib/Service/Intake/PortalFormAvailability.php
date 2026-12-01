@@ -119,7 +119,7 @@ class PortalFormAvailability implements PortalFormAvailabilityInterface {
 
 	/**
 	 * The situation with the form's name, when the binding names its form, so
-	 * the page can say which form it is about (board FormulierNietBeschikbaar).
+	 * the page can say which form it is about (board FormNotAvailable).
 	 *
 	 * @param array<string, mixed>|null $situation The situation, or null when the form is open.
 	 * @param array<string, mixed>      $binding   The binding.

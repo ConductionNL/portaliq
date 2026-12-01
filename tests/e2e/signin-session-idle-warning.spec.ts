@@ -50,6 +50,21 @@ test.describe('signin-session-idle-warning', () => {
 		page,
 	}) => {
 		await signIn(page)
+		// The browser's clock now runs 181 s ahead of the server's. The refresh
+		// answers the server's expiry, which the browser would then read as two
+		// minutes away already and warn about again at once. Shift the answer by
+		// the same 181 s, so the browser sees what a resident would: five fresh
+		// minutes.
+		await page.route('**/session/refresh**', async (route) => {
+			const response = await route.fetch()
+			const body = await response.json()
+			for (const key of ['expiresAt', 'hardExpiresAt']) {
+				if (typeof body[key] === 'number') {
+					body[key] += 181
+				}
+			}
+			await route.fulfill({ response, json: body })
+		})
 		await page.clock.fastForward('03:01')
 		const dialog = page.getByRole('alertdialog')
 		await expect(dialog).toBeVisible()

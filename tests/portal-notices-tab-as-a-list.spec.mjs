@@ -3,7 +3,7 @@
 // Copyright (C) 2026 Conduction B.V.
 //
 // portal-notices-tab-as-a-list.spec.mjs: a portal's Mededelingen tab is the
-// notices list as board PtMededelingenActies draws it (quick filters with
+// notices list as board PtAnnouncementsActions draws it (quick filters with
 // counts, Filter, search, selection, a level tile and a "where it shows" line,
 // derived status pills, six rows a page), and the portal header carries the
 // board's meta line and its Website bekijken and Nieuwe mededeling buttons.

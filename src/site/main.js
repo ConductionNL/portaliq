@@ -16,6 +16,7 @@
 
 import { createApp } from 'vue'
 import App from './App.vue'
+import { loadMarkdownRenderer } from './components/MarkdownBlock.vue'
 import { authBaseFrom } from './lib/authApi.js'
 import { resolveApiBase, runtimeConfig } from './lib/contentApi.js'
 import { registerSiteServiceWorker } from './lib/pwa.js'
@@ -83,6 +84,11 @@ const element = document.getElementById(MOUNT_ID)
 
 if (element) {
 	const config = runtimeConfig()
+	// The markdown renderer is its own chunk (portal-theme-blocks-and-
+	// contributed-pages task 1). Asked for now, it arrives beside the page's
+	// content request rather than after it; a failure is retried by the
+	// first markdown block that renders.
+	loadMarkdownRenderer().catch(() => {})
 	createApp(App, { portalSlug: config.portal || '' }).mount(element)
 
 	// Installability (site-reaches-portal-parity REQ-SRP-045): the worker that

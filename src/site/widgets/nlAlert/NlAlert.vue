@@ -98,7 +98,7 @@ export default {
 		 *
 		 * @return {string} One of info, ok, warning or error.
 		 *
-		 * @spec openspec/changes/site-nlds-widget-palette/specs/portaliq-cms/spec.md#requirement-every-nl-design-system-component-must-be-placeable-or-carry-a-reason-req-snw-010
+		 * @spec openspec/changes/archive/2026-11-30-site-nlds-widget-palette/specs/portaliq-cms/spec.md#requirement-every-nl-design-system-component-must-be-placeable-or-carry-a-reason-req-snw-010
 		 */
 		safeKind() {
 			return alertKind(this.kind)
@@ -143,7 +143,7 @@ export default {
 		 *
 		 * @return {boolean} Whether it interrupts.
 		 *
-		 * @spec openspec/changes/site-nlds-widget-palette/specs/portaliq-cms/spec.md#requirement-every-nl-design-system-component-must-be-placeable-or-carry-a-reason-req-snw-010
+		 * @spec openspec/changes/archive/2026-11-30-site-nlds-widget-palette/specs/portaliq-cms/spec.md#requirement-every-nl-design-system-component-must-be-placeable-or-carry-a-reason-req-snw-010
 		 */
 		urgent() {
 			return this.safeKind === 'warning' || this.safeKind === 'error'

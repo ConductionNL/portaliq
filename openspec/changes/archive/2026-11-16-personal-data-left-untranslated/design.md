@@ -2,7 +2,7 @@
 
 ## Where
 
-No board draws this, because it changes no pixel. The values sit on boards that exist: the greeting on **MijnOverzicht**, the name in the account menu (**Kop**, **MijnMenu**), the acting-for bar, the details on **MijnGegevens** and **MijnAccount**, the case number on **Zaak** (canvas `5NkFW28vZUUij43xzxHg5a`).
+No board draws this, because it changes no pixel. The values sit on boards that exist: the greeting on **MyOverview**, the name in the account menu (**Kop**, **MyMenu**), the acting-for bar, the details on **MyDetails** and **MyAccount**, the case number on **Zaak** (canvas `5NkFW28vZUUij43xzxHg5a`).
 
 | Component | Values marked |
 |---|---|

@@ -108,7 +108,7 @@ class PortalIdentityMailerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/sign-in-with-an-email-link/tasks.md#13
+	 * @spec openspec/changes/archive/2026-11-30-sign-in-with-an-email-link/tasks.md#13
 	 */
 	public function testTheEmailLinkNamesThePortalAndTheAddressAndHasOneLink(): void {
 		$mailer = $this->mailer();
@@ -136,7 +136,7 @@ class PortalIdentityMailerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/sign-in-with-an-email-link/tasks.md#11
+	 * @spec openspec/changes/archive/2026-11-30-sign-in-with-an-email-link/tasks.md#11
 	 */
 	public function testTheSignInAndTheAddressChangeAreToldWithoutALink(): void {
 		$mailer = $this->mailer(byOrganisation: ['slug' => 'academie', 'title' => 'Mijn academie', 'locales' => ['nl']]);

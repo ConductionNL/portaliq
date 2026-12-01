@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Example data for DqZaakTaken: the Lindelaan Woo case holds one open
+ * Example data for DqCaseTasks: the Lindelaan Woo case holds one open
  * incident, so the Incidents card shows a row with its state pill: Sanne de
  * Vries reported that the link in Mijn Zuiddrecht does not work, and Pieter
  * Jansen owns it.

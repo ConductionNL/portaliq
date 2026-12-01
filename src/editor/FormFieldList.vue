@@ -20,7 +20,7 @@
   A `group` (fieldset) lists its own fields right after it, indented, with
   its own "add field" button: `add` carries the group's name, '' for the form.
 
-  @spec openspec/changes/site-nlds-widget-palette/specs/portal-page-designer/spec.md#requirement-form-fields-must-be-added-inside-a-form-widget-req-snw-003
+  @spec openspec/changes/archive/2026-11-30-site-nlds-widget-palette/specs/portal-page-designer/spec.md#requirement-form-fields-must-be-added-inside-a-form-widget-req-snw-003
 -->
 <template>
 	<div class="form-field-list" data-testid="designer-form-fields">
@@ -180,7 +180,7 @@ export default {
 		/**
 		 * @return {Array<object>} The fields that can be edited.
 		 *
-		 * @spec openspec/changes/site-nlds-widget-palette/specs/portal-page-designer/spec.md#requirement-form-fields-must-be-added-inside-a-form-widget-req-snw-003
+		 * @spec openspec/changes/archive/2026-11-30-site-nlds-widget-palette/specs/portal-page-designer/spec.md#requirement-form-fields-must-be-added-inside-a-form-widget-req-snw-003
 		 */
 		list() {
 			return fieldList(this.fields)
@@ -193,7 +193,7 @@ export default {
 		 *
 		 * @return {Array<object>} The rows.
 		 *
-		 * @spec openspec/changes/site-nlds-widget-palette/specs/portal-page-designer/spec.md#requirement-form-fields-must-be-added-inside-a-form-widget-req-snw-003
+		 * @spec openspec/changes/archive/2026-11-30-site-nlds-widget-palette/specs/portal-page-designer/spec.md#requirement-form-fields-must-be-added-inside-a-form-widget-req-snw-003
 		 */
 		rows() {
 			const mark = (field, index, siblings, inGroup) => ({
@@ -239,7 +239,7 @@ export default {
 		 * @param {string} type The field type.
 		 * @return {string} Its Dutch name, or the type itself for one not declared.
 		 *
-		 * @spec openspec/changes/site-nlds-widget-palette/specs/portal-page-designer/spec.md#requirement-form-fields-must-be-added-inside-a-form-widget-req-snw-003
+		 * @spec openspec/changes/archive/2026-11-30-site-nlds-widget-palette/specs/portal-page-designer/spec.md#requirement-form-fields-must-be-added-inside-a-form-widget-req-snw-003
 		 */
 		typeLabel(type) {
 			return fieldType(type)?.label || type
@@ -249,7 +249,7 @@ export default {
 		 * @param {object} field The field.
 		 * @return {Array<object>} Its settings: label, name, required, then its type's own.
 		 *
-		 * @spec openspec/changes/site-nlds-widget-palette/specs/portal-page-designer/spec.md#requirement-form-fields-must-be-added-inside-a-form-widget-req-snw-003
+		 * @spec openspec/changes/archive/2026-11-30-site-nlds-widget-palette/specs/portal-page-designer/spec.md#requirement-form-fields-must-be-added-inside-a-form-widget-req-snw-003
 		 */
 		settingsOf(field) {
 			return fieldSettings(field.type)
@@ -260,7 +260,7 @@ export default {
 		 * @param {object} setting The setting.
 		 * @return {string} The control's id.
 		 *
-		 * @spec openspec/changes/site-nlds-widget-palette/specs/portal-page-designer/spec.md#requirement-form-fields-must-be-added-inside-a-form-widget-req-snw-003
+		 * @spec openspec/changes/archive/2026-11-30-site-nlds-widget-palette/specs/portal-page-designer/spec.md#requirement-form-fields-must-be-added-inside-a-form-widget-req-snw-003
 		 */
 		controlId(index, setting) {
 			return `${this.idPrefix}-${index}-${setting.name}`
@@ -271,7 +271,7 @@ export default {
 		 * @param {object} setting The setting.
 		 * @return {string} What the control shows: options one per line.
 		 *
-		 * @spec openspec/changes/site-nlds-widget-palette/specs/portal-page-designer/spec.md#requirement-form-fields-must-be-added-inside-a-form-widget-req-snw-003
+		 * @spec openspec/changes/archive/2026-11-30-site-nlds-widget-palette/specs/portal-page-designer/spec.md#requirement-form-fields-must-be-added-inside-a-form-widget-req-snw-003
 		 */
 		displayValue(field, setting) {
 			const value = field[setting.name]
@@ -287,7 +287,7 @@ export default {
 		 * @param {*} value The control's value.
 		 * @return {void}
 		 *
-		 * @spec openspec/changes/site-nlds-widget-palette/specs/portal-page-designer/spec.md#requirement-form-fields-must-be-added-inside-a-form-widget-req-snw-003
+		 * @spec openspec/changes/archive/2026-11-30-site-nlds-widget-palette/specs/portal-page-designer/spec.md#requirement-form-fields-must-be-added-inside-a-form-widget-req-snw-003
 		 */
 		set(field, setting, value) {
 			this.emitList(updateField(this.list, field.id, setting.name, value))
@@ -297,7 +297,7 @@ export default {
 		 * @param {Array<object>} list The new field list.
 		 * @return {void}
 		 *
-		 * @spec openspec/changes/site-nlds-widget-palette/specs/portal-page-designer/spec.md#requirement-form-fields-must-be-added-inside-a-form-widget-req-snw-003
+		 * @spec openspec/changes/archive/2026-11-30-site-nlds-widget-palette/specs/portal-page-designer/spec.md#requirement-form-fields-must-be-added-inside-a-form-widget-req-snw-003
 		 */
 		emitList(list) {
 			this.$emit('update:fields', list)

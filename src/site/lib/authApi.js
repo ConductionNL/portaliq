@@ -413,7 +413,7 @@ function dutchLabel(key, vars = {}) {
  * @param {boolean} [ways.emailLink] Whether the portal offers the e-mail link (`waysIn.emailLink`).
  * @return {Array<{key: string, mode: string, label: string, card?: object, href: string, demo?: boolean, form?: string}>} The routes.
  * @spec openspec/specs/site-chrome/spec.md#requirement-the-sign-in-page-must-offer-each-way-in-as-a-card-for-its-role
- * @spec openspec/changes/sign-in-with-an-email-link/tasks.md#1
+ * @spec openspec/changes/archive/2026-11-30-sign-in-with-an-email-link/tasks.md#1
  * @spec openspec/specs/example-resident/spec.md#requirement-a-demo-may-sign-in-each-example-resident-with-one-click
  * @spec openspec/specs/portal-nextcloud-account-login/spec.md#requirement-the-sign-in-page-leads-to-nextclouds-own-registration-req-ncl-005
  * @spec openspec/changes/archive/2026-11-29-demo-sign-in-beside-the-account/specs/example-resident/spec.md#requirement-a-demo-may-sign-in-each-example-resident-with-one-click
@@ -443,6 +443,25 @@ export function signInRoutes(site, ways) {
 		return routes
 	}
 	return routes.concat(demoRoutes(demoResidents, ctx))
+}
+
+/**
+ * The way in a form's introduction offers beside "continue without signing
+ * in" (board FormStart, "Hoe wilt u verdergaan?"): the portal's DigiD route,
+ * returning to the page the form is on. Null when the portal does not sign
+ * residents in with DigiD, so the introduction offers no choice.
+ *
+ * @param {object} site The portal record from /api/content/site.
+ * @param {object} ways What the ways in are built from, as for signInRoutes.
+ * @return {{key: string, mode: string, label: string, href: string}|null} The route, or null.
+ * @spec openspec/changes/archive/2026-12-01-form-statements-intro-and-confirmation-mail/tasks.md#t08
+ */
+export function formSignInWay(site, ways) {
+	return (
+		signInRoutes(site, { authBase: ways.authBase, t: ways.t }).find(
+			(route) => route.mode === 'digid',
+		) || null
+	)
 }
 
 /**

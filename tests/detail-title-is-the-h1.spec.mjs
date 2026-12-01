@@ -3,7 +3,7 @@
 // Copyright (C) 2026 Conduction B.V.
 //
 // detail-title-is-the-h1.spec.mjs: an open item's title is the page's h1, as
-// the Mijn task board draws it (TaakAfronden: the eyebrow "Taak" over the task
+// the Mijn task board draws it (CompleteTask: the eyebrow "Taak" over the task
 // title at 40px; no "Mijn taken" heading above it). The page says so with a
 // `titled` event and the signed-in area leaves its own heading and help out.
 //

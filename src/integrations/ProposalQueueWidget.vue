@@ -46,100 +46,111 @@
 				class="portaliq-proposal-queue__state">
 				{{ t('portaliq', 'No proposals are waiting on this record.') }}
 			</p>
-			<ul
-				v-else-if="proposals.length > 0"
-				class="portaliq-proposal-queue__list">
-				<li
-					v-for="proposal in proposals"
-					:key="proposal.uuid || proposal.id"
-					class="portaliq-proposal-queue__item">
-					<ProposalSummary
-						:label="channelLabel(proposal)"
-						:proposedAt="proposal.proposedAt || ''"
-						:note="proposal.note || ''"
-						:changes="proposal.changes || []"
-						showCurrent />
+			<template v-else-if="proposals.length > 0">
+				<p class="portaliq-proposal-queue__intro">
+					{{
+						t(
+							'portaliq',
+							'Proposals to change this record. Accepting writes the change onto the record, with you as the reviewer. Nobody changes the record without someone reviewing the proposal.',
+						)
+					}}
+				</p>
+				<ul class="portaliq-proposal-queue__list">
+					<li
+						v-for="proposal in proposals"
+						:key="proposal.uuid || proposal.id"
+						class="portaliq-proposal-queue__item">
+						<ProposalSummary
+							:label="channelLabel(proposal)"
+							:name="proposerName(proposal)"
+							:proposedAt="proposal.proposedAt || ''"
+							:note="proposal.note || ''"
+							:changes="proposal.changes || []"
+							showCurrent />
 
-					<div
-						v-if="driftFor(proposal).length > 0"
-						class="portaliq-proposal-queue__drift"
-						role="alert">
-						<p>
-							{{
-								t(
-									'portaliq',
-									'This record changed after the proposal was made.',
-								)
-							}}
-						</p>
-						<ul>
-							<li
-								v-for="moved in driftFor(proposal)"
-								:key="moved.property">
+						<div
+							v-if="driftFor(proposal).length > 0"
+							class="portaliq-proposal-queue__drift"
+							role="alert">
+							<p>
 								{{
 									t(
 										'portaliq',
-										'{field} was {snapshot} and is now {current}.',
-										{
-											field: moved.property,
-											snapshot: formatValue(moved.snapshot),
-											current: formatValue(moved.current),
-										},
+										'This record changed after the proposal was made.',
 									)
 								}}
-							</li>
-						</ul>
-						<button
-							type="button"
-							class="primary"
-							:disabled="busy"
-							@click="acceptAnyway(proposal)">
-							{{ t('portaliq', 'Accept anyway') }}
-						</button>
-					</div>
+							</p>
+							<ul>
+								<li
+									v-for="moved in driftFor(proposal)"
+									:key="moved.property">
+									{{
+										t(
+											'portaliq',
+											'{field} was {snapshot} and is now {current}.',
+											{
+												field: moved.property,
+												snapshot: formatValue(
+													moved.snapshot,
+												),
+												current: formatValue(moved.current),
+											},
+										)
+									}}
+								</li>
+							</ul>
+							<button
+								type="button"
+								class="primary"
+								:disabled="busy"
+								@click="acceptAnyway(proposal)">
+								{{ t('portaliq', 'Accept anyway') }}
+							</button>
+						</div>
 
-					<div
-						v-if="rejecting === idOf(proposal)"
-						class="portaliq-proposal-queue__reject">
-						<label :for="'portaliq-reject-' + idOf(proposal)">{{
-							t('portaliq', 'Reason for rejecting')
-						}}</label>
-						<textarea
-							:id="'portaliq-reject-' + idOf(proposal)"
-							v-model="reason"
-							rows="2" />
-						<button
-							type="button"
-							:disabled="busy"
-							@click="reject(proposal)">
-							{{ t('portaliq', 'Reject with this reason') }}
-						</button>
-						<button
-							type="button"
-							:disabled="busy"
-							@click="rejecting = ''">
-							{{ t('portaliq', 'Cancel') }}
-						</button>
-					</div>
-					<div
-						v-else-if="driftFor(proposal).length === 0"
-						class="portaliq-proposal-queue__actions">
-						<button
-							type="button"
-							class="primary"
-							:disabled="busy"
-							@click="accept(proposal)">
-							{{ t('portaliq', 'Accept') }}
-						</button>
-						<button
-							type="button"
-							:disabled="busy"
-							@click="startRejecting(proposal)">
-							{{ t('portaliq', 'Reject') }}
-						</button>
-					</div>
-				</li>
-			</ul>
+						<div
+							v-if="rejecting === idOf(proposal)"
+							class="portaliq-proposal-queue__reject">
+							<label :for="'portaliq-reject-' + idOf(proposal)">{{
+								t('portaliq', 'Reason for rejecting')
+							}}</label>
+							<textarea
+								:id="'portaliq-reject-' + idOf(proposal)"
+								v-model="reason"
+								rows="2" />
+							<button
+								type="button"
+								:disabled="busy"
+								@click="reject(proposal)">
+								{{ t('portaliq', 'Reject with this reason') }}
+							</button>
+							<button
+								type="button"
+								:disabled="busy"
+								@click="rejecting = ''">
+								{{ t('portaliq', 'Cancel') }}
+							</button>
+						</div>
+						<div
+							v-else-if="driftFor(proposal).length === 0"
+							class="portaliq-proposal-queue__actions">
+							<button
+								type="button"
+								class="primary"
+								:disabled="busy"
+								@click="accept(proposal)">
+								{{ t('portaliq', 'Accept') }}
+							</button>
+							<button
+								type="button"
+								:disabled="busy"
+								@click="startRejecting(proposal)">
+								{{ t('portaliq', 'Reject') }}
+							</button>
+						</div>
+					</li>
+				</ul>
+			</template>
 		</template>
 		<p
 			v-else-if="view === 'loading'"
@@ -167,7 +178,7 @@
 						:key="field.property"
 						class="portaliq-proposal-queue__field">
 						<label :for="inputId(field.property)">{{
-							field.property
+							fieldTitle(field)
 						}}</label>
 						<input
 							:id="inputId(field.property)"
@@ -237,9 +248,11 @@ import ProposalSummary from './ProposalSummary.vue'
 import { leafReportMixin } from './leafReport.js'
 import {
 	createProposalQueue,
+	fieldTitle,
 	formatDate,
 	formatValue,
 	inputValue,
+	proposerName,
 } from './proposalQueue.js'
 
 export default {
@@ -366,6 +379,8 @@ export default {
 	methods: {
 		t,
 		formatValue,
+		fieldTitle,
+		proposerName,
 
 		/**
 		 * @param {object} proposal The proposal.
@@ -404,7 +419,7 @@ export default {
 		/**
 		 * Ask which view this user gets, then read what that view shows.
 		 *
-		 * @spec openspec/changes/change-proposals-reach-the-case-page/specs/change-proposal-queue/spec.md#requirement-a-colleague-who-may-read-a-record-proposes-from-the-queue-widget-req-cpc-001
+		 * @spec openspec/changes/archive/2026-11-30-change-proposals-reach-the-case-page/specs/change-proposal-queue/spec.md#requirement-a-colleague-who-may-read-a-record-proposes-from-the-queue-widget-req-cpc-001
 		 */
 		async start() {
 			const context = await this.queue.loadContext(this.host())
@@ -423,7 +438,7 @@ export default {
 		/**
 		 * @return {object} The host record.
 		 *
-		 * @spec openspec/changes/change-proposals-reach-the-case-page/specs/change-proposal-queue/spec.md#requirement-a-colleague-who-may-read-a-record-proposes-from-the-queue-widget-req-cpc-001
+		 * @spec openspec/changes/archive/2026-11-30-change-proposals-reach-the-case-page/specs/change-proposal-queue/spec.md#requirement-a-colleague-who-may-read-a-record-proposes-from-the-queue-widget-req-cpc-001
 		 */
 		host() {
 			return {
@@ -436,7 +451,7 @@ export default {
 		/**
 		 * Prefill every proposable field with its value now, and clear the note.
 		 *
-		 * @spec openspec/changes/change-proposals-reach-the-case-page/specs/change-proposal-queue/spec.md#requirement-a-colleague-who-may-read-a-record-proposes-from-the-queue-widget-req-cpc-001
+		 * @spec openspec/changes/archive/2026-11-30-change-proposals-reach-the-case-page/specs/change-proposal-queue/spec.md#requirement-a-colleague-who-may-read-a-record-proposes-from-the-queue-widget-req-cpc-001
 		 */
 		resetValues() {
 			const values = {}
@@ -450,7 +465,7 @@ export default {
 		/**
 		 * Read the colleague's own proposals on the host record.
 		 *
-		 * @spec openspec/changes/change-proposals-reach-the-case-page/specs/change-proposal-queue/spec.md#requirement-a-colleague-lists-their-own-proposals-on-a-record-req-cpc-002
+		 * @spec openspec/changes/archive/2026-11-30-change-proposals-reach-the-case-page/specs/change-proposal-queue/spec.md#requirement-a-colleague-lists-their-own-proposals-on-a-record-req-cpc-002
 		 */
 		async loadMine() {
 			const result = await this.queue.loadMine(this.host())
@@ -462,7 +477,7 @@ export default {
 		 * @param {string} name A property, or `note`.
 		 * @return {string} The input's id, unique to this record.
 		 *
-		 * @spec openspec/changes/change-proposals-reach-the-case-page/specs/change-proposal-queue/spec.md#requirement-a-colleague-who-may-read-a-record-proposes-from-the-queue-widget-req-cpc-001
+		 * @spec openspec/changes/archive/2026-11-30-change-proposals-reach-the-case-page/specs/change-proposal-queue/spec.md#requirement-a-colleague-who-may-read-a-record-proposes-from-the-queue-widget-req-cpc-001
 		 */
 		inputId(name) {
 			return 'portaliq-propose-' + this.objectId + '-' + name
@@ -472,7 +487,7 @@ export default {
 		 * @param {string} state A proposal's state.
 		 * @return {string} The state as the colleague reads it.
 		 *
-		 * @spec openspec/changes/change-proposals-reach-the-case-page/specs/change-proposal-queue/spec.md#requirement-a-colleague-who-may-read-a-record-proposes-from-the-queue-widget-req-cpc-001
+		 * @spec openspec/changes/archive/2026-11-30-change-proposals-reach-the-case-page/specs/change-proposal-queue/spec.md#requirement-a-colleague-who-may-read-a-record-proposes-from-the-queue-widget-req-cpc-001
 		 */
 		stateLabel(state) {
 			const labels = {
@@ -487,7 +502,7 @@ export default {
 		/**
 		 * Send the changed fields as a proposal.
 		 *
-		 * @spec openspec/changes/change-proposals-reach-the-case-page/specs/change-proposal-queue/spec.md#requirement-a-colleague-who-may-read-a-record-proposes-from-the-queue-widget-req-cpc-001
+		 * @spec openspec/changes/archive/2026-11-30-change-proposals-reach-the-case-page/specs/change-proposal-queue/spec.md#requirement-a-colleague-who-may-read-a-record-proposes-from-the-queue-widget-req-cpc-001
 		 */
 		async propose() {
 			this.busy = true
@@ -520,7 +535,7 @@ export default {
 		 *
 		 * @param {object} proposal The proposal.
 		 *
-		 * @spec openspec/changes/change-proposals-reach-the-case-page/specs/change-proposal-queue/spec.md#requirement-a-colleague-who-may-read-a-record-proposes-from-the-queue-widget-req-cpc-001
+		 * @spec openspec/changes/archive/2026-11-30-change-proposals-reach-the-case-page/specs/change-proposal-queue/spec.md#requirement-a-colleague-who-may-read-a-record-proposes-from-the-queue-widget-req-cpc-001
 		 */
 		async withdraw(proposal) {
 			this.busy = true
@@ -641,8 +656,14 @@ export default {
 }
 
 .portaliq-proposal-queue__item {
-	padding: 8px 0;
-	border-bottom: 1px solid var(--color-border);
+	padding: 16px;
+	margin-bottom: 16px;
+	border: 1px solid var(--color-border);
+	border-radius: var(--border-radius-large, 12px);
+}
+
+.portaliq-proposal-queue__intro {
+	margin: 0 0 16px;
 }
 
 .portaliq-proposal-queue__state {

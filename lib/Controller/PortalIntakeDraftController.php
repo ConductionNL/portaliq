@@ -20,7 +20,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/intake-conditional-questions-and-drafts/specs/portal-intake-form/spec.md#requirement-a-resident-can-save-and-continue-later-req-icq-005
+ * @spec openspec/changes/archive/2026-11-30-intake-conditional-questions-and-drafts/specs/portal-intake-form/spec.md#requirement-a-resident-can-save-and-continue-later-req-icq-005
  */
 
 declare(strict_types=1);
@@ -46,7 +46,7 @@ use OCP\IRequest;
  * bearer here, never from the request body: an anonymous request saves an
  * anonymous run, and only a signed-in request reads a run without a code.
  *
- * @spec openspec/changes/intake-conditional-questions-and-drafts/specs/portal-intake-form/spec.md#requirement-a-resident-can-save-and-continue-later-req-icq-005
+ * @spec openspec/changes/archive/2026-11-30-intake-conditional-questions-and-drafts/specs/portal-intake-form/spec.md#requirement-a-resident-can-save-and-continue-later-req-icq-005
  */
 class PortalIntakeDraftController extends Controller {
 
@@ -82,7 +82,7 @@ class PortalIntakeDraftController extends Controller {
 	 * @return JSONResponse `{saved: true, savedAt, keptUntil, code?}`; 404 for no such form,
 	 *                      409 for a form that keeps no drafts, the run's refusal, or 503.
 	 *
-	 * @spec openspec/changes/intake-conditional-questions-and-drafts/specs/portal-intake-form/spec.md#requirement-a-resident-can-save-and-continue-later-req-icq-005
+	 * @spec openspec/changes/archive/2026-11-30-intake-conditional-questions-and-drafts/specs/portal-intake-form/spec.md#requirement-a-resident-can-save-and-continue-later-req-icq-005
 	 */
 	#[PublicPage]
 	#[NoCSRFRequired]
@@ -115,7 +115,7 @@ class PortalIntakeDraftController extends Controller {
 	 *
 	 * @return JSONResponse `{draft: {answers, savedAt, keptUntil}|null}`; 401 without a session, 404 for no such form.
 	 *
-	 * @spec openspec/changes/intake-conditional-questions-and-drafts/specs/portal-intake-form/spec.md#requirement-a-resident-can-save-and-continue-later-req-icq-005
+	 * @spec openspec/changes/archive/2026-11-30-intake-conditional-questions-and-drafts/specs/portal-intake-form/spec.md#requirement-a-resident-can-save-and-continue-later-req-icq-005
 	 */
 	#[PublicPage]
 	#[NoCSRFRequired]
@@ -146,7 +146,7 @@ class PortalIntakeDraftController extends Controller {
 	 *
 	 * @return JSONResponse `{draft: {answers, savedAt, keptUntil}}`, or 404.
 	 *
-	 * @spec openspec/changes/intake-conditional-questions-and-drafts/specs/portal-intake-form/spec.md#requirement-a-resident-can-save-and-continue-later-req-icq-005
+	 * @spec openspec/changes/archive/2026-11-30-intake-conditional-questions-and-drafts/specs/portal-intake-form/spec.md#requirement-a-resident-can-save-and-continue-later-req-icq-005
 	 */
 	#[PublicPage]
 	#[NoCSRFRequired]

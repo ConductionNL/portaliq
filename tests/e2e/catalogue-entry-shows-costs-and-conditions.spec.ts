@@ -4,7 +4,7 @@
  *
  * catalogue-entry-shows-costs-and-conditions (T05): a visitor browsing the
  * intake catalogue reads what a request costs under its summary, as drawn on
- * the boards portaliq/PtProducten and portaliq/ProductPagina.
+ * the boards portaliq/PtProducts and portaliq/ProductPagina.
  *
  * Only the scenario tagged for e2e is here, "A parking permit with a fee"
  * (REQ-CSC-001). "No fee declared" and "Conditions as a list" are rendering
@@ -30,7 +30,7 @@
  * state. Everything seeded is deleted again afterwards. The base URL comes
  * from tests/e2e/base-url.ts.
  *
- * @spec openspec/changes/catalogue-entry-shows-costs-and-conditions/tasks.md#T05
+ * @spec openspec/changes/archive/2026-11-30-catalogue-entry-shows-costs-and-conditions/tasks.md#T05
  */
 
 import type { APIRequestContext } from '@playwright/test'

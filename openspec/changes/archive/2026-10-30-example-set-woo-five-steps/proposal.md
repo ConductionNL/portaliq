@@ -8,7 +8,7 @@ dossiq ships version 2 of the Woo request case type (dossiq `r24/woo-five-steps-
 
 - Every Woo case type lookup in the fragment names `version: 2`.
 - Every status lookup on it names the version 2 step: Ontvangst becomes Ontvangen; Beoordeling ontvankelijkheid, Zoeken documenten, Beoordelen documenten and Lakken / Anonimiseren become In behandeling; Publicatie becomes Publiceren.
-- The Lindelaan case reads Ontvangen then In behandeling, as DqZaak draws; its sub-cases In behandeling and Ontvangen.
+- The Lindelaan case reads Ontvangen then In behandeling, as DqCase draws; its sub-cases In behandeling and Ontvangen.
 
 ## Depends on
 

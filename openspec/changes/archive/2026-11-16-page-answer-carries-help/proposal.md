@@ -4,7 +4,7 @@
 
 help-texts-and-form-help added a page's `helpText` to the pages LIST the content API answers, but not to the single
 page answer (`/api/content/page`), which is what the site reads to draw a page. So "Hulp bij deze pagina" never showed on
-any page, whatever its help text (PtStemgedrag, pq3).
+any page, whatever its help text (PtVotingRecord, pq3).
 
 ## What changes
 

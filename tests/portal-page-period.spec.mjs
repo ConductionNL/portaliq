@@ -4,7 +4,7 @@
 //
 // portal-page-period.spec.mjs: the portal page declares one period filter
 // (7, 30, 365 days; 30 by default) and its four traffic figures read it
-// through `@page.period`, without a picker of their own (PtPortal).
+// through `@workspace.period`, without a picker of their own (PtPortal).
 //
 // Usage:
 //   node --test tests/portal-page-period.spec.mjs
@@ -35,7 +35,7 @@ test('every traffic figure reads the page period and has no picker of its own', 
 	const kpis = PORTAL.widgets.filter((widget) => widget.type === 'PortalTrafficKpi')
 	assert.equal(kpis.length, 4)
 	for (const kpi of kpis) {
-		assert.equal(kpi.content.days, '@page.period')
+		assert.equal(kpi.content.days, '@workspace.period')
 		assert.equal(kpi.content.dateRange, undefined)
 	}
 })

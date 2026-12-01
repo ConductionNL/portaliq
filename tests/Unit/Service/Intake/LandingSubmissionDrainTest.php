@@ -25,6 +25,7 @@ use Psr\Log\LoggerInterface;
  * @covers \OCA\Portaliq\Service\Intake\LandingSubmissionDrain
  * @uses \OCA\Portaliq\Service\Intake\DestinationIntake
  * @uses \OCA\Portaliq\Service\Intake\DestinationMapping
+ * @uses \OCA\Portaliq\Kernel\LocalEndpoint
  * @uses \OCA\Portaliq\Service\Intake\DestinationSubmit
  * @uses   \OCA\Portaliq\Service\Intake\DestinationRules
  * @uses   \OCA\Portaliq\Service\Intake\VisibleWhenComparison
@@ -85,6 +86,24 @@ class LandingSubmissionDrainTest extends TestCase {
 	}//end testADeliveredSubmissionThatCannotBeDeletedIsReported()
 
 	/**
+	 * A stored row of a form that now posts to an app endpoint is reported
+	 * and kept, and nothing is submitted.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-11-30-landing-form-posts-to-an-app-endpoint/tasks.md#T3
+	 */
+	public function testARowOfAnEndpointFormIsSkippedAndKept(): void {
+		$this->rows = ['s-1' => ['id' => 's-1', 'formId' => 'form-endpoint', 'values' => ['name' => 'Gemeente Voorbeeld']]];
+
+		$result = $this->drain(outcome: ['id' => 'l-1'])->drain();
+
+		$this->assertSame(expected: ['s-1' => 'its form now posts to an app endpoint and is not drained'], actual: $result['reasons']);
+		$this->assertArrayHasKey(key: 's-1', array: $this->rows);
+		$this->assertSame(expected: [], actual: $this->fake->calls);
+	}//end testARowOfAnEndpointFormIsSkippedAndKept()
+
+	/**
 	 * The drain over fakes.
 	 *
 	 * @param array<string, mixed>|\Throwable $outcome What the submit answers.
@@ -93,6 +112,7 @@ class LandingSubmissionDrainTest extends TestCase {
 		$forms  = [
 			['id' => 'form-a', 'destination' => ['register' => 'pipelinq', 'schema' => 'lead']],
 			['id' => 'form-old', 'destination' => []],
+			['id' => 'form-endpoint', 'destination' => ['endpoint' => '/index.php/apps/stackiq/api/intake/register']],
 			'not-a-form',
 		];
 		$reader = $this->createMock(PortalObjectReader::class);

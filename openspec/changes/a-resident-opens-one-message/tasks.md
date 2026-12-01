@@ -18,4 +18,4 @@
 - [x] **T10**: Playwright on the example resident: Sanne opens the Woo decision from Berichten, sees "Gelezen" and both attachments, follows "Naar uw zaak"; a foreign id shows the not-found text (REQ-ROM-001 to REQ-ROM-005)
   - Spec written: `tests/e2e/site-message-page.spec.ts` (seeds its own contribution, case, message with two files and a foreign message). Not ticked: not yet run against a live instance with dev-login.
   - Run live 25 Nov 2026 (sandbox Nextcloud 35.0.3 on MariaDB, OpenRegister main, portaliq development, `tests/e2e/ci-seed.sh`): 2 passed, after two fixes. The seed now makes `dev-org` the admin's active OpenRegister organisation, because rows the spec creates as admin were stamped with the default organisation and a `dev-org` resident's inbox listed none of them. The spec held its whole-text `oneOf('Bijlagen', ...)` against the section and now checks the section's heading.
-- [ ] **T11**: Add the BerichtDetail row to the PT measurement set once the page is live, and pixel-compare it with the board
+- [ ] **T11**: Add the MessageDetail row to the PT measurement set once the page is live, and pixel-compare it with the board

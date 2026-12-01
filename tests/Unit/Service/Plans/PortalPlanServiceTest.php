@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t02
+ * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/tasks.md#t02
  */
 
 declare(strict_types=1);
@@ -40,7 +40,7 @@ use PHPUnit\Framework\TestCase;
  * scopes a read the way the portal's reader does: an equal value, or a list
  * that contains it.
  *
- * @spec openspec/changes/shared-plans-with-a-caseworker/specs/resident-plans/spec.md
+ * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/specs/resident-plans/spec.md
  */
 class PortalPlanServiceTest extends TestCase {
 
@@ -137,8 +137,15 @@ class PortalPlanServiceTest extends TestCase {
 			}
 		);
 		$contacts = $this->createMock(PortalContactService::class);
+		$mark = ['id' => 'c-mark', 'ref' => 'mark', 'displayName' => 'Mark Jansen', 'role' => 'begeleider', 'line' => 'Gemeente Zuiddrecht'];
 		$contacts->method('approvedContacts')->willReturnCallback(
-			static fn (string $owner): array => ($owner === 'sanne') ? [['id' => 'c-mark', 'ref' => 'mark', 'displayName' => 'Mark Jansen']] : []
+			static function (string $owner) use ($mark): array {
+				if ($owner === 'sanne') {
+					return [$mark];
+				}
+
+				return [];
+			}
 		);
 		$accounts = $this->createMock(PortalAccountLookup::class);
 		$accounts->method('bySubjectRef')->willReturnCallback(static fn (string $ref): array => ['displayName' => ucfirst($ref)]);
@@ -321,6 +328,18 @@ class PortalPlanServiceTest extends TestCase {
 		$this->assertSame('Eerst de brieven.', $plan['note']['text']);
 		$this->assertSame('Mark', $plan['note']['editedBy'], 'the note says who wrote it');
 		$this->assertNotSame('', $plan['note']['editedAt']);
+		$this->assertSame(expected: 'Mark', actual: $plan['history']['changedBy'], message: 'the line under the title names the last editor');
+		$lines = array_column($plan['participants'], 'line', 'ref');
+		$this->assertSame(expected: ['sanne' => '', 'mark' => 'Gemeente Zuiddrecht'], actual: $lines, message: 'each participant as the viewer knows them');
+		$cards = array_column($service->overview(subject: $this->as(ref: 'sanne'), today: '2026-09-01')['plans'], null, 'id');
+		$this->assertSame(
+			expected: ['', 'begeleider'],
+			actual: array_column($cards[$id]['participants'], 'role'),
+			message: 'the card names a begeleider as such, as Plannen draws it'
+		);
+		$seenByMark = $service->detail(subject: $mark, id: $id, today: '2026-09-01');
+		$roles      = array_column($seenByMark['participants'], 'role');
+		$this->assertSame(expected: ['', ''], actual: $roles, message: 'a viewer without contact rows sees no roles');
 
 		foreach ([['endDate' => '2026-12-01'], ['title' => 'Mijn titel'], ['status' => 'done']] as $changes) {
 			$this->assertSame('forbidden', $service->update(subject: $mark, id: $id, changes: $changes, today: '2026-09-01'), array_key_first($changes));
@@ -508,7 +527,10 @@ class PortalPlanServiceTest extends TestCase {
 		$plan = $service->detail(subject: $this->as('sanne'), id: $id, today: '2026-10-08');
 		$this->assertCount(1, $plan['files'], 'one file with two versions');
 		$file = $plan['files'][0];
-		$this->assertSame(['id' => 'f2', 'name' => 'Budgetplan.pdf', 'version' => 2, 'addedBy' => 'Mark', 'addedAt' => '2026-10-06T10:00:00+02:00'], $file['current']);
+		$this->assertSame(
+			expected: ['id' => 'f2', 'name' => 'Budgetplan.pdf', 'version' => 2, 'addedBy' => 'Mark', 'addedAt' => '2026-10-06T10:00:00+02:00', 'size' => 23],
+			actual: $file['current']
+		);
 		$this->assertSame(['f1'], array_column($file['earlier'], 'id'));
 		$this->assertSame(1, $file['earlier'][0]['version']);
 		$this->assertSame(['f1' => 'Budgetplan.pdf', 'f2' => 'Budgetplan-2.pdf'], $this->stored, 'a new version never overwrites the stored file');

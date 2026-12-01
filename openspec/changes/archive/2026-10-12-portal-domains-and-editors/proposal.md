@@ -6,7 +6,7 @@ kind: code
 
 ## Why
 
-The board **PtPortalInstellingen** puts a portal's settings on one tab: its details, its house style, its domains with their verification and certificate, sign-in, registration, and the people who edit it. Today a beheerder cannot see a domain's state in the app, cannot add a domain, and cannot see when its certificate ends. The domain check exists (`/api/cms/domains` publishes the TXT record and `verify` checks it) but only the site editor bundle calls it. Nobody can see who edits a portal.
+The board **PtPortalSettings** puts a portal's settings on one tab: its details, its house style, its domains with their verification and certificate, sign-in, registration, and the people who edit it. Today a beheerder cannot see a domain's state in the app, cannot add a domain, and cannot see when its certificate ends. The domain check exists (`/api/cms/domains` publishes the TXT record and `verify` checks it) but only the site editor bundle calls it. Nobody can see who edits a portal.
 
 ## What changes
 

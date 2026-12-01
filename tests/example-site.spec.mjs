@@ -815,9 +815,9 @@ test('a trail keeps its own room under the menu line', () => {
 	assert.ok(start > css.indexOf('the breadcrumb starts under it. */'))
 })
 
-test('the Zuiddrecht site lays out its own area as the MijnMenu and MijnZaken boards draw it', () => {
+test('the Zuiddrecht site lays out its own area as the MyMenu and MyCases boards draw it', () => {
 	const site = sites.find((entry) => entry.site.id === 'zuiddrecht').site
-	// The menu groups of the MijnMenu board, in order; Afspraken, Mijn
+	// The menu groups of the MyMenu board, in order; Afspraken, Mijn
 	// dossiers, Mijn zoekopdrachten, Mijn vragen and Mijn meldingen have no
 	// page on this site, so they are not named (an item named here must exist).
 	assert.deepEqual(
@@ -830,7 +830,7 @@ test('the Zuiddrecht site lays out its own area as the MijnMenu and MijnZaken bo
 			['Uw gegevens', ['details', 'account']],
 		],
 	)
-	// Mijn zaken as the board folders (the MijnZaken board).
+	// Mijn zaken as the board folders (the MyCases board).
 	assert.equal(site.portal.myCases.display, 'folders')
 	// Both keys are in the portal schema, so OpenRegister keeps them.
 	const portal = schemas.portal
@@ -868,7 +868,8 @@ test('the Zuiddrecht site lays out its own area as the MijnMenu and MijnZaken bo
 	// 0.134.0: portalFormBinding 0.8.0 carries destinationRules (form-governance REQ-FGV-002).
 	// 0.135.0: portalFormBinding 0.9.0 carries journeyRef (intake-conditional-questions-and-drafts T06).
 	// 0.136.0: portalCaseType 0.5.0 carries portalFee.statusAction (pay-returns-to-the-form-page T04).
-	assert.equal(register.info.version, '0.136.0')
+	// 0.137.0: form 0.5.0 carries destination.endpoint and bodyKey (landing-form-posts-to-an-app-endpoint T1).
+	assert.equal(register.info.version, '0.137.0')
 })
 
 // zuiddrecht-site-details: the portal names the organisation of the example

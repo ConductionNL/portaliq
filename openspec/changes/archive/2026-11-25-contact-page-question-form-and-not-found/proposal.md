@@ -8,7 +8,7 @@ kind: code
 
 Two pages send a resident away empty-handed. The not-found page says "Page not found" and stops: no search, no way home, no way to report the broken link. The contact page lists a phone number and opening hours, but a resident with a question that is not about a case has nowhere to type it. Pipelinq takes such a question from a business user ("Een verzoek indienen namens uw organisatie"), not from a resident on the public site.
 
-Open Inwoner has a general contact form with a subject, registered in the klantcontact system (`src/open_inwoner/openklant/views/contactform.py:36`, subject at `:162`). NL Portal's not-found page points to home and to contact (`NoMatchPage.tsx:16`). The Zuiddrecht boards **Contact** and **NietGevonden** draw both pages.
+Open Inwoner has a general contact form with a subject, registered in the klantcontact system (`src/open_inwoner/openklant/views/contactform.py:36`, subject at `:162`). NL Portal's not-found page points to home and to contact (`NoMatchPage.tsx:16`). The Zuiddrecht boards **Contact** and **NotFound** draw both pages.
 
 ## What changes
 

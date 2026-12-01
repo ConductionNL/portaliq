@@ -2,7 +2,7 @@
 // Copyright (C) 2026 Conduction B.V.
 //
 // unavailable.js: what a resident reads when a form takes no submissions
-// right now (board FormulierNietBeschikbaar): maintenance, replaced, full, not
+// right now (board FormNotAvailable): maintenance, replaced, full, not
 // yet open or closed. The server decides the situation; this only words it.
 
 const ZONE = 'Europe/Amsterdam'
@@ -136,7 +136,7 @@ function localMoment(value) {
 
 /**
  * The maintenance sentence: which form is worked on and when, on one day
- * with two times or across two days (board FormulierNietBeschikbaar 1).
+ * with two times or across two days (board FormNotAvailable 1).
  *
  * @param {object} unavailable The situation.
  * @param {object} words The words.

@@ -175,6 +175,40 @@ class MediaLibraryReaderTest extends TestCase {
 		$this->assertSame(['portal' => 'gem', 'status' => 'published'], $this->asked[0][1]['filters']);
 	}//end testPagesUsingAnItemAreItsSortedRoutesMatchingTheWholeId()
 
+	/**
+	 * Each item a published page uses maps to the first such route, sorted,
+	 * from one read of the portal's pages; a page without a route counts not.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-11-30-portal-public-search/specs/portal-public-search/spec.md#requirement-a-school-portals-public-news-and-documents-are-searchable-with-school-facets
+	 */
+	public function testPageRoutesByItemGiveEachUsedItemItsFirstRoute(): void {
+		$this->rows['page'] = [
+			['route' => '/zz', 'heroImage' => 'media:m1'],
+			['route' => '/aa', 'body' => ['blocks' => [['image' => 'media:m1'], ['image' => 'media:m2']]]],
+			['route' => '/seo', 'seoImage' => 'media:m1-b'],
+			['route' => '', 'heroImage' => 'media:m3'],
+			['route' => '/none', 'body' => 'no media'],
+		];
+
+		$this->assertSame(expected: ['m1' => '/aa', 'm2' => '/aa', 'm1-b' => '/seo'], actual: $this->reader()->pageRoutesByItem(portal: 'gem'));
+		$this->assertSame(expected: 1, actual: count($this->asked), message: 'one read of the pages');
+		$this->assertSame(expected: ['portal' => 'gem', 'status' => 'published'], actual: $this->asked[0][1]['filters']);
+	}//end testPageRoutesByItemGiveEachUsedItemItsFirstRoute()
+
+	/**
+	 * Without a portal nothing is read.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-11-30-portal-public-search/specs/portal-public-search/spec.md#requirement-a-school-portals-public-news-and-documents-are-searchable-with-school-facets
+	 */
+	public function testPageRoutesByItemNeedAPortal(): void {
+		$this->assertSame(expected: [], actual: $this->reader()->pageRoutesByItem(portal: ''));
+		$this->assertSame(expected: [], actual: $this->asked);
+	}//end testPageRoutesByItemNeedAPortal()
+
 	public function testNothingIsReadWhenTheRegisterIsNotSetUp(): void {
 		$this->cache->method('get')->willReturn(null);
 

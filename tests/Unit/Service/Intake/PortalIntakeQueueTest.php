@@ -40,7 +40,7 @@ class PortalIntakeQueueTest extends TestCase {
 	 * form-statements-intro-and-confirmation-mail T03: the accepted statements
 	 * are stored on the submission with their text version and time.
 	 *
-	 * @spec openspec/changes/form-statements-intro-and-confirmation-mail/tasks.md#t03
+	 * @spec openspec/changes/archive/2026-12-01-form-statements-intro-and-confirmation-mail/tasks.md#t03
 	 */
 	public function testAcceptedStatementsAreStoredOnTheSubmission(): void {
 		$queue = $this->queue();

@@ -17,7 +17,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/specs/object-interactions/spec.md
+ * @spec exclude OpenRegister stub, its spec: openspec/specs/object-interactions/spec.md
  */
 
 declare(strict_types=1);

@@ -643,6 +643,22 @@ function foundAddress(body) {
  * @spec openspec/changes/data-lookups-and-checks-in-forms/tasks.md#t04
  */
 export async function fetchFamily(conn, sameAddressOnly) {
+	const answer = await fetchFamilyAnswer(conn, sameAddressOnly)
+	return answer === null ? null : answer.members
+}
+
+/**
+ * The family answer whole: the people and, when the list is the people at
+ * the resident's address, that address's street and number ("Lindelaan 14",
+ * '' when the register cannot say) for the line FormFamilyMembers draws
+ * above the cards. `null` exactly when {@link fetchFamily} answers null.
+ *
+ * @param {IntakeConnection} conn The connection (`base`, `token`, `fetchImpl`).
+ * @param {boolean} sameAddressOnly Keep only people at the resident's address.
+ * @return {Promise<{members: Array<{ref: string, name: string, relation: string, birthYear: string}>, address: string}|null>} The answer, or null.
+ * @spec openspec/changes/data-lookups-and-checks-in-forms/tasks.md#t08
+ */
+export async function fetchFamilyAnswer(conn, sameAddressOnly) {
 	try {
 		const response = await fetcher(conn.fetchImpl)(
 			intakeUrl(conn.base, '/intake/family', {
@@ -654,7 +670,13 @@ export async function fetchFamily(conn, sameAddressOnly) {
 			return null
 		}
 		const body = await response.json()
-		return Array.isArray(body?.members) ? body.members : null
+		if (!Array.isArray(body?.members)) {
+			return null
+		}
+		return {
+			members: body.members,
+			address: typeof body.address === 'string' ? body.address.trim() : '',
+		}
 	} catch {
 		return null
 	}
@@ -942,7 +964,7 @@ export function deskSignInUrl(base, { portal, route, returnTo }) {
  * @param {SubtleCrypto} [subtle] The browser's digest.
  * @return {Promise<{nonce: string, solution: string, expiresAt: number, signature: string}|null>} The proof, or null without a challenge.
  *
- * @spec openspec/changes/intake-conditional-questions-and-drafts/specs/portal-intake-form/spec.md#requirement-a-bound-form-can-be-filled-in-on-a-site-page-req-icq-004
+ * @spec openspec/changes/archive/2026-11-30-intake-conditional-questions-and-drafts/specs/portal-intake-form/spec.md#requirement-a-bound-form-can-be-filled-in-on-a-site-page-req-icq-004
  */
 export async function challengeProof(challenge, subtle = globalThis.crypto?.subtle) {
 	if (!challenge || !challenge.nonce) {

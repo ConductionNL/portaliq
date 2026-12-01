@@ -21,7 +21,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/sign-in-with-an-email-link/tasks.md#4
+ * @spec openspec/changes/archive/2026-11-30-sign-in-with-an-email-link/tasks.md#4
  */
 
 declare(strict_types=1);
@@ -40,7 +40,7 @@ use OCP\Security\ISecureRandom;
 /**
  * Issues, reads, spends and voids e-mail link tokens.
  *
- * @spec openspec/changes/sign-in-with-an-email-link/tasks.md#4
+ * @spec openspec/changes/archive/2026-11-30-sign-in-with-an-email-link/tasks.md#4
  */
 class EmailLinkTokens implements EmailLinkTokensInterface {
 
@@ -96,7 +96,7 @@ class EmailLinkTokens implements EmailLinkTokensInterface {
 	 *
 	 * @return string|null The plain token for the mail, or null when nothing was stored.
 	 *
-	 * @spec openspec/changes/sign-in-with-an-email-link/specs/portal-ways-in/spec.md#requirement-the-e-mail-link-token-is-strong-stored-as-a-hash-and-spent-once-req-iwi-009
+	 * @spec openspec/changes/archive/2026-11-30-sign-in-with-an-email-link/specs/portal-ways-in/spec.md#requirement-the-e-mail-link-token-is-strong-stored-as-a-hash-and-spent-once-req-iwi-009
 	 */
 	public function issue(array $account, string $portal, string $cookieHash, string $addressHash, ?DateTimeImmutable $now = null): ?string {
 		$seed = $this->linkSeed(account: $account, addressHash: $addressHash);
@@ -122,7 +122,7 @@ class EmailLinkTokens implements EmailLinkTokensInterface {
 	 *
 	 * @return array{owner: array{subjectRef: string, organisation: string}, token: string}|null
 	 *
-	 * @spec openspec/changes/sign-in-with-an-email-link/specs/portal-ways-in/spec.md#requirement-the-e-mail-link-token-is-strong-stored-as-a-hash-and-spent-once-req-iwi-009
+	 * @spec openspec/changes/archive/2026-11-30-sign-in-with-an-email-link/specs/portal-ways-in/spec.md#requirement-the-e-mail-link-token-is-strong-stored-as-a-hash-and-spent-once-req-iwi-009
 	 */
 	private function linkSeed(array $account, string $addressHash): array|null {
 		$owner = $this->linkOwner(account: $account, addressHash: $addressHash);
@@ -146,7 +146,7 @@ class EmailLinkTokens implements EmailLinkTokensInterface {
 	 *
 	 * @return array{subjectRef: string, organisation: string}|null
 	 *
-	 * @spec openspec/changes/sign-in-with-an-email-link/specs/portal-ways-in/spec.md#requirement-the-e-mail-link-token-is-strong-stored-as-a-hash-and-spent-once-req-iwi-009
+	 * @spec openspec/changes/archive/2026-11-30-sign-in-with-an-email-link/specs/portal-ways-in/spec.md#requirement-the-e-mail-link-token-is-strong-stored-as-a-hash-and-spent-once-req-iwi-009
 	 */
 	private function linkOwner(array $account, string $addressHash): array|null {
 		$subjectRef   = (string)($account['subjectRef'] ?? '');
@@ -163,7 +163,7 @@ class EmailLinkTokens implements EmailLinkTokensInterface {
 	 *
 	 * @return string|null
 	 *
-	 * @spec openspec/changes/sign-in-with-an-email-link/specs/portal-ways-in/spec.md#requirement-the-e-mail-link-token-is-strong-stored-as-a-hash-and-spent-once-req-iwi-009
+	 * @spec openspec/changes/archive/2026-11-30-sign-in-with-an-email-link/specs/portal-ways-in/spec.md#requirement-the-e-mail-link-token-is-strong-stored-as-a-hash-and-spent-once-req-iwi-009
 	 */
 	private function newToken(): string|null {
 		$token = $this->random->generate(self::TOKEN_LENGTH, (ISecureRandom::CHAR_LOWER . ISecureRandom::CHAR_DIGITS));
@@ -182,7 +182,7 @@ class EmailLinkTokens implements EmailLinkTokensInterface {
 	 *
 	 * @return bool Whether the link was stored.
 	 *
-	 * @spec openspec/changes/sign-in-with-an-email-link/specs/portal-ways-in/spec.md#requirement-the-e-mail-link-token-is-strong-stored-as-a-hash-and-spent-once-req-iwi-009
+	 * @spec openspec/changes/archive/2026-11-30-sign-in-with-an-email-link/specs/portal-ways-in/spec.md#requirement-the-e-mail-link-token-is-strong-stored-as-a-hash-and-spent-once-req-iwi-009
 	 */
 	private function replaceLinks(array $data, DateTimeImmutable|null $now): bool {
 		$this->voidFor(subjectRef: $data['subjectRef'], organisation: $data['organisation']);
@@ -203,7 +203,7 @@ class EmailLinkTokens implements EmailLinkTokensInterface {
 	 *
 	 * @return array<string, mixed>|null The created row, or null when the write failed.
 	 *
-	 * @spec openspec/changes/sign-in-with-an-email-link/specs/portal-ways-in/spec.md#requirement-the-e-mail-link-token-is-strong-stored-as-a-hash-and-spent-once-req-iwi-009
+	 * @spec openspec/changes/archive/2026-11-30-sign-in-with-an-email-link/specs/portal-ways-in/spec.md#requirement-the-e-mail-link-token-is-strong-stored-as-a-hash-and-spent-once-req-iwi-009
 	 */
 	private function createLink(array $row): array|null {
 		return $this->writer->createObject(
@@ -225,7 +225,7 @@ class EmailLinkTokens implements EmailLinkTokensInterface {
 	 *
 	 * @return array{state: string, row: array<string, mixed>|null}
 	 *
-	 * @spec openspec/changes/sign-in-with-an-email-link/specs/portal-ways-in/spec.md#requirement-a-link-opened-in-another-browser-asks-for-the-address-first-req-iwi-010
+	 * @spec openspec/changes/archive/2026-11-30-sign-in-with-an-email-link/specs/portal-ways-in/spec.md#requirement-a-link-opened-in-another-browser-asks-for-the-address-first-req-iwi-010
 	 */
 	public function peek(string $token, ?DateTimeImmutable $now = null): array {
 		$row = $this->rowFor(token: $token);
@@ -244,7 +244,7 @@ class EmailLinkTokens implements EmailLinkTokensInterface {
 	 *
 	 * @return array{outcome: string, row: array<string, mixed>|null}
 	 *
-	 * @spec openspec/changes/sign-in-with-an-email-link/specs/portal-ways-in/spec.md#requirement-the-e-mail-link-token-is-strong-stored-as-a-hash-and-spent-once-req-iwi-009
+	 * @spec openspec/changes/archive/2026-11-30-sign-in-with-an-email-link/specs/portal-ways-in/spec.md#requirement-the-e-mail-link-token-is-strong-stored-as-a-hash-and-spent-once-req-iwi-009
 	 */
 	public function spend(string $token, string $cookieHash, string $addressHash, ?DateTimeImmutable $now = null): array {
 		if ($token === '') {
@@ -271,7 +271,7 @@ class EmailLinkTokens implements EmailLinkTokensInterface {
 	 *
 	 * @return int How many links were voided.
 	 *
-	 * @spec openspec/changes/sign-in-with-an-email-link/specs/portal-ways-in/spec.md#requirement-staff-can-revoke-an-accounts-e-mail-links-and-sessions-req-iwi-013
+	 * @spec openspec/changes/archive/2026-11-30-sign-in-with-an-email-link/specs/portal-ways-in/spec.md#requirement-staff-can-revoke-an-accounts-e-mail-links-and-sessions-req-iwi-013
 	 */
 	public function voidFor(string $subjectRef, string $organisation): int {
 		if ($subjectRef === '') {

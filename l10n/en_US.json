@@ -594,9 +594,11 @@
         "Submissions in this period": "Submissions in this period",
         "No limit set": "No limit set",
         "Would you co-sign a request?": "Would you co-sign a request?",
-        "You are asked to co-sign the request \"%1$s\". Your code is %2$s. Do this before %3$s.": "You are asked to co-sign the request \"%1$s\". Your code is %2$s. Do this before %3$s.",
+        "You are asked to co-sign the request \"%1$s\". We only handle the request after that.": "You are asked to co-sign the request \"%1$s\". We only handle the request after that.",
+        "Dear %1$s,": "Dear %1$s,",
+        "Open the link below and sign in with your DigiD. The link is personal and works until %1$s.": "Open the link below and sign in with your DigiD. The link is personal and works until %1$s.",
+        "View the request and co-sign": "View the request and co-sign",
         "Co-sign a request": "Co-sign a request",
-        "Go to the co-sign page of the portal, enter the code and sign in with DigiD. You can read the request before you decide.": "Go to the co-sign page of the portal, enter the code and sign in with DigiD. You can read the request before you decide.",
         "Your request %1$s was not co-signed before the deadline, so it was not sent.": "Your request %1$s was not co-signed before the deadline, so it was not sent.",
         "The co-signer refused your request %1$s, so it was not sent.": "The co-signer refused your request %1$s, so it was not sent.",
         "Your request was not co-signed": "Your request was not co-signed",
@@ -706,7 +708,17 @@
         "A condition over the answers, in the grammar of a field's visibleWhen: {field, op, value}, or all / any of them.": "A condition over the answers, in the grammar of a field's visibleWhen: {field, op, value}, or all / any of them.",
         "The register and schema the submit goes to when the condition holds, with the same keys as the form's own destination.": "The register and schema the submit goes to when the condition holds, with the same keys as the form's own destination.",
         "The register of the object the submit creates when the condition holds.": "The register of the object the submit creates when the condition holds.",
-        "The schema of the object the submit creates when the condition holds.": "The schema of the object the submit creates when the condition holds."
+        "The schema of the object the submit creates when the condition holds.": "The schema of the object the submit creates when the condition holds.",
+        "Note: {note}": "Note: {note}",
+        "Proposals to change this record. Accepting writes the change onto the record, with you as the reviewer. Nobody changes the record without someone reviewing the proposal.": "Proposals to change this record. Accepting writes the change onto the record, with you as the reviewer. Nobody changes the record without someone reviewing the proposal.",
+        "Gap": "Gap",
+        "The width of the right column in pixels, from 160 to 640.": "The width of the right column in pixels, from 160 to 640.",
+        "The space between the main column and the right column in pixels, from 0 to 160; 48 when unset.": "The space between the main column and the right column in pixels, from 0 to 160; 48 when unset.",
+        "The highest number of submissions the form accepts in the period.": "The highest number of submissions the form accepts in the period.",
+        "The period the count applies to: the whole time the form is open (total), a calendar month or a calendar year.": "The period the count applies to: the whole time the form is open (total), a calendar month or a calendar year.",
+        "Start of the maintenance window, as a local date and time.": "Start of the maintenance window, as a local date and time.",
+        "End of the maintenance window, as a local date and time.": "End of the maintenance window, as a local date and time.",
+        "What the form says during the maintenance window; empty for the standard text.": "What the form says during the maintenance window; empty for the standard text."
     },
     "pluralForm": "nplurals=2; plural=(n != 1);"
 }

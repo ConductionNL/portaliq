@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Example data for DqZaakDocumenten: the Lindelaan Woo case carries the seven
+ * Example data for DqCaseDocuments: the Lindelaan Woo case carries the seven
  * documents under review as its own files, the same files its information
  * objects hold, so the Files tab lists what the review counts.
  *

@@ -19,7 +19,7 @@
  * runs it as a plain node script.
  *
  * @spec openspec/specs/change-proposal-queue/spec.md
- * @spec openspec/changes/change-proposals-reach-the-case-page/specs/change-proposal-queue/spec.md
+ * @spec openspec/changes/archive/2026-11-30-change-proposals-reach-the-case-page/specs/change-proposal-queue/spec.md
  */
 
 /**
@@ -48,7 +48,7 @@ function idOf(proposal) {
  * @param {object} field One entry of the context's `proposable` list.
  * @return {boolean}
  *
- * @spec openspec/changes/change-proposals-reach-the-case-page/specs/change-proposal-queue/spec.md#requirement-a-colleague-who-may-read-a-record-proposes-from-the-queue-widget-req-cpc-001
+ * @spec openspec/changes/archive/2026-11-30-change-proposals-reach-the-case-page/specs/change-proposal-queue/spec.md#requirement-a-colleague-who-may-read-a-record-proposes-from-the-queue-widget-req-cpc-001
  */
 function isProposableField(field) {
 	return typeof field?.property === 'string' && field.property !== ''
@@ -65,6 +65,54 @@ function isProposableField(field) {
 export function formatDate(value) {
 	const date = new Date(value)
 	return Number.isNaN(date.getTime()) ? String(value) : date.toLocaleDateString()
+}
+
+/**
+ * An ISO moment as a date and a time to the minute (board PtReviewProposal:
+ * the proposer's name, then when); an unreadable one as given.
+ *
+ * @param {string} value An ISO date-time.
+ * @return {string}
+ *
+ * @spec openspec/changes/archive/2026-11-30-change-proposals-reach-the-case-page/tasks.md#t07
+ */
+export function formatMoment(value) {
+	const date = new Date(value)
+	if (Number.isNaN(date.getTime())) {
+		return String(value || '')
+	}
+	return (
+		date.toLocaleDateString()
+		+ ', '
+		+ date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+	)
+}
+
+/**
+ * The name a field reads under: its schema title, else its key.
+ *
+ * @param {{property: string, title?: string}} field A changed or proposable field.
+ * @return {string}
+ *
+ * @spec openspec/changes/archive/2026-11-30-change-proposals-reach-the-case-page/tasks.md#t07
+ */
+export function fieldTitle(field) {
+	const title = typeof field?.title === 'string' ? field.title.trim() : ''
+	return title !== '' ? title : String(field?.property || '')
+}
+
+/**
+ * Who proposed, as the reviewer reads it: a colleague's name. A portal
+ * proposal carries no name, so it reads by its source chip alone.
+ *
+ * @param {{proposedByName?: string|null}} proposal The proposal.
+ * @return {string}
+ *
+ * @spec openspec/changes/archive/2026-11-30-change-proposals-reach-the-case-page/tasks.md#t07
+ */
+export function proposerName(proposal) {
+	const name = proposal?.proposedByName
+	return typeof name === 'string' ? name.trim() : ''
 }
 
 /**
@@ -89,7 +137,7 @@ export function formatValue(value) {
  *
  * @param {*} value The value.
  * @return {string}
- * @spec openspec/changes/change-proposals-reach-the-case-page/specs/change-proposal-queue/spec.md#requirement-a-colleague-who-may-read-a-record-proposes-from-the-queue-widget-req-cpc-001
+ * @spec openspec/changes/archive/2026-11-30-change-proposals-reach-the-case-page/specs/change-proposal-queue/spec.md#requirement-a-colleague-who-may-read-a-record-proposes-from-the-queue-widget-req-cpc-001
  */
 export function inputValue(value) {
 	if (value === null || value === undefined) {
@@ -108,7 +156,7 @@ export function inputValue(value) {
  * @param {Array<{property: string, value: *}>} fields The proposable properties with their values now.
  * @param {object} values The inputs, by property.
  * @return {Array<{property: string, proposedValue: string}>}
- * @spec openspec/changes/change-proposals-reach-the-case-page/specs/change-proposal-queue/spec.md#requirement-a-colleague-who-may-read-a-record-proposes-from-the-queue-widget-req-cpc-001
+ * @spec openspec/changes/archive/2026-11-30-change-proposals-reach-the-case-page/specs/change-proposal-queue/spec.md#requirement-a-colleague-who-may-read-a-record-proposes-from-the-queue-widget-req-cpc-001
  */
 export function changedFields(fields, values) {
 	const changes = []
@@ -258,7 +306,7 @@ export function createProposalQueue({ get, post, url }) {
 		 * @param {string} host.schema The record's schema.
 		 * @param {string} host.objectId The record.
 		 * @return {Promise<{view: string, fields: Array}>}
-		 * @spec openspec/changes/change-proposals-reach-the-case-page/specs/change-proposal-queue/spec.md#requirement-a-colleague-who-may-read-a-record-proposes-from-the-queue-widget-req-cpc-001
+		 * @spec openspec/changes/archive/2026-11-30-change-proposals-reach-the-case-page/specs/change-proposal-queue/spec.md#requirement-a-colleague-who-may-read-a-record-proposes-from-the-queue-widget-req-cpc-001
 		 */
 		async loadContext({ register, schema, objectId }) {
 			if (!register || !schema || !objectId) {
@@ -293,7 +341,7 @@ export function createProposalQueue({ get, post, url }) {
 		 * @param {string} host.schema The record's schema.
 		 * @param {string} host.objectId The record.
 		 * @return {Promise<{state: string, proposals: Array}>}
-		 * @spec openspec/changes/change-proposals-reach-the-case-page/specs/change-proposal-queue/spec.md#requirement-a-colleague-lists-their-own-proposals-on-a-record-req-cpc-002
+		 * @spec openspec/changes/archive/2026-11-30-change-proposals-reach-the-case-page/specs/change-proposal-queue/spec.md#requirement-a-colleague-lists-their-own-proposals-on-a-record-req-cpc-002
 		 */
 		async loadMine({ register, schema, objectId }) {
 			try {
@@ -321,7 +369,7 @@ export function createProposalQueue({ get, post, url }) {
 		 * @param {object} values The inputs, by property.
 		 * @param {string} note What the colleague says about it.
 		 * @return {Promise<object>} `{outcome: 'proposed', proposal}`, `{outcome: 'nothingChanged'}` or `{outcome: 'refused', error}`.
-		 * @spec openspec/changes/change-proposals-reach-the-case-page/specs/change-proposal-queue/spec.md#requirement-a-colleague-who-may-read-a-record-proposes-from-the-queue-widget-req-cpc-001
+		 * @spec openspec/changes/archive/2026-11-30-change-proposals-reach-the-case-page/specs/change-proposal-queue/spec.md#requirement-a-colleague-who-may-read-a-record-proposes-from-the-queue-widget-req-cpc-001
 		 */
 		async propose({ register, schema, objectId }, fields, values, note) {
 			const changes = changedFields(fields, values)
@@ -353,7 +401,7 @@ export function createProposalQueue({ get, post, url }) {
 		 *
 		 * @param {object} proposal The proposal.
 		 * @return {Promise<object>} `{outcome: 'withdrawn'}` or `{outcome: 'refused', error}`.
-		 * @spec openspec/changes/change-proposals-reach-the-case-page/specs/change-proposal-queue/spec.md#requirement-a-colleague-who-may-read-a-record-proposes-from-the-queue-widget-req-cpc-001
+		 * @spec openspec/changes/archive/2026-11-30-change-proposals-reach-the-case-page/specs/change-proposal-queue/spec.md#requirement-a-colleague-who-may-read-a-record-proposes-from-the-queue-widget-req-cpc-001
 		 */
 		withdraw(proposal) {
 			return decide(proposal, {

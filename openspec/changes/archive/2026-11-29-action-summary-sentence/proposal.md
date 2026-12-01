@@ -2,7 +2,7 @@
 
 ## Why
 
-The primary-school portal's absence form (board MobielDetail, De Wilgenboom, 5 October 2026; plan gap G-27) ends with a short check before the parent sends: "U meldt: Sami is vandaag de hele dag ziek." A parent who picked three answers on a phone sees, in one sentence, what the school will receive. Today a stepped form has a review list (`ReviewList`), but a one-page form has nothing, and neither reads as a sentence.
+The primary-school portal's absence form (board MobileDetail, De Wilgenboom, 5 October 2026; plan gap G-27) ends with a short check before the parent sends: "U meldt: Sami is vandaag de hele dag ziek." A parent who picked three answers on a phone sees, in one sentence, what the school will receive. Today a stepped form has a review list (`ReviewList`), but a one-page form has nothing, and neither reads as a sentence.
 
 ## What changes
 

@@ -25,6 +25,7 @@ use Psr\Log\LoggerInterface;
  * @spec openspec/changes/submit-creates-the-case-directly/tasks.md#4.1
  * @uses \OCA\Portaliq\Service\Intake\DestinationIntake
  * @uses \OCA\Portaliq\Service\Intake\DestinationMapping
+ * @uses \OCA\Portaliq\Kernel\LocalEndpoint
  * @uses \OCA\Portaliq\Service\Intake\DestinationSubmit
  * @uses   \OCA\Portaliq\Service\Intake\DestinationRules
  * @uses   \OCA\Portaliq\Service\Intake\VisibleWhenComparison
@@ -76,6 +77,27 @@ class IntakeQueueDrainTest extends TestCase {
 
 		$this->assertSame([], $fake->calls);
 	}//end testAnEntryWhoseFormIsGoneIsRefusedWithoutASubmit()
+
+	/**
+	 * An entry whose form posts to an app endpoint is skipped: not
+	 * submitted, not marked failed.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-11-30-landing-form-posts-to-an-app-endpoint/tasks.md#T3
+	 */
+	public function testAnEntryOfAnEndpointFormIsSkipped(): void {
+		$fake  = new FormSubmitFake(outcome: ['reference' => 'r']);
+		$queue = $this->queue(pending: [[$this->entry()], [$this->entry()]]);
+		$queue->expects($this->never())->method('markFailed');
+		$queue->expects($this->never())->method('markRegistered');
+
+		$binding = ['portal' => 'gemeente-x', 'route' => 'aanmelden', 'destination' => ['endpoint' => '/index.php/apps/stackiq/api/intake/register']];
+		$result  = $this->drain(queue: $queue, fake: $fake, binding: $binding)->drain();
+
+		$this->assertSame(expected: [], actual: $fake->calls);
+		$this->assertSame(expected: 1, actual: $result['refused']);
+	}//end testAnEntryOfAnEndpointFormIsSkipped()
 
 	public function testADryRunOnlyCounts(): void {
 		$fake  = new FormSubmitFake(outcome: ['reference' => 'r']);

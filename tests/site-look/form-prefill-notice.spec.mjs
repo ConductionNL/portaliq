@@ -4,7 +4,7 @@
 //
 // form-prefill-notice.spec.mjs: a form that filled in fields from the
 // resident's own account says so on the step that shows them, as the
-// WooVerzoekGegevens and FormulierFouten boards draw it ("Wij vulden al iets
+// WooRequestDetails and FormErrors boards draw it ("Wij vulden al iets
 // voor u in"), so the resident knows where the answer came from and that
 // they may change it. A form that filled nothing says nothing.
 //

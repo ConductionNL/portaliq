@@ -2316,7 +2316,7 @@ For a create action with `draft`, the site MUST offer "Opslaan en later verderga
 #### Scenario: Sanne continues her Woo request
 - GIVEN Sanne saved a Woo request draft on 2 October 2026 and the action keeps drafts 30 days
 - WHEN she opens the action on 5 October 2026
-- THEN the first step with a missing answer opens with her answers; in Mijn zaken the draft reads "nog niet ingediend" with "Formulier afmaken" (board MijnZaken)
+- THEN the first step with a missing answer opens with her answers; in Mijn zaken the draft reads "nog niet ingediend" with "Formulier afmaken" (board MyCases)
 - AND dossiq holds the case in status `draft`, without a case number, hidden from staff work lists unless they filter for drafts
 
 #### Scenario: A draft may miss answers but not hold a wrong kind
@@ -2931,3 +2931,18 @@ An `endpoint-forward` action that is no row action MAY declare `files: {field, m
   `openspec/specs/portal-contribution-contract/spec.md`,
   ADR-062 Phase 1, closing Conduction/portaliq#16); same sync discipline until
   it archives.
+
+### Requirement: An action MAY offer itself as a start tile with a summary and its audiences (REQ-SNW-020)
+
+A create or endpoint action MAY declare `summary` (a string of 1 to 200 characters) and `audiences` (a non-empty subset of the provider's audiences). Other values MUST be dropped. The site MUST offer a start tiles widget that lists, for the serving portal, every action with a `summary` that a page of its contribution offers, drawn as the Home board's "Direct regelen" list: one link per action, by its label, to that page (`/mijn/<app>/<page>`). The summary travels in the endpoint answer; the Home board draws no sentence under a tile, so the widget shows none. The list MUST come from an endpoint that returns only label, summary, audiences and route, and MUST be readable without signing in. Choosing a tile while signed out MUST lead to sign-in first.
+
+#### Scenario: "Wat wilt u regelen?" on the signed-out home
+- GIVEN dossiq's `startWooVerzoekAlgemeen`, `createBezwaar` and `createKlacht` declare a summary
+- WHEN a signed-out visitor opens a home with a start tiles widget (board `Home.dc.html`, "Direct regelen")
+- THEN three tiles show, among them "Bezwaar maken", and the endpoint answer carries its summary "Bent u het niet eens met een besluit? Maak binnen zes weken bezwaar."
+- AND the endpoint answer carries no field names or app endpoints
+
+#### Scenario: An unknown audience is dropped
+- GIVEN an action declares `audiences: ["citizen", "alien"]` and the provider knows `citizen` only
+- WHEN the contribution is normalised
+- THEN the action's `audiences` is `["citizen"]`

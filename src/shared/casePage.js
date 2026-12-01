@@ -7,7 +7,7 @@
 // status step. Pure functions; CitizenCase.vue renders what they return.
 
 /** The fields a task's title is read from when its collection names none. */
-const TASK_TITLE_FIELDS = ['title', 'name', 'subject', 'onderwerp']
+const TASK_TITLE_FIELDS = ['title', 'name', 'subject', 'onderwerp', 'summary']
 
 /**
  * @param {unknown} value A value that should be a list.
@@ -88,6 +88,23 @@ function taskType(row) {
 }
 
 /**
+ * A task's due day: the field the collection names in `dueField` (a case
+ * app's own word, such as `hersteltermijn`), else `due`.
+ *
+ * @param {object} collection The task collection.
+ * @param {object} row The task row.
+ * @return {string} The due day, or ''.
+ * @spec openspec/changes/case-page-tasks-decision-dates-and-next-step/tasks.md#t08
+ */
+function taskDue(collection, row) {
+	const field =
+		typeof collection.dueField === 'string' && collection.dueField !== ''
+			? collection.dueField
+			: 'due'
+	return typeof row[field] === 'string' ? row[field] : ''
+}
+
+/**
  * @param {object} collection The task collection.
  * @param {object} row The task row.
  * @return {{id: string, title: string, due: string, type: string, collection: object, row: object}} The task.
@@ -96,7 +113,7 @@ function taskOf(collection, row) {
 	return {
 		id: taskId(row),
 		title: taskTitle(collection, row),
-		due: typeof row.due === 'string' ? row.due : '',
+		due: taskDue(collection, row),
 		type: taskType(row),
 		collection,
 		row,

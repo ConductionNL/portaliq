@@ -89,7 +89,7 @@ class BoardKeysTest extends TestCase {
 
 	/**
 	 * A citizenCase block keeps `display: outcome`, so a contributed case page
-	 * can place the outcome above its steps (board ZaakAfgerond).
+	 * can place the outcome above its steps (board CaseCompleted).
 	 *
 	 * @return void
 	 *

@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Example data for DqZaakContact Live gesprek on the Lindelaan Woo case: the
+ * Example data for DqCaseContact Live gesprek on the Lindelaan Woo case: the
  * Talk conversation with Sanne about the documents, held on the day after
  * receipt for twelve minutes, and the case's record of it.
  *

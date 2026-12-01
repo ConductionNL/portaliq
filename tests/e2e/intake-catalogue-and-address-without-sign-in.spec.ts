@@ -43,10 +43,16 @@ test.describe('intake-catalogue-and-address-without-sign-in', () => {
 
 	// @e2e portal-intake-form::the-other-intake-routes-still-need-a-session
 	test('the other intake routes still need a session', async ({ request }) => {
-		const res = await request.get(
-			`${API_BASE}/intake/form?route=${encodeURIComponent('aanvragen/verhuizing')}&portal=${encodeURIComponent(SITE_PORTAL)}`,
-		)
+		// The family list and the saved drafts keep the bearer gate. The form
+		// route itself answers per its binding: an anonymous form renders and a
+		// form that asks a sign-in answers 401 (FormSignInGate, REQ-IPS-002), so
+		// it is not the route that proves the gate.
+		for (const path of ['intake/family', 'intake/drafts']) {
+			const res = await request.get(
+				`${API_BASE}/${path}?portal=${encodeURIComponent(SITE_PORTAL)}`,
+			)
 
-		expect(res.status()).toBe(401)
+			expect(res.status(), path).toBe(401)
+		}
 	})
 })

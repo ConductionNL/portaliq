@@ -1,6 +1,6 @@
 # Screens
 
-- portaliq/PtBeheerdersrechten beheerdersrechten en auditlog https://identity.conduction.nl/screens/board?id=portaliq/PtBeheerdersrechten
+- portaliq/PtAdminPermissions beheerdersrechten en auditlog https://identity.conduction.nl/screens/board?id=portaliq/PtAdminPermissions
 - portaliq/PtPortals portals https://identity.conduction.nl/screens/board?id=portaliq/PtPortals
 - portaliq has no board of its own for row cmp-ops-saas: a hosting offer, not a screen
 

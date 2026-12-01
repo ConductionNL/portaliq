@@ -32,8 +32,9 @@ use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
- * resident-identity-in-forms T04: the co-signer's invitation carries the
- * code, the deadline day and the form, the submitter hears why a request was
+ * resident-identity-in-forms T04: the co-signer's invitation carries a
+ * personal link to the co-sign page with the code in its fragment (board
+ * CoSign: no code to type), the deadline day and the form, the submitter hears why a request was
  * not co-signed, a portal's own text replaces the default, and a refusing mail
  * server is a false that never quotes the transport.
  *
@@ -58,12 +59,31 @@ class FormCosignMailerTest extends TestCase {
 	private array $logged = [];
 
 	protected function setUp(): void {
-		$this->mailed = ['to' => [], 'texts' => [], 'headings' => [], 'subject' => '', 'template' => '', 'languages' => [], 'header' => 0, 'footer' => 0];
+		$this->mailed = [
+			'to' => [],
+			'texts' => [],
+			'headings' => [],
+			'buttons' => [],
+			'subject' => '',
+			'template' => '',
+			'languages' => [],
+			'header' => 0,
+			'footer' => 0,
+		];
 		$this->logged = [];
 	}//end setUp()
 
-	public function testTheInvitationCarriesTheCodeTheDeadlineDayAndTheForm(): void {
-		$sent = $this->mailer()->invite('henk@example.nl', '7RQ-K2M', '2026-10-22T10:00:00+00:00', 'Woo-verzoek', ['locales' => ['en']]);
+	/**
+	 * The invitation greets the co-signer and carries the personal link, the deadline day and the form.
+	 *
+	 * @return void
+	 */
+	public function testTheInvitationCarriesAPersonalLinkTheDeadlineDayAndTheForm(): void {
+		$sent = $this->mailer()->invite(
+			invitee: ['email' => 'henk@example.nl', 'name' => ' Henk de Vries '],
+			request: self::request(),
+			site: ['locales' => ['en'], 'slug' => 'gemeente', 'organisation' => 'org-1']
+		);
 
 		$this->assertTrue($sent);
 		$this->assertSame(['henk@example.nl'], $this->mailed['to']);
@@ -72,22 +92,50 @@ class FormCosignMailerTest extends TestCase {
 		$this->assertSame(['Co-sign a request'], $this->mailed['headings']);
 		$this->assertSame(
 			[
-				'You are asked to co-sign the request "Woo-verzoek". Your code is 7RQ-K2M. Do this before 2026-10-22.',
-				'Go to the co-sign page of the portal, enter the code and sign in with DigiD. You can read the request before you decide.',
+				'Dear Henk de Vries,',
+				'You are asked to co-sign the request "Woo-verzoek". We only handle the request after that.',
+				'Open the link below and sign in with your DigiD. The link is personal and works until 2026-10-22.',
 			],
 			$this->mailed['texts']
+		);
+		$this->assertSame(
+			expected: [['View the request and co-sign', self::request()['link']]],
+			actual: $this->mailed['buttons']
 		);
 		$this->assertSame(['en'], $this->mailed['languages']);
 		$this->assertSame([1, 1], [$this->mailed['header'], $this->mailed['footer']]);
 		$this->assertSame([], $this->logged);
-	}//end testTheInvitationCarriesTheCodeTheDeadlineDayAndTheForm()
+	}//end testTheInvitationCarriesAPersonalLinkTheDeadlineDayAndTheForm()
 
-	public function testAnUnreadableDeadlineIsShownAsGiven(): void {
-		$this->mailer()->invite('henk@example.nl', '7RQ-K2M', 'soon', 'Woo-verzoek', []);
+	/**
+	 * The invitation's request: code, deadline, form and personal link.
+	 *
+	 * @param string $deadline The deadline.
+	 * @param string $formName The form's name.
+	 *
+	 * @return array{code: string, deadline: string, formName: string, link: string}
+	 */
+	private static function request(string $deadline='2026-10-22T10:00:00+00:00', string $formName='Woo-verzoek'): array {
+		return [
+			'code' => '7RQ-K2M',
+			'deadline' => $deadline,
+			'formName' => $formName,
+			'link' => 'https://portal.example/apps/portaliq/site?portal=gemeente&route=%2Fmede-ondertekenen#cosign=7RQ-K2M',
+		];
+	}//end request()
 
-		$this->assertStringEndsWith('Do this before soon.', $this->mailed['texts'][0]);
+	/**
+	 * A deadline that is not a date is shown as given; without a name there is no greeting.
+	 *
+	 * @return void
+	 */
+	public function testAnUnreadableDeadlineIsShownAsGivenAndNoNameNoGreeting(): void {
+		$this->mailer()->invite(invitee: ['email' => 'henk@example.nl'], request: self::request(deadline: 'soon'), site: []);
+
+		$this->assertStringStartsWith(prefix: 'You are asked to co-sign', string: $this->mailed['texts'][0]);
+		$this->assertStringEndsWith(suffix: 'works until soon.', string: $this->mailed['texts'][1]);
 		$this->assertSame(['nl'], $this->mailed['languages']);
-	}//end testAnUnreadableDeadlineIsShownAsGiven()
+	}//end testAnUnreadableDeadlineIsShownAsGivenAndNoNameNoGreeting()
 
 	public function testARefusalAndALapseTellTheSubmitterWhy(): void {
 		$this->assertTrue($this->mailer()->ended('sanne@example.nl', 'AANVRAAG-7', 'refused', []));
@@ -112,7 +160,16 @@ class FormCosignMailerTest extends TestCase {
 			->willReturnCallback(function (string $portal, string $key, array $values, string $subject, string $body): array {
 				$this->assertSame('gemeente', $portal);
 				if ($key === 'form-cosign-invite') {
-					$this->assertSame(['portal' => 'Gemeente Voorbeeld', 'code' => '7RQ-K2M', 'deadline' => '2026-10-22', 'formName' => 'Woo-verzoek'], $values);
+					$this->assertSame(
+						expected: [
+							'portal' => 'Gemeente Voorbeeld',
+							'code' => '7RQ-K2M',
+							'deadline' => '2026-10-22',
+							'formName' => 'Woo-verzoek',
+							'link' => 'https://portal.example/apps/portaliq/site?portal=gemeente&route=%2Fmede-ondertekenen#cosign=7RQ-K2M',
+						],
+						actual: $values
+					);
 					$this->assertSame('Would you co-sign a request?', $subject);
 					return ['subject' => 'Meetekenen?', 'body' => 'Code 7RQ-K2M'];
 				}
@@ -123,15 +180,18 @@ class FormCosignMailerTest extends TestCase {
 			});
 		$site = ['slug' => ' gemeente ', 'title' => ' Gemeente Voorbeeld '];
 
-		$this->mailer(renderer: $renderer)->invite('henk@example.nl', '7RQ-K2M', '2026-10-22T10:00:00+00:00', 'Woo-verzoek', $site);
-		$this->assertSame(['Meetekenen?', 'Code 7RQ-K2M'], [$this->mailed['subject'], $this->mailed['texts'][0]]);
+		$this->mailer(renderer: $renderer)->invite(invitee: ['email' => 'henk@example.nl'], request: self::request(), site: $site);
+		$this->assertSame(expected: ['Meetekenen?', 'Code 7RQ-K2M'], actual: [$this->mailed['subject'], $this->mailed['texts'][0]]);
+		$this->assertCount(expectedCount: 1, haystack: $this->mailed['buttons'], message: 'the link stays under a portal\'s own text');
 
 		$this->mailer(renderer: $renderer)->ended('sanne@example.nl', 'AANVRAAG-7', 'refused', $site);
 		$this->assertSame('Niet meegetekend', $this->mailed['subject']);
 	}//end testAPortalsOwnTextReplacesBothDefaults()
 
 	public function testAMailServerThatReportsAFailedRecipientIsAFalse(): void {
-		$this->assertFalse($this->mailer(failedRecipients: ['henk@example.nl'])->invite('henk@example.nl', '7RQ-K2M', '2026-10-22', 'Woo', []));
+		$mailer = $this->mailer(failedRecipients: ['henk@example.nl']);
+		$sent   = $mailer->invite(invitee: ['email' => 'henk@example.nl'], request: self::request(deadline: '2026-10-22', formName: 'Woo'), site: []);
+		$this->assertFalse(condition: $sent);
 	}//end testAMailServerThatReportsAFailedRecipientIsAFalse()
 
 	public function testARefusingMailServerIsAFalseAndTheTransportIsNotQuoted(): void {
@@ -170,6 +230,9 @@ class FormCosignMailerTest extends TestCase {
 		});
 		$template->method('addBodyText')->willReturnCallback(function (string $text): void {
 			$this->mailed['texts'][] = $text;
+		});
+		$template->method('addBodyButton')->willReturnCallback(function (string $label, string $url): void {
+			$this->mailed['buttons'][] = [$label, $url];
 		});
 
 		$message = $this->createMock(IMessage::class);

@@ -346,9 +346,9 @@ class PortalContactService implements PortalContactServiceInterface {
 	 * @param string $owner The resident.
 	 * @param string $organisation The tenant.
 	 *
-	 * @return array<int, array{id: string, ref: string, displayName: string}> The contacts.
+	 * @return array<int, array{id: string, ref: string, displayName: string, role: string, line: string}> The contacts.
 	 *
-	 * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t02
+	 * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/tasks.md#t02
 	 */
 	public function approvedContacts(string $owner, string $organisation): array {
 		return $this->overview->approvedContacts(owner: $owner, organisation: $organisation);
@@ -376,7 +376,7 @@ class PortalContactService implements PortalContactServiceInterface {
 	 * @param string $organisation The tenant.
 	 * @param string $id The resident's own contact row.
 	 *
-	 * @return array{id: string, ref: string, displayName: string}|null The contact.
+	 * @return array{id: string, ref: string, displayName: string, role: string, line: string}|null The contact.
 	 *
 	 * @spec openspec/changes/archive/2026-11-25-own-contacts-and-invitations/tasks.md#t07
 	 */

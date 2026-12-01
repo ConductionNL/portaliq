@@ -20,7 +20,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/sign-in-with-an-email-link/tasks.md#1
+ * @spec openspec/changes/archive/2026-11-30-sign-in-with-an-email-link/tasks.md#1
  */
 
 declare(strict_types=1);
@@ -35,7 +35,7 @@ use OCP\IAppConfig;
 /**
  * Reads and writes the e-mail link switch, and says whether a portal offers the mode.
  *
- * @spec openspec/changes/sign-in-with-an-email-link/tasks.md#1
+ * @spec openspec/changes/archive/2026-11-30-sign-in-with-an-email-link/tasks.md#1
  */
 class EmailLinkSetting implements EmailLinkSettingInterface {
 	/**
@@ -61,7 +61,7 @@ class EmailLinkSetting implements EmailLinkSettingInterface {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/sign-in-with-an-email-link/tasks.md#1
+	 * @spec openspec/changes/archive/2026-11-30-sign-in-with-an-email-link/tasks.md#1
 	 */
 	public function isEnabled(): bool {
 		return $this->appConfig->getValueString(AppIdentity::APP_ID, self::CONFIG_KEY, '0') === '1';
@@ -74,7 +74,7 @@ class EmailLinkSetting implements EmailLinkSettingInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/sign-in-with-an-email-link/tasks.md#1
+	 * @spec openspec/changes/archive/2026-11-30-sign-in-with-an-email-link/tasks.md#1
 	 */
 	public function setEnabled(bool $enabled): void {
 		$value = '0';
@@ -93,7 +93,7 @@ class EmailLinkSetting implements EmailLinkSettingInterface {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/sign-in-with-an-email-link/specs/portal-ways-in/spec.md#requirement-a-portal-may-let-an-existing-e-mail-account-sign-in-with-a-one-time-e-mail-link-req-iwi-006
+	 * @spec openspec/changes/archive/2026-11-30-sign-in-with-an-email-link/specs/portal-ways-in/spec.md#requirement-a-portal-may-let-an-existing-e-mail-account-sign-in-with-a-one-time-e-mail-link-req-iwi-006
 	 */
 	public function offeredBy(?array $portal): bool {
 		if ($portal === null || $this->isEnabled() === false) {

@@ -611,7 +611,7 @@ export default {
 		 *
 		 * @return {string} The address.
 		 *
-		 * @spec openspec/changes/form-statements-intro-and-confirmation-mail/specs/portal-form-statements/spec.md#requirement-the-confirmation-page-and-mail-follow-the-forms-settings-req-fci-003
+		 * @spec openspec/changes/archive/2026-12-01-form-statements-intro-and-confirmation-mail/specs/portal-form-statements/spec.md#requirement-the-confirmation-page-and-mail-follow-the-forms-settings-req-fci-003
 		 */
 		myCasesHref() {
 			return myCasesAddress()

@@ -2,7 +2,7 @@
 
 ## Why
 
-A row action forwarded only its whitelisted text fields. dossiq's Woo requester answers the question on their request through the row action `beantwoordVraag`, and the board ZaakWooVerzoek draws a "Bestanden toevoegen" button beside that answer. Without files the answer could not carry the document it was about, so dossiq's spec had to drop attachments (woo-dossier-shared-with-the-requester REQ-WDS-001).
+A row action forwarded only its whitelisted text fields. dossiq's Woo requester answers the question on their request through the row action `beantwoordVraag`, and the board CaseWooRequest draws a "Bestanden toevoegen" button beside that answer. Without files the answer could not carry the document it was about, so dossiq's spec had to drop attachments (woo-dossier-shared-with-the-requester REQ-WDS-001).
 
 ## What changes
 

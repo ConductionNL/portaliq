@@ -66,7 +66,7 @@ test('the site hands the portal list to the menu in both places', () => {
 	assert.equal(app.split('residentMenuGroups(this.nav, this.residentMenuSource)').length - 1, 2)
 })
 
-test('Zuiddrecht leaves out the contributed pages its MijnMenu board does not draw', () => {
+test('Zuiddrecht leaves out the contributed pages its MyMenu board does not draw', () => {
 	const site = JSON.parse(
 		readFileSync(join(ROOT, 'lib/Settings/sites/zuiddrecht.json'), 'utf8'),
 	)

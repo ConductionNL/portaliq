@@ -5,7 +5,7 @@
 
 <!--
 	One life domain of the resident (life-domain-theme-pages, board
-	ThemaOverzicht): what to arrange (open tasks), the running cases, what can
+	ThemeOverview): what to arrange (open tasks), the running cases, what can
 	be arranged (actions, by rules on the products held) and the products held, with their
 	validity and an update action per row. The shell shows the heading; this
 	page shows the intro and the blocks. Everything is gathered from the
@@ -44,60 +44,47 @@
 			</button>
 			<section
 				v-if="tasks.length > 0 && !allProducts"
+				class="pq-theme__block"
 				aria-labelledby="pq-theme-tasks"
 				data-testid="theme-tasks">
-				<h2 id="pq-theme-tasks" class="utrecht-heading-2">
-					{{ t('What do I need to arrange') }}
-				</h2>
-				<ul class="utrecht-unordered-list pq-theme__list">
-					<li
+				<div class="pq-theme__head">
+					<h2 id="pq-theme-tasks" class="utrecht-heading-2">
+						{{ t('What do I need to arrange') }}
+					</h2>
+					<button
+						type="button"
+						class="utrecht-link utrecht-link--button pq-theme__link"
+						data-testid="theme-all-tasks"
+						@click="navigate('__tasks__')">
+						{{ t('View all tasks ({count})', { count: tasks.length }) }}
+					</button>
+				</div>
+				<ul class="pq-theme__rows">
+					<ActionRow
 						v-for="task in tasks.slice(0, 5)"
 						:key="task.key"
-						class="utrecht-unordered-list__item"
-						data-testid="theme-task">
-						<strong>{{ task.title }}</strong>
-						<span v-if="task.due">{{
-							t('Due {date}', { date: task.due })
-						}}</span>
-					</li>
+						:title="task.title"
+						:badges="
+							task.due
+								? [
+										{
+											text: t('Due {date}', {
+												date: task.due,
+											}),
+											state: 'neutral',
+										},
+									]
+								: []
+						"
+						button
+						data-testid="theme-task"
+						@open="navigate('__tasks__')" />
 				</ul>
-				<button
-					type="button"
-					class="utrecht-link utrecht-link--button pq-theme__link"
-					data-testid="theme-all-tasks"
-					@click="navigate('__tasks__')">
-					{{ t('View all tasks ({count})', { count: tasks.length }) }}
-				</button>
-			</section>
-
-			<section
-				v-if="cases.length > 0 && !allProducts"
-				aria-labelledby="pq-theme-cases"
-				data-testid="theme-cases">
-				<h2 id="pq-theme-cases" class="utrecht-heading-2">
-					{{ t('My cases') }}
-				</h2>
-				<ul class="utrecht-unordered-list pq-theme__list">
-					<li
-						v-for="item in cases"
-						:key="item.key"
-						class="utrecht-unordered-list__item"
-						data-testid="theme-case">
-						<strong>{{ item.title }}</strong>
-						<span v-if="item.status">{{ item.status }}</span>
-					</li>
-				</ul>
-				<button
-					type="button"
-					class="utrecht-link utrecht-link--button pq-theme__link"
-					data-testid="theme-all-cases"
-					@click="navigate('__cases__')">
-					{{ t('View all my cases') }}
-				</button>
 			</section>
 
 			<section
 				v-if="offered.length > 0 && !allProducts"
+				class="pq-theme__block"
 				aria-labelledby="pq-theme-actions"
 				data-testid="theme-actions">
 				<h2 id="pq-theme-actions" class="utrecht-heading-2">
@@ -107,14 +94,16 @@
 					<li
 						v-for="entry in offered"
 						:key="entry.action.id"
-						class="pq-theme__card">
-						<strong>{{
+						class="pq-theme__card pq-theme__card--action"
+						data-testid="theme-action">
+						<strong class="pq-theme__name">{{
 							entry.action.label
 							|| entry.action.title
 							|| entry.action.id
 						}}</strong>
 						<span
 							v-if="entry.action.summary || entry.action.description"
+							class="pq-theme__sub"
 							>{{
 								entry.action.summary || entry.action.description
 							}}</span
@@ -124,52 +113,121 @@
 			</section>
 
 			<section
+				v-if="cases.length > 0 && !allProducts"
+				class="pq-theme__block"
+				aria-labelledby="pq-theme-cases"
+				data-testid="theme-cases">
+				<div class="pq-theme__head">
+					<h2 id="pq-theme-cases" class="utrecht-heading-2">
+						{{ t('My cases') }}
+					</h2>
+					<button
+						type="button"
+						class="utrecht-link utrecht-link--button pq-theme__link"
+						data-testid="theme-all-cases"
+						@click="navigate('__cases__')">
+						{{ t('View all my cases') }}
+					</button>
+				</div>
+				<ul class="pq-theme__stack">
+					<li
+						v-for="item in cases"
+						:key="item.key"
+						class="pq-theme__card pq-theme__card--split"
+						data-testid="theme-case">
+						<span class="pq-theme__main">
+							<span class="pq-theme__title">
+								<strong class="pq-theme__name">{{
+									item.title
+								}}</strong>
+								<DataBadge
+									v-if="item.status"
+									:text="item.status"
+									state="info" />
+							</span>
+							<span v-if="item.line" class="pq-theme__sub">{{
+								item.line
+							}}</span>
+						</span>
+						<span
+							v-if="item.dueDay"
+							class="pq-theme__end"
+							data-testid="theme-case-due">
+							<span class="pq-theme__end-label">{{
+								t('Due by')
+							}}</span>
+							<strong>{{ item.dueDay }}</strong>
+						</span>
+					</li>
+				</ul>
+			</section>
+
+			<section
 				v-for="product in products"
 				:key="`${product.app}:${product.collection.id}`"
+				class="pq-theme__block"
 				:aria-labelledby="`pq-theme-products-${product.collection.id}`"
 				data-testid="theme-products">
-				<h2
-					:id="`pq-theme-products-${product.collection.id}`"
-					class="utrecht-heading-2">
-					{{
-						t('My {products}', {
-							products: theme.productsLabel || t('products'),
-						})
-					}}
-				</h2>
-				<p class="utrecht-paragraph" data-testid="theme-products-count">
-					{{ countLine(product) }}
-				</p>
-				<ul class="utrecht-unordered-list pq-theme__list">
+				<div class="pq-theme__head">
+					<h2
+						:id="`pq-theme-products-${product.collection.id}`"
+						class="utrecht-heading-2">
+						{{
+							t('My {products}', {
+								products: theme.productsLabel || t('products'),
+							})
+						}}
+					</h2>
+					<span class="pq-theme__count" data-testid="theme-products-count">
+						{{ countLine(product) }}
+					</span>
+				</div>
+				<ul class="pq-theme__stack">
 					<li
 						v-for="item in shownProducts(product)"
 						:key="item.view.id"
-						class="utrecht-unordered-list__item"
+						class="pq-theme__card pq-theme__card--split"
 						data-testid="theme-product">
-						<strong>{{ item.view.title }}</strong>
-						<span class="pq-theme__tag" :data-state="item.view.state">{{
-							item.view.tag
-						}}</span>
-						<span v-if="item.view.meta">{{ item.view.meta }}</span>
-						<span v-if="item.view.validUntil">{{
-							item.view.validUntil
-						}}</span>
-						<span class="pq-theme__buttons">
-							<button
-								v-for="action in item.actions"
-								:key="action.id"
-								type="button"
-								class="utrecht-button utrecht-button--secondary-action"
-								data-testid="theme-product-action"
-								@click="
-									editing = {
-										id: item.view.id,
-										action,
-										row: item.row,
-									}
-								">
-								{{ action.label || action.title || action.id }}
-							</button>
+						<span class="pq-theme__main">
+							<span class="pq-theme__title">
+								<strong class="pq-theme__name">{{
+									item.view.title
+								}}</strong>
+								<DataBadge
+									:text="item.view.tag"
+									:state="toneOf(item.view.state)" />
+							</span>
+							<span v-if="item.view.meta" class="pq-theme__sub">{{
+								item.view.meta
+							}}</span>
+							<span
+								v-if="item.actions.length > 0"
+								class="pq-theme__buttons">
+								<button
+									v-for="action in item.actions"
+									:key="action.id"
+									type="button"
+									class="utrecht-button utrecht-button--secondary-action"
+									data-testid="theme-product-action"
+									@click="
+										editing = {
+											id: item.view.id,
+											action,
+											row: item.row,
+										}
+									">
+									{{ action.label || action.title || action.id }}
+								</button>
+							</span>
+						</span>
+						<span
+							v-if="item.view.validUntilDay"
+							class="pq-theme__end"
+							data-testid="theme-product-until">
+							<span class="pq-theme__end-label">{{
+								t('Valid until')
+							}}</span>
+							<strong>{{ item.view.validUntilDay }}</strong>
 						</span>
 						<RowActionDialog
 							v-if="
@@ -186,6 +244,7 @@
 							@done="saved(product)" />
 						<ProductUpdateForm
 							v-else-if="editing && editing.id === item.view.id"
+							class="pq-theme__form"
 							:action="editing.action"
 							:row="editing.row"
 							:api="api"
@@ -197,7 +256,7 @@
 				<button
 					v-if="!allProducts && hasMore(product)"
 					type="button"
-					class="utrecht-link utrecht-link--button pq-theme__link"
+					class="utrecht-link utrecht-link--button pq-theme__link pq-theme__more"
 					data-testid="theme-all-products"
 					@click="navigate(productsRoute)">
 					{{
@@ -205,6 +264,13 @@
 							products: theme.productsLabel || t('products'),
 						})
 					}}
+					<svg
+						class="pq-theme__chevron"
+						viewBox="0 0 24 24"
+						aria-hidden="true"
+						focusable="false">
+						<path d="M9 6l6 6-6 6" />
+					</svg>
 				</button>
 			</section>
 		</template>
@@ -213,6 +279,8 @@
 
 <script>
 import { defineAsyncComponent } from 'vue'
+import ActionRow from '../../components/mijn/ActionRow.vue'
+import DataBadge from '../../components/mijn/DataBadge.vue'
 import ProductUpdateForm from './ProductUpdateForm.vue'
 import {
 	isThemeProductsRoute,
@@ -220,6 +288,7 @@ import {
 	themeProductsRoute,
 } from '../../../shared/portalNav.js'
 import { isEndpointRowAction } from '../../../shared/rowAction.js'
+import { mijnTranslator } from '../../components/mijn/rows.js'
 import { longDate, readerLocale } from './format.js'
 import {
 	countLine,
@@ -228,9 +297,12 @@ import {
 	PRODUCT_LIMIT,
 	productView,
 	rowActions,
-	runningCases,
 	sortedProducts,
+	themeCaseViews,
 } from './themes.js'
+
+/** The tag tone per product state, as the board colours it: green while valid. */
+const PRODUCT_TONES = { valid: 'success', upcoming: 'info', expired: 'neutral' }
 
 /**
  * @spec openspec/changes/life-domain-theme-pages/tasks.md#t03
@@ -239,6 +311,8 @@ export default {
 	name: 'ThemePage',
 
 	components: {
+		ActionRow,
+		DataBadge,
 		ProductUpdateForm,
 		// The endpoint row action's own dialog (a form, a confirm, a signing),
 		// as a collection table opens it; loaded only when pressed.
@@ -356,17 +430,25 @@ export default {
 		},
 
 		/**
-		 * @return {Array<{key: string, id: string, title: string, status: string}>} The running cases of the theme's cases collections.
+		 * @return {Array<{key: string, id: string, title: string, status: string, line: string, dueDay: string}>} The running cases of the theme's cases collections, as the board's cards.
 		 * @spec openspec/changes/life-domain-theme-pages/tasks.md#t10
+		 * @spec openspec/changes/life-domain-theme-pages/tasks.md#t09
 		 */
 		cases() {
+			const reading = {
+				tr: mijnTranslator(this.t, this.locale),
+				locale: readerLocale(this.locale),
+				today: this.day ? new Date(`${this.day}T12:00:00`) : new Date(),
+			}
 			return this.gathered.cases.flatMap((entry) =>
-				runningCases(this.rows[this.keyOf(entry)], entry.collection).map(
-					(item, index) => ({
-						...item,
-						key: `${this.keyOf(entry)}:${item.id || index}`,
-					}),
-				),
+				themeCaseViews(
+					this.rows[this.keyOf(entry)],
+					entry.collection,
+					reading,
+				).map((item, index) => ({
+					...item,
+					key: `${this.keyOf(entry)}:${item.id || index}`,
+				})),
 			)
 		},
 
@@ -414,6 +496,15 @@ export default {
 	},
 
 	methods: {
+		/**
+		 * @param {string} state A product's state: valid, upcoming or expired.
+		 * @return {string} The tone of its tag.
+		 * @spec openspec/changes/life-domain-theme-pages/tasks.md#t09
+		 */
+		toneOf(state) {
+			return PRODUCT_TONES[state] || 'neutral'
+		},
+
 		/**
 		 * @param {object} action A row action.
 		 * @return {boolean} Whether it goes to its app's endpoint (its own dialog) rather than an update form.
@@ -540,40 +631,143 @@ export default {
 </script>
 
 <style scoped>
+/* The ThemeOverview board: each block a heading with its link or count on
+   the right; tasks as bordered rows with a tag and a chevron; what can be
+   arranged as cards in a grid; cases and products as cards with their day on
+   the right. */
 .pq-theme > * + * {
-	margin-block-start: var(--utrecht-space-block-lg, 1.5rem);
+	margin-block-start: var(--utrecht-space-block-lg, 2.25rem);
 }
 
-.pq-theme__list > li,
-.pq-theme__cards > li {
+.pq-theme__block {
+	display: flex;
+	flex-direction: column;
+	gap: 0.875rem;
+}
+
+.pq-theme__head {
 	display: flex;
 	flex-wrap: wrap;
-	align-items: center;
-	gap: var(--utrecht-space-inline-sm, 0.5rem);
+	justify-content: space-between;
+	align-items: baseline;
+	gap: 0.5rem;
+}
+
+.pq-theme__head > h2 {
+	margin: 0;
+}
+
+.pq-theme__rows,
+.pq-theme__stack,
+.pq-theme__cards {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.pq-theme__rows {
+	border-block-start: 1px solid
+		var(
+			--nldesign-website-card-border-color,
+			var(--nldesign-color-border, currentcolor)
+		);
+}
+
+.pq-theme__rows > li {
+	border-block-end: 1px solid
+		var(
+			--nldesign-website-card-border-color,
+			var(--nldesign-color-border, currentcolor)
+		);
+}
+
+.pq-theme__stack {
+	display: flex;
+	flex-direction: column;
+	gap: 0.75rem;
 }
 
 .pq-theme__cards {
 	display: grid;
-	grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
-	gap: var(--utrecht-space-block-md, 1rem);
-	list-style: none;
-	margin: 0;
-	padding: 0;
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 16.25rem), 1fr));
+	gap: 1rem;
 }
 
 .pq-theme__card {
-	flex-direction: column;
-	align-items: flex-start;
-	padding: var(--utrecht-space-block-md, 1rem);
-	border: var(--utrecht-border-width-sm, 1px) solid
-		var(--utrecht-color-grey-80, currentcolor);
+	box-sizing: border-box;
+	padding: 1.25rem 1.5rem;
+	border: 1px solid
+		var(
+			--nldesign-website-card-border-color,
+			var(--nldesign-color-border, currentcolor)
+		);
+	border-radius: var(--nldesign-website-border-radius-large, 0.375rem);
+	background-color: var(--nldesign-color-background, Canvas);
 }
 
-.pq-theme__tag {
-	padding: 0 var(--utrecht-space-inline-sm, 0.5rem);
-	border: var(--utrecht-border-width-sm, 1px) solid
-		var(--utrecht-color-grey-80, currentcolor);
-	border-radius: 999px;
+.pq-theme__card--action {
+	display: flex;
+	flex-direction: column;
+	gap: 0.375rem;
+	block-size: 100%;
+}
+
+.pq-theme__card--split {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.75rem 1.5rem;
+}
+
+.pq-theme__main {
+	display: flex;
+	flex: 1 1 20rem;
+	flex-direction: column;
+	gap: 0.375rem;
+	min-inline-size: 0;
+}
+
+.pq-theme__title {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.5rem 0.75rem;
+}
+
+.pq-theme__name {
+	font-size: 1.25rem;
+	font-weight: 600;
+}
+
+.pq-theme__sub,
+.pq-theme__count,
+.pq-theme__end-label {
+	color: var(
+		--thematiq-website-text-muted,
+		var(--nldesign-color-text-muted, inherit)
+	);
+}
+
+.pq-theme__end {
+	display: flex;
+	flex: none;
+	flex-direction: column;
+	align-items: flex-end;
+	gap: 0.125rem;
+	text-align: end;
+}
+
+.pq-theme__end > strong {
+	font-size: 1.125rem;
+	font-weight: 600;
+}
+
+.pq-theme__end-label {
+	font-size: 0.9375rem;
+}
+
+.pq-theme__form {
+	flex: 1 1 100%;
 }
 
 .pq-theme__buttons {
@@ -587,6 +781,22 @@ export default {
 	border: 0;
 	padding: 0;
 	cursor: pointer;
+	font-weight: 600;
 	text-decoration: underline;
+}
+
+.pq-theme__more {
+	display: inline-flex;
+	align-self: flex-start;
+	align-items: center;
+	gap: 0.375rem;
+}
+
+.pq-theme__chevron {
+	inline-size: 1.25rem;
+	block-size: 1.25rem;
+	fill: none;
+	stroke: currentcolor;
+	stroke-width: 2;
 }
 </style>

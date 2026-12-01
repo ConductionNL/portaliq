@@ -8,7 +8,7 @@
  *
  * Kept apart from FormBlock so a node test holds the rules without a DOM.
  *
- * @spec openspec/changes/site-nlds-widget-palette/specs/portal-page-designer/spec.md#requirement-form-fields-must-be-added-inside-a-form-widget-req-snw-003
+ * @spec openspec/changes/archive/2026-11-30-site-nlds-widget-palette/specs/portal-page-designer/spec.md#requirement-form-fields-must-be-added-inside-a-form-widget-req-snw-003
  */
 
 /**
@@ -18,7 +18,7 @@
  * @param {*} value Its current value.
  * @return {Array<string>} The chosen options.
  *
- * @spec openspec/changes/site-nlds-widget-palette/specs/portal-page-designer/spec.md#requirement-form-fields-must-be-added-inside-a-form-widget-req-snw-003
+ * @spec openspec/changes/archive/2026-11-30-site-nlds-widget-palette/specs/portal-page-designer/spec.md#requirement-form-fields-must-be-added-inside-a-form-widget-req-snw-003
  */
 export function chosenList(field, value) {
 	if (Array.isArray(value)) {
@@ -40,7 +40,7 @@ export function chosenList(field, value) {
  * @param {boolean} checked Whether it is now ticked.
  * @return {string|Array<string>} The new value.
  *
- * @spec openspec/changes/site-nlds-widget-palette/specs/portal-page-designer/spec.md#requirement-form-fields-must-be-added-inside-a-form-widget-req-snw-003
+ * @spec openspec/changes/archive/2026-11-30-site-nlds-widget-palette/specs/portal-page-designer/spec.md#requirement-form-fields-must-be-added-inside-a-form-widget-req-snw-003
  */
 export function chosenValue(field, value, option, checked) {
 	if (field.type === 'radio') {
@@ -67,7 +67,7 @@ export function chosenValue(field, value, option, checked) {
  * @param {object} values The values per field id.
  * @return {Record<string, string>} The message per field id.
  *
- * @spec openspec/changes/site-nlds-widget-palette/specs/portal-page-designer/spec.md#requirement-form-fields-must-be-added-inside-a-form-widget-req-snw-003
+ * @spec openspec/changes/archive/2026-11-30-site-nlds-widget-palette/specs/portal-page-designer/spec.md#requirement-form-fields-must-be-added-inside-a-form-widget-req-snw-003
  */
 export function minimumErrors(fields, values) {
 	const errors = {}
@@ -95,7 +95,7 @@ export function minimumErrors(fields, values) {
  * @param {*} value The `earliest` or `latest` setting.
  * @return {string} The limit, or ''.
  *
- * @spec openspec/changes/site-nlds-widget-palette/specs/portal-page-designer/spec.md#requirement-form-fields-must-be-added-inside-a-form-widget-req-snw-003
+ * @spec openspec/changes/archive/2026-11-30-site-nlds-widget-palette/specs/portal-page-designer/spec.md#requirement-form-fields-must-be-added-inside-a-form-widget-req-snw-003
  */
 export function dateLimit(value) {
 	const text = typeof value === 'string' ? value.trim() : ''
@@ -134,7 +134,7 @@ function readableDate(iso) {
  * @param {object} values The values per field id.
  * @return {Record<string, string>} The message per field id.
  *
- * @spec openspec/changes/site-nlds-widget-palette/specs/portal-page-designer/spec.md#requirement-form-fields-must-be-added-inside-a-form-widget-req-snw-003
+ * @spec openspec/changes/archive/2026-11-30-site-nlds-widget-palette/specs/portal-page-designer/spec.md#requirement-form-fields-must-be-added-inside-a-form-widget-req-snw-003
  */
 export function dateRangeErrors(fields, values) {
 	const errors = {}

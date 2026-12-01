@@ -2,7 +2,7 @@
 
 ## Why
 
-The board [portaliq/PtFormulierInstellingen](https://identity.conduction.nl/screens/board?id=portaliq/PtFormulierInstellingen) gives each request form its own settings page with tabs (Algemeen, Bevestiging, Verklaringen, Mede-ondertekenen, Betaling, Afspraak, Beschikbaarheid, Bewaartermijn, Doorsturen). The settings already live on the `portalFormBinding` object, but the Request forms list opens no page for one form: only the generic edit dialog of flat fields.
+The board [portaliq/PtFormSettings](https://identity.conduction.nl/screens/board?id=portaliq/PtFormSettings) gives each request form its own settings page with tabs (Algemeen, Bevestiging, Verklaringen, Mede-ondertekenen, Betaling, Afspraak, Beschikbaarheid, Bewaartermijn, Doorsturen). The settings already live on the `portalFormBinding` object, but the Request forms list opens no page for one form: only the generic edit dialog of flat fields.
 
 ## What Changes
 

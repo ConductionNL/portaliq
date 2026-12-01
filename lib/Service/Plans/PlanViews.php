@@ -17,7 +17,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/shared-plans-with-a-caseworker/specs/resident-plans/spec.md
+ * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/specs/resident-plans/spec.md
  */
 
 declare(strict_types=1);
@@ -29,9 +29,15 @@ use OCA\Portaliq\Service\Identity\PortalAccountLookup;
 /**
  * The card of a plan, its note, its actions and the names of the people in it.
  *
- * @spec openspec/changes/shared-plans-with-a-caseworker/specs/resident-plans/spec.md
+ * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/specs/resident-plans/spec.md
  */
 class PlanViews {
+	/**
+	 * Seconds a row's own update time may trail the stamp of the write that
+	 * saved it and still count as that write.
+	 */
+	private const STAMP_SLACK = 5;
+
 	/**
 	 * Constructor.
 	 *
@@ -55,7 +61,7 @@ class PlanViews {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/shared-plans-with-a-caseworker/specs/resident-plans/spec.md
+	 * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/specs/resident-plans/spec.md
 	 */
 	public function card(array $plan, array $participants, array $actions, array $subject, string $today): array {
 		$done  = count(array_filter($actions, static fn (array $action): bool => ($action['status'] ?? '') === 'done'));
@@ -87,6 +93,7 @@ class PlanViews {
 			'role'          => $role,
 			'sharedBy'      => $sharedBy,
 			'openActions'   => $open,
+			'mineThisWeek'  => $this->mineThisWeek(actions: $actions, viewer: (string)($subject['subjectRef'] ?? ''), today: $today),
 			'doneActions'   => $done,
 			'totalActions'  => count($actions),
 			'participants'  => $names,
@@ -100,7 +107,7 @@ class PlanViews {
 	 *
 	 * @return array{text: string, editedBy: string, editedAt: string}
 	 *
-	 * @spec openspec/changes/shared-plans-with-a-caseworker/specs/resident-plans/spec.md
+	 * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/specs/resident-plans/spec.md
 	 */
 	public function note(array $plan): array {
 		$note = $plan['note'] ?? [];
@@ -122,13 +129,130 @@ class PlanViews {
 	}//end note()
 
 	/**
+	 * The open actions of the plan that are the viewer's and due within a
+	 * week from today, overdue ones included (board Plannen: "Open acties 3,
+	 * waarvan 1 voor u deze week").
+	 *
+	 * @param array<int, array<string, mixed>> $actions The plan's action rows.
+	 * @param string                           $viewer  The viewer's subject reference.
+	 * @param string                           $today   Today, `Y-m-d`.
+	 *
+	 * @return int
+	 *
+	 * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/tasks.md#t10
+	 */
+	public function mineThisWeek(array $actions, string $viewer, string $today): int {
+		$limit = strtotime($today.' +7 days');
+		if ($viewer === '' || $limit === false) {
+			return 0;
+		}
+
+		$count = 0;
+		foreach ($actions as $action) {
+			$due = strtotime(substr((string)($action['endDate'] ?? ''), 0, 10));
+			if (($action['status'] ?? '') !== 'done' && (string)($action['assignee'] ?? '') === $viewer && $due !== false && $due <= $limit) {
+				$count++;
+			}
+		}
+
+		return $count;
+	}//end mineThisWeek()
+
+	/**
+	 * When the plan was made and its last change, for the line under its
+	 * title (board Plan: "Gemaakt door u op 1 september 2026 · Laatst
+	 * gewijzigd 6 oktober door Mark Jansen"). The last change is the newest
+	 * of the plan row itself and every stamped write on the plan: the note and
+	 * each action carry `editedBy` and `editedAt`. A change of the row alone
+	 * names nobody, since the row keeps no editor.
+	 *
+	 * @param array<string, mixed>             $plan    The plan row.
+	 * @param array<int, array<string, mixed>> $actions The plan's action rows.
+	 *
+	 * @return array{createdAt: string, changedAt: string, changedBy: string}
+	 *
+	 * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/tasks.md#t10
+	 */
+	public function history(array $plan, array $actions): array {
+		$self    = (array)($plan['@self'] ?? []);
+		$created = (string)($self['created'] ?? '');
+
+		$stamped = [];
+		$note    = $plan['note'] ?? [];
+		if (is_array($note) === true) {
+			$stamped[] = ['at' => (string)($note['editedAt'] ?? ''), 'by' => (string)($note['editedBy'] ?? '')];
+		}
+
+		foreach ($actions as $action) {
+			$stamped[] = ['at' => (string)($action['editedAt'] ?? ''), 'by' => (string)($action['editedBy'] ?? '')];
+		}
+
+		$last     = ['at' => '', 'by' => ''];
+		$lastTime = null;
+		foreach ($stamped as $change) {
+			$time = strtotime($change['at']);
+			if ($time !== false && ($lastTime === null || $time > $lastTime)) {
+				$last     = $change;
+				$lastTime = $time;
+			}
+		}
+
+		// The row's own time wins only when it is clearly later: a stamped
+		// write saves the row a moment after its stamp.
+		$rowAt   = (string)($self['updated'] ?? '');
+		$rowTime = strtotime($rowAt);
+		if ($rowTime !== false && ($lastTime === null || $rowTime > ($lastTime + self::STAMP_SLACK))) {
+			$last = ['at' => $rowAt, 'by' => ''];
+		}
+
+		return [
+			'createdAt' => $created,
+			'changedAt' => $last['at'],
+			'changedBy' => $this->nameOf(ref: $last['by']),
+		];
+	}//end history()
+
+	/**
+	 * Each participant with how the viewer knows them (board Plan: "Mark
+	 * Jansen, Begeleider, Gemeente Zuiddrecht"): the `role` and `line` of the
+	 * viewer's own approved contact for that person, and its row id as
+	 * `contactId` for "Stuur Mark een bericht"; '' for someone the viewer has
+	 * no contact row for.
+	 *
+	 * @param array<int, array<string, mixed>> $participants The plan's people (card()).
+	 * @param array<int, array<string, mixed>> $contacts     The viewer's approved contacts.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 *
+	 * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/tasks.md#t10
+	 */
+	public function withContactLines(array $participants, array $contacts): array {
+		$byRef = [];
+		foreach ($contacts as $contact) {
+			$byRef[(string)($contact['ref'] ?? '')] = $contact;
+		}
+
+		return array_map(
+			static function (array $person) use ($byRef): array {
+				$contact = ($byRef[(string)($person['ref'] ?? '')] ?? []);
+				return $person + [
+					'role'      => (string)($contact['role'] ?? ''),
+					'line'      => (string)($contact['line'] ?? ''),
+					'contactId' => (string)($contact['id'] ?? ''),
+				];
+			},
+			$participants
+		);
+	}//end withContactLines()
+
+	/**
 	 * An action as the page shows it.
 	 *
 	 * @param array<string, mixed> $action The action row.
 	 *
 	 * @return array<string, string>
 	 *
-	 * @spec openspec/changes/shared-plans-with-a-caseworker/specs/resident-plans/spec.md
+	 * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/specs/resident-plans/spec.md
 	 */
 	public function action(array $action): array {
 		return [
@@ -153,7 +277,8 @@ class PlanViews {
 	 *
 	 * @return array<int, array<string, mixed>> `{series, current, earlier}` each.
 	 *
-	 * @spec openspec/changes/shared-plans-with-a-caseworker/specs/resident-plans/spec.md#requirement-participants-share-the-goal-actions-note-and-file-versions-req-spl-003
+	 * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/tasks.md#t10
+	 * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/specs/resident-plans/spec.md#requirement-participants-share-the-goal-actions-note-and-file-versions-req-spl-003
 	 */
 	public function files(array $files): array {
 		$series = [];
@@ -164,6 +289,7 @@ class PlanViews {
 				'version'     => (int)$file['version'],
 				'addedBy'     => $this->nameOf(ref: (string)$file['addedBy']),
 				'addedAt'     => (string)$file['addedAt'],
+				'size'        => (int)($file['size'] ?? 0),
 			];
 			$series[(string)$file['series']][] = $version;
 		}
@@ -184,7 +310,7 @@ class PlanViews {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/shared-plans-with-a-caseworker/specs/resident-plans/spec.md
+	 * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/specs/resident-plans/spec.md
 	 */
 	public function nameOf(string $ref): string {
 		if ($ref === '') {

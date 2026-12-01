@@ -30,6 +30,7 @@ declare(strict_types=1);
 
 namespace OCA\Portaliq\Service\Intake;
 
+use OCA\Portaliq\Kernel\LocalEndpoint;
 use OCA\Portaliq\Kernel\Contracts\LandingSubmissionDrainInterface;
 use OCA\Portaliq\Service\PortalObjectWriter;
 use OCA\Portaliq\Service\ScopedCollectionReaderInterface;
@@ -119,9 +120,17 @@ class LandingSubmissionDrain implements LandingSubmissionDrainInterface {
 	 * @param array<string, mixed>|null $form Its form, or null when the form is gone.
 	 *
 	 * @return string|null
+	 *
+	 * @spec openspec/changes/archive/2026-11-30-landing-form-posts-to-an-app-endpoint/specs/landing-page-provisioning/spec.md#requirement-an-endpoint-destination-is-checked-and-drained-as-such-req-lfe-003
 	 */
 	private function deliver(array $row, ?array $form): ?string {
 		$destination = (array)($form['destination'] ?? []);
+		if ((new LocalEndpoint())->endpointOf(destination: $destination) !== null) {
+			// An endpoint form stores nothing, so a stored row of it predates
+			// the endpoint; it is kept and reported, not sent (REQ-LFE-003).
+			return 'its form now posts to an app endpoint and is not drained';
+		}
+
 		if ($this->namesNoDestination(destination: $destination) === true) {
 			return 'its form names no destination';
 		}

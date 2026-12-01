@@ -2,13 +2,16 @@
 // SPDX-License-Identifier: EUPL-1.2
 //
 // The co-signer's page of a form that needs a second signature
-// (resident-identity-in-forms REQ-RIF-003, board MedeOndertekenen).
+// (resident-identity-in-forms REQ-RIF-003, board CoSign).
 //
 // `/mede-ondertekenen` opens on every portal without a CMS page. The co-signer
-// types the code from the invitation, signs in with DigiD, reads the request
-// and co-signs or refuses. The code is kept in the tab's session storage over
-// the DigiD round trip, never in the address bar, so it does not end up in the
-// history or a referrer.
+// arrives through the personal link in the invitation (board CoSign:
+// "U hoeft geen code in te voeren"), signs in with DigiD, reads the request and
+// co-signs or refuses. The link carries the code in its fragment
+// (`#cosign=<code>`), which never reaches a server; the page moves it into the
+// tab's session storage and strips it from the address at once, so it does not
+// end up in the history or a referrer, and it waits there over the DigiD round
+// trip.
 //
 // Imports only cosignRoute.js, so tests/site-cosign.spec.mjs runs it as node.
 //
@@ -114,6 +117,55 @@ export function forgetCode(storage) {
 	} catch {
 		// Nothing kept, nothing to drop.
 	}
+}
+
+/**
+ * A fragment value decoded, or '' when it is not valid percent-encoding.
+ *
+ * @param {string} value The raw value.
+ * @return {string}
+ */
+function decodedOrEmpty(value) {
+	try {
+		return decodeURIComponent(value)
+	} catch {
+		return ''
+	}
+}
+
+/** The fragment key the invitation link carries the code under. */
+export const CODE_FRAGMENT = 'cosign'
+
+/**
+ * Take the code from the invitation link's fragment: keep it, and strip it from the address.
+ *
+ * Returns the normalised code, or '' when the address carries none (or one
+ * that cannot be a code). The fragment is replaced in the history entry, so
+ * Back and a shared address never hold it.
+ *
+ * @param {object} location The window's location (or a stand-in).
+ * @param {object} history The window's history (or a stand-in).
+ * @param {object} [storage] A stand-in in a test.
+ * @return {string}
+ * @spec openspec/changes/resident-identity-in-forms/specs/portal-form-identity/spec.md#requirement-a-form-can-require-a-second-person-to-co-sign-req-rif-003
+ */
+export function takeCodeFromLink(location, history, storage) {
+	const hash = String((location && location.hash) || '')
+	const match = hash.match(new RegExp(`[#&]${CODE_FRAGMENT}=([^&]*)`))
+	if (!match) {
+		return ''
+	}
+	const code = normaliseCode(decodedOrEmpty(match[1]))
+	try {
+		const bare = `${location.pathname || ''}${location.search || ''}`
+		history?.replaceState?.(history.state ?? null, '', bare)
+	} catch {
+		// The address keeps the fragment; the code is still only in this tab.
+	}
+	if (code) {
+		rememberCode(code, storage)
+	}
+	return code
 }
 
 /**

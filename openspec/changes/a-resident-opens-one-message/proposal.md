@@ -2,7 +2,7 @@
 
 ## Why
 
-The board [BerichtDetail](https://identity.conduction.nl/screens/board?id=portaliq/BerichtDetail) ("Mijn Zuiddrecht: bericht") draws one opened message. Sanne de Vries reads the message "Het besluit op uw Woo-verzoek is gepubliceerd" on its own page. The page shows:
+The board [MessageDetail](https://identity.conduction.nl/screens/board?id=portaliq/BerichtDetail) ("Mijn Zuiddrecht: bericht") draws one opened message. Sanne de Vries reads the message "Het besluit op uw Woo-verzoek is gepubliceerd" on its own page. The page shows:
 
 - "Terug naar berichten" above and below the message.
 - The title, "Ontvangen op 7 oktober 2026 om 09:12", the sender and the case it is about, and a "Gelezen" badge.
@@ -26,7 +26,7 @@ Live has no such page. Lane PT-T2 found that `/mijn/inbox` is the list only: `In
 
 - Two panes, list and message side by side (deviation D-9 of `a-message-names-its-record-and-links-its-action` keeps one list and a page per message).
 - Removing the full message from the list rows. The list keeps what it shows today; a later change can shorten the rows once the page exists.
-- Staff's message page (board PtBericht). That page exists in the admin.
+- Staff's message page (board PtMessage). That page exists in the admin.
 
 ## Impact
 

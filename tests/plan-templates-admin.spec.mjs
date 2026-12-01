@@ -4,7 +4,7 @@
 //
 // plan-templates-admin.spec.mjs — the admin page for plan templates (list,
 // edit, publish) in the portal settings (shared-plans-with-a-caseworker T07,
-// board PtPlansjablonen). It is manifest configuration over the object index
+// board PtPlanTemplates). It is manifest configuration over the object index
 // and form, on the portalPlanTemplate schema the register declares.
 //
 // Usage:

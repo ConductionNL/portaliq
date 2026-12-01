@@ -201,7 +201,7 @@ class PortalCatalogueReader implements PortalCatalogueReaderInterface {
 	 *
 	 * @return array<string, mixed> title, summary, route, fee (amount, currency, description; null when none) and, when listed, conditions.
 	 *
-	 * @spec openspec/changes/catalogue-entry-shows-costs-and-conditions/specs/portal-intake-form/spec.md#requirement-a-catalogue-entry-shows-what-it-costs-and-what-it-asks-of-you-req-csc-001
+	 * @spec openspec/changes/archive/2026-11-30-catalogue-entry-shows-costs-and-conditions/specs/portal-intake-form/spec.md#requirement-a-catalogue-entry-shows-what-it-costs-and-what-it-asks-of-you-req-csc-001
 	 */
 	private function entry(array $row, array $bindings): array {
 		$route = (string)($row['route'] ?? '');
@@ -230,7 +230,7 @@ class PortalCatalogueReader implements PortalCatalogueReaderInterface {
 	 *
 	 * @return array{amount: string, currency: string, description: string}|null
 	 *
-	 * @spec openspec/changes/catalogue-entry-shows-costs-and-conditions/specs/portal-intake-form/spec.md#requirement-a-catalogue-entry-shows-what-it-costs-and-what-it-asks-of-you-req-csc-001
+	 * @spec openspec/changes/archive/2026-11-30-catalogue-entry-shows-costs-and-conditions/specs/portal-intake-form/spec.md#requirement-a-catalogue-entry-shows-what-it-costs-and-what-it-asks-of-you-req-csc-001
 	 */
 	private function feeFor(string $route, array $bindings): ?array {
 		if ($this->fees === null || $route === '') {
@@ -300,7 +300,7 @@ class PortalCatalogueReader implements PortalCatalogueReaderInterface {
 	 *
 	 * @return list<string>|null
 	 *
-	 * @spec openspec/changes/catalogue-entry-shows-costs-and-conditions/specs/portal-intake-form/spec.md#requirement-a-catalogue-entry-shows-what-it-costs-and-what-it-asks-of-you-req-csc-001
+	 * @spec openspec/changes/archive/2026-11-30-catalogue-entry-shows-costs-and-conditions/specs/portal-intake-form/spec.md#requirement-a-catalogue-entry-shows-what-it-costs-and-what-it-asks-of-you-req-csc-001
 	 */
 	private static function conditions(mixed $value): ?array {
 		if (is_array($value) === false || $value === [] || array_is_list($value) === false) {

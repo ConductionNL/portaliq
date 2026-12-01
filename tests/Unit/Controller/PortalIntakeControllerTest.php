@@ -701,14 +701,18 @@ class PortalIntakeControllerTest extends TestCase {
 	 * @spec openspec/changes/data-lookups-and-checks-in-forms/tasks.md#t04
 	 */
 	public function testTheFamilyRouteNeedsASessionAndOffersOnlyWhatTheBrpBacks(): void {
-		$family = $this->double(\OCA\Portaliq\Service\Intake\PortalFamilyMembers::class, ['forSubject']);
+		$family = $this->double(class: \OCA\Portaliq\Service\Intake\PortalFamilyMembers::class, methods: ['forSubject', 'homeOf']);
 		$family->method('forSubject')->willReturn([['ref' => 'partner-aaaaaaaaaaaaaaaaaaaa', 'name' => 'Henk', 'relation' => 'partner', 'birthYear' => '1983']]);
+		$family->method('homeOf')->willReturnMap([['sub-1', 'Lindelaan 14']]);
 		$subject = ['subjectRef' => 'sub-1'];
 
 		$this->assertSame(Http::STATUS_UNAUTHORIZED, $this->controller(render: [], family: $family)->family()->getStatus());
 		$ok = $this->controller(render: [], subject: $subject, family: $family)->family();
 		$this->assertSame(Http::STATUS_OK, $ok->getStatus());
 		$this->assertSame('Henk', $ok->getData()['members'][0]['name']);
+		// Data-lookups-and-checks-in-forms T08: the board's line names the
+		// resident's own street and number.
+		$this->assertSame(expected: 'Lindelaan 14', actual: $ok->getData()['address']);
 		$this->assertSame(Http::STATUS_NOT_FOUND, $this->controller(render: [], subject: $subject)->family()->getStatus());
 	}//end testTheFamilyRouteNeedsASessionAndOffersOnlyWhatTheBrpBacks()
 
@@ -720,8 +724,9 @@ class PortalIntakeControllerTest extends TestCase {
 	 * @spec openspec/changes/data-lookups-and-checks-in-forms/tasks.md#t04
 	 */
 	public function testTheFamilyRouteReadsSameAddressOnlyAsABoundBool(): void {
-		$family = $this->double(\OCA\Portaliq\Service\Intake\PortalFamilyMembers::class, ['forSubject', 'allForSubject']);
+		$family = $this->double(class: \OCA\Portaliq\Service\Intake\PortalFamilyMembers::class, methods: ['forSubject', 'allForSubject', 'homeOf']);
 		$family->method('forSubject')->willReturnCallback(static fn (string $subjectRef): array => [['ref' => 'same-' . $subjectRef]]);
+		$family->method('homeOf')->willReturn('Lindelaan 14');
 		$family->method('allForSubject')->willReturnCallback(static fn (string $subjectRef): array => [['ref' => 'all-' . $subjectRef]]);
 
 		foreach ([[null, 'same'], ['true', 'same'], ['1', 'same'], ['yes', 'same'], ['false', 'all'], ['0', 'all'], ['', 'all']] as [$raw, $which]) {
@@ -730,7 +735,13 @@ class PortalIntakeControllerTest extends TestCase {
 			$request->method('getParam')->willReturnCallback(static fn (string $key): mixed => ($key === 'sameAddressOnly' ? $raw : null));
 			(new \ReflectionProperty(\OCP\AppFramework\Controller::class, 'request'))->setValue($controller, $request);
 
-			$this->assertSame(['members' => [['ref' => $which . '-sub-1']]], $controller->family()->getData(), var_export($raw, true));
+			// Only the list of the people at the address carries that address.
+			$expected = ['members' => [['ref' => $which . '-sub-1']]];
+			if ($which === 'same') {
+				$expected['address'] = 'Lindelaan 14';
+			}
+
+			$this->assertSame(expected: $expected, actual: $controller->family()->getData(), message: var_export(value: $raw, return: true));
 		}
 
 		$unanswered = $this->double(\OCA\Portaliq\Service\Intake\PortalFamilyMembers::class, ['forSubject']);
@@ -783,7 +794,7 @@ class PortalIntakeControllerTest extends TestCase {
 	 * form-statements-intro-and-confirmation-mail T03: a required statement
 	 * that is not ticked stops the submission and names the statement.
 	 *
-	 * @spec openspec/changes/form-statements-intro-and-confirmation-mail/tasks.md#t03
+	 * @spec openspec/changes/archive/2026-12-01-form-statements-intro-and-confirmation-mail/tasks.md#t03
 	 */
 	public function testAMissingRequiredStatementStopsTheSubmission(): void {
 		$l10n = $this->createMock(IL10N::class);
@@ -800,7 +811,7 @@ class PortalIntakeControllerTest extends TestCase {
 	/**
 	 * Both statements ticked: the submission records each with its text version.
 	 *
-	 * @spec openspec/changes/form-statements-intro-and-confirmation-mail/tasks.md#t03
+	 * @spec openspec/changes/archive/2026-12-01-form-statements-intro-and-confirmation-mail/tasks.md#t03
 	 */
 	public function testAcceptedStatementsAreRecordedWithTheirTextVersion(): void {
 		$l10n = $this->createMock(IL10N::class);
@@ -817,7 +828,7 @@ class PortalIntakeControllerTest extends TestCase {
 	/**
 	 * A required statement the portal has no wording for cannot be accepted.
 	 *
-	 * @spec openspec/changes/form-statements-intro-and-confirmation-mail/tasks.md#t03
+	 * @spec openspec/changes/archive/2026-12-01-form-statements-intro-and-confirmation-mail/tasks.md#t03
 	 */
 	public function testARequiredStatementWithoutTextBlocksTheForm(): void {
 		$l10n = $this->createMock(IL10N::class);
@@ -835,7 +846,7 @@ class PortalIntakeControllerTest extends TestCase {
 	 * With the confirmation mail on, the mail goes to the form's e-mail answer,
 	 * the page learns where, and a refusal is recorded as failed.
 	 *
-	 * @spec openspec/changes/form-statements-intro-and-confirmation-mail/tasks.md#t05
+	 * @spec openspec/changes/archive/2026-12-01-form-statements-intro-and-confirmation-mail/tasks.md#t05
 	 */
 	public function testTheConfirmationMailIsSentRecordedAndNamedOnThePage(): void {
 		foreach ([true, false] as $sent) {
@@ -863,7 +874,7 @@ class PortalIntakeControllerTest extends TestCase {
 	/**
 	 * No mail is sent when the form does not ask for one.
 	 *
-	 * @spec openspec/changes/form-statements-intro-and-confirmation-mail/tasks.md#t05
+	 * @spec openspec/changes/archive/2026-12-01-form-statements-intro-and-confirmation-mail/tasks.md#t05
 	 */
 	public function testNoMailGoesWhenTheFormDoesNotAskForOne(): void {
 		$mailer = $this->double(\OCA\Portaliq\Service\Intake\FormConfirmationMailer::class, ['addressIn', 'send']);

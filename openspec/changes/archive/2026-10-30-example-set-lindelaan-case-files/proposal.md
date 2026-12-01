@@ -2,7 +2,7 @@
 
 ## Why
 
-DqZaakDocumenten lists the seven documents of the Lindelaan Woo request on the case, each with its Woo verdict ("4 van 7 beoordeeld"). The case declared four files, one of them the request itself rather than a document under review. On :8080 it carried none, because its files were declared after the case was first installed.
+DqCaseDocuments lists the seven documents of the Lindelaan Woo request on the case, each with its Woo verdict ("4 van 7 beoordeeld"). The case declared four files, one of them the request itself rather than a document under review. On :8080 it carried none, because its files were declared after the case was first installed.
 
 ## What changes
 

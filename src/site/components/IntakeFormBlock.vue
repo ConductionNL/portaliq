@@ -73,89 +73,210 @@
 			v-else-if="state === 'intro'"
 			:intro="render.settings && render.settings.intro"
 			:formName="hideFormName ? '' : render.formName || ''"
+			:helpPhone="helpPhone"
 			@start="state = 'form'" />
 
-		<div v-else-if="state === 'done'" data-testid="intake-form-done">
-			<h2
-				ref="doneHeading"
-				class="utrecht-heading-2"
-				tabindex="-1"
-				data-testid="intake-form-done-heading">
-				{{ confirmationPage.title }}
-			</h2>
-			<p
-				v-if="confirmationPage.body"
-				class="utrecht-paragraph"
-				data-testid="intake-form-done-body">
-				{{ confirmationPage.body }}
-			</p>
-			<p class="utrecht-paragraph" role="status">
-				{{ referenceLabel }}
-				<strong data-testid="intake-form-reference">{{ reference }}</strong>
-			</p>
-			<p
-				v-if="waiting"
-				class="utrecht-paragraph"
-				data-testid="intake-form-cosign-waiting">
-				{{ waiting }}
-			</p>
-			<p
-				v-for="line in confirmationMoments"
-				:key="line"
-				class="utrecht-paragraph"
-				data-testid="intake-form-moment">
-				{{ line }}
-			</p>
-			<p class="utrecht-paragraph">
-				{{ keepReferenceLabel }}
-			</p>
-			<p
-				v-if="feeAmountText"
-				class="utrecht-paragraph"
-				data-testid="intake-form-fee">
-				{{ text.feeLine.split('{amount}').join(feeAmountText) }}
-			</p>
-			<p
-				v-if="paymentWords"
-				class="utrecht-paragraph"
-				role="status"
-				data-testid="intake-form-payment">
-				{{ text[paymentWords.key] }}
-			</p>
-			<p
-				v-if="payFailed"
-				class="utrecht-paragraph"
-				role="alert"
-				data-testid="intake-form-pay-error">
-				{{ text.payUnavailable }}
-			</p>
-			<p v-if="canPay">
-				<button
-					type="button"
-					class="utrecht-button utrecht-button--primary-action"
-					:disabled="paying"
-					data-testid="intake-form-pay"
-					@click="pay">
-					{{ text.payNow.split('{amount}').join(feeAmountText) }}
-				</button>
-			</p>
-			<p
-				v-if="mailedTo"
-				class="utrecht-paragraph"
-				data-testid="intake-form-mailed">
-				{{ text.mailedTo.split('{email}').join(mailedTo) }}
-			</p>
-			<template v-if="confirmationPage.next.length > 0">
+		<div
+			v-else-if="state === 'done'"
+			class="pq-intake-done"
+			data-testid="intake-form-done">
+			<!-- Board WooRequestSent: the green panel with the thanks, the reference and the mail. -->
+			<div class="pq-intake-done__panel">
+				<div class="pq-intake-done__title">
+					<svg
+						class="pq-intake-done__success"
+						width="44"
+						height="44"
+						viewBox="0 0 24 24"
+						fill="currentColor"
+						aria-hidden="true"
+						focusable="false">
+						<path :d="icons.success" />
+					</svg>
+					<h2
+						ref="doneHeading"
+						class="utrecht-heading-2"
+						tabindex="-1"
+						data-testid="intake-form-done-heading">
+						{{ confirmationPage.title }}
+					</h2>
+				</div>
+				<p
+					v-if="confirmationPage.body"
+					class="utrecht-paragraph"
+					data-testid="intake-form-done-body">
+					{{ confirmationPage.body }}
+				</p>
+				<p
+					v-for="line in confirmationMoments"
+					:key="line"
+					class="utrecht-paragraph"
+					data-testid="intake-form-moment">
+					{{ line }}
+				</p>
+				<div class="pq-intake-done__reference" role="status">
+					<span class="pq-intake-done__reference-name">
+						<span class="pq-intake-done__reference-label">{{
+							referenceLabel
+						}}</span>
+						<strong data-testid="intake-form-reference">{{
+							reference
+						}}</strong>
+					</span>
+					<span class="pq-intake-done__reference-keep">{{
+						keepReferenceLabel
+					}}</span>
+				</div>
+				<p
+					v-if="mailedTo"
+					class="utrecht-paragraph pq-intake-done__mailed"
+					data-testid="intake-form-mailed">
+					<svg
+						width="22"
+						height="22"
+						viewBox="0 0 24 24"
+						fill="currentColor"
+						aria-hidden="true"
+						focusable="false">
+						<path :d="icons.mailSent" />
+					</svg>
+					<span
+						>{{ mailedWords[0] }}<strong>{{ mailedTo }}</strong
+						>{{ mailedWords[1] }}</span
+					>
+				</p>
+			</div>
+			<!-- The status lines that apply to this request: co-signing, the fee, the payment. -->
+			<section
+				v-if="hasStatusLines"
+				class="pq-intake-done__section"
+				data-testid="intake-form-status">
+				<h3 class="utrecht-heading-3">
+					{{ text.statusTitle }}
+				</h3>
+				<ul class="pq-intake-done__status">
+					<li
+						v-if="waiting"
+						class="pq-intake-done__line"
+						data-testid="intake-form-cosign-waiting">
+						<span
+							class="pq-intake-done__badge pq-intake-done__badge--waiting"
+							aria-hidden="true">
+							<svg
+								width="20"
+								height="20"
+								viewBox="0 0 24 24"
+								fill="currentColor"
+								focusable="false">
+								<path :d="icons.waiting" />
+							</svg>
+						</span>
+						<strong class="pq-intake-done__line-text">{{
+							waiting
+						}}</strong>
+					</li>
+					<li v-if="feeAmountText" class="pq-intake-done__line">
+						<span class="pq-intake-done__badge" aria-hidden="true">
+							<svg
+								width="20"
+								height="20"
+								viewBox="0 0 24 24"
+								fill="currentColor"
+								focusable="false">
+								<path :d="icons.fee" />
+							</svg>
+						</span>
+						<strong
+							class="pq-intake-done__line-text"
+							data-testid="intake-form-fee"
+							>{{
+								text.feeLine.split('{amount}').join(feeAmountText)
+							}}</strong
+						>
+					</li>
+					<li v-if="paymentWords" class="pq-intake-done__line">
+						<span
+							class="pq-intake-done__badge"
+							:class="['pq-intake-done__badge--' + paymentTone]"
+							aria-hidden="true">
+							<svg
+								width="20"
+								height="20"
+								viewBox="0 0 24 24"
+								fill="currentColor"
+								focusable="false">
+								<path :d="icons[paymentTone]" />
+							</svg>
+						</span>
+						<strong
+							class="pq-intake-done__line-text"
+							role="status"
+							data-testid="intake-form-payment"
+							>{{ text[paymentWords.key] }}</strong
+						>
+					</li>
+					<li v-if="payFailed" class="pq-intake-done__line">
+						<span
+							class="pq-intake-done__badge pq-intake-done__badge--alert"
+							aria-hidden="true">
+							<svg
+								width="20"
+								height="20"
+								viewBox="0 0 24 24"
+								fill="currentColor"
+								focusable="false">
+								<path :d="icons.alert" />
+							</svg>
+						</span>
+						<strong
+							class="pq-intake-done__line-text"
+							role="alert"
+							data-testid="intake-form-pay-error"
+							>{{ text.payUnavailable }}</strong
+						>
+					</li>
+				</ul>
+				<p v-if="canPay" class="pq-intake-done__pay">
+					<button
+						type="button"
+						class="utrecht-button utrecht-button--primary-action"
+						:disabled="paying"
+						data-testid="intake-form-pay"
+						@click="pay">
+						{{ text.payNow.split('{amount}').join(feeAmountText) }}
+					</button>
+				</p>
+				<p class="pq-intake-done__note">
+					{{ text.statusNote }}
+				</p>
+			</section>
+			<section
+				v-if="confirmationPage.next.length > 0"
+				class="pq-intake-done__section">
 				<h3 class="utrecht-heading-3">
 					{{ text.whatNow }}
 				</h3>
-				<ol data-testid="intake-form-next-steps">
-					<li v-for="(step, index) in confirmationPage.next" :key="index">
-						<strong v-if="step.title">{{ step.title }}</strong>
-						{{ step.text }}
+				<ol
+					class="pq-intake-done__steps"
+					data-testid="intake-form-next-steps">
+					<li
+						v-for="(step, index) in confirmationPage.next"
+						:key="index"
+						class="pq-intake-done__step">
+						<span class="pq-intake-done__number" aria-hidden="true">{{
+							index + 1
+						}}</span>
+						<span class="pq-intake-done__step-text">
+							<strong v-if="step.title">{{ step.title }}</strong>
+							<span
+								v-if="step.text"
+								class="pq-intake-done__step-more"
+								>{{ step.text }}</span
+							>
+						</span>
 					</li>
 				</ol>
-			</template>
+			</section>
 			<p class="pq-intake-form__done-actions">
 				<a
 					v-if="myCasesHref"
@@ -169,8 +290,23 @@
 					class="utrecht-button utrecht-button--secondary-action"
 					data-testid="intake-form-print"
 					@click="print">
+					<svg
+						width="20"
+						height="20"
+						viewBox="0 0 24 24"
+						fill="currentColor"
+						aria-hidden="true"
+						focusable="false">
+						<path :d="icons.print" />
+					</svg>
 					{{ text.print }}
 				</button>
+			</p>
+			<p
+				v-if="doneHelpLine"
+				class="utrecht-paragraph pq-intake-done__help"
+				data-testid="intake-form-help">
+				{{ doneHelpLine }}
 			</p>
 		</div>
 
@@ -194,7 +330,7 @@
 				:route="bindingRoute"
 				:signedIn="signedInForDrafts"
 				@restore="onDraftRestore" />
-			<!-- The form's title with "Hulp nodig?" to its right (board FormulierHulp). -->
+			<!-- The form's title with "Hulp nodig?" to its right (board FormHelp). -->
 			<div
 				v-if="(render.formName && !hideFormName) || offersHelp"
 				class="pq-intake-form__header">
@@ -340,7 +476,7 @@
 					:invalid="!!errors[field.name]"
 					:testid="`intake-field-${field.name}`" />
 
-				<!-- A product's variants with their price as radio cards (board PtFormulierPrijs, REQ-DIF-006); the server fills the options from the catalogue. -->
+				<!-- A product's variants with their price as radio cards (board PtFormPrice, REQ-DIF-006); the server fills the options from the catalogue. -->
 				<ChoiceCards
 					v-else-if="
 						field.type === 'productVariant'
@@ -558,6 +694,7 @@ import {
 	introView,
 	missingStatements,
 	momentLines,
+	phoneHelpLine,
 	readableDay,
 } from './forms/confirmation.js'
 import {
@@ -568,6 +705,7 @@ import {
 	summaryHeadingOf,
 } from './forms/fields.js'
 import { groupCountErrors, itemLines } from './forms/group.js'
+import { ICON_PATHS, statusTone } from './forms/icons.js'
 import { identityWords, yiviAttributeName } from './forms/identityWords.js'
 import { feeAmount, paymentView, returnedReference } from './forms/payment.js'
 import stepFlow from './forms/stepFlow.js'
@@ -946,7 +1084,7 @@ export default {
 		 *
 		 * @return {boolean}
 		 *
-		 * @spec openspec/changes/intake-conditional-questions-and-drafts/specs/portal-intake-form/spec.md#requirement-a-resident-can-save-and-continue-later-req-icq-005
+		 * @spec openspec/changes/archive/2026-11-30-intake-conditional-questions-and-drafts/specs/portal-intake-form/spec.md#requirement-a-resident-can-save-and-continue-later-req-icq-005
 		 */
 		savesDrafts() {
 			return this.render?.settings?.savesDrafts === true && !this.render?.staff
@@ -957,7 +1095,7 @@ export default {
 		 *
 		 * @return {boolean}
 		 *
-		 * @spec openspec/changes/intake-conditional-questions-and-drafts/specs/portal-intake-form/spec.md#requirement-a-resident-can-save-and-continue-later-req-icq-005
+		 * @spec openspec/changes/archive/2026-11-30-intake-conditional-questions-and-drafts/specs/portal-intake-form/spec.md#requirement-a-resident-can-save-and-continue-later-req-icq-005
 		 */
 		signedInForDrafts() {
 			return Boolean(adoptSessionToken())
@@ -968,7 +1106,7 @@ export default {
 		 *
 		 * @return {object}
 		 *
-		 * @spec openspec/changes/intake-conditional-questions-and-drafts/specs/portal-intake-form/spec.md#requirement-a-resident-can-save-and-continue-later-req-icq-005
+		 * @spec openspec/changes/archive/2026-11-30-intake-conditional-questions-and-drafts/specs/portal-intake-form/spec.md#requirement-a-resident-can-save-and-continue-later-req-icq-005
 		 */
 		draftConnection() {
 			return intakeConnection(this.portal)
@@ -1033,6 +1171,31 @@ export default {
 		},
 
 		/**
+		 * The help phone: the form's own, else the portal's.
+		 *
+		 * @return {string} The phone number, or ''.
+		 * @spec openspec/changes/archive/2026-12-01-form-statements-intro-and-confirmation-mail/tasks.md#t08
+		 */
+		helpPhone() {
+			return mergeHelp(this.portalHelp, this.formHelp).phone || ''
+		},
+
+		/**
+		 * "Een vraag over uw verzoek? ..." under the actions, as board
+		 * WooRequestSent draws it; "of stuur een bericht via Mijn zaken" only
+		 * for a resident who has Mijn zaken. Left out without a help phone.
+		 *
+		 * @return {string} The sentence, or ''.
+		 * @spec openspec/changes/archive/2026-12-01-form-statements-intro-and-confirmation-mail/tasks.md#t08
+		 */
+		doneHelpLine() {
+			const words = this.myCasesHref
+				? this.text.doneHelp
+				: this.text.doneHelpCall
+			return phoneHelpLine(words, this.helpPhone)
+		},
+
+		/**
 		 * The values of the calculated fields, worked out from the answers so far.
 		 * For display only: the server works them out again on submit.
 		 *
@@ -1078,6 +1241,58 @@ export default {
 		 *
 		 * @spec openspec/changes/archive/2026-11-29-intake-pay-on-submit/tasks.md#t06
 		 */
+		/**
+		 * The board's icon paths, for the template.
+		 *
+		 * @return {object} The paths by name.
+		 * @spec openspec/changes/archive/2026-12-01-form-statements-intro-and-confirmation-mail/tasks.md#t08
+		 */
+		icons() {
+			return ICON_PATHS
+		},
+
+		/**
+		 * Whether the confirmation has a status line to show (co-signing, a
+		 * fee, a payment), so "Status van uw aanvraag" shows only then, as
+		 * board WooRequestSent says ("Deze regels ziet u alleen als ze
+		 * voor uw aanvraag gelden.").
+		 *
+		 * @return {boolean}
+		 * @spec openspec/changes/archive/2026-12-01-form-statements-intro-and-confirmation-mail/tasks.md#t08
+		 */
+		hasStatusLines() {
+			return Boolean(
+				this.waiting
+				|| this.feeAmountText
+				|| this.paymentWords
+				|| this.payFailed
+				|| this.canPay,
+			)
+		},
+
+		/**
+		 * The icon and colour of the payment's status line.
+		 *
+		 * @return {'done'|'waiting'|'alert'}
+		 * @spec openspec/changes/archive/2026-12-01-form-statements-intro-and-confirmation-mail/tasks.md#t08
+		 */
+		paymentTone() {
+			return statusTone(this.paymentWords?.key || '')
+		},
+
+		/**
+		 * The mail sentence around the address, so the address is drawn bold.
+		 *
+		 * @return {string[]} The words before and after the address.
+		 * @spec openspec/changes/archive/2026-12-01-form-statements-intro-and-confirmation-mail/tasks.md#t08
+		 */
+		mailedWords() {
+			const [before = '', ...after] = String(this.text.mailedTo || '').split(
+				'{email}',
+			)
+			return [before, after.join(this.mailedTo)]
+		},
+
 		canPay() {
 			return (
 				this.feeAmountText !== ''
@@ -1091,7 +1306,7 @@ export default {
 		 *
 		 * @return {boolean}
 		 *
-		 * @spec openspec/changes/form-statements-intro-and-confirmation-mail/tasks.md#t03
+		 * @spec openspec/changes/archive/2026-12-01-form-statements-intro-and-confirmation-mail/tasks.md#t03
 		 */
 		statementsShown() {
 			return (
@@ -1106,7 +1321,7 @@ export default {
 		 *
 		 * @return {object} `{title, body, next}`.
 		 *
-		 * @spec openspec/changes/form-statements-intro-and-confirmation-mail/tasks.md#t04
+		 * @spec openspec/changes/archive/2026-12-01-form-statements-intro-and-confirmation-mail/tasks.md#t04
 		 */
 		confirmationPage() {
 			return confirmationView(
@@ -1289,7 +1504,7 @@ export default {
 		 *
 		 * @return {string} The address, or ''.
 		 *
-		 * @spec openspec/changes/form-statements-intro-and-confirmation-mail/specs/portal-form-statements/spec.md#requirement-the-confirmation-page-and-mail-follow-the-forms-settings-req-fci-003
+		 * @spec openspec/changes/archive/2026-12-01-form-statements-intro-and-confirmation-mail/specs/portal-form-statements/spec.md#requirement-the-confirmation-page-and-mail-follow-the-forms-settings-req-fci-003
 		 */
 		myCasesHref() {
 			return adoptSessionToken() ? myCasesAddress() : ''
@@ -1396,7 +1611,7 @@ export default {
 		 * @param {{answers: object, code: string}} restored The saved answers and the code.
 		 * @return {void}
 		 *
-		 * @spec openspec/changes/intake-conditional-questions-and-drafts/specs/portal-intake-form/spec.md#requirement-a-resident-can-save-and-continue-later-req-icq-005
+		 * @spec openspec/changes/archive/2026-11-30-intake-conditional-questions-and-drafts/specs/portal-intake-form/spec.md#requirement-a-resident-can-save-and-continue-later-req-icq-005
 		 * @spec openspec/changes/archive/2026-11-29-site-multi-step-forms/specs/portal-intake-form/spec.md#requirement-save-and-resume-must-sit-in-the-step-navigation-req-smf-012
 		 */
 		onDraftRestore({ answers, code }) {
@@ -1692,7 +1907,7 @@ export default {
 		 *
 		 * @return {void}
 		 *
-		 * @spec openspec/changes/form-statements-intro-and-confirmation-mail/tasks.md#t04
+		 * @spec openspec/changes/archive/2026-12-01-form-statements-intro-and-confirmation-mail/tasks.md#t04
 		 */
 		print() {
 			window.print()
@@ -1725,7 +1940,7 @@ export default {
 		 * @param {string} name The field's name.
 		 * @return {boolean} True to show it.
 		 *
-		 * @spec openspec/changes/intake-conditional-questions-and-drafts/specs/portal-intake-form/spec.md#requirement-a-fields-condition-decides-whether-the-resident-sees-it-req-icq-001
+		 * @spec openspec/changes/archive/2026-11-30-intake-conditional-questions-and-drafts/specs/portal-intake-form/spec.md#requirement-a-fields-condition-decides-whether-the-resident-sees-it-req-icq-001
 		 */
 		isShownField(name) {
 			const field = this.fields.find((entry) => entry.name === name)
@@ -2070,10 +2285,198 @@ export default {
 </script>
 
 <style scoped>
+/* Board WooRequestSent: a green panel, the status lines, the numbered steps. */
+.pq-intake-done {
+	--pq-done-success: var(
+		--nldesign-color-success,
+		var(--utrecht-color-green-30, CanvasText)
+	);
+	--pq-done-success-light: color-mix(
+		in srgb,
+		var(--pq-done-success) 12%,
+		var(--nldesign-color-background, Canvas)
+	);
+	--pq-done-success-border: color-mix(
+		in srgb,
+		var(--pq-done-success) 40%,
+		var(--nldesign-color-background, Canvas)
+	);
+	display: flex;
+	flex-direction: column;
+	gap: var(--utrecht-space-block-xl, 2rem);
+}
+
+.pq-intake-done p,
+.pq-intake-done h2,
+.pq-intake-done h3 {
+	margin: 0;
+}
+
+.pq-intake-done__panel {
+	display: flex;
+	flex-direction: column;
+	gap: var(--utrecht-space-block-lg, 1.25rem);
+	padding: 2rem;
+	border: 1px solid var(--pq-done-success-border);
+	border-radius: 6px;
+	background: var(--pq-done-success-light);
+}
+
+.pq-intake-done__title {
+	display: flex;
+	gap: 1rem;
+	align-items: center;
+}
+
+.pq-intake-done__success {
+	flex: none;
+	color: var(--pq-done-success);
+}
+
+.pq-intake-done__reference {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.75rem 2rem;
+	align-items: center;
+	padding: 1.125rem 1.375rem;
+	border: 1px solid var(--pq-done-success-border);
+	border-radius: 6px;
+	background: var(--nldesign-color-background, Canvas);
+}
+
+.pq-intake-done__reference-name {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+}
+
+.pq-intake-done__reference-label,
+.pq-intake-done__step-more,
+.pq-intake-done__note {
+	color: var(--nldesign-color-text-muted, inherit);
+}
+
+.pq-intake-done__reference-name strong {
+	font-size: 2.25rem;
+	letter-spacing: 0.03em;
+	overflow-wrap: anywhere;
+}
+
+.pq-intake-done__reference-keep {
+	flex: 1 1 280px;
+}
+
+.pq-intake-done__mailed {
+	display: flex;
+	gap: 0.625rem;
+	align-items: flex-start;
+}
+
+.pq-intake-done__mailed svg {
+	flex: none;
+	margin-block-start: 1px;
+	color: var(--pq-done-success);
+}
+
+.pq-intake-done__section {
+	display: flex;
+	flex-direction: column;
+	gap: 0.75rem;
+}
+
+.pq-intake-done__status,
+.pq-intake-done__steps {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.pq-intake-done__status {
+	border-block-start: 1px solid var(--nldesign-color-border, currentcolor);
+}
+
+.pq-intake-done__line {
+	display: flex;
+	gap: 0.875rem;
+	align-items: flex-start;
+	padding: 0.875rem 0;
+	border-block-end: 1px solid var(--nldesign-color-border, currentcolor);
+}
+
+.pq-intake-done__line-text {
+	padding-block-start: 6px;
+}
+
+.pq-intake-done__badge,
+.pq-intake-done__number {
+	display: flex;
+	flex: none;
+	align-items: center;
+	justify-content: center;
+	width: 36px;
+	height: 36px;
+	border-radius: 50%;
+	background: var(--nldesign-color-primary-light, transparent);
+	color: var(--nldesign-color-primary, currentcolor);
+}
+
+.pq-intake-done__badge--done {
+	background: var(--pq-done-success-light);
+	color: var(--pq-done-success);
+}
+
+.pq-intake-done__badge--waiting {
+	background: var(--nldesign-color-warning-light, Canvas);
+	color: var(--nldesign-color-warning, Mark);
+}
+
+.pq-intake-done__badge--alert {
+	color: var(--nldesign-color-error, currentcolor);
+}
+
+.pq-intake-done__number {
+	font-weight: var(--utrecht-typography-weight-scale-bold-font-weight, bold);
+}
+
+.pq-intake-done__steps {
+	display: flex;
+	flex-direction: column;
+	gap: 1.125rem;
+}
+
+.pq-intake-done__step {
+	display: grid;
+	grid-template-columns: 36px 1fr;
+	gap: 1rem;
+	align-items: start;
+}
+
+.pq-intake-done__step-text {
+	display: flex;
+	flex-direction: column;
+	gap: 0.25rem;
+	padding-block-start: 5px;
+}
+
+.pq-intake-done__note {
+	font-size: 0.9375rem;
+}
+
 .pq-intake-form__done-actions {
 	display: flex;
 	flex-wrap: wrap;
 	gap: var(--utrecht-space-inline-md, 0.75rem);
+}
+
+.pq-intake-done__help {
+	margin: 0;
+	color: var(--nldesign-color-text-muted, inherit);
+}
+
+.pq-intake-form__done-actions svg {
+	flex: none;
+	margin-inline-end: 0.5rem;
+	vertical-align: -4px;
 }
 
 .pq-intake-form__header {

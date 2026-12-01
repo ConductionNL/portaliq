@@ -3,10 +3,10 @@
 // Copyright (C) 2026 Conduction B.V.
 //
 // portal-detail-side-column.spec.mjs: the portal page carries its facts in a
-// side column, as the portaliq/PtPortal and PtPortalInstellingen boards draw
+// side column, as the portaliq/PtPortal and PtPortalSettings boards draw
 // it. "Domein en certificaat", "Thema", "Status en laatste publicatie" and
 // "Beheerders" sit beside the content tabs (Overzicht up to Begrippen) and
-// beside Instellingen, above "Verkeer meten" (PtPortalInstellingen, design-
+// beside Instellingen, above "Verkeer meten" (PtPortalSettings, design-
 // system #336), not inside Overzicht; "Verkeer meten" sits beside
 // Instellingen only and writes
 // `traffic.enabled` and `traffic.regionGranularity`. The Pagina's tab shows

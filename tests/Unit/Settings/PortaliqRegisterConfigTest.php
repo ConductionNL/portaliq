@@ -406,7 +406,7 @@ class PortaliqRegisterConfigTest extends TestCase {
 		// 0.102.0 (portalPlan 0.2.0): a plan's `files`, each file with its series and version (shared-plans-with-a-caseworker T04). Additive.
 		// 0.103.0 (portalAction 0.3.0, portal: actionsEnabled): an action's `fileName`, `editedBy` and `editedAt`, and the portal's switch for Mijn acties (personal-action-list T02, T03, T05). Additive.
 		$this->assertSame(expected: 'string', actual: self::$register['components']['schemas']['portalAction']['properties']['editedBy']['type']);
-		// 0.104.0 (portalSubmission 0.3.0): a submission's `actionTitle`, the name the Submissions list shows (board PtInzendingen). Additive.
+		// 0.104.0 (portalSubmission 0.3.0): a submission's `actionTitle`, the name the Submissions list shows (board PtSubmissions). Additive.
 		$this->assertSame(expected: 'string', actual: self::$register['components']['schemas']['portalSubmission']['properties']['actionTitle']['type']);
 		// 0.105.0 (portalPage 0.9.0): a rows block's `statusNoteAtField`, the moment its status was set, and a cta's `labelWhenEmpty` (guardian-pages-follow-the-wilgenboom-boards). Additive.
 		// 0.106.0 (guardianMessage 0.3.0): a message's `readAt`, when the other side first read it (message-read-time). Additive.
@@ -465,8 +465,10 @@ class PortaliqRegisterConfigTest extends TestCase {
 		// 0.134.0 (portalFormBinding 0.8.0): destinationRules (form-governance REQ-FGV-002).
 		// 0.135.0 (portalFormBinding 0.9.0): journeyRef, the journey a bound form saves its drafts in (intake-conditional-questions-and-drafts T06).
 		// 0.136.0 (portalCaseType 0.5.0): portalFee.statusAction, the live payment state (pay-returns-to-the-form-page T04).
-		$this->assertSame(expected: '0.136.0', actual: self::$register['info']['version']);
-		$this->assertSame(expected: '0.136.0', actual: self::$register['components']['registers']['portaliq']['version']);
+		// 0.137.0 (form 0.5.0): a landing-page form's `destination.endpoint` and `bodyKey`, the app endpoint on this
+		// instance a submit posts to (landing-form-posts-to-an-app-endpoint). Additive.
+		$this->assertSame(expected: '0.137.0', actual: self::$register['info']['version']);
+		$this->assertSame(expected: '0.137.0', actual: self::$register['components']['registers']['portaliq']['version']);
 		$this->assertSame(expected: '0.5.0', actual: self::$register['components']['schemas']['portalSubmission']['version']);
 		$this->assertSame(expected: 'uuid', actual: self::$register['components']['schemas']['portalSubmission']['properties']['formBinding']['format']);
 		$this->assertNotContains(needle: 'formBinding', haystack: self::$register['components']['schemas']['portalSubmission']['required']);
@@ -510,8 +512,10 @@ class PortaliqRegisterConfigTest extends TestCase {
 		// 0.134.0 (portalFormBinding 0.8.0): destinationRules (form-governance REQ-FGV-002).
 		// 0.135.0 (portalFormBinding 0.9.0): journeyRef, the journey a bound form saves its drafts in (intake-conditional-questions-and-drafts T06).
 		// 0.136.0 (portalCaseType 0.5.0): portalFee.statusAction, the live payment state (pay-returns-to-the-form-page T04).
-		$this->assertSame(expected: '0.136.0', actual: self::$register['info']['version']);
-		$this->assertSame(expected: '0.136.0', actual: self::$register['components']['registers']['portaliq']['version']);
+		// 0.137.0 (form 0.5.0): a landing-page form's `destination.endpoint` and `bodyKey`, the app endpoint on this
+		// instance a submit posts to (landing-form-posts-to-an-app-endpoint). Additive.
+		$this->assertSame(expected: '0.137.0', actual: self::$register['info']['version']);
+		$this->assertSame(expected: '0.137.0', actual: self::$register['components']['registers']['portaliq']['version']);
 		$this->assertSame(expected: 'string', actual: self::$register['components']['schemas']['portalPage']['properties']['pages']['items']['properties']['blocks']['items']['properties']['messageTo']['type']);
 		$this->assertContains(needle: 'yivi', haystack: self::$register['components']['schemas']['portalAccount']['properties']['identityType']['enum']);
 		$this->assertSame(expected: 'date-time', actual: self::$register['components']['schemas']['guardianMessage']['properties']['readAt']['format']);
@@ -520,8 +524,10 @@ class PortaliqRegisterConfigTest extends TestCase {
 		$this->assertSame(expected: 'boolean', actual: self::$register['components']['schemas']['portal']['properties']['actionsEnabled']['type']);
 		$this->assertSame(expected: '0.2.0', actual: self::$register['components']['schemas']['media']['version']);
 		$this->assertSame(expected: 'integer', actual: self::$register['components']['schemas']['media']['properties']['usedOn']['type']);
-		$this->assertSame('0.4.0', self::$register['components']['schemas']['form']['version']);
+		$this->assertSame(expected: '0.5.0', actual: self::$register['components']['schemas']['form']['version']);
 		$this->assertSame('object', self::$register['components']['schemas']['form']['properties']['destination']['type']);
+		$destination = self::$register['components']['schemas']['form']['properties']['destination'];
+		$this->assertSame(expected: 'string', actual: $destination['properties']['endpoint']['type']);
 		$this->assertSame(expected: '0.13.0', actual: self::$register['components']['schemas']['portalPage']['version']);
 		$action = self::$register['components']['schemas']['portalPage']['properties']['actions']['items']['properties'];
 		$this->assertContains(needle: 'propose-change', haystack: $action['type']['enum']);

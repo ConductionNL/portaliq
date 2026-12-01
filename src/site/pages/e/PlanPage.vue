@@ -48,6 +48,50 @@
 					@click="pdf">
 					{{ words.download }}
 				</button>
+				<button
+					v-if="plan.isOwner && plan.canEdit && editing !== 'title'"
+					type="button"
+					class="utrecht-button utrecht-button--secondary-action"
+					data-testid="plan-edit"
+					@click="edit('title', plan.title)">
+					{{ words.editPlan }}
+				</button>
+			</div>
+			<p
+				v-if="metaLine.length > 0"
+				class="utrecht-paragraph pq-plan__meta"
+				data-testid="plan-meta">
+				<span
+					v-for="(part, index) in metaLine"
+					:key="index"
+					class="pq-plan__meta-part"
+					>{{ part }}</span
+				>
+			</p>
+			<div
+				v-if="editing === 'title'"
+				class="pq-plan__add"
+				data-testid="plan-title-form">
+				<input
+					v-model="draft"
+					class="utrecht-textbox"
+					type="text"
+					maxlength="200"
+					:aria-label="words.planTitle"
+					data-testid="plan-title-input" />
+				<button
+					type="button"
+					class="utrecht-button utrecht-button--primary-action"
+					data-testid="plan-title-save"
+					@click="saveField('title')">
+					{{ words.save }}
+				</button>
+				<button
+					type="button"
+					class="utrecht-button utrecht-button--secondary-action"
+					@click="editing = ''">
+					{{ words.cancel }}
+				</button>
 			</div>
 			<p
 				v-if="notice !== ''"
@@ -282,6 +326,12 @@
 						<h2 id="pq-plan-files" class="utrecht-heading-3">
 							{{ words.files }}
 						</h2>
+						<p
+							v-if="filesIntroLine !== ''"
+							class="utrecht-paragraph pq-plan__panel-note"
+							data-testid="plan-files-intro">
+							{{ filesIntroLine }}
+						</p>
 						<input
 							ref="fileInput"
 							type="file"
@@ -302,6 +352,15 @@
 								:key="file.series"
 								class="pq-plan__file"
 								data-testid="plan-file">
+								<svg
+									class="pq-plan__file-icon"
+									width="26"
+									height="26"
+									viewBox="0 0 24 24"
+									aria-hidden="true"
+									data-testid="plan-file-icon">
+									<path :d="fileIcon(file.current.name)" />
+								</svg>
 								<button
 									type="button"
 									class="utrecht-link utrecht-link--button pq-plan__file-name"
@@ -309,10 +368,12 @@
 									@click="openFile(file.current)">
 									{{ file.current.name }}
 								</button>
-								<span class="pq-plan__file-meta">
-									{{ versionLine(file.current, true, words) }} ·
-									{{ addedLine(file.current) }}
-								</span>
+								<span class="pq-plan__version" data-newest="true">{{
+									versionLine(file.current, true, words)
+								}}</span>
+								<span class="pq-plan__file-meta">{{
+									addedLine(file.current)
+								}}</span>
 								<button
 									v-if="plan.canEdit"
 									type="button"
@@ -339,8 +400,12 @@
 												@click="openFile(older)">
 												{{ older.name }}
 											</button>
-											{{ versionLine(older, false, words) }} ·
-											{{ addedLine(older) }}
+											<span class="pq-plan__version">{{
+												versionLine(older, false, words)
+											}}</span>
+											<span class="pq-plan__file-meta">{{
+												addedLine(older)
+											}}</span>
 										</li>
 									</ul>
 								</details>
@@ -365,12 +430,24 @@
 						<h2 id="pq-plan-people" class="utrecht-heading-3">
 							{{ words.participants }}
 						</h2>
-						<ul class="utrecht-unordered-list">
+						<ul class="utrecht-unordered-list pq-plan__people">
 							<li
 								v-for="person in plan.participants"
 								:key="person.ref"
+								class="pq-plan__person"
 								data-testid="plan-person">
-								{{ personName(person) }}
+								<span class="pq-plan__initials" aria-hidden="true">{{
+									initials(person.displayName)
+								}}</span>
+								<span class="pq-plan__who">
+									<strong>{{ person.displayName }}</strong>
+									<span
+										v-if="personSubLine(person) !== ''"
+										class="pq-plan__person-sub"
+										data-testid="plan-person-sub"
+										>{{ personSubLine(person) }}</span
+									>
+								</span>
 								<button
 									v-if="
 										plan.isOwner
@@ -385,6 +462,34 @@
 								</button>
 							</li>
 						</ul>
+						<a
+							v-if="
+								plan.isOwner
+								&& plan.canEdit
+								&& addable.length === 0
+								&& navigate
+							"
+							href="#"
+							class="utrecht-link pq-plan__panel-link"
+							data-testid="plan-add-person-contacts"
+							@click.prevent="navigate('__contacts__')"
+							>{{ words.addParticipant }}</a
+						>
+						<template v-if="t">
+							<a
+								v-for="person in messageable"
+								:key="`message-${person.ref}`"
+								href="#"
+								class="utrecht-link pq-plan__panel-link"
+								data-testid="plan-person-message"
+								@click.prevent="openMessage(person)"
+								>{{
+									fill(words.messageTo, {
+										name: firstName(person.displayName),
+									})
+								}}</a
+							>
+						</template>
 						<div
 							v-if="plan.isOwner && plan.canEdit && addable.length > 0"
 							class="pq-plan__add">
@@ -425,6 +530,20 @@
 								daysText
 							}}</span>
 						</p>
+						<p
+							v-if="plan.canEdit && plan.endDate"
+							class="utrecht-paragraph pq-plan__panel-note"
+							data-testid="plan-end-notice">
+							{{ words.endNotice }}
+							<a
+								v-if="navigate"
+								href="#"
+								class="utrecht-link"
+								data-testid="plan-end-settings"
+								@click.prevent="navigate('__account__')"
+								>{{ words.noticeSettings }}</a
+							>
+						</p>
 						<div
 							v-if="plan.isOwner && plan.canEdit"
 							class="pq-plan__add">
@@ -442,6 +561,22 @@
 								{{ words.save }}
 							</button>
 						</div>
+					</section>
+
+					<section aria-labelledby="pq-plan-keep" class="pq-plan__panel">
+						<h2 id="pq-plan-keep" class="utrecht-heading-3">
+							{{ words.keepTitle }}
+						</h2>
+						<p class="utrecht-paragraph pq-plan__panel-note">
+							{{ words.keepText }}
+						</p>
+						<button
+							type="button"
+							class="utrecht-button utrecht-button--secondary-action"
+							data-testid="plan-keep-pdf"
+							@click="pdf">
+							{{ words.download }}
+						</button>
 					</section>
 
 					<section
@@ -481,31 +616,52 @@
 					</section>
 				</aside>
 			</div>
+			<ContactMessageModal
+				v-if="writingTo !== null && t"
+				:api="api"
+				:t="t"
+				:contact="writingTo"
+				@cancel="writingTo = null"
+				@sent="messageSent" />
 		</template>
 	</article>
 </template>
 
 <script>
 import ActionEditModal from '../../modals/e/ActionEditModal.vue'
+import ContactMessageModal from '../../modals/e/ContactMessageModal.vue'
 import { plansApi } from '../../../shared/areaApi.js'
 import { actionWords, daysLeftLine, dayText } from '../../lib/actions.js'
 import {
 	daysLine,
 	endingSoon,
+	filesIntro,
 	fill,
-	personLine,
+	isPdf,
+	metaParts,
+	personSub,
 	planWords,
+	sizeText,
 	versionLine,
 } from '../../lib/plans.js'
+import { initialsOf } from './contacts.js'
 import { longDate, readerLocale } from './format.js'
 
+/** Board Plan's PDF icon (24 px grid). */
+const PDF_ICON =
+	'M19 3H5C3.9 3 3 3.9 3 5V19C3 20.1 3.9 21 5 21H19C20.1 21 21 20.1 21 19V5C21 3.9 20.1 3 19 3M9.5 11.5C9.5 12.3 8.8 13 8 13H7V15H5.5V9H8C8.8 9 9.5 9.7 9.5 10.5V11.5M14.5 13.5C14.5 14.3 13.8 15 13 15H10.5V9H13C13.8 9 14.5 9.7 14.5 10.5V13.5M18.5 10.5H17V11.5H18.5V13H17V15H15.5V9H18.5V10.5M12 10.5H13V13.5H12V10.5M7 10.5H8V11.5H7V10.5Z'
+
+/** A plain file icon for any other file (24 px grid). */
+const FILE_ICON =
+	'M14 2H6C4.9 2 4 2.9 4 4V20C4 21.1 4.9 22 6 22H18C19.1 22 20 21.1 20 20V8L14 2M16 18H8V16H16V18M16 14H8V12H16V14M13 9V3.5L18.5 9H13Z'
+
 /**
- * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t04
+ * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/tasks.md#t04
  */
 export default {
 	name: 'PlanPage',
 
-	components: { ActionEditModal },
+	components: { ActionEditModal, ContactMessageModal },
 
 	props: {
 		/** The plan to show. */
@@ -516,6 +672,16 @@ export default {
 		session: { type: Object, default: null },
 		/** The reader's locale; the page's `<html lang>` when empty. */
 		locale: { type: String, default: '' },
+		/**
+		 * The shell's `navigate(target)`, for the links to My contacts and My
+		 * account (board Plan); without it those links do not show.
+		 */
+		navigate: { type: Function, default: null },
+		/**
+		 * The site translator `t(key, vars)`, for the contact message dialog
+		 * ("Stuur Mark een bericht", board Plan); without it that link does not show.
+		 */
+		t: { type: Function, default: null },
 	},
 
 	emits: ['back', 'changed'],
@@ -531,6 +697,8 @@ export default {
 			endDraft: '',
 			actionOpen: null,
 			newPerson: '',
+			// The participant the message dialog writes to: `{id, displayName}` of the viewer's contact row, or null.
+			writingTo: null,
 			confirming: false,
 			versionOf: '',
 		}
@@ -539,7 +707,7 @@ export default {
 	computed: {
 		/**
 		 * @return {string} The page's language.
-		 * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t04
+		 * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/tasks.md#t04
 		 */
 		pageLocale() {
 			return globalThis.document?.documentElement?.lang || ''
@@ -547,7 +715,7 @@ export default {
 
 		/**
 		 * @return {Record<string, string>} The action words in the reader's language.
-		 * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t04
+		 * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/tasks.md#t04
 		 */
 		actionWords() {
 			return actionWords(this.locale || this.pageLocale)
@@ -555,7 +723,7 @@ export default {
 
 		/**
 		 * @return {string} The viewer's subject reference.
-		 * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t04
+		 * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/tasks.md#t04
 		 */
 		viewer() {
 			return String(this.session?.subjectRef || '')
@@ -563,7 +731,7 @@ export default {
 
 		/**
 		 * @return {Array<{ref: string, displayName: string}>} The participants, who may be assigned an action.
-		 * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t04
+		 * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/tasks.md#t04
 		 */
 		assignees() {
 			return (this.plan?.participants || []).map((person) => ({
@@ -574,7 +742,7 @@ export default {
 
 		/**
 		 * @return {Record<string, string>} The words in the reader's language.
-		 * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t04
+		 * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/tasks.md#t04
 		 */
 		words() {
 			return planWords(
@@ -584,7 +752,7 @@ export default {
 
 		/**
 		 * @return {string} How long the plan has left.
-		 * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t04
+		 * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/tasks.md#t04
 		 */
 		daysText() {
 			return this.plan.state === 'done' || !endingSoon(this.plan.daysLeft)
@@ -594,7 +762,7 @@ export default {
 
 		/**
 		 * @return {string} Who changed the note last and when, as "Mark Jansen, 6 oktober 2026" (board Plan); '' without an editor.
-		 * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t10
+		 * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/tasks.md#t10
 		 */
 		noteMeta() {
 			const note = this.plan?.note || {}
@@ -610,8 +778,29 @@ export default {
 
 		/**
 		 * @return {string} The end date as "20 oktober 2026" in the reader's language.
-		 * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t10
+		 * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/tasks.md#t10
 		 */
+		/**
+		 * @return {string} Who shares the files, '' for a plan of one person.
+		 * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/tasks.md#t10
+		 */
+		filesIntroLine() {
+			return filesIntro(this.plan?.participants, this.viewer, this.words)
+		},
+
+		/**
+		 * The line under the title (board Plan): made, shared and last changed.
+		 *
+		 * @return {Array<string>} The parts.
+		 * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/tasks.md#t10
+		 */
+		metaLine() {
+			const locale = readerLocale(this.locale || this.pageLocale)
+			return metaParts(this.plan, this.viewer, this.words, (value) =>
+				longDate(value, locale),
+			)
+		},
+
 		endText() {
 			return (
 				longDate(
@@ -625,7 +814,7 @@ export default {
 
 		/**
 		 * @return {Array<object>} The owner's approved contacts who are not in the plan yet.
-		 * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t04
+		 * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/tasks.md#t04
 		 */
 		addable() {
 			const inPlan = new Set(
@@ -635,12 +824,25 @@ export default {
 				(contact) => !inPlan.has(contact.ref),
 			)
 		},
+
+		/**
+		 * @return {Array<object>} The other participants the viewer has an approved contact row for
+		 *   (`contactId`), each offered "Stuur Mark een bericht" (board Plan).
+		 * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/tasks.md#t10
+		 */
+		messageable() {
+			return (this.plan?.participants || []).filter(
+				(person) =>
+					person.ref !== this.viewer
+					&& String(person.contactId || '') !== '',
+			)
+		},
 	},
 
 	/**
 	 * Read the plan when it opens.
 	 *
-	 * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t04
+	 * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/tasks.md#t04
 	 */
 	async mounted() {
 		await this.load()
@@ -652,15 +854,26 @@ export default {
 		versionLine,
 
 		/**
-		 * @param {{addedBy: string, addedAt: string}} file A file version.
-		 * @return {string} "Mark Jansen, 2026-10-06".
-		 * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t04
+		 * @param {string} name The file name.
+		 * @return {string} The icon path: the PDF icon Plan draws for a PDF, a plain file icon otherwise.
+		 * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/tasks.md#t10
+		 */
+		fileIcon(name) {
+			return isPdf(name) ? PDF_ICON : FILE_ICON
+		},
+
+		/**
+		 * @param {{addedBy: string, addedAt: string, size?: number}} file A file version.
+		 * @return {string} "6 oktober 2026, Mark Jansen, 184 kB", as Plan draws it; without the size when none was kept.
+		 * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/tasks.md#t10
 		 */
 		addedLine(file) {
-			return fill(this.words.addedBy, {
-				name: file.addedBy,
-				date: String(file.addedAt || '').slice(0, 10),
-			})
+			const raw = String(file.addedAt || '')
+			const locale = this.locale || this.pageLocale
+			const date = longDate(raw, readerLocale(locale)) || raw.slice(0, 10)
+			const line = fill(this.words.addedBy, { name: file.addedBy, date })
+			const size = sizeText(file.size, locale)
+			return size === '' ? line : `${line}, ${size}`
 		},
 
 		/**
@@ -668,7 +881,7 @@ export default {
 		 *
 		 * @param {string} previousVersion The file the new one follows, or ''.
 		 * @return {void}
-		 * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t04
+		 * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/tasks.md#t04
 		 */
 		chooseFile(previousVersion) {
 			this.versionOf = previousVersion
@@ -680,7 +893,7 @@ export default {
 		 *
 		 * @param {Event} event The picker's change.
 		 * @return {Promise<void>} Resolves when answered.
-		 * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t04
+		 * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/tasks.md#t04
 		 */
 		async upload(event) {
 			const input = event?.target
@@ -713,7 +926,7 @@ export default {
 		 *
 		 * @param {{id: string, name: string}} file The version.
 		 * @return {Promise<void>} Resolves when answered.
-		 * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t04
+		 * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/tasks.md#t04
 		 */
 		async openFile(file) {
 			this.problem = ''
@@ -726,24 +939,22 @@ export default {
 			}
 		},
 
+		initials: initialsOf,
+
 		/**
-		 * @param {{displayName: string, isOwner: boolean, ref: string}} person A participant.
-		 * @return {string} "U, maker van het plan" for the viewer who made it.
-		 * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t04
+		 * @param {{displayName: string, isOwner: boolean, ref: string, role?: string, line?: string}} person A participant.
+		 * @return {string} "U, maker van het plan", "Begeleider, Gemeente Zuiddrecht", or ''.
+		 * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/tasks.md#t10
 		 */
-		personName(person) {
-			return personLine(
-				person,
-				String(this.session?.subjectRef || ''),
-				this.words,
-			)
+		personSubLine(person) {
+			return personSub(person, this.viewer, this.words)
 		},
 
 		/**
 		 * Read the plan again.
 		 *
 		 * @return {Promise<void>} Resolves when read.
-		 * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t04
+		 * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/tasks.md#t04
 		 */
 		async load() {
 			const plan = await plansApi(this.api).fetchPlan(this.planId)
@@ -761,7 +972,7 @@ export default {
 		 * @param {string} action What to do (`planAction`).
 		 * @param {object} args Its arguments.
 		 * @return {Promise<boolean>} Whether it worked.
-		 * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t04
+		 * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/tasks.md#t04
 		 */
 		async run(action, args) {
 			this.problem = ''
@@ -781,12 +992,52 @@ export default {
 		},
 
 		/**
+		 * @param {string} name A full name.
+		 * @return {string} The first name, as the board writes "Stuur Mark een bericht".
+		 * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/tasks.md#t10
+		 */
+		firstName(name) {
+			return (
+				String(name || '')
+					.trim()
+					.split(/\s+/)[0] || ''
+			)
+		},
+
+		/**
+		 * Open the contact message dialog for a participant, through the viewer's own contact row.
+		 *
+		 * @param {{contactId: string, displayName: string}} person The participant.
+		 * @return {void}
+		 * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/tasks.md#t10
+		 */
+		openMessage(person) {
+			this.notice = ''
+			this.problem = ''
+			this.writingTo = {
+				id: person.contactId,
+				displayName: person.displayName,
+			}
+		},
+
+		/**
+		 * The message went: close the dialog and say where the conversation is.
+		 *
+		 * @return {void}
+		 * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/tasks.md#t10
+		 */
+		messageSent() {
+			this.writingTo = null
+			this.notice = this.words.messageSent
+		},
+
+		/**
 		 * Start editing the goal or the note.
 		 *
-		 * @param {string} field `goal` or `note`.
+		 * @param {string} field `goal`, `note` or, for the owner (Plan bewerken), `title`.
 		 * @param {string} value Its current text.
 		 * @return {void}
-		 * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t04
+		 * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/tasks.md#t04
 		 */
 		edit(field, value) {
 			this.editing = field
@@ -798,7 +1049,7 @@ export default {
 		 *
 		 * @param {string} field `goal` or `note`.
 		 * @return {Promise<void>} Resolves when answered.
-		 * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t04
+		 * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/tasks.md#t04
 		 */
 		async saveField(field) {
 			if (await this.run('update', { data: { [field]: this.draft } })) {
@@ -810,7 +1061,7 @@ export default {
 		 * Save the end date. Owner only; the server refuses anyone else.
 		 *
 		 * @return {Promise<void>} Resolves when answered.
-		 * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t05
+		 * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/tasks.md#t05
 		 */
 		async saveEnd() {
 			await this.run('update', { data: { endDate: this.endDraft } })
@@ -820,7 +1071,7 @@ export default {
 		 * Mark the plan done.
 		 *
 		 * @return {Promise<void>} Resolves when answered.
-		 * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t04
+		 * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/tasks.md#t04
 		 */
 		async finish() {
 			await this.run('update', { data: { status: 'done' } })
@@ -830,7 +1081,7 @@ export default {
 		 * Delete the plan, then go back to the list.
 		 *
 		 * @return {Promise<void>} Resolves when answered.
-		 * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t04
+		 * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/tasks.md#t04
 		 */
 		async destroy() {
 			const answer = await plansApi(this.api).planAction('delete', {
@@ -848,7 +1099,7 @@ export default {
 		 *
 		 * @param {object|null} action The action as the plan lists it.
 		 * @return {void}
-		 * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t04
+		 * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/tasks.md#t04
 		 */
 		openAction(action) {
 			this.notice = ''
@@ -873,7 +1124,7 @@ export default {
 		 * The dialog saved or deleted: say so and read the plan again.
 		 *
 		 * @return {Promise<void>} Resolves when read.
-		 * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t04
+		 * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/tasks.md#t04
 		 */
 		async actionClosed() {
 			this.actionOpen = null
@@ -887,7 +1138,7 @@ export default {
 		 *
 		 * @param {{kind: string, endDate: string, status: string}} action The action.
 		 * @return {string} The line.
-		 * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t04
+		 * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/tasks.md#t04
 		 */
 		actionLine(action) {
 			const kind = this.actionWords[action.kind] || action.kind
@@ -902,7 +1153,7 @@ export default {
 		/**
 		 * @param {string} status `todo`, `doing` or `done`.
 		 * @return {string} The status in words.
-		 * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t04
+		 * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/tasks.md#t04
 		 */
 		statusWord(status) {
 			return this.actionWords[status] || status
@@ -911,7 +1162,7 @@ export default {
 		/**
 		 * @param {{assignee: string, assigneeName: string}} action The action.
 		 * @return {string} "Sanne (u)" for the viewer, else the name.
-		 * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t04
+		 * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/tasks.md#t04
 		 */
 		whoName(action) {
 			return action.assignee === this.viewer
@@ -923,7 +1174,7 @@ export default {
 		 * Add the chosen contact to the plan.
 		 *
 		 * @return {Promise<void>} Resolves when answered.
-		 * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t04
+		 * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/tasks.md#t04
 		 */
 		async addPerson() {
 			if (
@@ -941,7 +1192,7 @@ export default {
 		 *
 		 * @param {{ref: string}} person The participant.
 		 * @return {Promise<void>} Resolves when answered.
-		 * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t04
+		 * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/tasks.md#t04
 		 */
 		async removePerson(person) {
 			await this.run('removeParticipant', { ref: person.ref })
@@ -951,7 +1202,7 @@ export default {
 		 * Save the plan as a PDF.
 		 *
 		 * @return {Promise<void>} Resolves when answered.
-		 * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t06
+		 * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/tasks.md#t06
 		 */
 		async pdf() {
 			this.problem = ''
@@ -1144,6 +1395,13 @@ export default {
 	flex-basis: 100%;
 }
 
+/* Board Plan: the file's icon before its name, in the accent colour. */
+.pq-plan__file-icon {
+	flex: none;
+	align-self: center;
+	fill: var(--nldesign-color-accent, currentcolor);
+}
+
 .pq-plan__file-name {
 	background: none;
 	border: 0;
@@ -1164,6 +1422,85 @@ export default {
 	background: var(
 		--thematiq-surface-color,
 		var(--nldesign-color-background-hover, #f3f4f6)
+	);
+}
+
+.pq-plan__meta {
+	margin: 0 0 0.5rem;
+	font-size: 0.875rem;
+	color: var(
+		--thematiq-website-text-muted,
+		var(--nldesign-color-text-muted, inherit)
+	);
+}
+
+.pq-plan__meta-part + .pq-plan__meta-part::before {
+	content: ' · ';
+}
+
+.pq-plan__people {
+	padding-inline-start: 0;
+	list-style: none;
+}
+
+.pq-plan__person {
+	display: flex;
+	align-items: flex-start;
+	gap: 0.5rem;
+	margin-block-end: 0.5rem;
+}
+
+.pq-plan__initials {
+	display: inline-grid;
+	flex: none;
+	place-items: center;
+	inline-size: 2rem;
+	block-size: 2rem;
+	border-radius: 50%;
+	background: var(
+		--nldesign-color-primary-light,
+		var(--utrecht-color-grey-90, Canvas)
+	);
+	font-size: 0.75em;
+	font-weight: var(--utrecht-typography-weight-scale-bold-font-weight, bold);
+}
+
+.pq-plan__who {
+	display: flex;
+	flex-direction: column;
+}
+
+.pq-plan__person-sub {
+	font-size: 0.875rem;
+	color: var(
+		--thematiq-website-text-muted,
+		var(--nldesign-color-text-muted, inherit)
+	);
+}
+
+.pq-plan__version {
+	display: inline-block;
+	margin-inline: 0.5rem;
+	padding: 0 0.5rem;
+	border-radius: 999px;
+	font-size: 0.75rem;
+	background: var(
+		--nldesign-color-primary-light,
+		var(--utrecht-color-grey-90, Canvas)
+	);
+}
+
+/* Board Plan: each link under a panel on its own line, in the panel's own weight. */
+.pq-plan__panel-link {
+	display: block;
+	font-weight: 600;
+}
+
+.pq-plan__panel-note {
+	font-size: 0.875rem;
+	color: var(
+		--thematiq-website-text-muted,
+		var(--nldesign-color-text-muted, inherit)
 	);
 }
 

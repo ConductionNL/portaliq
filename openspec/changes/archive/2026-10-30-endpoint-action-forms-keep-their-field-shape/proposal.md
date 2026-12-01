@@ -24,4 +24,4 @@ dossiq declares `input: date` on the Woo period fields in its own change (`porta
 
 ## Screens
 
-WooVerzoek and MijnOverzicht (`screens-src/zuiddrecht/`): one title on the request page, dates asked as day, month and year, the requester asked as choices on the dossier page too.
+WooRequest and MyOverview (`screens-src/zuiddrecht/`): one title on the request page, dates asked as day, month and year, the requester asked as choices on the dossier page too.

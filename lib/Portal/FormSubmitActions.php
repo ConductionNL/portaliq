@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\Portaliq\Portal;
 
 use OCA\Portaliq\Contribution\FileFieldConfigNormaliser;
+use OCA\Portaliq\Kernel\LocalEndpoint;
 use Psr\Log\LoggerInterface;
 use OCP\Security\ISecureRandom;
 
@@ -88,18 +89,27 @@ final class FormSubmitActions {
 	}//end action()
 
 	/**
-	 * A form's destination with its register and schema trimmed, or null
-	 * (logged) when either is missing.
+	 * A form's destination: its register and schema trimmed, or an
+	 * instance-local `endpoint` with its optional `bodyKey` and `fixed`
+	 * values. Null (logged) when it names neither, when the endpoint is not a
+	 * path on this instance, or when an endpoint form has a file field: the
+	 * forward is JSON, so its files would have nowhere to go.
 	 *
 	 * @param array<string, mixed> $row    The `form` row.
 	 * @param string               $formId The form's id, for the log.
 	 *
 	 * @return array<string, mixed>|null The destination.
+	 *
+	 * @spec openspec/changes/archive/2026-11-30-landing-form-posts-to-an-app-endpoint/specs/landing-page-provisioning/spec.md#requirement-a-landing-page-form-may-post-to-an-app-endpoint-on-this-instance-req-lfe-001
 	 */
 	private function destinationOf(array $row, string $formId): ?array {
 		$destination = (array)($row['destination'] ?? []);
-		$register    = trim((string)($destination['register'] ?? ''));
-		$schema      = trim((string)($destination['schema'] ?? ''));
+		if (array_key_exists('endpoint', $destination) === true) {
+			return $this->endpointDestination(destination: $destination, row: $row, formId: $formId);
+		}
+
+		$register = trim((string)($destination['register'] ?? ''));
+		$schema   = trim((string)($destination['schema'] ?? ''));
 		if ($register === '' || $schema === '') {
 			$this->logger->warning('Portaliq: a landing-page form names no destination and cannot be submitted', ['form' => $formId]);
 			return null;
@@ -107,6 +117,50 @@ final class FormSubmitActions {
 
 		return array_merge($destination, ['register' => $register, 'schema' => $schema]);
 	}//end destinationOf()
+
+	/**
+	 * An endpoint destination `{endpoint, bodyKey?, fixed?}`, or null
+	 * (logged) when its endpoint is not instance-local or the form has a
+	 * file field.
+	 *
+	 * @param array<string, mixed> $destination The form's destination.
+	 * @param array<string, mixed> $row         The `form` row.
+	 * @param string               $formId      The form's id, for the log.
+	 *
+	 * @return array{endpoint: string, bodyKey?: string, fixed?: array<string, mixed>}|null
+	 *
+	 * @spec openspec/changes/archive/2026-11-30-landing-form-posts-to-an-app-endpoint/specs/landing-page-provisioning/spec.md#requirement-a-landing-page-form-may-post-to-an-app-endpoint-on-this-instance-req-lfe-001
+	 */
+	private function endpointDestination(array $destination, array $row, string $formId): ?array {
+		$endpoint = '';
+		if (is_string($destination['endpoint']) === true) {
+			$endpoint = trim($destination['endpoint']);
+		}
+
+		if ((new LocalEndpoint())->isLocal(endpoint: $endpoint) === false) {
+			$this->logger->warning(
+				'Portaliq: a landing-page form posts to an address that is not on this instance and cannot be submitted',
+				['form' => $formId]
+			);
+			return null;
+		}
+
+		if ($this->fileFieldConfigs(fields: (array)($row['fields'] ?? []), inGroup: false) !== []) {
+			$this->logger->warning('Portaliq: a landing-page form with a file field cannot post to an app endpoint', ['form' => $formId]);
+			return null;
+		}
+
+		$kept = ['endpoint' => $endpoint];
+		if (is_string($destination['bodyKey'] ?? null) === true && trim($destination['bodyKey']) !== '') {
+			$kept['bodyKey'] = trim($destination['bodyKey']);
+		}
+
+		if (is_array($destination['fixed'] ?? null) === true && $destination['fixed'] !== []) {
+			$kept['fixed'] = $destination['fixed'];
+		}
+
+		return $kept;
+	}//end endpointDestination()
 
 	/**
 	 * The anonymous create action for a form.
@@ -226,7 +280,7 @@ final class FormSubmitActions {
 	 *
 	 * @return array<int, string>
 	 *
-	 * @spec openspec/changes/site-nlds-widget-palette/specs/portal-page-designer/spec.md#requirement-form-fields-must-be-added-inside-a-form-widget-req-snw-003
+	 * @spec openspec/changes/archive/2026-11-30-site-nlds-widget-palette/specs/portal-page-designer/spec.md#requirement-form-fields-must-be-added-inside-a-form-widget-req-snw-003
 	 */
 	private function fieldIdsOf(array $row): array {
 		return $this->idsIn(fields: (array)($row['fields'] ?? []), inGroup: false);
@@ -241,7 +295,7 @@ final class FormSubmitActions {
 	 *
 	 * @return array<int, string>
 	 *
-	 * @spec openspec/changes/site-nlds-widget-palette/specs/portal-page-designer/spec.md#requirement-form-fields-must-be-added-inside-a-form-widget-req-snw-003
+	 * @spec openspec/changes/archive/2026-11-30-site-nlds-widget-palette/specs/portal-page-designer/spec.md#requirement-form-fields-must-be-added-inside-a-form-widget-req-snw-003
 	 */
 	private function idsIn(array $fields, bool $inGroup): array {
 		$fieldIds = [];

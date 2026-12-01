@@ -39,7 +39,7 @@ use Psr\Log\NullLogger;
  * @covers \OCA\Portaliq\Listener\PortalImagesGuardListener
  *
  * @spec openspec/specs/portaliq-cms/spec.md
- * @spec openspec/changes/search-sort-by-relevance/tasks.md#t12
+ * @spec openspec/changes/archive/2026-11-30-search-sort-by-relevance/tasks.md#t12
  */
 final class PortalImagesGuardListenerTest extends TestCase {
 

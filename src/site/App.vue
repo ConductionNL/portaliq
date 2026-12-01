@@ -345,6 +345,21 @@
 						<!-- A failed load says so. Rendering an empty page instead would
 			     make a broken deployment look exactly like an empty site — the
 			     one confusion this surface can least afford. -->
+						<!-- The portal's own search when it authored no search page
+				     (portal-public-search task 5): the header's search box
+				     never lands on "not found". -->
+						<div
+							v-else-if="generatedSearch"
+							class="container"
+							data-testid="site-generated-search">
+							<h1 class="utrecht-heading-1">
+								{{ t('Search') }}
+							</h1>
+							<FederatedSearchBlock
+								v-bind="generatedSearchProps"
+								@navigate="go" />
+						</div>
+
 						<NotFoundPage
 							v-else-if="error && error.status === 404"
 							:path="route"
@@ -589,6 +604,7 @@ import {
 	authBaseFrom,
 	clearSessionToken,
 	fetchSession,
+	formSignInWay,
 	refreshSession,
 	signInRoutes,
 	storeSessionToken,
@@ -649,6 +665,11 @@ import {
 	navigationGroups,
 	sideMenuOf,
 } from './lib/siteNavigation.js'
+import {
+	contentSearchEndpoint,
+	generatedSearchProps,
+	showsGeneratedSearch,
+} from './lib/siteSearch.js'
 import { menuRouteOf, subjectCrumbs, subjectOf } from './lib/subjectTrail.js'
 import { hasWayInLink, waysInFrom, waysInTranslator } from './lib/waysIn.js'
 import { openRecordEntry } from './pages/collections/index.js'
@@ -706,6 +727,11 @@ const AccessibilityStatementPage = defineAsyncComponent(
 const DocumentPage = defineAsyncComponent(
 	() => import('./components/DocumentPage.vue'),
 )
+// The generated search page, loaded only on a portal's search route when the
+// portal authored no page there (portal-public-search task 5).
+const FederatedSearchBlock = defineAsyncComponent(
+	() => import('./components/FederatedSearchBlock.vue'),
+)
 const CosignPage = defineAsyncComponent(() => import('./components/CosignPage.vue'))
 const SharedDossierPage = defineAsyncComponent(
 	() => import('./components/SharedDossierPage.vue'),
@@ -752,6 +778,7 @@ export default {
 		CosignPage,
 		DocumentPage,
 		AccessibilityStatementPage,
+		FederatedSearchBlock,
 		SiteEditButton,
 		SiteNotices,
 		WidgetGrid,
@@ -772,12 +799,22 @@ export default {
 			// organisation that runs it (portal-identity-from-the-admin REQ-PIA-003).
 			siteOrganisationType: () => this.site?.organisationTypeLabel || '',
 			// The own area's name and the contact page's route, for the
-			// actions of a form that is not available (FormulierNietBeschikbaar).
+			// actions of a form that is not available (FormNotAvailable).
 			siteAccountLabel: () =>
 				this.site?.accountLabel || this.ownAreaLink?.label || '',
 
 			siteContactRoute: () => this.site?.contactRoute || '',
 			siteHref: (route) => this.hrefForRoute(route),
+			// The DigiD way in a form's introduction offers to a visitor who is
+			// not signed in (board FormStart), worked out when asked so it
+			// returns to the page the form is on.
+			siteFormSignInWay: () =>
+				this.sessionKnown && !this.session
+					? formSignInWay(this.site, {
+							authBase: authBaseFrom(resolveApiBase()),
+							t: this.t,
+						})
+					: null,
 		}
 	},
 
@@ -928,7 +965,7 @@ export default {
 		 * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-page-body-must-be-either-a-widget-grid-or-markdown
 		 */
 		breadcrumbs() {
-			// A missing page is no place on the site to trail to (NietGevonden).
+			// A missing page is no place on the site to trail to (NotFound).
 			if (this.error && this.error.status === 404) {
 				return []
 			}
@@ -1100,7 +1137,7 @@ export default {
 		 *
 		 * @return {object|null} The data, or null.
 		 *
-		 * @spec openspec/changes/site-nlds-widget-palette/specs/portaliq-cms/spec.md#requirement-a-mijn-omgeving-widget-must-show-only-the-visitors-own-data-req-snw-012
+		 * @spec openspec/changes/archive/2026-11-30-site-nlds-widget-palette/specs/portaliq-cms/spec.md#requirement-a-mijn-omgeving-widget-must-show-only-the-visitors-own-data-req-snw-012
 		 */
 		mijnContext() {
 			if (!this.session) {
@@ -1511,6 +1548,35 @@ export default {
 		 */
 		cosignToken() {
 			return this.session ? adoptSessionToken() || '' : ''
+		},
+
+		/**
+		 * @return {boolean} Whether the generated search is on screen: the
+		 *   search route, with no authored page there.
+		 *
+		 * @spec openspec/changes/archive/2026-11-30-portal-public-search/specs/portal-public-search/spec.md#requirement-an-anonymous-visitor-must-be-able-to-search-a-portals-public-content
+		 */
+		generatedSearch() {
+			return showsGeneratedSearch(this.route, {
+				searchRoute: this.searchRoute,
+				loading: this.loading,
+				error: this.error,
+			})
+		},
+
+		/**
+		 * @return {object} The search block's options for the generated search.
+		 *
+		 * @spec openspec/changes/archive/2026-11-30-portal-public-search/specs/portal-public-search/spec.md#requirement-search-results-must-carry-facets-discovered-from-the-result-set
+		 */
+		generatedSearchProps() {
+			return generatedSearchProps(
+				contentSearchEndpoint(
+					resolveApiBase(),
+					this.site?.slug || this.portalSlug,
+				),
+				this.t,
+			)
 		},
 
 		/**

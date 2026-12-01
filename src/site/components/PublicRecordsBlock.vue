@@ -713,7 +713,7 @@ export default {
 }
 
 /* The side column as the voting record board draws it: no box, a 4px rule in
-   the accent colour on top (PtStemgedrag). */
+   the accent colour on top (PtVotingRecord). */
 .pq-records__side {
 	display: flex;
 	flex-direction: column;

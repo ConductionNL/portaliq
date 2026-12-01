@@ -18,7 +18,7 @@ NL Portal marks the user's name and the represented party with `translate="no"` 
 
 ## Rows covered
 
-- `thm-no-translate-personal-data` (decision 101). No board: it is an attribute on values the boards already draw (MijnOverzicht, MijnGegevens, the header menu).
+- `thm-no-translate-personal-data` (decision 101). No board: it is an attribute on values the boards already draw (MyOverview, MyDetails, the header menu).
 
 ## Out of scope
 

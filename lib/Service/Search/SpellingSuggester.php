@@ -22,7 +22,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/search-sort-by-relevance/specs/portal-federated-search/spec.md#requirement-a-search-that-finds-little-offers-a-checked-correction-req-ssr-005
+ * @spec openspec/changes/archive/2026-11-30-search-sort-by-relevance/specs/portal-federated-search/spec.md#requirement-a-search-that-finds-little-offers-a-checked-correction-req-ssr-005
  */
 
 declare(strict_types=1);
@@ -59,7 +59,7 @@ class SpellingSuggester {
 	 *
 	 * @return array{suggestion: string|null, results: int} The suggestion and what it finds.
 	 *
-	 * @spec openspec/changes/search-sort-by-relevance/specs/portal-federated-search/spec.md#requirement-a-search-that-finds-little-offers-a-checked-correction-req-ssr-005
+	 * @spec openspec/changes/archive/2026-11-30-search-sort-by-relevance/specs/portal-federated-search/spec.md#requirement-a-search-that-finds-little-offers-a-checked-correction-req-ssr-005
 	 */
 	public function suggest(string $portal, string $term): array {
 		$corrected = $this->correct(term: $term, list: $this->words->load(portal: $portal));
@@ -85,7 +85,7 @@ class SpellingSuggester {
 	 *
 	 * @return string|null The corrected term.
 	 *
-	 * @spec openspec/changes/search-sort-by-relevance/specs/portal-federated-search/spec.md#requirement-a-search-that-finds-little-offers-a-checked-correction-req-ssr-005
+	 * @spec openspec/changes/archive/2026-11-30-search-sort-by-relevance/specs/portal-federated-search/spec.md#requirement-a-search-that-finds-little-offers-a-checked-correction-req-ssr-005
 	 */
 	public function correct(string $term, array $list): ?string {
 		$tokens = preg_split('/\s+/u', trim($term), -1, PREG_SPLIT_NO_EMPTY);
@@ -173,7 +173,7 @@ class SpellingSuggester {
 	 *
 	 * @return int The number of insertions, deletions and substitutions.
 	 *
-	 * @spec openspec/changes/search-sort-by-relevance/specs/portal-federated-search/spec.md#requirement-a-search-that-finds-little-offers-a-checked-correction-req-ssr-005
+	 * @spec openspec/changes/archive/2026-11-30-search-sort-by-relevance/specs/portal-federated-search/spec.md#requirement-a-search-that-finds-little-offers-a-checked-correction-req-ssr-005
 	 */
 	public static function distance(string $left, string $right): int {
 		$a = mb_str_split($left);

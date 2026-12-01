@@ -758,8 +758,19 @@ else
 		"${OC_API}/settings/import" || echo 000)"
 	echo "[ci-seed] opencatalogi settings/import -> HTTP ${OC_IMPORT}"
 	if [ "$OC_IMPORT" != "200" ]; then
-		echo "::error::opencatalogi's configuration import failed (HTTP ${OC_IMPORT}); the plain publication scenarios need its register."
-		exit 1
+		# `occ app:enable opencatalogi` already imported its registers, under
+		# the organisation that was active then. Step 5b has since moved the
+		# admin into dev-org, and OpenRegister refuses a forced re-import of a
+		# register another organisation owns ("Security violation"), so the
+		# import answers 400 on an instance where the register is in place.
+		# What the scenarios need is the register, so that is what decides.
+		OC_REGISTER="$(curl -sS -o /dev/null -w '%{http_code}' -G -u "${USER_NAME}:${USER_PASS}" \
+			-H 'OCS-APIRequest: true' --data-urlencode '_limit=1' "$OR_OBJECTS" || echo 000)"
+		if [ "$OC_REGISTER" != "200" ]; then
+			echo "::error::opencatalogi's configuration import failed (HTTP ${OC_IMPORT}) and its publication register answers HTTP ${OC_REGISTER}; the plain publication scenarios need that register."
+			exit 1
+		fi
+		echo "[ci-seed] opencatalogi import refused (HTTP ${OC_IMPORT}), but its publication register is in place; continuing."
 	fi
 	# A catalog over the publication register, the way opencatalogi's own
 	# first-time setup makes one; tolerant, because an instance past its
@@ -773,13 +784,15 @@ else
 	seed_publication () {
 		local found
 		found="$(curl -sS -G -u "${USER_NAME}:${USER_PASS}" -H 'OCS-APIRequest: true' \
-			--data-urlencode "title=$1" --data-urlencode '_limit=1' "$OR_OBJECTS" \
+			--data-urlencode "_search=$1" --data-urlencode '_limit=50' "$OR_OBJECTS" \
 			| python3 -c 'import json,sys
+title=sys.argv[1]
 try:
     d=json.load(sys.stdin); rows=d.get("results", d if isinstance(d,list) else [])
+    rows=[r for r in rows if r.get("title")==title]
     print((rows[0].get("id") or rows[0].get("@self",{}).get("id") or "") if rows else "")
 except Exception:
-    print("")' 2>/dev/null || true)"
+    print("")' "$1" 2>/dev/null || true)"
 		if [ -n "$found" ]; then
 			echo "$found"
 			return 0
@@ -795,7 +808,23 @@ except Exception:
 
 	PUB_DATE="$(date -u -d '-14 days' +%Y-%m-%dT%H:%M:%SZ)"
 	PUB_TITLE='Woo-besluit afvalinzameling 2026'
-	PUB_ID="$(seed_publication "$PUB_TITLE" "{\"title\":\"${PUB_TITLE}\",\"summary\":\"Het besluit over de nieuwe afvalinzameling in 2026.\",\"publicationDate\":\"${PUB_DATE}\",\"status\":\"published\",\"wooCategory\":\"infocat002\"}")"
+	# (Found by _search and an exact title: a title= filter finds nothing on
+	# this schema.)
+	# A publication starts as a draft and is reviewed before it is published
+	# (opencatalogi's lifecycle refuses a create straight into published), and
+	# the review asks a summary, a description and the owning organisation. It
+	# carries no wooCategory: a Woo publication must carry complete DiWoo
+	# metadata (publisher, a vocabulary category, soortHandeling) before it may
+	# be public, and the plain publication scenarios read none of it.
+	PUB_ID="$(seed_publication "$PUB_TITLE" "{\"title\":\"${PUB_TITLE}\",\"summary\":\"Het besluit over de nieuwe afvalinzameling in 2026.\",\"description\":\"Het besluit over de nieuwe afvalinzameling in 2026.\",\"organization\":\"${DEV_ORG_UUID}\",\"publicationDate\":\"${PUB_DATE}\"}")"
+	if [ -n "$PUB_ID" ]; then
+		for PUB_STATUS in in_review approved published; do
+			PUB_MOVE="$(curl -sS -o /dev/null -w '%{http_code}' -X PATCH -u "${USER_NAME}:${USER_PASS}" -H 'OCS-APIRequest: true' \
+				-H 'Content-Type: application/json' --data "{\"status\":\"${PUB_STATUS}\"}" \
+				"${OR_OBJECTS}/${PUB_ID}" || echo 000)"
+			echo "[ci-seed] publication '${PUB_TITLE}' -> ${PUB_STATUS}: HTTP ${PUB_MOVE}"
+		done
+	fi
 	DRAFT_TITLE='Woo-besluit afvalinzameling 2026 (concept)'
 	DRAFT_ID="$(seed_publication "$DRAFT_TITLE" "{\"title\":\"${DRAFT_TITLE}\",\"summary\":\"Nog niet gepubliceerd.\"}")"
 	if [ -z "$PUB_ID" ] || [ -z "$DRAFT_ID" ]; then

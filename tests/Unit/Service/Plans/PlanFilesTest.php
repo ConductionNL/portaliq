@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/shared-plans-with-a-caseworker/specs/resident-plans/spec.md#requirement-participants-share-the-goal-actions-note-and-file-versions-req-spl-003
+ * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/specs/resident-plans/spec.md#requirement-participants-share-the-goal-actions-note-and-file-versions-req-spl-003
  */
 
 declare(strict_types=1);
@@ -127,7 +127,16 @@ class PlanFilesTest extends TestCase {
 		$this->assertSame(PortalPlanService::OK, $status);
 		$this->assertFalse($saved[0]);
 		$this->assertSame(
-			['series' => 'f2', 'version' => 1, 'previousVersion' => '', 'id' => 'f2', 'name' => 'begroting.pdf', 'addedBy' => 'mark', 'addedAt' => '2026-09-02T09:00:00+02:00'],
+			[
+				'series'          => 'f2',
+				'version'         => 1,
+				'previousVersion' => '',
+				'id'              => 'f2',
+				'name'            => 'begroting.pdf',
+				'size'            => strlen('bytes of begroting.pdf'),
+				'addedBy'         => 'mark',
+				'addedAt'         => '2026-09-02T09:00:00+02:00',
+			],
 			$saved[1][1]
 		);
 	}

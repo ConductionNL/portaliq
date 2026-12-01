@@ -19,10 +19,22 @@
 <template>
 	<!-- With `display: outcome` this block is the ended case's outcome and
 	     nothing else, so a contributed case page can place it above its own
-	     steps block as board ZaakAfgerond draws it (case-outcome-block).
-	     A running case, a case still loading or one that is not the
-	     resident's renders nothing here: the page's other blocks say it. -->
+	     steps block as board CaseCompleted draws it (case-outcome-block).
+	     A running case shows here only what it still needs from the
+	     resident; a case still loading or one that is not the resident's
+	     renders nothing here: the page's other blocks say it. -->
 	<template v-if="outcomeOnly">
+		<!-- On a page that splits the case into blocks, this block sits above
+		     the steps, where board Zaak draws what the case still needs from
+		     the resident (case-page-tasks-decision-dates-and-next-step T08). -->
+		<CaseTasksBanner
+			v-if="data"
+			:text="bannerText"
+			:tasks="openTasks"
+			:failed="tasksFailed"
+			:failedText="t('Your tasks could not be loaded.')"
+			:hrefOf="taskHref"
+			@open="openTask" />
 		<div
 			v-if="outcome"
 			class="pq-case-outcome pq-case-outcome--block"
@@ -175,30 +187,14 @@
 		<!-- What the case still needs from the resident
 		     (case-page-tasks-decision-dates-and-next-step). A failed read says
 		     so; it never reads as "nothing to do". -->
-		<div
-			v-if="!actionsOnly && bannerText"
-			class="utrecht-alert utrecht-alert--warning pq-case-tasks"
-			role="status"
-			data-testid="case-tasks">
-			<p class="utrecht-paragraph pq-case-tasks__text">{{ bannerText }}</p>
-			<ul class="pq-case-tasks__list">
-				<li v-for="task in openTasks" :key="task.id">
-					<a
-						:href="taskHref(task)"
-						data-testid="case-task"
-						@click.prevent="openTask(task)"
-						>{{ task.title }}</a
-					>
-				</li>
-			</ul>
-		</div>
-		<p
-			v-else-if="!actionsOnly && tasksFailed"
-			class="utrecht-paragraph pq-e-error"
-			role="alert"
-			data-testid="case-tasks-failed">
-			{{ t('Your tasks could not be loaded.') }}
-		</p>
+		<CaseTasksBanner
+			v-if="!actionsOnly"
+			:text="bannerText"
+			:tasks="openTasks"
+			:failed="tasksFailed"
+			:failedText="t('Your tasks could not be loaded.')"
+			:hrefOf="taskHref"
+			@open="openTask" />
 
 		<div
 			v-if="!actionsOnly && outcome"
@@ -472,6 +468,7 @@ import WithdrawCaseConfirm from '../../modals/e/WithdrawCaseConfirm.vue'
 import FileItem from '../mijn/FileItem.vue'
 import CaseActionForm from './CaseActionForm.vue'
 import CaseField from './CaseField.vue'
+import CaseTasksBanner from './CaseTasksBanner.vue'
 import { groupDocuments } from '../../../shared/caseDocuments.js'
 import { caseOutcome } from '../../../shared/caseOutcome.js'
 import {
@@ -506,7 +503,13 @@ import { caseActionsView, onCaseTarget } from './caseActions.js'
 export default {
 	name: 'CitizenCase',
 
-	components: { CaseActionForm, CaseField, FileItem, WithdrawCaseConfirm },
+	components: {
+		CaseActionForm,
+		CaseField,
+		CaseTasksBanner,
+		FileItem,
+		WithdrawCaseConfirm,
+	},
 
 	// The portal's organisation type label, from the site shell (App.vue);
 	// none reads "de organisatie" (portal-identity-from-the-admin REQ-PIA-003).
@@ -645,7 +648,7 @@ export default {
 
 		/**
 		 * Whether this block shows only the ended case's outcome, so the
-		 * page can place it above its steps (board ZaakAfgerond).
+		 * page can place it above its steps (board CaseCompleted).
 		 *
 		 * @return {boolean}
 		 * @spec openspec/specs/citizen-writes-on-their-own-case/spec.md#requirement-a-case-page-may-place-the-outcome-as-its-own-block-req-coc-003
@@ -1219,15 +1222,6 @@ export default {
 
 .pq-case-question__error {
 	color: var(--utrecht-feedback-danger-color, var(--color-error));
-}
-
-.pq-case-tasks {
-	margin-block-end: var(--utrecht-space-block-md, 1rem);
-}
-
-.pq-case-tasks__list {
-	margin: 0;
-	padding-inline-start: 1.25rem;
 }
 
 .pq-case-next-step {

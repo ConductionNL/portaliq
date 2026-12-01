@@ -341,15 +341,17 @@ test.describe('intake-pay-on-submit: a request that costs money', () => {
 	}) => {
 		const { route, pageRoute } = await seedFeeForm(request)
 
-		// The form route names the fee to a visitor without a session.
+		// The form route asks a visitor without a session to sign in first
+		// (FormSignInGate, REQ-IPS-002) and names the fee in that answer.
 		const form = await request.get(
 			`${PORTAL_API}/intake/form?route=${encodeURIComponent(route)}&portal=${encodeURIComponent(SITE_PORTAL)}`,
 		)
 		expect(
-			form.ok(),
-			'the form route answers for a fee-bearing form',
-		).toBeTruthy()
+			form.status(),
+			'a fee-bearing form asks a visitor without a session to sign in',
+		).toBe(401)
 		const render = await form.json()
+		expect(render.error).toBe('sign_in_required')
 		expect(render.fee?.amount).toBe(FEE.amount)
 		expect(render.fee?.currency).toBe(FEE.currency)
 

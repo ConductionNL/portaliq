@@ -88,6 +88,10 @@
             "description": "Serves a portal's public news."
         },
         {
+            "name": "content-search",
+            "description": "The public search of a portal's content."
+        },
+        {
             "name": "content-start-tiles",
             "description": "Serves a portal's start tiles."
         },
@@ -1947,6 +1951,79 @@
                         "in": "query",
                         "required": false,
                         "description": "Explicit portal slug, for a consumer not using the host.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/content/search": {
+            "get": {
+                "operationId": "content-search-search",
+                "summary": "One page of the resolved portal's public search",
+                "description": "One page of the resolved portal's public search, over OpenRegister's object search with RBAC on; published pages of this portal only, text of attached files included. The answer carries a facet rail (`facets`: field, title and buckets of value, label and count), with counts taken over the rows the caller may read only. Answers 503 when the search cannot run. Public: it needs no login.",
+                "tags": [
+                    "content-search"
+                ],
+                "security": [],
+                "parameters": [
+                    {
+                        "name": "portal",
+                        "in": "query",
+                        "required": false,
+                        "description": "Explicit portal slug, for a consumer not using the host.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "_search",
+                        "in": "query",
+                        "required": false,
+                        "description": "The term; at most 200 characters are searched, an empty term lists nothing.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "_page",
+                        "in": "query",
+                        "required": false,
+                        "description": "The 1-based page, at most 50.",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "_limit",
+                        "in": "query",
+                        "required": false,
+                        "description": "Rows per page, 1 to 50; 20 when absent.",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "kind",
+                        "in": "query",
+                        "required": false,
+                        "description": "Applies the kind facet: only results of this kind. A kind the facet rail does not offer answers no results.",
                         "schema": {
                             "type": "string"
                         }
@@ -5742,7 +5819,7 @@
             "get": {
                 "operationId": "proposal-context",
                 "summary": "What the queue widget shows this user on one record",
-                "description": "Whether the signed-in user may review proposals on the record, and the properties they may propose a change on, each with its value now. Needs a signed-in Nextcloud user who may read the record.",
+                "description": "Whether the signed-in user may review proposals on the record, the properties they may propose a change on, each with its value now, and `available`: true when they may review or propose here (a case page gates its Proposals tab on it). Needs a signed-in Nextcloud user who may read the record.",
                 "tags": [
                     "proposal"
                 ],

@@ -151,7 +151,7 @@ class PortalFormValidatorTest extends TestCase {
 	 * intake-conditional-questions-and-drafts REQ-ICQ-002: a required field
 	 * the resident never saw does not block their submission.
 	 *
-	 * @spec openspec/changes/intake-conditional-questions-and-drafts/specs/portal-intake-form/spec.md#requirement-the-server-skips-a-hidden-field-req-icq-002
+	 * @spec openspec/changes/archive/2026-11-30-intake-conditional-questions-and-drafts/specs/portal-intake-form/spec.md#requirement-the-server-skips-a-hidden-field-req-icq-002
 	 *
 	 * @return void
 	 */
@@ -182,7 +182,7 @@ class PortalFormValidatorTest extends TestCase {
 	 * hidden answer, and the answer whose condition hangs on it, never reach
 	 * the case.
 	 *
-	 * @spec openspec/changes/intake-conditional-questions-and-drafts/specs/portal-intake-form/spec.md#requirement-the-server-skips-a-hidden-field-req-icq-002
+	 * @spec openspec/changes/archive/2026-11-30-intake-conditional-questions-and-drafts/specs/portal-intake-form/spec.md#requirement-the-server-skips-a-hidden-field-req-icq-002
 	 *
 	 * @return void
 	 */

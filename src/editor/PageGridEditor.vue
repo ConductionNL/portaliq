@@ -577,7 +577,7 @@ export default {
 		 *
 		 * @return {boolean} True for a selected form.
 		 *
-		 * @spec openspec/changes/site-nlds-widget-palette/specs/portal-page-designer/spec.md#requirement-form-fields-must-be-added-inside-a-form-widget-req-snw-003
+		 * @spec openspec/changes/archive/2026-11-30-site-nlds-widget-palette/specs/portal-page-designer/spec.md#requirement-form-fields-must-be-added-inside-a-form-widget-req-snw-003
 		 */
 		formSelected() {
 			return this.selected?.widgetKey === 'form'
@@ -587,7 +587,7 @@ export default {
 		 * @return {string} The id of the form row the selected form widget is
 		 *   bound to, or '' when there is none or no client to reach it.
 		 *
-		 * @spec openspec/changes/site-nlds-widget-palette/specs/portal-page-designer/spec.md#requirement-form-fields-must-be-added-inside-a-form-widget-req-snw-003
+		 * @spec openspec/changes/archive/2026-11-30-site-nlds-widget-palette/specs/portal-page-designer/spec.md#requirement-form-fields-must-be-added-inside-a-form-widget-req-snw-003
 		 */
 		boundForm() {
 			return this.formSelected && this.formRows
@@ -599,7 +599,7 @@ export default {
 		 * @return {Array<object>|object|string} The fields the inspector lists:
 		 *   the bound row's, else the widget's own.
 		 *
-		 * @spec openspec/changes/site-nlds-widget-palette/specs/portal-page-designer/spec.md#requirement-form-fields-must-be-added-inside-a-form-widget-req-snw-003
+		 * @spec openspec/changes/archive/2026-11-30-site-nlds-widget-palette/specs/portal-page-designer/spec.md#requirement-form-fields-must-be-added-inside-a-form-widget-req-snw-003
 		 */
 		formFieldsShown() {
 			return this.formRow
@@ -610,7 +610,7 @@ export default {
 		/**
 		 * @return {boolean} Whether the field list may be edited now.
 		 *
-		 * @spec openspec/changes/site-nlds-widget-palette/specs/portal-page-designer/spec.md#requirement-form-fields-must-be-added-inside-a-form-widget-req-snw-003
+		 * @spec openspec/changes/archive/2026-11-30-site-nlds-widget-palette/specs/portal-page-designer/spec.md#requirement-form-fields-must-be-added-inside-a-form-widget-req-snw-003
 		 */
 		formRowWritable() {
 			return formRowEditable(this.formRow)
@@ -619,7 +619,7 @@ export default {
 		/**
 		 * @return {string} Why the bound row's fields cannot be edited, or ''.
 		 *
-		 * @spec openspec/changes/site-nlds-widget-palette/specs/portal-page-designer/spec.md#requirement-form-fields-must-be-added-inside-a-form-widget-req-snw-003
+		 * @spec openspec/changes/archive/2026-11-30-site-nlds-widget-palette/specs/portal-page-designer/spec.md#requirement-form-fields-must-be-added-inside-a-form-widget-req-snw-003
 		 */
 		formRowNotice() {
 			const notices = {
@@ -729,7 +729,7 @@ export default {
 			 * @param {string} formId The bound row's id, or ''.
 			 * @return {void}
 			 *
-			 * @spec openspec/changes/site-nlds-widget-palette/specs/portal-page-designer/spec.md#requirement-form-fields-must-be-added-inside-a-form-widget-req-snw-003
+			 * @spec openspec/changes/archive/2026-11-30-site-nlds-widget-palette/specs/portal-page-designer/spec.md#requirement-form-fields-must-be-added-inside-a-form-widget-req-snw-003
 			 */
 			handler(formId) {
 				this.readFormRow(formId)
@@ -782,7 +782,7 @@ export default {
 		 * @param {DragEvent} event The drag.
 		 * @return {void}
 		 *
-		 * @spec openspec/changes/site-nlds-widget-palette/specs/portal-page-designer/spec.md#requirement-an-editor-must-be-able-to-drag-a-widget-from-the-palette-onto-the-grid-req-snw-002
+		 * @spec openspec/changes/archive/2026-11-30-site-nlds-widget-palette/specs/portal-page-designer/spec.md#requirement-an-editor-must-be-able-to-drag-a-widget-from-the-palette-onto-the-grid-req-snw-002
 		 */
 		onDragOver(event) {
 			if (!event?.dataTransfer?.types?.includes(PALETTE_DRAG_TYPE)) {
@@ -805,7 +805,7 @@ export default {
 		 * @param {DragEvent} event The drag.
 		 * @return {void}
 		 *
-		 * @spec openspec/changes/site-nlds-widget-palette/specs/portal-page-designer/spec.md#requirement-an-editor-must-be-able-to-drag-a-widget-from-the-palette-onto-the-grid-req-snw-002
+		 * @spec openspec/changes/archive/2026-11-30-site-nlds-widget-palette/specs/portal-page-designer/spec.md#requirement-an-editor-must-be-able-to-drag-a-widget-from-the-palette-onto-the-grid-req-snw-002
 		 */
 		onDragLeave(event) {
 			const canvas = event?.currentTarget
@@ -822,7 +822,7 @@ export default {
 		 * @param {DragEvent} event The drop.
 		 * @return {void}
 		 *
-		 * @spec openspec/changes/site-nlds-widget-palette/specs/portal-page-designer/spec.md#requirement-an-editor-must-be-able-to-drag-a-widget-from-the-palette-onto-the-grid-req-snw-002
+		 * @spec openspec/changes/archive/2026-11-30-site-nlds-widget-palette/specs/portal-page-designer/spec.md#requirement-an-editor-must-be-able-to-drag-a-widget-from-the-palette-onto-the-grid-req-snw-002
 		 */
 		onDrop(event) {
 			this.dropping = false
@@ -1019,7 +1019,7 @@ export default {
 		 * @param {object} field The inspector field.
 		 * @return {boolean} True for the `fields` of a `form` widget.
 		 *
-		 * @spec openspec/changes/site-nlds-widget-palette/specs/portal-page-designer/spec.md#requirement-form-fields-must-be-added-inside-a-form-widget-req-snw-003
+		 * @spec openspec/changes/archive/2026-11-30-site-nlds-widget-palette/specs/portal-page-designer/spec.md#requirement-form-fields-must-be-added-inside-a-form-widget-req-snw-003
 		 */
 		isFormFieldList(field) {
 			return this.formSelected && field.name === 'fields'
@@ -1033,7 +1033,7 @@ export default {
 		 * @param {string} type The field type from the Formulieren group.
 		 * @return {void}
 		 *
-		 * @spec openspec/changes/site-nlds-widget-palette/specs/portal-page-designer/spec.md#requirement-form-fields-must-be-added-inside-a-form-widget-req-snw-003
+		 * @spec openspec/changes/archive/2026-11-30-site-nlds-widget-palette/specs/portal-page-designer/spec.md#requirement-form-fields-must-be-added-inside-a-form-widget-req-snw-003
 		 */
 		addFormField(type) {
 			if (!this.formSelected) {
@@ -1051,7 +1051,7 @@ export default {
 		 * @param {string} into The group's name, or ''.
 		 * @return {void}
 		 *
-		 * @spec openspec/changes/site-nlds-widget-palette/specs/portal-page-designer/spec.md#requirement-form-fields-must-be-added-inside-a-form-widget-req-snw-003
+		 * @spec openspec/changes/archive/2026-11-30-site-nlds-widget-palette/specs/portal-page-designer/spec.md#requirement-form-fields-must-be-added-inside-a-form-widget-req-snw-003
 		 */
 		openFieldPalette(into) {
 			this.formFieldInto = typeof into === 'string' ? into : ''
@@ -1065,7 +1065,7 @@ export default {
 		 * @param {string} formId The bound row's id, or ''.
 		 * @return {Promise<void>} Resolves when read.
 		 *
-		 * @spec openspec/changes/site-nlds-widget-palette/specs/portal-page-designer/spec.md#requirement-form-fields-must-be-added-inside-a-form-widget-req-snw-003
+		 * @spec openspec/changes/archive/2026-11-30-site-nlds-widget-palette/specs/portal-page-designer/spec.md#requirement-form-fields-must-be-added-inside-a-form-widget-req-snw-003
 		 */
 		async readFormRow(formId) {
 			if (!formId) {
@@ -1094,7 +1094,7 @@ export default {
 		 * @param {Array<object>} list The new field list.
 		 * @return {Promise<void>} Resolves when stored or refused.
 		 *
-		 * @spec openspec/changes/site-nlds-widget-palette/specs/portal-page-designer/spec.md#requirement-form-fields-must-be-added-inside-a-form-widget-req-snw-003
+		 * @spec openspec/changes/archive/2026-11-30-site-nlds-widget-palette/specs/portal-page-designer/spec.md#requirement-form-fields-must-be-added-inside-a-form-widget-req-snw-003
 		 */
 		async writeFormFields(list) {
 			if (!this.formRow) {
@@ -1240,7 +1240,7 @@ export default {
 }
 
 /* A block card is named as the board names it: the block's name in the
-   main ink, its width in a muted line under it (PtPagina "Hero" over
+   main ink, its width in a muted line under it (PtPage "Hero" over
    "12 kolommen"). */
 .page-grid-editor__cell-name {
 	display: flex;

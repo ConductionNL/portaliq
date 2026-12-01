@@ -25,6 +25,7 @@ declare(strict_types=1);
 namespace OCA\Portaliq\Kernel\Contracts;
 
 use DateTimeImmutable;
+use OCP\AppFramework\Http\JSONResponse;
 
 /**
  * Contract of CreateBody.
@@ -55,4 +56,20 @@ interface CreateBodyInterface {
 	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-create-action-may-name-the-field-that-holds-when-it-was-made
 	 */
 	public function build(array $action, array $whitelisted, ?DateTimeImmutable $now = null): array;
+
+	/**
+	 * The checked body with a resident it names by citizen service number
+	 * swapped for their portal subject, or the refusal. An action without
+	 * `namedResident` gets its body back as it came.
+	 *
+	 * @param array<string, mixed> $action  The create action.
+	 * @param array<string, mixed> $data    The checked body.
+	 * @param array<string, mixed> $subject The session.
+	 * @param string               $app     The contributing app.
+	 *
+	 * @return array<string, mixed>|JSONResponse
+	 *
+	 * @spec openspec/changes/capability-rows-said-and-planned/specs/portal-contribution-contract/spec.md#requirement-a-create-action-may-name-another-resident-by-their-citizen-service-number
+	 */
+	public function named(array $action, array $data, array $subject, string $app): array|JSONResponse;
 }//end interface

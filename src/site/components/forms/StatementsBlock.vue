@@ -5,7 +5,7 @@
 
 <!--
 	"Verklaringen" on the review step (form-statements-intro-and-confirmation-
-	mail REQ-FCI-002), drawn on the board WooVerzoekControleren: the statement
+	mail REQ-FCI-002), drawn on the board WooRequestReview: the statement
 	of truth and the privacy consent the form asks, unchecked. A required
 	statement without a text is shown as blocked, never as ticked.
 -->
@@ -51,7 +51,7 @@ const WORDS = {
 }
 
 /**
- * @spec openspec/changes/form-statements-intro-and-confirmation-mail/tasks.md#t03
+ * @spec openspec/changes/archive/2026-12-01-form-statements-intro-and-confirmation-mail/tasks.md#t03
  */
 export default {
 	name: 'StatementsBlock',
@@ -72,7 +72,7 @@ export default {
 	computed: {
 		/**
 		 * @return {object} The words in the page language.
-		 * @spec openspec/changes/form-statements-intro-and-confirmation-mail/tasks.md#t03
+		 * @spec openspec/changes/archive/2026-12-01-form-statements-intro-and-confirmation-mail/tasks.md#t03
 		 */
 		words() {
 			return WORDS[pageLocale(this.locale)] || WORDS.nl
@@ -83,7 +83,7 @@ export default {
 		/**
 		 * @param {string} key The statement ticked or unticked.
 		 * @return {void}
-		 * @spec openspec/changes/form-statements-intro-and-confirmation-mail/tasks.md#t03
+		 * @spec openspec/changes/archive/2026-12-01-form-statements-intro-and-confirmation-mail/tasks.md#t03
 		 */
 		toggle(key) {
 			this.$emit('update:modelValue', toggleRef(this.modelValue, key))

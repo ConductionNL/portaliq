@@ -17,7 +17,7 @@
 
   The card sends the picked period as `days` through the `@range.preset`
   token; the manifest's `dateRange.default` opens the picker on 30 days.
-  With `content.days` (a token such as `@page.period`) the card follows the
+  With `content.days` (a token such as `@workspace.period`) the card follows the
   page's period filter instead and draws no picker of its own.
   It links to the Traffic page with THIS portal selected: the portal's
   own slug, or on a page the page's `portal`.
@@ -57,7 +57,7 @@ export default {
 		/**
 		 * The widget's manifest content: `metric`, `label`, `variant`,
 		 * `dateRange` or `days` (a token the period comes from, such as
-		 * `@page.period`, which replaces the card's own picker), an optional
+		 * `@workspace.period`, which replaces the card's own picker), an optional
 		 * `testId` and an optional `scope`
 		 * (`portal`, the default, or `page`).
 		 */

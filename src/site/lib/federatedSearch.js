@@ -15,7 +15,7 @@
 /**
  * The relevance order: OpenRegister's `_relevance` score, best first.
  *
- * @spec openspec/changes/search-sort-by-relevance/specs/portal-federated-search/spec.md
+ * @spec openspec/changes/archive/2026-11-30-search-sort-by-relevance/specs/portal-federated-search/spec.md
  */
 export const RELEVANCE_SORT = '_relevance:DESC'
 
@@ -36,7 +36,7 @@ export const RELEVANCE_SORT = '_relevance:DESC'
  *   no score sorts: `after` the scored rows.
  *
  * @type {Readonly<{termOrder: string, fuzzy: boolean, fuzzyFields: ReadonlyArray<string>, exactFields: ReadonlyArray<string>, federatedWithoutScore: string}>}
- * @spec openspec/changes/search-sort-by-relevance/specs/portal-federated-search/spec.md#requirement-the-publisher-can-read-how-search-ranks-req-ssr-006
+ * @spec openspec/changes/archive/2026-11-30-search-sort-by-relevance/specs/portal-federated-search/spec.md#requirement-the-publisher-can-read-how-search-ranks-req-ssr-006
  */
 export const RANKING = Object.freeze({
 	termOrder: RELEVANCE_SORT,
@@ -248,7 +248,7 @@ export function toResult(row) {
 function baseResult(row) {
 	const source = row || {}
 	const self = source['@self'] || {}
-	const summary = self.summary || source.description || ''
+	const summary = summaryOf(source, self)
 	const kind = resultKind(row)
 
 	return {
@@ -259,7 +259,7 @@ function baseResult(row) {
 		// says where it lives. Empty for a row that is not a document.
 		publication: kind === 'document' ? publicationName(row) : '',
 		key: self.id || source.id || source.sha || source.name || '',
-		title: source.name || self.name || self.title || 'Zonder titel',
+		title: titleOf(source, self),
 		// Truncated here rather than by CSS: an ellipsis that hides text still
 		// ships every byte of it to a mobile connection.
 		summary: typeof summary === 'string' ? summary.slice(0, 280) : '',
@@ -282,7 +282,88 @@ function baseResult(row) {
 		// component omits the chip rather than showing a number nobody can
 		// read; a page that knows its corpus supplies `typeLabel` instead.
 		type: self.schemaTitle || '',
+		...contentFields(source),
 	}
+}
+
+/**
+ * A row's title: a publication's name, else a content page's title.
+ *
+ * @param {object} source One row of the endpoint's answer.
+ * @param {object} self The row's `@self`.
+ * @return {string} The title, 'Zonder titel' without one.
+ * @spec openspec/specs/portal-federated-search/spec.md#requirement-an-anonymous-visitor-must-be-able-to-search-federated-publications
+ */
+function titleOf(source, self) {
+	return source.name || self.name || self.title || source.title || 'Zonder titel'
+}
+
+/**
+ * A row's summary: the publication's, else its description, else a
+ * content page's summary. Only a string is a summary.
+ *
+ * @param {object} source One row of the endpoint's answer.
+ * @param {object} self The row's `@self`.
+ * @return {unknown} The summary as the row has it.
+ * @spec openspec/specs/portal-federated-search/spec.md#requirement-an-anonymous-visitor-must-be-able-to-search-federated-publications
+ */
+function summaryOf(source, self) {
+	return self.summary || source.description || source.summary || ''
+}
+
+/**
+ * The fields only a row of the portal's own content search carries: the
+ * page's in-portal route (it opens there, portal-public-search task 5) and
+ * the attached file the term was found in, by name only (task 4). A school
+ * news item adds its date and its audience in words, shown in the type chip
+ * (task 6). A row of any other endpoint gets none of these keys.
+ *
+ * @param {object} source One row of the endpoint's answer.
+ * @return {{route?: string, matchedFile?: string, date?: string, type?: string}} The fields it has.
+ * @spec openspec/changes/archive/2026-11-30-portal-public-search/specs/portal-public-search/spec.md#requirement-search-must-reach-text-extracted-from-attached-files
+ * @spec openspec/changes/archive/2026-11-30-portal-public-search/specs/portal-public-search/spec.md#requirement-a-school-portals-public-news-and-documents-are-searchable-with-school-facets
+ */
+function contentFields(source) {
+	const fields = {}
+	const route = contentRoute(source.route)
+	if (route !== '') {
+		fields.route = route
+		if (typeof source.date === 'string' && source.date !== '') {
+			fields.date = formatDutchDate(source.date)
+		}
+		if (typeof source.audience === 'string' && source.audience.trim() !== '') {
+			fields.type = source.audience.trim()
+		}
+	}
+	if (typeof source.matchedFile === 'string' && source.matchedFile.trim() !== '') {
+		fields.matchedFile = source.matchedFile.trim()
+	}
+
+	return fields
+}
+
+/**
+ * A content row's in-portal route, or '' when it has none.
+ *
+ * Only a path on this portal counts: a scheme, a protocol-relative address
+ * or anything that is not a path is no route, so a row can never send a
+ * visitor off the portal through the result link.
+ *
+ * @param {unknown} route The row's `route`.
+ * @return {string} The route, or ''.
+ * @spec openspec/changes/archive/2026-11-30-portal-public-search/specs/portal-public-search/spec.md#requirement-an-anonymous-visitor-must-be-able-to-search-a-portals-public-content
+ */
+export function contentRoute(route) {
+	if (typeof route !== 'string') {
+		return ''
+	}
+
+	const path = route.trim()
+	if (!path.startsWith('/') || path.startsWith('//') || path.includes('\\')) {
+		return ''
+	}
+
+	return path
 }
 
 /**
@@ -307,7 +388,7 @@ export function foreignDirectory(directory) {
  *
  * @param {object} row The result row.
  * @return {string} The slug, or ''.
- * @spec openspec/changes/search-filter-by-kind/specs/portal-federated-search/spec.md#requirement-each-kind-links-to-its-own-page-req-sfk-002
+ * @spec openspec/changes/archive/2026-12-01-search-filter-by-kind/specs/portal-federated-search/spec.md#requirement-each-kind-links-to-its-own-page-req-sfk-002
  */
 export function subjectSlug(row) {
 	const slug = String(slugOf(row || {}))
@@ -335,7 +416,7 @@ export const KIND_FIELD = 'resultType'
  * @param {Array<string>} fields The placement's facet fields.
  * @param {boolean} hideKind Whether the placement turned the kind filter off.
  * @return {Array<string>} The fields to ask for.
- * @spec openspec/changes/search-filter-by-kind/specs/portal-federated-search/spec.md#requirement-results-filter-by-kind-req-sfk-001
+ * @spec openspec/changes/archive/2026-12-01-search-filter-by-kind/specs/portal-federated-search/spec.md#requirement-results-filter-by-kind-req-sfk-001
  */
 export function withKindField(fields, hideKind = false) {
 	const own = (Array.isArray(fields) ? fields : []).filter(
@@ -460,15 +541,74 @@ function publicationTitleOf(row) {
  * "this field has no values" — the failure names itself as data rather than
  * as a bug.
  *
- * @param {object} facets     The `facets` envelope from the API.
+ * A THIRD SHAPE comes from the portal's own content search
+ * (`/api/content/search`, portal-public-search): the rail as a list,
+ * `[{field, title, buckets: [{value, label, count}]}]`, already counted over
+ * what the caller may read.
+ *
+ * A FOURTH SHAPE is opencatalogi's public search (`/api/search`, REQ-SUB-004):
+ * the kinds of record counted as a plain map,
+ * `{resultType: {publication: 18, document: 0, subject: 1}}`.
+ *
+ * @param {object|Array<object>} facets The `facets` envelope from the API.
  * @param {string} facetField The field whose buckets are wanted.
  * @return {Array<object>} Normalised `{value, label, count}` buckets.
+ * @spec openspec/changes/archive/2026-11-30-portal-public-search/specs/portal-public-search/spec.md#requirement-search-results-must-carry-facets-discovered-from-the-result-set
+ * @spec openspec/changes/archive/2026-12-01-search-filter-by-kind/specs/portal-federated-search/spec.md#requirement-results-filter-by-kind-req-sfk-001
  */
 export function toBuckets(facets, facetField) {
-	const facet = (facets || {})[facetField] || {}
-	const raw = (facet.data || {}).buckets || facet.buckets || []
+	const facet = facetOf(facets, facetField)
+	const raw = (facet.data || {}).buckets || facet.buckets || countMapBuckets(facet)
 
 	return raw.map(toBucket).filter((bucket) => bucket.value !== '')
+}
+
+/**
+ * The buckets of a facet answered as a plain count map (`{value: count}`),
+ * or none when the facet is anything else.
+ *
+ * @param {object} facet One field's facet.
+ * @return {Array<object>} `{value, count}` buckets in the map's order, the
+ *         ones counted 0 left out.
+ * @spec openspec/changes/archive/2026-12-01-search-filter-by-kind/specs/portal-federated-search/spec.md#requirement-results-filter-by-kind-req-sfk-001
+ * @spec openspec/changes/archive/2026-12-01-search-filter-by-kind/tasks.md#3.1
+ */
+function countMapBuckets(facet) {
+	if (facet === null || typeof facet !== 'object' || Array.isArray(facet)) {
+		return []
+	}
+	const entries = Object.entries(facet)
+	if (
+		entries.length === 0
+		|| !entries.every(([, count]) => Number.isFinite(count))
+	) {
+		return []
+	}
+
+	// A kind counted 0 is left out: choosing it would read nothing, and
+	// opencatalogi answers a kind it cannot narrow to with every kind (live,
+	// 1 Dec 2026: `resultType=document` returned the publication and the
+	// subject). REQ-SFK-001 offers no dead filter.
+	return entries
+		.filter(([, count]) => count > 0)
+		.map(([value, count]) => ({ value, count }))
+}
+
+/**
+ * One field's facet from either envelope: a map by field, or the content
+ * search's rail list.
+ *
+ * @param {object|Array<object>} facets The `facets` envelope from the API.
+ * @param {string} facetField The field whose facet is wanted.
+ * @return {object} The facet, or an empty one.
+ * @spec openspec/changes/archive/2026-11-30-portal-public-search/specs/portal-public-search/spec.md#requirement-search-results-must-carry-facets-discovered-from-the-result-set
+ */
+function facetOf(facets, facetField) {
+	if (Array.isArray(facets)) {
+		return facets.find((facet) => facet && facet.field === facetField) || {}
+	}
+
+	return (facets || {})[facetField] || {}
 }
 
 /**
@@ -931,7 +1071,7 @@ const FIELD_SENTENCES = {
  * @param {object} [ranking] The declaration; `RANKING` by default.
  * @param {(text: string) => string} [translate] Translates an English sentence.
  * @return {Array<string>} The sentences, in reading order.
- * @spec openspec/changes/search-sort-by-relevance/specs/portal-federated-search/spec.md#requirement-the-publisher-can-read-how-search-ranks-req-ssr-006
+ * @spec openspec/changes/archive/2026-11-30-search-sort-by-relevance/specs/portal-federated-search/spec.md#requirement-the-publisher-can-read-how-search-ranks-req-ssr-006
  */
 export function rankingExplanation(ranking = RANKING, translate = (text) => text) {
 	const sentences = []
@@ -978,7 +1118,7 @@ export const SUGGEST_BELOW = 3
  * @param {string} query The term searched for.
  * @param {number} total How many results it found.
  * @return {boolean}
- * @spec openspec/changes/search-sort-by-relevance/specs/portal-federated-search/spec.md#requirement-a-search-that-finds-little-offers-a-checked-correction-req-ssr-005
+ * @spec openspec/changes/archive/2026-11-30-search-sort-by-relevance/specs/portal-federated-search/spec.md#requirement-a-search-that-finds-little-offers-a-checked-correction-req-ssr-005
  */
 export function asksForSuggestion(query, total) {
 	return String(query || '').trim() !== '' && Number(total) < SUGGEST_BELOW
@@ -991,7 +1131,7 @@ export function asksForSuggestion(query, total) {
  * @param {string} portal The portal slug; empty lets the host decide.
  * @param {string} term The term searched for.
  * @return {string} The URL.
- * @spec openspec/changes/search-sort-by-relevance/specs/portal-federated-search/spec.md#requirement-a-search-that-finds-little-offers-a-checked-correction-req-ssr-005
+ * @spec openspec/changes/archive/2026-11-30-search-sort-by-relevance/specs/portal-federated-search/spec.md#requirement-a-search-that-finds-little-offers-a-checked-correction-req-ssr-005
  */
 export function suggestUrl(apiBase, portal, term) {
 	const base = String(apiBase || '').replace(/\/api\/content\/?$/, '')
@@ -1009,7 +1149,7 @@ export function suggestUrl(apiBase, portal, term) {
  * @param {string} url The suggest URL.
  * @param {(url: string, options: object) => Promise<object>} [fetcher] The fetch to use; the global one by default.
  * @return {Promise<{suggestion: string, results: number}|null>} The suggestion, or null.
- * @spec openspec/changes/search-sort-by-relevance/specs/portal-federated-search/spec.md#requirement-a-search-that-finds-little-offers-a-checked-correction-req-ssr-005
+ * @spec openspec/changes/archive/2026-11-30-search-sort-by-relevance/specs/portal-federated-search/spec.md#requirement-a-search-that-finds-little-offers-a-checked-correction-req-ssr-005
  */
 export async function fetchSuggestion(url, fetcher) {
 	const doFetch = fetcher || ((...args) => globalThis.fetch(...args))
@@ -1038,7 +1178,7 @@ export async function fetchSuggestion(url, fetcher) {
  *
  * @param {string} suggestion The corrected term.
  * @return {string} The link text, or '' without one.
- * @spec openspec/changes/search-sort-by-relevance/specs/portal-federated-search/spec.md#requirement-a-search-that-finds-little-offers-a-checked-correction-req-ssr-005
+ * @spec openspec/changes/archive/2026-11-30-search-sort-by-relevance/specs/portal-federated-search/spec.md#requirement-a-search-that-finds-little-offers-a-checked-correction-req-ssr-005
  */
 export function suggestionText(suggestion) {
 	return suggestion ? `Bedoelde u: ${suggestion}?` : ''
@@ -1052,7 +1192,7 @@ export function suggestionText(suggestion) {
  * @param {boolean} relevanceUnavailable Whether an answer came back unranked.
  * @return {Array<{value: string, label: string}>} The options.
  *
- * @spec openspec/changes/search-sort-by-relevance/tasks.md#t01
+ * @spec openspec/changes/archive/2026-11-30-search-sort-by-relevance/tasks.md#t01
  */
 export function sortOptionsFor(query, relevanceUnavailable) {
 	const options = [
@@ -1078,7 +1218,7 @@ export function sortOptionsFor(query, relevanceUnavailable) {
  * @param {boolean} relevanceUnavailable Whether an answer came back unranked.
  * @return {string} The order.
  *
- * @spec openspec/changes/search-sort-by-relevance/tasks.md#t01
+ * @spec openspec/changes/archive/2026-11-30-search-sort-by-relevance/tasks.md#t01
  */
 export function sortForNewSearch(query, current, relevanceUnavailable) {
 	const hasTerm = String(query || '').trim() !== ''
@@ -1097,7 +1237,7 @@ export function sortForNewSearch(query, current, relevanceUnavailable) {
  * @param {object} row One API result.
  * @return {number|null} The score.
  *
- * @spec openspec/changes/search-sort-by-relevance/tasks.md#t03
+ * @spec openspec/changes/archive/2026-11-30-search-sort-by-relevance/tasks.md#t03
  */
 export function relevanceOf(row) {
 	const value = ((row || {})['@self'] || {}).relevance
@@ -1113,7 +1253,7 @@ export function relevanceOf(row) {
  * @param {Array<object>} rows The API results.
  * @return {boolean}
  *
- * @spec openspec/changes/search-sort-by-relevance/tasks.md#t02
+ * @spec openspec/changes/archive/2026-11-30-search-sort-by-relevance/tasks.md#t02
  */
 export function relevanceApplied(rows) {
 	if (!Array.isArray(rows) || rows.length === 0) {
@@ -1128,7 +1268,7 @@ export function relevanceApplied(rows) {
  * @param {number|null} score The relevance score, 0 to 100.
  * @return {string} "Overeenkomst: {n} procent".
  *
- * @spec openspec/changes/search-sort-by-relevance/tasks.md#t03
+ * @spec openspec/changes/archive/2026-11-30-search-sort-by-relevance/tasks.md#t03
  */
 export function matchDescription(score) {
 	if (typeof score !== 'number' || !Number.isFinite(score)) {

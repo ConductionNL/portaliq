@@ -15,6 +15,12 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import {
+	checklistProblems,
+	checklistResponses,
+	taskChecklist,
+	withoutChecklistField,
+} from '../src/site/pages/inbox/checklist.js'
+import {
 	keepTaskToOpen,
 	takeTaskToOpen,
 	TASK_STORAGE_KEY,
@@ -509,6 +515,143 @@ test('a task that names its app action shows that form, never the upload form', 
 		without,
 		/<p class="utrecht-paragraph pq-task-refusal" role="status">The form for this task is not available to you right now\.<\/p>/,
 	)
+})
+
+// a-task-opens-the-app-action-that-completes-it 2.1: dossiq's external
+// inspection task carries its checklist items, so the inspector answers each
+// item instead of typing the whole list into one text field.
+const CHECKLIST_TASK = {
+	...VIA_TASK,
+	metadata: {
+		...VIA_TASK.metadata,
+		checklist: {
+			field: 'responses',
+			items: [
+				{ itemId: 'q1', label: 'Wapening', kind: 'yes_no_na', required: true },
+				{ itemId: 'q2', label: 'Temperatuur', kind: 'number', required: false, helpText: 'In graden' },
+				{ itemId: 'q3', label: 'Vloer', kind: 'choice', required: false, choices: ['tegels', 'beton'] },
+				{ itemId: 'q4', label: '', kind: 'text' },
+				{ itemId: 'q5', label: 'Keuze zonder keuzes', kind: 'choice' },
+				{ label: 'zonder id', kind: 'text' },
+			],
+		},
+	},
+}
+const RESPONSES_ACTION = {
+	...CHECKLIST_ACTION,
+	fields: ['taskId', 'responses', 'remarks'],
+	requiredFields: ['taskId', 'responses'],
+}
+
+test('a task that carries a checklist asks each item with its own kind of answer, and sends them as one list', () => {
+	const checklist = taskChecklist(CHECKLIST_TASK)
+	assert.equal(checklist.field, 'responses')
+	assert.deepEqual(
+		checklist.items.map((item) => [item.itemId, item.label, item.kind, item.required]),
+		[
+			['q1', 'Wapening', 'yes_no_na', true],
+			['q2', 'Temperatuur', 'number', false],
+			['q3', 'Vloer', 'choice', false],
+			['q4', 'q4', 'text', false],
+			['q5', 'Keuze zonder keuzes', 'text', false],
+		],
+		'an item without an id is left out, one without a label is named by its id, a choice without choices is text',
+	)
+	assert.equal(taskChecklist(VIA_TASK), null)
+	assert.equal(taskChecklist({ metadata: { checklist: { field: 'responses', items: [] } } }), null)
+	assert.equal(taskChecklist(null), null)
+
+	const shown = withoutChecklistField(RESPONSES_ACTION, checklist)
+	assert.deepEqual(shown.fields, ['taskId', 'remarks'])
+	assert.deepEqual(shown.requiredFields, ['taskId'])
+	assert.equal(withoutChecklistField(RESPONSES_ACTION, null), RESPONSES_ACTION)
+
+	assert.deepEqual(checklistProblems(checklist, {}), { q1: 'Answer this item.' })
+	assert.deepEqual(checklistProblems(checklist, { q1: 'ja', q2: 'warm' }), {
+		q2: 'Fill in a number.',
+	})
+	assert.deepEqual(checklistProblems(checklist, { q1: 'nee', q2: '21,5' }), {})
+	assert.deepEqual(
+		checklistResponses(checklist, { q1: 'nee', q2: ' 21,5 ', q3: 'beton', q4: 'scheur', q5: '' }),
+		[
+			{ itemId: 'q1', value: 'nee' },
+			{ itemId: 'q2', numericValue: 21.5 },
+			{ itemId: 'q3', choice: 'beton' },
+			{ itemId: 'q4', value: 'scheur' },
+		],
+	)
+})
+
+test('the checklist is checked before anything is sent, then travels in its field beside the preset task', async () => {
+	const calls = []
+	const api = {
+		...fakeApi(),
+		async fetchTask(uuid) {
+			return { ok: true, status: 200, code: '', task: { ...CHECKLIST_TASK, uuid } }
+		},
+		async forwardAction(app, actionId, body) {
+			calls.push([app, actionId, body])
+			return { ok: true, status: 200, body: { completed: true } }
+		},
+	}
+	const aggregate = { contributions: [{ app: 'dossiq', actions: [RESPONSES_ACTION] }] }
+	const page = instance(TasksPage, { api, t, locale: 'en', contributions: aggregate })
+	await page.openTask('task-9')
+	assert.deepEqual(page.viaAction.fields, ['taskId', 'remarks'])
+
+	const refused = await page.sendVia({ taskId: 'task-9' })
+	assert.equal(refused.ok, false)
+	assert.equal(refused.status, 422)
+	assert.deepEqual(page.checklistErrors, { q1: 'Answer this item.' })
+	assert.deepEqual(calls, [], 'nothing leaves while a required item is open')
+
+	page.answerItem('q1', 'ja')
+	assert.deepEqual(page.checklistErrors, {}, 'answering an item drops its error')
+	page.answerItem('q2', '18')
+	const sent = await page.sendVia({ taskId: 'task-9', remarks: 'ok' })
+	assert.equal(sent.ok, true)
+	assert.deepEqual(calls, [
+		[
+			'dossiq',
+			'completeChecklistTask',
+			{
+				taskId: 'task-9',
+				remarks: 'ok',
+				responses: [
+					{ itemId: 'q1', value: 'ja' },
+					{ itemId: 'q2', numericValue: 18 },
+				],
+			},
+		],
+	])
+
+	await page.openTask('task-9')
+	assert.deepEqual(page.checklistAnswers, {}, 'another task starts with no answers')
+})
+
+test('the checklist draws radio buttons, a number box and a select, and the form no longer asks the field', async () => {
+	const html = await renderComponent(
+		inState(TasksPage, {
+			loading: false,
+			detail: { task: CHECKLIST_TASK },
+			checklistErrors: { q1: 'Answer this item.' },
+		}),
+		{
+			api: fakeApi(),
+			t,
+			locale: 'en',
+			contributions: { contributions: [{ app: 'dossiq', actions: [RESPONSES_ACTION] }] },
+		},
+	)
+	assert.match(html, /data-testid="task-checklist"/)
+	assert.match(html, /<legend class="utrecht-form-fieldset__legend">\s*Wapening\s*<\/legend>/)
+	assert.equal((html.match(/type="radio"/g) || []).length, 3)
+	assert.match(html, /Answer this item\./)
+	assert.match(html, /inputmode="decimal"/)
+	assert.match(html, /<option value="beton">\s*beton\s*<\/option>/)
+	assert.match(html, /In graden/)
+	assert.doesNotMatch(html, /schema-field-responses/, 'the checklist field is not asked again as text')
+	assert.match(html, /data-testid="schema-field-remarks"/)
 })
 
 // mijn-taken-lists-contributed-tasks: Sanne's "Stuur de bouwtekening" is a

@@ -3,7 +3,7 @@
 // Copyright (C) 2026 Conduction B.V.
 //
 // availability-report.spec.mjs: the Availability report (operate-availability-
-// report) is manifest config in the shape of the portaliq/PtBeschikbaarheid
+// report) is manifest config in the shape of the portaliq/PtAvailability
 // board. The portal is a page filter over the published portals (by slug);
 // three KPI cards read the report's summary; the months and the outages are
 // tables over the same admin endpoint; "How we measure" is a note; Download

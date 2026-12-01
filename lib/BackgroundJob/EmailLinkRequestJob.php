@@ -20,7 +20,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/sign-in-with-an-email-link/tasks.md#5
+ * @spec openspec/changes/archive/2026-11-30-sign-in-with-an-email-link/tasks.md#5
  */
 
 declare(strict_types=1);
@@ -34,7 +34,7 @@ use OCP\BackgroundJob\QueuedJob;
 /**
  * Hands one request to the sender.
  *
- * @spec openspec/changes/sign-in-with-an-email-link/tasks.md#5
+ * @spec openspec/changes/archive/2026-11-30-sign-in-with-an-email-link/tasks.md#5
  */
 class EmailLinkRequestJob extends QueuedJob {
 	/**
@@ -57,7 +57,7 @@ class EmailLinkRequestJob extends QueuedJob {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/sign-in-with-an-email-link/specs/portal-ways-in/spec.md#requirement-the-e-mail-link-form-reveals-nothing-about-accounts-req-iwi-007
+	 * @spec openspec/changes/archive/2026-11-30-sign-in-with-an-email-link/specs/portal-ways-in/spec.md#requirement-the-e-mail-link-form-reveals-nothing-about-accounts-req-iwi-007
 	 */
 	protected function run($argument): void {
 		$argument = (array)$argument;

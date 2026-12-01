@@ -29,7 +29,7 @@ After a successful create, portaliq queues a mail with template `contact-confirm
 
 ## Not-found page
 
-Follows the board **NietGevonden** ("Site: pagina niet gevonden"). Replaces the 404 branch in `src/site/App.vue:323` with a component `NotFoundPage.vue`:
+Follows the board **NotFound** ("Site: pagina niet gevonden"). Replaces the 404 branch in `src/site/App.vue:323` with a component `NotFoundPage.vue`:
 
 - eyebrow "Foutcode 404", heading "Pagina niet gevonden", text "Deze pagina bestaat niet (meer). Misschien is het adres verkeerd getypt, of hebben wij de pagina verplaatst."
 - "Zoek wat u nodig hebt" with the site search box, when the portal has search

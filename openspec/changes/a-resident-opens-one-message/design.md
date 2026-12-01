@@ -2,7 +2,7 @@
 
 ## Screens
 
-The page follows the Zuiddrecht board **BerichtDetail** ("Mijn Zuiddrecht: bericht"). It sits in the Mijn layout, with the resident menu on the left and "Berichten" marked current. The breadcrumb reads "Home / Mijn Zuiddrecht / Berichten / Bericht".
+The page follows the Zuiddrecht board **MessageDetail** ("Mijn Zuiddrecht: bericht"). It sits in the Mijn layout, with the resident menu on the left and "Berichten" marked current. The breadcrumb reads "Home / Mijn Zuiddrecht / Berichten / Bericht".
 
 | Board element | Source |
 |---|---|

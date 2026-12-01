@@ -3,7 +3,7 @@
 // Copyright (C) 2026 Conduction B.V.
 //
 // site-cosign.spec.mjs: the co-signer's page of a form that needs a second
-// signature (resident-identity-in-forms REQ-RIF-003, board MedeOndertekenen).
+// signature (resident-identity-in-forms REQ-RIF-003, board CoSign).
 // The route, the code as the mail shows it, the code kept over the DigiD round
 // trip, the calls to the co-sign routes, what the review shows, the page in
 // each state, the waiting line on the confirmation and the status page, the
@@ -33,6 +33,7 @@ import {
 	openCosign,
 	recallCode,
 	rememberCode,
+	takeCodeFromLink,
 } from '../src/site/lib/cosign.js'
 import { cosignWaiting, statusView } from '../src/site/lib/intakeApi.js'
 
@@ -184,27 +185,49 @@ test('the review leaves out what is not a plain answer', () => {
 
 const { renderSfc } = await import('./support/render-sfc.mjs')
 
-test('the start asks for the code and offers DigiD, with a label on the field', async () => {
+test('the start asks for no code, says the link brings it, and offers DigiD (board CoSign)', async () => {
 	const html = await renderSfc('src/site/components/CosignPage.vue', { t })
 	assert.match(html, /<h1[^>]*>\s*Co-sign a request\s*<\/h1>/)
-	assert.match(html, /<label[^>]*for="pq-cosign-code"[^>]*>Your code<\/label>/)
-	assert.match(html, /id="pq-cosign-code"/)
+	assert.match(html, /You are asked to co-sign a request\. You sign in with your own DigiD\. Then you see the request and decide\./)
+	assert.match(html, /You do not need to enter a code\./)
+	assert.doesNotMatch(html, /<input/, 'the board has no code box')
 	assert.match(html, /Log in with DigiD and check/)
 })
 
-test('the review shows the request read-only, the deadline, the check and both choices', async () => {
+test('the link\'s code is kept in the tab and stripped from the address at once', () => {
+	const storage = memoryStorage()
+	const replaced = []
+	const history = { state: { k: 1 }, replaceState: (state, title, url) => replaced.push({ state, url }) }
+	const location = { pathname: '/apps/portaliq/site', search: '?portal=gemeente&route=%2Fmede-ondertekenen', hash: '#cosign=7rq-k2m' }
+	assert.equal(takeCodeFromLink(location, history, storage), '7RQ-K2M')
+	assert.equal(storage.items.get(CODE_KEY), '7RQ-K2M')
+	assert.deepEqual(replaced, [{ state: { k: 1 }, url: '/apps/portaliq/site?portal=gemeente&route=%2Fmede-ondertekenen' }])
+
+	const none = memoryStorage()
+	assert.equal(takeCodeFromLink({ pathname: '/', search: '', hash: '' }, history, none), '')
+	assert.equal(none.items.size, 0)
+	assert.equal(replaced.length, 1, 'an address without the fragment is left as it is')
+
+	const broken = memoryStorage()
+	assert.equal(takeCodeFromLink({ pathname: '/', search: '', hash: '#cosign=%E0%A4%A' }, history, broken), '')
+	assert.equal(broken.items.size, 0)
+	assert.equal(replaced.length, 2, 'a code that cannot be one is still stripped')
+})
+
+test('the review shows the request read-only with its reference, the check and both choices (board CoSign)', async () => {
 	const html = await renderSfc('src/site/components/CosignPage.vue', {
 		t,
 		initialState: { step: 'review', code: '7RQ-K2M', request: { reference: 'AANVRAAG-1', deadline: '22 oktober 2026', lines: [{ label: 'onderwerp', value: 'Parkeren' }] } },
 	})
 	assert.match(html, /Check and co-sign/)
-	assert.match(html, /Request AANVRAAG-1/)
+	assert.match(html, /You are signed in with DigiD\. Read the request carefully\./)
+	assert.match(html, /The request/)
 	assert.match(html, /<dt>onderwerp<\/dt>\s*<dd>Parkeren<\/dd>/)
-	assert.match(html, /You cannot change the request\./)
-	assert.match(html, /Do this before 22 oktober 2026\./)
+	assert.match(html, /<dt>Reference<\/dt>\s*<dd>AANVRAAG-1<\/dd>/)
+	assert.match(html, /You cannot change the request\. Is something wrong\? Then refuse/)
 	assert.match(html, /<label for="pq-cosign-confirm">I have read the request and co-sign it\.<\/label>/)
-	assert.match(html, /data-testid="cosign-sign"/)
-	assert.match(html, /data-testid="cosign-refuse"/)
+	assert.ok(html.indexOf('data-testid="cosign-refuse"') < html.indexOf('data-testid="cosign-sign"'), 'Weigeren left, Mede-ondertekenen right')
+	assert.match(html, /If you refuse, we let the applicant know\./)
 	assert.doesNotMatch(html, /<input[^>]*id="pq-cosign-code"/, 'nothing on the review can be changed')
 })
 
@@ -215,7 +238,7 @@ test('the page says what happened after signing, refusing or a problem', async (
 	assert.match(refused, /You refused to co-sign\. The applicant is told\./)
 	const problem = await renderSfc('src/site/components/CosignPage.vue', { t, initialState: { step: 'code', problem: 'You cannot co-sign your own request.' } })
 	assert.match(problem, /role="alert"[^>]*>\s*You cannot co-sign your own request\./)
-	assert.match(problem, /aria-invalid="true"/)
+	assert.match(problem, /aria-describedby="pq-cosign-problem"/)
 })
 
 test('the confirmation and the status page say the request waits for its co-signer', () => {

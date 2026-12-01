@@ -1112,10 +1112,22 @@ body:has(.pq-site) {
 	text-underline-offset: 3px;
 }
 
+/*
+ * The bottom band is a darker shade of the band above it when the theme names
+ * that band's colour (`--utrecht-page-footer-background-color`, which
+ * thematiq's bridge sets to the set's footer colour or primary): the same
+ * colour at 80% of its lightness, as thematiq darkens its own legal band. Without that
+ * colour the derived value is invalid and the band keeps the vendored
+ * blue-500. A fixed blue-500 under a set whose primary is that same blue drew
+ * one band where two are drawn (site-design-system e2e, 30 Nov 2026).
+ */
 .pq-site .ac-footer section.pq-footer__band--legal.pq-footer__band {
+	--pq-footer-legal-derived: oklch(
+		from var(--utrecht-page-footer-background-color) calc(l * 0.8) c h
+	);
 	background-color: var(
 		--thematiq-footer-legal-background-color,
-		var(--tilburg-color-blue-500)
+		var(--pq-footer-legal-derived, var(--tilburg-color-blue-500))
 	);
 }
 
@@ -2124,7 +2136,7 @@ body:has(.pq-site) {
 }
 
 /*
- * THE E-MAIL PROMPT ON ONE LINE (board MijnOverzicht): the sentence, the
+ * THE E-MAIL PROMPT ON ONE LINE (board MyOverview): the sentence, the
  * button to the account page and "Not now" as a link, centred in one row
  * that wraps on a narrow screen. Only a portal with the designed header;
  * every other portal keeps the stacked prompt.
@@ -2166,7 +2178,7 @@ body:has(.pq-site) {
 }
 
 /*
- * THE RESIDENT AREA ON THE HEADER'S COLUMN (boards MijnOverzicht, MijnZaken,
+ * THE RESIDENT AREA ON THE HEADER'S COLUMN (boards MyOverview, MyCases,
  * Berichten, Zaak): the menu starts under the logo, 40px under the trail
  * (24px under its own 16px of room), and the page ends 72px above the
  * footer. A set without the header tokens
@@ -2654,7 +2666,7 @@ body:has(.pq-site) {
 }
 
 /*
- * THE RESIDENT MENU (board MijnMenu): group names 14px with 0.04em between
+ * THE RESIDENT MENU (board MyMenu): group names 14px with 0.04em between
  * the capitals, in line with the entries; entries 60px rows in 500; the count
  * a 24px red circle with 13px white figures. Only a portal with the designed
  * header; the school designs keep theirs.
@@ -2696,8 +2708,8 @@ body:has(.pq-site) {
 	line-height: 1;
 }
 
-/* A resident page's own title (boards MijnZaken, Berichten, MijnAccount,
-   MijnGegevens, Machtigingen): 44px on the page title's line, as the
+/* A resident page's own title (boards MyCases, Berichten, MyAccount,
+   MyDetails, Machtigingen): 44px on the page title's line, as the
    overview's greeting; a record's name keeps the 40px of its heading. */
 .pq-site:has(.pq-site__header--designed) .pq-account__content > h1,
 .pq-site:has(.pq-site__header--designed) .pq-cases > h1,
@@ -2712,7 +2724,7 @@ body:has(.pq-site) {
 }
 
 /*
- * THE PHONE HEADER (board MobielHome): the logo 36px high with a 44px square
+ * THE PHONE HEADER (board MobileHome): the logo 36px high with a 44px square
  * button to the own area beside it, then a 52px bar with "Menu" across and a
  * search button at its end. The search box itself opens with the menu, as
  * before. Only a portal with the designed header.
@@ -2766,7 +2778,7 @@ body:has(.pq-site) {
 
 	/* Signed in, the phone header carries the person's round initials in the
 	   square's place; inside the own area, where its menu is the way round,
-	   it carries "Uitloggen" instead (board MobielZaak). */
+	   it carries "Uitloggen" instead (board MobileCase). */
 	.pq-site .pq-site__header--designed .pq-header-tools__chip {
 		grid-area: account;
 		margin-inline-end: 16px;
@@ -2846,7 +2858,7 @@ body:has(.pq-site) {
 }
 
 /* On a phone the hero keeps its question and its form; the popular links
-   are the "Veel gezocht" list right under it (board MobielHome). */
+   are the "Veel gezocht" list right under it (board MobileHome). */
 @media (max-width: 767px) {
 	.pq-site:has(.pq-site__header--designed)
 		.ac-hero.pq-hero--plain
@@ -2857,7 +2869,7 @@ body:has(.pq-site) {
 
 /* On a phone the "Direct regelen" list ends at its six rows (the way to all
    subjects is in the menu), and the home page reads tasks, the own area,
-   then the news (board MobielHome). */
+   then the news (board MobileHome). */
 @media (max-width: 767px) {
 	.pq-site:has(.pq-site__header--designed)
 		.nl-quick-tasks--narrow-list
@@ -2939,7 +2951,7 @@ body:has(.pq-site) {
 }
 
 /*
- * THE CASE TABS (board MijnZaken): 48px tabs 18px in, 17px, a 2px grey line
+ * THE CASE TABS (board MyCases): 48px tabs 18px in, 17px, a 2px grey line
  * under the row; the current tab in bold ink with the red bar and no
  * underline, the other in the link colour in 600.
  */
@@ -2964,8 +2976,8 @@ body:has(.pq-site) {
 	text-decoration: none;
 }
 
-/* The e-mail prompt asks on the overview only (board MijnOverzicht); the
-   other pages of the own area start with their title (MijnZaken, Berichten,
+/* The e-mail prompt asks on the overview only (board MyOverview); the
+   other pages of the own area start with their title (MyCases, Berichten,
    Zaak). */
 .pq-site:has(.pq-site__header--designed)
 	.pq-account__content:not(:has(.pq-greeting))
@@ -3120,7 +3132,7 @@ body:has(.pq-site) {
 }
 
 /* On a phone the lead news item is one card: the photo across its top, then
-   the date and a 20px title (board MobielHome). */
+   the date and a 20px title (board MobileHome). */
 @media (max-width: 767px) {
 	.pq-site:has(.pq-site__header--designed) .nl-news-list__lead {
 		flex-direction: column;
@@ -3156,7 +3168,7 @@ body:has(.pq-site) {
 }
 
 /*
- * THE OVERVIEW'S RHYTHM (board MijnOverzicht): 28px between the prompt, the
+ * THE OVERVIEW'S RHYTHM (board MyOverview): 28px between the prompt, the
  * greeting and each block, 14px between a block's heading and its content.
  */
 .pq-site:has(.pq-site__header--designed) .pq-account__content > .pq-contact-prompt {
@@ -3174,7 +3186,7 @@ body:has(.pq-site) {
 }
 
 /*
- * THE CASE PAGE (boards Zaak and MobielZaak). Only a portal with the
+ * THE CASE PAGE (boards Zaak and MobileCase). Only a portal with the
  * designed header; the record page itself is unchanged elsewhere.
  */
 
@@ -3381,7 +3393,7 @@ body:has(.pq-site) {
 }
 
 /*
- * THE OWN AREA ON A PHONE (board MobielZaak): the bar under the logo is the
+ * THE OWN AREA ON A PHONE (board MobileCase): the bar under the logo is the
  * own area's menu, "Mijn Zuiddrecht" with its count, in the place of the
  * site's menu; the trail is one link back to the page above; the case's
  * title is 30px and its steps are compact.
@@ -3653,8 +3665,8 @@ body:has(.pq-site) {
 }
 
 /*
- * THE DRAFT DIALOGS (form-save-and-resume-dialogs, boards FormulierOpslaan
- * and FormulierHervatten): the form's name small above the question, the
+ * THE DRAFT DIALOGS (form-save-and-resume-dialogs, boards FormSave
+ * and FormResume): the form's name small above the question, the
  * buttons in one row at the end.
  */
 .pq-site .pq-draft-dialog {

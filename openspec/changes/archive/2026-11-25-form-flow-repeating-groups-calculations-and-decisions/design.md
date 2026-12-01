@@ -2,7 +2,7 @@
 
 ## Screens
 
-The repeating group follows the Zuiddrecht board **FormulierKaart** (canvas `5NkFW28vZUUij43xzxHg5a`).
+The repeating group follows the Zuiddrecht board **FormMap** (canvas `5NkFW28vZUUij43xzxHg5a`).
 
 | Board element | Here |
 |---|---|

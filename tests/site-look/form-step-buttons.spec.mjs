@@ -3,7 +3,7 @@
 // Copyright (C) 2026 Conduction B.V.
 //
 // form-step-buttons.spec.mjs: the buttons under a form in steps, as the
-// WooVerzoek, FormulierHulp and FormulierFouten boards draw them. A rule
+// WooRequest, FormHelp and FormErrors boards draw them. A rule
 // above them; "Annuleren" where there is no step to go back to, "Vorige
 // stap" with a chevron back on a later step, and "Volgende stap" with a
 // chevron forward at the end of the row. A form only offers "Annuleren"

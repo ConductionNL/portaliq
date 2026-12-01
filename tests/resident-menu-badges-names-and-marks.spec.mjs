@@ -136,7 +136,7 @@ test('on /mijn itself the page shown as home is marked, when the menu holds it',
 test('a row of a per-record page is named by the switcher title fields, as its subline is', () => {
 	// Live on Wilgenboom: learniq declares record.titleFields [givenName, familyName]
 	// for the page and records.titleFields [givenName] for the menu; the menu read
-	// "Fenna Berkenberg" where board MijnOverzicht has "Fenna".
+	// "Fenna Berkenberg" where board MyOverview has "Fenna".
 	const APP = { app: 'learniq', label: 'Learniq', collections: [{ id: 'kids', register: 'r', schema: 'k' }], pages: [
 		{ id: 'child', label: 'Kind', group: 'Mijn kinderen', perRecord: 'kids',
 			record: { collection: 'kids', titleFields: ['givenName', 'familyName'] },

@@ -41,7 +41,7 @@
 				description name what the fields inside have in common, and
 				those fields are drawn, checked and sent exactly as loose ones,
 				under their own names. Loose fields between groups share one part.
-				@spec openspec/changes/site-nlds-widget-palette/specs/portal-page-designer/spec.md#requirement-form-fields-must-be-added-inside-a-form-widget-req-snw-003
+				@spec openspec/changes/archive/2026-11-30-site-nlds-widget-palette/specs/portal-page-designer/spec.md#requirement-form-fields-must-be-added-inside-a-form-widget-req-snw-003
 			-->
 			<component
 				:is="section.group ? 'fieldset' : 'div'"
@@ -93,7 +93,7 @@
 						Picker): the browser's own date input, bounded by the field's
 						earliest and latest date, sending the same `yyyy-mm-dd` the
 						day, month and year group sends.
-						@spec openspec/changes/site-nlds-widget-palette/specs/portal-page-designer/spec.md#requirement-form-fields-must-be-added-inside-a-form-widget-req-snw-003
+						@spec openspec/changes/archive/2026-11-30-site-nlds-widget-palette/specs/portal-page-designer/spec.md#requirement-form-fields-must-be-added-inside-a-form-widget-req-snw-003
 					-->
 					<input
 						v-if="isDatePicker(field)"
@@ -156,7 +156,7 @@
 						labelled control, so a screen reader reads "Keuze A, 1 of 3"
 						rather than a row of unnamed boxes. Radio is one answer,
 						checkboxes are a list of answers.
-						@spec openspec/changes/site-nlds-widget-palette/specs/portal-page-designer/spec.md#requirement-form-fields-must-be-added-inside-a-form-widget-req-snw-003
+						@spec openspec/changes/archive/2026-11-30-site-nlds-widget-palette/specs/portal-page-designer/spec.md#requirement-form-fields-must-be-added-inside-a-form-widget-req-snw-003
 					-->
 					<div
 						v-else-if="
@@ -350,7 +350,7 @@
 				class="utrecht-paragraph pq-form__status pq-form__status--error"
 				data-testid="form-status-error"
 				role="alert">
-				{{ errorLabel }}
+				{{ refusal || errorLabel }}
 			</p>
 		</template>
 	</form>
@@ -384,7 +384,11 @@ import {
 	isFileField,
 	pendingUploads,
 } from '../lib/formFiles.js'
-import { submitLandingPageForm, uploadFormFiles } from '../lib/formSubmission.js'
+import {
+	refusalOf,
+	submitLandingPageForm,
+	uploadFormFiles,
+} from '../lib/formSubmission.js'
 import { hasHelp, mergeHelp } from '../lib/help.js'
 import {
 	DUTCH,
@@ -582,6 +586,7 @@ export default {
 			errors: {},
 			submitting: false,
 			status: null,
+			refusal: '',
 		}
 	},
 
@@ -593,7 +598,7 @@ export default {
 		 *
 		 * @return {Array<object>} The fields.
 		 *
-		 * @spec openspec/changes/site-nlds-widget-palette/specs/portal-page-designer/spec.md#requirement-form-fields-must-be-added-inside-a-form-widget-req-snw-003
+		 * @spec openspec/changes/archive/2026-11-30-site-nlds-widget-palette/specs/portal-page-designer/spec.md#requirement-form-fields-must-be-added-inside-a-form-widget-req-snw-003
 		 */
 		answering() {
 			return answerFields(this.fields)
@@ -604,7 +609,7 @@ export default {
 		 *
 		 * @return {Array<{group: object|null, fields: Array<object>}>} The parts.
 		 *
-		 * @spec openspec/changes/site-nlds-widget-palette/specs/portal-page-designer/spec.md#requirement-form-fields-must-be-added-inside-a-form-widget-req-snw-003
+		 * @spec openspec/changes/archive/2026-11-30-site-nlds-widget-palette/specs/portal-page-designer/spec.md#requirement-form-fields-must-be-added-inside-a-form-widget-req-snw-003
 		 */
 		sections() {
 			return fieldSections(this.fields)
@@ -691,7 +696,7 @@ export default {
 		 * @param {object} field One declared form field.
 		 * @return {string} The help line.
 		 *
-		 * @spec openspec/changes/site-nlds-widget-palette/specs/portal-page-designer/spec.md#requirement-form-fields-must-be-added-inside-a-form-widget-req-snw-003
+		 * @spec openspec/changes/archive/2026-11-30-site-nlds-widget-palette/specs/portal-page-designer/spec.md#requirement-form-fields-must-be-added-inside-a-form-widget-req-snw-003
 		 */
 		helpOf(field) {
 			const own =
@@ -719,7 +724,7 @@ export default {
 		 * @param {object} group A `group` field.
 		 * @return {string} The description, or ''.
 		 *
-		 * @spec openspec/changes/site-nlds-widget-palette/specs/portal-page-designer/spec.md#requirement-form-fields-must-be-added-inside-a-form-widget-req-snw-003
+		 * @spec openspec/changes/archive/2026-11-30-site-nlds-widget-palette/specs/portal-page-designer/spec.md#requirement-form-fields-must-be-added-inside-a-form-widget-req-snw-003
 		 */
 		groupHelp(group) {
 			return typeof group.description === 'string'
@@ -733,7 +738,7 @@ export default {
 		 * @param {object} field One declared form field.
 		 * @return {boolean} True for a `date` with `picker`.
 		 *
-		 * @spec openspec/changes/site-nlds-widget-palette/specs/portal-page-designer/spec.md#requirement-form-fields-must-be-added-inside-a-form-widget-req-snw-003
+		 * @spec openspec/changes/archive/2026-11-30-site-nlds-widget-palette/specs/portal-page-designer/spec.md#requirement-form-fields-must-be-added-inside-a-form-widget-req-snw-003
 		 */
 		isDatePicker(field) {
 			return field.type === 'date' && field.picker === true
@@ -746,7 +751,7 @@ export default {
 		 * @return {boolean} True for a date group, a radio group and checkboxes; a
 		 *  date picker is one control with its own label.
 		 *
-		 * @spec openspec/changes/site-nlds-widget-palette/specs/portal-page-designer/spec.md#requirement-form-fields-must-be-added-inside-a-form-widget-req-snw-003
+		 * @spec openspec/changes/archive/2026-11-30-site-nlds-widget-palette/specs/portal-page-designer/spec.md#requirement-form-fields-must-be-added-inside-a-form-widget-req-snw-003
 		 */
 		isGroup(field) {
 			if (this.isDatePicker(field)) {
@@ -760,7 +765,7 @@ export default {
 		 * @param {*} fallback What to use when it is not one.
 		 * @return {*} The number, or the fallback.
 		 *
-		 * @spec openspec/changes/site-nlds-widget-palette/specs/portal-page-designer/spec.md#requirement-form-fields-must-be-added-inside-a-form-widget-req-snw-003
+		 * @spec openspec/changes/archive/2026-11-30-site-nlds-widget-palette/specs/portal-page-designer/spec.md#requirement-form-fields-must-be-added-inside-a-form-widget-req-snw-003
 		 */
 		numberOr(value, fallback) {
 			return typeof value === 'number' && Number.isFinite(value)
@@ -773,7 +778,7 @@ export default {
 		 * @param {string} option One of its options.
 		 * @return {boolean} Whether the visitor chose it.
 		 *
-		 * @spec openspec/changes/site-nlds-widget-palette/specs/portal-page-designer/spec.md#requirement-form-fields-must-be-added-inside-a-form-widget-req-snw-003
+		 * @spec openspec/changes/archive/2026-11-30-site-nlds-widget-palette/specs/portal-page-designer/spec.md#requirement-form-fields-must-be-added-inside-a-form-widget-req-snw-003
 		 */
 		isChosen(field, option) {
 			return chosenList(field, this.values[field.id]).includes(option)
@@ -787,7 +792,7 @@ export default {
 		 * @param {boolean} checked Whether it is now ticked.
 		 * @return {void}
 		 *
-		 * @spec openspec/changes/site-nlds-widget-palette/specs/portal-page-designer/spec.md#requirement-form-fields-must-be-added-inside-a-form-widget-req-snw-003
+		 * @spec openspec/changes/archive/2026-11-30-site-nlds-widget-palette/specs/portal-page-designer/spec.md#requirement-form-fields-must-be-added-inside-a-form-widget-req-snw-003
 		 */
 		choose(field, option, checked) {
 			this.values[field.id] = chosenValue(
@@ -850,6 +855,7 @@ export default {
 		 */
 		async submit() {
 			this.status = null
+			this.refusal = ''
 			this.filesNotSent = false
 			this.errors = formErrors(
 				answerFields(this.fields),
@@ -881,11 +887,45 @@ export default {
 				this.status = 'success'
 				this.values = {}
 				this.files = {}
-			} catch {
-				this.status = 'error'
+			} catch (failure) {
+				this.showRefusal(failure)
 			} finally {
 				this.submitting = false
 			}
+		},
+
+		/**
+		 * Show a failed submit: the destination's own answer (field messages,
+		 * the message above the form) when it gave one, else the "try again
+		 * later" refusal. The answers stay in the form either way.
+		 *
+		 * @param {Error} failure The thrown submit error.
+		 * @return {void}
+		 *
+		 * @spec openspec/changes/archive/2026-11-30-landing-form-posts-to-an-app-endpoint/specs/landing-page-provisioning/spec.md#requirement-the-endpoints-answer-is-the-visitors-answer-req-lfe-002
+		 */
+		showRefusal(failure) {
+			const refusal = refusalOf(
+				failure,
+				answerFields(this.fields).map((field) => field.id),
+			)
+			if (refusal === null) {
+				this.status = 'error'
+				return
+			}
+
+			this.errors = refusal.fields
+			if (refusal.message !== '') {
+				this.refusal = refusal.message
+				this.status = 'error'
+				return
+			}
+
+			this.$nextTick(() => {
+				if (this.$refs.summary) {
+					this.$refs.summary.focus()
+				}
+			})
 		},
 	},
 }

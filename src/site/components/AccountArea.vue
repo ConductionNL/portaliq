@@ -32,17 +32,19 @@
 			:hideLabel="t('Close the menu')"
 			@navigate="$emit('navigate', $event)" />
 		<div class="pq-account__content">
-			<!-- The ask for an e-mail address, in the content column and above
-			     the page heading, so it lines up with the page it is about. -->
-			<slot name="prompt" />
 			<!-- For whom the resident acts, on Mijn overzicht; Mijn zaken
-			     shows its own (site-mijn-omgeving REQ-SMO-008). -->
+			     shows its own (site-mijn-omgeving REQ-SMO-008). First in the
+			     column, above the e-mail prompt, as board MyOverview draws it
+			     (zuiddrecht-resident-pages-match-the-boards 5.1). -->
 			<ActingForBar
 				v-if="isHome"
 				:t="t"
 				:locale="locale"
 				:name="residentName"
 				:href="mandatesHref" />
+			<!-- The ask for an e-mail address, in the content column and above
+			     the page heading, so it lines up with the page it is about. -->
+			<slot name="prompt" />
 			<p v-if="!sessionKnown" class="utrecht-paragraph" role="status">
 				{{ t('Loading…') }}
 			</p>

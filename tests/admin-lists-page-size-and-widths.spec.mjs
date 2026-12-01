@@ -5,7 +5,7 @@
 // admin-lists-page-size-and-widths.spec.mjs: the staff lists show as many
 // rows per page as their boards draw and give each column the board's width,
 // so a head label stays on one line where the board draws it so
-// (PtNieuws, PtUitnodigingen, PtToegangsverzoeken, PtPortals, PtInzendingen,
+// (PtNews, PtInvitations, PtAccessRequests, PtPortals, PtSubmissions,
 // PtAccounts).
 //
 // Usage:
@@ -66,6 +66,6 @@ test('every column of the staff lists carries the board\'s width', () => {
 	assert.deepEqual(widths('PortalAccounts'), { displayName: '304px', audience: '152px', identityType: '155px', status: '197px', lastLoginAt: '186px' })
 })
 
-test('PtUitnodigingen names its rows as bold text without an underline', () => {
+test('PtInvitations names its rows as bold text without an underline', () => {
 	assert.equal(config('Invitations').rowTitle, 'plain')
 })

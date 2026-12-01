@@ -20,7 +20,10 @@ import { fileURLToPath } from 'node:url'
 import {
 	changedFields,
 	createProposalQueue,
+	fieldTitle,
+	formatMoment,
 	inputValue,
+	proposerName,
 } from '../src/integrations/proposalQueue.js'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
@@ -188,4 +191,57 @@ test('the colleague routes are declared', () => {
 test('the form title is Dutch in the Dutch catalogue', () => {
 	const nl = JSON.parse(read('l10n/nl.json')).translations
 	assert.equal(nl['Propose a change'], 'Wijziging voorstellen')
+})
+
+// Board PtReviewProposal (change-proposals-reach-the-case-page T07 live check):
+// a card per proposal with its source chip, the proposer's name and when; per
+// field its title, the value now struck through and the proposed value bold;
+// the note as "Toelichting: …"; an intro sentence above the queue.
+
+test('a field reads under its schema title, else its key', () => {
+	assert.equal(fieldTitle({ property: 'description', title: ' Omschrijving ' }), 'Omschrijving')
+	assert.equal(fieldTitle({ property: 'description', title: '' }), 'description')
+	assert.equal(fieldTitle({ property: 'description' }), 'description')
+	assert.equal(fieldTitle(null), '')
+})
+
+test('only a named proposer is named', () => {
+	assert.equal(proposerName({ proposedByName: 'Anouk Bakker' }), 'Anouk Bakker')
+	assert.equal(proposerName({ proposedByName: null, proposedBy: 'subject-1' }), '')
+	assert.equal(proposerName({}), '')
+})
+
+test('a proposal is dated to the minute', () => {
+	const moment = formatMoment('2026-11-30T08:20:00Z')
+	assert.match(moment, /, /)
+	assert.match(moment, /\d{2}.\d{2}/)
+	assert.equal(formatMoment('not a date'), 'not a date')
+	assert.equal(formatMoment(''), '')
+})
+
+test('the review card follows board PtReviewProposal', () => {
+	// Whitespace-tolerant: Prettier may wrap a long mustache over lines.
+	const summary = read('src/integrations/ProposalSummary.vue')
+	assert.match(summary, /class="portaliq-proposal-queue__chip">\{\{\s*label\s*\}\}/)
+	assert.match(summary, /<strong v-if="name" class="portaliq-proposal-queue__who">/)
+	assert.match(summary, /<td>\{\{\s*fieldTitle\(change\)\s*\}\}<\/td>/)
+	assert.match(summary, /<del>\{\{\s*formatValue\(change\.currentValue\)\s*\}\}<\/del>/)
+	assert.match(summary, /<strong>\{\{\s*formatValue\(change\.proposedValue\)\s*\}\}<\/strong>/)
+	assert.match(summary, /t\(\s*'portaliq',\s*'Note: \{note\}',\s*\{ note \}\s*\)/)
+
+	const widget = read('src/integrations/ProposalQueueWidget.vue')
+	assert.match(widget, /:name="proposerName\(proposal\)"/)
+	assert.match(widget, /class="portaliq-proposal-queue__intro"/)
+	assert.match(widget, /fieldTitle\(field\)/)
+})
+
+test('the board words are Dutch in the Dutch catalogue', () => {
+	const nl = JSON.parse(read('l10n/nl.json')).translations
+	assert.equal(nl['Note: {note}'], 'Toelichting: {note}')
+	assert.equal(nl['From a colleague'], 'Van een collega')
+	assert.equal(nl['From the portal'], 'Via het portaal')
+	assert.match(
+		nl['Proposals to change this record. Accepting writes the change onto the record, with you as the reviewer. Nobody changes the record without someone reviewing the proposal.'],
+		/^Voorstellen om dit record te wijzigen\./,
+	)
 })

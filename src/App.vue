@@ -15,7 +15,7 @@
  NcAppSettingsDialog via CnAppRoot's cnOpenUserSettings inject.
  No #user-settings slot is filled on purpose: CnAppRoot's default sections
  (Meldingen, Inloggegevens, Integraties) are what the board
- PtPersoonlijkeInstellingen draws. A slot here replaces them.
+ PtPersonalSettings draws. A slot here replaces them.
 
  Point @spec at the canonical spec under openspec/specs/, never at
  openspec/changes/<name>/ — a change directory is archived or deleted when the
@@ -164,7 +164,7 @@ export default {
 		return {
 			// Column widgets by id, for `columns[].widget` in the manifest:
 			// `news-target` shows who a news item is for (staff-news-screen).
-			// `action-title` names a submission by its action's title (PtInzendingen).
+			// `action-title` names a submission by its action's title (PtSubmissions).
 			cellWidgets: {
 				'news-target': NewsTargetCell,
 				'action-title': ActionTitleCell,

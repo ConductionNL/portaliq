@@ -8,16 +8,13 @@
  * inside an attached file, answers an unresolved portal with the shared
  * 404, and caps what it returns.
  *
- * WRITTEN AHEAD OF THE BUILD. The search endpoint (tasks 2 to 5) is not
- * built: the change is blocked on OpenRegister's
- * `rbac-default-authenticated`, because granting anonymous read to the CMS
- * schemas while an unmarked schema still reads fail-open would make every
- * unmarked schema searchable. So the whole file is `describe.fixme` and the
- * address below is the proposed one, beside the other public content reads
- * (`/api/content/pages`, `/api/content/menus`): `GET /api/content/search`
- * with `portal` and `_search`, answering `{results: [{route, title, kind}],
- * total, _facets}`. Whoever builds task 2 drops the `fixme` and aligns the
- * address and the keys with what the controller answers.
+ * The endpoint is `GET /api/content/search` (task 2), beside the other
+ * public content reads (`/api/content/pages`, `/api/content/menus`), with
+ * `portal`, `_search`, `_page` and `_limit`, answering `{results: [{id,
+ * kind, title, summary, route}], total, page, pages, limit}`. It searches the
+ * `page` schema of portaliq's own register only, which declares its own read
+ * rule, so OpenRegister's default for an unmarked schema never comes into
+ * it. Facets are task 3: that scenario stays `fixme` until it lands.
  *
  * The fixture is this file's own: pages on the seeded portals (`open-tilburg`
  * or PORTALIQ_E2E_PORTAL, and `open-venray` as the other portal), created
@@ -31,18 +28,18 @@
  * which a visitor must not find: file text must not route around object
  * visibility. Seed with `eval "$(tests/e2e/fixtures/seed-search.sh)"`.
  *
- * @spec openspec/changes/portal-public-search/specs/portal-public-search/spec.md#requirement-an-anonymous-visitor-must-be-able-to-search-a-portals-public-content
- * @spec openspec/changes/portal-public-search/specs/portal-public-search/spec.md#requirement-search-must-not-return-what-the-caller-may-not-read
- * @spec openspec/changes/portal-public-search/specs/portal-public-search/spec.md#requirement-search-results-must-carry-facets-discovered-from-the-result-set
- * @spec openspec/changes/portal-public-search/specs/portal-public-search/spec.md#requirement-search-must-reach-text-extracted-from-attached-files
- * @spec openspec/changes/portal-public-search/specs/portal-public-search/spec.md#requirement-the-search-endpoint-must-be-publicly-cacheable-and-rate-limited
+ * @spec openspec/changes/archive/2026-11-30-portal-public-search/specs/portal-public-search/spec.md#requirement-an-anonymous-visitor-must-be-able-to-search-a-portals-public-content
+ * @spec openspec/changes/archive/2026-11-30-portal-public-search/specs/portal-public-search/spec.md#requirement-search-must-not-return-what-the-caller-may-not-read
+ * @spec openspec/changes/archive/2026-11-30-portal-public-search/specs/portal-public-search/spec.md#requirement-search-results-must-carry-facets-discovered-from-the-result-set
+ * @spec openspec/changes/archive/2026-11-30-portal-public-search/specs/portal-public-search/spec.md#requirement-search-must-reach-text-extracted-from-attached-files
+ * @spec openspec/changes/archive/2026-11-30-portal-public-search/specs/portal-public-search/spec.md#requirement-the-search-endpoint-must-be-publicly-cacheable-and-rate-limited
  */
 
 import type { APIRequestContext } from '@playwright/test'
 
 import { expect, request, test } from '@playwright/test'
 import { resolveBaseURL } from './base-url.ts'
-import { SITE_PORTAL } from './portal-nav.ts'
+import { SITE_PORTAL, siteAddress } from './portal-nav.ts'
 
 const BASE = resolveBaseURL()
 const APP = `${BASE}/index.php/apps/portaliq`
@@ -52,6 +49,9 @@ const OBJECTS = `${BASE}/index.php/apps/openregister/api/objects/portaliq/page`
 
 /** The other seeded portal, for the cross-portal scenario. */
 const OTHER_PORTAL = process.env.PORTALIQ_E2E_OTHER_PORTAL || 'open-venray'
+
+/** The route the header's search box sends to on the seeded portal. */
+const SEARCH_ROUTE = process.env.PORTALIQ_E2E_SEARCH_ROUTE || '/zoeken'
 
 /** A slug no portal claims. */
 const NO_PORTAL = `e2e-geen-portaal-${Date.now()}`
@@ -190,7 +190,7 @@ function bucketsOf(answer: SearchAnswer, field: string): FacetBucket[] {
 	return facet?.buckets ?? []
 }
 
-test.describe.fixme('portal public search (endpoint not built yet)', () => {
+test.describe('portal public search', () => {
 	test.beforeAll(async () => {
 		const api = await adminApi()
 		const records = [
@@ -275,7 +275,8 @@ test.describe.fixme('portal public search (endpoint not built yet)', () => {
 		await visitor.dispose()
 	})
 
-	test('facets narrow the result set', async () => {
+	// Facets are task 3 of portal-public-search; the endpoint answers none yet.
+	test.fixme('facets narrow the result set', async () => {
 		// @e2e portal-public-search::facets-narrow-the-result-set (S26)
 		const visitor = await request.newContext()
 		const whole = (await (
@@ -337,6 +338,41 @@ test.describe.fixme('portal public search (endpoint not built yet)', () => {
 		const answer = (await response.json()) as SearchAnswer
 		expect(answer.results ?? []).toHaveLength(0)
 		await visitor.dispose()
+	})
+
+	test('the header search lands on the portal search page with the page found', async ({
+		page,
+	}) => {
+		// portal-public-search task 5: a portal that authored no search page
+		// gets the generated one over the content search; results and the
+		// facet rail come from the answer, and the result opens at its route.
+		await page.goto(
+			`${BASE}/index.php${siteAddress(SEARCH_ROUTE)}&_search=${encodeURIComponent(TERM)}`,
+		)
+		const generated = page.getByTestId('site-generated-search')
+		const authored = page.getByTestId('federated-search')
+		await expect(generated.or(authored).first()).toBeVisible()
+		test.skip(
+			(await generated.count()) === 0,
+			`the seeded portal authored its own page at ${SEARCH_ROUTE}`,
+		)
+
+		await expect(generated.getByRole('heading', { level: 1 })).toBeVisible()
+		const link = generated.getByTestId('federated-search-result-link').first()
+		await expect(link).toHaveAttribute(
+			'href',
+			new RegExp(
+				encodeURIComponent(ROUTES.published).replace(/%2F/g, '(/|%2F)'),
+			),
+		)
+		await expect(generated.getByTestId('federated-search-empty')).toHaveCount(0)
+
+		// Keyboard: the search field and the result link are reachable.
+		const field = generated.locator('#pq-federated-search')
+		await field.focus()
+		await expect(field).toBeFocused()
+		await link.focus()
+		await expect(link).toBeFocused()
 	})
 
 	test('search is throttled and capped', async () => {

@@ -265,7 +265,7 @@ export default {
 	}
 
 	/* A step on the band is its two lines at the font leading, 38px beside
-	   the 36px marker, so the band is 70px high (WooVerzoekGegevens). */
+	   the 36px marker, so the band is 70px high (WooRequestDetails). */
 	.pq-form-progress__item {
 		flex: 1 1 0;
 		gap: 0.625rem;

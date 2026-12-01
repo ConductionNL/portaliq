@@ -111,15 +111,112 @@ class PlanViewsTest extends TestCase {
 		$files = [
 			['id' => 'f1', 'name' => 'Budget.pdf', 'series' => 'f1', 'version' => 1, 'addedBy' => 'owner', 'addedAt' => 'a'],
 			['id' => 'f2', 'name' => 'Brief.pdf', 'series' => 'f2', 'version' => 1, 'addedBy' => 'p1', 'addedAt' => 'b'],
-			['id' => 'f3', 'name' => 'Budget.pdf', 'series' => 'f1', 'version' => 2, 'addedBy' => 'p1', 'addedAt' => 'c'],
+			['id' => 'f3', 'name' => 'Budget.pdf', 'series' => 'f1', 'version' => 2, 'addedBy' => 'p1', 'addedAt' => 'c', 'size' => 188416],
 		];
 
 		$view = $this->views()->files($files);
 
 		$this->assertSame(['f1', 'f2'], array_column($view, 'series'));
-		$this->assertSame(['id' => 'f3', 'name' => 'Budget.pdf', 'version' => 2, 'addedBy' => 'Piet', 'addedAt' => 'c'], $view[0]['current']);
+		$this->assertSame(
+			expected: ['id' => 'f3', 'name' => 'Budget.pdf', 'version' => 2, 'addedBy' => 'Piet', 'addedAt' => 'c', 'size' => 188416],
+			actual: $view[0]['current']
+		);
+		$this->assertSame(expected: 0, actual: $view[0]['earlier'][0]['size'], message: 'a file stored before sizes were kept has none');
 		$this->assertSame(['f1'], array_column($view[0]['earlier'], 'id'));
 		$this->assertSame([], $view[1]['earlier']);
 		$this->assertSame([], $this->views()->files([]));
 	}//end testFilesGroupVersions()
+
+	/**
+	 * The line under the title: when the plan was made, and its newest
+	 * stamped change with the editor's name.
+	 *
+	 * @return void
+	 */
+	public function testHistoryNamesTheNewestStampedChange(): void {
+		$plan    = [
+			'@self' => ['created' => '2026-09-01T09:00:00+00:00', 'updated' => '2026-10-06T10:00:02+00:00'],
+			'note' => ['text' => 'n', 'editedBy' => 'owner', 'editedAt' => '2026-09-20T08:00:00+00:00'],
+		];
+		$actions = [
+			['editedBy' => 'p1', 'editedAt' => '2026-10-06T10:00:00+00:00'],
+			['title' => 'never edited'],
+		];
+
+		$this->assertSame(
+			expected: ['createdAt' => '2026-09-01T09:00:00+00:00', 'changedAt' => '2026-10-06T10:00:00+00:00', 'changedBy' => 'Piet'],
+			actual: $this->views()->history(plan: $plan, actions: $actions)
+		);
+	}//end testHistoryNamesTheNewestStampedChange()
+
+	/**
+	 * A later change of the row alone (the goal, the end date) names nobody;
+	 * a plan without any time gives empty fields.
+	 *
+	 * @return void
+	 */
+	public function testHistoryOfTheRowAloneNamesNobody(): void {
+		$plan = [
+			'@self' => ['created' => '2026-09-01T09:00:00+00:00', 'updated' => '2026-10-08T12:00:00+00:00'],
+			'note' => ['editedBy' => 'owner', 'editedAt' => '2026-09-20T08:00:00+00:00'],
+		];
+
+		$this->assertSame(
+			expected: ['createdAt' => '2026-09-01T09:00:00+00:00', 'changedAt' => '2026-10-08T12:00:00+00:00', 'changedBy' => ''],
+			actual: $this->views()->history(plan: $plan, actions: [])
+		);
+		$this->assertSame(
+			expected: ['createdAt' => '', 'changedAt' => '', 'changedBy' => ''],
+			actual: $this->views()->history(plan: ['note' => 'not a note'], actions: [['editedAt' => 'never']])
+		);
+	}//end testHistoryOfTheRowAloneNamesNobody()
+
+	/**
+	 * A participant shows how the viewer knows them; a stranger shows nothing.
+	 *
+	 * @return void
+	 */
+	public function testParticipantsCarryTheViewersContactLine(): void {
+		$people = [
+			['ref' => 'owner', 'displayName' => 'Olga', 'isOwner' => true],
+			['ref' => 'p1', 'displayName' => 'Piet', 'isOwner' => false],
+		];
+		$known  = [['id' => 'c1', 'ref' => 'p1', 'displayName' => 'Piet', 'role' => 'begeleider', 'line' => 'Gemeente Zuiddrecht']];
+
+		$this->assertSame(
+			expected: [
+				['ref' => 'owner', 'displayName' => 'Olga', 'isOwner' => true, 'role' => '', 'line' => '', 'contactId' => ''],
+				[
+					'ref'         => 'p1',
+					'displayName' => 'Piet',
+					'isOwner'     => false,
+					'role'        => 'begeleider',
+					'line'        => 'Gemeente Zuiddrecht',
+					'contactId'   => 'c1',
+				],
+			],
+			actual: $this->views()->withContactLines(participants: $people, contacts: $known)
+		);
+	}//end testParticipantsCarryTheViewersContactLine()
+
+	/**
+	 * The viewer's open actions due within a week, overdue ones included.
+	 *
+	 * @return void
+	 */
+	public function testMineThisWeekCountsTheViewersOpenActionsDueWithinAWeek(): void {
+		$actions = [
+			['assignee' => 'p1', 'status' => 'todo', 'endDate' => '2026-10-08T00:00:00+00:00'],
+			['assignee' => 'p1', 'status' => 'busy', 'endDate' => '2026-10-01'],
+			['assignee' => 'p1', 'status' => 'todo', 'endDate' => '2026-10-15'],
+			['assignee' => 'p1', 'status' => 'done', 'endDate' => '2026-10-06'],
+			['assignee' => 'owner', 'status' => 'todo', 'endDate' => '2026-10-06'],
+			['assignee' => 'p1', 'status' => 'todo', 'endDate' => ''],
+		];
+
+		$this->assertSame(expected: 2, actual: $this->views()->mineThisWeek(actions: $actions, viewer: 'p1', today: '2026-10-05'));
+		$this->assertSame(expected: 0, actual: $this->views()->mineThisWeek(actions: $actions, viewer: '', today: '2026-10-05'));
+		$card = $this->views()->card(['id' => 'pl1', 'owner' => 'owner'], ['p1'], $actions, ['subjectRef' => 'p1'], '2026-10-05');
+		$this->assertSame(expected: 2, actual: $card['mineThisWeek']);
+	}//end testMineThisWeekCountsTheViewersOpenActionsDueWithinAWeek()
 }//end class

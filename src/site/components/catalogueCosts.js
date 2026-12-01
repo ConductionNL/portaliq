@@ -21,7 +21,7 @@ const WORDS = {
  *
  * @param {string} locale The page language.
  * @return {{cost: string, conditions: string}} The words.
- * @spec openspec/changes/catalogue-entry-shows-costs-and-conditions/specs/portal-intake-form/spec.md#requirement-a-catalogue-entry-shows-what-it-costs-and-what-it-asks-of-you-req-csc-001
+ * @spec openspec/changes/archive/2026-11-30-catalogue-entry-shows-costs-and-conditions/specs/portal-intake-form/spec.md#requirement-a-catalogue-entry-shows-what-it-costs-and-what-it-asks-of-you-req-csc-001
  */
 export function catalogueWords(locale) {
 	return String(locale || '')
@@ -37,7 +37,7 @@ export function catalogueWords(locale) {
  * @param {object} entry A catalogue entry.
  * @param {string} locale The page language.
  * @return {string} The line.
- * @spec openspec/changes/catalogue-entry-shows-costs-and-conditions/specs/portal-intake-form/spec.md#requirement-a-catalogue-entry-shows-what-it-costs-and-what-it-asks-of-you-req-csc-001
+ * @spec openspec/changes/archive/2026-11-30-catalogue-entry-shows-costs-and-conditions/specs/portal-intake-form/spec.md#requirement-a-catalogue-entry-shows-what-it-costs-and-what-it-asks-of-you-req-csc-001
  */
 export function costLine(entry, locale) {
 	const amount = feeAmount(entry?.fee || null, locale)
@@ -53,7 +53,7 @@ export function costLine(entry, locale) {
  *
  * @param {object} entry A catalogue entry.
  * @return {string[]} The lines, trimmed.
- * @spec openspec/changes/catalogue-entry-shows-costs-and-conditions/specs/portal-intake-form/spec.md#requirement-a-catalogue-entry-shows-what-it-costs-and-what-it-asks-of-you-req-csc-001
+ * @spec openspec/changes/archive/2026-11-30-catalogue-entry-shows-costs-and-conditions/specs/portal-intake-form/spec.md#requirement-a-catalogue-entry-shows-what-it-costs-and-what-it-asks-of-you-req-csc-001
  */
 export function entryConditions(entry) {
 	const lines = entry?.conditions

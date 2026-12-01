@@ -5,7 +5,7 @@
 // themes-contrast-column.spec.mjs: the Themes page lists the portals from
 // /api/themes/portals with the domain under the title, the theme, the contrast
 // as a pill and a link to change the house style, with the contrast note
-// under the table while a theme is hard to read (PtThemas).
+// under the table while a theme is hard to read (PtThemes).
 //
 // Usage:
 //   node --test tests/themes-contrast-column.spec.mjs
