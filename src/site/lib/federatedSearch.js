@@ -568,8 +568,10 @@ export function toBuckets(facets, facetField) {
  * or none when the facet is anything else.
  *
  * @param {object} facet One field's facet.
- * @return {Array<object>} `{value, count}` buckets in the map's order.
+ * @return {Array<object>} `{value, count}` buckets in the map's order, the
+ *         ones counted 0 left out.
  * @spec openspec/changes/search-filter-by-kind/specs/portal-federated-search/spec.md#requirement-results-filter-by-kind-req-sfk-001
+ * @spec openspec/changes/search-filter-by-kind/tasks.md#3.1
  */
 function countMapBuckets(facet) {
 	if (facet === null || typeof facet !== 'object' || Array.isArray(facet)) {
@@ -583,7 +585,13 @@ function countMapBuckets(facet) {
 		return []
 	}
 
-	return entries.map(([value, count]) => ({ value, count }))
+	// A kind counted 0 is left out: choosing it would read nothing, and
+	// opencatalogi answers a kind it cannot narrow to with every kind (live,
+	// 1 Dec 2026: `resultType=document` returned the publication and the
+	// subject). REQ-SFK-001 offers no dead filter.
+	return entries
+		.filter(([, count]) => count > 0)
+		.map(([value, count]) => ({ value, count }))
 }
 
 /**
