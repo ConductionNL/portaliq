@@ -838,7 +838,7 @@ export default {
 			const key = widget.widgetKey
 
 			if (Object.hasOwn(HOST_PROPS, key)) {
-				return HOST_PROPS[key](this, props)
+				return HOST_PROPS[key](this.hostContext(), props)
 			}
 
 			// The start tiles (site-nlds-widget-palette T10), the product
@@ -848,6 +848,33 @@ export default {
 			}
 
 			return props
+		},
+
+		/**
+		 * What the grid knows that a block may be handed: the HOST_PROPS
+		 * builders read only this.
+		 *
+		 * @return {object} The grid's host values.
+		 *
+		 * @spec openspec/changes/portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-blocks-must-take-their-data-as-props-and-nothing-else-req-ptb-007
+		 */
+		hostContext() {
+			return {
+				portal: this.portal,
+				signedIn: this.signedIn,
+				signInRoutes: this.signInRoutes,
+				routeParam: this.routeParam,
+				navigation: this.navigation,
+				glossary: this.glossary,
+				contributions: this.contributions,
+				publications: this.publications,
+				portalHelp: this.portalHelp,
+				searchInsideDocuments: this.searchInsideDocuments,
+				organisation: this.organisation,
+				languages: this.languages,
+				heroImage: this.heroImage,
+				$props: this.$props,
+			}
 		},
 
 		/**

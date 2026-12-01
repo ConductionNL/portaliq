@@ -32,8 +32,7 @@ let grid = null
  */
 export async function hostProps(widgetKey, props = {}, state = {}) {
 	grid = grid || (await loadSfc('src/site/components/WidgetGrid.vue', LIBRARY_STUB))
-	return grid.methods.propsFor.call(
-		{ signInRoutes: [], ...state },
-		{ widgetKey, props },
-	)
+	const vm = { signInRoutes: [], ...state }
+	vm.hostContext = () => grid.methods.hostContext.call(vm)
+	return grid.methods.propsFor.call(vm, { widgetKey, props })
 }

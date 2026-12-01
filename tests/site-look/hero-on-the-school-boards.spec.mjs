@@ -15,6 +15,7 @@ import { dirname, join } from 'node:path'
 import { test } from 'node:test'
 import { fileURLToPath } from 'node:url'
 import { loadSfc } from '../support/render-sfc.mjs'
+import { hostProps } from '../support/widget-grid-props.mjs'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..')
 const LIBRARY = {
@@ -42,11 +43,7 @@ test('the block beside the hero gets the portal after its own props', async () =
 })
 
 test('the grid hands the hero its portal', async () => {
-	const grid = await loadSfc('src/site/components/WidgetGrid.vue', LIBRARY)
-	const props = grid.methods.propsFor.call(
-		{ portal: 'warmtepompacademie' },
-		{ widgetKey: 'hero', props: { title: 'Cursussen' } },
-	)
+	const props = await hostProps('hero', { title: 'Cursussen' }, { portal: 'warmtepompacademie' })
 	assert.equal(props.portal, 'warmtepompacademie')
 	assert.equal(props.title, 'Cursussen')
 })

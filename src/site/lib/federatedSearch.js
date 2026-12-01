@@ -242,8 +242,8 @@ export function toResult(row) {
  * The first value that is set (truthy), else ''. Reads a field that one
  * catalogue writes under one name and another catalogue under the next.
  *
- * @param {...*} values Candidates, in order of preference.
- * @return {*} The first truthy candidate, or ''.
+ * @param {...(string|number|null|undefined)} values Candidates, in order of preference.
+ * @return {string|number} The first truthy candidate, or ''.
  * @spec openspec/specs/portal-federated-search/spec.md#requirement-an-anonymous-visitor-must-be-able-to-search-federated-publications
  */
 function firstOf(...values) {
