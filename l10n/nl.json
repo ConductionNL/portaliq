@@ -3860,7 +3860,15 @@
         "Payment state action": "Actie voor de betaalstatus",
         "Optional. The id of the endpoint action in the case app's contribution that answers {paymentState} for the resident's own request, read live when the resident comes back from paying. Absent means the page reads the state stored on the case.": "Optioneel. Het id van de endpointactie in de bijdrage van de zaak-app die {paymentState} beantwoordt voor de eigen aanvraag van de inwoner, live gelezen als de inwoner terugkomt van het betalen. Ontbreekt het, dan leest de pagina de status die op de zaak staat.",
         "Note: {note}": "Toelichting: {note}",
-        "Proposals to change this record. Accepting writes the change onto the record, with you as the reviewer. Nobody changes the record without someone reviewing the proposal.": "Voorstellen om dit record te wijzigen. Accepteren schrijft de wijziging op het record, met u als beoordelaar. Niemand wijzigt het record zonder dat iemand het voorstel beoordeelt."
+        "Proposals to change this record. Accepting writes the change onto the record, with you as the reviewer. Nobody changes the record without someone reviewing the proposal.": "Voorstellen om dit record te wijzigen. Accepteren schrijft de wijziging op het record, met u als beoordelaar. Niemand wijzigt het record zonder dat iemand het voorstel beoordeelt.",
+        "Gap": "Tussenruimte",
+        "The width of the right column in pixels, from 160 to 640.": "De breedte van de rechterkolom in pixels, van 160 tot 640.",
+        "The space between the main column and the right column in pixels, from 0 to 160; 48 when unset.": "De ruimte tussen de hoofdkolom en de rechterkolom in pixels, van 0 tot 160; 48 als niets is ingesteld.",
+        "The highest number of submissions the form accepts in the period.": "Het hoogste aantal inzendingen dat het formulier in de periode aanneemt.",
+        "The period the count applies to: the whole time the form is open (total), a calendar month or a calendar year.": "De periode waarvoor het aantal geldt: de hele tijd dat het formulier open is (totaal), een kalendermaand of een kalenderjaar.",
+        "Start of the maintenance window, as a local date and time.": "Begin van het onderhoudsvenster, als lokale datum en tijd.",
+        "End of the maintenance window, as a local date and time.": "Einde van het onderhoudsvenster, als lokale datum en tijd.",
+        "What the form says during the maintenance window; empty for the standard text.": "Wat het formulier tijdens het onderhoudsvenster zegt; leeg voor de standaardtekst."
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"
