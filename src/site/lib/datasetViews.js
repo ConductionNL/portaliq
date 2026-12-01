@@ -9,7 +9,7 @@
  * answers (design D3). No imports, so tests/dataset-views.spec.mjs runs it in
  * node.
  *
- * @spec openspec/changes/dataset-views-on-the-public-page/specs/open-data-tables/spec.md#requirement-the-public-page-draws-each-view-and-offers-its-data-as-a-table-req-dsv-003
+ * @spec exclude opencatalogi's change dataset-views-on-the-public-page, REQ-DSV-003 (open-data-tables); portaliq draws the views it lists
  */
 
 /** The kinds a view can be; anything else is read as a table. */
@@ -34,7 +34,7 @@ export const TABLE_PAGE_SIZE = 20
  *
  * @param {object|null} publication The publication answer.
  * @return {Array<{id: string, title: string, rowsUrl: string, views: Array<object>}>} The tables.
- * @spec openspec/changes/dataset-views-on-the-public-page/specs/open-data-tables/spec.md#requirement-the-public-page-draws-each-view-and-offers-its-data-as-a-table-req-dsv-003
+ * @spec exclude opencatalogi's change dataset-views-on-the-public-page, REQ-DSV-003 (open-data-tables); portaliq draws the views it lists
  */
 export function tablesWithViews(publication) {
 	const tables = Array.isArray(publication?.tables) ? publication.tables : []
@@ -122,7 +122,7 @@ export function chartPoints(data) {
  * @param {object|null} data The data answer.
  * @param {{t: (key: string, vars?: object) => string, locale?: string}} options The translator and language.
  * @return {{columns: Array<string>, rows: Array<Array<string>>}} The table.
- * @spec openspec/changes/dataset-views-on-the-public-page/specs/open-data-tables/spec.md#requirement-the-public-page-draws-each-view-and-offers-its-data-as-a-table-req-dsv-003
+ * @spec exclude opencatalogi's change dataset-views-on-the-public-page, REQ-DSV-003 (open-data-tables); portaliq draws the views it lists
  */
 export function viewTable(view, data, { t, locale = 'nl' }) {
 	const kind = view?.kind
@@ -177,7 +177,7 @@ export function viewTable(view, data, { t, locale = 'nl' }) {
  * @param {Array<{x: string, value: number}>} points The points.
  * @param {object} box The drawing box.
  * @return {{bars: Array<{x: number, y: number, width: number, height: number, label: string, value: number}>, max: number, min: number, baseline: number}} The geometry.
- * @spec openspec/changes/dataset-views-on-the-public-page/specs/open-data-tables/spec.md#requirement-the-public-page-draws-each-view-and-offers-its-data-as-a-table-req-dsv-003
+ * @spec exclude opencatalogi's change dataset-views-on-the-public-page, REQ-DSV-003 (open-data-tables); portaliq draws the views it lists
  */
 export function barGeometry(points, box = CHART_BOX) {
 	const { max, min, scale, baseline } = scaleOf(points, box)
@@ -210,7 +210,7 @@ export function barGeometry(points, box = CHART_BOX) {
  * @param {Array<{x: string, value: number}>} points The points.
  * @param {object} box The drawing box.
  * @return {{path: string, dots: Array<{x: number, y: number, label: string, value: number}>, max: number, min: number, baseline: number}} The geometry.
- * @spec openspec/changes/dataset-views-on-the-public-page/specs/open-data-tables/spec.md#requirement-the-public-page-draws-each-view-and-offers-its-data-as-a-table-req-dsv-003
+ * @spec exclude opencatalogi's change dataset-views-on-the-public-page, REQ-DSV-003 (open-data-tables); portaliq draws the views it lists
  */
 export function lineGeometry(points, box = CHART_BOX) {
 	const { max, min, scale, baseline } = scaleOf(points, box)
@@ -242,7 +242,7 @@ export function lineGeometry(points, box = CHART_BOX) {
  * @param {object|null} data The map answer.
  * @param {(key: string, vars?: object) => string} t The translator.
  * @return {Array<{name: string, lat: number, lon: number}>} The places.
- * @spec openspec/changes/dataset-views-on-the-public-page/specs/open-data-tables/spec.md#requirement-the-public-page-draws-each-view-and-offers-its-data-as-a-table-req-dsv-003
+ * @spec exclude opencatalogi's change dataset-views-on-the-public-page, REQ-DSV-003 (open-data-tables); portaliq draws the views it lists
  */
 export function mapPlaces(data, t) {
 	const features = Array.isArray(data?.features) ? data.features : []
@@ -274,7 +274,7 @@ export function mapPlaces(data, t) {
  * @param {number} page The page, from 1.
  * @param {string} origin The page's origin, for a relative endpoint.
  * @return {string} The address, or '' without an endpoint.
- * @spec openspec/changes/dataset-views-on-the-public-page/specs/open-data-tables/spec.md#requirement-the-public-page-draws-each-view-and-offers-its-data-as-a-table-req-dsv-003
+ * @spec exclude opencatalogi's change dataset-views-on-the-public-page, REQ-DSV-003 (open-data-tables); portaliq draws the views it lists
  */
 export function pageUrl(rowsUrl, page, origin = 'http://localhost') {
 	if (!rowsUrl) {
