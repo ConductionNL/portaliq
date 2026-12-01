@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t02
+ * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/tasks.md#t02
  */
 
 declare(strict_types=1);

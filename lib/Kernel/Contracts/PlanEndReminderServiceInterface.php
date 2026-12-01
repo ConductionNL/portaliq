@@ -44,7 +44,7 @@ interface PlanEndReminderServiceInterface {
 	 *
 	 * @return int How many plans were reminded.
 	 *
-	 * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t05
+	 * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/tasks.md#t05
 	 */
 	public function remindDue(?string $today = null): int;
 }//end interface

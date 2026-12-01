@@ -348,7 +348,7 @@ class PortalContactService implements PortalContactServiceInterface {
 	 *
 	 * @return array<int, array{id: string, ref: string, displayName: string, role: string, line: string}> The contacts.
 	 *
-	 * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t02
+	 * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/tasks.md#t02
 	 */
 	public function approvedContacts(string $owner, string $organisation): array {
 		return $this->overview->approvedContacts(owner: $owner, organisation: $organisation);

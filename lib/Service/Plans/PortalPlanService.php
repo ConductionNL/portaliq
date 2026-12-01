@@ -18,7 +18,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t02
+ * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/tasks.md#t02
  */
 
 declare(strict_types=1);
@@ -43,7 +43,7 @@ use OCP\IL10N;
  * @SuppressWarnings(PHPMD.ExcessiveClassComplexity) -- the permission rules of one plan live together.
  * @SuppressWarnings(PHPMD.TooManyMethods) -- The total is the sum of small private steps; each method stays under the method thresholds.
  *
- * @spec openspec/changes/shared-plans-with-a-caseworker/specs/resident-plans/spec.md
+ * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/specs/resident-plans/spec.md
  */
 class PortalPlanService implements PortalPlanServiceInterface {
 
@@ -115,7 +115,7 @@ class PortalPlanService implements PortalPlanServiceInterface {
 	 *
 	 * @return array<int, array<string, mixed>> `{id, title, summary, durationDays, actionCount}` each.
 	 *
-	 * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t03
+	 * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/tasks.md#t03
 	 */
 	public function templates(string $portal): array {
 		$out = [];
@@ -140,7 +140,7 @@ class PortalPlanService implements PortalPlanServiceInterface {
 	 *
 	 * @return array{plans: array<int, array<string, mixed>>, counts: array<string, int>} The cards, and the plans running, needing action and done.
 	 *
-	 * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t03
+	 * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/tasks.md#t03
 	 */
 	public function overview(array $subject, string $today): array {
 		$cards  = [];
@@ -176,7 +176,7 @@ class PortalPlanService implements PortalPlanServiceInterface {
 	 *
 	 * @return array<string, mixed>|null The plan, or null for one the viewer is not part of.
 	 *
-	 * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t04
+	 * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/tasks.md#t04
 	 */
 	public function detail(array $subject, string $id, string $today): ?array {
 		$plan = $this->planFor(subject: $subject, id: $id);
@@ -214,7 +214,7 @@ class PortalPlanService implements PortalPlanServiceInterface {
 	 *
 	 * @return array{status: string, id: string} FORBIDDEN names a participant who is no approved contact.
 	 *
-	 * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t03
+	 * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/tasks.md#t03
 	 */
 	public function start(array $subject, string $portal, string $templateId, string $title, array $contactIds, string $today): array {
 		$owner        = (string)($subject['subjectRef'] ?? '');
@@ -243,7 +243,7 @@ class PortalPlanService implements PortalPlanServiceInterface {
 	 *
 	 * @return array{template: array<string, mixed>|null, title: string}|null
 	 *
-	 * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t03
+	 * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/tasks.md#t03
 	 */
 	private function startTemplate(string $portal, string $templateId, string $title): array|null {
 		$template = null;
@@ -272,7 +272,7 @@ class PortalPlanService implements PortalPlanServiceInterface {
 	 *
 	 * @return array{status: string, id: string}
 	 *
-	 * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t03
+	 * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/tasks.md#t03
 	 */
 	private function createStarted(array $subject, array $plan, array|null $template, string $today): array {
 		$built   = $this->expandTemplate(plan: $plan, template: $template, today: $today);
@@ -298,7 +298,7 @@ class PortalPlanService implements PortalPlanServiceInterface {
 	 *
 	 * @return array{plan: array<string, mixed>, actions: array}
 	 *
-	 * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t03
+	 * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/tasks.md#t03
 	 */
 	private function expandTemplate(array $plan, array|null $template, string $today): array {
 		$expanded = ['endDate' => '', 'actions' => []];
@@ -320,7 +320,7 @@ class PortalPlanService implements PortalPlanServiceInterface {
 	 *
 	 * @return array<string, mixed>|null The created row, or null when the write failed.
 	 *
-	 * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t03
+	 * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/tasks.md#t03
 	 */
 	private function createPlan(array $plan, string $organisation): array|null {
 		return $this->writer->createObject(
@@ -344,7 +344,7 @@ class PortalPlanService implements PortalPlanServiceInterface {
 	 *
 	 * @return string OK, NOT_FOUND, FORBIDDEN (an owner-only field, or a done plan), INVALID or FAILED.
 	 *
-	 * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t02
+	 * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/tasks.md#t02
 	 */
 	public function update(array $subject, string $id, array $changes, string $today): string {
 		$plan = $this->editablePlan(subject: $subject, id: $id);
@@ -372,7 +372,7 @@ class PortalPlanService implements PortalPlanServiceInterface {
 	 *
 	 * @return array<string, mixed>|string The plan, or the refusal.
 	 *
-	 * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t02
+	 * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/tasks.md#t02
 	 */
 	private function editablePlan(array $subject, string $id): array|string {
 		$plan = $this->planFor(subject: $subject, id: $id);
@@ -397,7 +397,7 @@ class PortalPlanService implements PortalPlanServiceInterface {
 	 *
 	 * @return array{status: string, data: array<string, mixed>}
 	 *
-	 * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t02
+	 * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/tasks.md#t02
 	 */
 	private function changedData(array $subject, array $plan, array $changes, string $today): array {
 		$isOwner = $this->isOwner(plan: $plan, subject: $subject);
@@ -424,7 +424,7 @@ class PortalPlanService implements PortalPlanServiceInterface {
 	 *
 	 * @return string OK, NOT_FOUND, FORBIDDEN (not the owner, a done plan, or a person who is no approved contact) or FAILED.
 	 *
-	 * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t02
+	 * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/tasks.md#t02
 	 */
 	public function addParticipants(array $subject, string $id, array $contactIds): string {
 		$plan = $this->planFor(subject: $subject, id: $id);
@@ -455,7 +455,7 @@ class PortalPlanService implements PortalPlanServiceInterface {
 	 *
 	 * @return string OK, NOT_FOUND, FORBIDDEN or FAILED.
 	 *
-	 * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t02
+	 * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/tasks.md#t02
 	 */
 	public function removeParticipant(array $subject, string $id, string $ref): string {
 		$plan = $this->planFor(subject: $subject, id: $id);
@@ -481,7 +481,7 @@ class PortalPlanService implements PortalPlanServiceInterface {
 	 *
 	 * @return string OK, NOT_FOUND, FORBIDDEN or FAILED.
 	 *
-	 * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t02
+	 * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/tasks.md#t02
 	 */
 	public function delete(array $subject, string $id): string {
 		$plan = $this->planFor(subject: $subject, id: $id);
@@ -529,7 +529,7 @@ class PortalPlanService implements PortalPlanServiceInterface {
 	 *
 	 * @return string OK, NOT_FOUND, FORBIDDEN (a done plan), INVALID or FAILED.
 	 *
-	 * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t04
+	 * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/tasks.md#t04
 	 */
 	public function addAction(array $subject, string $id, array $data): string {
 		$plan = $this->editablePlan(subject: $subject, id: $id);
@@ -554,7 +554,7 @@ class PortalPlanService implements PortalPlanServiceInterface {
 	 *
 	 * @return array<string, mixed>|null Null when the fields are invalid.
 	 *
-	 * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t04
+	 * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/tasks.md#t04
 	 */
 	private function cleanAction(array $plan, array $data, bool $requireTitle): array|null {
 		$members = array_merge([(string)($plan['owner'] ?? '')], $this->participantsOf(plan: $plan));
@@ -570,7 +570,7 @@ class PortalPlanService implements PortalPlanServiceInterface {
 	 *
 	 * @return string OK or FAILED.
 	 *
-	 * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t04
+	 * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/tasks.md#t04
 	 */
 	private function createAssigned(array $subject, string $id, array $clean): string {
 		if (isset($clean['assignee']) === false) {
@@ -594,7 +594,7 @@ class PortalPlanService implements PortalPlanServiceInterface {
 	 *
 	 * @return string OK, NOT_FOUND, FORBIDDEN (a done plan), INVALID or FAILED.
 	 *
-	 * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t04
+	 * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/tasks.md#t04
 	 */
 	public function updateAction(array $subject, string $id, string $actionId, array $data): string {
 		$plan = $this->planFor(subject: $subject, id: $id);
@@ -622,7 +622,7 @@ class PortalPlanService implements PortalPlanServiceInterface {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t04
+	 * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/tasks.md#t04
 	 */
 	private function knownAction(string $id, string $actionId, string $organisation): bool {
 		$ids = array_map(fn (array $action): string => $this->idOf(row: $action), $this->actionsOf(planId: $id, organisation: $organisation));
@@ -637,7 +637,7 @@ class PortalPlanService implements PortalPlanServiceInterface {
 	 *
 	 * @return string|null
 	 *
-	 * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t04
+	 * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/tasks.md#t04
 	 */
 	private function actionRefusal(array|null $plan, bool $known): string|null {
 		if ($plan === null || $known === false) {
@@ -662,7 +662,7 @@ class PortalPlanService implements PortalPlanServiceInterface {
 	 *
 	 * @return string OK or FAILED.
 	 *
-	 * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t04
+	 * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/tasks.md#t04
 	 */
 	private function writeAction(string $id, string $actionId, string $organisation, array $clean, string $editor): string {
 		if (array_key_exists('endDate', $clean) === true) {
@@ -688,7 +688,7 @@ class PortalPlanService implements PortalPlanServiceInterface {
 	 *
 	 * @return array<string, mixed>|null The updated row, or null when the write failed.
 	 *
-	 * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t04
+	 * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/tasks.md#t04
 	 */
 	private function updateActionRow(string $id, string $actionId, string $organisation, array $clean, string $editor): array|null {
 		return $this->writer->updateObject(
@@ -712,7 +712,7 @@ class PortalPlanService implements PortalPlanServiceInterface {
 	 *
 	 * @return array{title: string, columns: array<int, array<string, string>>, rows: array<int, array<string, string>>}|null Null for a stranger.
 	 *
-	 * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t06
+	 * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/tasks.md#t06
 	 */
 	public function pdfRows(array $subject, string $id, string $today): ?array {
 		$plan = $this->detail(subject: $subject, id: $id, today: $today);
@@ -739,7 +739,7 @@ class PortalPlanService implements PortalPlanServiceInterface {
 	 *
 	 * @return array<int, array<string, string>>
 	 *
-	 * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t06
+	 * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/tasks.md#t06
 	 */
 	private function headRows(array $plan): array {
 		return [
@@ -756,7 +756,7 @@ class PortalPlanService implements PortalPlanServiceInterface {
 	 *
 	 * @return array<int, array<string, string>>
 	 *
-	 * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t06
+	 * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/tasks.md#t06
 	 */
 	private function actionRows(array $actions): array {
 		$rows = [];
@@ -781,7 +781,7 @@ class PortalPlanService implements PortalPlanServiceInterface {
 	 *
 	 * @return array{plan: array<string, mixed>, isOwner: bool}|null Null for a plan the viewer is not part of.
 	 *
-	 * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t04
+	 * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/tasks.md#t04
 	 */
 	public function membership(array $subject, string $id): ?array {
 		$plan = $this->planFor(subject: $subject, id: $id);
@@ -802,7 +802,7 @@ class PortalPlanService implements PortalPlanServiceInterface {
 	 *
 	 * @return string OK or FAILED.
 	 *
-	 * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t04
+	 * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/tasks.md#t04
 	 */
 	public function saveFiles(array $subject, array $plan, bool $isOwner, array $files): string {
 		return $this->write(subject: $subject, plan: $plan, isOwner: $isOwner, data: ['files' => array_values($files)]);

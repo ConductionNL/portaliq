@@ -17,7 +17,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/shared-plans-with-a-caseworker/specs/resident-plans/spec.md
+ * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/specs/resident-plans/spec.md
  */
 
 declare(strict_types=1);
@@ -30,7 +30,7 @@ use DateTimeInterface;
 /**
  * Holds what was sent for an action of a plan to the fields a participant may write.
  *
- * @spec openspec/changes/shared-plans-with-a-caseworker/specs/resident-plans/spec.md
+ * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/specs/resident-plans/spec.md
  */
 class PlanActionFields {
 	/**
@@ -49,7 +49,7 @@ class PlanActionFields {
 	 *
 	 * @return array<string, mixed>|null
 	 *
-	 * @spec openspec/changes/shared-plans-with-a-caseworker/specs/resident-plans/spec.md
+	 * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/specs/resident-plans/spec.md
 	 */
 	public function clean(array $data, array $members, bool $requireTitle): ?array {
 		$clean = [];

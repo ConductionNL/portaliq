@@ -17,7 +17,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/shared-plans-with-a-caseworker/specs/resident-plans/spec.md
+ * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/specs/resident-plans/spec.md
  */
 
 declare(strict_types=1);
@@ -29,7 +29,7 @@ use OCA\Portaliq\Service\Identity\PortalAccountLookup;
 /**
  * The card of a plan, its note, its actions and the names of the people in it.
  *
- * @spec openspec/changes/shared-plans-with-a-caseworker/specs/resident-plans/spec.md
+ * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/specs/resident-plans/spec.md
  */
 class PlanViews {
 	/**
@@ -61,7 +61,7 @@ class PlanViews {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/shared-plans-with-a-caseworker/specs/resident-plans/spec.md
+	 * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/specs/resident-plans/spec.md
 	 */
 	public function card(array $plan, array $participants, array $actions, array $subject, string $today): array {
 		$done  = count(array_filter($actions, static fn (array $action): bool => ($action['status'] ?? '') === 'done'));
@@ -107,7 +107,7 @@ class PlanViews {
 	 *
 	 * @return array{text: string, editedBy: string, editedAt: string}
 	 *
-	 * @spec openspec/changes/shared-plans-with-a-caseworker/specs/resident-plans/spec.md
+	 * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/specs/resident-plans/spec.md
 	 */
 	public function note(array $plan): array {
 		$note = $plan['note'] ?? [];
@@ -139,7 +139,7 @@ class PlanViews {
 	 *
 	 * @return int
 	 *
-	 * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t10
+	 * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/tasks.md#t10
 	 */
 	public function mineThisWeek(array $actions, string $viewer, string $today): int {
 		$limit = strtotime($today.' +7 days');
@@ -171,7 +171,7 @@ class PlanViews {
 	 *
 	 * @return array{createdAt: string, changedAt: string, changedBy: string}
 	 *
-	 * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t10
+	 * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/tasks.md#t10
 	 */
 	public function history(array $plan, array $actions): array {
 		$self    = (array)($plan['@self'] ?? []);
@@ -224,7 +224,7 @@ class PlanViews {
 	 *
 	 * @return array<int, array<string, mixed>>
 	 *
-	 * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t10
+	 * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/tasks.md#t10
 	 */
 	public function withContactLines(array $participants, array $contacts): array {
 		$byRef = [];
@@ -252,7 +252,7 @@ class PlanViews {
 	 *
 	 * @return array<string, string>
 	 *
-	 * @spec openspec/changes/shared-plans-with-a-caseworker/specs/resident-plans/spec.md
+	 * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/specs/resident-plans/spec.md
 	 */
 	public function action(array $action): array {
 		return [
@@ -277,8 +277,8 @@ class PlanViews {
 	 *
 	 * @return array<int, array<string, mixed>> `{series, current, earlier}` each.
 	 *
-	 * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t10
-	 * @spec openspec/changes/shared-plans-with-a-caseworker/specs/resident-plans/spec.md#requirement-participants-share-the-goal-actions-note-and-file-versions-req-spl-003
+	 * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/tasks.md#t10
+	 * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/specs/resident-plans/spec.md#requirement-participants-share-the-goal-actions-note-and-file-versions-req-spl-003
 	 */
 	public function files(array $files): array {
 		$series = [];
@@ -310,7 +310,7 @@ class PlanViews {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/shared-plans-with-a-caseworker/specs/resident-plans/spec.md
+	 * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/specs/resident-plans/spec.md
 	 */
 	public function nameOf(string $ref): string {
 		if ($ref === '') {
