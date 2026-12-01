@@ -39,7 +39,7 @@ interface ContextLifecycleActionInterface extends LifecycleActionInterface {
 	 * @return array<string, mixed> The object payload, with any self-mutations applied. Return
 	 *                              `$context->objectData` unchanged for pure side-effect actions.
 	 *
-	 * @spec openspec/specs/object-lifecycle/spec.md
+	 * @spec exclude OpenRegister's openspec/specs/object-lifecycle/spec.md; this file stubs an OpenRegister class
 	 */
 	public function execute(LifecycleActionContext $context): array;
 }//end interface

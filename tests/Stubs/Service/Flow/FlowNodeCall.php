@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/specs/flow-engine/spec.md#requirement-a-run-records-what-each-node-received-returned-and-logged
+ * @spec exclude OpenRegister's openspec/specs/flow-engine/spec.md#requirement-a-run-records-what-each-node-received-returned-and-logged; this file stubs an OpenRegister class
  */
 
 declare(strict_types=1);
@@ -28,7 +28,7 @@ namespace OCA\OpenRegister\Service\Flow;
  * The items are the data channel ({@see FlowItems}); the context is run-level
  * metadata and never carries data between steps.
  *
- * @spec openspec/specs/flow-engine/spec.md#requirement-a-run-records-what-each-node-received-returned-and-logged
+ * @spec exclude OpenRegister's openspec/specs/flow-engine/spec.md#requirement-a-run-records-what-each-node-received-returned-and-logged; this file stubs an OpenRegister class
  */
 final class FlowNodeCall {
 	/**

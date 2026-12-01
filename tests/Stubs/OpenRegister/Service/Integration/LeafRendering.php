@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/app-leaf-provider-registration/specs/leaf-provider-registration/spec.md
+ * @spec exclude OpenRegister's openspec/changes/app-leaf-provider-registration/specs/leaf-provider-registration/spec.md; this file stubs an OpenRegister class
  */
 
 declare(strict_types=1);
@@ -26,7 +26,7 @@ namespace OCA\OpenRegister\Service\Integration;
  * The render-surface face of a leaf: its surfaces, reference type, render mode
  * and load strategy. A leaf without a render surface keeps the defaults.
  *
- * @spec openspec/specs/integration-leaf-foundation/spec.md
+ * @spec exclude OpenRegister's openspec/specs/integration-leaf-foundation/spec.md; this file stubs an OpenRegister class
  */
 final class LeafRendering {
 
