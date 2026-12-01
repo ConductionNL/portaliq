@@ -12,7 +12,7 @@ use PHPUnit\Framework\TestCase;
  * form-statements-intro-and-confirmation-mail T03: the statements a form asks,
  * the check that a required one is accepted, and the record of what was.
  *
- * @spec openspec/changes/form-statements-intro-and-confirmation-mail/tasks.md#t03
+ * @spec openspec/changes/archive/2026-12-01-form-statements-intro-and-confirmation-mail/tasks.md#t03
  */
 class FormStatementsTest extends TestCase {
 

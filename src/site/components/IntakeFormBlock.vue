@@ -1174,7 +1174,7 @@ export default {
 		 * The help phone: the form's own, else the portal's.
 		 *
 		 * @return {string} The phone number, or ''.
-		 * @spec openspec/changes/form-statements-intro-and-confirmation-mail/tasks.md#t08
+		 * @spec openspec/changes/archive/2026-12-01-form-statements-intro-and-confirmation-mail/tasks.md#t08
 		 */
 		helpPhone() {
 			return mergeHelp(this.portalHelp, this.formHelp).phone || ''
@@ -1186,7 +1186,7 @@ export default {
 		 * for a resident who has Mijn zaken. Left out without a help phone.
 		 *
 		 * @return {string} The sentence, or ''.
-		 * @spec openspec/changes/form-statements-intro-and-confirmation-mail/tasks.md#t08
+		 * @spec openspec/changes/archive/2026-12-01-form-statements-intro-and-confirmation-mail/tasks.md#t08
 		 */
 		doneHelpLine() {
 			const words = this.myCasesHref
@@ -1245,7 +1245,7 @@ export default {
 		 * The board's icon paths, for the template.
 		 *
 		 * @return {object} The paths by name.
-		 * @spec openspec/changes/form-statements-intro-and-confirmation-mail/tasks.md#t08
+		 * @spec openspec/changes/archive/2026-12-01-form-statements-intro-and-confirmation-mail/tasks.md#t08
 		 */
 		icons() {
 			return ICON_PATHS
@@ -1258,7 +1258,7 @@ export default {
 		 * voor uw aanvraag gelden.").
 		 *
 		 * @return {boolean}
-		 * @spec openspec/changes/form-statements-intro-and-confirmation-mail/tasks.md#t08
+		 * @spec openspec/changes/archive/2026-12-01-form-statements-intro-and-confirmation-mail/tasks.md#t08
 		 */
 		hasStatusLines() {
 			return Boolean(
@@ -1274,7 +1274,7 @@ export default {
 		 * The icon and colour of the payment's status line.
 		 *
 		 * @return {'done'|'waiting'|'alert'}
-		 * @spec openspec/changes/form-statements-intro-and-confirmation-mail/tasks.md#t08
+		 * @spec openspec/changes/archive/2026-12-01-form-statements-intro-and-confirmation-mail/tasks.md#t08
 		 */
 		paymentTone() {
 			return statusTone(this.paymentWords?.key || '')
@@ -1284,7 +1284,7 @@ export default {
 		 * The mail sentence around the address, so the address is drawn bold.
 		 *
 		 * @return {string[]} The words before and after the address.
-		 * @spec openspec/changes/form-statements-intro-and-confirmation-mail/tasks.md#t08
+		 * @spec openspec/changes/archive/2026-12-01-form-statements-intro-and-confirmation-mail/tasks.md#t08
 		 */
 		mailedWords() {
 			const [before = '', ...after] = String(this.text.mailedTo || '').split(
@@ -1306,7 +1306,7 @@ export default {
 		 *
 		 * @return {boolean}
 		 *
-		 * @spec openspec/changes/form-statements-intro-and-confirmation-mail/tasks.md#t03
+		 * @spec openspec/changes/archive/2026-12-01-form-statements-intro-and-confirmation-mail/tasks.md#t03
 		 */
 		statementsShown() {
 			return (
@@ -1321,7 +1321,7 @@ export default {
 		 *
 		 * @return {object} `{title, body, next}`.
 		 *
-		 * @spec openspec/changes/form-statements-intro-and-confirmation-mail/tasks.md#t04
+		 * @spec openspec/changes/archive/2026-12-01-form-statements-intro-and-confirmation-mail/tasks.md#t04
 		 */
 		confirmationPage() {
 			return confirmationView(
@@ -1504,7 +1504,7 @@ export default {
 		 *
 		 * @return {string} The address, or ''.
 		 *
-		 * @spec openspec/changes/form-statements-intro-and-confirmation-mail/specs/portal-form-statements/spec.md#requirement-the-confirmation-page-and-mail-follow-the-forms-settings-req-fci-003
+		 * @spec openspec/changes/archive/2026-12-01-form-statements-intro-and-confirmation-mail/specs/portal-form-statements/spec.md#requirement-the-confirmation-page-and-mail-follow-the-forms-settings-req-fci-003
 		 */
 		myCasesHref() {
 			return adoptSessionToken() ? myCasesAddress() : ''
@@ -1907,7 +1907,7 @@ export default {
 		 *
 		 * @return {void}
 		 *
-		 * @spec openspec/changes/form-statements-intro-and-confirmation-mail/tasks.md#t04
+		 * @spec openspec/changes/archive/2026-12-01-form-statements-intro-and-confirmation-mail/tasks.md#t04
 		 */
 		print() {
 			window.print()

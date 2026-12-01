@@ -6,7 +6,7 @@
  * pages draw, as the Zuiddrecht boards FormStart and
  * WooRequestSent draw them (24 by 24 viewBox, decorative only).
  *
- * @spec openspec/changes/form-statements-intro-and-confirmation-mail/tasks.md#t08
+ * @spec openspec/changes/archive/2026-12-01-form-statements-intro-and-confirmation-mail/tasks.md#t08
  */
 export const ICON_PATHS = Object.freeze({
 	checklist:
@@ -41,7 +41,7 @@ const INTRO_ICONS = Object.freeze(['checklist', 'clock', 'calendar'])
  *
  * @param {number} index The card's position, from 0.
  * @return {string} The icon's path.
- * @spec openspec/changes/form-statements-intro-and-confirmation-mail/tasks.md#t08
+ * @spec openspec/changes/archive/2026-12-01-form-statements-intro-and-confirmation-mail/tasks.md#t08
  */
 export function introIconPath(index) {
 	const at = Number.isInteger(index) && index >= 0 ? index : 0
@@ -55,7 +55,7 @@ export function introIconPath(index) {
  * @param {string} key The payment words' key (`paid`, `unpaid`,
  *   `paymentFailed`, `paymentUnknown`) or `waiting` / `failed`.
  * @return {'done'|'waiting'|'alert'} The tone, which is also the icon's name.
- * @spec openspec/changes/form-statements-intro-and-confirmation-mail/tasks.md#t08
+ * @spec openspec/changes/archive/2026-12-01-form-statements-intro-and-confirmation-mail/tasks.md#t08
  */
 export function statusTone(key) {
 	if (key === 'paid') {

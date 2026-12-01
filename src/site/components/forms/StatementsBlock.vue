@@ -51,7 +51,7 @@ const WORDS = {
 }
 
 /**
- * @spec openspec/changes/form-statements-intro-and-confirmation-mail/tasks.md#t03
+ * @spec openspec/changes/archive/2026-12-01-form-statements-intro-and-confirmation-mail/tasks.md#t03
  */
 export default {
 	name: 'StatementsBlock',
@@ -72,7 +72,7 @@ export default {
 	computed: {
 		/**
 		 * @return {object} The words in the page language.
-		 * @spec openspec/changes/form-statements-intro-and-confirmation-mail/tasks.md#t03
+		 * @spec openspec/changes/archive/2026-12-01-form-statements-intro-and-confirmation-mail/tasks.md#t03
 		 */
 		words() {
 			return WORDS[pageLocale(this.locale)] || WORDS.nl
@@ -83,7 +83,7 @@ export default {
 		/**
 		 * @param {string} key The statement ticked or unticked.
 		 * @return {void}
-		 * @spec openspec/changes/form-statements-intro-and-confirmation-mail/tasks.md#t03
+		 * @spec openspec/changes/archive/2026-12-01-form-statements-intro-and-confirmation-mail/tasks.md#t03
 		 */
 		toggle(key) {
 			this.$emit('update:modelValue', toggleRef(this.modelValue, key))

@@ -6,7 +6,7 @@
  * confirmation page of a form, without Vue, so `node --test` asserts them
  * (tests/form-statements.spec.mjs).
  *
- * @spec openspec/changes/form-statements-intro-and-confirmation-mail/tasks.md#t04
+ * @spec openspec/changes/archive/2026-12-01-form-statements-intro-and-confirmation-mail/tasks.md#t04
  */
 
 /**
@@ -16,7 +16,7 @@
  * @param {string} body The body, with `{reference}` and `{deadline}`.
  * @param {{reference: string, deadline: string}} values The values.
  * @return {string} The sentences that can be said, joined.
- * @spec openspec/changes/form-statements-intro-and-confirmation-mail/tasks.md#t04
+ * @spec openspec/changes/archive/2026-12-01-form-statements-intro-and-confirmation-mail/tasks.md#t04
  */
 export function fillBody(body, values) {
 	return String(body || '')
@@ -47,7 +47,7 @@ export function fillBody(body, values) {
  * @param {{reference: string, deadline?: string}} values The reference and the decision date.
  * @param {string} defaultTitle The heading when the binding names none.
  * @return {{title: string, body: string, next: Array<{title: string, text: string}>}} The page.
- * @spec openspec/changes/form-statements-intro-and-confirmation-mail/tasks.md#t04
+ * @spec openspec/changes/archive/2026-12-01-form-statements-intro-and-confirmation-mail/tasks.md#t04
  */
 export function confirmationView(confirmation, fallbackText, values, defaultTitle) {
 	const own = confirmation && typeof confirmation === 'object' ? confirmation : {}
@@ -86,7 +86,7 @@ function nextSteps(next) {
  * @param {Array<{key: string, required: boolean, text: string}>} asked The statements the form asks.
  * @param {string[]} accepted The keys ticked.
  * @return {string[]} The keys of required statements not ticked, or without text.
- * @spec openspec/changes/form-statements-intro-and-confirmation-mail/tasks.md#t03
+ * @spec openspec/changes/archive/2026-12-01-form-statements-intro-and-confirmation-mail/tasks.md#t03
  */
 export function missingStatements(asked, accepted) {
 	const ticked = Array.isArray(accepted) ? accepted : []
@@ -106,8 +106,8 @@ export function missingStatements(asked, accepted) {
  *
  * @param {object|null} intro The binding's `intro`.
  * @return {{lead: string, blocks: Array<{title: string, text: string, items: string[]}>}|null} The page.
- * @spec openspec/changes/form-statements-intro-and-confirmation-mail/tasks.md#t02
- * @spec openspec/changes/form-statements-intro-and-confirmation-mail/tasks.md#t06
+ * @spec openspec/changes/archive/2026-12-01-form-statements-intro-and-confirmation-mail/tasks.md#t02
+ * @spec openspec/changes/archive/2026-12-01-form-statements-intro-and-confirmation-mail/tasks.md#t06
  */
 export function introView(intro) {
 	if (!intro || typeof intro !== 'object' || intro.enabled === false) {
@@ -195,7 +195,7 @@ export function momentLines(moments, text) {
  * @param {string} words The sentence with `{phone}`.
  * @param {string} phone The help phone, from the portal's help merged with the form's.
  * @return {string} The sentence, or ''.
- * @spec openspec/changes/form-statements-intro-and-confirmation-mail/tasks.md#t08
+ * @spec openspec/changes/archive/2026-12-01-form-statements-intro-and-confirmation-mail/tasks.md#t08
  */
 export function phoneHelpLine(words, phone) {
 	const number = typeof phone === 'string' ? phone.trim() : ''

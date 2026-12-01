@@ -164,7 +164,7 @@ const WORDS = {
 }
 
 /**
- * @spec openspec/changes/form-statements-intro-and-confirmation-mail/tasks.md#t02
+ * @spec openspec/changes/archive/2026-12-01-form-statements-intro-and-confirmation-mail/tasks.md#t02
  */
 export default {
 	name: 'FormIntro',
@@ -196,7 +196,7 @@ export default {
 	computed: {
 		/**
 		 * @return {object} The intro as a lead and blocks.
-		 * @spec openspec/changes/form-statements-intro-and-confirmation-mail/tasks.md#t03
+		 * @spec openspec/changes/archive/2026-12-01-form-statements-intro-and-confirmation-mail/tasks.md#t03
 		 */
 		view() {
 			return introView(this.intro) || { lead: '', blocks: [] }
@@ -204,7 +204,7 @@ export default {
 
 		/**
 		 * @return {object} The words in the page language.
-		 * @spec openspec/changes/form-statements-intro-and-confirmation-mail/tasks.md#t03
+		 * @spec openspec/changes/archive/2026-12-01-form-statements-intro-and-confirmation-mail/tasks.md#t03
 		 */
 		words() {
 			return WORDS[pageLocale(this.locale)] || WORDS.nl
@@ -212,7 +212,7 @@ export default {
 
 		/**
 		 * @return {string} The id that names the "Voordat u begint" section.
-		 * @spec openspec/changes/form-statements-intro-and-confirmation-mail/tasks.md#t08
+		 * @spec openspec/changes/archive/2026-12-01-form-statements-intro-and-confirmation-mail/tasks.md#t08
 		 */
 		beforeId() {
 			return `pq-form-intro-before-${this.uid}`
@@ -220,7 +220,7 @@ export default {
 
 		/**
 		 * @return {string} The name that groups the two choices.
-		 * @spec openspec/changes/form-statements-intro-and-confirmation-mail/tasks.md#t08
+		 * @spec openspec/changes/archive/2026-12-01-form-statements-intro-and-confirmation-mail/tasks.md#t08
 		 */
 		howName() {
 			return `pq-form-intro-how-${this.uid}`
@@ -229,7 +229,7 @@ export default {
 		/**
 		 * @return {{href: string}|null} The DigiD way in, or null when the
 		 *         visitor is signed in or the portal has no DigiD.
-		 * @spec openspec/changes/form-statements-intro-and-confirmation-mail/tasks.md#t08
+		 * @spec openspec/changes/archive/2026-12-01-form-statements-intro-and-confirmation-mail/tasks.md#t08
 		 */
 		signInWay() {
 			const way = this.siteFormSignInWay()
@@ -241,7 +241,7 @@ export default {
 		 * draws it; left out when no help phone is known.
 		 *
 		 * @return {string} The sentence, or ''.
-		 * @spec openspec/changes/form-statements-intro-and-confirmation-mail/tasks.md#t08
+		 * @spec openspec/changes/archive/2026-12-01-form-statements-intro-and-confirmation-mail/tasks.md#t08
 		 */
 		helpLine() {
 			return phoneHelpLine(this.words.help, this.helpPhone)
@@ -249,7 +249,7 @@ export default {
 
 		/**
 		 * @return {string} The chevron after "Start", as board FormStart draws it.
-		 * @spec openspec/changes/form-statements-intro-and-confirmation-mail/tasks.md#t08
+		 * @spec openspec/changes/archive/2026-12-01-form-statements-intro-and-confirmation-mail/tasks.md#t08
 		 */
 		chevron() {
 			return ICON_PATHS.chevron
@@ -262,7 +262,7 @@ export default {
 		 * open step 1.
 		 *
 		 * @return {void}
-		 * @spec openspec/changes/form-statements-intro-and-confirmation-mail/tasks.md#t08
+		 * @spec openspec/changes/archive/2026-12-01-form-statements-intro-and-confirmation-mail/tasks.md#t08
 		 */
 		start() {
 			if (this.signInWay && this.choice === 'signIn') {
@@ -277,7 +277,7 @@ export default {
 		 *
 		 * @param {number} index The card's position.
 		 * @return {string} The icon's path.
-		 * @spec openspec/changes/form-statements-intro-and-confirmation-mail/tasks.md#t08
+		 * @spec openspec/changes/archive/2026-12-01-form-statements-intro-and-confirmation-mail/tasks.md#t08
 		 */
 		iconOf(index) {
 			return introIconPath(index)

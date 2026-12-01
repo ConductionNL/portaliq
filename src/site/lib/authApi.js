@@ -454,7 +454,7 @@ export function signInRoutes(site, ways) {
  * @param {object} site The portal record from /api/content/site.
  * @param {object} ways What the ways in are built from, as for signInRoutes.
  * @return {{key: string, mode: string, label: string, href: string}|null} The route, or null.
- * @spec openspec/changes/form-statements-intro-and-confirmation-mail/tasks.md#t08
+ * @spec openspec/changes/archive/2026-12-01-form-statements-intro-and-confirmation-mail/tasks.md#t08
  */
 export function formSignInWay(site, ways) {
 	return (
