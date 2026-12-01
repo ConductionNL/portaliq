@@ -133,12 +133,65 @@ async function readArticle(id: string): Promise<Article> {
 }
 
 /**
- * Sign the browser in to Nextcloud as the editor.
+ * What a fresh admin sees over the app before anything else: the support
+ * dialog, the first-run setup wizard and, once that closes, Portaliq's tour.
+ * Matched by test id, so the article editor (also a modal) is never touched.
+ */
+const SUPPORT_DIALOG =
+	'.modal-container:has([data-testid="cn-support-dialog-support"])'
+const SETUP_WIZARD = '.modal-container:has([data-testid="cn-wizard-cancel"])'
+const TOUR = '[data-testid="cn-tour"]'
+
+/**
+ * Close whichever first-run overlays are open. Which one is on top differs
+ * per load, so each visible one is tried briefly, and the round repeats until
+ * none is left (the tour opens only once the wizard has closed).
+ *
+ * @param page the signed-in page
+ * @return nothing
+ */
+async function closeFirstRunOverlays(page: Page): Promise<void> {
+	const steps: Array<[string, string]> = [
+		[SUPPORT_DIALOG, `${SUPPORT_DIALOG} [data-testid="cn-dialog-close"]`],
+		[SETUP_WIZARD, '[data-testid="cn-wizard-cancel"]'],
+		[TOUR, `${TOUR} button[aria-label]`],
+	]
+	for (let round = 0; round < 6; round++) {
+		const open = []
+		for (const step of steps) {
+			if (await page.locator(step[0]).first().isVisible()) {
+				open.push(step)
+			}
+		}
+		if (open.length === 0) {
+			return
+		}
+		for (const [, close] of open) {
+			// The one underneath refuses the click; the next round retries it.
+			await page
+				.locator(close)
+				.first()
+				.click({ timeout: 2_000 })
+				.catch(() => undefined)
+		}
+		await page.waitForTimeout(500)
+	}
+	throw new Error('the first-run overlays would not close')
+}
+
+/**
+ * Sign the browser in to Nextcloud as the editor. On a fresh instance the
+ * first-run overlays take every pointer event, so a navigation click would
+ * resolve its link and time out; they are closed whenever one is in the way.
  *
  * @param page the page to sign in
  * @return nothing
  */
 async function signInAsEditor(page: Page): Promise<void> {
+	await page.addLocatorHandler(
+		page.locator(`${SUPPORT_DIALOG}, ${SETUP_WIZARD}, ${TOUR}`).first(),
+		() => closeFirstRunOverlays(page),
+	)
 	await page.goto('/index.php/login')
 	await page.locator('input[name="user"]').fill(ADMIN_USER)
 	await page.locator('input[name="password"]').fill(ADMIN_PASS)
