@@ -17,7 +17,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t03
+ * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/tasks.md#t03
  */
 
 declare(strict_types=1);
@@ -31,7 +31,7 @@ use DateTimeZone;
  * Pure rules: a template becomes dates, a plan is near its end or not, a done
  * plan stays visible for a year.
  *
- * @spec openspec/changes/shared-plans-with-a-caseworker/specs/resident-plans/spec.md
+ * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/specs/resident-plans/spec.md
  */
 class PlanRules {
 
@@ -65,7 +65,7 @@ class PlanRules {
 	 *
 	 * @return array{endDate: string, actions: array<int, array{title: string, kind: string, endDate: string}>} The dates.
 	 *
-	 * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t03
+	 * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/tasks.md#t03
 	 */
 	public function expand(array $template, string $today): array {
 		$actions = [];
@@ -174,7 +174,7 @@ class PlanRules {
 	 *
 	 * @return string The day, `Y-m-d`.
 	 *
-	 * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t03
+	 * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/tasks.md#t03
 	 */
 	public function addDays(string $day, int $days): string {
 		return (new DateTimeImmutable($day, new DateTimeZone('UTC')))->modify('+'.$days.' days')->format('Y-m-d');
@@ -189,7 +189,7 @@ class PlanRules {
 	 *
 	 * @return int|null The days left.
 	 *
-	 * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t05
+	 * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/tasks.md#t05
 	 */
 	public function daysLeft(string $endDate, string $today): ?int {
 		$end = substr($endDate, 0, 10);
@@ -213,7 +213,7 @@ class PlanRules {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t05
+	 * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/tasks.md#t05
 	 */
 	public function needsAction(array $plan, int $openActions, string $today): bool {
 		$left = $this->daysLeft(endDate: (string)($plan['endDate'] ?? ''), today: $today);
@@ -231,7 +231,7 @@ class PlanRules {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t05
+	 * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/tasks.md#t05
 	 */
 	public function reminderDue(array $plan, int $openActions, string $today): bool {
 		$near = $this->needsAction(plan: $plan, openActions: $openActions, today: $today);
@@ -247,7 +247,7 @@ class PlanRules {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t08
+	 * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/tasks.md#t08
 	 */
 	public function visible(array $plan, string $today): bool {
 		if (($plan['status'] ?? 'running') !== 'done') {
@@ -271,7 +271,7 @@ class PlanRules {
 	 *
 	 * @return string `done`, `action` or `running`.
 	 *
-	 * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t03
+	 * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/tasks.md#t03
 	 */
 	public function stateOf(array $plan, int $openActions, string $today): string {
 		if (($plan['status'] ?? 'running') === 'done') {
@@ -292,7 +292,7 @@ class PlanRules {
 	 *
 	 * @return string The id, or ''.
 	 *
-	 * @spec openspec/changes/shared-plans-with-a-caseworker/specs/resident-plans/spec.md
+	 * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/specs/resident-plans/spec.md
 	 */
 	public function idOf(array $row): string {
 		return (string)($row['id'] ?? $row['uuid'] ?? ($row['@self']['id'] ?? ''));
@@ -305,8 +305,8 @@ class PlanRules {
 	 *
 	 * @return array<int, array<string, mixed>>
 	 *
-	 * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t10
-	 * @spec openspec/changes/shared-plans-with-a-caseworker/specs/resident-plans/spec.md#requirement-participants-share-the-goal-actions-note-and-file-versions-req-spl-003
+	 * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/tasks.md#t10
+	 * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/specs/resident-plans/spec.md#requirement-participants-share-the-goal-actions-note-and-file-versions-req-spl-003
 	 */
 	public function filesOf(array $plan): array {
 		$list = $plan['files'] ?? [];

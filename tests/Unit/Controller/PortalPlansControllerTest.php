@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t02
+ * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/tasks.md#t02
  */
 
 declare(strict_types=1);
@@ -38,7 +38,7 @@ use OCA\Portaliq\Service\RequestedPortal;
  * 401 without a session, the outcomes as statuses, only the allowed fields
  * reach the service, and the PDF is refused to a stranger.
  *
- * @spec openspec/changes/shared-plans-with-a-caseworker/specs/resident-plans/spec.md
+ * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/specs/resident-plans/spec.md
  */
 class PortalPlansControllerTest extends TestCase {
 
@@ -95,7 +95,7 @@ class PortalPlansControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t03
+	 * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/tasks.md#t03
 	 */
 	public function testTheSiteHeaderNamesThePortalForTheTemplates(): void {
 		$portals = $this->createMock(PortalResolver::class);

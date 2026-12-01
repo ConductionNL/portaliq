@@ -3838,7 +3838,9 @@ OC.L10N.register(
         "Body key": "Sleutel in de body",
         "The key the answers are wrapped under in the body posted to the endpoint.": "De sleutel waaronder de antwoorden in de body naar het endpoint worden verstuurd.",
         "Payment state action": "Actie voor de betaalstatus",
-        "Optional. The id of the endpoint action in the case app's contribution that answers {paymentState} for the resident's own request, read live when the resident comes back from paying. Absent means the page reads the state stored on the case.": "Optioneel. Het id van de endpointactie in de bijdrage van de zaak-app die {paymentState} beantwoordt voor de eigen aanvraag van de inwoner, live gelezen als de inwoner terugkomt van het betalen. Ontbreekt het, dan leest de pagina de status die op de zaak staat."
+        "Optional. The id of the endpoint action in the case app's contribution that answers {paymentState} for the resident's own request, read live when the resident comes back from paying. Absent means the page reads the state stored on the case.": "Optioneel. Het id van de endpointactie in de bijdrage van de zaak-app die {paymentState} beantwoordt voor de eigen aanvraag van de inwoner, live gelezen als de inwoner terugkomt van het betalen. Ontbreekt het, dan leest de pagina de status die op de zaak staat.",
+        "Note: {note}": "Toelichting: {note}",
+        "Proposals to change this record. Accepting writes the change onto the record, with you as the reviewer. Nobody changes the record without someone reviewing the proposal.": "Voorstellen om dit record te wijzigen. Accepteren schrijft de wijziging op het record, met u als beoordelaar. Niemand wijzigt het record zonder dat iemand het voorstel beoordeelt."
     },
     "nplurals=2; plural=(n != 1);"
 )

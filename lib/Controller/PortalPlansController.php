@@ -17,7 +17,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t02
+ * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/tasks.md#t02
  */
 
 declare(strict_types=1);
@@ -51,7 +51,7 @@ use OCA\Portaliq\Kernel\Contracts\RequestedPortalInterface;
  * @SuppressWarnings(PHPMD.TooManyPublicMethods) -- one route per thing a resident does with a plan.
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects) -- the session, the plans, their files, the portal and the PDF renderer.
  *
- * @spec openspec/changes/shared-plans-with-a-caseworker/specs/resident-plans/spec.md
+ * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/specs/resident-plans/spec.md
  */
 class PortalPlansController extends Controller implements PortalProtected {
 
@@ -97,7 +97,7 @@ class PortalPlansController extends Controller implements PortalProtected {
 	 *
 	 * @return JSONResponse `{plans, counts}`, or 401.
 	 *
-	 * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t03
+	 * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/tasks.md#t03
 	 */
 	#[PublicPage]
 	#[NoCSRFRequired]
@@ -116,7 +116,7 @@ class PortalPlansController extends Controller implements PortalProtected {
 	 *
 	 * @return JSONResponse `{templates}`, or 401.
 	 *
-	 * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t03
+	 * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/tasks.md#t03
 	 */
 	#[PublicPage]
 	#[NoCSRFRequired]
@@ -139,7 +139,7 @@ class PortalPlansController extends Controller implements PortalProtected {
 	 *
 	 * @return JSONResponse `{id}`, 400, 403 for a person who is no approved contact, or 401.
 	 *
-	 * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t03
+	 * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/tasks.md#t03
 	 */
 	#[PublicPage]
 	#[NoCSRFRequired]
@@ -172,7 +172,7 @@ class PortalPlansController extends Controller implements PortalProtected {
 	 *
 	 * @return JSONResponse The plan, 404 or 401.
 	 *
-	 * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t04
+	 * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/tasks.md#t04
 	 */
 	#[PublicPage]
 	#[NoCSRFRequired]
@@ -198,7 +198,7 @@ class PortalPlansController extends Controller implements PortalProtected {
 	 *
 	 * @return JSONResponse `{ok: true}`, or 400, 403, 404, 401.
 	 *
-	 * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t02
+	 * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/tasks.md#t02
 	 */
 	#[PublicPage]
 	#[NoCSRFRequired]
@@ -221,7 +221,7 @@ class PortalPlansController extends Controller implements PortalProtected {
 	 *
 	 * @return JSONResponse `{ok: true}`, or 403, 404, 401.
 	 *
-	 * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t02
+	 * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/tasks.md#t02
 	 */
 	#[PublicPage]
 	#[NoCSRFRequired]
@@ -243,7 +243,7 @@ class PortalPlansController extends Controller implements PortalProtected {
 	 *
 	 * @return JSONResponse `{ok: true}`, or 403, 404, 401.
 	 *
-	 * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t02
+	 * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/tasks.md#t02
 	 */
 	#[PublicPage]
 	#[NoCSRFRequired]
@@ -265,7 +265,7 @@ class PortalPlansController extends Controller implements PortalProtected {
 	 *
 	 * @return JSONResponse `{ok: true}`, or 403, 404, 401.
 	 *
-	 * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t02
+	 * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/tasks.md#t02
 	 */
 	#[PublicPage]
 	#[NoCSRFRequired]
@@ -286,7 +286,7 @@ class PortalPlansController extends Controller implements PortalProtected {
 	 *
 	 * @return JSONResponse `{ok: true}`, or 400, 403, 404, 401.
 	 *
-	 * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t04
+	 * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/tasks.md#t04
 	 */
 	#[PublicPage]
 	#[NoCSRFRequired]
@@ -308,7 +308,7 @@ class PortalPlansController extends Controller implements PortalProtected {
 	 *
 	 * @return JSONResponse `{ok: true}`, or 400, 403, 404, 401.
 	 *
-	 * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t04
+	 * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/tasks.md#t04
 	 */
 	#[PublicPage]
 	#[NoCSRFRequired]
@@ -331,7 +331,7 @@ class PortalPlansController extends Controller implements PortalProtected {
 	 *
 	 * @return Response The file, or 404, 401, 503 when OpenRegister cannot render, 502 when the render failed.
 	 *
-	 * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t06
+	 * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/tasks.md#t06
 	 */
 	#[PublicPage]
 	#[NoCSRFRequired]
@@ -368,7 +368,7 @@ class PortalPlansController extends Controller implements PortalProtected {
 	 *
 	 * @return JSONResponse `{ok: true}`, or 400 (no file, or not the newest version), 403 (a done plan), 404, 401, 500.
 	 *
-	 * @spec openspec/changes/shared-plans-with-a-caseworker/specs/resident-plans/spec.md#requirement-participants-share-the-goal-actions-note-and-file-versions-req-spl-003
+	 * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/specs/resident-plans/spec.md#requirement-participants-share-the-goal-actions-note-and-file-versions-req-spl-003
 	 */
 	#[PublicPage]
 	#[NoCSRFRequired]
@@ -401,7 +401,7 @@ class PortalPlansController extends Controller implements PortalProtected {
 	 *
 	 * @return Response The file, or 404 for a stranger or a file the plan does not list, or 401.
 	 *
-	 * @spec openspec/changes/shared-plans-with-a-caseworker/specs/resident-plans/spec.md#requirement-participants-share-the-goal-actions-note-and-file-versions-req-spl-003
+	 * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/specs/resident-plans/spec.md#requirement-participants-share-the-goal-actions-note-and-file-versions-req-spl-003
 	 */
 	#[PublicPage]
 	#[NoCSRFRequired]

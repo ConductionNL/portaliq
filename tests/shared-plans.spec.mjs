@@ -11,7 +11,7 @@
 // Usage:
 //   node --test tests/shared-plans.spec.mjs
 //
-// @spec openspec/changes/shared-plans-with-a-caseworker/specs/resident-plans/spec.md
+// @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/specs/resident-plans/spec.md
 
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
@@ -315,6 +315,7 @@ test('the side column links to My account and, with no contact left to add, to M
 	const plans = readFileSync(PLANS, 'utf8')
 	assert.match(plans, /navigate: \{ type: Function, default: null \}/, 'the plans page declares navigate, so the shell hands it over')
 	assert.match(plans, /<PlanPage[\s\S]{0,200}:navigate="navigate"/, 'and passes it to the open plan')
+	assert.match(source, /\.pq-plan__panel-link \{\s+display: block;/, 'each panel link stands on its own line, also on a phone')
 	assert.equal(planWords('nl').noticeSettings, 'Meldingen instellen')
 	assert.equal(planWords('en').noticeSettings, 'Notification settings')
 })

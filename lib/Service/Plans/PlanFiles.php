@@ -18,7 +18,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t04
+ * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/tasks.md#t04
  */
 
 declare(strict_types=1);
@@ -39,7 +39,7 @@ use OCP\AppFramework\Http\StreamResponse;
  * at the one before it through `previousVersion`, in the same `series`. Only a
  * file the plan lists can be opened, and only by a participant.
  *
- * @spec openspec/changes/shared-plans-with-a-caseworker/specs/resident-plans/spec.md#requirement-participants-share-the-goal-actions-note-and-file-versions-req-spl-003
+ * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/specs/resident-plans/spec.md#requirement-participants-share-the-goal-actions-note-and-file-versions-req-spl-003
  */
 class PlanFiles implements PlanFilesInterface {
 
@@ -74,7 +74,7 @@ class PlanFiles implements PlanFilesInterface {
 	 *
 	 * @return string OK, NOT_FOUND, FORBIDDEN (a done plan), INVALID (no file, or not the newest version) or FAILED.
 	 *
-	 * @spec openspec/changes/shared-plans-with-a-caseworker/specs/resident-plans/spec.md#requirement-participants-share-the-goal-actions-note-and-file-versions-req-spl-003
+	 * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/specs/resident-plans/spec.md#requirement-participants-share-the-goal-actions-note-and-file-versions-req-spl-003
 	 */
 	public function add(array $subject, string $id, ?array $uploaded, string $previousVersion='', string $now=''): string {
 		$membership = $this->openPlan(subject: $subject, id: $id);
@@ -151,7 +151,7 @@ class PlanFiles implements PlanFilesInterface {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t10
+	 * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/tasks.md#t10
 	 */
 	private function identified(array $entry, string $fileId, string $name, int $size): array {
 		$entry['id']   = $fileId;
@@ -216,7 +216,7 @@ class PlanFiles implements PlanFilesInterface {
 	 *
 	 * @return StreamResponse|null Null for a stranger, a file the plan does not list, or a file that cannot be read.
 	 *
-	 * @spec openspec/changes/shared-plans-with-a-caseworker/specs/resident-plans/spec.md#requirement-participants-share-the-goal-actions-note-and-file-versions-req-spl-003
+	 * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/specs/resident-plans/spec.md#requirement-participants-share-the-goal-actions-note-and-file-versions-req-spl-003
 	 */
 	public function open(array $subject, string $id, string $fileId): ?StreamResponse {
 		$membership = $this->plans->membership(subject: $subject, id: $id);

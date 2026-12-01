@@ -635,7 +635,7 @@ const PDF_ICON = 'M19 3H5C3.9 3 3 3.9 3 5V19C3 20.1 3.9 21 5 21H19C20.1 21 21 20
 const FILE_ICON = 'M14 2H6C4.9 2 4 2.9 4 4V20C4 21.1 4.9 22 6 22H18C19.1 22 20 21.1 20 20V8L14 2M16 18H8V16H16V18M16 14H8V12H16V14M13 9V3.5L18.5 9H13Z'
 
 /**
- * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t04
+ * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/tasks.md#t04
  */
 export default {
 	name: 'PlanPage',
@@ -686,7 +686,7 @@ export default {
 	computed: {
 		/**
 		 * @return {string} The page's language.
-		 * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t04
+		 * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/tasks.md#t04
 		 */
 		pageLocale() {
 			return globalThis.document?.documentElement?.lang || ''
@@ -694,7 +694,7 @@ export default {
 
 		/**
 		 * @return {Record<string, string>} The action words in the reader's language.
-		 * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t04
+		 * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/tasks.md#t04
 		 */
 		actionWords() {
 			return actionWords(this.locale || this.pageLocale)
@@ -702,7 +702,7 @@ export default {
 
 		/**
 		 * @return {string} The viewer's subject reference.
-		 * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t04
+		 * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/tasks.md#t04
 		 */
 		viewer() {
 			return String(this.session?.subjectRef || '')
@@ -710,7 +710,7 @@ export default {
 
 		/**
 		 * @return {Array<{ref: string, displayName: string}>} The participants, who may be assigned an action.
-		 * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t04
+		 * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/tasks.md#t04
 		 */
 		assignees() {
 			return (this.plan?.participants || []).map((person) => ({
@@ -721,7 +721,7 @@ export default {
 
 		/**
 		 * @return {Record<string, string>} The words in the reader's language.
-		 * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t04
+		 * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/tasks.md#t04
 		 */
 		words() {
 			return planWords(
@@ -731,7 +731,7 @@ export default {
 
 		/**
 		 * @return {string} How long the plan has left.
-		 * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t04
+		 * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/tasks.md#t04
 		 */
 		daysText() {
 			return this.plan.state === 'done' || !endingSoon(this.plan.daysLeft)
@@ -741,7 +741,7 @@ export default {
 
 		/**
 		 * @return {string} Who changed the note last and when, as "Mark Jansen, 6 oktober 2026" (board Plan); '' without an editor.
-		 * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t10
+		 * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/tasks.md#t10
 		 */
 		noteMeta() {
 			const note = this.plan?.note || {}
@@ -757,11 +757,11 @@ export default {
 
 		/**
 		 * @return {string} The end date as "20 oktober 2026" in the reader's language.
-		 * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t10
+		 * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/tasks.md#t10
 		 */
 		/**
 		 * @return {string} Who shares the files, '' for a plan of one person.
-		 * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t10
+		 * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/tasks.md#t10
 		 */
 		filesIntroLine() {
 			return filesIntro(this.plan?.participants, this.viewer, this.words)
@@ -771,7 +771,7 @@ export default {
 		 * The line under the title (board Plan): made, shared and last changed.
 		 *
 		 * @return {Array<string>} The parts.
-		 * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t10
+		 * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/tasks.md#t10
 		 */
 		metaLine() {
 			const locale = readerLocale(this.locale || this.pageLocale)
@@ -793,7 +793,7 @@ export default {
 
 		/**
 		 * @return {Array<object>} The owner's approved contacts who are not in the plan yet.
-		 * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t04
+		 * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/tasks.md#t04
 		 */
 		addable() {
 			const inPlan = new Set(
@@ -807,7 +807,7 @@ export default {
 		/**
 		 * @return {Array<object>} The other participants the viewer has an approved contact row for
 		 *   (`contactId`), each offered "Stuur Mark een bericht" (board Plan).
-		 * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t10
+		 * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/tasks.md#t10
 		 */
 		messageable() {
 			return (this.plan?.participants || []).filter(
@@ -819,7 +819,7 @@ export default {
 	/**
 	 * Read the plan when it opens.
 	 *
-	 * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t04
+	 * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/tasks.md#t04
 	 */
 	async mounted() {
 		await this.load()
@@ -833,7 +833,7 @@ export default {
 		/**
 		 * @param {string} name The file name.
 		 * @return {string} The icon path: the PDF icon Plan draws for a PDF, a plain file icon otherwise.
-		 * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t10
+		 * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/tasks.md#t10
 		 */
 		fileIcon(name) {
 			return isPdf(name) ? PDF_ICON : FILE_ICON
@@ -842,7 +842,7 @@ export default {
 		/**
 		 * @param {{addedBy: string, addedAt: string, size?: number}} file A file version.
 		 * @return {string} "6 oktober 2026, Mark Jansen, 184 kB", as Plan draws it; without the size when none was kept.
-		 * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t10
+		 * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/tasks.md#t10
 		 */
 		addedLine(file) {
 			const raw = String(file.addedAt || '')
@@ -858,7 +858,7 @@ export default {
 		 *
 		 * @param {string} previousVersion The file the new one follows, or ''.
 		 * @return {void}
-		 * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t04
+		 * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/tasks.md#t04
 		 */
 		chooseFile(previousVersion) {
 			this.versionOf = previousVersion
@@ -870,7 +870,7 @@ export default {
 		 *
 		 * @param {Event} event The picker's change.
 		 * @return {Promise<void>} Resolves when answered.
-		 * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t04
+		 * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/tasks.md#t04
 		 */
 		async upload(event) {
 			const input = event?.target
@@ -903,7 +903,7 @@ export default {
 		 *
 		 * @param {{id: string, name: string}} file The version.
 		 * @return {Promise<void>} Resolves when answered.
-		 * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t04
+		 * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/tasks.md#t04
 		 */
 		async openFile(file) {
 			this.problem = ''
@@ -921,7 +921,7 @@ export default {
 		/**
 		 * @param {{displayName: string, isOwner: boolean, ref: string, role?: string, line?: string}} person A participant.
 		 * @return {string} "U, maker van het plan", "Begeleider, Gemeente Zuiddrecht", or ''.
-		 * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t10
+		 * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/tasks.md#t10
 		 */
 		personSubLine(person) {
 			return personSub(person, this.viewer, this.words)
@@ -931,7 +931,7 @@ export default {
 		 * Read the plan again.
 		 *
 		 * @return {Promise<void>} Resolves when read.
-		 * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t04
+		 * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/tasks.md#t04
 		 */
 		async load() {
 			const plan = await plansApi(this.api).fetchPlan(this.planId)
@@ -949,7 +949,7 @@ export default {
 		 * @param {string} action What to do (`planAction`).
 		 * @param {object} args Its arguments.
 		 * @return {Promise<boolean>} Whether it worked.
-		 * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t04
+		 * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/tasks.md#t04
 		 */
 		async run(action, args) {
 			this.problem = ''
@@ -971,7 +971,7 @@ export default {
 		/**
 		 * @param {string} name A full name.
 		 * @return {string} The first name, as the board writes "Stuur Mark een bericht".
-		 * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t10
+		 * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/tasks.md#t10
 		 */
 		firstName(name) {
 			return String(name || '').trim().split(/\s+/)[0] || ''
@@ -982,7 +982,7 @@ export default {
 		 *
 		 * @param {{contactId: string, displayName: string}} person The participant.
 		 * @return {void}
-		 * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t10
+		 * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/tasks.md#t10
 		 */
 		openMessage(person) {
 			this.notice = ''
@@ -994,7 +994,7 @@ export default {
 		 * The message went: close the dialog and say where the conversation is.
 		 *
 		 * @return {void}
-		 * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t10
+		 * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/tasks.md#t10
 		 */
 		messageSent() {
 			this.writingTo = null
@@ -1007,7 +1007,7 @@ export default {
 		 * @param {string} field `goal`, `note` or, for the owner (Plan bewerken), `title`.
 		 * @param {string} value Its current text.
 		 * @return {void}
-		 * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t04
+		 * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/tasks.md#t04
 		 */
 		edit(field, value) {
 			this.editing = field
@@ -1019,7 +1019,7 @@ export default {
 		 *
 		 * @param {string} field `goal` or `note`.
 		 * @return {Promise<void>} Resolves when answered.
-		 * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t04
+		 * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/tasks.md#t04
 		 */
 		async saveField(field) {
 			if (await this.run('update', { data: { [field]: this.draft } })) {
@@ -1031,7 +1031,7 @@ export default {
 		 * Save the end date. Owner only; the server refuses anyone else.
 		 *
 		 * @return {Promise<void>} Resolves when answered.
-		 * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t05
+		 * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/tasks.md#t05
 		 */
 		async saveEnd() {
 			await this.run('update', { data: { endDate: this.endDraft } })
@@ -1041,7 +1041,7 @@ export default {
 		 * Mark the plan done.
 		 *
 		 * @return {Promise<void>} Resolves when answered.
-		 * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t04
+		 * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/tasks.md#t04
 		 */
 		async finish() {
 			await this.run('update', { data: { status: 'done' } })
@@ -1051,7 +1051,7 @@ export default {
 		 * Delete the plan, then go back to the list.
 		 *
 		 * @return {Promise<void>} Resolves when answered.
-		 * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t04
+		 * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/tasks.md#t04
 		 */
 		async destroy() {
 			const answer = await plansApi(this.api).planAction('delete', {
@@ -1069,7 +1069,7 @@ export default {
 		 *
 		 * @param {object|null} action The action as the plan lists it.
 		 * @return {void}
-		 * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t04
+		 * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/tasks.md#t04
 		 */
 		openAction(action) {
 			this.notice = ''
@@ -1094,7 +1094,7 @@ export default {
 		 * The dialog saved or deleted: say so and read the plan again.
 		 *
 		 * @return {Promise<void>} Resolves when read.
-		 * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t04
+		 * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/tasks.md#t04
 		 */
 		async actionClosed() {
 			this.actionOpen = null
@@ -1108,7 +1108,7 @@ export default {
 		 *
 		 * @param {{kind: string, endDate: string, status: string}} action The action.
 		 * @return {string} The line.
-		 * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t04
+		 * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/tasks.md#t04
 		 */
 		actionLine(action) {
 			const kind = this.actionWords[action.kind] || action.kind
@@ -1123,7 +1123,7 @@ export default {
 		/**
 		 * @param {string} status `todo`, `doing` or `done`.
 		 * @return {string} The status in words.
-		 * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t04
+		 * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/tasks.md#t04
 		 */
 		statusWord(status) {
 			return this.actionWords[status] || status
@@ -1132,7 +1132,7 @@ export default {
 		/**
 		 * @param {{assignee: string, assigneeName: string}} action The action.
 		 * @return {string} "Sanne (u)" for the viewer, else the name.
-		 * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t04
+		 * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/tasks.md#t04
 		 */
 		whoName(action) {
 			return action.assignee === this.viewer
@@ -1144,7 +1144,7 @@ export default {
 		 * Add the chosen contact to the plan.
 		 *
 		 * @return {Promise<void>} Resolves when answered.
-		 * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t04
+		 * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/tasks.md#t04
 		 */
 		async addPerson() {
 			if (
@@ -1162,7 +1162,7 @@ export default {
 		 *
 		 * @param {{ref: string}} person The participant.
 		 * @return {Promise<void>} Resolves when answered.
-		 * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t04
+		 * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/tasks.md#t04
 		 */
 		async removePerson(person) {
 			await this.run('removeParticipant', { ref: person.ref })
@@ -1172,7 +1172,7 @@ export default {
 		 * Save the plan as a PDF.
 		 *
 		 * @return {Promise<void>} Resolves when answered.
-		 * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t06
+		 * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/tasks.md#t06
 		 */
 		async pdf() {
 			this.problem = ''
@@ -1460,9 +1460,9 @@ export default {
 	);
 }
 
-/* Board Plan: a link under a panel, in the panel's own weight. */
+/* Board Plan: each link under a panel on its own line, in the panel's own weight. */
 .pq-plan__panel-link {
-	display: inline-block;
+	display: block;
 	font-weight: 600;
 }
 

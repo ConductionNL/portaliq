@@ -162,7 +162,7 @@ export function contactsApi(api) {
  * @param {{request: Function}} api The portal api.
  * @return {object} The calls.
  *
- * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t04
+ * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/tasks.md#t04
  */
 export function plansApi(api) {
 	return {
@@ -249,7 +249,7 @@ export function plansApi(api) {
 		 * @param {File} file The file.
 		 * @param {string} [previousVersion] The file this one is a new version of.
 		 * @return {Promise<{ok: boolean, status: number, error: string}>} The outcome.
-		 * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t04
+		 * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/tasks.md#t04
 		 */
 		async addPlanFile(id, file, previousVersion = '') {
 			const form = new FormData()
@@ -271,7 +271,7 @@ export function plansApi(api) {
 		 * @param {string} id The plan.
 		 * @param {{id: string, name: string}} file The file.
 		 * @return {Promise<{ok: boolean, status: number}>} The outcome.
-		 * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t04
+		 * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/tasks.md#t04
 		 */
 		async downloadPlanFile(id, file) {
 			const answer = await api.request(
