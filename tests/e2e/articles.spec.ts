@@ -383,14 +383,20 @@ test.describe('marketing-articles: the screens', () => {
 			.or(page.getByRole('button', { name: newArticle }))
 			.first()
 			.click()
-		await expect(page).toHaveURL(/\/articles\/new$/)
 
-		const dialog = page.getByRole('dialog')
-		await dialog.getByLabel(/^(Title|Titel)\*?$/).fill(title)
-		await dialog
-			.getByTestId('cn-markdown-textarea')
-			.fill('## Najaar\n\nAlles over de **najaarsactie**.')
-		await dialog.getByTestId('article-edit-save').click()
+		// The manifest page ArticleNew mounts ArticleFormView, which opens the
+		// one article editor (ArticleEditModal) in create mode.
+		await test.step('ArticleFormView: /articles/new opens the article editor in create mode', async () => {
+			await expect(page).toHaveURL(/\/articles\/new$/)
+			await expect(page.locator('.article-form-view')).toBeAttached()
+			const dialog = page.getByRole('dialog')
+			await expect(dialog.getByLabel(/^(Title|Titel)\*?$/)).toHaveValue('')
+			await dialog.getByLabel(/^(Title|Titel)\*?$/).fill(title)
+			await dialog
+				.getByTestId('cn-markdown-textarea')
+				.fill('## Najaar\n\nAlles over de **najaarsactie**.')
+			await dialog.getByTestId('article-edit-save').click()
+		})
 
 		// Created: the article page opens, with its lifecycle moves.
 		await expect(page).toHaveURL(/\/articles\/(?!new)[^/]+$/, {
