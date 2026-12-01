@@ -50,7 +50,7 @@ interface PlanFilesInterface {
 	 *
 	 * @return string OK, NOT_FOUND, FORBIDDEN (a done plan), INVALID (no file, or not the newest version) or FAILED.
 	 *
-	 * @spec openspec/changes/shared-plans-with-a-caseworker/specs/resident-plans/spec.md#requirement-participants-share-the-goal-actions-note-and-file-versions-req-spl-003
+	 * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/specs/resident-plans/spec.md#requirement-participants-share-the-goal-actions-note-and-file-versions-req-spl-003
 	 */
 	public function add(array $subject, string $id, ?array $uploaded, string $previousVersion='', string $now=''): string;
 
@@ -63,7 +63,7 @@ interface PlanFilesInterface {
 	 *
 	 * @return StreamResponse|null Null for a stranger, a file the plan does not list, or a file that cannot be read.
 	 *
-	 * @spec openspec/changes/shared-plans-with-a-caseworker/specs/resident-plans/spec.md#requirement-participants-share-the-goal-actions-note-and-file-versions-req-spl-003
+	 * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/specs/resident-plans/spec.md#requirement-participants-share-the-goal-actions-note-and-file-versions-req-spl-003
 	 */
 	public function open(array $subject, string $id, string $fileId): ?StreamResponse;
 }//end interface

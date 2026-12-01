@@ -120,7 +120,7 @@ class ContactOverview {
 	 * @return array<int, array{id: string, ref: string, displayName: string, role: string, line: string}> The contacts,
 	 *         with how each is shown (`role`: begeleider, contact or organisatie; `line`: the organisation or relation).
 	 *
-	 * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t02
+	 * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/tasks.md#t02
 	 */
 	public function approvedContacts(string $owner, string $organisation): array {
 		$out = [];

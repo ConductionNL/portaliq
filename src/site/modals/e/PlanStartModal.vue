@@ -128,7 +128,7 @@ import { planWords, templateHint } from '../../lib/plans.js'
 import { closeDialog, openDialog } from '../forms/draftDialog.js'
 
 /**
- * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t03
+ * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/tasks.md#t03
  */
 export default {
 	name: 'PlanStartModal',
@@ -159,7 +159,7 @@ export default {
 	computed: {
 		/**
 		 * @return {Record<string, string>} The words in the page language.
-		 * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t03
+		 * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/tasks.md#t03
 		 */
 		words() {
 			return planWords(
@@ -173,7 +173,7 @@ export default {
 	 *
 	 * @return {Promise<void>} Resolves when read.
 	 *
-	 * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t03
+	 * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/tasks.md#t03
 	 */
 	async mounted() {
 		if (!this.inline) {
@@ -192,7 +192,7 @@ export default {
 	 *
 	 * @return {void}
 	 *
-	 * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t03
+	 * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/tasks.md#t03
 	 */
 	beforeUnmount() {
 		if (!this.inline) {
@@ -204,7 +204,7 @@ export default {
 		/**
 		 * @param {{actionCount?: number, durationDays?: number}} template A template.
 		 * @return {string} "Vult het doel in en zet 5 acties klaar. Einddatum na 8 weken."
-		 * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t10
+		 * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/tasks.md#t10
 		 */
 		hint(template) {
 			return templateHint(template, this.words)
@@ -215,7 +215,7 @@ export default {
 		 *
 		 * @return {Promise<void>} Resolves when answered.
 		 *
-		 * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t03
+		 * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/tasks.md#t03
 		 */
 		async submit() {
 			this.problem = ''
@@ -245,7 +245,7 @@ export default {
 		 *
 		 * @return {void}
 		 *
-		 * @spec openspec/changes/shared-plans-with-a-caseworker/tasks.md#t10
+		 * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/tasks.md#t10
 		 */
 		focus() {
 			const heading = this.$refs.heading
