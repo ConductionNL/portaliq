@@ -140,7 +140,7 @@ class ClaimAddressedChangeNoticeTest extends TestCase {
 		};
 		$mappers = $this->createMock(ContainerInterface::class);
 		$mappers->method('get')->willReturn($mapper);
-		$index = new PortalChangeRuleIndex(registry: $registry, container: $mappers, logger: $this->createMock(LoggerInterface::class), notificationRuleNormaliser: new NotificationRuleNormaliser());
+		$index = new PortalChangeRuleIndex(registry: $registry, container: $mappers, logger: $this->createMock(LoggerInterface::class), ruleNormaliser: new NotificationRuleNormaliser());
 
 		$writer = $this->createMock(PortalObjectWriter::class);
 		$writer->method('createObject')->willReturnCallback(

@@ -53,7 +53,7 @@ class PortalCaseDocumentReaderTest extends TestCase {
 		$locator = $this->createMock(PortalProviderLocator::class);
 		$locator->method('locate')->willReturnCallback(static fn (string $app): ?object => ($app === 'dossiq' ? $provider : null));
 
-		return new PortalCaseDocumentReader(locator: $locator, logger: $this->createMock(LoggerInterface::class), timelineProviderMethod: new TimelineProviderMethod());
+		return new PortalCaseDocumentReader(locator: $locator, logger: $this->createMock(LoggerInterface::class), timelineMethod: new TimelineProviderMethod());
 	}//end reader()
 
 	/**

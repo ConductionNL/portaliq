@@ -62,7 +62,7 @@ class MessageContactReader implements MessageContactReaderInterface {
 	 * @param PortalProviderLocatorInterface      $locator  Finds the contributing app's provider.
 	 * @param LoggerInterface            $logger   Logs a provider that failed.
 	 * @param MessageContactsKeysInterface $messageContactsKeys The MessageContactsKeys helper.
-	 * @param TimelineProviderMethodInterface $timelineProviderMethod The TimelineProviderMethod helper.
+	 * @param TimelineProviderMethodInterface $timelineMethod The TimelineProviderMethod helper.
 	 */
 	public function __construct(
 		private readonly PortalContributionRegistryInterface $registry,
@@ -70,7 +70,7 @@ class MessageContactReader implements MessageContactReaderInterface {
 		private readonly PortalProviderLocatorInterface $locator,
 		private readonly LoggerInterface $logger,
 		private readonly MessageContactsKeysInterface $messageContactsKeys,
-		private readonly TimelineProviderMethodInterface $timelineProviderMethod,
+		private readonly TimelineProviderMethodInterface $timelineMethod,
 	) {
 	}//end __construct()
 
@@ -372,7 +372,7 @@ class MessageContactReader implements MessageContactReaderInterface {
 	 */
 	private function callableProvider(array $declared, string $method): object|null {
 		$provider = $this->locator->locate(appId: $declared['app']);
-		if ($provider === null || $this->timelineProviderMethod->callableOn(provider: $provider, method: $method) === false) {
+		if ($provider === null || $this->timelineMethod->callableOn(provider: $provider, method: $method) === false) {
 			return null;
 		}
 

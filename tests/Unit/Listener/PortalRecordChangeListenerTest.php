@@ -138,7 +138,7 @@ class PortalRecordChangeListenerTest extends TestCase {
 		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturn($mapper);
 
-		$index = new PortalChangeRuleIndex(registry: $registry, container: $container, logger: $this->createMock(LoggerInterface::class), notificationRuleNormaliser: new NotificationRuleNormaliser());
+		$index = new PortalChangeRuleIndex(registry: $registry, container: $container, logger: $this->createMock(LoggerInterface::class), ruleNormaliser: new NotificationRuleNormaliser());
 
 		$accounts = $this->createMock(PortalAccountService::class);
 		$accounts->method('findBySubjectRef')->willReturnCallback(

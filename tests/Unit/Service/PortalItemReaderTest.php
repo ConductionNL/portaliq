@@ -47,7 +47,7 @@ class PortalItemReaderTest extends TestCase {
 		$locator = $this->getMockBuilder(PortalProviderLocator::class)->disableOriginalConstructor()->onlyMethods(['locate'])->getMock();
 		$locator->method('locate')->willReturn($provider);
 
-		return new PortalItemReader(locator: $locator, logger: $this->createMock(LoggerInterface::class), timelineProviderMethod: new TimelineProviderMethod());
+		return new PortalItemReader(locator: $locator, logger: $this->createMock(LoggerInterface::class), timelineMethod: new TimelineProviderMethod());
 	}//end reader()
 
 	/**
