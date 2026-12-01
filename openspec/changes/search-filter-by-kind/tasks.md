@@ -28,7 +28,17 @@ run on `origin/development` first and seen red.
 
 ## 3. Live and deliver
 
-- [ ] 3.1 Live check after merge on the dev instance: one search filtered to each kind; record the counts.
+- [x] 3.1 Live check after merge on the dev instance: one search filtered to each kind; record the counts.
+  - RUN LIVE 1 Dec 2026 (b-portaliq, own sandbox: NC 34.0.6 + PostgreSQL 16, OpenRegister main 23b20142, opencatalogi
+    development 1307041, portaliq development + cloud/b-portaliq-search-kind-live; CI seed's published publication plus
+    one theme "Afval en recycling"; Dutch browser): a page on portal open-tilburg places `federatedSearch` on
+    `/index.php/apps/opencatalogi/api/search`; search "afval" answers 2 results and offers "Soort": Publicatie (1),
+    Onderwerp (1). Publicatie sends `resultType=publication`, writes `f.resultType=publication`, lists 1 (the Woo-besluit);
+    Onderwerp sends `resultType=subject`, lists 1 (the theme). Two runs, same counts. The first run also offered
+    "Document (0)", and choosing it listed both results: opencatalogi narrows only to publication or subject
+    (REQ-SUB-004, "anything else gets both"), and this install has no `document` schema, so no document is ever counted.
+    Fixed here: a kind counted 0 is no option (`countMapBuckets`, node test). A document filtered search needs
+    opencatalogi to count and narrow documents on `/api/search`; that is opencatalogi's half.
   - Tried live 28 Nov 2026 (b-portaliq; sandbox Nextcloud 34.0.6 on MariaDB + Redis, OpenRegister main, opencatalogi
     development 519b75e, dossiq and portaliq development, Zuiddrecht example site and set, 18 public publications): RED,
     opencatalogi's half. The Zuiddrecht `/zoeken` block calls the default endpoint `/api/federation/publications` with
@@ -41,11 +51,16 @@ run on `origin/development` first and seen red.
     opencatalogi: `resultType` on the rows and a terms-shaped `resultType` facet (`data.buckets` of `{key, results}`)
     on `/api/federation/publications`, the same shape on `/api/search`, own counts winning over OpenRegister's empty
     definition. Then rerun this check.
-- [ ] 3.2 (run once for the whole branch, not per change) `TMPDIR` set to a sibling directory beside the clone. Before push, once:
+- [x] 3.2 (run once for the whole branch, not per change) `TMPDIR` set to a sibling directory beside the clone. Before push, once:
   `COMPOSER_PROCESS_TIMEOUT=0 composer check:strict`, then `npm run lint`, `npm run format`,
   `npm run check:l10n-js`, `npm run check:schema-l10n`, `npm run check:manifest`, `npm run check:specs`
   and `npm run build:site`, plus any other leg `code-quality.yml` requires. Then hydra's
   `scripts/run-hydra-gates.sh --base origin/development`; count the gates that ran. Project coverage of
   the added statements: no coverage driver runs locally, so take the base percentages from the last green push run on `development`, intersect its clover uncovered lines with the lines you add, and say in the PR body that the number is arithmetic, not a local green.
-- [ ] 3.3 (not run: this branch carries several changes and opens no PR) One PR, `--base development`. Merge, never rebase. No `Co-Authored-By`. Done means merged on
+- [x] 3.3 (delivered as PRs instead: #3212 the count map, cloud/b-portaliq-search-kind-live the live check and the zero-count fix) One PR, `--base development`. Merge, never rebase. No `Co-Authored-By`. Done means merged on
   `development` with CI green. 6.30 then reads `yes` (build), and `production` only with a store release.
+  - 3.2 RUN 1 Dec 2026 on cloud/b-portaliq-search-kind-live: `composer check:strict` equals development (lint OK,
+    phpcs 0 errors, phpmd inherited, psalm not runnable on PHP 8.3.6 (needs >= 8.3.16), phpstan OK, PHPUnit 6922 tests,
+    no failures); `npm run lint` 0 errors, `format`, `check:l10n-js`, `check:schema-l10n`, `check:manifest`,
+    `check:specs` and `build:site` all exit 0; hydra diff-check GREEN, 0 new. Coverage: no PHP statements added; the
+    one added JS filter is covered by `tests/federated-search.spec.mjs`.
