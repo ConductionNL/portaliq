@@ -80,11 +80,17 @@ class ProposalService implements ProposalServiceInterface {
 	 *                                         a time (kept a separate class
 	 *                                         so this one stays "what may
 	 *                                         happen to one").
+	 * @param ProposalLabels|null $labels Field titles and a colleague's
+	 *                                    name, as people read them; none
+	 *                                    leaves the stored keys.
+	 *
+	 * @spec openspec/changes/archive/2026-11-30-change-proposals-reach-the-case-page/tasks.md#t07
 	 */
 	public function __construct(
 		private readonly PortalObjectWriter $writer,
 		private readonly ReviewerObjectWriter $reviewerWriter,
 		private readonly ProposalQueueReader $queueReader,
+		private readonly ?ProposalLabels $labels = null,
 	) {
 	}//end __construct()
 
@@ -282,7 +288,7 @@ class ProposalService implements ProposalServiceInterface {
 	 * @spec openspec/specs/change-proposal-queue/spec.md
 	 */
 	public function forSubject(array $subject, string $state = self::STATE_QUEUED): array {
-		return $this->queueReader->forSubject(subject: $subject, state: $state);
+		return $this->labelled(proposals: $this->queueReader->forSubject(subject: $subject, state: $state));
 	}//end forSubject()
 
 	/**
@@ -300,8 +306,43 @@ class ProposalService implements ProposalServiceInterface {
 	 * @spec openspec/specs/change-proposal-queue/spec.md#requirement-a-proposer-can-list-their-own-proposals-req-cpq-005
 	 */
 	public function mine(string $proposedBy): array {
-		return $this->queueReader->mine(proposedBy: $proposedBy);
+		return $this->labelled(proposals: $this->queueReader->mine(proposedBy: $proposedBy));
 	}//end mine()
+
+	/**
+	 * Fields with the title their schema gives them, under `title`.
+	 *
+	 * @param array<int, mixed> $fields Each with a `property`.
+	 * @param string $schema The schema the fields belong to.
+	 *
+	 * @return array<int, mixed>
+	 *
+	 * @spec openspec/changes/archive/2026-11-30-change-proposals-reach-the-case-page/tasks.md#t07
+	 */
+	public function titled(array $fields, string $schema): array {
+		if ($this->labels === null) {
+			return $fields;
+		}
+
+		return $this->labels->withTitles(fields: $fields, schema: $schema);
+	}//end titled()
+
+	/**
+	 * Proposals as people read them: field titles and a colleague's name.
+	 *
+	 * @param array<int, array<string, mixed>> $proposals The proposals.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 *
+	 * @spec openspec/changes/archive/2026-11-30-change-proposals-reach-the-case-page/tasks.md#t07
+	 */
+	private function labelled(array $proposals): array {
+		if ($this->labels === null) {
+			return $proposals;
+		}
+
+		return $this->labels->forProposals(proposals: $proposals);
+	}//end labelled()
 
 	/**
 	 * Accept a proposal: write the record as the reviewer, then close the

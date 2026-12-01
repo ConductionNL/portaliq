@@ -546,8 +546,9 @@ class ProposalControllerTest extends TestCase {
 
 		$proposals = $this->getMockBuilder(ProposalService::class)
 			->disableOriginalConstructor()
-			->onlyMethods(['propose', 'accept', 'reject', 'withdraw', 'forSubject', 'mine'])
+			->onlyMethods(['propose', 'accept', 'reject', 'withdraw', 'forSubject', 'mine', 'titled'])
 			->getMock();
+		$proposals->method('titled')->willReturnArgument(0);
 
 		$registry = $this->getMockBuilder(PortalContributionRegistry::class)
 			->disableOriginalConstructor()

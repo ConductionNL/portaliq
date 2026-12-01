@@ -2,9 +2,10 @@
   SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
   SPDX-License-Identifier: EUPL-1.2
 
-  One proposal as both views of the change-proposal queue show it: who or
-  what it is, when it was made, its note, and per field the value proposed,
-  with the value now when the reviewer's view asks for it
+  One proposal as both views of the change-proposal queue show it, drawn as
+  board PtReviewProposal draws it: a chip saying where it came from (or its
+  state), the proposer's name and when, per field its title with the value
+  now struck through and the proposed value bold, then "Toelichting: …"
   (change-proposals-reach-the-case-page).
 
   Kept to plain elements, like the queue widget it is part of.
@@ -12,11 +13,9 @@
 <template>
 	<div class="portaliq-proposal-summary">
 		<p class="portaliq-proposal-queue__meta">
-			{{ label }}
-			<span v-if="proposedAt">· {{ dateOf(proposedAt) }}</span>
-		</p>
-		<p v-if="note" class="portaliq-proposal-queue__note">
-			{{ note }}
+			<span v-if="label" class="portaliq-proposal-queue__chip">{{ label }}</span>
+			<strong v-if="name" class="portaliq-proposal-queue__who">{{ name }}</strong>
+			<span v-if="proposedAt" class="portaliq-proposal-queue__when">{{ momentOf(proposedAt) }}</span>
 		</p>
 		<table class="portaliq-proposal-queue__changes">
 			<thead>
@@ -34,20 +33,25 @@
 			</thead>
 			<tbody>
 				<tr v-for="change in changes" :key="change.property">
-					<td>{{ change.property }}</td>
+					<td>{{ fieldTitle(change) }}</td>
 					<td v-if="showCurrent">
-						{{ formatValue(change.currentValue) }}
+						<del>{{ formatValue(change.currentValue) }}</del>
 					</td>
-					<td>{{ formatValue(change.proposedValue) }}</td>
+					<td>
+						<strong>{{ formatValue(change.proposedValue) }}</strong>
+					</td>
 				</tr>
 			</tbody>
 		</table>
+		<p v-if="note" class="portaliq-proposal-queue__note">
+			{{ t('portaliq', 'Note: {note}', { note }) }}
+		</p>
 	</div>
 </template>
 
 <script>
 import { translate as t } from '@nextcloud/l10n'
-import { formatDate, formatValue } from './proposalQueue.js'
+import { fieldTitle, formatMoment, formatValue } from './proposalQueue.js'
 
 export default {
 	name: 'ProposalSummary',
@@ -55,11 +59,13 @@ export default {
 	props: {
 		/** Where the proposal came from, or the state it is in. */
 		label: { type: String, default: '' },
+		/** Who proposed, when the queue names them. */
+		name: { type: String, default: '' },
 		/** When the proposal was made, as an ISO date. */
 		proposedAt: { type: String, default: '' },
 		/** The proposer's note. */
 		note: { type: String, default: '' },
-		/** The proposed changes: [{property, currentValue, proposedValue}]. */
+		/** The proposed changes: [{property, title, currentValue, proposedValue}]. */
 		changes: { type: Array, default: () => [] },
 		/** Whether to show each field's value now next to the proposed one. */
 		showCurrent: { type: Boolean, default: false },
@@ -68,15 +74,33 @@ export default {
 	methods: {
 		t,
 		formatValue,
-		dateOf: formatDate,
+		fieldTitle,
+		momentOf: formatMoment,
 	},
 }
 </script>
 
 <style scoped>
 .portaliq-proposal-queue__meta {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+	margin: 0 0 8px;
+}
+
+.portaliq-proposal-queue__chip {
+	padding: 2px 10px;
+	border-radius: var(--border-radius-pill, 100px);
+	background-color: var(--color-primary-element-light, var(--color-background-dark));
+	color: var(--color-primary-element-light-text, var(--color-main-text));
+	font-size: 0.9em;
+	font-weight: 600;
+}
+
+.portaliq-proposal-queue__when {
 	color: var(--color-text-maxcontrast);
-	margin: 0;
+	font-size: 0.9em;
 }
 
 .portaliq-proposal-queue__changes {
@@ -88,6 +112,15 @@ export default {
 .portaliq-proposal-queue__changes th,
 .portaliq-proposal-queue__changes td {
 	text-align: start;
-	padding: 2px 8px 2px 0;
+	padding: 8px 8px 8px 0;
+	border-bottom: 1px solid var(--color-border);
+}
+
+.portaliq-proposal-queue__changes del {
+	color: var(--color-text-maxcontrast);
+}
+
+.portaliq-proposal-queue__note {
+	margin: 8px 0;
 }
 </style>
