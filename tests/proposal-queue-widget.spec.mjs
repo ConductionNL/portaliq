@@ -220,13 +220,14 @@ test('a proposal is dated to the minute', () => {
 })
 
 test('the review card follows board PtReviewProposal', () => {
+	// Whitespace-tolerant: Prettier may wrap a long mustache over lines.
 	const summary = read('src/integrations/ProposalSummary.vue')
-	assert.match(summary, /class="portaliq-proposal-queue__chip">\{\{ label \}\}/)
+	assert.match(summary, /class="portaliq-proposal-queue__chip">\{\{\s*label\s*\}\}/)
 	assert.match(summary, /<strong v-if="name" class="portaliq-proposal-queue__who">/)
-	assert.match(summary, /<td>\{\{ fieldTitle\(change\) \}\}<\/td>/)
-	assert.match(summary, /<del>\{\{ formatValue\(change\.currentValue\) \}\}<\/del>/)
-	assert.match(summary, /<strong>\{\{ formatValue\(change\.proposedValue\) \}\}<\/strong>/)
-	assert.match(summary, /t\('portaliq', 'Note: \{note\}', \{ note \}\)/)
+	assert.match(summary, /<td>\{\{\s*fieldTitle\(change\)\s*\}\}<\/td>/)
+	assert.match(summary, /<del>\{\{\s*formatValue\(change\.currentValue\)\s*\}\}<\/del>/)
+	assert.match(summary, /<strong>\{\{\s*formatValue\(change\.proposedValue\)\s*\}\}<\/strong>/)
+	assert.match(summary, /t\(\s*'portaliq',\s*'Note: \{note\}',\s*\{ note \}\s*\)/)
 
 	const widget = read('src/integrations/ProposalQueueWidget.vue')
 	assert.match(widget, /:name="proposerName\(proposal\)"/)
