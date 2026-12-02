@@ -113,6 +113,24 @@ class PublishedPortals implements PublishedPortalsInterface {
 	}//end allPublishedPortals()
 
 	/**
+	 * Every published portal, read again from OpenRegister.
+	 *
+	 * The memo is request scope, and an occ command is one long request: a
+	 * portal written earlier in it (an example-set load creates or binds the
+	 * portal, then gives its accounts) is missing or stale in the memo. A
+	 * caller that is about to refuse on what the memo says reads fresh first.
+	 *
+	 * @return array The published portal objects.
+	 *
+	 * @spec openspec/specs/portal-identity-space/spec.md#requirement-a-portal-written-earlier-in-the-same-request-is-read-fresh-before-a-refusal
+	 */
+	public function freshPublishedPortals(): array {
+		$this->publishedPortals = null;
+
+		return $this->allPublishedPortals();
+	}//end freshPublishedPortals()
+
+	/**
 	 * Read the published portal rows from OpenRegister, or null when they
 	 * could not be read: the register context could not be set, or the read
 	 * threw.

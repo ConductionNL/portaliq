@@ -488,3 +488,13 @@ subjectRef that is not active MUST be refused as `not_active`. No route MUST rea
 - GIVEN a portal that offers only `digid`
 - WHEN the event names it
 - THEN it is refused as `mode_not_offered`
+
+### Requirement: A portal written earlier in the same request is read fresh before a refusal
+
+The published-portal list is memoised for the request, and an occ command is one long request. Before the provisioner refuses an account as `unknown_portal` or `portal_mismatch` on the memoised list, it MUST read the published portals again and decide on that fresh read. An example-set load that creates or binds its portal and then gives its accounts MUST therefore give them in the same run.
+
+#### Scenario: A portal created earlier in the same occ run
+@e2e exclude PHPUnit: tests/Unit/Service/Identity/NextcloudAccountProvisionerTest.php
+- GIVEN the memoised list was read before the portal existed
+- WHEN an app asks for an account on that portal in the same request
+- THEN the portal is read fresh and the account is provisioned

@@ -54,10 +54,11 @@ class NextcloudAccountProvisionerTest extends TestCase {
 	 * @param array<string, mixed> $overrides Event arguments to change.
 	 * @param bool                 $userExists Whether the Nextcloud user exists.
 	 * @param array<string, mixed> $portal     The published portal.
+	 * @param array|null           $memo       What the memoised list says, when it differs from a fresh read.
 	 *
 	 * @return PortalAccountProvisionRequestedEvent The answered event.
 	 */
-	private function dispatch(array $overrides = [], bool $userExists = true, array $portal = self::PORTAL): PortalAccountProvisionRequestedEvent {
+	private function dispatch(array $overrides = [], bool $userExists = true, array $portal = self::PORTAL, ?array $memo = null): PortalAccountProvisionRequestedEvent {
 		$reader = $this->createMock(PortalObjectReader::class);
 		$reader->method('readCollection')->willReturnCallback(
 			function (string $register, string $schema, string $scopeField, string $subjectRef, string $organisation = '', int $limit = 200, ...$rest): array {
@@ -77,7 +78,8 @@ class NextcloudAccountProvisionerTest extends TestCase {
 		$users->method('userExists')->willReturn($userExists);
 
 		$portals = $this->createMock(PublishedPortals::class);
-		$portals->method('allPublishedPortals')->willReturn([$portal]);
+		$portals->method('allPublishedPortals')->willReturn($memo ?? [$portal]);
+		$portals->method('freshPublishedPortals')->willReturn([$portal]);
 
 		$provisioner = new NextcloudAccountProvisioner($reader, $this->writer, $users, $portals);
 		$listener = new PortalAccountProvisionListener(
@@ -220,6 +222,24 @@ class NextcloudAccountProvisionerTest extends TestCase {
 		$this->assertSame('refused', $this->dispatch(overrides: ['portal' => ''])->getRefusal());
 		$this->assertSame('unknown_app', $this->dispatch(overrides: ['appId' => ''])->getRefusal());
 	}//end testTheUserAndThePortalAreChecked()
+
+	/**
+	 * A portal written earlier in the same request (an occ example-set load
+	 * creates or binds it, then gives its accounts) is read fresh before the
+	 * provisioner refuses on the memoised list.
+	 *
+	 * @return void
+	 */
+	public function testAPortalWrittenEarlierInTheRequestIsReadFresh(): void {
+		$this->writer->expects($this->exactly(2))->method('createObject')->willReturn(['uuid' => 'a1']);
+
+		$missing = $this->dispatch(memo: []);
+		$this->assertSame('', $missing->getRefusal(), 'a portal created after the first read');
+		$this->assertSame('active', $missing->getStatus());
+
+		$unbound = $this->dispatch(memo: [array_merge(self::PORTAL, ['organisation' => ''])]);
+		$this->assertSame('', $unbound->getRefusal(), 'a portal bound after the first read');
+	}//end testAPortalWrittenEarlierInTheRequestIsReadFresh()
 
 	/**
 	 * Without a Nextcloud user id the event provisions a pending account as before.
