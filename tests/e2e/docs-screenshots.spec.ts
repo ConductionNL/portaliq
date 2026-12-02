@@ -108,32 +108,165 @@ async function shoot(
 	})
 }
 
-// Capture flows are independent — each test re-navigates from
-// `/apps/portaliq/` so a selector miss on one doesn't cascade.
+/** A full-page capture, for the site pages the tutorials walk through. */
+async function shootFull(page: Page, track: 'user' | 'admin', file: string): Promise<void> {
+	const dir = path.join(SHOT_ROOT, track)
+	if (!fs.existsSync(dir)) {
+		fs.mkdirSync(dir, { recursive: true })
+	}
+	await page.screenshot({ path: path.join(dir, file), fullPage: true, type: 'png' })
+}
+
+// Capture flows are independent — each test navigates on its own (the user
+// track from `/apps/portaliq/`) so a selector miss on one doesn't cascade.
 // Selector misses are the expected first-run failure mode (UI markup
 // drifts faster than docs); failures land per-test in `test-results/`
 // rather than killing the suite.
 test.describe.configure({ mode: 'default' })
-
-test.beforeEach(async ({ page }) => {
-	page.setViewportSize({ width: 1280, height: 800 })
-	await signIn(page)
-	await page.goto('/apps/portaliq/')
-	// Assert the APP mounted, not merely that a document loaded — the whole
-	// point of a first-launch screenshot is that it shows the app.
-	await page.locator('#content > *').first().waitFor({ state: 'visible' })
-})
 
 // ---------------------------------------------------------------------------
 // USER TRACK — see docs/tutorials/user/
 // ---------------------------------------------------------------------------
 
 test.describe('docs: user track', () => {
+	test.beforeEach(async ({ page }) => {
+		page.setViewportSize({ width: 1280, height: 800 })
+		await signIn(page)
+		await page.goto('/apps/portaliq/')
+		// Assert the APP mounted, not merely that a document loaded — the whole
+		// point of a first-launch screenshot is that it shows the app.
+		await page.locator('#content > *').first().waitFor({ state: 'visible' })
+	})
+
 	test('UN first-launch', async ({ page }) => {
 		// docs/tutorials/user/01-first-launch.md
 		/* TODO: see /journeydoc-add-story — capture each numbered step.
 		   Add data-testids first via /journeydoc-instrument. */
 		await shoot(page, 'user', '01-first-launch.png')
+	})
+})
+
+// ---------------------------------------------------------------------------
+// RESIDENT AND STAFF TUTORIALS (FINISH-ORDER 2 Dec: every page built that day)
+// docs/tutorials/user/02-resident-zuiddrecht.md and 03-staff-conversations.md.
+//
+// Needs the Zuiddrecht example site and set on the instance, and the demo
+// sign-in switched on (docs/Installation/example-site-zuiddrecht.md):
+//   occ portaliq:example-site:install zuiddrecht
+//   occ dossiq:package:install --all
+//   occ openregister:example-set:install zuiddrecht
+//   occ config:app:set portaliq example_resident_demo_login --value=yes
+// The public site is outside Nextcloud's own chrome, so these run without
+// the admin session the hooks above start.
+// ---------------------------------------------------------------------------
+
+/** A page of the Zuiddrecht site, by its in-site route. */
+function siteUrl(route: string): string {
+	const query = route === '/' ? '' : `&route=${encodeURIComponent(route)}`
+	return `/index.php/apps/portaliq/site?portal=zuiddrecht${query}`
+}
+
+/** Open a page of the site and wait until its blocks have rendered. */
+async function openSitePage(page: Page, route: string, ready: string): Promise<void> {
+	await page.goto(siteUrl(route), { waitUntil: 'load' })
+	await page.locator(ready).first().waitFor({ state: 'visible', timeout: 90_000 })
+	// Lists and counts arrive after the page itself.
+	await page.waitForTimeout(2500)
+}
+
+/** The in-site route of the first link on the page whose address holds `part`. */
+async function firstRoute(page: Page, part: string): Promise<string> {
+	const href = await page.locator(`a[href*="${part}"]`).first().getAttribute('href', { timeout: 60_000 })
+	return new URL(String(href), 'http://site.invalid').searchParams.get('route') || '/'
+}
+
+/** Sign in as Sanne de Vries through the demo sign-in, then land on Mijn overzicht. */
+async function signInAsSanne(page: Page): Promise<void> {
+	await page.goto(
+		'/index.php/apps/portaliq/portal/api/session/example-resident?id=zuiddrecht&portal=zuiddrecht&resident=sanne',
+		{ waitUntil: 'load' },
+	)
+	await page.waitForURL(/portal=zuiddrecht/, { timeout: 60_000 })
+}
+
+test.describe('docs: resident tutorial (Zuiddrecht)', () => {
+	test('RZ visitor pages', async ({ page }) => {
+		await page.setViewportSize({ width: 1440, height: 900 })
+		await openSitePage(page, '/', '[data-testid="nl-alert"]')
+		await shootFull(page, 'user', 'resident-01-home.png')
+	})
+
+	// The two form pages need their bindings published, which the example set
+	// cannot do yet (COORDINATOR-QUEUE 2 Dec: the destination guard refuses
+	// them). Until then the form says it does not exist, so this test fails
+	// instead of filing that page as a tutorial image.
+	test('RZ forms', async ({ page }) => {
+		await page.setViewportSize({ width: 1440, height: 900 })
+		await openSitePage(page, '/woo-verzoek-indienen', '[data-testid^="intake-field-"]')
+		await shootFull(page, 'user', 'resident-07-woo-form.png')
+		await signInAsSanne(page)
+		await openSitePage(page, '/buurtfeest-aanvragen', '[data-testid^="intake-field-"]')
+		await shootFull(page, 'user', 'resident-06-buurtfeest-form.png')
+	})
+
+	test('RZ signed-in pages', async ({ page }) => {
+		test.setTimeout(300_000)
+		await page.setViewportSize({ width: 1440, height: 900 })
+		await signInAsSanne(page)
+		await openSitePage(page, '/mijn', '[data-testid="mijn-inbox-block"]')
+		await shootFull(page, 'user', 'resident-02-mijn-overzicht.png')
+		// The overview links a case and a message; take their routes before leaving it.
+		const caseRoute = await firstRoute(page, 'mijnZaken%2F')
+		const messageRoute = await firstRoute(page, 'inbox%2Fberichten%2F')
+		await openSitePage(page, '/mijn/cases', 'main h1')
+		await shootFull(page, 'user', 'resident-03-mijn-zaken.png')
+		await openSitePage(page, caseRoute, 'main h1')
+		await shootFull(page, 'user', 'resident-04-case.png')
+		await openSitePage(page, messageRoute, 'main h1')
+		await shootFull(page, 'user', 'resident-05-message.png')
+		await openSitePage(page, '/mijn/thema/parkeren', 'main h1')
+		await shootFull(page, 'user', 'resident-08-parkeren.png')
+	})
+
+	test('RZ dark mode', async ({ browser }) => {
+		const context = await browser.newContext({ colorScheme: 'dark', viewport: { width: 1440, height: 900 } })
+		const page = await context.newPage()
+		await openSitePage(page, '/afval', 'main h1')
+		await shootFull(page, 'user', 'resident-09-dark-mode.png')
+		await context.close()
+	})
+})
+
+test.describe('docs: staff tutorial (conversations)', () => {
+	test('SC conversations', async ({ page }) => {
+		await page.setViewportSize({ width: 1440, height: 900 })
+		await signIn(page)
+		await page.goto('/index.php/apps/portaliq/conversations', { waitUntil: 'load' })
+		await page.waitForLoadState('networkidle', { timeout: 30_000 }).catch(() => {})
+		await page.waitForTimeout(2000)
+		// A fresh instance opens the app's setup dialog and Nextcloud's own
+		// first-run wizard over the page; close both before the shutter opens.
+		// Each app may open its own setup dialog on a fresh instance (portaliq,
+		// thematiq), one after the other, and portaliq its tour.
+		const closers = [
+			'button:has-text("Later")',
+			'[role="dialog"] button:has-text("Cancel")',
+			'.cn-walkthrough__close',
+			'button:has-text("Skip")',
+		]
+		for (let round = 0; round < 3; round++) {
+			for (const closer of closers) {
+				const button = page.locator(closer).first()
+				if (await button.isVisible().catch(() => false)) {
+					// A covered button is left for the next round.
+					await button.click({ timeout: 3000 }).catch(() => {})
+					await page.waitForTimeout(800)
+				}
+			}
+		}
+		await page.getByRole('heading', { name: 'Conversations' }).first().waitFor({ state: 'visible', timeout: 60_000 })
+		await page.waitForTimeout(1500)
+		await shoot(page, 'user', 'staff-01-conversations.png')
 	})
 })
 
