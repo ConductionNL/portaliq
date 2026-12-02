@@ -17,9 +17,7 @@ OC.L10N.register(
         "{displayName}, namens {onBehalfOf}": "{displayName}, on behalf of {onBehalfOf}",
         "Nog niet ingelogd": "Not signed in yet",
         "_%n page waits to be published_::_%n pages wait to be published_": ["%n page waits to be published","%n pages wait to be published"],
-        "_%n result_::_%n results_": ["%n result","%n results"],
-        "Fill in a time as hours and minutes, for example 14:30.": "Fill in a time as hours and minutes, for example 14:30.",
-        "Fill in an amount in euro, for example 125,00.": "Fill in an amount in euro, for example 125,00."
+        "_%n result_::_%n results_": ["%n result","%n results"]
     },
     "nplurals=2; plural=(n != 1);"
 )
