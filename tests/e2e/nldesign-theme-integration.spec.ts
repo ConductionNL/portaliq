@@ -18,7 +18,7 @@
  * tests/portal-theme-choice.spec.mjs; what a visitor can read on a rendered
  * page by tests/site-surfaces.spec.mjs.
  *
- * @spec openspec/changes/nldesign-theme-integration/specs/nldesign-theme-integration/spec.md
+ * @spec openspec/changes/archive/2026-12-02-nldesign-theme-integration/specs/nldesign-theme-integration/spec.md
  */
 
 import type { APIRequestContext } from '@playwright/test'

@@ -97,7 +97,7 @@ class PortalCustomThemeSetsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/nldesign-theme-integration/tasks.md
+	 * @spec openspec/changes/archive/2026-12-02-nldesign-theme-integration/tasks.md
 	 */
 	public function testTheThemeAppsCustomSetsAreListed(): void {
 		$sets = $this->sets(
@@ -136,7 +136,7 @@ class PortalCustomThemeSetsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/nldesign-theme-integration/tasks.md
+	 * @spec openspec/changes/archive/2026-12-02-nldesign-theme-integration/tasks.md
 	 */
 	public function testASetTheThemeAppWroteMayBeLinked(): void {
 		$sets = $this->sets(['OCA\\Thematiq\\Service\\CustomTokenSetValidator' => new CustomTokenSetValidator()]);
@@ -158,7 +158,7 @@ class PortalCustomThemeSetsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/nldesign-theme-integration/tasks.md
+	 * @spec openspec/changes/archive/2026-12-02-nldesign-theme-integration/tasks.md
 	 */
 	public function testAHostileDeclarationIsRefusedByName(): void {
 		$sets = $this->sets(['OCA\\Thematiq\\Service\\CustomTokenSetValidator' => new CustomTokenSetValidator()]);

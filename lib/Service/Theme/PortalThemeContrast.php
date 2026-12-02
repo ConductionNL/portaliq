@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/nldesign-theme-integration/specs/nldesign-theme-integration/spec.md
+ * @spec openspec/changes/archive/2026-12-02-nldesign-theme-integration/specs/nldesign-theme-integration/spec.md
  */
 
 declare(strict_types=1);
@@ -85,7 +85,7 @@ class PortalThemeContrast {
 	 *
 	 * @return array{evaluated: bool, measured: int, passes: bool, findings: array<int, array<string, mixed>>}
 	 *
-	 * @spec openspec/changes/nldesign-theme-integration/specs/nldesign-theme-integration/spec.md
+	 * @spec openspec/changes/archive/2026-12-02-nldesign-theme-integration/specs/nldesign-theme-integration/spec.md
 	 */
 	public function evaluate(array $tokens): array {
 		$unevaluated = ['evaluated' => false, 'measured' => 0, 'passes' => false, 'findings' => []];

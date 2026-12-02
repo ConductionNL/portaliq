@@ -21,7 +21,7 @@ use ReflectionMethod;
  * unknown portal, 422 for a refused set with the reason, 502 for a failed
  * write, and carry no opt-out attribute, so Nextcloud keeps them admin-only.
  *
- * @spec openspec/changes/nldesign-theme-integration/specs/nldesign-theme-integration/spec.md
+ * @spec openspec/changes/archive/2026-12-02-nldesign-theme-integration/specs/nldesign-theme-integration/spec.md
  */
 class PortalThemeControllerTest extends TestCase {
 

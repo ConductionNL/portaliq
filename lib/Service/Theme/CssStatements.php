@@ -17,7 +17,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/nldesign-theme-integration/tasks.md
+ * @spec openspec/changes/archive/2026-12-02-nldesign-theme-integration/tasks.md
  */
 
 declare(strict_types=1);
@@ -29,7 +29,7 @@ namespace OCA\Portaliq\Service\Theme;
  * ones inside `url(...)` or a quoted string (a `data:` logo has one).
  * One instance per body.
  *
- * @spec openspec/changes/nldesign-theme-integration/tasks.md
+ * @spec openspec/changes/archive/2026-12-02-nldesign-theme-integration/tasks.md
  */
 final class CssStatements {
 	/**
@@ -67,7 +67,7 @@ final class CssStatements {
 	 *
 	 * @return array<int, string>
 	 *
-	 * @spec openspec/changes/nldesign-theme-integration/tasks.md
+	 * @spec openspec/changes/archive/2026-12-02-nldesign-theme-integration/tasks.md
 	 */
 	public function statementsOf(string $body): array {
 		foreach (str_split($body) as $char) {

@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/nldesign-theme-integration/specs/nldesign-theme-integration/spec.md
+ * @spec openspec/changes/archive/2026-12-02-nldesign-theme-integration/specs/nldesign-theme-integration/spec.md
  */
 
 declare(strict_types=1);
@@ -70,7 +70,7 @@ class PortalThemeChoice implements PortalThemeChoiceInterface {
 	 *
 	 * @return array<string, mixed>|null
 	 *
-	 * @spec openspec/changes/nldesign-theme-integration/specs/nldesign-theme-integration/spec.md
+	 * @spec openspec/changes/archive/2026-12-02-nldesign-theme-integration/specs/nldesign-theme-integration/spec.md
 	 */
 	public function portalBySlug(string $slug): ?array {
 		return (new PortalSlugLookup(reader: $this->reader))->find(slug: $slug);
@@ -83,7 +83,7 @@ class PortalThemeChoice implements PortalThemeChoiceInterface {
 	 *
 	 * @return array{current: string, currentResolves: bool, sets: array<int, array<string, mixed>>}
 	 *
-	 * @spec openspec/changes/nldesign-theme-integration/specs/nldesign-theme-integration/spec.md
+	 * @spec openspec/changes/archive/2026-12-02-nldesign-theme-integration/specs/nldesign-theme-integration/spec.md
 	 */
 	public function listFor(array $portal): array {
 		$current = (string)($portal['theme'] ?? '');
@@ -129,7 +129,7 @@ class PortalThemeChoice implements PortalThemeChoiceInterface {
 	 *
 	 * @return array<string, mixed> `{portal, verdict}` or `{error, verdict?}`.
 	 *
-	 * @spec openspec/changes/nldesign-theme-integration/specs/nldesign-theme-integration/spec.md
+	 * @spec openspec/changes/archive/2026-12-02-nldesign-theme-integration/specs/nldesign-theme-integration/spec.md
 	 */
 	public function choose(array $portal, string $theme): array {
 		$refusal = $this->resolver->refusalFor(theme: $theme);
@@ -158,7 +158,7 @@ class PortalThemeChoice implements PortalThemeChoiceInterface {
 	 *
 	 * @return array<string, mixed> `{portal, verdict}` or `{error}`.
 	 *
-	 * @spec openspec/changes/nldesign-theme-integration/specs/nldesign-theme-integration/spec.md
+	 * @spec openspec/changes/archive/2026-12-02-nldesign-theme-integration/specs/nldesign-theme-integration/spec.md
 	 */
 	public function chooseConfirmingFindings(array $portal, string $theme): array {
 		$refusal = $this->resolver->refusalFor(theme: $theme);

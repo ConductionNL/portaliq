@@ -353,7 +353,7 @@ class PortalThemeResolver implements PortalThemeResolverInterface {
 	 *
 	 * @return array<int, array<string, mixed>> Each entry has at least a string `id`.
 	 *
-	 * @spec openspec/changes/nldesign-theme-integration/specs/nldesign-theme-integration/spec.md
+	 * @spec openspec/changes/archive/2026-12-02-nldesign-theme-integration/specs/nldesign-theme-integration/spec.md
 	 */
 	public function catalogue(): array {
 		$path = $this->catalogueFile();
@@ -374,7 +374,7 @@ class PortalThemeResolver implements PortalThemeResolverInterface {
 	 *
 	 * @return string|null
 	 *
-	 * @spec openspec/changes/nldesign-theme-integration/specs/nldesign-theme-integration/spec.md
+	 * @spec openspec/changes/archive/2026-12-02-nldesign-theme-integration/specs/nldesign-theme-integration/spec.md
 	 */
 	private function catalogueFile(): string|null {
 		$root = $this->themeAppPath();
@@ -398,7 +398,7 @@ class PortalThemeResolver implements PortalThemeResolverInterface {
 	 *
 	 * @return array<int, array<string, mixed>>|null
 	 *
-	 * @spec openspec/changes/nldesign-theme-integration/specs/nldesign-theme-integration/spec.md
+	 * @spec openspec/changes/archive/2026-12-02-nldesign-theme-integration/specs/nldesign-theme-integration/spec.md
 	 */
 	private function setsIn(mixed $decoded): array|null {
 		if (is_array($decoded) === false) {
@@ -422,7 +422,7 @@ class PortalThemeResolver implements PortalThemeResolverInterface {
 	 *
 	 * @return array<int, array<string, mixed>>
 	 *
-	 * @spec openspec/changes/nldesign-theme-integration/specs/nldesign-theme-integration/spec.md
+	 * @spec openspec/changes/archive/2026-12-02-nldesign-theme-integration/specs/nldesign-theme-integration/spec.md
 	 */
 	private function withCustomSets(array $sets): array {
 		// The sets an administrator made or received in the theme app
@@ -443,7 +443,7 @@ class PortalThemeResolver implements PortalThemeResolverInterface {
 	 *
 	 * @return string|null The refusal.
 	 *
-	 * @spec openspec/changes/nldesign-theme-integration/tasks.md
+	 * @spec openspec/changes/archive/2026-12-02-nldesign-theme-integration/tasks.md
 	 */
 	public function refusalFor(string $theme): ?string {
 		if ($this->customSets === null || $this->customSets->isCustomId(id: $theme) === false) {
@@ -470,7 +470,7 @@ class PortalThemeResolver implements PortalThemeResolverInterface {
 	 *
 	 * @return string|null E.g. `thematiq.font.css`.
 	 *
-	 * @spec openspec/changes/nldesign-theme-integration/tasks.md
+	 * @spec openspec/changes/archive/2026-12-02-nldesign-theme-integration/tasks.md
 	 */
 	public function fontStylesheetRoute(): ?string {
 		$root = $this->themeAppPath();
@@ -496,7 +496,7 @@ class PortalThemeResolver implements PortalThemeResolverInterface {
 	 *
 	 * @return array<string, string> Token name to value; empty when the set does not resolve.
 	 *
-	 * @spec openspec/changes/nldesign-theme-integration/specs/nldesign-theme-integration/spec.md
+	 * @spec openspec/changes/archive/2026-12-02-nldesign-theme-integration/specs/nldesign-theme-integration/spec.md
 	 */
 	public function tokenValuesFor(string $theme): array {
 		$sheet = $this->stylesheetFor(theme: $theme);
@@ -517,7 +517,7 @@ class PortalThemeResolver implements PortalThemeResolverInterface {
 	 *
 	 * @return array<string, string>
 	 *
-	 * @spec openspec/changes/nldesign-theme-integration/specs/nldesign-theme-integration/spec.md
+	 * @spec openspec/changes/archive/2026-12-02-nldesign-theme-integration/specs/nldesign-theme-integration/spec.md
 	 */
 	private function declaredTokens(string $css): array {
 		preg_match_all(
@@ -542,7 +542,7 @@ class PortalThemeResolver implements PortalThemeResolverInterface {
 	 *
 	 * @return array<string, string>
 	 *
-	 * @spec openspec/changes/nldesign-theme-integration/specs/nldesign-theme-integration/spec.md
+	 * @spec openspec/changes/archive/2026-12-02-nldesign-theme-integration/specs/nldesign-theme-integration/spec.md
 	 */
 	private function withAliasesResolved(array $values): array {
 		foreach ($values as $name => $value) {

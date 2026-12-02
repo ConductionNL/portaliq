@@ -528,7 +528,7 @@ class PortalThemeResolverTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/nldesign-theme-integration/tasks.md
+	 * @spec openspec/changes/archive/2026-12-02-nldesign-theme-integration/tasks.md
 	 */
 	public function testTheUploadedFontsStylesheetIsLinkedOnlyWhenTheThemeAppHasOne(): void {
 		$this->assertNull($this->resolver()->fontStylesheetRoute(), 'a build without font uploads has no route');
@@ -552,7 +552,7 @@ class PortalThemeResolverTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/nldesign-theme-integration/tasks.md
+	 * @spec openspec/changes/archive/2026-12-02-nldesign-theme-integration/tasks.md
 	 */
 	public function testACustomSetResolvesOnlyWhenTheValidatorPassesItsFile(): void {
 		$validator = new CustomTokenSetValidator();
