@@ -30,6 +30,34 @@ export function longDate(value, locale) {
 }
 
 /**
+ * A moment as day and month in the reader's language, with the year only
+ * when it is not this year ("Voor 18 oktober", board ThemeOverview), or ''
+ * when it does not parse.
+ *
+ * @param {string} value An ISO date or date-time.
+ * @param {string} locale The reader's locale.
+ * @param {Date} today Today.
+ * @return {string} The date.
+ *
+ * @spec openspec/changes/life-domain-theme-pages/tasks.md#t09
+ */
+export function dayInYear(value, locale, today = new Date()) {
+	const time = Date.parse(value || '')
+	if (Number.isNaN(time)) {
+		return ''
+	}
+	const date = new Date(time)
+	if (date.getFullYear() !== today.getFullYear()) {
+		return longDate(value, locale)
+	}
+	try {
+		return new Intl.DateTimeFormat(locale || 'nl', { day: 'numeric', month: 'long' }).format(date)
+	} catch {
+		return date.toISOString().slice(0, 10)
+	}
+}
+
+/**
  * A calendar date (a date of birth) as a long date, read in UTC so no time
  * zone moves it a day. The raw value when it does not parse.
  *
