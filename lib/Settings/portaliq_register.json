@@ -3774,7 +3774,7 @@
                                     "businessAudience": {
                                         "title": "Business audience",
                                         "type": "string",
-                                        "description": "The audience a business contact's first portal account gets. Empty means supplier.",
+                                        "description": "The audience a business contact's first portal account gets, and the audience of an account a clerk creates for a register object on this portal when the clerk names none. Empty means supplier.",
                                         "maxLength": 64,
                                         "example": "supplier"
                                     }
