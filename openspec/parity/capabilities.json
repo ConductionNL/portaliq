@@ -14006,7 +14006,7 @@
 			"built": {
 				"state": "specified",
 				"evidence": "Not built: Message detail page not built: no GET single-message route or MessagePage.vue; all 11 tasks open.",
-				"requirement": "openspec/changes/a-resident-opens-one-message/specs/portal-message-detail/spec.md :: A resident MUST be able to open one message on its own page (REQ-ROM-001)",
+				"requirement": "openspec/changes/archive/2026-12-02-a-resident-opens-one-message/specs/portal-message-detail/spec.md :: A resident MUST be able to open one message on its own page (REQ-ROM-001)",
 				"plan": "a-resident-opens-one-message",
 				"note": "Row added 2026-11-12 in the closing round: the open change a-resident-opens-one-message had no capability row (decision 395)."
 			},

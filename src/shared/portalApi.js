@@ -888,7 +888,7 @@ export function createPortalApi(config, store = {}) {
 		 * @param {{register: string, schema: string, collection: string}} source The inbox collection.
 		 * @param {string} id The message id.
 		 * @return {Promise<{ok: boolean, status: number, message: object|null}>}
-		 * @spec openspec/changes/a-resident-opens-one-message/tasks.md#T05
+		 * @spec openspec/changes/archive/2026-12-02-a-resident-opens-one-message/tasks.md#T05
 		 */
 		async fetchMessage(source, id) {
 			if (!id || !source?.register || !source?.schema) {

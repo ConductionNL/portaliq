@@ -6,7 +6,7 @@
 // Bericht", "Over dit bericht" writes when it came in as "7 oktober 2026 om
 // 09:12", and the reply form stands open on the page.
 //
-// @spec openspec/changes/a-resident-opens-one-message/tasks.md#T11
+// @spec openspec/changes/archive/2026-12-02-a-resident-opens-one-message/tasks.md#T11
 //
 // Usage:
 //   node --test tests/message-detail-board.spec.mjs

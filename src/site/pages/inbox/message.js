@@ -31,7 +31,7 @@ const OWN_SOURCE = {
  * @param {object} message An inbox row with its `_source`.
  * @param {string} [inboxRoute] The inbox page's route.
  * @return {string} The route.
- * @spec openspec/changes/a-resident-opens-one-message/tasks.md#T05
+ * @spec openspec/changes/archive/2026-12-02-a-resident-opens-one-message/tasks.md#T05
  */
 export function messageRoute(message, inboxRoute = INBOX_ROUTE) {
 	const source = message?._source?.collection
@@ -48,7 +48,7 @@ export function messageRoute(message, inboxRoute = INBOX_ROUTE) {
  * @param {string} route The route on screen.
  * @param {string} [inboxRoute] The inbox page's route.
  * @return {{source: string, id: string}|null} The message the route opens.
- * @spec openspec/changes/a-resident-opens-one-message/tasks.md#T05
+ * @spec openspec/changes/archive/2026-12-02-a-resident-opens-one-message/tasks.md#T05
  */
 export function messageOfRoute(route, inboxRoute = INBOX_ROUTE) {
 	const value = String(route || '')
@@ -77,7 +77,7 @@ export function messageOfRoute(route, inboxRoute = INBOX_ROUTE) {
  * @param {object|null} contributions The contributions aggregate.
  * @param {string} sourceId The source id from the route.
  * @return {{collection: string, register: string, schema: string}|null} The collection.
- * @spec openspec/changes/a-resident-opens-one-message/tasks.md#T05
+ * @spec openspec/changes/archive/2026-12-02-a-resident-opens-one-message/tasks.md#T05
  */
 export function inboxSource(contributions, sourceId) {
 	if (typeof sourceId !== 'string' || sourceId === '') {
@@ -115,7 +115,7 @@ export function inboxSource(contributions, sourceId) {
  * @param {(key: string) => string} tr The translator.
  * @param {string} locale `nl` or `en`.
  * @return {Array<{key: string, label: string, value: string}>} The rows.
- * @spec openspec/changes/a-resident-opens-one-message/tasks.md#T04
+ * @spec openspec/changes/archive/2026-12-02-a-resident-opens-one-message/tasks.md#T04
  */
 export function aboutRows(message, tr, locale) {
 	const rows = [
@@ -145,7 +145,7 @@ export function aboutRows(message, tr, locale) {
  * @param {(key: string, vars?: object) => string} tr The translator.
  * @param {string} locale The page language.
  * @return {string} The line.
- * @spec openspec/changes/a-resident-opens-one-message/tasks.md#T11
+ * @spec openspec/changes/archive/2026-12-02-a-resident-opens-one-message/tasks.md#T11
  */
 export function receivedLine(value, tr, locale) {
 	const parts = receivedParts(value, locale)
@@ -157,7 +157,7 @@ export function receivedLine(value, tr, locale) {
  *
  * @param {object} message The message.
  * @return {string} The sender, or ''.
- * @spec openspec/changes/a-resident-opens-one-message/tasks.md#T04
+ * @spec openspec/changes/archive/2026-12-02-a-resident-opens-one-message/tasks.md#T04
  */
 export function senderOf(message) {
 	return textOf(message?.senderRole) || textOf(message?._source?.label)
@@ -169,7 +169,7 @@ export function senderOf(message) {
  *
  * @param {object} message The message.
  * @return {string} The number, or ''.
- * @spec openspec/changes/a-resident-opens-one-message/tasks.md#T04
+ * @spec openspec/changes/archive/2026-12-02-a-resident-opens-one-message/tasks.md#T04
  */
 export function caseNumberOf(message) {
 	return textOf(message?.about) || textOf(message?.recordLink?.number)
@@ -182,7 +182,7 @@ export function caseNumberOf(message) {
  * @param {string} value An ISO date-time.
  * @param {string} locale `nl` or `en`.
  * @return {{date: string, time: string}|null} The parts.
- * @spec openspec/changes/a-resident-opens-one-message/tasks.md#T04
+ * @spec openspec/changes/archive/2026-12-02-a-resident-opens-one-message/tasks.md#T04
  */
 export function receivedParts(value, locale) {
 	const at = value ? new Date(value) : null
@@ -206,7 +206,7 @@ export function receivedParts(value, locale) {
  *
  * @param {{name?: string, size?: number}} file The file.
  * @return {string} The line.
- * @spec openspec/changes/a-resident-opens-one-message/tasks.md#T04
+ * @spec openspec/changes/archive/2026-12-02-a-resident-opens-one-message/tasks.md#T04
  */
 export function fileDetails(file) {
 	const name = textOf(file?.name)
@@ -238,7 +238,7 @@ function sizeOf(bytes) {
  * @param {object} api The portal API (`markMessageRead`).
  * @param {object} message The message.
  * @return {Promise<{read: boolean, marked: boolean}>} Read now, and whether this call marked it.
- * @spec openspec/changes/a-resident-opens-one-message/tasks.md#T07
+ * @spec openspec/changes/archive/2026-12-02-a-resident-opens-one-message/tasks.md#T07
  */
 export async function markOnOpen(api, message) {
 	if (!message || message.read === true) {
@@ -275,4 +275,57 @@ function termOf(value, locale) {
 		return text
 	}
 	return formatDateTime(text, locale)
+}
+
+/**
+ * The collection a message's record link names, among the resident's own
+ * contributions: the one the case card reads the case's title from. Null
+ * when the resident has no such collection.
+ *
+ * @param {object|null} contributions The contributions aggregate.
+ * @param {{app: string, collection: string}|null} link The record link.
+ * @return {{id: string, register: string, schema: string}|null} The collection.
+ * @spec openspec/changes/archive/2026-12-02-a-resident-opens-one-message/tasks.md#T11
+ */
+export function recordCollectionOf(contributions, link) {
+	if (!link || typeof link.collection !== 'string' || link.collection === '') {
+		return null
+	}
+	const list = Array.isArray(contributions?.contributions)
+		? contributions.contributions
+		: []
+	for (const contribution of list) {
+		if (link.app && contribution?.app !== link.app) {
+			continue
+		}
+		const found = (
+			Array.isArray(contribution?.collections) ? contribution.collections : []
+		).find(
+			(collection) =>
+				collection?.id === link.collection
+				&& collection.register
+				&& collection.schema,
+		)
+		if (found) {
+			return found
+		}
+	}
+	return null
+}
+
+/**
+ * The title of a record as the case card names it: its title, else its name.
+ *
+ * @param {object|null} record The record.
+ * @return {string} The title, '' when it has none.
+ * @spec openspec/changes/archive/2026-12-02-a-resident-opens-one-message/tasks.md#T11
+ */
+export function recordTitleOf(record) {
+	for (const key of ['title', 'name', 'summary']) {
+		const value = record?.[key]
+		if (typeof value === 'string' && value.trim() !== '') {
+			return value.trim()
+		}
+	}
+	return ''
 }

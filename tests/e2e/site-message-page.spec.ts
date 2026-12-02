@@ -23,8 +23,8 @@
  * run's audience, default client), PORTALIQ_E2E_ADMIN (default admin:admin).
  * Needs dev-login on the target instance (see portal-nav.ts devLogin()).
  *
- * @spec openspec/changes/a-resident-opens-one-message/tasks.md#T10
- * @spec openspec/changes/a-resident-opens-one-message/specs/portal-message-detail/spec.md
+ * @spec openspec/changes/archive/2026-12-02-a-resident-opens-one-message/tasks.md#T10
+ * @spec openspec/changes/archive/2026-12-02-a-resident-opens-one-message/specs/portal-message-detail/spec.md
  */
 
 import type { APIRequestContext, Page } from '@playwright/test'

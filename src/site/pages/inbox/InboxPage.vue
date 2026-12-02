@@ -431,7 +431,7 @@ export default {
 		 * The message the route opens, or null on the list.
 		 *
 		 * @return {{source: string, id: string}|null}
-		 * @spec openspec/changes/a-resident-opens-one-message/tasks.md#T05
+		 * @spec openspec/changes/archive/2026-12-02-a-resident-opens-one-message/tasks.md#T05
 		 */
 		opened() {
 			return messageOfRoute(this.currentRoute)
@@ -603,7 +603,7 @@ export default {
 		 *
 		 * @param {string|number} id The message's id.
 		 * @return {void}
-		 * @spec openspec/changes/a-resident-opens-one-message/tasks.md#T07
+		 * @spec openspec/changes/archive/2026-12-02-a-resident-opens-one-message/tasks.md#T07
 		 */
 		onOpenedRead(id) {
 			if (!this.loading) {
@@ -622,7 +622,7 @@ export default {
 		 *
 		 * @param {object} message A message.
 		 * @return {string} The route, or ''.
-		 * @spec openspec/changes/a-resident-opens-one-message/tasks.md#T06
+		 * @spec openspec/changes/archive/2026-12-02-a-resident-opens-one-message/tasks.md#T06
 		 */
 		messageRouteOf(message) {
 			return messageRoute(message)
