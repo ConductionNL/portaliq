@@ -70,22 +70,6 @@ class ArticleService implements ArticleServiceInterface {
 	];
 
 	/**
-	 * The text fields a client may set. Anything else in a request is
-	 * dropped, so `author`, `status`, `publishedAt` and the agent mark are
-	 * only ever set here.
-	 *
-	 * @var array<int, string>
-	 */
-	private const WRITABLE_TEXT = ['title', 'slug', 'summary', 'body', 'heroImage', 'language', 'organisation', 'portalPageRef'];
-
-	/**
-	 * The list fields a client may set.
-	 *
-	 * @var array<int, string>
-	 */
-	private const WRITABLE_LISTS = ['links', 'tags'];
-
-	/**
 	 * Constructor.
 	 *
 	 * @param ArticleStore      $store       The article rows.
@@ -165,7 +149,7 @@ class ArticleService implements ArticleServiceInterface {
 	 * @spec openspec/changes/archive/2026-11-24-marketing-articles-from-pipelinq/specs/marketing-articles/spec.md#requirement-an-agent-drafted-article-is-marked-as-such
 	 */
 	public function createArticle(array $payload, string $authorUid, string $agent = '', string $legacyRef = ''): array {
-		$clean = $this->sanitise(payload: $payload);
+		$clean = (new ArticleWritableFields())->writableOf(payload: $payload);
 		$title = trim((string)($clean['title'] ?? ''));
 		if ($title === '') {
 			return ['error' => 'title_required', 'field' => 'title'];
@@ -225,7 +209,7 @@ class ArticleService implements ArticleServiceInterface {
 			return ['error' => self::NOT_FOUND];
 		}
 
-		$clean = $this->sanitise(payload: $patch);
+		$clean = (new ArticleWritableFields())->writableOf(payload: $patch);
 		if (array_key_exists('title', $clean) === true && trim((string)$clean['title']) === '') {
 			return ['error' => 'title_required', 'field' => 'title'];
 		}
@@ -349,31 +333,6 @@ class ArticleService implements ArticleServiceInterface {
 	}//end statusOf()
 
 	/**
-	 * The writable part of a request: text fields trimmed, list fields only
-	 * when they are lists.
-	 *
-	 * @param array<string, mixed> $payload What the client sent.
-	 *
-	 * @return array<string, mixed>
-	 */
-	private function sanitise(array $payload): array {
-		$clean = [];
-		foreach (self::WRITABLE_TEXT as $key) {
-			if (array_key_exists($key, $payload) === true && is_scalar($payload[$key]) === true) {
-				$clean[$key] = trim((string)$payload[$key]);
-			}
-		}
-
-		foreach (self::WRITABLE_LISTS as $key) {
-			if (isset($payload[$key]) === true && is_array($payload[$key]) === true) {
-				$clean[$key] = array_values($payload[$key]);
-			}
-		}
-
-		return $clean;
-	}//end sanitise()
-
-	/**
 	 * The slug to store: the candidate when usable, else one from the title.
 	 *
 	 * @param string $candidate The client's slug, maybe empty.
@@ -383,7 +342,7 @@ class ArticleService implements ArticleServiceInterface {
 	 */
 	private function resolveSlug(string $candidate, string $title): string {
 		foreach ([$candidate, $title] as $source) {
-			$slug = $this->slugify(value: $source);
+			$slug = (new ArticleSlugText())->slugOf(value: $source);
 			if ($slug !== '') {
 				return $slug;
 			}
@@ -391,27 +350,6 @@ class ArticleService implements ArticleServiceInterface {
 
 		return 'article-' . substr(sha1($title . $this->now()), 0, 8);
 	}//end resolveSlug()
-
-	/**
-	 * A string reduced to the schema's slug pattern, at most 255 characters.
-	 *
-	 * @param string $value The raw value.
-	 *
-	 * @return string The slug, or '' when nothing survives.
-	 */
-	private function slugify(string $value): string {
-		$ascii = iconv('UTF-8', 'ASCII//TRANSLIT', $value);
-		if ($ascii === false) {
-			$ascii = $value;
-		}
-
-		$dashed = preg_replace('/[^a-z0-9]+/', '-', strtolower($ascii));
-		if (is_string($dashed) === false) {
-			return '';
-		}
-
-		return trim(substr(trim($dashed, '-'), 0, 255), '-');
-	}//end slugify()
 
 	/**
 	 * Whether another article already holds a value of a unique field.
