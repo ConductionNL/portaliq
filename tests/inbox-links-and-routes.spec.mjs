@@ -26,11 +26,11 @@ const listPage = {
 	page: { id: 'lijst', blocks: [{ type: 'collection', collection: 'mijnZaken' }] },
 }
 
-test('a record route opens the record page on its record, else the page', () => {
+test('a record route opens the page that shows the record on the record itself', () => {
 	const link = { app: 'dossiq', collection: 'mijnZaken', id: 'a/b' }
 	assert.equal(recordRoute([casePage], link), '/mijn/dossiq/mijnZaken/a%2Fb')
 	assert.equal(recordRoute([casePage], { ...link, id: '' }), '/mijn/dossiq/mijnZaken')
-	assert.equal(recordRoute([listPage], link), '/mijn/dossiq/lijst')
+	assert.equal(recordRoute([listPage], link), '/mijn/dossiq/lijst/a%2Fb', 'a page that lists it too, so the address reopens it')
 	assert.equal(recordRoute([casePage], { ...link, app: 'learniq' }), null)
 	assert.equal(recordRoute(null, link), null)
 	assert.equal(recordRoute([], link), null)

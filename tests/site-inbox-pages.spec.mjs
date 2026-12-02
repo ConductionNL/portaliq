@@ -267,7 +267,7 @@ test('a refused mark-read changes nothing', async () => {
 })
 
 test('"Open" goes to the page that shows the record and keeps the record to preselect', () => {
-	assert.equal(recordRoute(NAV, MESSAGES[0].recordLink), '/mijn/dossiq/cases')
+	assert.equal(recordRoute(NAV, MESSAGES[0].recordLink), '/mijn/dossiq/cases/z-1')
 	assert.equal(
 		recordRoute(NAV, MESSAGES[1].recordLink),
 		null,
@@ -278,7 +278,7 @@ test('"Open" goes to the page that shows the record and keeps the record to pres
 	try {
 		const page = instance(InboxPage, { api: {}, t, nav: NAV })
 		page.openRecord(MESSAGES[0].recordLink)
-		assert.deepEqual(page.emitted, [['navigate', '/mijn/dossiq/cases']])
+		assert.deepEqual(page.emitted, [['navigate', '/mijn/dossiq/cases/z-1']])
 		assert.deepEqual(JSON.parse(storage.getItem(OPEN_STORAGE_KEY)), {
 			app: 'dossiq',
 			collection: 'cases',
@@ -326,7 +326,7 @@ test('a plain click on "Open" stays in the site; a click for a new tab is left t
 			MESSAGES[0].recordLink,
 		)
 		assert.equal(prevented, true)
-		assert.deepEqual(page.emitted, [['navigate', '/mijn/dossiq/cases']])
+		assert.deepEqual(page.emitted, [['navigate', '/mijn/dossiq/cases/z-1']])
 		assert.equal(JSON.parse(storage.getItem(OPEN_STORAGE_KEY)).id, 'z-1')
 	} finally {
 		delete globalThis.window
@@ -359,7 +359,7 @@ test('an inbox row shows unread in text, its readiness fields, its delivery and 
 	)
 	assert.match(
 		html,
-		/<a class="utrecht-button-link[^"]*" href="\/mijn\/dossiq\/cases" data-testid="inbox-row-open"/,
+		/<a class="utrecht-button-link[^"]*" href="\/mijn\/dossiq\/cases\/z-1" data-testid="inbox-row-open"/,
 	)
 	assert.doesNotMatch(html, />Open<\/button>/)
 	assert.match(html, />View task<\/button>/)

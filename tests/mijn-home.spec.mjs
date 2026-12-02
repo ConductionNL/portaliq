@@ -150,7 +150,7 @@ test('the rows of every perRecord collection are read once, a failed read leaves
 	assert.deepEqual(await loadPerRecordRows([LEARNIQ], null), {})
 })
 
-test('a route chooses the record of a record page, and only of a record page', () => {
+test('a route chooses the record of a record page and of a page that lists it', () => {
 	const nav = buildNav([LEARNIQ], t, {})
 	assert.equal(recordIdOfRoute('/mijn/learniq/absence/vera'), 'vera')
 	assert.equal(recordIdOfRoute('/mijn/learniq/absence'), '')
@@ -166,9 +166,9 @@ test('a route chooses the record of a record page, and only of a record page', (
 		'a records page too',
 	)
 	assert.equal(
-		navEntryForRoute(nav, '/mijn/learniq/parentGrades/x'),
-		null,
-		'not a record page',
+		navEntryForRoute(nav, '/mijn/learniq/parentGrades/x')?.page.id,
+		'parentGrades',
+		'a page that lists the collection opens one of its records on its route',
 	)
 })
 
