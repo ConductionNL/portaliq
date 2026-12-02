@@ -213,7 +213,9 @@ class PortalInboxReader implements PortalInboxReaderInterface {
 
 		// The app's own field names onto the inbox's (portaliq#702),
 		// before the sort and the unread count read them.
-		$row = (new InboxMessageFields())->apply(row: $row, collection: $collection);
+		$fields = new InboxMessageFields();
+		$row    = $fields->apply(row: $row, collection: $collection);
+		$row    = $fields->withRecordLink(row: $row, collection: $collection, app: $appId);
 		$row = $this->withFiles(row: $row, collection: $collection);
 
 		// Provenance envelope: appId/label per spec, plus the
