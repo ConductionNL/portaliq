@@ -626,5 +626,6 @@
 	"Retention term (months)": "Retention term (months)",
 	"Retention action": "Retention action",
 	"Retention expires at": "Retention expires at",
-	"Retention note": "Retention note"
+	"Retention note": "Retention note",
+	"Message": "Message"
 }

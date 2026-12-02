@@ -626,5 +626,6 @@
 	"Retention term (months)": "Bewaartermijn (maanden)",
 	"Retention action": "Actie na de bewaartermijn",
 	"Retention expires at": "Bewaartermijn verloopt op",
-	"Retention note": "Toelichting bewaren"
+	"Retention note": "Toelichting bewaren",
+	"Message": "Bericht"
 }
