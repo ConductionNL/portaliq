@@ -147,7 +147,7 @@ class ReportIntakeService implements ReportIntakeServiceInterface {
 			return null;
 		}
 
-		$reportId = ReportRowId::of(row: $created);
+		$reportId = (new ReportRowId())->idOf(row: $created);
 		$this->linkContact(reportId: $reportId, contact: $this->givenContact(contact: $submission->contact, answers: $answers));
 
 		// The code travels back to the caller once, for the confirmation page.
@@ -310,7 +310,7 @@ class ReportIntakeService implements ReportIntakeServiceInterface {
 			return '';
 		}
 
-		return ReportRowId::of(row: $created);
+		return (new ReportRowId())->idOf(row: $created);
 	}//end storeContact()
 
 	/**

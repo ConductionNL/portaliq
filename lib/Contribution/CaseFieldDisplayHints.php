@@ -54,7 +54,7 @@ final class CaseFieldDisplayHints {
 	 *
 	 * @spec openspec/changes/personal-data-left-untranslated/tasks.md#t03
 	 */
-	public static function normalise(mixed $declared): array {
+	public function normalise(mixed $declared): array {
 		if (is_array($declared) === false) {
 			return [];
 		}
@@ -123,7 +123,7 @@ final class CaseFieldDisplayHints {
 	 *
 	 * @spec openspec/changes/personal-data-left-untranslated/tasks.md#t03
 	 */
-	public static function apply(array $fields, mixed $hints): array {
+	public function apply(array $fields, mixed $hints): array {
 		if (is_array($hints) === false) {
 			return $fields;
 		}

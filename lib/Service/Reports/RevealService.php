@@ -304,7 +304,7 @@ class RevealService implements RevealServiceInterface {
 			register: self::REGISTER,
 			schema: self::CONTACT_SCHEMA,
 			scopeField: 'reportRef',
-			subjectRef: ReportRowId::of(row: $report),
+			subjectRef: (new ReportRowId())->idOf(row: $report),
 			organisation: '',
 			limit: 5
 		);
@@ -338,7 +338,7 @@ class RevealService implements RevealServiceInterface {
 	 * @return void
 	 */
 	private function close(RevealDecision $decision, RevealOutcome $outcome): void {
-		$id = ReportRowId::of(row: $decision->request);
+		$id = (new ReportRowId())->idOf(row: $decision->request);
 		if ($id === '') {
 			return;
 		}

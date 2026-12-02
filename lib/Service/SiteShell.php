@@ -191,7 +191,9 @@ class SiteShell implements SiteShellInterface {
 		$route = trim($path, '/');
 		if ($route !== '') {
 			$route = '/' . $route;
-		} else {
+		}
+
+		if ($route === '') {
 			$route = trim((string)$this->request->getParam('route', ''));
 		}
 

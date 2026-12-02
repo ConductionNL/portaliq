@@ -79,12 +79,14 @@ class DestinationRefusalTest extends TestCase {
 	 */
 	public function testWhichMessagesAResidentMayDelete(): void {
 		$own = PortalInboxReaderInterface::OWN_MESSAGES;
-		$this->assertTrue(condition: InboxDeletion::residentMayDelete(collection: ['register' => $own['register'], 'schema' => $own['schema']]));
-		$this->assertTrue(condition: InboxDeletion::residentMayDelete(collection: ['register' => 'zaken', 'schema' => 'bericht', 'deletable' => true]));
-		$this->assertFalse(condition: InboxDeletion::residentMayDelete(collection: ['register' => 'zaken', 'schema' => 'bericht']));
+		$this->assertTrue(condition: (new InboxDeletion())->residentMayDelete(collection: ['register' => $own['register'], 'schema' => $own['schema']]));
+		$this->assertTrue(
+			condition: (new InboxDeletion())->residentMayDelete(collection: ['register' => 'zaken', 'schema' => 'bericht', 'deletable' => true])
+		);
+		$this->assertFalse(condition: (new InboxDeletion())->residentMayDelete(collection: ['register' => 'zaken', 'schema' => 'bericht']));
 		$loose = ['register' => 'zaken', 'schema' => 'bericht', 'deletable' => 'true'];
-		$this->assertFalse(condition: InboxDeletion::residentMayDelete(collection: $loose));
-		$this->assertFalse(condition: InboxDeletion::residentMayDelete(collection: ['register' => $own['register'], 'schema' => 'other']));
-		$this->assertFalse(condition: InboxDeletion::residentMayDelete(collection: []));
+		$this->assertFalse(condition: (new InboxDeletion())->residentMayDelete(collection: $loose));
+		$this->assertFalse(condition: (new InboxDeletion())->residentMayDelete(collection: ['register' => $own['register'], 'schema' => 'other']));
+		$this->assertFalse(condition: (new InboxDeletion())->residentMayDelete(collection: []));
 	}//end testWhichMessagesAResidentMayDelete()
 }//end class

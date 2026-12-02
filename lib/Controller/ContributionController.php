@@ -947,7 +947,7 @@ class ContributionController extends Controller implements PortalProtected {
 		}
 
 		$collection = $match['collection'];
-		if (InboxDeletion::residentMayDelete(collection: $collection) === false
+		if ((new InboxDeletion())->residentMayDelete(collection: $collection) === false
 			|| (new SessionTrust())->trustSatisfies(($subject['trust'] ?? ''), ($collection['minTrust'] ?? null)) === false
 		) {
 			return new JSONResponse(['error' => 'forbidden'], Http::STATUS_FORBIDDEN);
