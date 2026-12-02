@@ -44,7 +44,7 @@
  * path segment, because WidgetGrid.propsFor() hands it no `routeParam`.
  *
  * @spec openspec/specs/portal-federated-search/spec.md
- * @spec openspec/changes/search-filter-by-kind/specs/portal-federated-search/spec.md
+ * @spec openspec/changes/archive/2026-12-01-search-filter-by-kind/specs/portal-federated-search/spec.md
  */
 
 import type { APIRequestContext, Page, Request, Route } from '@playwright/test'
