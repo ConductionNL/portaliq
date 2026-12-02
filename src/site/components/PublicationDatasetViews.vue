@@ -40,7 +40,7 @@ import { tablesWithViews } from '../lib/datasetViews.js'
 /**
  * The views of a publication's published tables.
  *
- * @spec openspec/changes/dataset-views-on-the-public-page/specs/open-data-tables/spec.md#requirement-the-public-page-draws-each-view-and-offers-its-data-as-a-table-req-dsv-003
+ * @spec exclude opencatalogi's change dataset-views-on-the-public-page, REQ-DSV-003 (open-data-tables); portaliq draws the views it lists
  */
 export default {
 	name: 'PublicationDatasetViews',
@@ -59,7 +59,7 @@ export default {
 	computed: {
 		/**
 		 * @return {Array<object>} The tables that carry views, each with its views in order.
-		 * @spec openspec/changes/dataset-views-on-the-public-page/specs/open-data-tables/spec.md#requirement-the-public-page-draws-each-view-and-offers-its-data-as-a-table-req-dsv-003
+		 * @spec exclude opencatalogi's change dataset-views-on-the-public-page, REQ-DSV-003 (open-data-tables); portaliq draws the views it lists
 		 */
 		tables() {
 			return tablesWithViews(this.publication)

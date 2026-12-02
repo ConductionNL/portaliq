@@ -157,7 +157,7 @@ test('site: sending is stopped on a required statement that is not ticked', asyn
 	assert.equal(typeof screen.methods.print, 'function')
 })
 
-// @spec openspec/changes/form-statements-intro-and-confirmation-mail/specs/portal-form-statements/spec.md#requirement-the-confirmation-page-and-mail-follow-the-forms-settings-req-fci-003
+// @spec openspec/changes/archive/2026-12-01-form-statements-intro-and-confirmation-mail/specs/portal-form-statements/spec.md#requirement-the-confirmation-page-and-mail-follow-the-forms-settings-req-fci-003
 test('the confirmation offers "Naar mijn zaken" to a signed-in resident only', async () => {
 	const { myCasesAddress, MY_CASES_ROUTE } = await import('../src/site/lib/myCasesAddress.js')
 	assert.equal(MY_CASES_ROUTE, '/mijn/cases')

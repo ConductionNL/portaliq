@@ -13340,7 +13340,7 @@
 				"readOn": "2026-10-08",
 				"owner": "ConductionNL/portaliq",
 				"change": "form-statements-intro-and-confirmation-mail",
-				"requirement": "openspec/changes/form-statements-intro-and-confirmation-mail/specs/portal-form-statements/spec.md :: Required statements are accepted before sending (REQ-FCI-002)"
+				"requirement": "openspec/changes/archive/2026-12-01-form-statements-intro-and-confirmation-mail/specs/portal-form-statements/spec.md :: Required statements are accepted before sending (REQ-FCI-002)"
 			},
 			"provider": "portaliq",
 			"providerHow": "read-from-code",
@@ -13380,8 +13380,8 @@
 				"owner": "ConductionNL/portaliq",
 				"change": "form-statements-intro-and-confirmation-mail",
 				"requirement": [
-					"openspec/changes/form-statements-intro-and-confirmation-mail/specs/portal-form-statements/spec.md :: The confirmation page and mail follow the form's settings (REQ-FCI-003)",
-					"openspec/changes/form-statements-intro-and-confirmation-mail/specs/portal-form-statements/spec.md :: A form can open with an introduction page (REQ-FCI-001)"
+					"openspec/changes/archive/2026-12-01-form-statements-intro-and-confirmation-mail/specs/portal-form-statements/spec.md :: The confirmation page and mail follow the form's settings (REQ-FCI-003)",
+					"openspec/changes/archive/2026-12-01-form-statements-intro-and-confirmation-mail/specs/portal-form-statements/spec.md :: A form can open with an introduction page (REQ-FCI-001)"
 				]
 			},
 			"provider": "portaliq",

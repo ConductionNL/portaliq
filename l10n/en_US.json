@@ -710,7 +710,15 @@
         "The register of the object the submit creates when the condition holds.": "The register of the object the submit creates when the condition holds.",
         "The schema of the object the submit creates when the condition holds.": "The schema of the object the submit creates when the condition holds.",
         "Note: {note}": "Note: {note}",
-        "Proposals to change this record. Accepting writes the change onto the record, with you as the reviewer. Nobody changes the record without someone reviewing the proposal.": "Proposals to change this record. Accepting writes the change onto the record, with you as the reviewer. Nobody changes the record without someone reviewing the proposal."
+        "Proposals to change this record. Accepting writes the change onto the record, with you as the reviewer. Nobody changes the record without someone reviewing the proposal.": "Proposals to change this record. Accepting writes the change onto the record, with you as the reviewer. Nobody changes the record without someone reviewing the proposal.",
+        "Gap": "Gap",
+        "The width of the right column in pixels, from 160 to 640.": "The width of the right column in pixels, from 160 to 640.",
+        "The space between the main column and the right column in pixels, from 0 to 160; 48 when unset.": "The space between the main column and the right column in pixels, from 0 to 160; 48 when unset.",
+        "The highest number of submissions the form accepts in the period.": "The highest number of submissions the form accepts in the period.",
+        "The period the count applies to: the whole time the form is open (total), a calendar month or a calendar year.": "The period the count applies to: the whole time the form is open (total), a calendar month or a calendar year.",
+        "Start of the maintenance window, as a local date and time.": "Start of the maintenance window, as a local date and time.",
+        "End of the maintenance window, as a local date and time.": "End of the maintenance window, as a local date and time.",
+        "What the form says during the maintenance window; empty for the standard text.": "What the form says during the maintenance window; empty for the standard text."
     },
     "pluralForm": "nplurals=2; plural=(n != 1);"
 }

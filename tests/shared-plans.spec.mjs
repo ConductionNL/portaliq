@@ -309,8 +309,10 @@ test('the side column says how the end is announced and offers the plan as a PDF
 
 test('the side column links to My account and, with no contact left to add, to My contacts, as the Plan board draws', () => {
 	const source = readFileSync(PLAN, 'utf8')
-	assert.match(source, /data-testid="plan-end-notice">[\s\S]{0,200}v-if="navigate"[\s\S]{0,200}data-testid="plan-end-settings"\s+@click\.prevent="navigate\('__account__'\)">\{\{ words\.noticeSettings \}\}/, 'Meldingen instellen opens My account')
-	assert.match(source, /v-if="plan\.isOwner && plan\.canEdit && addable\.length === 0 && navigate"[\s\S]{0,200}data-testid="plan-add-person-contacts"\s+@click\.prevent="navigate\('__contacts__'\)">\{\{ words\.addParticipant \}\}/, 'Deelnemer toevoegen opens My contacts when no contact is left to add')
+	assert.match(source, /data-testid="plan-end-notice">[\s\S]{0,200}v-if="navigate"[\s\S]{0,200}data-testid="plan-end-settings"\s+@click\.prevent="navigate\('__account__'\)"\s*>\{\{\s*words\.noticeSettings\s*\}\}/, 'Meldingen instellen opens My account')
+	// Whitespace collapsed: Prettier may wrap a long v-if or mustache over lines.
+	const flat = source.replace(/\s+/g, ' ')
+	assert.match(flat, /v-if=" ?plan\.isOwner && plan\.canEdit && addable\.length === 0 && navigate ?"[\s\S]{0,200}data-testid="plan-add-person-contacts" @click\.prevent="navigate\('__contacts__'\)" ?>\{\{ words\.addParticipant \}\}/, 'Deelnemer toevoegen opens My contacts when no contact is left to add')
 	assert.match(source, /navigate: \{ type: Function, default: null \}/, 'the plan page takes the shell navigate')
 	const plans = readFileSync(PLANS, 'utf8')
 	assert.match(plans, /navigate: \{ type: Function, default: null \}/, 'the plans page declares navigate, so the shell hands it over')

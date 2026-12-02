@@ -19,7 +19,7 @@ export const MY_CASES_ROUTE = `${ACCOUNT_ROUTE}/cases`
  * @param {object} [config] The site's runtime config; the page's by default.
  * @return {string} The address.
  *
- * @spec openspec/changes/form-statements-intro-and-confirmation-mail/specs/portal-form-statements/spec.md#requirement-the-confirmation-page-and-mail-follow-the-forms-settings-req-fci-003
+ * @spec openspec/changes/archive/2026-12-01-form-statements-intro-and-confirmation-mail/specs/portal-form-statements/spec.md#requirement-the-confirmation-page-and-mail-follow-the-forms-settings-req-fci-003
  */
 export function myCasesAddress(href, config) {
 	try {

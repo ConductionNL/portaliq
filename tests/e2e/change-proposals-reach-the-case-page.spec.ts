@@ -202,7 +202,7 @@ test.describe('change proposals reach the case page', () => {
 			)
 			expect(
 				madeActive.ok(),
-				'the colleague works in the handler\'s organisation',
+				"the colleague works in the handler's organisation",
 			).toBeTruthy()
 		}
 

@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/form-statements-intro-and-confirmation-mail/tasks.md#t05
+ * @spec openspec/changes/archive/2026-12-01-form-statements-intro-and-confirmation-mail/tasks.md#t05
  */
 
 declare(strict_types=1);
@@ -43,7 +43,7 @@ use Throwable;
  * a refusal shows as "Bevestiging mislukt". The receipt PDF is not attached:
  * this app has no PDF writer yet.
  *
- * @spec openspec/changes/form-statements-intro-and-confirmation-mail/tasks.md#t05
+ * @spec openspec/changes/archive/2026-12-01-form-statements-intro-and-confirmation-mail/tasks.md#t05
  */
 class FormConfirmationMailer implements FormConfirmationMailerInterface {
 	private const DEFAULT_LANGUAGE = 'nl';
@@ -74,7 +74,7 @@ class FormConfirmationMailer implements FormConfirmationMailerInterface {
 	 *
 	 * @return string The address, or ''.
 	 *
-	 * @spec openspec/changes/form-statements-intro-and-confirmation-mail/tasks.md#t05
+	 * @spec openspec/changes/archive/2026-12-01-form-statements-intro-and-confirmation-mail/tasks.md#t05
 	 */
 	public function addressIn(array $fields, array $answers): string {
 		foreach ($fields as $field) {
@@ -104,7 +104,7 @@ class FormConfirmationMailer implements FormConfirmationMailerInterface {
 	 *
 	 * @return bool True when the mail server took it.
 	 *
-	 * @spec openspec/changes/form-statements-intro-and-confirmation-mail/tasks.md#t05
+	 * @spec openspec/changes/archive/2026-12-01-form-statements-intro-and-confirmation-mail/tasks.md#t05
 	 */
 	public function send(string $email, array $site, string $reference, string $formName, array $summary, array $moments = []): bool {
 		try {
@@ -133,7 +133,7 @@ class FormConfirmationMailer implements FormConfirmationMailerInterface {
 	 *
 	 * @return IL10N
 	 *
-	 * @spec openspec/changes/form-statements-intro-and-confirmation-mail/tasks.md#t05
+	 * @spec openspec/changes/archive/2026-12-01-form-statements-intro-and-confirmation-mail/tasks.md#t05
 	 */
 	private function l10nFor(array $site): IL10N {
 		$locales  = (array)($site['locales'] ?? []);
@@ -155,7 +155,7 @@ class FormConfirmationMailer implements FormConfirmationMailerInterface {
 	 *
 	 * @return array{subject: string, body: string}
 	 *
-	 * @spec openspec/changes/form-statements-intro-and-confirmation-mail/tasks.md#t05
+	 * @spec openspec/changes/archive/2026-12-01-form-statements-intro-and-confirmation-mail/tasks.md#t05
 	 */
 	private function confirmationText(IL10N $l10n, array $site, string $reference, string $formName): array {
 		$slug = trim((string)($site['slug'] ?? ''));
@@ -183,7 +183,7 @@ class FormConfirmationMailer implements FormConfirmationMailerInterface {
 	 *
 	 * @return array<int, string>
 	 *
-	 * @spec openspec/changes/form-statements-intro-and-confirmation-mail/tasks.md#t05
+	 * @spec openspec/changes/archive/2026-12-01-form-statements-intro-and-confirmation-mail/tasks.md#t05
 	 */
 	private function summaryLines(array $summary): array {
 		$lines = [];
@@ -204,7 +204,7 @@ class FormConfirmationMailer implements FormConfirmationMailerInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/form-statements-intro-and-confirmation-mail/tasks.md#t05
+	 * @spec openspec/changes/archive/2026-12-01-form-statements-intro-and-confirmation-mail/tasks.md#t05
 	 */
 	private function writeMail(IEMailTemplate $mail, IL10N $l10n, array $text, array $lines): void {
 		$mail->setSubject($text['subject']);
@@ -228,7 +228,7 @@ class FormConfirmationMailer implements FormConfirmationMailerInterface {
 	 *
 	 * @return bool True when the mail server took it.
 	 *
-	 * @spec openspec/changes/form-statements-intro-and-confirmation-mail/tasks.md#t05
+	 * @spec openspec/changes/archive/2026-12-01-form-statements-intro-and-confirmation-mail/tasks.md#t05
 	 */
 	private function deliver(IEMailTemplate $mail, string $email, string $slug, string $reference): bool {
 		$message = $this->mailer->createMessage();

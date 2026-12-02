@@ -5340,7 +5340,7 @@
             "page": {
                 "slug": "page",
                 "icon": "FileDocument",
-                "version": "0.8.0",
+                "version": "0.8.1",
                 "title": "Page",
                 "authorization": {
                     "read": [
@@ -5446,6 +5446,7 @@
                         "title": "Body",
                         "type": "object",
                         "description": "The page content. Exactly one of `markdown` or `widgets` is meaningful, selected by `type`.",
+                        "matchType": "fulltext",
                         "required": [
                             "type"
                         ],
@@ -5466,12 +5467,16 @@
                                 "description": "For a grid body: a run with a main column at the left edge and a column ending at the right edge draws that right column at this fixed width in pixels (160 to 640), with this gap (0 to 160, default 48), the main column taking the rest. Unset, the run keeps the 12-column grid.",
                                 "properties": {
                                     "width": {
+                                        "title": "Width",
                                         "type": "integer",
+                                        "description": "The width of the right column in pixels, from 160 to 640.",
                                         "minimum": 160,
                                         "maximum": 640
                                     },
                                     "gap": {
+                                        "title": "Gap",
                                         "type": "integer",
+                                        "description": "The space between the main column and the right column in pixels, from 0 to 160; 48 when unset.",
                                         "minimum": 0,
                                         "maximum": 160
                                     }
@@ -5602,12 +5607,16 @@
                                 "description": "For a grid body: a run with a main column at the left edge and a column ending at the right edge draws that right column at this fixed width in pixels (160 to 640), with this gap (0 to 160, default 48), the main column taking the rest. Unset, the run keeps the 12-column grid.",
                                 "properties": {
                                     "width": {
+                                        "title": "Width",
                                         "type": "integer",
+                                        "description": "The width of the right column in pixels, from 160 to 640.",
                                         "minimum": 160,
                                         "maximum": 640
                                     },
                                     "gap": {
+                                        "title": "Gap",
                                         "type": "integer",
+                                        "description": "The space between the main column and the right column in pixels, from 0 to 160; 48 when unset.",
                                         "minimum": 0,
                                         "maximum": 160
                                     }
@@ -9047,12 +9056,14 @@
                                     "count": {
                                         "title": "Count",
                                         "type": "integer",
+                                        "description": "The highest number of submissions the form accepts in the period.",
                                         "minimum": 1,
                                         "example": 500
                                     },
                                     "per": {
                                         "title": "Per",
                                         "type": "string",
+                                        "description": "The period the count applies to: the whole time the form is open (total), a calendar month or a calendar year.",
                                         "enum": [
                                             "total",
                                             "month",
@@ -9077,16 +9088,19 @@
                                     "from": {
                                         "title": "From",
                                         "type": "string",
+                                        "description": "Start of the maintenance window, as a local date and time.",
                                         "example": "2026-10-09T18:00"
                                     },
                                     "until": {
                                         "title": "Until",
                                         "type": "string",
+                                        "description": "End of the maintenance window, as a local date and time.",
                                         "example": "2026-10-09T22:00"
                                     },
                                     "text": {
                                         "title": "Text",
                                         "type": "string",
+                                        "description": "What the form says during the maintenance window; empty for the standard text.",
                                         "example": ""
                                     }
                                 }

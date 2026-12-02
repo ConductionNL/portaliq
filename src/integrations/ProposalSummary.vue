@@ -13,9 +13,15 @@
 <template>
 	<div class="portaliq-proposal-summary">
 		<p class="portaliq-proposal-queue__meta">
-			<span v-if="label" class="portaliq-proposal-queue__chip">{{ label }}</span>
-			<strong v-if="name" class="portaliq-proposal-queue__who">{{ name }}</strong>
-			<span v-if="proposedAt" class="portaliq-proposal-queue__when">{{ momentOf(proposedAt) }}</span>
+			<span v-if="label" class="portaliq-proposal-queue__chip">{{
+				label
+			}}</span>
+			<strong v-if="name" class="portaliq-proposal-queue__who">{{
+				name
+			}}</strong>
+			<span v-if="proposedAt" class="portaliq-proposal-queue__when">{{
+				momentOf(proposedAt)
+			}}</span>
 		</p>
 		<table class="portaliq-proposal-queue__changes">
 			<thead>
@@ -92,7 +98,10 @@ export default {
 .portaliq-proposal-queue__chip {
 	padding: 2px 10px;
 	border-radius: var(--border-radius-pill, 100px);
-	background-color: var(--color-primary-element-light, var(--color-background-dark));
+	background-color: var(
+		--color-primary-element-light,
+		var(--color-background-dark)
+	);
 	color: var(--color-primary-element-light-text, var(--color-main-text));
 	font-size: 0.9em;
 	font-weight: 600;

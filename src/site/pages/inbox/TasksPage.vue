@@ -575,7 +575,13 @@ export default {
 				)
 				if (Object.keys(this.checklistErrors).length > 0) {
 					// Nothing leaves while an item is open: the items say which.
-					return { ok: false, status: 422, object: null, errors: {}, invalid: {} }
+					return {
+						ok: false,
+						status: 422,
+						object: null,
+						errors: {},
+						invalid: {},
+					}
 				}
 				sent = {
 					...body,

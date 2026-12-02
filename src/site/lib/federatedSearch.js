@@ -295,9 +295,7 @@ function baseResult(row) {
  * @spec openspec/specs/portal-federated-search/spec.md#requirement-an-anonymous-visitor-must-be-able-to-search-federated-publications
  */
 function titleOf(source, self) {
-	return (
-		source.name || self.name || self.title || source.title || 'Zonder titel'
-	)
+	return source.name || self.name || self.title || source.title || 'Zonder titel'
 }
 
 /**
@@ -390,7 +388,7 @@ export function foreignDirectory(directory) {
  *
  * @param {object} row The result row.
  * @return {string} The slug, or ''.
- * @spec openspec/changes/search-filter-by-kind/specs/portal-federated-search/spec.md#requirement-each-kind-links-to-its-own-page-req-sfk-002
+ * @spec openspec/changes/archive/2026-12-01-search-filter-by-kind/specs/portal-federated-search/spec.md#requirement-each-kind-links-to-its-own-page-req-sfk-002
  */
 export function subjectSlug(row) {
 	const slug = String(slugOf(row || {}))
@@ -418,7 +416,7 @@ export const KIND_FIELD = 'resultType'
  * @param {Array<string>} fields The placement's facet fields.
  * @param {boolean} hideKind Whether the placement turned the kind filter off.
  * @return {Array<string>} The fields to ask for.
- * @spec openspec/changes/search-filter-by-kind/specs/portal-federated-search/spec.md#requirement-results-filter-by-kind-req-sfk-001
+ * @spec openspec/changes/archive/2026-12-01-search-filter-by-kind/specs/portal-federated-search/spec.md#requirement-results-filter-by-kind-req-sfk-001
  */
 export function withKindField(fields, hideKind = false) {
 	const own = (Array.isArray(fields) ? fields : []).filter(
@@ -548,16 +546,52 @@ function publicationTitleOf(row) {
  * `[{field, title, buckets: [{value, label, count}]}]`, already counted over
  * what the caller may read.
  *
+ * A FOURTH SHAPE is opencatalogi's public search (`/api/search`, REQ-SUB-004):
+ * the kinds of record counted as a plain map,
+ * `{resultType: {publication: 18, document: 0, subject: 1}}`.
+ *
  * @param {object|Array<object>} facets The `facets` envelope from the API.
  * @param {string} facetField The field whose buckets are wanted.
  * @return {Array<object>} Normalised `{value, label, count}` buckets.
  * @spec openspec/changes/archive/2026-11-30-portal-public-search/specs/portal-public-search/spec.md#requirement-search-results-must-carry-facets-discovered-from-the-result-set
+ * @spec openspec/changes/archive/2026-12-01-search-filter-by-kind/specs/portal-federated-search/spec.md#requirement-results-filter-by-kind-req-sfk-001
  */
 export function toBuckets(facets, facetField) {
 	const facet = facetOf(facets, facetField)
-	const raw = (facet.data || {}).buckets || facet.buckets || []
+	const raw = (facet.data || {}).buckets || facet.buckets || countMapBuckets(facet)
 
 	return raw.map(toBucket).filter((bucket) => bucket.value !== '')
+}
+
+/**
+ * The buckets of a facet answered as a plain count map (`{value: count}`),
+ * or none when the facet is anything else.
+ *
+ * @param {object} facet One field's facet.
+ * @return {Array<object>} `{value, count}` buckets in the map's order, the
+ *         ones counted 0 left out.
+ * @spec openspec/changes/archive/2026-12-01-search-filter-by-kind/specs/portal-federated-search/spec.md#requirement-results-filter-by-kind-req-sfk-001
+ * @spec openspec/changes/archive/2026-12-01-search-filter-by-kind/tasks.md#3.1
+ */
+function countMapBuckets(facet) {
+	if (facet === null || typeof facet !== 'object' || Array.isArray(facet)) {
+		return []
+	}
+	const entries = Object.entries(facet)
+	if (
+		entries.length === 0
+		|| !entries.every(([, count]) => Number.isFinite(count))
+	) {
+		return []
+	}
+
+	// A kind counted 0 is left out: choosing it would read nothing, and
+	// opencatalogi answers a kind it cannot narrow to with every kind (live,
+	// 1 Dec 2026: `resultType=document` returned the publication and the
+	// subject). REQ-SFK-001 offers no dead filter.
+	return entries
+		.filter(([, count]) => count > 0)
+		.map(([value, count]) => ({ value, count }))
 }
 
 /**
@@ -571,9 +605,7 @@ export function toBuckets(facets, facetField) {
  */
 function facetOf(facets, facetField) {
 	if (Array.isArray(facets)) {
-		return (
-			facets.find((facet) => facet && facet.field === facetField) || {}
-		)
+		return facets.find((facet) => facet && facet.field === facetField) || {}
 	}
 
 	return (facets || {})[facetField] || {}
