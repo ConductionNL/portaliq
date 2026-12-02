@@ -46,7 +46,7 @@ interface MessageContactReaderInterface {
 	 *
 	 * @return array{composeLabel: string, composeHint: string, contacts: array<int, array<string, string>>}
 	 *
-	 * @spec openspec/changes/site-messages-per-record/specs/portal-contribution-contract/spec.md#requirement-a-resident-may-start-a-conversation-only-with-a-contact-of-their-own-record
+	 * @spec openspec/changes/archive/2026-12-02-site-messages-per-record/specs/portal-contribution-contract/spec.md#requirement-a-resident-may-start-a-conversation-only-with-a-contact-of-their-own-record
 	 */
 	public function contactsFor(array $subject): array;
 
@@ -62,7 +62,7 @@ interface MessageContactReaderInterface {
 	 *
 	 * @return array<string, string>|null
 	 *
-	 * @spec openspec/changes/site-messages-per-record/specs/portal-contribution-contract/spec.md#requirement-a-resident-may-start-a-conversation-only-with-a-contact-of-their-own-record
+	 * @spec openspec/changes/archive/2026-12-02-site-messages-per-record/specs/portal-contribution-contract/spec.md#requirement-a-resident-may-start-a-conversation-only-with-a-contact-of-their-own-record
 	 */
 	public function contactFor(array $subject, string $staffRef, string $recordRef): ?array;
 }//end interface

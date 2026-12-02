@@ -26,7 +26,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/site-messages-per-record/specs/portal-contribution-contract/spec.md#requirement-a-resident-may-start-a-conversation-only-with-a-contact-of-their-own-record
+ * @spec openspec/changes/archive/2026-12-02-site-messages-per-record/specs/portal-contribution-contract/spec.md#requirement-a-resident-may-start-a-conversation-only-with-a-contact-of-their-own-record
  */
 
 declare(strict_types=1);
@@ -46,7 +46,7 @@ use OCA\Portaliq\Kernel\Contracts\TimelineProviderMethodInterface;
 /**
  * Reads a resident's message contacts per record, and proves one.
  *
- * @spec openspec/changes/site-messages-per-record/specs/portal-contribution-contract/spec.md#requirement-a-resident-may-start-a-conversation-only-with-a-contact-of-their-own-record
+ * @spec openspec/changes/archive/2026-12-02-site-messages-per-record/specs/portal-contribution-contract/spec.md#requirement-a-resident-may-start-a-conversation-only-with-a-contact-of-their-own-record
  */
 class MessageContactReader implements MessageContactReaderInterface {
 	/**
@@ -83,7 +83,7 @@ class MessageContactReader implements MessageContactReaderInterface {
 	 *
 	 * @return array{composeLabel: string, composeHint: string, contacts: array<int, array<string, string>>}
 	 *
-	 * @spec openspec/changes/site-messages-per-record/specs/portal-contribution-contract/spec.md#requirement-a-resident-may-start-a-conversation-only-with-a-contact-of-their-own-record
+	 * @spec openspec/changes/archive/2026-12-02-site-messages-per-record/specs/portal-contribution-contract/spec.md#requirement-a-resident-may-start-a-conversation-only-with-a-contact-of-their-own-record
 	 */
 	public function contactsFor(array $subject): array {
 		$out = ['composeLabel' => '', 'composeHint' => '', 'contacts' => []];
@@ -114,7 +114,7 @@ class MessageContactReader implements MessageContactReaderInterface {
 	 *
 	 * @return array<string, string>|null
 	 *
-	 * @spec openspec/changes/site-messages-per-record/specs/portal-contribution-contract/spec.md#requirement-a-resident-may-start-a-conversation-only-with-a-contact-of-their-own-record
+	 * @spec openspec/changes/archive/2026-12-02-site-messages-per-record/specs/portal-contribution-contract/spec.md#requirement-a-resident-may-start-a-conversation-only-with-a-contact-of-their-own-record
 	 */
 	public function contactFor(array $subject, string $staffRef, string $recordRef): ?array {
 		if ($this->bothGiven(staffRef: $staffRef, recordRef: $recordRef) === false) {
@@ -139,7 +139,7 @@ class MessageContactReader implements MessageContactReaderInterface {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/site-messages-per-record/specs/portal-contribution-contract/spec.md#requirement-a-resident-may-start-a-conversation-only-with-a-contact-of-their-own-record
+	 * @spec openspec/changes/archive/2026-12-02-site-messages-per-record/specs/portal-contribution-contract/spec.md#requirement-a-resident-may-start-a-conversation-only-with-a-contact-of-their-own-record
 	 */
 	private function bothGiven(string $staffRef, string $recordRef): bool {
 		if ($staffRef === '' || $recordRef === '') {
@@ -161,7 +161,7 @@ class MessageContactReader implements MessageContactReaderInterface {
 	 *
 	 * @return array<string, string>|null
 	 *
-	 * @spec openspec/changes/site-messages-per-record/specs/portal-contribution-contract/spec.md#requirement-a-resident-may-start-a-conversation-only-with-a-contact-of-their-own-record
+	 * @spec openspec/changes/archive/2026-12-02-site-messages-per-record/specs/portal-contribution-contract/spec.md#requirement-a-resident-may-start-a-conversation-only-with-a-contact-of-their-own-record
 	 */
 	private function contactInRecord(array $subject, array $declared, string $staffRef, string $recordRef): array|null {
 		$row = $this->readRecord(subject: $subject, declared: $declared, recordRef: $recordRef);
@@ -187,7 +187,7 @@ class MessageContactReader implements MessageContactReaderInterface {
 	 *
 	 * @return array<string, mixed>|null Null when the record is not the resident's.
 	 *
-	 * @spec openspec/changes/site-messages-per-record/specs/portal-contribution-contract/spec.md#requirement-a-resident-may-start-a-conversation-only-with-a-contact-of-their-own-record
+	 * @spec openspec/changes/archive/2026-12-02-site-messages-per-record/specs/portal-contribution-contract/spec.md#requirement-a-resident-may-start-a-conversation-only-with-a-contact-of-their-own-record
 	 */
 	private function readRecord(array $subject, array $declared, string $recordRef): array|null {
 		$collection = $declared['collection'];
