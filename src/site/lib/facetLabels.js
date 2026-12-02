@@ -102,7 +102,7 @@ const KINDS = {
  * @param {string} kind `publication`, `document` or `subject`.
  * @param {string} locale The site's language.
  * @return {string} The name.
- * @spec openspec/changes/search-filter-by-kind/specs/portal-federated-search/spec.md#requirement-results-filter-by-kind-req-sfk-001
+ * @spec openspec/changes/archive/2026-12-01-search-filter-by-kind/specs/portal-federated-search/spec.md#requirement-results-filter-by-kind-req-sfk-001
  */
 export function kindLabel(kind, locale) {
 	const key = String(kind ?? '').toLowerCase()
@@ -119,7 +119,7 @@ export function kindLabel(kind, locale) {
  * @param {Array<{value: string, label: string, count: number}>} buckets The buckets.
  * @param {string} locale The site's language.
  * @return {Array<{value: string, label: string, count: number}>} The buckets.
- * @spec openspec/changes/search-filter-by-kind/specs/portal-federated-search/spec.md#requirement-results-filter-by-kind-req-sfk-001
+ * @spec openspec/changes/archive/2026-12-01-search-filter-by-kind/specs/portal-federated-search/spec.md#requirement-results-filter-by-kind-req-sfk-001
  */
 export function kindBuckets(buckets, locale) {
 	const order = Object.keys(KINDS)

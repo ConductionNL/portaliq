@@ -224,7 +224,7 @@ let instances = 0
 /**
  * One view of a published table, read from its public data address.
  *
- * @spec openspec/changes/dataset-views-on-the-public-page/specs/open-data-tables/spec.md#requirement-the-public-page-draws-each-view-and-offers-its-data-as-a-table-req-dsv-003
+ * @spec exclude opencatalogi's change dataset-views-on-the-public-page, REQ-DSV-003 (open-data-tables); portaliq draws the views it lists
  */
 export default {
 	name: 'PublicationDatasetView',
@@ -248,7 +248,7 @@ export default {
 
 	/**
 	 * @return {object} The state.
-	 * @spec openspec/changes/dataset-views-on-the-public-page/specs/open-data-tables/spec.md#requirement-the-public-page-draws-each-view-and-offers-its-data-as-a-table-req-dsv-003
+	 * @spec exclude opencatalogi's change dataset-views-on-the-public-page, REQ-DSV-003 (open-data-tables); portaliq draws the views it lists
 	 */
 	data() {
 		instances += 1
@@ -266,7 +266,7 @@ export default {
 	computed: {
 		/**
 		 * @return {{columns: Array<string>, rows: Array<Array<string>>}} The view as a table.
-		 * @spec openspec/changes/dataset-views-on-the-public-page/specs/open-data-tables/spec.md#requirement-the-public-page-draws-each-view-and-offers-its-data-as-a-table-req-dsv-003
+		 * @spec exclude opencatalogi's change dataset-views-on-the-public-page, REQ-DSV-003 (open-data-tables); portaliq draws the views it lists
 		 */
 		table() {
 			return viewTable(this.view, this.data, {
@@ -277,7 +277,7 @@ export default {
 
 		/**
 		 * @return {object} The bars of a bar view.
-		 * @spec openspec/changes/dataset-views-on-the-public-page/specs/open-data-tables/spec.md#requirement-the-public-page-draws-each-view-and-offers-its-data-as-a-table-req-dsv-003
+		 * @spec exclude opencatalogi's change dataset-views-on-the-public-page, REQ-DSV-003 (open-data-tables); portaliq draws the views it lists
 		 */
 		bars() {
 			return barGeometry(chartPoints(this.data), this.box)
@@ -285,7 +285,7 @@ export default {
 
 		/**
 		 * @return {object} The line of a line view.
-		 * @spec openspec/changes/dataset-views-on-the-public-page/specs/open-data-tables/spec.md#requirement-the-public-page-draws-each-view-and-offers-its-data-as-a-table-req-dsv-003
+		 * @spec exclude opencatalogi's change dataset-views-on-the-public-page, REQ-DSV-003 (open-data-tables); portaliq draws the views it lists
 		 */
 		line() {
 			return lineGeometry(chartPoints(this.data), this.box)
@@ -293,7 +293,7 @@ export default {
 
 		/**
 		 * @return {Array<object>} The points of a map view, for the location map.
-		 * @spec openspec/changes/dataset-views-on-the-public-page/specs/open-data-tables/spec.md#requirement-the-public-page-draws-each-view-and-offers-its-data-as-a-table-req-dsv-003
+		 * @spec exclude opencatalogi's change dataset-views-on-the-public-page, REQ-DSV-003 (open-data-tables); portaliq draws the views it lists
 		 */
 		places() {
 			return mapPlaces(this.data, this.t)
@@ -301,7 +301,7 @@ export default {
 
 		/**
 		 * @return {number} The pages of a table view.
-		 * @spec openspec/changes/dataset-views-on-the-public-page/specs/open-data-tables/spec.md#requirement-the-public-page-draws-each-view-and-offers-its-data-as-a-table-req-dsv-003
+		 * @spec exclude opencatalogi's change dataset-views-on-the-public-page, REQ-DSV-003 (open-data-tables); portaliq draws the views it lists
 		 */
 		pages() {
 			return pagesOf(this.data)
@@ -318,7 +318,7 @@ export default {
 		 *
 		 * @param {string} address The address to read.
 		 * @return {Promise<void>} Resolves once the state is updated.
-		 * @spec openspec/changes/dataset-views-on-the-public-page/specs/open-data-tables/spec.md#requirement-the-public-page-draws-each-view-and-offers-its-data-as-a-table-req-dsv-003
+		 * @spec exclude opencatalogi's change dataset-views-on-the-public-page, REQ-DSV-003 (open-data-tables); portaliq draws the views it lists
 		 */
 		async load(address) {
 			this.loading = true
@@ -353,7 +353,7 @@ export default {
 		 *
 		 * @param {number} page The page, from 1.
 		 * @return {Promise<void>} Resolves once loaded.
-		 * @spec openspec/changes/dataset-views-on-the-public-page/specs/open-data-tables/spec.md#requirement-the-public-page-draws-each-view-and-offers-its-data-as-a-table-req-dsv-003
+		 * @spec exclude opencatalogi's change dataset-views-on-the-public-page, REQ-DSV-003 (open-data-tables); portaliq draws the views it lists
 		 */
 		async goTo(page) {
 			const address =

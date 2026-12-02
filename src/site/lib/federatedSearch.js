@@ -388,7 +388,7 @@ export function foreignDirectory(directory) {
  *
  * @param {object} row The result row.
  * @return {string} The slug, or ''.
- * @spec openspec/changes/search-filter-by-kind/specs/portal-federated-search/spec.md#requirement-each-kind-links-to-its-own-page-req-sfk-002
+ * @spec openspec/changes/archive/2026-12-01-search-filter-by-kind/specs/portal-federated-search/spec.md#requirement-each-kind-links-to-its-own-page-req-sfk-002
  */
 export function subjectSlug(row) {
 	const slug = String(slugOf(row || {}))
@@ -416,7 +416,7 @@ export const KIND_FIELD = 'resultType'
  * @param {Array<string>} fields The placement's facet fields.
  * @param {boolean} hideKind Whether the placement turned the kind filter off.
  * @return {Array<string>} The fields to ask for.
- * @spec openspec/changes/search-filter-by-kind/specs/portal-federated-search/spec.md#requirement-results-filter-by-kind-req-sfk-001
+ * @spec openspec/changes/archive/2026-12-01-search-filter-by-kind/specs/portal-federated-search/spec.md#requirement-results-filter-by-kind-req-sfk-001
  */
 export function withKindField(fields, hideKind = false) {
 	const own = (Array.isArray(fields) ? fields : []).filter(
@@ -554,7 +554,7 @@ function publicationTitleOf(row) {
  * @param {string} facetField The field whose buckets are wanted.
  * @return {Array<object>} Normalised `{value, label, count}` buckets.
  * @spec openspec/changes/archive/2026-11-30-portal-public-search/specs/portal-public-search/spec.md#requirement-search-results-must-carry-facets-discovered-from-the-result-set
- * @spec openspec/changes/search-filter-by-kind/specs/portal-federated-search/spec.md#requirement-results-filter-by-kind-req-sfk-001
+ * @spec openspec/changes/archive/2026-12-01-search-filter-by-kind/specs/portal-federated-search/spec.md#requirement-results-filter-by-kind-req-sfk-001
  */
 export function toBuckets(facets, facetField) {
 	const facet = facetOf(facets, facetField)
@@ -568,8 +568,10 @@ export function toBuckets(facets, facetField) {
  * or none when the facet is anything else.
  *
  * @param {object} facet One field's facet.
- * @return {Array<object>} `{value, count}` buckets in the map's order.
- * @spec openspec/changes/search-filter-by-kind/specs/portal-federated-search/spec.md#requirement-results-filter-by-kind-req-sfk-001
+ * @return {Array<object>} `{value, count}` buckets in the map's order, the
+ *         ones counted 0 left out.
+ * @spec openspec/changes/archive/2026-12-01-search-filter-by-kind/specs/portal-federated-search/spec.md#requirement-results-filter-by-kind-req-sfk-001
+ * @spec openspec/changes/archive/2026-12-01-search-filter-by-kind/tasks.md#3.1
  */
 function countMapBuckets(facet) {
 	if (facet === null || typeof facet !== 'object' || Array.isArray(facet)) {
@@ -583,7 +585,13 @@ function countMapBuckets(facet) {
 		return []
 	}
 
-	return entries.map(([value, count]) => ({ value, count }))
+	// A kind counted 0 is left out: choosing it would read nothing, and
+	// opencatalogi answers a kind it cannot narrow to with every kind (live,
+	// 1 Dec 2026: `resultType=document` returned the publication and the
+	// subject). REQ-SFK-001 offers no dead filter.
+	return entries
+		.filter(([, count]) => count > 0)
+		.map(([value, count]) => ({ value, count }))
 }
 
 /**
