@@ -22,11 +22,15 @@
 import type { Page, Route } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
+import { readFileSync } from 'node:fs'
 
 const ADMIN_USER = process.env.ADMIN_USER ?? process.env.NC_ADMIN_USER ?? 'admin'
 const ADMIN_PASS = process.env.ADMIN_PASSWORD ?? process.env.NC_ADMIN_PASS ?? 'admin'
 
 type Json = Record<string, any>
+
+/** The app's setup wizard version: a dismissed wizard stays closed over the page. */
+const SETUP_VERSION = JSON.parse(readFileSync(`${__dirname}/../../src/manifest.json`, 'utf8')).setup?.version ?? 0
 
 /** The reply box's label, in English or Dutch. */
 const REPLY = /Your reply|Uw antwoord/
@@ -136,6 +140,9 @@ async function stubStaff(page: Page, options: { threads: Json[]; refuseReply?: b
 
 test.describe('staff conversations page', () => {
 	test.beforeEach(async ({ page }) => {
+		await page.addInitScript((version) => {
+			window.localStorage.setItem(`cn-setup-wizard-dismissed:portaliq:${version}`, '1')
+		}, SETUP_VERSION)
 		await page.goto('/login')
 		await page.fill('#user', ADMIN_USER)
 		await page.fill('#password', ADMIN_PASS)
