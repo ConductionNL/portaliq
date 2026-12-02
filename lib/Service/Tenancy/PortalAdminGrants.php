@@ -135,7 +135,7 @@ class PortalAdminGrants implements PortalAdminGrantsInterface {
 	 */
 	public static function withPortal(array $authorization, string $field, string $slug, array $groups, string $previousSlug = ''): array {
 		$drop   = array_values(array_filter([$slug, $previousSlug], static fn (string $candidate): bool => $candidate !== ''));
-		$groups = PortalAdminScope::adminGroupsOf(portal: ['adminGroups' => $groups]);
+		$groups = (new PortalAdminGroups())->adminGroupsOf(portal: ['adminGroups' => $groups]);
 
 		$portal = ['field' => $field, 'slug' => $slug, 'drop' => $drop, 'groups' => $groups];
 		foreach (self::ACTIONS as $action) {

@@ -27,6 +27,7 @@ declare(strict_types=1);
 namespace OCA\Portaliq\Tests\Unit\Tenancy;
 
 use OCA\Portaliq\Service\Tenancy\PortalAdminGrants;
+use OCA\Portaliq\Service\Tenancy\PortalAdminGroups;
 use OCA\Portaliq\Service\Tenancy\PortalAdminScope;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
@@ -37,6 +38,7 @@ use RuntimeException;
 
 #[CoversClass(PortalAdminGrants::class)]
 #[UsesClass(PortalAdminScope::class)]
+#[UsesClass(PortalAdminGroups::class)]
 class PortalAdminGrantsTest extends TestCase {
 
 	/**

@@ -29,7 +29,7 @@ declare(strict_types=1);
 namespace OCA\Portaliq\Listener;
 
 use OCA\Portaliq\Event\ArticleUsagesRequestedEvent;
-use OCA\Portaliq\Service\Articles\ArticleStore;
+use OCA\Portaliq\Service\Articles\ArticleRowId;
 use OCA\Portaliq\Service\ObjectServiceLookup;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
@@ -83,7 +83,7 @@ class ArticlePageUsagesListener implements IEventListener {
 
 		foreach ($this->pages() as $page) {
 			$ref = ($page['body']['articleRef'] ?? null);
-			$id  = ArticleStore::idOf(row: $page);
+			$id  = (new ArticleRowId())->idOf(row: $page);
 			if (is_string($ref) === false || $id === '' || in_array(trim($ref), $names, true) === false) {
 				continue;
 			}
