@@ -3,7 +3,7 @@
 ## Implementation Tasks
 
 ### Task 1: Delete the scaffold provider and its alias
-- **spec_ref**: `openspec/changes/portaliq-mcp-adoption/specs/portaliq-mcp-surface/spec.md#requirement-portaliq-exposes-no-hand-written-mcp-tool`
+- **spec_ref**: `openspec/changes/archive/2026-12-02-portaliq-mcp-adoption/specs/portaliq-mcp-surface/spec.md#requirement-portaliq-exposes-no-hand-written-mcp-tool`
 - **files**: `lib/Mcp/ExampleToolProvider.php`, `lib/AppInfo/Application.php`
 - **acceptance_criteria**:
   - GIVEN `ExampleToolProvider` is unmodified template scaffold WHEN this task lands THEN the file MUST be deleted and the now-empty `lib/Mcp/` directory removed
@@ -13,7 +13,7 @@
 - [x] Test
 
 ### Task 2: Declare the read-only dialect on `portalMessage`
-- **spec_ref**: `openspec/changes/portaliq-mcp-adoption/specs/portaliq-mcp-surface/spec.md#requirement-a-curated-read-only-dialect-on-the-portal-inbox`
+- **spec_ref**: `openspec/changes/archive/2026-12-02-portaliq-mcp-adoption/specs/portaliq-mcp-surface/spec.md#requirement-a-curated-read-only-dialect-on-the-portal-inbox`
 - **files**: `lib/Settings/portaliq_register.json`
 - **acceptance_criteria**:
   - GIVEN `portalMessage` declares `search` + `get` with filters `read`, `organisation`, `subjectRef` WHEN the register is imported THEN `McpAnnotationValidator` MUST accept it, because each filter names a real declared property
@@ -23,7 +23,7 @@
 - [x] Test
 
 ### Task 3: Verify the identity and session schemas stay off, and that reads are subject-scoped
-- **spec_ref**: `openspec/changes/portaliq-mcp-adoption/specs/portaliq-mcp-surface/spec.md#requirement-portal-identity-and-session-objects-are-not-tools`
+- **spec_ref**: `openspec/changes/archive/2026-12-02-portaliq-mcp-adoption/specs/portaliq-mcp-surface/spec.md#requirement-portal-identity-and-session-objects-are-not-tools`
 - **files**: `lib/Settings/portaliq_register.json`, `tests/Unit/`
 - **acceptance_criteria**:
   - GIVEN `portalAccount`, `portalSession` and `exampleDocument` WHEN the register is imported THEN none MUST carry an `x-openregister-mcp` block, so no tool can return an IdP claims blob or a session `jti`
@@ -32,7 +32,7 @@
 - [x] Test — the first criterion is `PortaliqMcpSurfaceTest::testIdentitySessionAndTemplateSchemasDeclareNoMcpBlock`. The second is decided as built: a tool call is always a Nextcloud user and a portal bearer reaches no tool (`PortalBearerReachesNoToolTest`), so no subject reads through a tool; `portalMessage` grants read and export to `portaliq-medewerkers` only, so a Nextcloud user outside that group reads nothing (`PortaliqMcpSurfaceTest::testTheInboxToolsReadOnlyWhatTheStaffGroupMayRead`). The scenario is reworded to that rule; the runtime RBAC itself is OpenRegister's.
 
 ### Task 4: Remove the scaffold provider's test fixtures and update the CHANGELOG
-- **spec_ref**: `openspec/changes/portaliq-mcp-adoption/specs/portaliq-mcp-surface/spec.md#requirement-portaliq-exposes-no-hand-written-mcp-tool`
+- **spec_ref**: `openspec/changes/archive/2026-12-02-portaliq-mcp-adoption/specs/portaliq-mcp-surface/spec.md#requirement-portaliq-exposes-no-hand-written-mcp-tool`
 - **files**: `tests/`, `CHANGELOG.md`
 - **acceptance_criteria**:
   - GIVEN any test referencing `ExampleToolProvider` WHEN the class is deleted THEN the test MUST be removed rather than stubbed, since it asserted scaffold behaviour with no product meaning
