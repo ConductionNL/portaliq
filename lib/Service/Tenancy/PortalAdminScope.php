@@ -99,7 +99,7 @@ class PortalAdminScope {
 			return true;
 		}
 
-		foreach (self::adminGroupsOf(portal: $portal) as $gid) {
+		foreach ((new PortalAdminGroups())->adminGroupsOf(portal: $portal) as $gid) {
 			if ($this->groupManager->isInGroup($subject->getUID(), $gid) === true) {
 				return true;
 			}
@@ -137,29 +137,4 @@ class PortalAdminScope {
 
 		return $portal !== null && $this->mayAdminister(portal: $portal, user: $user);
 	}//end mayAdministerSlug()
-
-	/**
-	 * The group ids a portal names in `adminGroups`: non-empty strings only.
-	 *
-	 * @param array<string, mixed> $portal The portal row.
-	 *
-	 * @return array<int, string> The group ids.
-	 *
-	 * @spec openspec/changes/archive/2026-11-29-operate-portals-per-organisation/tasks.md#t11
-	 */
-	public static function adminGroupsOf(array $portal): array {
-		$groups = ($portal['adminGroups'] ?? null);
-		if (is_array($groups) === false) {
-			return [];
-		}
-
-		$out = [];
-		foreach ($groups as $gid) {
-			if (is_string($gid) === true && trim($gid) !== '') {
-				$out[] = trim($gid);
-			}
-		}
-
-		return array_values(array_unique($out));
-	}//end adminGroupsOf()
 }//end class

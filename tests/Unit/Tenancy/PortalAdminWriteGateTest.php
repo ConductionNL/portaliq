@@ -29,6 +29,7 @@ namespace OCA\Portaliq\Tests\Unit\Tenancy;
 
 use OCA\Portaliq\Kernel\Contracts\PageEditorServiceInterface;
 use OCA\Portaliq\Service\Tenancy\PortalAdminGrants;
+use OCA\Portaliq\Service\Tenancy\PortalAdminGroups;
 use OCA\Portaliq\Service\Tenancy\PortalAdminScope;
 use OCA\Portaliq\Service\Tenancy\PortalAdminWriteGate;
 use OCP\IL10N;
@@ -40,6 +41,7 @@ use PHPUnit\Framework\TestCase;
 
 #[CoversClass(PortalAdminWriteGate::class)]
 #[UsesClass(PortalAdminScope::class)]
+#[UsesClass(PortalAdminGroups::class)]
 #[UsesClass(PortalAdminGrants::class)]
 class PortalAdminWriteGateTest extends TestCase {
 

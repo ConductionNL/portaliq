@@ -232,7 +232,7 @@ class ArticleService implements ArticleServiceInterface {
 
 		if (array_key_exists('slug', $clean) === true) {
 			$slug = $this->resolveSlug(candidate: (string)$clean['slug'], title: (string)($clean['title'] ?? ($existing['title'] ?? '')));
-			if ($this->taken(field: 'slug', value: $slug, exceptId: ArticleStore::idOf(row: $existing)) === true) {
+			if ($this->taken(field: 'slug', value: $slug, exceptId: (new ArticleRowId())->idOf(row: $existing)) === true) {
 				return ['error' => 'slug_taken', 'field' => 'slug', 'slug' => $slug];
 			}
 
@@ -301,7 +301,7 @@ class ArticleService implements ArticleServiceInterface {
 		}
 
 		$event = new ArticleUsagesRequestedEvent(
-			articleId: ArticleStore::idOf(row: $article),
+			articleId: (new ArticleRowId())->idOf(row: $article),
 			slug: (string)($article['slug'] ?? ''),
 			legacyRef: (string)($article['legacyRef'] ?? '')
 		);
@@ -324,7 +324,7 @@ class ArticleService implements ArticleServiceInterface {
 	 * @return array{article?: array<string, mixed>, error?: string}
 	 */
 	private function saved(array $existing, array $merged): array {
-		$saved = $this->store->save(payload: $merged, id: ArticleStore::idOf(row: $existing));
+		$saved = $this->store->save(payload: $merged, id: (new ArticleRowId())->idOf(row: $existing));
 		if ($saved === null) {
 			return ['error' => 'not_saved'];
 		}
@@ -429,7 +429,7 @@ class ArticleService implements ArticleServiceInterface {
 				continue;
 			}
 
-			if ($exceptId !== '' && ArticleStore::idOf(row: $row) === $exceptId) {
+			if ($exceptId !== '' && (new ArticleRowId())->idOf(row: $row) === $exceptId) {
 				continue;
 			}
 

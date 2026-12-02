@@ -34,7 +34,7 @@ use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCA\Portaliq\Kernel\AppIdentity;
 use OCA\Portaliq\Kernel\Contracts\PortalAdminGrantsInterface;
 use OCA\Portaliq\Kernel\Contracts\PortalAdminWriteGateInterface;
-use OCA\Portaliq\Service\Tenancy\PortalAdminScope;
+use OCA\Portaliq\Service\Tenancy\PortalAdminGroups;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use Psr\Container\ContainerInterface;
@@ -159,7 +159,7 @@ class PortalAdminListener implements IEventListener {
 			$slug     = '';
 		}
 
-		$this->grants->apply(slug: $slug, groups: PortalAdminScope::adminGroupsOf(portal: $row), previousSlug: $previous);
+		$this->grants->apply(slug: $slug, groups: (new PortalAdminGroups())->adminGroupsOf(portal: $row), previousSlug: $previous);
 	}//end grant()
 
 	/**
