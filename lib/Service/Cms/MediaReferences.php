@@ -55,20 +55,6 @@ class MediaReferences {
 		private readonly MediaLibraryReader $library,
 	) {
 	}//end __construct()
-
-	/**
-	 * Whether a stored value refers to a library item.
-	 *
-	 * @param mixed $value The stored value.
-	 *
-	 * @return bool
-	 *
-	 * @spec openspec/specs/site-page-seo-history-and-media/spec.md
-	 */
-	public static function isReference(mixed $value): bool {
-		return is_string($value) === true && str_starts_with($value, self::PREFIX) === true;
-	}//end isReference()
-
 	/**
 	 * The public address of an item.
 	 *
@@ -94,7 +80,7 @@ class MediaReferences {
 	 * @spec openspec/specs/site-page-seo-history-and-media/spec.md
 	 */
 	public function hero(string $portal, mixed $value): ?array {
-		if (self::isReference(value: $value) === true) {
+		if ((new MediaReferenceCheck())->isReference(value: $value) === true) {
 			$item = $this->library->item(portal: $portal, id: substr((string) $value, strlen(self::PREFIX)));
 			if ($item === null) {
 				return null;
@@ -122,7 +108,7 @@ class MediaReferences {
 	 * @spec openspec/specs/site-page-seo-history-and-media/spec.md
 	 */
 	public function image(string $portal, string $value): string {
-		if (self::isReference(value: $value) === false) {
+		if ((new MediaReferenceCheck())->isReference(value: $value) === false) {
 			return $value;
 		}
 

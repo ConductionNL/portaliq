@@ -40,6 +40,7 @@ use OCA\Portaliq\Kernel\Contracts\PublicAssistantChannelInterface;
 use OCA\Portaliq\Kernel\Contracts\PublicSourceScopeInterface;
 use OCA\Portaliq\Kernel\Contracts\SiteOrganisationInterface;
 use OCA\Portaliq\Kernel\Contracts\TrafficConfigResolverInterface;
+use OCA\Portaliq\Service\Cms\MediaReferenceCheck;
 use OCA\Portaliq\Service\Cms\MediaReferences;
 use OCA\Portaliq\Service\Cms\SiteCreator;
 use OCA\Portaliq\Service\Publication\PublicationReportSwitch;
@@ -150,7 +151,7 @@ class ContentController extends Controller {
 			return '';
 		}
 
-		if (MediaReferences::isReference(value: $value) === false) {
+		if ((new MediaReferenceCheck())->isReference(value: $value) === false) {
 			return $value;
 		}
 
