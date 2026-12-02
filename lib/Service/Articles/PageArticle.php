@@ -96,7 +96,7 @@ class PageArticle {
 		$title = (string) ($article['title'] ?? '');
 
 		return [
-			'id'       => ArticleStore::idOf(row: $article),
+			'id'       => (new ArticleRowId())->idOf(row: $article),
 			'slug'     => (string) ($article['slug'] ?? ''),
 			'title'    => $title,
 			'summary'  => (string) ($article['summary'] ?? ''),

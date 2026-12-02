@@ -428,7 +428,7 @@ class BrokerLoginTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/signin-eherkenning-eidas-and-the-token-fragment/specs/portal-broker-envelope-login/spec.md#requirement-an-eherkenning-sign-in-is-a-business-sign-in-req-see-001
+	 * @spec openspec/specs/portal-broker-envelope-login/spec.md#requirement-an-eherkenning-sign-in-is-a-business-sign-in-req-see-001
 	 */
 	public function testAnEherkenningEnvelopeMintsASupplierSession(): void {
 		$login = $this->login($this->routedFor('eherkenning'), 200, $this->exchangeBody(['provider' => 'eherkenning', 'sub' => 'kvk-12345678', 'subType' => 'kvk']));
@@ -447,7 +447,7 @@ class BrokerLoginTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/signin-eherkenning-eidas-and-the-token-fragment/specs/portal-broker-envelope-login/spec.md#requirement-an-eidas-sign-in-is-a-visitor-from-another-eu-country-req-see-002
+	 * @spec openspec/specs/portal-broker-envelope-login/spec.md#requirement-an-eidas-sign-in-is-a-visitor-from-another-eu-country-req-see-002
 	 */
 	public function testAnEidasEnvelopeMintsAClientSession(): void {
 		$login = $this->login($this->routedFor('eidas'), 200, $this->exchangeBody(['provider' => 'eidas', 'sub' => 'DE/NL/0123456789', 'subType' => 'eidas']));
@@ -465,7 +465,7 @@ class BrokerLoginTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/signin-eherkenning-eidas-and-the-token-fragment/specs/portal-broker-envelope-login/spec.md#requirement-an-eherkenning-sign-in-is-a-business-sign-in-req-see-001
+	 * @spec openspec/specs/portal-broker-envelope-login/spec.md#requirement-an-eherkenning-sign-in-is-a-business-sign-in-req-see-001
 	 */
 	public function testAnEherkenningAccountThatNamesItsAudienceKeepsIt(): void {
 		$this->accountAudience = 'employer';

@@ -134,10 +134,10 @@ class PortalAdminWriteGate implements PortalAdminWriteGateInterface {
 	 * @return string|null
 	 */
 	private function portalRefusal(array $row, ?array $before): ?string {
-		$after    = PortalAdminScope::adminGroupsOf(portal: $row);
+		$after    = (new PortalAdminGroups())->adminGroupsOf(portal: $row);
 		$previous = [];
 		if ($before !== null) {
-			$previous = PortalAdminScope::adminGroupsOf(portal: $before);
+			$previous = (new PortalAdminGroups())->adminGroupsOf(portal: $before);
 		}
 
 		sort($after);

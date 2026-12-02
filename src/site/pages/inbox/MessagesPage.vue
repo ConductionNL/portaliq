@@ -351,7 +351,7 @@ export default {
 
 		/**
 		 * @return {(key: string, vars?: object) => string} The translator of the per-record words.
-		 * @spec openspec/changes/site-messages-per-record/specs/portal-contribution-contract/spec.md#requirement-the-messages-page-groups-conversations-per-record-and-lets-a-resident-write-and-reply
+		 * @spec openspec/changes/archive/2026-12-02-site-messages-per-record/specs/portal-contribution-contract/spec.md#requirement-the-messages-page-groups-conversations-per-record-and-lets-a-resident-write-and-reply
 		 */
 		ct() {
 			return conversationTranslator(this.tr, this.lang)
@@ -359,7 +359,7 @@ export default {
 
 		/**
 		 * @return {Array<object>} "All messages" and one tab per record.
-		 * @spec openspec/changes/site-messages-per-record/specs/portal-contribution-contract/spec.md#requirement-the-messages-page-groups-conversations-per-record-and-lets-a-resident-write-and-reply
+		 * @spec openspec/changes/archive/2026-12-02-site-messages-per-record/specs/portal-contribution-contract/spec.md#requirement-the-messages-page-groups-conversations-per-record-and-lets-a-resident-write-and-reply
 		 */
 		tabs() {
 			return recordTabs(this.threads || [], this.contacts, this.ct)
@@ -367,7 +367,7 @@ export default {
 
 		/**
 		 * @return {string} The short name of the open tab's record, '' for all.
-		 * @spec openspec/changes/site-messages-per-record/specs/portal-contribution-contract/spec.md#requirement-the-messages-page-groups-conversations-per-record-and-lets-a-resident-write-and-reply
+		 * @spec openspec/changes/archive/2026-12-02-site-messages-per-record/specs/portal-contribution-contract/spec.md#requirement-the-messages-page-groups-conversations-per-record-and-lets-a-resident-write-and-reply
 		 */
 		tabName() {
 			return this.tabs.find((tab) => tab.key === this.tabKey)?.name || ''
@@ -375,7 +375,7 @@ export default {
 
 		/**
 		 * @return {Array<object>} The conversations of the open tab, newest first.
-		 * @spec openspec/changes/site-messages-per-record/specs/portal-contribution-contract/spec.md#requirement-the-messages-page-groups-conversations-per-record-and-lets-a-resident-write-and-reply
+		 * @spec openspec/changes/archive/2026-12-02-site-messages-per-record/specs/portal-contribution-contract/spec.md#requirement-the-messages-page-groups-conversations-per-record-and-lets-a-resident-write-and-reply
 		 */
 		shown() {
 			return threadsInTab(this.threads || [], this.tabKey)
@@ -383,7 +383,7 @@ export default {
 
 		/**
 		 * @return {Array<object>} The choices of the "to" field, for the open tab's record.
-		 * @spec openspec/changes/site-messages-per-record/specs/portal-contribution-contract/spec.md#requirement-the-messages-page-groups-conversations-per-record-and-lets-a-resident-write-and-reply
+		 * @spec openspec/changes/archive/2026-12-02-site-messages-per-record/specs/portal-contribution-contract/spec.md#requirement-the-messages-page-groups-conversations-per-record-and-lets-a-resident-write-and-reply
 		 */
 		options() {
 			return contactOptions(this.contacts, this.ct, this.tabKey)
@@ -391,7 +391,7 @@ export default {
 
 		/**
 		 * @return {boolean} Whether the resident has anyone to write to.
-		 * @spec openspec/changes/site-messages-per-record/specs/portal-contribution-contract/spec.md#requirement-the-messages-page-groups-conversations-per-record-and-lets-a-resident-write-and-reply
+		 * @spec openspec/changes/archive/2026-12-02-site-messages-per-record/specs/portal-contribution-contract/spec.md#requirement-the-messages-page-groups-conversations-per-record-and-lets-a-resident-write-and-reply
 		 */
 		hasCompose() {
 			return this.contacts.length > 0
@@ -402,7 +402,7 @@ export default {
 		/**
 		 * One choice for the open tab's record is chosen for you.
 		 *
-		 * @spec openspec/changes/site-messages-per-record/specs/portal-contribution-contract/spec.md#requirement-the-messages-page-groups-conversations-per-record-and-lets-a-resident-write-and-reply
+		 * @spec openspec/changes/archive/2026-12-02-site-messages-per-record/specs/portal-contribution-contract/spec.md#requirement-the-messages-page-groups-conversations-per-record-and-lets-a-resident-write-and-reply
 		 */
 		options() {
 			if (!this.options.some((option) => option.value === this.draft.to)) {
@@ -469,7 +469,7 @@ export default {
 		 * Read the threads again after writing, keeping the open one open.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/site-messages-per-record/specs/portal-contribution-contract/spec.md#requirement-the-messages-page-groups-conversations-per-record-and-lets-a-resident-write-and-reply
+		 * @spec openspec/changes/archive/2026-12-02-site-messages-per-record/specs/portal-contribution-contract/spec.md#requirement-the-messages-page-groups-conversations-per-record-and-lets-a-resident-write-and-reply
 		 */
 		async reload() {
 			const list = await this.api.fetchThreads({ orNull: true })
@@ -482,7 +482,7 @@ export default {
 		 * Start a conversation with the chosen contact about the chosen record.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/site-messages-per-record/specs/portal-contribution-contract/spec.md#requirement-the-messages-page-groups-conversations-per-record-and-lets-a-resident-write-and-reply
+		 * @spec openspec/changes/archive/2026-12-02-site-messages-per-record/specs/portal-contribution-contract/spec.md#requirement-the-messages-page-groups-conversations-per-record-and-lets-a-resident-write-and-reply
 		 */
 		async sendNew() {
 			this.composeNotice = ''
@@ -523,7 +523,7 @@ export default {
 		 * Send a reply in the open conversation.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/site-messages-per-record/specs/portal-contribution-contract/spec.md#requirement-the-messages-page-groups-conversations-per-record-and-lets-a-resident-write-and-reply
+		 * @spec openspec/changes/archive/2026-12-02-site-messages-per-record/specs/portal-contribution-contract/spec.md#requirement-the-messages-page-groups-conversations-per-record-and-lets-a-resident-write-and-reply
 		 */
 		async sendReply() {
 			this.replyNotice = ''
@@ -549,7 +549,7 @@ export default {
 		/**
 		 * Move to the form and its first field.
 		 *
-		 * @spec openspec/changes/site-messages-per-record/specs/portal-contribution-contract/spec.md#requirement-the-messages-page-groups-conversations-per-record-and-lets-a-resident-write-and-reply
+		 * @spec openspec/changes/archive/2026-12-02-site-messages-per-record/specs/portal-contribution-contract/spec.md#requirement-the-messages-page-groups-conversations-per-record-and-lets-a-resident-write-and-reply
 		 */
 		focusCompose() {
 			this.$refs.compose?.scrollIntoView?.({ block: 'start' })
@@ -559,7 +559,7 @@ export default {
 		/**
 		 * @param {object} thread A thread.
 		 * @return {object} What its card shows.
-		 * @spec openspec/changes/site-messages-per-record/specs/portal-contribution-contract/spec.md#requirement-the-messages-page-groups-conversations-per-record-and-lets-a-resident-write-and-reply
+		 * @spec openspec/changes/archive/2026-12-02-site-messages-per-record/specs/portal-contribution-contract/spec.md#requirement-the-messages-page-groups-conversations-per-record-and-lets-a-resident-write-and-reply
 		 */
 		cardOf(thread) {
 			return threadCard(thread, this.ct)

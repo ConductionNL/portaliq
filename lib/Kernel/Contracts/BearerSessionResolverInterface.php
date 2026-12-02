@@ -47,7 +47,7 @@ interface BearerSessionResolverInterface {
 	 *                                   bearer is absent, malformed, forged,
 	 *                                   expired, or revoked.
 	 *
-	 * @spec openspec/changes/supplier-portal/tasks.md#T02
+	 * @spec openspec/changes/archive/2026-12-02-supplier-portal/tasks.md#T02
 	 */
 	public function resolveFromBearer(?string $authorizationHeader): ?array;
 

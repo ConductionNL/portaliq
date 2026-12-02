@@ -135,7 +135,7 @@ class PortalAdminGrants implements PortalAdminGrantsInterface {
 	 */
 	public static function withPortal(array $authorization, string $field, string $slug, array $groups, string $previousSlug = ''): array {
 		$drop   = array_values(array_filter([$slug, $previousSlug], static fn (string $candidate): bool => $candidate !== ''));
-		$groups = PortalAdminScope::adminGroupsOf(portal: ['adminGroups' => $groups]);
+		$groups = (new PortalAdminGroups())->adminGroupsOf(portal: ['adminGroups' => $groups]);
 
 		$portal = ['field' => $field, 'slug' => $slug, 'drop' => $drop, 'groups' => $groups];
 		foreach (self::ACTIONS as $action) {
@@ -160,7 +160,7 @@ class PortalAdminGrants implements PortalAdminGrantsInterface {
 	private static function rulesWithPortal(array $rules, array $portal): array {
 		$kept = [];
 		foreach ($rules as $rule) {
-			if (in_array(self::portalOf(rule: $rule, field: $portal['field']), $portal['drop'], true) === false) {
+			if (in_array((new PortalGrantRules())->portalOf(rule: $rule, field: $portal['field']), $portal['drop'], true) === false) {
 				$kept[] = $rule;
 			}
 		}
@@ -175,42 +175,4 @@ class PortalAdminGrants implements PortalAdminGrantsInterface {
 
 		return $kept;
 	}//end rulesWithPortal()
-
-	/**
-	 * The rules among these that this class wrote, for any portal.
-	 *
-	 * @param mixed  $rules One action's rules.
-	 * @param string $field The row field naming the portal.
-	 *
-	 * @return array<int, array<string, mixed>>
-	 *
-	 * @spec openspec/changes/archive/2026-11-29-operate-portals-per-organisation/tasks.md#t11
-	 */
-	public static function grantsIn(mixed $rules, string $field = 'portal'): array {
-		if (is_array($rules) === false) {
-			return [];
-		}
-
-		return array_values(array_filter($rules, static fn (mixed $rule): bool => self::portalOf(rule: $rule, field: $field) !== null));
-	}//end grantsIn()
-
-	/**
-	 * The portal a rule written by this class is for, or null for any other rule.
-	 *
-	 * @param mixed  $rule  One rule.
-	 * @param string $field The row field naming the portal.
-	 *
-	 * @return string|null
-	 */
-	private static function portalOf(mixed $rule, string $field): ?string {
-		if (is_array($rule) === false || array_keys($rule) !== ['group', 'match'] || is_array($rule['match']) === false) {
-			return null;
-		}
-
-		if (array_keys($rule['match']) !== [$field] || is_string($rule['match'][$field]) === false) {
-			return null;
-		}
-
-		return $rule['match'][$field];
-	}//end portalOf()
 }//end class

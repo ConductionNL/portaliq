@@ -21,18 +21,28 @@ final class SiteCreatorTest extends TestCase {
 
 	public function testTheOrganisationIsNamedWithItsType(): void {
 		self::assertSame(
-			'Hoogheemraadschap Noord (waterschap)',
-			SiteCreator::content(portal: ['title' => 'Mijn Noord', 'organisationTypeLabel' => ' waterschap '], organisation: ['id' => 'o1', 'name' => 'Hoogheemraadschap Noord'])
+			expected: 'Hoogheemraadschap Noord (waterschap)',
+			actual: (new SiteCreator())->content(
+				portal: ['title' => 'Mijn Noord', 'organisationTypeLabel' => ' waterschap '],
+				organisation: ['id' => 'o1', 'name' => 'Hoogheemraadschap Noord']
+			)
 		);
 	}//end testTheOrganisationIsNamedWithItsType()
 
 	public function testWithoutAnOrganisationThePortalTitleStands(): void {
-		self::assertSame('Mijn Noord (waterschap)', SiteCreator::content(portal: ['title' => 'Mijn Noord', 'organisationTypeLabel' => 'waterschap'], organisation: null));
-		self::assertSame('Mijn Noord', SiteCreator::content(portal: ['title' => 'Mijn Noord'], organisation: ['id' => 'o1', 'name' => '  ']));
+		$creator = new SiteCreator();
+		self::assertSame(
+			expected: 'Mijn Noord (waterschap)',
+			actual: $creator->content(portal: ['title' => 'Mijn Noord', 'organisationTypeLabel' => 'waterschap'], organisation: null)
+		);
+		self::assertSame(
+			expected: 'Mijn Noord',
+			actual: $creator->content(portal: ['title' => 'Mijn Noord'], organisation: ['id' => 'o1', 'name' => '  '])
+		);
 	}//end testWithoutAnOrganisationThePortalTitleStands()
 
 	public function testNoNameMeansNoCreator(): void {
-		self::assertSame('', SiteCreator::content(portal: ['organisationTypeLabel' => 'waterschap'], organisation: null));
+		self::assertSame(expected: '', actual: (new SiteCreator())->content(portal: ['organisationTypeLabel' => 'waterschap'], organisation: null));
 	}//end testNoNameMeansNoCreator()
 
 	/**

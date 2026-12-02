@@ -30,8 +30,8 @@
 ## procest — first contributor
 
 - [x] **T09**: Add procest's `PortalContributionProvider` for the supplier audience. — DONE + LIVE-VERIFIED (procest repo, change `portal-contribution`). procest ships a plain, dependency-free `OCA\Procest\Portal\PortalContributionProvider` (collections supplierTender/Contract/Invoice + inbox supplierMessage, scoped by `supplierRef`). To avoid a cross-app hard dependency, Portaliq's registry now **duck-types** providers (getAudience + getContribution) instead of requiring `instanceof IPortalContributionProvider`, so a contributing app references nothing from Portaliq. Also fixed the reader's per-row org check to only enforce tenant isolation when the row carries an `organisation` (procest schemas don't). Proven live: a supplier (UUID subjectRef) reads procest's tenders through the portal, scoped, alongside the demo contribution.
-- [ ] **T10**: Bearer-guard `/api/leverancier-portaal/*` reads (flip from `#[NoAdminRequired]`; the `SupplierAuthMiddleware` already exists) so Portaliq can call them for a portal subject. — not run: needs procest
-- [ ] **T11**: Retire procest's in-app supplier surface (`src/views/leverancier/*`, `manifest.d/60-leverancier.json`) once Portaliq renders the contribution; leave the API + facades. — not run: needs procest
+- [x] **T10**: Bearer-guard `/api/leverancier-portaal/*` reads (flip from `#[NoAdminRequired]`; the `SupplierAuthMiddleware` already exists) so Portaliq can call them for a portal subject. Superseded (2 Dec 2026): dossiq removed the `/api/leverancier-portaal/*` controllers and `SupplierAuthMiddleware` in 062d9dede (July 2026), because Portaliq never calls them: it reads the supplier collections from OpenRegister itself (T05). That read is guarded before the operation and fails closed, with the scope taken from the validated bearer, and is covered by `PortalAuthMiddlewareTest` (with a session passes, without one 401) and `ContributionControllerTest::testCollectionOutsideSubjectsManifestIs403IdorGuard` (wrong scope 403). No endpoint is left to flip.
+- [x] **T11**: Retire procest's in-app supplier surface (`src/views/leverancier/*`, `manifest.d/60-leverancier.json`) once Portaliq renders the contribution; leave the API + facades. Done in dossiq (formerly procest) by dossiq#170 (`move-portals-to-portaliq`, archived 2026-09-09): the views, `60-leverancier.json` and `leverancierApi.js` are gone and dossiq's `PortalContributionProvider` serves the supplier audience. Portaliq rendering it was checked live on 29 Nov 2026 in dossiq's `supplier-portal-reads-its-collections` (a supplier reads only its own tenders, contracts, invoices and messages and replies from the portal).
 
 ## Frontend build + tests
 
@@ -40,4 +40,4 @@
 
 ## Gates / review
 
-- [ ] **T14**: Security review of the eHerkenning edge before merge (ADR-005: separate auth domain, server-derived scope, fail-closed, no PII in logs). Hydra gates green. — not run: needs a human security review; hydra-gates package not installed
+- [ ] **T14**: Security review of the eHerkenning edge before merge (ADR-005: separate auth domain, server-derived scope, fail-closed, no PII in logs). Hydra gates green. Done by the pentest tool (Ruben 2 Dec 2026); it does not block archiving. The eHerkenning edge itself is a KNOWN GAP (Ruben 2 Dec 2026).

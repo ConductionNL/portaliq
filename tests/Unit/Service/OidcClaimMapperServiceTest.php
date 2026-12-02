@@ -55,7 +55,7 @@ class OidcClaimMapperServiceTest extends TestCase {
 	 * An eHerkenning sign-in is a business sign-in: identity type
 	 * `eherkenning`, audience `supplier` (REQ-SEE-001).
 	 *
-	 * @spec openspec/changes/signin-eherkenning-eidas-and-the-token-fragment/specs/portal-broker-envelope-login/spec.md#requirement-an-eherkenning-sign-in-is-a-business-sign-in-req-see-001
+	 * @spec openspec/specs/portal-broker-envelope-login/spec.md#requirement-an-eherkenning-sign-in-is-a-business-sign-in-req-see-001
 	 */
 	public function testTheEherkenningPresetIsABusinessSignin(): void {
 		$config = $this->mapper->applyPreset('eherkenning', ['issuer' => 'https://broker.example', 'clientId' => 'c1', 'clientSecret' => 's1']);
@@ -76,7 +76,7 @@ class OidcClaimMapperServiceTest extends TestCase {
 	 * `eidas`, audience `client`, and a subject reference portaliq derives,
 	 * never one taken from a citizen service number claim (REQ-SEE-002).
 	 *
-	 * @spec openspec/changes/signin-eherkenning-eidas-and-the-token-fragment/specs/portal-broker-envelope-login/spec.md#requirement-an-eidas-sign-in-is-a-visitor-from-another-eu-country-req-see-002
+	 * @spec openspec/specs/portal-broker-envelope-login/spec.md#requirement-an-eidas-sign-in-is-a-visitor-from-another-eu-country-req-see-002
 	 */
 	public function testTheEidasPresetIsAClientWithADerivedSubject(): void {
 		$config = $this->mapper->applyPreset('eidas', ['issuer' => 'https://broker.example', 'clientId' => 'c1', 'clientSecret' => 's1']);

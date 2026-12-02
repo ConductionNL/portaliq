@@ -121,7 +121,7 @@ class LoginProviders {
 	 * @return array{startUrl: string, exchangeUrl: string, consumerId: string, secret: string, label: string, audience: string}|null
 	 *
 	 * @spec openspec/specs/portal-broker-envelope-login/spec.md#requirement-the-organisation-chooses-the-login-route-per-provider-req-bel-001
-	 * @spec openspec/changes/signin-eherkenning-eidas-and-the-token-fragment/specs/portal-broker-envelope-login/spec.md#requirement-an-eherkenning-sign-in-is-a-business-sign-in-req-see-001
+	 * @spec openspec/specs/portal-broker-envelope-login/spec.md#requirement-an-eherkenning-sign-in-is-a-business-sign-in-req-see-001
 	 */
 	public function brokerSettings(array $overrides, string $brokerSecret, string $provider): ?array {
 		if ($this->route->routeFor(overrides: $overrides, provider: $provider) !== BrokerLoginRoute::ROUTE_BROKER) {

@@ -110,7 +110,7 @@ class SiteIcon {
 		}
 
 		$value = trim($value);
-		if (MediaReferences::isReference(value: $value) === true) {
+		if ((new MediaReferenceCheck())->isReference(value: $value) === true) {
 			return $this->media->image(portal: $portal, value: $value);
 		}
 

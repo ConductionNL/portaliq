@@ -25,7 +25,7 @@ use RuntimeException;
  * that really exists in this app, so these tests point differently-shaped app
  * ids at it to prove which derivation finds it.
  *
- * @spec openspec/changes/supplier-portal/tasks.md#T04
+ * @spec openspec/changes/archive/2026-12-02-supplier-portal/tasks.md#T04
  */
 class PortalProviderLocatorTest extends TestCase {
 

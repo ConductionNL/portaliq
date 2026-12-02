@@ -27,7 +27,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/supplier-portal/tasks.md#T02
+ * @spec openspec/changes/archive/2026-12-02-supplier-portal/tasks.md#T02
  * @spec openspec/changes/archive/2026-09-07-contract-v2/tasks.md#T1
  * @spec openspec/changes/archive/2026-07-24-portal-session-hardening-v2/tasks.md#T03
  * @spec openspec/changes/archive/2026-07-24-portal-session-hardening-v2/tasks.md#T05
@@ -72,7 +72,7 @@ use OCA\Portaliq\Kernel\Contracts\SiteReturnAddressInterface;
 /**
  * Public auth-edge endpoints for the portal SPA.
  *
- * @spec openspec/changes/supplier-portal/tasks.md#T02
+ * @spec openspec/changes/archive/2026-12-02-supplier-portal/tasks.md#T02
  * @spec openspec/changes/archive/2026-07-24-portal-oidc-broker-login/tasks.md#T06
  * @spec openspec/changes/archive/2026-07-24-portal-oidc-broker-login/tasks.md#T07
  *
@@ -307,7 +307,7 @@ class SessionController extends Controller {
 	 *                      when no credential was offered, or 401 when one was
 	 *                      offered and rejected.
 	 *
-	 * @spec openspec/changes/supplier-portal/tasks.md#T02
+	 * @spec openspec/changes/archive/2026-12-02-supplier-portal/tasks.md#T02
 	 * @spec openspec/changes/archive/2026-07-24-portal-session-hardening-v2/tasks.md#T05
 	 * @spec openspec/changes/archive/2026-09-30-signin-eherkenning-branch/tasks.md#T02
 	 * @spec openspec/changes/archive/2026-09-30-signin-session-idle-warning-and-sso/tasks.md#T02
@@ -439,7 +439,7 @@ class SessionController extends Controller {
 	 * whenever the response is marked `throttle()`d below (the gate-closed
 	 * 404 path).
 	 *
-	 * @spec openspec/changes/supplier-portal/tasks.md#T02
+	 * @spec openspec/changes/archive/2026-12-02-supplier-portal/tasks.md#T02
 	 * @spec openspec/changes/archive/2026-09-07-contract-v2/tasks.md#T1
 	 * @spec openspec/changes/archive/2026-07-24-portal-session-hardening-v2/tasks.md#T05
 	 */
@@ -1281,7 +1281,7 @@ class SessionController extends Controller {
 	 *
 	 * @return JSONResponse 200.
 	 *
-	 * @spec openspec/changes/supplier-portal/tasks.md#T02
+	 * @spec openspec/changes/archive/2026-12-02-supplier-portal/tasks.md#T02
 	 * @spec openspec/changes/archive/2026-10-09-portal-auth-edge-session-hardening/tasks.md#3.1
 	 * @spec openspec/changes/archive/2026-07-24-portal-session-hardening-v2/tasks.md#T05
 	 * @spec openspec/changes/archive/2026-09-30-signin-session-idle-warning-and-sso/tasks.md#T10

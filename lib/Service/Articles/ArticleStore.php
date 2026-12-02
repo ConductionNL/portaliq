@@ -177,28 +177,6 @@ class ArticleStore {
 	}//end save()
 
 	/**
-	 * An article's id: its uuid or id, from the row or its `@self`.
-	 *
-	 * @param array<string, mixed> $row The article.
-	 *
-	 * @return string The id, or ''.
-	 *
-	 * @spec openspec/changes/archive/2026-11-24-marketing-articles-from-pipelinq/specs/marketing-articles/spec.md#requirement-an-article-holds-its-body-as-markdown-and-its-own-identity
-	 */
-	public static function idOf(array $row): string {
-		foreach ([$row, (array)($row['@self'] ?? [])] as $source) {
-			foreach (['uuid', 'id'] as $key) {
-				$value = ($source[$key] ?? null);
-				if (is_scalar($value) === true && (string)$value !== '') {
-					return (string)$value;
-				}
-			}
-		}
-
-		return '';
-	}//end idOf()
-
-	/**
 	 * An entity or array as a plain array.
 	 *
 	 * @param mixed $value What the ObjectService answered.

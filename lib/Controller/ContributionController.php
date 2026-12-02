@@ -26,7 +26,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/supplier-portal/tasks.md#T04
+ * @spec openspec/changes/archive/2026-12-02-supplier-portal/tasks.md#T04
  * @spec openspec/changes/archive/2026-09-07-contract-v2/tasks.md#T3
  * @spec openspec/changes/archive/2026-09-07-contract-v2/tasks.md#T5
  * @spec openspec/changes/archive/2026-09-07-contract-v2/tasks.md#T8
@@ -119,7 +119,7 @@ use OCA\Portaliq\Kernel\Contracts\PublicIndexKindsInterface;
 /**
  * Serves the authenticated subject's aggregated portal contributions.
  *
- * @spec openspec/changes/supplier-portal/tasks.md#T04
+ * @spec openspec/changes/archive/2026-12-02-supplier-portal/tasks.md#T04
  *
  * @SuppressWarnings(PHPMD.StaticAccess)             -- SessionTrust::trustSatisfies
  * is deliberately THE single trust comparator (contract-v2 design decision);
@@ -398,7 +398,7 @@ class ContributionController extends Controller implements PortalProtected {
 	 *                      always `0` on the anonymous path — there is no
 	 *                      inbox without a subject).
 	 *
-	 * @spec openspec/changes/supplier-portal/tasks.md#T04
+	 * @spec openspec/changes/archive/2026-12-02-supplier-portal/tasks.md#T04
 	 * @spec openspec/changes/archive/2026-07-23-portal-inbox-v2/tasks.md#T04
 	 * @spec openspec/specs/portal-page-provisioning/spec.md#requirement-anonymous-submission-must-be-available-without-an-identity-provider
 	 * @spec openspec/specs/portal-task-delivery/spec.md#requirement-mijn-taken-lists-details-and-completes-the-partys-open-tasks
@@ -1280,7 +1280,7 @@ class ContributionController extends Controller implements PortalProtected {
 	 *
 	 * @return JSONResponse The subject's rows, or 401 / 403.
 	 *
-	 * @spec openspec/changes/supplier-portal/tasks.md#T05
+	 * @spec openspec/changes/archive/2026-12-02-supplier-portal/tasks.md#T05
 	 * @spec openspec/changes/archive/2026-09-07-contract-v2/tasks.md#T3
 	 * @spec openspec/changes/archive/2026-09-07-contract-v2/tasks.md#T5
 	 * @spec openspec/changes/archive/2026-09-07-field-projection/tasks.md#T2
@@ -2107,7 +2107,7 @@ class ContributionController extends Controller implements PortalProtected {
 	 *
 	 * @return JSONResponse The created object, or 401 / 403 / 502.
 	 *
-	 * @spec openspec/changes/supplier-portal/tasks.md#T06
+	 * @spec openspec/changes/archive/2026-12-02-supplier-portal/tasks.md#T06
 	 * @spec openspec/changes/archive/2026-09-07-contract-v2/tasks.md#T3
 	 * @spec openspec/changes/archive/2026-07-24-portal-session-hardening-v2/tasks.md#T09
 	 * @spec openspec/specs/supplier-portal/spec.md#automatic-ontvangstbevestiging-on-a-successful-create-action
@@ -2689,7 +2689,7 @@ class ContributionController extends Controller implements PortalProtected {
 	 * @return JSONResponse
 	 */
 	private function intakeRefusal(array $submitted): JSONResponse {
-		$refusal = DestinationRefusal::of(submitted: $submitted);
+		$refusal = (new DestinationRefusal())->forSubmission(submitted: $submitted);
 
 		return new JSONResponse($refusal['body'], $refusal['status']);
 	}//end intakeRefusal()

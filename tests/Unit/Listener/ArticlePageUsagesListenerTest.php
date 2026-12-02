@@ -9,6 +9,7 @@ namespace OCA\Portaliq\Tests\Unit\Listener;
 
 use OCA\Portaliq\Event\ArticleUsagesRequestedEvent;
 use OCA\Portaliq\Listener\ArticlePageUsagesListener;
+use OCA\Portaliq\Service\Articles\ArticleRowId;
 use OCA\Portaliq\Service\Articles\ArticleStore;
 use OCP\EventDispatcher\Event;
 use OCP\IURLGenerator;
@@ -27,6 +28,7 @@ use RuntimeException;
 #[CoversClass(ArticlePageUsagesListener::class)]
 #[UsesClass(ArticleUsagesRequestedEvent::class)]
 #[UsesClass(ArticleStore::class)]
+#[UsesClass(ArticleRowId::class)]
 class ArticlePageUsagesListenerTest extends TestCase {
 
 	/**
