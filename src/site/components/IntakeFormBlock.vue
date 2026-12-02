@@ -632,6 +632,13 @@
 					@click="nextStep">
 					{{ text.retry }}
 				</button>
+				<a
+					v-if="fetchDownArea"
+					class="utrecht-button-link utrecht-button-link--html-a utrecht-button-link--secondary-action"
+					:href="fetchDownArea.href"
+					data-testid="intake-form-fetch-area">
+					{{ fetchDownArea.label }}
+				</a>
 			</div>
 
 			<p
@@ -976,6 +983,11 @@ export default {
 	},
 
 	mixins: [stepFlow],
+
+	inject: {
+		siteAccountLabel: { default: () => () => '' },
+		siteHref: { default: () => (route) => route },
+	},
 
 	props: {
 		/** The portal's help details; "Hulp nodig?" shows when there are any. Supplied by the host. */
@@ -1545,6 +1557,22 @@ export default {
 		 */
 		text() {
 			return DUTCH
+		},
+
+		/**
+		 * "Naar Mijn Zuiddrecht" under a fetch that is down (FormNotAvailable,
+		 * situation 4): the own area's name and address, or null when the
+		 * portal has no own area.
+		 *
+		 * @return {{label: string, href: string}|null} The link, or null.
+		 *
+		 * @spec openspec/changes/data-lookups-and-checks-in-forms/tasks.md#t08
+		 */
+		fetchDownArea() {
+			const area = String(this.siteAccountLabel() || '').trim()
+			return area === ''
+				? null
+				: { label: DUTCH.toArea.replace('{area}', area), href: this.siteHref('/mijn') }
 		},
 
 		/**

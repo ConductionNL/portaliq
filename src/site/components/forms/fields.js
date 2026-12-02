@@ -249,6 +249,7 @@ export const DUTCH = Object.freeze({
 	fetchDown:
 		'Wij kunnen uw gegevens nu niet ophalen bij een ander systeem. Daardoor kunt u dit formulier nu niet afmaken. Probeer het later opnieuw.',
 	draftKept: 'Uw concept blijft bewaard',
+	toArea: 'Naar {area}',
 	notCalculated: 'Nog niet te berekenen',
 	feeLine: 'Deze aanvraag kost {amount}.',
 	payNow: 'Betaal {amount} nu',
