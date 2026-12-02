@@ -4,7 +4,7 @@
 /**
  * The choice of family members, without Vue.
  *
- * @spec openspec/changes/data-lookups-and-checks-in-forms/tasks.md#t04
+ * @spec openspec/changes/archive/2026-12-02-data-lookups-and-checks-in-forms/tasks.md#t04
  */
 
 /**

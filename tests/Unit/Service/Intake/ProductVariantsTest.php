@@ -13,7 +13,7 @@ use RuntimeException;
 /**
  * A product's variants from the portal's catalogue, and the price of a chosen one.
  *
- * @spec openspec/changes/data-lookups-and-checks-in-forms/tasks.md#t06
+ * @spec openspec/changes/archive/2026-12-02-data-lookups-and-checks-in-forms/tasks.md#t06
  */
 #[CoversClass(ProductVariants::class)]
 class ProductVariantsTest extends TestCase {

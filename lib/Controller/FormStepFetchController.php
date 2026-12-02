@@ -17,7 +17,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/data-lookups-and-checks-in-forms/tasks.md#t05
+ * @spec openspec/changes/archive/2026-12-02-data-lookups-and-checks-in-forms/tasks.md#t05
  */
 
 declare(strict_types=1);
@@ -44,7 +44,7 @@ use OCP\IRequest;
  * server and the step gets the fields it fills and its check line. It asks
  * the same portal, binding and sign-in level as the form itself.
  *
- * @spec openspec/changes/data-lookups-and-checks-in-forms/tasks.md#t05
+ * @spec openspec/changes/archive/2026-12-02-data-lookups-and-checks-in-forms/tasks.md#t05
  */
 class FormStepFetchController extends Controller implements PortalProtected {
 	/**
@@ -83,7 +83,7 @@ class FormStepFetchController extends Controller implements PortalProtected {
 	 *
 	 * @return JSONResponse `{fetch, values, check, fetchedAt}`, 503 when the fetch does not answer, or 404.
 	 *
-	 * @spec openspec/changes/data-lookups-and-checks-in-forms/tasks.md#t05
+	 * @spec openspec/changes/archive/2026-12-02-data-lookups-and-checks-in-forms/tasks.md#t05
 	 */
 	#[PublicPage]
 	#[NoCSRFRequired]

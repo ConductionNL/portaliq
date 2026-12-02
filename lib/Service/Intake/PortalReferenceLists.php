@@ -20,7 +20,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/data-lookups-and-checks-in-forms/tasks.md#t03
+ * @spec openspec/changes/archive/2026-12-02-data-lookups-and-checks-in-forms/tasks.md#t03
  */
 
 declare(strict_types=1);
@@ -36,7 +36,7 @@ use Throwable;
 /**
  * Reads the active items of a reference list, cached for an hour.
  *
- * @spec openspec/changes/data-lookups-and-checks-in-forms/tasks.md#t03
+ * @spec openspec/changes/archive/2026-12-02-data-lookups-and-checks-in-forms/tasks.md#t03
  */
 class PortalReferenceLists {
 	/**
@@ -91,7 +91,7 @@ class PortalReferenceLists {
 	 *
 	 * @return array<int, array{value: string, label: string}>
 	 *
-	 * @spec openspec/changes/data-lookups-and-checks-in-forms/tasks.md#t03
+	 * @spec openspec/changes/archive/2026-12-02-data-lookups-and-checks-in-forms/tasks.md#t03
 	 */
 	public function items(string $list): array {
 		if (preg_match('/^[A-Za-z0-9_-]{1,64}$/', $list) !== 1) {

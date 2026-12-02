@@ -20,7 +20,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/data-lookups-and-checks-in-forms/tasks.md#t08
+ * @spec openspec/changes/archive/2026-12-02-data-lookups-and-checks-in-forms/tasks.md#t08
  */
 
 declare(strict_types=1);
@@ -30,7 +30,7 @@ namespace OCA\Portaliq\Service\Intake;
 /**
  * Reads a time of day and an amount in euro as a resident types them.
  *
- * @spec openspec/changes/data-lookups-and-checks-in-forms/tasks.md#t08
+ * @spec openspec/changes/archive/2026-12-02-data-lookups-and-checks-in-forms/tasks.md#t08
  */
 class TimeAndAmount {
 	/**
@@ -54,7 +54,7 @@ class TimeAndAmount {
 	 *
 	 * @return string|null The time as HH:MM, or null when it is not a time.
 	 *
-	 * @spec openspec/changes/data-lookups-and-checks-in-forms/tasks.md#t08
+	 * @spec openspec/changes/archive/2026-12-02-data-lookups-and-checks-in-forms/tasks.md#t08
 	 */
 	public function timeOf(mixed $value): ?string {
 		if (is_string($value) === false) {
@@ -77,7 +77,7 @@ class TimeAndAmount {
 	 *
 	 * @return string|null The amount, or null when it is not one.
 	 *
-	 * @spec openspec/changes/data-lookups-and-checks-in-forms/tasks.md#t08
+	 * @spec openspec/changes/archive/2026-12-02-data-lookups-and-checks-in-forms/tasks.md#t08
 	 */
 	public function amountOf(mixed $value): ?string {
 		if (is_int($value) === true || is_float($value) === true) {

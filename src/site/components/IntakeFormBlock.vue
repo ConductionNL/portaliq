@@ -632,6 +632,13 @@
 					@click="nextStep">
 					{{ text.retry }}
 				</button>
+				<a
+					v-if="fetchDownArea"
+					class="utrecht-button-link utrecht-button-link--html-a utrecht-button-link--secondary-action"
+					:href="fetchDownArea.href"
+					data-testid="intake-form-fetch-area">
+					{{ fetchDownArea.label }}
+				</a>
 			</div>
 
 			<p
@@ -976,6 +983,11 @@ export default {
 	},
 
 	mixins: [stepFlow],
+
+	inject: {
+		siteAccountLabel: { default: () => () => '' },
+		siteHref: { default: () => (route) => route },
+	},
 
 	props: {
 		/** The portal's help details; "Hulp nodig?" shows when there are any. Supplied by the host. */
@@ -1386,7 +1398,7 @@ export default {
 
 		/** The portal api base the address lookup asks. */
 		/**
-		 * @spec openspec/changes/data-lookups-and-checks-in-forms/tasks.md#t01
+		 * @spec openspec/changes/archive/2026-12-02-data-lookups-and-checks-in-forms/tasks.md#t01
 		 */
 		apiBase() {
 			return authBaseFrom(resolveApiBase())
@@ -1454,7 +1466,7 @@ export default {
 		 *
 		 * @return {Array<string>} The field names.
 		 *
-		 * @spec openspec/changes/data-lookups-and-checks-in-forms/tasks.md#t05
+		 * @spec openspec/changes/archive/2026-12-02-data-lookups-and-checks-in-forms/tasks.md#t05
 		 */
 		fetchedFields() {
 			return this.flow.flatMap((step) =>
@@ -1467,7 +1479,7 @@ export default {
 		 *
 		 * @return {Array<{id: string, label: string, line: string}>} The lines.
 		 *
-		 * @spec openspec/changes/data-lookups-and-checks-in-forms/tasks.md#t05
+		 * @spec openspec/changes/archive/2026-12-02-data-lookups-and-checks-in-forms/tasks.md#t05
 		 */
 		stepChecks() {
 			const fetches = (this.currentStep && this.currentStep.fetch) || []
@@ -1545,6 +1557,22 @@ export default {
 		 */
 		text() {
 			return DUTCH
+		},
+
+		/**
+		 * "Naar Mijn Zuiddrecht" under a fetch that is down (FormNotAvailable,
+		 * situation 4): the own area's name and address, or null when the
+		 * portal has no own area.
+		 *
+		 * @return {{label: string, href: string}|null} The link, or null.
+		 *
+		 * @spec openspec/changes/archive/2026-12-02-data-lookups-and-checks-in-forms/tasks.md#t08
+		 */
+		fetchDownArea() {
+			const area = String(this.siteAccountLabel() || '').trim()
+			return area === ''
+				? null
+				: { label: DUTCH.toArea.replace('{area}', area), href: this.siteHref('/mijn') }
 		},
 
 		/**
@@ -1685,7 +1713,7 @@ export default {
 		 * itself (the address lookup); '' without a session.
 		 *
 		 * @return {string} The bearer, or ''.
-		 * @spec openspec/changes/data-lookups-and-checks-in-forms/tasks.md#t01
+		 * @spec openspec/changes/archive/2026-12-02-data-lookups-and-checks-in-forms/tasks.md#t01
 		 */
 		sessionToken() {
 			return adoptSessionToken() || ''
@@ -2104,7 +2132,7 @@ export default {
 		 * @param {string[]} names The field names.
 		 * @return {Record<string, string>} The errors.
 		 *
-		 * @spec openspec/changes/data-lookups-and-checks-in-forms/tasks.md#t02
+		 * @spec openspec/changes/archive/2026-12-02-data-lookups-and-checks-in-forms/tasks.md#t02
 		 */
 		checkPlainFields(names) {
 			return plainFieldErrors(
@@ -2231,7 +2259,7 @@ export default {
 		 * @param {object} fetch The step's fetch.
 		 * @return {Promise<void>}
 		 *
-		 * @spec openspec/changes/data-lookups-and-checks-in-forms/tasks.md#t05
+		 * @spec openspec/changes/archive/2026-12-02-data-lookups-and-checks-in-forms/tasks.md#t05
 		 */
 		async fetchStep(step, fetch) {
 			const fetched = await fetchStepOnServer(intakeConnection(this.portal), {
@@ -2340,7 +2368,7 @@ export default {
 		 * @param {object} field The field.
 		 * @return {{type: string, inputmode: string|undefined, width: string}} The attributes.
 		 *
-		 * @spec openspec/changes/data-lookups-and-checks-in-forms/tasks.md#t08
+		 * @spec openspec/changes/archive/2026-12-02-data-lookups-and-checks-in-forms/tasks.md#t08
 		 */
 		inputOf(field) {
 			return inputOf(field)
@@ -2352,7 +2380,7 @@ export default {
 		 * @param {object} field The field.
 		 * @return {boolean}
 		 *
-		 * @spec openspec/changes/data-lookups-and-checks-in-forms/tasks.md#t08
+		 * @spec openspec/changes/archive/2026-12-02-data-lookups-and-checks-in-forms/tasks.md#t08
 		 */
 		isAmount(field) {
 			return isAmount(field)
@@ -2364,7 +2392,7 @@ export default {
 		 * @param {object} field The field.
 		 * @return {boolean}
 		 *
-		 * @spec openspec/changes/data-lookups-and-checks-in-forms/tasks.md#t08
+		 * @spec openspec/changes/archive/2026-12-02-data-lookups-and-checks-in-forms/tasks.md#t08
 		 */
 		isPlate(field) {
 			return isPlate(field)

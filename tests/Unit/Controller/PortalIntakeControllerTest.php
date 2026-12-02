@@ -678,7 +678,7 @@ class PortalIntakeControllerTest extends TestCase {
 	 * data-lookups-and-checks-in-forms T01: the address route answers street
 	 * and town, or the same 404 for a miss and for a lookup that is absent.
 	 *
-	 * @spec openspec/changes/data-lookups-and-checks-in-forms/tasks.md#t01
+	 * @spec openspec/changes/archive/2026-12-02-data-lookups-and-checks-in-forms/tasks.md#t01
 	 */
 	public function testTheAddressRouteAnswersStreetAndTownOrNotFound(): void {
 		$lookup = $this->double(\OCA\Portaliq\Service\Intake\PortalAddressLookup::class, ['find']);
@@ -698,7 +698,7 @@ class PortalIntakeControllerTest extends TestCase {
 	 * data-lookups-and-checks-in-forms T04: the family route needs a session,
 	 * and answers 404 when nothing can be offered.
 	 *
-	 * @spec openspec/changes/data-lookups-and-checks-in-forms/tasks.md#t04
+	 * @spec openspec/changes/archive/2026-12-02-data-lookups-and-checks-in-forms/tasks.md#t04
 	 */
 	public function testTheFamilyRouteNeedsASessionAndOffersOnlyWhatTheBrpBacks(): void {
 		$family = $this->double(class: \OCA\Portaliq\Service\Intake\PortalFamilyMembers::class, methods: ['forSubject', 'homeOf']);
@@ -721,7 +721,7 @@ class PortalIntakeControllerTest extends TestCase {
 	 * address, anything the framework casts to false asks for all of them;
 	 * a BRP that cannot answer is 404.
 	 *
-	 * @spec openspec/changes/data-lookups-and-checks-in-forms/tasks.md#t04
+	 * @spec openspec/changes/archive/2026-12-02-data-lookups-and-checks-in-forms/tasks.md#t04
 	 */
 	public function testTheFamilyRouteReadsSameAddressOnlyAsABoundBool(): void {
 		$family = $this->double(class: \OCA\Portaliq\Service\Intake\PortalFamilyMembers::class, methods: ['forSubject', 'allForSubject', 'homeOf']);
@@ -752,7 +752,7 @@ class PortalIntakeControllerTest extends TestCase {
 	/**
 	 * A forged family reference stops the submission before anything is recorded.
 	 *
-	 * @spec openspec/changes/data-lookups-and-checks-in-forms/tasks.md#t04
+	 * @spec openspec/changes/archive/2026-12-02-data-lookups-and-checks-in-forms/tasks.md#t04
 	 */
 	public function testAForgedFamilyReferenceStopsTheSubmit(): void {
 		$family = $this->double(\OCA\Portaliq\Service\Intake\PortalFamilyMembers::class, ['forged']);
@@ -978,7 +978,7 @@ class PortalIntakeControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/data-lookups-and-checks-in-forms/tasks.md#t05
+	 * @spec openspec/changes/archive/2026-12-02-data-lookups-and-checks-in-forms/tasks.md#t05
 	 */
 	public function testTheFormTheBrowserGetsNamesNoFetchSource(): void {
 		$render     = [

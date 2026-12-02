@@ -7,7 +7,7 @@
  * for a postcode and house number, finds the street and town, and leaves both
  * editable: the lookup helps, it never decides.
  *
- * @spec openspec/changes/data-lookups-and-checks-in-forms/tasks.md#t01
+ * @spec openspec/changes/archive/2026-12-02-data-lookups-and-checks-in-forms/tasks.md#t01
  */
 
 import { normaliseFormat } from './formats.js'

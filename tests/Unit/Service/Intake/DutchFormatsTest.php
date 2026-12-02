@@ -12,7 +12,7 @@ use PHPUnit\Framework\TestCase;
  * fixtures, stores them normalised, and refuses its invalid ones. The same
  * fixtures drive the site's formats.js.
  *
- * @spec openspec/changes/data-lookups-and-checks-in-forms/tasks.md#t02
+ * @spec openspec/changes/archive/2026-12-02-data-lookups-and-checks-in-forms/tasks.md#t02
  */
 class DutchFormatsTest extends TestCase {
 	/**

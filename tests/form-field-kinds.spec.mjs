@@ -6,7 +6,7 @@
 // verplicht", muted descriptions under larger labels, the plate help, a time
 // box with its example and an amount with the euro sign.
 //
-// @spec openspec/changes/data-lookups-and-checks-in-forms/tasks.md#t08
+// @spec openspec/changes/archive/2026-12-02-data-lookups-and-checks-in-forms/tasks.md#t08
 //
 // Usage:
 //   node --test tests/form-field-kinds.spec.mjs

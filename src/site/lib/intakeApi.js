@@ -627,7 +627,7 @@ export function statusView(status) {
  * @param {IntakeConnection} conn The connection (`base`, `token`, `fetchImpl`).
  * @param {object} block The address block (`postcode`, `number`, `letter`, `addition`).
  * @return {Promise<{street: string, town: string}|null>} The address, or null.
- * @spec openspec/changes/data-lookups-and-checks-in-forms/tasks.md#t01
+ * @spec openspec/changes/archive/2026-12-02-data-lookups-and-checks-in-forms/tasks.md#t01
  */
 export async function lookupAddress(conn, block) {
 	try {
@@ -679,7 +679,7 @@ function foundAddress(body) {
  * @param {IntakeConnection} conn The connection (`base`, `token`, `fetchImpl`).
  * @param {boolean} sameAddressOnly Keep only people at the resident's address.
  * @return {Promise<Array<{ref: string, name: string, relation: string, birthYear: string}>|null>} The people, or null.
- * @spec openspec/changes/data-lookups-and-checks-in-forms/tasks.md#t04
+ * @spec openspec/changes/archive/2026-12-02-data-lookups-and-checks-in-forms/tasks.md#t04
  */
 export async function fetchFamily(conn, sameAddressOnly) {
 	const answer = await fetchFamilyAnswer(conn, sameAddressOnly)
@@ -695,7 +695,7 @@ export async function fetchFamily(conn, sameAddressOnly) {
  * @param {IntakeConnection} conn The connection (`base`, `token`, `fetchImpl`).
  * @param {boolean} sameAddressOnly Keep only people at the resident's address.
  * @return {Promise<{members: Array<{ref: string, name: string, relation: string, birthYear: string}>, address: string}|null>} The answer, or null.
- * @spec openspec/changes/data-lookups-and-checks-in-forms/tasks.md#t08
+ * @spec openspec/changes/archive/2026-12-02-data-lookups-and-checks-in-forms/tasks.md#t08
  */
 export async function fetchFamilyAnswer(conn, sameAddressOnly) {
 	try {
@@ -757,7 +757,7 @@ export async function decideStep(conn, { route, step, answers }) {
  * @param {object} ask.answers The answers so far.
  * @return {Promise<{values: object, check: string}>} What the fetch filled in.
  *
- * @spec openspec/changes/data-lookups-and-checks-in-forms/tasks.md#t05
+ * @spec openspec/changes/archive/2026-12-02-data-lookups-and-checks-in-forms/tasks.md#t05
  */
 export async function fetchStep(conn, { route, step, fetch, answers }) {
 	const response = await postIntake(conn, {

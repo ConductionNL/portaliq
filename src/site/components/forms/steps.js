@@ -69,7 +69,7 @@ export function flowSteps(steps, titles) {
  * @param {unknown} fetches The step's declared fetches.
  * @return {object} `{fetch}` or `{}`.
  *
- * @spec openspec/changes/data-lookups-and-checks-in-forms/tasks.md#t05
+ * @spec openspec/changes/archive/2026-12-02-data-lookups-and-checks-in-forms/tasks.md#t05
  */
 export function stepFetches(fetches) {
 	if (!Array.isArray(fetches)) {

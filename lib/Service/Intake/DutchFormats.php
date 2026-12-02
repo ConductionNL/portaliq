@@ -22,7 +22,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/data-lookups-and-checks-in-forms/tasks.md#t02
+ * @spec openspec/changes/archive/2026-12-02-data-lookups-and-checks-in-forms/tasks.md#t02
  */
 
 declare(strict_types=1);
@@ -32,7 +32,7 @@ namespace OCA\Portaliq\Service\Intake;
 /**
  * Checks and normalises a value against a named Dutch format.
  *
- * @spec openspec/changes/data-lookups-and-checks-in-forms/tasks.md#t02
+ * @spec openspec/changes/archive/2026-12-02-data-lookups-and-checks-in-forms/tasks.md#t02
  */
 class DutchFormats {
 	/**
@@ -58,7 +58,7 @@ class DutchFormats {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/data-lookups-and-checks-in-forms/tasks.md#t02
+	 * @spec openspec/changes/archive/2026-12-02-data-lookups-and-checks-in-forms/tasks.md#t02
 	 */
 	public function knows(string $format): bool {
 		return in_array($format, self::FORMATS, true);
@@ -72,7 +72,7 @@ class DutchFormats {
 	 *
 	 * @return string|null The normalised value, or null.
 	 *
-	 * @spec openspec/changes/data-lookups-and-checks-in-forms/tasks.md#t02
+	 * @spec openspec/changes/archive/2026-12-02-data-lookups-and-checks-in-forms/tasks.md#t02
 	 */
 	public function normalise(string $format, string $value): ?string {
 		$check = ($this->checks()[$format] ?? null);

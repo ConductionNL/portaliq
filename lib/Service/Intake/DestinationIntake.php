@@ -103,9 +103,10 @@ class DestinationIntake implements DestinationIntakeInterface {
 			);
 		}
 
-		$mapping = $this->mapping->mappingFor(
+		$gathered = $this->mapping->gathered(binding: $binding, fields: (array)($render['fields'] ?? []), answers: $answers);
+		$mapping  = $this->mapping->mappingFor(
 			binding: $binding,
-			fields: (array)($render['fields'] ?? []),
+			fields: $gathered['fields'],
 			schema: $this->schemas->readSchema(slug: $destination['schema']),
 			subjectRef: $subjectRef,
 			server: $server
@@ -115,7 +116,7 @@ class DestinationIntake implements DestinationIntakeInterface {
 		$result = $this->submitter->submit(
 			destination: $destination,
 			mapping: $mapping,
-			payload: $answers,
+			payload: $gathered['answers'],
 			idempotencyKey: $idempotencyKey,
 			scope: $scope
 		);
@@ -256,7 +257,7 @@ class DestinationIntake implements DestinationIntakeInterface {
 
 		$mapping = $this->mapping->mappingFor(
 			binding: $binding,
-			fields: (array)($render['fields'] ?? []),
+			fields: $this->mapping->gathered(binding: $binding, fields: (array)($render['fields'] ?? []))['fields'],
 			schema: $this->schemas->readSchema(slug: $destination['schema']),
 			subjectRef: DestinationMapping::SUBJECT_PLACEHOLDER
 		);

@@ -19,7 +19,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/data-lookups-and-checks-in-forms/tasks.md#t08
+ * @spec openspec/changes/archive/2026-12-02-data-lookups-and-checks-in-forms/tasks.md#t08
  */
 
 declare(strict_types=1);
@@ -32,7 +32,7 @@ use Psr\Log\LoggerInterface;
 /**
  * Reads one person from the BRP and says where they live.
  *
- * @spec openspec/changes/data-lookups-and-checks-in-forms/tasks.md#t08
+ * @spec openspec/changes/archive/2026-12-02-data-lookups-and-checks-in-forms/tasks.md#t08
  */
 class BrpPersonRecord {
 	/**
@@ -57,7 +57,7 @@ class BrpPersonRecord {
 	 *
 	 * @return object|null
 	 *
-	 * @spec openspec/changes/data-lookups-and-checks-in-forms/tasks.md#t08
+	 * @spec openspec/changes/archive/2026-12-02-data-lookups-and-checks-in-forms/tasks.md#t08
 	 */
 	public function provider(): ?object {
 		try {
@@ -83,7 +83,7 @@ class BrpPersonRecord {
 	 *
 	 * @return array<string, mixed>|null
 	 *
-	 * @spec openspec/changes/data-lookups-and-checks-in-forms/tasks.md#t08
+	 * @spec openspec/changes/archive/2026-12-02-data-lookups-and-checks-in-forms/tasks.md#t08
 	 */
 	public function ofBsn(string $bsn): ?array {
 		$provider = $this->provider();
@@ -119,7 +119,7 @@ class BrpPersonRecord {
 	 *
 	 * @return array<string, mixed>|null
 	 *
-	 * @spec openspec/changes/data-lookups-and-checks-in-forms/tasks.md#t08
+	 * @spec openspec/changes/archive/2026-12-02-data-lookups-and-checks-in-forms/tasks.md#t08
 	 */
 	private function personWithBsn(array $rows, string $bsn): ?array {
 		foreach ($rows as $row) {
@@ -145,7 +145,7 @@ class BrpPersonRecord {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/data-lookups-and-checks-in-forms/tasks.md#t08
+	 * @spec openspec/changes/archive/2026-12-02-data-lookups-and-checks-in-forms/tasks.md#t08
 	 */
 	public function streetAndNumber(array $person): string {
 		// Haal Centraal BRP 2 nests the address in `verblijfadres`; BRP 1 and

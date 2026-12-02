@@ -13423,7 +13423,7 @@
 				"readOn": "2026-10-08",
 				"owner": "ConductionNL/portaliq",
 				"change": "data-lookups-and-checks-in-forms",
-				"requirement": "openspec/changes/data-lookups-and-checks-in-forms/specs/portal-form-data/spec.md :: A form fills in street and town from postcode and house number (REQ-DIF-001)"
+				"requirement": "openspec/changes/archive/2026-12-02-data-lookups-and-checks-in-forms/specs/portal-form-data/spec.md :: A form fills in street and town from postcode and house number (REQ-DIF-001)"
 			},
 			"provider": "portaliq",
 			"providerHow": "read-from-code",
@@ -13460,7 +13460,7 @@
 				"readOn": "2026-10-08",
 				"owner": "ConductionNL/portaliq",
 				"change": "data-lookups-and-checks-in-forms",
-				"requirement": "openspec/changes/data-lookups-and-checks-in-forms/specs/portal-form-data/spec.md :: Dutch formats are checked while typing and on the server (REQ-DIF-002)"
+				"requirement": "openspec/changes/archive/2026-12-02-data-lookups-and-checks-in-forms/specs/portal-form-data/spec.md :: Dutch formats are checked while typing and on the server (REQ-DIF-002)"
 			},
 			"provider": "portaliq",
 			"providerHow": "read-from-code",
@@ -13569,7 +13569,7 @@
 				"readOn": "2026-10-08",
 				"owner": "ConductionNL/portaliq",
 				"change": "data-lookups-and-checks-in-forms",
-				"requirement": "openspec/changes/data-lookups-and-checks-in-forms/specs/portal-form-data/spec.md :: Choices can come from a central reference list (REQ-DIF-003)"
+				"requirement": "openspec/changes/archive/2026-12-02-data-lookups-and-checks-in-forms/specs/portal-form-data/spec.md :: Choices can come from a central reference list (REQ-DIF-003)"
 			},
 			"provider": "portaliq",
 			"providerHow": "read-from-code",
@@ -13606,7 +13606,7 @@
 				"readOn": "2026-10-08",
 				"owner": "ConductionNL/portaliq",
 				"change": "data-lookups-and-checks-in-forms",
-				"requirement": "openspec/changes/data-lookups-and-checks-in-forms/specs/portal-form-data/spec.md :: A resident can choose family members from the BRP (REQ-DIF-004)"
+				"requirement": "openspec/changes/archive/2026-12-02-data-lookups-and-checks-in-forms/specs/portal-form-data/spec.md :: A resident can choose family members from the BRP (REQ-DIF-004)"
 			},
 			"provider": "portaliq",
 			"providerHow": "read-from-code",
@@ -13642,7 +13642,7 @@
 				"readOn": "2026-10-08",
 				"owner": "ConductionNL/portaliq",
 				"change": "data-lookups-and-checks-in-forms",
-				"requirement": "openspec/changes/data-lookups-and-checks-in-forms/specs/portal-form-data/spec.md :: A step can fetch data from a connection (REQ-DIF-005)"
+				"requirement": "openspec/changes/archive/2026-12-02-data-lookups-and-checks-in-forms/specs/portal-form-data/spec.md :: A step can fetch data from a connection (REQ-DIF-005)"
 			},
 			"provider": "portaliq",
 			"providerHow": "read-from-code",
@@ -13986,7 +13986,7 @@
 				"readOn": "2026-10-08",
 				"owner": "ConductionNL/portaliq",
 				"change": "data-lookups-and-checks-in-forms",
-				"requirement": "openspec/changes/data-lookups-and-checks-in-forms/specs/portal-form-data/spec.md :: A form can offer the variants of a product with their price (REQ-DIF-006)"
+				"requirement": "openspec/changes/archive/2026-12-02-data-lookups-and-checks-in-forms/specs/portal-form-data/spec.md :: A form can offer the variants of a product with their price (REQ-DIF-006)"
 			},
 			"provider": "portaliq",
 			"providerHow": "read-from-code",

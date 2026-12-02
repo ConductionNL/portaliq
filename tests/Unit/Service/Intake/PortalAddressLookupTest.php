@@ -15,7 +15,7 @@ use Psr\Log\LoggerInterface;
  * by postcode and number, nothing for a bad postcode, a miss or a register
  * that cannot be read.
  *
- * @spec openspec/changes/data-lookups-and-checks-in-forms/tasks.md#t01
+ * @spec openspec/changes/archive/2026-12-02-data-lookups-and-checks-in-forms/tasks.md#t01
  */
 class PortalAddressLookupTest extends TestCase {
 
