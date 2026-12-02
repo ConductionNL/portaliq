@@ -696,7 +696,7 @@ class SessionControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/site-mandates-the-represented-manage/tasks.md#t0
+	 * @spec openspec/changes/archive/2026-12-02-site-mandates-the-represented-manage/tasks.md#t0
 	 */
 	public function testOidcCallbackCarriesTheCompanyKvkIntoTheSession(): void {
 		$orgConfig = $this->createMock(originalClassName: PortalOrganisationConfigService::class);

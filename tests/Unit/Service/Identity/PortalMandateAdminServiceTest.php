@@ -7,7 +7,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/site-mandates-the-represented-manage/specs/portal-mandates/spec.md
+ * @spec openspec/changes/archive/2026-12-02-site-mandates-the-represented-manage/specs/portal-mandates/spec.md
  */
 
 declare(strict_types=1);

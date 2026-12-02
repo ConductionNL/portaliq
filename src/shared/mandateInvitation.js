@@ -8,7 +8,7 @@
 // written for the account that accepted. A fragment never reaches a server
 // access log.
 //
-// @spec openspec/changes/site-mandates-the-represented-manage/tasks.md#t4
+// @spec openspec/changes/archive/2026-12-02-site-mandates-the-represented-manage/tasks.md#t4
 
 import {
 	acceptedNotice,

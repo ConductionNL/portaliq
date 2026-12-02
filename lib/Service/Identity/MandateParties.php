@@ -17,7 +17,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/site-mandates-the-represented-manage/design.md#d1-who-is-the-represented-party
+ * @spec openspec/changes/archive/2026-12-02-site-mandates-the-represented-manage/design.md#d1-who-is-the-represented-party
  */
 
 declare(strict_types=1);
@@ -30,7 +30,7 @@ use OCA\Portaliq\Kernel\Contracts\MandatePartiesInterface;
  * Who a session is as a mandate party: the party it manages, the parties it
  * holds a mandate as, and a stored party in its typed form.
  *
- * @spec openspec/changes/site-mandates-the-represented-manage/design.md#d1-who-is-the-represented-party
+ * @spec openspec/changes/archive/2026-12-02-site-mandates-the-represented-manage/design.md#d1-who-is-the-represented-party
  */
 class MandateParties implements MandatePartiesInterface {
 	/**
@@ -42,7 +42,7 @@ class MandateParties implements MandatePartiesInterface {
 	 *
 	 * @return string|null `kvk:<8 digits>`, `subject:<ref>`, or null.
 	 *
-	 * @spec openspec/changes/site-mandates-the-represented-manage/design.md#d1-who-is-the-represented-party
+	 * @spec openspec/changes/archive/2026-12-02-site-mandates-the-represented-manage/design.md#d1-who-is-the-represented-party
 	 */
 	public function partyOf(array $subject): ?string {
 		if (($subject['provider'] ?? '') === 'eherkenning') {
@@ -69,7 +69,7 @@ class MandateParties implements MandatePartiesInterface {
 	 *
 	 * @return array<int, string>
 	 *
-	 * @spec openspec/changes/site-mandates-the-represented-manage/design.md#d7-who-holds-a-mandate-decided
+	 * @spec openspec/changes/archive/2026-12-02-site-mandates-the-represented-manage/design.md#d7-who-holds-a-mandate-decided
 	 */
 	public function holdersOf(array $subject): array {
 		$out = [];
@@ -94,7 +94,7 @@ class MandateParties implements MandatePartiesInterface {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/site-mandates-the-represented-manage/specs/portal-mandates/spec.md#requirement-a-mandate-must-name-its-party-in-a-typed-form-req-smr-001
+	 * @spec openspec/changes/archive/2026-12-02-site-mandates-the-represented-manage/specs/portal-mandates/spec.md#requirement-a-mandate-must-name-its-party-in-a-typed-form-req-smr-001
 	 */
 	public function typed(string $value): string {
 		$value = trim($value);
@@ -137,7 +137,7 @@ class MandateParties implements MandatePartiesInterface {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/site-mandates-the-represented-manage/specs/portal-mandates/spec.md#requirement-a-company-must-hold-the-mandate-it-accepts-req-smr-005
+	 * @spec openspec/changes/archive/2026-12-02-site-mandates-the-represented-manage/specs/portal-mandates/spec.md#requirement-a-company-must-hold-the-mandate-it-accepts-req-smr-005
 	 */
 	public function holderOf(array $row): string {
 		$holder = trim((string)($row['holder'] ?? ''));

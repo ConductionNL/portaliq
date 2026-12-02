@@ -217,7 +217,7 @@ export default {
 	 *
 	 * @return {void}
 	 *
-	 * @spec openspec/changes/site-mandates-the-represented-manage/tasks.md#t4
+	 * @spec openspec/changes/archive/2026-12-02-site-mandates-the-represented-manage/tasks.md#t4
 	 */
 	mounted() {
 		const dialog = this.$refs.dialog
@@ -234,7 +234,7 @@ export default {
 	 *
 	 * @return {void}
 	 *
-	 * @spec openspec/changes/site-mandates-the-represented-manage/tasks.md#t4
+	 * @spec openspec/changes/archive/2026-12-02-site-mandates-the-represented-manage/tasks.md#t4
 	 */
 	beforeUnmount() {
 		if (
@@ -253,7 +253,7 @@ export default {
 		 *
 		 * @return {Promise<void>} Resolves when answered.
 		 *
-		 * @spec openspec/changes/site-mandates-the-represented-manage/tasks.md#t4
+		 * @spec openspec/changes/archive/2026-12-02-site-mandates-the-represented-manage/tasks.md#t4
 		 */
 		async submit() {
 			this.problem = ''

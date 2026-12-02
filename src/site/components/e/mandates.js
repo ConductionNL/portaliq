@@ -6,7 +6,7 @@
 // year, the words for a refusal, what a mandate covers, its end and its state.
 // Imports nothing, so tests/mandates-page.spec.mjs runs it as plain node.
 //
-// @spec openspec/changes/site-mandates-the-represented-manage/tasks.md#t4
+// @spec openspec/changes/archive/2026-12-02-site-mandates-the-represented-manage/tasks.md#t4
 
 /**
  * The end day typed as day, month and year, as `YYYY-MM-DD`.
