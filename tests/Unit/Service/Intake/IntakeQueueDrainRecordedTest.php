@@ -17,6 +17,7 @@ use PHPUnit\Framework\TestCase;
  */
 #[CoversClass(IntakeQueueDrain::class)]
 #[UsesClass(\OCA\Portaliq\Service\Intake\DestinationMapping::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Portaliq\Kernel\LocalEndpoint::class)]
 class IntakeQueueDrainRecordedTest extends TestCase {
 	/**
 	 * Every entry is submitted, marked and counted exactly as recorded.

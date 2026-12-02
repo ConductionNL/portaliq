@@ -212,7 +212,7 @@ class PortalPartyTreeResolver implements PortalPartyTreeResolverInterface {
 	 *
 	 * @return array<string, mixed> The mandate.
 	 *
-	 * @spec openspec/changes/site-mandates-the-represented-manage/specs/portal-mandates/spec.md#requirement-the-holder-must-see-how-far-a-mandate-reaches-req-smr-008
+	 * @spec openspec/changes/archive/2026-12-02-site-mandates-the-represented-manage/specs/portal-mandates/spec.md#requirement-the-holder-must-see-how-far-a-mandate-reaches-req-smr-008
 	 */
 	public function withReach(array $mandate): array {
 		$mandate['reachesTo'] = [];

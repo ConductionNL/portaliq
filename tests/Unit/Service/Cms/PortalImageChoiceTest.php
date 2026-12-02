@@ -18,6 +18,7 @@ use PHPUnit\Framework\TestCase;
  *
  * @covers \OCA\Portaliq\Service\Cms\PortalImageChoice
  * @uses \OCA\Portaliq\Service\Cms\MediaReferences
+ * @uses   \OCA\Portaliq\Service\Cms\MediaReferenceCheck
  *
  * @spec openspec/specs/portaliq-cms/spec.md
  */

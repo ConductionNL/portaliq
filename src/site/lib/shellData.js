@@ -10,7 +10,7 @@
  * header and footer from the same record, and a test can pin each rule
  * without mounting anything.
  *
- * @spec openspec/changes/portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-the-header-must-be-a-block-whose-shape-the-portal-chooses-req-ptb-004
+ * @spec openspec/changes/archive/2026-12-02-portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-the-header-must-be-a-block-whose-shape-the-portal-chooses-req-ptb-004
  */
 
 /**
@@ -26,7 +26,7 @@ export const HEADER_VARIANTS = ['double', 'single']
  * @param {object} site The public site record.
  * @return {string} `double` or `single`.
  *
- * @spec openspec/changes/portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-the-header-must-be-a-block-whose-shape-the-portal-chooses-req-ptb-004
+ * @spec openspec/changes/archive/2026-12-02-portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-the-header-must-be-a-block-whose-shape-the-portal-chooses-req-ptb-004
  */
 export function headerVariantOf(site) {
 	const chosen = String((site && site.headerVariant) || '')
@@ -154,7 +154,7 @@ export function footerMenusOf(menus) {
  * @return {object} `{description, colophon, socials, legalLinks, badges, cta, contact}`;
  *   `cta` is `{label, href}` or null, `contact` is `{title, lines}` or null.
  *
- * @spec openspec/changes/portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-the-footer-must-be-a-block-whose-bands-are-styled-by-role-req-ptb-005
+ * @spec openspec/changes/archive/2026-12-02-portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-the-footer-must-be-a-block-whose-bands-are-styled-by-role-req-ptb-005
  * @spec openspec/specs/site-chrome/spec.md#requirement-the-footer-must-carry-the-motif-the-light-logo-and-the-brand-column-first
  */
 export function footerContentOf(site) {
@@ -214,7 +214,7 @@ function footerContact(contact) {
  * @param {Array}  menus The portal's menus.
  * @return {Array} `{label, href}` entries.
  *
- * @spec openspec/changes/portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-the-footer-must-be-a-block-whose-bands-are-styled-by-role-req-ptb-005
+ * @spec openspec/changes/archive/2026-12-02-portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-the-footer-must-be-a-block-whose-bands-are-styled-by-role-req-ptb-005
  */
 export function legalLinksOf(site, menus) {
 	const authored = footerContentOf(site).legalLinks
@@ -241,7 +241,7 @@ export function legalLinksOf(site, menus) {
  * @param {object} site The public site record.
  * @return {object|null} `{href, label}` with an empty label meaning the block's default.
  *
- * @spec openspec/changes/portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-the-header-must-be-a-block-whose-shape-the-portal-chooses-req-ptb-004
+ * @spec openspec/changes/archive/2026-12-02-portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-the-header-must-be-a-block-whose-shape-the-portal-chooses-req-ptb-004
  */
 export function registerRouteOf(site) {
 	const auth = (site && site.authentication) || {}

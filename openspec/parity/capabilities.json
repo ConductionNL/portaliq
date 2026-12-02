@@ -6351,7 +6351,7 @@
 				"note": "Confirmed live for the generic mechanism. Whether every specific sibling's declared page renders without error was not checked page-by-page; PortalManifestNormaliser.php sanitises the shape fail-closed before it ever reaches PageView.",
 				"origin": "code",
 				"change": "2026-09-29-contribution-manifest-v3",
-				"requirement": "openspec/changes/portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md :: A contributed page MUST be reachable at its own route (REQ-PTB-011)",
+				"requirement": "openspec/changes/archive/2026-12-02-portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md :: A contributed page MUST be reachable at its own route (REQ-PTB-011)",
 				"plan": [
 					"guardian-pages-follow-the-wilgenboom-boards",
 					"resident-menu-badges-and-cards",
@@ -6399,7 +6399,7 @@
 				"change": "2026-09-29-contribution-manifest-v3",
 				"requirement": [
 					"openspec/specs/portal-contribution-contract/spec.md :: Page composition with resolvable, same-contribution blocks",
-					"openspec/changes/portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md :: A contributed page MUST be reachable at its own route (REQ-PTB-011)",
+					"openspec/changes/archive/2026-12-02-portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md :: A contributed page MUST be reachable at its own route (REQ-PTB-011)",
 					"openspec/specs/portal-contribution-contract/spec.md :: A cta block MAY open a page or a site route, for the open record, with the record in its label (REQ-SMO-024)",
 					"openspec/changes/archive/2026-12-02-capability-rows-said-and-planned/specs/portal-contribution-contract/spec.md :: A contributed page is built from typed blocks (REQ-RSP-004)"
 				],
@@ -10117,13 +10117,13 @@
 			},
 			"built": {
 				"state": "specified",
-				"evidence": "no lib/Mcp directory or any Mcp*/Tool* class exists in this checkout; grep for 'mcp' across appinfo/ and lib/Settings/*.json returns nothing; openspec/changes/portaliq-mcp-adoption/proposal.md itself describes the ONLY prior MCP surface, lib/Mcp/ExampleToolProvider.php, as 'unmodified app-template scaffold' exposing two teaching tools (portaliq.ping, portaliq.describeApp) and recommends DELETING it, that file no longer exists in this checkout, so even the scaffold is gone; the change's tasks.md is 0 of 8 done",
+				"evidence": "no lib/Mcp directory or any Mcp*/Tool* class exists in this checkout; grep for 'mcp' across appinfo/ and lib/Settings/*.json returns nothing; openspec/changes/archive/2026-12-02-portaliq-mcp-adoption/proposal.md itself describes the ONLY prior MCP surface, lib/Mcp/ExampleToolProvider.php, as 'unmodified app-template scaffold' exposing two teaching tools (portaliq.ping, portaliq.describeApp) and recommends DELETING it, that file no longer exists in this checkout, so even the scaffold is gone; the change's tasks.md is 0 of 8 done",
 				"reachedOn": "nothing reaches it: there is no MCP tool provider in the app at all",
 				"owner": "ConductionNL/portaliq",
 				"note": "openspec/changes/hermiq-ai-tooling (0 of 12 tasks done) is the fleet-wide AI-tooling change this would eventually plug into; neither change has landed code here. Specified in openspec/changes/portaliq-mcp-adoption (existing change, OpenSpec pass 2026-09-27).",
 				"origin": "code",
 				"change": "portaliq-mcp-adoption",
-				"requirement": "openspec/changes/portaliq-mcp-adoption/specs/portaliq-mcp-surface/spec.md :: A curated read-only dialect on the portal inbox"
+				"requirement": "openspec/changes/archive/2026-12-02-portaliq-mcp-adoption/specs/portaliq-mcp-surface/spec.md :: A curated read-only dialect on the portal inbox"
 			},
 			"provider": "portaliq",
 			"providerHow": "read-from-code",
@@ -14254,7 +14254,7 @@
 			"built": {
 				"state": "building",
 				"evidence": "lib/Contribution/PublicDetailShape.php; src/site/widgets/nlPublicDetail/NlPublicDetail.vue",
-				"requirement": "openspec/changes/public-detail-page-for-a-provider-item/specs/portal-contribution-contract/spec.md :: An app may declare a public detail page for an item of its public index",
+				"requirement": "openspec/changes/archive/2026-12-02-public-detail-page-for-a-provider-item/specs/portal-contribution-contract/spec.md :: An app may declare a public detail page for an item of its public index",
 				"plan": "public-detail-page-for-a-provider-item",
 				"note": "Row added 2026-11-12 in the closing round: the open change public-detail-page-for-a-provider-item had no capability row (decision 395)."
 			},
@@ -14394,9 +14394,9 @@
 				"state": "built",
 				"evidence": "lib/Controller/MandateController.php; appinfo/routes.php mandate#*; src/shared/areaApi.js",
 				"requirement": [
-					"openspec/changes/site-mandates-the-represented-manage/specs/portal-mandates/spec.md :: The represented party MUST see who may act for it (REQ-SMR-002)",
-					"openspec/changes/site-mandates-the-represented-manage/specs/portal-mandates/spec.md :: A party MUST invite, never look up, the person it authorises (REQ-SMR-003)",
-					"openspec/changes/site-mandates-the-represented-manage/specs/portal-mandates/spec.md :: Either side MUST be able to end a mandate (REQ-SMR-004)"
+					"openspec/changes/archive/2026-12-02-site-mandates-the-represented-manage/specs/portal-mandates/spec.md :: The represented party MUST see who may act for it (REQ-SMR-002)",
+					"openspec/changes/archive/2026-12-02-site-mandates-the-represented-manage/specs/portal-mandates/spec.md :: A party MUST invite, never look up, the person it authorises (REQ-SMR-003)",
+					"openspec/changes/archive/2026-12-02-site-mandates-the-represented-manage/specs/portal-mandates/spec.md :: Either side MUST be able to end a mandate (REQ-SMR-004)"
 				],
 				"plan": "site-mandates-the-represented-manage",
 				"note": "Row added 2026-11-12 in the closing round: the open change site-mandates-the-represented-manage had no capability row (decision 395)."

@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/site-mandates-the-represented-manage/tasks.md#t4
+ * @spec openspec/changes/archive/2026-12-02-site-mandates-the-represented-manage/tasks.md#t4
  */
 
 declare(strict_types=1);
@@ -31,7 +31,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * The choices are the portal's own declared case types, once each, titled.
  *
- * @spec openspec/changes/site-mandates-the-represented-manage/tasks.md#t4
+ * @spec openspec/changes/archive/2026-12-02-site-mandates-the-represented-manage/tasks.md#t4
  */
 #[CoversClass(PortalCaseTypeChoices::class)]
 class PortalCaseTypeChoicesTest extends TestCase {

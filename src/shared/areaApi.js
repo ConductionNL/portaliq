@@ -431,7 +431,7 @@ export async function saveBlob(res, name) {
  * @param {{request: Function}} api The portal api.
  * @return {object} The calls.
  *
- * @spec openspec/changes/site-mandates-the-represented-manage/tasks.md#t4
+ * @spec openspec/changes/archive/2026-12-02-site-mandates-the-represented-manage/tasks.md#t4
  */
 export function mandatesApi(api) {
 	const answerOf = (answer) => ({

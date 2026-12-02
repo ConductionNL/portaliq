@@ -19,7 +19,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/site-mandates-the-represented-manage/design.md#d5-routes-and-checks
+ * @spec openspec/changes/archive/2026-12-02-site-mandates-the-represented-manage/design.md#d5-routes-and-checks
  */
 
 declare(strict_types=1);
@@ -47,7 +47,7 @@ use OCA\Portaliq\Kernel\Contracts\MandatePartiesInterface;
 /**
  * Manage who may act for the session's party, and stop a mandate held.
  *
- * @spec openspec/changes/site-mandates-the-represented-manage/design.md#d5-routes-and-checks
+ * @spec openspec/changes/archive/2026-12-02-site-mandates-the-represented-manage/design.md#d5-routes-and-checks
  *
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects) -- the count includes the route attributes
  *   (NoAdminRequired, NoCSRFRequired, ...) a controller declares.
@@ -87,7 +87,7 @@ class MandateController extends Controller implements PortalProtected {
 	 *
 	 * @return JSONResponse `{party, items[]}`, 401 without a session, 403 when the session has no party of its own.
 	 *
-	 * @spec openspec/changes/site-mandates-the-represented-manage/specs/portal-mandates/spec.md#requirement-the-represented-party-must-see-who-may-act-for-it-req-smr-002
+	 * @spec openspec/changes/archive/2026-12-02-site-mandates-the-represented-manage/specs/portal-mandates/spec.md#requirement-the-represented-party-must-see-who-may-act-for-it-req-smr-002
 	 */
 	#[PublicPage]
 	#[NoCSRFRequired]
@@ -111,7 +111,7 @@ class MandateController extends Controller implements PortalProtected {
 	 *
 	 * @return JSONResponse `{items: [{id, title}]}`, 401 or 403.
 	 *
-	 * @spec openspec/changes/site-mandates-the-represented-manage/tasks.md#t4
+	 * @spec openspec/changes/archive/2026-12-02-site-mandates-the-represented-manage/tasks.md#t4
 	 */
 	#[PublicPage]
 	#[NoCSRFRequired]
@@ -141,7 +141,7 @@ class MandateController extends Controller implements PortalProtected {
 	 * @return JSONResponse `{sent: true}` once the link is mailed to the address, 400 naming the field, or 502 when the mail did not leave.
 	 *                      The secret goes to the invitee's mailbox only, never back to the inviter's browser.
 	 *
-	 * @spec openspec/changes/site-mandates-the-represented-manage/specs/portal-mandates/spec.md#requirement-a-party-must-invite-never-look-up-the-person-it-authorises-req-smr-003
+	 * @spec openspec/changes/archive/2026-12-02-site-mandates-the-represented-manage/specs/portal-mandates/spec.md#requirement-a-party-must-invite-never-look-up-the-person-it-authorises-req-smr-003
 	 */
 	#[PublicPage]
 	#[NoCSRFRequired]
@@ -185,7 +185,7 @@ class MandateController extends Controller implements PortalProtected {
 	 *
 	 * @return JSONResponse `{id, holder}`, 404 when the invitation admits nobody, 409 for the inviter.
 	 *
-	 * @spec openspec/changes/site-mandates-the-represented-manage/specs/portal-mandates/spec.md#requirement-a-party-must-invite-never-look-up-the-person-it-authorises-req-smr-003
+	 * @spec openspec/changes/archive/2026-12-02-site-mandates-the-represented-manage/specs/portal-mandates/spec.md#requirement-a-party-must-invite-never-look-up-the-person-it-authorises-req-smr-003
 	 */
 	#[PublicPage]
 	#[NoCSRFRequired]
@@ -215,7 +215,7 @@ class MandateController extends Controller implements PortalProtected {
 	 *
 	 * @return JSONResponse 204, or 404.
 	 *
-	 * @spec openspec/changes/site-mandates-the-represented-manage/specs/portal-mandates/spec.md#requirement-either-side-must-be-able-to-end-a-mandate-req-smr-004
+	 * @spec openspec/changes/archive/2026-12-02-site-mandates-the-represented-manage/specs/portal-mandates/spec.md#requirement-either-side-must-be-able-to-end-a-mandate-req-smr-004
 	 */
 	#[PublicPage]
 	#[NoCSRFRequired]
@@ -236,7 +236,7 @@ class MandateController extends Controller implements PortalProtected {
 	 *
 	 * @return JSONResponse 204, or 404.
 	 *
-	 * @spec openspec/changes/site-mandates-the-represented-manage/specs/portal-mandates/spec.md#requirement-either-side-must-be-able-to-end-a-mandate-req-smr-004
+	 * @spec openspec/changes/archive/2026-12-02-site-mandates-the-represented-manage/specs/portal-mandates/spec.md#requirement-either-side-must-be-able-to-end-a-mandate-req-smr-004
 	 */
 	#[PublicPage]
 	#[NoCSRFRequired]
@@ -262,7 +262,7 @@ class MandateController extends Controller implements PortalProtected {
 	 *
 	 * @contract exclude the refusals are pinned by PortalMandateAdminServiceTest::testAnEndedMandateCannotBeExtendedAndAPastDateIsRefused
 	 *
-	 * @spec openspec/changes/site-mandates-the-represented-manage/specs/portal-mandates/spec.md#requirement-either-side-must-be-able-to-end-a-mandate-req-smr-004
+	 * @spec openspec/changes/archive/2026-12-02-site-mandates-the-represented-manage/specs/portal-mandates/spec.md#requirement-either-side-must-be-able-to-end-a-mandate-req-smr-004
 	 */
 	#[PublicPage]
 	#[NoCSRFRequired]
@@ -290,7 +290,7 @@ class MandateController extends Controller implements PortalProtected {
 	 *
 	 * @return JSONResponse `{items[]}`, or 401.
 	 *
-	 * @spec openspec/changes/site-mandates-the-represented-manage/specs/portal-mandates/spec.md#requirement-either-side-must-be-able-to-end-a-mandate-req-smr-004
+	 * @spec openspec/changes/archive/2026-12-02-site-mandates-the-represented-manage/specs/portal-mandates/spec.md#requirement-either-side-must-be-able-to-end-a-mandate-req-smr-004
 	 */
 	#[PublicPage]
 	#[NoCSRFRequired]
@@ -314,7 +314,7 @@ class MandateController extends Controller implements PortalProtected {
 	 *
 	 * @return JSONResponse 204, or 404.
 	 *
-	 * @spec openspec/changes/site-mandates-the-represented-manage/specs/portal-mandates/spec.md#requirement-either-side-must-be-able-to-end-a-mandate-req-smr-004
+	 * @spec openspec/changes/archive/2026-12-02-site-mandates-the-represented-manage/specs/portal-mandates/spec.md#requirement-either-side-must-be-able-to-end-a-mandate-req-smr-004
 	 */
 	#[PublicPage]
 	#[NoCSRFRequired]

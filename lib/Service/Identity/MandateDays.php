@@ -17,7 +17,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/site-mandates-the-represented-manage/specs/portal-mandates/spec.md
+ * @spec openspec/changes/archive/2026-12-02-site-mandates-the-represented-manage/specs/portal-mandates/spec.md
  */
 
 declare(strict_types=1);
@@ -30,7 +30,7 @@ use DateTimeZone;
 /**
  * Whether a mandate end has passed, and an end day as the end of that day.
  *
- * @spec openspec/changes/site-mandates-the-represented-manage/specs/portal-mandates/spec.md
+ * @spec openspec/changes/archive/2026-12-02-site-mandates-the-represented-manage/specs/portal-mandates/spec.md
  */
 class MandateDays {
 	/**
@@ -39,7 +39,7 @@ class MandateDays {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/site-mandates-the-represented-manage/specs/portal-mandates/spec.md
+	 * @spec openspec/changes/archive/2026-12-02-site-mandates-the-represented-manage/specs/portal-mandates/spec.md
 	 */
 	public function expired(string $value, DateTimeImmutable $now): bool {
 		if ($value === '') {
@@ -59,7 +59,7 @@ class MandateDays {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/site-mandates-the-represented-manage/specs/portal-mandates/spec.md
+	 * @spec openspec/changes/archive/2026-12-02-site-mandates-the-represented-manage/specs/portal-mandates/spec.md
 	 */
 	public function endOfDay(string $day): string {
 		if ($day === '') {
@@ -80,7 +80,7 @@ class MandateDays {
 	 *
 	 * @return bool Whether it is a real day after today.
 	 *
-	 * @spec openspec/changes/site-mandates-the-represented-manage/specs/portal-mandates/spec.md
+	 * @spec openspec/changes/archive/2026-12-02-site-mandates-the-represented-manage/specs/portal-mandates/spec.md
 	 */
 	public function futureDay(string $value, DateTimeImmutable $now): bool {
 		$day = date_create_immutable_from_format('!Y-m-d', $value);

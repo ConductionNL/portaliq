@@ -12,7 +12,8 @@
  *     {title?, facts?[{label, value}], sections?[{heading, markdown}],
  *      dates?[{id, date, endDate?, label?, places?, placesLine?}],
  *      documents?[{label, href}], secondaryLink?{label, href},
- *      action?{id, label, requiresSignIn, countLabel?, countMax?}}
+ *      action?{id, label, requiresSignIn, countLabel?, countMax?,
+ *              audiences?[string], audienceLabel?}}
  *
  * `href` is a path inside the site or an http(s) address, nothing else.
  *
@@ -28,7 +29,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/public-detail-page-for-a-provider-item/tasks.md#task-1
+ * @spec openspec/changes/archive/2026-12-02-public-detail-page-for-a-provider-item/tasks.md#task-1
  */
 
 declare(strict_types=1);
@@ -40,7 +41,7 @@ use OCA\Portaliq\Kernel\Contracts\PublicDetailShapeInterface;
 /**
  * Holds a public detail answer to its fixed shape.
  *
- * @spec openspec/changes/public-detail-page-for-a-provider-item/tasks.md#task-1 *
+ * @spec openspec/changes/archive/2026-12-02-public-detail-page-for-a-provider-item/tasks.md#task-1 *
  * @SuppressWarnings(PHPMD.ExcessiveClassComplexity) The total is the sum of small private steps; each method stays under the method thresholds.
  */
 class PublicDetailShape implements PublicDetailShapeInterface {
@@ -58,7 +59,7 @@ class PublicDetailShape implements PublicDetailShapeInterface {
 	 *
 	 * @return array<string, mixed>|null The detail, possibly empty of sections.
 	 *
-	 * @spec openspec/changes/public-detail-page-for-a-provider-item/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-12-02-public-detail-page-for-a-provider-item/tasks.md#task-1
 	 */
 	public function detail(mixed $answer): ?array {
 		if (is_array($answer) === false) {
@@ -245,8 +246,43 @@ class PublicDetailShape implements PublicDetailShapeInterface {
 		// Sign-in is required unless the app says in so many words that it is not:
 		// an action that asks for nothing is the unsafe state.
 		$out = ['id' => $id, 'label' => $label, 'requiresSignIn' => (($declared['requiresSignIn'] ?? true) !== false)];
-		return $out + $this->countOf(declared: $declared);
+		return $out + $this->countOf(declared: $declared) + $this->audiencesOf(declared: $declared);
 	}//end action()
+
+	/**
+	 * Who may perform the action: the audiences of a session that may (at
+	 * most ten lowercase ids), and the words naming them, or nothing when the
+	 * app names no audience.
+	 *
+	 * @param array<string, mixed> $declared The action the page places.
+	 *
+	 * @return array{audiences?: list<string>, audienceLabel?: string}
+	 */
+	private function audiencesOf(array $declared): array {
+		$declaredAudiences = ($declared['audiences'] ?? null);
+		if (is_array($declaredAudiences) === false) {
+			return [];
+		}
+
+		$audiences = [];
+		foreach (array_slice(array_values($declaredAudiences), 0, 10) as $audience) {
+			if (is_string($audience) === true && preg_match('/^[a-z][a-z0-9_-]{0,31}$/', $audience) === 1) {
+				$audiences[] = $audience;
+			}
+		}
+
+		if ($audiences === []) {
+			return [];
+		}
+
+		$out   = ['audiences' => array_values(array_unique($audiences))];
+		$label = $this->short(value: ($declared['audienceLabel'] ?? null));
+		if ($label !== null) {
+			$out['audienceLabel'] = $label;
+		}
+
+		return $out;
+	}//end audiencesOf()
 
 	/**
 	 * The action's count field: its label and its maximum (1 to 100, else

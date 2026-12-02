@@ -18,6 +18,10 @@ export default {
 		signInFirst: 'Je logt eerst in bij {area}. Je keuze blijft staan.',
 		signIn: 'Inloggen om in te schrijven',
 		goOn: 'Verder in {area}',
+		refused:
+			'Je bent ingelogd op een manier waarmee je dit niet kunt doen. Je kunt je hier dus niet inschrijven.',
+		refusedFor:
+			'Dit kan alleen {who}. Je bent op een andere manier ingelogd, dus je kunt je hier niet inschrijven.',
 		documents: 'Documenten',
 	},
 	en: {
@@ -33,6 +37,10 @@ export default {
 		signInFirst: 'You log in to {area} first. Your choice stays.',
 		signIn: 'Log in to enrol',
 		goOn: 'Go on in {area}',
+		refused:
+			'You are logged in in a way that cannot do this, so you cannot enrol here.',
+		refusedFor:
+			'Only {who} can do this. You are logged in another way, so you cannot enrol here.',
 		documents: 'Documents',
 	},
 }

@@ -44,7 +44,7 @@ interface PortalCaseTypeChoicesInterface {
 	 *
 	 * @return array<int, array{id: string, title: string}> The choices; a case type that cannot be read is left out.
 	 *
-	 * @spec openspec/changes/site-mandates-the-represented-manage/tasks.md#t4
+	 * @spec openspec/changes/archive/2026-12-02-site-mandates-the-represented-manage/tasks.md#t4
 	 */
 	public function forPortal(string $portal): array;
 }//end interface

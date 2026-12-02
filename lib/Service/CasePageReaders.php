@@ -21,7 +21,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/competitor-parity-2026-09/tasks.md (17.3)
+ * @spec openspec/changes/archive/2026-12-02-competitor-parity-2026-09/tasks.md (17.3)
  */
 
 declare(strict_types=1);
@@ -31,7 +31,7 @@ namespace OCA\Portaliq\Service;
 /**
  * Holds the case page's optional readers.
  *
- * @spec openspec/changes/competitor-parity-2026-09/tasks.md (17.3)
+ * @spec openspec/changes/archive/2026-12-02-competitor-parity-2026-09/tasks.md (17.3)
  */
 class CasePageReaders {
 

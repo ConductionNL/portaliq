@@ -22,6 +22,7 @@ use RuntimeException;
  */
 #[CoversClass(PageArticle::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Portaliq\Service\Articles\ArticleStore::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Portaliq\Service\Articles\ArticleRowId::class)]
 class PageArticleTest extends TestCase {
 
 	/**

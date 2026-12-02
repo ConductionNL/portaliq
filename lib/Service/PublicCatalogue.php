@@ -259,7 +259,7 @@ class PublicCatalogue implements PublicCatalogueInterface {
 	 *
 	 * @return array{item: array<string, mixed>, detail: array<string, mixed>}|null
 	 *
-	 * @spec openspec/changes/public-detail-page-for-a-provider-item/tasks.md#task-2
+	 * @spec openspec/changes/archive/2026-12-02-public-detail-page-for-a-provider-item/tasks.md#task-2
 	 */
 	public function detailFor(string $portal, string $appId, string $kind, string $slug): ?array {
 		$found = $this->itemFor(portal: $portal, appId: $appId, kind: $kind, slug: $slug);

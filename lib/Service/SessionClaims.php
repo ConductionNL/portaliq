@@ -107,7 +107,7 @@ final class SessionClaims {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/site-mandates-the-represented-manage/tasks.md#t0
+	 * @spec openspec/changes/archive/2026-12-02-site-mandates-the-represented-manage/tasks.md#t0
 	 */
 	private function kvk(array $claims): string {
 		$kvk = ($claims['kvk'] ?? '');

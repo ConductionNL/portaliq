@@ -114,7 +114,7 @@ import { isAnonymouslySubmittable, submitAction } from '../lib/contributionApi.j
  * contributions contract, which is anonymous and publicly cacheable, so this
  * renders what is possible, never a visitor's own rows.
  *
- * @spec openspec/changes/portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-a-contributed-page-must-be-reachable-at-its-own-route-req-ptb-011
+ * @spec openspec/changes/archive/2026-12-02-portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-a-contributed-page-must-be-reachable-at-its-own-route-req-ptb-011
  */
 export default {
 	name: 'ContributionPage',
@@ -167,7 +167,7 @@ export default {
 	computed: {
 		/**
 		 * @return {Array} The page's blocks, always an array.
-		 * @spec openspec/changes/portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-a-contributed-action-must-post-where-its-type-is-honoured-req-ptb-012
+		 * @spec openspec/changes/archive/2026-12-02-portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-a-contributed-action-must-post-where-its-type-is-honoured-req-ptb-012
 		 */
 		blocks() {
 			return Array.isArray(this.page.blocks) ? this.page.blocks : []
@@ -181,7 +181,7 @@ export default {
 		 *
 		 * @param {string} id The action id.
 		 * @return {object|null} The action.
-		 * @spec openspec/changes/portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-a-contributed-action-must-post-where-its-type-is-honoured-req-ptb-012
+		 * @spec openspec/changes/archive/2026-12-02-portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-a-contributed-action-must-post-where-its-type-is-honoured-req-ptb-012
 		 */
 		actionFor(id) {
 			const actions = Array.isArray(this.contribution.actions)
@@ -195,7 +195,7 @@ export default {
 		 *
 		 * @param {string} id The action id.
 		 * @return {Array<string>} The field names.
-		 * @spec openspec/changes/portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-a-contributed-action-must-post-where-its-type-is-honoured-req-ptb-012
+		 * @spec openspec/changes/archive/2026-12-02-portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-a-contributed-action-must-post-where-its-type-is-honoured-req-ptb-012
 		 */
 		fieldsOf(id) {
 			const action = this.actionFor(id)
@@ -208,7 +208,7 @@ export default {
 		 *
 		 * @param {string} id The action id.
 		 * @return {boolean} Whether to render the form.
-		 * @spec openspec/changes/portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-a-contributed-action-must-post-where-its-type-is-honoured-req-ptb-012
+		 * @spec openspec/changes/archive/2026-12-02-portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-a-contributed-action-must-post-where-its-type-is-honoured-req-ptb-012
 		 */
 		submittable(id) {
 			const action = this.actionFor(id)
@@ -225,7 +225,7 @@ export default {
 		 * @param {string} action The action id.
 		 * @param {string} field  The field name.
 		 * @return {string} The id.
-		 * @spec openspec/changes/portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-a-contributed-action-must-post-where-its-type-is-honoured-req-ptb-012
+		 * @spec openspec/changes/archive/2026-12-02-portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-a-contributed-action-must-post-where-its-type-is-honoured-req-ptb-012
 		 */
 		fieldId(action, field) {
 			return `pq-${action}-${field}`.replace(/[^a-zA-Z0-9-]/g, '-')
@@ -237,7 +237,7 @@ export default {
 		 *
 		 * @param {string} id The action id.
 		 * @return {Promise<void>} Resolves once the attempt is reported.
-		 * @spec openspec/changes/portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-a-contributed-action-must-post-where-its-type-is-honoured-req-ptb-012
+		 * @spec openspec/changes/archive/2026-12-02-portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-a-contributed-action-must-post-where-its-type-is-honoured-req-ptb-012
 		 */
 		async submit(id) {
 			const action = this.actionFor(id)
@@ -270,7 +270,7 @@ export default {
 		 *
 		 * @param {string} id The action id.
 		 * @return {object} The payload.
-		 * @spec openspec/changes/portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-a-contributed-action-must-post-where-its-type-is-honoured-req-ptb-012
+		 * @spec openspec/changes/archive/2026-12-02-portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-a-contributed-action-must-post-where-its-type-is-honoured-req-ptb-012
 		 */
 		payloadFor(id) {
 			const payload = {}
@@ -285,7 +285,7 @@ export default {
 		 *
 		 * @param {string} id The action id.
 		 * @return {void}
-		 * @spec openspec/changes/portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-a-contributed-action-must-post-where-its-type-is-honoured-req-ptb-012
+		 * @spec openspec/changes/archive/2026-12-02-portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-a-contributed-action-must-post-where-its-type-is-honoured-req-ptb-012
 		 */
 		clearFields(id) {
 			for (const field of this.fieldsOf(id)) {
@@ -300,7 +300,7 @@ export default {
 		 * @param {boolean} ok Whether it was sent.
 		 * @param {string} message What to tell the visitor.
 		 * @return {void}
-		 * @spec openspec/changes/portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-a-contributed-action-must-post-where-its-type-is-honoured-req-ptb-012
+		 * @spec openspec/changes/archive/2026-12-02-portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-a-contributed-action-must-post-where-its-type-is-honoured-req-ptb-012
 		 */
 		report(id, ok, message) {
 			this.result = { ...this.result, [id]: { ok, message } }
@@ -311,7 +311,7 @@ export default {
 		 * receipt: there is no subject to send one to.
 		 *
 		 * @return {string} The message.
-		 * @spec openspec/changes/portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-a-contributed-action-must-post-where-its-type-is-honoured-req-ptb-012
+		 * @spec openspec/changes/archive/2026-12-02-portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-a-contributed-action-must-post-where-its-type-is-honoured-req-ptb-012
 		 */
 		sentMessage() {
 			return this.session
@@ -324,7 +324,7 @@ export default {
 		 *
 		 * @param {Error} error The failure, with an HTTP status when there was one.
 		 * @return {string} The message.
-		 * @spec openspec/changes/portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-a-contributed-action-must-post-where-its-type-is-honoured-req-ptb-012
+		 * @spec openspec/changes/archive/2026-12-02-portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-a-contributed-action-must-post-where-its-type-is-honoured-req-ptb-012
 		 */
 		failedMessage(error) {
 			return error.status

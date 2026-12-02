@@ -167,7 +167,7 @@ class CitizenCaseController extends Controller implements PortalProtected {
 	 * @return JSONResponse The case and its writable set, or a refusal.
 	 *
 	 * @spec openspec/specs/citizen-writes-on-their-own-case/spec.md
-	 * @spec openspec/changes/competitor-parity-2026-09/tasks.md (17.3)
+	 * @spec openspec/changes/archive/2026-12-02-competitor-parity-2026-09/tasks.md (17.3)
 	 */
 	#[PublicPage]
 	#[NoCSRFRequired]

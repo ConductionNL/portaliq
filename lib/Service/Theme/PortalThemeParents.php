@@ -22,7 +22,7 @@ use OCA\Portaliq\Kernel\Contracts\PortalThemeResolverInterface;
 /**
  * Follows `extends` through the theme catalogue.
  *
- * @spec openspec/changes/portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-a-theme-that-extends-another-must-load-its-parent-first-req-ptb-003
+ * @spec openspec/changes/archive/2026-12-02-portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-a-theme-that-extends-another-must-load-its-parent-first-req-ptb-003
  */
 class PortalThemeParents {
 	/**
@@ -46,7 +46,7 @@ class PortalThemeParents {
 	 *
 	 * @return array<int, string> Stylesheet paths relative to the theme app's `css/`, parent first.
 	 *
-	 * @spec openspec/changes/portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-a-theme-that-extends-another-must-load-its-parent-first-req-ptb-003
+	 * @spec openspec/changes/archive/2026-12-02-portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-a-theme-that-extends-another-must-load-its-parent-first-req-ptb-003
 	 */
 	public function stylesheetsFor(string $theme): array {
 		$byId = $this->catalogueById();
@@ -61,7 +61,7 @@ class PortalThemeParents {
 	 *
 	 * @return array<string, array<string, mixed>>
 	 *
-	 * @spec openspec/changes/portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-a-theme-that-extends-another-must-load-its-parent-first-req-ptb-003
+	 * @spec openspec/changes/archive/2026-12-02-portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-a-theme-that-extends-another-must-load-its-parent-first-req-ptb-003
 	 */
 	private function catalogueById(): array {
 		$byId = [];
@@ -80,7 +80,7 @@ class PortalThemeParents {
 	 *
 	 * @return array<int, string>
 	 *
-	 * @spec openspec/changes/portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-a-theme-that-extends-another-must-load-its-parent-first-req-ptb-003
+	 * @spec openspec/changes/archive/2026-12-02-portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-a-theme-that-extends-another-must-load-its-parent-first-req-ptb-003
 	 */
 	private function parentChain(string $theme, array $byId): array {
 		$seen = [$theme => true];
@@ -107,7 +107,7 @@ class PortalThemeParents {
 	 *
 	 * @return array<int, string>
 	 *
-	 * @spec openspec/changes/portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-a-theme-that-extends-another-must-load-its-parent-first-req-ptb-003
+	 * @spec openspec/changes/archive/2026-12-02-portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-a-theme-that-extends-another-must-load-its-parent-first-req-ptb-003
 	 */
 	private function stylesheetsOf(array $parents): array {
 		$sheets = [];

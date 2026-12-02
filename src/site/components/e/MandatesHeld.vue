@@ -153,7 +153,7 @@ export default {
 	 *
 	 * @return {Promise<void>} Resolves when read.
 	 *
-	 * @spec openspec/changes/site-mandates-the-represented-manage/tasks.md#t4
+	 * @spec openspec/changes/archive/2026-12-02-site-mandates-the-represented-manage/tasks.md#t4
 	 */
 	async mounted() {
 		const client = mandatesApi(this.api)
@@ -169,7 +169,7 @@ export default {
 		 *
 		 * @param {object} mandate The mandate.
 		 * @return {string}
-		 * @spec openspec/changes/site-mandates-the-represented-manage/tasks.md#t4
+		 * @spec openspec/changes/archive/2026-12-02-site-mandates-the-represented-manage/tasks.md#t4
 		 */
 		partyOf(mandate) {
 			const known = (actingFor.mandates || []).find(
@@ -187,7 +187,7 @@ export default {
 		 *
 		 * @param {object} mandate The mandate.
 		 * @return {string}
-		 * @spec openspec/changes/site-mandates-the-represented-manage/tasks.md#t4
+		 * @spec openspec/changes/archive/2026-12-02-site-mandates-the-represented-manage/tasks.md#t4
 		 */
 		line(mandate) {
 			const format = (value) => longDate(value, readerLocale(this.locale))
@@ -223,7 +223,7 @@ export default {
 		 *
 		 * @param {object} mandate The mandate.
 		 * @return {Array<{identifier: string, name: ?string, level: number}>}
-		 * @spec openspec/changes/site-mandates-the-represented-manage/specs/portal-mandates/spec.md#requirement-the-holder-must-see-how-far-a-mandate-reaches-req-smr-008
+		 * @spec openspec/changes/archive/2026-12-02-site-mandates-the-represented-manage/specs/portal-mandates/spec.md#requirement-the-holder-must-see-how-far-a-mandate-reaches-req-smr-008
 		 */
 		reachesTo(mandate) {
 			const listed = Array.isArray(mandate.reachesTo) ? mandate.reachesTo : []
@@ -238,7 +238,7 @@ export default {
 		 *
 		 * @param {object} mandate The mandate.
 		 * @return {string}
-		 * @spec openspec/changes/site-mandates-the-represented-manage/specs/portal-mandates/spec.md#requirement-the-holder-must-see-how-far-a-mandate-reaches-req-smr-008
+		 * @spec openspec/changes/archive/2026-12-02-site-mandates-the-represented-manage/specs/portal-mandates/spec.md#requirement-the-holder-must-see-how-far-a-mandate-reaches-req-smr-008
 		 */
 		reachText(mandate) {
 			const below = this.reachesTo(mandate).length - 1
@@ -259,7 +259,7 @@ export default {
 		 *
 		 * @param {{level: number}} organisation One organisation of the tree.
 		 * @return {string}
-		 * @spec openspec/changes/site-mandates-the-represented-manage/specs/portal-mandates/spec.md#requirement-the-holder-must-see-how-far-a-mandate-reaches-req-smr-008
+		 * @spec openspec/changes/archive/2026-12-02-site-mandates-the-represented-manage/specs/portal-mandates/spec.md#requirement-the-holder-must-see-how-far-a-mandate-reaches-req-smr-008
 		 */
 		levelText(organisation) {
 			const level = Number(organisation.level) || 1
@@ -276,7 +276,7 @@ export default {
 		 *
 		 * @param {object} mandate The mandate.
 		 * @return {Promise<void>} Resolves when done.
-		 * @spec openspec/changes/site-mandates-the-represented-manage/tasks.md#t4
+		 * @spec openspec/changes/archive/2026-12-02-site-mandates-the-represented-manage/tasks.md#t4
 		 */
 		async stop(mandate) {
 			this.problem = ''

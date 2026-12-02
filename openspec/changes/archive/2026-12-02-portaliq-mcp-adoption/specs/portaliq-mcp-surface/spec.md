@@ -50,10 +50,10 @@ a real downside.
 - THEN it MUST contain no tool id ending in `.create`, `.update` or `.delete`
 
 #### Scenario: A message read cannot cross subjects
-- GIVEN portal access is scoped by `subjectRef` and `organisation`
-- WHEN `portaliq.portalmessage.search` is invoked on behalf of subject S
-- THEN OpenRegister RBAC via `ObjectService` MUST restrict results to S's own messages
-- AND no message belonging to another subject MUST be returned
+- GIVEN a derived tool call always runs as a Nextcloud user under OpenRegister RBAC, and a portal subject's bearer reaches no tool
+- WHEN `portaliq.portalmessage.search` or `portaliq.portalmessage.get` is invoked
+- THEN `portalMessage` MUST grant read and export to the staff group `portaliq-medewerkers` only, so a Nextcloud user outside that group reads no subject's message
+- AND no portal subject MUST be able to read any message, their own or another's, through a tool
 
 ### Requirement: Portal identity and session objects are not tools
 The system MUST NOT declare `x-openregister-mcp` on `portalAccount`, `portalSession` or `exampleDocument` — for read verbs as well as write verbs.

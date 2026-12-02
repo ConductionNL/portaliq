@@ -52,6 +52,7 @@ use PHPUnit\Framework\TestCase;
  * stay green if the template name changed to something that does not exist.
  *
  * @covers \OCA\Portaliq\Controller\DashboardController
+ * @uses   \OCA\Portaliq\Controller\PreferencesController
  */
 class DashboardControllerTest extends TestCase {
 
