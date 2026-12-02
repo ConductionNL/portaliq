@@ -22,7 +22,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/a-portal-leaves-out-actions/specs/portal-page-choice/spec.md
+ * @spec openspec/specs/portal-page-choice/spec.md#requirement-a-portal-leaves-out-actions-it-does-not-offer-req-pgc-004
  */
 
 declare(strict_types=1);
@@ -32,20 +32,22 @@ namespace OCA\Portaliq\Contribution;
 /**
  * Removes the actions a portal leaves out from an aggregate.
  *
- * @spec openspec/changes/a-portal-leaves-out-actions/specs/portal-page-choice/spec.md
+ * @spec openspec/specs/portal-page-choice/spec.md#requirement-a-portal-leaves-out-actions-it-does-not-offer-req-pgc-004
  */
 final class ActionChoice {
 
 	/**
-	 * The aggregate without the actions the portal leaves out. An entry that
-	 * is not `<app>:<actionId>` text names nothing.
+	 * The aggregate without the actions the portal leaves out, and without a
+	 * page that only starts such actions (an app's start page, which a tile
+	 * under "Wat kan ik regelen" opens; with the page gone the tile goes too).
+	 * An entry that is not `<app>:<actionId>` text names nothing.
 	 *
 	 * @param array<string, mixed> $aggregate The aggregate.
 	 * @param mixed                $hidden    The portal's `hiddenActions`.
 	 *
 	 * @return array<string, mixed> The aggregate.
 	 *
-	 * @spec openspec/changes/a-portal-leaves-out-actions/specs/portal-page-choice/spec.md
+	 * @spec openspec/specs/portal-page-choice/spec.md#requirement-a-portal-leaves-out-actions-it-does-not-offer-req-pgc-004
 	 */
 	public function arrange(array $aggregate, mixed $hidden): array {
 		$names = $this->names(hidden: $hidden);
@@ -54,6 +56,13 @@ final class ActionChoice {
 		}
 
 		foreach ($aggregate['contributions'] as $index => $contribution) {
+			if (is_array($contribution) === true && is_array($contribution['pages'] ?? null) === true) {
+				$aggregate['contributions'][$index]['pages'] = $this->withoutStartPages(
+					pages: $contribution['pages'],
+					hiddenIds: $this->idsOf(names: $names, app: (string)($contribution['app'] ?? ''))
+				);
+			}
+
 			if (is_array($contribution) === false || is_array($contribution['actions'] ?? null) === false) {
 				continue;
 			}
@@ -69,6 +78,67 @@ final class ActionChoice {
 
 		return $aggregate;
 	}//end arrange()
+
+	/**
+	 * The pages without those whose blocks are all actions the portal leaves
+	 * out. A page with any other block, or with no block, stays.
+	 *
+	 * @param array<int, mixed>   $pages     The contribution's pages.
+	 * @param array<string, true> $hiddenIds The contributing app's hidden action ids, as keys.
+	 *
+	 * @return array<int, mixed> The pages.
+	 *
+	 * @spec openspec/specs/portal-page-choice/spec.md#requirement-a-portal-leaves-out-actions-it-does-not-offer-req-pgc-004
+	 */
+	private function withoutStartPages(array $pages, array $hiddenIds): array {
+		if ($hiddenIds === []) {
+			return $pages;
+		}
+
+		$kept = array_filter(
+			$pages,
+			static function (mixed $page) use ($hiddenIds): bool {
+				if (is_array($page) === false || is_array($page['blocks'] ?? null) === false || $page['blocks'] === []) {
+					return true;
+				}
+
+				$blocks = $page['blocks'];
+
+				foreach ($blocks as $block) {
+					$isHiddenAction = is_array($block) === true
+						&& ($block['type'] ?? null) === 'action'
+						&& isset($hiddenIds[(string)($block['action'] ?? '')]) === true;
+					if ($isHiddenAction === false) {
+						return true;
+					}
+				}
+
+				return false;
+			}
+		);
+
+		return array_values($kept);
+	}//end withoutStartPages()
+
+	/**
+	 * The action ids one app's entries name.
+	 *
+	 * @param array<string, true> $names The hidden `<app>:<actionId>` names.
+	 * @param string              $app   The app.
+	 *
+	 * @return array<string, true> The action ids, as keys.
+	 */
+	private function idsOf(array $names, string $app): array {
+		$ids    = [];
+		$prefix = $app . ':';
+		foreach (array_keys($names) as $name) {
+			if ($app !== '' && str_starts_with($name, $prefix) === true) {
+				$ids[substr($name, strlen($prefix))] = true;
+			}
+		}
+
+		return $ids;
+	}//end idsOf()
 
 	/**
 	 * The well-formed names, as keys.

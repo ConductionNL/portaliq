@@ -510,7 +510,7 @@ class ContributionController extends Controller implements PortalProtected {
 	 * @return array<string, mixed> The aggregate as this portal shows it.
 	 *
 	 * @spec openspec/changes/operate-pages-per-portal-and-client/specs/portal-page-choice/spec.md#requirement-a-portal-shows-the-pages-its-administrator-chose-in-the-chosen-order-req-pgc-001
-	 * @spec openspec/changes/a-portal-leaves-out-actions/specs/portal-page-choice/spec.md
+	 * @spec openspec/specs/portal-page-choice/spec.md#requirement-a-portal-leaves-out-actions-it-does-not-offer-req-pgc-004
 	 */
 	private function withPortalNavigation(array $aggregate): array {
 		if ($this->portals === null) {

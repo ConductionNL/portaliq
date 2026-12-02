@@ -16,7 +16,7 @@ use PHPUnit\Framework\TestCase;
  * a-portal-leaves-out-actions: the actions a portal lists in `hiddenActions`
  * leave the aggregate it serves; every other action stays as it was.
  *
- * @spec openspec/changes/a-portal-leaves-out-actions/specs/portal-page-choice/spec.md
+ * @spec openspec/specs/portal-page-choice/spec.md#requirement-a-portal-leaves-out-actions-it-does-not-offer-req-pgc-004
  */
 class ActionChoiceTest extends TestCase {
 
@@ -98,4 +98,40 @@ class ActionChoiceTest extends TestCase {
 
 		self::assertSame(expected: ['startWooVerzoek'], actual: array_column($out['contributions'][0]['actions'], 'id'));
 	}//end testMinistryExampleSiteLeavesOutTheParkingStarts()
+
+	/**
+	 * A start page that only starts a hidden action goes with it, so the
+	 * overview's tile to it goes too; every other page stays.
+	 *
+	 * @return void
+	 */
+	public function testAStartPageOfAHiddenActionGoesWithIt(): void {
+		$aggregate = $this->aggregate();
+		$aggregate['contributions'][0]['pages'] = [
+			['id' => 'startParkeervergunningBewoners', 'blocks' => [['type' => 'action', 'action' => 'startParkeervergunningBewoners']]],
+			['id' => 'startWooVerzoek', 'blocks' => [['type' => 'action', 'action' => 'startWooVerzoek']]],
+			[
+				'id'     => 'parkerenUitleg',
+				'blocks' => [['type' => 'richText', 'markdown' => 'Uitleg'], ['type' => 'action', 'action' => 'startParkeervergunningBewoners']],
+			],
+			['id' => 'overzicht', 'blocks' => [['type' => 'cta', 'page' => 'startParkeervergunningBewoners']]],
+			['id' => 'leeg'],
+		];
+		$aggregate['contributions'][1]['pages'] = [
+			['id' => 'startParkeervergunningBewoners', 'blocks' => [['type' => 'action', 'action' => 'startParkeervergunningBewoners']]],
+		];
+
+		$out = (new ActionChoice())->arrange(aggregate: $aggregate, hidden: ['dossiq:startParkeervergunningBewoners']);
+
+		self::assertSame(
+			expected: ['startWooVerzoek', 'parkerenUitleg', 'overzicht', 'leeg'],
+			actual: array_column($out['contributions'][0]['pages'], 'id'),
+		);
+		self::assertSame(
+			expected: ['startParkeervergunningBewoners'],
+			actual: array_column($out['contributions'][1]['pages'], 'id'),
+			message: 'another app keeps its page'
+		);
+		self::assertSame(expected: $aggregate, actual: (new ActionChoice())->arrange(aggregate: $aggregate, hidden: []));
+	}//end testAStartPageOfAHiddenActionGoesWithIt()
 }//end class
