@@ -4,13 +4,15 @@
  * Portaliq Message Contacts Keys (site-messages-per-record)
  *
  * A collection MAY say who a resident may write to about each of its rows:
- * `contacts: {provider, recordLabelFields?, composeLabel?, composeHint?}`
+ * `contacts: {provider, recordLabelFields?, composeLabel?, composeHint?, recordLink?}`
  * names a method on the contributing app's provider that answers, for one
  * row the resident owns, the people of the organisation they may start a
  * conversation with (`[{staffRef, name, role?}]`). `recordLabelFields` are
  * projected fields that name the row in the picker and on a conversation
  * ("Vera", "groep 7"); `composeLabel` and `composeHint` are the heading and
- * help text of the form ("Een bericht aan de leerkracht").
+ * help text of the form ("Een bericht aan de leerkracht"). `recordLink` is
+ * the path on this instance where a staff member opens one row, with `{id}`
+ * in place of the row's id ("/apps/learniq/#/enrolments/{id}").
  *
  * SECURITY: the provider name passes the same rule as a timeline provider,
  * so a manifest can never make portaliq call one of the contract's own
@@ -83,7 +85,8 @@ class MessageContactsKeys implements MessageContactsKeysInterface {
 
 		$collection['contacts'] = ['provider' => $declared['provider']]
 			+ $this->labelFields(declared: $declared, projected: (array)($collection['fields'] ?? []))
-			+ $this->words(declared: $declared);
+			+ $this->words(declared: $declared)
+			+ $this->recordLink(declared: $declared);
 		return $collection;
 	}//end normalise()
 
@@ -129,6 +132,26 @@ class MessageContactsKeys implements MessageContactsKeysInterface {
 
 		return $out;
 	}//end words()
+
+	/**
+	 * The record link as `['recordLink' => …]` when it is a path of this
+	 * instance under `/apps/` with `{id}` once, at most MAX_TEXT characters;
+	 * nothing otherwise.
+	 *
+	 * @param array<string, mixed> $declared The declared contacts.
+	 *
+	 * @return array<string, string>
+	 *
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-may-name-who-a-resident-may-write-to-about-each-row
+	 */
+	private function recordLink(array $declared): array {
+		$link = $this->text(value: ($declared['recordLink'] ?? null));
+		if ($link === null || str_starts_with($link, '/apps/') === false || substr_count($link, '{id}') !== 1) {
+			return [];
+		}
+
+		return ['recordLink' => $link];
+	}//end recordLink()
 
 	/**
 	 * A provider's answer for one row, held to `{staffRef, name, role}`: an

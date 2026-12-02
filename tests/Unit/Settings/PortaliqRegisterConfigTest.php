@@ -467,8 +467,11 @@ class PortaliqRegisterConfigTest extends TestCase {
 		// 0.136.0 (portalCaseType 0.5.0): portalFee.statusAction, the live payment state (pay-returns-to-the-form-page T04).
 		// 0.137.0 (form 0.5.0): a landing-page form's `destination.endpoint` and `bodyKey`, the app endpoint on this
 		// instance a submit posts to (landing-form-posts-to-an-app-endpoint). Additive.
-		$this->assertSame(expected: '0.137.0', actual: self::$register['info']['version']);
-		$this->assertSame(expected: '0.137.0', actual: self::$register['components']['registers']['portaliq']['version']);
+		// 0.138.0 (messageThread 0.3.0): `recordUrl`, where a staff member opens the record (staff-screen-for-record-messages). Additive.
+		$this->assertSame(expected: '0.138.0', actual: self::$register['info']['version']);
+		$this->assertSame(expected: '0.138.0', actual: self::$register['components']['registers']['portaliq']['version']);
+		$this->assertSame(expected: '0.3.0', actual: self::$register['components']['schemas']['messageThread']['version']);
+		$this->assertSame(expected: 'string', actual: self::$register['components']['schemas']['messageThread']['properties']['recordUrl']['type']);
 		$this->assertSame(expected: '0.5.0', actual: self::$register['components']['schemas']['portalSubmission']['version']);
 		$this->assertSame(expected: 'uuid', actual: self::$register['components']['schemas']['portalSubmission']['properties']['formBinding']['format']);
 		$this->assertNotContains(needle: 'formBinding', haystack: self::$register['components']['schemas']['portalSubmission']['required']);
@@ -514,8 +517,9 @@ class PortaliqRegisterConfigTest extends TestCase {
 		// 0.136.0 (portalCaseType 0.5.0): portalFee.statusAction, the live payment state (pay-returns-to-the-form-page T04).
 		// 0.137.0 (form 0.5.0): a landing-page form's `destination.endpoint` and `bodyKey`, the app endpoint on this
 		// instance a submit posts to (landing-form-posts-to-an-app-endpoint). Additive.
-		$this->assertSame(expected: '0.137.0', actual: self::$register['info']['version']);
-		$this->assertSame(expected: '0.137.0', actual: self::$register['components']['registers']['portaliq']['version']);
+		// 0.138.0 (messageThread 0.3.0): `recordUrl`, where a staff member opens the record (staff-screen-for-record-messages). Additive.
+		$this->assertSame(expected: '0.138.0', actual: self::$register['info']['version']);
+		$this->assertSame(expected: '0.138.0', actual: self::$register['components']['registers']['portaliq']['version']);
 		$this->assertSame(expected: 'string', actual: self::$register['components']['schemas']['portalPage']['properties']['pages']['items']['properties']['blocks']['items']['properties']['messageTo']['type']);
 		$this->assertContains(needle: 'yivi', haystack: self::$register['components']['schemas']['portalAccount']['properties']['identityType']['enum']);
 		$this->assertSame(expected: 'date-time', actual: self::$register['components']['schemas']['guardianMessage']['properties']['readAt']['format']);
@@ -606,7 +610,7 @@ class PortaliqRegisterConfigTest extends TestCase {
 		$this->assertContains('portalDraft', self::$register['components']['registers']['portaliq']['schemas']);
 		$this->assertSame('0.19.0', self::$register['components']['schemas']['portalAccount']['version']);
 		$this->assertSame(expected: '0.13.0', actual: self::$register['components']['schemas']['portalPage']['version']);
-		$this->assertSame('0.2.0', self::$register['components']['schemas']['messageThread']['version']);
+		$this->assertSame('0.3.0', self::$register['components']['schemas']['messageThread']['version']);
 		$this->assertArrayHasKey('recordRef', self::$register['components']['schemas']['messageThread']['properties']);
 		$this->assertSame('0.4.0', self::$register['components']['schemas']['portalSession']['version']);
 		// Security review S3: session rows (subject, tenant, trust, jti) are read by admins only.
