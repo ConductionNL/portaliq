@@ -12,10 +12,11 @@ This was task T5 of `site-messages-per-record`. It moves here because it needs a
 - **Opening a thread** shows its messages and a labelled reply form, and marks it read for the staff member, through the existing staff endpoints. No new endpoint unless the design asks for one.
 - **Empty and refused states in words**: no conversations yet; a thread the staff member is not party to is not found.
 
-## Open before building
+## Decided with the board (2 Dec 2026)
 
-- The board: a staff "Gesprekken" screen on identity.conduction.nl/screens, drawn next to the Wilgenboom and Vaartveld `Berichten` boards. The drawn board is the UI canon; the spec follows it.
-- Where it lives: a page in portaliq's own app navigation, or a widget the school app (learniq) places on its staff dashboard. The proposal assumes portaliq's app, because the threads and the endpoints are portaliq's.
+- The board: [portaliq/PtRecordConversations](https://identity.conduction.nl/screens/board?id=portaliq/PtRecordConversations) (design-system #1324), under "portaliq: ouders en school" next to ParentMessages. The drawn board is the UI canon; the spec deltas in `specs/` follow it.
+- Where it lives: a page in portaliq's own app (`RecordConversations`, route `/conversations`, menu "Conversations" under the "My Zuiddrecht" caption with an unread counter), because the threads and the endpoints are portaliq's. The school app only declares where a record opens.
+- Two small backend additions the board asks for, both over the existing endpoints: the staff thread list carries `residentName`, `recordUrl` and the same `summary` the resident list has; a collection's `contacts` key may declare `recordLink` (a path of this instance with `{id}`), copied into the thread as `recordUrl` when it starts (messageThread 0.3.0). No new endpoint.
 
 ## Not in this change
 
@@ -25,5 +26,5 @@ This was task T5 of `site-messages-per-record`. It moves here because it needs a
 
 ## Impact
 
-- `src/` (a staff view and its route), reusing `src/shared/portalApi.js` where it fits; no change to `lib/` expected.
+- `src/` (a staff view and its route), reusing `src/shared/portalApi.js` where it fits; `lib/` only for the staff thread list fields and `contacts.recordLink`.
 - Tests: node specs for the view's logic, Playwright for the screen once it exists.
