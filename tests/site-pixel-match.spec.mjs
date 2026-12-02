@@ -411,6 +411,7 @@ test('the Zuiddrecht declaration follows the boards and keeps every route', () =
 			'nlNewsList',
 			'nlSignIn',
 			'nlPortalCounts',
+			'sharedBlock',
 			'nlFeaturedSubjects',
 			'nlLinkColumns',
 		],

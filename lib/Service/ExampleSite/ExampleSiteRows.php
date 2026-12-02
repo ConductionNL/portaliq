@@ -77,6 +77,10 @@ class ExampleSiteRows {
 	 * @spec openspec/changes/example-site-zuiddrecht/specs/example-site/spec.md#requirement-the-install-must-prove-what-arrived
 	 */
 	public function rowsOf(string $schema, string $slug): array {
+		if ($schema === 'sharedBlock') {
+			return $this->blocksOf(slug: $slug);
+		}
+
 		$rows = [];
 		foreach ($this->store->find(schema: $schema, filters: ['portal' => $slug]) as $row) {
 			if (($row['portal'] ?? null) === $slug) {
@@ -86,6 +90,32 @@ class ExampleSiteRows {
 
 		return $rows;
 	}//end rowsOf()
+
+	/**
+	 * The shared blocks of the portal's organisation: a block belongs to an
+	 * organisation and to no portal, so the portal's organisation scopes it.
+	 *
+	 * @param string $slug The portal's slug.
+	 *
+	 * @return array<int, array<string, mixed>> The rows; none when the portal is missing or names no organisation.
+	 *
+	 * @spec openspec/changes/site-matches-the-zuiddrecht-boards/specs/portaliq-cms/spec.md#requirement-an-example-site-may-ship-a-shared-block-and-place-it-by-its-title
+	 */
+	public function blocksOf(string $slug): array {
+		$organisation = (string)($this->portal(slug: $slug)['organisation'] ?? '');
+		if ($organisation === '') {
+			return [];
+		}
+
+		$rows = [];
+		foreach ($this->store->find(schema: 'sharedBlock', filters: ['organisation' => $organisation]) as $row) {
+			if (($row['organisation'] ?? null) === $organisation) {
+				$rows[] = $row;
+			}
+		}
+
+		return $rows;
+	}//end blocksOf()
 
 	/**
 	 * The portal's rows of one schema, by what tells them apart.

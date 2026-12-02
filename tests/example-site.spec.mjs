@@ -162,6 +162,7 @@ const blockComponents = {
 	publicRecords: 'src/site/components/PublicRecordsBlock.vue',
 	form: 'src/site/components/FormBlock.vue',
 	intakeForm: 'src/site/components/IntakeFormBlock.vue',
+	sharedBlock: 'src/site/components/SharedBlock.vue',
 }
 const widgetProps = {}
 for (const [key, path] of Object.entries(blockComponents)) {
@@ -175,6 +176,9 @@ for (const [key, path] of Object.entries(blockComponents)) {
 // A declared form block names its form by key; the installer writes the
 // installed form's id as `formId` (site-organisation-registration-form).
 widgetProps.form.push('formKey')
+// A declared shared block placement names its block by title; the installer
+// writes the installed block's id as `block` (site-matches-the-zuiddrecht-boards 16).
+widgetProps.sharedBlock.push('blockKey')
 // The blocks the shared library's public registry brings, which WidgetGrid
 // spreads into its own map.
 const libraryIndex = read('node_modules/@conduction/nextcloud-vue/src/public/index.js')

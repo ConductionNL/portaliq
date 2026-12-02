@@ -40,7 +40,7 @@ final class ExampleSiteInstallRun {
 	 *
 	 * @var array<string, array<int, string>>
 	 */
-	public array $created = ['portal' => [], 'form' => [], 'menu' => [], 'page' => [], 'newsItem' => [], 'glossaryTerm' => []];
+	public array $created = ['portal' => [], 'form' => [], 'sharedBlock' => [], 'menu' => [], 'page' => [], 'newsItem' => [], 'glossaryTerm' => []];
 
 	/**
 	 * Constructor.

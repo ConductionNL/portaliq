@@ -213,3 +213,18 @@ render as before.
 - GIVEN the Home declaration's counts with heading "Openbare informatie", the intro, `display: card`, `limit: 4`, the note and "Zoeken in Woo-publicaties"
 - WHEN the page renders with OpenCatalogi answering the counts
 - THEN one card in the aside holds the heading, the intro, four count tiles two to a row, the note and the link
+
+### Requirement: An example site may ship a shared block and place it by its title
+
+An example site declaration MAY hold `sharedBlocks`, each a shared block by its title with its widgets.
+The installer MUST write a missing block before the pages, owned by the portal's organisation and
+published, and MUST write a page's `sharedBlock` placement that names `blockKey` (the block's title) as
+the installed block's id, because the content API expands a placement by id. A second install MUST
+keep the block, and removing the site MUST delete the block it created.
+
+#### Scenario: "Contact en openingstijden" on the Zuiddrecht Home
+@e2e exclude Install checked in PHPUnit: ExampleSiteInstallerTest::testASharedBlockArrivesBeforeThePageThatPlacesIt; live screenshot in the PR
+- GIVEN the Zuiddrecht declaration with the shared block "Contact en openingstijden" and a Home placement with `blockKey: "Contact en openingstijden"`
+- WHEN an administrator installs the example site
+- THEN the block exists for organisation zuiddrecht, published, the Home placement names its id, and the Home aside shows the block under "Openbare informatie"
+
