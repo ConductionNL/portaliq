@@ -7075,13 +7075,13 @@
 			},
 			"built": {
 				"state": "built",
-				"evidence": "lib/Controller/BundledSiteController.php:1-20 serves the vendored tilburg-woo-ui React build; appinfo/routes.php bundledSite#serve /woo, bundledSite#servePath /woo/{path}; the committed woo/ directory (~28MB per openspec/changes/retire-the-vendored-woo-bundle/proposal.md)",
-				"reachedOn": "public route /woo",
+				"evidence": "lib/Settings/sites/open-publicaties.json authors the transparency site as portal content (home, search, publication, themes, GEMMA); lib/Controller/RetiredBundleController.php redirects the old /woo and /woo/{path} addresses to it through lib/Service/RetiredBundleAddress.php",
+				"reachedOn": "public route /site?portal=open-publicaties",
 				"owner": "ConductionNL/portaliq",
-				"note": "Relinked 2026-11-12 (verify round): the vendored bundle is served by the generic bundled-site host (portaliq-cms). openspec/changes/retire-the-vendored-woo-bundle (open) replaces the bundle with authored portal content; until that lands this is a special case, not the general CMS pattern.",
+				"note": "Relinked 2026-12-02: the vendored bundle is gone (retire-the-vendored-woo-bundle); the micro-site is authored portal content any municipality installs and themes.",
 				"origin": "code",
 				"change": "retire-the-vendored-woo-bundle",
-				"requirement": "openspec/specs/portaliq-cms/spec.md :: A bundled site is served by a generic host"
+				"requirement": "openspec/specs/portaliq-cms/spec.md :: The WOO public surface MUST be authored as portal content"
 			},
 			"provider": "portaliq",
 			"providerHow": "read-from-code",
