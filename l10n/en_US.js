@@ -716,7 +716,9 @@ OC.L10N.register(
         "The period the count applies to: the whole time the form is open (total), a calendar month or a calendar year.": "The period the count applies to: the whole time the form is open (total), a calendar month or a calendar year.",
         "Start of the maintenance window, as a local date and time.": "Start of the maintenance window, as a local date and time.",
         "End of the maintenance window, as a local date and time.": "End of the maintenance window, as a local date and time.",
-        "What the form says during the maintenance window; empty for the standard text.": "What the form says during the maintenance window; empty for the standard text."
+        "What the form says during the maintenance window; empty for the standard text.": "What the form says during the maintenance window; empty for the standard text.",
+        "Fill in a time as hours and minutes, for example 14:30.": "Fill in a time as hours and minutes, for example 14:30.",
+        "Fill in an amount in euro, for example 125,00.": "Fill in an amount in euro, for example 125,00."
     },
     "nplurals=2; plural=(n != 1);"
 )
