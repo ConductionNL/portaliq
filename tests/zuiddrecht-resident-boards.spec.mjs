@@ -350,6 +350,35 @@ test('a highlight with a tone and the due day in its line; without them, as befo
 	assert.match(plain, /Voor uw aanvraag parkeervergunning</)
 })
 
+test('a highlight without a page of its own opens its case page with the button', async () => {
+	const casePage = {
+		id: 'zaak',
+		record: { collection: 'mijnZaken' },
+		blocks: [{ type: 'tasks', collection: 'vragenAanU', recordField: 'case' }],
+	}
+	const props = {
+		collection: { id: 'vragenAanU', fields: ['summary', 'case'] },
+		rows: [{ id: 'q1', summary: 'Stuur een kopie van uw ID-bewijs', case: 'c-77' }],
+		app: 'dossiq',
+		locale: 'nl',
+		today: TODAY,
+		block: {
+			type: 'tasks',
+			collection: 'vragenAanU',
+			display: 'highlight',
+			titleFields: ['summary'],
+			buttonLabel: 'Document toevoegen',
+		},
+	}
+	const withCase = await renderComponent(TasksBlock, {
+		...props,
+		nav: [{ key: 'dossiq:zaak', contribution: { app: 'dossiq' }, page: casePage }],
+	})
+	assert.match(withCase, /href="[^"]*\/c-77"[^>]*>\s*Document toevoegen/)
+	const without = await renderComponent(TasksBlock, { ...props, nav: [] })
+	assert.doesNotMatch(without, /Document toevoegen/)
+})
+
 test('an inbox block as a plain list: a title and "vandaag", no badge, no chevron; without it, action rows', async () => {
 	const messages = [
 		{

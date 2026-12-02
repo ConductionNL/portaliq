@@ -13,6 +13,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import {
+	belongingRecordRoute,
 	contributedTaskEntries,
 	contributedTaskSources,
 } from '../src/site/pages/inbox/contributedTasks.js'
@@ -99,4 +100,23 @@ test('blocks that are no list are read the way a loop reads them', () => {
 	const contribution = { app: 'a', collections: [{ id: 'x' }], pages: [{ blocks: 'tasks' }] }
 	assert.deepEqual(contributedTaskSources([contribution]), [])
 	assert.throws(() => contributedTaskSources([{ ...contribution, pages: [{ blocks: 5 }] }]), TypeError)
+})
+
+test('a row without a page of its own opens the record a page shows it under', () => {
+	const task = (row, collection = 'vragen', app = 'dossiq') => ({ app, collection, row })
+	assert.deepEqual(belongingRecordRoute(NAV_RECORD, task(ROWS[0])).link, { app: 'dossiq', collection: 'zaken', id: 'z-9' })
+	assert.match(belongingRecordRoute(NAV_RECORD, task(ROWS[0])).route, /\/z-9$/)
+	// The page names `case` as the record field of `taken`, not `zaak`.
+	assert.equal(belongingRecordRoute(NAV_RECORD, task({ id: 't1', zaak: 'z-2' }, 'taken')), null)
+	assert.match(belongingRecordRoute(NAV_RECORD, task({ id: 't1', case: 'z-2' }, 'taken')).route, /\/z-2$/)
+	assert.equal(belongingRecordRoute(NAV_RECORD, task(ROWS[2])), null, 'no case on the row')
+	assert.equal(belongingRecordRoute(NAV_RECORD, task(ROWS[3])), null, 'a case that is no string')
+	assert.equal(belongingRecordRoute(NAV_RECORD, task(ROWS[0], 'vragen', 'other')), null, 'another app')
+	assert.equal(belongingRecordRoute([], task(ROWS[0])), null)
+	assert.equal(belongingRecordRoute(null, task(ROWS[0])), null)
+	assert.equal(
+		belongingRecordRoute([{ key: 'k', contribution: { app: 'dossiq' }, page: { blocks: [{ type: 'tasks', collection: 'vragen', recordField: 'zaak' }] } }], task(ROWS[0])),
+		null,
+		'a page without a record',
+	)
 })

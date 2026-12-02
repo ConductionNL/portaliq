@@ -103,6 +103,7 @@ import ActionRow from './ActionRow.vue'
 import EmptyState from './EmptyState.vue'
 import LoadError from './LoadError.vue'
 import Skeleton from './Skeleton.vue'
+import { belongingRecordRoute } from '../../pages/inbox/contributedTasks.js'
 import {
 	keepRecordToOpen,
 	recordRoute,
@@ -203,11 +204,21 @@ export default {
 				this.collection,
 				this.today || new Date(),
 			).map((entry) => {
-				const link = {
+				const own = {
 					app: this.app,
 					collection: this.block.collection,
 					id: entry.id,
 				}
+				const ownRoute = entry.id ? recordRoute(this.nav, own) || '' : ''
+				// Without a page of its own, the row opens the record it
+				// belongs to (dossiq's request opens its case page).
+				const record = ownRoute
+					? null
+					: belongingRecordRoute(this.nav, {
+						app: this.app,
+						collection: this.block.collection,
+						row: entry.row,
+					})
 				return {
 					...entry,
 					subtitle: joined(
@@ -216,8 +227,8 @@ export default {
 						' · ',
 						this.collection,
 					),
-					link,
-					route: entry.id ? recordRoute(this.nav, link) || '' : '',
+					link: record ? record.link : own,
+					route: record ? record.route : ownRoute,
 					badge: deadlineBadge(
 						entry.due,
 						this.today || new Date(),
