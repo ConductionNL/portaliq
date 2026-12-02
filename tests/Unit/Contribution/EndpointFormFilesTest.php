@@ -31,6 +31,7 @@ use PHPUnit\Framework\TestCase;
  *
  * @covers \OCA\Portaliq\Contribution\RowActionInputs
  * @covers \OCA\Portaliq\Contribution\RowActionFiles
+ * @uses   \OCA\Portaliq\Contribution\RowActionResolver
  */
 class EndpointFormFilesTest extends TestCase {
 	/**

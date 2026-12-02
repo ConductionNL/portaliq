@@ -27,6 +27,7 @@ use RuntimeException;
  *
  * @covers \OCA\Portaliq\Service\Intake\PortalFamilyMembers
  * @uses   \OCA\Portaliq\Service\Intake\DutchFormats
+ * @uses   \OCA\Portaliq\Service\Intake\BrpPersonRecord
  *
  * @spec openspec/changes/data-lookups-and-checks-in-forms/tasks.md#t04
  */
