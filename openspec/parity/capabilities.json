@@ -14254,7 +14254,7 @@
 			"built": {
 				"state": "building",
 				"evidence": "lib/Contribution/PublicDetailShape.php; src/site/widgets/nlPublicDetail/NlPublicDetail.vue",
-				"requirement": "openspec/changes/public-detail-page-for-a-provider-item/specs/portal-contribution-contract/spec.md :: An app may declare a public detail page for an item of its public index",
+				"requirement": "openspec/changes/archive/2026-12-02-public-detail-page-for-a-provider-item/specs/portal-contribution-contract/spec.md :: An app may declare a public detail page for an item of its public index",
 				"plan": "public-detail-page-for-a-provider-item",
 				"note": "Row added 2026-11-12 in the closing round: the open change public-detail-page-for-a-provider-item had no capability row (decision 395)."
 			},
