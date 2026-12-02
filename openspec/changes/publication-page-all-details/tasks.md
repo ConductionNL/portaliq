@@ -3,7 +3,7 @@
 - [x] 1.1 An "All details" table below the worded part in `src/site/components/PublicationDetailBlock.vue`, fed by `src/site/lib/publicationDetail.js` (every property except `@self` and `id`, empty values left out).
 - [x] 1.2 Readable labels from property names and URL-shaped values as links in that table.
 - [x] 1.3 Keep the worded part free of stored codes, and update `tests/publication-documents.spec.mjs` for the table.
-- [ ] 1.4 Draw the table on board Publicatie.
+- [x] 1.4 Draw the table on board Publicatie (design-system #1319).
 
 ## 2. Hand-over
 
