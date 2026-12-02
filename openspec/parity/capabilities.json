@@ -1140,7 +1140,7 @@
 				"origin": "code",
 				"change": "integriq/portal-idp-broker-config",
 				"readOn": "2026-10-07",
-				"requirement": "openspec/changes/signin-eherkenning-eidas-and-the-token-fragment/specs/portal-broker-envelope-login/spec.md :: An eHerkenning sign-in is a business sign-in (REQ-SEE-001)",
+				"requirement": "openspec/specs/portal-broker-envelope-login/spec.md :: An eHerkenning sign-in is a business sign-in (REQ-SEE-001)",
 				"plan": [
 					"supplier-portal",
 					"the-account-names-the-audience-and-the-company"
@@ -1474,7 +1474,7 @@
 				"note": "A code comment in authApi.js records that this WAS broken once (fragment redirected but nothing read it), now fixed and covered on both frontends.",
 				"origin": "code",
 				"change": "2026-07-24-portal-oidc-broker-login",
-				"requirement": "openspec/changes/signin-eherkenning-eidas-and-the-token-fragment/specs/portal-broker-envelope-login/spec.md :: The bearer reaches the browser in the fragment and leaves the address (REQ-SEE-003)"
+				"requirement": "openspec/specs/portal-broker-envelope-login/spec.md :: The bearer reaches the browser in the fragment and leaves the address (REQ-SEE-003)"
 			},
 			"provider": "portaliq",
 			"providerHow": "read-from-code",
@@ -1760,7 +1760,7 @@
 				"origin": "competitor",
 				"change": "integriq/portal-idp-broker-config",
 				"readOn": "2026-10-07",
-				"requirement": "openspec/changes/signin-eherkenning-eidas-and-the-token-fragment/specs/portal-broker-envelope-login/spec.md :: An eIDAS sign-in is a visitor from another EU country (REQ-SEE-002)"
+				"requirement": "openspec/specs/portal-broker-envelope-login/spec.md :: An eIDAS sign-in is a visitor from another EU country (REQ-SEE-002)"
 			},
 			"provider": "portaliq",
 			"providerHow": "read-from-code",
