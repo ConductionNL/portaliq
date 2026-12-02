@@ -3752,7 +3752,9 @@
         "{count} messages": "{count} messages",
         "{count} unread": "{count} unread",
         "{shown} of {total} conversations · newest first · a conversation always starts with a resident": "{shown} of {total} conversations · newest first · a conversation always starts with a resident",
-        "{unread} unread in {total} conversations · residents write to you about one of their records, you reply here": "{unread} unread in {total} conversations · residents write to you about one of their records, you reply here"
+        "{unread} unread in {total} conversations · residents write to you about one of their records, you reply here": "{unread} unread in {total} conversations · residents write to you about one of their records, you reply here",
+        "Choose the files again.": "Choose the files again.",
+        "The file %s is larger than 2 MB. Choose a smaller file.": "The file %s is larger than 2 MB. Choose a smaller file."
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"

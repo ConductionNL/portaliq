@@ -66,6 +66,34 @@ class PortalFieldChecksTest extends TestCase {
 	}//end testATimeAndAnAmountAreCheckedAndStoredInOneShape()
 
 	/**
+	 * A file answer is a list of at most five files, each a name and a base64
+	 * data address of at most 2 MiB; it is stored with only those keys.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/resident-identity-in-forms/specs/portal-form-identity/spec.md#requirement-a-request-form-may-ask-for-a-file
+	 */
+	public function testAFileAnswerIsCheckedAndStoredInOneShape(): void {
+		$field = ['type' => 'file'];
+		$plan  = ['name' => 'plattegrond.pdf', 'type' => 'application/pdf', 'size' => 4, 'data' => 'data:application/pdf;base64,' . base64_encode('%PDF'), 'extra' => 'x'];
+
+		$this->assertNull($this->checks->checkValue($field, [$plan]));
+		$this->assertSame(
+			[['name' => 'plattegrond.pdf', 'type' => 'application/pdf', 'size' => 4, 'data' => $plan['data']]],
+			$this->checks->stored($field, [$plan])
+		);
+
+		$this->assertNotNull($this->checks->checkValue($field, 'plattegrond.pdf'), 'a name alone is no file');
+		$this->assertNotNull($this->checks->checkValue($field, ['a' => $plan]), 'a list, not a map');
+		$this->assertNotNull($this->checks->checkValue($field, array_fill(0, 6, $plan)), 'at most five');
+		$this->assertNotNull($this->checks->checkValue($field, [['name' => '', 'data' => $plan['data']]]));
+		$this->assertNotNull($this->checks->checkValue($field, [['name' => 'x', 'data' => 'https://example.org/x.pdf']]));
+		$this->assertNotNull($this->checks->checkValue($field, [['name' => 'x', 'data' => 'data:text/plain;base64,@@@']]));
+		$large = ['name' => 'groot.jpg', 'data' => 'data:image/jpeg;base64,' . base64_encode(str_repeat('a', 2097153))];
+		$this->assertSame('The file %s is larger than 2 MB. Choose a smaller file.', $this->checks->checkValue($field, [$large]), 'the size refusal, not the shape one');
+	}//end testAFileAnswerIsCheckedAndStoredInOneShape()
+
+	/**
 	 * A family-members answer is a list of partner-/child- references.
 	 *
 	 * @return void

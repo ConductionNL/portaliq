@@ -63,3 +63,21 @@ A binding with `staffMayFill` SHALL show "Voor medewerkers" on its sign-in choic
 #### Scenario: Not in the desk group
 - **WHEN** a Nextcloud user outside the desk group tries "Inloggen met werkaccount"
 - **THEN** the portal refuses staff mode
+
+### Requirement: A request form may ask for a file
+
+A form field of type `file` MUST render as the NL Design System file input with its limit under it
+("Hoogstens 2 MB per bestand."), list each chosen file by name with a button that removes it, and hold
+each file in the answers as `{name, type, size, data}`, `data` a base64 data address, so the app that
+receives the request receives the file with it. `multiple: true` allows up to five files; otherwise a
+new file replaces the old. A file over 2 MiB MUST NOT be taken, and the field MUST say which one. The
+server MUST refuse a value that is not such a list, more than five files, a file without a name, a
+`data` that is not a base64 data address, and a file over 2 MiB, and MUST store only the four keys. The
+review MUST name the files.
+
+#### Scenario: "Plattegrond van het feest" on "Buurtfeest aanvragen"
+@e2e exclude Checked in node: tests/intake-file-field.spec.mjs; server in PHPUnit PortalFieldChecksTest::testAFileAnswerIsCheckedAndStoredInOneShape
+- GIVEN the published form "Buurtfeest aanvragen" with the file field "Plattegrond van het feest"
+- WHEN Sanne chooses plattegrond.pdf and sends the request
+- THEN the review lists "plattegrond.pdf" and the submission holds the file as a data address
+

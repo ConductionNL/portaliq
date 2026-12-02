@@ -458,6 +458,15 @@
 					v-model="values[field.name]"
 					:invalid="!!errors[field.name]"
 					:testid="`intake-field-${field.name}`" />
+				<IntakeFileField
+					v-else-if="field.type === 'file'"
+					:id="elementId(field)"
+					v-model="values[field.name]"
+					:multiple="field.multiple === true"
+					:accept="typeof field.accept === 'string' ? field.accept : ''"
+					:required="field.required === true"
+					:invalid="!!errors[field.name]"
+					:testid="`intake-field-${field.name}`" />
 				<EmailCodeField
 					v-else-if="field.type === 'email' && field.verify === true"
 					:id="elementId(field)"
@@ -691,6 +700,7 @@ import FieldShell from './forms/FieldShell.vue'
 import FormIntro from './forms/FormIntro.vue'
 import FormProgress from './forms/FormProgress.vue'
 import FormUnavailable from './forms/FormUnavailable.vue'
+import IntakeFileField from './forms/IntakeFileField.vue'
 import PlateHelp from './forms/PlateHelp.vue'
 import RepeatingGroup from './forms/RepeatingGroup.vue'
 import ReviewList from './forms/ReviewList.vue'
@@ -739,6 +749,7 @@ import {
 	summaryEntries,
 	summaryHeadingOf,
 } from './forms/fields.js'
+import { fileAnswer } from './forms/fileAnswer.js'
 import { groupCountErrors, itemLines } from './forms/group.js'
 import { ICON_PATHS, statusTone } from './forms/icons.js'
 import { identityWords, yiviAttributeName } from './forms/identityWords.js'
@@ -848,6 +859,7 @@ const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/
  */
 const TYPED_ANSWERS = {
 	signature: (field, value) => signatureAnswer(value),
+	file: (field, value) => fileAnswer(value),
 	addressNL: (field, value) => addressLine(value),
 	familyMembers: (field, value) => (value || []).length + '',
 	group: groupAnswer,
@@ -955,6 +967,7 @@ export default {
 		RepeatingGroup,
 		ReviewList,
 		SignatureField,
+		IntakeFileField,
 		EmailCodeField,
 		DeskApplicant,
 		DraftResume,
