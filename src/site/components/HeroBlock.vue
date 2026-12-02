@@ -149,7 +149,7 @@ const ASIDE_WIDGETS = ['nlEventList', 'nlLinkList', 'nlNewsList']
  * The hero band (`hero`), registered over the library's `CnSiteHero` under
  * the same key, so `siteBlockIsBand('hero')` still answers true.
  *
- * @spec openspec/changes/portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-the-hero-must-cap-its-calls-to-action-and-keep-one-outline-entry-req-ptb-006
+ * @spec openspec/changes/archive/2026-12-02-portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-the-hero-must-cap-its-calls-to-action-and-keep-one-outline-entry-req-ptb-006
  */
 export default {
 	name: 'HeroBlock',
@@ -281,7 +281,7 @@ export default {
 		 *
 		 * @return {Array} `{label, href}` entries.
 		 *
-		 * @spec openspec/changes/portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-the-hero-must-cap-its-calls-to-action-and-keep-one-outline-entry-req-ptb-006
+		 * @spec openspec/changes/archive/2026-12-02-portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-the-hero-must-cap-its-calls-to-action-and-keep-one-outline-entry-req-ptb-006
 		 */
 		shownActions() {
 			return heroActions(this.actions)
@@ -315,7 +315,7 @@ export default {
 		 *
 		 * @return {boolean} True when visible.
 		 *
-		 * @spec openspec/changes/portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-the-hero-must-cap-its-calls-to-action-and-keep-one-outline-entry-req-ptb-006
+		 * @spec openspec/changes/archive/2026-12-02-portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-the-hero-must-cap-its-calls-to-action-and-keep-one-outline-entry-req-ptb-006
 		 * @spec openspec/specs/site-look/spec.md#requirement-a-hero-must-show-its-heading-lead-and-search-box-together
 		 */
 		showHeading() {
@@ -359,7 +359,7 @@ export default {
 		/**
 		 * @return {Array} Classes for the heading.
 		 *
-		 * @spec openspec/changes/portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-the-hero-must-cap-its-calls-to-action-and-keep-one-outline-entry-req-ptb-006
+		 * @spec openspec/changes/archive/2026-12-02-portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-the-hero-must-cap-its-calls-to-action-and-keep-one-outline-entry-req-ptb-006
 		 */
 		headingClass() {
 			return ['ac-hero__title', this.showHeading ? null : 'sr-only'].filter(
@@ -370,7 +370,7 @@ export default {
 		/**
 		 * @return {Array} Classes for the lead.
 		 *
-		 * @spec openspec/changes/portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-the-hero-must-cap-its-calls-to-action-and-keep-one-outline-entry-req-ptb-006
+		 * @spec openspec/changes/archive/2026-12-02-portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-the-hero-must-cap-its-calls-to-action-and-keep-one-outline-entry-req-ptb-006
 		 */
 		subtitleClass() {
 			return ['ac-hero__subtitle', this.showHeading ? null : 'sr-only'].filter(
@@ -409,7 +409,7 @@ export default {
 		 * @param {string}     href  The action's destination.
 		 * @return {void}
 		 *
-		 * @spec openspec/changes/portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-blocks-must-take-their-data-as-props-and-nothing-else-req-ptb-007
+		 * @spec openspec/changes/archive/2026-12-02-portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-blocks-must-take-their-data-as-props-and-nothing-else-req-ptb-007
 		 */
 		onAction(event, href) {
 			if (/^\/(?!\/)/.test(href) === false) {

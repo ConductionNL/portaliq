@@ -12,7 +12,7 @@ use PHPUnit\Framework\TestCase;
  * REQ-PTB-002: a portal's token overrides paint when valid and are dropped,
  * never escaped, when they could do more than set a token.
  *
- * @spec openspec/changes/portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-a-portal-must-be-able-to-override-its-themes-tokens-safely-req-ptb-002
+ * @spec openspec/changes/archive/2026-12-02-portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-a-portal-must-be-able-to-override-its-themes-tokens-safely-req-ptb-002
  */
 #[CoversClass(PortalTokenCss::class)]
 class PortalTokenCssTest extends TestCase {

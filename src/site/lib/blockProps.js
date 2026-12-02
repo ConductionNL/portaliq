@@ -6,7 +6,7 @@
 /**
  * What a block may be handed from page data, and what it may not.
  *
- * @spec openspec/changes/portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-blocks-must-take-their-data-as-props-and-nothing-else-req-ptb-007
+ * @spec openspec/changes/archive/2026-12-02-portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-blocks-must-take-their-data-as-props-and-nothing-else-req-ptb-007
  */
 
 /**
@@ -28,7 +28,7 @@ export const STYLING_KEYS = ['style', 'class']
  * @param {object} props The authored props.
  * @return {object} The props without `style` and `class`.
  *
- * @spec openspec/changes/portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-blocks-must-take-their-data-as-props-and-nothing-else-req-ptb-007
+ * @spec openspec/changes/archive/2026-12-02-portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-blocks-must-take-their-data-as-props-and-nothing-else-req-ptb-007
  */
 export function withoutStyling(props) {
 	const safe = {}
@@ -48,7 +48,7 @@ export function withoutStyling(props) {
  * @param {string} href The destination.
  * @return {boolean} True when it may be rendered as a link.
  *
- * @spec openspec/changes/portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-the-hero-must-cap-its-calls-to-action-and-keep-one-outline-entry-req-ptb-006
+ * @spec openspec/changes/archive/2026-12-02-portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-the-hero-must-cap-its-calls-to-action-and-keep-one-outline-entry-req-ptb-006
  */
 export function followable(href) {
 	return /^(\/(?!\/)|https?:\/\/|mailto:|tel:)/i.test(String(href || ''))
@@ -61,7 +61,7 @@ export function followable(href) {
  * @param {Array} actions The authored actions.
  * @return {Array} `{label, href, style?, chevron?}` entries, two at most.
  *
- * @spec openspec/changes/portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-the-hero-must-cap-its-calls-to-action-and-keep-one-outline-entry-req-ptb-006
+ * @spec openspec/changes/archive/2026-12-02-portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-the-hero-must-cap-its-calls-to-action-and-keep-one-outline-entry-req-ptb-006
  * @spec openspec/changes/archive/2026-11-29-site-home-follows-the-school-boards/specs/site-look/spec.md#requirement-a-hero-action-may-be-a-text-link-or-carry-a-chevron
  */
 export function heroActions(actions) {

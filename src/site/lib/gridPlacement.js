@@ -12,7 +12,7 @@ import { cellOf } from '../../editor/geometry.js'
  * part that was wrong: a band pulled out of the grid left a 320px void above
  * the run below it on the reference branch (46d7e9f).
  *
- * @spec openspec/changes/portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-the-hero-must-cap-its-calls-to-action-and-keep-one-outline-entry-req-ptb-006
+ * @spec openspec/changes/archive/2026-12-02-portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-the-hero-must-cap-its-calls-to-action-and-keep-one-outline-entry-req-ptb-006
  */
 
 /**
@@ -26,7 +26,7 @@ import { cellOf } from '../../editor/geometry.js'
  * @param {(key: string, widget: object) => boolean} isBand  Whether a widget is a band.
  * @return {Array} `{band: true, widget}` and `{band: false, widgets, rowOffset}` entries.
  *
- * @spec openspec/changes/portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-the-hero-must-cap-its-calls-to-action-and-keep-one-outline-entry-req-ptb-006
+ * @spec openspec/changes/archive/2026-12-02-portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-the-hero-must-cap-its-calls-to-action-and-keep-one-outline-entry-req-ptb-006
  */
 export function runsFor(widgets, isBand) {
 	const out = []
@@ -66,7 +66,7 @@ export function runsFor(widgets, isBand) {
  * @param {number} rowOffset The run's first authored row; 0 for absolute rows.
  * @return {object} `{gridColumn, gridRow}` style bindings.
  *
- * @spec openspec/changes/portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-the-hero-must-cap-its-calls-to-action-and-keep-one-outline-entry-req-ptb-006
+ * @spec openspec/changes/archive/2026-12-02-portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-the-hero-must-cap-its-calls-to-action-and-keep-one-outline-entry-req-ptb-006
  * @spec openspec/specs/portal-in-place-editing/spec.md#requirement-the-editor-and-the-public-page-must-place-widgets-identically-req-pie-008
  */
 export function cellStyle(widget, rowOffset = 0) {
