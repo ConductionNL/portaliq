@@ -448,13 +448,44 @@ function recordPageEntry(nav, route) {
 }
 
 /**
- * Whether an entry is a contribution's page that lists records.
+ * Whether an entry is a contribution's page that opens one record on its
+ * route: a record page, or a page that lists a collection, so a case opened
+ * from Mijn zaken keeps its own address (`/mijn/<app>/<page>/<id>`).
  *
  * @param {object} entry A navigation entry.
- * @return {boolean} True for a record page.
+ * @return {boolean} True for a page that opens a record.
+ * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-a-case-on-mijn-zaken-opens-on-its-own-address
  */
 function isRecordPage(entry) {
-	return !entry.special && Boolean(entry.page?.record || entry.page?.records)
+	return (
+		!entry.special
+		&& Boolean(
+			entry.page?.record
+			|| entry.page?.records
+			|| listedCollectionOf(entry.page) !== '',
+		)
+	)
+}
+
+/**
+ * The collection a page lists that one record of the route belongs to: its
+ * case block's, else its first list or detail block's; '' for none.
+ *
+ * @param {object|null|undefined} page A contribution page.
+ * @return {string} The collection id, or ''.
+ * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-a-case-on-mijn-zaken-opens-on-its-own-address
+ */
+export function listedCollectionOf(page) {
+	const blocks = Array.isArray(page?.blocks) ? page.blocks : []
+	const listed = (types) =>
+		blocks.find(
+			(block) =>
+				types.includes(block?.type)
+				&& typeof block.collection === 'string'
+				&& block.collection !== '',
+		)
+	const block = listed(['citizenCase']) || listed(['collection', 'detail'])
+	return block ? block.collection : ''
 }
 
 /**

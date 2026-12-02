@@ -308,7 +308,7 @@ test('a tasks block links each row to the page that shows it and keeps the row t
 	assert.match(html, /aria-labelledby="pq-tasks-vragenAanU"/)
 	assert.match(
 		html,
-		/<a class="denhaag-action[^"]*" href="\/mijn\/dossiq\/zaken">/,
+		/<a class="denhaag-action[^"]*" href="\/mijn\/dossiq\/zaken\/v1">/,
 	)
 	assert.match(html, /Beantwoord onze vraag over uw Woo-verzoek/)
 	assert.match(html, /<time datetime="2026-10-12">Voor 12 oktober<\/time>/)
@@ -324,7 +324,7 @@ test('a tasks block links each row to the page that shows it and keeps the row t
 			today: TODAY,
 		})
 		ctx.open(ctx.entries[0])
-		assert.deepEqual(ctx.emitted, [['navigate', '/mijn/dossiq/zaken']])
+		assert.deepEqual(ctx.emitted, [['navigate', '/mijn/dossiq/zaken/v1']])
 		assert.deepEqual(JSON.parse(storage.getItem(OPEN_STORAGE_KEY)), {
 			app: 'dossiq',
 			collection: 'vragenAanU',

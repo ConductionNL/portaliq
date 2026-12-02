@@ -250,3 +250,13 @@ When no contribution marks its own home page, the resident's overview SHALL show
 - **WHEN** they sign in
 - **THEN** the overview shows the task first, then the two running cases, then the newest messages
 @e2e tests/e2e/site-mijn-omgeving-live.spec.ts (node: tests/mijn-home.spec.mjs)
+
+### Requirement: A case on Mijn zaken opens on its own address
+
+A case card on Mijn zaken SHALL link to the case itself: the address is the case's own route on the page that shows it (`/mijn/<app>/<page>/<id>`), on a record page and on a page that lists the case's collection alike. Opening that address, by a click, a reload or a shared link, SHALL open that case on that page, not the list. A record link in a message or a task SHALL carry the record's route the same way.
+
+#### Scenario: A resident reloads an open case
+- GIVEN Sanne opened "Dakkapel Lindelaan 14" from Mijn zaken
+- WHEN she reloads the page, or sends the address to herself and opens it after signing in
+- THEN the address ends in the case's id and the case opens again, not the list of cases
+- @e2e exclude pinned by `tests/case-opens-on-its-route.spec.mjs`; the live check follows the merge
