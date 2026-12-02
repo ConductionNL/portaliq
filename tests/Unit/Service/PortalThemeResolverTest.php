@@ -20,6 +20,7 @@ use OCA\Portaliq\Service\Theme\PortalCustomThemeSets;
 use OCA\Portaliq\Service\Theme\PortalThemeParents;
 use OCA\Thematiq\Service\CustomTokenSetValidator;
 use OCP\App\IAppManager;
+use OCP\IConfig;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -41,6 +42,13 @@ class PortalThemeResolverTest extends TestCase {
 
 	private string $themeRoot;
 
+
+	/**
+	 * A dark variant in the shape the theme app's generator writes since v10.
+	 *
+	 * @var string
+	 */
+	private const ROOT_SCOPED_DARK = "@media (prefers-color-scheme: dark) {\n\tbody:not([data-theme-light]),\n\t:root:is(:not(:has(> body:is([data-theme-light])))) {\n\t\t--nldesign-color-text: #eeeeee;\n\t}\n}\n";
 
 	/**
 	 * Build a throwaway theme app directory: a catalogue, two real token files
@@ -580,43 +588,58 @@ class PortalThemeResolverTest extends TestCase {
 
 
 	/**
-	 * THE DARK VARIANT IS NOT RESOLVED, AND THAT IS THE DECISION UNDER TEST.
-	 *
-	 * The theme app generates `css/tokens/dark/<id>.css`; the fixture has one
-	 * for `vng`. Serving it is one line, it was written, and it was measured on
-	 * a live portal twice:
-	 *
-	 *   before the theme app was fixed  0 of 1,152,000 pixels changed — the
-	 *                                   artefact rewrote `--nldesign-color-*`
-	 *                                   and the page is painted from
-	 *                                   `--utrecht-*`
-	 *   after                           53% of pixels changed and 10 of 11 text
-	 *                                   nodes fell below 4.5:1 — #e5e5e5
-	 *                                   headings on white bands, ratio 1.26
-	 *
-	 * Measured again 30 Nov 2026 (`tests/site-dark-surfaces.spec.mjs`, the
-	 * Zuiddrecht example site): the site's surfaces now read their tokens, but
-	 * the file still cannot be linked. As generated it scopes its values to
-	 * `body` while the theme bridge maps them onto the component roles on
-	 * `:root`, so the bands keep their light values (25 text nodes below AA on
-	 * six pages); scoped to `:root` the page, bands and cards darken and 13
-	 * text nodes stay below AA, all pairs of the generated palette. Both are
-	 * the theme app's to fix. This test exists so that adding the one line back
-	 * is a deliberate act with a red test attached, rather than an
-	 * obvious-looking improvement.
+	 * A set's dark variant resolves when it applies on `:root` and the theme
+	 * app's dark variants switch is on (nldesign-theme-integration 2.2).
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/nldesign-theme-integration/tasks.md
+	 * @spec openspec/specs/nldesign-theme-integration/spec.md#requirement-a-visitor-who-prefers-dark-must-get-the-sets-dark-variant
 	 */
-	public function testTheDarkVariantIsDeliberatelyNotResolved(): void {
-		$this->assertFileExists($this->themeRoot . '/css/tokens/dark/vng.css');
-		$this->assertFalse(
-			method_exists($this->resolver(), 'darkStylesheetFor'),
-			'A dark variant must not be resolvable until its rendering passes AA on the painted surfaces '
-			. '— see templates/parts/site-stylesheets.php and tests/site-dark-surfaces.spec.mjs for the measurements.'
-		);
-	}//end testTheDarkVariantIsDeliberatelyNotResolved()
+	public function testTheDarkVariantResolvesWhenItAppliesOnRoot(): void {
+		file_put_contents($this->themeRoot . '/css/tokens/dark/vng.css', self::ROOT_SCOPED_DARK);
+
+		$this->assertSame('tokens/dark/vng', $this->resolver()->darkStylesheetFor(theme: 'vng'));
+	}//end testTheDarkVariantResolvesWhenItAppliesOnRoot()
+
+	/**
+	 * A dark variant scoped to `body` alone is not linked: the bridge maps
+	 * the roles on `:root`, so it would darken the text and leave the bands
+	 * light (measured 30 Nov 2026: 25 text nodes below AA).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/nldesign-theme-integration/spec.md#requirement-a-visitor-who-prefers-dark-must-get-the-sets-dark-variant
+	 */
+	public function testABodyScopedDarkVariantIsNotLinked(): void {
+		file_put_contents($this->themeRoot . '/css/tokens/dark/vng.css', '@media (prefers-color-scheme: dark){body:not([data-theme-light]){--nldesign-color-text:#eee}}');
+
+		$this->assertNull($this->resolver()->darkStylesheetFor(theme: 'vng'));
+	}//end testABodyScopedDarkVariantIsNotLinked()
+
+	/**
+	 * The theme app's own switch decides, and an unresolved set or a set
+	 * without a dark file links nothing.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/nldesign-theme-integration/spec.md#requirement-a-visitor-who-prefers-dark-must-get-the-sets-dark-variant
+	 */
+	public function testTheDarkVariantFollowsTheThemeAppSwitch(): void {
+		file_put_contents($this->themeRoot . '/css/tokens/dark/vng.css', self::ROOT_SCOPED_DARK);
+		$this->appManager->method('isInstalled')->willReturnCallback(static fn (string $id): bool => $id === 'thematiq');
+		$this->appManager->method('getAppPath')->willReturn($this->themeRoot);
+
+		$off = $this->createMock(IConfig::class);
+		$off->expects($this->once())->method('getAppValue')->with('thematiq', 'dark_variants', '1')->willReturn('0');
+		$this->assertNull((new PortalThemeResolver(appManager: $this->appManager, config: $off))->darkStylesheetFor(theme: 'vng'));
+
+		$on = $this->createMock(IConfig::class);
+		$on->method('getAppValue')->willReturn('1');
+		$resolver = new PortalThemeResolver(appManager: $this->appManager, config: $on);
+		$this->assertSame('tokens/dark/vng', $resolver->darkStylesheetFor(theme: 'vng'));
+		$this->assertNull($resolver->darkStylesheetFor(theme: 'venray'), 'no dark file');
+		$this->assertNull($resolver->darkStylesheetFor(theme: 'orphan'), 'not in the catalogue');
+	}//end testTheDarkVariantFollowsTheThemeAppSwitch()
 
 
 

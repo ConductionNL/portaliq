@@ -31,12 +31,13 @@ export function auditContrast(root) {
 	const scope = root || document.body
 
 	// `rgb()` / `rgba()` to [r, g, b, a]. The ALPHA is the part that matters
-	// and the part an obvious implementation drops.
+	// and the part an obvious implementation drops. A `color-mix()` computes
+	// to `color(srgb r g b [/ a])`, whose channels run 0 to 1.
 	const parse = (colour) => {
-		const n = (String(colour || '').match(/[\d.]+/g) || ['0', '0', '0']).map(
-			Number,
-		)
-		return [n[0] || 0, n[1] || 0, n[2] || 0, n.length > 3 ? n[3] : 1]
+		const text = String(colour || '')
+		const n = (text.match(/[\d.]+/g) || ['0', '0', '0']).map(Number)
+		const scale = text.startsWith('color(') ? 255 : 1
+		return [(n[0] || 0) * scale, (n[1] || 0) * scale, (n[2] || 0) * scale, n.length > 3 ? n[3] : 1]
 	}
 
 	const luminance = ([r, g, b]) => {

@@ -50,6 +50,20 @@ interface PortalThemeResolverInterface {
 	public function stylesheetFor(string $theme): ?string;
 
 	/**
+	 * The generated dark variant of a theme, relative to the theme app's
+	 * `css/` directory, or null when the portal must not link one: the set
+	 * does not resolve, the theme app's dark variants switch is off, or the
+	 * installed variant does not apply on `:root`.
+	 *
+	 * @param string $theme The portal's theme reference.
+	 *
+	 * @return string|null The stylesheet path, or null.
+	 *
+	 * @spec openspec/specs/nldesign-theme-integration/spec.md#requirement-a-visitor-who-prefers-dark-must-get-the-sets-dark-variant
+	 */
+	public function darkStylesheetFor(string $theme): ?string;
+
+	/**
 	 * The theme app's own stylesheets the site links beside a set, relative
 	 * to its `css/` directory, each null when the installed theme app ships
 	 * none: its public bridge and its bundled faces.

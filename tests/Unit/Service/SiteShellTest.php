@@ -72,6 +72,7 @@ class SiteShellTest extends TestCase {
 		$theme->method('nldsStylesheetFor')->willReturn('/css/nlds.css');
 		$theme->method('catalogue')->willReturn([['id' => 'child', 'extends' => 'base'], ['id' => 'base']]);
 		$theme->method('shippedStylesheets')->willReturn(['bridge' => '/b.css', 'fonts' => '/f.css']);
+		$theme->method('darkStylesheetFor')->willReturnCallback(static fn (string $t): ?string => ($t === 'child' ? 'tokens/dark/child' : null));
 		$theme->method('logoFileFor')->willReturnCallback(static fn (string $t, string $v = ''): ?string => ($v === 'emblem' ? null : 'img/' . $t . $v . '.svg'));
 		$theme->method('themeAppId')->willReturn('nldesign');
 
@@ -133,6 +134,7 @@ class SiteShellTest extends TestCase {
 		$this->assertSame('/apps/nldesign/img/child.cssdark.svg', $params['themeAppSheets']['logoInverse']);
 		$this->assertSame('', $params['themeAppSheets']['emblem']);
 		$this->assertSame('/b.css', $params['themeAppSheets']['bridge']);
+		$this->assertSame('tokens/dark/child', $params['themeAppSheets']['dark']);
 		$this->assertSame('/apps/nldesign/img/child.css.svg', $params['themeLogoUrl']);
 	}//end testTemplateParamsForThemedPortal()
 

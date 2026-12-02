@@ -97,6 +97,15 @@ if ($themeStylesheet !== '' && $themeApp !== null) {
     }
 
     $tokenStylesheets[] = $asset($themeApp, 'css/' . $themeStylesheet . '.css');
+
+    // The set's dark variant, directly after the set (nldesign-theme-integration
+    // 2.2). Its own selectors apply it to a visitor whose browser prefers dark,
+    // on `:root`, where the bridge's roles resolve. The resolver names it only
+    // when the theme app's dark variants switch is on.
+    $themeDarkStylesheet = (string)($themeAppSheets['dark'] ?? '');
+    if ($themeDarkStylesheet !== '') {
+        $tokenStylesheets[] = $asset($themeApp, 'css/' . $themeDarkStylesheet . '.css');
+    }
 }
 
 if ($nldsStylesheet !== '') {
@@ -125,41 +134,6 @@ $themeEmblemUrl = (string)(($_['themeAppSheets'] ?? [])['emblem'] ?? '');
 // (example-site-zuiddrecht); '' when the set ships none.
 $themeEmblemGreyUrl = (string)(($_['themeAppSheets'] ?? [])['emblemGrey'] ?? '');
 
-// NO DARK LAYER IS LINKED HERE, AND THAT IS A MEASURED DECISION.
-//
-// The theme app generates `css/tokens/dark/{set}.css` and linking it is one
-// line. Both versions of that file were rendered and measured on this page:
-//
-//   the artefact as generated before  0 of 1,152,000 pixels changed. It rewrites
-//                                     `--nldesign-color-*`, and this page is
-//                                     painted from `--utrecht-*`. A dark mode
-//                                     that changes nothing reads as a working one.
-//   the artefact after the theme app  53% of pixels changed and 10 of 11 text
-//   was fixed to darken those too     nodes fell below 4.5:1 — #e5e5e5 headings
-//                                     left on the white bands, ratio 1.26.
-//
-// The reason is upstream of the theme app: this site has no token-driven
-// surface layer. Its bands paint their own backgrounds and the page itself is
-// unpainted (the white is the browser canvas — no rule sets it). Darkening the
-// text tokens while the surfaces stay light is strictly worse than having no
-// dark mode, and this is a public government portal.
-//
-// So dark mode waits for the surfaces to read their tokens. Painting `body`
-// from `--utrecht-document-*` was tried and verified harmless (0 pixels changed
-// in light mode) but insufficient on its own — the inner bands stayed white.
-//
-// MEASURED AGAIN 30 NOV 2026, AND THE CAUSE HAS MOVED (nldesign-theme-integration
-// 2.6; `npm run check:dark-surfaces`, Zuiddrecht example site, six pages):
-// the inner bands stayed white because the dark file scopes its values to
-// `body` while the theme bridge maps them onto the component roles on
-// `:root`, where an alias resolves against the LIGHT values. With the file's
-// selector moved to `:root` the page, every band and every card follow the
-// dark set; what stays light is painted from the set's primary (buttons, the
-// footer band). The site's surfaces read their tokens. It still stays
-// unlinked: 13 text nodes remain below AA, all pairs of the generated palette
-// (hero type #111 on the darkened hero, #111 on the primary hover, footer
-// text on the legal band the bridge darkens toward black). Both the scope and
-// the pairs are the theme app's to fix; rerun the check when they land.
 foreach (['nlds/nlds-components', 'nlds/nlds-vendor-a', 'nlds/nlds-vendor-b', 'nlds/nlds-app', 'nlds/nlds-controls'] as $sheet) {
     $stylesheets[] = $asset($appId, 'css/' . $sheet . '.css');
 }

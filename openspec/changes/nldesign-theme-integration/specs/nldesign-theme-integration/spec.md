@@ -51,6 +51,45 @@ white.
 A dark mode that darkens text and not the surfaces behind it is not an
 incomplete feature; it is an unreadable public government page.
 
+### Requirement: A visitor who prefers dark MUST get the set's dark variant
+
+With a resolved set, the site MUST link the theme app's `css/tokens/dark/<id>.css`
+directly after the set, so a visitor whose browser prefers dark gets the dark
+palette. The portal MUST respect the theme app's `dark_variants` switch the way
+the theme app's own pages do, and MUST NOT add a switch of its own. It MUST NOT
+link a variant that applies on `body` alone: the theme bridge maps the roles on
+`:root`, so such a file darkens the text and leaves the bands light.
+
+Measured on the Zuiddrecht example site on 30 November 2026, before the theme
+app scoped its variants to `:root` as well: 25 text nodes below AA as shipped,
+13 with the scope moved, all pairs of the generated palette (thematiq
+`dark-variants-on-root` repaired them).
+
+#### Scenario: A visitor who prefers dark
+- **GIVEN** a portal on a set whose dark variant applies on `:root`, and the theme app's dark variants switch on
+- **WHEN** a visitor whose browser prefers dark opens the site
+- **THEN** the page links `css/tokens/dark/<id>.css` after the set
+- **AND** the page background on `:root` is the set's dark background, with no text below AA
+- @e2e exclude Run live by `npm run check:dark-surfaces` (tests/site-dark-surfaces.spec.mjs) against a seeded instance; the resolution is pinned by PortalThemeResolverTest::testTheDarkVariantResolvesWhenItAppliesOnRoot
+
+#### Scenario: A visitor who prefers light
+- **GIVEN** the same portal
+- **WHEN** a visitor whose browser prefers light opens the site
+- **THEN** the page keeps the set's light palette
+- @e2e exclude Run live by `npm run check:dark-surfaces`, which opens every page in both schemes
+
+#### Scenario: The theme app's switch is off
+- **GIVEN** the theme app's `dark_variants` switch is off
+- **WHEN** the site renders
+- **THEN** no dark variant is linked
+- @e2e exclude pinned by PortalThemeResolverTest::testTheDarkVariantFollowsTheThemeAppSwitch
+
+#### Scenario: An older theme app whose variant applies on body alone
+- **GIVEN** an installed theme app whose dark variant has no `:root` scope
+- **WHEN** the site renders
+- **THEN** no dark variant is linked
+- @e2e exclude pinned by PortalThemeResolverTest::testABodyScopedDarkVariantIsNotLinked
+
 ### Requirement: An adopted theme MUST be contrast-checked against the surfaces the portal paints
 
 The check MUST compare each text colour against the first ancestor that
