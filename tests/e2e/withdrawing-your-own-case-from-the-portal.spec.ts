@@ -45,6 +45,13 @@ const OR_OBJECTS_BASE = '/apps/openregister/api/objects'
 const ADMIN = Buffer.from('admin:admin').toString('base64')
 const ORGANISATION = 'dev-org'
 
+/**
+ * What this spec wrote, as `<schema>/<id>`, removed again after each test:
+ * a client page left behind shadows the next spec's own page in the resident
+ * menu (the lowest-id active client page wins), so it must not outlive its test.
+ */
+const created: string[] = []
+
 /** Create one object through OpenRegister's own object API, as the dev admin. */
 async function seed(
 	request: APIRequestContext,
@@ -62,6 +69,7 @@ async function seed(
 	const body = await res.json()
 	const id = (body.id ?? body['@self']?.id) as string
 	expect(id).toBeTruthy()
+	created.push(`${schema}/${id}`)
 	return id
 }
 
@@ -162,6 +170,18 @@ async function seedCase(
 }
 
 test.describe('withdrawing-your-own-case-from-the-portal', () => {
+	test.afterEach(async ({ request }) => {
+		const admin = Buffer.from('admin:admin').toString('base64')
+		for (const ref of created.splice(0).reverse()) {
+			await request.delete(`${OR_OBJECTS_BASE}/portaliq/${ref}`, {
+				headers: {
+					Authorization: `Basic ${admin}`,
+					'OCS-APIRequest': 'true',
+				},
+			})
+		}
+	})
+
 	test('a request whose type allows it can be withdrawn, with a reason, and stays readable', async ({
 		request,
 	}) => {
