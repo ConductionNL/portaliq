@@ -554,10 +554,12 @@ export default {
 	margin-block-start: 1.25rem;
 }
 
+/* The set's light primary first: thematiq's bridge sets the Den Haag card
+   background to the page background for every other set. */
 .pq-case-card--folder {
 	--pq-folder-tint: var(
-		--denhaag-case-card-background-color,
-		var(--nldesign-color-primary-light, #e4ecf6)
+		--nldesign-color-primary-light,
+		var(--denhaag-case-card-background-color, #e4ecf6)
 	);
 	--pq-folder-line: var(--nldesign-color-background-darker, #c5d3e6);
 	position: relative;

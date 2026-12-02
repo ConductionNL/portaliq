@@ -562,12 +562,16 @@ export default {
 		 * Send the named action's answers through the portal's own forward,
 		 * in the form's send shape.
 		 *
+		 * The task uuid always travels in the action's task field: an action
+		 * that does not list that field among its `fields` (dossiq's
+		 * `completeChecklistTask`) gets no value for it from the form.
+		 *
 		 * @param {object} body The answers, with the task uuid preset.
 		 * @return {Promise<object>} `{ok, status, object, errors, invalid}`.
 		 * @spec openspec/changes/a-task-opens-the-app-action-that-completes-it/specs/site-portal-parity/spec.md#requirement-a-task-that-names-its-app-action-must-open-that-action
 		 */
 		async sendVia(body) {
-			let sent = body
+			let sent = { ...body, [this.via.taskField]: this.detail.task.uuid }
 			if (this.checklist) {
 				this.checklistErrors = checklistProblems(
 					this.checklist,
@@ -584,7 +588,7 @@ export default {
 					}
 				}
 				sent = {
-					...body,
+					...sent,
 					[this.checklist.field]: checklistResponses(
 						this.checklist,
 						this.checklistAnswers,
