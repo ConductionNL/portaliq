@@ -405,9 +405,26 @@
 				<h2 id="pq-detail-all-details" class="utrecht-heading-2">
 					{{ t('All details') }}
 				</h2>
+				<p class="utrecht-paragraph pq-detail__all-intro">
+					{{
+						t(
+							'Every property as the publication is stored, also what is not worded above. A value that is a web address is a link.',
+						)
+					}}
+				</p>
 				<table
 					class="utrecht-table pq-detail__all-table"
 					aria-labelledby="pq-detail-all-details">
+					<thead class="utrecht-table__header">
+						<tr class="utrecht-table__row">
+							<th scope="col" class="utrecht-table__header-cell">
+								{{ t('Property') }}
+							</th>
+							<th scope="col" class="utrecht-table__header-cell">
+								{{ t('Value') }}
+							</th>
+						</tr>
+					</thead>
 					<tbody class="utrecht-table__body">
 						<tr
 							v-for="row in details"
@@ -1133,9 +1150,34 @@ export default {
 	margin-inline-start: 4px;
 }
 
-/* All details: label column and value column, tokens only. */
+/* All details (board Publication): a bordered card with an intro and a
+   head row, label column and value column, tokens only. */
 .pq-detail__all {
+	display: flex;
+	flex-direction: column;
+	gap: 14px;
 	margin-block-start: 24px;
+	padding: 24px;
+	border: 1px solid
+		var(--nldesign-color-border, var(--nldesign-color-border-dark, currentcolor));
+	border-radius: var(--nldesign-border-radius, 6px);
+	background: var(--nldesign-color-background, transparent);
+}
+
+.pq-detail__all > h2,
+.pq-detail__all-intro {
+	margin: 0;
+}
+
+.pq-detail__all > h2 {
+	font-size: 1.5rem;
+}
+
+.pq-detail__all-intro {
+	color: var(
+		--thematiq-website-text-muted,
+		var(--nldesign-color-text-muted, #65757b)
+	);
 }
 
 .pq-detail__all-table {
@@ -1145,8 +1187,8 @@ export default {
 
 .pq-detail__all-table th,
 .pq-detail__all-table td {
-	padding-block: 0.5rem;
-	padding-inline-end: 1rem;
+	padding-block: 12px;
+	padding-inline: 16px;
 	border-block-end: 1px solid
 		var(--nldesign-color-border, var(--nldesign-color-border-dark, currentcolor));
 	text-align: start;
@@ -1155,8 +1197,28 @@ export default {
 }
 
 .pq-detail__all-table th {
-	inline-size: 30%;
 	font-weight: 600;
+	overflow-wrap: normal;
+}
+
+@media (max-width: 600px) {
+	.pq-detail__all {
+		padding: 16px;
+	}
+
+	.pq-detail__all-table th,
+	.pq-detail__all-table td {
+		padding-inline: 8px;
+	}
+}
+
+.pq-detail__all-table tr > :first-child {
+	inline-size: 30%;
+}
+
+.pq-detail__all-table thead th {
+	font-weight: 700;
+	border-block-end: 2px solid currentcolor;
 }
 
 /* The cards variant (board Publicatie). Tokens only. */
