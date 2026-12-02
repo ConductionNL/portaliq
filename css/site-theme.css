@@ -2287,6 +2287,33 @@ body:has(.pq-site) {
 	text-decoration: underline;
 }
 
+/* A notice closes with a small underlined "× Deze mededeling sluiten", not an
+   outlined button (board Home). It stays a real button; the cross is
+   decoration with empty alternative text. */
+.pq-site:has(.pq-site__header--designed) .nl-banner [data-testid="nl-banner-close"] {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.375rem;
+	flex-shrink: 0;
+	min-block-size: 0;
+	padding: 0.25rem 0;
+	border: 0;
+	background: none;
+	box-shadow: none;
+	color: var(--utrecht-document-color, CanvasText);
+	font-size: 0.875rem;
+	font-weight: 600;
+	text-decoration: underline;
+	cursor: pointer;
+}
+
+.pq-site:has(.pq-site__header--designed) .nl-banner [data-testid="nl-banner-close"]::before {
+	content: "\00d7" / "";
+	font-size: 1.125rem;
+	line-height: 1;
+	text-decoration: none;
+}
+
 /* The "Let op" strip: its line on the page column, in the header's 16px. */
 .pq-site:has(.pq-site__header--designed) .pq-site__main .nl-banner__text.container {
 	margin-inline: auto;
