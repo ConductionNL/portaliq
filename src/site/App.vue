@@ -564,11 +564,9 @@
 
 <script>
 import { defineAsyncComponent } from 'vue'
-import AccountArea from './components/AccountArea.vue'
 import BrandHeader from './components/BrandHeader.vue'
 import FooterColumns from './components/FooterColumns.vue'
 import MarkdownBlock from './components/MarkdownBlock.vue'
-import PageArticleBlock from './components/PageArticleBlock.vue'
 import WidgetGrid from './components/WidgetGrid.vue'
 import { createTranslator } from '../shared/i18n/index.js'
 import { logoutTarget, silentSignInUrl } from '../shared/idleSession.js'
@@ -695,6 +693,21 @@ import { TASK_STORAGE_KEY } from './pages/inbox/taskStorage.js'
  * The shell reads it to load that module only when a claim was kept.
  */
 const CLAIM_STORAGE_KEY = 'portaliq.claimInvitation'
+
+// The signed-in area, the sign-in screen and the resident menu render only on
+// the `/mijn` routes or where a page needs a sign-in, never on the public
+// first paint, so they load on demand (site-content S18).
+const AccountArea = defineAsyncComponent(
+	() => import(/* webpackChunkName: "account" */ './components/AccountArea.vue'),
+)
+
+// A page names an article only on campaign pages; its block loads then.
+const PageArticleBlock = defineAsyncComponent(
+	() =>
+		import(
+			/* webpackChunkName: "page-article" */ './components/PageArticleBlock.vue'
+		),
+)
 
 const NotFoundPage = defineAsyncComponent(
 	() => import('./components/NotFoundPage.vue'),
