@@ -344,4 +344,60 @@ class RecordBlockNormaliser {
 	private function isName(mixed $value): bool {
 		return is_string($value) === true && $value !== '';
 	}//end isName()
+
+	/**
+	 * The richText block, or null when it carries no markdown to render.
+	 *
+	 * @param array<string, mixed> $block The declared block.
+	 *
+	 * @return array<string, mixed>|null
+	 *
+	 * @spec openspec/changes/archive/2026-10-07-contribution-record-page/tasks.md#T1
+	 */
+	public function richTextBlock(array $block): ?array {
+		$markdown = ($block['markdown'] ?? null);
+		if (is_string($markdown) === true && $markdown !== '') {
+			return ['type' => 'richText', 'markdown' => $markdown];
+		}
+
+		return $this->templateBlock(block: $block);
+	}//end richTextBlock()
+
+	/**
+	 * A text filled from the open record (REQ-SMO-027): `template` with
+	 * `{field}` placeholders, and `whenEmpty` per field; null without a template.
+	 *
+	 * @param array<string, mixed> $block The block.
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	private function templateBlock(array $block): array|null {
+		$template = ($block['template'] ?? null);
+		if (is_string($template) === false || trim($template) === '') {
+			return null;
+		}
+
+		$entry = ['type' => 'richText', 'template' => $template];
+		$whenEmpty = $this->whenEmptyOf(block: $block);
+		if ($whenEmpty !== []) {
+			$entry['whenEmpty'] = $whenEmpty;
+		}
+
+		return $entry;
+	}//end templateBlock()
+
+	/**
+	 * The block's non-empty `whenEmpty` texts, by field.
+	 *
+	 * @param array<string, mixed> $block The block.
+	 *
+	 * @return array<string, string>
+	 */
+	private function whenEmptyOf(array $block): array {
+		return array_filter(
+			(array)($block['whenEmpty'] ?? []),
+			static fn ($text, $field): bool => is_string($field) === true && is_string($text) === true && $text !== '',
+			ARRAY_FILTER_USE_BOTH
+		);
+	}//end whenEmptyOf()
 }//end class
