@@ -43,9 +43,17 @@ use OCA\Portaliq\Service\PortalThemeResolver;
  */
 class ExampleSiteInstaller implements ExampleSiteInstallerInterface {
 	/**
-	 * The schema behind each list of a declaration.
+	 * The schema behind each list of a declaration, in install order: forms
+	 * and shared blocks before the pages that place them.
 	 */
-	private const SCHEMAS = ['forms' => 'form', 'menus' => 'menu', 'pages' => 'page', 'news' => 'newsItem', 'glossary' => 'glossaryTerm'];
+	private const SCHEMAS = [
+		'forms'        => 'form',
+		'sharedBlocks' => 'sharedBlock',
+		'menus'        => 'menu',
+		'pages'        => 'page',
+		'news'         => 'newsItem',
+		'glossary'     => 'glossaryTerm',
+	];
 
 	/**
 	 * Constructor.
@@ -168,7 +176,7 @@ class ExampleSiteInstaller implements ExampleSiteInstallerInterface {
 				continue;
 			}
 
-			$id = $this->store->create(schema: $schema, data: ($object + ['portal' => $run->slug]));
+			$id = $this->store->create(schema: $schema, data: $this->owned(schema: $schema, object: $object, run: $run));
 			if ($id !== null) {
 				$counts['created']++;
 				$run->record[$schema][]  = $id;
@@ -178,6 +186,26 @@ class ExampleSiteInstaller implements ExampleSiteInstallerInterface {
 
 		return $counts;
 	}//end installList()
+
+	/**
+	 * An object as it is written: owned by the portal, or, for a shared block,
+	 * by the portal's organisation, since a block belongs to no portal.
+	 *
+	 * @param string                $schema The schema.
+	 * @param array<string, mixed>  $object The declared object.
+	 * @param ExampleSiteInstallRun $run    The run.
+	 *
+	 * @return array<string, mixed> The data to write.
+	 *
+	 * @spec openspec/changes/site-matches-the-zuiddrecht-boards/specs/portaliq-cms/spec.md#requirement-an-example-site-may-ship-a-shared-block-and-place-it-by-its-title
+	 */
+	private function owned(string $schema, array $object, ExampleSiteInstallRun $run): array {
+		if ($schema === 'sharedBlock') {
+			return $object + ['organisation' => (string)($run->site['portal']['organisation'] ?? ''), 'status' => 'published'];
+		}
+
+		return $object + ['portal' => $run->slug];
+	}//end owned()
 
 	/**
 	 * Point the run's pages' form blocks at the installed forms, once the forms are installed.
@@ -193,7 +221,43 @@ class ExampleSiteInstaller implements ExampleSiteInstallerInterface {
 		if ($schema === 'form') {
 			$run->site['pages'] = $this->withFormIds(pages: $run->site['pages'], forms: $this->rows->keyed(schema: 'form', slug: $run->slug));
 		}
+
+		if ($schema === 'sharedBlock') {
+			$run->site['pages'] = $this->withBlockIds(pages: $run->site['pages'], blocks: $this->rows->keyed(schema: 'sharedBlock', slug: $run->slug));
+		}
 	}//end withInstalledForms()
+
+	/**
+	 * The pages with each `sharedBlock` placement's `blockKey` (the block's
+	 * title) written as the installed block's id, which is what the content
+	 * API expands. A key that names no block leaves the placement without
+	 * one: it then draws nothing, and the install proof names the loss.
+	 *
+	 * @param array<int, array<string, mixed>>   $pages  The declared pages.
+	 * @param array<string, array<string, mixed>> $blocks The organisation's blocks, by title.
+	 *
+	 * @return array<int, array<string, mixed>> The pages to install.
+	 *
+	 * @spec openspec/changes/site-matches-the-zuiddrecht-boards/specs/portaliq-cms/spec.md#requirement-an-example-site-may-ship-a-shared-block-and-place-it-by-its-title
+	 */
+	private function withBlockIds(array $pages, array $blocks): array {
+		foreach ($pages as $p => $page) {
+			foreach ((array)($page['body']['widgets'] ?? []) as $w => $widget) {
+				$key = $widget['props']['blockKey'] ?? null;
+				if (($widget['widgetKey'] ?? '') !== 'sharedBlock' || is_string($key) === false) {
+					continue;
+				}
+
+				unset($pages[$p]['body']['widgets'][$w]['props']['blockKey']);
+				$block = ($blocks[$key] ?? null);
+				if (is_array($block) === true) {
+					$pages[$p]['body']['widgets'][$w]['props']['block'] = $this->store->idOf(row: $block);
+				}
+			}
+		}
+
+		return $pages;
+	}//end withBlockIds()
 
 	/**
 	 * The pages with each `form` block's `formKey` written as the installed form's `formId`.

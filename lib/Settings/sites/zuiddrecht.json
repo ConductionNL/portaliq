@@ -229,6 +229,34 @@
             }
         }
     ],
+    "sharedBlocks": [
+        {
+            "title": "Contact en openingstijden",
+            "description": "Adres, openingstijden en telefoon van het stadskantoor, voor elke pagina die ze toont.",
+            "widgets": [
+                {
+                    "id": "zd-shared-contact-01-nllinklist",
+                    "widgetKey": "nlLinkList",
+                    "slot": "body",
+                    "gridX": 0,
+                    "gridY": 0,
+                    "gridWidth": 12,
+                    "gridHeight": 1,
+                    "props": {
+                        "heading": "Contact en openingstijden",
+                        "intro": "Stadskantoor, Lindelaan 1. Maandag tot en met vrijdag van 8:30 tot 17:00 uur, donderdag tot 20:00 uur. Telefoon 14 0999. WhatsApp 06 1234 5678.",
+                        "display": "card",
+                        "links": [
+                            {
+                                "label": "Alle manieren om contact op te nemen",
+                                "href": "/contact"
+                            }
+                        ]
+                    }
+                }
+            ]
+        }
+    ],
     "menus": [
         {
             "title": "Hoofdmenu",
@@ -583,6 +611,17 @@
                             "linkHref": "/zoeken"
                         },
                         "requiresApp": "opencatalogi"
+                    },
+                    {
+                        "id": "zd-home-13-sharedblock",
+                        "widgetKey": "sharedBlock",
+                        "gridX": 8,
+                        "gridY": 13,
+                        "gridWidth": 4,
+                        "gridHeight": 1,
+                        "props": {
+                            "blockKey": "Contact en openingstijden"
+                        }
                     },
                     {
                         "id": "zd-home-11-nlfeaturedsubjects",

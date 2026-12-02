@@ -92,7 +92,7 @@ class ExampleSiteInstallerTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->rows = ['portal' => [], 'form' => [], 'menu' => [], 'page' => [], 'newsItem' => [], 'glossaryTerm' => []];
+		$this->rows = ['portal' => [], 'form' => [], 'sharedBlock' => [], 'menu' => [], 'page' => [], 'newsItem' => [], 'glossaryTerm' => []];
 		$this->unknownKeys = [];
 		$this->refusedRoutes = [];
 		$this->refusedDeletes = [];
@@ -212,6 +212,43 @@ class ExampleSiteInstallerTest extends TestCase {
 	}//end testTheGlossaryArrivesWithAPageThatShowsIt()
 
 	/**
+	 * A site's shared block arrives before the page that places it: owned by
+	 * the portal's organisation, published, and the Home placement carries
+	 * the installed block's id instead of its title. Removing the site
+	 * deletes the block again.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/site-matches-the-zuiddrecht-boards/specs/portaliq-cms/spec.md#requirement-an-example-site-may-ship-a-shared-block-and-place-it-by-its-title
+	 */
+	public function testASharedBlockArrivesBeforeThePageThatPlacesIt(): void {
+		$report = $this->installer()->install(site: $this->zuiddrecht());
+
+		$this->assertTrue($report['ok'], implode("\n", array_merge($report['missing'], $report['lost'])));
+		$this->assertSame(['declared' => 1, 'created' => 1, 'kept' => 0, 'arrived' => 1], $report['types']['sharedBlock']);
+		$this->assertCount(1, $this->rows['sharedBlock']);
+		$blockId = array_key_first($this->rows['sharedBlock']);
+		$block   = $this->rows['sharedBlock'][$blockId];
+		$this->assertSame('Contact en openingstijden', $block['title']);
+		$this->assertSame('zuiddrecht', $block['organisation']);
+		$this->assertSame('published', $block['status']);
+		$this->assertArrayNotHasKey('portal', $block, 'a block belongs to no portal');
+
+		$home      = $this->rows['page'][$this->idOfPage(route: '/')];
+		$placement = array_values(array_filter($home['body']['widgets'], static fn (array $w): bool => $w['widgetKey'] === 'sharedBlock'));
+		$this->assertCount(1, $placement);
+		$this->assertSame(['block' => $blockId], $placement[0]['props']);
+
+		$second = $this->installer()->install(site: $this->zuiddrecht());
+		$this->assertSame(1, $second['types']['sharedBlock']['kept']);
+		$this->assertCount(1, $this->rows['sharedBlock']);
+
+		$removed = $this->remover->remove(site: 'zuiddrecht', slug: 'zuiddrecht');
+		$this->assertSame(1, $removed['deleted']['sharedBlock']);
+		$this->assertSame([], $this->rows['sharedBlock']);
+	}//end testASharedBlockArrivesBeforeThePageThatPlacesIt()
+
+	/**
 	 * A second run writes nothing, and what an editor changed stays.
 	 *
 	 * @return void
@@ -328,10 +365,10 @@ class ExampleSiteInstallerTest extends TestCase {
 		$report = $this->remover->remove(site: 'zuiddrecht', slug: 'zuiddrecht');
 
 		$this->assertTrue($report['recorded']);
-		$this->assertSame(['menu' => 3, 'page' => 53, 'newsItem' => 4, 'glossaryTerm' => 6, 'form' => 0], $report['deleted']);
+		$this->assertSame(['menu' => 3, 'page' => 53, 'newsItem' => 4, 'glossaryTerm' => 6, 'form' => 0, 'sharedBlock' => 1], $report['deleted']);
 		$this->assertSame('deleted', $report['portal']);
 		$this->assertSame([], $report['failed']);
-		$this->assertSame(['portal' => [], 'form' => [], 'menu' => [], 'page' => [], 'newsItem' => [], 'glossaryTerm' => []], $this->rows);
+		$this->assertSame(['portal' => [], 'form' => [], 'sharedBlock' => [], 'menu' => [], 'page' => [], 'newsItem' => [], 'glossaryTerm' => []], $this->rows);
 		$this->assertArrayNotHasKey('example_site_zuiddrecht', $this->config);
 	}//end testRemoveDeletesWhatTheInstallCreated()
 

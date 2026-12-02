@@ -48,6 +48,7 @@ class ExampleSiteInstall extends Command {
 	private const WORDS = [
 		'portal' => 'Portal',
 		'form' => 'Forms',
+		'sharedBlock' => 'Shared blocks',
 		'menu' => 'Menus',
 		'page' => 'Pages',
 		'newsItem' => 'News items',

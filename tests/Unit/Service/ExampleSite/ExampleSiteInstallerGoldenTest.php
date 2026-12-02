@@ -167,7 +167,7 @@ class ExampleSiteInstallerGoldenTest extends TestCase {
 		$record->method('read')->willReturnCallback(
 			static function (string $site) use (&$log, $world): array {
 				$log[] = ['record.read', $site];
-				return ($world['record'] ?? ['portal' => '', 'menu' => [], 'page' => [], 'newsItem' => [], 'glossaryTerm' => [], 'form' => []]);
+				return ($world['record'] ?? ['portal' => '', 'menu' => [], 'page' => [], 'newsItem' => [], 'glossaryTerm' => [], 'form' => [], 'sharedBlock' => []]);
 			}
 		);
 		$record->method('write')->willReturnCallback(
