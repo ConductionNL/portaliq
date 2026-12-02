@@ -12,7 +12,7 @@
  * its own module makes that difference visible rather than buried among the
  * readers.
  *
- * @spec openspec/changes/portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-a-contributed-action-must-post-where-its-type-is-honoured-req-ptb-012
+ * @spec openspec/changes/archive/2026-12-02-portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-a-contributed-action-must-post-where-its-type-is-honoured-req-ptb-012
  */
 
 /**
@@ -61,7 +61,7 @@ export function parseContributionRoute(route) {
  * @param {Array}  contributions The contributions the site loaded.
  * @param {string} route         The in-site route.
  * @return {{page: object, contribution: object}|null} The match, or null.
- * @spec openspec/changes/portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-a-contributed-page-must-be-reachable-at-its-own-route-req-ptb-011
+ * @spec openspec/changes/archive/2026-12-02-portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-a-contributed-page-must-be-reachable-at-its-own-route-req-ptb-011
  */
 export function resolveContributionPage(contributions, route) {
 	const ref = parseContributionRoute(route)
@@ -87,7 +87,7 @@ export function resolveContributionPage(contributions, route) {
  * @param {object} contribution The contributing app's record.
  * @param {object} entry        The action or collection.
  * @return {string|null} The route, or null.
- * @spec openspec/changes/portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-a-contributed-page-must-be-reachable-at-its-own-route-req-ptb-011
+ * @spec openspec/changes/archive/2026-12-02-portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-a-contributed-page-must-be-reachable-at-its-own-route-req-ptb-011
  */
 export function entryRoute(contribution, entry) {
 	const pages =

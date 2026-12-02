@@ -211,7 +211,7 @@ export default {
 		 * @param {object} contribution The contributing app's record.
 		 * @param {object} entry        The action or collection.
 		 * @return {string|null} The route, or null.
-		 * @spec openspec/changes/portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-a-contributed-page-must-be-reachable-at-its-own-route-req-ptb-011
+		 * @spec openspec/changes/archive/2026-12-02-portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-a-contributed-page-must-be-reachable-at-its-own-route-req-ptb-011
 		 */
 		routeFor(contribution, entry) {
 			return entryRoute(contribution, entry)

@@ -185,7 +185,7 @@ interface CmsReaderInterface {
 	 *
 	 * @return array<string, mixed> `authentication`, `headerVariant`, `footer` and `regions`.
 	 *
-	 * @spec openspec/changes/portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-the-header-must-be-a-block-whose-shape-the-portal-chooses-req-ptb-004
+	 * @spec openspec/changes/archive/2026-12-02-portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-the-header-must-be-a-block-whose-shape-the-portal-chooses-req-ptb-004
 	 */
 	public function shell(array $portal): array;
 }//end interface

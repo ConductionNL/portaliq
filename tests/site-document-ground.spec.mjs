@@ -6,7 +6,7 @@
 // changing only that token repaints them (REQ-PTB-001). The header bars and the
 // primary navigation take the set's own header tokens instead.
 //
-// @spec openspec/changes/portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-every-surface-the-site-paints-must-read-a-theme-token-req-ptb-001
+// @spec openspec/changes/archive/2026-12-02-portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-every-surface-the-site-paints-must-read-a-theme-token-req-ptb-001
 
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
