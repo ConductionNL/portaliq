@@ -29,6 +29,12 @@ Open the portaliq app and choose "Conversations" under the portal's own area in 
 
 When residents have written, the list shows each conversation with the resident, the record it is about and the newest message, newest first, with the unread ones marked. Open one to read it; your reply goes to that resident only. "Mark all as read" clears the unread marks of the list.
 
+The picture shows Meester Daan, a teacher at the demo school De Wilgenboom, after a parent wrote about Vera. The messages read from old to new. A line marks what is new since your last visit, and opening the conversation marks it as read. "Record of Vera" opens the child's record in learniq, in a new tab. Type your answer under "Your reply to" and press "Send". The parent reads it on the site under "Gesprekken".
+
+![One conversation opened, with the record link](/screenshots/tutorials/user/staff-02-conversation.png)
+
+A teacher opens portaliq only as portaliq staff: an administrator or a member of `portaliq-medewerkers`.
+
 ## Verification
 
 - A message a resident sends from the site appears in the list, marked unread.
