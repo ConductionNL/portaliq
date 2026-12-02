@@ -3892,7 +3892,14 @@ OC.L10N.register(
         "{shown} of {total} conversations · newest first · a conversation always starts with a resident": "{shown} van {total} gesprekken · nieuwste bovenaan · een gesprek begint altijd bij een inwoner",
         "{unread} unread in {total} conversations · residents write to you about one of their records, you reply here": "{unread} ongelezen in {total} gesprekken · inwoners schrijven u over een van hun dossiers, u antwoordt hier",
         "Choose the files again.": "Kies de bestanden opnieuw.",
-        "The file %s is larger than 2 MB. Choose a smaller file.": "Het bestand %s is groter dan 2 MB. Kies een kleiner bestand."
+        "The file %s is larger than 2 MB. Choose a smaller file.": "Het bestand %s is groter dan 2 MB. Kies een kleiner bestand.",
+        "%1$s can now sign in to the portal as %2$s, with the password of that account.": "%1$s kan nu inloggen op het portaal als %2$s, met het wachtwoord van dat account.",
+        "Account created for %1$s. Login name: %2$s. Initial password: %3$s. Pass this on once; it is not shown again.": "Account aangemaakt voor %1$s. Inlognaam: %2$s. Tijdelijk wachtwoord: %3$s. Geef dit één keer door; het wordt niet opnieuw getoond.",
+        "Enter a valid e-mail address.": "Vul een geldig e-mailadres in.",
+        "This record cannot be found, or you may not see it.": "Dit gegeven bestaat niet, of je mag het niet zien.",
+        "The portal does not offer sign-in with an account.": "Het portaal biedt geen inloggen met een account.",
+        "Another portal account already uses this e-mail address.": "Een ander portaalaccount gebruikt dit e-mailadres al.",
+        "The account could not be created.": "Het account kon niet worden aangemaakt."
     },
     "nplurals=2; plural=(n != 1);"
 )

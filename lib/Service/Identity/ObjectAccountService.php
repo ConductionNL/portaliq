@@ -1,0 +1,325 @@
+<?php
+
+/**
+ * Portaliq ObjectAccountService
+ *
+ * An account for a register object: the Nextcloud user a person signs in
+ * with, the active `nextcloud`-mode portal account under that user id, and
+ * the claims that tie the account to the object it acts for (an
+ * organisation, a household, a supplier). Nothing here knows which register
+ * the object lives in; the caller names it.
+ *
+ * @category Service
+ * @package  OCA\Portaliq\Service\Identity
+ *
+ * @author    Conduction Development Team <info@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ *
+ * @link https://conduction.nl
+ *
+ * @spec openspec/changes/account-for-a-register-object/specs/portal-identity-space/spec.md#requirement-a-clerk-may-create-an-account-for-a-register-object-req-pis-obj-001
+ */
+
+declare(strict_types=1);
+
+namespace OCA\Portaliq\Service\Identity;
+
+use OCA\Portaliq\Kernel\Contracts\NextcloudAccountProvisionerInterface;
+use OCA\Portaliq\Kernel\Contracts\PortalAccountServiceInterface;
+use OCA\Portaliq\Service\PortalObjectReader;
+use OCA\Portaliq\Kernel\AppIdentity;
+use OCA\Portaliq\Service\PublishedPortals;
+use OCP\IAppConfig;
+use OCP\IUser;
+use OCP\IUserManager;
+use OCP\Security\ISecureRandom;
+use Throwable;
+
+/**
+ * Creates, or finds, the account a register object's person signs in with.
+ *
+ * @spec openspec/changes/account-for-a-register-object/specs/portal-identity-space/spec.md#requirement-a-clerk-may-create-an-account-for-a-register-object-req-pis-obj-001
+ */
+class ObjectAccountService {
+	/**
+	 * The app the account and its claims are attributed to.
+	 */
+	public const APP_ID = 'portaliq';
+
+	/**
+	 * The audience of an account when the caller names none.
+	 */
+	public const DEFAULT_AUDIENCE = 'supplier';
+
+	/**
+	 * The app setting naming the portal these accounts sign in to. Empty (the
+	 * default): no portal is named and the clerk's button stays hidden.
+	 */
+	public const PORTAL_SETTING = 'object_account_portal';
+
+	/**
+	 * The length of an initial password.
+	 */
+	private const PASSWORD_LENGTH = 16;
+
+	/**
+	 * Constructor.
+	 *
+	 * @param PortalObjectReader                   $reader      Reads the object as the clerk.
+	 * @param IUserManager                         $users       Finds or creates the Nextcloud user.
+	 * @param ISecureRandom                        $random      Makes the initial password.
+	 * @param NextcloudAccountProvisionerInterface $provisioner Writes the active portal account.
+	 * @param PortalAccountServiceInterface        $accounts    Writes the account's claims.
+	 * @param PublishedPortals                     $portals     The published portals.
+	 * @param IAppConfig                           $appConfig   The portal the deployment names.
+	 * @param ObjectAccountFields                  $fields      Reads the name and claims off the object.
+	 */
+	public function __construct(
+		private readonly PortalObjectReader $reader,
+		private readonly IUserManager $users,
+		private readonly ISecureRandom $random,
+		private readonly NextcloudAccountProvisionerInterface $provisioner,
+		private readonly PortalAccountServiceInterface $accounts,
+		private readonly PublishedPortals $portals,
+		private readonly IAppConfig $appConfig,
+		private readonly ObjectAccountFields $fields = new ObjectAccountFields(),
+	) {
+	}//end __construct()
+
+	/**
+	 * Create, or find, the account for a register object.
+	 *
+	 * @param array<string, mixed> $ask `register`, `schema`, `objectId`, `email` (required);
+	 *                                  `portal` (default: the configured portal); `displayName`, `audience`, `nameField`,
+	 *                                  `claimFields` (claim name to object field path).
+	 *
+	 * @return array{subjectRef: string, loginName: string, initialPassword: string, organisationName: string, isNew: bool, status: string}|string
+	 *         The account, or a refusal word: `refused`, `invalid_email`, `unknown_object`,
+	 *         `unknown_portal`, `unavailable`, or one of the provisioner's.
+	 *
+	 * @spec openspec/changes/account-for-a-register-object/specs/portal-identity-space/spec.md#requirement-a-clerk-may-create-an-account-for-a-register-object-req-pis-obj-001
+	 */
+	public function provision(array $ask): array|string {
+		if ($this->text(ask: $ask, key: 'portal') === '') {
+			$ask['portal'] = $this->configuredPortal();
+		}
+
+		$asked = $this->askRefusal(ask: $ask);
+		if ($asked !== null) {
+			return $asked;
+		}
+
+		$object = $this->reader->readObjectAsUser(
+			register: $this->text(ask: $ask, key: 'register'),
+			schema: $this->text(ask: $ask, key: 'schema'),
+			id: $this->text(ask: $ask, key: 'objectId')
+		);
+		if ($object === null) {
+			return 'unknown_object';
+		}
+
+		$organisation = $this->portalOrganisation(slug: $this->text(ask: $ask, key: 'portal'));
+		if ($organisation === null) {
+			return 'unknown_portal';
+		}
+
+		return $this->provisionFor(ask: $ask, object: $object, organisation: $organisation);
+	}//end provision()
+
+	/**
+	 * Find or create the user, provision the account and write its claims.
+	 *
+	 * @param array<string, mixed> $ask          The checked ask.
+	 * @param array<string, mixed> $object       The object, read as the clerk.
+	 * @param string               $organisation The portal's organisation.
+	 *
+	 * @return array{subjectRef: string, loginName: string, initialPassword: string, organisationName: string, isNew: bool, status: string}|string
+	 *
+	 * @spec openspec/changes/account-for-a-register-object/specs/portal-identity-space/spec.md#requirement-a-clerk-may-create-an-account-for-a-register-object-req-pis-obj-001
+	 */
+	private function provisionFor(array $ask, array $object, string $organisation): array|string {
+		$name = $this->fields->objectName(object: $object, nameField: $this->text(ask: $ask, key: 'nameField'));
+		$email = strtolower($this->text(ask: $ask, key: 'email'));
+		$displayName = $this->orDefault(value: $this->text(ask: $ask, key: 'displayName'), default: $name);
+
+		$user = $this->nextcloudUser(uid: $email, displayName: $displayName);
+		if ($user === null) {
+			return 'unavailable';
+		}
+
+		$answer = $this->provisioner->provision(
+			appId: self::APP_ID,
+			uid: $email,
+			portal: $this->text(ask: $ask, key: 'portal'),
+			audience: $this->orDefault(value: $this->text(ask: $ask, key: 'audience'), default: self::DEFAULT_AUDIENCE),
+			organisation: $organisation,
+			email: $email,
+			displayName: $displayName
+		);
+		if (is_string($answer) === true) {
+			// A refusal leaves nothing behind: not a user nobody can use.
+			if ($user['password'] !== '') {
+				$user['user']->delete();
+			}
+
+			return $answer;
+		}
+
+		$this->writeClaims(subjectRef: $answer['subjectRef'], claims: $this->fields->claims(ask: $ask, object: $object, name: $name));
+
+		return [
+			'subjectRef'       => $answer['subjectRef'],
+			'loginName'        => $email,
+			'initialPassword'  => $user['password'],
+			'organisationName' => $name,
+			'isNew'            => $answer['isNew'],
+			'status'           => $answer['status'],
+		];
+	}//end provisionFor()
+
+	/**
+	 * A value, or the default when it is empty.
+	 *
+	 * @param string $value   The value.
+	 * @param string $default The default.
+	 *
+	 * @return string
+	 */
+	private function orDefault(string $value, string $default): string {
+		if ($value === '') {
+			return $default;
+		}
+
+		return $value;
+	}//end orDefault()
+
+	/**
+	 * The portal the deployment named for these accounts, when it is published.
+	 *
+	 * @return string The slug, or '' when none is named or it is not published.
+	 *
+	 * @spec openspec/changes/account-for-a-register-object/specs/portal-identity-space/spec.md#requirement-the-clerks-button-shows-only-where-a-portal-is-named-req-pis-obj-002
+	 */
+	public function configuredPortal(): string {
+		$slug = trim($this->appConfig->getValueString(app: AppIdentity::APP_ID, key: self::PORTAL_SETTING, default: ''));
+		if ($slug === '' || $this->portalOrganisation(slug: $slug) === null) {
+			return '';
+		}
+
+		return $slug;
+	}//end configuredPortal()
+
+	/**
+	 * Why the ask is refused before anything is read, or null when it holds.
+	 *
+	 * @param array<string, mixed> $ask The ask.
+	 *
+	 * @return string|null `refused`, `invalid_email`, or null.
+	 */
+	private function askRefusal(array $ask): ?string {
+		foreach (['register', 'schema', 'objectId', 'portal', 'email'] as $key) {
+			if ($this->text(ask: $ask, key: $key) === '') {
+				return 'refused';
+			}
+		}
+
+		if (filter_var($this->text(ask: $ask, key: 'email'), FILTER_VALIDATE_EMAIL) === false) {
+			return 'invalid_email';
+		}
+
+		return null;
+	}//end askRefusal()
+
+	/**
+	 * The organisation of a published portal, or null when no portal has that slug.
+	 *
+	 * @param string $slug The portal's slug.
+	 *
+	 * @return string|null
+	 */
+	private function portalOrganisation(string $slug): ?string {
+		foreach ($this->portals->allPublishedPortals() as $portal) {
+			if (($portal['slug'] ?? null) === $slug) {
+				return (string)($portal['organisation'] ?? '');
+			}
+		}
+
+		return null;
+	}//end portalOrganisation()
+
+	/**
+	 * Find the Nextcloud user, or create it with a random initial password.
+	 *
+	 * An existing user keeps its password, name and address.
+	 *
+	 * @param string $uid         The user id (the lower-cased address).
+	 * @param string $displayName The name for a new user.
+	 *
+	 * @return array{user: IUser, password: string}|null The user and the password set now ('' for an
+	 *                                                   existing user), or null when it could not be created.
+	 */
+	private function nextcloudUser(string $uid, string $displayName): ?array {
+		$existing = $this->users->get($uid);
+		if ($existing !== null) {
+			return ['user' => $existing, 'password' => ''];
+		}
+
+		$password = $this->random->generate(self::PASSWORD_LENGTH, ISecureRandom::CHAR_HUMAN_READABLE);
+		try {
+			$user = $this->users->createUser($uid, $password);
+		} catch (Throwable $exception) {
+			return null;
+		}
+
+		if (($user instanceof IUser) === false) {
+			return null;
+		}
+
+		if ($displayName !== '') {
+			$user->setDisplayName($displayName);
+		}
+
+		$user->setSystemEMailAddress($uid);
+
+		return ['user' => $user, 'password' => $password];
+	}//end nextcloudUser()
+
+	/**
+	 * Write the claims, skipping an empty value.
+	 *
+	 * @param string                $subjectRef The account.
+	 * @param array<string, string> $claims     Claim name to value.
+	 *
+	 * @return void
+	 */
+	private function writeClaims(string $subjectRef, array $claims): void {
+		foreach ($claims as $claimName => $value) {
+			if ($value === '') {
+				continue;
+			}
+
+			$this->accounts->claim(subjectRef: $subjectRef, appId: self::APP_ID, claimName: $claimName, value: $value);
+		}
+	}//end writeClaims()
+
+	/**
+	 * A trimmed string value of the ask.
+	 *
+	 * @param array<string, mixed> $ask The ask.
+	 * @param string               $key The key.
+	 *
+	 * @return string The value, or ''.
+	 */
+	private function text(array $ask, string $key): string {
+		$value = $ask[$key] ?? '';
+		if (is_string($value) === false) {
+			return '';
+		}
+
+		return trim($value);
+	}//end text()
+}//end class

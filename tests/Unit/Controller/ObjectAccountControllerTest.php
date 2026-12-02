@@ -1,0 +1,124 @@
+<?php
+
+/**
+ * Tests for ObjectAccountController: the clerk's route for an account for a register object.
+ *
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ *
+ * @spec openspec/changes/account-for-a-register-object/specs/portal-identity-space/spec.md#requirement-a-clerk-may-create-an-account-for-a-register-object-req-pis-obj-001
+ */
+
+declare(strict_types=1);
+
+namespace OCA\Portaliq\Tests\Unit\Controller;
+
+use OCA\Portaliq\Controller\ObjectAccountController;
+use OCA\Portaliq\Kernel\Contracts\ActionAuthServiceInterface;
+use OCA\Portaliq\Service\Identity\ObjectAccountService;
+use OCP\AppFramework\OCS\OCSForbiddenException;
+use OCP\IL10N;
+use OCP\IRequest;
+use OCP\IUser;
+use OCP\IUserSession;
+use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\TestCase;
+
+/**
+ * @spec openspec/changes/account-for-a-register-object/specs/portal-identity-space/spec.md#requirement-a-clerk-may-create-an-account-for-a-register-object-req-pis-obj-001
+ */
+class ObjectAccountControllerTest extends TestCase {
+	/** @var ObjectAccountService&MockObject */
+	private ObjectAccountService $service;
+
+	/** @var ActionAuthServiceInterface&MockObject */
+	private ActionAuthServiceInterface $actionAuth;
+
+	/**
+	 * Build the controller for a signed-in clerk, or none.
+	 *
+	 * @param bool $signedIn Whether a user is signed in.
+	 *
+	 * @return ObjectAccountController
+	 */
+	private function controller(bool $signedIn = true): ObjectAccountController {
+		$session = $this->createMock(IUserSession::class);
+		$session->method('getUser')->willReturn($signedIn ? $this->createMock(IUser::class) : null);
+		$l10n = $this->createMock(IL10N::class);
+		$l10n->method('t')->willReturnCallback(static fn (string $text, array $params = []): string => vsprintf(str_replace(['%1$s', '%2$s', '%3$s'], '%s', $text), $params));
+
+		return new ObjectAccountController($this->createMock(IRequest::class), $this->service, $this->actionAuth, $session, $l10n);
+	}//end controller()
+
+	/**
+	 * Set up the doubles.
+	 *
+	 * @return void
+	 */
+	protected function setUp(): void {
+		parent::setUp();
+		$this->service = $this->createMock(ObjectAccountService::class);
+		$this->actionAuth = $this->createMock(ActionAuthServiceInterface::class);
+	}//end setUp()
+
+	/**
+	 * A new account answers the login and the password in the clerk's sentence.
+	 *
+	 * @return void
+	 */
+	public function testANewAccountAnswersTheInitialPassword(): void {
+		$this->service->expects($this->once())->method('provision')->willReturn(
+			['subjectRef' => 'fenna@example.org', 'loginName' => 'fenna@example.org', 'initialPassword' => 'secret-1', 'organisationName' => 'Bakkerij De Gouden Korst', 'isNew' => true, 'status' => 'active']
+		);
+
+		$response = $this->controller()->create(register: 'dossiq', schema: 'kvkCompany', objectId: 'o-1', email: 'fenna@example.org');
+
+		$this->assertSame(200, $response->getStatus());
+		$this->assertStringContainsString('secret-1', $response->getData()['message']);
+		$this->assertStringContainsString('Bakkerij De Gouden Korst', $response->getData()['message']);
+	}//end testANewAccountAnswersTheInitialPassword()
+
+	/**
+	 * A clerk without the right reaches nothing.
+	 *
+	 * @return void
+	 */
+	public function testWithoutTheRightNothingIsAsked(): void {
+		$this->actionAuth->method('requireAction')->willThrowException(new OCSForbiddenException());
+		$this->service->expects($this->never())->method('provision');
+
+		$this->assertSame(403, $this->controller()->create(email: 'fenna@example.org')->getStatus());
+		$this->assertSame(401, $this->controller(signedIn: false)->create()->getStatus());
+	}//end testWithoutTheRightNothingIsAsked()
+
+	/**
+	 * Each refusal has its status and a sentence.
+	 *
+	 * @return void
+	 */
+	public function testARefusalHasItsStatus(): void {
+		$this->service->method('provision')->willReturnOnConsecutiveCalls('unknown_object', 'mode_not_offered', 'invalid_email');
+
+		$this->assertSame(404, $this->controller()->create()->getStatus());
+		$conflict = $this->controller()->create();
+		$this->assertSame(409, $conflict->getStatus());
+		$this->assertSame('mode_not_offered', $conflict->getData()['error']);
+		$this->assertSame(400, $this->controller()->create()->getStatus());
+	}//end testARefusalHasItsStatus()
+
+	/**
+	 * The button shows only for a clerk with the right while a portal is named.
+	 *
+	 * @spec openspec/changes/account-for-a-register-object/specs/portal-identity-space/spec.md#requirement-the-clerks-button-shows-only-where-a-portal-is-named-req-pis-obj-002
+	 *
+	 * @return void
+	 */
+	public function testAvailabilityNeedsAPortalAndTheRight(): void {
+		$this->service->method('configuredPortal')->willReturnOnConsecutiveCalls('', 'mijn-kvk', 'mijn-kvk');
+		$this->actionAuth->method('can')->willReturnOnConsecutiveCalls(true, false);
+
+		$this->assertSame(['available' => false, 'portal' => ''], $this->controller()->availability()->getData());
+		$this->assertSame(['available' => true, 'portal' => 'mijn-kvk'], $this->controller()->availability()->getData());
+		$this->assertSame(['available' => false, 'portal' => ''], $this->controller()->availability()->getData());
+	}//end testAvailabilityNeedsAPortalAndTheRight()
+}//end class

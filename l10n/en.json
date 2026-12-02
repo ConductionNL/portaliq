@@ -3754,7 +3754,14 @@
         "{shown} of {total} conversations · newest first · a conversation always starts with a resident": "{shown} of {total} conversations · newest first · a conversation always starts with a resident",
         "{unread} unread in {total} conversations · residents write to you about one of their records, you reply here": "{unread} unread in {total} conversations · residents write to you about one of their records, you reply here",
         "Choose the files again.": "Choose the files again.",
-        "The file %s is larger than 2 MB. Choose a smaller file.": "The file %s is larger than 2 MB. Choose a smaller file."
+        "The file %s is larger than 2 MB. Choose a smaller file.": "The file %s is larger than 2 MB. Choose a smaller file.",
+        "%1$s can now sign in to the portal as %2$s, with the password of that account.": "%1$s can now sign in to the portal as %2$s, with the password of that account.",
+        "Account created for %1$s. Login name: %2$s. Initial password: %3$s. Pass this on once; it is not shown again.": "Account created for %1$s. Login name: %2$s. Initial password: %3$s. Pass this on once; it is not shown again.",
+        "Enter a valid e-mail address.": "Enter a valid e-mail address.",
+        "This record cannot be found, or you may not see it.": "This record cannot be found, or you may not see it.",
+        "The portal does not offer sign-in with an account.": "The portal does not offer sign-in with an account.",
+        "Another portal account already uses this e-mail address.": "Another portal account already uses this e-mail address.",
+        "The account could not be created.": "The account could not be created."
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"
