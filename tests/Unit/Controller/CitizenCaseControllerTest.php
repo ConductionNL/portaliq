@@ -674,7 +674,7 @@ class CitizenCaseControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/competitor-parity-2026-09/tasks.md (17.3)
+	 * @spec openspec/changes/archive/2026-12-02-competitor-parity-2026-09/tasks.md (17.3)
 	 */
 	public function testTheCaseAnswerCarriesTheLayoutAskedAsTheVisitor(): void {
 		$layout = $this->createMock(originalClassName: CasePageLayout::class);

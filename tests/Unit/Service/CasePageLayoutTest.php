@@ -4,7 +4,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/competitor-parity-2026-09/tasks.md (17.3)
+ * @spec openspec/changes/archive/2026-12-02-competitor-parity-2026-09/tasks.md (17.3)
  */
 
 declare(strict_types=1);
@@ -20,7 +20,7 @@ use RuntimeException;
 /**
  * The case page asks buildiq's page layout as the visitor, and keeps only names.
  *
- * @spec openspec/changes/competitor-parity-2026-09/tasks.md (17.3)
+ * @spec openspec/changes/archive/2026-12-02-competitor-parity-2026-09/tasks.md (17.3)
  */
 class CasePageLayoutTest extends TestCase {
 
