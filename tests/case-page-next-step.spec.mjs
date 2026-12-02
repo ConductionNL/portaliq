@@ -301,3 +301,40 @@ test('a question without a title reads under its summary', () => {
 	const tasks = tasksOfCase([{ collection, rows: [{ id: 'q1', case: 'c-1', summary: 'Stuur de bouwtekening van uw dakkapel' }] }], ['c-1'])
 	assert.equal(tasks[0].title, 'Stuur de bouwtekening van uw dakkapel')
 })
+
+// T08 live (2 Dec 2026, Zuiddrecht set with dossiq's portalStatusActions on
+// omgevingsvergunning): dossiq answers the step's button with an empty status
+// label and the steps come from the steps block, so the button never showed.
+// The block above the steps now carries it, beside the banner.
+test('site: the block above the steps (display outcome) shows the step\'s button, without a status label', async () => {
+	const running = {
+		case: CASE,
+		writableSet: WRITABLE({
+			status: {
+				label: '',
+				action: { label: 'Stuur de ontbrekende stukken', kind: 'task', target: 'aanvulling' },
+				next: null,
+			},
+		}),
+		documents: [],
+		withdrawal: { declared: false },
+	}
+	const html = await render({
+		block: { display: 'outcome' },
+		initialTaskReads: reads([{ id: 't1', kind: 'aanvulling', title: 'Stuur de bouwtekening', zaak: '2026-0082', due: '2026-12-13' }]),
+		initialData: running,
+		nav: [],
+	})
+	assert.match(html, /data-testid="case-next-action"[^>]*>\s*Stuur de ontbrekende stukken/)
+	assert.doesNotMatch(html, /data-testid="case-status"/, 'the steps stay the steps block\'s')
+
+	const noTask = await render({ block: { display: 'outcome' }, initialTaskReads: reads([]), initialData: running, nav: [] })
+	assert.doesNotMatch(noTask, /case-next-action/, 'no open task of that kind, no button')
+
+	const bottom = await render({
+		block: { display: 'actions' },
+		initialTaskReads: reads([{ id: 't1', kind: 'aanvulling', title: 'x', zaak: '2026-0082', due: '2026-12-13' }]),
+		initialData: running,
+	})
+	assert.doesNotMatch(bottom, /case-next-action/, 'the case screen at the bottom draws no second button')
+})
