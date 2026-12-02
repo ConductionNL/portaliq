@@ -72,6 +72,8 @@ test('with a heading the tiles are a section named by it, with the line under it
 			< html.indexOf('Melding doen'),
 	)
 	assert.match(html, /data-testid="mijn-quick-tile"/)
+	// A block title, as "Wat u nog moet doen" and "Lopende zaken" around it (board MyOverview).
+	assert.match(html, /<h2 id="[^"]+" class="utrecht-heading-3 pq-quick-tiles-section__heading"/)
 })
 
 test('without a heading the tiles stay the bare list', async () => {
