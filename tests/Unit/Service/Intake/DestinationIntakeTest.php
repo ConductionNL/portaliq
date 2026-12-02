@@ -30,6 +30,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\Portaliq\Kernel\LocalEndpoint
  * @uses \OCA\Portaliq\Service\Intake\DestinationSubmit
  * @uses \OCA\Portaliq\Listener\RegisterProposalLeavesListener
+ * @uses \OCA\Portaliq\Service\Proposals\ProposalLabels
  * @uses \OCA\Portaliq\Service\ActionAuthService
  * @uses \OCA\Portaliq\Service\PortalFieldProjector
  * @uses \OCA\Portaliq\Service\PortalFilteredRows
