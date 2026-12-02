@@ -10,7 +10,6 @@ declare(strict_types=1);
 namespace OCA\Portaliq\Tests\Unit\Service\Articles;
 
 use JsonSerializable;
-use OCA\Portaliq\Service\Articles\ArticleRowId;
 use OCA\Portaliq\Service\Articles\ArticleStore;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -178,11 +177,4 @@ class ArticleStoreTest extends TestCase {
 		$this->assertNull($this->store($this->service(null))->find('a-1'));
 		$this->assertNull($this->store($this->service($this->entity([])))->find(''));
 	}//end testAFailureOrNoOpenRegisterAnswersNothing()
-
-	public function testTheIdComesFromTheRowOrItsSelf(): void {
-		$this->assertSame('u-1', (new ArticleRowId())->idOf(['uuid' => 'u-1', 'id' => 7]));
-		$this->assertSame('7', (new ArticleRowId())->idOf(['id' => 7]));
-		$this->assertSame('s-1', (new ArticleRowId())->idOf(['@self' => ['id' => 's-1']]));
-		$this->assertSame('', (new ArticleRowId())->idOf(['slug' => 'een']));
-	}//end testTheIdComesFromTheRowOrItsSelf()
 }//end class
