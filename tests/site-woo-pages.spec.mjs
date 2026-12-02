@@ -226,11 +226,17 @@ test('the Zuiddrecht declaration places the two Woo pages as the boards draw the
 		(widget) => widget.widgetKey === 'publicationDetail',
 	)
 	assert.equal(detail.props.variant, 'cards')
+	assert.equal(detail.props.part, 'article')
 	assert.equal(detail.gridWidth, 8)
 	assert.deepEqual(
 		publicatie.map((widget) => widget.widgetKey),
-		['publicationDetail', 'nlSignIn', 'nlLinkList'],
+		['publicationDetail', 'nlSignIn', 'nlLinkList', 'publicationDetail'],
 	)
+	// Board Publication: "Alle gegevens" across the full grid below the article and the aside.
+	assert.equal(publicatie[3].props.part, 'details')
+	assert.equal(publicatie[3].gridX, 0)
+	assert.equal(publicatie[3].gridWidth, 12)
+	assert.equal(publicatie[3].gridY, detail.gridY + detail.gridHeight)
 	assert.equal(publicatie[1].props.heading, 'Bewaren of volgen')
 	assert.equal(publicatie[2].props.links[0].label, 'Woo-verzoek indienen')
 })
