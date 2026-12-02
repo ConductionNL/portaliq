@@ -497,6 +497,18 @@ test('an inbox block with display recent lists the changes to the records, with 
 	assert.deepEqual(marked, ['r1'])
 	assert.equal(vm.messages[0].read, true)
 	assert.equal(vm.marking, false)
+
+	// A long first line stays inside its column: the words take a zero basis,
+	// so the mark and the day keep their row (live pass 2 Dec: an unread
+	// change with a long line wrapped the row and put the day under it).
+	const css = readFileSync(
+		new URL('../src/site/components/mijn/InboxBlock.vue', import.meta.url),
+		'utf8',
+	)
+	const words = css.match(/\.pq-inbox-block__recent-words \{([^}]*)\}/)
+	assert.ok(words, 'the recent words have a rule')
+	assert.match(words[1], /flex: 1 1 0;/)
+	assert.match(words[1], /min-inline-size: 0;/)
 })
 
 test('a documents block with upload offers "Document toevoegen" beside its heading; without it, not', async () => {

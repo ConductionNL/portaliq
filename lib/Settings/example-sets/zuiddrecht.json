@@ -1076,6 +1076,7 @@
 			"schema": "aanvullingsverzoek",
 			"data": {
 				"case": "{{object:vergunning-dakkapel.id}}",
+				"caseTitle": "{{object:vergunning-dakkapel.title}}",
 				"portalSubject": "{{cast:sanne.uid}}",
 				"summary": "Stuur de bouwtekening van uw dakkapel",
 				"missingItems": [

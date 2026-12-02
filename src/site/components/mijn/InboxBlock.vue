@@ -518,10 +518,12 @@ export default {
 	font-weight: 600;
 }
 
-/* Recent changes: the change and its line stacked, the button plain. */
+/* Recent changes: the change and its line stacked, the button plain. A zero
+   basis keeps a long first line inside the column, so the mark and the day stay
+   on the row (board MyOverview "Recent") instead of the row wrapping. */
 .pq-inbox-block__recent-words {
 	display: flex;
-	flex: 1 1 auto;
+	flex: 1 1 0;
 	flex-direction: column;
 	gap: 0.125rem;
 	min-inline-size: 0;
