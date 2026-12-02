@@ -153,7 +153,7 @@ class InboxMessageFieldsTest extends TestCase {
 	/**
 	 * The five extra fields survive on an inbox collection through the shared normaliser.
 	 *
-	 * @spec openspec/changes/a-message-names-its-record-and-links-its-action/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-12-02-a-message-names-its-record-and-links-its-action/tasks.md#task-1
 	 *
 	 * @return void
 	 */
@@ -177,7 +177,7 @@ class InboxMessageFieldsTest extends TestCase {
 	/**
 	 * The row carries role, about, link, tab and an in-portal action.
 	 *
-	 * @spec openspec/changes/a-message-names-its-record-and-links-its-action/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-12-02-a-message-names-its-record-and-links-its-action/tasks.md#task-1
 	 *
 	 * @return void
 	 */
@@ -204,7 +204,7 @@ class InboxMessageFieldsTest extends TestCase {
 	/**
 	 * An action that leaves the portal is not served.
 	 *
-	 * @spec openspec/changes/a-message-names-its-record-and-links-its-action/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-12-02-a-message-names-its-record-and-links-its-action/tasks.md#task-1
 	 *
 	 * @return void
 	 */

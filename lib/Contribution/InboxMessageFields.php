@@ -148,7 +148,7 @@ class InboxMessageFields implements InboxMessageFieldsInterface {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/a-message-names-its-record-and-links-its-action/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-12-02-a-message-names-its-record-and-links-its-action/tasks.md#task-1
 	 */
 	private function normaliseExtra(array $collection): array {
 		$isInbox = (($collection['kind'] ?? null) === 'inbox');
@@ -178,7 +178,7 @@ class InboxMessageFields implements InboxMessageFieldsInterface {
 	 *
 	 * @return array{label: string, href: string}|null
 	 *
-	 * @spec openspec/changes/a-message-names-its-record-and-links-its-action/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-12-02-a-message-names-its-record-and-links-its-action/tasks.md#task-1
 	 */
 	public static function sameSiteAction(mixed $action): ?array {
 		return (new InboxActionLink())->sameSite(action: $action);
@@ -243,7 +243,7 @@ class InboxMessageFields implements InboxMessageFieldsInterface {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/a-message-names-its-record-and-links-its-action/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-12-02-a-message-names-its-record-and-links-its-action/tasks.md#task-1
 	 */
 	private function applyExtra(array $row, array $collection): array {
 		foreach (self::EXTRA as $key => $rowKey) {
@@ -271,7 +271,7 @@ class InboxMessageFields implements InboxMessageFieldsInterface {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/a-message-names-its-record-and-links-its-action/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-12-02-a-message-names-its-record-and-links-its-action/tasks.md#task-1
 	 */
 	private function withAction(array $row, mixed $value): array {
 		$action = self::sameSiteAction(action: $value);

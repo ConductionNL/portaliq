@@ -5,7 +5,7 @@
 // "About" line, one action button for a page of this portal, the tabs and
 // "mark all read".
 //
-// @spec openspec/changes/a-message-names-its-record-and-links-its-action/specs/portal-notifications-and-preferences/spec.md
+// @spec openspec/changes/archive/2026-12-02-a-message-names-its-record-and-links-its-action/specs/portal-notifications-and-preferences/spec.md
 
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
