@@ -2540,6 +2540,22 @@ body:has(.pq-site) {
 	row-gap: 24px;
 }
 
+/* Board Home: two runs of widgets in a row keep the rows' own gap between
+   them (Direct regelen, the Online melden / Liever bellen halves, Nieuws);
+   each run is a grid of its own, so the row gap alone left them touching. */
+.pq-site:has(.pq-site__header--designed) .pq-site__main .container:has(> .pq-grid) + .container:has(> .pq-grid) {
+	margin-block-start: 24px;
+}
+
+/* A grid inside a cell (a shared block such as Contact en openingstijden)
+   already stands in the page's container: no second gutter, so the block
+   fills the aside as drawn. */
+.pq-site__main .pq-grid__cell .container,
+.pq-site:has(.pq-site__header--designed) .pq-site__main [data-testid="widget-grid"] .pq-grid__cell .container {
+	max-inline-size: none;
+	padding-inline: 0;
+}
+
 /* The publication's aside (board Publicatie): the cards' button 48px in
    600, their text 17px. */
 .pq-site:has(.pq-site__header--designed)
