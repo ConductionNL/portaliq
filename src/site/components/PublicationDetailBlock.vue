@@ -735,7 +735,7 @@ export default {
 
 		/**
 		 * @return {Array<object>} The rows of the "All details" table.
-		 * @spec openspec/changes/publication-page-all-details/specs/portal-federated-search/spec.md#requirement-the-publication-page-must-end-with-an-all-details-table-of-every-stored-property
+		 * @spec openspec/changes/archive/2026-12-02-publication-page-all-details/specs/portal-federated-search/spec.md#requirement-the-publication-page-must-end-with-an-all-details-table-of-every-stored-property
 		 */
 		details() {
 			return allDetailRows(this.publication)

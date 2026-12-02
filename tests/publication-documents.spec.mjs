@@ -433,7 +433,7 @@ test('the publication page renders the summary and the visitor rows, no internal
 
 // ALL DETAILS (publication-page-all-details): every stored property below
 // the worded part, labelled from its name, URLs as links, empties left out.
-// @spec openspec/changes/publication-page-all-details/specs/portal-federated-search/spec.md#requirement-the-publication-page-must-end-with-an-all-details-table-of-every-stored-property
+// @spec openspec/changes/archive/2026-12-02-publication-page-all-details/specs/portal-federated-search/spec.md#requirement-the-publication-page-must-end-with-an-all-details-table-of-every-stored-property
 
 test('the All details table lists every stored property except metadata and empty values', () => {
 	const rows = allDetailRows(PUBLICATION)

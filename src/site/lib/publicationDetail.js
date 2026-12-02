@@ -535,7 +535,7 @@ const ACRONYMS = ['api', 'bsn', 'html', 'id', 'kvk', 'pdf', 'uri', 'url', 'uuid'
  *
  * @param {string} name The property name.
  * @return {string} The label.
- * @spec openspec/changes/publication-page-all-details/specs/portal-federated-search/spec.md#requirement-the-publication-page-must-end-with-an-all-details-table-of-every-stored-property
+ * @spec openspec/changes/archive/2026-12-02-publication-page-all-details/specs/portal-federated-search/spec.md#requirement-the-publication-page-must-end-with-an-all-details-table-of-every-stored-property
  */
 export function propertyLabel(name) {
 	const words = String(name)
@@ -575,7 +575,7 @@ function detailItem(value) {
  *
  * @param {object} publication One publication object.
  * @return {Array<{name: string, label: string, items: Array<{text: string, href: string}>}>} The rows.
- * @spec openspec/changes/publication-page-all-details/specs/portal-federated-search/spec.md#requirement-the-publication-page-must-end-with-an-all-details-table-of-every-stored-property
+ * @spec openspec/changes/archive/2026-12-02-publication-page-all-details/specs/portal-federated-search/spec.md#requirement-the-publication-page-must-end-with-an-all-details-table-of-every-stored-property
  */
 export function allDetailRows(publication) {
 	if (
