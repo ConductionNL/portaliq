@@ -14,9 +14,25 @@
 		class="pq-inbox-block"
 		:aria-labelledby="label ? headingId : undefined"
 		data-testid="mijn-inbox-block">
+		<!-- Recent changes carry "Alles gezien" beside their heading while
+		     any is unread (board MyOverview, "Recent"). -->
+		<div v-if="label && recent" class="pq-inbox-block__head">
+			<component :is="`h${level}`" :id="headingId" class="utrecht-heading-3">
+				{{ label }}
+			</component>
+			<button
+				v-if="entries.some((entry) => entry.unread)"
+				type="button"
+				class="utrecht-button utrecht-button--subtle pq-inbox-block__seen"
+				:disabled="marking"
+				data-testid="mijn-inbox-all-seen"
+				@click="markAllSeen">
+				{{ tr('All seen') }}
+			</button>
+		</div>
 		<!-- The plain list carries "Alle berichten" beside its heading
 		     (zuiddrecht-resident-pages-match-the-boards). -->
-		<div v-if="label && plain" class="pq-inbox-block__head">
+		<div v-else-if="label && plain" class="pq-inbox-block__head">
 			<component :is="`h${level}`" :id="headingId" class="utrecht-heading-3">
 				{{ label }}
 			</component>
@@ -46,7 +62,42 @@
 			@retry="retry" />
 		<EmptyState
 			v-else-if="entries.length === 0"
-			:text="tr('You have no messages yet.')" />
+			:text="
+				recent
+					? tr('Nothing has changed on your records lately.')
+					: tr('You have no messages yet.')
+			" />
+		<!-- Recent changes: a mark, the change as a link with its line under
+		     it, and the day at the end. -->
+		<ul v-else-if="recent" class="pq-inbox-block__plain pq-inbox-block__recent">
+			<li
+				v-for="entry in entries"
+				:key="entry.key"
+				class="pq-inbox-block__plain-row"
+				data-testid="mijn-inbox-recent-row">
+				<span class="pq-inbox-block__plain-mark" aria-hidden="true">
+					<svg viewBox="0 0 24 24" focusable="false">
+						<path
+							d="M13,9H18.5L13,3.5V9M6,2H14L20,8V20A2,2 0 0,1 18,22H6C4.89,22 4,21.1 4,20V4C4,2.89 4.89,2 6,2M6,20H18V11H11V4H6V20Z" />
+					</svg>
+				</span>
+				<span class="pq-inbox-block__recent-words">
+					<a
+						class="utrecht-link pq-inbox-block__plain-title"
+						:class="{
+							'pq-inbox-block__plain-title--unread': entry.unread,
+						}"
+						:href="hrefOf(entry.route)"
+						@click="openRow($event, entry)"
+						>{{ entry.title }}</a
+					>
+					<span v-if="entry.summary" class="pq-inbox-block__recent-line">{{
+						entry.summary
+					}}</span>
+				</span>
+				<span class="pq-inbox-block__plain-day">{{ entry.day }}</span>
+			</li>
+		</ul>
 		<!-- The plain list: a title and the day, no badge, no chevron. -->
 		<ul v-else-if="plain" class="pq-inbox-block__plain">
 			<li
@@ -108,7 +159,24 @@ import { messageRoute } from '../../pages/inbox/message.js'
 import { dayInWords } from './cases.js'
 import { inboxRows, mijnTranslator, receivedInWords, siteHref } from './rows.js'
 
+import '@utrecht/button-css/dist/index.css'
+
 const DAY_MS = 24 * 60 * 60 * 1000
+
+/**
+ * The first line of a message's text, without markup, at most 160 characters.
+ *
+ * @param {*} body The message body.
+ * @return {string} The line.
+ */
+function firstLine(body) {
+	const text = String(body ?? '')
+		.replace(/<[^>]*>/g, ' ')
+		.split(/\r?\n/)
+		.map((line) => line.trim())
+		.find((line) => line !== '')
+	return text ? text.replace(/\s+/g, ' ').slice(0, 160) : ''
+}
 
 /** The site route of the inbox, as the shell builds it. */
 const INBOX_ROUTE = routeForNav({ special: 'inbox' })
@@ -150,6 +218,7 @@ export default {
 		return {
 			messages: this.initialMessages,
 			failed: false,
+			marking: false,
 		}
 	},
 
@@ -219,40 +288,56 @@ export default {
 		},
 
 		/**
+		 * Whether the block lists recent changes to the resident's records:
+		 * only messages about a record, each with its first line.
+		 *
+		 * @return {boolean}
+		 * @spec openspec/changes/zuiddrecht-resident-pages-match-the-boards/specs/portal-contribution-contract/spec.md#requirement-an-inbox-block-may-list-recent-changes-to-the-residents-records
+		 */
+		recent() {
+			return this.block?.display === 'recent'
+		},
+
+		/**
 		 * The rows on screen, each with where it leads.
 		 *
 		 * @return {Array<object>}
 		 * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-tasks-and-messages-must-render-as-action-rows-with-text-badges-req-smo-004
 		 */
 		entries() {
-			return inboxRows(this.aboutTheRecord, this.block, this.app).map(
-				(message, index) => {
-					const link = message.recordLink?.id ? message.recordLink : null
-					const recordAt = link ? recordRoute(this.nav, link) : null
-					// Each message opens on its own page
-					// (a-resident-opens-one-message T06).
-					const own = messageRoute(message, INBOX_ROUTE)
-					return {
-						key: String(message.id || message.uuid || index),
-						title: message.subject || '',
-						meta: [
-							message._source?.label || '',
-							receivedInWords(
-								message.receivedAt,
-								this.today || new Date(),
-								this.tr,
-								this.locale,
-							),
-						]
-							.filter(Boolean)
-							.join(', '),
-						unread: message.read !== true,
-						link: !own && recordAt ? link : null,
-						route: own || recordAt || INBOX_ROUTE,
-						day: this.dayOf(message.receivedAt),
-					}
-				},
-			)
+			const source = this.recent
+				? (this.aboutTheRecord || []).filter(
+						(message) => message?.recordLink?.id,
+					)
+				: this.aboutTheRecord
+			return inboxRows(source, this.block, this.app).map((message, index) => {
+				const link = message.recordLink?.id ? message.recordLink : null
+				const recordAt = link ? recordRoute(this.nav, link) : null
+				// Each message opens on its own page
+				// (a-resident-opens-one-message T06).
+				const own = messageRoute(message, INBOX_ROUTE)
+				return {
+					key: String(message.id || message.uuid || index),
+					title: message.subject || '',
+					meta: [
+						message._source?.label || '',
+						receivedInWords(
+							message.receivedAt,
+							this.today || new Date(),
+							this.tr,
+							this.locale,
+						),
+					]
+						.filter(Boolean)
+						.join(', '),
+					unread: message.read !== true,
+					summary: firstLine(message.body),
+					message,
+					link: !own && recordAt ? link : null,
+					route: own || recordAt || INBOX_ROUTE,
+					day: this.dayOf(message.receivedAt),
+				}
+			})
 		},
 	},
 
@@ -344,6 +429,27 @@ export default {
 		 * @return {Promise<void>}
 		 * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-loading-and-empty-states-must-say-what-is-happening-req-smo-009
 		 */
+		/**
+		 * Mark every unread change in the list read, as the inbox marks a message.
+		 *
+		 * @return {Promise<void>}
+		 * @spec openspec/changes/zuiddrecht-resident-pages-match-the-boards/specs/portal-contribution-contract/spec.md#requirement-an-inbox-block-may-list-recent-changes-to-the-residents-records
+		 */
+		async markAllSeen() {
+			this.marking = true
+			const seen = new Set()
+			for (const entry of this.entries.filter((row) => row.unread)) {
+				const result = await this.api?.markMessageRead?.(entry.message)
+				if (result?.ok) {
+					seen.add(entry.message)
+				}
+			}
+			this.messages = (this.messages || []).map((message) =>
+				seen.has(message) ? { ...message, read: true } : message,
+			)
+			this.marking = false
+		},
+
 		async retry() {
 			this.failed = false
 			this.messages = null
@@ -409,6 +515,23 @@ export default {
 }
 
 .pq-inbox-block__all-link {
+	font-weight: 600;
+}
+
+/* Recent changes: the change and its line stacked, the button plain. */
+.pq-inbox-block__recent-words {
+	display: flex;
+	flex: 1 1 auto;
+	flex-direction: column;
+	gap: 0.125rem;
+	min-inline-size: 0;
+}
+
+.pq-inbox-block__recent-line {
+	color: var(--nldesign-color-text-muted, var(--utrecht-color-grey-30, inherit));
+}
+
+.pq-inbox-block__seen {
 	font-weight: 600;
 }
 

@@ -52,6 +52,21 @@ whose first tile declares no heading MUST render as the bare tile list it was.
 - WHEN Sanne opens Mijn overzicht
 - THEN "Wat kan ik regelen" is a heading with "Dit kunt u meteen online regelen." under it, and the start tiles stand under it
 
+### Requirement: An inbox block may list recent changes to the resident's records
+
+An `inbox` block with `display: "recent"` MUST list only the messages that carry a `recordLink` (the
+change messages portaliq writes when a record changes, and app messages that name their record), newest
+first, each as a mark, the message's subject as a link with the first line of its text under it, and
+the day ("vandaag", "gisteren", or the date) at the end. While any listed change is unread, a button
+"Alles gezien" beside the heading MUST mark each listed unread change read, as the inbox marks a message.
+With no change to list the block MUST say "Er is de laatste tijd niets veranderd aan uw zaken.".
+
+#### Scenario: "Recent" on Mijn overzicht
+@e2e exclude Rendered in node: tests/zuiddrecht-resident-boards.spec.mjs; normalised in PHPUnit BoardKeysTest
+- GIVEN Sanne's change messages "Nieuw document bij zaak 2026-0082" (unread) and "Status gewijzigd bij zaak 2026-0061", and an ordinary message without a record
+- WHEN the overview renders an inbox block with `display: recent` and label "Recent"
+- THEN the two changes are listed with their first lines and days, the ordinary message is not, and "Alles gezien" marks the unread one read
+
 ### Requirement: Every other portal renders unchanged
 The blocks, pages and menu of a portal that declares none of the board keys MUST render the
 markup they rendered before the keys existed: the Den Haag folder card, action rows with badges,

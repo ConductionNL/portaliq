@@ -79,6 +79,7 @@ class BoardKeysTest extends TestCase {
 	public function testTheOneKeyBlocksKeepTheirKey(): void {
 		$keys = new BoardKeys();
 		$this->assertSame(expected: ['display' => 'list'], actual: $keys->inboxKeys(block: ['display' => 'list']));
+		$this->assertSame(expected: ['display' => 'recent'], actual: $keys->inboxKeys(block: ['display' => 'recent']));
 		$this->assertSame(expected: [], actual: $keys->inboxKeys(block: ['display' => 'compact']));
 		$this->assertSame(expected: ['upload' => true], actual: $keys->documentsKeys(block: ['upload' => true]));
 		$this->assertSame(expected: [], actual: $keys->documentsKeys(block: ['upload' => 'true']));

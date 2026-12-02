@@ -427,6 +427,78 @@ test('an inbox block as a plain list: a title and "vandaag", no badge, no chevro
 	assert.doesNotMatch(rows, /pq-inbox-block__plain|mijn-inbox-all/)
 })
 
+test('an inbox block with display recent lists the changes to the records, with "Alles gezien"', async () => {
+	const changes = [
+		{
+			id: 'r1',
+			subject: 'Nieuw document bij zaak 2026-0082',
+			body: '<p>Raadsvoorstel fietspad Lindelaan is toegevoegd</p>\nMeer tekst',
+			receivedAt: '2026-10-02T09:00:00',
+			read: false,
+			recordLink: { app: 'dossiq', collection: 'zaken', id: 'c-82' },
+		},
+		{
+			id: 'r2',
+			subject: 'Status gewijzigd bij zaak 2026-0061',
+			body: 'Parkeervergunning binnenstad staat nu op Wacht op u',
+			receivedAt: '2026-10-01T09:00:00',
+			read: true,
+			recordLink: { app: 'dossiq', collection: 'zaken', id: 'c-61' },
+		},
+		{
+			id: 'm9',
+			subject: 'Een gewoon bericht',
+			receivedAt: '2026-10-02T08:00:00',
+			read: false,
+		},
+	]
+	const html = await renderComponent(InboxBlock, {
+		block: { type: 'inbox', display: 'recent', label: 'Recent' },
+		initialMessages: changes,
+		locale: 'nl',
+		today: TODAY,
+	})
+	assert.equal(
+		(html.match(/mijn-inbox-recent-row/g) || []).length,
+		2,
+		'only messages about a record',
+	)
+	assert.doesNotMatch(html, /Een gewoon bericht/)
+	assert.match(
+		html,
+		/Nieuw document bij zaak 2026-0082<\/a>.{0,120}pq-inbox-block__recent-line[^>]*>Raadsvoorstel fietspad Lindelaan is toegevoegd</,
+	)
+	assert.match(html, /data-testid="mijn-inbox-all-seen"[^>]*>\s*Alles gezien/)
+	assert.doesNotMatch(html, /mijn-inbox-all"/, 'no "Alle berichten" link')
+
+	const seen = await renderComponent(InboxBlock, {
+		block: { type: 'inbox', display: 'recent', label: 'Recent' },
+		initialMessages: changes.map((m) => ({ ...m, read: true })),
+		locale: 'nl',
+		today: TODAY,
+	})
+	assert.doesNotMatch(seen, /mijn-inbox-all-seen/, 'nothing unread, no button')
+
+	const none = await renderComponent(InboxBlock, {
+		block: { type: 'inbox', display: 'recent', label: 'Recent' },
+		initialMessages: [changes[2]],
+		locale: 'nl',
+		today: TODAY,
+	})
+	assert.match(none, /Er is de laatste tijd niets veranderd aan uw zaken\./)
+
+	const marked = []
+	const vm = {
+		entries: [{ unread: true, message: changes[0] }],
+		messages: changes,
+		api: { markMessageRead: async (m) => (marked.push(m.id), { ok: true }) },
+	}
+	await InboxBlock.methods.markAllSeen.call(vm)
+	assert.deepEqual(marked, ['r1'])
+	assert.equal(vm.messages[0].read, true)
+	assert.equal(vm.marking, false)
+})
+
 test('a documents block with upload offers "Document toevoegen" beside its heading; without it, not', async () => {
 	const base = {
 		collection: ZAKEN,
