@@ -7667,7 +7667,7 @@
 				"spec": "openspec/specs/portaliq-cms",
 				"requirement": [
 					"openspec/specs/portal-in-place-editing/spec.md :: An editor MUST be able to edit a page in place on the portal (REQ-PIE-006)",
-					"openspec/changes/retire-the-vendored-woo-bundle/specs/portaliq-cms/spec.md :: The WOO public surface MUST be authored as portal content",
+					"openspec/specs/portaliq-cms/spec.md :: The WOO public surface MUST be authored as portal content",
 					"openspec/specs/portal-in-place-editing/spec.md :: An editor MUST be able to edit the portal's menu from the portal (REQ-PIE-011)"
 				],
 				"plan": "portal-cms-admin-ui"

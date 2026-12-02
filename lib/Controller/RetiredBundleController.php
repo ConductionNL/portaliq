@@ -38,7 +38,7 @@ use OCP\IURLGenerator;
 /**
  * Redirects a path of the retired WOO bundle to the authored site.
  *
- * @spec openspec/changes/retire-the-vendored-woo-bundle/specs/portaliq-cms/spec.md#requirement-the-vendored-bundle-must-leave-the-repository
+ * @spec openspec/specs/portaliq-cms/spec.md#requirement-the-vendored-bundle-must-leave-the-repository
  */
 class RetiredBundleController extends Controller {
 
@@ -86,7 +86,7 @@ class RetiredBundleController extends Controller {
 	 *
 	 * @return RedirectResponse
 	 *
-	 * @spec openspec/changes/retire-the-vendored-woo-bundle/specs/portaliq-cms/spec.md#requirement-the-authored-portal-must-answer-on-the-paths-the-bundle-answered-on
+	 * @spec openspec/specs/portaliq-cms/spec.md#requirement-the-authored-portal-must-answer-on-the-paths-the-bundle-answered-on
 	 */
 	#[PublicPage]
 	#[NoCSRFRequired]
@@ -106,7 +106,7 @@ class RetiredBundleController extends Controller {
 	 *
 	 * @return string The address.
 	 *
-	 * @spec openspec/changes/retire-the-vendored-woo-bundle/specs/portaliq-cms/spec.md#requirement-the-authored-portal-must-answer-on-the-paths-the-bundle-answered-on
+	 * @spec openspec/specs/portaliq-cms/spec.md#requirement-the-authored-portal-must-answer-on-the-paths-the-bundle-answered-on
 	 */
 	private function authoredSiteAddress(string $path): string {
 		$route = (new RetiredBundleAddress())->siteRoute(path: $path);

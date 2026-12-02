@@ -36,7 +36,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * The retired surface stays retired, and every old address still lands.
  *
- * @spec openspec/changes/retire-the-vendored-woo-bundle/specs/portaliq-cms/spec.md#requirement-the-vendored-bundle-must-leave-the-repository
+ * @spec openspec/specs/portaliq-cms/spec.md#requirement-the-vendored-bundle-must-leave-the-repository
  */
 #[CoversClass(RetiredBundleController::class)]
 #[UsesClass(RetiredBundleAddress::class)]
