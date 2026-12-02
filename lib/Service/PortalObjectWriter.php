@@ -27,7 +27,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/supplier-portal/tasks.md#T06
+ * @spec openspec/changes/archive/2026-12-02-supplier-portal/tasks.md#T06
  * @spec openspec/specs/portal-page-provisioning/spec.md#requirement-anonymous-submission-must-be-available-without-an-identity-provider
  */
 
@@ -48,7 +48,7 @@ use Throwable;
 /**
  * Subject-scoped writer over OpenRegister for portal actions.
  *
- * @spec openspec/changes/supplier-portal/tasks.md#T06
+ * @spec openspec/changes/archive/2026-12-02-supplier-portal/tasks.md#T06
  *
  * @SuppressWarnings(PHPMD.ExcessiveClassComplexity) -- create, update and
  * delete share ONE ownership re-read (fetchOwnedObject) and one tenant rule;
@@ -120,7 +120,7 @@ class PortalObjectWriter implements PortalObjectWriterInterface {
 	 *
 	 * @return array<string, mixed>|null The created object, or null on failure.
 	 *
-	 * @spec openspec/changes/supplier-portal/tasks.md#T06
+	 * @spec openspec/changes/archive/2026-12-02-supplier-portal/tasks.md#T06
 	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-write-must-keep-a-verified-list-and-stamp-a-list-for-an-array-scope-field
 	 */
 	public function createObject(

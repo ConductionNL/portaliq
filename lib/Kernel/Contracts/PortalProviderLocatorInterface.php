@@ -65,7 +65,7 @@ interface PortalProviderLocatorInterface {
 	 *
 	 * @return object|null The provider instance, or null when the app ships none.
 	 *
-	 * @spec openspec/changes/supplier-portal/tasks.md#T04
+	 * @spec openspec/changes/archive/2026-12-02-supplier-portal/tasks.md#T04
 	 */
 	public function locate(string $appId): ?object;
 }//end interface

@@ -59,7 +59,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/supplier-portal/tasks.md#T05
+ * @spec openspec/changes/archive/2026-12-02-supplier-portal/tasks.md#T05
  * @spec openspec/changes/archive/2026-09-07-contract-v2/tasks.md#T5
  * @spec openspec/changes/archive/2026-09-07-contract-v2/tasks.md#T6
  */
@@ -81,7 +81,7 @@ use Throwable;
 /**
  * Subject-scoped reader over OpenRegister for portal collections.
  *
- * @spec openspec/changes/supplier-portal/tasks.md#T05
+ * @spec openspec/changes/archive/2026-12-02-supplier-portal/tasks.md#T05
  *
  * @SuppressWarnings(PHPMD.ExcessiveClassComplexity) -- the complexity is
  * fail-closed guard clauses by design (ADR-005): every v2 scoping path
@@ -169,7 +169,7 @@ class PortalObjectReader implements ScopedCollectionReaderInterface, PortalObjec
 	 *
 	 * @return array<int, array<string, mixed>> The subject's rows (possibly empty).
 	 *
-	 * @spec openspec/changes/supplier-portal/tasks.md#T05
+	 * @spec openspec/changes/archive/2026-12-02-supplier-portal/tasks.md#T05
 	 * @spec openspec/changes/archive/2026-09-07-contract-v2/tasks.md#T5
 	 * @spec openspec/changes/archive/2026-09-07-contract-v2/tasks.md#T6
 	 * @spec openspec/changes/archive/2026-09-07-field-projection/tasks.md#T1
@@ -347,7 +347,7 @@ class PortalObjectReader implements ScopedCollectionReaderInterface, PortalObjec
 	 *
 	 * @return array<int, array<string, mixed>> The verified rows (possibly empty).
 	 *
-	 * @spec openspec/changes/supplier-portal/tasks.md#T05
+	 * @spec openspec/changes/archive/2026-12-02-supplier-portal/tasks.md#T05
 	 */
 	private function readDirectCollection(
 		object $objectService,

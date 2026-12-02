@@ -38,7 +38,7 @@ use Throwable;
 /**
  * Resolves portal and reference session bearers (fail-closed).
  *
- * @spec openspec/changes/supplier-portal/tasks.md#T02
+ * @spec openspec/changes/archive/2026-12-02-supplier-portal/tasks.md#T02
  */
 class BearerSessionResolver implements BearerSessionResolverInterface {
 	/**
@@ -77,7 +77,7 @@ class BearerSessionResolver implements BearerSessionResolverInterface {
 	 *                                   bearer is absent, malformed, forged,
 	 *                                   expired, or revoked.
 	 *
-	 * @spec openspec/changes/supplier-portal/tasks.md#T02
+	 * @spec openspec/changes/archive/2026-12-02-supplier-portal/tasks.md#T02
 	 * @spec openspec/changes/archive/2026-10-09-portal-auth-edge-session-hardening/tasks.md#1.3
 	 * @spec openspec/changes/archive/2026-10-09-portal-auth-edge-session-hardening/tasks.md#2.2
 	 * @spec openspec/changes/archive/2026-10-09-portal-auth-edge-session-hardening/tasks.md#2.3

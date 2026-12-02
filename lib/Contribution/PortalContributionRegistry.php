@@ -27,7 +27,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/supplier-portal/tasks.md#T04
+ * @spec openspec/changes/archive/2026-12-02-supplier-portal/tasks.md#T04
  * @spec openspec/changes/archive/2026-09-07-contract-v2/tasks.md#T2
  * @spec openspec/specs/portal-page-provisioning/spec.md#requirement-anonymous-submission-must-be-available-without-an-identity-provider
  */
@@ -47,7 +47,7 @@ use Throwable;
 /**
  * Aggregates registered portal contributions for a subject.
  *
- * @spec openspec/changes/supplier-portal/tasks.md#T04
+ * @spec openspec/changes/archive/2026-12-02-supplier-portal/tasks.md#T04
  *
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects) -- the registry wires the locator, the
  * normalisers and the hidden-page and anonymous collaborators; the coupling is the list.
@@ -115,7 +115,7 @@ class PortalContributionRegistry implements PortalContributionRegistryInterface 
 	 *
 	 * @return array<string, mixed> `{ audience, organisation, contributions[] }`.
 	 *
-	 * @spec openspec/changes/supplier-portal/tasks.md#T04
+	 * @spec openspec/changes/archive/2026-12-02-supplier-portal/tasks.md#T04
 	 * @spec openspec/changes/update-row-action-condition/specs/portal-contribution-contract/spec.md#requirement-a-malformed-row-condition-must-be-dropped-with-a-warning-req-urc-002
 	 */
 	public function aggregateFor(array $subject): array {

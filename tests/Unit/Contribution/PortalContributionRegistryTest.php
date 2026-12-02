@@ -24,7 +24,7 @@ use RuntimeException;
  * (tests/Unit/Portal/PortalContributionProviderTest.php); here it is always a
  * mock so registry-algorithm tests do not depend on OpenRegister at all.
  *
- * @spec openspec/changes/supplier-portal/tasks.md#T04
+ * @spec openspec/changes/archive/2026-12-02-supplier-portal/tasks.md#T04
  * @spec openspec/changes/archive/2026-09-07-contract-v2/tasks.md#T2
  * @spec openspec/changes/portal-page-provisioning/tasks.md#2.1
  */
@@ -544,7 +544,7 @@ class PortalContributionRegistryTest extends TestCase {
 	 * to a provider class that really exists, so a registry reading `<namespace>`
 	 * returns one contribution and a registry guessing `ucfirst()` returns none.
 	 *
-	 * @spec openspec/changes/supplier-portal/tasks.md#T04
+	 * @spec openspec/changes/archive/2026-12-02-supplier-portal/tasks.md#T04
 	 */
 	public function testProviderIsFoundWhenTheNamespaceIsNotUcfirstOfTheAppId(): void {
 		$provider = $this->createMock(PortalContributionProvider::class);
@@ -572,7 +572,7 @@ class PortalContributionRegistryTest extends TestCase {
 	 * its own control: without it a passing test above would not distinguish
 	 * "reads the declared namespace" from "stopped resolving anything else".
 	 *
-	 * @spec openspec/changes/supplier-portal/tasks.md#T04
+	 * @spec openspec/changes/archive/2026-12-02-supplier-portal/tasks.md#T04
 	 */
 	public function testProviderStillResolvesWhenTheAppDeclaresNoNamespace(): void {
 		$provider = $this->createMock(PortalContributionProvider::class);

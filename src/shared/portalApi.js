@@ -419,7 +419,7 @@ function descriptionOf(row, field) {
  * @param {() => (string|null)} [store.getToken] Read the bearer.
  * @param {(token: string|null) => void} [store.setToken] Store or forget the bearer.
  * @return {object} The bound portal API adapter.
- * @spec openspec/changes/supplier-portal/tasks.md#T02
+ * @spec openspec/changes/archive/2026-12-02-supplier-portal/tasks.md#T02
  */
 export function createPortalApi(config, store = {}) {
 	const base = config.apiBase

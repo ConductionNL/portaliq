@@ -52,7 +52,7 @@
  * fail at login with a message that reads as "debug is off" while debug is
  * on. Give it a clear minute between runs.
  *
- * @spec openspec/changes/supplier-portal/tasks.md#T04
+ * @spec openspec/changes/archive/2026-12-02-supplier-portal/tasks.md#T04
  */
 
 import type { APIRequestContext } from '@playwright/test'
