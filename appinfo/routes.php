@@ -700,12 +700,18 @@ return \OCA\Portaliq\Middleware\Support\ApiPathAliases::withVersionedAliases([
 
         ['name' => 'portalPage#catchAll', 'url' => '/portal/{path}', 'verb' => 'GET', 'requirements' => ['path' => '.+'], 'defaults' => ['path' => '']],
 
-        // A bundled site, public: /woo serves the `woo` bundle (the Open Tilburg
-        // publication site). The route names its bundle in `defaults`; the URLs
-        // are the ones residents have bookmarked and do not change. Registered
-        // BEFORE the greedy /{path} catch-all so /woo assets are not swallowed.
-        ['name' => 'bundledSite#serve', 'url' => '/woo', 'verb' => 'GET', 'defaults' => ['bundle' => 'woo']],
-        ['name' => 'bundledSite#servePath', 'url' => '/woo/{path}', 'verb' => 'GET', 'requirements' => ['path' => '.+'], 'defaults' => ['bundle' => 'woo', 'path' => '']],
+        // The retired WOO bundle's addresses, public: residents bookmarked them,
+        // so each redirects to its place on the authored site. Registered
+        // BEFORE the greedy /{path} catch-all so /woo is not swallowed.
+        ['name' => 'retiredBundle#redirect', 'url' => '/woo', 'verb' => 'GET', 'defaults' => ['path' => '']],
+        [
+            'name' => 'retiredBundle#redirect',
+            'url' => '/woo/{path}',
+            'verb' => 'GET',
+            'requirements' => ['path' => '.+'],
+            'defaults' => ['path' => ''],
+            'postfix' => 'path',
+        ],
 
         // SPA catch-all — same controller as the index route; must use a distinct route name
         // (duplicate names replace the earlier route in Symfony, which breaks GET /).

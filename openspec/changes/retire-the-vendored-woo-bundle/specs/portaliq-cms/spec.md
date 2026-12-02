@@ -103,13 +103,31 @@ content. It SHALL fail, never skip, when the portal content is absent.
 
 ### Requirement: The vendored bundle MUST leave the repository
 
-`woo/`, `BundledSiteController` and the `bundledSite#serve` and `bundledSite#servePath` routes SHALL be
+`build/woo/`, `BundledSiteController` and the `bundledSite#serve` and `bundledSite#servePath` routes SHALL be
 removed once parity is demonstrated. Tests asserting the retired surface SHALL
 be inverted rather than deleted, so a silent return of the bundle is caught.
+The `/woo` and `/woo/{path}` addresses SHALL keep answering with a redirect to
+the authored site, so a bookmarked link does not 404.
 
 #### Scenario: The retired surface stays retired
 
 - **GIVEN** the bundle has been removed
 - **WHEN** the suite runs
-- **THEN** a test asserts the `/woo` routes no longer resolve, rather than
-  having been deleted along with the surface
+- **THEN** a test asserts the bundle, its host and the `bundledSite` routes are
+  gone, rather than having been deleted along with the surface
+- @e2e exclude pinned by `tests/Unit/Controller/RetiredBundleControllerTest.php` and `tests/woo-bundle-routes.spec.mjs`, which read the repository, not a page
+
+#### Scenario: A bookmarked bundle address lands on the authored site
+
+- **GIVEN** the bundle has been removed
+- **WHEN** a visitor opens any of the 47 paths the bundle answered under `/woo`
+- **THEN** the answer is a 302 to the authored site of the portal named in
+  `bundled_site_portal_woo`, or `open-publicaties` when none is named
+- **AND** the query string is kept
+- @e2e exclude pinned by `tests/Unit/Controller/RetiredBundleControllerTest.php`, which runs every recorded path
+
+## REMOVED Requirements
+
+### Requirement: A bundled site is served by a generic host
+**Reason**: The only bundle it served, `build/woo/`, left the repository; its public surface is authored portal content.
+**Migration**: "The authored portal MUST answer on the paths the bundle answered on" and "The vendored bundle MUST leave the repository" cover the `/woo` addresses, which now redirect to the authored site.

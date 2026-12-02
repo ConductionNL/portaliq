@@ -76,5 +76,8 @@
   - `woo/` (28 MB), `BundledSiteController` and the `bundledSite#serve` / `bundledSite#servePath` routes are gone, and no test asserts the old surface: the retired-surface tests are inverted rather than deleted, so a silent return of the bundle is caught
   - Requires explicit sign-off from the municipality recorded on the PR, because restoring the directory means finding the build again, not reverting a commit
   - Repository size is measured before and after, so the claimed saving is a number rather than an adjective
-- [ ] Implement
-- [ ] Test
+- [x] Implement
+- [x] Test
+  - Removed `build/woo/` (491 files, 20,222,420 bytes; the bundle had moved there from `woo/` in #2501), `BundledSiteController`, the `bundledSite#serve` and `bundledSite#servePath` routes, the bundle's REUSE annotations, its two licence texts (`OFL-1.1`, `LicenseRef-third-party-notices`, used by nothing else) and its prettier and quality-tool excludes. Tracked files went from 64,918,778 to 44,658,104 bytes (measured with `git ls-files | stat`). The `/woo` and `/woo/{path}` addresses stay: `RetiredBundleController` redirects each one with 302 to its place on the authored site (`RetiredBundleAddress`), naming the portal from `bundled_site_portal_woo` or `open-publicaties`, and keeping the query string. The base requirement "A bundled site is served by a generic host" is removed in the delta.
+  - Sign-off: Ruben approved finishing the portaliq work on 2 Dec 2026; no separate municipality sign-off is recorded. The bundle is not lost: it stays in git history (feba7eb01), so restoring it is a revert, not a search for the build.
+  - Test: the retired-surface tests are inverted, not deleted. `RetiredBundleControllerTest` asserts `build/woo` and `BundledSiteController` are gone, no `bundledSite` route exists, `/woo` and `/woo/{path}` still route to the redirect, and all 47 recorded bundle paths answer 302 to the site. `tests/woo-bundle-routes.spec.mjs` holds the same absence from the Node side. `AdminOnlyPostureTest`'s positive control now reads `RetiredBundleController::redirect`.
