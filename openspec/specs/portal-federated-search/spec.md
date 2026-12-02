@@ -26,10 +26,14 @@ The worded part at the top of the site's publication page MUST show the title, t
 
 Below the worded part, the publication page MUST show a table headed "All details" that lists
 every stored property of the publication, except the object's own metadata (`@self` and `id`).
-Each row MUST show a readable label made from the property name and the value. A value shaped
-like a URL MUST be a link. A property without a value MUST be left out. The worded part above
-the table MUST stay as REQ "The publication page must show what a visitor needs, in words"
-describes.
+Each row MUST show a label and the value. The label SHALL be the schema property's title in the
+reader's language, or a readable label made from the property name when the schema gives none.
+A related object the page knows a name for (the organisation, a theme) SHALL show by that name
+instead of its id. A value shaped like a URL MUST be a link. A property without a value MUST be
+left out. A page MAY place the table as its own block across the full grid below the article and
+its aside (`part: details`, with `part: article` on the publication block), as board Publication
+draws it. The worded part above the table MUST stay as REQ "The publication page must show what
+a visitor needs, in words" describes.
 
 Rows: `srch-detail-generic-properties` (portaliq matrix).
 
@@ -39,6 +43,19 @@ Rows: `srch-detail-generic-properties` (portaliq matrix).
 - THEN the worded part shows "Informatiecategorie: Woo-verzoeken en -besluiten"
 - AND below it the "All details" table lists Woo category with `infocat014` and Source URL as a link to `https://example.org/besluit.pdf`
 - @e2e exclude pinned by `tests/publication-documents.spec.mjs` ("the publication page renders the summary and the visitor rows, no internal field")
+
+#### Scenario: A Dutch reader reads Dutch labels and names, not ids
+- GIVEN a publication of opencatalogi's publication schema on the Zuiddrecht site, with the site's organisation and two themes
+- WHEN a visitor reads its page in Dutch
+- THEN the "Alle gegevens" table labels the rows "Titel", "Samenvatting" and "Publicatiedatum" instead of "Title", "Summary" and "Publication date"
+- AND the organisation row reads "Gemeente Zuiddrecht" and the themes row the themes' names instead of their ids
+- @e2e exclude pinned by `tests/publication-documents.spec.mjs` ("the All details labels are the schema titles in the reader's language and related objects show their names")
+
+#### Scenario: The table spans the full grid below the article and the aside
+- GIVEN the Zuiddrecht publication page, whose article has an aside beside it
+- WHEN a visitor opens a publication
+- THEN "Alle gegevens" is a card of its own across the full width below both
+- @e2e exclude pinned by `tests/publication-documents.spec.mjs` ("a page can place the All details card as its own block across the grid") and `tests/site-woo-pages.spec.mjs`
 
 #### Scenario: Object metadata and empty values stay out of the table
 - GIVEN a publication whose `depublicationDate` is empty

@@ -3414,7 +3414,8 @@
                         "gridHeight": 8,
                         "props": {
                             "endpoint": "/index.php/apps/opencatalogi/api/federation/publications",
-                            "variant": "cards"
+                            "variant": "cards",
+                            "part": "article"
                         }
                     },
                     {
@@ -3450,6 +3451,18 @@
                                     "href": "/mijn"
                                 }
                             ]
+                        }
+                    },
+                    {
+                        "id": "zd-publicatie-04-alldetails",
+                        "widgetKey": "publicationDetail",
+                        "gridX": 0,
+                        "gridY": 8,
+                        "gridWidth": 12,
+                        "gridHeight": 6,
+                        "props": {
+                            "endpoint": "/index.php/apps/opencatalogi/api/federation/publications",
+                            "part": "details"
                         }
                     }
                 ]
