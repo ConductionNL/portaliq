@@ -811,6 +811,8 @@ export default {
 			// The portal's organisation type label, so a line names the kind of
 			// organisation that runs it (portal-identity-from-the-admin REQ-PIA-003).
 			siteOrganisationType: () => this.site?.organisationTypeLabel || '',
+			// How often an open case page reads the case again; 0 reads it once.
+			siteCaseRefreshSeconds: () => Number(this.site?.caseRefreshSeconds) || 0,
 			// The own area's name and the contact page's route, for the
 			// actions of a form that is not available (FormNotAvailable).
 			siteAccountLabel: () =>

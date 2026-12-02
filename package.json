@@ -87,6 +87,7 @@
     "check:site-public-detail": "node --test tests/site-public-detail.spec.mjs",
     "check:case-actions-row-inputs": "node --test tests/case-actions-row-inputs.spec.mjs",
     "check:case-page-next-step": "node --test tests/case-page-next-step.spec.mjs",
+    "check:case-page-follows-the-status": "node --test tests/case-page-follows-the-status.spec.mjs",
     "check:woo-dossier-in-my-cases": "node --test tests/woo-dossier-in-my-cases.spec.mjs tests/citizen-case-question.spec.mjs",
     "check:case-outcome": "node --test tests/case-outcome.spec.mjs",
     "check:not-found-page": "node --test tests/not-found-page.spec.mjs",

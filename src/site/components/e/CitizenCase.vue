@@ -533,7 +533,11 @@ export default {
 
 	// The portal's organisation type label, from the site shell (App.vue);
 	// none reads "de organisatie" (portal-identity-from-the-admin REQ-PIA-003).
-	inject: { siteOrganisationType: { default: () => () => '' } },
+	inject: {
+		siteOrganisationType: { default: () => () => '' },
+		// The portal's case refresh in seconds; 0 reads the case once.
+		siteCaseRefreshSeconds: { default: () => () => 0 },
+	},
 
 	props: {
 		/** The manifest collection the case lives in (`{id, register, schema, ...}`). */
@@ -793,6 +797,11 @@ export default {
 		if (this.initialData === null) {
 			this.load()
 		}
+		this.startFollowing()
+	},
+
+	beforeUnmount() {
+		this.stopFollowing()
 	},
 
 	methods: {
@@ -902,6 +911,57 @@ export default {
 				return
 			}
 			this.questionStates = { ...this.questionStates, [question.id]: state }
+		},
+
+		/**
+		 * Read the case again every few seconds when the portal asks for it,
+		 * so a status the handler sets shows without a reload.
+		 *
+		 * @spec openspec/changes/case-page-follows-the-status/specs/site-portal-parity/spec.md
+		 */
+		startFollowing() {
+			const seconds = Number(this.siteCaseRefreshSeconds()) || 0
+			if (seconds <= 0 || this.initialData !== null) {
+				return
+			}
+			this.followTimer = setInterval(() => this.refresh(), Math.max(5, seconds) * 1000)
+		},
+
+		/** Stop reading the case again. */
+		stopFollowing() {
+			if (this.followTimer) {
+				clearInterval(this.followTimer)
+				this.followTimer = null
+			}
+		},
+
+		/**
+		 * Read the case again in place: no loading state, and skipped while the
+		 * tab is hidden or the resident is typing, sending or confirming.
+		 *
+		 * @return {Promise<void>} Resolves when read.
+		 *
+		 * @spec openspec/changes/case-page-follows-the-status/specs/site-portal-parity/spec.md
+		 */
+		async refresh() {
+			if (
+				!this.caseId
+				|| this.loading
+				|| this.busy
+				|| this.confirming
+				|| this.questionBusy !== ''
+				|| this.openCaseAction !== ''
+				|| Object.keys(this.draft).length > 0
+				|| (typeof document !== 'undefined' && document.hidden)
+			) {
+				return
+			}
+			const id = this.caseId
+			const data = await this.api.fetchCitizenCase(this.collection, id, this.mandateId)
+			if (id !== this.caseId || !data || this.loading || Object.keys(this.draft).length > 0) {
+				return
+			}
+			this.data = data
 		},
 
 		/**

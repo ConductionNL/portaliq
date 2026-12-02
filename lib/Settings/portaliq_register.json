@@ -4932,6 +4932,14 @@
                         "description": "Whether signed-in residents of this portal get the page with their own contacts and can invite people. Off by default.",
                         "default": false
                     },
+                    "caseRefreshSeconds": {
+                        "title": "Case page refresh",
+                        "type": "integer",
+                        "minimum": 0,
+                        "description": "How often, in seconds, an open case page reads the case again, so a status the handler sets shows without a reload. 0 (the default) reads it once. The page skips a read while the tab is hidden or the resident is typing or confirming something.",
+                        "default": 0,
+                        "example": 15
+                    },
                     "searchInsideDocuments": {
                         "title": "Search inside documents",
                         "type": "boolean",
