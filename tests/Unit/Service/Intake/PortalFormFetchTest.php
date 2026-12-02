@@ -18,7 +18,7 @@ use RuntimeException;
  * declared fields and one output picks the check line; every failure is the
  * same "unavailable".
  *
- * @spec openspec/changes/data-lookups-and-checks-in-forms/tasks.md#t05
+ * @spec openspec/changes/archive/2026-12-02-data-lookups-and-checks-in-forms/tasks.md#t05
  */
 #[CoversClass(PortalFormFetch::class)]
 class PortalFormFetchTest extends TestCase {

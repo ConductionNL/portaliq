@@ -427,7 +427,7 @@ class PortalFormBindingResolver implements PortalFormBindingResolverInterface {
 	 * @return array<string, mixed>
 	 *
 	 * @spec openspec/specs/portal-intake-form/spec.md
-	 * @spec openspec/changes/data-lookups-and-checks-in-forms/tasks.md#t06
+	 * @spec openspec/changes/archive/2026-12-02-data-lookups-and-checks-in-forms/tasks.md#t06
 	 */
 	private function hostedRender(array $binding, array $settings): array {
 		$form = $this->publishedForm(binding: $binding);
@@ -635,7 +635,7 @@ class PortalFormBindingResolver implements PortalFormBindingResolverInterface {
 	 *
 	 * @return array{applies: bool, fee: array{amount: string, currency: string, description: string}|null}
 	 *
-	 * @spec openspec/changes/data-lookups-and-checks-in-forms/tasks.md#t06
+	 * @spec openspec/changes/archive/2026-12-02-data-lookups-and-checks-in-forms/tasks.md#t06
 	 */
 	public function getVariantFee(array $binding, array $object): array {
 		if ($this->variants === null) {

@@ -16,7 +16,7 @@ use Psr\Log\LoggerInterface;
  * BRP for a DigiD session only, on the same address when asked, and a
  * reference the BRP does not back is forged.
  *
- * @spec openspec/changes/data-lookups-and-checks-in-forms/tasks.md#t04
+ * @spec openspec/changes/archive/2026-12-02-data-lookups-and-checks-in-forms/tasks.md#t04
  */
 class PortalFamilyMembersTest extends TestCase {
 
@@ -174,7 +174,7 @@ class PortalFamilyMembersTest extends TestCase {
 	 * answer becomes the form's list, the address filter is passed through,
 	 * and the reference stays bound to the session.
 	 *
-	 * @spec openspec/changes/data-lookups-and-checks-in-forms/tasks.md#t08
+	 * @spec openspec/changes/archive/2026-12-02-data-lookups-and-checks-in-forms/tasks.md#t08
 	 *
 	 * @return void
 	 */
@@ -211,7 +211,7 @@ class PortalFamilyMembersTest extends TestCase {
 	 * A family lookup that cannot ask its source answers null, and every
 	 * chosen reference is then refused.
 	 *
-	 * @spec openspec/changes/data-lookups-and-checks-in-forms/tasks.md#t08
+	 * @spec openspec/changes/archive/2026-12-02-data-lookups-and-checks-in-forms/tasks.md#t08
 	 *
 	 * @return void
 	 */
@@ -239,7 +239,7 @@ class PortalFamilyMembersTest extends TestCase {
 	 * the cards; nothing when it is not a DigiD session, the register is down
 	 * or the BRP holds no street and number.
 	 *
-	 * @spec openspec/changes/data-lookups-and-checks-in-forms/tasks.md#t08
+	 * @spec openspec/changes/archive/2026-12-02-data-lookups-and-checks-in-forms/tasks.md#t08
 	 *
 	 * @return void
 	 */
@@ -268,7 +268,7 @@ class PortalFamilyMembersTest extends TestCase {
 	 * street and number, read from either address shape; when no row carries
 	 * that BSN nobody else's address is shown.
 	 *
-	 * @spec openspec/changes/data-lookups-and-checks-in-forms/tasks.md#t08
+	 * @spec openspec/changes/archive/2026-12-02-data-lookups-and-checks-in-forms/tasks.md#t08
 	 *
 	 * @return void
 	 */

@@ -35,7 +35,7 @@
  *
  * Environment (optional): PORTALIQ_E2E_PORTAL, PORTALIQ_E2E_ADMIN.
  *
- * @spec openspec/changes/data-lookups-and-checks-in-forms/specs/portal-form-data/spec.md
+ * @spec openspec/changes/archive/2026-12-02-data-lookups-and-checks-in-forms/specs/portal-form-data/spec.md
  */
 
 import type { APIRequestContext, Browser, Page, Route } from '@playwright/test'

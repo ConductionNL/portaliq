@@ -45,7 +45,7 @@ interface PortalFamilyMembersInterface {
 	 *
 	 * @return array<int, array{ref: string, name: string, relation: string, birthYear: string}>|null
 	 *
-	 * @spec openspec/changes/data-lookups-and-checks-in-forms/tasks.md#t04
+	 * @spec openspec/changes/archive/2026-12-02-data-lookups-and-checks-in-forms/tasks.md#t04
 	 */
 	public function allForSubject(string $subjectRef): ?array;
 
@@ -61,7 +61,7 @@ interface PortalFamilyMembersInterface {
 	 *
 	 * @return array<int, array{ref: string, name: string, relation: string, birthYear: string}>|null
 	 *
-	 * @spec openspec/changes/data-lookups-and-checks-in-forms/tasks.md#t04
+	 * @spec openspec/changes/archive/2026-12-02-data-lookups-and-checks-in-forms/tasks.md#t04
 	 */
 	public function forSubject(string $subjectRef): ?array;
 
@@ -76,7 +76,7 @@ interface PortalFamilyMembersInterface {
 	 *
 	 * @return string[] The references that do not hold.
 	 *
-	 * @spec openspec/changes/data-lookups-and-checks-in-forms/tasks.md#t04
+	 * @spec openspec/changes/archive/2026-12-02-data-lookups-and-checks-in-forms/tasks.md#t04
 	 */
 	public function forged(string $subjectRef, array $refs): array;
 
@@ -88,7 +88,7 @@ interface PortalFamilyMembersInterface {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/data-lookups-and-checks-in-forms/tasks.md#t08
+	 * @spec openspec/changes/archive/2026-12-02-data-lookups-and-checks-in-forms/tasks.md#t08
 	 */
 	public function homeOf(string $subjectRef): string;
 }//end interface

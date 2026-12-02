@@ -20,7 +20,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/data-lookups-and-checks-in-forms/tasks.md#t06
+ * @spec openspec/changes/archive/2026-12-02-data-lookups-and-checks-in-forms/tasks.md#t06
  */
 
 declare(strict_types=1);
@@ -37,7 +37,7 @@ use Throwable;
  * `{id, name, price, currency?, per?, description?}`. A variant without an id,
  * a name or a positive price of at most two decimals is left out.
  *
- * @spec openspec/changes/data-lookups-and-checks-in-forms/tasks.md#t06
+ * @spec openspec/changes/archive/2026-12-02-data-lookups-and-checks-in-forms/tasks.md#t06
  */
 class ProductVariants {
 	/**
@@ -76,7 +76,7 @@ class ProductVariants {
 	 *
 	 * @return array<int, array{id: string, name: string, amount: string, currency: string, per: string, description: string}>
 	 *
-	 * @spec openspec/changes/data-lookups-and-checks-in-forms/tasks.md#t06
+	 * @spec openspec/changes/archive/2026-12-02-data-lookups-and-checks-in-forms/tasks.md#t06
 	 */
 	public function variantsOf(string $portal, string $product): array {
 		$product = trim($product);
@@ -117,7 +117,7 @@ class ProductVariants {
 	 *
 	 * @return array<int, array{value: string, label: string, description: string}>
 	 *
-	 * @spec openspec/changes/data-lookups-and-checks-in-forms/tasks.md#t06
+	 * @spec openspec/changes/archive/2026-12-02-data-lookups-and-checks-in-forms/tasks.md#t06
 	 */
 	public function optionsOf(string $portal, string $product): array {
 		$options = [];
@@ -144,7 +144,7 @@ class ProductVariants {
 	 *         case type's fee stands. `applies` true with fee null: the chosen
 	 *         variant cannot be priced, so nothing may be charged.
 	 *
-	 * @spec openspec/changes/data-lookups-and-checks-in-forms/tasks.md#t06
+	 * @spec openspec/changes/archive/2026-12-02-data-lookups-and-checks-in-forms/tasks.md#t06
 	 */
 	public function feeFor(?array $form, array $binding, array $object): array {
 		$field = self::variantField(form: $form);
@@ -177,7 +177,7 @@ class ProductVariants {
 	 *
 	 * @return array<int, array{id: string, name: string, amount: string, currency: string, per: string, description: string}>
 	 *
-	 * @spec openspec/changes/data-lookups-and-checks-in-forms/tasks.md#t06
+	 * @spec openspec/changes/archive/2026-12-02-data-lookups-and-checks-in-forms/tasks.md#t06
 	 */
 	public static function normalise(mixed $value): array {
 		if (is_array($value) === false || array_is_list($value) === false) {
@@ -206,7 +206,7 @@ class ProductVariants {
 	 *
 	 * @return array{id: string, name: string, amount: string, currency: string, per: string, description: string}|null
 	 *
-	 * @spec openspec/changes/data-lookups-and-checks-in-forms/tasks.md#t06
+	 * @spec openspec/changes/archive/2026-12-02-data-lookups-and-checks-in-forms/tasks.md#t06
 	 */
 	private static function variant(mixed $value): ?array {
 		if (is_array($value) === false) {
@@ -254,7 +254,7 @@ class ProductVariants {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/data-lookups-and-checks-in-forms/tasks.md#t06
+	 * @spec openspec/changes/archive/2026-12-02-data-lookups-and-checks-in-forms/tasks.md#t06
 	 */
 	public static function priceText(array $variant): string {
 		$symbol = $variant['currency'] . ' ';
@@ -277,7 +277,7 @@ class ProductVariants {
 	 *
 	 * @return array<string, mixed>|null
 	 *
-	 * @spec openspec/changes/data-lookups-and-checks-in-forms/tasks.md#t06
+	 * @spec openspec/changes/archive/2026-12-02-data-lookups-and-checks-in-forms/tasks.md#t06
 	 */
 	public static function variantField(?array $form): ?array {
 		foreach ((array)($form['fields'] ?? []) as $field) {

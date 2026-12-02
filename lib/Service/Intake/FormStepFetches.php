@@ -18,7 +18,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/data-lookups-and-checks-in-forms/tasks.md#t05
+ * @spec openspec/changes/archive/2026-12-02-data-lookups-and-checks-in-forms/tasks.md#t05
  */
 
 declare(strict_types=1);
@@ -36,7 +36,7 @@ use OCP\AppFramework\Http\JSONResponse;
  * step's fetch run at the step change, and the fields a submission takes
  * from a fresh fetch. The source, its inputs and its raw answer stay here.
  *
- * @spec openspec/changes/data-lookups-and-checks-in-forms/tasks.md#t05
+ * @spec openspec/changes/archive/2026-12-02-data-lookups-and-checks-in-forms/tasks.md#t05
  */
 final class FormStepFetches {
 	/**
@@ -65,7 +65,7 @@ final class FormStepFetches {
 	 *
 	 * @return JSONResponse `{fetch, values, check, fetchedAt}`, 503 when the fetch does not answer, or 404.
 	 *
-	 * @spec openspec/changes/data-lookups-and-checks-in-forms/tasks.md#t05
+	 * @spec openspec/changes/archive/2026-12-02-data-lookups-and-checks-in-forms/tasks.md#t05
 	 */
 	public function answerForStep(array $render, string $step, string $fetch, array $answers): JSONResponse {
 		$declared = $this->fetches?->declared(steps: (array)($render['steps'] ?? []), step: $step, fetch: $fetch);
@@ -100,7 +100,7 @@ final class FormStepFetches {
 	 *
 	 * @return array<string, mixed>|JSONResponse
 	 *
-	 * @spec openspec/changes/data-lookups-and-checks-in-forms/tasks.md#t05
+	 * @spec openspec/changes/archive/2026-12-02-data-lookups-and-checks-in-forms/tasks.md#t05
 	 */
 	public function filledAnswers(array $steps, array $answers): array|JSONResponse {
 		if ($this->declaresFetch(steps: $steps) === false) {
@@ -123,7 +123,7 @@ final class FormStepFetches {
 	 *
 	 * @return array<int, array{id: string, fields: array<int, string>, checkLabel: string|null}>
 	 *
-	 * @spec openspec/changes/data-lookups-and-checks-in-forms/tasks.md#t05
+	 * @spec openspec/changes/archive/2026-12-02-data-lookups-and-checks-in-forms/tasks.md#t05
 	 */
 	public function forTheBrowser(array $fetches): array {
 		$visible = [];

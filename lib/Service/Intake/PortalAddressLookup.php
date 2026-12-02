@@ -19,7 +19,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/data-lookups-and-checks-in-forms/tasks.md#t01
+ * @spec openspec/changes/archive/2026-12-02-data-lookups-and-checks-in-forms/tasks.md#t01
  */
 
 declare(strict_types=1);
@@ -34,7 +34,7 @@ use Throwable;
 /**
  * Finds the street and town of an address by its postcode and number.
  *
- * @spec openspec/changes/data-lookups-and-checks-in-forms/tasks.md#t01
+ * @spec openspec/changes/archive/2026-12-02-data-lookups-and-checks-in-forms/tasks.md#t01
  */
 class PortalAddressLookup implements PortalAddressLookupInterface {
 	/**
@@ -76,7 +76,7 @@ class PortalAddressLookup implements PortalAddressLookupInterface {
 	 *
 	 * @return array{street: string, town: string}|null
 	 *
-	 * @spec openspec/changes/data-lookups-and-checks-in-forms/tasks.md#t01
+	 * @spec openspec/changes/archive/2026-12-02-data-lookups-and-checks-in-forms/tasks.md#t01
 	 */
 	public function find(string $postcode, string $number, string $letter='', string $addition=''): ?array {
 		$normalised = $this->formats->normalise(format: 'postcode', value: $postcode);

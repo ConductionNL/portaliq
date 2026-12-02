@@ -47,7 +47,7 @@ interface PortalAddressLookupInterface {
 	 *
 	 * @return array{street: string, town: string}|null
 	 *
-	 * @spec openspec/changes/data-lookups-and-checks-in-forms/tasks.md#t01
+	 * @spec openspec/changes/archive/2026-12-02-data-lookups-and-checks-in-forms/tasks.md#t01
 	 */
 	public function find(string $postcode, string $number, string $letter='', string $addition=''): ?array;
 }//end interface

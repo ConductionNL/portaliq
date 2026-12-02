@@ -253,7 +253,7 @@ class PortalFormValidatorTest extends TestCase {
 	 * checked on the server and stored normalised; a wrong IBAN is refused
 	 * with the sentence the resident reads.
 	 *
-	 * @spec openspec/changes/data-lookups-and-checks-in-forms/tasks.md#t02
+	 * @spec openspec/changes/archive/2026-12-02-data-lookups-and-checks-in-forms/tasks.md#t02
 	 */
 	public function testAFieldWithAFormatIsCheckedAndStoredNormalised(): void {
 		$fields = [
@@ -276,7 +276,7 @@ class PortalFormValidatorTest extends TestCase {
 	 * data-lookups-and-checks-in-forms T03: a value outside the reference
 	 * list is refused, and a list that came back empty accepts nothing.
 	 *
-	 * @spec openspec/changes/data-lookups-and-checks-in-forms/tasks.md#t03
+	 * @spec openspec/changes/archive/2026-12-02-data-lookups-and-checks-in-forms/tasks.md#t03
 	 */
 	public function testAValueOutsideTheReferenceListIsRefused(): void {
 		$list = ['name' => 'woning', 'type' => 'string', 'options' => [['value' => 'flat', 'label' => 'Flat'], ['value' => 'huis', 'label' => 'Huis']]];
@@ -292,7 +292,7 @@ class PortalFormValidatorTest extends TestCase {
 	 * postcode, a number, a street and a town; the street and town may have
 	 * been changed by hand.
 	 *
-	 * @spec openspec/changes/data-lookups-and-checks-in-forms/tasks.md#t01
+	 * @spec openspec/changes/archive/2026-12-02-data-lookups-and-checks-in-forms/tasks.md#t01
 	 */
 	public function testAnAddressBlockMustBeComplete(): void {
 		$field = [['name' => 'adres', 'type' => 'addressNL']];
@@ -309,7 +309,7 @@ class PortalFormValidatorTest extends TestCase {
 	/**
 	 * A format this server does not know checks nothing and changes nothing.
 	 *
-	 * @spec openspec/changes/data-lookups-and-checks-in-forms/tasks.md#t02
+	 * @spec openspec/changes/archive/2026-12-02-data-lookups-and-checks-in-forms/tasks.md#t02
 	 */
 	public function testAnUnknownFormatIsLeftAlone(): void {
 		$result = $this->validator()->validate([['name' => 'x', 'type' => 'string', 'format' => 'colour']], ['x' => 'red']);

@@ -183,7 +183,7 @@ class PortalFormBindingResolverTest extends TestCase {
 	 * data-lookups-and-checks-in-forms T03: a field naming a reference list
 	 * gets the list's items as options; an empty or missing list closes it.
 	 *
-	 * @spec openspec/changes/data-lookups-and-checks-in-forms/tasks.md#t03
+	 * @spec openspec/changes/archive/2026-12-02-data-lookups-and-checks-in-forms/tasks.md#t03
 	 */
 	public function testAReferenceListFillsTheFieldsOptionsAndAnEmptyOneClosesIt(): void {
 		$this->seedForm(audience: 'client', fields: [
@@ -623,7 +623,7 @@ class PortalFormBindingResolverTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/data-lookups-and-checks-in-forms/tasks.md#t06
+	 * @spec openspec/changes/archive/2026-12-02-data-lookups-and-checks-in-forms/tasks.md#t06
 	 */
 	public function testAProductVariantFieldIsFilledAndPricedFromTheCatalogue(): void {
 		$this->seedForm(audience: 'client', fields: [['name' => 'soort', 'type' => 'productVariant', 'product' => 'parkeervergunning']]);
