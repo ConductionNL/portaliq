@@ -122,7 +122,7 @@ class CitizenWritableSetResolver implements CitizenWritableSetResolverInterface 
 		$set   = $this->resolveOpen(action: $action, case: $case, audience: $audience);
 		$hints = ($action[CitizenWriteConfigNormaliserInterface::KEY]['fields'] ?? null);
 		if ((new CaseRowMarker())->hasEnded(row: $case, closedField: $closedField) === false) {
-			$set['fields'] = CaseFieldDisplayHints::apply(fields: (array)($set['fields'] ?? []), hints: $hints);
+			$set['fields'] = (new CaseFieldDisplayHints())->apply(fields: (array)($set['fields'] ?? []), hints: $hints);
 			return array_merge($set, ['ended' => false]);
 		}
 
@@ -142,7 +142,7 @@ class CitizenWritableSetResolver implements CitizenWritableSetResolverInterface 
 		return array_merge(
 			$set,
 			[
-				'fields' => CaseFieldDisplayHints::apply(fields: $fields, hints: $hints),
+				'fields' => (new CaseFieldDisplayHints())->apply(fields: $fields, hints: $hints),
 				'writable' => [],
 				'window' => $closed,
 				'documents' => $closed,

@@ -318,7 +318,7 @@ class EmailLinkTokens implements EmailLinkTokensInterface {
 	 * @return bool
 	 */
 	private function voided(array $row, string $subjectRef): bool {
-		$id = TokenRows::identifierOf(row: $row);
+		$id = (new TokenRows())->identifierOf(row: $row);
 		if ($id === '' || ($row['subjectRef'] ?? null) !== $subjectRef || ($row['state'] ?? '') !== 'sent') {
 			return false;
 		}
@@ -364,7 +364,7 @@ class EmailLinkTokens implements EmailLinkTokensInterface {
 			scopeField: '',
 			subjectRef: '',
 			organisation: '',
-			id: TokenRows::identifierOf(row: $row),
+			id: (new TokenRows())->identifierOf(row: $row),
 			data: ['state' => 'used', 'usedAt' => $moment->format(DATE_ATOM)]
 		);
 		if ($spent === null) {
@@ -422,7 +422,7 @@ class EmailLinkTokens implements EmailLinkTokensInterface {
 			organisation: '',
 			limit: 2
 		);
-		return TokenRows::matching(rows: $rows, hash: $hash);
+		return (new TokenRows())->matching(rows: $rows, hash: $hash);
 	}//end rowFor()
 
 	/**

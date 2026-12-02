@@ -43,7 +43,7 @@ final class TokenRows {
 	 *
  * @spec openspec/specs/portal-identity-and-the-organisations-cases/spec.md
 	 */
-	public static function matching(array $rows, string $hash): ?array {
+	public function matching(array $rows, string $hash): ?array {
 		foreach ($rows as $row) {
 			if (is_array($row) === true && hash_equals((string)($row['tokenHash'] ?? ''), $hash) === true) {
 				return $row;
@@ -62,7 +62,7 @@ final class TokenRows {
 	 *
  * @spec openspec/specs/portal-identity-and-the-organisations-cases/spec.md
 	 */
-	public static function identifierOf(array $row): string {
+	public function identifierOf(array $row): string {
 		$id = (string)($row['uuid'] ?? $row['id'] ?? '');
 		if ($id !== '') {
 			return $id;

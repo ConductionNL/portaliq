@@ -86,13 +86,13 @@ class PublicRecordReader implements PublicRecordReaderInterface {
 	 * @param PortalProviderLocatorInterface $locator Finds the contributing app's provider.
 	 * @param ICacheFactory $cacheFactory Creates the distributed cache.
 	 * @param LoggerInterface $logger Records a provider that failed.
-	 * @param PublicRecordsNormaliserInterface $publicRecordsNormaliser The PublicRecordsNormaliser helper.
+	 * @param PublicRecordsNormaliserInterface $recordsNormaliser The PublicRecordsNormaliser helper.
 	 */
 	public function __construct(
 		private readonly PortalProviderLocatorInterface $locator,
 		ICacheFactory $cacheFactory,
 		private readonly LoggerInterface $logger,
-		private readonly PublicRecordsNormaliserInterface $publicRecordsNormaliser,
+		private readonly PublicRecordsNormaliserInterface $recordsNormaliser,
 	) {
 		$this->cache = $cacheFactory->createDistributed('portaliq_public_records');
 		$this->shape = new PublicRecordShape();
@@ -211,7 +211,7 @@ class PublicRecordReader implements PublicRecordReaderInterface {
 		}
 
 		$contribution = $this->contribution(provider: $provider, app: $app);
-		$kept         = $this->publicRecordsNormaliser->normalise(entries: ($contribution['publicRecords'] ?? null), provider: $provider);
+		$kept         = $this->recordsNormaliser->normalise(entries: ($contribution['publicRecords'] ?? null), provider: $provider);
 		foreach ($kept as $entry) {
 			if ($entry['id'] === $list) {
 				return ['provider' => $provider, 'entry' => $entry, 'app' => $app];

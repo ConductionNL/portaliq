@@ -57,7 +57,7 @@ class CollectionDocuments implements CollectionDocumentsInterface {
 	 * @param PortalAuditHook $audit Records each download.
 	 * @param PortalProviderLocatorInterface $locator Finds the app's provider for the hook.
 	 * @param LoggerInterface $logger Records a refused hook.
-	 * @param TimelineProviderMethodInterface $timelineProviderMethod The TimelineProviderMethod helper.
+	 * @param TimelineProviderMethodInterface $timelineMethod The TimelineProviderMethod helper.
 	 */
 	public function __construct(
 		private readonly PortalCaseDocumentReader $published,
@@ -65,7 +65,7 @@ class CollectionDocuments implements CollectionDocumentsInterface {
 		private readonly PortalAuditHook $audit,
 		private readonly PortalProviderLocatorInterface $locator,
 		private readonly LoggerInterface $logger,
-		private readonly TimelineProviderMethodInterface $timelineProviderMethod,
+		private readonly TimelineProviderMethodInterface $timelineMethod,
 	) {
 	}//end __construct()
 
@@ -364,7 +364,7 @@ class CollectionDocuments implements CollectionDocumentsInterface {
 	private function hookProvider(DocumentOpening $run, string $hook='opened'): ?object {
 		$method = (string)$run->documents[$hook];
 		$provider = $this->locator->locate(appId: $run->app);
-		if ($provider === null || $this->timelineProviderMethod->accepts(name: $method) === false || method_exists($provider, $method) === false) {
+		if ($provider === null || $this->timelineMethod->accepts(name: $method) === false || method_exists($provider, $method) === false) {
 			$this->logger->warning('Portaliq: the ' . $hook . ' hook cannot be called', ['app' => $run->app]);
 			return null;
 		}

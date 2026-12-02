@@ -134,7 +134,7 @@ class PortalAdminGrants implements PortalAdminGrantsInterface {
 	 * @spec openspec/changes/archive/2026-11-29-operate-portals-per-organisation/tasks.md#t11
 	 */
 	public static function withPortal(array $authorization, string $field, string $slug, array $groups, string $previousSlug = ''): array {
-		$drop   = array_values(array_filter([$slug, $previousSlug], static fn (string $s): bool => $s !== ''));
+		$drop   = array_values(array_filter([$slug, $previousSlug], static fn (string $candidate): bool => $candidate !== ''));
 		$groups = PortalAdminScope::adminGroupsOf(portal: ['adminGroups' => $groups]);
 
 		$portal = ['field' => $field, 'slug' => $slug, 'drop' => $drop, 'groups' => $groups];

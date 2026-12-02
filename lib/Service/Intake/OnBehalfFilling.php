@@ -218,15 +218,7 @@ class OnBehalfFilling implements OnBehalfFillingInterface {
 			detail: ['employee' => $employee['uid'], 'kind' => $applicant['kind'], 'value' => $applicant['value']]
 		);
 
-		if ($applicant['kind'] === 'bsn') {
-			$answer = $this->details->forBsn(bsn: $applicant['value']);
-			$record = (array)($answer['person'] ?? []);
-			$map    = self::PERSON_FIELDS;
-		} else {
-			$answer = $this->details->forKvkNumber(kvkNumber: $applicant['value']);
-			$record = (array)($answer['company'] ?? []);
-			$map    = self::COMPANY_FIELDS;
-		}
+		[$answer, $record, $map] = $this->source(applicant: $applicant);
 
 		if (($answer['available'] ?? false) !== true) {
 			return ['available' => false, 'prefill' => [], 'reason' => (string)($answer['reason'] ?? 'source_unavailable')];
@@ -267,6 +259,26 @@ class OnBehalfFilling implements OnBehalfFillingInterface {
 
 		return $value;
 	}//end name()
+
+	/**
+	 * Ask the register that holds the applicant: the person register for a
+	 * BSN, the company register otherwise. Only that one register is asked.
+	 *
+	 * @param array{kind: string, value: string} $applicant The applicant named by the employee.
+	 *
+	 * @return array{0: array<string, mixed>, 1: array<string, mixed>, 2: array<string, string>} The answer, its record and the field map.
+	 *
+	 * @spec openspec/changes/resident-identity-in-forms/specs/portal-form-identity/spec.md#requirement-an-employee-can-fill-in-a-form-for-a-resident-or-company-req-rif-005
+	 */
+	private function source(array $applicant): array {
+		if ($applicant['kind'] === 'bsn') {
+			$answer = $this->details->forBsn(bsn: $applicant['value']);
+			return [$answer, (array)($answer['person'] ?? []), self::PERSON_FIELDS];
+		}
+
+		$answer = $this->details->forKvkNumber(kvkNumber: $applicant['value']);
+		return [$answer, (array)($answer['company'] ?? []), self::COMPANY_FIELDS];
+	}//end source()
 
 	/**
 	 * The prefill of the form's fields that the map names, from the record.

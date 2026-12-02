@@ -41,7 +41,7 @@ final class ReportRowId {
 	 *
 	 * @spec openspec/specs/report-without-an-account/spec.md
 	 */
-	public static function of(array $row): string {
+	public function idOf(array $row): string {
 		$self = (array)($row['@self'] ?? []);
 		$candidates = [($row['uuid'] ?? null), ($row['id'] ?? null), ($self['uuid'] ?? null), ($self['id'] ?? null)];
 		foreach ($candidates as $candidate) {
@@ -51,5 +51,5 @@ final class ReportRowId {
 		}
 
 		return '';
-	}//end of()
+	}//end idOf()
 }//end class
