@@ -51,7 +51,7 @@ class ObjectAccountService {
 	public const APP_ID = 'portaliq';
 
 	/**
-	 * The audience of an account when the caller names none.
+	 * The audience of an account when neither the caller nor the portal names one.
 	 */
 	public const DEFAULT_AUDIENCE = 'supplier';
 
@@ -122,12 +122,16 @@ class ObjectAccountService {
 			return 'unknown_object';
 		}
 
-		$organisation = $this->portalOrganisation(slug: $this->text(ask: $ask, key: 'portal'));
-		if ($organisation === null) {
+		$portal = $this->publishedPortal(slug: $this->text(ask: $ask, key: 'portal'));
+		if ($portal === null) {
 			return 'unknown_portal';
 		}
 
-		return $this->provisionFor(ask: $ask, object: $object, organisation: $organisation);
+		if ($this->text(ask: $ask, key: 'audience') === '') {
+			$ask['audience'] = $this->portalBusinessAudience(portal: $portal);
+		}
+
+		return $this->provisionFor(ask: $ask, object: $object, organisation: (string)($portal['organisation'] ?? ''));
 	}//end provision()
 
 	/**
@@ -206,7 +210,7 @@ class ObjectAccountService {
 	 */
 	public function configuredPortal(): string {
 		$slug = trim($this->appConfig->getValueString(app: AppIdentity::APP_ID, key: self::PORTAL_SETTING, default: ''));
-		if ($slug === '' || $this->portalOrganisation(slug: $slug) === null) {
+		if ($slug === '' || $this->publishedPortal(slug: $slug) === null) {
 			return '';
 		}
 
@@ -235,21 +239,53 @@ class ObjectAccountService {
 	}//end askRefusal()
 
 	/**
-	 * The organisation of a published portal, or null when no portal has that slug.
+	 * The published portal with this slug, or null when there is none.
 	 *
 	 * @param string $slug The portal's slug.
 	 *
-	 * @return string|null
+	 * @return array<string, mixed>|null
 	 */
-	private function portalOrganisation(string $slug): ?string {
+	private function publishedPortal(string $slug): ?array {
 		foreach ($this->portals->allPublishedPortals() as $portal) {
-			if (($portal['slug'] ?? null) === $slug) {
-				return (string)($portal['organisation'] ?? '');
+			if (is_array($portal) === true && ($portal['slug'] ?? null) === $slug) {
+				return $portal;
 			}
 		}
 
 		return null;
-	}//end portalOrganisation()
+	}//end publishedPortal()
+
+	/**
+	 * The audience an account for a register object gets on this portal when
+	 * the caller names none: the portal's
+	 * `authentication.registration.businessAudience` (the audience its
+	 * business contacts get), or `supplier`.
+	 *
+	 * The account acts for an organisation, so it takes the same audience a
+	 * business contact who signs in to that portal gets. A portal for
+	 * companies that names `business` there gives the clerk's accounts the
+	 * company pages, not the procurement pages.
+	 *
+	 * @param array<string, mixed> $portal The portal's configuration row.
+	 *
+	 * @return string
+	 *
+	 * @spec openspec/changes/object-account-takes-the-portal-business-audience/specs/portal-identity-space/spec.md#requirement-an-account-for-a-register-object-takes-the-portals-business-audience-req-pis-obj-003
+	 */
+	private function portalBusinessAudience(array $portal): string {
+		$authentication = ($portal['authentication'] ?? null);
+		$registration = null;
+		if (is_array($authentication) === true) {
+			$registration = ($authentication['registration'] ?? null);
+		}
+
+		$audience = '';
+		if (is_array($registration) === true && is_string($registration['businessAudience'] ?? null) === true) {
+			$audience = trim($registration['businessAudience']);
+		}
+
+		return $this->orDefault(value: $audience, default: self::DEFAULT_AUDIENCE);
+	}//end portalBusinessAudience()
 
 	/**
 	 * Find the Nextcloud user, or create it with a random initial password.

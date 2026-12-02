@@ -76,12 +76,17 @@ class ObjectAccountServiceTest extends TestCase {
 	 *
 	 * @return ObjectAccountService
 	 */
-	private function service(string $setting = ''): ObjectAccountService {
+	private function service(string $setting = '', array $authentication = []): ObjectAccountService {
 		$random = $this->createMock(ISecureRandom::class);
 		$random->method('generate')->willReturn('initial-secret-1');
 
 		$portals = $this->createMock(PublishedPortals::class);
-		$portals->method('allPublishedPortals')->willReturn([['slug' => 'mijn-kvk', 'organisation' => 'kvk']]);
+		$portal = ['slug' => 'mijn-kvk', 'organisation' => 'kvk'];
+		if ($authentication !== []) {
+			$portal['authentication'] = $authentication;
+		}
+
+		$portals->method('allPublishedPortals')->willReturn([$portal]);
 
 		$this->accounts->method('claim')->willReturnCallback(
 			function (string $subjectRef, string $appId, string $claimName, string $value): bool {
@@ -150,6 +155,46 @@ class ObjectAccountServiceTest extends TestCase {
 			$this->claims
 		);
 	}//end testANewAccountCreatesTheUserAndWritesTheClaims()
+
+	/**
+	 * Without an audience in the ask, the account takes the audience the
+	 * portal gives its business contacts.
+	 *
+	 * @spec openspec/changes/object-account-takes-the-portal-business-audience/specs/portal-identity-space/spec.md#requirement-an-account-for-a-register-object-takes-the-portals-business-audience-req-pis-obj-003
+	 *
+	 * @return void
+	 */
+	public function testThePortalsBusinessAudienceIsTheDefault(): void {
+		$this->reader->method('readObjectAsUser')->willReturn(self::OBJECT);
+		$this->users->method('get')->willReturn($this->createMock(IUser::class));
+		$this->provisioner->expects($this->once())->method('provision')
+			->with('portaliq', 'fenna@example.org', 'mijn-kvk', 'business', 'kvk', 'fenna@example.org', 'Fenna Roelofs')
+			->willReturn(['subjectRef' => 'fenna@example.org', 'status' => 'active', 'isNew' => false]);
+
+		$answer = $this->service(authentication: ['modes' => ['nextcloud'], 'registration' => ['businessAudience' => ' business ']])->provision(ask: self::ASK);
+
+		$this->assertIsArray($answer);
+	}//end testThePortalsBusinessAudienceIsTheDefault()
+
+	/**
+	 * An audience in the ask wins over the portal's.
+	 *
+	 * @spec openspec/changes/object-account-takes-the-portal-business-audience/specs/portal-identity-space/spec.md#requirement-an-account-for-a-register-object-takes-the-portals-business-audience-req-pis-obj-003
+	 *
+	 * @return void
+	 */
+	public function testTheAskedAudienceWins(): void {
+		$this->reader->method('readObjectAsUser')->willReturn(self::OBJECT);
+		$this->users->method('get')->willReturn($this->createMock(IUser::class));
+		$this->provisioner->expects($this->once())->method('provision')
+			->with('portaliq', 'fenna@example.org', 'mijn-kvk', 'supplier', 'kvk', 'fenna@example.org', 'Fenna Roelofs')
+			->willReturn(['subjectRef' => 'fenna@example.org', 'status' => 'active', 'isNew' => false]);
+
+		$ask = self::ASK + ['audience' => 'supplier'];
+		$answer = $this->service(authentication: ['registration' => ['businessAudience' => 'business']])->provision(ask: $ask);
+
+		$this->assertIsArray($answer);
+	}//end testTheAskedAudienceWins()
 
 	/**
 	 * An existing user keeps its password, name and address.
