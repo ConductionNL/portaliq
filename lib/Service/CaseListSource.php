@@ -76,4 +76,51 @@ final class CaseListSource {
 			'collection' => (string)($this->collection['id'] ?? ''),
 		];
 	}//end stamp()
+
+	/**
+	 * The case type id of a row, from the collection's `caseTypeField`: a
+	 * plain id, or a reference object carrying `id` or `uuid`.
+	 *
+	 * @param array<string, mixed> $row The case row.
+	 *
+	 * @return string
+	 *
+	 * @spec openspec/specs/portal-case-type-visibility/spec.md#requirement-a-hidden-case-type-does-not-reach-residents-req-osc-002
+	 */
+	public function typeOf(array $row): string {
+		$value = ($row[(string)($this->collection['caseTypeField'] ?? 'caseType')] ?? '');
+		if (is_scalar($value) === true) {
+			return (string)$value;
+		}
+
+		$reference = '';
+		if (is_array($value) === true) {
+			$reference = ($value['id'] ?? $value['uuid'] ?? '');
+		}
+
+		if (is_scalar($reference) === false) {
+			return '';
+		}
+
+		return (string)$reference;
+	}//end typeOf()
+
+	/**
+	 * Whether the contribution declares this case type reachable through a
+	 * parent mandate. Silence is a refusal (REQ-PTV-002).
+	 *
+	 * @param string $caseType The case's type.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/specs/portal-visibility-and-the-party-tree/spec.md
+	 */
+	public function reachableThroughAParent(string $caseType): bool {
+		$declared = ($this->collection['parentReachableTypes'] ?? []);
+		if (is_array($declared) === false || $declared === []) {
+			return false;
+		}
+
+		return in_array($caseType, $declared, true);
+	}//end reachableThroughAParent()
 }//end class
