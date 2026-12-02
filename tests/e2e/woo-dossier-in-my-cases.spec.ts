@@ -82,6 +82,13 @@ const ANSWER_ACTION = {
 }
 
 /**
+ * What this spec wrote, as `<schema>/<id>`, removed again after each test:
+ * a client page left behind shadows the next spec's own page in the resident
+ * menu (the lowest-id active client page wins), so it must not outlive its test.
+ */
+const created: string[] = []
+
+/**
  * Create one object through OpenRegister's own object API, as the dev admin
  * (seeding only; the browser never holds these credentials).
  *
@@ -104,7 +111,9 @@ async function seed(
 		`OpenRegister objects#create must be reachable for ${schema}`,
 	).toBeTruthy()
 	const body = await res.json()
-	return (body.id ?? body['@self']?.id) as string
+	const id = (body.id ?? body['@self']?.id) as string
+	created.push(`${schema}/${id}`)
+	return id
 }
 
 /**
@@ -178,6 +187,18 @@ async function openWooCase(
 }
 
 test.describe('woo-dossier-in-my-cases', () => {
+	test.afterEach(async ({ request }) => {
+		const admin = Buffer.from('admin:admin').toString('base64')
+		for (const ref of created.splice(0).reverse()) {
+			await request.delete(`${OR_OBJECTS_BASE}/portaliq/${ref}`, {
+				headers: {
+					Authorization: `Basic ${admin}`,
+					'OCS-APIRequest': 'true',
+				},
+			})
+		}
+	})
+
 	// REQ-WDM-001 — Scenario: The resident answers the question on the case
 	test('the resident answers the question on the case', async ({
 		page,
