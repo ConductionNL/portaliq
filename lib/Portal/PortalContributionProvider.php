@@ -50,7 +50,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/supplier-portal/tasks.md#T04
+ * @spec openspec/changes/archive/2026-12-02-supplier-portal/tasks.md#T04
  * @spec openspec/changes/archive/2026-09-07-contract-v2/tasks.md#T9
  * @spec openspec/specs/portal-page-provisioning/spec.md#requirement-an-app-must-be-able-to-provision-a-portal-page-as-data
  * @spec openspec/specs/portal-page-provisioning/spec.md#requirement-an-app-must-be-able-to-provision-a-portal-page-as-data
@@ -73,7 +73,7 @@ use Psr\Log\LoggerInterface;
  * dedicated `anonymous` pseudo-audience as synthesised anonymous `type:
  * create` submission actions — see `synthesiseFormActions()`.
  *
- * @spec openspec/changes/supplier-portal/tasks.md#T04
+ * @spec openspec/changes/archive/2026-12-02-supplier-portal/tasks.md#T04
  * @spec openspec/specs/portal-page-provisioning/spec.md#requirement-an-app-must-be-able-to-provision-a-portal-page-as-data
  * @spec openspec/specs/landing-page-provisioning/spec.md#requirement-a-landing-pages-form-is-submittable-with-no-portal-session
  */
@@ -130,7 +130,7 @@ class PortalContributionProvider implements IPortalContributionProvider {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/supplier-portal/tasks.md#T04
+	 * @spec openspec/changes/archive/2026-12-02-supplier-portal/tasks.md#T04
 	 */
 	public function getAudience(): string {
 		$audiences = $this->getAudiences();
@@ -190,7 +190,7 @@ class PortalContributionProvider implements IPortalContributionProvider {
 	 *
 	 * @return array<string, mixed>|null
 	 *
-	 * @spec openspec/changes/supplier-portal/tasks.md#T04
+	 * @spec openspec/changes/archive/2026-12-02-supplier-portal/tasks.md#T04
 	 * @spec openspec/specs/portal-page-provisioning/spec.md#requirement-an-app-must-be-able-to-provision-a-portal-page-as-data
 	 * @spec openspec/specs/portal-page-provisioning/spec.md#requirement-an-app-must-be-able-to-provision-a-portal-page-as-data
 	 */

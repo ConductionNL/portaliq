@@ -36,7 +36,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/supplier-portal/tasks.md#T08
+ * @spec openspec/changes/archive/2026-12-02-supplier-portal/tasks.md#T08
  * @spec openspec/changes/archive/2026-11-24-portal-white-label-runtime-config/tasks.md#1.1
  * @spec openspec/changes/archive/2026-11-24-portal-white-label-runtime-config/tasks.md#2.1
  * @spec openspec/changes/archive/2026-11-24-portal-white-label-runtime-config/tasks.md#3.2
@@ -72,7 +72,7 @@ use OCP\IURLGenerator;
 /**
  * Serves the public Portaliq SPA shell.
  *
- * @spec openspec/changes/supplier-portal/tasks.md#T08
+ * @spec openspec/changes/archive/2026-12-02-supplier-portal/tasks.md#T08
  */
 class PortalPageController extends Controller {
 	/**

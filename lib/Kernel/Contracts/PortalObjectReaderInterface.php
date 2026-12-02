@@ -64,7 +64,7 @@ interface PortalObjectReaderInterface {
 	 *
 	 * @return array<int, array<string, mixed>> The subject's rows (possibly empty).
 	 *
-	 * @spec openspec/changes/supplier-portal/tasks.md#T05
+	 * @spec openspec/changes/archive/2026-12-02-supplier-portal/tasks.md#T05
 	 * @spec openspec/changes/archive/2026-09-07-contract-v2/tasks.md#T5
 	 * @spec openspec/changes/archive/2026-09-07-contract-v2/tasks.md#T6
 	 * @spec openspec/changes/archive/2026-09-07-field-projection/tasks.md#T1

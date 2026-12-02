@@ -874,7 +874,7 @@
                     ]
                 },
                 "title": "Portal Account",
-                "description": "Links an external identity (eHerkenning / DigiD / eIDAS) to the subject reference used for RBAC scoping. Owned by Portaliq's auth edge; never publicly readable. See ADR-046 and openspec/changes/supplier-portal.",
+                "description": "Links an external identity (eHerkenning / DigiD / eIDAS) to the subject reference used for RBAC scoping. Owned by Portaliq's auth edge; never publicly readable. See ADR-046 and openspec/changes/archive/2026-12-02-supplier-portal.",
                 "type": "object",
                 "required": [
                     "audience",
