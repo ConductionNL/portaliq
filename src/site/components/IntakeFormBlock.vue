@@ -520,17 +520,45 @@
 					:aria-describedby="describedBy"
 					:data-testid="`intake-field-${field.name}`" />
 
-				<input
-					v-else
-					:id="elementId(field)"
-					v-model="values[field.name]"
-					class="utrecht-textbox"
-					:type="inputType(field)"
-					:aria-required="field.required === true ? 'true' : undefined"
-					:aria-invalid="errors[field.name] ? 'true' : 'false'"
-					:aria-labelledby="`${elementId(field)}-label`"
-					:aria-describedby="describedBy"
-					:data-testid="`intake-field-${field.name}`" />
+				<!-- An amount in euro with the board's euro sign before the box (FormFields). -->
+				<span
+					v-else-if="isAmount(field)"
+					class="pq-intake-form__amount">
+					<span
+						:id="`${elementId(field)}-currency`"
+						class="pq-intake-form__currency">€</span>
+					<input
+						:id="elementId(field)"
+						v-model="values[field.name]"
+						class="utrecht-textbox pq-intake-form__amount-input"
+						type="text"
+						inputmode="decimal"
+						:aria-required="field.required === true ? 'true' : undefined"
+						:aria-invalid="errors[field.name] ? 'true' : 'false'"
+						:aria-labelledby="`${elementId(field)}-label`"
+						:aria-describedby="
+							[`${elementId(field)}-currency`, describedBy]
+								.filter(Boolean)
+								.join(' ')
+						"
+						:data-testid="`intake-field-${field.name}`" />
+				</span>
+
+				<template v-else>
+					<input
+						:id="elementId(field)"
+						v-model="values[field.name]"
+						class="utrecht-textbox"
+						:class="`pq-intake-form__input--${inputOf(field).width}`"
+						:type="inputType(field)"
+						:inputmode="inputOf(field).inputmode"
+						:aria-required="field.required === true ? 'true' : undefined"
+						:aria-invalid="errors[field.name] ? 'true' : 'false'"
+						:aria-labelledby="`${elementId(field)}-label`"
+						:aria-describedby="describedBy"
+						:data-testid="`intake-field-${field.name}`" />
+					<PlateHelp v-if="isPlate(field)" />
+				</template>
 			</FieldShell>
 
 			<StatementsBlock
@@ -663,6 +691,7 @@ import FieldShell from './forms/FieldShell.vue'
 import FormIntro from './forms/FormIntro.vue'
 import FormProgress from './forms/FormProgress.vue'
 import FormUnavailable from './forms/FormUnavailable.vue'
+import PlateHelp from './forms/PlateHelp.vue'
 import RepeatingGroup from './forms/RepeatingGroup.vue'
 import ReviewList from './forms/ReviewList.vue'
 import SignatureField from './forms/SignatureField.vue'
@@ -697,6 +726,12 @@ import {
 	phoneHelpLine,
 	readableDay,
 } from './forms/confirmation.js'
+import {
+	inputOf,
+	isAmount,
+	isPlate,
+	requiredFlags,
+} from './forms/fieldKinds.js'
 import {
 	DUTCH,
 	explainsOptional,
@@ -916,6 +951,7 @@ export default {
 		FieldShell,
 		FormProgress,
 		FormUnavailable,
+		PlateHelp,
 		RepeatingGroup,
 		ReviewList,
 		SignatureField,
@@ -1532,9 +1568,7 @@ export default {
 		explainOptional() {
 			return (
 				!this.onReview
-				&& explainsOptional(
-					this.shownFields.map((field) => field.required === true),
-				)
+				&& explainsOptional(requiredFlags(this.shownFields))
 			)
 		},
 
@@ -2242,7 +2276,8 @@ export default {
 		},
 
 		/**
-		 * The description under a field's label: its own, else a date's example.
+		 * The description under a field's label: its own, else a date's or a
+		 * time's example, or what an address block with the lookup does.
 		 *
 		 * @param {object} field The field.
 		 * @return {string} The description, or ''.
@@ -2253,7 +2288,13 @@ export default {
 			if (typeof field.description === 'string' && field.description !== '') {
 				return field.description
 			}
-			return this.isDate(field) ? this.text.dateHint : ''
+			if (this.isDate(field)) {
+				return this.text.dateHint
+			}
+			if (field.type === 'addressNL' && this.render.settings?.addressLookup === true) {
+				return this.text.addressHint
+			}
+			return field.type === 'time' ? this.text.timeHint : ''
 		},
 
 		/**
@@ -2277,8 +2318,43 @@ export default {
 		 * @spec openspec/specs/portal-intake-form/spec.md#requirement-the-citizens-entry-point-is-composed-content-listing-the-published-catalogue-req-pifo-006
 		 */
 		inputType(field) {
-			const KNOWN = ['text', 'email', 'tel', 'number', 'date', 'url']
-			return KNOWN.includes(field.type) ? field.type : 'text'
+			return inputOf(field).type
+		},
+
+		/**
+		 * The input's type, keyboard and width class for a plain field.
+		 *
+		 * @param {object} field The field.
+		 * @return {{type: string, inputmode: string|undefined, width: string}} The attributes.
+		 *
+		 * @spec openspec/changes/data-lookups-and-checks-in-forms/tasks.md#t08
+		 */
+		inputOf(field) {
+			return inputOf(field)
+		},
+
+		/**
+		 * Whether a field asks for an amount in euro, drawn with the euro sign.
+		 *
+		 * @param {object} field The field.
+		 * @return {boolean}
+		 *
+		 * @spec openspec/changes/data-lookups-and-checks-in-forms/tasks.md#t08
+		 */
+		isAmount(field) {
+			return isAmount(field)
+		},
+
+		/**
+		 * Whether a field asks for a licence plate, drawn with "Waar vind ik mijn kenteken?".
+		 *
+		 * @param {object} field The field.
+		 * @return {boolean}
+		 *
+		 * @spec openspec/changes/data-lookups-and-checks-in-forms/tasks.md#t08
+		 */
+		isPlate(field) {
+			return isPlate(field)
 		},
 	},
 }
@@ -2496,14 +2572,83 @@ export default {
 	margin-inline-start: auto;
 }
 
+/* Board FormFields: the form is one column the fields fill, 880px at most. */
+.pq-intake-form__form {
+	max-inline-size: 55rem;
+}
+
 .pq-intake-form__note {
+	color: var(--nldesign-color-text-muted, inherit);
 	margin-block-end: var(--utrecht-space-block-md, 1rem);
 }
 
-.pq-intake-form__field + .pq-intake-form__field,
+.pq-intake-form__field + .pq-intake-form__field {
+	margin-block-start: 1.75rem;
+}
+
 .pq-intake-form__buttons,
 .pq-intake-form__error {
 	margin-block-start: var(--utrecht-space-block-md, 1rem);
+}
+
+/* Each kind of answer gets the board's width: a box as long as the answer. */
+.pq-intake-form__input--default,
+.pq-intake-form__input--s,
+.pq-intake-form__input--m,
+.pq-intake-form__input--l,
+.pq-intake-form__input--xl {
+	box-sizing: border-box;
+	inline-size: 100%;
+}
+
+.pq-intake-form__input--default {
+	max-inline-size: 20rem;
+}
+
+.pq-intake-form__input--s {
+	max-inline-size: 10rem;
+}
+
+.pq-intake-form__input--m {
+	max-inline-size: 15rem;
+}
+
+.pq-intake-form__input--l {
+	max-inline-size: 26.25rem;
+}
+
+.pq-intake-form__input--xl {
+	max-inline-size: 30rem;
+}
+
+/* An amount: the euro sign in a grey cell joined to the box, the figures right-aligned. */
+.pq-intake-form__amount {
+	align-items: stretch;
+	display: flex;
+	max-inline-size: 15rem;
+}
+
+.pq-intake-form__currency {
+	align-items: center;
+	background: var(--nldesign-color-background-subtle, var(--utrecht-color-grey-90, Canvas));
+	border: var(--utrecht-textbox-border-width, 2px) solid
+		var(--utrecht-textbox-border-color, currentcolor);
+	border-inline-end: 0;
+	border-end-start-radius: var(--utrecht-textbox-border-radius, 4px);
+	border-start-start-radius: var(--utrecht-textbox-border-radius, 4px);
+	display: flex;
+	font-weight: var(--utrecht-typography-weight-scale-bold-font-weight, 600);
+	padding-inline: 0.875rem;
+}
+
+.pq-intake-form__amount-input {
+	border-end-start-radius: 0;
+	border-start-start-radius: 0;
+	box-sizing: border-box;
+	flex: 1 1 auto;
+	inline-size: 100%;
+	min-inline-size: 0;
+	text-align: end;
 }
 
 .pq-intake-form__check {

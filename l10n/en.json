@@ -3710,6 +3710,8 @@
         "Start of the maintenance window, as a local date and time.": "Start of the maintenance window, as a local date and time.",
         "End of the maintenance window, as a local date and time.": "End of the maintenance window, as a local date and time.",
         "What the form says during the maintenance window; empty for the standard text.": "What the form says during the maintenance window; empty for the standard text.",
+        "Fill in a time as hours and minutes, for example 14:30.": "Fill in a time as hours and minutes, for example 14:30.",
+        "Fill in an amount in euro, for example 125,00.": "Fill in an amount in euro, for example 125,00.",
         "Where a staff member opens the record this conversation is about, a path of this instance copied from the collection's recordLink when the thread is started.": "Where a staff member opens the record this conversation is about, a path of this instance copied from the collection's recordLink when the thread is started.",
         "All records ({count})": "All records ({count})",
         "Choose a conversation to read it and reply.": "Choose a conversation to read it and reply.",

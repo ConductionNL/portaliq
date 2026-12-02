@@ -210,6 +210,9 @@ export const DUTCH = Object.freeze({
 	required: '{field} is verplicht.',
 	date: '{field}: vul een geldige datum in, bijvoorbeeld 1 3 2026.',
 	dateHint: 'Bijvoorbeeld 1 3 2026',
+	timeHint: 'Uur en minuten, bijvoorbeeld 14:30.',
+	addressHint:
+		'U vult uw postcode en huisnummer in. Wij zoeken de straat en plaats erbij.',
 	progress: 'Voortgang',
 	stepOf: 'Stap {n} van {m}',
 	stepHeading: 'Stap {n} van {m}: {title}',
