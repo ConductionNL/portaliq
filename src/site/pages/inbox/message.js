@@ -124,7 +124,7 @@ export function aboutRows(message, tr, locale) {
 		{
 			key: 'received',
 			label: tr('Received'),
-			value: formatDateTime(message?.receivedAt, locale),
+			value: receivedLine(message?.receivedAt, tr, locale),
 		},
 		{ key: 'nature', label: tr('Nature'), value: textOf(message?.nature) },
 		{
@@ -135,6 +135,21 @@ export function aboutRows(message, tr, locale) {
 		{ key: 'term', label: tr('Deadline'), value: termOf(message?.term, locale) },
 	]
 	return rows.filter((row) => row.value !== '')
+}
+
+/**
+ * When a message came in, written out as the header writes it: "7 oktober
+ * 2026 om 09:12" (board MessageDetail); '' without a readable moment.
+ *
+ * @param {string} value The moment it came in.
+ * @param {(key: string, vars?: object) => string} tr The translator.
+ * @param {string} locale The page language.
+ * @return {string} The line.
+ * @spec openspec/changes/a-resident-opens-one-message/tasks.md#T11
+ */
+export function receivedLine(value, tr, locale) {
+	const parts = receivedParts(value, locale)
+	return parts ? tr('{date} at {time}', parts) : ''
 }
 
 /**
