@@ -529,7 +529,7 @@
 				:quietWhenEmpty="item.quietWhenEmpty === true"
 				:row="selected[item.collection.id] || null"
 				:api="api"
-				:t="tr"
+				:t="caseTr"
 				:locale="lang"
 				:taskCollections="caseTaskCollections"
 				:nav="nav"
@@ -614,6 +614,7 @@ import { greetingLineFor } from '../../components/mijn/greeting.js'
 import { blocks as mijnBlocks } from '../../components/mijn/index.js'
 import { mijnTranslator, siteHref } from '../../components/mijn/rows.js'
 import { fillTemplate, recordLabel } from '../../components/mijn/template.js'
+import { accountPageTranslator } from '../e/translate.js'
 import { keepMessageTo } from '../inbox/conversations.js'
 import { keepRecordToOpen, sessionStore as tabStore } from '../inbox/inbox.js'
 import {
@@ -805,6 +806,18 @@ export default {
 
 		tr() {
 			return collectionsTranslator(this.t, this.lang)
+		},
+
+		/**
+		 * The case screen's translator: its own strings (slice e) where this
+		 * page's do not know the key, as on the My cases page; without it a
+		 * Dutch case page asked "Please answer before ..." (T08 live).
+		 *
+		 * @return {(key: string, vars?: object) => string}
+		 * @spec openspec/changes/case-page-tasks-decision-dates-and-next-step/tasks.md#t08
+		 */
+		caseTr() {
+			return accountPageTranslator(this.tr, this.lang)
 		},
 
 		blocks() {

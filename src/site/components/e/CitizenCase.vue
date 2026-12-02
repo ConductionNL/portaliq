@@ -35,6 +35,21 @@
 			:failedText="t('Your tasks could not be loaded.')"
 			:hrefOf="taskHref"
 			@open="openTask" />
+		<!-- The step's button (portalStatusActions): a page split into blocks
+		     draws its steps from the steps provider, which knows no buttons,
+		     so the button stands here with what the case needs from the
+		     resident (case-page-tasks-decision-dates-and-next-step T08). -->
+		<p
+			v-if="data && !outcome && nextStep.button"
+			class="utrecht-paragraph pq-case-next-action-row">
+			<button
+				type="button"
+				class="utrecht-button utrecht-button--primary-action pq-case-next-action"
+				data-testid="case-next-action"
+				@click="onNextAction(nextStep.button)">
+				{{ nextStep.button.label }}
+			</button>
+		</p>
 		<div
 			v-if="outcome"
 			class="pq-case-outcome pq-case-outcome--block"
@@ -87,18 +102,23 @@
 		<!-- The questions the case app asks on this case, each answered
 		     here through the row forward (woo-dossier-in-my-cases REQ-WDM-001).
 		     The portal keeps no term state and never says the term runs again. -->
+		<!-- A page split into blocks keeps them in the case screen at the
+		     bottom (`display: actions`): answering is something the resident
+		     does (case-page-tasks-decision-dates-and-next-step T08). -->
 		<p
-			v-if="!actionsOnly && questionNotice"
+			v-if="questionNotice"
 			class="utrecht-paragraph pq-case-question__notice"
 			role="status"
 			data-testid="case-question-notice">
 			{{ questionNotice }}
 		</p>
-		<template v-if="!actionsOnly">
+		<template v-if="questions.length > 0">
 			<div
 				v-for="question in questions"
 				:key="question.id"
 				class="utrecht-alert utrecht-alert--warning pq-case-question"
+				:data-question-id="question.id"
+				tabindex="-1"
 				data-testid="case-question">
 				<p class="utrecht-paragraph pq-case-question__summary">
 					{{ question.summary }}
@@ -987,6 +1007,7 @@ export default {
 		openTask(task) {
 			const route = this.taskRoute(task)
 			if (!route) {
+				this.toQuestion(task)
 				return
 			}
 			keepRecordToOpen(sessionStore(), {
@@ -995,6 +1016,29 @@ export default {
 				id: task.id,
 			})
 			this.$emit('navigate', route)
+		},
+
+		/**
+		 * Without a page that shows the task, go to the question on this case
+		 * that answers it: the case screen lists each open question with its
+		 * form, also in a page split into blocks.
+		 *
+		 * @param {object} task An open task of the case.
+		 * @return {void}
+		 * @spec openspec/changes/case-page-tasks-decision-dates-and-next-step/tasks.md#t08
+		 */
+		toQuestion(task) {
+			const id = String(task?.id || '')
+			const target = id
+				? globalThis.document?.querySelector?.(
+					`[data-question-id="${globalThis.CSS?.escape ? CSS.escape(id) : id}"]`,
+				)
+				: null
+			if (!target) {
+				return
+			}
+			target.scrollIntoView?.({ block: 'start' })
+			target.focus?.({ preventScroll: true })
 		},
 
 		/**
