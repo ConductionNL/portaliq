@@ -8,6 +8,7 @@
 //
 // @spec openspec/changes/life-domain-theme-pages/specs/life-domain-themes/spec.md
 
+import { routeForNav } from '../../../shared/portalNav.js'
 import { isEndpointRowAction } from '../../../shared/rowAction.js'
 import { caseCard } from '../../components/mijn/cases.js'
 import { runningCaseRows } from './themeCases.js'
@@ -478,4 +479,28 @@ export function taskView(row, collection) {
 		title: text(row?.[fields.title] ?? row?.title ?? row?.name),
 		due: fields.due ? text(row?.[fields.due]) : '',
 	}
+}
+
+/**
+ * The in-site route of the page that starts an action: the page of the same
+ * app whose blocks hold that action, as the overview's tiles open it. ''
+ * when the app has no such page (an endpoint action that works on a product
+ * row, such as "Kenteken wijzigen").
+ *
+ * @param {{app: string, action: object}} entry An offered action.
+ * @param {Array<object>} contributions The aggregate's contributions.
+ * @return {string} The route, such as `/mijn/dossiq/startParkeervergunningBewoners`.
+ *
+ * @spec openspec/changes/life-domain-theme-pages/tasks.md#t09
+ */
+export function actionRoute(entry, contributions) {
+	const id = String(entry?.action?.id || '')
+	if (id === '') {
+		return ''
+	}
+	const contribution = (Array.isArray(contributions) ? contributions : []).find((candidate) => candidate?.app === entry.app)
+	const page = (contribution?.pages || []).find((candidate) =>
+		(candidate?.blocks || []).some((block) => block?.type === 'action' && block.action === id),
+	)
+	return page?.id ? routeForNav({ contribution: { app: entry.app }, page }) : ''
 }

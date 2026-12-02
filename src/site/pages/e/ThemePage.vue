@@ -96,18 +96,55 @@
 						:key="entry.action.id"
 						class="pq-theme__card pq-theme__card--action"
 						data-testid="theme-action">
-						<strong class="pq-theme__name">{{
-							entry.action.label
-							|| entry.action.title
-							|| entry.action.id
-						}}</strong>
-						<span
-							v-if="entry.action.summary || entry.action.description"
-							class="pq-theme__sub"
-							>{{
-								entry.action.summary || entry.action.description
-							}}</span
-						>
+						<!-- An action with a start page is one link to it, title,
+						     line and chevron (board ThemeOverview); an endpoint
+						     action works on a product row below and stays text. -->
+						<a
+							v-if="routeOfAction(entry)"
+							class="pq-theme__action-link"
+							:href="hrefOf(routeOfAction(entry))"
+							data-testid="theme-action-link"
+							@click="openAction($event, entry)">
+							<span class="pq-theme__action-text">
+								<span class="pq-theme__name pq-theme__action-name">{{
+									entry.action.label
+									|| entry.action.title
+									|| entry.action.id
+								}}</span>
+								<span
+									v-if="entry.action.summary || entry.action.description"
+									class="pq-theme__sub"
+									>{{
+										entry.action.summary || entry.action.description
+									}}</span
+								>
+							</span>
+							<svg
+								class="pq-theme__chevron"
+								viewBox="0 0 24 24"
+								aria-hidden="true"
+								focusable="false">
+								<path
+									d="M9 6l6 6-6 6"
+									fill="none"
+									stroke="currentColor"
+									stroke-width="2" />
+							</svg>
+						</a>
+						<template v-else>
+							<strong class="pq-theme__name">{{
+								entry.action.label
+								|| entry.action.title
+								|| entry.action.id
+							}}</strong>
+							<span
+								v-if="entry.action.summary || entry.action.description"
+								class="pq-theme__sub"
+								>{{
+									entry.action.summary || entry.action.description
+								}}</span
+							>
+						</template>
 					</li>
 				</ul>
 			</section>
@@ -288,9 +325,10 @@ import {
 	themeProductsRoute,
 } from '../../../shared/portalNav.js'
 import { isEndpointRowAction } from '../../../shared/rowAction.js'
-import { mijnTranslator } from '../../components/mijn/rows.js'
-import { longDate, readerLocale } from './format.js'
+import { mijnTranslator, siteHref } from '../../components/mijn/rows.js'
+import { dayInYear, longDate, readerLocale } from './format.js'
 import {
+	actionRoute,
 	countLine,
 	gather,
 	offeredActions,
@@ -423,7 +461,7 @@ export default {
 					return {
 						key: `${this.keyOf(task)}:${row.id ?? index}`,
 						title: view.title,
-						due: this.dateOf(view.due),
+						due: dayInYear(view.due, readerLocale(this.locale), new Date(`${this.day}T12:00:00`)),
 					}
 				}),
 			)
@@ -554,6 +592,40 @@ export default {
 			)
 			this.rows = rows
 			this.loading = false
+		},
+
+		/**
+		 * @param {{app: string, action: object}} entry An offered action.
+		 * @return {string} The in-site route of its start page, or ''.
+		 * @spec openspec/changes/life-domain-theme-pages/tasks.md#t09
+		 */
+		routeOfAction(entry) {
+			return actionRoute(entry, this.contributions?.contributions || this.contributions)
+		},
+
+		/**
+		 * @param {string} route An in-site route.
+		 * @return {string} Its address, so a new tab works.
+		 * @spec openspec/changes/life-domain-theme-pages/tasks.md#t09
+		 */
+		hrefOf(route) {
+			return siteHref(route)
+		},
+
+		/**
+		 * Open an action's start page in the site, unless the reader asked for a new tab.
+		 *
+		 * @param {MouseEvent} event The click.
+		 * @param {{app: string, action: object}} entry The action.
+		 * @return {void}
+		 * @spec openspec/changes/life-domain-theme-pages/tasks.md#t09
+		 */
+		openAction(event, entry) {
+			if (event?.ctrlKey || event?.metaKey || event?.shiftKey) {
+				return
+			}
+			event?.preventDefault?.()
+			this.navigate(this.routeOfAction(entry))
 		},
 
 		/**
@@ -723,6 +795,42 @@ export default {
 	flex-direction: column;
 	gap: 0.375rem;
 	block-size: 100%;
+}
+
+.pq-theme__action-link {
+	display: flex;
+	align-items: flex-start;
+	justify-content: space-between;
+	gap: 0.75rem;
+	block-size: 100%;
+	color: inherit;
+	text-decoration: none;
+}
+
+.pq-theme__action-text {
+	display: flex;
+	flex-direction: column;
+	gap: 0.375rem;
+}
+
+.pq-theme__action-name {
+	color: var(--utrecht-link-color, LinkText);
+	text-decoration: underline;
+}
+
+.pq-theme__action-link:focus-visible {
+	outline: var(--utrecht-focus-outline-width, 2px)
+		var(--utrecht-focus-outline-style, solid)
+		var(--utrecht-focus-outline-color, currentcolor);
+	outline-offset: 2px;
+}
+
+.pq-theme__chevron {
+	flex-shrink: 0;
+	inline-size: 1.25rem;
+	block-size: 1.25rem;
+	margin-block-start: 0.125rem;
+	color: var(--utrecht-link-color, LinkText);
 }
 
 .pq-theme__card--split {

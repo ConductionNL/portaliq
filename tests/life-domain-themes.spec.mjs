@@ -23,7 +23,9 @@ import {
 } from '../src/shared/portalNav.js'
 import { accountRedirect } from '../src/site/lib/accountArea.js'
 import { loadPerRecordRows, residentMenuGroups } from '../src/site/lib/residentMenu.js'
+import { dayInYear } from '../src/site/pages/e/format.js'
 import {
+	actionRoute,
 	countLine,
 	gather,
 	offeredActions,
@@ -492,7 +494,7 @@ test('the theme page draws the board: task rows with a due tag, product cards wi
 	const task = page.find('theme-task')
 	assert.equal(task.tag, 'li', 'a task is a row of the list')
 	assert.match(page.textOf(task), /Kenteken doorgeven/)
-	assert.match(page.textOf(task), /Due 18 oktober 2026/, 'its due day as a tag')
+	assert.match(page.textOf(task), /Due 18 oktober(?! 2026)/, 'its due day as a tag, without the year in this year (board ThemeOverview: "Voor 18 oktober")')
 	const control = page.findAll((n) => n.tag === 'button' && n.parent === task)[0]
 	assert.ok(control, 'the row is one control')
 	await page.fire(control, 'click')
@@ -575,4 +577,30 @@ test('a task row takes its title and day from the columns when the collection na
 	assert.deepEqual(taskFields({ ...collection, titleFields: ['caseTitle'], dueField: 'requestedAt' }), { title: 'caseTitle', due: 'requestedAt' })
 	// Neither: the title or name, no day.
 	assert.deepEqual(taskView({ name: 'Vraag' }, {}), { title: 'Vraag', due: '' })
+})
+
+// @spec openspec/changes/life-domain-theme-pages/tasks.md#t09
+test('an offered action links to the page that starts it; an endpoint action has none', () => {
+	const contributions = [
+		{ app: 'dossiq', pages: [
+			{ id: 'mijnZaken', blocks: [{ type: 'list', collection: 'mijnZaken' }] },
+			{ id: 'startParkeervergunningBewoners', blocks: [{ type: 'action', action: 'startParkeervergunningBewoners' }] },
+		] },
+		{ app: 'pipelinq', pages: [{ id: 'startKenteken', blocks: [{ type: 'action', action: 'kentekenWijzigen' }] }] },
+	]
+	assert.equal(
+		actionRoute({ app: 'dossiq', action: { id: 'startParkeervergunningBewoners' } }, contributions),
+		'/mijn/dossiq/startParkeervergunningBewoners',
+	)
+	assert.equal(actionRoute({ app: 'dossiq', action: { id: 'kentekenWijzigen' } }, contributions), '', 'another app\'s page does not count')
+	assert.equal(actionRoute({ app: 'dossiq', action: { id: '' } }, contributions), '')
+	assert.equal(actionRoute({ app: 'dossiq', action: { id: 'x' } }, null), '')
+})
+
+// @spec openspec/changes/life-domain-theme-pages/tasks.md#t09
+test('a task day reads without the year in this year, with it otherwise', () => {
+	const today = new Date('2026-12-02T12:00:00')
+	assert.equal(dayInYear('2026-12-08', 'nl', today), '8 december')
+	assert.equal(dayInYear('2027-01-21', 'nl', today), '21 januari 2027')
+	assert.equal(dayInYear('', 'nl', today), '')
 })
