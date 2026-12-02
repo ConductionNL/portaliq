@@ -504,3 +504,35 @@ export function actionRoute(entry, contributions) {
 	)
 	return page?.id ? routeForNav({ contribution: { app: entry.app }, page }) : ''
 }
+
+/**
+ * The in-site route of one row's own page: the record page of the same app
+ * whose collection reads the same register and schema as the row's
+ * collection (a theme's cases open on "Mijn zaken"'s case page). '' when
+ * the app has no such page.
+ *
+ * @param {{app: string, collection: object}} entry The theme collection.
+ * @param {string} id The row's id.
+ * @param {Array<object>} contributions The aggregate's contributions.
+ * @return {string} The route, such as `/mijn/dossiq/mijnZaken/<id>`.
+ *
+ * @spec openspec/changes/life-domain-theme-pages/tasks.md#t09
+ */
+export function recordRoute(entry, id, contributions) {
+	if (!id || !entry?.collection) {
+		return ''
+	}
+	const contribution = (Array.isArray(contributions) ? contributions : []).find((candidate) => candidate?.app === entry.app)
+	const collections = contribution?.collections || []
+	const sameData = (name) => {
+		const target = collections.find((candidate) => candidate?.id === name)
+		return Boolean(target)
+			&& target.register === entry.collection.register
+			&& target.schema === entry.collection.schema
+	}
+	const page = (contribution?.pages || []).find((candidate) => {
+		const record = candidate?.record || candidate?.records
+		return typeof record?.collection === 'string' && sameData(record.collection)
+	})
+	return page?.id ? `${routeForNav({ contribution: { app: entry.app }, page })}/${encodeURIComponent(id)}` : ''
+}
