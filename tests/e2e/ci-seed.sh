@@ -761,6 +761,24 @@ for FIRST_RUN in dossiq/api/setup/action/dismiss-setup thematiq/api/setup/action
 	echo "[ci-seed] POST ${FIRST_RUN} -> HTTP ${FR_CODE}"
 done
 
+# ── The example sites the specs name ─────────────────────────────────────────
+# contact-page-question-form-and-not-found, site-member-voting-record and
+# site-location-map read the Zuiddrecht example site (their default portal is
+# `zuiddrecht`), and woo-parity the open-publicaties one; neither is on a fresh
+# instance, so those 13 tests met a 404 site (live 2 Dec 2026: 0/13 without,
+# 13/13 with). Installed through the app's own command, which is idempotent
+# (a re-run reports "already there"). Best effort and reported either way, like
+# the theme app above: a runner whose install fails says so here, once.
+if [ -n "$OCC" ]; then
+	for EXAMPLE_SITE in zuiddrecht open-publicaties; do
+		if $OCC portaliq:example-site:install "$EXAMPLE_SITE" >/dev/null 2>&1; then
+			echo "[ci-seed] example site ${EXAMPLE_SITE} installed"
+		else
+			echo "[ci-seed] WARNING: example site ${EXAMPLE_SITE} could not be installed; the specs that read it will fail."
+		fi
+	done
+fi
+
 # ── One published publication for the plain pages ───────────────────────────
 # site-honest-without-javascript task 3.4 (REQ-SHJ-003, REQ-SHJ-004): the
 # plain search and the plain publication page read opencatalogi's federation
