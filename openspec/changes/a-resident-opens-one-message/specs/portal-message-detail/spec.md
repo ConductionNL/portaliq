@@ -110,3 +110,18 @@ The page MUST show the reply form of REQ-IRA-001 below the message when the coll
 - GIVEN a handler's message from a collection that declares its reply action
 - WHEN the resident opens it
 - THEN the reply form shows below the message, and a sent reply lands on the message's case
+
+### Requirement: A message may name the record it is about by a field
+
+An inbox collection MAY declare `recordField`, the field of a message row that holds the id of the record
+the message is about, and `recordCollection`, the collection of the same contribution that record lives
+in. The inbox MUST then serve the message with `recordLink: {app, collection, id}` when the row holds an
+id there, so the message page's case card and "Naar uw zaak" open that record's page. A `recordLink` the
+app projected itself MUST be kept. Both keys MUST be dropped on a collection that is not an inbox, and
+each when malformed.
+
+#### Scenario: Sanne's Woo decision message opens its case
+@e2e exclude Projected in PHPUnit: InboxMessageFieldsTest::testAMessageLinksTheRecordItNames; the route through tests/inbox-links-and-routes.spec.mjs
+- GIVEN dossiq's `berichten` inbox declares `recordField: caseId` and `recordCollection` naming its cases collection, and Sanne's message "Het besluit op uw Woo-verzoek is gepubliceerd" holds the Lindelaan case's id in `caseId`
+- WHEN Sanne opens the message
+- THEN its case card and "Naar uw zaak" open the Lindelaan case's page

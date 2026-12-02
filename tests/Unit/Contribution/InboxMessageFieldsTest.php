@@ -306,4 +306,32 @@ class InboxMessageFieldsTest extends TestCase {
 		$this->assertSame(['read' => true, 'readAt' => 'NOW'], $fields->readPayload(['messageFields' => ['readAt' => '']], 'NOW', ['readReceiptRequested' => true, 'readAt' => '']));
 		$this->assertSame(['kind' => 'inbox', 'aboutField' => 'zaak'], $fields->normalise(collection: ['kind' => 'inbox', 'aboutField' => 'zaak', 'tabField' => 'bad-name', 'actionField' => 7]));
 	}//end testEmptyReadValuesAndAnEmptyNamedField()
+
+	/**
+	 * A message names the record it is about by a field: the collection's
+	 * `recordField` and `recordCollection` give the row a `recordLink`, so
+	 * "Naar uw zaak" and the case card open that record's page.
+	 *
+	 * @spec openspec/changes/a-resident-opens-one-message/specs/portal-message-detail/spec.md#requirement-a-message-may-name-the-record-it-is-about-by-a-field
+	 *
+	 * @return void
+	 */
+	public function testAMessageLinksTheRecordItNames(): void {
+		$fields     = new InboxMessageFields();
+		$collection = $fields->normalise(collection: ['kind' => 'inbox', 'recordField' => 'caseId', 'recordCollection' => 'lopende-zaken']);
+		$this->assertSame(['kind' => 'inbox', 'recordField' => 'caseId', 'recordCollection' => 'lopende-zaken'], $collection);
+
+		$this->assertSame(
+			['app' => 'dossiq', 'collection' => 'lopende-zaken', 'id' => 'case-82'],
+			$fields->withRecordLink(row: ['caseId' => ' case-82 '], collection: $collection, app: 'dossiq')['recordLink']
+		);
+		$own = ['app' => 'dossiq', 'collection' => 'other', 'id' => 'x'];
+		$this->assertSame($own, $fields->withRecordLink(row: ['caseId' => 'case-82', 'recordLink' => $own], collection: $collection, app: 'dossiq')['recordLink'], 'the app\'s own link is kept');
+		$this->assertArrayNotHasKey('recordLink', $fields->withRecordLink(row: ['caseId' => ''], collection: $collection, app: 'dossiq'));
+		$this->assertArrayNotHasKey('recordLink', $fields->withRecordLink(row: ['caseId' => ['x']], collection: $collection, app: 'dossiq'));
+		$this->assertArrayNotHasKey('recordLink', $fields->withRecordLink(row: ['caseId' => 'case-82'], collection: ['kind' => 'inbox', 'recordField' => 'caseId'], app: 'dossiq'), 'no collection, no link');
+
+		$this->assertSame(['kind' => 'inbox'], $fields->normalise(collection: ['kind' => 'inbox', 'recordField' => 'case id', 'recordCollection' => 'a/b']));
+		$this->assertSame(['kind' => 'tasks'], $fields->normalise(collection: ['kind' => 'tasks', 'recordField' => 'caseId', 'recordCollection' => 'zaken']));
+	}//end testAMessageLinksTheRecordItNames()
 }//end class
