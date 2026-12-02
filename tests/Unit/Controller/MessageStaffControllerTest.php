@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\Portaliq\Tests\Unit\Controller;
 
 use OCA\Portaliq\Controller\MessageStaffController;
+use OCA\Portaliq\Kernel\Contracts\PortalAccountServiceInterface;
 use OCA\Portaliq\Service\Messaging\GuardianMessagingLeafInterface;
 use OCA\Portaliq\Service\TeacherInboxService;
 use OCP\AppFramework\Http;
@@ -40,6 +41,7 @@ class MessageStaffControllerTest extends TestCase {
 		GuardianMessagingLeafInterface $messaging,
 		string $staffUid = 'staff-leerkracht-5a',
 		?TeacherInboxService $inboxService = null,
+		?PortalAccountServiceInterface $accounts = null,
 	): MessageStaffController {
 		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn($staffUid);
@@ -51,7 +53,8 @@ class MessageStaffControllerTest extends TestCase {
 			$this->createMock(IRequest::class),
 			$userSession,
 			$messaging,
-			$inboxService ?? $this->createMock(TeacherInboxService::class)
+			$inboxService ?? $this->createMock(TeacherInboxService::class),
+			$accounts
 		);
 	}//end controller()
 
@@ -111,6 +114,107 @@ class MessageStaffControllerTest extends TestCase {
 		$this->assertSame(Http::STATUS_OK, $response->getStatus());
 		$this->assertSame('thread-1', $response->getData()['id']);
 	}//end testCreateGroupThreadReturnsTheIdOnSuccess()
+
+	/**
+	 * Meester Daan's threads, as the leaf answers them for him: Fatima's about
+	 * Vera (two unread after his reply), a group thread, and Mark's about
+	 * Lotte (he answered last).
+	 *
+	 * @return GuardianMessagingLeafInterface
+	 */
+	private function daansThreads(): GuardianMessagingLeafInterface {
+		$threads = [
+			['id' => 't-lotte', 'kind' => 'direct', 'participantRefs' => ['mark', 'daan'], 'recordRef' => 'e-lotte', 'recordLabel' => 'Lotte, Groep 7', 'createdAt' => '2026-11-26T08:00:00+00:00'],
+			['id' => 't-group', 'kind' => 'group', 'groupRef' => 'groep-7', 'createdBy' => 'daan', 'createdAt' => '2026-11-20T08:00:00+00:00'],
+			['id' => 't-vera', 'kind' => 'direct', 'participantRefs' => ['fatima', 'daan'], 'recordRef' => 'e-412', 'recordLabel' => 'Vera, Groep 7', 'recordUrl' => '/apps/learniq/#/enrolments/e-412', 'createdAt' => '2026-11-30T14:05:00+00:00'],
+		];
+		$messages = [
+			't-vera' => [
+				['senderRef' => 'fatima', 'body' => 'Vera komt dinsdag later.', 'sentAt' => '2026-11-30T14:05:00+00:00', 'readBy' => ['fatima', 'daan']],
+				['senderRef' => 'daan', 'body' => 'Komt ze zelf?', 'sentAt' => '2026-11-30T16:40:00+00:00', 'readBy' => ['daan', 'fatima']],
+				['senderRef' => 'fatima', 'body' => 'Ik breng haar zelf.', 'sentAt' => '2026-12-02T08:10:00+00:00', 'readBy' => ['fatima']],
+				['senderRef' => 'fatima', 'body' => 'En alvast bedankt.', 'sentAt' => '2026-12-02T08:12:00+00:00', 'readBy' => ['fatima']],
+			],
+			't-lotte' => [
+				['senderRef' => 'mark', 'body' => 'Haar bril?', 'sentAt' => '2026-12-01T09:00:00+00:00', 'readBy' => ['mark', 'daan']],
+				['senderRef' => 'daan', 'body' => 'Ligt in de klas.', 'sentAt' => '2026-12-01T10:00:00+00:00', 'readBy' => ['daan']],
+			],
+			't-group' => [],
+		];
+
+		$messaging = $this->createMock(GuardianMessagingLeafInterface::class);
+		$messaging->method('listThreads')->with('daan', true)->willReturn($threads);
+		$messaging->method('listMessages')->willReturnCallback(static fn (string $threadId): ?array => $messages[$threadId] ?? null);
+
+		return $messaging;
+	}//end daansThreads()
+
+	/**
+	 * The accounts: Fatima has one, Mark has none.
+	 *
+	 * @return PortalAccountServiceInterface
+	 */
+	private function accounts(): PortalAccountServiceInterface {
+		$accounts = $this->createMock(PortalAccountServiceInterface::class);
+		$accounts->method('findBySubjectRef')->willReturnCallback(
+			static fn (string $subjectRef): ?array => ($subjectRef === 'fatima' ? ['subjectRef' => 'fatima', 'displayName' => 'Fatima El-Amrani'] : null)
+		);
+
+		return $accounts;
+	}//end accounts()
+
+	/**
+	 * @spec openspec/specs/guardian-direct-messaging/spec.md#requirement-the-staff-thread-list-names-the-resident-the-record-and-what-is-unread
+	 */
+	public function testTheStaffThreadListNamesTheResidentTheRecordAndWhatIsUnread(): void {
+		$threads = $this->controller($this->daansThreads(), 'daan', accounts: $this->accounts())->threads()->getData();
+
+		$this->assertSame(['t-vera', 't-lotte', 't-group'], array_column($threads, 'id'), 'newest message first, a thread without messages by its start');
+
+		$this->assertSame('Fatima El-Amrani', $threads[0]['residentName']);
+		$this->assertSame('Vera, Groep 7', $threads[0]['recordLabel']);
+		$this->assertSame('/apps/learniq/#/enrolments/e-412', $threads[0]['recordUrl']);
+		$this->assertSame(
+			['unread' => 2, 'lastBody' => 'En alvast bedankt.', 'lastSentAt' => '2026-12-02T08:12:00+00:00', 'lastFromMe' => false],
+			$threads[0]['summary'],
+			'his own message is never unread for him'
+		);
+
+		$this->assertSame('', $threads[1]['residentName'], 'a resident without an account has no name');
+		$this->assertSame('', $threads[1]['recordUrl']);
+		$this->assertSame(0, $threads[1]['summary']['unread']);
+		$this->assertTrue($threads[1]['summary']['lastFromMe']);
+
+		$this->assertSame('group', $threads[2]['kind'], 'a group thread is still listed');
+		$this->assertSame(['', '', ''], [$threads[2]['residentName'], $threads[2]['recordLabel'], $threads[2]['recordUrl']]);
+	}//end testTheStaffThreadListNamesTheResidentTheRecordAndWhatIsUnread()
+
+	/**
+	 * The list is what the leaf answers for the calling staff member, so a
+	 * thread of another teacher, which the leaf does not answer, is absent.
+	 *
+	 * @spec openspec/specs/guardian-direct-messaging/spec.md#requirement-the-staff-thread-list-names-the-resident-the-record-and-what-is-unread
+	 */
+	public function testAThreadOfAnotherTeacherIsNotListed(): void {
+		$messaging = $this->createMock(GuardianMessagingLeafInterface::class);
+		$messaging->expects($this->once())->method('listThreads')->with('daan', true)->willReturn([]);
+
+		$this->assertSame([], $this->controller($messaging, 'daan', accounts: $this->accounts())->threads()->getData());
+	}//end testAThreadOfAnotherTeacherIsNotListed()
+
+	public function testThreadsRefusesAnUnauthenticatedCaller(): void {
+		$userSession = $this->createMock(IUserSession::class);
+		$userSession->method('getUser')->willReturn(null);
+		$controller = new MessageStaffController(
+			$this->createMock(IRequest::class),
+			$userSession,
+			$this->createMock(GuardianMessagingLeafInterface::class),
+			$this->createMock(TeacherInboxService::class)
+		);
+
+		$this->expectException(\OCP\AppFramework\OCS\OCSForbiddenException::class);
+		$controller->threads();
+	}//end testThreadsRefusesAnUnauthenticatedCaller()
 
 	public function testMessagesReturns404WhenNotAParticipant(): void {
 		$messaging = $this->createMock(GuardianMessagingLeafInterface::class);

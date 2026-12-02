@@ -152,7 +152,8 @@ class MessageContactReader implements MessageContactReaderInterface {
 	/**
 	 * The contact the provider names for one record of a declaring
 	 * collection, or null when the record is not the resident's or the
-	 * provider does not name that person for it.
+	 * provider does not name that person for it. The contact carries the
+	 * collection's `recordLink`, '' when it declares none.
 	 *
 	 * @param array<string, mixed>                                 $subject   The resolved portal subject.
 	 * @param array{app: string, collection: array<string, mixed>} $declared  The collection and its app.
@@ -162,6 +163,7 @@ class MessageContactReader implements MessageContactReaderInterface {
 	 * @return array<string, string>|null
 	 *
 	 * @spec openspec/changes/archive/2026-12-02-site-messages-per-record/specs/portal-contribution-contract/spec.md#requirement-a-resident-may-start-a-conversation-only-with-a-contact-of-their-own-record
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-may-name-who-a-resident-may-write-to-about-each-row
 	 */
 	private function contactInRecord(array $subject, array $declared, string $staffRef, string $recordRef): array|null {
 		$row = $this->readRecord(subject: $subject, declared: $declared, recordRef: $recordRef);
@@ -171,7 +173,7 @@ class MessageContactReader implements MessageContactReaderInterface {
 
 		foreach ($this->contactsOfRow(match: $declared, row: $row, recordRef: $recordRef) as $contact) {
 			if ($contact['staffRef'] === $staffRef) {
-				return $contact;
+				return $contact + ['recordLink' => (string)($declared['collection']['contacts']['recordLink'] ?? '')];
 			}
 		}
 
