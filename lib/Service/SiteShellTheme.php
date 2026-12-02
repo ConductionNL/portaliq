@@ -145,15 +145,16 @@ class SiteShellTheme {
 	 * an unthemed portal would quietly restyle a page that must render
 	 * unstyled, and an unthemed page names no bundled family.
 	 *
-	 * @return array{bridge: string, fonts: string, logoInverse: string, emblem: string, emblemGrey: string} The stylesheets
+	 * @return array{bridge: string, fonts: string, dark: string, logoInverse: string, emblem: string, emblemGrey: string} The stylesheets
 	 *         (relative to the theme app's `css/`) and the logo variants (absolute).
 	 *
 	 * @spec openspec/specs/portaliq-cms/spec.md#requirement-the-site-must-link-the-theme-apps-public-bridge-before-a-resolved-token-set-req-stb-001
 	 * @spec openspec/specs/portaliq-cms/spec.md#requirement-the-site-must-link-the-faces-the-theme-app-bundles-req-stb-002
 	 * @spec openspec/specs/site-chrome/spec.md#requirement-the-footer-must-carry-the-motif-the-light-logo-and-the-brand-column-first
+	 * @spec openspec/specs/nldesign-theme-integration/spec.md#requirement-a-visitor-who-prefers-dark-must-get-the-sets-dark-variant
 	 */
 	public function appSheets(): array {
-		$none = ['bridge' => '', 'fonts' => '', 'logoInverse' => '', 'emblem' => '', 'emblemGrey' => ''];
+		$none = ['bridge' => '', 'fonts' => '', 'dark' => '', 'logoInverse' => '', 'emblem' => '', 'emblemGrey' => ''];
 		if ($this->stylesheet() === '') {
 			return $none;
 		}
@@ -163,6 +164,8 @@ class SiteShellTheme {
 			return [
 				'bridge' => (string)($shipped['bridge'] ?? ''),
 				'fonts'  => (string)($shipped['fonts'] ?? ''),
+				// The set's dark variant, for a visitor who prefers dark, or ''.
+				'dark'   => (string)$this->themeResolver->darkStylesheetFor(theme: (string)($this->servingPortalOrNull()['theme'] ?? '')),
 				// The set's light logo for the dark footer and its emblem for
 				// a watermark, absolute, or '' (site-chrome-follows-the-design).
 				'logoInverse' => $this->logoUrl(variant: 'dark'),

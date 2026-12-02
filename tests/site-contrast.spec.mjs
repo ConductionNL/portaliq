@@ -95,6 +95,14 @@ test('the backdrop is the nearest ancestor that paints, skipping a faint scrim',
 	assert.deepEqual(failures, [])
 })
 
+test('a color-mix() ground, computed as color(srgb ...), is read on the 0 to 1 scale', () => {
+	// The legal band: #7fa6d4 mixed 80% with black. Black text reads 5.5:1 on it.
+	const band = el({ backgroundColor: 'color(srgb 0.398431 0.520784 0.665098)' }, '', [el({ color: 'rgb(0, 0, 0)' }, 'Colofon')])
+	const { failures, measured } = auditContrast(el({}, '', [band]))
+	assert.equal(measured, 1)
+	assert.deepEqual(failures, [])
+})
+
 test('large text is held to 3:1, body text of the same colour to 4.5:1', () => {
 	// #888 on white is about 3.5:1.
 	const grey = 'rgb(136, 136, 136)'
