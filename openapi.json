@@ -534,6 +534,121 @@
                 }
             }
         },
+        "/accounts/for-object": {
+            "get": {
+                "operationId": "object-account-availability",
+                "summary": "Whether the signed-in clerk can create accounts for register objects",
+                "description": "Answers available true with the portal's slug only while the app setting object_account_portal names a published portal and the caller holds portal.provision. Needs a signed-in Nextcloud user.",
+                "tags": [
+                    "portal-account-admin"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    }
+                }
+            },
+            "post": {
+                "operationId": "object-account-create",
+                "summary": "Create, or find, the portal account for a register object",
+                "description": "Finds or creates the Nextcloud user whose id is the e-mail address, provisions an active nextcloud-mode portal account for it and writes claims naming the object. The initial password is answered once, only for a user this call created. Needs a signed-in Nextcloud user with portal.provision.",
+                "tags": [
+                    "portal-account-admin"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "register": {
+                                        "type": "string",
+                                        "description": "The object's register."
+                                    },
+                                    "schema": {
+                                        "type": "string",
+                                        "description": "The object's schema."
+                                    },
+                                    "objectId": {
+                                        "type": "string",
+                                        "description": "The object's id."
+                                    },
+                                    "portal": {
+                                        "type": "string",
+                                        "description": "The portal's slug, or '' for the configured one."
+                                    },
+                                    "email": {
+                                        "type": "string",
+                                        "description": "The person's address; becomes the login name."
+                                    },
+                                    "displayName": {
+                                        "type": "string",
+                                        "description": "The person's name, or '' for the object's name."
+                                    },
+                                    "audience": {
+                                        "type": "string",
+                                        "description": "The account's audience, or '' for supplier."
+                                    },
+                                    "nameField": {
+                                        "type": "string",
+                                        "description": "The object's name field, or '' for the defaults."
+                                    },
+                                    "claimFields": {
+                                        "type": "object",
+                                        "additionalProperties": {
+                                            "type": "string"
+                                        },
+                                        "description": "Claim name to object field path."
+                                    }
+                                },
+                                "required": [
+                                    "register",
+                                    "schema",
+                                    "objectId",
+                                    "email"
+                                ],
+                                "additionalProperties": false
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/Problem400"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    }
+                }
+            }
+        },
         "/accounts/void": {
             "post": {
                 "operationId": "portal-account-admin-void",
