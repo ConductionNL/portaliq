@@ -40,6 +40,8 @@ use PHPUnit\Framework\TestCase;
  */
 #[CoversClass(RetiredBundleController::class)]
 #[UsesClass(RetiredBundleAddress::class)]
+#[UsesClass(\OCA\Portaliq\Middleware\Support\ApiPathAliases::class)]
+#[UsesClass(\OCA\Portaliq\Middleware\Support\StandardProtocolPaths::class)]
 final class RetiredBundleControllerTest extends TestCase {
 
 	/**
