@@ -12,8 +12,6 @@
  * @spec openspec/specs/change-proposal-queue/spec.md
  */
 import { translate as t } from '@nextcloud/l10n'
-import { createApp } from 'vue'
-import ProposalQueueWidget from './ProposalQueueWidget.vue'
 
 /**
  * The integration id a consuming app places.
@@ -31,53 +29,99 @@ export const PROPOSAL_QUEUE_INTEGRATION_ID = 'portaliq-change-proposal-queue'
 export const SURFACES = ['detail-page', 'single-entity']
 
 /**
- * Vue apps this leaf has mounted, keyed by the host-owned element.
+ * The mounting half (Vue + the widget), once loaded.
  *
- * @type {Map<Element, import('vue').App>}
+ * @type {{mount: (el: Element, props: object) => void, unmount: (el: Element) => void}|null}
  */
-const mountedApps = new Map()
+let mounter = null
+
+/**
+ * The load of the mounting half in flight, shared by concurrent mounts.
+ *
+ * @type {Promise<object>|null}
+ */
+let mounterLoad = null
+
+/**
+ * Elements a host asked to mount on that are not mounted yet.
+ *
+ * @type {Set<Element>}
+ */
+const requested = new Set()
+
+/**
+ * Load the mounting half on first use. This bundle reaches every page of every
+ * app that consumes OpenRegister, while a host mounts the leaf on few of them,
+ * so Vue and the widget stay in their own chunk until then.
+ *
+ * @spec openspec/specs/change-proposal-queue/spec.md
+ * @return {Promise<object>} The mounting module.
+ */
+function loadMounter() {
+	if (mounterLoad === null) {
+		mounterLoad = import(
+			/* webpackChunkName: "proposal-queue-leaf" */ './mountProposalQueue.js'
+		).then(
+			(module) => {
+				mounter = module
+				return module
+			},
+			(error) => {
+				mounterLoad = null
+				throw error
+			},
+		)
+	}
+	return mounterLoad
+}
 
 /**
  * Root the review surface at a host-owned element.
  *
  * Portaliq is Vue 3 and a host may be Vue 2.7, so the host hands over a bare
  * element and each side runs its own framework across it. Idempotent per
- * element.
+ * element. Renders once the mounting half has loaded; an `unmount` before
+ * then cancels it.
  *
+ * @spec openspec/specs/change-proposal-queue/spec.md
  * @param {Element} el    Host-owned container element.
  * @param {object}  props Forwarded context: { register, schema, objectId }.
- * @return {void}
+ * @return {Promise<void>|void} Settles once the surface is mounted.
  */
 export function mount(el, props) {
-	if (el === undefined || el === null || mountedApps.has(el) === true) {
+	if (el === undefined || el === null || requested.has(el) === true) {
 		return
 	}
-	const context = props || {}
-	const app = createApp(ProposalQueueWidget, {
-		register: String(context.register || ''),
-		schema: String(context.schema || ''),
-		objectId: String(context.objectId || ''),
-		onHeader: typeof context.onHeader === 'function' ? context.onHeader : null,
-		onSummary:
-			typeof context.onSummary === 'function' ? context.onSummary : null,
-	})
-	app.mount(el)
-	mountedApps.set(el, app)
+	if (mounter !== null) {
+		mounter.mount(el, props)
+		return
+	}
+	requested.add(el)
+	return loadMounter().then(
+		(module) => {
+			if (requested.delete(el) === true) {
+				module.mount(el, props)
+			}
+		},
+		() => {
+			// The leaf stays empty on someone else's page rather than failing it.
+			requested.delete(el)
+		},
+	)
 }
 
 /**
- * Destroy the app rooted at `el`.
+ * Destroy the app rooted at `el`, or cancel a mount still loading.
  *
+ * @spec openspec/specs/change-proposal-queue/spec.md
  * @param {Element} el The element previously passed to `mount`.
  * @return {void}
  */
 export function unmount(el) {
-	const app = mountedApps.get(el)
-	if (app === undefined) {
-		return
+	requested.delete(el)
+	if (mounter !== null) {
+		mounter.unmount(el)
 	}
-	mountedApps.delete(el)
-	app.unmount()
 }
 
 /**

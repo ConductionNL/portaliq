@@ -223,11 +223,55 @@ test('the queue reports a summary to a linked card, and nothing before it has re
 })
 
 test('the leaf asks for the library card and forwards the report callbacks', () => {
-	const leaf = read('src/integrations/registerProposalQueueLeaf.js')
-	assert.match(leaf, /chrome: 'card'/)
+	assert.match(read('src/integrations/registerProposalQueueLeaf.js'), /chrome: 'card'/)
+	// The mounting half, loaded on the first mount, forwards the callbacks.
+	const leaf = read('src/integrations/mountProposalQueue.js')
 	assert.match(leaf, /onHeader: typeof context\.onHeader === 'function'/)
 	assert.match(leaf, /onSummary:\s*typeof context\.onSummary === 'function'/)
 	const widget = read('src/integrations/ProposalQueueWidget.vue')
 	assert.match(widget, /mixins: \[leafReportMixin\]/)
 	assert.match(widget, /<div v-if="!summarised" class="portaliq-proposal-queue">/)
+})
+
+// The `leaves` bundle reaches every page of every app that consumes
+// OpenRegister, so it carries the registration only: Vue and the review widget
+// load in their own chunk on the first mount.
+// @spec openspec/specs/change-proposal-queue/spec.md
+
+test('the leaves bundle registers the leaf without Vue or the widget', () => {
+	const code = (text) =>
+		text
+			.split('\n')
+			.filter(
+				(line) =>
+					!line.trim().startsWith('//') && !line.trim().startsWith('*'),
+			)
+			.join('\n')
+	const register = code(read('src/integrations/registerProposalQueueLeaf.js'))
+	const leaves = code(read('src/leaves.js'))
+	const mounting = code(read('src/integrations/mountProposalQueue.js'))
+
+	assert.doesNotMatch(register, /^import .* from 'vue'/m)
+	assert.doesNotMatch(register, /^import .*ProposalQueueWidget/m)
+	assert.match(register, /import\(\s*(\/\*[^*]*\*\/\s*)?'\.\/mountProposalQueue\.js'\s*\)/)
+	assert.match(mounting, /^import \{ createApp \} from 'vue'/m)
+	assert.match(mounting, /^import ProposalQueueWidget from '\.\/ProposalQueueWidget\.vue'/m)
+
+	// The chunk loads from where the server serves portaliq, set before the
+	// leaf can be mounted.
+	const publicPath = leaves.indexOf('__webpack_public_path__ = generateFilePath(')
+	assert.ok(publicPath > -1)
+	assert.ok(publicPath < leaves.indexOf('registerProposalQueueLeaf()'))
+})
+
+test('a mount whose chunk cannot load leaves the host page running', async () => {
+	const leaf = await import('../src/integrations/registerProposalQueueLeaf.js')
+	const el = {}
+
+	// Node cannot load the .vue chunk: the mount settles quietly instead.
+	await assert.doesNotReject(async () => leaf.mount(el, { objectId: 'zaak-1' }))
+	assert.doesNotThrow(() => leaf.unmount(el))
+	// A second attempt tries again rather than remembering the failure.
+	await assert.doesNotReject(async () => leaf.mount(el, { objectId: 'zaak-1' }))
+	assert.equal(leaf.mount(null), undefined)
 })
