@@ -444,6 +444,7 @@
 				:api="api"
 				:level="sectionLevel"
 				:route="item.block.page ? tileTarget(item.block).route || '' : ''"
+				:stepAction="stepAction"
 				:t="tr"
 				:locale="lang"
 				:today="today || undefined"
@@ -534,6 +535,8 @@
 				:taskCollections="caseTaskCollections"
 				:nav="nav"
 				:app="currentContribution ? currentContribution.app || '' : ''"
+				:stepsOnPage="hasStepsBlock"
+				@stepAction="stepAction = $event"
 				@navigate="$emit('navigate', $event)" />
 
 			<SlotHost
@@ -757,10 +760,24 @@ export default {
 			loader: null,
 			// How often the resident asked about the open record, by messages block index.
 			messagesAsked: {},
+			// The case's button at the current step, handed from the case
+			// block to the steps block (case-page-tasks-decision-dates-and-next-step T08).
+			stepAction: null,
 		}
 	},
 
 	computed: {
+		/**
+		 * Whether the page draws a steps block, which then holds the case's
+		 * button at the current step instead of the case block.
+		 *
+		 * @return {boolean}
+		 * @spec openspec/changes/archive/2026-12-02-case-page-tasks-decision-dates-and-next-step/tasks.md#t08
+		 */
+		hasStepsBlock() {
+			return this.visibleBlocks.some((item) => item.kind === 'steps')
+		},
+
 		/**
 		 * The index of the page's first greeting block, -1 without one.
 		 *
@@ -792,7 +809,7 @@ export default {
 
 		/** The collections whose rows are tasks of a case (they declare `caseField`). */
 		/**
-		 * @spec openspec/changes/case-page-tasks-decision-dates-and-next-step/tasks.md#t03
+		 * @spec openspec/changes/archive/2026-12-02-case-page-tasks-decision-dates-and-next-step/tasks.md#t03
 		 */
 		caseTaskCollections() {
 			return (this.currentContribution?.collections || []).filter(
@@ -814,7 +831,7 @@ export default {
 		 * Dutch case page asked "Please answer before ..." (T08 live).
 		 *
 		 * @return {(key: string, vars?: object) => string}
-		 * @spec openspec/changes/case-page-tasks-decision-dates-and-next-step/tasks.md#t08
+		 * @spec openspec/changes/archive/2026-12-02-case-page-tasks-decision-dates-and-next-step/tasks.md#t08
 		 */
 		caseTr() {
 			return accountPageTranslator(this.tr, this.lang)

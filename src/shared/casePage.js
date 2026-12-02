@@ -94,7 +94,7 @@ function taskType(row) {
  * @param {object} collection The task collection.
  * @param {object} row The task row.
  * @return {string} The due day, or ''.
- * @spec openspec/changes/case-page-tasks-decision-dates-and-next-step/tasks.md#t08
+ * @spec openspec/changes/archive/2026-12-02-case-page-tasks-decision-dates-and-next-step/tasks.md#t08
  */
 function taskDue(collection, row) {
 	const field =
@@ -167,7 +167,7 @@ function soonestDueFirst(tasks) {
  * @param {Array<{collection: object, rows: Array<object>}>} reads The task collections and their rows.
  * @param {Array<string>} caseKeys The values that name this case (its reference and its id).
  * @return {Array<{id: string, title: string, due: string, type: string, collection: object, row: object}>} The tasks.
- * @spec openspec/changes/case-page-tasks-decision-dates-and-next-step/tasks.md#t03
+ * @spec openspec/changes/archive/2026-12-02-case-page-tasks-decision-dates-and-next-step/tasks.md#t03
  */
 export function tasksOfCase(reads, caseKeys) {
 	const keys = trimmedKeys(caseKeys)
@@ -219,7 +219,7 @@ function dayFormat(withYear) {
  * @param {(key: string, vars?: object) => string} t The translator.
  * @param {string} locale The page language.
  * @return {string} The sentence, or '' when there is no open task.
- * @spec openspec/changes/case-page-tasks-decision-dates-and-next-step/tasks.md#t03
+ * @spec openspec/changes/archive/2026-12-02-case-page-tasks-decision-dates-and-next-step/tasks.md#t03
  */
 export function bannerSentence(tasks, legalDecisionDate, t, locale) {
 	if (!Array.isArray(tasks) || tasks.length === 0) {
@@ -264,7 +264,7 @@ function documentsSentence(days, t) {
  * @param {(key: string, vars?: object) => string} t The translator.
  * @param {string} locale The page language.
  * @return {Array<{key: string, label: string, value: string}>} The rows.
- * @spec openspec/changes/case-page-tasks-decision-dates-and-next-step/tasks.md#t05
+ * @spec openspec/changes/archive/2026-12-02-case-page-tasks-decision-dates-and-next-step/tasks.md#t05
  */
 export function decisionDateRows(caseRow, t, locale) {
 	const rows = []
@@ -340,7 +340,7 @@ export function resultLinkOf(caseRow, t) {
  * @param {Array<object>} tasks The open tasks of the case.
  * @param {(id: string) => boolean} offered Whether the screen offers a case action.
  * @return {{button: object|null, next: string}} The button and the next step's label.
- * @spec openspec/changes/case-page-tasks-decision-dates-and-next-step/tasks.md#t04
+ * @spec openspec/changes/archive/2026-12-02-case-page-tasks-decision-dates-and-next-step/tasks.md#t04
  */
 export function nextStepView(status, tasks, offered) {
 	const action = status?.action
@@ -391,7 +391,7 @@ function stepButton(action, screen) {
  * @param {object} row The case row.
  * @param {object|null} collection The cases collection.
  * @return {string|undefined} The date value.
- * @spec openspec/changes/case-page-tasks-decision-dates-and-next-step/tasks.md#t05
+ * @spec openspec/changes/archive/2026-12-02-case-page-tasks-decision-dates-and-next-step/tasks.md#t05
  */
 export function dueValueOf(row, collection) {
 	if (typeof row?.legalDecisionDate === 'string' && row.legalDecisionDate !== '') {
