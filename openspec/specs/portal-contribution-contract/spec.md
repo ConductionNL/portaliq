@@ -2068,6 +2068,12 @@ A cta block MAY declare `messageTo`, the name of a field of the open record that
 - AND opening the messages page again later chooses no one
 - @e2e exclude pure functions, covered by `node --test tests/site-messages-per-record.spec.mjs` ("Bericht aan meester Daan" opens the form with meester Daan chosen) and PHPUnit `PortalBlockResolverTest::testACtaKeepsWhomItsMessageGoesTo`
 
+#### Scenario: Before the first message
+- GIVEN Fatima has no conversation yet and learniq's `parentChildren` collection declares `contacts`
+- WHEN she presses "Bericht aan Meester Daan" on Vera's page
+- THEN the messages page opens (it is in her navigation because a collection names whom she may write to), not the overview
+- @e2e exclude pure function, covered by `node --test tests/site-signed-in-shell.spec.mjs` ("the shell sections follow what the answers announce"); live on De Wilgenboom in staff-screen-for-record-messages T9
+
 ### Requirement: A column may render its value as a QR code
 
 A collection column MAY declare `render: qr`. The normaliser MUST keep `qr` as a render kind. A `link` or `qr` column MAY declare `linkLabel`; the normaliser MUST keep it trimmed when it is a string of 1 to 60 characters and MUST drop it otherwise, and MUST drop it on a column of any other render kind. The rest of the column MUST be kept either way.
@@ -2879,7 +2885,7 @@ A create or endpoint action MAY declare `summary` (a string of 1 to 200 characte
 
 ### Requirement: A collection may name who a resident may write to about each row
 
-A collection MAY declare `contacts: {provider, recordLabelFields?, composeLabel?, composeHint?}`. `provider` MUST pass the rule of a timeline provider (a lower-camel method name that is not a contract method), or the whole key MUST be dropped. `recordLabelFields` MUST keep only fields the collection projects, at most three. `composeLabel` and `composeHint` are authored words of at most 200 characters. A provider's answer for one row MUST be held to `{staffRef, name, role}`: an entry without a person or a name MUST be dropped, a person named twice counts once, at most 30 per row.
+A collection MAY declare `contacts: {provider, recordLabelFields?, composeLabel?, composeHint?, recordLink?}`. `provider` MUST pass the rule of a timeline provider (a lower-camel method name that is not a contract method), or the whole key MUST be dropped. `recordLabelFields` MUST keep only fields the collection projects, at most three. `composeLabel` and `composeHint` are authored words of at most 200 characters. `recordLink` is a path of this Nextcloud instance that starts with `/apps/`, holds `{id}` once and is at most 200 characters, or it MUST be dropped; it names the page where a staff member opens one row of the collection. A provider's answer for one row MUST be held to `{staffRef, name, role}`: an entry without a person or a name MUST be dropped, a person named twice counts once, at most 30 per row. When a thread starts with a `recordRef` and the declaring collection has a `recordLink`, the thread MUST store `recordUrl`, the link with `{id}` replaced by the record's id (messageThread 0.3.0).
 
 #### Scenario: A school names the teacher of each child's group
 - GIVEN a parent collection over enrolments with `contacts: {provider: messageContactsFor, recordLabelFields: [learnerName, cohortName]}`
@@ -2890,6 +2896,16 @@ A collection MAY declare `contacts: {provider, recordLabelFields?, composeLabel?
 - GIVEN `contacts: {provider: getContribution}`
 - WHEN the manifest is normalised
 - THEN the collection has no `contacts`
+
+#### Scenario: A school links the staff view of an enrolment
+- GIVEN `contacts: {provider: messageContactsFor, recordLink: "/apps/learniq/#/enrolments/{id}"}`
+- WHEN Fatima starts a thread about enrolment `e-412`
+- THEN the thread stores `recordUrl` "/apps/learniq/#/enrolments/e-412"
+
+#### Scenario: A link outside this instance is dropped
+- GIVEN `contacts: {provider: messageContactsFor, recordLink: "https://example.org/{id}"}`
+- WHEN the manifest is normalised
+- THEN the key keeps its provider and has no `recordLink`
 
 ### Requirement: A resident may start a conversation only with a contact of their own record
 
