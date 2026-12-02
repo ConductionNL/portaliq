@@ -421,6 +421,39 @@ function descriptionOf(row, field) {
  * @return {object} The bound portal API adapter.
  * @spec openspec/changes/archive/2026-12-02-supplier-portal/tasks.md#T02
  */
+/**
+ * One call to the staff messaging endpoints under `/api/staff/messages`
+ * (staff-screen-for-record-messages): the threads, one thread's messages, a
+ * reply, a read mark. The staff member is the signed-in Nextcloud user, so the
+ * call carries the session's request token instead of a portal bearer; the
+ * resident's own door is `messaging()` on the portal api.
+ *
+ * @param {string} method `GET` or `POST`.
+ * @param {string} path The path under `/api/staff/messages`, starting with a slash.
+ * @param {object|null} [body] The JSON body of a POST.
+ * @param {{appRoot?: string, requestToken?: string}} [session] The app's root url (`/index.php/apps/portaliq`) and the request token.
+ * @return {Promise<{ok: boolean, status: number, data: (object|Array<object>|null)}>} The outcome; never throws.
+ * @spec openspec/specs/guardian-direct-messaging/spec.md#requirement-the-staff-conversations-page-shows-the-staff-members-record-threads-and-lets-them-reply
+ */
+export async function staffMessaging(method, path, body = null, session = {}) {
+	try {
+		const res = await fetch(`${session.appRoot || ''}/api/staff/messages${path}`, {
+			method,
+			credentials: 'same-origin',
+			headers: {
+				Accept: 'application/json',
+				...(body ? { 'Content-Type': 'application/json' } : {}),
+				...(session.requestToken ? { requesttoken: session.requestToken } : {}),
+			},
+			...(body ? { body: JSON.stringify(body) } : {}),
+		})
+		const data = await res.json().catch(() => null)
+		return { ok: res.ok, status: res.status, data }
+	} catch {
+		return { ok: false, status: 0, data: null }
+	}
+}
+
 export function createPortalApi(config, store = {}) {
 	const base = config.apiBase
 	const readToken = store.getToken || getToken

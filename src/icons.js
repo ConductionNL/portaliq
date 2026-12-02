@@ -70,6 +70,7 @@ import FileLinkOutline from 'vue-material-design-icons/FileLinkOutline.vue'
 import FileTreeOutline from 'vue-material-design-icons/FileTreeOutline.vue'
 import FolderOutline from 'vue-material-design-icons/FolderOutline.vue'
 import FormSelect from 'vue-material-design-icons/FormSelect.vue'
+import ForumOutline from 'vue-material-design-icons/ForumOutline.vue'
 import HeartOutline from 'vue-material-design-icons/HeartOutline.vue'
 import HelpCircleOutline from 'vue-material-design-icons/HelpCircleOutline.vue'
 import History from 'vue-material-design-icons/History.vue'
@@ -156,6 +157,8 @@ export default {
 	CodeTags,
 	Cog,
 	FormSelect,
+	// The Conversations menu entry (staff-screen-for-record-messages).
+	ForumOutline,
 	EmailEditOutline,
 	EmailSearchOutline,
 	HelpCircleOutline,

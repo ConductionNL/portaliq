@@ -20,12 +20,12 @@ Zuiddrecht is a municipality that does not exist. Its website shows what a porta
 occ portaliq:example-site:install zuiddrecht
 ```
 
-You get one portal, three menus, 39 pages and four news items:
+You get one portal, three menus, 58 pages and four news items:
 
 ```
 Portal: 1 declared, 1 created, 0 already there, 1 found afterwards
 Menus: 3 declared, 3 created, 0 already there, 3 found afterwards
-Pages: 39 declared, 39 created, 0 already there, 39 found afterwards
+Pages: 58 declared, 58 created, 0 already there, 58 found afterwards
 News items: 4 declared, 4 created, 0 already there, 4 found afterwards
 The site is installed. Open it at /index.php/apps/portaliq/site?portal=zuiddrecht
 ```
@@ -138,6 +138,8 @@ Remove the set before you remove the site.
 
 - The header, footer, home page and the page "Afval scheiden en ophalen" follow the Zuiddrecht design. The other pages are short, so that no link is dead.
 - The home page and the content page use the drawn options the design asks for: the "Let op" strip over the whole width with its link, the search on the band with "Veel gezocht", the task tiles with the design's own icons (three columns, a plain list of six on a phone), the "Openbare informatie" card, the grey "Bestuur en organisatie" band, the postcode form, the boxed table and the button with an arrow. Every option is a block property any page can use; a page that names none of them looks as it did.
+- The home page also carries the "Storing" strip under "Let op", the "Online melden" and "Liever bellen?" blocks under the tasks, the live publication counts under "Openbare informatie" and "Uitgelichte onderwerpen" under the news. The last two read OpenCatalogi: the counts per Woo information category, the subjects an administrator marked as featured there (the Zuiddrecht example set features Parkeren, Afval and Wonen en leven). Without OpenCatalogi the two blocks stay off the page.
+- Two pages place a form: /buurtfeest-aanvragen and /woo-verzoek-indienen. Their forms and bindings come with the Zuiddrecht example set (`occ openregister:example-set:install zuiddrecht`, with buildiq installed); without the set the pages say the form is not available.
 - The breadcrumb uses the menu's own words for a page the menu names ("Home › Afval").
 - The site is served in the portal's language. A browser that asks for English on a portal that declares only Dutch gets Dutch, dates included.
 - Two optional theme tokens set the size of a content page's title (`--nldesign-website-page-title-size`) and the hero watermark's opacity (`--nldesign-website-hero-decoration-opacity`); the site renders without them.

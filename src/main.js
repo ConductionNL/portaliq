@@ -41,6 +41,7 @@ import {
 	registerTranslations,
 	useObjectStore,
 } from '@conduction/nextcloud-vue'
+import { getRequestToken } from '@nextcloud/auth'
 import { loadState } from '@nextcloud/initial-state'
 import {
 	loadTranslations,
@@ -65,6 +66,10 @@ import pinia from './pinia.js'
 // Both props coexist during the v1 → v2 transition.
 // Once fully migrated to v2, remove the customComponents import and prop.
 import registry from './registry.js'
+import {
+	bindConversationsCounter,
+	refreshConversationsCounter,
+} from './views/conversations/conversationsCounter.js'
 
 // Library CSS — must be explicit import (webpack tree-shakes side-effect imports from aliased packages)
 // The library stylesheet is linked by templates/index.php (css/nextcloud-vue.css,
@@ -236,6 +241,8 @@ const router = createRouter({
 // guard below sends a typed address for such a page to the dashboard.
 const access = normaliseAccess(loadState('portaliq', 'access', null))
 const manifest = withAccess(bundledManifest, access)
+// The "Conversations" entry counts the staff member's unread threads.
+bindConversationsCounter(manifest)
 router.beforeEach((to) =>
 	routeAllowed(manifest, String(to.name || ''), access)
 		? true
@@ -273,3 +280,8 @@ app.use(pinia)
 recordListFetches(useObjectStore(pinia))
 app.use(router)
 app.mount('#content')
+
+refreshConversationsCounter({
+	appRoot: generateUrl('/apps/portaliq'),
+	requestToken: getRequestToken() || '',
+})
