@@ -135,7 +135,7 @@ class PortalTimelineControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/capability-rows-said-and-planned/tasks.md#t07
+	 * @spec openspec/changes/archive/2026-12-02-capability-rows-said-and-planned/tasks.md#t07
 	 */
 	public function testTheMessagesOfTheOwnersCaseAreServedNewestFirst(): void {
 		$controller = $this->controller();
@@ -165,7 +165,7 @@ class PortalTimelineControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/capability-rows-said-and-planned/tasks.md#t07
+	 * @spec openspec/changes/archive/2026-12-02-capability-rows-said-and-planned/tasks.md#t07
 	 */
 	public function testTheMessagesOfAForeignCaseAreNeverAskedAndAFailedReadIsA502(): void {
 		$controller = $this->controller(owned: null);

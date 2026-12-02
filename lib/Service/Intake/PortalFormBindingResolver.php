@@ -480,7 +480,7 @@ class PortalFormBindingResolver implements PortalFormBindingResolverInterface {
 	 * @return array<string, mixed>
 	 *
 	 * @spec openspec/changes/archive/2026-11-29-site-multi-step-forms/specs/portal-intake-form/spec.md#requirement-a-published-form-with-steps-must-be-filled-in-one-step-at-a-time-with-visible-progress-req-smf-010
-	 * @spec openspec/changes/competitor-parity-2026-09/tasks.md#17
+	 * @spec openspec/changes/archive/2026-12-02-competitor-parity-2026-09/tasks.md#17
 	 * @spec openspec/changes/archive/2026-11-29-intake-pay-on-submit/tasks.md#t09
 	 */
 	private function hostedPayload(array $binding, array $form, array $fields, array $settings): array {
@@ -519,7 +519,7 @@ class PortalFormBindingResolver implements PortalFormBindingResolverInterface {
 	 *
 	 * @return bool|null
 	 *
-	 * @spec openspec/changes/competitor-parity-2026-09/tasks.md#17
+	 * @spec openspec/changes/archive/2026-12-02-competitor-parity-2026-09/tasks.md#17
 	 */
 	private function publicFlag(array $form): ?bool {
 		$flag = ($form['isPublic'] ?? null);

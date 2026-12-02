@@ -86,7 +86,7 @@ class PortalFormTrustLevel {
 	 *
 	 * @return array<int, string>
 	 *
-	 * @spec openspec/changes/competitor-parity-2026-09/tasks.md#17
+	 * @spec openspec/changes/archive/2026-12-02-competitor-parity-2026-09/tasks.md#17
 	 */
 	private function portalLevels(array $site, array $render): array {
 		$levels = [];

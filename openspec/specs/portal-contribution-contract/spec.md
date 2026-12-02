@@ -2862,76 +2862,6 @@ An `endpoint-forward` action that is no row action MAY declare `files: {field, m
 - WHEN Milan saves a day without a photo
 - THEN the forward is the JSON body of its fields, as before
 
-## Non-Functional Requirements
-
-- **Performance:** trust filtering adds no OpenRegister queries; `scopeClaim`
-  resolution adds at most one portalAccount lookup per collection read; `via`
-  adds exactly one join query (row-capped) before the outer read in BOTH match
-  directions (the reverse `match` is an in-memory per-row set membership, no
-  extra query). Manifest aggregation stays a single pass over installed apps.
-- **Accessibility:** no portaliq UI change in this slice; the SPA renders the
-  (already filtered) manifest exactly as before.
-- **Internationalization:** no new user-facing strings on the portaliq side
-  (error payloads are machine-readable keys); any future UI strings MUST ship
-  Dutch and English (ADR-007).
-- **Security (ADR-005):** every new path fails closed — unknown trust → `low`,
-  unresolvable claim → empty, invalid `via` → empty, unauthorised action →
-  403, assertion-as-bearer → 401; subject identity is only ever derived
-  server-side from the validated session.
-
-## Acceptance Criteria
-
-- [ ] A provider exposing `getAudiences()` is consulted for each listed audience; `getAudience()`-only providers behave exactly as v1
-- [ ] Below-`minTrust` entries are absent from the manifest AND rejected 403 on direct read/create/action calls
-- [ ] `scopeClaim` collections scope by the server-resolved claim; absent claim → 200 with zero rows; client-supplied `claims` never reaches a write
-- [ ] `via` collections return only per-row-verified targets referenced by the subject's verified join rows; invalid/nested `via` → zero rows
-- [ ] `via.match: 'scopeField'` (reverse) returns only outer rows whose own `scopeField` value (scalar or any array element, strict) is in the verified set; forward `match: 'id'`/absent is byte-for-byte unchanged; empty set / absent-null `scopeField` / malformed `match` → zero rows
-- [ ] `POST /portal/api/actions/{appId}/{actionId}` authorises against the subject's own manifest, forwards with a ≈60s `X-Portal-Subject` assertion, relays the response
-- [ ] An assertion presented as a session bearer is rejected 401
-- [ ] Existing supplier-portal unit suite stays green (v1 manifests unchanged in behaviour)
-- [ ] Rows of a `fields`-declaring collection contain only declared properties plus identifiers, on both direct and `via` read paths; absent `fields` → full rows; malformed `fields` → identifiers-only
-- [ ] The assertion wire-format pin test asserts header alg and every claim explicitly
-
-## Notes
-
-- Canonical contract text: ADR-046 amendment 2026-07-06
-  (`hydra/openspec/architecture/adr-046-portaliq-external-portal.md`, A2–A6).
-  This spec is portaliq's enforcement view; per-app provider behaviour lands
-  in each contributor's own `portal-contribution` change.
-- OCP surfaces used: `OCP\App\IAppManager` + `Psr\Container\ContainerInterface`
-  (provider discovery, unchanged), `OCP\Http\Client\IClientService` (A6
-  forward), `OCP\Security\ISecureRandom` (assertion `jti`), `OCP\IConfig`
-  (signing-secret sourcing, unchanged).
-- Schema.org: no new entity is introduced — `claims` is a property on the
-  existing `portalAccount` (which intentionally carries no `x-schema-org`
-  marker: it is an auth-edge linking record, not a public entity; markers are
-  schema-level only per the fleet convention).
-- Receiving-app assertion verification (A6 consumer side) is out of scope
-  here by design — tracked per app in the ADR-046 rollout waves.
-- This spec was created by the `contract-v2` change (delta:
-  `openspec/specs/portal-contribution-contract/spec.md`);
-  keep both in sync until the change archives.
-- The "Read-side field projection" and "Frozen assertion wire format"
-  requirements were added by the `field-projection` change (delta:
-  `openspec/specs/portal-contribution-contract/spec.md`);
-  same sync discipline until that change archives.
-- The reverse `via.match` direction was added to "One-hop via join scoping" by
-  the `reverse-scope-join` change (delta:
-  `openspec/specs/portal-contribution-contract/spec.md`,
-  tracking Conduction/portaliq#14); same sync discipline until it archives.
-- The "Manifest UI configuration is presentation-only", "Scoped option
-  providers", "Page composition with resolvable, same-contribution blocks", and
-  "v2 manifests are unchanged by normalisation" requirements were added by the
-  `contribution-manifest-v3` change (delta:
-  `openspec/changes/archive/2026-09-29-contribution-manifest-v3/specs/portal-contribution-contract/spec.md`);
-  enforced by `PortalManifestNormaliser` and frozen in hydra ADR-063; same sync
-  discipline until it archives.
-- The "Scoped single-object read" and "Scoped verified update" requirements
-  were added by the `portal-scoped-crud` change (delta:
-  `openspec/specs/portal-contribution-contract/spec.md`,
-  ADR-062 Phase 1, closing Conduction/portaliq#16); same sync discipline until
-  it archives.
-
 ### Requirement: An action MAY offer itself as a start tile with a summary and its audiences (REQ-SNW-020)
 
 A create or endpoint action MAY declare `summary` (a string of 1 to 200 characters) and `audiences` (a non-empty subset of the provider's audiences). Other values MUST be dropped. The site MUST offer a start tiles widget that lists, for the serving portal, every action with a `summary` that a page of its contribution offers, drawn as the Home board's "Direct regelen" list: one link per action, by its label, to that page (`/mijn/<app>/<page>`). The summary travels in the endpoint answer; the Home board draws no sentence under a tile, so the widget shows none. The list MUST come from an endpoint that returns only label, summary, audiences and route, and MUST be readable without signing in. Choosing a tile while signed out MUST lead to sign-in first.
@@ -3021,3 +2951,144 @@ A public detail page MAY place an app action with `requiresSignIn`. For a visito
 - **THEN** she reads "Dit kan alleen een werkgever. Je bent op een andere manier ingelogd, dus je kunt je hier niet inschrijven."
 - **AND** the page shows no count field and no button that performs the action
 - @e2e exclude asserted in node `tests/site-public-detail.spec.mjs` over the rendered widget
+
+### Requirement: An app joins the portal by convention alone (REQ-RSP-003)
+
+Portaliq SHALL find a contributing app by a provider class at a conventional name in that app, and SHALL read its contribution without either app depending on the other's code. An installed app without such a class SHALL simply contribute nothing.
+
+#### Scenario: A newly installed app appears in the portal
+- **GIVEN** an app that ships a portal contribution provider at the conventional class name
+- **WHEN** it is installed and enabled next to portaliq
+- **THEN** its collections and actions appear for the audiences it names, with no change in portaliq or in that app
+@e2e tests/e2e/portal-cross-app-contributions.spec.ts
+
+#### Scenario: An app without a provider
+- **WHEN** an app without a contribution provider is installed
+- **THEN** the portal shows nothing from it and nothing fails
+@e2e exclude needs an installed app without a provider on the test instance; Unit: tests/Unit/Contribution/PortalContributionRegistryFailuresTest.php
+
+### Requirement: A contributed page is built from typed blocks (REQ-RSP-004)
+
+A contribution SHALL be able to declare pages made of typed blocks: a data list, an action form, a detail card, rich text and a call to action. The portal SHALL render the blocks in the order given. A contribution without pages SHALL get one default page per listable collection.
+
+#### Scenario: A page with a list, a text and an action
+- **GIVEN** a contribution page with a rich text block, a collection block and an action block
+- **WHEN** a resident opens that page
+- **THEN** the text, the list and the form show in that order
+@e2e exclude block order is a resolver contract; Unit: tests/Unit/Contribution/PortalBlockResolverTest.php
+
+### Requirement: A contribution says how its data reads (REQ-RSP-005)
+
+A contribution SHALL be able to say, without portaliq code, which columns a collection shows, which field reads as a badge, which value reads as an amount of money, the label of each field and where a dropdown in an action takes its options from. A setting for a field the collection does not expose SHALL be dropped.
+
+#### Scenario: Columns, a badge and an amount
+- **GIVEN** a collection declaring the columns reference, status and amount, status as a badge and amount as euros
+- **WHEN** a resident opens the list
+- **THEN** the list shows those three columns, the status as a badge and the amount as "€ 12,50"
+@e2e exclude rendering of a declared config; Unit: tests/Unit/Contribution/CollectionConfigNormaliserTest.php
+
+#### Scenario: A dropdown takes its options from a source
+- **GIVEN** an action whose field "type" names an options source
+- **WHEN** the resident opens the action form
+- **THEN** the dropdown lists the options that source answers
+@e2e exclude options source contract; Unit: tests/Unit/Contribution/ActionOptionsNormaliserProvidersTest.php
+
+### Requirement: An anonymous visitor reads public contributed content (REQ-RSP-006)
+
+Portaliq SHALL show a visitor who is not signed in the read-only content that contributing apps declare for anonymous visitors, and nothing that needs a higher trust level.
+
+#### Scenario: Public opening hours from a contributing app
+- **GIVEN** an app that declares a read-only collection for anonymous visitors
+- **WHEN** a visitor who is not signed in opens the page that shows it
+- **THEN** they see that collection, and no collection meant for signed-in residents
+@e2e tests/e2e/site-content.spec.ts S19 and S21 (unit: tests/Unit/Contribution/PortalContributionRegistryTest.php)
+
+### Requirement: A create action may name another resident by their citizen service number (REQ-RSP-017)
+
+A create action MAY declare `namedResident: {bsnField, subjectField, nameField?, emailField?}` so the resident can name another resident who shares what they file (a co-applicant on a joint case, row `dem-tnd-joint-case-partner`). On a signed-in create Portaliq SHALL take the number out of the body before anything is written, SHALL check it with the elfproef, SHALL provision the named person's account for that number in the session's own organisation and audience (or find the account they already hold there, REQ-PIS-001), and SHALL write that account's pseudonymous `subjectRef` into `subjectField`. The contributing app SHALL never receive the number. Portaliq SHALL drop any value the client sent under `subjectField`. A provisioned account stays `pending` and unusable until the named person signs in with their own DigiD for that number (REQ-PIS-002), so the named person reaches what was filed only by proving who they are. A number that fails the elfproef SHALL be refused on its field with `422 invalid`, naming oneself SHALL be refused the same way, a provisioning that fails SHALL answer `502 write_failed` and write nothing, and an anonymous form that declares `namedResident` SHALL be refused, because there is no session to provision in.
+
+#### Scenario: The applicant names her partner on a joint case
+- **GIVEN** a create action declaring `namedResident` with `bsnField: coApplicantBsn` and `subjectField: coApplicantSubject`
+- **WHEN** a signed-in resident files it with her partner's citizen service number and name
+- **THEN** the partner has a `pending` DigiD account in her organisation and audience, the written object carries that account's `subjectRef` in `coApplicantSubject`, and nothing written carries the number
+@e2e exclude cross-app provisioning on a create; Unit: tests/Unit/Service/NamedResidentTest.php::testTheNumberBecomesTheNamedPersonsSubject; the two-DigiD-session walk is the live check of T05
+
+#### Scenario: A body cannot seat a subject of its own choosing
+- **WHEN** a client sends a value under `coApplicantSubject`
+- **THEN** that value is dropped, and only the subject Portaliq resolved from a checked number is written
+@e2e exclude server-side body rule; Unit: tests/Unit/Service/NamedResidentTest.php::testAClientSentSubjectNeverReachesTheWrite
+
+#### Scenario: A wrong number or one's own is refused on its field
+- **WHEN** the number fails the elfproef, or resolves to the applicant's own account
+- **THEN** the answer is `422` with `invalid: {coApplicantBsn: invalid|self}`, and nothing is written
+@e2e exclude server-side refusal; Unit: tests/Unit/Service/NamedResidentTest.php::testANumberThatFailsTheElfproefIsRefusedOnItsField, ::testNamingOneselfIsRefused
+
+## Non-Functional Requirements
+
+- **Performance:** trust filtering adds no OpenRegister queries; `scopeClaim`
+  resolution adds at most one portalAccount lookup per collection read; `via`
+  adds exactly one join query (row-capped) before the outer read in BOTH match
+  directions (the reverse `match` is an in-memory per-row set membership, no
+  extra query). Manifest aggregation stays a single pass over installed apps.
+- **Accessibility:** no portaliq UI change in this slice; the SPA renders the
+  (already filtered) manifest exactly as before.
+- **Internationalization:** no new user-facing strings on the portaliq side
+  (error payloads are machine-readable keys); any future UI strings MUST ship
+  Dutch and English (ADR-007).
+- **Security (ADR-005):** every new path fails closed — unknown trust → `low`,
+  unresolvable claim → empty, invalid `via` → empty, unauthorised action →
+  403, assertion-as-bearer → 401; subject identity is only ever derived
+  server-side from the validated session.
+
+## Acceptance Criteria
+
+- [ ] A provider exposing `getAudiences()` is consulted for each listed audience; `getAudience()`-only providers behave exactly as v1
+- [ ] Below-`minTrust` entries are absent from the manifest AND rejected 403 on direct read/create/action calls
+- [ ] `scopeClaim` collections scope by the server-resolved claim; absent claim → 200 with zero rows; client-supplied `claims` never reaches a write
+- [ ] `via` collections return only per-row-verified targets referenced by the subject's verified join rows; invalid/nested `via` → zero rows
+- [ ] `via.match: 'scopeField'` (reverse) returns only outer rows whose own `scopeField` value (scalar or any array element, strict) is in the verified set; forward `match: 'id'`/absent is byte-for-byte unchanged; empty set / absent-null `scopeField` / malformed `match` → zero rows
+- [ ] `POST /portal/api/actions/{appId}/{actionId}` authorises against the subject's own manifest, forwards with a ≈60s `X-Portal-Subject` assertion, relays the response
+- [ ] An assertion presented as a session bearer is rejected 401
+- [ ] Existing supplier-portal unit suite stays green (v1 manifests unchanged in behaviour)
+- [ ] Rows of a `fields`-declaring collection contain only declared properties plus identifiers, on both direct and `via` read paths; absent `fields` → full rows; malformed `fields` → identifiers-only
+- [ ] The assertion wire-format pin test asserts header alg and every claim explicitly
+
+## Notes
+
+- Canonical contract text: ADR-046 amendment 2026-07-06
+  (`hydra/openspec/architecture/adr-046-portaliq-external-portal.md`, A2–A6).
+  This spec is portaliq's enforcement view; per-app provider behaviour lands
+  in each contributor's own `portal-contribution` change.
+- OCP surfaces used: `OCP\App\IAppManager` + `Psr\Container\ContainerInterface`
+  (provider discovery, unchanged), `OCP\Http\Client\IClientService` (A6
+  forward), `OCP\Security\ISecureRandom` (assertion `jti`), `OCP\IConfig`
+  (signing-secret sourcing, unchanged).
+- Schema.org: no new entity is introduced — `claims` is a property on the
+  existing `portalAccount` (which intentionally carries no `x-schema-org`
+  marker: it is an auth-edge linking record, not a public entity; markers are
+  schema-level only per the fleet convention).
+- Receiving-app assertion verification (A6 consumer side) is out of scope
+  here by design — tracked per app in the ADR-046 rollout waves.
+- This spec was created by the `contract-v2` change (delta:
+  `openspec/specs/portal-contribution-contract/spec.md`);
+  keep both in sync until the change archives.
+- The "Read-side field projection" and "Frozen assertion wire format"
+  requirements were added by the `field-projection` change (delta:
+  `openspec/specs/portal-contribution-contract/spec.md`);
+  same sync discipline until that change archives.
+- The reverse `via.match` direction was added to "One-hop via join scoping" by
+  the `reverse-scope-join` change (delta:
+  `openspec/specs/portal-contribution-contract/spec.md`,
+  tracking Conduction/portaliq#14); same sync discipline until it archives.
+- The "Manifest UI configuration is presentation-only", "Scoped option
+  providers", "Page composition with resolvable, same-contribution blocks", and
+  "v2 manifests are unchanged by normalisation" requirements were added by the
+  `contribution-manifest-v3` change (delta:
+  `openspec/changes/archive/2026-09-29-contribution-manifest-v3/specs/portal-contribution-contract/spec.md`);
+  enforced by `PortalManifestNormaliser` and frozen in hydra ADR-063; same sync
+  discipline until it archives.
+- The "Scoped single-object read" and "Scoped verified update" requirements
+  were added by the `portal-scoped-crud` change (delta:
+  `openspec/specs/portal-contribution-contract/spec.md`,
+  ADR-062 Phase 1, closing Conduction/portaliq#16); same sync discipline until
+  it archives.
