@@ -169,15 +169,21 @@ function foldTile(out, item) {
 	const last = out[out.length - 1]
 	if (item.kind !== 'tile') {
 		out.push(item)
-	} else if (last && last.kind === 'tiles') {
+	} else if (last && last.kind === 'tiles' && !item.block.groupHeading) {
 		last.tiles.push(item.block)
 	} else {
-		out.push({
+		// A tile with a heading of its own starts a new run under that heading.
+		const run = {
 			index: item.index,
 			block: item.block,
 			kind: 'tiles',
 			tiles: [item.block],
-		})
+		}
+		if (item.block?.groupHeading) {
+			run.heading = String(item.block.groupHeading)
+			run.lead = String(item.block.groupLead || '')
+		}
+		out.push(run)
 	}
 }
 

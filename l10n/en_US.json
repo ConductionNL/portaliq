@@ -720,7 +720,9 @@
         "End of the maintenance window, as a local date and time.": "End of the maintenance window, as a local date and time.",
         "What the form says during the maintenance window; empty for the standard text.": "What the form says during the maintenance window; empty for the standard text.",
         "Fill in a time as hours and minutes, for example 14:30.": "Fill in a time as hours and minutes, for example 14:30.",
-        "Fill in an amount in euro, for example 125,00.": "Fill in an amount in euro, for example 125,00."
+        "Fill in an amount in euro, for example 125,00.": "Fill in an amount in euro, for example 125,00.",
+        "Choose the files again.": "Choose the files again.",
+        "The file %s is larger than 2 MB. Choose a smaller file.": "The file %s is larger than 2 MB. Choose a smaller file."
     },
     "pluralForm": "nplurals=2; plural=(n != 1);"
 }

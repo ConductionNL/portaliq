@@ -46,7 +46,14 @@ class ExampleSiteRemove extends Command {
 	/**
 	 * The word the output uses for each schema.
 	 */
-	private const WORDS = ['menu' => 'Menus', 'page' => 'Pages', 'newsItem' => 'News items', 'glossaryTerm' => 'Glossary terms', 'form' => 'Forms'];
+	private const WORDS = [
+		'menu'         => 'Menus',
+		'page'         => 'Pages',
+		'newsItem'     => 'News items',
+		'glossaryTerm' => 'Glossary terms',
+		'form'         => 'Forms',
+		'sharedBlock'  => 'Shared blocks',
+	];
 
 	/**
 	 * What the output says about the portal, per outcome.

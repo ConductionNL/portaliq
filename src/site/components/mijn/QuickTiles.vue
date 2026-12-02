@@ -9,7 +9,45 @@
 	Each tile is one link with a real address; its icon is decorative.
 -->
 <template>
-	<ul class="pq-quick-tiles" data-testid="mijn-quick-tiles">
+	<!-- With a heading the tiles are a section named by it (board MyOverview,
+	     "Wat kan ik regelen"); without one, the bare list as before. -->
+	<section
+		v-if="heading"
+		class="pq-quick-tiles-section"
+		:aria-labelledby="headingId"
+		data-testid="mijn-quick-tiles-section">
+		<div class="pq-quick-tiles-section__head">
+			<h2 :id="headingId" class="utrecht-heading-2 pq-quick-tiles-section__heading">
+				{{ heading }}
+			</h2>
+			<p v-if="lead" class="utrecht-paragraph pq-quick-tiles-section__lead">
+				{{ lead }}
+			</p>
+		</div>
+		<ul class="pq-quick-tiles" data-testid="mijn-quick-tiles">
+			<li v-for="tile in tiles" :key="tile.key" class="pq-quick-tiles__item">
+				<a
+					class="pq-quick-tiles__link"
+					:href="hrefOf(tile.route)"
+					data-testid="mijn-quick-tile"
+					@click="open($event, tile)">
+					<svg
+						class="pq-quick-tiles__icon"
+						viewBox="0 0 24 24"
+						aria-hidden="true"
+						focusable="false">
+						<path
+							d="M9 6l6 6-6 6"
+							fill="none"
+							stroke="currentColor"
+							stroke-width="2" />
+					</svg>
+					<span>{{ tile.label }}</span>
+				</a>
+			</li>
+		</ul>
+	</section>
+	<ul v-else class="pq-quick-tiles" data-testid="mijn-quick-tiles">
 		<li v-for="tile in tiles" :key="tile.key" class="pq-quick-tiles__item">
 			<a
 				class="pq-quick-tiles__link"
@@ -36,6 +74,9 @@
 <script>
 import { siteHref } from './rows.js'
 
+/** A number per mounted list, so every heading id on the page is unique. */
+let instances = 0
+
 /**
  * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-cta-block-may-open-a-page-or-a-site-route-for-the-open-record-with-the-record-in-its-label-req-smo-024
  */
@@ -45,9 +86,18 @@ export default {
 	props: {
 		/** The tiles: `{key, label, route}`. */
 		tiles: { type: Array, required: true },
+		/** A heading the tiles stand under; without one they are a bare list. */
+		heading: { type: String, default: '' },
+		/** A line under the heading. */
+		lead: { type: String, default: '' },
 	},
 
 	emits: ['open'],
+
+	data() {
+		instances += 1
+		return { headingId: `pq-quick-tiles-${instances}` }
+	},
 
 	methods: {
 		/**
@@ -79,6 +129,31 @@ export default {
 </script>
 
 <style scoped>
+.pq-quick-tiles-section {
+	display: flex;
+	flex-direction: column;
+	gap: 1rem;
+	margin: 0 0 var(--utrecht-space-block-lg, 1.5rem);
+}
+
+.pq-quick-tiles-section__head {
+	display: flex;
+	flex-direction: column;
+	gap: 0.375rem;
+}
+
+.pq-quick-tiles-section__head > * {
+	margin: 0;
+}
+
+.pq-quick-tiles-section__lead {
+	color: var(--nldesign-color-text-muted, var(--utrecht-color-grey-30, inherit));
+}
+
+.pq-quick-tiles-section .pq-quick-tiles {
+	margin: 0;
+}
+
 .pq-quick-tiles {
 	display: grid;
 	grid-template-columns: repeat(auto-fill, minmax(min(100%, 12rem), 1fr));

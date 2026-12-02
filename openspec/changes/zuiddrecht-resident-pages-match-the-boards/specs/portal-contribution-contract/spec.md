@@ -39,6 +39,19 @@ passes through Mijn zaken). A block or page that declares none of these MUST ren
 - THEN Bezwaar maken, Klacht indienen, Mijn wijziging opslaan and Aanvraag intrekken MUST be on the case page
 - AND the documents block MUST offer Document toevoegen
 
+### Requirement: A run of tiles may stand under a heading and a line
+
+A `cta` block that opens a page or a route MAY declare `groupHeading` (at most 120 characters) and
+`groupLead` (at most 240, kept only with a heading). Such a tile MUST start a new run of tiles, and the
+run MUST render as a section named by that heading, with the line under it, above its tiles. A run
+whose first tile declares no heading MUST render as the bare tile list it was.
+
+#### Scenario: "Wat kan ik regelen" on Mijn overzicht
+@e2e exclude Rendered in node: tests/tiles-heading.spec.mjs; normalised in PHPUnit CtaBlockNormaliserTest
+- GIVEN a resident overview whose first start tile declares `groupHeading: "Wat kan ik regelen"` and `groupLead: "Dit kunt u meteen online regelen."`
+- WHEN Sanne opens Mijn overzicht
+- THEN "Wat kan ik regelen" is a heading with "Dit kunt u meteen online regelen." under it, and the start tiles stand under it
+
 ### Requirement: Every other portal renders unchanged
 The blocks, pages and menu of a portal that declares none of the board keys MUST render the
 markup they rendered before the keys existed: the Den Haag folder card, action rows with badges,

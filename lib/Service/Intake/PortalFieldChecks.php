@@ -47,6 +47,13 @@ class PortalFieldChecks {
 	private readonly TimeAndAmount $timeAndAmount;
 
 	/**
+	 * The checks of a file answer.
+	 *
+	 * @var FileAnswer
+	 */
+	private readonly FileAnswer $fileAnswer;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param IL10N        $l10n    The sentences a refusal is given with.
@@ -58,6 +65,7 @@ class PortalFieldChecks {
 	) {
 		$this->limits        = new PortalFieldLimits(l10n: $l10n);
 		$this->timeAndAmount = new TimeAndAmount();
+		$this->fileAnswer    = new FileAnswer(l10n: $l10n);
 	}//end __construct()
 
 	/**
@@ -75,7 +83,8 @@ class PortalFieldChecks {
 	 */
 	public function checkValue(array $field, mixed $value): ?string {
 		$error = $this->typeError(type: (string)($field['type'] ?? 'string'), value: $value);
-		if ($error !== null) {
+		if ($error !== null || ($field['type'] ?? '') === FileAnswer::TYPE) {
+			// A file list has no text rules to apply after its own check.
 			return $error;
 		}
 
@@ -125,6 +134,10 @@ class PortalFieldChecks {
 
 		if ($type === 'signature') {
 			return $this->signatureError(value: $value);
+		}
+
+		if ($type === FileAnswer::TYPE) {
+			return $this->fileAnswer->error(value: $value);
 		}
 
 		if ($type === 'email' && filter_var((string)$value, FILTER_VALIDATE_EMAIL) === false) {
@@ -289,6 +302,10 @@ class PortalFieldChecks {
 
 		if ($type === TimeAndAmount::AMOUNT) {
 			return ($this->timeAndAmount->amountOf(value: $value) ?? $value);
+		}
+
+		if ($type === FileAnswer::TYPE) {
+			return $this->fileAnswer->stored(value: $value);
 		}
 
 		$format = (string)($field['format'] ?? '');
