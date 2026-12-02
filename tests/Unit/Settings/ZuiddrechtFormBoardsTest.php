@@ -70,6 +70,33 @@ class ZuiddrechtFormBoardsTest extends TestCase {
 	}//end testEachBindingFindsItsPublishedForm()
 
 	/**
+	 * Each form files a dossiq case of its own case type, found by identifier; both sides stay optional.
+	 *
+	 * @return void
+	 */
+	public function testEachFormFilesADossiqCaseOfItsCaseType(): void {
+		$objects = $this->objects();
+		foreach (['buurtfeest' => 'buurtfeest', 'woo-verzoek' => 'woo-verzoek-site'] as $name => $identifier) {
+			$form    = $objects['formulier-'.$name];
+			$binding = $objects['koppeling-'.$name];
+			foreach ([$form, $binding] as $object) {
+				$this->assertTrue(condition: $object['optional']);
+				$this->assertSame(
+					expected: ['register' => 'dossiq', 'schema' => 'caseType', 'where' => ['identifier' => $identifier]],
+					actual: $object['lookups']['zaaktype']
+				);
+			}
+
+			$this->assertSame(expected: ['dossiq', 'case', '{{lookup:zaaktype}}'], actual: [$form['data']['register'], $form['data']['schema'], $form['data']['typeValue']]);
+			$this->assertSame(expected: ['dossiq', 'caseType'], actual: [$binding['data']['typeRegister'], $binding['data']['typeSchema']]);
+			$this->assertSame(expected: 'dossiq', actual: $binding['data']['destination']['register']);
+			$this->assertSame(expected: 'case', actual: $binding['data']['destination']['schema']);
+			$this->assertSame(expected: 'portalSubject', actual: $binding['data']['destination']['subjectField']);
+			$this->assertSame(expected: 'website', actual: $binding['data']['destination']['fixed']['intakeChannel']);
+		}
+	}//end testEachFormFilesADossiqCaseOfItsCaseType()
+
+	/**
 	 * The neighbourhood party asks the place as a location field in its step "Waar en wie", behind a sign-in.
 	 *
 	 * @return void
