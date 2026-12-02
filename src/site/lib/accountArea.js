@@ -129,7 +129,7 @@ export function accountRedirect(nav, route) {
  * @return {Array<{route: string, label: string, href: string}>} The crumbs.
  * @spec openspec/changes/archive/2026-11-12-portal-shared-runtime/specs/portal-shared-runtime/spec.md#requirement-the-portal-must-boot-the-shared-runtime-and-ship-no-react
  * @spec openspec/changes/site-school-blocks/tasks.md#T12
- * @spec openspec/changes/a-resident-opens-one-message/tasks.md#T11
+ * @spec openspec/changes/archive/2026-12-02-a-resident-opens-one-message/tasks.md#T11
  */
 export function accountCrumbs(entry, t, hrefFor, here = {}) {
 	const crumbs = [

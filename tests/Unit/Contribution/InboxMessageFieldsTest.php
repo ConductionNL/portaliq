@@ -312,7 +312,7 @@ class InboxMessageFieldsTest extends TestCase {
 	 * `recordField` and `recordCollection` give the row a `recordLink`, so
 	 * "Naar uw zaak" and the case card open that record's page.
 	 *
-	 * @spec openspec/changes/a-resident-opens-one-message/specs/portal-message-detail/spec.md#requirement-a-message-may-name-the-record-it-is-about-by-a-field
+	 * @spec openspec/changes/archive/2026-12-02-a-resident-opens-one-message/specs/portal-message-detail/spec.md#requirement-a-message-may-name-the-record-it-is-about-by-a-field
 	 *
 	 * @return void
 	 */

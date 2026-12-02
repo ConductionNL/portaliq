@@ -796,7 +796,7 @@ class PortalInboxReaderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/a-resident-opens-one-message/tasks.md#T03
+	 * @spec openspec/changes/archive/2026-12-02-a-resident-opens-one-message/tasks.md#T03
 	 */
 	public function testOneMessageCarriesSourceFilesAndReply(): void {
 		$row = ['id' => 'b1', 'subject' => 'Besluit', 'content' => 'Tekst', 'sentAt' => '2026-10-07T09:12:00Z', 'readByRecipientAt' => null];
@@ -830,7 +830,7 @@ class PortalInboxReaderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/a-resident-opens-one-message/tasks.md#T03
+	 * @spec openspec/changes/archive/2026-12-02-a-resident-opens-one-message/tasks.md#T03
 	 */
 	public function testListAndOneMessageProjectAlike(): void {
 		$row = ['id' => 'b1', 'subject' => 'Besluit', 'content' => 'Tekst', 'sentAt' => '2026-10-02T10:00:00Z', 'readByRecipientAt' => '2026-10-03T08:00:00Z'];

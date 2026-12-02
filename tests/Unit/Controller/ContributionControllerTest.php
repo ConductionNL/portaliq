@@ -2140,7 +2140,7 @@ class ContributionControllerTest extends TestCase {
 	/**
 	 * GET one message without a portal session: 401.
 	 *
-	 * @spec openspec/changes/a-resident-opens-one-message/tasks.md#T02
+	 * @spec openspec/changes/archive/2026-12-02-a-resident-opens-one-message/tasks.md#T02
 	 */
 	public function testMessageAnswers401WithoutSession(): void {
 		$controller = $this->controller(aggregate: $this->aggregate(), subject: null);
@@ -2152,7 +2152,7 @@ class ContributionControllerTest extends TestCase {
 	 * null, and the controller the same 404 as for an id that does not exist.
 	 * The read carries the subject's own scope and organisation.
 	 *
-	 * @spec openspec/changes/a-resident-opens-one-message/tasks.md#T02
+	 * @spec openspec/changes/archive/2026-12-02-a-resident-opens-one-message/tasks.md#T02
 	 */
 	public function testMessageOfAnotherResidentIs404(): void {
 		$aggregate = $this->aggregate(collections: [['id' => 'inbox', 'kind' => 'inbox', 'register' => 'portaliq', 'schema' => 'portalMessage', 'scopeField' => 'subjectRef']]);
@@ -2180,7 +2180,7 @@ class ContributionControllerTest extends TestCase {
 	 * A register and schema that are no inbox collection of the subject: 404,
 	 * the same answer as a missing message, and nothing is read.
 	 *
-	 * @spec openspec/changes/a-resident-opens-one-message/tasks.md#T02
+	 * @spec openspec/changes/archive/2026-12-02-a-resident-opens-one-message/tasks.md#T02
 	 */
 	public function testMessageOutsideOwnContributionsIs404(): void {
 		$aggregate = $this->aggregate(collections: [['id' => 'docs', 'register' => 'portaliq', 'schema' => 'exampleDocument', 'scopeField' => 'subjectRef']]);
@@ -2197,7 +2197,7 @@ class ContributionControllerTest extends TestCase {
 	/**
 	 * An inbox collection above the session's trust level: 403, nothing read.
 	 *
-	 * @spec openspec/changes/a-resident-opens-one-message/tasks.md#T02
+	 * @spec openspec/changes/archive/2026-12-02-a-resident-opens-one-message/tasks.md#T02
 	 */
 	public function testMessageBelowMinTrustIs403(): void {
 		$aggregate = $this->aggregate(collections: [['id' => 'inbox', 'kind' => 'inbox', 'register' => 'portaliq', 'schema' => 'portalMessage', 'minTrust' => 'substantial']]);
@@ -2213,7 +2213,7 @@ class ContributionControllerTest extends TestCase {
 	 * An inbox collection that declares no scopeField, scopeClaim or via is
 	 * refused with the same 404 before any read, as the inbox list refuses it.
 	 *
-	 * @spec openspec/changes/a-resident-opens-one-message/tasks.md#T02
+	 * @spec openspec/changes/archive/2026-12-02-a-resident-opens-one-message/tasks.md#T02
 	 */
 	public function testMessageOfAnUnscopedInboxIs404(): void {
 		$aggregate = $this->aggregate(collections: [['id' => 'inbox', 'kind' => 'inbox', 'register' => 'portaliq', 'schema' => 'portalMessage', 'scopeField' => '']]);
@@ -2232,7 +2232,7 @@ class ContributionControllerTest extends TestCase {
 	 * passing request reads once and answers the projected message, writing
 	 * nothing.
 	 *
-	 * @spec openspec/changes/a-resident-opens-one-message/tasks.md#T02
+	 * @spec openspec/changes/archive/2026-12-02-a-resident-opens-one-message/tasks.md#T02
 	 */
 	public function testMessageReadsNothingBeforeTheChecks(): void {
 		$collection = ['id' => 'inbox', 'kind' => 'inbox', 'register' => 'portaliq', 'schema' => 'portalMessage', 'scopeField' => 'ownerRef', 'scopeClaim' => 'ownerRef'];

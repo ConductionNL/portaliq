@@ -575,7 +575,7 @@ class ContributionController extends Controller implements PortalProtected {
 	 *
 	 * @return JSONResponse The message, or 401 / 403 / 404.
 	 *
-	 * @spec openspec/changes/a-resident-opens-one-message/tasks.md#T02
+	 * @spec openspec/changes/archive/2026-12-02-a-resident-opens-one-message/tasks.md#T02
 	 */
 	#[PublicPage]
 	#[NoCSRFRequired]
@@ -643,7 +643,7 @@ class ContributionController extends Controller implements PortalProtected {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/a-resident-opens-one-message/tasks.md#T02
+	 * @spec openspec/changes/archive/2026-12-02-a-resident-opens-one-message/tasks.md#T02
 	 */
 	private static function sessionMeetsCollectionTrust(array $subject, array $collection): bool {
 		return (new SessionTrust())->trustSatisfies(($subject['trust'] ?? ''), ($collection['minTrust'] ?? null));
@@ -663,7 +663,7 @@ class ContributionController extends Controller implements PortalProtected {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/a-resident-opens-one-message/tasks.md#T02
+	 * @spec openspec/changes/archive/2026-12-02-a-resident-opens-one-message/tasks.md#T02
 	 */
 	private function messageScopeResolves(array $subject, array $collection, string $app, string $schema): bool {
 		if (self::inboxDeclaresNoScope(collection: $collection) === true) {
@@ -692,7 +692,7 @@ class ContributionController extends Controller implements PortalProtected {
 	 *
 	 * @return bool True when the collection carries no subject scope.
 	 *
-	 * @spec openspec/changes/a-resident-opens-one-message/tasks.md#T02
+	 * @spec openspec/changes/archive/2026-12-02-a-resident-opens-one-message/tasks.md#T02
 	 */
 	private static function inboxDeclaresNoScope(array $collection): bool {
 		return (string)($collection['scopeField'] ?? 'subjectRef') === ''
@@ -710,7 +710,7 @@ class ContributionController extends Controller implements PortalProtected {
 	 *
 	 * @return array<string, mixed> The contribution.
 	 *
-	 * @spec openspec/changes/a-resident-opens-one-message/tasks.md#T02
+	 * @spec openspec/changes/archive/2026-12-02-a-resident-opens-one-message/tasks.md#T02
 	 */
 	private function contributionOf(array $subject, string $app): array {
 		foreach (($this->registry->aggregateFor($subject)['contributions'] ?? []) as $contribution) {

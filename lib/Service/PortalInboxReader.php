@@ -205,7 +205,7 @@ class PortalInboxReader implements PortalInboxReaderInterface {
 	 *
 	 * @return array<string, mixed> The projected row.
 	 *
-	 * @spec openspec/changes/a-resident-opens-one-message/tasks.md#T03
+	 * @spec openspec/changes/archive/2026-12-02-a-resident-opens-one-message/tasks.md#T03
 	 */
 	private function projectRow(array $row, array $collection, array $contribution): array {
 		$appId = (string)($contribution['app'] ?? '');
@@ -258,7 +258,7 @@ class PortalInboxReader implements PortalInboxReaderInterface {
 	 *
 	 * @return array<string, mixed>|null The message, or null while it is still held back.
 	 *
-	 * @spec openspec/changes/a-resident-opens-one-message/tasks.md#T03
+	 * @spec openspec/changes/archive/2026-12-02-a-resident-opens-one-message/tasks.md#T03
 	 */
 	public function oneMessage(array $subject, array $row, array $collection, array $contribution): ?array {
 		if ((new VisibleFromGate())->rows(rows: [$row], collection: $collection) === []) {

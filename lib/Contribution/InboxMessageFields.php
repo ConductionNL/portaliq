@@ -185,7 +185,7 @@ class InboxMessageFields implements InboxMessageFieldsInterface {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/a-resident-opens-one-message/specs/portal-message-detail/spec.md#requirement-a-message-may-name-the-record-it-is-about-by-a-field
+	 * @spec openspec/changes/archive/2026-12-02-a-resident-opens-one-message/specs/portal-message-detail/spec.md#requirement-a-message-may-name-the-record-it-is-about-by-a-field
 	 */
 	private function isValidExtra(string $key, mixed $value): bool {
 		if ($key === 'recordCollection') {
@@ -207,7 +207,7 @@ class InboxMessageFields implements InboxMessageFieldsInterface {
 	 *
 	 * @return array<string, mixed> The row.
 	 *
-	 * @spec openspec/changes/a-resident-opens-one-message/specs/portal-message-detail/spec.md#requirement-a-message-may-name-the-record-it-is-about-by-a-field
+	 * @spec openspec/changes/archive/2026-12-02-a-resident-opens-one-message/specs/portal-message-detail/spec.md#requirement-a-message-may-name-the-record-it-is-about-by-a-field
 	 */
 	public function withRecordLink(array $row, array $collection, string $app): array {
 		$field  = ($collection['recordField'] ?? null);

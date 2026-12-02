@@ -256,7 +256,7 @@ export default {
 
 		/**
 		 * @return {string} Who an answer on the page reaches: the case's handler, else the sender.
-		 * @spec openspec/changes/a-resident-opens-one-message/tasks.md#T11
+		 * @spec openspec/changes/archive/2026-12-02-a-resident-opens-one-message/tasks.md#T11
 		 */
 		reaches() {
 			return this.caseNumber
@@ -288,7 +288,7 @@ export default {
 		 * Fill the form in afresh: the subject from the message, no files, no errors.
 		 *
 		 * @return {void}
-		 * @spec openspec/changes/a-resident-opens-one-message/tasks.md#T11
+		 * @spec openspec/changes/archive/2026-12-02-a-resident-opens-one-message/tasks.md#T11
 		 */
 		prepare() {
 			this.values = replyStart(this.message, this.reply)
@@ -302,7 +302,7 @@ export default {
 		 * Put focus on the form's heading, so a screen reader starts there.
 		 *
 		 * @return {void}
-		 * @spec openspec/changes/a-resident-opens-one-message/tasks.md#T11
+		 * @spec openspec/changes/archive/2026-12-02-a-resident-opens-one-message/tasks.md#T11
 		 */
 		focusForm() {
 			this.$nextTick(() => {

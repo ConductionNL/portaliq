@@ -430,7 +430,7 @@ export function navEntryForRoute(nav, route) {
  * @param {Array<object>} nav The navigation.
  * @param {string} route The route.
  * @return {object|null} The inbox page's entry.
- * @spec openspec/changes/a-resident-opens-one-message/tasks.md#T05
+ * @spec openspec/changes/archive/2026-12-02-a-resident-opens-one-message/tasks.md#T05
  */
 function inboxMessageEntry(nav, route) {
 	const value = String(route || '')
