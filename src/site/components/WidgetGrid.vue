@@ -299,7 +299,10 @@ const HOST_PROPS = {
 	// in first, and send them back.
 	nlNewsList: newsProps,
 	nlNewsArticle: (vm, props) => withSignIn(vm, newsProps(vm, props)),
-	nlPublicDetail: (vm, props) => withSignIn(vm, newsProps(vm, props)),
+	nlPublicDetail: (vm, props) => ({
+		...withSignIn(vm, newsProps(vm, props)),
+		audience: vm.audience || '',
+	}),
 
 	// portal-public-catalogue: the catalogue and a dated list that fills
 	// itself from it read THIS portal's catalogue.
@@ -618,6 +621,12 @@ export default {
 			default: false,
 		},
 
+		/** The session's audience, '' without a session; handed after the authored props. */
+		audience: {
+			type: String,
+			default: '',
+		},
+
 		/**
 		 * The site record's `publications`, `{errorReports, withheldNotices}`
 		 * (publication-error-reports-and-withheld-notices).
@@ -862,6 +871,7 @@ export default {
 			return {
 				portal: this.portal,
 				signedIn: this.signedIn,
+				audience: this.audience,
 				signInRoutes: this.signInRoutes,
 				routeParam: this.routeParam,
 				navigation: this.navigation,

@@ -13,7 +13,9 @@
 
 	An action that needs sign-in shows its fields and a sign-in button for a
 	visitor who is not signed in. The chosen date and count wait in session
-	storage and come back with the visitor after the sign-in.
+	storage and come back with the visitor after the sign-in. A signed-in
+	visitor whose audience the action does not name reads why, and gets no
+	button to perform it.
 -->
 <template>
 	<article class="nl-public-detail" data-testid="nl-public-detail">
@@ -99,8 +101,14 @@
 				v-if="detail.action"
 				class="nl-public-detail__action"
 				data-testid="nl-public-detail-action">
+				<p
+					v-if="refused"
+					class="utrecht-paragraph"
+					data-testid="nl-public-detail-refused">
+					{{ refusal }}
+				</p>
 				<label
-					v-if="detail.action.countLabel"
+					v-if="detail.action.countLabel && !refused"
 					class="nl-public-detail__count">
 					<span>{{ detail.action.countLabel }}</span>
 					<input
@@ -115,6 +123,7 @@
 					{{ say('signInFirst', { area }) }}
 				</p>
 				<a
+					v-if="!refused"
 					class="utrecht-button utrecht-button--primary-action"
 					:href="actionButton.href"
 					data-testid="nl-public-detail-action-button"
@@ -143,6 +152,7 @@ import { interpolate, pageLocale } from '../../pages/inbox/translate.js'
 import { areaName } from '../nlNewsArticle/article.js'
 import { cardButton, safeWays } from '../nlSignIn/signIn.js'
 import {
+	audienceRefused,
 	clampCount,
 	isChoosable,
 	keepChoice,
@@ -239,6 +249,8 @@ export default {
 		routeParam: { type: String, default: '' },
 		/** Whether the visitor holds a session, from the host. */
 		signedIn: { type: Boolean, default: false },
+		/** The session's audience, e.g. `employer`, from the host. */
+		audience: { type: String, default: '' },
 		/** The portal's ways in, from the host: `{id, label, href}`. */
 		ways: { type: Array, default: () => [] },
 	},
@@ -281,6 +293,29 @@ export default {
 				this.detail?.action?.requiresSignIn !== false
 				&& this.signedIn !== true
 			)
+		},
+
+		/**
+		 * @return {boolean} Whether the signed-in visitor's audience may not perform the action.
+		 * @spec openspec/changes/public-detail-page-for-a-provider-item/tasks.md#task-4
+		 */
+		refused() {
+			return audienceRefused(
+				this.detail?.action,
+				this.signedIn,
+				this.audience,
+			)
+		},
+
+		/**
+		 * @return {string} Why the action is refused, naming who may perform it when the app says.
+		 * @spec openspec/changes/public-detail-page-for-a-provider-item/tasks.md#task-4
+		 */
+		refusal() {
+			const who = this.detail?.action?.audienceLabel || ''
+			return who
+				? this.say('refusedFor', { who })
+				: this.say('refused')
 		},
 
 		/**
