@@ -166,7 +166,7 @@ class PortalBlockResolver {
 			return (new SchoolBlockKeys())->greetingBlock(block: $block, actionIds: $run->actionIds, pageIds: $run->pageIds);
 		}
 
-		return $this->richTextBlock(block: $block);
+		return (new RecordBlockNormaliser())->richTextBlock(block: $block);
 	}//end linkBlock()
 
 	/**
@@ -190,7 +190,7 @@ class PortalBlockResolver {
 		}
 
 		if ($entry['type'] !== 'collection') {
-			return $entry + $this->boardKeys(block: $block);
+			return $entry + (new BoardKeys())->keysOf(block: $block);
 		}
 
 		// A looked-up value may stand where the block names a field
@@ -231,26 +231,6 @@ class PortalBlockResolver {
 
 		return $scopes->lookups(declared: $block, entry: $entry, collectionIds: $run->collectionIds);
 	}//end scopedReference()
-
-	/**
-	 * The board keys of a detail card and of the case screen
-	 * (zuiddrecht-resident-pages-match-the-boards); none for another block.
-	 *
-	 * @param array<string, mixed> $block The declared block.
-	 *
-	 * @return array<string, mixed>
-	 */
-	private function boardKeys(array $block): array {
-		if ($block['type'] === 'detail') {
-			return (new BoardKeys())->detailKeys(block: $block);
-		}
-
-		if ($block['type'] === 'citizenCase') {
-			return (new BoardKeys())->citizenCaseKeys(block: $block);
-		}
-
-		return [];
-	}//end boardKeys()
 
 	/**
 	 * The last sanitised collection whose id the entry names, or null.
@@ -408,63 +388,6 @@ class PortalBlockResolver {
 
 		return $blocks->newsBlock(block: $block);
 	}//end recordPageBlock()
-
-	/**
-	 * The richText block, or null when it carries no markdown to render.
-	 *
-	 * Split out of normaliseBlock() so the type switch above stays a switch
-	 * and does not also carry the last type's own validation.
-	 *
-	 * @param array<string, mixed> $block The declared block.
-	 *
-	 * @return array<string, mixed>|null
-	 */
-	private function richTextBlock(array $block): ?array {
-		$markdown = ($block['markdown'] ?? null);
-		if (is_string($markdown) === true && $markdown !== '') {
-			return ['type' => 'richText', 'markdown' => $markdown];
-		}
-
-		return $this->templateBlock(block: $block);
-	}//end richTextBlock()
-
-	/**
-	 * A text filled from the open record (REQ-SMO-027): `template` with
-	 * `{field}` placeholders, and `whenEmpty` per field; null without a template.
-	 *
-	 * @param array<string, mixed> $block The block.
-	 *
-	 * @return array<string, mixed>|null
-	 */
-	private function templateBlock(array $block): array|null {
-		$template = ($block['template'] ?? null);
-		if (is_string($template) === false || trim($template) === '') {
-			return null;
-		}
-
-		$entry = ['type' => 'richText', 'template' => $template];
-		$whenEmpty = $this->whenEmptyOf(block: $block);
-		if ($whenEmpty !== []) {
-			$entry['whenEmpty'] = $whenEmpty;
-		}
-
-		return $entry;
-	}//end templateBlock()
-
-	/**
-	 * The block's non-empty `whenEmpty` texts, by field.
-	 *
-	 * @param array<string, mixed> $block The block.
-	 *
-	 * @return array<string, string>
-	 */
-	private function whenEmptyOf(array $block): array {
-		return array_filter(
-			(array)($block['whenEmpty'] ?? []),
-			static fn ($text, $field): bool => is_string($field) === true && is_string($text) === true && $text !== '',
-			ARRAY_FILTER_USE_BOTH
-		);
-	}//end whenEmptyOf()
 
 	/**
 	 * A block that is nothing but a resolvable reference, or null when the

@@ -350,4 +350,26 @@ class BoardKeys {
 
 		return array_slice(array_values(array_unique($out)), 0, $max);
 	}//end names()
+
+	/**
+	 * The board keys of a detail card and of the case screen
+	 * (zuiddrecht-resident-pages-match-the-boards); none for another block.
+	 *
+	 * @param array<string, mixed> $block The declared block.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/changes/zuiddrecht-resident-pages-match-the-boards/specs/portal-contribution-contract/spec.md#requirement-a-contribution-may-declare-the-board-displays
+	 */
+	public function keysOf(array $block): array {
+		if ($block['type'] === 'detail') {
+			return $this->detailKeys(block: $block);
+		}
+
+		if ($block['type'] === 'citizenCase') {
+			return $this->citizenCaseKeys(block: $block);
+		}
+
+		return [];
+	}//end keysOf()
 }//end class
