@@ -12336,7 +12336,7 @@
 				"readOn": "2026-10-08",
 				"owner": "ConductionNL/portaliq",
 				"change": "case-page-tasks-decision-dates-and-next-step",
-				"requirement": "openspec/changes/case-page-tasks-decision-dates-and-next-step/specs/portal-my-cases/spec.md :: The case page shows the open tasks of that case (REQ-CPT-001)",
+				"requirement": "openspec/changes/archive/2026-12-02-case-page-tasks-decision-dates-and-next-step/specs/portal-my-cases/spec.md :: The case page shows the open tasks of that case (REQ-CPT-001)",
 				"plan": "woo-dossier-in-my-cases"
 			},
 			"provider": "portaliq",
@@ -12376,7 +12376,7 @@
 				"readOn": "2026-10-08",
 				"owner": "ConductionNL/portaliq",
 				"change": "case-page-tasks-decision-dates-and-next-step",
-				"requirement": "openspec/changes/case-page-tasks-decision-dates-and-next-step/specs/portal-my-cases/spec.md :: The case page tells the planned and the legal decision date apart (REQ-CPT-002)",
+				"requirement": "openspec/changes/archive/2026-12-02-case-page-tasks-decision-dates-and-next-step/specs/portal-my-cases/spec.md :: The case page tells the planned and the legal decision date apart (REQ-CPT-002)",
 				"plan": "woo-dossier-in-my-cases"
 			},
 			"provider": "portaliq",
@@ -12414,7 +12414,7 @@
 				"readOn": "2026-10-08",
 				"owner": "ConductionNL/portaliq",
 				"change": "case-page-tasks-decision-dates-and-next-step",
-				"requirement": "openspec/changes/case-page-tasks-decision-dates-and-next-step/specs/portal-my-cases/spec.md :: The current status step offers the next action (REQ-CPT-003)",
+				"requirement": "openspec/changes/archive/2026-12-02-case-page-tasks-decision-dates-and-next-step/specs/portal-my-cases/spec.md :: The current status step offers the next action (REQ-CPT-003)",
 				"plan": "steps-highlight"
 			},
 			"provider": "portaliq",

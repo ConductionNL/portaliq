@@ -225,6 +225,26 @@ test('the current step names the next one, inside a sentence, and only there', a
 	}
 })
 
+test('the current step holds the case button, before the next step, and only there', async () => {
+	// case-page-tasks-decision-dates-and-next-step T08: board Zaak draws
+	// "Stuur de ontbrekende stukken" between the step's words and the next step.
+	const html = await renderComponent(ProcessSteps, {
+		steps: STEPS,
+		tr: nl,
+		locale: 'nl',
+		today: TODAY,
+		action: { label: 'Stuur de ontbrekende stukken', run: () => {} },
+	})
+	const items = html.split('<li ').slice(1)
+	assert.match(items[1], /data-testid="mijn-step-action"[^>]*>\s*Stuur de ontbrekende stukken\s*<\/button>/)
+	assert.ok(items[1].indexOf('mijn-step-action') < items[1].indexOf('mijn-step-next'))
+	for (const index of [0, 2, 3]) {
+		assert.doesNotMatch(items[index], /mijn-step-action/)
+	}
+	const without = await renderComponent(ProcessSteps, { steps: STEPS, tr: nl, locale: 'nl', today: TODAY })
+	assert.doesNotMatch(without, /mijn-step-action/)
+})
+
 test('the last step being current names no next step', async () => {
 	const steps = STEPS.map((step, index) => ({
 		...step,

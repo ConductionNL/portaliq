@@ -63,6 +63,7 @@
 			v-else
 			:steps="steps"
 			:display="block.display === 'bars' ? 'bars' : 'list'"
+			:action="stepAction"
 			:tr="tr"
 			:locale="locale"
 			:today="today" />
@@ -107,6 +108,8 @@ export default {
 		initialAnswer: { type: Object, default: null },
 		/** Where the highlight's button goes: the route of the block's page. */
 		route: { type: String, default: '' },
+		/** The case's button at the current step, `{label, run}`, from the case block on the same page. */
+		stepAction: { type: Object, default: null },
 	},
 
 	emits: ['navigate'],

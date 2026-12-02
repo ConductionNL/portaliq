@@ -40,7 +40,7 @@
 		     so the button stands here with what the case needs from the
 		     resident (case-page-tasks-decision-dates-and-next-step T08). -->
 		<p
-			v-if="data && !outcome && nextStep.button"
+			v-if="data && !outcome && nextStep.button && !stepsOnPage"
 			class="utrecht-paragraph pq-case-next-action-row">
 			<button
 				type="button"
@@ -548,6 +548,8 @@ export default {
 		row: { type: Object, default: null },
 		/** Say nothing until a case is chosen: a detail card on the page already asks. */
 		quietWhenEmpty: { type: Boolean, default: false },
+		/** The page draws a steps block: the step's button goes there (`stepAction`), not here. */
+		stepsOnPage: { type: Boolean, default: false },
 		/** The portal API adapter (`createPortalApi` shape). */
 		api: { type: Object, required: true },
 		/** The translator `t(key, vars)`. */
@@ -572,7 +574,7 @@ export default {
 		initialQuestionStates: { type: Object, default: null },
 	},
 
-	emits: ['navigate'],
+	emits: ['navigate', 'stepAction'],
 
 	data() {
 		return {
@@ -681,6 +683,22 @@ export default {
 			return this.block?.display === 'outcome'
 		},
 
+		/**
+		 * The button at the current step for the page's steps block, as
+		 * `{label, run}`; null when this block holds none.
+		 *
+		 * @return {{label: string, run: () => void}|null}
+		 * @spec openspec/changes/archive/2026-12-02-case-page-tasks-decision-dates-and-next-step/tasks.md#t08
+		 */
+		pageStepAction() {
+			const button = this.outcomeOnly && this.data && !this.outcome ? this.nextStep.button : null
+			if (!button) {
+				return null
+			}
+
+			return { label: button.label, run: () => this.onNextAction(button) }
+		},
+
 		documentsOpen() {
 			return this.writableSet.documents?.open === true
 		},
@@ -708,7 +726,7 @@ export default {
 
 		/** The open tasks whose `caseField` names this case. */
 		/**
-		 * @spec openspec/changes/case-page-tasks-decision-dates-and-next-step/tasks.md#t03
+		 * @spec openspec/changes/archive/2026-12-02-case-page-tasks-decision-dates-and-next-step/tasks.md#t03
 		 */
 		openTasks() {
 			return tasksOfCase(this.taskReads, [
@@ -719,7 +737,7 @@ export default {
 		},
 
 		/**
-		 * @spec openspec/changes/case-page-tasks-decision-dates-and-next-step/tasks.md#t03
+		 * @spec openspec/changes/archive/2026-12-02-case-page-tasks-decision-dates-and-next-step/tasks.md#t03
 		 */
 		bannerText() {
 			return bannerSentence(
@@ -731,7 +749,7 @@ export default {
 		},
 
 		/**
-		 * @spec openspec/changes/case-page-tasks-decision-dates-and-next-step/tasks.md#t03
+		 * @spec openspec/changes/archive/2026-12-02-case-page-tasks-decision-dates-and-next-step/tasks.md#t03
 		 */
 		dateRows() {
 			return decisionDateRows(this.caseRow, this.t, readerLocale(this.locale))
@@ -750,7 +768,7 @@ export default {
 		},
 
 		/**
-		 * @spec openspec/changes/case-page-tasks-decision-dates-and-next-step/tasks.md#t03
+		 * @spec openspec/changes/archive/2026-12-02-case-page-tasks-decision-dates-and-next-step/tasks.md#t03
 		 */
 		nextStep() {
 			return nextStepView(this.writableSet.status, this.openTasks, (id) =>
@@ -786,6 +804,13 @@ export default {
 	watch: {
 		caseId() {
 			this.load()
+		},
+
+		pageStepAction: {
+			immediate: true,
+			handler(action) {
+				this.$emit('stepAction', action)
+			},
 		},
 
 		mandateId() {
@@ -998,7 +1023,7 @@ export default {
 		 *
 		 * @return {Promise<void>} Resolves when read.
 		 *
-		 * @spec openspec/changes/case-page-tasks-decision-dates-and-next-step/tasks.md#t03
+		 * @spec openspec/changes/archive/2026-12-02-case-page-tasks-decision-dates-and-next-step/tasks.md#t03
 		 */
 		async loadTasks() {
 			if (this.initialTaskReads !== null) {
@@ -1031,7 +1056,7 @@ export default {
 		 * @param {object} task An open task of the case.
 		 * @return {string} The route of its task page, or ''.
 		 *
-		 * @spec openspec/changes/case-page-tasks-decision-dates-and-next-step/tasks.md#t03
+		 * @spec openspec/changes/archive/2026-12-02-case-page-tasks-decision-dates-and-next-step/tasks.md#t03
 		 */
 		taskRoute(task) {
 			if (!task.id) {
@@ -1050,7 +1075,7 @@ export default {
 		 * @param {object} task An open task of the case.
 		 * @return {string} A real address for its link.
 		 *
-		 * @spec openspec/changes/case-page-tasks-decision-dates-and-next-step/tasks.md#t03
+		 * @spec openspec/changes/archive/2026-12-02-case-page-tasks-decision-dates-and-next-step/tasks.md#t03
 		 */
 		taskHref(task) {
 			return siteHref(this.taskRoute(task)) || '#'
@@ -1062,7 +1087,7 @@ export default {
 		 * @param {object} task An open task of the case.
 		 * @return {void}
 		 *
-		 * @spec openspec/changes/case-page-tasks-decision-dates-and-next-step/tasks.md#t03
+		 * @spec openspec/changes/archive/2026-12-02-case-page-tasks-decision-dates-and-next-step/tasks.md#t03
 		 */
 		openTask(task) {
 			const route = this.taskRoute(task)
@@ -1085,7 +1110,7 @@ export default {
 		 *
 		 * @param {object} task An open task of the case.
 		 * @return {void}
-		 * @spec openspec/changes/case-page-tasks-decision-dates-and-next-step/tasks.md#t08
+		 * @spec openspec/changes/archive/2026-12-02-case-page-tasks-decision-dates-and-next-step/tasks.md#t08
 		 */
 		toQuestion(task) {
 			const id = String(task?.id || '')
@@ -1108,7 +1133,7 @@ export default {
 		 * @param {string} id The action id the case type names.
 		 * @return {boolean}
 		 *
-		 * @spec openspec/changes/case-page-tasks-decision-dates-and-next-step/tasks.md#t04
+		 * @spec openspec/changes/archive/2026-12-02-case-page-tasks-decision-dates-and-next-step/tasks.md#t04
 		 */
 		actionOffered(id) {
 			if (id === 'withdraw') {
@@ -1124,7 +1149,7 @@ export default {
 		 * @param {object} button The button from `nextStepView`.
 		 * @return {void}
 		 *
-		 * @spec openspec/changes/case-page-tasks-decision-dates-and-next-step/tasks.md#t04
+		 * @spec openspec/changes/archive/2026-12-02-case-page-tasks-decision-dates-and-next-step/tasks.md#t04
 		 */
 		onNextAction(button) {
 			if (button.kind === 'task') {
@@ -1316,7 +1341,18 @@ export default {
 
 <style scoped>
 .pq-case-question {
+	/* utrecht-alert lays its children out in a row; the question, its day
+	   and the answer form read top to bottom, as board Zaak draws them. */
+	display: flex;
+	flex-direction: column;
+	align-items: stretch;
+	gap: var(--utrecht-space-block-sm, 0.5rem);
 	margin-block-end: var(--utrecht-space-block-md, 1rem);
+}
+
+.pq-case-question .utrecht-textarea {
+	inline-size: 100%;
+	box-sizing: border-box;
 }
 
 .pq-case-question__form {

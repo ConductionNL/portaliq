@@ -79,6 +79,20 @@
 					class="utrecht-paragraph pq-process-steps__text">
 					{{ step.description }}
 				</p>
+				<!-- The button at the current step (portalStatusActions), as
+				     board Zaak draws it between the step's words and the next
+				     step (case-page-tasks-decision-dates-and-next-step T08). -->
+				<p
+					v-if="step.state === 'current' && action"
+					class="pq-process-steps__action">
+					<button
+						type="button"
+						class="utrecht-button utrecht-button--primary-action"
+						data-testid="mijn-step-action"
+						@click="action.run()">
+						{{ action.label }}
+					</button>
+				</p>
 				<p
 					v-if="step.state === 'current' && nextOf(index)"
 					class="pq-process-steps__next"
@@ -110,6 +124,8 @@ export default {
 		today: { type: Date, default: null },
 		/** `list` (Den Haag process steps) or `bars` (steps-as-bars). */
 		display: { type: String, default: 'list' },
+		/** The current step's button, `{label, run}`, or null (list display only). */
+		action: { type: Object, default: null },
 	},
 
 	methods: {
@@ -146,7 +162,7 @@ export default {
 		 *
 		 * @param {number} index The step's place in the list.
 		 * @return {string} The next step's label, or '' for the last step.
-		 * @spec openspec/changes/case-page-tasks-decision-dates-and-next-step/tasks.md#t04
+		 * @spec openspec/changes/archive/2026-12-02-case-page-tasks-decision-dates-and-next-step/tasks.md#t04
 		 */
 		nextOf(index) {
 			const label = String(this.steps[index + 1]?.label || '').trim()
@@ -216,6 +232,11 @@ export default {
 .pq-process-steps__next,
 .denhaag-process-steps__step-meta {
 	margin: 0;
+}
+
+/* The step's button between its words and the next step (board Zaak). */
+.pq-process-steps__action {
+	margin: 0.75rem 0;
 }
 
 .denhaag-process-steps__step-heading {
