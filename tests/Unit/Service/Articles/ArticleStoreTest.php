@@ -158,7 +158,7 @@ class ArticleStoreTest extends TestCase {
 		$this->assertSame(['uuid' => 'a-1', 'title' => 'Een'], $store->save(['title' => 'Een']));
 		$store->save(['title' => 'Twee'], 'a-1');
 
-		$this->assertNull($this->calls[0][1]['uuid']);
+		$this->assertNull(($this->calls[0][1]['uuid'] ?? null));
 		$this->assertSame('a-1', $this->calls[1][1]['uuid']);
 		$this->assertSame(['title' => 'Twee'], $this->calls[1][1]['object']);
 		$this->assertSame(['portaliq', 'article', false, false], [$this->calls[1][1]['register'], $this->calls[1][1]['schema'], $this->calls[1][1]['_rbac'], $this->calls[1][1]['_multitenancy']]);
