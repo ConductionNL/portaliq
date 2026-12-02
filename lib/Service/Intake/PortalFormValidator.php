@@ -45,6 +45,20 @@ class PortalFormValidator implements PortalFormValidatorInterface {
 	public const MAX_SIGNATURE_BYTES = 200000;
 
 	/**
+	 * The largest file a `file` field accepts, in bytes (2 MiB, as the field says).
+	 *
+	 * @var int
+	 */
+	public const MAX_FILE_BYTES = 2097152;
+
+	/**
+	 * The most files one `file` field holds.
+	 *
+	 * @var int
+	 */
+	public const MAX_FILES = 5;
+
+	/**
 	 * The checks of a single answer against its field.
 	 *
 	 * @var PortalFieldChecks

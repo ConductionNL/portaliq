@@ -3890,7 +3890,9 @@ OC.L10N.register(
         "{count} messages": "{count} berichten",
         "{count} unread": "{count} ongelezen",
         "{shown} of {total} conversations · newest first · a conversation always starts with a resident": "{shown} van {total} gesprekken · nieuwste bovenaan · een gesprek begint altijd bij een inwoner",
-        "{unread} unread in {total} conversations · residents write to you about one of their records, you reply here": "{unread} ongelezen in {total} gesprekken · inwoners schrijven u over een van hun dossiers, u antwoordt hier"
+        "{unread} unread in {total} conversations · residents write to you about one of their records, you reply here": "{unread} ongelezen in {total} gesprekken · inwoners schrijven u over een van hun dossiers, u antwoordt hier",
+        "Choose the files again.": "Kies de bestanden opnieuw.",
+        "The file %s is larger than 2 MB. Choose a smaller file.": "Het bestand %s is groter dan 2 MB. Kies een kleiner bestand."
     },
     "nplurals=2; plural=(n != 1);"
 )
