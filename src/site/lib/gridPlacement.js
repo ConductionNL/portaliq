@@ -261,3 +261,53 @@ export function asideCellStyle(widget, rowOffset = 0) {
 	}
 	return { gridColumn, gridRow }
 }
+
+/**
+ * A main-and-aside run as stacks: each column of a stretch between two
+ * full-width rows stands as one stack, so a tall card in one column opens no
+ * gap in the other (board Zuiddrecht Home: "Uitgelichte onderwerpen" sits
+ * right under "Nieuws" while the aside goes on). A full-width widget keeps
+ * its own row.
+ *
+ * @param {Array} widgets The run's placements.
+ * @return {Array<{gridColumn: string, gridRow: string, widgets: Array}>} The pieces, top to bottom, main before aside.
+ *
+ * @spec openspec/changes/site-matches-the-zuiddrecht-boards/specs/portaliq-cms/spec.md#requirement-beside-an-aside-each-column-stacks-on-its-own
+ */
+export function asideStacks(widgets) {
+	const ordered = (widgets || [])
+		.map((widget, index) => ({ widget, cell: cellOf(widget), index }))
+		.sort((a, b) => a.cell.gridY - b.cell.gridY || a.cell.gridX - b.cell.gridX || a.index - b.index)
+	const pieces = []
+	let main = null
+	let aside = null
+	let row = 0
+	const close = () => {
+		if (main === null && aside === null) {
+			return
+		}
+		row += 1
+		for (const [column, list] of [['1', main], ['2', aside]]) {
+			if (list !== null) {
+				pieces.push({ gridColumn: column, gridRow: `${row} / span 1`, widgets: list })
+			}
+		}
+		main = null
+		aside = null
+	}
+
+	for (const { widget, cell } of ordered) {
+		if (cell.gridWidth >= 12) {
+			close()
+			row += 1
+			pieces.push({ gridColumn: '1 / -1', gridRow: `${row} / span 1`, widgets: [widget] })
+		} else if (cell.gridX === 0) {
+			main = [...(main || []), widget]
+		} else {
+			aside = [...(aside || []), widget]
+		}
+	}
+	close()
+
+	return pieces
+}

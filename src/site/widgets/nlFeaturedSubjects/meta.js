@@ -37,6 +37,7 @@ export const metaOf = {
 			kind: 'string',
 			label: 'Pagina van een onderwerp (standaard /onderwerp)',
 		},
+		{ name: 'display', kind: 'string', label: 'Weergave: cards of list' },
 	],
 	defaultSize: { gridWidth: 12, gridHeight: 4 },
 	scope: 'public',

@@ -206,7 +206,8 @@ An `nlPortalCounts` with `display: "card"` MUST draw its heading, an optional `i
 bordered tiles two to a row, an optional muted `note` and an optional link (`linkLabel`, `linkHref`)
 inside one bordered card, in that order. `limit` MUST cap the number of counts shown (0 shows all). A
 count the endpoint did not answer stays left out. A placement that names none of these props MUST
-render as before.
+render as before. In the card the heading MUST be drawn at the size of a card title, as the cards beside
+it, and a long word in a count label MUST break at a syllable, not at any letter.
 
 #### Scenario: "Openbare informatie" on the Zuiddrecht Home
 @e2e exclude Rendered in node: tests/portal-counts.spec.mjs; live screenshot in the PR
@@ -227,4 +228,30 @@ keep the block, and removing the site MUST delete the block it created.
 - GIVEN the Zuiddrecht declaration with the shared block "Contact en openingstijden" and a Home placement with `blockKey: "Contact en openingstijden"`
 - WHEN an administrator installs the example site
 - THEN the block exists for organisation zuiddrecht, published, the Home placement names its id, and the Home aside shows the block under "Openbare informatie"
+
+### Requirement: Featured subjects may draw as a list
+
+An `nlFeaturedSubjects` with `display: "list"` MUST draw its heading at the size of a card title and
+each subject as one row under a rule: a small square image (an empty muted square when the subject
+has none), the title as the link, the summary and the number of publications in muted text. Without
+`display`, or with `cards`, it MUST render as before.
+
+#### Scenario: "Uitgelichte onderwerpen" on the Zuiddrecht Home
+@e2e exclude Rendered in node: tests/subject-landing.spec.mjs; live screenshot in the PR
+- GIVEN the Home declaration's featured subjects with `display: list` and opencatalogi featuring Parkeren, Afval and Wonen en leven
+- WHEN the page renders
+- THEN three rows stand under the heading, each with its image square, linked title, summary and publication count
+
+### Requirement: Beside an aside each column stacks on its own
+
+In a run that draws as a main column beside a fixed aside, the widgets of each column between two
+full-width rows MUST stand as one stack, in their authored order, so a tall widget in one column opens
+no gap in the other. A full-width widget keeps its own row. Below the narrow breakpoint the stacks
+stand one after the other, the main column first.
+
+#### Scenario: "Uitgelichte onderwerpen" under "Nieuws" on the Zuiddrecht Home
+@e2e exclude Placement checked in node: tests/site-grid.spec.mjs; live screenshot in the PR
+- GIVEN the Home's news in the main column and "Mijn Zuiddrecht", "Openbare informatie" and "Contact en openingstijden" in the aside
+- WHEN the page renders at 1440
+- THEN "Uitgelichte onderwerpen" starts right under the news list, while the aside's three cards stand under each other beside it
 

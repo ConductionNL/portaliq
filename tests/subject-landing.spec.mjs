@@ -134,6 +134,12 @@ test('the featured widget asks for featured rows anonymously and tells when the 
 	assert.equal(component.methods.hrefOf.call({ subjectRoute: '/onderwerp' }, { slug: 'parkeren' }), '/onderwerp/parkeren')
 	const html = await renderSfc(FEATURED, { heading: 'Uitgelichte onderwerpen' })
 	assert.match(html, /Uitgelichte onderwerpen/)
+	assert.doesNotMatch(html, /nl-featured-subjects--list/, 'cards by default, as before')
+	const list = await renderSfc(FEATURED, { heading: 'Uitgelichte onderwerpen', display: 'list' })
+	assert.match(list, /nl-featured-subjects--list/)
+	assert.match(list, /<h2 class="utrecht-heading-3">/, 'the list heading is a card title (board Zuiddrecht Home)')
+	assert.equal(component.computed.isList.call({ display: 'list' }), true)
+	assert.equal(component.computed.isList.call({ display: 'cards' }), false)
 })
 
 // @spec openspec/specs/portal-federated-search/spec.md

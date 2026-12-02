@@ -10,8 +10,11 @@
 	anonymous visitor. Without the catalogue it says so in words.
 -->
 <template>
-	<section class="nl-featured-subjects" data-testid="nl-featured-subjects">
-		<h2 v-if="heading" class="utrecht-heading-2">
+	<section
+		class="nl-featured-subjects"
+		:class="{ 'nl-featured-subjects--list': isList }"
+		data-testid="nl-featured-subjects">
+		<h2 v-if="heading" :class="isList ? 'utrecht-heading-3' : 'utrecht-heading-2'">
 			{{ heading }}
 		</h2>
 		<p v-if="state === 'loading'" class="utrecht-paragraph" role="status">
@@ -38,17 +41,25 @@
 						:src="subject.image.url"
 						:alt="subject.image.alt"
 						loading="lazy" />
-					<span class="utrecht-heading-3 nl-featured-subjects__title">{{
-						subject.title
-					}}</span>
-					<span v-if="subject.summary" class="utrecht-paragraph">{{
-						subject.summary
-					}}</span>
 					<span
-						v-if="subject.publicationCount !== null"
-						class="nl-featured-subjects__count"
-						>{{ countText(subject) }}</span
-					>
+						v-else-if="isList"
+						class="nl-featured-subjects__image nl-featured-subjects__image--none"
+						aria-hidden="true" />
+					<span class="nl-featured-subjects__text">
+						<span class="nl-featured-subjects__title">{{
+							subject.title
+						}}</span>
+						<span
+							v-if="subject.summary"
+							class="utrecht-paragraph nl-featured-subjects__summary"
+							>{{ subject.summary }}</span
+						>
+						<span
+							v-if="subject.publicationCount !== null"
+							class="nl-featured-subjects__count"
+							>{{ countText(subject) }}</span
+						>
+					</span>
 				</a>
 			</li>
 		</ul>
@@ -79,10 +90,22 @@ export default {
 		count: { type: Number, default: 6 },
 		/** The page a subject opens under; the slug is appended. */
 		subjectRoute: { type: String, default: '/onderwerp' },
+		/** `cards`, a grid of bordered cards; or `list`, rows of a small image, the title as a link, the summary and the count (board Zuiddrecht Home). */
+		display: { type: String, default: 'cards' },
 	},
 
 	data() {
 		return { subjects: [], state: 'loading' }
+	},
+
+	computed: {
+		/**
+		 * @return {boolean} Whether the subjects draw as rows.
+		 * @spec openspec/changes/site-matches-the-zuiddrecht-boards/specs/portaliq-cms/spec.md#requirement-featured-subjects-may-draw-as-a-list
+		 */
+		isList() {
+			return this.display === 'list'
+		},
 	},
 
 	/**
@@ -166,7 +189,74 @@ export default {
 	object-fit: cover;
 }
 
+.nl-featured-subjects__text {
+	display: flex;
+	flex-direction: column;
+	gap: var(--utrecht-space-block-xs, 0.25rem);
+}
+
+.nl-featured-subjects__title {
+	font-family: var(--utrecht-heading-3-font-family, inherit);
+	font-size: var(--utrecht-heading-3-font-size, 1.25rem);
+	font-weight: var(--utrecht-heading-3-font-weight, 700);
+	line-height: var(--utrecht-heading-3-line-height, 1.3);
+}
+
 .nl-featured-subjects__count {
 	font-size: var(--utrecht-document-font-size-sm, 0.875rem);
+}
+
+/* THE LIST (board Zuiddrecht Home, "Uitgelichte onderwerpen"): one row per
+   subject under a rule, a small square image, the title as the link, the
+   summary and the count in muted text. Tokens only. */
+.nl-featured-subjects--list {
+	display: flex;
+	flex-direction: column;
+	gap: 0.75rem;
+}
+
+.nl-featured-subjects--list > * {
+	margin: 0;
+}
+
+.nl-featured-subjects--list .nl-featured-subjects__list {
+	display: flex;
+	flex-direction: column;
+	gap: 0;
+}
+
+.nl-featured-subjects--list .nl-featured-subjects__link {
+	flex-direction: row;
+	align-items: flex-start;
+	gap: 1rem;
+	padding: 0.75rem 0;
+	border: 0;
+	border-block-start: 1px solid var(--utrecht-color-grey-80, currentcolor);
+}
+
+.nl-featured-subjects--list .nl-featured-subjects__image {
+	flex: 0 0 auto;
+	inline-size: 3.5rem;
+	block-size: 3.5rem;
+	aspect-ratio: auto;
+}
+
+.nl-featured-subjects__image--none {
+	background: var(--nldesign-color-surface-muted, var(--utrecht-color-grey-90, Canvas));
+}
+
+.nl-featured-subjects--list .nl-featured-subjects__title {
+	font-size: 1rem;
+	text-decoration: underline;
+}
+
+.nl-featured-subjects--list .nl-featured-subjects__summary {
+	color: var(--utrecht-document-color, CanvasText);
+	font-size: 0.9375rem;
+	margin: 0;
+}
+
+.nl-featured-subjects--list .nl-featured-subjects__count {
+	color: var(--nldesign-color-text-muted, var(--utrecht-color-grey-30, inherit));
 }
 </style>

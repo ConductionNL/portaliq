@@ -15,7 +15,9 @@
 		class="nl-portal-counts"
 		:class="{ 'nl-portal-counts--card': isCard }"
 		data-testid="nl-portal-counts">
-		<h2 v-if="heading" class="utrecht-heading-2">
+		<h2
+			v-if="heading"
+			:class="isCard ? 'utrecht-heading-3' : 'utrecht-heading-2'">
 			{{ heading }}
 		</h2>
 		<p v-if="intro" class="utrecht-paragraph nl-portal-counts__intro">
@@ -63,6 +65,7 @@ import { pageLocale } from '../../pages/inbox/translate.js'
 import strings from './strings.js'
 
 import '@utrecht/heading-2-css/dist/index.css'
+import '@utrecht/heading-3-css/dist/index.css'
 import '@utrecht/link-css/dist/index.css'
 import '@utrecht/paragraph-css/dist/index.css'
 
@@ -246,7 +249,9 @@ export default {
 .nl-portal-counts--card .nl-portal-counts__label {
 	font-size: 0.9375rem;
 	font-weight: 600;
-	overflow-wrap: anywhere;
+	/* A long Dutch compound breaks at a syllable, not at any letter. */
+	hyphens: auto;
+	overflow-wrap: break-word;
 }
 
 .nl-portal-counts__note {
