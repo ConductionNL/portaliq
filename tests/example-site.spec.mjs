@@ -161,6 +161,7 @@ const blockComponents = {
 	contactForm: 'src/site/components/ContactForm.vue',
 	publicRecords: 'src/site/components/PublicRecordsBlock.vue',
 	form: 'src/site/components/FormBlock.vue',
+	intakeForm: 'src/site/components/IntakeFormBlock.vue',
 }
 const widgetProps = {}
 for (const [key, path] of Object.entries(blockComponents)) {
@@ -406,7 +407,7 @@ test('the Zuiddrecht site holds what the design shows', () => {
 	)
 	// Counts the installer's own test and the documentation name.
 	assert.equal(site.menus.length, 3)
-	assert.equal(site.pages.length, 56)
+	assert.equal(site.pages.length, 58)
 	assert.equal(site.news.length, 4)
 })
 

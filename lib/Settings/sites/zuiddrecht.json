@@ -2868,6 +2868,10 @@
                                     "href": "/belastingen"
                                 },
                                 {
+                                    "label": "Buurtfeest aanvragen",
+                                    "href": "/buurtfeest-aanvragen"
+                                },
+                                {
                                     "label": "Container kapot of kwijt",
                                     "href": "/afval/container"
                                 },
@@ -2914,6 +2918,10 @@
                                 {
                                     "label": "Woo-publicaties",
                                     "href": "/zoeken"
+                                },
+                                {
+                                    "label": "Woo-verzoek indienen",
+                                    "href": "/woo-verzoek-indienen"
                                 }
                             ]
                         }
@@ -4628,6 +4636,54 @@
                         "gridHeight": 6,
                         "props": {
                             "all": true
+                        }
+                    }
+                ]
+            }
+        },
+        {
+            "route": "/buurtfeest-aanvragen",
+            "title": "Buurtfeest aanvragen",
+            "summary": "Vraag toestemming om de straat af te sluiten voor een feest met de buren.",
+            "status": "published",
+            "locale": "nl",
+            "body": {
+                "type": "grid",
+                "widgets": [
+                    {
+                        "id": "zd-buurtfeest-01-intakeform",
+                        "widgetKey": "intakeForm",
+                        "slot": "body",
+                        "gridX": 0,
+                        "gridY": 0,
+                        "gridWidth": 12,
+                        "gridHeight": 6,
+                        "props": {
+                            "route": "/buurtfeest-aanvragen"
+                        }
+                    }
+                ]
+            }
+        },
+        {
+            "route": "/woo-verzoek-indienen",
+            "title": "Woo-verzoek indienen",
+            "summary": "Vraag documenten van de gemeente op. Dit kan dankzij de Wet open overheid (Woo).",
+            "status": "published",
+            "locale": "nl",
+            "body": {
+                "type": "grid",
+                "widgets": [
+                    {
+                        "id": "zd-woo-verzoek-01-intakeform",
+                        "widgetKey": "intakeForm",
+                        "slot": "body",
+                        "gridX": 0,
+                        "gridY": 0,
+                        "gridWidth": 12,
+                        "gridHeight": 6,
+                        "props": {
+                            "route": "/woo-verzoek-indienen"
                         }
                     }
                 ]
