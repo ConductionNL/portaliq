@@ -217,3 +217,51 @@ export function contributedTaskEntries(source, rows, nav) {
 		source.collection,
 	).map((entry) => taskEntryOf(view, entry))
 }
+
+/**
+ * The record a task row belongs to, found from the pages in the navigation:
+ * a page that shows the row's collection in a `tasks` block under its record
+ * (`recordField`) opens that record. Dossiq's request names its case, so the
+ * overview's highlighted request opens the case page, where it is answered.
+ *
+ * @param {Array<object>} nav Every navigation entry.
+ * @param {{app: string, collection: string, row: object}} task The row, its app and collection.
+ * @return {{link: {app: string, collection: string, id: string}, route: string}|null} The record and its route, or null.
+ * @spec openspec/changes/zuiddrecht-resident-pages-match-the-boards/specs/portal-contribution-contract/spec.md#requirement-a-contribution-may-declare-the-board-displays
+ */
+export function belongingRecordRoute(nav, task) {
+	const entries = (Array.isArray(nav) ? nav : []).filter(
+		(entry) => entry?.page && entry.contribution?.app === task?.app,
+	)
+	for (const entry of entries) {
+		const link = recordLinkOn(entry.page, task)
+		const route = link ? routeOr(nav, link) : ''
+		if (route) {
+			return { link, route }
+		}
+	}
+	return null
+}
+
+/**
+ * @param {object} page A navigation entry's page.
+ * @param {{app: string, collection: string, row: object}} task The row, its app and collection.
+ * @return {{app: string, collection: string, id: string}|null} The record the page would show the row under, or null.
+ */
+function recordLinkOn(page, task) {
+	const recordCollection = recordCollectionOf(page)
+	if (!recordCollection) {
+		return null
+	}
+	const block = [...(page.blocks || [])].find(
+		(candidate) =>
+			candidate?.type === 'tasks'
+			&& candidate.collection === task.collection
+			&& typeof candidate.recordField === 'string'
+			&& candidate.recordField !== '',
+	)
+	const id = block ? task.row?.[block.recordField] : ''
+	return typeof id === 'string' && id !== ''
+		? { app: task.app, collection: recordCollection, id }
+		: null
+}
