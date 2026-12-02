@@ -655,6 +655,21 @@
 	);
 }
 
+/*
+ * THE NOTICE (board Zuiddrecht Home, "Liever bellen?"): the warning tint with a
+ * line in the set's warning colour along its start, but no warning: no mark,
+ * announced politely.
+ */
+.pq-site .utrecht-alert--notice {
+	border-inline-start: var(--utrecht-alert-notice-border-width, 6px) solid
+		var(--utrecht-alert-notice-border-color, var(--nldesign-color-warning, currentColor));
+	border-radius: var(--nldesign-website-border-radius, var(--utrecht-border-radius-md, 6px));
+	background-color: var(
+		--utrecht-alert-notice-background-color,
+		var(--nldesign-component-status-badge-warning-background-color, transparent)
+	);
+}
+
 .pq-site .utrecht-alert__content {
 	display: flex;
 	flex-direction: column;

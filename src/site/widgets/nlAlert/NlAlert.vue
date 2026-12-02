@@ -14,7 +14,7 @@
 		class="utrecht-alert nl-alert"
 		:class="[
 			`utrecht-alert--${safeKind}`,
-			{ 'nl-alert--row': button && !heading, 'nl-alert--marked': mark },
+			{ 'nl-alert--row': button && !heading && button.look !== 'link', 'nl-alert--marked': mark },
 		]"
 		:role="urgent ? 'alert' : 'status'"
 		:aria-live="urgent ? 'assertive' : 'polite'"
@@ -38,8 +38,18 @@
 		</div>
 		<!-- THE BUTTON IN THE CALLOUT (boards Contentpagina): "Afwezig
 		     melden" inside "Online melden", with a chevron. -->
+		<!-- A TEXT LINK UNDER THE WORDS (board Zuiddrecht Home): "Alle
+		     manieren om contact op te nemen" in "Liever bellen?". -->
 		<a
-			v-if="button"
+			v-if="button && button.look === 'link'"
+			class="utrecht-link nl-alert__link"
+			:href="button.link.href"
+			data-testid="nl-alert-action"
+			@click="open"
+			>{{ button.label }}</a
+		>
+		<a
+			v-else-if="button"
 			class="utrecht-button-link utrecht-button-link--html-a utrecht-button-link--primary-action nl-alert__action"
 			:href="button.link.href"
 			data-testid="nl-alert-action"
@@ -74,13 +84,13 @@ export default {
 	name: 'NlAlert',
 
 	props: {
-		/** `info`, `ok`, `warning`, `error`, or `plain` (a white card with a line). */
+		/** `info`, `ok`, `warning`, `error`, `plain` (a white card with a line) or `notice` (amber, no warning). */
 		kind: { type: String, default: 'info' },
 		/** The heading above the text. */
 		heading: { type: String, default: '' },
 		/** The text the visitor reads; words between `**` show in bold. */
 		text: { type: String, default: '' },
-		/** A button in the melding: `{label, href}`. */
+		/** A button in the melding: `{label, href}`; `look: "link"` makes it a text link. */
 		action: { type: Object, default: null },
 	},
 
@@ -96,7 +106,7 @@ export default {
 		 * nobody declared should read as information rather than as an error a
 		 * visitor cannot place.
 		 *
-		 * @return {string} One of info, ok, warning or error.
+		 * @return {string} One of info, ok, warning, error, plain or notice.
 		 *
 		 * @spec openspec/changes/archive/2026-11-30-site-nlds-widget-palette/specs/portaliq-cms/spec.md#requirement-every-nl-design-system-component-must-be-placeable-or-carry-a-reason-req-snw-010
 		 */
@@ -214,6 +224,17 @@ export default {
 .nl-alert__action svg {
 	inline-size: 1.25rem;
 	block-size: 1.25rem;
+}
+
+/* A link-look action stands under the words, as a link, not a button. */
+.nl-alert:has(.nl-alert__link) {
+	flex-direction: column;
+	align-items: flex-start;
+}
+
+.nl-alert__link {
+	margin-block-start: auto;
+	font-weight: 600;
 }
 
 /* THE PLAIN MELDING (board Contentpagina, "Liever bellen?"): a white card

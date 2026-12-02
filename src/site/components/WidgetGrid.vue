@@ -84,6 +84,7 @@ import {
 	asideCellStyle,
 	cellStyle,
 	isAsideRun,
+	liftHalvesRows,
 	ownBand,
 	runsFor,
 } from '../lib/gridPlacement.js'
@@ -735,9 +736,12 @@ export default {
 		 * @return {Array} Alternating `{band: true, widget}` / `{band: false, widgets, rowOffset}` entries.
 		 *
 		 * @spec openspec/changes/archive/2026-12-02-portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-the-hero-must-cap-its-calls-to-action-and-keep-one-outline-entry-req-ptb-006
+		 * @spec openspec/changes/site-matches-the-zuiddrecht-boards/specs/portaliq-cms/spec.md#requirement-a-melding-may-be-an-amber-notice-and-two-meldingen-may-stand-as-halves
 		 */
 		runs() {
-			return runsFor(this.widgets, (key, widget) => this.isBand(key, widget))
+			const runs = runsFor(this.widgets, (key, widget) => this.isBand(key, widget))
+			// Beside an aside, a row of two halves stands across the page.
+			return this.aside === null ? runs : liftHalvesRows(runs)
 		},
 	},
 
