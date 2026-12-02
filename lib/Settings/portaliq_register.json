@@ -3502,6 +3502,7 @@
                         "title": "Organisation type scheme",
                         "type": "string",
                         "format": "uuid",
+                        "x-external-register": "openregister",
                         "description": "The uuid of the TOOI organisation type scheme in the concept register, stored on every save while the scheme is installed. The details form's type picker lists the concepts of this scheme; it is the instance's own uuid, never chosen by hand."
                     },
                     "headerVariant": {
