@@ -17,7 +17,7 @@
 		:aria-labelledby="headingId"
 		data-testid="mijn-quick-tiles-section">
 		<div class="pq-quick-tiles-section__head">
-			<h2 :id="headingId" class="utrecht-heading-2 pq-quick-tiles-section__heading">
+			<h2 :id="headingId" class="utrecht-heading-3 pq-quick-tiles-section__heading">
 				{{ heading }}
 			</h2>
 			<p v-if="lead" class="utrecht-paragraph pq-quick-tiles-section__lead">
@@ -152,6 +152,21 @@ export default {
 
 .pq-quick-tiles-section .pq-quick-tiles {
 	margin: 0;
+}
+
+/* Under a heading the tiles are wide rows, two to a line, the label as a link
+   and the chevron at the end (board MyOverview, "Wat kan ik regelen"). */
+.pq-quick-tiles-section .pq-quick-tiles {
+	grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr));
+	gap: 0.75rem;
+}
+
+.pq-quick-tiles-section .pq-quick-tiles__link {
+	flex-direction: row-reverse;
+	justify-content: space-between;
+	padding: 0.875rem 1rem;
+	border-radius: var(--nldesign-website-border-radius, 0.25rem);
+	text-decoration: underline;
 }
 
 .pq-quick-tiles {
