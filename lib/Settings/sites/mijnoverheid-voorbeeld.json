@@ -101,18 +101,7 @@
 		},
 		"footer": {
 			"description": "MijnOverheid (voorbeeld): post, zaken en gegevens van de overheid op één plek.",
-			"colophon": "Voorbeeld. Dit portaal is door Conduction getekend naar het model van mijn.overheid.nl om te laten zien hoe PortalIQ een burgerportaal van de Rijksoverheid kan dragen. Het is geen website van de Rijksoverheid. Het Rijkslogo, het woordmerk en de Rijkshuisstijl zijn voorbehouden aan de Rijksoverheid; de kroon hier is een eigen voorbeeldmerk. Alle personen, organisaties en zaken zijn fictief.",
-			"contact": {
-				"title": "Contact",
-				"lines": [
-					{
-						"text": "Telefoon: 088 000 0000 (voorbeeldnummer)"
-					},
-					{
-						"text": "Werkdagen van 8.00 tot 18.00 uur"
-					}
-				]
-			}
+			"colophon": "Voorbeeld. Dit portaal is door Conduction getekend naar het model van mijn.overheid.nl om te laten zien hoe PortalIQ een burgerportaal van de Rijksoverheid kan dragen. Het is geen website van de Rijksoverheid. Het Rijkslogo, het woordmerk en de Rijkshuisstijl zijn voorbehouden aan de Rijksoverheid; de kroon hier is een eigen voorbeeldmerk. Alle personen, organisaties en zaken zijn fictief."
 		}
 	},
 	"forms": [],
@@ -522,7 +511,7 @@
 						"gridX": 8,
 						"gridY": 10,
 						"gridWidth": 4,
-						"gridHeight": 1,
+						"gridHeight": 2,
 						"props": {
 							"items": [
 								{
@@ -540,7 +529,7 @@
 						"id": "mo-start-25-contact-links",
 						"widgetKey": "nlLinkList",
 						"gridX": 8,
-						"gridY": 11,
+						"gridY": 12,
 						"gridWidth": 4,
 						"gridHeight": 1,
 						"props": {
