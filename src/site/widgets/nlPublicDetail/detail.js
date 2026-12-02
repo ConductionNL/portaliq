@@ -118,7 +118,11 @@ export function audienceRefused(action, signedIn, audience) {
 	if (signedIn !== true || allowed.length === 0) {
 		return false
 	}
-	return !allowed.includes(String(audience || '').trim().toLowerCase())
+	return !allowed.includes(
+		String(audience || '')
+			.trim()
+			.toLowerCase(),
+	)
 }
 
 /**

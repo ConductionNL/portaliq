@@ -300,11 +300,7 @@ export default {
 		 * @spec openspec/changes/archive/2026-12-02-public-detail-page-for-a-provider-item/tasks.md#task-4
 		 */
 		refused() {
-			return audienceRefused(
-				this.detail?.action,
-				this.signedIn,
-				this.audience,
-			)
+			return audienceRefused(this.detail?.action, this.signedIn, this.audience)
 		},
 
 		/**
@@ -313,9 +309,7 @@ export default {
 		 */
 		refusal() {
 			const who = this.detail?.action?.audienceLabel || ''
-			return who
-				? this.say('refusedFor', { who })
-				: this.say('refused')
+			return who ? this.say('refusedFor', { who }) : this.say('refused')
 		},
 
 		/**
