@@ -47,6 +47,7 @@ namespace OCA\Portaliq\Controller;
 
 use OCA\Portaliq\Contribution\EndpointDraftSchema;
 use OCA\Portaliq\Auth\PortalProtected;
+use OCA\Portaliq\Contribution\ActionChoice;
 use OCA\Portaliq\Contribution\ActionScopeResolver;
 use OCA\Portaliq\Contribution\FieldMap;
 use OCA\Portaliq\Contribution\RowActionFiles;
@@ -499,7 +500,8 @@ class ContributionController extends Controller implements PortalProtected {
 
 	/**
 	 * Apply the serving portal's navigation choice for the subject's audience:
-	 * hidden pages dropped, listed pages ordered. This is presentation only, so
+	 * hidden pages dropped, listed pages ordered, and the actions the portal
+	 * leaves out removed. This is presentation only, so
 	 * it sits here, where the request and so the portal are known, and not in
 	 * the aggregate the collection routes authorise against.
 	 *
@@ -508,6 +510,7 @@ class ContributionController extends Controller implements PortalProtected {
 	 * @return array<string, mixed> The aggregate as this portal shows it.
 	 *
 	 * @spec openspec/changes/operate-pages-per-portal-and-client/specs/portal-page-choice/spec.md#requirement-a-portal-shows-the-pages-its-administrator-chose-in-the-chosen-order-req-pgc-001
+	 * @spec openspec/changes/a-portal-leaves-out-actions/specs/portal-page-choice/spec.md
 	 */
 	private function withPortalNavigation(array $aggregate): array {
 		if ($this->portals === null) {
@@ -517,6 +520,8 @@ class ContributionController extends Controller implements PortalProtected {
 		$slug = $this->requestedPortal->slug(request: $this->request);
 
 		$portal = $this->portals->resolve(request: $this->request, portalSlug: $slug);
+		// The actions this portal leaves out (a-portal-leaves-out-actions).
+		$aggregate = (new ActionChoice())->arrange(aggregate: $aggregate, hidden: ($portal['hiddenActions'] ?? null));
 		$navigation = $portal['navigation'][(string)($aggregate['audience'] ?? '')] ?? null;
 		if (is_array($navigation) === false) {
 			return $aggregate;

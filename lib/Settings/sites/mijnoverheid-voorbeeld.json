@@ -11,6 +11,10 @@
 		"kind": "site",
 		"theme": "rijkshuisstijl",
 		"domains": [],
+		"hiddenActions": [
+			"dossiq:startParkeervergunningBewoners",
+			"dossiq:startBezoekersurenKopen"
+		],
 		"locales": [
 			"nl",
 			"en"

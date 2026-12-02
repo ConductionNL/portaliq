@@ -4932,6 +4932,20 @@
                         "description": "Whether signed-in residents of this portal get the page with their own contacts and can invite people. Off by default.",
                         "default": false
                     },
+                    "hiddenActions": {
+                        "title": "Hidden actions",
+                        "type": "array",
+                        "widget": "json",
+                        "description": "Actions of the installed apps this portal does not offer, as app:actionId, such as dossiq:startParkeervergunningBewoners. The apps offer their actions to every portal; a portal of another kind of organisation leaves out what it does not do. Empty offers every action. Hiding an action here is not access control.",
+                        "items": {
+                            "type": "string",
+                            "pattern": "^[A-Za-z0-9_-]+:\\S+$"
+                        },
+                        "default": [],
+                        "example": [
+                            "dossiq:startParkeervergunningBewoners"
+                        ]
+                    },
                     "caseRefreshSeconds": {
                         "title": "Case page refresh",
                         "type": "integer",
