@@ -41,3 +41,42 @@ export function greetingFor(session, now, tr) {
 	}[part]
 	return name ? tr(`${key}, {name}`, { name }) : tr(key)
 }
+
+/**
+ * The line a portal words under the greeting, such as "Je bent ingelogd voor
+ * {organisationName}, KVK-nummer {kvkNumber}.", filled from what the session
+ * says about the company (`organisationFacts`, then `organisationName`).
+ * '' without a line, or when a placeholder has no value: a half line never
+ * shows.
+ *
+ * @param {string} template The portal's `greetingLine`.
+ * @param {object|null} session The session.
+ * @return {string} The line, or ''.
+ * @spec openspec/changes/greeting-line-names-the-account/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-word-a-line-under-the-greeting-req-gl-002
+ */
+export function greetingLineFor(template, session) {
+	const text = typeof template === 'string' ? template.trim() : ''
+	if (text === '') {
+		return ''
+	}
+	const facts = {
+		...(session?.organisationName
+			? { organisationName: String(session.organisationName) }
+			: {}),
+		...(session?.organisationFacts
+		&& typeof session.organisationFacts === 'object'
+			? session.organisationFacts
+			: {}),
+	}
+	let missing = false
+	const line = text.replace(/\{([A-Za-z][A-Za-z0-9_]*)\}/g, (match, name) => {
+		const value = Object.hasOwn(facts, name)
+			? String(facts[name] ?? '').trim()
+			: ''
+		if (value === '') {
+			missing = true
+		}
+		return value
+	})
+	return missing ? '' : line
+}

@@ -119,6 +119,7 @@
 				:session="session"
 				:route="item.block.page ? tileTarget(item.block).route || '' : ''"
 				:pageHeading="homeHeading && item.index === firstGreetingIndex"
+				:line="greetingLine"
 				:t="tr"
 				:locale="lang"
 				@navigate="$emit('navigate', $event)">
@@ -609,6 +610,7 @@ import { dialogFor } from '../../../shared/signing.js'
 import { rowIdOf } from '../../components/collections/cells.js'
 import { askBlockOf } from '../../components/mijn/caseMessages.js'
 import { eachRecordBlock } from '../../components/mijn/documents.js'
+import { greetingLineFor } from '../../components/mijn/greeting.js'
 import { blocks as mijnBlocks } from '../../components/mijn/index.js'
 import { mijnTranslator, siteHref } from '../../components/mijn/rows.js'
 import { fillTemplate, recordLabel } from '../../components/mijn/template.js'
@@ -767,6 +769,16 @@ export default {
 		firstGreetingIndex() {
 			const first = this.blocks.find((item) => item.kind === 'greeting')
 			return first ? first.index : -1
+		},
+
+		/**
+		 * The portal's line under the greeting, filled from the session: '' without one.
+		 *
+		 * @return {string}
+		 * @spec openspec/changes/greeting-line-names-the-account/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-word-a-line-under-the-greeting-req-gl-002
+		 */
+		greetingLine() {
+			return greetingLineFor(this.portal?.greetingLine, this.session)
 		},
 
 		currentPage() {

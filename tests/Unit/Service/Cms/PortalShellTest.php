@@ -50,6 +50,9 @@ class PortalShellTest extends TestCase {
 		$this->assertTrue($projected['headerSearch']['enabled']);
 		$this->assertSame('Mijn Wilgenboom', $projected['accountLabel']);
 		$this->assertSame('', (new PortalShell())->project(portal: [])['accountLabel']);
+		// The line under the greeting (greeting-line-names-the-account).
+		$this->assertSame('Je bent ingelogd voor {organisationName}.', (new PortalShell())->project(portal: ['greetingLine' => ' Je bent ingelogd voor {organisationName}. '])['greetingLine']);
+		$this->assertSame('', (new PortalShell())->project(portal: ['greetingLine' => ['x']])['greetingLine']);
 		// The card label of the resident menu (resident-menu-badges-and-cards).
 		$this->assertSame(['cardLabel' => 'U regelt het voor'], (new PortalShell())->project(portal: ['residentMenu' => ['cardLabel' => ' U regelt het voor ', 'secret' => 'x']])['residentMenu']);
 		$this->assertSame([], (new PortalShell())->project(portal: ['residentMenu' => 'x'])['residentMenu']);

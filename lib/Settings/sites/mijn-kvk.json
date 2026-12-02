@@ -40,6 +40,7 @@
 			}
 		},
 		"accountLabel": "Mijn KVK",
+		"greetingLine": "Je bent ingelogd voor {organisationName}, KVK-nummer {kvkNumber}.",
 		"help": {
 			"intro": "Hulp nodig?",
 			"phone": "088 585 22 22 (voorbeeldnummer)",

@@ -150,6 +150,7 @@
 					:is="homeComponent"
 					v-if="homeComponent"
 					:session="session"
+					:portal="portal"
 					:nav="nav"
 					:contributions="contributions"
 					:api="api"

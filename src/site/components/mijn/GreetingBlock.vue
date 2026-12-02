@@ -37,6 +37,13 @@
 				>
 				<template v-else>{{ words }}</template>
 			</h2>
+			<!-- The portal's own line under the greeting (greeting-line-names-the-account). -->
+			<p
+				v-if="line"
+				class="pq-greeting__line"
+				data-testid="mijn-greeting-line">
+				{{ line }}
+			</p>
 		</div>
 		<!-- An action opens where the page opens actions: the host fills this. -->
 		<div v-if="$slots.action" class="pq-greeting__action">
@@ -76,6 +83,8 @@ export default {
 		route: { type: String, default: '' },
 		/** Whether this greeting is the page's own heading (/mijn). */
 		pageHeading: { type: Boolean, default: false },
+		/** The line under the greeting, already filled; '' draws none. */
+		line: { type: String, default: '' },
 		/** Now, for a test. */
 		now: { type: Date, default: null },
 		/** The site translator. */
@@ -175,6 +184,11 @@ export default {
 
 .pq-greeting__title {
 	margin: 0;
+}
+
+.pq-greeting__line {
+	margin: 0.375rem 0 0;
+	font-weight: 300;
 }
 
 .pq-greeting__action {

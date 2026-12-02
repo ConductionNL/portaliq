@@ -358,6 +358,8 @@ class SessionController extends Controller {
 				'contactPrompt' => $this->contactAddressValues->needsContactPrompt(account: $account),
 				// Change the-account-names-the-audience-and-the-company: the company the person acts for.
 				'organisationName' => $this->organisationNameOf(account: $account),
+				// Change greeting-line-names-the-account: what the company's claims say, for a line the portal words.
+				'organisationFacts' => $this->organisationFactsOf(account: $account),
 			] + $this->session->sessionTimes(subject: $subject)
 		);
 	}//end index()
@@ -405,24 +407,72 @@ class SessionController extends Controller {
 	 * @spec openspec/specs/portal-identity-space/spec.md#requirement-the-session-names-the-company-the-person-acts-for
 	 */
 	private function organisationNameOf(?array $account): string {
+		$name = (string)($this->organisationClaimsOf(account: $account)['organisationName'] ?? '');
+
+		return mb_substr(trim($name), 0, 200);
+	}//end organisationNameOf()
+
+	/**
+	 * The claims of the app that names the company the person acts for: the
+	 * first claim namespace with a non-empty `organisationName`, or [].
+	 *
+	 * @param array<string, mixed>|null $account The person's portal account, or null.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/specs/portal-identity-space/spec.md#requirement-the-session-names-the-company-the-person-acts-for
+	 */
+	private function organisationClaimsOf(?array $account): array {
 		$claims = ($account['claims'] ?? null);
 		if (is_array($claims) === false) {
-			return '';
+			return [];
 		}
 
 		foreach ($claims as $appClaims) {
-			$name = '';
-			if (is_array($appClaims) === true && is_string($appClaims['organisationName'] ?? null) === true) {
-				$name = trim($appClaims['organisationName']);
-			}
-
-			if ($name !== '') {
-				return mb_substr($name, 0, 200);
+			if (is_array($appClaims) === true
+				&& is_string($appClaims['organisationName'] ?? null) === true
+				&& trim($appClaims['organisationName']) !== ''
+			) {
+				return $appClaims;
 			}
 		}
 
-		return '';
-	}//end organisationNameOf()
+		return [];
+	}//end organisationClaimsOf()
+
+	/**
+	 * What the company's claims say, by claim name: every text or number
+	 * claim of the namespace that names the company, trimmed and at most 200
+	 * characters, an empty one left out. A portal words a line from them
+	 * (`greetingLine`, "ingelogd voor {organisationName}, KVK-nummer
+	 * {kvkNumber}"). They are the signed-in person's own account claims;
+	 * nothing of another account is served.
+	 *
+	 * @param array<string, mixed>|null $account The person's portal account, or null.
+	 *
+	 * @return array<string, string>
+	 *
+	 * @spec openspec/changes/greeting-line-names-the-account/specs/portal-identity-space/spec.md#requirement-the-session-serves-the-companys-claims-req-pis-gl-001
+	 */
+	private function organisationFactsOf(?array $account): array {
+		$facts = [];
+		foreach ($this->organisationClaimsOf(account: $account) as $name => $value) {
+			if (is_string($name) === false || preg_match('/^[A-Za-z][A-Za-z0-9_]{0,63}$/', $name) !== 1) {
+				continue;
+			}
+
+			if (is_string($value) === false && is_int($value) === false) {
+				continue;
+			}
+
+			$text = trim((string)$value);
+			if ($text !== '') {
+				$facts[$name] = mb_substr($text, 0, 200);
+			}
+		}
+
+		return $facts;
+	}//end organisationFactsOf()
 
 	/**
 	 * Mint a dev session (no real IdP). Gated — 404 unless dev-login is enabled.
