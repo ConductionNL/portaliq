@@ -13,7 +13,7 @@
  *   - `docs-capture` — the journeydoc screenshot capture project.
  *                      Opt-in: `npx playwright test --project docs-capture`.
  *                      Output lands in
- *                      `docs/static/screenshots/tutorials/{user,admin}/`.
+ *                      `docs/static/screenshots/tutorials/{user,admin,resident,staff}/`.
  *
  * Point at a running Nextcloud with PLAYWRIGHT_BASE_URL (or the older
  * NEXTCLOUD_URL). There is no default — see the note on `baseURL` below.
@@ -100,7 +100,7 @@ export default defineConfig({
 		},
 		// Documentation capture project (ADR-030 / journeydoc). Opt-in:
 		//   npx playwright test --project docs-capture
-		// Output lands in `docs/static/screenshots/tutorials/{user,admin}/`.
+		// Output lands in `docs/static/screenshots/tutorials/{user,admin,resident,staff}/`.
 		{
 			name: 'docs-capture',
 			testMatch: /docs-screenshots\.spec\.ts$/,

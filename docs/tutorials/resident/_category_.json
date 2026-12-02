@@ -1,0 +1,11 @@
+{
+  "label": "Resident guide",
+  "position": 3,
+  "collapsible": true,
+  "collapsed": false,
+  "link": {
+    "type": "generated-index",
+    "title": "Resident guide",
+    "description": "What a resident sees on a portaliq site: the public pages, Mijn omgeving, cases, messages and public information."
+  }
+}

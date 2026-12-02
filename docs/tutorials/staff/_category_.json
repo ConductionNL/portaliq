@@ -1,0 +1,11 @@
+{
+  "label": "Staff guide",
+  "position": 4,
+  "collapsible": true,
+  "collapsed": false,
+  "link": {
+    "type": "generated-index",
+    "title": "Staff guide",
+    "description": "What a staff member does in portaliq's Nextcloud app: answer the residents who write about a record."
+  }
+}
