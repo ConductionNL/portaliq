@@ -215,10 +215,10 @@ export default {
 				const record = ownRoute
 					? null
 					: belongingRecordRoute(this.nav, {
-						app: this.app,
-						collection: this.block.collection,
-						row: entry.row,
-					})
+							app: this.app,
+							collection: this.block.collection,
+							row: entry.row,
+						})
 				return {
 					...entry,
 					subtitle: joined(
