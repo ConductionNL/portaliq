@@ -26,7 +26,7 @@
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  *
  * @link https://conduction.nl
- * @spec openspec/changes/competitor-parity-2026-09/tasks.md (17.3)
+ * @spec openspec/changes/archive/2026-12-02-competitor-parity-2026-09/tasks.md (17.3)
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -42,7 +42,7 @@ use Psr\Log\LoggerInterface;
 /**
  * Reads the buildiq page layout for one case, as the visitor.
  *
- * @spec openspec/changes/competitor-parity-2026-09/tasks.md (17.3)
+ * @spec openspec/changes/archive/2026-12-02-competitor-parity-2026-09/tasks.md (17.3)
  */
 class CasePageLayout {
 
@@ -78,7 +78,7 @@ class CasePageLayout {
 	 *
 	 * @return array{header: array{fields: list<string>}, tabs: list<array{id: string, label: string}>}|null
 	 *
-	 * @spec openspec/changes/competitor-parity-2026-09/tasks.md (17.3)
+	 * @spec openspec/changes/archive/2026-12-02-competitor-parity-2026-09/tasks.md (17.3)
 	 */
 	public function forCase(array $target, array $case, array $visible): ?array {
 		$item = $this->askLeaf(target: $target, case: $case);
