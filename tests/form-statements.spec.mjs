@@ -94,6 +94,18 @@ test('site: the introduction shows Voordat u begint, its blocks and Start', asyn
 	assert.match(html, /data-testid="form-intro-start"[^>]*>\s*Start/)
 })
 
+test('site: an introduction without blocks has no empty Voordat u begint', async () => {
+	// resident-identity-in-forms T09: the Woo form's lead only, as board FormSignIn.
+	const html = await renderSfc('src/site/components/forms/FormIntro.vue', {
+		formName: '',
+		locale: 'nl',
+		intro: { lead: 'Kies hoe u wilt inloggen. Inloggen is niet verplicht voor dit formulier.', blocks: [] },
+	})
+	assert.doesNotMatch(html, /Voordat u begint/)
+	assert.match(html, /Kies hoe u wilt inloggen/)
+	assert.match(html, /data-testid="form-intro-start"/)
+})
+
 test('site: the statements are unchecked, a statement without text cannot be ticked', async () => {
 	const html = await renderSfc('src/site/components/forms/StatementsBlock.vue', {
 		locale: 'nl',

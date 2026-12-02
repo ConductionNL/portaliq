@@ -2632,6 +2632,14 @@ export default {
 	margin-block-start: var(--utrecht-space-block-md, 1rem);
 }
 
+/* "Vorige stap" and "Volgende stap" side by side with room between them,
+   as board FormMap draws them; they wrap on a narrow screen. */
+.pq-intake-form__buttons {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--utrecht-space-inline-sm, 0.75rem);
+}
+
 /* Each kind of answer gets the board's width: a box as long as the answer. */
 .pq-intake-form__input--default,
 .pq-intake-form__input--s,
