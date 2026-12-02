@@ -777,6 +777,7 @@
 				"intakeChannel": "website",
 				"startDate": "{{date:-12}}",
 				"receivedAt": "{{datetime:-12 14:30}}",
+				"plannedEndDate": "{{date:30}}",
 				"currentStatusEnteredAt": "{{datetime:-9 11:20}}",
 				"waitingOnApplicant": true,
 				"waitingOnApplicantSince": "{{datetime:-1 15:40}}",
