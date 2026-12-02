@@ -6,6 +6,7 @@
 			"key": "formulier-buurtfeest",
 			"register": "buildiq",
 			"schema": "registrationForm",
+			"optional": true,
 			"data": {
 				"name": "Buurtfeest aanvragen",
 				"targetApp": "portaliq",
@@ -70,6 +71,7 @@
 			"key": "formulier-woo-verzoek",
 			"register": "buildiq",
 			"schema": "registrationForm",
+			"optional": true,
 			"data": {
 				"name": "Woo-verzoek indienen",
 				"targetApp": "portaliq",
