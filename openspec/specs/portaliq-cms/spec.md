@@ -1519,14 +1519,6 @@ The `nlEventList` block MAY declare a `source` naming an app, an index kind, cat
 - **THEN** it lists the school's holidays and study days, not its activities
 - @e2e exclude as above
 
-## Notes
-
-- The "A page may carry a hero image reference" and "A public page may embed
-  a lead-capture form widget" requirements were added by the
-  `contribution-landing-page-action` change (delta:
-  `openspec/changes/contribution-landing-page-action/specs/portaliq-cms/spec.md`);
-  same sync discipline until that change archives.
-
 ### Requirement: The site MUST link the theme app's public bridge before a resolved token set (REQ-STB-001)
 
 When the serving portal's theme resolves to a token set, the site MUST link the theme app's `css/public-bridge.css` directly before that set. The bridge MUST load after the vendored NLDS sheets and `css/site-theme.css`, so a vendored `:root` default cannot override it. When no set resolves, the site MUST NOT link the bridge. When the installed theme app has no `css/public-bridge.css`, the site MUST NOT emit a link for it.
@@ -1992,3 +1984,25 @@ chosen locale SHALL render in the portal's default locale and SHALL say so.
 - **GIVEN** a portal with locales `nl` and `en`, and an `nlLanguageNav` placement whose props list `de`
 - **WHEN** the page renders
 - **THEN** the switch SHALL offer Nederlands and English and not Deutsch
+
+### Requirement: The public content API answers other sites (REQ-RSP-016)
+
+The portal's public content API SHALL answer a request from another site's browser with the cross-origin headers that let that site read the answer. No other route of the app SHALL get those headers.
+
+#### Scenario: A municipal website reads a page
+- **WHEN** a script on another site requests a published page from the content API
+- **THEN** the answer carries the cross-origin headers and the page
+@e2e exclude a second origin is not available in a run; Unit: tests/Unit/Middleware/PublicApiCorsMiddlewareTest.php
+
+#### Scenario: Another route stays closed
+- **WHEN** the same script calls a resident's own API route
+- **THEN** the answer carries no cross-origin header
+@e2e exclude Unit: tests/Unit/Middleware/PublicApiCorsMiddlewareTest.php
+
+## Notes
+
+- The "A page may carry a hero image reference" and "A public page may embed
+  a lead-capture form widget" requirements were added by the
+  `contribution-landing-page-action` change (delta:
+  `openspec/changes/contribution-landing-page-action/specs/portaliq-cms/spec.md`);
+  same sync discipline until that change archives.

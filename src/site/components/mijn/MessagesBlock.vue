@@ -80,7 +80,7 @@ import { loadRecordAnswer, recordIdOf } from './recordAnswer.js'
 import { mijnTranslator } from './rows.js'
 
 /**
- * @spec openspec/changes/capability-rows-said-and-planned/tasks.md#t07
+ * @spec openspec/changes/archive/2026-12-02-capability-rows-said-and-planned/tasks.md#t07
  */
 export default {
 	name: 'MessagesBlock',
@@ -115,7 +115,7 @@ export default {
 	computed: {
 		/**
 		 * @return {(key: string, vars?: object) => string} The translator.
-		 * @spec openspec/changes/capability-rows-said-and-planned/tasks.md#t07
+		 * @spec openspec/changes/archive/2026-12-02-capability-rows-said-and-planned/tasks.md#t07
 		 */
 		tr() {
 			return mijnTranslator(this.t, this.locale)
@@ -123,7 +123,7 @@ export default {
 
 		/**
 		 * @return {string} The open record's id, or ''.
-		 * @spec openspec/changes/capability-rows-said-and-planned/tasks.md#t07
+		 * @spec openspec/changes/archive/2026-12-02-capability-rows-said-and-planned/tasks.md#t07
 		 */
 		recordId() {
 			return recordIdOf(this.record)
@@ -131,7 +131,7 @@ export default {
 
 		/**
 		 * @return {string} The block's label, else the app's, else "Berichten".
-		 * @spec openspec/changes/capability-rows-said-and-planned/tasks.md#t07
+		 * @spec openspec/changes/archive/2026-12-02-capability-rows-said-and-planned/tasks.md#t07
 		 */
 		heading() {
 			return (
@@ -144,7 +144,7 @@ export default {
 
 		/**
 		 * @return {string} The heading's id.
-		 * @spec openspec/changes/capability-rows-said-and-planned/tasks.md#t07
+		 * @spec openspec/changes/archive/2026-12-02-capability-rows-said-and-planned/tasks.md#t07
 		 */
 		headingId() {
 			return `pq-messages-${String(this.block?.collection || '').replace(/[^A-Za-z0-9_-]/g, '')}`
@@ -152,7 +152,7 @@ export default {
 
 		/**
 		 * @return {Array<object>} The messages, newest first.
-		 * @spec openspec/changes/capability-rows-said-and-planned/tasks.md#t07
+		 * @spec openspec/changes/archive/2026-12-02-capability-rows-said-and-planned/tasks.md#t07
 		 */
 		messages() {
 			return newestMessagesFirst(this.answer?.messages)
@@ -164,7 +164,7 @@ export default {
 		 * Another record opened: read its messages.
 		 *
 		 * @return {void}
-		 * @spec openspec/changes/capability-rows-said-and-planned/tasks.md#t07
+		 * @spec openspec/changes/archive/2026-12-02-capability-rows-said-and-planned/tasks.md#t07
 		 */
 		recordId() {
 			this.load()
@@ -174,7 +174,7 @@ export default {
 		 * The resident asked a question: read the messages again.
 		 *
 		 * @return {void}
-		 * @spec openspec/changes/capability-rows-said-and-planned/tasks.md#t07
+		 * @spec openspec/changes/archive/2026-12-02-capability-rows-said-and-planned/tasks.md#t07
 		 */
 		reloadKey() {
 			this.load()
@@ -184,7 +184,7 @@ export default {
 	/**
 	 * Read the open record's messages on arrival.
 	 *
-	 * @spec openspec/changes/capability-rows-said-and-planned/tasks.md#t07
+	 * @spec openspec/changes/archive/2026-12-02-capability-rows-said-and-planned/tasks.md#t07
 	 */
 	created() {
 		if (this.answer === null) {
@@ -198,7 +198,7 @@ export default {
 		/**
 		 * @param {string} value The date.
 		 * @return {string} The date in words, or the value as it came.
-		 * @spec openspec/changes/capability-rows-said-and-planned/tasks.md#t07
+		 * @spec openspec/changes/archive/2026-12-02-capability-rows-said-and-planned/tasks.md#t07
 		 */
 		dateOf(value) {
 			return longDate(value, this.locale) || value
@@ -208,7 +208,7 @@ export default {
 		 * Read the messages; a read that fails says so, it is not "none yet".
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/capability-rows-said-and-planned/tasks.md#t07
+		 * @spec openspec/changes/archive/2026-12-02-capability-rows-said-and-planned/tasks.md#t07
 		 */
 		load() {
 			return loadRecordAnswer(this, {

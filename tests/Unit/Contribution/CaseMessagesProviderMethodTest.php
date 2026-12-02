@@ -31,7 +31,7 @@ use PHPUnit\Framework\TestCase;
  * A collection's `messages` is kept only as `{label, provider}` with a
  * provider name portaliq may call; anything else drops the key.
  *
- * @spec openspec/changes/capability-rows-said-and-planned/tasks.md#t07
+ * @spec openspec/changes/archive/2026-12-02-capability-rows-said-and-planned/tasks.md#t07
  */
 #[CoversClass(CaseMessagesProviderMethod::class)]
 #[UsesClass(TimelineProviderMethod::class)]

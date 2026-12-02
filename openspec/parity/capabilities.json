@@ -2203,7 +2203,7 @@
 				"change": "2026-09-30-identity-staff-account-screens",
 				"requirement": [
 					"openspec/specs/portal-account-administration/spec.md :: Staff issue and withdraw accounts through the validated actions (REQ-ISA-003)",
-					"openspec/changes/capability-rows-said-and-planned/specs/portal-account-administration/spec.md :: Staff withdraw an account issued by mistake (REQ-RSP-001)"
+					"openspec/changes/archive/2026-12-02-capability-rows-said-and-planned/specs/portal-account-administration/spec.md :: Staff withdraw an account issued by mistake (REQ-RSP-001)"
 				]
 			},
 			"provider": "portaliq",
@@ -2244,7 +2244,7 @@
 				"change": "2026-09-30-identity-profile-page",
 				"requirement": [
 					"openspec/specs/portal-profile/spec.md :: A new e-mail address is confirmed before it is used (REQ-IPP-002)",
-					"openspec/changes/capability-rows-said-and-planned/specs/portal-profile/spec.md :: A resident changes their own name (REQ-RSP-002)"
+					"openspec/changes/archive/2026-12-02-capability-rows-said-and-planned/specs/portal-profile/spec.md :: A resident changes their own name (REQ-RSP-002)"
 				]
 			},
 			"provider": "portaliq",
@@ -6194,7 +6194,7 @@
 				"spec": "openspec/specs/portal-contribution-contract",
 				"requirement": [
 					"openspec/specs/portal-contribution-contract/spec.md :: Multi-audience provider discovery",
-					"openspec/changes/capability-rows-said-and-planned/specs/portal-contribution-contract/spec.md :: An app joins the portal by convention alone (REQ-RSP-003)"
+					"openspec/changes/archive/2026-12-02-capability-rows-said-and-planned/specs/portal-contribution-contract/spec.md :: An app joins the portal by convention alone (REQ-RSP-003)"
 				]
 			},
 			"provider": "portaliq",
@@ -6401,7 +6401,7 @@
 					"openspec/specs/portal-contribution-contract/spec.md :: Page composition with resolvable, same-contribution blocks",
 					"openspec/changes/portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md :: A contributed page MUST be reachable at its own route (REQ-PTB-011)",
 					"openspec/specs/portal-contribution-contract/spec.md :: A cta block MAY open a page or a site route, for the open record, with the record in its label (REQ-SMO-024)",
-					"openspec/changes/capability-rows-said-and-planned/specs/portal-contribution-contract/spec.md :: A contributed page is built from typed blocks (REQ-RSP-004)"
+					"openspec/changes/archive/2026-12-02-capability-rows-said-and-planned/specs/portal-contribution-contract/spec.md :: A contributed page is built from typed blocks (REQ-RSP-004)"
 				],
 				"plan": [
 					"calendar-timetable-display",
@@ -6450,7 +6450,7 @@
 					"openspec/specs/portal-contribution-contract/spec.md :: A collection may say how the values of any of its fields read",
 					"openspec/specs/portal-contribution-contract/spec.md :: A column and a form field may declare how their values read",
 					"openspec/specs/portal-contribution-contract/spec.md :: Scoped option providers",
-					"openspec/changes/capability-rows-said-and-planned/specs/portal-contribution-contract/spec.md :: A contribution says how its data reads (REQ-RSP-005)"
+					"openspec/changes/archive/2026-12-02-capability-rows-said-and-planned/specs/portal-contribution-contract/spec.md :: A contribution says how its data reads (REQ-RSP-005)"
 				],
 				"plan": [
 					"collection-column-labels",
@@ -6498,7 +6498,7 @@
 				"requirement": [
 					"openspec/specs/portal-page-provisioning/spec.md :: Anonymous submission MUST be available without an identity provider",
 					"openspec/specs/portal-contribution-contract/spec.md :: An anonymous collection shows what the public may read",
-					"openspec/changes/capability-rows-said-and-planned/specs/portal-contribution-contract/spec.md :: An anonymous visitor reads public contributed content (REQ-RSP-006)"
+					"openspec/changes/archive/2026-12-02-capability-rows-said-and-planned/specs/portal-contribution-contract/spec.md :: An anonymous visitor reads public contributed content (REQ-RSP-006)"
 				]
 			},
 			"provider": "portaliq",
@@ -7713,7 +7713,7 @@
 				"change": "portal-federated-search",
 				"requirement": [
 					"openspec/specs/portal-federated-search/spec.md :: A link with q opens the search for that term (REQ-SRQ-001)",
-					"openspec/changes/capability-rows-said-and-planned/specs/portal-federated-search/spec.md :: A search from the home page opens the results (REQ-RSP-007)"
+					"openspec/changes/archive/2026-12-02-capability-rows-said-and-planned/specs/portal-federated-search/spec.md :: A search from the home page opens the results (REQ-RSP-007)"
 				]
 			},
 			"provider": "portaliq",
@@ -7956,7 +7956,7 @@
 				"change": "search-sort-by-relevance",
 				"requirement": [
 					"openspec/changes/archive/2026-11-30-search-sort-by-relevance/specs/portal-federated-search/spec.md :: A search with a term can be sorted by relevance (REQ-SSR-001)",
-					"openspec/changes/capability-rows-said-and-planned/specs/portal-federated-search/spec.md :: Results can be sorted by date (REQ-RSP-008)"
+					"openspec/changes/archive/2026-12-02-capability-rows-said-and-planned/specs/portal-federated-search/spec.md :: Results can be sorted by date (REQ-RSP-008)"
 				],
 				"plan": "capability-rows-said-and-planned"
 			},
@@ -8742,7 +8742,7 @@
 				"spec": "openspec/specs/portal-traffic-reporting",
 				"requirement": [
 					"openspec/specs/portal-traffic-reporting/spec.md :: The daily records MUST be exportable",
-					"openspec/changes/capability-rows-said-and-planned/specs/portal-traffic-reporting/spec.md :: The CSV export follows what the page shows (REQ-RSP-009)"
+					"openspec/changes/archive/2026-12-02-capability-rows-said-and-planned/specs/portal-traffic-reporting/spec.md :: The CSV export follows what the page shows (REQ-RSP-009)"
 				]
 			},
 			"provider": "portaliq",
@@ -8784,7 +8784,7 @@
 				"requirement": [
 					"openspec/specs/portal-traffic-reporting/spec.md :: A portal MUST decide what is measured, and the collector MUST enforce it",
 					"openspec/specs/portal-traffic-reporting/spec.md :: The content contract MUST carry the resolved measurement configuration",
-					"openspec/changes/capability-rows-said-and-planned/specs/portal-traffic-reporting/spec.md :: A portal switches measurement off (REQ-RSP-010)"
+					"openspec/changes/archive/2026-12-02-capability-rows-said-and-planned/specs/portal-traffic-reporting/spec.md :: A portal switches measurement off (REQ-RSP-010)"
 				]
 			},
 			"provider": "portaliq",
@@ -9449,7 +9449,7 @@
 				"requirement": [
 					"openspec/specs/portal-traffic-visitors-and-geo/spec.md :: Measurement MUST be cookieless unless the portal persists a client id",
 					"openspec/specs/portal-traffic-visitors-and-geo/spec.md :: Visitors MUST be counted honestly in each mode",
-					"openspec/changes/capability-rows-said-and-planned/specs/portal-traffic-visitors-and-geo/spec.md :: A returning visitor is known as the same visitor (REQ-RSP-011)"
+					"openspec/changes/archive/2026-12-02-capability-rows-said-and-planned/specs/portal-traffic-visitors-and-geo/spec.md :: A returning visitor is known as the same visitor (REQ-RSP-011)"
 				]
 			},
 			"provider": "portaliq",
@@ -9564,7 +9564,7 @@
 				"requirement": [
 					"openspec/specs/first-time-setup/spec.md :: Setup status reports every manifest step",
 					"openspec/specs/first-time-setup/spec.md :: Each example data card loads itself",
-					"openspec/changes/capability-rows-said-and-planned/specs/first-time-setup/spec.md :: An administrator walks through the setup wizard (REQ-RSP-012)"
+					"openspec/changes/archive/2026-12-02-capability-rows-said-and-planned/specs/first-time-setup/spec.md :: An administrator walks through the setup wizard (REQ-RSP-012)"
 				]
 			},
 			"provider": "portaliq",
@@ -9845,7 +9845,7 @@
 				"change": "2026-09-30-consume-or-audit-trail-proof-records",
 				"requirement": [
 					"openspec/specs/supplier-portal/spec.md :: Append-only portal audit trail on every mutation, download, and session event",
-					"openspec/changes/capability-rows-said-and-planned/specs/supplier-portal/spec.md :: Staff actions on portal accounts and sessions are in the trail (REQ-RSP-013)"
+					"openspec/changes/archive/2026-12-02-capability-rows-said-and-planned/specs/supplier-portal/spec.md :: Staff actions on portal accounts and sessions are in the trail (REQ-RSP-013)"
 				],
 				"plan": "submission-records-its-action-title"
 			},
@@ -10164,7 +10164,7 @@
 				"readOn": "2026-10-07",
 				"requirement": [
 					"openspec/specs/portal-traffic-reporting/spec.md :: Cross-origin posting MUST work without a preflight",
-					"openspec/changes/capability-rows-said-and-planned/specs/portaliq-cms/spec.md :: The public content API answers other sites (REQ-RSP-016)"
+					"openspec/changes/archive/2026-12-02-capability-rows-said-and-planned/specs/portaliq-cms/spec.md :: The public content API answers other sites (REQ-RSP-016)"
 				]
 			},
 			"provider": "portaliq",
@@ -10287,7 +10287,7 @@
 				"change": "2026-09-30-consume-or-audit-trail-proof-records",
 				"requirement": [
 					"openspec/specs/supplier-portal/spec.md :: Append-only portal audit trail on every mutation, download, and session event",
-					"openspec/changes/capability-rows-said-and-planned/specs/supplier-portal/spec.md :: Staff actions on portal accounts and sessions are in the trail (REQ-RSP-013)"
+					"openspec/changes/archive/2026-12-02-capability-rows-said-and-planned/specs/supplier-portal/spec.md :: Staff actions on portal accounts and sessions are in the trail (REQ-RSP-013)"
 				]
 			},
 			"provider": "portaliq",
@@ -12295,7 +12295,7 @@
 				"spec": "openspec/specs/site-mijn-omgeving",
 				"requirement": [
 					"openspec/specs/site-mijn-omgeving/spec.md :: Mijn MUST open on what the resident still has to do (REQ-SMO-007)",
-					"openspec/changes/capability-rows-said-and-planned/specs/site-mijn-omgeving/spec.md :: The overview shows running cases and the newest messages (REQ-RSP-014)"
+					"openspec/changes/archive/2026-12-02-capability-rows-said-and-planned/specs/site-mijn-omgeving/spec.md :: The overview shows running cases and the newest messages (REQ-RSP-014)"
 				],
 				"plan": [
 					"site-school-blocks",
@@ -13068,7 +13068,7 @@
 				"spec": "openspec/specs/site-shared-dossier",
 				"requirement": [
 					"openspec/specs/site-shared-dossier/spec.md :: A shared dossier link must open a public page (REQ-SSD-001)",
-					"openspec/changes/capability-rows-said-and-planned/specs/site-shared-dossier/spec.md :: A shared dossier shows only what is public now (REQ-RSP-015)"
+					"openspec/changes/archive/2026-12-02-capability-rows-said-and-planned/specs/site-shared-dossier/spec.md :: A shared dossier shows only what is public now (REQ-RSP-015)"
 				]
 			},
 			"provider": "portaliq",

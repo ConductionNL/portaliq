@@ -358,7 +358,7 @@ class PortalBlockResolver {
 	 *
 	 * @return array<string, string>
 	 *
-	 * @spec openspec/changes/capability-rows-said-and-planned/tasks.md#t07
+	 * @spec openspec/changes/archive/2026-12-02-capability-rows-said-and-planned/tasks.md#t07
 	 */
 	private function askActionKey(array $block, array $actionIds): array {
 		$action = ($block['askAction'] ?? null);
