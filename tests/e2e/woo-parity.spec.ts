@@ -21,7 +21,7 @@
  *
  * WHAT IT LEAVES. Nothing: it only reads.
  *
- * @spec openspec/changes/retire-the-vendored-woo-bundle/specs/portaliq-cms/spec.md#requirement-parity-must-be-demonstrated-before-the-bundle-is-removed
+ * @spec openspec/specs/portaliq-cms/spec.md#requirement-parity-must-be-demonstrated-before-the-bundle-is-removed
  */
 
 import type { APIRequestContext, Page } from '@playwright/test'

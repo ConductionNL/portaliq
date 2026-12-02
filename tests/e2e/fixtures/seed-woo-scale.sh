@@ -30,7 +30,7 @@
 #
 # Usage: eval "$(NC_URL=http://localhost:8080 ./seed-woo-scale.sh)"
 #
-# @spec openspec/changes/retire-the-vendored-woo-bundle/specs/portaliq-cms/spec.md#requirement-the-publication-blocks-must-serve-a-real-publication-register
+# @spec openspec/specs/portaliq-cms/spec.md#requirement-the-publication-blocks-must-serve-a-real-publication-register
 #
 # SPDX-FileCopyrightText: 2026 Conduction B.V.
 # SPDX-License-Identifier: EUPL-1.2
