@@ -1,0 +1,60 @@
+{
+	"set": "zuidwaard",
+	"$comment": "portaliq's part of the Zuidwaard example set (Zuidwaard Installatietechniek, the fictitious installer of the workspace-demo type `business`): the portal account of the client Wilma Brands (Dijkweg 14, Zuiddrecht) on the customer portal Mijn Zuidwaard (site mijn-zuidwaard, `occ portaliq:example-site:install mijn-zuidwaard`, boards zuidwaard/PtStart and PtOverview), her example-resident card on its sign-in page, and the `nextcloud` way in that the one-click demo sign-in needs (a change on the installed portal, labelled as the account sign-in, with the one-click card below it; install the site before the set). Wilma, her account id and the organisation slug `zuidwaard` come from OpenRegister's cast. Everything is fictional: Wilma has no BSN and her e-mail address ends in .example.",
+	"exampleResident": [
+		{
+			"portal": "mijn-zuidwaard",
+			"cast": "wilma",
+			"account": "portaalaccount-wilma",
+			"card": {
+				"title": "Wilma Brands",
+				"text": "Voorbeeldklant aan de Dijkweg 14 in Zuiddrecht. Zuidwaard plaatst bij haar een warmtepomp."
+			}
+		}
+	],
+	"objects": [
+		{
+			"key": "portaalaccount-wilma",
+			"register": "portaliq",
+			"schema": "portalAccount",
+			"data": {
+				"subjectRef": "{{cast:wilma.uid}}",
+				"audience": "client",
+				"organisation": "zuidwaard",
+				"displayName": "{{cast:wilma.displayName}}",
+				"identityType": "dev",
+				"identityRef": "example-resident",
+				"status": "active",
+				"contactChannel": "portal",
+				"contactAddresses": [
+					{
+						"kind": "email",
+						"value": "{{cast:wilma.email}}",
+						"confirmed": true,
+						"preferred": true
+					}
+				]
+			}
+		}
+	],
+	"changes": [
+		{
+			"key": "inloggen-als-voorbeeldklant",
+			"register": "portaliq",
+			"schema": "portal",
+			"where": {
+				"slug": "mijn-zuidwaard"
+			},
+			"append": {
+				"authentication.modes": "nextcloud"
+			},
+			"set": {
+				"authentication.modeLabels.nextcloud": {
+					"title": "Met je account",
+					"text": "Voor klanten die van Zuidwaard een account kregen bij hun offerte. Op deze demo kies je hieronder de voorbeeldklant.",
+					"button": "Inloggen met je account"
+				}
+			}
+		}
+	]
+}

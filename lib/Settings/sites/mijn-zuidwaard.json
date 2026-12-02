@@ -1,0 +1,1846 @@
+{
+	"$comment": "The customer portal of the business example (workspace-demo type `business`, organisation Zuidwaard Installatietechniek, a fictitious installer of heat pumps and solar panels in the Zuiddrecht region), after the boards zuidwaard/PtStart, PtHeader and PtFooter (design-system #1328/#1330): the public start page, the main menu, the footer and the pages they link to, in the `zuidwaard` house style. Read by ExampleSiteInstaller for `occ portaliq:example-site:install mijn-zuidwaard`. The client Wilma Brands signs in with one click through portaliq's fragment of the zuidwaard example set (her portal account, her card and the `nextcloud` way in, a change on this portal; install the site before the set). The signed-in overview is portaliq's own; the project, appointments and invoices of the boards PtOverview and PtProject come from planninq and shillinq and are a follow-up. Every name, number and address is fictional.",
+	"id": "mijn-zuidwaard",
+	"name": "Mijn Zuidwaard",
+	"description": "The customer portal of the business example: a client of Zuidwaard Installatietechniek follows the installation, the appointments, the messages and the invoices, in the zuidwaard house style.",
+	"portal": {
+		"slug": "mijn-zuidwaard",
+		"title": "Mijn Zuidwaard",
+		"organisation": "zuidwaard",
+		"status": "published",
+		"kind": "site",
+		"theme": "zuidwaard",
+		"domains": [],
+		"hiddenActions": [
+			"dossiq:startParkeervergunningBewoners",
+			"dossiq:startBezoekersurenKopen"
+		],
+		"locales": [
+			"nl",
+			"en"
+		],
+		"authentication": {
+			"modes": [
+				"public"
+			],
+			"minTrust": "low",
+			"signInPage": {
+				"title": "Inloggen op Mijn Zuidwaard",
+				"intro": "Log in om je project, je afspraken, je berichten en je facturen te zien. Dit is een demo: kies de voorbeeldklant.",
+				"notice": {
+					"text": "Vragen over inloggen? Bel 0800 000 0000 (voorbeeldnummer) op werkdagen van 8.00 tot 17.00 uur."
+				}
+			}
+		},
+		"accountLabel": "Mijn Zuidwaard",
+		"help": {
+			"intro": "Hulp nodig?",
+			"phone": "0800 000 0000 (voorbeeldnummer)",
+			"phoneNote": "Noem dat je hulp nodig hebt bij {formulier}.",
+			"hours": "Werkdagen van 8.00 tot 17.00 uur, storingen 7 dagen per week van 7.00 tot 22.00 uur",
+			"email": "info@zuidwaard.example"
+		},
+		"residentMenu": {
+			"groups": [
+				{
+					"title": "Overzicht",
+					"items": [
+						"overview"
+					]
+				},
+				{
+					"title": "Berichten",
+					"items": [
+						"inbox"
+					]
+				},
+				{
+					"title": "Mijn gegevens",
+					"items": [
+						"details",
+						"account"
+					]
+				}
+			],
+			"leaveOut": [
+				"decidiq:citizenReactions",
+				"decidiq:citizenVotes",
+				"decidiq:citizenBudgetProposals",
+				"decidiq:citizenNotifications",
+				"decidiq:citizenSubscriptions",
+				"decidiq:publicCalendar",
+				"decidiq:publicBroadcasts",
+				"decidiq:motionsOpenForAdvice",
+				"opencatalogi:dossiers",
+				"opencatalogi:zoekopdrachten",
+				"pipelinq:requests",
+				"pipelinq:complaints",
+				"pipelinq:questions",
+				"zaakafhandelapp:citizenZaken",
+				"zaakafhandelapp:citizenTaken",
+				"zaakafhandelapp:citizenBerichten",
+				"tasks",
+				"access"
+			]
+		},
+		"footer": {
+			"description": "Vraag over je warmtepomp, je zonnepanelen of een storing? Bel of mail ons, we helpen je graag. Storingen melden kan 7 dagen per week.",
+			"cta": {
+				"label": "Contact en openingstijden",
+				"href": "/contact"
+			},
+			"contact": {
+				"title": "Contact",
+				"lines": [
+					{
+						"text": "Telefoon: 0800 000 0000 (voorbeeldnummer)"
+					},
+					{
+						"text": "Storingsdienst: 7 dagen per week, 7.00 tot 22.00 uur"
+					},
+					{
+						"text": "Ambachtsweg 8, 2999 CK Zuiddrecht"
+					},
+					{
+						"text": "Showroom open: ma tot vr 8.00 tot 17.00, za 9.00 tot 13.00"
+					}
+				]
+			},
+			"colophon": "Zuidwaard Installatietechniek bestaat niet: het is de voorbeeldonderneming van de workspace-demo. Alle personen, adressen en bedragen zijn fictief. KVK 90614233 (voorbeeld)."
+		}
+	},
+	"forms": [],
+	"menus": [
+		{
+			"title": "Hoofdmenu",
+			"position": 0,
+			"items": [
+				{
+					"order": 1,
+					"name": "Warmtepompen",
+					"link": "/warmtepompen"
+				},
+				{
+					"order": 2,
+					"name": "Zonnepanelen",
+					"link": "/zonnepanelen"
+				},
+				{
+					"order": 3,
+					"name": "Onderhoud en storing",
+					"link": "/onderhoud-en-storing"
+				},
+				{
+					"order": 4,
+					"name": "Over ons",
+					"link": "/over-ons"
+				},
+				{
+					"order": 5,
+					"name": "Contact",
+					"link": "/contact"
+				},
+				{
+					"order": 6,
+					"name": "Offerte aanvragen",
+					"link": "/offerte-aanvragen"
+				}
+			]
+		},
+		{
+			"title": "Snel naar",
+			"position": 1,
+			"items": [
+				{
+					"order": 1,
+					"name": "Storing melden",
+					"link": "/storing-melden"
+				},
+				{
+					"order": 2,
+					"name": "Offerte aanvragen",
+					"link": "/offerte-aanvragen"
+				},
+				{
+					"order": 3,
+					"name": "Onderhoudscontract Basis en Zeker",
+					"link": "/onderhoudscontract"
+				},
+				{
+					"order": 4,
+					"name": "Subsidie ISDE uitgelegd",
+					"link": "/subsidie-isde"
+				},
+				{
+					"order": 5,
+					"name": "Mijn Zuidwaard",
+					"link": "/mijn"
+				}
+			]
+		},
+		{
+			"title": "Over deze website",
+			"position": 1,
+			"items": [
+				{
+					"order": 1,
+					"name": "Over deze website",
+					"link": "/over-deze-website"
+				},
+				{
+					"order": 2,
+					"name": "Toegankelijkheid",
+					"link": "/toegankelijkheid"
+				},
+				{
+					"order": 3,
+					"name": "Privacy",
+					"link": "/privacy"
+				},
+				{
+					"order": 4,
+					"name": "Cookies",
+					"link": "/cookies"
+				},
+				{
+					"order": 5,
+					"name": "Algemene voorwaarden",
+					"link": "/algemene-voorwaarden"
+				},
+				{
+					"order": 6,
+					"name": "Werken bij Zuidwaard",
+					"link": "/werken-bij-zuidwaard"
+				}
+			]
+		}
+	],
+	"pages": [
+		{
+			"route": "/",
+			"title": "Mijn Zuidwaard",
+			"summary": "Volg je installatie, je afspraken, je berichten en je facturen van Zuidwaard Installatietechniek. Een voorbeeld.",
+			"status": "published",
+			"locale": "nl",
+			"body": {
+				"type": "grid",
+				"widgets": [
+					{
+						"id": "mz-start-01",
+						"widgetKey": "nlHeading",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 7,
+						"gridHeight": 1,
+						"props": {
+							"text": "Mijn Zuidwaard",
+							"level": 1
+						}
+					},
+					{
+						"id": "mz-start-02",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 1,
+						"gridWidth": 7,
+						"gridHeight": 1,
+						"props": {
+							"text": "In Mijn Zuidwaard volg je je installatie stap voor stap, zie je wanneer de monteur komt, lees je berichten en betaal je facturen. Heb je een onderhoudscontract, dan staan je beurten en je storingsmeldingen er ook."
+						}
+					},
+					{
+						"id": "mz-start-03",
+						"widgetKey": "nlList",
+						"gridX": 0,
+						"gridY": 2,
+						"gridWidth": 7,
+						"gridHeight": 1,
+						"props": {
+							"items": [
+								"Je project van offerte tot oplevering, met de datum van elke afspraak",
+								"Offertes, tekeningen, garantiebewijzen en facturen op één plek",
+								"Een storing melden en volgen, ook 's avonds en in het weekend"
+							]
+						}
+					},
+					{
+						"id": "mz-start-04",
+						"widgetKey": "nlLink",
+						"gridX": 0,
+						"gridY": 3,
+						"gridWidth": 7,
+						"gridHeight": 1,
+						"props": {
+							"label": "Lees meer over Mijn Zuidwaard",
+							"href": "/over-deze-website"
+						}
+					},
+					{
+						"id": "mz-start-05",
+						"widgetKey": "nlSignIn",
+						"gridX": 7,
+						"gridY": 0,
+						"gridWidth": 5,
+						"gridHeight": 4,
+						"props": {
+							"heading": "Inloggen",
+							"display": "card",
+							"tone": "light",
+							"buttonLabel": "Inloggen",
+							"note": "Dit is een demo. Je logt in als Wilma Brands, Dijkweg 14 in Zuiddrecht. Er wordt geen echte inloglink, DigiD of eHerkenning gebruikt."
+						}
+					},
+					{
+						"id": "mz-start-06",
+						"widgetKey": "nlHeading",
+						"gridX": 0,
+						"gridY": 4,
+						"gridWidth": 12,
+						"gridHeight": 1,
+						"props": {
+							"text": "Wil je iets regelen zonder in te loggen?",
+							"level": 2
+						}
+					},
+					{
+						"id": "mz-start-10",
+						"widgetKey": "nlHeading",
+						"gridX": 0,
+						"gridY": 5,
+						"gridWidth": 4,
+						"gridHeight": 1,
+						"props": {
+							"text": "Storing melden",
+							"level": 3
+						}
+					},
+					{
+						"id": "mz-start-11",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 6,
+						"gridWidth": 4,
+						"gridHeight": 1,
+						"props": {
+							"text": "Geen warm water, een foutcode of een omvormer die niets doet? Meld het, we bellen je terug en plannen een monteur."
+						}
+					},
+					{
+						"id": "mz-start-12",
+						"widgetKey": "nlLink",
+						"gridX": 0,
+						"gridY": 7,
+						"gridWidth": 4,
+						"gridHeight": 1,
+						"props": {
+							"label": "Storing melden",
+							"href": "/storing-melden"
+						}
+					},
+					{
+						"id": "mz-start-13",
+						"widgetKey": "nlHeading",
+						"gridX": 4,
+						"gridY": 5,
+						"gridWidth": 4,
+						"gridHeight": 1,
+						"props": {
+							"text": "Offerte aanvragen",
+							"level": 3
+						}
+					},
+					{
+						"id": "mz-start-14",
+						"widgetKey": "nlParagraph",
+						"gridX": 4,
+						"gridY": 6,
+						"gridWidth": 4,
+						"gridHeight": 1,
+						"props": {
+							"text": "Een warmtepomp, zonnepanelen of een thuisbatterij. Een adviseur komt langs en rekent het voor je uit, zonder kosten."
+						}
+					},
+					{
+						"id": "mz-start-15",
+						"widgetKey": "nlLink",
+						"gridX": 4,
+						"gridY": 7,
+						"gridWidth": 4,
+						"gridHeight": 1,
+						"props": {
+							"label": "Offerte aanvragen",
+							"href": "/offerte-aanvragen"
+						}
+					},
+					{
+						"id": "mz-start-16",
+						"widgetKey": "nlHeading",
+						"gridX": 8,
+						"gridY": 5,
+						"gridWidth": 4,
+						"gridHeight": 1,
+						"props": {
+							"text": "Onderhoudsbeurt plannen",
+							"level": 3
+						}
+					},
+					{
+						"id": "mz-start-17",
+						"widgetKey": "nlParagraph",
+						"gridX": 8,
+						"gridY": 6,
+						"gridWidth": 4,
+						"gridHeight": 1,
+						"props": {
+							"text": "Kies een dag, wij bevestigen binnen een werkdag. Met een contract Basis of Zeker plannen we de beurt voor je in."
+						}
+					},
+					{
+						"id": "mz-start-18",
+						"widgetKey": "nlLink",
+						"gridX": 8,
+						"gridY": 7,
+						"gridWidth": 4,
+						"gridHeight": 1,
+						"props": {
+							"label": "Onderhoud en storing",
+							"href": "/onderhoud-en-storing"
+						}
+					},
+					{
+						"id": "mz-start-19",
+						"widgetKey": "nlHeading",
+						"gridX": 0,
+						"gridY": 8,
+						"gridWidth": 4,
+						"gridHeight": 1,
+						"props": {
+							"text": "Subsidie ISDE uitgelegd",
+							"level": 3
+						}
+					},
+					{
+						"id": "mz-start-20",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 9,
+						"gridWidth": 4,
+						"gridHeight": 1,
+						"props": {
+							"text": "Hoeveel krijg je terug op een warmtepomp, en wat verandert er in 2027? Wij vragen de subsidie voor je aan als je dat wilt."
+						}
+					},
+					{
+						"id": "mz-start-21",
+						"widgetKey": "nlLink",
+						"gridX": 0,
+						"gridY": 10,
+						"gridWidth": 4,
+						"gridHeight": 1,
+						"props": {
+							"label": "Lees over de subsidie",
+							"href": "/subsidie-isde"
+						}
+					},
+					{
+						"id": "mz-start-22",
+						"widgetKey": "nlHeading",
+						"gridX": 4,
+						"gridY": 8,
+						"gridWidth": 4,
+						"gridHeight": 1,
+						"props": {
+							"text": "Opbrengst van je panelen",
+							"level": 3
+						}
+					},
+					{
+						"id": "mz-start-23",
+						"widgetKey": "nlParagraph",
+						"gridX": 4,
+						"gridY": 9,
+						"gridWidth": 4,
+						"gridHeight": 1,
+						"props": {
+							"text": "Wat levert een dak in Zuiddrecht op? Zie een schatting per jaar voor 8, 12 of 16 panelen."
+						}
+					},
+					{
+						"id": "mz-start-24",
+						"widgetKey": "nlLink",
+						"gridX": 4,
+						"gridY": 10,
+						"gridWidth": 4,
+						"gridHeight": 1,
+						"props": {
+							"label": "Bekijk de opbrengst",
+							"href": "/zonnepanelen"
+						}
+					},
+					{
+						"id": "mz-start-25",
+						"widgetKey": "nlHeading",
+						"gridX": 8,
+						"gridY": 8,
+						"gridWidth": 4,
+						"gridHeight": 1,
+						"props": {
+							"text": "Veelgestelde vragen",
+							"level": 3
+						}
+					},
+					{
+						"id": "mz-start-26",
+						"widgetKey": "nlParagraph",
+						"gridX": 8,
+						"gridY": 9,
+						"gridWidth": 4,
+						"gridHeight": 1,
+						"props": {
+							"text": "Over levertijden, geluid van een buitenunit, de meterkast en wat je zelf voorbereidt voor de montage."
+						}
+					},
+					{
+						"id": "mz-start-27",
+						"widgetKey": "nlLink",
+						"gridX": 8,
+						"gridY": 10,
+						"gridWidth": 4,
+						"gridHeight": 1,
+						"props": {
+							"label": "Alle vragen",
+							"href": "/veelgestelde-vragen"
+						}
+					},
+					{
+						"id": "mz-start-30",
+						"widgetKey": "nlHeading",
+						"gridX": 0,
+						"gridY": 11,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Storing buiten kantoortijd?",
+							"level": 2
+						}
+					},
+					{
+						"id": "mz-start-31",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 12,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Onze storingsdienst is er 7 dagen per week van 7.00 tot 22.00 uur. Met een contract Zeker staat een monteur binnen 24 uur voor de deur. Bel, of meld de storing hier, dan bellen wij jou."
+						}
+					},
+					{
+						"id": "mz-start-32",
+						"widgetKey": "nlActionGroup",
+						"gridX": 0,
+						"gridY": 13,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"buttons": [
+								{
+									"label": "Bel 0800 000 0000",
+									"href": "tel:08000000000",
+									"kind": "secondary"
+								},
+								{
+									"label": "Storing melden",
+									"href": "/storing-melden",
+									"kind": "primary"
+								}
+							]
+						}
+					}
+				]
+			}
+		},
+		{
+			"route": "/warmtepompen",
+			"title": "Warmtepompen",
+			"summary": "Een lucht-water warmtepomp, hybride of volledig elektrisch, geplaatst door eigen monteurs.",
+			"status": "published",
+			"locale": "nl",
+			"body": {
+				"type": "grid",
+				"widgets": [
+					{
+						"id": "mz-warmte-01",
+						"widgetKey": "nlHeading",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Warmtepompen",
+							"level": 1
+						}
+					},
+					{
+						"id": "mz-warmte-02",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 1,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Wij plaatsen lucht-water warmtepompen, hybride naast je cv-ketel of volledig elektrisch. Een adviseur komt eerst bij je thuis en berekent het warmteverlies van je huis."
+						}
+					},
+					{
+						"id": "mz-warmte-03",
+						"widgetKey": "nlHeading",
+						"gridX": 0,
+						"gridY": 2,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Zo gaat het",
+							"level": 2
+						}
+					},
+					{
+						"id": "mz-warmte-04",
+						"widgetKey": "nlList",
+						"gridX": 0,
+						"gridY": 3,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"items": [
+								"Adviesgesprek bij je thuis, zonder kosten",
+								"Offerte met de verwachte besparing en de ISDE-subsidie",
+								"Montage in twee dagen door een vaste ploeg",
+								"Inbedrijfstelling en uitleg van de thermostaat en de app",
+								"Oplevering in Mijn Zuidwaard, daarna de slotfactuur"
+							]
+						}
+					},
+					{
+						"id": "mz-warmte-05",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 4,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "In Mijn Zuidwaard volg je elke stap, met de datum en de monteur die komt."
+						}
+					},
+					{
+						"id": "mz-warmte-06",
+						"widgetKey": "nlButtonLink",
+						"gridX": 0,
+						"gridY": 5,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"label": "Offerte aanvragen",
+							"href": "/offerte-aanvragen",
+							"kind": "primary"
+						}
+					},
+					{
+						"id": "mz-warmte-07",
+						"widgetKey": "nlHeading",
+						"gridX": 8,
+						"gridY": 1,
+						"gridWidth": 4,
+						"gridHeight": 1,
+						"props": {
+							"text": "Storing of vraag?",
+							"level": 2
+						}
+					},
+					{
+						"id": "mz-warmte-08",
+						"widgetKey": "nlDescriptionList",
+						"gridX": 8,
+						"gridY": 2,
+						"gridWidth": 4,
+						"gridHeight": 2,
+						"props": {
+							"items": [
+								{
+									"term": "Telefoon",
+									"description": "0800 000 0000 (voorbeeldnummer)"
+								},
+								{
+									"term": "Storingsdienst",
+									"description": "7 dagen per week, 7.00 tot 22.00 uur"
+								}
+							]
+						}
+					}
+				]
+			}
+		},
+		{
+			"route": "/zonnepanelen",
+			"title": "Zonnepanelen",
+			"summary": "Zonnepanelen en een thuisbatterij, met een schatting van de opbrengst.",
+			"status": "published",
+			"locale": "nl",
+			"body": {
+				"type": "grid",
+				"widgets": [
+					{
+						"id": "mz-zon-01",
+						"widgetKey": "nlHeading",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Zonnepanelen",
+							"level": 1
+						}
+					},
+					{
+						"id": "mz-zon-02",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 1,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Wij leggen zonnepanelen op schuine en platte daken, met of zonder thuisbatterij. Een adviseur bekijkt je dak en je meterkast."
+						}
+					},
+					{
+						"id": "mz-zon-03",
+						"widgetKey": "nlHeading",
+						"gridX": 0,
+						"gridY": 2,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Wat levert een dak in Zuiddrecht op?",
+							"level": 2
+						}
+					},
+					{
+						"id": "mz-zon-04",
+						"widgetKey": "nlDescriptionList",
+						"gridX": 0,
+						"gridY": 3,
+						"gridWidth": 8,
+						"gridHeight": 3,
+						"props": {
+							"items": [
+								{
+									"term": "8 panelen van 430 Wp",
+									"description": "ongeveer 3.000 kWh per jaar"
+								},
+								{
+									"term": "12 panelen van 430 Wp",
+									"description": "ongeveer 4.500 kWh per jaar"
+								},
+								{
+									"term": "16 panelen van 430 Wp",
+									"description": "ongeveer 6.000 kWh per jaar"
+								}
+							]
+						}
+					},
+					{
+						"id": "mz-zon-05",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 6,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Een schatting voor een dak op het zuiden met weinig schaduw. De adviseur rekent het voor jouw dak precies uit."
+						}
+					},
+					{
+						"id": "mz-zon-06",
+						"widgetKey": "nlButtonLink",
+						"gridX": 0,
+						"gridY": 7,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"label": "Offerte aanvragen",
+							"href": "/offerte-aanvragen",
+							"kind": "primary"
+						}
+					},
+					{
+						"id": "mz-zon-07",
+						"widgetKey": "nlHeading",
+						"gridX": 8,
+						"gridY": 1,
+						"gridWidth": 4,
+						"gridHeight": 1,
+						"props": {
+							"text": "Storing of vraag?",
+							"level": 2
+						}
+					},
+					{
+						"id": "mz-zon-08",
+						"widgetKey": "nlDescriptionList",
+						"gridX": 8,
+						"gridY": 2,
+						"gridWidth": 4,
+						"gridHeight": 2,
+						"props": {
+							"items": [
+								{
+									"term": "Telefoon",
+									"description": "0800 000 0000 (voorbeeldnummer)"
+								},
+								{
+									"term": "Storingsdienst",
+									"description": "7 dagen per week, 7.00 tot 22.00 uur"
+								}
+							]
+						}
+					}
+				]
+			}
+		},
+		{
+			"route": "/onderhoud-en-storing",
+			"title": "Onderhoud en storing",
+			"summary": "Een onderhoudsbeurt plannen of een storing melden.",
+			"status": "published",
+			"locale": "nl",
+			"body": {
+				"type": "grid",
+				"widgets": [
+					{
+						"id": "mz-onderhoud-01",
+						"widgetKey": "nlHeading",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Onderhoud en storing",
+							"level": 1
+						}
+					},
+					{
+						"id": "mz-onderhoud-02",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 1,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Een warmtepomp en een omvormer hebben weinig onderhoud nodig, maar een jaarlijkse beurt houdt ze zuinig. Bel ons om een dag te kiezen. Wij bevestigen binnen een werkdag."
+						}
+					},
+					{
+						"id": "mz-onderhoud-03",
+						"widgetKey": "nlHeading",
+						"gridX": 0,
+						"gridY": 2,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Een storing?",
+							"level": 2
+						}
+					},
+					{
+						"id": "mz-onderhoud-04",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 3,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Bel de storingsdienst, 7 dagen per week van 7.00 tot 22.00 uur. Met een contract Zeker staat een monteur binnen 24 uur voor de deur."
+						}
+					},
+					{
+						"id": "mz-onderhoud-05",
+						"widgetKey": "nlLinkList",
+						"gridX": 0,
+						"gridY": 4,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"links": [
+								{
+									"label": "Storing melden",
+									"href": "/storing-melden"
+								},
+								{
+									"label": "Onderhoudscontract Basis en Zeker",
+									"href": "/onderhoudscontract"
+								}
+							]
+						}
+					},
+					{
+						"id": "mz-onderhoud-06",
+						"widgetKey": "nlHeading",
+						"gridX": 8,
+						"gridY": 1,
+						"gridWidth": 4,
+						"gridHeight": 1,
+						"props": {
+							"text": "Storing of vraag?",
+							"level": 2
+						}
+					},
+					{
+						"id": "mz-onderhoud-07",
+						"widgetKey": "nlDescriptionList",
+						"gridX": 8,
+						"gridY": 2,
+						"gridWidth": 4,
+						"gridHeight": 2,
+						"props": {
+							"items": [
+								{
+									"term": "Telefoon",
+									"description": "0800 000 0000 (voorbeeldnummer)"
+								},
+								{
+									"term": "Storingsdienst",
+									"description": "7 dagen per week, 7.00 tot 22.00 uur"
+								}
+							]
+						}
+					}
+				]
+			}
+		},
+		{
+			"route": "/storing-melden",
+			"title": "Storing melden",
+			"summary": "Meld een storing aan je warmtepomp, je zonnepanelen of je omvormer.",
+			"status": "published",
+			"locale": "nl",
+			"body": {
+				"type": "grid",
+				"widgets": [
+					{
+						"id": "mz-storing-01",
+						"widgetKey": "nlHeading",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Storing melden",
+							"level": 1
+						}
+					},
+					{
+						"id": "mz-storing-02",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 1,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Geen warm water, een foutcode of een omvormer die niets doet? Bel ons. We stellen een paar vragen, vaak lossen we het samen op. Lukt dat niet, dan plannen we een monteur."
+						}
+					},
+					{
+						"id": "mz-storing-03",
+						"widgetKey": "nlHeading",
+						"gridX": 0,
+						"gridY": 2,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Houd dit bij de hand",
+							"level": 2
+						}
+					},
+					{
+						"id": "mz-storing-04",
+						"widgetKey": "nlList",
+						"gridX": 0,
+						"gridY": 3,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"items": [
+								"Je adres en je klusnummer, als je dat hebt",
+								"Het merk en het type van je warmtepomp of omvormer",
+								"De foutcode op het display, of een foto ervan"
+							]
+						}
+					},
+					{
+						"id": "mz-storing-05",
+						"widgetKey": "nlAlert",
+						"gridX": 0,
+						"gridY": 4,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"kind": "info",
+							"heading": "Storingsdienst",
+							"text": "Bel 0800 000 0000 (voorbeeldnummer), 7 dagen per week van 7.00 tot 22.00 uur. Ben je klant, dan zie je de stand van je melding in Mijn Zuidwaard."
+						}
+					},
+					{
+						"id": "mz-storing-06",
+						"widgetKey": "nlHeading",
+						"gridX": 8,
+						"gridY": 1,
+						"gridWidth": 4,
+						"gridHeight": 1,
+						"props": {
+							"text": "Storing of vraag?",
+							"level": 2
+						}
+					},
+					{
+						"id": "mz-storing-07",
+						"widgetKey": "nlDescriptionList",
+						"gridX": 8,
+						"gridY": 2,
+						"gridWidth": 4,
+						"gridHeight": 2,
+						"props": {
+							"items": [
+								{
+									"term": "Telefoon",
+									"description": "0800 000 0000 (voorbeeldnummer)"
+								},
+								{
+									"term": "Storingsdienst",
+									"description": "7 dagen per week, 7.00 tot 22.00 uur"
+								}
+							]
+						}
+					}
+				]
+			}
+		},
+		{
+			"route": "/offerte-aanvragen",
+			"title": "Offerte aanvragen",
+			"summary": "Een adviseur komt langs en rekent het voor je uit, zonder kosten.",
+			"status": "published",
+			"locale": "nl",
+			"body": {
+				"type": "grid",
+				"widgets": [
+					{
+						"id": "mz-offerte-01",
+						"widgetKey": "nlHeading",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Offerte aanvragen",
+							"level": 1
+						}
+					},
+					{
+						"id": "mz-offerte-02",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 1,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Een warmtepomp, zonnepanelen of een thuisbatterij. Een adviseur komt bij je thuis, bekijkt het huis en de meterkast en rekent het voor je uit. Dat kost niets."
+						}
+					},
+					{
+						"id": "mz-offerte-03",
+						"widgetKey": "nlHeading",
+						"gridX": 0,
+						"gridY": 2,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Zo vraag je een offerte aan",
+							"level": 2
+						}
+					},
+					{
+						"id": "mz-offerte-04",
+						"widgetKey": "nlList",
+						"gridX": 0,
+						"gridY": 3,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"items": [
+								"Bel ons of mail naar info@zuidwaard.example",
+								"We plannen een adviesgesprek bij je thuis",
+								"Binnen een week heb je de offerte in Mijn Zuidwaard"
+							]
+						}
+					},
+					{
+						"id": "mz-offerte-05",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 4,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Teken je de offerte, dan volg je daarna je project stap voor stap in Mijn Zuidwaard."
+						}
+					},
+					{
+						"id": "mz-offerte-06",
+						"widgetKey": "nlHeading",
+						"gridX": 8,
+						"gridY": 1,
+						"gridWidth": 4,
+						"gridHeight": 1,
+						"props": {
+							"text": "Storing of vraag?",
+							"level": 2
+						}
+					},
+					{
+						"id": "mz-offerte-07",
+						"widgetKey": "nlDescriptionList",
+						"gridX": 8,
+						"gridY": 2,
+						"gridWidth": 4,
+						"gridHeight": 2,
+						"props": {
+							"items": [
+								{
+									"term": "Telefoon",
+									"description": "0800 000 0000 (voorbeeldnummer)"
+								},
+								{
+									"term": "Storingsdienst",
+									"description": "7 dagen per week, 7.00 tot 22.00 uur"
+								}
+							]
+						}
+					}
+				]
+			}
+		},
+		{
+			"route": "/onderhoudscontract",
+			"title": "Onderhoudscontract Basis en Zeker",
+			"summary": "Twee contracten voor je warmtepomp: Basis en Zeker.",
+			"status": "published",
+			"locale": "nl",
+			"body": {
+				"type": "grid",
+				"widgets": [
+					{
+						"id": "mz-contract-01",
+						"widgetKey": "nlHeading",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Onderhoudscontract Basis en Zeker",
+							"level": 1
+						}
+					},
+					{
+						"id": "mz-contract-02",
+						"widgetKey": "nlDescriptionList",
+						"gridX": 0,
+						"gridY": 1,
+						"gridWidth": 8,
+						"gridHeight": 2,
+						"props": {
+							"items": [
+								{
+									"term": "Basis",
+									"description": "Een jaarlijkse onderhoudsbeurt, € 165 per beurt."
+								},
+								{
+									"term": "Zeker",
+									"description": "De jaarlijkse beurt, storingen binnen 24 uur en de onderdelen, € 19 per maand."
+								}
+							]
+						}
+					},
+					{
+						"id": "mz-contract-03",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 3,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Met een contract plannen wij de beurt voor je in. Je ziet de datum in Mijn Zuidwaard."
+						}
+					},
+					{
+						"id": "mz-contract-04",
+						"widgetKey": "nlHeading",
+						"gridX": 8,
+						"gridY": 1,
+						"gridWidth": 4,
+						"gridHeight": 1,
+						"props": {
+							"text": "Storing of vraag?",
+							"level": 2
+						}
+					},
+					{
+						"id": "mz-contract-05",
+						"widgetKey": "nlDescriptionList",
+						"gridX": 8,
+						"gridY": 2,
+						"gridWidth": 4,
+						"gridHeight": 2,
+						"props": {
+							"items": [
+								{
+									"term": "Telefoon",
+									"description": "0800 000 0000 (voorbeeldnummer)"
+								},
+								{
+									"term": "Storingsdienst",
+									"description": "7 dagen per week, 7.00 tot 22.00 uur"
+								}
+							]
+						}
+					}
+				]
+			}
+		},
+		{
+			"route": "/subsidie-isde",
+			"title": "Subsidie ISDE uitgelegd",
+			"summary": "Hoeveel je terugkrijgt op een warmtepomp, en hoe wij de subsidie voor je aanvragen.",
+			"status": "published",
+			"locale": "nl",
+			"body": {
+				"type": "grid",
+				"widgets": [
+					{
+						"id": "mz-isde-01",
+						"widgetKey": "nlHeading",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Subsidie ISDE uitgelegd",
+							"level": 1
+						}
+					},
+					{
+						"id": "mz-isde-02",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 1,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Voor een warmtepomp krijg je subsidie van de Investeringssubsidie duurzame energie en energiebesparing (ISDE). Het bedrag hangt af van het type en het vermogen van de pomp."
+						}
+					},
+					{
+						"id": "mz-isde-03",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 2,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Wil je dat wij de subsidie aanvragen? Dan teken je bij de offerte een machtiging. Na de oplevering vragen wij de subsidie aan. Het geld komt op jouw rekening."
+						}
+					},
+					{
+						"id": "mz-isde-04",
+						"widgetKey": "nlAlert",
+						"gridX": 0,
+						"gridY": 3,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"kind": "info",
+							"heading": "Voorbeeld",
+							"text": "De bedragen in deze demo zijn fictief. Kijk voor de echte regeling bij de Rijksdienst voor Ondernemend Nederland."
+						}
+					},
+					{
+						"id": "mz-isde-05",
+						"widgetKey": "nlHeading",
+						"gridX": 8,
+						"gridY": 1,
+						"gridWidth": 4,
+						"gridHeight": 1,
+						"props": {
+							"text": "Storing of vraag?",
+							"level": 2
+						}
+					},
+					{
+						"id": "mz-isde-06",
+						"widgetKey": "nlDescriptionList",
+						"gridX": 8,
+						"gridY": 2,
+						"gridWidth": 4,
+						"gridHeight": 2,
+						"props": {
+							"items": [
+								{
+									"term": "Telefoon",
+									"description": "0800 000 0000 (voorbeeldnummer)"
+								},
+								{
+									"term": "Storingsdienst",
+									"description": "7 dagen per week, 7.00 tot 22.00 uur"
+								}
+							]
+						}
+					}
+				]
+			}
+		},
+		{
+			"route": "/veelgestelde-vragen",
+			"title": "Veelgestelde vragen",
+			"summary": "Over levertijden, geluid, de meterkast en de voorbereiding van de montage.",
+			"status": "published",
+			"locale": "nl",
+			"body": {
+				"type": "grid",
+				"widgets": [
+					{
+						"id": "mz-faq-01",
+						"widgetKey": "nlHeading",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Veelgestelde vragen",
+							"level": 1
+						}
+					},
+					{
+						"id": "mz-faq-02",
+						"widgetKey": "nlAccordion",
+						"gridX": 0,
+						"gridY": 1,
+						"gridWidth": 8,
+						"gridHeight": 3,
+						"props": {
+							"items": [
+								{
+									"title": "Hoe lang duurt het voor de warmtepomp er hangt?",
+									"text": "Meestal vier tot zes weken na het tekenen van de offerte. De datum van de montage zie je in Mijn Zuidwaard."
+								},
+								{
+									"title": "Maakt de buitenunit veel geluid?",
+									"text": "Een moderne buitenunit is ongeveer zo stil als een koelkast. Wij plaatsen hem op trillingdempers en houden afstand tot de buren."
+								},
+								{
+									"title": "Moet mijn meterkast worden aangepast?",
+									"text": "Soms. De adviseur kijkt ernaar tijdens het adviesgesprek. Een extra groep zit dan in de offerte."
+								},
+								{
+									"title": "Wat bereid ik zelf voor op de montagedag?",
+									"text": "Maak de plek van de binnenunit en de meterkast vrij. Zorg dat er iemand thuis is die de uitleg wil horen."
+								},
+								{
+									"title": "Is dit een echt bedrijf?",
+									"text": "Nee. Zuidwaard Installatietechniek bestaat niet: het is de voorbeeldonderneming van de workspace-demo. Alle personen, adressen en bedragen zijn fictief."
+								}
+							]
+						}
+					},
+					{
+						"id": "mz-faq-03",
+						"widgetKey": "nlHeading",
+						"gridX": 8,
+						"gridY": 1,
+						"gridWidth": 4,
+						"gridHeight": 1,
+						"props": {
+							"text": "Storing of vraag?",
+							"level": 2
+						}
+					},
+					{
+						"id": "mz-faq-04",
+						"widgetKey": "nlDescriptionList",
+						"gridX": 8,
+						"gridY": 2,
+						"gridWidth": 4,
+						"gridHeight": 2,
+						"props": {
+							"items": [
+								{
+									"term": "Telefoon",
+									"description": "0800 000 0000 (voorbeeldnummer)"
+								},
+								{
+									"term": "Storingsdienst",
+									"description": "7 dagen per week, 7.00 tot 22.00 uur"
+								}
+							]
+						}
+					}
+				]
+			}
+		},
+		{
+			"route": "/over-ons",
+			"title": "Over ons",
+			"summary": "Een installatiebedrijf van tien mensen in Zuiddrecht.",
+			"status": "published",
+			"locale": "nl",
+			"body": {
+				"type": "grid",
+				"widgets": [
+					{
+						"id": "mz-over-01",
+						"widgetKey": "nlHeading",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Over ons",
+							"level": 1
+						}
+					},
+					{
+						"id": "mz-over-02",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 1,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Zuidwaard Installatietechniek plaatst warmtepompen en zonnepanelen in de regio Zuiddrecht. We zijn met tien mensen: een adviseur, een planner, twee ploegen monteurs, een storingsdienst en kantoor."
+						}
+					},
+					{
+						"id": "mz-over-03",
+						"widgetKey": "nlDescriptionList",
+						"gridX": 0,
+						"gridY": 2,
+						"gridWidth": 8,
+						"gridHeight": 2,
+						"props": {
+							"items": [
+								{
+									"term": "Adres",
+									"description": "Ambachtsweg 8, 2999 CK Zuiddrecht"
+								},
+								{
+									"term": "Showroom",
+									"description": "ma tot vr 8.00 tot 17.00, za 9.00 tot 13.00"
+								}
+							]
+						}
+					},
+					{
+						"id": "mz-over-04",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 4,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Zuidwaard Installatietechniek bestaat niet: het is de voorbeeldonderneming van de workspace-demo. Alle personen, adressen en bedragen zijn fictief."
+						}
+					},
+					{
+						"id": "mz-over-05",
+						"widgetKey": "nlHeading",
+						"gridX": 8,
+						"gridY": 1,
+						"gridWidth": 4,
+						"gridHeight": 1,
+						"props": {
+							"text": "Storing of vraag?",
+							"level": 2
+						}
+					},
+					{
+						"id": "mz-over-06",
+						"widgetKey": "nlDescriptionList",
+						"gridX": 8,
+						"gridY": 2,
+						"gridWidth": 4,
+						"gridHeight": 2,
+						"props": {
+							"items": [
+								{
+									"term": "Telefoon",
+									"description": "0800 000 0000 (voorbeeldnummer)"
+								},
+								{
+									"term": "Storingsdienst",
+									"description": "7 dagen per week, 7.00 tot 22.00 uur"
+								}
+							]
+						}
+					}
+				]
+			}
+		},
+		{
+			"route": "/contact",
+			"title": "Contact",
+			"summary": "Bel, mail of kom langs in de showroom.",
+			"status": "published",
+			"locale": "nl",
+			"body": {
+				"type": "grid",
+				"widgets": [
+					{
+						"id": "mz-contact-01",
+						"widgetKey": "nlHeading",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Contact",
+							"level": 1
+						}
+					},
+					{
+						"id": "mz-contact-02",
+						"widgetKey": "nlDescriptionList",
+						"gridX": 0,
+						"gridY": 1,
+						"gridWidth": 8,
+						"gridHeight": 5,
+						"props": {
+							"items": [
+								{
+									"term": "Telefoon",
+									"description": "0800 000 0000 (voorbeeldnummer)"
+								},
+								{
+									"term": "Storingsdienst",
+									"description": "7 dagen per week, 7.00 tot 22.00 uur"
+								},
+								{
+									"term": "E-mail",
+									"description": "info@zuidwaard.example"
+								},
+								{
+									"term": "Adres",
+									"description": "Ambachtsweg 8, 2999 CK Zuiddrecht"
+								},
+								{
+									"term": "Showroom",
+									"description": "ma tot vr 8.00 tot 17.00, za 9.00 tot 13.00"
+								}
+							]
+						}
+					},
+					{
+						"id": "mz-contact-03",
+						"widgetKey": "nlLinkList",
+						"gridX": 0,
+						"gridY": 6,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"links": [
+								{
+									"label": "Storing melden",
+									"href": "/storing-melden"
+								},
+								{
+									"label": "Offerte aanvragen",
+									"href": "/offerte-aanvragen"
+								}
+							]
+						}
+					}
+				]
+			}
+		},
+		{
+			"route": "/over-deze-website",
+			"title": "Over deze website",
+			"summary": "Wat Mijn Zuidwaard is en wie het maakte.",
+			"status": "published",
+			"locale": "nl",
+			"body": {
+				"type": "grid",
+				"widgets": [
+					{
+						"id": "mz-site-01",
+						"widgetKey": "nlHeading",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Over deze website",
+							"level": 1
+						}
+					},
+					{
+						"id": "mz-site-02",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 1,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Mijn Zuidwaard is het klantportaal van Zuidwaard Installatietechniek. Klanten volgen er hun project, hun afspraken, hun berichten en hun facturen."
+						}
+					},
+					{
+						"id": "mz-site-03",
+						"widgetKey": "nlAlert",
+						"gridX": 0,
+						"gridY": 2,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"kind": "info",
+							"heading": "Een voorbeeld",
+							"text": "Zuidwaard Installatietechniek bestaat niet: het is de voorbeeldonderneming van de workspace-demo. Alle personen, adressen en bedragen zijn fictief. Deze website laat zien hoe PortalIQ en Nextcloud samen een klantportaal dragen."
+						}
+					}
+				]
+			}
+		},
+		{
+			"route": "/toegankelijkheid",
+			"title": "Toegankelijkheid",
+			"summary": "Hoe toegankelijk deze website is.",
+			"status": "published",
+			"locale": "nl",
+			"body": {
+				"type": "grid",
+				"widgets": [
+					{
+						"id": "mz-a11y-01",
+						"widgetKey": "nlHeading",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Toegankelijkheid",
+							"level": 1
+						}
+					},
+					{
+						"id": "mz-a11y-02",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 1,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Wij willen dat iedereen Mijn Zuidwaard kan gebruiken. De website volgt de richtlijnen WCAG 2.1 op niveau AA."
+						}
+					},
+					{
+						"id": "mz-a11y-03",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 2,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Loop je ergens tegenaan? Bel 0800 000 0000 (voorbeeldnummer) of mail naar info@zuidwaard.example."
+						}
+					}
+				]
+			}
+		},
+		{
+			"route": "/privacy",
+			"title": "Privacy",
+			"summary": "Welke gegevens wij van je bewaren en waarom.",
+			"status": "published",
+			"locale": "nl",
+			"body": {
+				"type": "grid",
+				"widgets": [
+					{
+						"id": "mz-privacy-01",
+						"widgetKey": "nlHeading",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Privacy",
+							"level": 1
+						}
+					},
+					{
+						"id": "mz-privacy-02",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 1,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Wij bewaren je naam, je adres, je e-mailadres en je telefoonnummer om je installatie te plannen, te factureren en te onderhouden. We delen ze alleen met de groothandel die de onderdelen levert, en met de subsidieverstrekker als je ons machtigt."
+						}
+					},
+					{
+						"id": "mz-privacy-03",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 2,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Wil je weten welke gegevens wij van je hebben? Mail naar info@zuidwaard.example."
+						}
+					}
+				]
+			}
+		},
+		{
+			"route": "/cookies",
+			"title": "Cookies",
+			"summary": "Welke cookies deze website plaatst.",
+			"status": "published",
+			"locale": "nl",
+			"body": {
+				"type": "grid",
+				"widgets": [
+					{
+						"id": "mz-cookies-01",
+						"widgetKey": "nlHeading",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Cookies",
+							"level": 1
+						}
+					},
+					{
+						"id": "mz-cookies-02",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 1,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Deze website plaatst alleen cookies die nodig zijn om in te loggen en je taal te onthouden. We volgen je niet en plaatsen geen advertentiecookies."
+						}
+					}
+				]
+			}
+		},
+		{
+			"route": "/algemene-voorwaarden",
+			"title": "Algemene voorwaarden",
+			"summary": "De voorwaarden voor offertes, montage en onderhoud.",
+			"status": "published",
+			"locale": "nl",
+			"body": {
+				"type": "grid",
+				"widgets": [
+					{
+						"id": "mz-voorwaarden-01",
+						"widgetKey": "nlHeading",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Algemene voorwaarden",
+							"level": 1
+						}
+					},
+					{
+						"id": "mz-voorwaarden-02",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 1,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Op elke offerte en opdracht zijn onze algemene voorwaarden van toepassing. Je krijgt ze met de offerte in Mijn Zuidwaard."
+						}
+					},
+					{
+						"id": "mz-voorwaarden-03",
+						"widgetKey": "nlList",
+						"gridX": 0,
+						"gridY": 2,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"items": [
+								"Een offerte is 30 dagen geldig",
+								"Je betaalt 40% bij de opdracht en 60% na de oplevering",
+								"Op de montage zit 2 jaar garantie, op de warmtepomp 5 jaar"
+							]
+						}
+					}
+				]
+			}
+		},
+		{
+			"route": "/werken-bij-zuidwaard",
+			"title": "Werken bij Zuidwaard",
+			"summary": "Monteur, planner of adviseur in de regio Zuiddrecht.",
+			"status": "published",
+			"locale": "nl",
+			"body": {
+				"type": "grid",
+				"widgets": [
+					{
+						"id": "mz-werken-01",
+						"widgetKey": "nlHeading",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Werken bij Zuidwaard",
+							"level": 1
+						}
+					},
+					{
+						"id": "mz-werken-02",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 1,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Wij zoeken monteurs warmtepompen en zonnepanelen. Je werkt in een vaste ploeg, met een bus en gereedschap van de zaak, in de regio Zuiddrecht."
+						}
+					},
+					{
+						"id": "mz-werken-03",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 2,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Interesse? Mail naar werken@zuidwaard.example."
+						}
+					}
+				]
+			}
+		}
+	],
+	"news": [],
+	"glossary": []
+}
