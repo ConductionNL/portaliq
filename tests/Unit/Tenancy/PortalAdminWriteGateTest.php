@@ -32,6 +32,7 @@ use OCA\Portaliq\Service\Tenancy\PortalAdminGrants;
 use OCA\Portaliq\Service\Tenancy\PortalAdminGroups;
 use OCA\Portaliq\Service\Tenancy\PortalAdminScope;
 use OCA\Portaliq\Service\Tenancy\PortalAdminWriteGate;
+use OCA\Portaliq\Service\Tenancy\PortalGrantRules;
 use OCP\IL10N;
 use OCP\IUser;
 use OCP\IUserSession;
@@ -43,6 +44,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(PortalAdminScope::class)]
 #[UsesClass(PortalAdminGroups::class)]
 #[UsesClass(PortalAdminGrants::class)]
+#[UsesClass(PortalGrantRules::class)]
 class PortalAdminWriteGateTest extends TestCase {
 
 	private const NOT_YOURS = 'You do not look after this portal.';
