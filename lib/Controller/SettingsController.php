@@ -63,6 +63,7 @@ class SettingsController extends Controller {
 	 * so the register UUID is not exposed to regular authenticated users.
 	 *
 	 * @NoAdminRequired
+	 * @no-admin-idor-exempt app-wide settings read: takes no object id, and every admin-only field is removed for a non-admin caller below
 	 *
 	 * @return JSONResponse
 	 *
