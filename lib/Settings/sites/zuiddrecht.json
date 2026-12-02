@@ -4701,7 +4701,8 @@
                         "gridWidth": 12,
                         "gridHeight": 6,
                         "props": {
-                            "route": "/buurtfeest-aanvragen"
+                            "route": "/buurtfeest-aanvragen",
+                            "hideFormName": true
                         }
                     }
                 ]
@@ -4725,7 +4726,8 @@
                         "gridWidth": 12,
                         "gridHeight": 6,
                         "props": {
-                            "route": "/woo-verzoek-indienen"
+                            "route": "/woo-verzoek-indienen",
+                            "hideFormName": true
                         }
                     }
                 ]

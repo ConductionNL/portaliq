@@ -174,6 +174,21 @@ async function openSitePage(page: Page, route: string, ready: string): Promise<v
 	await page.waitForTimeout(2500)
 }
 
+/** Leave a form's start step, when it has one: go on without signing in when asked, press "Start", wait for the questions. */
+async function startForm(page: Page): Promise<void> {
+	const start = page.locator('[data-testid="form-intro-start"]')
+	if (!(await start.isVisible().catch(() => false))) {
+		return
+	}
+	const guest = page.locator('[data-testid="form-intro-guest"]')
+	if (await guest.isVisible().catch(() => false)) {
+		await guest.click()
+	}
+	await start.click()
+	await page.locator('[data-testid^="intake-field-"]').first().waitFor({ state: 'visible', timeout: 90_000 })
+	await page.waitForTimeout(1500)
+}
+
 /** The in-site route of the first link on the page whose address holds `part`. */
 async function firstRoute(page: Page, part: string): Promise<string> {
 	const href = await page.locator(`a[href*="${part}"]`).first().getAttribute('href', { timeout: 60_000 })
@@ -196,16 +211,19 @@ test.describe('docs: resident tutorial (Zuiddrecht)', () => {
 		await shootFull(page, 'user', 'resident-01-home.png')
 	})
 
-	// The two form pages need their bindings published, which the example set
-	// cannot do yet (COORDINATOR-QUEUE 2 Dec: the destination guard refuses
-	// them). Until then the form says it does not exist, so this test fails
-	// instead of filing that page as a tutorial image.
+	// Both forms open on their start step (board FormStart); "Start" opens the
+	// questions. A visitor who is not signed in first chooses DigiD or goes on
+	// without; the Woo form is shot that way, the Buurtfeest form as Sanne.
 	test('RZ forms', async ({ page }) => {
+		test.setTimeout(300_000)
 		await page.setViewportSize({ width: 1440, height: 900 })
-		await openSitePage(page, '/woo-verzoek-indienen', '[data-testid^="intake-field-"]')
+		await openSitePage(page, '/woo-verzoek-indienen', '[data-testid="form-intro-start"]')
+		await shootFull(page, 'user', 'resident-07-woo-start.png')
+		await startForm(page)
 		await shootFull(page, 'user', 'resident-07-woo-form.png')
 		await signInAsSanne(page)
-		await openSitePage(page, '/buurtfeest-aanvragen', '[data-testid^="intake-field-"]')
+		await openSitePage(page, '/buurtfeest-aanvragen', '[data-testid="form-intro-start"], [data-testid^="intake-field-"]')
+		await startForm(page)
 		await shootFull(page, 'user', 'resident-06-buurtfeest-form.png')
 	})
 

@@ -10,7 +10,7 @@ A resident uses the public site of their municipality, and the own area behind i
 
 ## Goal
 
-By the end you have seen the public home page, signed in, found what the municipality still needs from you, followed one case, read one message and found your parking permits.
+By the end you have seen the public home page, signed in, found what the municipality still needs from you, followed one case, read one message, found your parking permits and filled in a form.
 
 ## Prerequisites
 
@@ -55,13 +55,27 @@ Under "Thema's", "Parkeren" collects what belongs together: what you can arrange
 
 ![The theme page Parkeren with the resident's permits](/screenshots/tutorials/user/resident-08-parkeren.png)
 
-### 7. Dark mode
+### 7. Apply for something with a form
+
+A form opens on its own page. Signed in, it starts with the questions: "Buurtfeest aanvragen" asks in three steps about the party, where and who, then lets you check and send. "Opslaan en later verdergaan" keeps your answers for later. What you send becomes a case under "Mijn zaken".
+
+![The Buurtfeest form, step 1 of 3, as Sanne](/screenshots/tutorials/user/resident-06-buurtfeest-form.png)
+
+Some forms do not need you to sign in, such as "Woo-verzoek indienen". Without signing in, the form first asks how you want to go on. With DigiD, your details are filled in and the request shows up in Mijn zaken. Without, you fill in everything yourself and hear back by e-mail.
+
+![The start of the Woo form: sign in with DigiD or go on without](/screenshots/tutorials/user/resident-07-woo-start.png)
+
+"Start" opens the questions.
+
+![The Woo form's questions](/screenshots/tutorials/user/resident-07-woo-form.png)
+
+### 8. Dark mode
 
 A visitor whose browser or system prefers dark sees the house style's dark variant, when the theme app ships one for the set.
 
 ![The waste page in dark mode](/screenshots/tutorials/user/resident-09-dark-mode.png)
 
-### 8. Look up public information
+### 9. Look up public information
 
 "Woo-publicaties" in the main menu searches what the municipality published: decisions, reports and contracts. You do not have to sign in.
 
@@ -76,6 +90,7 @@ Open a publication for its documents. "Alle gegevens" at the bottom lists every 
 - The home page shows "Online melden" and "Liever bellen?" side by side, and "Contact en openingstijden" in the right-hand column.
 - After signing in, Mijn overzicht names you and lists your open cases.
 - A case page reloads on the same case.
+- A form you send shows up as a case under "Mijn zaken".
 
 ## Common issues
 
