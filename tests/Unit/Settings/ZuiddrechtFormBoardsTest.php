@@ -93,6 +93,7 @@ class ZuiddrechtFormBoardsTest extends TestCase {
 			$this->assertSame(expected: 'case', actual: $binding['data']['destination']['schema']);
 			$this->assertSame(expected: 'portalSubject', actual: $binding['data']['destination']['subjectField']);
 			$this->assertSame(expected: 'website', actual: $binding['data']['destination']['fixed']['intakeChannel']);
+			$this->assertSame(expected: 'intakeAnswers', actual: $binding['data']['destination']['answersAt']);
 		}
 	}//end testEachFormFilesADossiqCaseOfItsCaseType()
 

@@ -1,6 +1,6 @@
 {
 	"set": "zuiddrecht",
-	"$comment": "Two published forms on the Zuiddrecht portal for the whole-page form boards. \"Buurtfeest aanvragen\" (board FormMap) asks in three steps, the second one \"Waar en wie\" with the place of the party as a location field, the residents who agree as a repeating group, a floor plan and a signature; it is not public, so a resident signs in first. \"Woo-verzoek indienen\" (board FormSignIn) is public and opens with its introduction, where a visitor chooses to sign in or to go on without, and an employee may fill it in for a resident (\"Voor medewerkers\"). Each form is a buildiq registrationForm bound on the portal by a portalFormBinding; the site's pages /buurtfeest-aanvragen and /woo-verzoek-indienen place them. Both file a dossiq case of their own case type (identifiers buurtfeest and woo-verzoek-site, declared by dossiq's part of the set with the forms' fields as case properties), found by its identifier as KvK's verhuizing does: the case type receives the submission and its procedure is configuration (Ruben, 2 Dec). Form and binding are optional, so the set still installs without dossiq or before those case types exist.",
+	"$comment": "Two published forms on the Zuiddrecht portal for the whole-page form boards. \"Buurtfeest aanvragen\" (board FormMap) asks in three steps, the second one \"Waar en wie\" with the place of the party as a location field, the residents who agree as a repeating group, a floor plan and a signature; it is not public, so a resident signs in first. \"Woo-verzoek indienen\" (board FormSignIn) is public and opens with its introduction, where a visitor chooses to sign in or to go on without, and an employee may fill it in for a resident (\"Voor medewerkers\"). Each form is a buildiq registrationForm bound on the portal by a portalFormBinding; the site's pages /buurtfeest-aanvragen and /woo-verzoek-indienen place them. Both file a dossiq case of their own case type (identifiers buurtfeest and woo-verzoek-site, declared by dossiq's part of the set with the forms' fields as case properties), found by its identifier as KvK's verhuizing does, the answers gathered into the case's intakeAnswers where the case type reads them: the case type receives the submission and its procedure is configuration (Ruben, 2 Dec). Form and binding are optional, so the set still installs without dossiq or before those case types exist.",
 	"objects": [
 		{
 			"key": "formulier-buurtfeest",
@@ -65,7 +65,7 @@
 				"formSchema": "registrationForm",
 				"intakeKind": "hosted",
 				"minTrust": "low",
-				"destination": {"register": "dossiq", "schema": "case", "subjectField": "portalSubject", "fixed": {"title": "Buurtfeest aanvragen", "intakeChannel": "website"}},
+				"destination": {"register": "dossiq", "schema": "case", "subjectField": "portalSubject", "answersAt": "intakeAnswers", "fixed": {"title": "Buurtfeest aanvragen", "intakeChannel": "website"}},
 				"confirmationText": "Wij hebben uw aanvraag voor het buurtfeest ontvangen. U vindt hem onder Mijn zaken.",
 				"status": "published"
 			}
@@ -115,7 +115,7 @@
 					"enabled": true,
 					"lead": "Kies hoe u wilt inloggen. Inloggen is niet verplicht voor dit formulier."
 				},
-				"destination": {"register": "dossiq", "schema": "case", "subjectField": "portalSubject", "fixed": {"title": "Woo-verzoek", "intakeChannel": "website"}},
+				"destination": {"register": "dossiq", "schema": "case", "subjectField": "portalSubject", "answersAt": "intakeAnswers", "fixed": {"title": "Woo-verzoek", "intakeChannel": "website"}},
 				"confirmationText": "Wij hebben uw Woo-verzoek ontvangen. U krijgt binnen vier weken antwoord.",
 				"status": "published"
 			}

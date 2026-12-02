@@ -88,15 +88,21 @@ class PortalAuthMiddleware extends Middleware {
 	 * form render joins them (decision 28 Nov 2026, REQ-IPS-002): it has its
 	 * own `#[AnonRateLimit]` and decides per binding what a session needs,
 	 * so a signed-out visitor of a form that asks a sign-in reads the
-	 * sign-in message and its fee instead of a bare 401. The other intake
-	 * methods keep the bearer gate.
+	 * sign-in message and its fee instead of a bare 401. The submit joins
+	 * the render on the same terms (public-form-submit-without-sign-in): it
+	 * has its own `#[AnonRateLimit]` and runs the same per-binding sign-in
+	 * gate, so a public form takes a visitor's answers and a form that asks a
+	 * sign-in still answers 401 `sign_in_required`; the destination guard
+	 * already refuses a published binding whose destination takes no
+	 * anonymous write. The other intake methods keep the bearer gate.
 	 *
 	 * @var array<class-string, array<int, string>>
 	 *
 	 * @spec openspec/changes/archive/2026-11-29-intake-pay-on-submit/specs/portal-intake-payment/spec.md
+	 * @spec openspec/specs/portal-intake-form/spec.md#requirement-a-public-form-takes-a-submit-without-a-session-req-pfs-001
 	 */
 	private const PUBLIC_READS = [
-		PortalIntakeController::class => ['catalogue', 'address', 'form'],
+		PortalIntakeController::class => ['catalogue', 'address', 'form', 'submit'],
 	];
 
 	/**
