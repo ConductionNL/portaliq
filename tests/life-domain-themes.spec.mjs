@@ -31,6 +31,7 @@ import {
 	offeredActions,
 	productState,
 	productView,
+	recordRoute,
 	rowActions,
 	runningCases,
 	sortedProducts,
@@ -603,4 +604,23 @@ test('a task day reads without the year in this year, with it otherwise', () => 
 	assert.equal(dayInYear('2026-12-08', 'nl', today), '8 december')
 	assert.equal(dayInYear('2027-01-21', 'nl', today), '21 januari 2027')
 	assert.equal(dayInYear('', 'nl', today), '')
+})
+
+// @spec openspec/changes/life-domain-theme-pages/tasks.md#t09
+test('a theme case opens on the app\'s case page for the same data', () => {
+	const contributions = [
+		{ app: 'dossiq', collections: [
+			{ id: 'mijnZaken', register: 'dossiq', schema: 'case' },
+			{ id: 'parkerenZaken', register: 'dossiq', schema: 'case', theme: 'parkeren' },
+			{ id: 'mijnVergunningen', register: 'dossiq', schema: 'permit' },
+		], pages: [
+			{ id: 'overzicht', blocks: [] },
+			{ id: 'mijnZaken', record: { collection: 'mijnZaken' } },
+		] },
+	]
+	const cases = { app: 'dossiq', collection: { id: 'parkerenZaken', register: 'dossiq', schema: 'case' } }
+	assert.equal(recordRoute(cases, 'ea97 96', contributions), '/mijn/dossiq/mijnZaken/ea97%2096')
+	assert.equal(recordRoute({ app: 'dossiq', collection: { id: 'mijnVergunningen', register: 'dossiq', schema: 'permit' } }, 'p1', contributions), '', 'no page reads permits')
+	assert.equal(recordRoute(cases, '', contributions), '')
+	assert.equal(recordRoute({ ...cases, app: 'pipelinq' }, 'x', contributions), '', 'another app has no such page')
 })

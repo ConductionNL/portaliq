@@ -174,7 +174,15 @@
 						data-testid="theme-case">
 						<span class="pq-theme__main">
 							<span class="pq-theme__title">
-								<strong class="pq-theme__name">{{
+								<a
+									v-if="item.route"
+									class="utrecht-link pq-theme__name pq-theme__case-link"
+									:href="hrefOf(item.route)"
+									data-testid="theme-case-link"
+									@click="openRoute($event, item.route)"
+									>{{ item.title }}</a
+								>
+								<strong v-else class="pq-theme__name">{{
 									item.title
 								}}</strong>
 								<DataBadge
@@ -334,6 +342,7 @@ import {
 	offeredActions,
 	PRODUCT_LIMIT,
 	productView,
+	recordRoute,
 	rowActions,
 	sortedProducts,
 	taskView,
@@ -486,6 +495,7 @@ export default {
 				).map((item, index) => ({
 					...item,
 					key: `${this.keyOf(entry)}:${item.id || index}`,
+					route: recordRoute(entry, item.id, this.contributions?.contributions),
 				})),
 			)
 		},
@@ -621,11 +631,23 @@ export default {
 		 * @spec openspec/changes/life-domain-theme-pages/tasks.md#t09
 		 */
 		openAction(event, entry) {
+			this.openRoute(event, this.routeOfAction(entry))
+		},
+
+		/**
+		 * Open an in-site route, unless the reader asked for a new tab.
+		 *
+		 * @param {MouseEvent} event The click.
+		 * @param {string} route The route.
+		 * @return {void}
+		 * @spec openspec/changes/life-domain-theme-pages/tasks.md#t09
+		 */
+		openRoute(event, route) {
 			if (event?.ctrlKey || event?.metaKey || event?.shiftKey) {
 				return
 			}
 			event?.preventDefault?.()
-			this.navigate(this.routeOfAction(entry))
+			this.navigate(route)
 		},
 
 		/**
@@ -811,6 +833,11 @@ export default {
 	display: flex;
 	flex-direction: column;
 	gap: 0.375rem;
+}
+
+.pq-theme__case-link {
+	color: var(--utrecht-link-color, LinkText);
+	text-decoration: underline;
 }
 
 .pq-theme__action-name {
