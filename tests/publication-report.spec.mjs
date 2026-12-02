@@ -23,6 +23,7 @@ import {
 	sendReport,
 } from '../src/site/lib/publicationReport.js'
 import { loadSfc, renderSfc } from './support/render-sfc.mjs'
+import { hostProps } from './support/widget-grid-props.mjs'
 
 const TRIGGER = 'src/site/components/PublicationReport.vue'
 const DIALOG = 'src/site/modals/PublicationReportModal.vue'
@@ -60,7 +61,7 @@ test('no button when off', async () => {
 	)
 })
 
-test('the publication page renders the button only behind the switch', () => {
+test('the publication page renders the button only behind the switch', async () => {
 	const block = readFileSync(
 		'src/site/components/PublicationDetailBlock.vue',
 		'utf8',
@@ -69,12 +70,9 @@ test('the publication page renders the button only behind the switch', () => {
 		block,
 		/<PublicationReport\s+v-if="publications && publications\.errorReports === true"/,
 	)
-	const grid = readFileSync('src/site/components/WidgetGrid.vue', 'utf8')
-	assert.match(
-		grid,
-		/subjectId: this\.routeParam,[\s\S]*?publications: this\.publications,/,
-		'the host sets it after the authored props',
-	)
+	const switches = { errorReports: true }
+	const props = await hostProps('publicationDetail', { publications: { errorReports: false } }, { publications: switches })
+	assert.deepEqual(props.publications, switches, 'the host sets it after the authored props')
 })
 
 test('the form posts publication, document and description', async () => {

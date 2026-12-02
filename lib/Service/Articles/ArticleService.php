@@ -30,6 +30,7 @@ declare(strict_types=1);
 namespace OCA\Portaliq\Service\Articles;
 
 use DateTimeInterface;
+use DateTimeZone;
 use OCA\Portaliq\Event\ArticleUsagesRequestedEvent;
 use OCA\Portaliq\Kernel\Contracts\ArticleServiceInterface;
 use OCP\AppFramework\Utility\ITimeFactory;
@@ -444,6 +445,6 @@ class ArticleService implements ArticleServiceInterface {
 	 * @return string
 	 */
 	private function now(): string {
-		return $this->timeFactory->getDateTime('now', new \DateTimeZone('UTC'))->format(DateTimeInterface::ATOM);
+		return $this->timeFactory->getDateTime('now', new DateTimeZone('UTC'))->format(DateTimeInterface::ATOM);
 	}//end now()
 }//end class

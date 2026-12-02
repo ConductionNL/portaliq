@@ -45,7 +45,7 @@ final class InboxDeletion {
 	 *
 	 * @spec openspec/specs/portal-notifications-and-preferences/spec.md#requirement-a-resident-can-delete-their-own-inbox-messages
 	 */
-	public static function residentMayDelete(array $collection): bool {
+	public function residentMayDelete(array $collection): bool {
 		$register = ($collection['register'] ?? '');
 		$schema   = ($collection['schema'] ?? '');
 		if ($register === PortalInboxReaderInterface::OWN_MESSAGES['register'] && $schema === PortalInboxReaderInterface::OWN_MESSAGES['schema']) {

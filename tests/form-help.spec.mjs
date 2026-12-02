@@ -10,6 +10,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { hasHelp, mailtoFor, mergeHelp, phoneNoteFor } from '../src/site/lib/help.js'
 import { mountSfc } from './support/mount-sfc.mjs'
+import { hostProps } from './support/widget-grid-props.mjs'
 
 const FORM = 'src/site/components/FormBlock.vue'
 
@@ -157,9 +158,7 @@ test('a form in steps without help details shows no "Hulp nodig?"', async () => 
 })
 
 test('the page grid hands the portal\'s help to the form in steps', async () => {
-	const { readFileSync } = await import('node:fs')
-	const grid = readFileSync(new URL('../src/site/components/WidgetGrid.vue', import.meta.url), 'utf8')
-	const branch = grid.slice(grid.indexOf("widget.widgetKey === 'intakeForm'"))
-
-	assert.match(branch.slice(0, branch.indexOf('}\n\t\t\t}')), /portalHelp: this\.portalHelp/)
+	const help = { phone: '14 0123' }
+	const props = await hostProps('intakeForm', { portalHelp: null }, { portal: 'zuid', portalHelp: help })
+	assert.deepEqual(props.portalHelp, help)
 })

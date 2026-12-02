@@ -66,7 +66,7 @@ class ReportProjection implements ReportProjectionInterface {
 	 * @spec openspec/specs/report-without-an-account/spec.md
 	 */
 	public function one(array $report): array {
-		$out = ['id' => ReportRowId::of(row: $report)];
+		$out = ['id' => (new ReportRowId())->idOf(row: $report)];
 		foreach (self::CARRIED as $key) {
 			if (array_key_exists($key, $report) === true) {
 				$out[$key] = $report[$key];

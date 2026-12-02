@@ -1236,7 +1236,11 @@ class CitizenCaseControllerTest extends TestCase {
 
 		return new CitizenCaseDocuments(
 			files: $fileReader,
-			published: new PortalCaseDocumentReader(locator: $locator, logger: $this->createMock(LoggerInterface::class), timelineProviderMethod: new TimelineProviderMethod()),
+			published: new PortalCaseDocumentReader(
+				locator: $locator,
+				logger: $this->createMock(originalClassName: LoggerInterface::class),
+				timelineMethod: new TimelineProviderMethod(),
+			),
 			audit: $audit
 		);
 	}//end documents()

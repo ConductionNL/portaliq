@@ -609,7 +609,7 @@ class PortalInvitationService implements PortalInvitationServiceInterface {
 			limit: 5
 		);
 
-		return TokenRows::matching(rows: $rows, hash: $hash);
+		return (new TokenRows())->matching(rows: $rows, hash: $hash);
 	}//end findByToken()
 
 	/**

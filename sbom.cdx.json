@@ -17428,8 +17428,8 @@
     {
       "type": "library",
       "name": "cross-spawn",
-      "version": "7.0.6",
-      "bom-ref": "portaliq@0.1.0|cross-spawn@7.0.6",
+      "version": "7.1.2",
+      "bom-ref": "portaliq@0.1.0|cross-spawn@7.1.2",
       "licenses": [
         {
           "license": {
@@ -17437,15 +17437,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/cross-spawn@7.0.6",
+      "purl": "pkg:npm/cross-spawn@7.1.2",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/cross-spawn/-/cross-spawn-7.0.6.tgz",
+          "url": "https://registry.npmjs.org/cross-spawn/-/cross-spawn-7.1.2.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "b95d903963f69d6ceccb668ca7c69189b862f5d9731791e0879487681f4e893184c834e2249cb1d2ecb9d505ddc966ed00736e6b85c9cd429c6b73b3294777bc"
+              "content": "f013cadabfac2960bcb038a74702f0ac532ada55d3041c33618101f4b882ce77ccbab3a2e053af41f96add738b186f873dd3125697be93fb3debe02d0c43a03e"
             }
           ],
           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""

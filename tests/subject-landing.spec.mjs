@@ -16,6 +16,7 @@ import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { featuredFrom, fetchFeatured, fetchSubject, imageOf, subjectFrom, subjectHref } from '../src/site/lib/subjects.js'
 import { loadSfc, renderSfc } from './support/render-sfc.mjs'
+import { hostProps } from './support/widget-grid-props.mjs'
 
 const CONTRACT = JSON.parse(readFileSync(new URL('./fixtures/subjects-contract.json', import.meta.url), 'utf8'))
 const LANDING = 'src/site/widgets/nlSubjectLanding/NlSubjectLanding.vue'
@@ -137,24 +138,15 @@ test('the featured widget asks for featured rows anonymously and tells when the 
 
 // @spec openspec/specs/portal-federated-search/spec.md
 test('the grid hands the subject page its slug from the route, and a placement cannot pin one', async () => {
-	const grid = await loadSfc('src/site/components/WidgetGrid.vue', {
-		'@conduction/nextcloud-vue/public': [
-			'export const siteBlockIsBand = () => false',
-			'export const siteBlockRegistry = {}',
-			'export const CnSiteIcon = {}',
-			'export const CnSiteSearch = {}',
-			'export const CnSiteSection = {}',
-		].join('\n'),
-		'@conduction/nextcloud-vue': "export const cnRenderMarkdown = () => ''\n",
-	})
-	const props = grid.methods.propsFor.call(
+	const props = await hostProps(
+		'nlSubjectLanding',
+		{ backLabel: 'Alle onderwerpen', routeParam: 'afval' },
 		{ routeParam: 'parkeren' },
-		{ widgetKey: 'nlSubjectLanding', props: { backLabel: 'Alle onderwerpen', routeParam: 'afval' } },
 	)
 	assert.equal(props.routeParam, 'parkeren', 'the route wins over the placement')
 	assert.equal(props.backLabel, 'Alle onderwerpen', 'the author keeps the rest')
 
-	const bare = grid.methods.propsFor.call({ routeParam: '' }, { widgetKey: 'nlSubjectLanding', props: {} })
+	const bare = await hostProps('nlSubjectLanding', {}, { routeParam: '' })
 	assert.equal(bare.routeParam, '', 'no route segment hands over no slug')
 })
 

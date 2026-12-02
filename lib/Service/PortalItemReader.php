@@ -43,12 +43,12 @@ class PortalItemReader implements PortalItemReaderInterface {
 	 *
 	 * @param PortalProviderLocatorInterface $locator Finds the app's provider.
 	 * @param LoggerInterface       $logger  The logger.
-	 * @param TimelineProviderMethodInterface $timelineProviderMethod The TimelineProviderMethod helper.
+	 * @param TimelineProviderMethodInterface $timelineMethod The TimelineProviderMethod helper.
 	 */
 	public function __construct(
 		private readonly PortalProviderLocatorInterface $locator,
 		private readonly LoggerInterface $logger,
-		private readonly TimelineProviderMethodInterface $timelineProviderMethod,
+		private readonly TimelineProviderMethodInterface $timelineMethod,
 	) {
 	}//end __construct()
 
@@ -65,7 +65,7 @@ class PortalItemReader implements PortalItemReaderInterface {
 	 */
 	public function items(string $appId, string $method, string $id): ?array {
 		$provider = $this->locator->locate(appId: $appId);
-		if ($provider === null || $this->timelineProviderMethod->callableOn(provider: $provider, method: $method) === false) {
+		if ($provider === null || $this->timelineMethod->callableOn(provider: $provider, method: $method) === false) {
 			return null;
 		}
 

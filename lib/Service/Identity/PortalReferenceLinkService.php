@@ -274,7 +274,7 @@ class PortalReferenceLinkService implements PortalReferenceLinkServiceInterface 
 	 * @spec openspec/specs/portal-identity-and-the-organisations-cases/spec.md
 	 */
 	private function spentRowId(array $row, DateTimeImmutable $moment): string {
-		$id = TokenRows::identifierOf(row: $row);
+		$id = (new TokenRows())->identifierOf(row: $row);
 		if ($id === '') {
 			return '';
 		}
@@ -353,7 +353,7 @@ class PortalReferenceLinkService implements PortalReferenceLinkServiceInterface 
 			limit: 5
 		);
 
-		$row = TokenRows::matching(rows: $rows, hash: $hash);
+		$row = (new TokenRows())->matching(rows: $rows, hash: $hash);
 		if ($row === null || (string)($row['state'] ?? '') !== 'sent') {
 			return null;
 		}

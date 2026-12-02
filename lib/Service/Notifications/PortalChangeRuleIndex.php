@@ -103,13 +103,13 @@ class PortalChangeRuleIndex implements PortalChangeRuleIndexInterface {
 	 * @param PortalContributionRegistryInterface $registry  Every app's contribution.
 	 * @param ContainerInterface         $container Resolves OpenRegister's mappers.
 	 * @param LoggerInterface            $logger    The logger.
-	 * @param NotificationRuleNormaliserInterface $notificationRuleNormaliser The NotificationRuleNormaliser helper.
+	 * @param NotificationRuleNormaliserInterface $ruleNormaliser The NotificationRuleNormaliser helper.
 	 */
 	public function __construct(
 		private readonly PortalContributionRegistryInterface $registry,
 		private readonly ContainerInterface $container,
 		private readonly LoggerInterface $logger,
-		private readonly NotificationRuleNormaliserInterface $notificationRuleNormaliser,
+		private readonly NotificationRuleNormaliserInterface $ruleNormaliser,
 	) {
 	}//end __construct()
 
@@ -386,7 +386,7 @@ class PortalChangeRuleIndex implements PortalChangeRuleIndexInterface {
 
 		$collection = $collections[(string)$rule['collection']];
 		$recipientClaim = (string)($rule['recipients']['claim'] ?? '');
-		if ($recipientClaim === '' && $this->notificationRuleNormaliser->scopedElsewhere(collection: $collection) === true) {
+		if ($recipientClaim === '' && $this->ruleNormaliser->scopedElsewhere(collection: $collection) === true) {
 			// The normaliser already drops this; a record of a claim or
 			// via collection does not say whose it is.
 			return null;

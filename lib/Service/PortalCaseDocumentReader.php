@@ -52,12 +52,12 @@ class PortalCaseDocumentReader {
 	 *
 	 * @param PortalProviderLocatorInterface $locator Finds the app's provider.
 	 * @param LoggerInterface       $logger  Records a provider that failed or answered badly.
-	 * @param TimelineProviderMethodInterface $timelineProviderMethod The TimelineProviderMethod helper.
+	 * @param TimelineProviderMethodInterface $timelineMethod The TimelineProviderMethod helper.
 	 */
 	public function __construct(
 		private readonly PortalProviderLocatorInterface $locator,
 		private readonly LoggerInterface $logger,
-		private readonly TimelineProviderMethodInterface $timelineProviderMethod,
+		private readonly TimelineProviderMethodInterface $timelineMethod,
 	) {
 	}//end __construct()
 
@@ -92,7 +92,7 @@ class PortalCaseDocumentReader {
 	 */
 	private function answerOf(string $appId, string $method, string $caseId): array|null {
 		$provider = $this->locator->locate(appId: $appId);
-		if ($provider === null || $this->timelineProviderMethod->callableOn(provider: $provider, method: $method) === false) {
+		if ($provider === null || $this->timelineMethod->callableOn(provider: $provider, method: $method) === false) {
 			return null;
 		}
 
