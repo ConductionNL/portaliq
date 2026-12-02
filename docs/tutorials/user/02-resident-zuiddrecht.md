@@ -61,6 +61,16 @@ A visitor whose browser or system prefers dark sees the house style's dark varia
 
 ![The waste page in dark mode](/screenshots/tutorials/user/resident-09-dark-mode.png)
 
+### 8. Look up public information
+
+"Woo-publicaties" in the main menu searches what the municipality published: decisions, reports and contracts. You do not have to sign in.
+
+![Woo search with one result](/screenshots/tutorials/user/resident-10-woo-search.png)
+
+Open a publication for its documents. "Alle gegevens" at the bottom lists every property the publication was stored with, also the ones the page does not put in words.
+
+![A publication with its documents and Alle gegevens](/screenshots/tutorials/user/resident-11-publication.png)
+
 ## Verification
 
 - The home page shows "Online melden" and "Liever bellen?" side by side, and "Contact en openingstijden" in the right-hand column.

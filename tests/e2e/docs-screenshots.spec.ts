@@ -228,6 +228,18 @@ test.describe('docs: resident tutorial (Zuiddrecht)', () => {
 		await shootFull(page, 'user', 'resident-08-parkeren.png')
 	})
 
+	test('RZ public information', async ({ page }) => {
+		// Woo search and one publication with its "Alle gegevens" block; needs at
+		// least one published Woo publication from the example set.
+		await page.setViewportSize({ width: 1440, height: 900 })
+		await openSitePage(page, '/zoeken', 'main h1')
+		await shootFull(page, 'user', 'resident-10-woo-search.png')
+		const publication = await firstRoute(page, 'publicatie%2F')
+		await openSitePage(page, publication, 'main h1')
+		await page.getByRole('heading', { name: 'Alle gegevens' }).waitFor({ state: 'visible', timeout: 60_000 })
+		await shootFull(page, 'user', 'resident-11-publication.png')
+	})
+
 	test('RZ dark mode', async ({ browser }) => {
 		const context = await browser.newContext({ colorScheme: 'dark', viewport: { width: 1440, height: 900 } })
 		const page = await context.newPage()
@@ -267,6 +279,41 @@ test.describe('docs: staff tutorial (conversations)', () => {
 		await page.getByRole('heading', { name: 'Conversations' }).first().waitFor({ state: 'visible', timeout: 60_000 })
 		await page.waitForTimeout(1500)
 		await shoot(page, 'user', 'staff-01-conversations.png')
+	})
+})
+
+/**
+ * One conversation opened, as a staff member who has one: set DOCS_STAFF_USER
+ * and DOCS_STAFF_PASSWORD (for example Meester Daan of learniq's `po` set, in
+ * group portaliq-medewerkers, after a parent wrote to him). Skipped without.
+ */
+test.describe('docs: staff tutorial (one conversation)', () => {
+	const staffUser = process.env.DOCS_STAFF_USER ?? ''
+	const staffPass = process.env.DOCS_STAFF_PASSWORD ?? ''
+
+	test('SC one conversation', async ({ page }) => {
+		test.skip(staffUser === '' || staffPass === '', 'DOCS_STAFF_USER and DOCS_STAFF_PASSWORD name a staff member with conversations')
+		await page.setViewportSize({ width: 1440, height: 900 })
+		await page.goto('/index.php/login')
+		await page.locator('input[name="user"]').fill(staffUser)
+		await page.locator('input[name="password"]').fill(staffPass)
+		await page.locator('button[type="submit"], input[type="submit"]').first().click()
+		await page.waitForURL((url) => !/\/login(\?|$|\/)/.test(url.pathname))
+		await page.goto('/index.php/apps/portaliq/conversations', { waitUntil: 'load' })
+		const rows = page.getByTestId('conversation-row')
+		await rows.first().waitFor({ state: 'visible', timeout: 60_000 })
+		// Close a tour or a dialog a fresh account opens over the page.
+		await page.waitForTimeout(2500)
+		for (let round = 0; round < 6; round++) {
+			if (await page.locator('.cn-walkthrough, [data-testid="cn-modal"]').count() === 0) {
+				break
+			}
+			await page.keyboard.press('Escape')
+			await page.waitForTimeout(500)
+		}
+		await rows.first().click()
+		await page.getByTestId('conversation-message').first().waitFor({ state: 'visible', timeout: 60_000 })
+		await shoot(page, 'user', 'staff-02-conversation.png')
 	})
 })
 
