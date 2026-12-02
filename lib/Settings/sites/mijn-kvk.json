@@ -195,7 +195,7 @@
 								},
 								{
 									"label": "Wijziging doorgeven",
-									"href": "/mijn",
+									"href": "/verhuizing-doorgeven",
 									"icon": "pencil"
 								},
 								{
@@ -242,6 +242,30 @@
 						"gridHeight": 1,
 						"props": {
 							"text": "Bel het KVK Adviesteam op werkdagen van 8.30 tot 17.00 uur, of stel je vraag via de chat. Vragen over inloggen staan bij de veelgestelde vragen."
+						}
+					}
+				]
+			}
+		},
+		{
+			"route": "/verhuizing-doorgeven",
+			"title": "Verhuizing doorgeven",
+			"summary": "Geef het nieuwe adres van je onderneming door. Je volgt de wijziging daarna bij Mijn zaken.",
+			"status": "published",
+			"locale": "nl",
+			"body": {
+				"type": "grid",
+				"widgets": [
+					{
+						"id": "kvk-verhuizing-01-intakeform",
+						"widgetKey": "intakeForm",
+						"slot": "body",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 12,
+						"gridHeight": 6,
+						"props": {
+							"route": "/verhuizing-doorgeven"
 						}
 					}
 				]

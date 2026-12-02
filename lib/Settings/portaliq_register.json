@@ -9174,6 +9174,17 @@
                                 },
                                 "description": "A form field that writes into a property with another name."
                             },
+                            "fromAccount": {
+                                "type": "object",
+                                "title": "Values from the account",
+                                "additionalProperties": {
+                                    "type": "string"
+                                },
+                                "example": {
+                                    "kvkNummer": "claims.portaliq.kvkNumber"
+                                },
+                                "description": "Values the server stamps from the signed-in account at submit: a destination property per dotted path in the account (for instance claims.portaliq.kvkNumber). Written as fixed values, so the visitor cannot change them; nothing is stamped for an anonymous visitor or a path the account does not hold."
+                            },
                             "fixed": {
                                 "type": "object",
                                 "title": "Fixed values",

@@ -1,0 +1,63 @@
+{
+	"set": "kvk",
+	"$comment": "portaliq's part of the KVK example set: the move request on the business portal mijn-kvk (lib/Settings/sites/mijn-kvk.json, page /verhuizing-doorgeven). A buildiq registrationForm 'Verhuizing doorgeven' asks the new address and the date it applies from; the portalFormBinding sends a submit straight into a dossiq case of case type kvk-verhuizing (package handelsregister-mutaties, id ef94f3e3-e304-5b22-996f-1aba4b402f92). The answers land as entries in case.properties through the case type's extending form (OpenRegister #11606, #11607); the KVK number and trade name are stamped on the server from the signed-in business account's claims (destination.fromAccount), so a business can only move its own registration. The clerk's last step writes the address into the organisation (dossiq #7819). Every name, number and address is fictional.",
+	"after": ["dossiq"],
+	"objects": [
+		{
+			"key": "formulier-verhuizing",
+			"register": "buildiq",
+			"schema": "registrationForm",
+			"optional": true,
+			"data": {
+				"name": "Verhuizing doorgeven",
+				"targetApp": "portaliq",
+				"register": "dossiq",
+				"schema": "case",
+				"typeProperty": "caseType",
+				"typeValue": "ef94f3e3-e304-5b22-996f-1aba4b402f92",
+				"audience": "client",
+				"isPublic": false,
+				"minTrust": "low",
+				"status": "published",
+				"steps": [
+					{"id": "nieuw-adres", "title": "Het nieuwe adres", "fields": ["nieuwePostcode", "nieuwHuisnummer", "nieuweStraatnaam", "nieuwePlaats", "datumIngang"]},
+					{"id": "controleren", "title": "Controleren en versturen", "review": true}
+				],
+				"fields": [
+					{"name": "nieuwePostcode", "label": "Postcode", "type": "text", "description": "Bijvoorbeeld 3812 PL.", "required": true, "pattern": "^[1-9][0-9]{3} ?[A-Z]{2}$", "order": 1},
+					{"name": "nieuwHuisnummer", "label": "Huisnummer", "type": "number", "required": true, "minimum": 1, "order": 2},
+					{"name": "nieuweStraatnaam", "label": "Straat", "type": "text", "required": true, "order": 3},
+					{"name": "nieuwePlaats", "label": "Plaats", "type": "text", "required": true, "order": 4},
+					{"name": "datumIngang", "label": "Vanaf welke datum geldt het nieuwe adres?", "type": "date", "description": "Een datum in het verleden mag ook. Dan verwerken we de wijziging met terugwerkende kracht.", "required": true, "order": 5}
+				]
+			}
+		},
+		{
+			"key": "koppeling-verhuizing",
+			"register": "portaliq",
+			"schema": "portalFormBinding",
+			"data": {
+				"portal": "mijn-kvk",
+				"route": "/verhuizing-doorgeven",
+				"typeRegister": "dossiq",
+				"typeSchema": "caseType",
+				"typeId": "ef94f3e3-e304-5b22-996f-1aba4b402f92",
+				"audience": "client",
+				"formName": "Verhuizing doorgeven",
+				"formRegister": "buildiq",
+				"formSchema": "registrationForm",
+				"intakeKind": "hosted",
+				"minTrust": "low",
+				"destination": {
+					"register": "dossiq",
+					"schema": "case",
+					"subjectField": "portalSubject",
+					"fixed": {"title": "Verhuizing doorgeven", "intakeChannel": "website"},
+					"fromAccount": {"kvkNummer": "claims.portaliq.kvkNumber", "handelsnaam": "claims.portaliq.organisationName"}
+				},
+				"confirmationText": "We hebben je verhuizing ontvangen. Je volgt de wijziging bij Mijn zaken. KVK verwerkt hem meestal binnen vijf werkdagen.",
+				"status": "published"
+			}
+		}
+	]
+}

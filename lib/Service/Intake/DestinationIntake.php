@@ -28,6 +28,7 @@ namespace OCA\Portaliq\Service\Intake;
 
 use OCA\Portaliq\Kernel\LocalEndpoint;
 use OCA\Portaliq\Kernel\Contracts\DestinationIntakeInterface;
+use OCA\Portaliq\Service\Identity\PortalAccountLookup;
 use OCA\Portaliq\Service\PortalSchemaReader;
 use OCA\Portaliq\Kernel\DestinationRefusal;
 
@@ -60,6 +61,7 @@ class DestinationIntake implements DestinationIntakeInterface {
 		private readonly DestinationMapping $mapping,
 		private readonly PortalSchemaReader $schemas,
 		private readonly ?SubmitFailureLog $failures = null,
+		private readonly ?PortalAccountLookup $accounts = null,
 	) {
 	}//end __construct()
 
@@ -92,6 +94,7 @@ class DestinationIntake implements DestinationIntakeInterface {
 	): array {
 		// A rule over the answers may send this submit elsewhere (REQ-FGV-002).
 		$binding     = (new DestinationRules())->routed(binding: $binding, answers: $answers);
+		$binding     = $this->withAccountValues(binding: $binding, subjectRef: $subjectRef);
 		$destination = $this->mapping->destinationOf(binding: $binding);
 		if ($destination === null) {
 			return $this->failed(
@@ -133,6 +136,24 @@ class DestinationIntake implements DestinationIntakeInterface {
 			]
 		);
 	}//end submit()
+
+	/**
+	 * The binding with the values its destination stamps from the signed-in account.
+	 *
+	 * @param array<string, mixed> $binding    The binding.
+	 * @param string               $subjectRef The signed-in subject, or '' when anonymous.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/changes/binding-stamps-values-from-the-account/specs/portal-intake-form/spec.md
+	 */
+	private function withAccountValues(array $binding, string $subjectRef): array {
+		if ($subjectRef === '' || $this->accounts === null || is_array($binding['destination']['fromAccount'] ?? null) === false) {
+			return $binding;
+		}
+
+		return (new AccountStampedValues())->stamped(binding: $binding, account: $this->accounts->bySubjectRef(subjectRef: $subjectRef));
+	}//end withAccountValues()
 
 	/**
 	 * A submit the destination did not answer gets its error code and log
