@@ -213,7 +213,7 @@ async function readKinds(url, headers) {
  * @param {string} portal The portal slug.
  * @param {{app: string, kind: string, slug: string}} address Which item.
  * @return {Promise<{item: object, detail: object}|null>} The page, or null for an item that is not public.
- * @spec openspec/changes/public-detail-page-for-a-provider-item/tasks.md#task-3
+ * @spec openspec/changes/archive/2026-12-02-public-detail-page-for-a-provider-item/tasks.md#task-3
  */
 export async function fetchCatalogueDetail(portal, address) {
 	const url = catalogueUrl('/catalogue/detail')

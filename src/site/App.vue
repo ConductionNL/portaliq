@@ -1120,6 +1120,7 @@ export default {
 				routeParam: this.routeParam,
 				portal: this.site.slug || '',
 				signedIn: this.session !== null,
+				audience: this.session?.audience || '',
 				searchInsideDocuments: this.site.searchInsideDocuments !== false,
 				// "Fout melden" and the withdrawal notice, both opt-in
 				// (publication-error-reports-and-withheld-notices).

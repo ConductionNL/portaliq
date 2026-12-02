@@ -5,12 +5,14 @@
 // their places, and an action that asks for sign-in first with the choices
 // kept (public-detail-page-for-a-provider-item).
 //
-// @spec openspec/changes/public-detail-page-for-a-provider-item/specs/portal-contribution-contract/spec.md
+// @spec openspec/changes/archive/2026-12-02-public-detail-page-for-a-provider-item/specs/portal-contribution-contract/spec.md
 
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
+import { signInRoutes } from '../src/site/lib/authApi.js'
 import { fetchCatalogueDetail } from '../src/site/lib/publicCatalogue.js'
 import {
+	audienceRefused,
 	clampCount,
 	isChoosable,
 	keepChoice,
@@ -130,6 +132,70 @@ test('pressing the sign-in button keeps the date and count', () => {
 	} finally {
 		delete globalThis.window
 	}
+})
+
+test('signed out, the sign-in button leads to a way in that returns to this page', async () => {
+	globalThis.window = { location: { pathname: '/cursusaanbod/f-gassen', search: '', origin: 'https://x.example' } }
+	let ways
+	try {
+		ways = signInRoutes(
+			{ slug: 'academie', authentication: { modes: ['eherkenning'] } },
+			{ authBase: '/index.php/apps/portaliq/auth' },
+		).map((route) => ({ id: route.key, label: route.label, href: route.href }))
+	} finally {
+		delete globalThis.window
+	}
+	const html = await render({ ways })
+	const button = html.match(/<a[^>]*data-testid="nl-public-detail-action-button"[^>]*>/)[0]
+	const link = button.match(/href="([^"]*)"/)[1].replaceAll('&amp;', '&')
+	assert.equal(new URL(link, 'https://x.example').searchParams.get('returnTo'), '/cursusaanbod/f-gassen')
+	assert.match(html, />Inloggen om in te schrijven</)
+})
+
+test('back from the sign-in, the page reads the item and restores the date and count once', async () => {
+	const storage = memory()
+	keepChoice(storage, '/cursusaanbod/f-gassen', { date: 'd1', count: 3 })
+	globalThis.document = { getElementById: () => null, querySelector: () => null }
+	globalThis.window = {
+		sessionStorage: storage,
+		localStorage: { getItem: () => null, setItem() {}, removeItem() {} },
+		location: { pathname: '/cursusaanbod/f-gassen', origin: 'https://x.example', search: '', hash: '' },
+	}
+	globalThis.fetch = async () => ({ ok: true, status: 200, json: async () => ({ item: { title: 'F-gassen' }, detail: DETAIL }) })
+	try {
+		const page = instance(NlPublicDetail, { app: 'learniq', kind: 'course', portal: 'academie', routeParam: 'f-gassen', signedIn: true, ways: WAYS })
+		await page.load()
+		assert.equal(page.state, 'ready')
+		assert.equal(page.chosenDate, 'd1')
+		assert.equal(page.count, 3)
+
+		const again = instance(NlPublicDetail, { app: 'learniq', kind: 'course', portal: 'academie', routeParam: 'f-gassen', signedIn: true })
+		await again.load()
+		assert.equal(again.chosenDate, '', 'the kept choice is taken once')
+		assert.equal(again.count, 1)
+	} finally {
+		delete globalThis.window
+		delete globalThis.fetch
+	}
+})
+
+test('signed in with an audience the action does not name, the page says why and offers no action', async () => {
+	const forEmployers = { ...DETAIL, action: { ...DETAIL.action, audiences: ['employer'], audienceLabel: 'een werkgever' } }
+	const html = await render({ signedIn: true, audience: 'resident' }, { detail: forEmployers })
+	assert.match(html, /data-testid="nl-public-detail-refused"[^>]*>\s*Dit kan alleen een werkgever\. Je bent op een andere manier ingelogd/)
+	assert.doesNotMatch(html, /nl-public-detail-action-button/)
+	assert.doesNotMatch(html, /nl-public-detail-count/)
+
+	const unnamed = { ...DETAIL, action: { ...DETAIL.action, audiences: ['employer'] } }
+	assert.match(await render({ signedIn: true, audience: '' }, { detail: unnamed }), /Je bent ingelogd op een manier waarmee je dit niet kunt doen/)
+
+	const allowed = await render({ signedIn: true, audience: 'employer' }, { detail: forEmployers })
+	assert.doesNotMatch(allowed, /nl-public-detail-refused/)
+	assert.match(allowed, /data-testid="nl-public-detail-action-button"[^>]*>Deelnemers inschrijven/)
+
+	assert.equal(audienceRefused(forEmployers.action, false, ''), false, 'a visitor who is not signed in is asked to sign in, not refused')
+	assert.equal(audienceRefused(DETAIL.action, true, 'resident'), false, 'an action that names no audience is open to every session')
+	assert.equal(audienceRefused(forEmployers.action, true, ' Employer '), false)
 })
 
 test('an item the index does not return reads as not found, and a failed read as failed', async () => {

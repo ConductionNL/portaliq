@@ -31,8 +31,12 @@ for the text on it.
 
 - **GIVEN** a rendered portal
 - **WHEN** only `--utrecht-document-background-color` is changed on `:root`
-- **THEN** the page, its container, both header bars, the primary navigation
-  and the category cards all compute the new colour
+- **THEN** the page, its container and the category cards all compute the new
+  colour, and no colour literal stands behind the token on any of them
+- **AND** the header bars and the primary navigation follow the header tokens
+  a theme set may name (`--tilburg-header-background-color`,
+  `--conduction-primary-top-nav-background-color`), so a set chooses its own
+  header ground
 
 #### Scenario: A colour literal in a portaliq stylesheet is refused
 
