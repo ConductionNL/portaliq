@@ -26,7 +26,7 @@ portal-contribution registry. Employees stay internal.
 
 > **Architecture:** hydra **ADR-046** — *Portaliq: one shared external portal,
 > apps hook in.* First slice + reference implementation:
-> [`openspec/changes/supplier-portal`](openspec/changes/supplier-portal) (procest
+> [`openspec/changes/archive/2026-12-02-supplier-portal`](openspec/changes/archive/2026-12-02-supplier-portal) (procest
 > is the first contributor).
 
 > **Two frontends, two audiences** — this app is built on the ConductionNL

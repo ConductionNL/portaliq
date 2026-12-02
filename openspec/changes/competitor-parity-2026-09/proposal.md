@@ -170,3 +170,9 @@ assumes no gemeente.
    on it.
 3. `a-report-without-an-account-and-a-custodian-who-may-reveal-it`. The
    largest of the three, and it reads on both open changes above.
+
+## Opened from the register after this umbrella
+
+| change | rows | size | dossiq consumer |
+|---|---|---|---|
+| `portal-create-cross-refs` | 6.7 | M | the objection, the reply and the inspector run declare `crossRefs`, so each reference is checked against the sender's own objects before the write (archived 2026-09-28) |

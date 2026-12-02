@@ -30,7 +30,7 @@ use RuntimeException;
  * (regression), while a no-bearer request matching an anonymous-declared
  * entry passes through.
  *
- * @spec openspec/changes/supplier-portal/tasks.md#T02
+ * @spec openspec/changes/archive/2026-12-02-supplier-portal/tasks.md#T02
  * @spec openspec/changes/portal-page-provisioning/tasks.md#5.1
  */
 class PortalAuthMiddlewareTest extends TestCase {

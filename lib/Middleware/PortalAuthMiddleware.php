@@ -32,7 +32,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/supplier-portal/tasks.md#T02
+ * @spec openspec/changes/archive/2026-12-02-supplier-portal/tasks.md#T02
  * @spec openspec/specs/portal-page-provisioning/spec.md#requirement-anonymous-submission-must-be-available-without-an-identity-provider
  */
 
@@ -60,7 +60,7 @@ use Throwable;
  * Fail-closed bearer guard for PortalProtected controllers, with an
  * additive anonymous-allowed branch (portal-page-provisioning).
  *
- * @spec openspec/changes/supplier-portal/tasks.md#T02
+ * @spec openspec/changes/archive/2026-12-02-supplier-portal/tasks.md#T02
  * @spec openspec/specs/portal-page-provisioning/spec.md#requirement-anonymous-submission-must-be-available-without-an-identity-provider
  * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-signed-in-portal-session-must-be-rate-limited-per-subject
  *
@@ -136,7 +136,7 @@ class PortalAuthMiddleware extends Middleware {
 	 *                                     present AND no anonymous entry
 	 *                                     matches the request.
 	 *
-	 * @spec openspec/changes/supplier-portal/tasks.md#T02
+	 * @spec openspec/changes/archive/2026-12-02-supplier-portal/tasks.md#T02
 	 * @spec openspec/specs/portal-page-provisioning/spec.md#requirement-anonymous-submission-must-be-available-without-an-identity-provider
 	 * @spec openspec/changes/archive/2026-11-28-intake-catalogue-and-address-without-sign-in/specs/portal-intake-form/spec.md
 	 * @spec openspec/changes/archive/2026-11-29-intake-pay-on-submit/specs/portal-intake-payment/spec.md
@@ -307,7 +307,7 @@ class PortalAuthMiddleware extends Middleware {
 	 *
 	 * @throws Throwable Re-thrown when it is not a portal auth failure or a refused action.
 	 *
-	 * @spec openspec/changes/supplier-portal/tasks.md#T02
+	 * @spec openspec/changes/archive/2026-12-02-supplier-portal/tasks.md#T02
 	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-signed-in-portal-session-must-be-rate-limited-per-subject
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) -- Middleware dictates

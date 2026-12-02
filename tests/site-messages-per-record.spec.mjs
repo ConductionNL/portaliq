@@ -10,7 +10,7 @@
 // Usage:
 //   node --test tests/site-messages-per-record.spec.mjs
 //
-// @spec openspec/changes/site-messages-per-record/specs/portal-contribution-contract/spec.md
+// @spec openspec/changes/archive/2026-12-02-site-messages-per-record/specs/portal-contribution-contract/spec.md
 
 import assert from 'node:assert/strict'
 import { test } from 'node:test'

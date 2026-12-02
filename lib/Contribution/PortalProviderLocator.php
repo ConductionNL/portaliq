@@ -21,7 +21,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/supplier-portal/tasks.md#T04
+ * @spec openspec/changes/archive/2026-12-02-supplier-portal/tasks.md#T04
  */
 
 declare(strict_types=1);
@@ -37,7 +37,7 @@ use Throwable;
 /**
  * Locates one app's portal contribution provider by convention FQCN.
  *
- * @spec openspec/changes/supplier-portal/tasks.md#T04
+ * @spec openspec/changes/archive/2026-12-02-supplier-portal/tasks.md#T04
  */
 class PortalProviderLocator implements PortalProviderLocatorInterface {
 	/**
@@ -104,7 +104,7 @@ class PortalProviderLocator implements PortalProviderLocatorInterface {
 	 *
 	 * @return object|null The provider instance, or null when the app ships none.
 	 *
-	 * @spec openspec/changes/supplier-portal/tasks.md#T04
+	 * @spec openspec/changes/archive/2026-12-02-supplier-portal/tasks.md#T04
 	 */
 	public function locate(string $appId): ?object {
 		$candidate = sprintf(self::PROVIDER_CLASS, $this->namespaceFor(appId: $appId));
@@ -152,7 +152,7 @@ class PortalProviderLocator implements PortalProviderLocatorInterface {
 	 *
 	 * @return string The namespace segment to build the provider FQCN from.
 	 *
-	 * @spec openspec/changes/supplier-portal/tasks.md#T04
+	 * @spec openspec/changes/archive/2026-12-02-supplier-portal/tasks.md#T04
 	 */
 	private function namespaceFor(string $appId): string {
 		$namespace = trim((string)($this->appManager->getAppInfo($appId)['namespace'] ?? ''));

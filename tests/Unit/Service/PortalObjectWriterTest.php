@@ -18,7 +18,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * security-critical part — it STAMPS the subject ref + tenant server-side,
  * overriding any client-supplied value, and writes with OR RBAC bypassed.
  *
- * @spec openspec/changes/supplier-portal/tasks.md#T06
+ * @spec openspec/changes/archive/2026-12-02-supplier-portal/tasks.md#T06
  */
 class PortalObjectWriterTest extends TestCase {
 

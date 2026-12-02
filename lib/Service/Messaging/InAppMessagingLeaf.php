@@ -152,7 +152,7 @@ class InAppMessagingLeaf implements GuardianMessagingLeafInterface {
 	 *
 	 * @return string|null
 	 *
-	 * @spec openspec/changes/site-messages-per-record/specs/portal-contribution-contract/spec.md#requirement-a-resident-may-start-a-conversation-only-with-a-contact-of-their-own-record
+	 * @spec openspec/changes/archive/2026-12-02-site-messages-per-record/specs/portal-contribution-contract/spec.md#requirement-a-resident-may-start-a-conversation-only-with-a-contact-of-their-own-record
 	 */
 	public function createContactThread(string $subjectRef, array $contact, string $title, string $body): ?string {
 		$staffRef = (string)($contact['staffRef'] ?? '');
