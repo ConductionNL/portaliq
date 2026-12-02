@@ -1,6 +1,6 @@
 {
 	"set": "zuiddrecht",
-	"$comment": "portaliq's part of the Zuiddrecht example set: portal accounts for the residents Sanne de Vries (a confirmed preferred e-mail address, a second one still waiting for confirmation and a phone number, as the MyAccount board lists them; the account's own `email` stays empty, so she still meets the prompt for one on the MyOverview board), Henk Bakker, Linda Bakker and Fatima El-Amrani and the business contacts Jan-Willem and Mark, the mandates that let Linda act for her father Henk, Sanne for Bakkerij Lindelaan B.V. and Jan-Willem and Mark for their companies, Sanne's two access requests (one granted, one waiting) of the Machtigingen board, Sanne's six cases and one Woo request she saved and has not sent (a draft of the case, owned by `portal:<her uid>`: boards FormResume and MyCases \"Onvoltooid formulier\"), one question and four messages, the portal task on her parking permit that asks for a copy of her ID (an external task for `party:<her uid>`, at most two files: board CompleteTask), the parking product finder over the twelve parking product pages of the site, the residents' group `inwoners`, the business contacts' group `ondernemers`, and on the portal the `nextcloud` way in with the account card of the Inloggen board, the resident group the Nextcloud registration app fills and the business group. Installed by `occ openregister:example-set:install zuiddrecht` after `occ portaliq:example-site:install zuiddrecht`; dossiq goes first because the cases are dossiq's. `exampleResident` lists the residents portaliq's one-click demo sign-in offers, each with its portal account object and its card; the cards show beside the account card only while `example_resident_demo_login` is `yes`. Business contacts get no one-click card and stay out of `inwoners`: they act for a company, which is eHerkenning, and the group is the portal's statement of who its residents are. They are in `ondernemers`, the portal's business group, so a direct Nextcloud sign-in lands them on the portal with the business audience. Every date is a number of days from the install day. `waitingOnApplicant` is written beside the open question on purpose: dossiq sets that flag in the act that sends a question, and a seed is not that act.",
+	"$comment": "portaliq's part of the Zuiddrecht example set: portal accounts for the residents Sanne de Vries (a confirmed preferred e-mail address, a second one still waiting for confirmation and a phone number, as the MyAccount board lists them; the account's own `email` stays empty, so she still meets the prompt for one on the MyOverview board), Henk Bakker, Linda Bakker and Fatima El-Amrani and the business contacts Jan-Willem and Mark, the mandates that let Linda act for her father Henk, Sanne for Bakkerij Lindelaan B.V. and Jan-Willem and Mark for their companies, Sanne's two access requests (one granted, one waiting) of the Machtigingen board, Sanne's six cases and one Woo request she saved and has not sent (a draft of the case, owned by `portal:<her uid>`: boards FormResume and MyCases \"Onvoltooid formulier\"), one question and five messages (the Woo decision of board MessageDetail with the decision and the inventory list as files, the drawing request with a note on what a drawing shows), the portal task on her parking permit that asks for a copy of her ID (an external task for `party:<her uid>`, at most two files: board CompleteTask), the parking product finder over the twelve parking product pages of the site, the residents' group `inwoners`, the business contacts' group `ondernemers`, and on the portal the `nextcloud` way in with the account card of the Inloggen board, the resident group the Nextcloud registration app fills and the business group. Installed by `occ openregister:example-set:install zuiddrecht` after `occ portaliq:example-site:install zuiddrecht`; dossiq goes first because the cases are dossiq's. `exampleResident` lists the residents portaliq's one-click demo sign-in offers, each with its portal account object and its card; the cards show beside the account card only while `example_resident_demo_login` is `yes`. Business contacts get no one-click card and stay out of `inwoners`: they act for a company, which is eHerkenning, and the group is the portal's statement of who its residents are. They are in `ondernemers`, the portal's business group, so a direct Nextcloud sign-in lands them on the portal with the business audience. Every date is a number of days from the install day. `waitingOnApplicant` is written beside the open question on purpose: dossiq sets that flag in the act that sends a question, and a seed is not that act.",
 	"after": [
 		"dossiq"
 	],
@@ -777,6 +777,7 @@
 				"intakeChannel": "website",
 				"startDate": "{{date:-12}}",
 				"receivedAt": "{{datetime:-12 14:30}}",
+				"plannedEndDate": "{{date:30}}",
 				"currentStatusEnteredAt": "{{datetime:-9 11:20}}",
 				"waitingOnApplicant": true,
 				"waitingOnApplicantSince": "{{datetime:-1 15:40}}",
@@ -1106,9 +1107,43 @@
 			}
 		},
 		{
+			"key": "bericht-woo-besluit",
+			"register": "dossiq",
+			"schema": "portaalBericht",
+			"files": [
+				{
+					"path": "zuiddrecht/berichten/besluit-woo-verzoek.pdf",
+					"title": "Besluit Woo-verzoek"
+				},
+				{
+					"path": "zuiddrecht/berichten/inventarislijst.pdf",
+					"title": "Inventarislijst"
+				}
+			],
+			"data": {
+				"caseId": "{{object:woo-fietspad.id}}",
+				"caseReference": "{{object:woo-fietspad.identifier}}",
+				"senderType": "medewerker",
+				"senderRef": "gemeente-zuiddrecht",
+				"senderName": "Gemeente Zuiddrecht",
+				"recipientRef": "{{cast:sanne.uid}}",
+				"direction": "handler_to_citizen",
+				"subject": "Het besluit op uw Woo-verzoek is gepubliceerd",
+				"content": "Beste mevrouw De Vries,\n\nWij hebben een besluit genomen op uw Woo-verzoek over de verlichting van het fietspad Lindelaan. U krijgt de documenten die u vroeg grotendeels openbaar. In twee documenten hebben wij namen en telefoonnummers van medewerkers onleesbaar gemaakt.\n\nHet besluit en de openbare documenten zijn vandaag gepubliceerd. U leest ze bij uw zaak. Bent u het niet eens met het besluit? Dan kunt u binnen zes weken bezwaar maken.\n\nMet vriendelijke groet,\nGemeente Zuiddrecht",
+				"sentAt": "{{datetime:-2 09:12}}",
+				"readByRecipientAt": "{{datetime:-2 10:05}}"
+			}
+		},
+		{
 			"key": "bericht-dakkapel-vraag",
 			"register": "dossiq",
 			"schema": "portaalBericht",
+			"files": [
+				{
+					"path": "zuiddrecht/berichten/wat-een-bouwtekening-laat-zien.pdf",
+					"title": "Wat een bouwtekening laat zien"
+				}
+			],
 			"data": {
 				"caseId": "{{object:vergunning-dakkapel.id}}",
 				"caseReference": "{{object:vergunning-dakkapel.identifier}}",

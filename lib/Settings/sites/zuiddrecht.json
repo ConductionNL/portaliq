@@ -366,10 +366,27 @@
                         }
                     },
                     {
+                        "id": "zd-home-08-nlbanner",
+                        "widgetKey": "nlBanner",
+                        "gridX": 0,
+                        "gridY": 1,
+                        "gridWidth": 12,
+                        "gridHeight": 1,
+                        "props": {
+                            "kind": "error",
+                            "band": true,
+                            "closable": false,
+                            "lead": "Storing",
+                            "text": "Online betalen werkt vandaag niet. U kunt uw aanvraag wel indienen en later betalen.",
+                            "linkLabel": "Lees meer",
+                            "linkHref": "/status"
+                        }
+                    },
+                    {
                         "id": "zd-home-02-hero",
                         "widgetKey": "hero",
                         "gridX": 0,
-                        "gridY": 1,
+                        "gridY": 2,
                         "gridWidth": 12,
                         "gridHeight": 4,
                         "props": {
@@ -395,7 +412,7 @@
                                 },
                                 {
                                     "label": "Uittreksel",
-                                    "href": "/paspoort-en-id-kaart"
+                                    "href": "/uittreksel"
                                 }
                             ]
                         }
@@ -404,7 +421,7 @@
                         "id": "zd-home-03-nlquicktasks",
                         "widgetKey": "nlQuickTasks",
                         "gridX": 0,
-                        "gridY": 5,
+                        "gridY": 6,
                         "gridWidth": 12,
                         "gridHeight": 3,
                         "props": {
@@ -459,6 +476,12 @@
                                     "href": "/belastingen",
                                     "icon": "documentGrade",
                                     "iconPath": "M4 6h16v12H4zM4 10h16M8 15h3"
+                                },
+                                {
+                                    "label": "Uittreksel aanvragen",
+                                    "href": "/uittreksel",
+                                    "icon": "document",
+                                    "iconPath": "M6 3h9l4 4v14H6zM14 3v5h5M9 12h7M9 16h5"
                                 }
                             ],
                             "moreLabel": "Alle onderwerpen van A tot Z",
@@ -470,10 +493,44 @@
                         }
                     },
                     {
+                        "id": "zd-home-09-nlalert",
+                        "widgetKey": "nlAlert",
+                        "gridX": 0,
+                        "gridY": 9,
+                        "gridWidth": 7,
+                        "gridHeight": 1,
+                        "props": {
+                            "kind": "info",
+                            "heading": "Online melden",
+                            "text": "Een kapotte lantaarnpaal, zwerfafval of een losse stoeptegel? Meld het, dan pakken wij het op.",
+                            "action": {
+                                "label": "Melding doen",
+                                "href": "/melding-openbare-ruimte"
+                            }
+                        }
+                    },
+                    {
+                        "id": "zd-home-10-nlalert",
+                        "widgetKey": "nlAlert",
+                        "gridX": 8,
+                        "gridY": 9,
+                        "gridWidth": 4,
+                        "gridHeight": 1,
+                        "props": {
+                            "kind": "plain",
+                            "heading": "Liever bellen?",
+                            "text": "Bel 14 0999 op werkdagen tussen 8:30 en 17:00 uur. Bij gevaar belt u 112.",
+                            "action": {
+                                "label": "Alle manieren om contact op te nemen",
+                                "href": "/contact"
+                            }
+                        }
+                    },
+                    {
                         "id": "zd-home-04-nlnewslist",
                         "widgetKey": "nlNewsList",
                         "gridX": 0,
-                        "gridY": 9,
+                        "gridY": 11,
                         "gridWidth": 7,
                         "gridHeight": 3,
                         "props": {
@@ -491,7 +548,7 @@
                         "id": "zd-home-05-nlsignin",
                         "widgetKey": "nlSignIn",
                         "gridX": 8,
-                        "gridY": 9,
+                        "gridY": 11,
                         "gridWidth": 4,
                         "gridHeight": 1,
                         "props": {
@@ -510,7 +567,7 @@
                         "id": "zd-home-06-nllinklist",
                         "widgetKey": "nlLinkList",
                         "gridX": 8,
-                        "gridY": 10,
+                        "gridY": 12,
                         "gridWidth": 4,
                         "gridHeight": 1,
                         "props": {
@@ -524,6 +581,34 @@
                                 }
                             ]
                         }
+                    },
+                    {
+                        "id": "zd-home-12-nlportalcounts",
+                        "widgetKey": "nlPortalCounts",
+                        "gridX": 8,
+                        "gridY": 13,
+                        "gridWidth": 4,
+                        "gridHeight": 1,
+                        "props": {
+                            "heading": "",
+                            "by": "category",
+                            "searchRoute": "/zoeken"
+                        },
+                        "requiresApp": "opencatalogi"
+                    },
+                    {
+                        "id": "zd-home-11-nlfeaturedsubjects",
+                        "widgetKey": "nlFeaturedSubjects",
+                        "gridX": 0,
+                        "gridY": 14,
+                        "gridWidth": 7,
+                        "gridHeight": 3,
+                        "props": {
+                            "heading": "Uitgelichte onderwerpen",
+                            "count": 3,
+                            "subjectRoute": "/onderwerp"
+                        },
+                        "requiresApp": "opencatalogi"
                     },
                     {
                         "id": "zd-home-07-nllinkcolumns",
@@ -1143,6 +1228,65 @@
                         "widgetKey": "nlButtonLink",
                         "gridX": 0,
                         "gridY": 2,
+                        "gridWidth": 4,
+                        "gridHeight": 1,
+                        "props": {
+                            "label": "Afspraak maken",
+                            "href": "/afspraak-maken",
+                            "kind": "primary"
+                        }
+                    }
+                ]
+            }
+        },
+        {
+            "route": "/uittreksel",
+            "title": "Uittreksel aanvragen",
+            "summary": "Vraag een uittreksel uit de Basisregistratie Personen aan, bijvoorbeeld voor een nieuwe baan of een huurwoning.",
+            "status": "published",
+            "locale": "nl",
+            "body": {
+                "type": "grid",
+                "widgets": [
+                    {
+                        "id": "zd-uittreksel-01-nlparagraph",
+                        "widgetKey": "nlParagraph",
+                        "gridX": 0,
+                        "gridY": 0,
+                        "gridWidth": 8,
+                        "gridHeight": 1,
+                        "props": {
+                            "lead": true,
+                            "text": "Een uittreksel laat zien wat de gemeente over u heeft vastgelegd in de Basisregistratie Personen, zoals uw naam, geboortedatum en adres."
+                        }
+                    },
+                    {
+                        "id": "zd-uittreksel-02-nlparagraph",
+                        "widgetKey": "nlParagraph",
+                        "gridX": 0,
+                        "gridY": 1,
+                        "gridWidth": 8,
+                        "gridHeight": 1,
+                        "props": {
+                            "text": "U heeft een uittreksel bijvoorbeeld nodig voor een nieuwe baan, een huurwoning of een verblijfsvergunning. Vraag de organisatie die erom vraagt welk uittreksel u nodig heeft."
+                        }
+                    },
+                    {
+                        "id": "zd-uittreksel-03-nlparagraph",
+                        "widgetKey": "nlParagraph",
+                        "gridX": 0,
+                        "gridY": 2,
+                        "gridWidth": 8,
+                        "gridHeight": 1,
+                        "props": {
+                            "text": "U haalt het uittreksel op bij het stadskantoor. Neem uw paspoort, ID-kaart of rijbewijs mee. Maak eerst een afspraak."
+                        }
+                    },
+                    {
+                        "id": "zd-uittreksel-04-nlbuttonlink",
+                        "widgetKey": "nlButtonLink",
+                        "gridX": 0,
+                        "gridY": 3,
                         "gridWidth": 4,
                         "gridHeight": 1,
                         "props": {
@@ -2754,6 +2898,10 @@
                                 {
                                     "label": "Paspoort en ID-kaart",
                                     "href": "/paspoort-en-id-kaart"
+                                },
+                                {
+                                    "label": "Uittreksel aanvragen",
+                                    "href": "/uittreksel"
                                 },
                                 {
                                     "label": "Verhuizing doorgeven",
