@@ -10117,13 +10117,13 @@
 			},
 			"built": {
 				"state": "specified",
-				"evidence": "no lib/Mcp directory or any Mcp*/Tool* class exists in this checkout; grep for 'mcp' across appinfo/ and lib/Settings/*.json returns nothing; openspec/changes/portaliq-mcp-adoption/proposal.md itself describes the ONLY prior MCP surface, lib/Mcp/ExampleToolProvider.php, as 'unmodified app-template scaffold' exposing two teaching tools (portaliq.ping, portaliq.describeApp) and recommends DELETING it, that file no longer exists in this checkout, so even the scaffold is gone; the change's tasks.md is 0 of 8 done",
+				"evidence": "no lib/Mcp directory or any Mcp*/Tool* class exists in this checkout; grep for 'mcp' across appinfo/ and lib/Settings/*.json returns nothing; openspec/changes/archive/2026-12-02-portaliq-mcp-adoption/proposal.md itself describes the ONLY prior MCP surface, lib/Mcp/ExampleToolProvider.php, as 'unmodified app-template scaffold' exposing two teaching tools (portaliq.ping, portaliq.describeApp) and recommends DELETING it, that file no longer exists in this checkout, so even the scaffold is gone; the change's tasks.md is 0 of 8 done",
 				"reachedOn": "nothing reaches it: there is no MCP tool provider in the app at all",
 				"owner": "ConductionNL/portaliq",
 				"note": "openspec/changes/hermiq-ai-tooling (0 of 12 tasks done) is the fleet-wide AI-tooling change this would eventually plug into; neither change has landed code here. Specified in openspec/changes/portaliq-mcp-adoption (existing change, OpenSpec pass 2026-09-27).",
 				"origin": "code",
 				"change": "portaliq-mcp-adoption",
-				"requirement": "openspec/changes/portaliq-mcp-adoption/specs/portaliq-mcp-surface/spec.md :: A curated read-only dialect on the portal inbox"
+				"requirement": "openspec/changes/archive/2026-12-02-portaliq-mcp-adoption/specs/portaliq-mcp-surface/spec.md :: A curated read-only dialect on the portal inbox"
 			},
 			"provider": "portaliq",
 			"providerHow": "read-from-code",

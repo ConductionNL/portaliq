@@ -33,7 +33,7 @@ use PHPUnit\Framework\TestCase;
  * here the same way from the register file, so adding a schema to the surface,
  * or a write verb to the inbox, fails this test until the spec says so.
  *
- * @spec openspec/changes/portaliq-mcp-adoption/specs/portaliq-mcp-surface/spec.md
+ * @spec openspec/changes/archive/2026-12-02-portaliq-mcp-adoption/specs/portaliq-mcp-surface/spec.md
  * @spec openspec/specs/portaliq-mcp-surface/spec.md
  */
 class PortaliqMcpSurfaceTest extends TestCase {
@@ -208,7 +208,7 @@ class PortaliqMcpSurfaceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/portaliq-mcp-adoption/tasks.md#task-3-verify-the-identity-and-session-schemas-stay-off-and-that-reads-are-subject-scoped
+	 * @spec openspec/changes/archive/2026-12-02-portaliq-mcp-adoption/tasks.md#task-3-verify-the-identity-and-session-schemas-stay-off-and-that-reads-are-subject-scoped
 	 */
 	public function testTheInboxToolsReadOnlyWhatTheStaffGroupMayRead(): void {
 		$schema = $this->schemas()['portalMessage'];
@@ -254,7 +254,7 @@ class PortaliqMcpSurfaceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/portaliq-mcp-adoption/tasks.md#task-3-verify-the-identity-and-session-schemas-stay-off-and-that-reads-are-subject-scoped
+	 * @spec openspec/changes/archive/2026-12-02-portaliq-mcp-adoption/tasks.md#task-3-verify-the-identity-and-session-schemas-stay-off-and-that-reads-are-subject-scoped
 	 */
 	public function testIdentitySessionAndTemplateSchemasDeclareNoMcpBlock(): void {
 		$schemas = $this->schemas();
