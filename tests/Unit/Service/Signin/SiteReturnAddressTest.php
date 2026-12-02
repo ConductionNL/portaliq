@@ -26,7 +26,7 @@ use RuntimeException;
  * to nothing outside the site route.
  *
  * @spec openspec/changes/portal-shared-runtime/specs/portal-shared-runtime/spec.md#requirement-the-portal-must-boot-the-shared-runtime-and-ship-no-react
- * @spec openspec/changes/site-at-the-root-of-a-portal-host/tasks.md#T8
+ * @spec openspec/changes/archive/2026-12-02-site-at-the-root-of-a-portal-host/tasks.md#T8
  */
 class SiteReturnAddressTest extends TestCase {
 

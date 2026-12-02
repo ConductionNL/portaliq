@@ -3163,7 +3163,7 @@ export default {
 		 * @param {string} link The route, with a leading slash.
 		 * @return {void}
 		 *
-		 * @spec openspec/changes/site-at-the-root-of-a-portal-host/specs/portal-settings/spec.md#requirement-the-renderer-must-read-and-write-the-addresses-of-its-host-req-srh-004
+		 * @spec openspec/changes/archive/2026-12-02-site-at-the-root-of-a-portal-host/specs/portal-settings/spec.md#requirement-the-renderer-must-read-and-write-the-addresses-of-its-host-req-srh-004
 		 */
 		go(link) {
 			if (!link || !link.startsWith('/')) {

@@ -56,7 +56,7 @@ final class PortalDomainMatch {
 	 * @return array{site: array<string, mixed>, domain: array<string, mixed>}|null
 	 *
 	 * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-custom-domain-must-be-verified-before-it-serves
-	 * @spec openspec/changes/site-at-the-root-of-a-portal-host/specs/portal-settings/spec.md#requirement-a-host-that-resolves-no-portal-must-get-no-site-req-srh-003
+	 * @spec openspec/changes/archive/2026-12-02-site-at-the-root-of-a-portal-host/specs/portal-settings/spec.md#requirement-a-host-that-resolves-no-portal-must-get-no-site-req-srh-003
 	 */
 	public function find(string $host, array $sites): ?array {
 		if ($host === '') {

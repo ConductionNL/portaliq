@@ -757,7 +757,7 @@ class PortalResolverTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/site-at-the-root-of-a-portal-host/specs/portal-settings/spec.md#requirement-a-verified-domain-may-serve-the-site-at-its-root-req-srh-001
+	 * @spec openspec/changes/archive/2026-12-02-site-at-the-root-of-a-portal-host/specs/portal-settings/spec.md#requirement-a-verified-domain-may-serve-the-site-at-its-root-req-srh-001
 	 */
 	public function testAVerifiedHostIsServedOnItsOwnDomainEntry(): void {
 		$domain = $this->resolverReturning($this->rootSites())->servingDomain($this->requestOn('Own.Venray.example:8443'));
@@ -775,7 +775,7 @@ class PortalResolverTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/site-at-the-root-of-a-portal-host/specs/portal-settings/spec.md#requirement-a-host-that-resolves-no-portal-must-get-no-site-req-srh-003
+	 * @spec openspec/changes/archive/2026-12-02-site-at-the-root-of-a-portal-host/specs/portal-settings/spec.md#requirement-a-host-that-resolves-no-portal-must-get-no-site-req-srh-003
 	 */
 	public function testAnUnknownOrUnverifiedHostHasNoServingDomain(): void {
 		$resolver = $this->resolverReturning($this->rootSites());
@@ -795,7 +795,7 @@ class PortalResolverTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/site-at-the-root-of-a-portal-host/specs/portal-settings/spec.md#requirement-a-host-that-resolves-no-portal-must-get-no-site-req-srh-003
+	 * @spec openspec/changes/archive/2026-12-02-site-at-the-root-of-a-portal-host/specs/portal-settings/spec.md#requirement-a-host-that-resolves-no-portal-must-get-no-site-req-srh-003
 	 */
 	public function testANamedPortalOnAnotherPortalsHostGetsNoDomain(): void {
 		$resolver = $this->resolverReturning($this->rootSites());
@@ -813,7 +813,7 @@ class PortalResolverTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/site-at-the-root-of-a-portal-host/specs/portal-settings/spec.md#requirement-a-host-that-resolves-no-portal-must-get-no-site-req-srh-003
+	 * @spec openspec/changes/archive/2026-12-02-site-at-the-root-of-a-portal-host/specs/portal-settings/spec.md#requirement-a-host-that-resolves-no-portal-must-get-no-site-req-srh-003
 	 */
 	public function testAForgedHostHeaderSelectsNoDomainAndNoPortal(): void {
 		$request = $this->createMock(IRequest::class);

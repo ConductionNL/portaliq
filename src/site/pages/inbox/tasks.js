@@ -194,7 +194,7 @@ export function refusalKey(code) {
  * @return {{named: boolean, app: string, action: object|null, taskField: string}}
  *   `named` when the task names an action at all; `action` only when this
  *   subject's aggregate holds it as an endpoint action, else null.
- * @spec openspec/changes/a-task-opens-the-app-action-that-completes-it/specs/site-portal-parity/spec.md#requirement-a-task-that-names-its-app-action-must-open-that-action
+ * @spec openspec/changes/archive/2026-12-02-a-task-opens-the-app-action-that-completes-it/specs/site-portal-parity/spec.md#requirement-a-task-that-names-its-app-action-must-open-that-action
  */
 export function completeViaAction(task, aggregate) {
 	const via = task?.metadata?.completeVia
