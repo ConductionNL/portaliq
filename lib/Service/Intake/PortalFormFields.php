@@ -54,7 +54,7 @@ class PortalFormFields {
 	 * @return array<int, array<string, mixed>>
 	 *
 	 * @spec openspec/specs/portal-intake-form/spec.md
-	 * @spec openspec/changes/data-lookups-and-checks-in-forms/tasks.md#t06
+	 * @spec openspec/changes/archive/2026-12-02-data-lookups-and-checks-in-forms/tasks.md#t06
 	 */
 	public function fieldsOf(array $form, string $portal = ''): array {
 		$fields = ($form['fields'] ?? []);
@@ -109,7 +109,7 @@ class PortalFormFields {
 	 *
 	 * @return array<string, mixed>|null
 	 *
-	 * @spec openspec/changes/data-lookups-and-checks-in-forms/tasks.md#t06
+	 * @spec openspec/changes/archive/2026-12-02-data-lookups-and-checks-in-forms/tasks.md#t06
 	 */
 	private function prepared(array $field, array $presets, string $portal): array|null {
 		$name = (string)($field['name'] ?? '');
@@ -139,7 +139,7 @@ class PortalFormFields {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/data-lookups-and-checks-in-forms/tasks.md#t06
+	 * @spec openspec/changes/archive/2026-12-02-data-lookups-and-checks-in-forms/tasks.md#t06
 	 */
 	private function withVariants(array $field, string $portal): array {
 		$options = [];
@@ -164,7 +164,7 @@ class PortalFormFields {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/data-lookups-and-checks-in-forms/tasks.md#t03
+	 * @spec openspec/changes/archive/2026-12-02-data-lookups-and-checks-in-forms/tasks.md#t03
 	 */
 	private function withReferenceList(array $field): array {
 		$options = ($field['options'] ?? null);

@@ -20,7 +20,7 @@ use Psr\Log\LoggerInterface;
  * declare, as the browser sees them, as one step runs them and as a
  * submission takes their values again.
  *
- * @spec openspec/changes/data-lookups-and-checks-in-forms/tasks.md#t05
+ * @spec openspec/changes/archive/2026-12-02-data-lookups-and-checks-in-forms/tasks.md#t05
  */
 #[CoversClass(FormStepFetches::class)]
 #[UsesClass(PortalFormFetch::class)]

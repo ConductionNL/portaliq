@@ -27,7 +27,7 @@ use Psr\Log\LoggerInterface;
  * step asks the same portal, binding and sign-in level as the form, and runs
  * the step's fetch through integriq on the server.
  *
- * @spec openspec/changes/data-lookups-and-checks-in-forms/tasks.md#t05
+ * @spec openspec/changes/archive/2026-12-02-data-lookups-and-checks-in-forms/tasks.md#t05
  */
 #[CoversClass(FormStepFetchController::class)]
 #[UsesClass(FormSignInGate::class)]

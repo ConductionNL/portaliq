@@ -51,7 +51,7 @@ async function nextTarget(vm) {
  * @param {number} target The step about to open.
  * @return {Promise<number|null>} The step's index, or null when a fetch failed.
  *
- * @spec openspec/changes/data-lookups-and-checks-in-forms/tasks.md#t05
+ * @spec openspec/changes/archive/2026-12-02-data-lookups-and-checks-in-forms/tasks.md#t05
  */
 async function fetchedTarget(vm, target) {
 	const step = vm.flow[target]

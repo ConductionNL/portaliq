@@ -20,7 +20,7 @@
  * FormFields): a closed disclosure that says where the plate is written and
  * that dashes may be left out.
  *
- * @spec openspec/changes/data-lookups-and-checks-in-forms/tasks.md#t08
+ * @spec openspec/changes/archive/2026-12-02-data-lookups-and-checks-in-forms/tasks.md#t08
  */
 export default {
 	name: 'PlateHelp',

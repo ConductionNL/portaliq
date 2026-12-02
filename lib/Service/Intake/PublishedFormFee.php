@@ -77,7 +77,7 @@ class PublishedFormFee implements PortalFeeInterface {
 	 *
 	 * @return array<string, mixed>|null Null when the chosen variant has no price, so nothing may be charged.
 	 *
-	 * @spec openspec/changes/data-lookups-and-checks-in-forms/tasks.md#t06
+	 * @spec openspec/changes/archive/2026-12-02-data-lookups-and-checks-in-forms/tasks.md#t06
 	 */
 	public function priced(array $fee, array $found): ?array {
 		$priced = $this->forms->getVariantFee(binding: $found['binding'], object: (array)($found['object'] ?? []));

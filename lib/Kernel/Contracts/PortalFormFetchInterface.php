@@ -42,7 +42,7 @@ interface PortalFormFetchInterface {
 	 *
 	 * @return array<string, mixed>|null
 	 *
-	 * @spec openspec/changes/data-lookups-and-checks-in-forms/tasks.md#t05
+	 * @spec openspec/changes/archive/2026-12-02-data-lookups-and-checks-in-forms/tasks.md#t05
 	 */
 	public function declared(array $steps, string $step, string $fetch): ?array;
 
@@ -54,7 +54,7 @@ interface PortalFormFetchInterface {
 	 *
 	 * @return array{status: string, values?: array<string, mixed>, check?: string|null, fetchedAt?: string, reason?: string}
 	 *
-	 * @spec openspec/changes/data-lookups-and-checks-in-forms/tasks.md#t05
+	 * @spec openspec/changes/archive/2026-12-02-data-lookups-and-checks-in-forms/tasks.md#t05
 	 */
 	public function run(array $fetch, array $answers): array;
 
@@ -67,7 +67,7 @@ interface PortalFormFetchInterface {
 	 *
 	 * @return array<string, mixed>|null
 	 *
-	 * @spec openspec/changes/data-lookups-and-checks-in-forms/tasks.md#t05
+	 * @spec openspec/changes/archive/2026-12-02-data-lookups-and-checks-in-forms/tasks.md#t05
 	 */
 	public function filled(array $steps, array $answers): ?array;
 }//end interface

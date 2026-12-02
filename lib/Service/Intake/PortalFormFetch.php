@@ -19,7 +19,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/data-lookups-and-checks-in-forms/tasks.md#t05
+ * @spec openspec/changes/archive/2026-12-02-data-lookups-and-checks-in-forms/tasks.md#t05
  */
 
 declare(strict_types=1);
@@ -39,7 +39,7 @@ use Throwable;
  * throws are all the same answer: unavailable, so the step shows that the
  * data cannot be fetched now and the draft stays.
  *
- * @spec openspec/changes/data-lookups-and-checks-in-forms/tasks.md#t05
+ * @spec openspec/changes/archive/2026-12-02-data-lookups-and-checks-in-forms/tasks.md#t05
  */
 class PortalFormFetch implements PortalFormFetchInterface {
 	/**
@@ -81,7 +81,7 @@ class PortalFormFetch implements PortalFormFetchInterface {
 	 *
 	 * @return array<string, mixed>|null
 	 *
-	 * @spec openspec/changes/data-lookups-and-checks-in-forms/tasks.md#t05
+	 * @spec openspec/changes/archive/2026-12-02-data-lookups-and-checks-in-forms/tasks.md#t05
 	 */
 	public function declared(array $steps, string $step, string $fetch): ?array {
 		foreach ($steps as $candidate) {
@@ -107,7 +107,7 @@ class PortalFormFetch implements PortalFormFetchInterface {
 	 *
 	 * @return array{status: string, values?: array<string, mixed>, check?: string|null, fetchedAt?: string, reason?: string}
 	 *
-	 * @spec openspec/changes/data-lookups-and-checks-in-forms/tasks.md#t05
+	 * @spec openspec/changes/archive/2026-12-02-data-lookups-and-checks-in-forms/tasks.md#t05
 	 */
 	public function run(array $fetch, array $answers): array {
 		if (class_exists($this->fetchEvent) === false) {
@@ -145,7 +145,7 @@ class PortalFormFetch implements PortalFormFetchInterface {
 	 *
 	 * @return array<string, mixed>|null
 	 *
-	 * @spec openspec/changes/data-lookups-and-checks-in-forms/tasks.md#t05
+	 * @spec openspec/changes/archive/2026-12-02-data-lookups-and-checks-in-forms/tasks.md#t05
 	 */
 	public function filled(array $steps, array $answers): ?array {
 		foreach ($steps as $step) {

@@ -155,7 +155,7 @@ class PortalFieldChecks {
 	 *
 	 * @return string|null
 	 *
-	 * @spec openspec/changes/data-lookups-and-checks-in-forms/tasks.md#t08
+	 * @spec openspec/changes/archive/2026-12-02-data-lookups-and-checks-in-forms/tasks.md#t08
 	 */
 	private function timeOrAmountError(string $type, mixed $value): ?string {
 		if ($type === TimeAndAmount::TIME && $this->timeAndAmount->timeOf(value: $value) === null) {
@@ -204,7 +204,7 @@ class PortalFieldChecks {
 	 *
 	 * @return string|null
 	 *
-	 * @spec openspec/changes/data-lookups-and-checks-in-forms/tasks.md#t04
+	 * @spec openspec/changes/archive/2026-12-02-data-lookups-and-checks-in-forms/tasks.md#t04
 	 */
 	private function familyShapeError(mixed $value): ?string {
 		if (is_array($value) === false || array_is_list($value) === false) {
@@ -227,7 +227,7 @@ class PortalFieldChecks {
 	 *
 	 * @return string|null
 	 *
-	 * @spec openspec/changes/data-lookups-and-checks-in-forms/tasks.md#t01
+	 * @spec openspec/changes/archive/2026-12-02-data-lookups-and-checks-in-forms/tasks.md#t01
 	 */
 	private function addressError(mixed $value): ?string {
 		$block = [];
@@ -257,7 +257,7 @@ class PortalFieldChecks {
 	 *
 	 * @return string|null
 	 *
-	 * @spec openspec/changes/data-lookups-and-checks-in-forms/tasks.md#t02
+	 * @spec openspec/changes/archive/2026-12-02-data-lookups-and-checks-in-forms/tasks.md#t02
 	 */
 	private function formatError(array $field, mixed $value): ?string {
 		$format = (string)($field['format'] ?? '');

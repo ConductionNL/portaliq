@@ -17,7 +17,7 @@ use PHPUnit\Framework\TestCase;
  * is whole and names only fields the form has; a malformed one is dropped on
  * its own and the step stays.
  *
- * @spec openspec/changes/data-lookups-and-checks-in-forms/tasks.md#t05
+ * @spec openspec/changes/archive/2026-12-02-data-lookups-and-checks-in-forms/tasks.md#t05
  */
 #[CoversClass(FormStepFetch::class)]
 #[UsesClass(FormStepsNormaliser::class)]

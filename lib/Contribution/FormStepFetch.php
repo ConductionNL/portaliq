@@ -17,7 +17,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/data-lookups-and-checks-in-forms/tasks.md#t05
+ * @spec openspec/changes/archive/2026-12-02-data-lookups-and-checks-in-forms/tasks.md#t05
  */
 
 declare(strict_types=1);
@@ -30,7 +30,7 @@ namespace OCA\Portaliq\Contribution;
  * check line one output picks. A malformed fetch is dropped on its own; the
  * other fetches of the step stay.
  *
- * @spec openspec/changes/data-lookups-and-checks-in-forms/tasks.md#t05
+ * @spec openspec/changes/archive/2026-12-02-data-lookups-and-checks-in-forms/tasks.md#t05
  */
 final class FormStepFetch {
 	/**
@@ -51,7 +51,7 @@ final class FormStepFetch {
 	 *
 	 * @return array<int, array<string, mixed>> The kept fetches; [] when none is valid.
 	 *
-	 * @spec openspec/changes/data-lookups-and-checks-in-forms/tasks.md#t05
+	 * @spec openspec/changes/archive/2026-12-02-data-lookups-and-checks-in-forms/tasks.md#t05
 	 */
 	public function normalise(mixed $fetches, array $known): array {
 		if (is_array($fetches) === false || array_is_list($fetches) === false) {

@@ -6,7 +6,7 @@
  * FormFields): the input's type and keyboard, its width, and which fields
  * count as mixing required and optional answers.
  *
- * @spec openspec/changes/data-lookups-and-checks-in-forms/tasks.md#t08
+ * @spec openspec/changes/archive/2026-12-02-data-lookups-and-checks-in-forms/tasks.md#t08
  */
 
 /** The input types the browser is given as they are. */
