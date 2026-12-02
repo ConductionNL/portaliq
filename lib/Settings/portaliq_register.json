@@ -3,7 +3,7 @@
     "info": {
         "title": "Portaliq Register",
         "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry, traffic record, form and landing-page submission the app reads and writes.",
-        "version": "0.137.0"
+        "version": "0.138.0"
     },
     "x-openregister": {
         "type": "application",
@@ -20,7 +20,7 @@
                 "slug": "portaliq",
                 "title": "Portaliq Register",
                 "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry and traffic record the app reads and writes.",
-                "version": "0.137.0",
+                "version": "0.138.0",
                 "schemas": [
                     "exampleDocument",
                     "glossaryTerm",
@@ -11366,7 +11366,7 @@
             "messageThread": {
                 "slug": "messageThread",
                 "icon": "MessageText",
-                "version": "0.2.0",
+                "version": "0.3.0",
                 "title": "Message thread",
                 "authorization": {
                     "read": [
@@ -11445,6 +11445,12 @@
                         "title": "Role",
                         "type": "string",
                         "description": "The role of that staff member in words, such as Mentor."
+                    },
+                    "recordUrl": {
+                        "title": "Record link",
+                        "type": "string",
+                        "maxLength": 300,
+                        "description": "Where a staff member opens the record this conversation is about, a path of this instance copied from the collection's recordLink when the thread is started."
                     }
                 }
             },
