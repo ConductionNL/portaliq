@@ -23,6 +23,7 @@ import {
 	saveVisible,
 	withSignedIn,
 } from '../src/site/lib/residentActions.js'
+import { hostProps } from './support/widget-grid-props.mjs'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 
@@ -70,7 +71,7 @@ test('offered actions', () => {
 	)
 })
 
-test('host props win', () => {
+test('host props win', async () => {
 	assert.deepEqual(withSignedIn({ signedIn: true, title: 'Zoeken' }, false), {
 		signedIn: false,
 		title: 'Zoeken',
@@ -78,18 +79,13 @@ test('host props win', () => {
 	assert.equal(withSignedIn({}, 'yes').signedIn, false)
 
 	// The grid hands `signedIn` to both blocks AFTER the authored props.
-	const grid = readFileSync(
-		join(ROOT, 'src/site/components/WidgetGrid.vue'),
-		'utf8',
-	)
-	assert.match(
-		grid,
-		/\.\.\.props,\s*subjectId: this\.routeParam,\s*signedIn: this\.signedIn === true,?(?:\s*\/\/[^\n]*|\s*\w+: this\.\w+,)*\s*\}/,
-	)
-	assert.match(
-		grid,
-		/widgetKey === 'federatedSearch'[\s\S]{0,120}\{\s*\.\.\.props,\s*signedIn: this\.signedIn === true,/,
-	)
+	const authored = { signedIn: false, subjectId: 'pinned', title: 'Zoeken' }
+	const detail = await hostProps('publicationDetail', authored, { signedIn: true, routeParam: 'p-1' })
+	assert.equal(detail.signedIn, true)
+	assert.equal(detail.subjectId, 'p-1', 'a placement cannot pin the page to one publication')
+	const search = await hostProps('federatedSearch', authored, { signedIn: true })
+	assert.equal(search.signedIn, true)
+	assert.equal(search.title, 'Zoeken')
 	const app = readFileSync(join(ROOT, 'src/site/App.vue'), 'utf8')
 	assert.match(app, /signedIn: this\.session !== null/)
 })

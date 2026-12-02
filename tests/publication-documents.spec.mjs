@@ -24,6 +24,7 @@ import {
 	visitorRows,
 } from '../src/site/lib/publicationDetail.js'
 import { loadSfc, renderComponent } from './support/render-sfc.mjs'
+import { hostProps } from './support/widget-grid-props.mjs'
 
 function bundle(locale) {
 	return JSON.parse(
@@ -588,17 +589,14 @@ test('the publication tells the page its title for the breadcrumb, and nothing w
 	}
 })
 
-test('the host hands the search block its organisation by name, after the authored props', () => {
+test('the host hands the search block its organisation by name, after the authored props', async () => {
 	const read = (file) =>
 		readFileSync(new URL(`../${file}`, import.meta.url), 'utf8')
-	const grid = read('src/site/components/WidgetGrid.vue')
-	const branch = grid.slice(grid.indexOf("widget.widgetKey === 'federatedSearch'"))
-	const body = branch.slice(0, branch.indexOf('}\n\t\t\t}'))
-	assert.match(body, /\.\.\.props,[\s\S]*facetNames: this\.organisation\?\.id/)
-	assert.match(
-		body,
-		/organization:\s*\{\s*\[this\.organisation\.id\]: this\.organisation\.name,?\s*\}/,
-	)
+	const named = await hostProps('federatedSearch', { facetNames: { organization: {} } }, {
+		organisation: { id: 'org-1', name: 'Gemeente Zuiddrecht' },
+	})
+	assert.deepEqual(named.facetNames, { organization: { 'org-1': 'Gemeente Zuiddrecht' } })
+	assert.deepEqual((await hostProps('federatedSearch', {}, { organisation: null })).facetNames, {})
 	assert.match(
 		read('src/site/App.vue'),
 		/organisation: this\.site\.organisation \|\| null,/,
