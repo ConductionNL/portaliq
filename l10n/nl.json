@@ -3868,7 +3868,9 @@
         "The period the count applies to: the whole time the form is open (total), a calendar month or a calendar year.": "De periode waarvoor het aantal geldt: de hele tijd dat het formulier open is (totaal), een kalendermaand of een kalenderjaar.",
         "Start of the maintenance window, as a local date and time.": "Begin van het onderhoudsvenster, als lokale datum en tijd.",
         "End of the maintenance window, as a local date and time.": "Einde van het onderhoudsvenster, als lokale datum en tijd.",
-        "What the form says during the maintenance window; empty for the standard text.": "Wat het formulier tijdens het onderhoudsvenster zegt; leeg voor de standaardtekst."
+        "What the form says during the maintenance window; empty for the standard text.": "Wat het formulier tijdens het onderhoudsvenster zegt; leeg voor de standaardtekst.",
+        "Fill in a time as hours and minutes, for example 14:30.": "Vul een tijd in als uren en minuten, bijvoorbeeld 14:30.",
+        "Fill in an amount in euro, for example 125,00.": "Vul een bedrag in euro in, bijvoorbeeld 125,00."
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"

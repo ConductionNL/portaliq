@@ -259,15 +259,28 @@ export default {
 </script>
 
 <style scoped>
+/* Board FormFields: each row of the block fills the form's column. */
 .pq-address__row {
-	display: flex;
-	flex-wrap: wrap;
-	gap: var(--utrecht-space-inline-md, 1rem);
+	display: grid;
+	gap: 1rem 1.25rem;
+	grid-template-columns: repeat(auto-fit, minmax(11.25rem, 1fr));
 	margin-block-end: var(--utrecht-space-block-sm, 0.5rem);
 }
 
 .pq-address__cell {
 	display: grid;
-	gap: 0.25rem;
+	gap: 0.5rem;
+	min-inline-size: 0;
+}
+
+.pq-address .utrecht-form-label {
+	font-size: var(--pq-form-label-font-size, 1.1875rem);
+	font-weight: var(--utrecht-typography-weight-scale-bold-font-weight, 600);
+}
+
+.pq-address__cell .utrecht-textbox {
+	box-sizing: border-box;
+	inline-size: 100%;
+	max-inline-size: none;
 }
 </style>

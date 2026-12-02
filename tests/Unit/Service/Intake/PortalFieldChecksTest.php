@@ -7,6 +7,7 @@ namespace OCA\Portaliq\Tests\Unit\Service\Intake;
 use OCA\Portaliq\Service\Intake\DutchFormats;
 use OCA\Portaliq\Service\Intake\PortalFieldChecks;
 use OCA\Portaliq\Service\Intake\PortalFieldLimits;
+use OCA\Portaliq\Service\Intake\TimeAndAmount;
 use OCP\IL10N;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
@@ -18,6 +19,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(PortalFieldChecks::class)]
 #[CoversClass(PortalFieldLimits::class)]
 #[UsesClass(DutchFormats::class)]
+#[UsesClass(TimeAndAmount::class)]
 class PortalFieldChecksTest extends TestCase {
 	private PortalFieldChecks $checks;
 
@@ -44,6 +46,24 @@ class PortalFieldChecksTest extends TestCase {
 		$this->assertNull($this->checks->checkValue(['type' => 'email'], 'a@b.nl'));
 		$this->assertNull($this->checks->checkValue([], 'plain'));
 	}//end testNumberAndEmail()
+
+	/**
+	 * A time and an amount are refused when they are none and stored in one shape.
+	 *
+	 * @return void
+	 */
+	public function testATimeAndAnAmountAreCheckedAndStoredInOneShape(): void {
+		$time   = ['type' => 'time'];
+		$amount = ['type' => 'amount'];
+
+		$this->assertNull($this->checks->checkValue($time, '9.05'));
+		$this->assertNotNull($this->checks->checkValue($time, '25:00'));
+		$this->assertSame('09:05', $this->checks->stored($time, '9.05'));
+
+		$this->assertNull($this->checks->checkValue($amount, '1.250,50'));
+		$this->assertNotNull($this->checks->checkValue($amount, 'veel'));
+		$this->assertSame('1250.50', $this->checks->stored($amount, '1.250,50'));
+	}//end testATimeAndAnAmountAreCheckedAndStoredInOneShape()
 
 	/**
 	 * A family-members answer is a list of partner-/child- references.
