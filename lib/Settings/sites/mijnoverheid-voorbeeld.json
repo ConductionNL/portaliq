@@ -1,12 +1,12 @@
 {
-	"$comment": "The citizen portal of the ministry example (workspace-demo type `ministry`, organisation Ministerie van Voorbeeldzaken), after the boards rijkshuisstijl/PtStart, PtHeader and PtFooter (design-system #1320): an example modelled on mijn.overheid.nl and marked as an example on every page, in the `rijkshuisstijl` house style. Read by ExampleSiteInstaller for `occ portaliq:example-site:install mijnoverheid-voorbeeld`. Residents sign in with DigiD (the demo's example-resident cards come from the ministry example set); the signed-in overview is portaliq's own, its menu after PtHeader (Overzicht, Berichtenbox, Lopende zaken, Uw gegevens, Instellingen). Every name, number and organisation is fictional. An object that already exists is never changed: only what is missing is written.",
+	"$comment": "The citizen portal of the ministry example (workspace-demo type `ministry`, organisation Ministerie van Voorbeeldzaken), after the boards rijkshuisstijl/PtStart, PtHeader and PtFooter (design-system #1320): an example modelled on mijn.overheid.nl and marked as an example on every page, in the `rijkshuisstijl` house style. Read by ExampleSiteInstaller for `occ portaliq:example-site:install mijnoverheid-voorbeeld`. Residents sign in with DigiD (the demo's example resident Esther van Dam, her one-click way in and her card come from portaliq's fragment of the voorbeeldzaken example set, whose cast names the organisation slug); the signed-in overview is portaliq's own, its menu after PtHeader (Overzicht, Berichtenbox, Lopende zaken, Uw gegevens, Instellingen). Every name, number and organisation is fictional. An object that already exists is never changed: only what is missing is written.",
 	"id": "mijnoverheid-voorbeeld",
 	"name": "MijnOverheid (voorbeeld)",
 	"description": "The citizen portal of the ministry example: post, cases and personal details from the Ministerie van Voorbeeldzaken, the Dienst Voorbeeldregelingen and Gemeente Zuiddrecht in one place, in the rijkshuisstijl house style.",
 	"portal": {
 		"slug": "mijnoverheid-voorbeeld",
 		"title": "MijnOverheid (voorbeeld)",
-		"organisation": "voorbeeldzaken",
+		"organisation": "ministerie-van-voorbeeldzaken",
 		"status": "published",
 		"kind": "site",
 		"theme": "rijkshuisstijl",

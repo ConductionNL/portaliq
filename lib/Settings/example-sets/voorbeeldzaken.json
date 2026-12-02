@@ -1,0 +1,112 @@
+{
+	"set": "voorbeeldzaken",
+	"$comment": "portaliq's part of the Voorbeeldzaken example set (the Ministerie van Voorbeeldzaken, workspace-demo type `ministry`): the portal account of resident Esther van Dam on the citizen portal MijnOverheid (voorbeeld) (site mijnoverheid-voorbeeld, `occ portaliq:example-site:install mijnoverheid-voorbeeld`), her example-resident card on its sign-in page and the `nextcloud` way in that the one-click demo sign-in needs (a change on the installed portal, labelled as the example-resident sign-in; install the site before the set), and two messages in her Berichtenbox about her Woo request MVZ-2026-1187 (board rijkshuisstijl/PtOverview: the acknowledgement, read, and the notice that the request is being handled, unread). The case itself, with `portalSubject` her account, is dossiq's fragment of the same set, which installs first, so the messages find it by a lookup on its identifier; Esther and the organisation slug `ministerie-van-voorbeeldzaken` come from OpenRegister's cast. Dates are offsets from the install day and follow the case's status history (received 12 days ago, in progress since 10 days ago). Everything is fictional: the BSN is a test number and the e-mail address ends in .example.",
+	"after": [
+		"dossiq"
+	],
+	"exampleResident": [
+		{
+			"portal": "mijnoverheid-voorbeeld",
+			"cast": "esther",
+			"account": "portaalaccount-esther",
+			"card": {
+				"title": "Esther van Dam",
+				"text": "Voorbeeldinwoner met een Woo-verzoek bij het Ministerie van Voorbeeldzaken en berichten in haar Berichtenbox."
+			}
+		}
+	],
+	"objects": [
+		{
+			"key": "portaalaccount-esther",
+			"register": "portaliq",
+			"schema": "portalAccount",
+			"data": {
+				"subjectRef": "{{cast:esther.uid}}",
+				"audience": "citizen",
+				"organisation": "ministerie-van-voorbeeldzaken",
+				"displayName": "{{cast:esther.displayName}}",
+				"identityType": "digid",
+				"identityRef": "{{cast:esther.bsn}}",
+				"status": "active",
+				"contactChannel": "portal",
+				"contactAddresses": [
+					{
+						"kind": "email",
+						"value": "{{cast:esther.email}}",
+						"confirmed": true,
+						"preferred": true
+					}
+				]
+			}
+		},
+		{
+			"key": "bericht-esther-woo-ontvangen",
+			"register": "dossiq",
+			"schema": "portaalBericht",
+			"lookups": {
+				"zaak": {
+					"schema": "case",
+					"where": {
+						"identifier": "MVZ-2026-1187"
+					}
+				}
+			},
+			"data": {
+				"caseId": "{{lookup:zaak}}",
+				"caseReference": "MVZ-2026-1187",
+				"senderRef": "ministerie-van-voorbeeldzaken",
+				"senderName": "Ministerie van Voorbeeldzaken",
+				"recipientRef": "{{cast:esther.uid}}",
+				"direction": "handler_to_citizen",
+				"subject": "Ontvangstbevestiging van uw Woo-verzoek",
+				"content": "Wij hebben uw Woo-verzoek over de sluiting van het servicepunt Rijksdienstverlening in Zuiddrecht ontvangen. Het heeft zaaknummer MVZ-2026-1187. U krijgt binnen vier weken een besluit.",
+				"sentAt": "{{datetime:-12 19:50}}",
+				"readByRecipientAt": "{{datetime:-11 08:14}}"
+			}
+		},
+		{
+			"key": "bericht-esther-woo-in-behandeling",
+			"register": "dossiq",
+			"schema": "portaalBericht",
+			"lookups": {
+				"zaak": {
+					"schema": "case",
+					"where": {
+						"identifier": "MVZ-2026-1187"
+					}
+				}
+			},
+			"data": {
+				"caseId": "{{lookup:zaak}}",
+				"caseReference": "MVZ-2026-1187",
+				"senderRef": "ministerie-van-voorbeeldzaken",
+				"senderName": "Ministerie van Voorbeeldzaken",
+				"recipientRef": "{{cast:esther.uid}}",
+				"direction": "handler_to_citizen",
+				"subject": "Uw Woo-verzoek is in behandeling",
+				"content": "Team Woo verzamelt nu de nota's, verslagen en mails over de sluiting van het servicepunt. Wij beoordelen per document wat openbaar kan. Heeft u een vraag? Stel die via deze zaak.",
+				"sentAt": "{{datetime:-10 09:20}}"
+			}
+		}
+	],
+	"changes": [
+		{
+			"key": "inloggen-als-voorbeeldinwoner",
+			"register": "portaliq",
+			"schema": "portal",
+			"where": {
+				"slug": "mijnoverheid-voorbeeld"
+			},
+			"append": {
+				"authentication.modes": "nextcloud"
+			},
+			"set": {
+				"authentication.modeLabels.nextcloud": {
+					"title": "Als voorbeeldinwoner",
+					"text": "Bekijk de demo als voorbeeldinwoner. U heeft geen DigiD nodig.",
+					"button": "Inloggen als voorbeeldinwoner"
+				}
+			}
+		}
+	]
+}
