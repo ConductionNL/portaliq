@@ -157,7 +157,7 @@ interface PortalThemeResolverInterface {
 	 *
 	 * @return array<int, array<string, mixed>> Each entry has at least a string `id`.
 	 *
-	 * @spec openspec/changes/nldesign-theme-integration/specs/nldesign-theme-integration/spec.md
+	 * @spec openspec/changes/archive/2026-12-02-nldesign-theme-integration/specs/nldesign-theme-integration/spec.md
 	 */
 	public function catalogue(): array;
 }//end interface

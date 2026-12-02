@@ -20,7 +20,7 @@ use RuntimeException;
  * tests/Stubs/Thematiq), names each failing token with its ratio, and never
  * reads as a pass when nothing was measured or the theme app is absent.
  *
- * @spec openspec/changes/nldesign-theme-integration/specs/nldesign-theme-integration/spec.md
+ * @spec openspec/changes/archive/2026-12-02-nldesign-theme-integration/specs/nldesign-theme-integration/spec.md
  */
 class PortalThemeContrastTest extends TestCase {
 

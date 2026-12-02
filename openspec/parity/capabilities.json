@@ -8085,7 +8085,7 @@
 				"note": "Built in nldesign-theme-integration part 1 (tasks 1.4, 3.1, 3.2, 3.4); the change stays open for dark variants, fonts, shared sets and the rendered-surface probe.",
 				"origin": "code",
 				"change": "nldesign-theme-integration",
-				"requirement": "openspec/changes/nldesign-theme-integration/specs/nldesign-theme-integration/spec.md :: The theme catalogue MUST be a choice, and never public"
+				"requirement": "openspec/changes/archive/2026-12-02-nldesign-theme-integration/specs/nldesign-theme-integration/spec.md :: The theme catalogue MUST be a choice, and never public"
 			},
 			"provider": "portaliq",
 			"providerHow": "read-from-code",
@@ -10935,8 +10935,8 @@
 				"note": "Built in nldesign-theme-integration part 2 (tasks 2.3, 4.1-4.4). Colours, typography and component tokens are edited in thematiq, the one theming app; portaliq keeps no token editor of its own. Decision 391: editing the tokens is thematiq's capability (thematiq rows aut-token-editor and app-runtime-no-deploy); this row covers the portal taking that house style up.",
 				"change": "nldesign-theme-integration",
 				"requirement": [
-					"openspec/changes/nldesign-theme-integration/specs/nldesign-theme-integration :: A portal MUST adopt a token set that exists",
-					"openspec/changes/nldesign-theme-integration/specs/nldesign-theme-integration :: Portaliq MUST NOT ship design tokens or a theming mechanism",
+					"openspec/changes/archive/2026-12-02-nldesign-theme-integration/specs/nldesign-theme-integration :: A portal MUST adopt a token set that exists",
+					"openspec/changes/archive/2026-12-02-nldesign-theme-integration/specs/nldesign-theme-integration :: Portaliq MUST NOT ship design tokens or a theming mechanism",
 					"thematiq:openspec/specs/token-editor-ui :: Token Editor Panel"
 				],
 				"plan": [

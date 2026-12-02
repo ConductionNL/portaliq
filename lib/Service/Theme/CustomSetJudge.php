@@ -17,7 +17,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/nldesign-theme-integration/tasks.md
+ * @spec openspec/changes/archive/2026-12-02-nldesign-theme-integration/tasks.md
  */
 
 declare(strict_types=1);
@@ -28,7 +28,7 @@ namespace OCA\Portaliq\Service\Theme;
  * Hands one custom set's tokens to the theme app's validator and words its
  * verdict. Built by PortalCustomThemeSets around the validator it resolved.
  *
- * @spec openspec/changes/nldesign-theme-integration/tasks.md
+ * @spec openspec/changes/archive/2026-12-02-nldesign-theme-integration/tasks.md
  */
 final class CustomSetJudge {
 	/**
@@ -49,7 +49,7 @@ final class CustomSetJudge {
 	 *
 	 * @return string|null The reason.
 	 *
-	 * @spec openspec/changes/nldesign-theme-integration/tasks.md
+	 * @spec openspec/changes/archive/2026-12-02-nldesign-theme-integration/tasks.md
 	 */
 	public function verdict(string $id, string $css): ?string {
 		if ($this->hasExtraRoot(css: $css) === true) {

@@ -17,7 +17,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/nldesign-theme-integration/tasks.md
+ * @spec openspec/changes/archive/2026-12-02-nldesign-theme-integration/tasks.md
  */
 
 declare(strict_types=1);
@@ -41,7 +41,7 @@ use Throwable;
  * declaration judged by the same rule the upload used. A set that fails is
  * refused by name, never linked, and never silently dropped (task 4.4).
  *
- * @spec openspec/changes/nldesign-theme-integration/tasks.md
+ * @spec openspec/changes/archive/2026-12-02-nldesign-theme-integration/tasks.md
  */
 class PortalCustomThemeSets {
 
@@ -89,7 +89,7 @@ class PortalCustomThemeSets {
 	 *
 	 * @return array<int, array<string, mixed>> Entries with a string `id` and `name`.
 	 *
-	 * @spec openspec/changes/nldesign-theme-integration/tasks.md
+	 * @spec openspec/changes/archive/2026-12-02-nldesign-theme-integration/tasks.md
 	 */
 	public function all(): array {
 		$store = $this->service(ids: self::STORES, method: 'list');
@@ -154,7 +154,7 @@ class PortalCustomThemeSets {
 	 *
 	 * @return array<int, array<string, mixed>> The shipped and the custom sets.
 	 *
-	 * @spec openspec/changes/nldesign-theme-integration/specs/nldesign-theme-integration/spec.md
+	 * @spec openspec/changes/archive/2026-12-02-nldesign-theme-integration/specs/nldesign-theme-integration/spec.md
 	 */
 	public function mergedInto(array $sets): array {
 		$ids = [];
@@ -178,7 +178,7 @@ class PortalCustomThemeSets {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/nldesign-theme-integration/tasks.md
+	 * @spec openspec/changes/archive/2026-12-02-nldesign-theme-integration/tasks.md
 	 */
 	public function isCustomId(string $id): bool {
 		return preg_match('/^custom-[a-z0-9][a-z0-9-]{0,56}$/', $id) === 1;
@@ -197,7 +197,7 @@ class PortalCustomThemeSets {
 	 *
 	 * @return string|null The reason, in the validator's words where it gives one.
 	 *
-	 * @spec openspec/changes/nldesign-theme-integration/tasks.md
+	 * @spec openspec/changes/archive/2026-12-02-nldesign-theme-integration/tasks.md
 	 */
 	public function refusal(string $id, string $css): ?string {
 		$validator = $this->service(ids: self::VALIDATORS, method: 'validateDeclarations');

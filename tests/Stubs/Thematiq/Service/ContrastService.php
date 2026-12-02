@@ -18,7 +18,7 @@
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link      https://github.com/ConductionNL/thematiq
  *
- * @spec openspec/changes/nldesign-theme-integration/specs/nldesign-theme-integration/spec.md
+ * @spec openspec/changes/archive/2026-12-02-nldesign-theme-integration/specs/nldesign-theme-integration/spec.md
  */
 
 declare(strict_types=1);
@@ -33,7 +33,7 @@ namespace OCA\Thematiq\Service;
  * construct are reported as `unevaluated` so the caller never treats an
  * unknown colour as a passing one.
  *
- * @spec openspec/changes/nldesign-theme-integration/specs/nldesign-theme-integration/spec.md
+ * @spec openspec/changes/archive/2026-12-02-nldesign-theme-integration/specs/nldesign-theme-integration/spec.md
  */
 class ContrastService {
 
@@ -79,7 +79,7 @@ class ContrastService {
 	 * @return array<array{pair: string, ratio: float|null, threshold: float, level: string, unevaluated?: bool}>
 	 *                                                                                                            The non-blocking contrast warnings.
 	 *
-	 * @spec openspec/changes/nldesign-theme-integration/specs/nldesign-theme-integration/spec.md
+	 * @spec openspec/changes/archive/2026-12-02-nldesign-theme-integration/specs/nldesign-theme-integration/spec.md
 	 */
 	public function check(array $declarations): array {
 		$warnings = [];
@@ -148,7 +148,7 @@ class ContrastService {
 	 *
 	 * @return array<int, array{name: string, ratio: float|null, threshold: float, level: string, pass: bool, unevaluated?: bool}>
 	 *
-	 * @spec openspec/changes/nldesign-theme-integration/specs/nldesign-theme-integration/spec.md
+	 * @spec openspec/changes/archive/2026-12-02-nldesign-theme-integration/specs/nldesign-theme-integration/spec.md
 	 */
 	public function evaluate(array $candidates, string $background): array {
 		$results = [];
@@ -198,7 +198,7 @@ class ContrastService {
 	 *
 	 * @return float The contrast ratio.
 	 *
-	 * @spec openspec/changes/nldesign-theme-integration/specs/nldesign-theme-integration/spec.md
+	 * @spec openspec/changes/archive/2026-12-02-nldesign-theme-integration/specs/nldesign-theme-integration/spec.md
 	 */
 	public function ratio(array $first, array $second): float {
 		$lum1 = $this->relativeLuminance(rgb: $first);
@@ -217,7 +217,7 @@ class ContrastService {
 	 *
 	 * @return float The relative luminance in [0, 1].
 	 *
-	 * @spec openspec/changes/nldesign-theme-integration/specs/nldesign-theme-integration/spec.md
+	 * @spec openspec/changes/archive/2026-12-02-nldesign-theme-integration/specs/nldesign-theme-integration/spec.md
 	 */
 	private function relativeLuminance(array $rgb): float {
 		$channels = [];
@@ -247,7 +247,7 @@ class ContrastService {
 	 *
 	 * @return array{0: int, 1: int, 2: int}|null The parsed RGB triple, or null.
 	 *
-	 * @spec openspec/changes/nldesign-theme-integration/specs/nldesign-theme-integration/spec.md
+	 * @spec openspec/changes/archive/2026-12-02-nldesign-theme-integration/specs/nldesign-theme-integration/spec.md
 	 */
 	public function parseColor(string $value): ?array {
 		$rgba = $this->parseColorWithAlpha(value: $value);
@@ -269,7 +269,7 @@ class ContrastService {
 	 *
 	 * @return array{0: int, 1: int, 2: int, 3: float}|null The parsed colour, or null.
 	 *
-	 * @spec openspec/changes/nldesign-theme-integration/specs/nldesign-theme-integration/spec.md
+	 * @spec openspec/changes/archive/2026-12-02-nldesign-theme-integration/specs/nldesign-theme-integration/spec.md
 	 */
 	public function parseColorWithAlpha(string $value): ?array {
 		$value = trim($value);
@@ -336,7 +336,7 @@ class ContrastService {
 	 *
 	 * @return array{0: int, 1: int, 2: int} The opaque colour that renders.
 	 *
-	 * @spec openspec/changes/nldesign-theme-integration/specs/nldesign-theme-integration/spec.md
+	 * @spec openspec/changes/archive/2026-12-02-nldesign-theme-integration/specs/nldesign-theme-integration/spec.md
 	 */
 	public function blend(array $top, array $under): array {
 		$alpha = $top[3];
@@ -361,7 +361,7 @@ class ContrastService {
 	 *
 	 * @return float|null The unrounded ratio, or null when either colour is not a parseable literal.
 	 *
-	 * @spec openspec/changes/nldesign-theme-integration/specs/nldesign-theme-integration/spec.md
+	 * @spec openspec/changes/archive/2026-12-02-nldesign-theme-integration/specs/nldesign-theme-integration/spec.md
 	 */
 	public function measure(string $foreground, string $background, ?string $page = null): ?float {
 		$fgRgba = $this->parseColorWithAlpha(value: $foreground);
