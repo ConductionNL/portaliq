@@ -115,6 +115,7 @@ test('the counts may draw as one card with an intro, a note and a link', async (
 		linkHref: '/zoeken',
 	})
 	assert.match(html, /nl-portal-counts--card/)
+	assert.match(html, /<h2 class="utrecht-heading-3">\s*Openbare informatie/, 'the card heading is a card title, as Contact en openingstijden beside it')
 	const order = ['Openbare informatie', 'Besluiten, rapporten', 'De aantallen zijn live.', 'Zoeken in Woo-publicaties']
 	const at = order.map((words) => html.indexOf(words))
 	assert.ok(at.every((index, i) => index > -1 && (i === 0 || index > at[i - 1])), 'heading, intro, note, link, in that order')
@@ -122,6 +123,7 @@ test('the counts may draw as one card with an intro, a note and a link', async (
 
 	const plain = await renderSfc(WIDGET, { heading: 'Wat we publiceren' })
 	assert.doesNotMatch(plain, /nl-portal-counts--card|nl-portal-counts__note|nl-portal-counts__more/, 'a page that names none of it looks as before')
+	assert.match(plain, /<h2 class="utrecht-heading-2">/)
 	const unsafe = await renderSfc(WIDGET, { linkLabel: 'X', linkHref: 'javascript:alert(1)' })
 	assert.doesNotMatch(unsafe, /nl-portal-counts__more/)
 

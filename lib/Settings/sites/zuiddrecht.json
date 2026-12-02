@@ -563,7 +563,7 @@
                         "gridX": 0,
                         "gridY": 11,
                         "gridWidth": 7,
-                        "gridHeight": 3,
+                        "gridHeight": 2,
                         "props": {
                             "heading": "Nieuws",
                             "limit": 4,
@@ -629,13 +629,14 @@
                         "id": "zd-home-11-nlfeaturedsubjects",
                         "widgetKey": "nlFeaturedSubjects",
                         "gridX": 0,
-                        "gridY": 14,
+                        "gridY": 13,
                         "gridWidth": 7,
-                        "gridHeight": 3,
+                        "gridHeight": 1,
                         "props": {
                             "heading": "Uitgelichte onderwerpen",
                             "count": 3,
-                            "subjectRoute": "/onderwerp"
+                            "subjectRoute": "/onderwerp",
+                            "display": "list"
                         },
                         "requiresApp": "opencatalogi"
                     },

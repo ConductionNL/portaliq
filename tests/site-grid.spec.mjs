@@ -22,6 +22,7 @@ import { heroActions } from '../src/site/lib/blockProps.js'
 import {
 	asideCellStyle,
 	asideOf,
+	asideStacks,
 	cellStyle,
 	isAsideRun,
 	runsFor,
@@ -187,4 +188,33 @@ test('the Zuiddrecht Home asks for the board aside of 340px', () => {
 	const home = site.pages.find((entry) => entry.route === '/')
 	assert.deepEqual(asideOf(home.body), { width: 340, gap: 56 })
 	assert.equal(isAsideRun(home.body.widgets.filter((w) => w.gridY >= 9 && w.gridY < 18)), true)
+})
+
+// @spec openspec/changes/site-matches-the-zuiddrecht-boards/specs/portaliq-cms/spec.md#requirement-beside-an-aside-each-column-stacks-on-its-own
+test('beside an aside each column stacks, so a tall card opens no gap in the other', () => {
+	const run = [
+		{ id: 'top', gridX: 0, gridY: 0, gridWidth: 12, gridHeight: 1 },
+		{ id: 'news', gridX: 0, gridY: 1, gridWidth: 7, gridHeight: 2 },
+		{ id: 'signin', gridX: 8, gridY: 1, gridWidth: 4, gridHeight: 1 },
+		{ id: 'counts', gridX: 8, gridY: 2, gridWidth: 4, gridHeight: 1 },
+		{ id: 'contact', gridX: 8, gridY: 3, gridWidth: 4, gridHeight: 1 },
+		{ id: 'subjects', gridX: 0, gridY: 3, gridWidth: 7, gridHeight: 1 },
+		{ id: 'bottom', gridX: 0, gridY: 5, gridWidth: 12, gridHeight: 1 },
+	]
+	const pieces = asideStacks(run).map((piece) => [piece.gridColumn, piece.gridRow, piece.widgets.map((w) => w.id)])
+	assert.deepEqual(pieces, [
+		['1 / -1', '1 / span 1', ['top']],
+		['1', '2 / span 1', ['news', 'subjects']],
+		['2', '2 / span 1', ['signin', 'counts', 'contact']],
+		['1 / -1', '3 / span 1', ['bottom']],
+	])
+	assert.deepEqual(asideStacks([]), [])
+
+	// The Zuiddrecht Home: "Uitgelichte onderwerpen" stands under "Nieuws" (board Home).
+	const site = JSON.parse(readFileSync(new URL('../lib/Settings/sites/zuiddrecht.json', import.meta.url), 'utf8'))
+	const home = site.pages.find((entry) => entry.route === '/')
+	const main = asideStacks(home.body.widgets.filter((w) => w.gridY >= 9 && w.gridY < 18))
+		.find((piece) => piece.widgets.some((w) => w.widgetKey === 'nlNewsList'))
+	const keys = main.widgets.map((w) => w.widgetKey)
+	assert.equal(keys[keys.indexOf('nlNewsList') + 1], 'nlFeaturedSubjects')
 })

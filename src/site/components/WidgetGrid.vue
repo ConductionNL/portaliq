@@ -38,12 +38,17 @@
 			<div v-else-if="!run.band" class="container">
 				<div class="pq-grid" :style="gridStyle(run)">
 					<div
-						v-for="widget in run.widgets"
+						v-for="(piece, pieceIndex) in piecesOf(run)"
+						:key="`piece-${pieceIndex}`"
+						class="pq-grid__stack"
+						:class="{ 'pq-grid__stack--one': piece.widgets.length === 1 }"
+						:style="{ gridColumn: piece.gridColumn, gridRow: piece.gridRow }">
+					<div
+						v-for="widget in piece.widgets"
 						:key="widget.id || `${widget.gridX}-${widget.gridY}`"
 						class="pq-grid__cell"
 						:data-testid="`widget-${widget.id || widget.widgetKey}`"
-						:data-widget-key="widget.widgetKey"
-						:style="placeCell(widget, run)">
+						:data-widget-key="widget.widgetKey">
 						<component
 							:is="componentFor(widget.widgetKey)"
 							v-if="componentFor(widget.widgetKey)"
@@ -63,6 +68,7 @@
 							{{ placeholderText(widget.widgetKey) }}
 						</p>
 					</div>
+					</div>
 				</div>
 			</div>
 		</template>
@@ -81,7 +87,7 @@ import {
 	withoutStyling,
 } from '../lib/blockProps.js'
 import {
-	asideCellStyle,
+	asideStacks,
 	cellStyle,
 	isAsideRun,
 	liftHalvesRows,
@@ -933,17 +939,21 @@ export default {
 		},
 
 		/**
-		 * One widget's place in its run.
+		 * The run's grid items: each widget in its own cell, or, beside an
+		 * aside, each column between two full-width rows as one stack.
 		 *
-		 * @param {object} widget The placement.
-		 * @param {object} run    Its run.
-		 * @return {object} The style bindings.
+		 * @param {object} run A run of ordinary widgets.
+		 * @return {Array<{gridColumn: string, gridRow: string, widgets: Array}>} The pieces.
 		 * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-page-may-give-its-aside-a-fixed-width
 		 */
-		placeCell(widget, run) {
-			return this.asideRun(run)
-				? asideCellStyle(widget, run.rowOffset)
-				: cellStyle(widget, run.rowOffset)
+		piecesOf(run) {
+			if (this.asideRun(run)) {
+				return asideStacks(run.widgets)
+			}
+			return run.widgets.map((widget) => ({
+				...cellStyle(widget, run.rowOffset),
+				widgets: [widget],
+			}))
 		},
 	},
 }
@@ -957,6 +967,18 @@ export default {
 	   that geometry is the same height here. */
 	grid-auto-rows: minmax(20px, auto);
 	gap: 8px;
+}
+
+.pq-grid__stack {
+	display: flex;
+	flex-direction: column;
+	gap: 1rem;
+	min-width: 0;
+}
+
+/* One widget fills its grid area, so cards in a row stand equally tall. */
+.pq-grid__stack--one > .pq-grid__cell {
+	flex: 1 1 auto;
 }
 
 .pq-grid__cell {
@@ -973,7 +995,8 @@ export default {
 	/* Below the manifest grid's narrow breakpoint every cell is full width;
 	   a 12-column layout on a phone is unreadable, and this is a public,
 	   mobile-visited surface. */
-	.pq-grid {
+	.pq-grid,
+	.pq-grid__stack {
 		display: block;
 	}
 

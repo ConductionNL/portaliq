@@ -27,6 +27,8 @@ A subject that does not exist, or is not public, shows a not-found message with 
 
 The widget **Uitgelichte onderwerpen** (`nlFeaturedSubjects`) lists `GET /api/themes?featured=true`, in `featuredOrder` and then by title, at most the number the author sets (six by default). Each subject shows its image, title, summary and number of publications and links to its page. The widget keeps only rows whose `featured` is true, so an opencatalogi that ignores the filter shows nothing rather than every subject.
 
+With `display: list` the subjects stand as rows (a small image, the title as the link, the summary and the count) under a card-size heading, as on the Zuiddrecht Home; without it they are cards.
+
 ## Live counts
 
 The widget **Wat we publiceren, in aantallen** (`nlPortalCounts`) shows totals per category, per subject or per year, as the author chooses. It makes one search request with `_limit=0` and the facet, with `credentials: 'omit'`, so a signed-in officer sees the counts the public sees, not their drafts. Each count links to the search page with that filter set. A bucket that was not answered, or answered zero, is left out and never shown as zero.
