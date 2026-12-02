@@ -32,6 +32,8 @@ import {
 	rowActions,
 	runningCases,
 	sortedProducts,
+	taskFields,
+	taskView,
 	themeCaseCollections,
 	themeCaseCounts,
 	themeCasesHeading,
@@ -550,4 +552,27 @@ test('the cases block is headed by the label its collections share', () => {
 	assert.equal(themeCasesHeading([entry('A'), entry('B')]), '', 'labels differ: the page\'s own heading')
 	assert.equal(themeCasesHeading([entry('')]), '', 'no label')
 	assert.equal(themeCasesHeading([]), '')
+})
+
+// @spec openspec/changes/life-domain-theme-pages/tasks.md#t09
+test('a task row takes its title and day from the columns when the collection names neither', () => {
+	// dossiq's parkerenTaken as the aggregate serves it: no titleFields, and
+	// no dueField (kept on cases collections only), but its columns.
+	const collection = {
+		id: 'parkerenTaken',
+		columns: [
+			{ field: 'summary', label: 'Wat wij nodig hebben', render: 'text' },
+			{ field: 'hersteltermijn', label: 'Graag voor', render: 'date' },
+			{ field: 'requestedAt', label: 'Gevraagd op', render: 'date' },
+		],
+	}
+	assert.deepEqual(taskFields(collection), { title: 'summary', due: 'hersteltermijn' })
+	assert.deepEqual(
+		taskView({ summary: 'Betaal de leges', hersteltermijn: '2026-12-10', requestedAt: '2026-11-27' }, collection),
+		{ title: 'Betaal de leges', due: '2026-12-10' },
+	)
+	// Declared fields win over the columns.
+	assert.deepEqual(taskFields({ ...collection, titleFields: ['caseTitle'], dueField: 'requestedAt' }), { title: 'caseTitle', due: 'requestedAt' })
+	// Neither: the title or name, no day.
+	assert.deepEqual(taskView({ name: 'Vraag' }, {}), { title: 'Vraag', due: '' })
 })

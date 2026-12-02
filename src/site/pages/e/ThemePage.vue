@@ -298,6 +298,7 @@ import {
 	productView,
 	rowActions,
 	sortedProducts,
+	taskView,
 	themeCasesHeading,
 	themeCaseViews,
 } from './themes.js'
@@ -417,16 +418,14 @@ export default {
 		 */
 		tasks() {
 			return this.gathered.tasks.flatMap((task) =>
-				(this.rows[this.keyOf(task)] || []).map((row, index) => ({
-					key: `${this.keyOf(task)}:${row.id ?? index}`,
-					title: String(
-						row[task.collection.titleFields?.[0] ?? 'title']
-							?? row.title
-							?? row.name
-							?? '',
-					),
-					due: this.dateOf(row[task.collection.dueField]),
-				})),
+				(this.rows[this.keyOf(task)] || []).map((row, index) => {
+					const view = taskView(row, task.collection)
+					return {
+						key: `${this.keyOf(task)}:${row.id ?? index}`,
+						title: view.title,
+						due: this.dateOf(view.due),
+					}
+				}),
 			)
 		},
 

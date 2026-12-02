@@ -429,3 +429,53 @@ export function themeCasesHeading(entries) {
 	}
 	return [...labels][0]
 }
+
+/**
+ * The first column of a render, or ''.
+ *
+ * @param {object} collection The collection.
+ * @param {string} render The column render, such as `text` or `date`.
+ * @return {string} Its field.
+ */
+function firstColumn(collection, render) {
+	const column = (Array.isArray(collection?.columns) ? collection.columns : [])
+		.find((entry) => entry?.render === render && typeof entry.field === 'string')
+	return column ? column.field : ''
+}
+
+/**
+ * Which fields of a task collection name a task and give its day. A
+ * collection that names no `titleFields` or `dueField` (the contract keeps
+ * `dueField` on cases collections only) is read through its columns: the
+ * first text column is the title, the first date column the day.
+ *
+ * @param {object} collection The task collection.
+ * @return {{title: string, due: string}} The field names, '' for none.
+ *
+ * @spec openspec/changes/life-domain-theme-pages/tasks.md#t09
+ */
+export function taskFields(collection) {
+	const named = (key) => (Array.isArray(collection?.[key]) && typeof collection[key][0] === 'string' ? collection[key][0] : '')
+	return {
+		title: named('titleFields') || firstColumn(collection, 'text') || 'title',
+		due: (typeof collection?.dueField === 'string' && collection.dueField) || firstColumn(collection, 'date'),
+	}
+}
+
+/**
+ * One task row's title and day value, as the theme page lists it.
+ *
+ * @param {object} row The row.
+ * @param {object} collection Its collection.
+ * @return {{title: string, due: string}} The values; `due` is the raw date, '' when none.
+ *
+ * @spec openspec/changes/life-domain-theme-pages/tasks.md#t09
+ */
+export function taskView(row, collection) {
+	const fields = taskFields(collection)
+	const text = (value) => (value === null || value === undefined ? '' : String(value))
+	return {
+		title: text(row?.[fields.title] ?? row?.title ?? row?.name),
+		due: fields.due ? text(row?.[fields.due]) : '',
+	}
+}
