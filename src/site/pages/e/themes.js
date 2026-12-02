@@ -93,9 +93,15 @@ export function productState(row, collection, today) {
  * @return {string} The label, or ''.
  */
 function metaLabel(collection, field) {
+	// A label the app declares wins, also an empty one: that field stands in
+	// the meta line without a label (the address on board ThemeOverview),
+	// instead of after the schema's own title.
+	const declared = collection.fieldConfigs?.[field]?.label
+	if (typeof declared === 'string') {
+		return declared
+	}
 	return (
-		collection.fieldConfigs?.[field]?.label
-		|| (collection.columns || []).find((column) => column.field === field)?.label
+		(collection.columns || []).find((column) => column.field === field)?.label
 		|| ''
 	)
 }
@@ -401,4 +407,25 @@ export function themeCaseViews(rows, collection, reading) {
 			dueDay: card.dueDay,
 		}
 	})
+}
+
+/**
+ * The heading of a theme's cases block: the label its cases collections
+ * share, as the app declares it ("Mijn zaken over parkeren", board
+ * ThemeOverview), or '' when they declare none or differ, so the page falls
+ * back to its own "My cases".
+ *
+ * @param {Array<{collection: object}>} entries The gathered cases collections.
+ * @return {string} The shared label, or ''.
+ *
+ * @spec openspec/changes/life-domain-theme-pages/tasks.md#t09
+ */
+export function themeCasesHeading(entries) {
+	const labels = new Set(
+		(entries || []).map((entry) => String(entry?.collection?.label ?? '').trim()),
+	)
+	if (labels.size !== 1) {
+		return ''
+	}
+	return [...labels][0]
 }
