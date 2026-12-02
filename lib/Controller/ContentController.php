@@ -237,6 +237,9 @@ class ContentController extends Controller {
 				// documents. On unless the portal switched it off
 				// (portal-federated-search REQ-PFS-CONTENT-001).
 				'searchInsideDocuments' => (($portal['searchInsideDocuments'] ?? true) !== false),
+				// How often an open case page reads the case again; 0 reads it once
+				// (case-page-follows-the-status).
+				'caseRefreshSeconds' => max(0, (int)($portal['caseRefreshSeconds'] ?? 0)),
 				// The two opt-in publication features, both off by default:
 				// "Fout melden" on a publication page, and what a withdrawn or
 				// withheld record shows (publication-error-reports-and-withheld-notices
