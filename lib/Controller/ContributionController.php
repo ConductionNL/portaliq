@@ -2689,7 +2689,7 @@ class ContributionController extends Controller implements PortalProtected {
 	 * @return JSONResponse
 	 */
 	private function intakeRefusal(array $submitted): JSONResponse {
-		$refusal = DestinationRefusal::of(submitted: $submitted);
+		$refusal = (new DestinationRefusal())->forSubmission(submitted: $submitted);
 
 		return new JSONResponse($refusal['body'], $refusal['status']);
 	}//end intakeRefusal()

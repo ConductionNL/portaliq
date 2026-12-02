@@ -449,7 +449,7 @@ class SiteShell implements SiteShellInterface {
 				return '';
 			}
 
-			return SiteCreator::content(portal: $portal, organisation: $this->siteOrganisation?->forPortal(portal: $portal));
+			return (new SiteCreator())->content(portal: $portal, organisation: $this->siteOrganisation?->forPortal(portal: $portal));
 		} catch (\Throwable) {
 			return '';
 		}

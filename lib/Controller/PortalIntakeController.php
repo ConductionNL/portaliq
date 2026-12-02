@@ -695,7 +695,7 @@ class PortalIntakeController extends Controller implements PortalProtected {
 			idempotencyKey: (string)$this->request->getHeader('Idempotency-Key')
 		);
 		if ($submitted === null || $submitted['ok'] === false) {
-			$refusal = DestinationRefusal::of(submitted: $submitted);
+			$refusal = (new DestinationRefusal())->forSubmission(submitted: $submitted);
 			return new JSONResponse($refusal['body'], $refusal['status']);
 		}
 
