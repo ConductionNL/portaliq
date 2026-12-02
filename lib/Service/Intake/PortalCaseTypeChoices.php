@@ -18,7 +18,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/site-mandates-the-represented-manage/tasks.md#t4
+ * @spec openspec/changes/archive/2026-12-02-site-mandates-the-represented-manage/tasks.md#t4
  */
 
 declare(strict_types=1);
@@ -32,7 +32,7 @@ use OCA\Portaliq\Service\CaseTypeReader;
  * Reads only the case types the portal's own published bindings declare,
  * never one a caller names, so the list cannot reach another tenant's types.
  *
- * @spec openspec/changes/site-mandates-the-represented-manage/tasks.md#t4
+ * @spec openspec/changes/archive/2026-12-02-site-mandates-the-represented-manage/tasks.md#t4
  */
 class PortalCaseTypeChoices implements PortalCaseTypeChoicesInterface {
 
@@ -55,7 +55,7 @@ class PortalCaseTypeChoices implements PortalCaseTypeChoicesInterface {
 	 *
 	 * @return array<int, array{id: string, title: string}> The choices; a case type that cannot be read is left out.
 	 *
-	 * @spec openspec/changes/site-mandates-the-represented-manage/tasks.md#t4
+	 * @spec openspec/changes/archive/2026-12-02-site-mandates-the-represented-manage/tasks.md#t4
 	 */
 	public function forPortal(string $portal): array {
 		$choices = [];

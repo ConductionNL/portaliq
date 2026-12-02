@@ -22,7 +22,7 @@
  * portal edit mode, which both go through this module, cannot drop a hero.
  *
  * @spec openspec/specs/portal-page-designer/spec.md#requirement-the-designer-must-keep-a-markdown-pages-markdown-req-pie-001
- * @spec openspec/changes/portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-the-page-designer-must-preserve-regions-it-does-not-edit-req-ptb-010
+ * @spec openspec/changes/archive/2026-12-02-portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-the-page-designer-must-preserve-regions-it-does-not-edit-req-ptb-010
  */
 
 import { regionOf } from '../site/lib/regions.js'
@@ -57,7 +57,7 @@ export function versionOf(object) {
  *
  * @param {object} page The page.
  * @return {object} The stored body, or an empty object.
- * @spec openspec/changes/portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-the-page-designer-must-preserve-regions-it-does-not-edit-req-ptb-010
+ * @spec openspec/changes/archive/2026-12-02-portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-the-page-designer-must-preserve-regions-it-does-not-edit-req-ptb-010
  */
 export function sourceBodyOf(page) {
 	return page?.draftBody || page?.body || {}
@@ -68,7 +68,7 @@ export function sourceBodyOf(page) {
  *
  * @param {object} widget A stored widget.
  * @return {boolean} True for `main`, `body` or no slot.
- * @spec openspec/changes/portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-the-page-designer-must-preserve-regions-it-does-not-edit-req-ptb-010
+ * @spec openspec/changes/archive/2026-12-02-portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-the-page-designer-must-preserve-regions-it-does-not-edit-req-ptb-010
  */
 export function isMainWidget(widget) {
 	return regionOf(widget?.slot) === 'main'
@@ -86,7 +86,7 @@ export function isMainWidget(widget) {
  * @param {object} page The page.
  * @return {{kind: string, widgets: Array<object>, markdown: string, fromDraft: boolean}} The body.
  * @spec openspec/specs/portal-page-designer/spec.md#requirement-the-designer-must-keep-a-markdown-pages-markdown-req-pie-001
- * @spec openspec/changes/portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-the-page-designer-must-preserve-regions-it-does-not-edit-req-ptb-010
+ * @spec openspec/changes/archive/2026-12-02-portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-the-page-designer-must-preserve-regions-it-does-not-edit-req-ptb-010
  */
 export function readBody(page) {
 	const fromDraft = Boolean(page?.draftBody)
@@ -117,7 +117,7 @@ export function readBody(page) {
  * @param {{kind: string, widgets: Array<object>, markdown: string, page?: object}} state The editor's state.
  * @return {object} The body.
  * @spec openspec/specs/portal-page-designer/spec.md#requirement-the-designer-must-keep-a-markdown-pages-markdown-req-pie-001
- * @spec openspec/changes/portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-the-page-designer-must-preserve-regions-it-does-not-edit-req-ptb-010
+ * @spec openspec/changes/archive/2026-12-02-portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-the-page-designer-must-preserve-regions-it-does-not-edit-req-ptb-010
  */
 export function bodyFor(state) {
 	if (state.kind === 'markdown') {

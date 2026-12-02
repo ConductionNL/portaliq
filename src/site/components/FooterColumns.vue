@@ -191,7 +191,7 @@ import '@utrecht/button-link-css/dist/index.css'
  * Takes its data as props and emits `navigate` for in-site links, so it
  * mounts at a public origin and in an editor canvas alike.
  *
- * @spec openspec/changes/portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-the-footer-must-be-a-block-whose-bands-are-styled-by-role-req-ptb-005
+ * @spec openspec/changes/archive/2026-12-02-portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-the-footer-must-be-a-block-whose-bands-are-styled-by-role-req-ptb-005
  */
 export default {
 	name: 'FooterColumns',
@@ -239,7 +239,7 @@ export default {
 		 *
 		 * @return {object} `{description, colophon, socials, legalLinks, badges}`.
 		 *
-		 * @spec openspec/changes/portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-the-footer-must-be-a-block-whose-bands-are-styled-by-role-req-ptb-005
+		 * @spec openspec/changes/archive/2026-12-02-portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-the-footer-must-be-a-block-whose-bands-are-styled-by-role-req-ptb-005
 		 */
 		content() {
 			return footerContentOf({ footer: this.footer })
@@ -301,7 +301,7 @@ export default {
 		 * @param {string} link The href.
 		 * @return {boolean} True for an absolute http(s) address.
 		 *
-		 * @spec openspec/changes/portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-the-footer-must-be-a-block-whose-bands-are-styled-by-role-req-ptb-005
+		 * @spec openspec/changes/archive/2026-12-02-portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-the-footer-must-be-a-block-whose-bands-are-styled-by-role-req-ptb-005
 		 */
 		isExternal(link) {
 			return /^https?:\/\//i.test(String(link || ''))
@@ -314,7 +314,7 @@ export default {
 		 * @param {string}     link  The href.
 		 * @return {void}
 		 *
-		 * @spec openspec/changes/portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-blocks-must-take-their-data-as-props-and-nothing-else-req-ptb-007
+		 * @spec openspec/changes/archive/2026-12-02-portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-blocks-must-take-their-data-as-props-and-nothing-else-req-ptb-007
 		 */
 		onLink(event, link) {
 			if (String(link || '').startsWith('/') === false) {

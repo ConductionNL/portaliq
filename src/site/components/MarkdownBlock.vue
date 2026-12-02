@@ -55,7 +55,7 @@ let pending = null
  *
  * @return {Promise<MarkdownRenderer>} The renderer, `cnRenderMarkdown`.
  *
- * @spec openspec/changes/portal-theme-blocks-and-contributed-pages/tasks.md#task-1-stop-shipping-the-design-systems-css-twice
+ * @spec openspec/changes/archive/2026-12-02-portal-theme-blocks-and-contributed-pages/tasks.md#task-1-stop-shipping-the-design-systems-css-twice
  */
 export function loadMarkdownRenderer() {
 	if (pending === null) {
@@ -168,7 +168,7 @@ export default {
 		 * @return {string} The rendered HTML; empty until the renderer has arrived.
 		 *
 		 * @spec openspec/specs/portaliq-cms/spec.md#requirement-markdown-must-not-execute-at-a-public-origin
-		 * @spec openspec/changes/portal-theme-blocks-and-contributed-pages/tasks.md#task-1-stop-shipping-the-design-systems-css-twice
+		 * @spec openspec/changes/archive/2026-12-02-portal-theme-blocks-and-contributed-pages/tasks.md#task-1-stop-shipping-the-design-systems-css-twice
 		 */
 		html() {
 			const render = renderer.value
@@ -187,7 +187,7 @@ export default {
 	 * usually started it already.
 	 *
 	 * @return {void}
-	 * @spec openspec/changes/portal-theme-blocks-and-contributed-pages/tasks.md#task-1-stop-shipping-the-design-systems-css-twice
+	 * @spec openspec/changes/archive/2026-12-02-portal-theme-blocks-and-contributed-pages/tasks.md#task-1-stop-shipping-the-design-systems-css-twice
 	 */
 	created() {
 		if (
@@ -204,7 +204,7 @@ export default {
 	 * the HTML it returns holds the markdown.
 	 *
 	 * @return {Promise<MarkdownRenderer>|undefined} The renderer's load.
-	 * @spec openspec/changes/portal-theme-blocks-and-contributed-pages/tasks.md#task-1-stop-shipping-the-design-systems-css-twice
+	 * @spec openspec/changes/archive/2026-12-02-portal-theme-blocks-and-contributed-pages/tasks.md#task-1-stop-shipping-the-design-systems-css-twice
 	 */
 	serverPrefetch() {
 		return this.source ? loadMarkdownRenderer() : undefined

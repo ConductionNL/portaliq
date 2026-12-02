@@ -69,7 +69,7 @@ interface CreateBodyInterface {
 	 *
 	 * @return array<string, mixed>|JSONResponse
 	 *
-	 * @spec openspec/changes/capability-rows-said-and-planned/specs/portal-contribution-contract/spec.md#requirement-a-create-action-may-name-another-resident-by-their-citizen-service-number
+	 * @spec openspec/changes/archive/2026-12-02-capability-rows-said-and-planned/specs/portal-contribution-contract/spec.md#requirement-a-create-action-may-name-another-resident-by-their-citizen-service-number
 	 */
 	public function named(array $action, array $data, array $subject, string $app): array|JSONResponse;
 }//end interface

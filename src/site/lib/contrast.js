@@ -16,7 +16,7 @@
  * injects it into a browser by stringifying it, so it may not close over
  * anything in this module's scope. That is why the helpers are nested.
  *
- * @spec openspec/changes/portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-the-chrome-must-meet-wcag-21-aa-on-what-is-actually-painted-req-ptb-013
+ * @spec openspec/changes/archive/2026-12-02-portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-the-chrome-must-meet-wcag-21-aa-on-what-is-actually-painted-req-ptb-013
  */
 
 /**
@@ -25,7 +25,7 @@
  *
  * @param {object} [root] The element to audit; defaults to the document body.
  * @return {{failures: Array<object>, measured: number}} The findings.
- * @spec openspec/changes/portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-the-chrome-must-meet-wcag-21-aa-on-what-is-actually-painted-req-ptb-013
+ * @spec openspec/changes/archive/2026-12-02-portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-the-chrome-must-meet-wcag-21-aa-on-what-is-actually-painted-req-ptb-013
  */
 export function auditContrast(root) {
 	const scope = root || document.body

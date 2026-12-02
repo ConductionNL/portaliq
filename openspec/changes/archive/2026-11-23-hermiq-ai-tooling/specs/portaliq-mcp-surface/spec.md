@@ -201,7 +201,7 @@ grant denials are the governor's records and MUST NOT be double-written by porta
 
 ## Notes
 
-- Base: `openspec/changes/portaliq-mcp-adoption/specs/portaliq-mcp-surface/spec.md` — this delta
+- Base: `openspec/changes/archive/2026-12-02-portaliq-mcp-adoption/specs/portaliq-mcp-surface/spec.md` — this delta
   modifies `#requirement-portaliq-exposes-no-hand-written-mcp-tool` and leaves
   `#requirement-a-curated-read-only-dialect-on-the-portal-inbox` and
   `#requirement-portal-identity-and-session-objects-are-not-tools` untouched and load-bearing.

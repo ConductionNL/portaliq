@@ -44,7 +44,7 @@ interface PublicDetailShapeInterface {
 	 *
 	 * @return array<string, mixed>|null The detail, possibly empty of sections.
 	 *
-	 * @spec openspec/changes/public-detail-page-for-a-provider-item/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-12-02-public-detail-page-for-a-provider-item/tasks.md#task-1
 	 */
 	public function detail(mixed $answer): ?array;
 

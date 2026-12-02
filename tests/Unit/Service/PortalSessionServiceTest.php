@@ -253,7 +253,7 @@ class PortalSessionServiceTest extends TestCase {
 	 * The company's KVK number is signed on the session and survives a
 	 * refresh; a session without one, or with a malformed one, carries none.
 	 *
-	 * @spec openspec/changes/site-mandates-the-represented-manage/tasks.md#t0
+	 * @spec openspec/changes/archive/2026-12-02-site-mandates-the-represented-manage/tasks.md#t0
 	 */
 	public function testTheCompanyKvkRidesOnTheSessionAndItsRefresh(): void {
 		$service = $this->service();
@@ -268,6 +268,33 @@ class PortalSessionServiceTest extends TestCase {
 		$none = $service->issueSession(subjectRef: 's2', audience: 'supplier', organisation: 'org-1', kvk: '1234');
 		$this->assertSame('', $service->resolveFromBearer('Bearer ' . $none['token'])['kvk']);
 	}//end testTheCompanyKvkRidesOnTheSessionAndItsRefresh()
+
+	/**
+	 * Choosing a branch and leaving it again keeps the company's KVK number on
+	 * the session: the person still signs in for the same company.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-12-02-site-mandates-the-represented-manage/tasks.md#t0
+	 */
+	public function testTheCompanyKvkSurvivesARebranch(): void {
+		$service = $this->service();
+		$issued  = $service->issueSession(
+			subjectRef: 's1',
+			audience: 'supplier',
+			organisation: 'org-1',
+			trust: 'high',
+			provider: 'eherkenning',
+			kvk: '87654321'
+		);
+
+		$narrowed = $service->rebranchSession('Bearer ' . $issued['token'], '000087654321');
+		$this->assertNotNull(actual: $narrowed);
+		$this->assertSame(expected: '87654321', actual: $service->resolveFromBearer('Bearer ' . $narrowed['token'])['kvk']);
+
+		$widened = $service->rebranchSession('Bearer ' . $narrowed['token'], '');
+		$this->assertSame(expected: '87654321', actual: $service->resolveFromBearer('Bearer ' . $widened['token'])['kvk']);
+	}//end testTheCompanyKvkSurvivesARebranch()
 
 	/**
 	 * The resolved subject has exactly these fields, in this order.

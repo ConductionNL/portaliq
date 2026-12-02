@@ -46,7 +46,7 @@ interface MandatePartiesInterface {
 	 *
 	 * @return array<int, string>
 	 *
-	 * @spec openspec/changes/site-mandates-the-represented-manage/design.md#d7-who-holds-a-mandate-decided
+	 * @spec openspec/changes/archive/2026-12-02-site-mandates-the-represented-manage/design.md#d7-who-holds-a-mandate-decided
 	 */
 	public function holdersOf(array $subject): array;
 
@@ -59,7 +59,7 @@ interface MandatePartiesInterface {
 	 *
 	 * @return string|null `kvk:<8 digits>`, `subject:<ref>`, or null.
 	 *
-	 * @spec openspec/changes/site-mandates-the-represented-manage/design.md#d1-who-is-the-represented-party
+	 * @spec openspec/changes/archive/2026-12-02-site-mandates-the-represented-manage/design.md#d1-who-is-the-represented-party
 	 */
 	public function partyOf(array $subject): ?string;
 

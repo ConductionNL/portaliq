@@ -33,6 +33,10 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(TaskTodayKeys::class)]
 #[UsesClass(CollectionProjection::class)]
 #[UsesClass(ListBlockNormaliser::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Portaliq\Contribution\BoardKeys::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Portaliq\Contribution\RecordScopeNormaliser::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Portaliq\Contribution\SchoolBlockKeys::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Portaliq\Contribution\TaskTitleTemplate::class)]
 class TaskTodayKeysTest extends TestCase {
 
 	/**

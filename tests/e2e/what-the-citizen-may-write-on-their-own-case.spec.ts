@@ -69,6 +69,13 @@ const DOCUMENTS_CLOSED_REASON = 'De zaak neemt geen stukken meer aan.'
 const PUBLIC_LABEL = 'Wij hebben uw aanvraag ontvangen'
 
 /**
+ * What this spec wrote, as `<schema>/<id>`, removed again after each test:
+ * a client page left behind shadows the next spec's own page in the resident
+ * menu (the lowest-id active client page wins), so it must not outlive its test.
+ */
+const created: string[] = []
+
+/**
  * Create one object through OpenRegister's own object API as the dev admin.
  * This stands in for the case app having written the row server-side.
  */
@@ -89,6 +96,7 @@ async function seed(
 	const body = await res.json()
 	const id = (body.id ?? body['@self']?.id) as string
 	expect(id).toBeTruthy()
+	created.push(`${schema}/${id}`)
 	return id
 }
 
@@ -215,6 +223,18 @@ async function openTheCase(page: Page, reference: string): Promise<void> {
 }
 
 test.describe('what a citizen may write on their own case', () => {
+	test.afterEach(async ({ request }) => {
+		const admin = Buffer.from('admin:admin').toString('base64')
+		for (const ref of created.splice(0).reverse()) {
+			await request.delete(`${OR_OBJECTS_BASE}/portaliq/${ref}`, {
+				headers: {
+					Authorization: `Basic ${admin}`,
+					'OCS-APIRequest': 'true',
+				},
+			})
+		}
+	})
+
 	// @e2e citizen-writes-on-their-own-case::only-the-declared-fields-are-editable
 	// @e2e citizen-writes-on-their-own-case::a-closed-field-says-why
 	// @e2e citizen-writes-on-their-own-case::a-correction-lands-without-a-phone-call

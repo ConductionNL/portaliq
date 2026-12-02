@@ -56,7 +56,7 @@ interface PortalMandateAdminServiceInterface {
 	 *
 	 * @return array{id: string, holder: string}|string The mandate, or OWN_INVITATION, GONE, REFUSED.
 	 *
-	 * @spec openspec/changes/site-mandates-the-represented-manage/specs/portal-mandates/spec.md#requirement-a-party-must-invite-never-look-up-the-person-it-authorises-req-smr-003
+	 * @spec openspec/changes/archive/2026-12-02-site-mandates-the-represented-manage/specs/portal-mandates/spec.md#requirement-a-party-must-invite-never-look-up-the-person-it-authorises-req-smr-003
 	 */
 	public function accept(string $token, array $subject, ?DateTimeImmutable $now = null): array|string;
 
@@ -70,7 +70,7 @@ interface PortalMandateAdminServiceInterface {
 	 * @return array<int, array<string, mixed>> `{kind, id, label, caseTypes, expiresAt, state, email|holder}`;
 	 *         a mandate also carries the `name` and `email` of its account.
 	 *
-	 * @spec openspec/changes/site-mandates-the-represented-manage/specs/portal-mandates/spec.md#requirement-the-represented-party-must-see-who-may-act-for-it-req-smr-002
+	 * @spec openspec/changes/archive/2026-12-02-site-mandates-the-represented-manage/specs/portal-mandates/spec.md#requirement-the-represented-party-must-see-who-may-act-for-it-req-smr-002
 	 */
 	public function given(string $party, string $organisation, ?DateTimeImmutable $now = null): array;
 
@@ -83,7 +83,7 @@ interface PortalMandateAdminServiceInterface {
 	 *
 	 * @return array<int, array<string, mixed>>
 	 *
-	 * @spec openspec/changes/site-mandates-the-represented-manage/specs/portal-mandates/spec.md#requirement-either-side-must-be-able-to-end-a-mandate-req-smr-004
+	 * @spec openspec/changes/archive/2026-12-02-site-mandates-the-represented-manage/specs/portal-mandates/spec.md#requirement-either-side-must-be-able-to-end-a-mandate-req-smr-004
 	 */
 	public function held(array $holders, string $organisation, ?DateTimeImmutable $now = null): array;
 
@@ -98,7 +98,7 @@ interface PortalMandateAdminServiceInterface {
 	 *
 	 * @return array{token: string}|string The secret to mail, or one of BAD_EMAIL, BAD_END_DATE, REFUSED.
 	 *
-	 * @spec openspec/changes/site-mandates-the-represented-manage/specs/portal-mandates/spec.md#requirement-a-party-must-invite-never-look-up-the-person-it-authorises-req-smr-003
+	 * @spec openspec/changes/archive/2026-12-02-site-mandates-the-represented-manage/specs/portal-mandates/spec.md#requirement-a-party-must-invite-never-look-up-the-person-it-authorises-req-smr-003
 	 */
 	public function invite(string $party, string $organisation, string $invitedBy, array $terms, ?DateTimeImmutable $now = null): array|string;
 
@@ -113,7 +113,7 @@ interface PortalMandateAdminServiceInterface {
 	 *
 	 * @return string '' when done, else NOT_FOUND.
 	 *
-	 * @spec openspec/changes/site-mandates-the-represented-manage/specs/portal-mandates/spec.md#requirement-either-side-must-be-able-to-end-a-mandate-req-smr-004
+	 * @spec openspec/changes/archive/2026-12-02-site-mandates-the-represented-manage/specs/portal-mandates/spec.md#requirement-either-side-must-be-able-to-end-a-mandate-req-smr-004
 	 */
 	public function revoke(string $party, string $organisation, string $id, string $actor, ?DateTimeImmutable $now = null): string;
 
@@ -126,7 +126,7 @@ interface PortalMandateAdminServiceInterface {
 	 *
 	 * @return string '' when done, NOT_FOUND, or GONE when it is no longer open.
 	 *
-	 * @spec openspec/changes/site-mandates-the-represented-manage/specs/portal-mandates/spec.md#requirement-either-side-must-be-able-to-end-a-mandate-req-smr-004
+	 * @spec openspec/changes/archive/2026-12-02-site-mandates-the-represented-manage/specs/portal-mandates/spec.md#requirement-either-side-must-be-able-to-end-a-mandate-req-smr-004
 	 */
 	public function revokeInvitation(string $party, string $organisation, string $id): string;
 
@@ -142,7 +142,7 @@ interface PortalMandateAdminServiceInterface {
 	 *
 	 * @return string '' when done, else NOT_FOUND, BAD_END_DATE or GONE.
 	 *
-	 * @spec openspec/changes/site-mandates-the-represented-manage/specs/portal-mandates/spec.md#requirement-either-side-must-be-able-to-end-a-mandate-req-smr-004
+	 * @spec openspec/changes/archive/2026-12-02-site-mandates-the-represented-manage/specs/portal-mandates/spec.md#requirement-either-side-must-be-able-to-end-a-mandate-req-smr-004
 	 */
 	public function setExpiry(string $party, string $organisation, string $id, string $day, ?DateTimeImmutable $now = null): string;
 
@@ -157,7 +157,7 @@ interface PortalMandateAdminServiceInterface {
 	 *
 	 * @return string '' when done, else NOT_FOUND.
 	 *
-	 * @spec openspec/changes/site-mandates-the-represented-manage/specs/portal-mandates/spec.md#requirement-either-side-must-be-able-to-end-a-mandate-req-smr-004
+	 * @spec openspec/changes/archive/2026-12-02-site-mandates-the-represented-manage/specs/portal-mandates/spec.md#requirement-either-side-must-be-able-to-end-a-mandate-req-smr-004
 	 */
 	public function stop(array $holders, string $organisation, string $id, string $actor, ?DateTimeImmutable $now = null): string;
 }//end interface

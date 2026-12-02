@@ -287,7 +287,7 @@ class OidcClaimMapperServiceTest extends TestCase {
 	 * The company's KVK number travels beside the person: `identityRef` stays
 	 * the per-person reference and `kvk` carries the company.
 	 *
-	 * @spec openspec/changes/site-mandates-the-represented-manage/tasks.md#t0
+	 * @spec openspec/changes/archive/2026-12-02-site-mandates-the-represented-manage/tasks.md#t0
 	 */
 	public function testTheKvkClaimTravelsBesideThePerson(): void {
 		$config = $this->mapper->applyPreset('eherkenning', ['issuer' => 'i', 'clientId' => 'c', 'clientSecret' => 's', 'claimMap' => ['identityRef' => 'sub', 'kvk' => 'urn:etoegang:kvk']]);
@@ -303,7 +303,7 @@ class OidcClaimMapperServiceTest extends TestCase {
 	 * A missing, malformed or unconfigured KVK claim gives no company, and the
 	 * login goes on as the person alone.
 	 *
-	 * @spec openspec/changes/site-mandates-the-represented-manage/tasks.md#t0
+	 * @spec openspec/changes/archive/2026-12-02-site-mandates-the-represented-manage/tasks.md#t0
 	 */
 	public function testAMissingKvkClaimGivesNoCompany(): void {
 		$config = $this->mapper->applyPreset('eherkenning', ['issuer' => 'i', 'clientId' => 'c', 'clientSecret' => 's', 'claimMap' => ['kvk' => 'kvkNummer']]);
