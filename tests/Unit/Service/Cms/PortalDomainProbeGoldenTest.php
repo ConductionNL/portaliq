@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Golden test for PortalDomainVerifier::probeCertificate.
+ * Golden test for TlsCertificateProbe::endOf (the domain list's certificate probe).
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
@@ -106,7 +106,7 @@ namespace OCA\Portaliq\Service\Cms {
 namespace OCA\Portaliq\Tests\Unit\Service\Cms {
 
 	use Closure;
-	use OCA\Portaliq\Service\Cms\PortalDomainVerifier;
+	use OCA\Portaliq\Service\Cms\TlsCertificateProbe;
 	use PHPUnit\Framework\TestCase;
 	use RuntimeException;
 
@@ -219,7 +219,7 @@ namespace OCA\Portaliq\Tests\Unit\Service\Cms {
 	 * What the probe asks of the network per world: only a public address is
 	 * contacted, by address and not by name, and nothing but the end date is read.
 	 *
-	 * @covers \OCA\Portaliq\Service\Cms\PortalDomainVerifier
+	 * @covers \OCA\Portaliq\Service\Cms\TlsCertificateProbe
 	 */
 	class PortalDomainProbeGoldenTest extends TestCase {
 
@@ -265,7 +265,7 @@ namespace OCA\Portaliq\Tests\Unit\Service\Cms {
 			$marker = static fn (): bool => false;
 			set_error_handler($marker);
 			try {
-				$answer = PortalDomainVerifier::probeCertificate(host: ($world['host'] ?? 'www.example.org'));
+				$answer = (new TlsCertificateProbe())->endOf(host: ($world['host'] ?? 'www.example.org'));
 			} catch (RuntimeException $error) {
 				$answer = 'threw ' . $error->getMessage();
 			}

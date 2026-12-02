@@ -16,6 +16,7 @@ namespace OCA\Portaliq\Tests\Unit\Service\Cms;
 
 use OCA\Portaliq\Controller\CmsDomainController;
 use OCA\Portaliq\Service\Cms\PortalDomainVerifier;
+use OCA\Portaliq\Service\Cms\TlsCertificateProbe;
 use OCA\Portaliq\Service\PortalObjectReader;
 use OCA\Portaliq\Service\PortalObjectWriter;
 use OCA\Portaliq\Service\Tenancy\PortalAdminScope;
@@ -157,16 +158,17 @@ class PortalDomainVerifierTest extends TestCase {
 	}
 
 	public function testOnlyGloballyRoutableAddressesAreContacted(): void {
-		$global = new \ReflectionMethod(PortalDomainVerifier::class, 'isGlobalAddress');
+		$global = new \ReflectionMethod(TlsCertificateProbe::class, 'isGlobalAddress');
+		$probe  = new TlsCertificateProbe();
 		foreach (['100.64.0.1', '198.18.0.1', '192.0.2.1', '198.51.100.1', '203.0.113.5', '192.0.0.8', '10.0.0.1', '127.0.0.1', '169.254.169.254', '0.0.0.0'] as $address) {
-			$this->assertFalse($global->invoke(null, $address), $address);
+			$this->assertFalse(condition: $global->invoke($probe, $address), message: $address);
 		}
 
-		$this->assertTrue($global->invoke(null, '8.8.8.8'));
+		$this->assertTrue(condition: $global->invoke($probe, '8.8.8.8'));
 	}
 
 	public function testThePrivateHostIsNeverContacted(): void {
-		$this->assertNull(PortalDomainVerifier::probeCertificate('localhost'));
+		$this->assertNull(actual: (new TlsCertificateProbe())->endOf(host: 'localhost'));
 	}
 
 	/**
