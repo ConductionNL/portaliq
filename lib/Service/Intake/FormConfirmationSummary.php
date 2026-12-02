@@ -106,7 +106,7 @@ class FormConfirmationSummary {
 	}//end text()
 
 	/**
-	 * A Dutch address answer on one line; '' for any other list answer.
+	 * A Dutch address answer on one line, a place as its address; '' for any other list answer.
 	 *
 	 * @param array<string, mixed> $field The field.
 	 * @param array<string, mixed> $value The answer.
@@ -114,6 +114,10 @@ class FormConfirmationSummary {
 	 * @return string
 	 */
 	private function addressText(array $field, array $value): string {
+		if (($field['type'] ?? '') === LocationAnswer::TYPE) {
+			return trim((string)($value['address'] ?? ''));
+		}
+
 		if (($field['type'] ?? '') !== 'addressNL') {
 			return '';
 		}

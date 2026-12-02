@@ -3893,6 +3893,8 @@ OC.L10N.register(
         "{unread} unread in {total} conversations · residents write to you about one of their records, you reply here": "{unread} ongelezen in {total} gesprekken · inwoners schrijven u over een van hun dossiers, u antwoordt hier",
         "Choose the files again.": "Kies de bestanden opnieuw.",
         "The file %s is larger than 2 MB. Choose a smaller file.": "Het bestand %s is groter dan 2 MB. Kies een kleiner bestand.",
+        "Search the address or describe the place.": "Zoek het adres of beschrijf de plek.",
+        "Put the marker on the map again.": "Zet de markering opnieuw op de kaart.",
         "%1$s can now sign in to the portal as %2$s, with the password of that account.": "%1$s kan nu inloggen op het portaal als %2$s, met het wachtwoord van dat account.",
         "Account created for %1$s. Login name: %2$s. Initial password: %3$s. Pass this on once; it is not shown again.": "Account aangemaakt voor %1$s. Inlognaam: %2$s. Tijdelijk wachtwoord: %3$s. Geef dit één keer door; het wordt niet opnieuw getoond.",
         "Enter a valid e-mail address.": "Vul een geldig e-mailadres in.",

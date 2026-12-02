@@ -47,11 +47,12 @@ class PortalFieldChecks {
 	private readonly TimeAndAmount $timeAndAmount;
 
 	/**
-	 * The checks of a file answer.
+	 * The answers checked and stored in a shape of their own, by field type:
+	 * a file list and a place.
 	 *
-	 * @var FileAnswer
+	 * @var array<string, FileAnswer|LocationAnswer>
 	 */
-	private readonly FileAnswer $fileAnswer;
+	private readonly array $shapedAnswers;
 
 	/**
 	 * Constructor.
@@ -65,7 +66,10 @@ class PortalFieldChecks {
 	) {
 		$this->limits        = new PortalFieldLimits(l10n: $l10n);
 		$this->timeAndAmount = new TimeAndAmount();
-		$this->fileAnswer    = new FileAnswer(l10n: $l10n);
+		$this->shapedAnswers = [
+			FileAnswer::TYPE     => new FileAnswer(l10n: $l10n),
+			LocationAnswer::TYPE => new LocationAnswer(l10n: $l10n),
+		];
 	}//end __construct()
 
 	/**
@@ -83,8 +87,8 @@ class PortalFieldChecks {
 	 */
 	public function checkValue(array $field, mixed $value): ?string {
 		$error = $this->typeError(type: (string)($field['type'] ?? 'string'), value: $value);
-		if ($error !== null || ($field['type'] ?? '') === FileAnswer::TYPE) {
-			// A file list has no text rules to apply after its own check.
+		if ($error !== null || ($this->shapedAnswers[(string)($field['type'] ?? '')] ?? null) !== null) {
+			// A file list or a place has no text rules to apply after its own check.
 			return $error;
 		}
 
@@ -136,8 +140,9 @@ class PortalFieldChecks {
 			return $this->signatureError(value: $value);
 		}
 
-		if ($type === FileAnswer::TYPE) {
-			return $this->fileAnswer->error(value: $value);
+		$shaped = ($this->shapedAnswers[$type] ?? null);
+		if ($shaped !== null) {
+			return $shaped->error(value: $value);
 		}
 
 		if ($type === 'email' && filter_var((string)$value, FILTER_VALIDATE_EMAIL) === false) {
@@ -304,8 +309,9 @@ class PortalFieldChecks {
 			return ($this->timeAndAmount->amountOf(value: $value) ?? $value);
 		}
 
-		if ($type === FileAnswer::TYPE) {
-			return $this->fileAnswer->stored(value: $value);
+		$shaped = ($this->shapedAnswers[$type] ?? null);
+		if ($shaped !== null) {
+			return $shaped->stored(value: $value);
 		}
 
 		$format = (string)($field['format'] ?? '');

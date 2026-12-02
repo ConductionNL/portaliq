@@ -467,6 +467,17 @@
 					:required="field.required === true"
 					:invalid="!!errors[field.name]"
 					:testid="`intake-field-${field.name}`" />
+				<IntakeLocationField
+					v-else-if="field.type === 'location'"
+					:id="elementId(field)"
+					v-model="values[field.name]"
+					:lookup="
+						render.settings && render.settings.addressLookup === true
+					"
+					:base="apiBase"
+					:token="sessionToken()"
+					:invalid="!!errors[field.name]"
+					:testid="`intake-field-${field.name}`" />
 				<EmailCodeField
 					v-else-if="field.type === 'email' && field.verify === true"
 					:id="elementId(field)"
@@ -708,6 +719,7 @@ import FormIntro from './forms/FormIntro.vue'
 import FormProgress from './forms/FormProgress.vue'
 import FormUnavailable from './forms/FormUnavailable.vue'
 import IntakeFileField from './forms/IntakeFileField.vue'
+import IntakeLocationField from './forms/IntakeLocationField.vue'
 import PlateHelp from './forms/PlateHelp.vue'
 import RepeatingGroup from './forms/RepeatingGroup.vue'
 import ReviewList from './forms/ReviewList.vue'
@@ -760,6 +772,7 @@ import { fileAnswer } from './forms/fileAnswer.js'
 import { groupCountErrors, itemLines } from './forms/group.js'
 import { ICON_PATHS, statusTone } from './forms/icons.js'
 import { identityWords, yiviAttributeName } from './forms/identityWords.js'
+import { locationAnswer } from './forms/locationAnswer.js'
 import { feeAmount, paymentView, returnedReference } from './forms/payment.js'
 import stepFlow from './forms/stepFlow.js'
 import { landingStep, stepHeading } from './forms/steps.js'
@@ -867,6 +880,7 @@ const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/
 const TYPED_ANSWERS = {
 	signature: (field, value) => signatureAnswer(value),
 	file: (field, value) => fileAnswer(value),
+	location: (field, value) => locationAnswer(value),
 	addressNL: (field, value) => addressLine(value),
 	familyMembers: (field, value) => (value || []).length + '',
 	group: groupAnswer,
@@ -975,6 +989,7 @@ export default {
 		ReviewList,
 		SignatureField,
 		IntakeFileField,
+		IntakeLocationField,
 		EmailCodeField,
 		DeskApplicant,
 		DraftResume,
@@ -2149,7 +2164,7 @@ export default {
 
 		/**
 		 * The answers as the plain checks read them: an address as its line,
-		 * family members as one comma-separated text.
+		 * family members as one comma-separated text, a place as its address.
 		 *
 		 * @return {Record<string, string|object>} The answers.
 		 */
@@ -2161,6 +2176,9 @@ export default {
 				}
 				if (field.type === 'familyMembers') {
 					values[field.name] = (values[field.name] || []).join(',')
+				}
+				if (field.type === 'location') {
+					values[field.name] = locationAnswer(values[field.name])
 				}
 			}
 			return values
