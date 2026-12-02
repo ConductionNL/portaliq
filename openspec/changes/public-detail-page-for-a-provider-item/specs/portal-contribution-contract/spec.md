@@ -25,3 +25,10 @@ A public detail page MAY place an app action with `requiresSignIn`. For a visito
 - **WHEN** she signs in with eHerkenning and returns
 - **THEN** the page shows 22 October and 3 still chosen, and "3 deelnemers inschrijven" submits learniq's booking action
 - @e2e exclude spec-only proposal; asserted in learniq's proof run
+
+#### Scenario: A resident opens a course only employers may book
+- **GIVEN** the action names the audience `employer` with the words "een werkgever"
+- **WHEN** a resident who is signed in opens the page
+- **THEN** she reads "Dit kan alleen een werkgever. Je bent op een andere manier ingelogd, dus je kunt je hier niet inschrijven."
+- **AND** the page shows no count field and no button that performs the action
+- @e2e exclude asserted in node `tests/site-public-detail.spec.mjs` over the rendered widget

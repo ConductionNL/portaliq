@@ -204,6 +204,29 @@ class PublicDetailShapeTest extends TestCase {
 	}//end testTheActionCountIsBounded()
 
 	/**
+	 * An action may name the audiences that may perform it: lowercase ids,
+	 * with the words naming them; anything else is dropped.
+	 *
+	 * @return void
+	 */
+	public function testTheActionKeepsOnlySafeAudiences(): void {
+		$action = ['id' => 'book', 'label' => 'Boek'];
+		$kept   = $this->detail(
+			answer: ['action' => $action + ['audiences' => ['employer', 'Employer', 'em ployer', 7, 'employer'], 'audienceLabel' => 'een werkgever']]
+		)['action'];
+		$this->assertSame(expected: ['employer'], actual: $kept['audiences']);
+		$this->assertSame(expected: 'een werkgever', actual: $kept['audienceLabel']);
+
+		$none = $this->detail(answer: ['action' => $action + ['audiences' => ['<b>'], 'audienceLabel' => 'x']])['action'];
+		$this->assertArrayNotHasKey(key: 'audiences', array: $none);
+		$this->assertArrayNotHasKey(key: 'audienceLabel', array: $none);
+
+		$many = $this->detail(answer: ['action' => $action + ['audiences' => array_map(static fn (int $n): string => 'a'.$n, range(1, 12))]])['action'];
+		$this->assertCount(expectedCount: 10, haystack: $many['audiences']);
+		$this->assertArrayNotHasKey(key: 'audienceLabel', array: $many);
+	}//end testTheActionKeepsOnlySafeAudiences()
+
+	/**
 	 * Each list is read for at most fifty rows.
 	 *
 	 * @return void
