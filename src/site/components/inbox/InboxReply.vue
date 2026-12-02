@@ -9,11 +9,21 @@
 	subject (prefilled), the text, the action's file fields, "Versturen" and
 	"Annuleren". The server builds the reply from the message; the files go in
 	afterwards, and one that fails is named while the reply stays.
+
+	On the message's own page (`inline`) the form stands open on the page as
+	board MessageDetail draws it: "Reageren op dit bericht", who the reply
+	reaches, the questions, the files and "Reactie versturen", no cancel.
 -->
 <template>
-	<div class="pq-inbox-reply" data-testid="inbox-reply">
+	<component
+		:is="inline ? 'section' : 'div'"
+		:id="inline ? base : undefined"
+		class="pq-inbox-reply"
+		:class="{ 'pq-inbox-reply--page': inline }"
+		:aria-labelledby="inline ? `${base}-heading` : undefined"
+		data-testid="inbox-reply">
 		<button
-			v-if="!open"
+			v-if="!open && !inline"
 			type="button"
 			class="utrecht-button utrecht-button--secondary-action"
 			data-testid="inbox-reply-open"
@@ -21,13 +31,28 @@
 			{{ words.reply }}
 		</button>
 		<form v-else class="pq-inbox-reply__form" novalidate @submit.prevent="send">
+			<h2
+				v-if="inline"
+				:id="`${base}-heading`"
+				ref="heading"
+				class="utrecht-heading-2"
+				tabindex="-1">
+				{{ words.replyOnPage }}
+			</h2>
 			<h4
+				v-else
 				:id="`${base}-heading`"
 				ref="heading"
 				class="utrecht-heading-4"
 				tabindex="-1">
 				{{ words.replyTo.split('{subject}').join(message.subject || '') }}
 			</h4>
+			<p
+				v-if="inline"
+				class="utrecht-paragraph pq-inbox-reply__reaches"
+				data-testid="inbox-reply-reaches">
+				{{ reaches }}
+			</p>
 			<div
 				v-for="question in questions"
 				:key="question.name"
@@ -89,9 +114,10 @@
 					class="utrecht-button utrecht-button--primary-action"
 					:disabled="sending"
 					data-testid="inbox-reply-send">
-					{{ words.send }}
+					{{ inline ? words.sendReply : words.send }}
 				</button>
 				<button
+					v-if="!inline"
 					type="button"
 					class="utrecht-button utrecht-button--secondary-action"
 					:disabled="sending"
@@ -108,7 +134,7 @@
 			data-testid="inbox-reply-notice">
 			{{ notice }}
 		</p>
-	</div>
+	</component>
 </template>
 
 <script>
@@ -127,6 +153,10 @@ const STRINGS = {
 	nl: {
 		reply: 'Antwoorden',
 		replyTo: 'Antwoord op: {subject}',
+		replyOnPage: 'Reageren op dit bericht',
+		reachesCase: 'Uw reactie komt bij de behandelaar van zaak {number}.',
+		reachesSender: 'Uw reactie komt bij de afzender van dit bericht.',
+		sendReply: 'Reactie versturen',
 		chooseFile: 'Bestand kiezen',
 		largest: 'Grootste bestand: {size} MB',
 		couldNot: 'Uw antwoord kon niet worden verstuurd. Probeer het opnieuw.',
@@ -139,6 +169,10 @@ const STRINGS = {
 	en: {
 		reply: 'Reply',
 		replyTo: 'Reply to: {subject}',
+		replyOnPage: 'Reply to this message',
+		reachesCase: 'Your reply reaches the handler of case {number}.',
+		reachesSender: 'Your reply reaches the sender of this message.',
+		sendReply: 'Send reply',
 		chooseFile: 'Choose a file',
 		largest: 'Largest file: {size} MB',
 		couldNot: 'Your reply could not be sent. Try again.',
@@ -167,6 +201,10 @@ export default {
 		locale: { type: String, default: 'nl' },
 		/** A stable id for the form's elements. */
 		idBase: { type: String, default: 'pq-inbox-reply' },
+		/** The form stands open on the message's own page (board MessageDetail). */
+		inline: { type: Boolean, default: false },
+		/** The number of the case the message is about, '' for none. */
+		caseNumber: { type: String, default: '' },
 	},
 
 	data() {
@@ -215,6 +253,22 @@ export default {
 		fileFieldsOf() {
 			return replyFileFields(this.reply)
 		},
+
+		/**
+		 * @return {string} Who an answer on the page reaches: the case's handler, else the sender.
+		 * @spec openspec/changes/a-resident-opens-one-message/tasks.md#T11
+		 */
+		reaches() {
+			return this.caseNumber
+				? this.words.reachesCase.split('{number}').join(this.caseNumber)
+				: this.words.reachesSender
+		},
+	},
+
+	created() {
+		if (this.inline) {
+			this.prepare()
+		}
 	},
 
 	methods: {
@@ -225,12 +279,32 @@ export default {
 		 * @spec openspec/changes/archive/2026-10-09-inbox-reply-with-attachments/tasks.md#t05
 		 */
 		show() {
+			this.prepare()
+			this.open = true
+			this.focusForm()
+		},
+
+		/**
+		 * Fill the form in afresh: the subject from the message, no files, no errors.
+		 *
+		 * @return {void}
+		 * @spec openspec/changes/a-resident-opens-one-message/tasks.md#T11
+		 */
+		prepare() {
 			this.values = replyStart(this.message, this.reply)
 			this.files = {}
 			this.errors = {}
 			this.failed = false
 			this.notice = ''
-			this.open = true
+		},
+
+		/**
+		 * Put focus on the form's heading, so a screen reader starts there.
+		 *
+		 * @return {void}
+		 * @spec openspec/changes/a-resident-opens-one-message/tasks.md#T11
+		 */
+		focusForm() {
 			this.$nextTick(() => {
 				if (this.$refs.heading) {
 					this.$refs.heading.focus()
@@ -275,11 +349,47 @@ export default {
 				return
 			}
 			this.open = false
-			this.notice = sentMessage(result.failed, {
+			const notice = sentMessage(result.failed, {
 				sent: this.words.sent,
 				partial: this.words.partial,
 			})
+			if (this.inline) {
+				this.prepare()
+			}
+			this.notice = notice
 		},
 	},
 }
 </script>
+
+<style scoped>
+/* On the message's own page: the questions one under the other, the text
+   box as wide as the column allows, the buttons on one line. */
+.pq-inbox-reply--page .pq-inbox-reply__form {
+	display: flex;
+	flex-direction: column;
+	gap: 0.75rem;
+}
+
+.pq-inbox-reply--page .pq-inbox-reply__question {
+	display: flex;
+	flex-direction: column;
+	gap: 0.5rem;
+}
+
+.pq-inbox-reply--page .utrecht-textarea {
+	box-sizing: border-box;
+	inline-size: 100%;
+	max-inline-size: 40rem;
+}
+
+.pq-inbox-reply--page .pq-inbox-reply__reaches {
+	margin: 0;
+}
+
+.pq-inbox-reply--page .pq-inbox-reply__actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.75rem;
+}
+</style>

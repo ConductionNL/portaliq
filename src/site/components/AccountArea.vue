@@ -203,11 +203,7 @@ import { defineAsyncComponent, markRaw } from 'vue'
 import PlaceholderPage from '../pages/PlaceholderPage.vue'
 import ResidentMenu from './ResidentMenu.vue'
 import WaysIn from './WaysIn.vue'
-import {
-	navKeyFor,
-	OPEN_STORAGE_KEY,
-	opensAsRecordPage,
-} from '../../shared/openRecord.js'
+import { navKeyFor, OPEN_STORAGE_KEY } from '../../shared/openRecord.js'
 import {
 	ACCOUNT_ROUTE,
 	recordIdOfRoute,
@@ -603,12 +599,15 @@ export default {
 
 		/**
 		 * The in-site route a case opens on, so my cases can render it as a
-		 * real link (a new tab, a bookmark); '' when no page shows it.
+		 * real link (a new tab, a bookmark); '' when no page shows it. It is
+		 * the case's own route on the page that shows it, so a reload or a
+		 * shared link opens the case and not the list.
 		 *
 		 * @param {{app: string, collection: string, id: string}} target The case.
 		 * @return {string} The route, or ''.
 		 *
 		 * @spec openspec/specs/site-portal-parity/spec.md#requirement-a-record-link-must-open-its-record-after-sign-in-req-srp-021
+		 * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-a-case-on-mijn-zaken-opens-on-its-own-address
 		 */
 		caseRoute(target) {
 			const key = navKeyFor(this.nav, target)
@@ -616,10 +615,7 @@ export default {
 			if (!entry) {
 				return ''
 			}
-			// A record page opens on that record's route (REQ-SMO-010).
-			return opensAsRecordPage(entry, target.collection)
-				? `${routeForNav(entry)}/${encodeURIComponent(target.id)}`
-				: routeForNav(entry)
+			return `${routeForNav(entry)}/${encodeURIComponent(target.id)}`
 		},
 	},
 }

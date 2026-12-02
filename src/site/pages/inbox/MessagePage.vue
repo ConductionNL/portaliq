@@ -85,6 +85,14 @@
 					class="utrecht-paragraph pq-message-page__case-number">
 					{{ tr('Case {number}', { number: caseNumber }) }}
 				</p>
+				<button
+					v-if="reply && api"
+					type="button"
+					class="utrecht-button utrecht-button--secondary-action"
+					data-testid="message-reply-jump"
+					@click="toReply">
+					{{ tr('Reply') }}
+				</button>
 				<a
 					class="utrecht-button-link utrecht-button-link--html-a utrecht-button-link--secondary-action"
 					:href="hrefOf(caseRoute)"
@@ -150,12 +158,16 @@
 				</p>
 			</section>
 
+			<!-- Board MessageDetail: the reply form stands open on the page. -->
 			<InboxReply
 				v-if="reply && api"
+				ref="reply"
 				:message="message"
 				:reply="reply"
 				:api="api"
 				:locale="lang"
+				:caseNumber="caseNumber"
+				inline
 				idBase="pq-message-reply" />
 
 			<div v-if="action || caseRoute" class="pq-message-page__actions">
@@ -507,6 +519,19 @@ export default {
 		},
 
 		/**
+		 * "Reageren" on the case card: bring the reply form on this page into
+		 * view and put focus on its heading.
+		 *
+		 * @return {void}
+		 * @spec openspec/changes/a-resident-opens-one-message/tasks.md#T11
+		 */
+		toReply() {
+			const form = this.$refs.reply
+			form?.$el?.scrollIntoView?.({ block: 'start' })
+			form?.focusForm?.()
+		},
+
+		/**
 		 * @param {string} route An in-site route.
 		 * @return {string} Its real address.
 		 */
@@ -643,6 +668,12 @@ export default {
 .pq-message-page__file-list {
 	list-style: none;
 	padding: 0;
+}
+
+/* Board MessageDetail: the reply form is a section of the page like the others. */
+.pq-message-page :deep(.pq-inbox-reply--page h2) {
+	font-size: 1.5rem;
+	margin-block-end: 0.5rem;
 }
 
 .pq-message-page__actions {

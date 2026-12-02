@@ -592,7 +592,7 @@ import {
 	navKeyFor,
 	recordPageForRow,
 } from '../../../shared/openRecord.js'
-import { routeForNav } from '../../../shared/portalNav.js'
+import { listedCollectionOf, routeForNav } from '../../../shared/portalNav.js'
 import {
 	allGroups,
 	calendarItems,
@@ -1086,20 +1086,25 @@ export default {
 	 */
 	mounted() {
 		this.loader = createCollectionLoader({ api: this.api, store: this.store })
-		if (!this.target && this.routeRecordId && this.recordPage) {
-			// The route chooses the record (`/mijn/<app>/<page>/<id>`). A link
-			// kept for the same record still brings its row, so a case opened
-			// under a mandate opens on its route too.
+		const routeCollection =
+			this.recordPage?.collection || listedCollectionOf(this.currentPage)
+		if (!this.target && this.routeRecordId && routeCollection) {
+			// The route chooses the record (`/mijn/<app>/<page>/<id>`), on a
+			// record page and on a page that lists it. A link kept for the
+			// same record still brings its row and its collection, so a case
+			// opened under a mandate opens on its route too.
 			const kept = consumeOpenTarget(
 				window.location,
 				window.history,
 				sessionStore(),
 			)
+			const same = kept?.id === this.routeRecordId
+			const keptCollection = same && !this.recordPage ? kept.collection : ''
 			this.target = {
 				app: this.currentContribution?.app || '',
-				collection: this.recordPage.collection,
+				collection: keptCollection || routeCollection,
 				id: this.routeRecordId,
-				row: kept?.id === this.routeRecordId ? kept.row || null : null,
+				row: same ? kept.row || null : null,
 			}
 		}
 		if (!this.target) {
