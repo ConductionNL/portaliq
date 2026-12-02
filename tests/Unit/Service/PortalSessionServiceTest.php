@@ -270,6 +270,33 @@ class PortalSessionServiceTest extends TestCase {
 	}//end testTheCompanyKvkRidesOnTheSessionAndItsRefresh()
 
 	/**
+	 * Choosing a branch and leaving it again keeps the company's KVK number on
+	 * the session: the person still signs in for the same company.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/site-mandates-the-represented-manage/tasks.md#t0
+	 */
+	public function testTheCompanyKvkSurvivesARebranch(): void {
+		$service = $this->service();
+		$issued  = $service->issueSession(
+			subjectRef: 's1',
+			audience: 'supplier',
+			organisation: 'org-1',
+			trust: 'high',
+			provider: 'eherkenning',
+			kvk: '87654321'
+		);
+
+		$narrowed = $service->rebranchSession('Bearer ' . $issued['token'], '000087654321');
+		$this->assertNotNull(actual: $narrowed);
+		$this->assertSame(expected: '87654321', actual: $service->resolveFromBearer('Bearer ' . $narrowed['token'])['kvk']);
+
+		$widened = $service->rebranchSession('Bearer ' . $narrowed['token'], '');
+		$this->assertSame(expected: '87654321', actual: $service->resolveFromBearer('Bearer ' . $widened['token'])['kvk']);
+	}//end testTheCompanyKvkSurvivesARebranch()
+
+	/**
 	 * The resolved subject has exactly these fields, in this order.
 	 */
 	public function testAResolvedSubjectHasItsFieldsInOrder(): void {
