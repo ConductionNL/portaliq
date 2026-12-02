@@ -725,7 +725,7 @@ function withoutLeadInColon(before) {
  * @param {object} message The message.
  * @param {string} origin The page origin, '' where there is no window.
  * @return {{label: string, href: string}|null} The button.
- * @spec openspec/changes/a-message-names-its-record-and-links-its-action/tasks.md#task-2
+ * @spec openspec/changes/archive/2026-12-02-a-message-names-its-record-and-links-its-action/tasks.md#task-2
  */
 export function actionOf(message, origin = '') {
 	const action = message?.action
@@ -782,7 +782,7 @@ function isOnOrigin(href, origin) {
  *
  * @param {Array<object>} messages The loaded messages.
  * @return {Array<{key: string, kind: string, value?: string}>} The tabs.
- * @spec openspec/changes/a-message-names-its-record-and-links-its-action/tasks.md#task-2
+ * @spec openspec/changes/archive/2026-12-02-a-message-names-its-record-and-links-its-action/tasks.md#task-2
  */
 export function inboxTabs(messages) {
 	const tabs = [
@@ -814,7 +814,7 @@ function tabValueOf(message) {
  * @param {Array<object>} messages The loaded messages.
  * @param {string} key The tab key from `inboxTabs`.
  * @return {Array<object>} The messages on that tab.
- * @spec openspec/changes/a-message-names-its-record-and-links-its-action/tasks.md#task-2
+ * @spec openspec/changes/archive/2026-12-02-a-message-names-its-record-and-links-its-action/tasks.md#task-2
  */
 export function messagesOnTab(messages, key) {
 	const list = messages || []
