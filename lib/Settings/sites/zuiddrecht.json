@@ -497,7 +497,7 @@
                         "widgetKey": "nlAlert",
                         "gridX": 0,
                         "gridY": 9,
-                        "gridWidth": 7,
+                        "gridWidth": 6,
                         "gridHeight": 1,
                         "props": {
                             "kind": "info",
@@ -512,17 +512,18 @@
                     {
                         "id": "zd-home-10-nlalert",
                         "widgetKey": "nlAlert",
-                        "gridX": 8,
+                        "gridX": 6,
                         "gridY": 9,
-                        "gridWidth": 4,
+                        "gridWidth": 6,
                         "gridHeight": 1,
                         "props": {
-                            "kind": "plain",
+                            "kind": "notice",
                             "heading": "Liever bellen?",
                             "text": "Bel 14 0999 op werkdagen tussen 8:30 en 17:00 uur. Bij gevaar belt u 112.",
                             "action": {
                                 "label": "Alle manieren om contact op te nemen",
-                                "href": "/contact"
+                                "href": "/contact",
+                                "look": "link"
                             }
                         }
                     },

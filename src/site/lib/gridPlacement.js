@@ -139,9 +139,20 @@ export function asideOf(body) {
  */
 export function isAsideRun(widgets) {
 	const cells = (widgets || []).map((widget) => cellOf(widget))
-	const main = cells.some((cell) => cell.gridX === 0 && cell.gridWidth < 12)
+	const mainWidth = Math.max(
+		0,
+		...cells
+			.filter((cell) => cell.gridX === 0 && cell.gridWidth < 12)
+			.map((cell) => cell.gridWidth),
+	)
+	const main = mainWidth > 0
+	// The aside is narrower than the main column: two equal halves are a row
+	// of two, not a main column beside an aside.
 	const side = cells.some(
-		(cell) => cell.gridX > 0 && cell.gridX + cell.gridWidth === 12,
+		(cell) =>
+			cell.gridX > 0
+			&& cell.gridX + cell.gridWidth === 12
+			&& cell.gridWidth < mainWidth,
 	)
 	const rest = cells.every(
 		(cell) =>
@@ -150,6 +161,82 @@ export function isAsideRun(widgets) {
 			|| cell.gridX + cell.gridWidth === 12,
 	)
 	return main && side && rest
+}
+
+/**
+ * Whether a set of placements is one row of equal halves: at least two
+ * widgets, each six columns wide at column 0 or 6 (board Zuiddrecht Home,
+ * "Online melden" beside "Liever bellen?").
+ *
+ * @param {Array<object>} widgets The placements.
+ * @return {boolean}
+ *
+ * @spec openspec/changes/site-matches-the-zuiddrecht-boards/specs/portaliq-cms/spec.md#requirement-a-melding-may-be-an-amber-notice-and-two-meldingen-may-stand-as-halves
+ */
+export function isHalvesRow(widgets) {
+	const cells = (widgets || []).map((widget) => cellOf(widget))
+	return (
+		cells.length >= 2
+		&& cells.every(
+			(cell) => cell.gridWidth === 6 && (cell.gridX === 0 || cell.gridX === 6),
+		)
+	)
+}
+
+/**
+ * On a page with an aside, lift each row of equal halves out of its run into
+ * a run of its own, so the two stand as halves across the page instead of the
+ * right one being drawn in the aside column. A row is lifted only where no
+ * other widget of the run crosses its rows; everything else stays as authored.
+ *
+ * @param {Array} runs The entries `runsFor` returns.
+ * @return {Array} The same entries, a run split around each row of halves.
+ *
+ * @spec openspec/changes/site-matches-the-zuiddrecht-boards/specs/portaliq-cms/spec.md#requirement-a-melding-may-be-an-amber-notice-and-two-meldingen-may-stand-as-halves
+ */
+export function liftHalvesRows(runs) {
+	const out = []
+	for (const run of runs || []) {
+		if (run.band) {
+			out.push(run)
+			continue
+		}
+		const cells = run.widgets.map((widget) => ({ widget, cell: cellOf(widget) }))
+		const cuts = [...new Set(cells.flatMap(({ cell }) => [cell.gridY, cell.gridY + cell.gridHeight]))]
+			.sort((a, b) => a - b)
+			// A cut is free when no widget starts above it and ends below it.
+			.filter((y) => !cells.some(({ cell }) => cell.gridY < y && cell.gridY + cell.gridHeight > y))
+		const segments = []
+		for (let index = 0; index < cuts.length - 1; index++) {
+			const widgets = cells
+				.filter(({ cell }) => cell.gridY >= cuts[index] && cell.gridY < cuts[index + 1])
+				.map(({ widget }) => widget)
+			if (widgets.length > 0) {
+				segments.push({ widgets, halves: isHalvesRow(widgets) })
+			}
+		}
+		if (!segments.some((segment) => segment.halves)) {
+			out.push(run)
+			continue
+		}
+		const merged = []
+		for (const segment of segments) {
+			const last = merged[merged.length - 1]
+			if (last && !last.halves && !segment.halves) {
+				last.widgets.push(...segment.widgets)
+			} else {
+				merged.push({ widgets: [...segment.widgets], halves: segment.halves })
+			}
+		}
+		for (const segment of merged) {
+			out.push({
+				band: false,
+				widgets: segment.widgets,
+				rowOffset: Math.min(...segment.widgets.map((w) => cellOf(w).gridY)),
+			})
+		}
+	}
+	return out
 }
 
 /**

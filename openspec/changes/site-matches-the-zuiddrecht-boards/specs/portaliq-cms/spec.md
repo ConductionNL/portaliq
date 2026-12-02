@@ -184,3 +184,18 @@ render as before.
 - GIVEN a publication in category Woo-verzoeken en -besluiten with two PDF documents
 - WHEN the page renders with `variant: cards`
 - THEN the pill reads the category, the rows sit in a box and two document cards carry "Downloaden"
+
+### Requirement: A melding may be an amber notice, and two meldingen may stand as halves
+
+An `nlAlert` with `kind: "notice"` MUST draw the set's warning tint with a line in the set's warning
+colour along its start, MUST NOT show the warning mark, and MUST be announced politely, as an info
+melding is. An action with `look: "link"` MUST render as a text link under the words instead of a
+button. On a page with an aside, a row of two placements that are each six columns wide at column 0
+and column 6, which no other placement of the run crosses, MUST render as two equal halves across the
+page, not as a main column and the aside.
+
+#### Scenario: "Liever bellen?" beside "Online melden" on the Zuiddrecht Home
+@e2e exclude Render and placement checked in node: tests/site-look/notice-and-halves.spec.mjs; live screenshot in the PR
+- GIVEN the Home declaration with "Online melden" (`kind: info`, gridX 0, width 6) and "Liever bellen?" (`kind: notice`, gridX 6, width 6, action `look: link`) in one row, and the page's 340px aside
+- WHEN the page renders
+- THEN the two stand as equal halves across the page, "Liever bellen?" is an amber card with an amber line and no mark, and "Alle manieren om contact op te nemen" is a text link
