@@ -424,6 +424,9 @@ test('the publication page renders the summary and the visitor rows, no internal
 	const table = html.slice(tableAt)
 	assert.doesNotMatch(worded, /Plooi|Retention|infocat014|f75bc1d0|woo-besluit/)
 	assert.match(table, /Alle gegevens/)
+	// Board Publication: a head row names the two columns.
+	assert.match(table, /<thead[^>]*>\s*<tr[^>]*>\s*<th scope="col"[^>]*>\s*Eigenschap\s*<\/th>\s*<th scope="col"[^>]*>\s*Waarde\s*<\/th>/)
+	assert.match(table, /Elke eigenschap zoals de publicatie is opgeslagen/)
 	const cell = (label) => table.match(new RegExp(`<th[^>]*>\\s*${label}\\s*</th>\\s*<td[^>]*>(.*?)</td>`))?.[1] ?? ''
 	assert.match(cell('Woo category'), /<span>infocat014<\/span>/)
 	assert.match(cell('Source URL'), /<a[^>]*href="https:\/\/example\.org\/besluit\.pdf"/)
