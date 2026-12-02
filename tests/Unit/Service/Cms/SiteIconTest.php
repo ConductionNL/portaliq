@@ -8,6 +8,7 @@ declare(strict_types=1);
 namespace OCA\Portaliq\Tests\Unit\Service\Cms;
 
 use OCA\Portaliq\Service\Cms\MediaLibraryReader;
+use OCA\Portaliq\Service\Cms\MediaReferenceCheck;
 use OCA\Portaliq\Service\Cms\MediaReferences;
 use OCA\Portaliq\Service\Cms\SiteIcon;
 use OCP\IURLGenerator;
@@ -23,6 +24,7 @@ use PHPUnit\Framework\TestCase;
  * @spec openspec/specs/portaliq-cms/spec.md#requirement-the-site-head-and-the-hero-use-the-portals-images-req-pia-002
  */
 #[CoversClass(SiteIcon::class)]
+#[UsesClass(MediaReferenceCheck::class)]
 #[UsesClass(MediaReferences::class)]
 class SiteIconTest extends TestCase {
 

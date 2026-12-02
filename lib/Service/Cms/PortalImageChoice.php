@@ -87,7 +87,7 @@ class PortalImageChoice implements PortalImageChoiceInterface {
 		$slug = (string)($portal['slug'] ?? '');
 		foreach (self::FIELDS as $field) {
 			$value = ($portal[$field] ?? null);
-			if (MediaReferences::isReference(value: $value) === false) {
+			if ((new MediaReferenceCheck())->isReference(value: $value) === false) {
 				continue;
 			}
 
