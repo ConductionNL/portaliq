@@ -41,7 +41,7 @@ use Throwable;
  * dot segment is never short.
  *
  * @spec openspec/changes/archive/2026-11-12-portal-shared-runtime/specs/portal-shared-runtime/spec.md#requirement-the-portal-must-boot-the-shared-runtime-and-ship-no-react
- * @spec openspec/changes/site-at-the-root-of-a-portal-host/tasks.md#T8
+ * @spec openspec/changes/archive/2026-12-02-site-at-the-root-of-a-portal-host/tasks.md#T8
  */
 final class SiteReturnAddress implements SiteReturnAddressInterface {
 
@@ -70,7 +70,7 @@ final class SiteReturnAddress implements SiteReturnAddressInterface {
 	 * @param PortalResolverInterface $portalResolver Reads the verified domain the request is served on.
 	 * @param IRequest                $request        The request the sign-in arrived on.
 	 *
-	 * @spec openspec/changes/site-at-the-root-of-a-portal-host/tasks.md#T8
+	 * @spec openspec/changes/archive/2026-12-02-site-at-the-root-of-a-portal-host/tasks.md#T8
 	 */
 	public function __construct(
 		private readonly PortalResolverInterface $portalResolver,
@@ -90,7 +90,7 @@ final class SiteReturnAddress implements SiteReturnAddressInterface {
 	 * @return string The accepted address, or ''.
 	 *
 	 * @spec openspec/changes/archive/2026-11-12-portal-shared-runtime/specs/portal-shared-runtime/spec.md#requirement-the-portal-must-boot-the-shared-runtime-and-ship-no-react
-	 * @spec openspec/changes/site-at-the-root-of-a-portal-host/tasks.md#T8
+	 * @spec openspec/changes/archive/2026-12-02-site-at-the-root-of-a-portal-host/tasks.md#T8
 	 */
 	public function accept(string $candidate, string $sitePath): string {
 		$sitePath = $this->withoutFrontController(path: $sitePath);
@@ -117,7 +117,7 @@ final class SiteReturnAddress implements SiteReturnAddressInterface {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/site-at-the-root-of-a-portal-host/tasks.md#T8
+	 * @spec openspec/changes/archive/2026-12-02-site-at-the-root-of-a-portal-host/tasks.md#T8
 	 */
 	private function isShortPath(string $path): bool {
 		if ($path === '' || $path[0] !== '/' || str_contains($path, ':') === true) {
@@ -140,7 +140,7 @@ final class SiteReturnAddress implements SiteReturnAddressInterface {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/site-at-the-root-of-a-portal-host/tasks.md#T8
+	 * @spec openspec/changes/archive/2026-12-02-site-at-the-root-of-a-portal-host/tasks.md#T8
 	 */
 	private function servedAtRoot(): bool {
 		try {

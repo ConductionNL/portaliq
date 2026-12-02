@@ -3254,7 +3254,7 @@ class ContributionController extends Controller implements PortalProtected {
 	 *
 	 * @return array<int, mixed> The fields to keep.
 	 *
-	 * @spec openspec/changes/a-task-opens-the-app-action-that-completes-it/specs/site-portal-parity/spec.md#requirement-a-task-that-names-its-app-action-must-open-that-action
+	 * @spec openspec/changes/archive/2026-12-02-a-task-opens-the-app-action-that-completes-it/specs/site-portal-parity/spec.md#requirement-a-task-that-names-its-app-action-must-open-that-action
 	 */
 	private function declaredFields(array $action): array {
 		$fields    = (array)$action['fields'];

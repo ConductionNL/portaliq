@@ -142,7 +142,7 @@ interface PortalResolverInterface {
 	 *
 	 * @return array<string, mixed>|null The domain entry, or null.
 	 *
-	 * @spec openspec/changes/site-at-the-root-of-a-portal-host/specs/portal-settings/spec.md#requirement-a-verified-domain-may-serve-the-site-at-its-root-req-srh-001
+	 * @spec openspec/changes/archive/2026-12-02-site-at-the-root-of-a-portal-host/specs/portal-settings/spec.md#requirement-a-verified-domain-may-serve-the-site-at-its-root-req-srh-001
 	 */
 	public function servingDomain(IRequest $request, ?string $portalSlug = null): ?array;
 }//end interface

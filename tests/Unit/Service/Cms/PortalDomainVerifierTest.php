@@ -177,7 +177,7 @@ class PortalDomainVerifierTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/site-at-the-root-of-a-portal-host/tasks.md#t8
+	 * @spec openspec/changes/archive/2026-12-02-site-at-the-root-of-a-portal-host/tasks.md#t8
 	 */
 	public function testTheRecordsCarryHowEachHostIsServed(): void {
 		$saved    = [];

@@ -27,7 +27,7 @@ export const YES_NO_NA = [
  *
  * @param {object|null} task The task row.
  * @return {{field: string, items: Array<{itemId: string, label: string, kind: string, required: boolean, choices: Array<string>, helpText: string}>}|null} The checklist.
- * @spec openspec/changes/a-task-opens-the-app-action-that-completes-it/specs/site-portal-parity/spec.md#requirement-a-task-that-carries-a-checklist-must-ask-one-answer-per-item
+ * @spec openspec/changes/archive/2026-12-02-a-task-opens-the-app-action-that-completes-it/specs/site-portal-parity/spec.md#requirement-a-task-that-carries-a-checklist-must-ask-one-answer-per-item
  */
 export function taskChecklist(task) {
 	const raw = task?.metadata?.checklist
@@ -73,7 +73,7 @@ function checklistItem(raw) {
  * @param {object|null} action The action that completes the task.
  * @param {{field: string}|null} checklist The task's checklist.
  * @return {object|null} The action as the form shows it.
- * @spec openspec/changes/a-task-opens-the-app-action-that-completes-it/specs/site-portal-parity/spec.md#requirement-a-task-that-carries-a-checklist-must-ask-one-answer-per-item
+ * @spec openspec/changes/archive/2026-12-02-a-task-opens-the-app-action-that-completes-it/specs/site-portal-parity/spec.md#requirement-a-task-that-carries-a-checklist-must-ask-one-answer-per-item
  */
 export function withoutChecklistField(action, checklist) {
 	if (!action || !checklist) {
@@ -95,7 +95,7 @@ export function withoutChecklistField(action, checklist) {
  * @param {{items: Array<object>}} checklist The task's checklist.
  * @param {Record<string, string>} answers The answer per item id, as typed.
  * @return {Array<object>} The answers to send.
- * @spec openspec/changes/a-task-opens-the-app-action-that-completes-it/specs/site-portal-parity/spec.md#requirement-a-task-that-carries-a-checklist-must-ask-one-answer-per-item
+ * @spec openspec/changes/archive/2026-12-02-a-task-opens-the-app-action-that-completes-it/specs/site-portal-parity/spec.md#requirement-a-task-that-carries-a-checklist-must-ask-one-answer-per-item
  */
 export function checklistResponses(checklist, answers) {
 	const out = []
@@ -127,7 +127,7 @@ export function checklistResponses(checklist, answers) {
  * @param {{items: Array<object>}} checklist The task's checklist.
  * @param {Record<string, string>} answers The answer per item id.
  * @return {Record<string, string>} The message key per item id; empty when it may be sent.
- * @spec openspec/changes/a-task-opens-the-app-action-that-completes-it/specs/site-portal-parity/spec.md#requirement-a-task-that-carries-a-checklist-must-ask-one-answer-per-item
+ * @spec openspec/changes/archive/2026-12-02-a-task-opens-the-app-action-that-completes-it/specs/site-portal-parity/spec.md#requirement-a-task-that-carries-a-checklist-must-ask-one-answer-per-item
  */
 export function checklistProblems(checklist, answers) {
 	const out = {}

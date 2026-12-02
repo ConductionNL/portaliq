@@ -32,7 +32,7 @@ use RuntimeException;
  * (site-at-the-root-of-a-portal-host): the short addressing and the landing
  * page come from the verified domain the host matches, and from nowhere else.
  *
- * @spec openspec/changes/site-at-the-root-of-a-portal-host/specs/portal-settings/spec.md#requirement-a-verified-domain-may-serve-the-site-at-its-root-req-srh-001
+ * @spec openspec/changes/archive/2026-12-02-site-at-the-root-of-a-portal-host/specs/portal-settings/spec.md#requirement-a-verified-domain-may-serve-the-site-at-its-root-req-srh-001
  */
 class SiteAddressingTest extends TestCase {
 
@@ -105,7 +105,7 @@ class SiteAddressingTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/site-at-the-root-of-a-portal-host/specs/portal-settings/spec.md#requirement-a-domain-may-open-on-a-page-of-its-own-req-srh-002
+	 * @spec openspec/changes/archive/2026-12-02-site-at-the-root-of-a-portal-host/specs/portal-settings/spec.md#requirement-a-domain-may-open-on-a-page-of-its-own-req-srh-002
 	 */
 	public function testTheRouteIsThePathThenTheParameterThenTheLandingPage(): void {
 		$landing = $this->addressing(domain: ['hostname' => 'own.example', 'verified' => true, 'landingRoute' => '/mijn']);
@@ -124,7 +124,7 @@ class SiteAddressingTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/site-at-the-root-of-a-portal-host/specs/portal-settings/spec.md#requirement-a-domain-may-open-on-a-page-of-its-own-req-srh-002
+	 * @spec openspec/changes/archive/2026-12-02-site-at-the-root-of-a-portal-host/specs/portal-settings/spec.md#requirement-a-domain-may-open-on-a-page-of-its-own-req-srh-002
 	 */
 	public function testALandingRouteThatIsNotAPlainPathIsDropped(): void {
 		$refused = ['//evil.example', 'https://evil.example/', '/\\evil.example', 'mijn', '/mijn?x=1', '/mijn#top', "/mij\nn", '/mijn zaken', '/a//b', 'javascript:alert(1)', '/', '', 42, ['/mijn'], str_repeat('/a', 300)];

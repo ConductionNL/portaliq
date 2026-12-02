@@ -320,7 +320,7 @@ export default {
 		 * The app action the open task names as the one that completes it.
 		 *
 		 * @return {{named: boolean, app: string, action: object|null, taskField: string}} The action, or why none.
-		 * @spec openspec/changes/a-task-opens-the-app-action-that-completes-it/specs/site-portal-parity/spec.md#requirement-a-task-that-names-its-app-action-must-open-that-action
+		 * @spec openspec/changes/archive/2026-12-02-a-task-opens-the-app-action-that-completes-it/specs/site-portal-parity/spec.md#requirement-a-task-that-names-its-app-action-must-open-that-action
 		 */
 		via() {
 			return completeViaAction(this.detail?.task, this.contributions)
@@ -331,7 +331,7 @@ export default {
 		 * answer per item instead of in one text field.
 		 *
 		 * @return {object|null} The checklist.
-		 * @spec openspec/changes/a-task-opens-the-app-action-that-completes-it/specs/site-portal-parity/spec.md#requirement-a-task-that-carries-a-checklist-must-ask-one-answer-per-item
+		 * @spec openspec/changes/archive/2026-12-02-a-task-opens-the-app-action-that-completes-it/specs/site-portal-parity/spec.md#requirement-a-task-that-carries-a-checklist-must-ask-one-answer-per-item
 		 */
 		checklist() {
 			return this.via.action ? taskChecklist(this.detail?.task) : null
@@ -342,7 +342,7 @@ export default {
 		 * checklist answers.
 		 *
 		 * @return {object|null} The action.
-		 * @spec openspec/changes/a-task-opens-the-app-action-that-completes-it/specs/site-portal-parity/spec.md#requirement-a-task-that-carries-a-checklist-must-ask-one-answer-per-item
+		 * @spec openspec/changes/archive/2026-12-02-a-task-opens-the-app-action-that-completes-it/specs/site-portal-parity/spec.md#requirement-a-task-that-carries-a-checklist-must-ask-one-answer-per-item
 		 */
 		viaAction() {
 			return withoutChecklistField(this.via.action, this.checklist)
@@ -568,7 +568,7 @@ export default {
 		 *
 		 * @param {object} body The answers, with the task uuid preset.
 		 * @return {Promise<object>} `{ok, status, object, errors, invalid}`.
-		 * @spec openspec/changes/a-task-opens-the-app-action-that-completes-it/specs/site-portal-parity/spec.md#requirement-a-task-that-names-its-app-action-must-open-that-action
+		 * @spec openspec/changes/archive/2026-12-02-a-task-opens-the-app-action-that-completes-it/specs/site-portal-parity/spec.md#requirement-a-task-that-names-its-app-action-must-open-that-action
 		 */
 		async sendVia(body) {
 			let sent = { ...body, [this.via.taskField]: this.detail.task.uuid }
@@ -609,7 +609,7 @@ export default {
 		 * @param {string} itemId The item.
 		 * @param {string} value The answer as typed.
 		 * @return {void}
-		 * @spec openspec/changes/a-task-opens-the-app-action-that-completes-it/specs/site-portal-parity/spec.md#requirement-a-task-that-carries-a-checklist-must-ask-one-answer-per-item
+		 * @spec openspec/changes/archive/2026-12-02-a-task-opens-the-app-action-that-completes-it/specs/site-portal-parity/spec.md#requirement-a-task-that-carries-a-checklist-must-ask-one-answer-per-item
 		 */
 		answerItem(itemId, value) {
 			this.checklistAnswers = { ...this.checklistAnswers, [itemId]: value }
@@ -623,7 +623,7 @@ export default {
 		 * The app completed the task: thank the resident and read the list again.
 		 *
 		 * @return {void}
-		 * @spec openspec/changes/a-task-opens-the-app-action-that-completes-it/specs/site-portal-parity/spec.md#requirement-a-task-that-names-its-app-action-must-open-that-action
+		 * @spec openspec/changes/archive/2026-12-02-a-task-opens-the-app-action-that-completes-it/specs/site-portal-parity/spec.md#requirement-a-task-that-names-its-app-action-must-open-that-action
 		 */
 		viaDone() {
 			this.completed = true

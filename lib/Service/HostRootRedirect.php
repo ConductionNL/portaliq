@@ -18,7 +18,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/portal-host-root-redirect/specs/portal-settings/spec.md#requirement-the-bare-address-of-a-portal-host-must-lead-to-its-site-req-hrr-001
+ * @spec openspec/changes/archive/2026-12-02-portal-host-root-redirect/specs/portal-settings/spec.md#requirement-the-bare-address-of-a-portal-host-must-lead-to-its-site-req-hrr-001
  */
 
 declare(strict_types=1);
@@ -43,7 +43,7 @@ use Throwable;
  * answers it exactly as it would without this app. `/login` is a path of its
  * own and is never touched: an employee can still sign in on a portal host.
  *
- * @spec openspec/changes/portal-host-root-redirect/specs/portal-settings/spec.md#requirement-the-bare-address-of-a-portal-host-must-lead-to-its-site-req-hrr-001
+ * @spec openspec/changes/archive/2026-12-02-portal-host-root-redirect/specs/portal-settings/spec.md#requirement-the-bare-address-of-a-portal-host-must-lead-to-its-site-req-hrr-001
  */
 class HostRootRedirect implements HostRootRedirectInterface {
 	/**
@@ -67,7 +67,7 @@ class HostRootRedirect implements HostRootRedirectInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/portal-host-root-redirect/specs/portal-settings/spec.md#requirement-the-bare-address-of-a-portal-host-must-lead-to-its-site-req-hrr-001
+	 * @spec openspec/changes/archive/2026-12-02-portal-host-root-redirect/specs/portal-settings/spec.md#requirement-the-bare-address-of-a-portal-host-must-lead-to-its-site-req-hrr-001
 	 */
 	public function handle(IRequest $request): void {
 		$target = $this->target(request: $request);
@@ -89,7 +89,7 @@ class HostRootRedirect implements HostRootRedirectInterface {
 	 *
 	 * @return string|null The address, a path on the same host.
 	 *
-	 * @spec openspec/changes/portal-host-root-redirect/specs/portal-settings/spec.md#requirement-any-other-host-must-keep-nextclouds-own-root-req-hrr-002
+	 * @spec openspec/changes/archive/2026-12-02-portal-host-root-redirect/specs/portal-settings/spec.md#requirement-any-other-host-must-keep-nextclouds-own-root-req-hrr-002
 	 */
 	public function target(IRequest $request): ?string {
 		if ($this->isBareAddress(request: $request) === false) {

@@ -119,7 +119,7 @@ class PortalDomainVerifier implements PortalDomainVerifierInterface {
 	 *                                               Null for an unknown portal.
 	 *
 	 * @spec openspec/changes/archive/2026-11-25-portal-cms-admin-ui/tasks.md#task-3
-	 * @spec openspec/changes/site-at-the-root-of-a-portal-host/tasks.md#t8
+	 * @spec openspec/changes/archive/2026-12-02-site-at-the-root-of-a-portal-host/tasks.md#t8
 	 */
 	public function records(string $slug): ?array {
 		$portal = $this->portal(slug: $slug);

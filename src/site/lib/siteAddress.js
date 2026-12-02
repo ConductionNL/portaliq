@@ -20,7 +20,7 @@
  * Pure functions that import nothing, so the shell and a node test derive the
  * same address from the same input.
  *
- * @spec openspec/changes/site-at-the-root-of-a-portal-host/specs/portal-settings/spec.md#requirement-the-renderer-must-read-and-write-the-addresses-of-its-host-req-srh-004
+ * @spec openspec/changes/archive/2026-12-02-site-at-the-root-of-a-portal-host/specs/portal-settings/spec.md#requirement-the-renderer-must-read-and-write-the-addresses-of-its-host-req-srh-004
  */
 
 /** The long address of the site, with whatever follows it in the path. */
@@ -34,7 +34,7 @@ const LONG_ADDRESS = /^(.*\/apps\/portaliq\/site)(\/.*)?$/
  * @return {{root: boolean, longBase: string, longRest: string, landingRoute: string}}
  *   `root` when links are short addresses, `longBase` the site route when the
  *   browser sits on the long address (else ''), `longRest` the path after it.
- * @spec openspec/changes/site-at-the-root-of-a-portal-host/specs/portal-settings/spec.md#requirement-the-renderer-must-read-and-write-the-addresses-of-its-host-req-srh-004
+ * @spec openspec/changes/archive/2026-12-02-site-at-the-root-of-a-portal-host/specs/portal-settings/spec.md#requirement-the-renderer-must-read-and-write-the-addresses-of-its-host-req-srh-004
  */
 export function addressingOf(config, pathname) {
 	const declared = (config && config.addressing) || {}
@@ -94,7 +94,7 @@ function pathOfRoute(route) {
  * @param {{pathname: string, search: string}} location The browser location.
  * @param {object} config The runtime config.
  * @return {string} The route, always with a leading slash.
- * @spec openspec/changes/site-at-the-root-of-a-portal-host/specs/portal-settings/spec.md#requirement-the-renderer-must-read-and-write-the-addresses-of-its-host-req-srh-004
+ * @spec openspec/changes/archive/2026-12-02-site-at-the-root-of-a-portal-host/specs/portal-settings/spec.md#requirement-the-renderer-must-read-and-write-the-addresses-of-its-host-req-srh-004
  */
 export function routeOfLocation(location, config) {
 	const explicit = new URLSearchParams(location.search || '').get('route')
@@ -150,7 +150,7 @@ function withRoute(url, route, config, always) {
  * @param {string} href The address in the address bar.
  * @param {object} config The runtime config.
  * @return {URL} The address.
- * @spec openspec/changes/site-at-the-root-of-a-portal-host/specs/portal-settings/spec.md#requirement-the-renderer-must-read-and-write-the-addresses-of-its-host-req-srh-004
+ * @spec openspec/changes/archive/2026-12-02-site-at-the-root-of-a-portal-host/specs/portal-settings/spec.md#requirement-the-renderer-must-read-and-write-the-addresses-of-its-host-req-srh-004
  */
 export function addressOfRoute(route, href, config) {
 	const url = new URL(href)
@@ -199,7 +199,7 @@ export function addressOfRecord(id, href, config) {
  * @param {string} href The address in the address bar.
  * @param {object} config The runtime config.
  * @return {URL} The address.
- * @spec openspec/changes/site-at-the-root-of-a-portal-host/specs/portal-settings/spec.md#requirement-the-renderer-must-read-and-write-the-addresses-of-its-host-req-srh-004
+ * @spec openspec/changes/archive/2026-12-02-site-at-the-root-of-a-portal-host/specs/portal-settings/spec.md#requirement-the-renderer-must-read-and-write-the-addresses-of-its-host-req-srh-004
  */
 export function addressAfterMove(route, href, config) {
 	return withRoute(new URL(href), route, config, true)
