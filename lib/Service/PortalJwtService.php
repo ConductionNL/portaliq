@@ -235,7 +235,7 @@ class PortalJwtService implements PortalJwtServiceInterface {
 	 *
 	 * @return array<string, string>
 	 *
-	 * @spec openspec/changes/site-mandates-the-represented-manage/tasks.md#t0
+	 * @spec openspec/changes/archive/2026-12-02-site-mandates-the-represented-manage/tasks.md#t0
 	 */
 	private function kvkClaim(array $context): array {
 		$kvk = (string)($context['kvk'] ?? '');

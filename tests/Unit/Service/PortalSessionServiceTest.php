@@ -253,7 +253,7 @@ class PortalSessionServiceTest extends TestCase {
 	 * The company's KVK number is signed on the session and survives a
 	 * refresh; a session without one, or with a malformed one, carries none.
 	 *
-	 * @spec openspec/changes/site-mandates-the-represented-manage/tasks.md#t0
+	 * @spec openspec/changes/archive/2026-12-02-site-mandates-the-represented-manage/tasks.md#t0
 	 */
 	public function testTheCompanyKvkRidesOnTheSessionAndItsRefresh(): void {
 		$service = $this->service();
@@ -275,7 +275,7 @@ class PortalSessionServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/site-mandates-the-represented-manage/tasks.md#t0
+	 * @spec openspec/changes/archive/2026-12-02-site-mandates-the-represented-manage/tasks.md#t0
 	 */
 	public function testTheCompanyKvkSurvivesARebranch(): void {
 		$service = $this->service();

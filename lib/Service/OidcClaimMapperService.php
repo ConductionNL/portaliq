@@ -330,7 +330,7 @@ class OidcClaimMapperService implements OidcClaimMapperServiceInterface {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/site-mandates-the-represented-manage/tasks.md#t0
+	 * @spec openspec/changes/archive/2026-12-02-site-mandates-the-represented-manage/tasks.md#t0
 	 */
 	private function kvkOf(array $claims, array $config): string {
 		$claim = (string)($config['kvkClaim'] ?? '');

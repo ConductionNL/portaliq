@@ -17,7 +17,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/site-mandates-the-represented-manage/specs/portal-mandates/spec.md
+ * @spec openspec/changes/archive/2026-12-02-site-mandates-the-represented-manage/specs/portal-mandates/spec.md
  */
 
 declare(strict_types=1);
@@ -29,7 +29,7 @@ use DateTimeImmutable;
 /**
  * The read side of the mandates: given on a party's behalf, and held.
  *
- * @spec openspec/changes/site-mandates-the-represented-manage/specs/portal-mandates/spec.md
+ * @spec openspec/changes/archive/2026-12-02-site-mandates-the-represented-manage/specs/portal-mandates/spec.md
  */
 class MandateListing {
 	/**
@@ -58,7 +58,7 @@ class MandateListing {
 	 * @return array<int, array<string, mixed>> `{kind, id, label, caseTypes, expiresAt, state, email|holder}`;
 	 *         a mandate also carries the `name` and `email` of its account.
 	 *
-	 * @spec openspec/changes/site-mandates-the-represented-manage/specs/portal-mandates/spec.md#requirement-the-represented-party-must-see-who-may-act-for-it-req-smr-002
+	 * @spec openspec/changes/archive/2026-12-02-site-mandates-the-represented-manage/specs/portal-mandates/spec.md#requirement-the-represented-party-must-see-who-may-act-for-it-req-smr-002
 	 */
 	public function given(string $party, string $organisation, ?DateTimeImmutable $now = null): array {
 		$moment = ($now ?? new DateTimeImmutable());
@@ -169,7 +169,7 @@ class MandateListing {
 	 *         `givenBy` is `party` when the represented party gave it through an
 	 *         invitation, else `organisation` (recorded by the portal's organisation).
 	 *
-	 * @spec openspec/changes/site-mandates-the-represented-manage/specs/portal-mandates/spec.md#requirement-either-side-must-be-able-to-end-a-mandate-req-smr-004
+	 * @spec openspec/changes/archive/2026-12-02-site-mandates-the-represented-manage/specs/portal-mandates/spec.md#requirement-either-side-must-be-able-to-end-a-mandate-req-smr-004
 	 */
 	public function held(array $holders, string $organisation, ?DateTimeImmutable $now = null): array {
 		$moment = ($now ?? new DateTimeImmutable());
@@ -249,7 +249,7 @@ class MandateListing {
 	 *
 	 * @return array{name?: string, email?: string} Empty when no account is named.
 	 *
-	 * @spec openspec/changes/site-mandates-the-represented-manage/specs/portal-mandates/spec.md#requirement-the-represented-party-must-see-who-may-act-for-it-req-smr-002
+	 * @spec openspec/changes/archive/2026-12-02-site-mandates-the-represented-manage/specs/portal-mandates/spec.md#requirement-the-represented-party-must-see-who-may-act-for-it-req-smr-002
 	 */
 	private function named(array $row): array {
 		$holder = $this->parties->holderOf(row: $row);
@@ -281,7 +281,7 @@ class MandateListing {
 	 *
 	 * @return string `party` or `organisation`.
 	 *
-	 * @spec openspec/changes/site-mandates-the-represented-manage/specs/portal-mandates/spec.md#requirement-the-holder-must-see-who-gave-a-mandate-and-when-req-smr-007
+	 * @spec openspec/changes/archive/2026-12-02-site-mandates-the-represented-manage/specs/portal-mandates/spec.md#requirement-the-holder-must-see-who-gave-a-mandate-and-when-req-smr-007
 	 */
 	private function givenBy(array $row): string {
 		if ((string)($row['invitationId'] ?? '') !== '') {

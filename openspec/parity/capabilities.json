@@ -14394,9 +14394,9 @@
 				"state": "built",
 				"evidence": "lib/Controller/MandateController.php; appinfo/routes.php mandate#*; src/shared/areaApi.js",
 				"requirement": [
-					"openspec/changes/site-mandates-the-represented-manage/specs/portal-mandates/spec.md :: The represented party MUST see who may act for it (REQ-SMR-002)",
-					"openspec/changes/site-mandates-the-represented-manage/specs/portal-mandates/spec.md :: A party MUST invite, never look up, the person it authorises (REQ-SMR-003)",
-					"openspec/changes/site-mandates-the-represented-manage/specs/portal-mandates/spec.md :: Either side MUST be able to end a mandate (REQ-SMR-004)"
+					"openspec/changes/archive/2026-12-02-site-mandates-the-represented-manage/specs/portal-mandates/spec.md :: The represented party MUST see who may act for it (REQ-SMR-002)",
+					"openspec/changes/archive/2026-12-02-site-mandates-the-represented-manage/specs/portal-mandates/spec.md :: A party MUST invite, never look up, the person it authorises (REQ-SMR-003)",
+					"openspec/changes/archive/2026-12-02-site-mandates-the-represented-manage/specs/portal-mandates/spec.md :: Either side MUST be able to end a mandate (REQ-SMR-004)"
 				],
 				"plan": "site-mandates-the-represented-manage",
 				"note": "Row added 2026-11-12 in the closing round: the open change site-mandates-the-represented-manage had no capability row (decision 395)."
