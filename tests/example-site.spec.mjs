@@ -393,20 +393,20 @@ test('the Zuiddrecht site holds what the design shows', () => {
 		site.portal.footer.colophon,
 		/^Gemeente Zuiddrecht is een voorbeeldgemeente\./,
 	)
-	// The home page of the Home board: the eight tasks under "Direct regelen".
+	// The home page of the Home board: the nine tasks under "Direct regelen".
 	const home = site.pages.find((page) => page.route === '/')
 	const tasks = home.body.widgets.find(
 		(widget) => widget.widgetKey === 'nlQuickTasks',
 	)
 	assert.equal(tasks.props.heading, 'Direct regelen')
-	assert.equal(tasks.props.items.length, 8)
+	assert.equal(tasks.props.items.length, 9)
 	assert.equal(
 		home.body.widgets.find((widget) => widget.widgetKey === 'hero').props.title,
 		'Wat wilt u regelen?',
 	)
 	// Counts the installer's own test and the documentation name.
 	assert.equal(site.menus.length, 3)
-	assert.equal(site.pages.length, 55)
+	assert.equal(site.pages.length, 56)
 	assert.equal(site.news.length, 4)
 })
 
