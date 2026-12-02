@@ -410,7 +410,6 @@ test('the Zuiddrecht declaration follows the boards and keeps every route', () =
 			'nlAlert',
 			'nlNewsList',
 			'nlSignIn',
-			'nlLinkList',
 			'nlPortalCounts',
 			'nlFeaturedSubjects',
 			'nlLinkColumns',
@@ -449,7 +448,7 @@ test('the Zuiddrecht declaration follows the boards and keeps every route', () =
 		keyOf('zd-home-05-nlsignin').props.buttonLabel,
 		'Inloggen met DigiD',
 	)
-	assert.equal(keyOf('zd-home-06-nllinklist').props.display, 'card')
+	assert.equal(keyOf('zd-home-12-nlportalcounts').props.display, 'card')
 	assert.deepEqual(
 		tasks.items.map((item) => item.label).slice(-1),
 		['Uittreksel aanvragen'],

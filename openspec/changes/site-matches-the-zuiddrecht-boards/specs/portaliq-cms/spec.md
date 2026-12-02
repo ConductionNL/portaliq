@@ -199,3 +199,17 @@ page, not as a main column and the aside.
 - GIVEN the Home declaration with "Online melden" (`kind: info`, gridX 0, width 6) and "Liever bellen?" (`kind: notice`, gridX 6, width 6, action `look: link`) in one row, and the page's 340px aside
 - WHEN the page renders
 - THEN the two stand as equal halves across the page, "Liever bellen?" is an amber card with an amber line and no mark, and "Alle manieren om contact op te nemen" is a text link
+
+### Requirement: The live counts may draw as one card with an intro, a note and a link
+
+An `nlPortalCounts` with `display: "card"` MUST draw its heading, an optional `intro`, the counts as
+bordered tiles two to a row, an optional muted `note` and an optional link (`linkLabel`, `linkHref`)
+inside one bordered card, in that order. `limit` MUST cap the number of counts shown (0 shows all). A
+count the endpoint did not answer stays left out. A placement that names none of these props MUST
+render as before.
+
+#### Scenario: "Openbare informatie" on the Zuiddrecht Home
+@e2e exclude Rendered in node: tests/portal-counts.spec.mjs; live screenshot in the PR
+- GIVEN the Home declaration's counts with heading "Openbare informatie", the intro, `display: card`, `limit: 4`, the note and "Zoeken in Woo-publicaties"
+- WHEN the page renders with OpenCatalogi answering the counts
+- THEN one card in the aside holds the heading, the intro, four count tiles two to a row, the note and the link

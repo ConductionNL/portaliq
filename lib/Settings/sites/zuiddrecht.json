@@ -565,8 +565,8 @@
                         }
                     },
                     {
-                        "id": "zd-home-06-nllinklist",
-                        "widgetKey": "nlLinkList",
+                        "id": "zd-home-12-nlportalcounts",
+                        "widgetKey": "nlPortalCounts",
                         "gridX": 8,
                         "gridY": 12,
                         "gridWidth": 4,
@@ -574,26 +574,13 @@
                         "props": {
                             "heading": "Openbare informatie",
                             "intro": "Besluiten, rapporten en antwoorden op Woo-verzoeken.",
-                            "display": "card",
-                            "links": [
-                                {
-                                    "label": "Zoeken in Woo-publicaties",
-                                    "href": "/zoeken"
-                                }
-                            ]
-                        }
-                    },
-                    {
-                        "id": "zd-home-12-nlportalcounts",
-                        "widgetKey": "nlPortalCounts",
-                        "gridX": 8,
-                        "gridY": 13,
-                        "gridWidth": 4,
-                        "gridHeight": 1,
-                        "props": {
-                            "heading": "",
                             "by": "category",
-                            "searchRoute": "/zoeken"
+                            "searchRoute": "/zoeken",
+                            "display": "card",
+                            "limit": 4,
+                            "note": "De aantallen zijn live, en tellen wat een bezoeker zonder inloggen kan zien.",
+                            "linkLabel": "Zoeken in Woo-publicaties",
+                            "linkHref": "/zoeken"
                         },
                         "requiresApp": "opencatalogi"
                     },

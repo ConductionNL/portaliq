@@ -145,8 +145,8 @@ test('a sign-in card may be outlined, with a primary button; the default stays i
 
 test('the Zuiddrecht declaration stacks the side cards and leaves no empty rows', () => {
 	const signIn = widget('/', 'zd-home-05-nlsignin')
-	const links = widget('/', 'zd-home-06-nllinklist')
-	assert.equal(links.gridY, signIn.gridY + signIn.gridHeight)
+	const counts = widget('/', 'zd-home-12-nlportalcounts')
+	assert.equal(counts.gridY, signIn.gridY + signIn.gridHeight)
 	const content = page('/afval')
 		.body.widgets.filter((entry) => entry.gridX === 0)
 		.sort((a, b) => a.gridY - b.gridY)
