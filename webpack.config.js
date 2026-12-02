@@ -193,6 +193,16 @@ webpackConfig.module.rules.push({
 	use: ['style-loader', 'css-loader', 'sass-loader'],
 })
 
+// `import doc from '../l10n/<locale>.json?browser'` hands over the catalogue
+// with only the entries the browser needs (no English identity entries), the
+// same rule as the generated l10n/<locale>.js files.
+webpackConfig.module.rules.push({
+	test: /[\\/]l10n[\\/][^\\/]+\.json$/,
+	resourceQuery: /browser/,
+	type: 'json',
+	use: [path.join(__dirname, 'scripts', 'l10n-browser-entries-loader.js')],
+})
+
 // `import text from '<file>?raw'` hands over the file's text as a string. The
 // accessibility measurement injects axe-core into a framed site page; its
 // `axe.source` (built from `toString()` of webpack's copy) refers to the
