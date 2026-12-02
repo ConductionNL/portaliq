@@ -1795,7 +1795,7 @@ export default {
 		 *
 		 * @param {object} item The messages item.
 		 * @return {object|null}
-		 * @spec openspec/changes/capability-rows-said-and-planned/tasks.md#t07
+		 * @spec openspec/changes/archive/2026-12-02-capability-rows-said-and-planned/tasks.md#t07
 		 */
 		askBlock(item) {
 			return askBlockOf(item.block, this.tr)
@@ -1808,7 +1808,7 @@ export default {
 		 * @param {object} item The messages item.
 		 * @param {object} [written] The action that wrote.
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/capability-rows-said-and-planned/tasks.md#t07
+		 * @spec openspec/changes/archive/2026-12-02-capability-rows-said-and-planned/tasks.md#t07
 		 */
 		async afterAsk(item, written) {
 			await this.afterWrite(written || item.action)

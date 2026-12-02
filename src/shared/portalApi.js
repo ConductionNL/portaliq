@@ -1407,7 +1407,7 @@ export function createPortalApi(config, store = {}) {
 		 * @param {string} id The object id.
 		 * @param {string} [mandateId] The mandate a case listed under one is read under.
 		 * @return {Promise<object|null>} The messages, or null.
-		 * @spec openspec/changes/capability-rows-said-and-planned/tasks.md#t07
+		 * @spec openspec/changes/archive/2026-12-02-capability-rows-said-and-planned/tasks.md#t07
 		 */
 		async fetchCaseMessages(collection, id, mandateId = '') {
 			const body = await get(

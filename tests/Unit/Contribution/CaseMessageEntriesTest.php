@@ -29,7 +29,7 @@ use PHPUnit\Framework\TestCase;
  * The messages about a case reach the page newest first, in one shape, and
  * an entry that says nothing is dropped.
  *
- * @spec openspec/changes/capability-rows-said-and-planned/tasks.md#t07
+ * @spec openspec/changes/archive/2026-12-02-capability-rows-said-and-planned/tasks.md#t07
  */
 #[CoversClass(CaseMessageEntries::class)]
 class CaseMessageEntriesTest extends TestCase {

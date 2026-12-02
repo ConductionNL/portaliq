@@ -376,7 +376,7 @@ function resolveCollectionView(spot, contribution) {
  * @param {{index: number, block: object}} spot The block and its place.
  * @param {object} contribution The contribution it belongs to.
  * @return {object}
- * @spec openspec/changes/capability-rows-said-and-planned/tasks.md#t07
+ * @spec openspec/changes/archive/2026-12-02-capability-rows-said-and-planned/tasks.md#t07
  */
 function resolveMessages(spot, contribution) {
 	const view = resolveCollectionView(spot, contribution)

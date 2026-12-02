@@ -297,7 +297,7 @@ class PortalBlockResolverTest extends TestCase {
 	 * collection's record page, and keeps an `askAction` only when it names
 	 * an action of the same contribution (capability-rows-said-and-planned T07).
 	 *
-	 * @spec openspec/changes/capability-rows-said-and-planned/tasks.md#t07
+	 * @spec openspec/changes/archive/2026-12-02-capability-rows-said-and-planned/tasks.md#t07
 	 *
 	 * @return void
 	 */
