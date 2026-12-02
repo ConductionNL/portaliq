@@ -253,7 +253,9 @@ function textOr(value, fallback) {
 /**
  * Which of the shell's own sections the answers announce: tasks and my cases
  * when the aggregate says so, messages when the subject takes part in a
- * thread, news when the feed holds an item, and access, details and account
+ * thread or one of their collections names whom they may write to (so a
+ * "Bericht aan ..." button has a page to open before the first message),
+ * news when the feed holds an item, and access, details and account
  * once a signed-in resident's contributions have loaded.
  *
  * @param {object} state What the shell loaded.
@@ -267,7 +269,9 @@ function textOr(value, fallback) {
 export function shellSections({ session, contributions, threads, news }) {
 	return {
 		tasks: contributions?.tasks?.enabled === true,
-		messages: Array.isArray(threads) && threads.length > 0,
+		messages:
+			(Array.isArray(threads) && threads.length > 0)
+			|| namesContacts(contributions),
 		news: Array.isArray(news) && news.length > 0,
 		access: Boolean(session && contributions),
 		cases: contributions?.cases?.enabled === true,
@@ -281,6 +285,23 @@ export function shellSections({ session, contributions, threads, news }) {
 				? contributions.stepUp
 				: [],
 	}
+}
+
+/**
+ * Whether a contributed collection names whom the resident may write to
+ * about its rows (`contacts`), so the messages page has a form to show.
+ *
+ * @param {object|null} contributions The contributions aggregate, or null.
+ * @return {boolean} True when one collection declares `contacts`.
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-message-button-opens-the-form-with-its-teacher-chosen
+ */
+function namesContacts(contributions) {
+	const list = Array.isArray(contributions?.contributions) ? contributions.contributions : []
+	return list.some((contribution) =>
+		(Array.isArray(contribution?.collections) ? contribution.collections : []).some(
+			(collection) => collection?.contacts && typeof collection.contacts === 'object',
+		),
+	)
 }
 
 /**

@@ -89,6 +89,11 @@ test('the shell sections follow what the answers announce', () => {
 	assert.deepEqual(shellSections({ session: {}, contributions: CONTRIBUTIONS, threads: [{ id: 't' }], news: [{ id: 'n' }] }), {
 		tasks: true, messages: true, news: true, access: true, cases: true, pages: [], themes: [], stepUp: [],
 	})
+	// A collection that names whom the resident may write to opens the
+	// messages page before the first thread, so "Bericht aan ..." has a page.
+	const withContacts = { contributions: [{ app: 'learniq', collections: [{ id: 'parentChildren', contacts: { provider: 'childMessageContacts' } }] }] }
+	assert.equal(shellSections({ session: {}, contributions: withContacts, threads: [], news: [] }).messages, true)
+	assert.equal(shellSections({ session: {}, contributions: { contributions: [{ app: 'learniq', collections: [{ id: 'parentChildren' }] }] }, threads: [], news: [] }).messages, false)
 	// Without any page or section there is no inbox either.
 	assert.deepEqual(buildNav([], identity, {}), [])
 })
