@@ -98,7 +98,7 @@ class SpellingSuggester {
 		foreach ($tokens as $token) {
 			$word = mb_strtolower($token);
 			$best = null;
-			if (SuggestionWordList::wordsOf(text: $word) === [$word] && isset($list[$word]) === false) {
+			if ((new SuggestionWords())->wordsOf(text: $word) === [$word] && isset($list[$word]) === false) {
 				$best = $this->closest(word: $word, list: $list);
 			}
 
