@@ -71,4 +71,5 @@
 
 ## 7. Verification
 
-- [ ] 7.1 `composer check:strict`, `npm run lint`, `openspec validate submit-creates-the-case-directly --strict`
+- [x] 7.1 `composer check:strict`, `npm run lint`, `openspec validate submit-creates-the-case-directly --strict`
+  - Ran 2 Dec 2026 on development: lint, phpcs (0 errors), psalm, phpstan and PHPUnit (6924 tests, OK) green; phpmd red only on 35 class-size and coupling findings that development already carries, none from this change's own lines (inherited, left to the phpmd sweep). `npm run lint`: 0 errors. `openspec validate --strict`: valid. Its note that archiving would refuse the `landing-page-provisioning` delta is fixed: that main spec had a requirement below `## Notes` and one requirement without a scenario.

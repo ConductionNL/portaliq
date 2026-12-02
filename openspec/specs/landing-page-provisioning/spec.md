@@ -197,12 +197,11 @@ A 2xx answer of the endpoint SHALL be the success screen. A 400, 409 or 422 SHAL
 
 The binding check SHALL raise no schema finding for a destination with a valid local `endpoint`; a destination with neither a register and schema nor a valid endpoint SHALL stay the `destination-missing` finding. The landing submission drain and the intake queue drain SHALL skip a form with an endpoint destination.
 
-## Notes
-
-- This spec was created by the `contribution-landing-page-action` change
-  (delta:
-  `openspec/changes/contribution-landing-page-action/specs/landing-page-provisioning/spec.md`);
-  keep both in sync until the change archives.
+#### Scenario: An endpoint form is checked and drained as an endpoint
+- **GIVEN** a landing-page form whose destination is a valid local `endpoint`, with a waiting submission
+- **WHEN** the binding check runs and the drain runs
+- **THEN** the check raises no schema finding and the drain skips the submission and keeps it
+- @e2e exclude Covered by PHPUnit `DestinationIntakeTest::testAnEndpointDestinationIsNoFindingAndAForeignOneIsMissing`, `LandingSubmissionDrainTest::testARowOfAnEndpointFormIsSkippedAndKept` and `IntakeQueueDrainTest::testAnEntryOfAnEndpointFormIsSkipped`
 
 ### Requirement: A landing page's form sends its files with a one-time token
 
@@ -227,3 +226,10 @@ A `form` row MAY declare fields of type `file` with `accept`, `maxSizeMb` (at mo
 - **GIVEN** no token, or a token nobody minted
 - **WHEN** a file is sent to the upload route
 - **THEN** the answer is a 403 and nothing is read or written
+
+## Notes
+
+- This spec was created by the `contribution-landing-page-action` change
+  (delta:
+  `openspec/changes/contribution-landing-page-action/specs/landing-page-provisioning/spec.md`);
+  keep both in sync until the change archives.
