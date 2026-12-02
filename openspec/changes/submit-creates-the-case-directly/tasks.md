@@ -40,6 +40,7 @@
   - Live pass 2026-11-17 (NC 34.0.6, openregister main, fresh rig): 4/4 passed after two fixture fixes: `e2e-signup-register.json` declared no register, so the import created the `signup` schema but no `e2efixture` register (read-back 404); and seed-cms wrote `destination.fields: {}`, which OpenRegister refuses as an empty array on an object property. The same empty-map refusal hit `LandingPageProvisioningService::destinationOf()`, fixed with a unit test.
 - [ ] 4.3 (live pass, decision 139) When the drain reports zero: remove `PortalIntakeQueue`, `PortalIntakeDeliveryJob` (and its `info.xml` entry), both schemas, `landingPageSubmission` with `LandingPageSubmissionDispatchListener`, and the `@spec` tags pointing at the archived intake changes; record the count in the pull request
   - Already done: `PortalIntakeDeliveryJob` and its `info.xml` entry are removed now (it was the `_rbac: false` path, task 2.3); queued entries wait for `occ portaliq:intake:drain`. Left until zero: `PortalIntakeQueue` (drain and old-reference status), both schemas.
+  - 2 Dec 2026 (pq-live, local instance with the Zuiddrecht set): `occ portaliq:intake:drain` reports 0 delivered, 0 refused, 0 still waiting, 0 landing-page submissions waiting. A fresh instance always says zero; the removal waits for zero on the instances that held the old queue (the demo hosts), so it is not done here.
 
 ## 5. Drafts
 
@@ -54,6 +55,7 @@
 - [x] 5.4 Files on a draft: uploads attach to the draft object, so drafts stop dropping uploaded files
   - Built: `SchemaForm.saveDraft` uploads picked files into the draft id through the existing upload route; the site shows the draft as "Voorlopig" (decision 200). Test: tests/site-form-drafts.spec.mjs.
 - [ ] 5.5 (live pass, decision 139) When the drain reports zero drafts waiting: remove `portalDraft`, `PortalDraftStore`, `PortalDraftPurgeJob` (and its `info.xml` entry)
+  - 2 Dec 2026 (pq-live): the same drain reports 0 drafts moved, 0 kept, 0 still waiting on the local instance; the removal waits for zero on the demo hosts, as 4.3.
 
 ## 6. Amend the open changes this touches
 
@@ -66,8 +68,9 @@
 
 - [x] 6b.1 `lib/Listener/FormDestinationDependentsListener.php` adds one `FormDependent` per published `portalFormBinding` whose destination is the event's schema (slug, uuid or id), with the mapping `DestinationMapping::mappingFor()` builds against the proposed schema, audience `public`, and an unpublish that sets the binding to `draft`. An external form and a binding that renders no form are left out. Registered by `lib/AppInfo/FormDependentsRegistrar.php`, called from `Application::register()`. `PortalFormBindingResolver::allPublishedBindings()` reads every portal's published bindings.
   - PHPUnit `FormDestinationDependentsListenerTest` (OpenRegister's real event, schema, validator and `FormDependentsCheck`), `FormDependentsRegistrarTest::testTheAppRegistersTheListener`, `PortalFormBindingResolverTest::testEveryPortalsPublishedBindingsAreListedAndNoDraft`
-- [ ] 6b.2 (live pass, decision 139) On an instance with dossiq: publish a binding into a case schema, remove a property its form writes, save the schema. The save answers with the binding under `affected`, the binding reads `draft`, and its owner gets the notification
+- [x] 6b.2 (live pass, decision 139) On an instance with dossiq: publish a binding into a case schema, remove a property its form writes, save the schema. The save answers with the binding under `affected`, the binding reads `draft`, and its owner gets the notification
   - Passed live on Nextcloud 34.0.6 + PostgreSQL 16 with dossiq, buildiq and OpenRegister main (29 Nov), as `tests/e2e/destination-schema-change-unpublishes-the-form.spec.ts` (1/1). The destination is a schema the spec makes, not a dossiq case schema: a hosted binding and buildiq both refuse a destination a public visitor may not create in, and the check is the same for any schema. Saving the schema without `omschrijving` (acknowledgeBreaking) answers `affectedForms` with the portaliq binding (`outcome: unpublished`, finding `property-unknown` on omschrijving) beside buildiq's form; the binding reads `draft`; the admin who owns it has "Your form ... was taken offline". A binding whose `formName` does not match the published form's name renders no form and is, correctly, not listed.
+  - Live pass 2 Dec 2026 (pq-live, local instance: Nextcloud 34.0.6 on PostgreSQL 16, OpenRegister main, portaliq development, dossiq, thematiq, opencatalogi, pipelinq and buildiq development; Zuiddrecht example site and set; Sanne by the example-resident demo sign-in; board beside render at 1440 and 390): `tests/e2e/destination-schema-change-unpublishes-the-form.spec.ts` 1/1 on an instance with dossiq and buildiq. Ticked on this: the destination is a schema the spec makes, because neither a hosted binding nor buildiq accepts a dossiq case schema that a public visitor may not create in (see the 29 Nov note); the dependents check, the unpublish to `draft` and the owner's notification run the same for every destination schema.
 
 ## 7. Verification
 

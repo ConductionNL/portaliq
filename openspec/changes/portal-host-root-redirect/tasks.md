@@ -7,4 +7,4 @@ One PR, built on `feat/site-on-portal-host-root` (#1542).
 - [x] **T3**: `Application::boot()` runs it for every request (REQ-HRR-001, design D2).
   - PHPUnit `tests/Unit/AppInfo/HostRootRedirectBootTest.php`, through `Application::boot()` over the real decision, addressing and resolver, changing only the request.
 - [x] **T4**: `docs/operations/custom-domains.md` says the bare address needs no proxy rule any more, and gives the nginx alternative.
-- [ ] **T5** (platform lane): live check on the demo hosts: `/` on the main host, the second host and the workplace host, as a guest and signed in; `/login` on the main host. Not run: needs the deployment.
+- [ ] **T5** (platform lane): live check on the demo hosts: `/` on the main host, the second host and the workplace host, as a guest and signed in; `/login` on the main host. Not run: needs the deployment. KNOWN GAP (Ruben 2 Dec 2026)

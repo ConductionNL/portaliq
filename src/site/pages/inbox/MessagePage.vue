@@ -582,11 +582,31 @@ export default {
 	outline-offset: 2px;
 }
 
+.pq-message-page__header {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 0.25rem;
+}
+
+.pq-message-page__header p {
+	margin: 0;
+}
+
+.pq-message-page h2 {
+	font-size: 1.5rem;
+	margin-block-end: 0.5rem;
+}
+
+/* Board MessageDetail: "Gelezen" is a borderless success pill. */
 .pq-message-page__badge {
 	display: inline-block;
-	padding: 0.125rem 0.5rem;
-	border: 1px solid var(--utrecht-color-grey-60, currentColor);
-	border-radius: var(--utrecht-border-radius-md, 0.25rem);
+	padding: 0.125rem 0.625rem;
+	border-radius: 999px;
+	background: var(--nldesign-color-success-subtle, #e6f4ea);
+	color: var(--nldesign-color-success-text, #1e6b34);
+	font-size: 0.875rem;
+	font-weight: 600;
 }
 
 .pq-message-page__case {
@@ -595,10 +615,20 @@ export default {
 	border-radius: var(--utrecht-border-radius-md, 0.25rem);
 }
 
+.pq-message-page__meta {
+	margin: 0;
+	border-block-start: 1px solid
+		var(--nldesign-color-border, var(--utrecht-color-grey-80, currentColor));
+}
+
+/* Board MessageDetail: one ruled row per fact. */
 .pq-message-page__meta div {
 	display: flex;
 	flex-wrap: wrap;
 	gap: 0.5rem;
+	padding-block: 0.625rem;
+	border-block-end: 1px solid
+		var(--nldesign-color-border, var(--utrecht-color-grey-80, currentColor));
 }
 
 .pq-message-page__meta dt {

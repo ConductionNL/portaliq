@@ -657,6 +657,11 @@ export default {
 	margin: 0;
 }
 
+/* Board ThemeOverview: the block headings are a size under the page title. */
+.pq-theme h2 {
+	font-size: 1.75rem;
+}
+
 .pq-theme__rows,
 .pq-theme__stack,
 .pq-theme__cards {
@@ -689,7 +694,7 @@ export default {
 
 .pq-theme__cards {
 	display: grid;
-	grid-template-columns: repeat(auto-fit, minmax(min(100%, 16.25rem), 1fr));
+	grid-template-columns: repeat(auto-fill, minmax(min(100%, 16.25rem), 1fr));
 	gap: 1rem;
 }
 
