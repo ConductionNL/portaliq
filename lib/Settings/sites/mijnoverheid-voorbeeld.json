@@ -1,0 +1,902 @@
+{
+	"$comment": "The citizen portal of the ministry example (workspace-demo type `ministry`, organisation Ministerie van Voorbeeldzaken), after the boards rijkshuisstijl/PtStart, PtHeader and PtFooter (design-system #1320): an example modelled on mijn.overheid.nl and marked as an example on every page, in the `rijkshuisstijl` house style. Read by ExampleSiteInstaller for `occ portaliq:example-site:install mijnoverheid-voorbeeld`. Residents sign in with DigiD (the demo's example-resident cards come from the ministry example set); the signed-in overview is portaliq's own, its menu after PtHeader (Overzicht, Berichtenbox, Lopende zaken, Uw gegevens, Instellingen). Every name, number and organisation is fictional. An object that already exists is never changed: only what is missing is written.",
+	"id": "mijnoverheid-voorbeeld",
+	"name": "MijnOverheid (voorbeeld)",
+	"description": "The citizen portal of the ministry example: post, cases and personal details from the Ministerie van Voorbeeldzaken, the Dienst Voorbeeldregelingen and Gemeente Zuiddrecht in one place, in the rijkshuisstijl house style.",
+	"portal": {
+		"slug": "mijnoverheid-voorbeeld",
+		"title": "MijnOverheid (voorbeeld)",
+		"organisation": "voorbeeldzaken",
+		"status": "published",
+		"kind": "site",
+		"theme": "rijkshuisstijl",
+		"domains": [],
+		"locales": [
+			"nl",
+			"en"
+		],
+		"authentication": {
+			"modes": [
+				"public",
+				"digid"
+			],
+			"minTrust": "low",
+			"modeLabels": {
+				"digid": {
+					"title": "Met DigiD",
+					"text": "Voor uw post, uw lopende zaken en uw gegevens. Dit is een demo: er wordt geen echte DigiD gebruikt.",
+					"button": "Inloggen met DigiD"
+				}
+			},
+			"signInPage": {
+				"title": "Inloggen op MijnOverheid (voorbeeld)",
+				"intro": "Log in met DigiD. Dit is een demo: kies een voorbeeldinwoner, er wordt geen echte DigiD gebruikt.",
+				"notice": {
+					"text": "Vragen over inloggen? Bel 088 000 0000 (voorbeeldnummer) op werkdagen van 8.00 tot 18.00 uur."
+				}
+			}
+		},
+		"accountLabel": "MijnOverheid",
+		"help": {
+			"intro": "Hulp nodig?",
+			"phone": "088 000 0000 (voorbeeldnummer)",
+			"phoneNote": "Noem dat u hulp nodig heeft bij {formulier}.",
+			"hours": "Werkdagen van 8.00 tot 18.00 uur",
+			"desk": "Of vraag hulp bij een Informatiepunt Digitale Overheid in de bibliotheek.",
+			"email": "contact@mijnoverheid-voorbeeld.example"
+		},
+		"residentMenu": {
+			"groups": [
+				{
+					"title": "Overzicht",
+					"items": [
+						"overview"
+					]
+				},
+				{
+					"title": "Berichtenbox",
+					"items": [
+						"inbox"
+					]
+				},
+				{
+					"title": "Lopende zaken",
+					"items": [
+						"cases",
+						"tasks"
+					]
+				},
+				{
+					"title": "Uw gegevens",
+					"items": [
+						"details",
+						"access"
+					]
+				},
+				{
+					"title": "Instellingen",
+					"items": [
+						"account"
+					]
+				}
+			],
+			"leaveOut": [
+				"decidiq:citizenReactions",
+				"decidiq:citizenVotes",
+				"decidiq:citizenBudgetProposals",
+				"decidiq:citizenNotifications",
+				"decidiq:citizenSubscriptions",
+				"decidiq:publicCalendar",
+				"decidiq:publicBroadcasts",
+				"decidiq:motionsOpenForAdvice",
+				"opencatalogi:dossiers",
+				"opencatalogi:zoekopdrachten",
+				"pipelinq:requests",
+				"pipelinq:complaints",
+				"pipelinq:questions",
+				"zaakafhandelapp:citizenZaken",
+				"zaakafhandelapp:citizenTaken",
+				"zaakafhandelapp:citizenBerichten"
+			]
+		},
+		"footer": {
+			"description": "MijnOverheid (voorbeeld): post, zaken en gegevens van de overheid op één plek.",
+			"colophon": "Voorbeeld. Dit portaal is door Conduction getekend naar het model van mijn.overheid.nl om te laten zien hoe PortalIQ een burgerportaal van de Rijksoverheid kan dragen. Het is geen website van de Rijksoverheid. Het Rijkslogo, het woordmerk en de Rijkshuisstijl zijn voorbehouden aan de Rijksoverheid; de kroon hier is een eigen voorbeeldmerk. Alle personen, organisaties en zaken zijn fictief.",
+			"contact": {
+				"title": "Contact",
+				"lines": [
+					{
+						"text": "Telefoon: 088 000 0000 (voorbeeldnummer)"
+					},
+					{
+						"text": "Werkdagen van 8.00 tot 18.00 uur"
+					}
+				]
+			}
+		}
+	},
+	"forms": [],
+	"menus": [
+		{
+			"title": "Hoofdmenu",
+			"position": 0,
+			"items": [
+				{
+					"order": 1,
+					"name": "Home",
+					"link": "/"
+				},
+				{
+					"order": 2,
+					"name": "Overzicht",
+					"link": "/mijn"
+				}
+			]
+		},
+		{
+			"title": "Over deze site",
+			"position": 1,
+			"items": [
+				{
+					"order": 1,
+					"name": "Wat is MijnOverheid (voorbeeld)",
+					"link": "/over-deze-site"
+				},
+				{
+					"order": 2,
+					"name": "Toegankelijkheid",
+					"link": "/toegankelijkheid"
+				}
+			]
+		},
+		{
+			"title": "Gegevensverwerking",
+			"position": 1,
+			"items": [
+				{
+					"order": 1,
+					"name": "Privacyverklaring",
+					"link": "/privacyverklaring"
+				}
+			]
+		},
+		{
+			"title": "Service",
+			"position": 1,
+			"items": [
+				{
+					"order": 1,
+					"name": "Veelgestelde vragen",
+					"link": "/veelgestelde-vragen"
+				},
+				{
+					"order": 2,
+					"name": "Contact",
+					"link": "/contact"
+				}
+			]
+		},
+		{
+			"title": "Aangesloten organisaties",
+			"position": 1,
+			"items": [
+				{
+					"order": 1,
+					"name": "Ministerie van Voorbeeldzaken",
+					"link": "/aangesloten-organisaties"
+				},
+				{
+					"order": 2,
+					"name": "Dienst Voorbeeldregelingen",
+					"link": "/aangesloten-organisaties"
+				},
+				{
+					"order": 3,
+					"name": "Gemeente Zuiddrecht",
+					"link": "/aangesloten-organisaties"
+				},
+				{
+					"order": 4,
+					"name": "Alle organisaties",
+					"link": "/aangesloten-organisaties"
+				}
+			]
+		}
+	],
+	"pages": [
+		{
+			"route": "/",
+			"title": "MijnOverheid (voorbeeld)",
+			"summary": "Uw post, uw lopende zaken en uw gegevens van de overheid op één plek. Een voorbeeld.",
+			"status": "published",
+			"locale": "nl",
+			"body": {
+				"type": "grid",
+				"widgets": [
+					{
+						"id": "mo-start-01-notice",
+						"widgetKey": "nlBanner",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 12,
+						"gridHeight": 1,
+						"props": {
+							"kind": "notice",
+							"band": true,
+							"closable": false,
+							"lead": "Nieuw: lopende zaken van de gemeente",
+							"text": "U ziet nu ook de zaken die u bij een aangesloten gemeente heeft lopen, met de stappen en de termijn.",
+							"linkLabel": "Lees meer",
+							"linkHref": "/over-deze-site"
+						}
+					},
+					{
+						"id": "mo-start-02-heading",
+						"widgetKey": "nlHeading",
+						"gridX": 0,
+						"gridY": 1,
+						"gridWidth": 7,
+						"gridHeight": 1,
+						"props": {
+							"text": "MijnOverheid (voorbeeld)",
+							"level": 1
+						}
+					},
+					{
+						"id": "mo-start-03-promises",
+						"widgetKey": "nlList",
+						"gridX": 0,
+						"gridY": 2,
+						"gridWidth": 7,
+						"gridHeight": 1,
+						"props": {
+							"items": [
+								"Post van de overheid digitaal ontvangen.",
+								"Uw zaken en gegevens op één plek."
+							]
+						}
+					},
+					{
+						"id": "mo-start-04-signin",
+						"widgetKey": "nlSignIn",
+						"gridX": 7,
+						"gridY": 1,
+						"gridWidth": 5,
+						"gridHeight": 3,
+						"props": {
+							"heading": "Inloggen",
+							"display": "card",
+							"tone": "light",
+							"buttonLabel": "Inloggen met DigiD",
+							"note": "Dit is een demo. Er wordt geen echte DigiD gebruikt. Alle personen zijn verzonnen."
+						}
+					},
+					{
+						"id": "mo-start-05-ways-in",
+						"widgetKey": "nlLinkList",
+						"gridX": 0,
+						"gridY": 3,
+						"gridWidth": 7,
+						"gridHeight": 1,
+						"props": {
+							"links": [
+								{
+									"label": "Bekijk alle inlogmogelijkheden",
+									"href": "/mijn"
+								},
+								{
+									"label": "Ik ben nieuw",
+									"href": "/over-deze-site"
+								}
+							]
+						}
+					},
+					{
+						"id": "mo-start-06-what",
+						"widgetKey": "nlHeading",
+						"gridX": 0,
+						"gridY": 4,
+						"gridWidth": 12,
+						"gridHeight": 1,
+						"props": {
+							"text": "Wat kunt u met MijnOverheid?",
+							"level": 2
+						}
+					},
+					{
+						"id": "mo-start-10-berichtenbox-heading",
+						"widgetKey": "nlHeading",
+						"gridX": 0,
+						"gridY": 5,
+						"gridWidth": 4,
+						"gridHeight": 1,
+						"props": {
+							"text": "Berichtenbox",
+							"level": 3
+						}
+					},
+					{
+						"id": "mo-start-10-berichtenbox-text",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 6,
+						"gridWidth": 4,
+						"gridHeight": 1,
+						"props": {
+							"text": "Uw persoonlijke digitale brievenbus voor post van de overheid. Bijvoorbeeld over:"
+						}
+					},
+					{
+						"id": "mo-start-10-berichtenbox-list",
+						"widgetKey": "nlList",
+						"gridX": 0,
+						"gridY": 7,
+						"gridWidth": 4,
+						"gridHeight": 1,
+						"props": {
+							"items": [
+								"Een besluit op uw aanvraag",
+								"De verlenging van een termijn",
+								"Een afspraak bij de gemeente"
+							]
+						}
+					},
+					{
+						"id": "mo-start-10-berichtenbox-more",
+						"widgetKey": "nlLink",
+						"gridX": 0,
+						"gridY": 8,
+						"gridWidth": 4,
+						"gridHeight": 1,
+						"props": {
+							"label": "Lees meer over de Berichtenbox",
+							"href": "/veelgestelde-vragen"
+						}
+					},
+					{
+						"id": "mo-start-11-zaken-heading",
+						"widgetKey": "nlHeading",
+						"gridX": 4,
+						"gridY": 5,
+						"gridWidth": 4,
+						"gridHeight": 1,
+						"props": {
+							"text": "Lopende zaken",
+							"level": 3
+						}
+					},
+					{
+						"id": "mo-start-11-zaken-text",
+						"widgetKey": "nlParagraph",
+						"gridX": 4,
+						"gridY": 6,
+						"gridWidth": 4,
+						"gridHeight": 1,
+						"props": {
+							"text": "Volg een aanvraag, verzoek of bezwaar bij een aangesloten organisatie, stap voor stap. Bijvoorbeeld:"
+						}
+					},
+					{
+						"id": "mo-start-11-zaken-list",
+						"widgetKey": "nlList",
+						"gridX": 4,
+						"gridY": 7,
+						"gridWidth": 4,
+						"gridHeight": 1,
+						"props": {
+							"items": [
+								"Een Woo-verzoek bij een ministerie",
+								"Een subsidieaanvraag",
+								"Een vergunning bij uw gemeente"
+							]
+						}
+					},
+					{
+						"id": "mo-start-11-zaken-more",
+						"widgetKey": "nlLink",
+						"gridX": 4,
+						"gridY": 8,
+						"gridWidth": 4,
+						"gridHeight": 1,
+						"props": {
+							"label": "Lees meer over lopende zaken",
+							"href": "/veelgestelde-vragen"
+						}
+					},
+					{
+						"id": "mo-start-12-gegevens-heading",
+						"widgetKey": "nlHeading",
+						"gridX": 8,
+						"gridY": 5,
+						"gridWidth": 4,
+						"gridHeight": 1,
+						"props": {
+							"text": "Uw gegevens",
+							"level": 3
+						}
+					},
+					{
+						"id": "mo-start-12-gegevens-text",
+						"widgetKey": "nlParagraph",
+						"gridX": 8,
+						"gridY": 6,
+						"gridWidth": 4,
+						"gridHeight": 1,
+						"props": {
+							"text": "Persoonlijke gegevens en informatie vindt u op één plek. Bijvoorbeeld:"
+						}
+					},
+					{
+						"id": "mo-start-12-gegevens-list",
+						"widgetKey": "nlList",
+						"gridX": 8,
+						"gridY": 7,
+						"gridWidth": 4,
+						"gridHeight": 1,
+						"props": {
+							"items": [
+								"Inschrijving bij de gemeente",
+								"Uw adres en gezinsleden",
+								"Wie u gemachtigd heeft"
+							]
+						}
+					},
+					{
+						"id": "mo-start-12-gegevens-more",
+						"widgetKey": "nlLink",
+						"gridX": 8,
+						"gridY": 8,
+						"gridWidth": 4,
+						"gridHeight": 1,
+						"props": {
+							"label": "Lees meer over uw gegevens",
+							"href": "/veelgestelde-vragen"
+						}
+					},
+					{
+						"id": "mo-start-20-orgs-heading",
+						"widgetKey": "nlHeading",
+						"gridX": 0,
+						"gridY": 9,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Aangesloten organisaties",
+							"level": 2
+						}
+					},
+					{
+						"id": "mo-start-21-orgs-text",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 10,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Steeds meer organisaties sturen hun post en zaken naar MijnOverheid. In dit voorbeeld zijn dat:"
+						}
+					},
+					{
+						"id": "mo-start-22-orgs",
+						"widgetKey": "nlLinkList",
+						"gridX": 0,
+						"gridY": 11,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"links": [
+								{
+									"label": "Ministerie van Voorbeeldzaken",
+									"href": "/aangesloten-organisaties"
+								},
+								{
+									"label": "Dienst Voorbeeldregelingen",
+									"href": "/aangesloten-organisaties"
+								},
+								{
+									"label": "Gemeente Zuiddrecht",
+									"href": "/aangesloten-organisaties"
+								},
+								{
+									"label": "Alle aangesloten organisaties",
+									"href": "/aangesloten-organisaties"
+								}
+							]
+						}
+					},
+					{
+						"id": "mo-start-23-contact-heading",
+						"widgetKey": "nlHeading",
+						"gridX": 8,
+						"gridY": 9,
+						"gridWidth": 4,
+						"gridHeight": 1,
+						"props": {
+							"text": "Neem contact met ons op",
+							"level": 2
+						}
+					},
+					{
+						"id": "mo-start-24-contact",
+						"widgetKey": "nlDescriptionList",
+						"gridX": 8,
+						"gridY": 10,
+						"gridWidth": 4,
+						"gridHeight": 1,
+						"props": {
+							"items": [
+								{
+									"term": "Telefoon",
+									"description": "088 000 0000 (voorbeeldnummer), werkdagen van 8.00 tot 18.00 uur"
+								},
+								{
+									"term": "Contactformulier",
+									"description": "Heeft u een vraag, klacht of suggestie? Gebruik het contactformulier."
+								}
+							]
+						}
+					},
+					{
+						"id": "mo-start-25-contact-links",
+						"widgetKey": "nlLinkList",
+						"gridX": 8,
+						"gridY": 11,
+						"gridWidth": 4,
+						"gridHeight": 1,
+						"props": {
+							"links": [
+								{
+									"label": "Contactformulier",
+									"href": "/contact"
+								},
+								{
+									"label": "Veelgestelde vragen",
+									"href": "/veelgestelde-vragen"
+								}
+							]
+						}
+					}
+				]
+			}
+		},
+		{
+			"route": "/aangesloten-organisaties",
+			"title": "Aangesloten organisaties",
+			"summary": "De organisaties die in dit voorbeeld post en zaken naar MijnOverheid sturen.",
+			"status": "published",
+			"locale": "nl",
+			"body": {
+				"type": "grid",
+				"widgets": [
+					{
+						"id": "mo-orgs-01-heading",
+						"widgetKey": "nlHeading",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Aangesloten organisaties",
+							"level": 1
+						}
+					},
+					{
+						"id": "mo-orgs-02-lead",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 1,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Deze organisaties sturen in dit voorbeeld hun post naar uw Berichtenbox en laten hun zaken zien bij Lopende zaken. Het zijn verzonnen organisaties.",
+							"lead": true
+						}
+					},
+					{
+						"id": "mo-orgs-03-list",
+						"widgetKey": "nlDescriptionList",
+						"gridX": 0,
+						"gridY": 2,
+						"gridWidth": 8,
+						"gridHeight": 2,
+						"props": {
+							"items": [
+								{
+									"term": "Ministerie van Voorbeeldzaken",
+									"description": "Beleid, wetgeving, Kamervragen en Woo-verzoeken over het werk van het ministerie."
+								},
+								{
+									"term": "Dienst Voorbeeldregelingen",
+									"description": "Subsidies en regelingen voor inwoners, zoals de subsidie voor isolatie van een koopwoning."
+								},
+								{
+									"term": "Gemeente Zuiddrecht",
+									"description": "Vergunningen, meldingen en de Basisregistratie Personen van inwoners van Zuiddrecht."
+								}
+							]
+						}
+					},
+					{
+						"id": "mo-orgs-04-note",
+						"widgetKey": "nlAlert",
+						"gridX": 0,
+						"gridY": 4,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"kind": "info",
+							"heading": "Gemeente Zuiddrecht",
+							"text": "Een aanvraag bij de gemeente doet u op Mijn Zuiddrecht. Hier volgt u de zaak en leest u de post."
+						}
+					}
+				]
+			}
+		},
+		{
+			"route": "/contact",
+			"title": "Contact",
+			"summary": "Bel of schrijf ons over MijnOverheid (voorbeeld).",
+			"status": "published",
+			"locale": "nl",
+			"body": {
+				"type": "grid",
+				"widgets": [
+					{
+						"id": "mo-contact-01-heading",
+						"widgetKey": "nlHeading",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Contact",
+							"level": 1
+						}
+					},
+					{
+						"id": "mo-contact-02-lead",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 1,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Heeft u een vraag over MijnOverheid (voorbeeld), over inloggen of over uw Berichtenbox? Bel of schrijf ons. Over een zaak zelf neemt u contact op met de organisatie die de zaak behandelt.",
+							"lead": true
+						}
+					},
+					{
+						"id": "mo-contact-03-ways",
+						"widgetKey": "nlDescriptionList",
+						"gridX": 0,
+						"gridY": 2,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"items": [
+								{
+									"term": "Telefoon",
+									"description": "088 000 0000 (voorbeeldnummer)"
+								},
+								{
+									"term": "Bereikbaar",
+									"description": "Werkdagen van 8.00 tot 18.00 uur"
+								},
+								{
+									"term": "E-mail",
+									"description": "contact@mijnoverheid-voorbeeld.example"
+								}
+							]
+						}
+					},
+					{
+						"id": "mo-contact-04-help",
+						"widgetKey": "nlAlert",
+						"gridX": 0,
+						"gridY": 3,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"kind": "info",
+							"heading": "Hulp bij digitale zaken",
+							"text": "Komt u er online niet uit? Bij een Informatiepunt Digitale Overheid in de bibliotheek helpen ze u gratis."
+						}
+					}
+				]
+			}
+		},
+		{
+			"route": "/veelgestelde-vragen",
+			"title": "Veelgestelde vragen",
+			"summary": "Antwoorden over de Berichtenbox, lopende zaken en uw gegevens.",
+			"status": "published",
+			"locale": "nl",
+			"body": {
+				"type": "grid",
+				"widgets": [
+					{
+						"id": "mo-faq-01-heading",
+						"widgetKey": "nlHeading",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Veelgestelde vragen",
+							"level": 1
+						}
+					},
+					{
+						"id": "mo-faq-02-list",
+						"widgetKey": "nlAccordion",
+						"gridX": 0,
+						"gridY": 1,
+						"gridWidth": 8,
+						"gridHeight": 3,
+						"props": {
+							"items": [
+								{
+									"title": "Wat is de Berichtenbox?",
+									"text": "Uw persoonlijke digitale brievenbus voor post van de overheid. U krijgt een e-mail als er nieuwe post is. Een bericht blijft staan tot u het zelf verwijdert."
+								},
+								{
+									"title": "Wat zie ik bij Lopende zaken?",
+									"text": "Uw aanvragen, verzoeken en bezwaren bij aangesloten organisaties. Per zaak ziet u de stappen, wat er al gebeurd is en wanneer u een besluit krijgt."
+								},
+								{
+									"title": "Waar komen mijn gegevens vandaan?",
+									"text": "Uit de Basisregistratie Personen (BRP). Klopt er iets niet? Meld het bij uw gemeente, die past het aan."
+								},
+								{
+									"title": "Kan ik zaken regelen voor iemand anders?",
+									"text": "Ja, met een machtiging. Boven in het menu kiest u dan voor wie u kijkt."
+								},
+								{
+									"title": "Is dit een echte website van de overheid?",
+									"text": "Nee. Dit is een voorbeeld van Conduction naar het model van MijnOverheid. Alle personen, organisaties en zaken zijn verzonnen."
+								}
+							]
+						}
+					}
+				]
+			}
+		},
+		{
+			"route": "/over-deze-site",
+			"title": "Over deze site",
+			"summary": "Wat dit voorbeeldportaal is, en wat niet.",
+			"status": "published",
+			"locale": "nl",
+			"body": {
+				"type": "grid",
+				"widgets": [
+					{
+						"id": "mo-about-01-heading",
+						"widgetKey": "nlHeading",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Over deze site",
+							"level": 1
+						}
+					},
+					{
+						"id": "mo-about-02-lead",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 1,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Dit portaal is door Conduction getekend naar het model van mijn.overheid.nl. Het laat zien hoe PortalIQ een burgerportaal van de Rijksoverheid kan dragen.",
+							"lead": true
+						}
+					},
+					{
+						"id": "mo-about-03-points",
+						"widgetKey": "nlList",
+						"gridX": 0,
+						"gridY": 2,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"items": [
+								"Het is geen website van de Rijksoverheid.",
+								"Het Rijkslogo, het woordmerk en de Rijkshuisstijl zijn voorbehouden aan de Rijksoverheid. De kroon hier is een eigen voorbeeldmerk.",
+								"Alle personen, organisaties en zaken zijn verzonnen.",
+								"Inloggen met DigiD is hier een demo. Er wordt geen echte DigiD gebruikt."
+							]
+						}
+					}
+				]
+			}
+		},
+		{
+			"route": "/privacyverklaring",
+			"title": "Privacyverklaring",
+			"summary": "Welke gegevens dit voorbeeld gebruikt.",
+			"status": "published",
+			"locale": "nl",
+			"body": {
+				"type": "grid",
+				"widgets": [
+					{
+						"id": "mo-privacy-01-heading",
+						"widgetKey": "nlHeading",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Privacyverklaring",
+							"level": 1
+						}
+					},
+					{
+						"id": "mo-privacy-02-text",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 1,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "In dit voorbeeld staan alleen verzonnen gegevens. Een echt portaal noemt hier welke gegevens het verwerkt, waarvoor, hoe lang het ze bewaart en hoe u uw rechten gebruikt."
+						}
+					}
+				]
+			}
+		},
+		{
+			"route": "/toegankelijkheid",
+			"title": "Toegankelijkheid",
+			"summary": "Hoe u een probleem met de toegankelijkheid meldt.",
+			"status": "published",
+			"locale": "nl",
+			"body": {
+				"type": "grid",
+				"widgets": [
+					{
+						"id": "mo-a11y-01-heading",
+						"widgetKey": "nlHeading",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Toegankelijkheid",
+							"level": 1
+						}
+					},
+					{
+						"id": "mo-a11y-02-text",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 1,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Wij willen dat iedereen dit portaal kan gebruiken. Werkt iets niet voor u? Laat het ons weten via het contactformulier."
+						}
+					},
+					{
+						"id": "mo-a11y-03-action",
+						"widgetKey": "nlButtonLink",
+						"gridX": 0,
+						"gridY": 2,
+						"gridWidth": 4,
+						"gridHeight": 1,
+						"props": {
+							"label": "Probleem melden",
+							"href": "/contact",
+							"kind": "primary"
+						}
+					}
+				]
+			}
+		}
+	],
+	"news": [],
+	"glossary": []
+}
