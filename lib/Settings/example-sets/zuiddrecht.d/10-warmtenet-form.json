@@ -28,6 +28,7 @@
 			"key": "evenement-warmtenet-oost-formulier",
 			"register": "pipelinq",
 			"schema": "campaignEvent",
+			"optional": true,
 			"where": {
 				"reference": "EVT-2026-0012"
 			},
