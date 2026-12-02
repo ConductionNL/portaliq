@@ -5340,8 +5340,13 @@
             "page": {
                 "slug": "page",
                 "icon": "FileDocument",
-                "version": "0.8.1",
+                "version": "0.8.2",
                 "title": "Page",
+                "configuration": {
+                    "objectNameField": "title",
+                    "objectDescriptionField": "summary",
+                    "objectSummaryField": "body.markdown"
+                },
                 "authorization": {
                     "read": [
                         {
@@ -5446,7 +5451,6 @@
                         "title": "Body",
                         "type": "object",
                         "description": "The page content. Exactly one of `markdown` or `widgets` is meaningful, selected by `type`.",
-                        "matchType": "fulltext",
                         "required": [
                             "type"
                         ],
