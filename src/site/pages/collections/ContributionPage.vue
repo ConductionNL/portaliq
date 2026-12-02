@@ -108,6 +108,8 @@
 			<QuickTiles
 				v-else-if="item.kind === 'tiles'"
 				:tiles="tilesOf(item)"
+				:heading="item.heading || ''"
+				:lead="item.lead || ''"
 				@open="openTile" />
 
 			<!-- The overview's opening (site-school-blocks). -->

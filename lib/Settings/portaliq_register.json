@@ -3,7 +3,7 @@
     "info": {
         "title": "Portaliq Register",
         "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry, traffic record, form and landing-page submission the app reads and writes.",
-        "version": "0.138.0"
+        "version": "0.139.0"
     },
     "x-openregister": {
         "type": "application",
@@ -20,7 +20,7 @@
                 "slug": "portaliq",
                 "title": "Portaliq Register",
                 "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry and traffic record the app reads and writes.",
-                "version": "0.138.0",
+                "version": "0.139.0",
                 "schemas": [
                     "exampleDocument",
                     "glossaryTerm",
@@ -1919,7 +1919,7 @@
                     ]
                 },
                 "icon": "WebBox",
-                "version": "0.13.0",
+                "version": "0.14.0",
                 "title": "Portal Page",
                 "description": "A data-provisioned portal contribution (ADR-046, portal-page-provisioning). Mirrors the IPortalContributionProvider manifest shape 1:1 so Portaliq's built-in provider can read this object and hand it to the same PortalManifestNormaliser every PHP provider's output passes through. Owned by the app that provisions the page; never publicly readable — the built-in provider is the only reader, server-side.",
                 "type": "object",
@@ -2645,6 +2645,18 @@
                                                 "title": "Label when a field is empty",
                                                 "type": "string",
                                                 "description": "On a call to action: the label shown when a field the label names is empty on the open record."
+                                            },
+                                            "groupHeading": {
+                                                "title": "Group heading",
+                                                "type": "string",
+                                                "maxLength": 120,
+                                                "description": "On a call to action that opens a page or route: the heading this tile and the tiles after it stand under, such as \"Wat kan ik regelen\"."
+                                            },
+                                            "groupLead": {
+                                                "title": "Group line",
+                                                "type": "string",
+                                                "maxLength": 240,
+                                                "description": "On a call to action with a group heading: the line under that heading."
                                             },
                                             "messageTo": {
                                                 "title": "Message to",

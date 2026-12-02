@@ -874,7 +874,9 @@ test('the Zuiddrecht site lays out its own area as the MyMenu and MyCases boards
 	// 0.135.0: portalFormBinding 0.9.0 carries journeyRef (intake-conditional-questions-and-drafts T06).
 	// 0.136.0: portalCaseType 0.5.0 carries portalFee.statusAction (pay-returns-to-the-form-page T04).
 	// 0.137.0: form 0.5.0 carries destination.endpoint and bodyKey (landing-form-posts-to-an-app-endpoint T1).
-	assert.equal(register.info.version, '0.137.0')
+	// 0.138.0: messageThread 0.3.0 carries recordUrl (staff-screen-for-record-messages).
+	// 0.139.0: portalPage 0.14.0, a cta's groupHeading and groupLead (zuiddrecht-resident-pages-match-the-boards).
+	assert.equal(register.info.version, '0.139.0')
 })
 
 // zuiddrecht-site-details: the portal names the organisation of the example

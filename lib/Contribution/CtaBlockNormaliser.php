@@ -93,7 +93,7 @@ class CtaBlockNormaliser {
 			$entry['withRecord'] = true;
 		}
 
-		return $entry + $this->labelWhenEmptyOf(block: $block) + $this->messageToOf(block: $block);
+		return $entry + $this->labelWhenEmptyOf(block: $block) + $this->messageToOf(block: $block) + $this->groupOf(block: $block);
 	}//end withOptions()
 
 	/**
@@ -134,6 +134,33 @@ class CtaBlockNormaliser {
 
 		return ['messageTo' => $field];
 	}//end messageToOf()
+
+	/**
+	 * The heading and line a run of tiles stands under, declared on its first
+	 * tile (board MyOverview, "Wat kan ik regelen" over "Dit kunt u meteen
+	 * online regelen."). A heading over 120 or a line over 240 characters is
+	 * dropped; a line without a heading is dropped too.
+	 *
+	 * @param array<string, mixed> $block The declared block.
+	 *
+	 * @return array<string, string> `groupHeading` and `groupLead`, or neither.
+	 *
+	 * @spec openspec/changes/zuiddrecht-resident-pages-match-the-boards/specs/portal-contribution-contract/spec.md#requirement-a-run-of-tiles-may-stand-under-a-heading-and-a-line
+	 */
+	private function groupOf(array $block): array {
+		$heading = ($block['groupHeading'] ?? null);
+		if (is_string($heading) === false || trim($heading) === '' || mb_strlen($heading) > self::MAX_LABEL_LENGTH) {
+			return [];
+		}
+
+		$out  = ['groupHeading' => trim($heading)];
+		$lead = ($block['groupLead'] ?? null);
+		if (is_string($lead) === true && trim($lead) !== '' && mb_strlen($lead) <= (2 * self::MAX_LABEL_LENGTH)) {
+			$out['groupLead'] = trim($lead);
+		}
+
+		return $out;
+	}//end groupOf()
 
 	/**
 	 * Whether a declared target resolves: a known action or page, or a route
