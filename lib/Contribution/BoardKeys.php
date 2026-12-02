@@ -152,17 +152,20 @@ class BoardKeys {
 
 
 	/**
-	 * An inbox block's board key: `display: list`.
+	 * An inbox block's board key: `display: list`, or `display: recent`, the
+	 * changes to the resident's records (board MyOverview, "Recent").
 	 *
 	 * @param array<string, mixed> $block The declared block.
 	 *
 	 * @return array<string, mixed>
 	 *
 	 * @spec openspec/changes/zuiddrecht-resident-pages-match-the-boards/specs/portal-contribution-contract/spec.md#requirement-a-contribution-may-declare-the-board-displays
+	 * @spec openspec/changes/zuiddrecht-resident-pages-match-the-boards/specs/portal-contribution-contract/spec.md#requirement-an-inbox-block-may-list-recent-changes-to-the-residents-records
 	 */
 	public function inboxKeys(array $block): array {
-		if (($block['display'] ?? null) === 'list') {
-			return ['display' => 'list'];
+		$display = ($block['display'] ?? null);
+		if ($display === 'list' || $display === 'recent') {
+			return ['display' => $display];
 		}
 
 		return [];

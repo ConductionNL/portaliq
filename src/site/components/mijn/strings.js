@@ -62,6 +62,9 @@ export default {
 		'You have nothing to do right now.': 'U hoeft nu niets te doen.',
 		'You have no messages yet.': 'U heeft nog geen berichten.',
 		'All messages': 'Alle berichten',
+		'All seen': 'Alles gezien',
+		'Nothing has changed on your records lately.':
+			'Er is de laatste tijd niets veranderd aan uw zaken.',
 		'Your messages could not be loaded.':
 			'Uw berichten konden niet worden geladen.',
 		'Today at {time}': 'Vandaag om {time} uur',
@@ -183,6 +186,9 @@ export default {
 		'You have nothing to do right now.': 'You have nothing to do right now.',
 		'You have no messages yet.': 'You have no messages yet.',
 		'All messages': 'All messages',
+		'All seen': 'All seen',
+		'Nothing has changed on your records lately.':
+			'Nothing has changed on your records lately.',
 		'Your messages could not be loaded.': 'Your messages could not be loaded.',
 		'Today at {time}': 'Today at {time}',
 		'{date} at {time}': '{date} at {time}',
