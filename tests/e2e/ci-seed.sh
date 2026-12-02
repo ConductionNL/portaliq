@@ -733,6 +733,34 @@ WT_CODE="$(curl -sS -o /dev/null -w '%{http_code}' --max-time 60 \
 	"${WT_BASE}/index.php/apps/portaliq/api/preferences/walkthrough_completed_version" || echo 000)"
 echo "[ci-seed] PUT preferences/walkthrough_completed_version -> HTTP ${WT_CODE}"
 
+# ── First-run dialogs of the other apps on the instance ──────────────────────
+# Each app's first-open dialog covers the page for the admin until it is
+# closed once, and intercepts the click of whichever spec meets it first
+# (live 2 Dec 2026: change-proposals-reach-the-case-page :356 stopped on
+# dossiq's "Welcome" setup and thematiq's "Choose a house style" wizard,
+# operate-availability-report on the support note). Close each the way an
+# operator does, through the app's own action, never by disabling the app:
+#  - the first-open support note (nextcloud-vue CnSupportDialog), stored as the
+#    portaliq preference it writes when it shows;
+#  - dossiq's setup wizard: its manifest's `dismissAction` (`dismiss-setup`);
+#  - thematiq's first-time setup: `skip`, which records the choice and changes
+#    no house style.
+# Tolerant like the walkthrough: an app that is not installed answers 404 and
+# that is not a seeding failure.
+SD_CODE="$(curl -sS -o /dev/null -w '%{http_code}' --max-time 60 \
+	-u "${ADMIN_USER:-admin}:${ADMIN_PASSWORD:-admin}" -X PUT \
+	-H 'Content-Type: application/json' -H 'OCS-APIRequest: true' \
+	--data '{"value":"1"}' \
+	"${WT_BASE}/index.php/apps/portaliq/api/preferences/support-dialog-seen" || echo 000)"
+echo "[ci-seed] PUT preferences/support-dialog-seen -> HTTP ${SD_CODE}"
+for FIRST_RUN in dossiq/api/setup/action/dismiss-setup thematiq/api/setup/action/skip; do
+	FR_CODE="$(curl -sS -o /dev/null -w '%{http_code}' --max-time 60 \
+		-u "${ADMIN_USER:-admin}:${ADMIN_PASSWORD:-admin}" -X POST \
+		-H 'Content-Type: application/json' -H 'OCS-APIRequest: true' \
+		"${WT_BASE}/index.php/apps/${FIRST_RUN}" || echo 000)"
+	echo "[ci-seed] POST ${FIRST_RUN} -> HTTP ${FR_CODE}"
+done
+
 # ── One published publication for the plain pages ───────────────────────────
 # site-honest-without-javascript task 3.4 (REQ-SHJ-003, REQ-SHJ-004): the
 # plain search and the plain publication page read opencatalogi's federation
