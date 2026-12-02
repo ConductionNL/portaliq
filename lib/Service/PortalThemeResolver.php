@@ -51,6 +51,8 @@ use Psr\Log\LoggerInterface;
  * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-portals-theme-must-change-what-a-visitor-sees
  *
  * @SuppressWarnings(PHPMD.ExcessiveClassComplexity) The total is the sum of small private steps; each method stays under the method thresholds.
+ * @SuppressWarnings(PHPMD.TooManyPublicMethods) The one place a portal resolves the theme app's files
+ *   (set, dark variant, bridge, fonts, logos); each public method is one of them.
  */
 class PortalThemeResolver implements PortalThemeResolverInterface {
 
