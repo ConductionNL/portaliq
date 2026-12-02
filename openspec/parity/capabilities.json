@@ -1140,7 +1140,7 @@
 				"origin": "code",
 				"change": "integriq/portal-idp-broker-config",
 				"readOn": "2026-10-07",
-				"requirement": "openspec/changes/signin-eherkenning-eidas-and-the-token-fragment/specs/portal-broker-envelope-login/spec.md :: An eHerkenning sign-in is a business sign-in (REQ-SEE-001)",
+				"requirement": "openspec/specs/portal-broker-envelope-login/spec.md :: An eHerkenning sign-in is a business sign-in (REQ-SEE-001)",
 				"plan": [
 					"supplier-portal",
 					"the-account-names-the-audience-and-the-company"
@@ -1474,7 +1474,7 @@
 				"note": "A code comment in authApi.js records that this WAS broken once (fragment redirected but nothing read it), now fixed and covered on both frontends.",
 				"origin": "code",
 				"change": "2026-07-24-portal-oidc-broker-login",
-				"requirement": "openspec/changes/signin-eherkenning-eidas-and-the-token-fragment/specs/portal-broker-envelope-login/spec.md :: The bearer reaches the browser in the fragment and leaves the address (REQ-SEE-003)"
+				"requirement": "openspec/specs/portal-broker-envelope-login/spec.md :: The bearer reaches the browser in the fragment and leaves the address (REQ-SEE-003)"
 			},
 			"provider": "portaliq",
 			"providerHow": "read-from-code",
@@ -1760,7 +1760,7 @@
 				"origin": "competitor",
 				"change": "integriq/portal-idp-broker-config",
 				"readOn": "2026-10-07",
-				"requirement": "openspec/changes/signin-eherkenning-eidas-and-the-token-fragment/specs/portal-broker-envelope-login/spec.md :: An eIDAS sign-in is a visitor from another EU country (REQ-SEE-002)"
+				"requirement": "openspec/specs/portal-broker-envelope-login/spec.md :: An eIDAS sign-in is a visitor from another EU country (REQ-SEE-002)"
 			},
 			"provider": "portaliq",
 			"providerHow": "read-from-code",
@@ -7075,13 +7075,13 @@
 			},
 			"built": {
 				"state": "built",
-				"evidence": "lib/Controller/BundledSiteController.php:1-20 serves the vendored tilburg-woo-ui React build; appinfo/routes.php bundledSite#serve /woo, bundledSite#servePath /woo/{path}; the committed woo/ directory (~28MB per openspec/changes/retire-the-vendored-woo-bundle/proposal.md)",
-				"reachedOn": "public route /woo",
+				"evidence": "lib/Settings/sites/open-publicaties.json authors the transparency site as portal content (home, search, publication, themes, GEMMA); lib/Controller/RetiredBundleController.php redirects the old /woo and /woo/{path} addresses to it through lib/Service/RetiredBundleAddress.php",
+				"reachedOn": "public route /site?portal=open-publicaties",
 				"owner": "ConductionNL/portaliq",
-				"note": "Relinked 2026-11-12 (verify round): the vendored bundle is served by the generic bundled-site host (portaliq-cms). openspec/changes/retire-the-vendored-woo-bundle (open) replaces the bundle with authored portal content; until that lands this is a special case, not the general CMS pattern.",
+				"note": "Relinked 2026-12-02: the vendored bundle is gone (retire-the-vendored-woo-bundle); the micro-site is authored portal content any municipality installs and themes.",
 				"origin": "code",
 				"change": "retire-the-vendored-woo-bundle",
-				"requirement": "openspec/specs/portaliq-cms/spec.md :: A bundled site is served by a generic host"
+				"requirement": "openspec/specs/portaliq-cms/spec.md :: The WOO public surface MUST be authored as portal content"
 			},
 			"provider": "portaliq",
 			"providerHow": "read-from-code",
@@ -7667,7 +7667,7 @@
 				"spec": "openspec/specs/portaliq-cms",
 				"requirement": [
 					"openspec/specs/portal-in-place-editing/spec.md :: An editor MUST be able to edit a page in place on the portal (REQ-PIE-006)",
-					"openspec/changes/retire-the-vendored-woo-bundle/specs/portaliq-cms/spec.md :: The WOO public surface MUST be authored as portal content",
+					"openspec/specs/portaliq-cms/spec.md :: The WOO public surface MUST be authored as portal content",
 					"openspec/specs/portal-in-place-editing/spec.md :: An editor MUST be able to edit the portal's menu from the portal (REQ-PIE-011)"
 				],
 				"plan": "portal-cms-admin-ui"

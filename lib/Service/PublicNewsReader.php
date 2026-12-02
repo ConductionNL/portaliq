@@ -41,15 +41,13 @@ declare(strict_types=1);
 namespace OCA\Portaliq\Service;
 
 use OCA\Portaliq\Kernel\Contracts\PublicNewsReaderInterface;
+use OCA\Portaliq\Service\Cms\MediaReferenceCheck;
 use OCA\Portaliq\Service\Cms\MediaReferences;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
 /**
  * Reads the public news of one portal.
- *
- * @SuppressWarnings(PHPMD.StaticAccess) -- MediaReferences::isReference is the one test of a media
- * reference the CMS uses; asking it statically keeps the rule in one place.
  *
  * @spec openspec/changes/site-school-blocks/specs/portaliq-cms/spec.md#requirement-a-news-item-shows-on-a-portals-public-website-only-when-staff-put-it-there
  */
@@ -305,7 +303,7 @@ class PublicNewsReader implements PublicNewsReaderInterface {
 	 */
 	private function imageOf(string $portal, array $row): ?array {
 		foreach ((array)($row['photoRefs'] ?? []) as $ref) {
-			if (MediaReferences::isReference(value: $ref) === false) {
+			if ((new MediaReferenceCheck())->isReference(value: $ref) === false) {
 				continue;
 			}
 

@@ -103,6 +103,25 @@ export function takeChoice(storage, path, dates, max = 20) {
 }
 
 /**
+ * Whether a signed-in visitor's audience may not perform the action. An
+ * action that names no audience is open to every session; one that names
+ * some refuses a session without an audience.
+ *
+ * @param {object|null} action The action: `audiences?`.
+ * @param {boolean} signedIn Whether the visitor holds a session.
+ * @param {string} audience The session's audience.
+ * @return {boolean} True when the action must be refused.
+ * @spec openspec/changes/public-detail-page-for-a-provider-item/tasks.md#task-4
+ */
+export function audienceRefused(action, signedIn, audience) {
+	const allowed = Array.isArray(action?.audiences) ? action.audiences : []
+	if (signedIn !== true || allowed.length === 0) {
+		return false
+	}
+	return !allowed.includes(String(audience || '').trim().toLowerCase())
+}
+
+/**
  * Read a kept value and remove it; null when there is none or the storage
  * refuses.
  *

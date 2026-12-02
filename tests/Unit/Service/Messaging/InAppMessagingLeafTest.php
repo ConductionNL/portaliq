@@ -206,7 +206,7 @@ class InAppMessagingLeafTest extends TestCase {
 	 * the contact's name, and starts with the resident's message, already
 	 * read by her (site-messages-per-record).
 	 *
-	 * @spec openspec/changes/site-messages-per-record/specs/portal-contribution-contract/spec.md#requirement-a-resident-may-start-a-conversation-only-with-a-contact-of-their-own-record
+	 * @spec openspec/changes/archive/2026-12-02-site-messages-per-record/specs/portal-contribution-contract/spec.md#requirement-a-resident-may-start-a-conversation-only-with-a-contact-of-their-own-record
 	 */
 	public function testAContactThreadCarriesItsRecordAndFirstMessage(): void {
 		$saved = [];

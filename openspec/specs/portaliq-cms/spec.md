@@ -1166,40 +1166,116 @@ The site MUST hand the language switch the serving portal's own `locales`, never
 - AND a link inside the site keeps `lang=en`
 - @e2e exclude pinned by `tests/language-nav.spec.mjs`, which records the request URLs
 
-### Requirement: A bundled site is served by a generic host
+### Requirement: The publication blocks MUST serve a real publication register
 
-A site that ships as build output in the app root (a bundle) SHALL be served by
-one host that knows no bundle by name. The route SHALL name the bundle it
-serves, and the host SHALL serve only a bundle the app ships. Which URL serves
-which bundle is configuration (decision 182): today `/woo` and `/woo/{path}`
-serve the `woo` bundle, and those URLs SHALL keep answering until the change
-`retire-the-vendored-woo-bundle` replaces the bundle with authored content.
+`federatedSearch` and `publicationDetail` SHALL read the WOO publication
+register, with facets and paging, rather than demo rows. A publication that
+does not exist SHALL answer identically to one the caller may not see, so the
+endpoint is not an existence oracle.
 
-#### Scenario: the bookmarked URL still opens the site
-- GIVEN the app ships the `woo` bundle
-- WHEN a visitor opens `/woo`
-- THEN the bundle's `index.html` is returned
-- @e2e exclude pinned by `tests/Unit/Controller/BundledSiteControllerTest.php`, which serves a throwaway bundle and reads the bytes
+#### Scenario: Search returns real publications with facets
 
-#### Scenario: a client-side route falls back to the entry
-- GIVEN the app ships the `woo` bundle
-- WHEN a visitor opens `/woo/requests/2026/42`, which is no file in the bundle
-- THEN the bundle's `index.html` is returned
-- @e2e exclude pinned by `tests/Unit/Controller/BundledSiteControllerTest.php`
+- **GIVEN** a portal whose search block is pointed at the publication register
+- **WHEN** a visitor searches
+- **THEN** results come from that register, facets reflect the matched set, and
+  paging is exercised against a recorded row count rather than a fixture handful
 
-#### Scenario: a path never leaves the bundle
-- GIVEN a file next to the bundle, and a sibling directory whose name starts with the bundle's
-- WHEN a visitor asks for a path that climbs out of the bundle
-- THEN the bundle's `index.html` is returned
-- AND no byte of the outside file is returned
-- @e2e exclude pinned by `tests/Unit/Controller/BundledSiteControllerTest.php`
+#### Scenario: An absent publication reveals nothing
 
-#### Scenario: a directory that is not a bundle is not served
-- GIVEN a request that names a bundle the app does not ship, such as `lib` or `..`
-- WHEN the host handles it
-- THEN it answers 404
-- AND no byte of that directory is returned
-- @e2e exclude pinned by `tests/Unit/Controller/BundledSiteControllerTest.php`
+- **GIVEN** a publication id that does not exist
+- **WHEN** an anonymous visitor requests its detail page
+- **THEN** the response is indistinguishable from one for a publication the
+  visitor may not see
+
+### Requirement: The WOO public surface MUST be authored as portal content
+
+The home, themes, search and publication surfaces SHALL exist as `page` rows on
+a `portal`, with grid bodies composed only of blocks already in the public
+catalogue, and navigation SHALL be a `menu` row. No new renderer and no new
+block type may be introduced to express them.
+
+#### Scenario: An editor changes the navigation without a deploy
+
+- **GIVEN** the authored portal is serving
+- **WHEN** an editor changes the menu row
+- **THEN** the site navigation changes with no rebuild and no release
+
+#### Scenario: Every block used is already in the catalogue
+
+- **GIVEN** the authored pages
+- **WHEN** their widget keys are compared against the public block catalogue
+- **THEN** every key is present, and the comparison is asserted rather than
+  reviewed by eye
+
+### Requirement: The bundled auth and forms screens MUST NOT be reimplemented as content
+
+Sign-in SHALL enter the existing OIDC edge (DigiD, eHerkenning, eIDAS). The
+authenticated area SHALL resolve to the portal and its contribution aggregate.
+Each bundled `/forms/*` route SHALL be expressed as a portal-contribution
+action or recorded as out of scope with a stated reason.
+
+#### Scenario: Sign-in uses the auth edge, not a bundled screen
+
+- **GIVEN** a visitor on the authored portal
+- **WHEN** they sign in
+- **THEN** they enter the configured OIDC provider, and no bundled login,
+  registration or password-reminder screen exists anywhere in the surface
+
+#### Scenario: No form route is dropped in silence
+
+- **GIVEN** the set of `/forms/*` routes the bundle served
+- **WHEN** the authored portal is compared against it
+- **THEN** each route is either a contribution action or carries a written
+  out-of-scope reason, and the check enumerates the set rather than sampling it
+
+### Requirement: The authored portal MUST answer on the paths the bundle answered on
+
+Every path the bundle served that carries a public surface SHALL resolve to the
+authored portal, or redirect to where that surface now lives. No previously
+served public path may silently 404.
+
+#### Scenario: A previously served path still resolves
+
+- **GIVEN** the enumerated set of public paths the bundle served
+- **WHEN** each is requested against the authored portal
+- **THEN** each renders or redirects, and none 404s
+
+### Requirement: Parity MUST be demonstrated before the bundle is removed
+
+An end-to-end test SHALL walk the authored portal's home, themes, search and a
+publication detail and assert each renders its expected blocks with real
+content. It SHALL fail, never skip, when the portal content is absent.
+
+#### Scenario: Absent content fails the parity test
+
+- **GIVEN** the authored portal content has not been provisioned
+- **WHEN** the parity spec runs
+- **THEN** it fails and names what is missing, rather than skipping
+
+### Requirement: The vendored bundle MUST leave the repository
+
+`build/woo/`, `BundledSiteController` and the `bundledSite#serve` and `bundledSite#servePath` routes SHALL be
+removed once parity is demonstrated. Tests asserting the retired surface SHALL
+be inverted rather than deleted, so a silent return of the bundle is caught.
+The `/woo` and `/woo/{path}` addresses SHALL keep answering with a redirect to
+the authored site, so a bookmarked link does not 404.
+
+#### Scenario: The retired surface stays retired
+
+- **GIVEN** the bundle has been removed
+- **WHEN** the suite runs
+- **THEN** a test asserts the bundle, its host and the `bundledSite` routes are
+  gone, rather than having been deleted along with the surface
+- @e2e exclude pinned by `tests/Unit/Controller/RetiredBundleControllerTest.php` and `tests/woo-bundle-routes.spec.mjs`, which read the repository, not a page
+
+#### Scenario: A bookmarked bundle address lands on the authored site
+
+- **GIVEN** the bundle has been removed
+- **WHEN** a visitor opens any of the 47 paths the bundle answered under `/woo`
+- **THEN** the answer is a 302 to the authored site of the portal named in
+  `bundled_site_portal_woo`, or `open-publicaties` when none is named
+- **AND** the query string is kept
+- @e2e exclude pinned by `tests/Unit/Controller/RetiredBundleControllerTest.php`, which runs every recorded path
 
 ### Requirement: The sign-in card does not invite a signed-in visitor to sign in
 The `nlSignIn` widget shown as a card MUST show its `intro` only to a visitor who is not signed in. To a signed-in visitor it MUST show `signedInIntro` when the placement wrote one, and no intro otherwise.

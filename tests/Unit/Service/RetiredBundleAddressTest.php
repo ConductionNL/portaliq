@@ -29,7 +29,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * The enumerated route record of the bundle against the mapping.
  *
- * @spec openspec/changes/retire-the-vendored-woo-bundle/specs/portaliq-cms/spec.md#requirement-the-authored-portal-must-answer-on-the-paths-the-bundle-answered-on
+ * @spec openspec/specs/portaliq-cms/spec.md#requirement-the-authored-portal-must-answer-on-the-paths-the-bundle-answered-on
  */
 #[CoversClass(RetiredBundleAddress::class)]
 final class RetiredBundleAddressTest extends TestCase {

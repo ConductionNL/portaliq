@@ -28,6 +28,7 @@ namespace OCA\Portaliq\Tests\Unit\Tenancy;
 
 use OCA\Portaliq\Service\PortalSlugLookup;
 use OCA\Portaliq\Service\ScopedCollectionReaderInterface;
+use OCA\Portaliq\Service\Tenancy\PortalAdminGroups;
 use OCA\Portaliq\Service\Tenancy\PortalAdminScope;
 use OCP\IGroupManager;
 use OCP\IUser;
@@ -39,6 +40,7 @@ use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 #[CoversClass(PortalAdminScope::class)]
+#[CoversClass(PortalAdminGroups::class)]
 #[UsesClass(PortalSlugLookup::class)]
 class PortalAdminScopeTest extends TestCase {
 
@@ -188,8 +190,8 @@ class PortalAdminScopeTest extends TestCase {
 	 * @return void
 	 */
 	public function testAdminGroupsAreCleanStrings(): void {
-		$this->assertSame(['a', 'b'], PortalAdminScope::adminGroupsOf(portal: ['adminGroups' => [' a ', '', 'b', 7, null, 'a']]));
-		$this->assertSame([], PortalAdminScope::adminGroupsOf(portal: []));
-		$this->assertSame([], PortalAdminScope::adminGroupsOf(portal: ['adminGroups' => 'a']));
+		$this->assertSame(['a', 'b'], (new PortalAdminGroups())->adminGroupsOf(portal: ['adminGroups' => [' a ', '', 'b', 7, null, 'a']]));
+		$this->assertSame([], (new PortalAdminGroups())->adminGroupsOf(portal: []));
+		$this->assertSame([], (new PortalAdminGroups())->adminGroupsOf(portal: ['adminGroups' => 'a']));
 	}//end testAdminGroupsAreCleanStrings()
 }//end class

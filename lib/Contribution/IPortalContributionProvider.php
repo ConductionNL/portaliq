@@ -111,7 +111,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/supplier-portal/tasks.md#T04
+ * @spec openspec/changes/archive/2026-12-02-supplier-portal/tasks.md#T04
  * @spec openspec/changes/archive/2026-09-07-contract-v2/tasks.md#T2
  * @spec openspec/specs/portal-page-provisioning/spec.md#requirement-anonymous-submission-must-be-available-without-an-identity-provider
  */
@@ -123,7 +123,7 @@ namespace OCA\Portaliq\Contribution;
 /**
  * Contract a domain app implements to contribute to a subject's portal.
  *
- * @spec openspec/changes/supplier-portal/tasks.md#T04
+ * @spec openspec/changes/archive/2026-12-02-supplier-portal/tasks.md#T04
  */
 interface IPortalContributionProvider {
 	/**
@@ -131,7 +131,7 @@ interface IPortalContributionProvider {
 	 *
 	 * @return string "supplier" or "client".
 	 *
-	 * @spec openspec/changes/supplier-portal/tasks.md#T04
+	 * @spec openspec/changes/archive/2026-12-02-supplier-portal/tasks.md#T04
 	 */
 	public function getAudience(): string;
 
@@ -151,7 +151,7 @@ interface IPortalContributionProvider {
 	 *
 	 * @return array<string, mixed>|null The contribution manifest, or null.
 	 *
-	 * @spec openspec/changes/supplier-portal/tasks.md#T04
+	 * @spec openspec/changes/archive/2026-12-02-supplier-portal/tasks.md#T04
 	 */
 	public function getContribution(array $subject): ?array;
 }//end interface

@@ -93,7 +93,7 @@ interface PortalSessionServiceInterface {
 	 * @spec openspec/specs/portal-scoping-and-auth/spec.md#requirement-a-session-must-be-scoped-to-the-portal-that-minted-it
 	 * @spec openspec/changes/archive/2026-09-30-signin-session-idle-warning-and-sso/tasks.md#T10
 	 * @spec openspec/changes/archive/2026-09-30-signin-eherkenning-branch/tasks.md#T02
-	 * @spec openspec/changes/supplier-portal/tasks.md#T02
+	 * @spec openspec/changes/archive/2026-12-02-supplier-portal/tasks.md#T02
 	 * @spec openspec/changes/archive/2026-10-09-portal-auth-edge-session-hardening/tasks.md#1.3
 	 * @spec openspec/changes/archive/2026-10-09-portal-auth-edge-session-hardening/tasks.md#2.1
 	 * @spec openspec/changes/archive/2026-07-24-portal-session-hardening-v2/tasks.md#T09
@@ -171,7 +171,7 @@ interface PortalSessionServiceInterface {
 	 *                                   bearer is absent, malformed, forged,
 	 *                                   expired, or revoked.
 	 *
-	 * @spec openspec/changes/supplier-portal/tasks.md#T02
+	 * @spec openspec/changes/archive/2026-12-02-supplier-portal/tasks.md#T02
 	 * @spec openspec/changes/archive/2026-10-09-portal-auth-edge-session-hardening/tasks.md#1.3
 	 * @spec openspec/changes/archive/2026-10-09-portal-auth-edge-session-hardening/tasks.md#2.2
 	 * @spec openspec/changes/archive/2026-10-09-portal-auth-edge-session-hardening/tasks.md#2.3

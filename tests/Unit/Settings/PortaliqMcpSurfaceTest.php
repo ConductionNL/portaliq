@@ -199,6 +199,40 @@ class PortaliqMcpSurfaceTest extends TestCase {
 	}//end testTheInboxIsNotOpenedUpByTheDialect()
 
 	/**
+	 * A derived inbox tool cannot cross subjects. A tool call is always a
+	 * Nextcloud user under OpenRegister RBAC (a portal bearer reaches no
+	 * tool, PortalBearerReachesNoToolTest), and `portalMessage` grants read
+	 * and export to the staff group alone: no anonymous, signed-in-anyone or
+	 * other group grant, so a Nextcloud user outside that group reads no
+	 * subject's message, and the tools add no reach the staff screens lack.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/portaliq-mcp-adoption/tasks.md#task-3-verify-the-identity-and-session-schemas-stay-off-and-that-reads-are-subject-scoped
+	 */
+	public function testTheInboxToolsReadOnlyWhatTheStaffGroupMayRead(): void {
+		$schema = $this->schemas()['portalMessage'];
+		foreach (['read', 'export'] as $action) {
+			$this->assertSame(
+				expected: ['portaliq-medewerkers'],
+				actual: ($schema['authorization'][$action] ?? null),
+				message: 'portalMessage ' . $action . ' must be granted to the staff group only'
+			);
+		}
+
+		foreach (['create', 'update', 'delete'] as $action) {
+			$this->assertNotContains(needle: 'public', haystack: ($schema['authorization'][$action] ?? []));
+			$this->assertNotContains(needle: 'authenticated', haystack: ($schema['authorization'][$action] ?? []));
+		}
+
+		$this->assertSame(
+			expected: ['portaliq.portalmessage.get', 'portaliq.portalmessage.search'],
+			actual: array_values(array_filter($this->derivedCatalog(), static fn (string $id): bool => str_starts_with($id, 'portaliq.portalmessage.'))),
+			message: 'the inbox carries exactly the two read tools the staff group may use'
+		);
+	}//end testTheInboxToolsReadOnlyWhatTheStaffGroupMayRead()
+
+	/**
 	 * No identity, session or scaffold tool exists, under any verb.
 	 *
 	 * @return void

@@ -874,7 +874,7 @@
                     ]
                 },
                 "title": "Portal Account",
-                "description": "Links an external identity (eHerkenning / DigiD / eIDAS) to the subject reference used for RBAC scoping. Owned by Portaliq's auth edge; never publicly readable. See ADR-046 and openspec/changes/supplier-portal.",
+                "description": "Links an external identity (eHerkenning / DigiD / eIDAS) to the subject reference used for RBAC scoping. Owned by Portaliq's auth edge; never publicly readable. See ADR-046 and openspec/changes/archive/2026-12-02-supplier-portal.",
                 "type": "object",
                 "required": [
                     "audience",
@@ -5341,8 +5341,13 @@
             "page": {
                 "slug": "page",
                 "icon": "FileDocument",
-                "version": "0.8.1",
+                "version": "0.8.2",
                 "title": "Page",
+                "configuration": {
+                    "objectNameField": "title",
+                    "objectDescriptionField": "summary",
+                    "objectSummaryField": "body.markdown"
+                },
                 "authorization": {
                     "read": [
                         {
@@ -5447,7 +5452,6 @@
                         "title": "Body",
                         "type": "object",
                         "description": "The page content. Exactly one of `markdown` or `widgets` is meaningful, selected by `type`.",
-                        "matchType": "fulltext",
                         "required": [
                             "type"
                         ],

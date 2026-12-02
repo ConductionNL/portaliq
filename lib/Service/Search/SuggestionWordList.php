@@ -59,11 +59,6 @@ class SuggestionWordList {
 	private const MAX_PAGES = 50;
 
 	/**
-	 * Shorter words are not worth correcting.
-	 */
-	private const MIN_WORD_LENGTH = 3;
-
-	/**
 	 * Constructor.
 	 *
 	 * @param AnonymousPublicationSearch $search  The anonymous public search.
@@ -149,30 +144,6 @@ class SuggestionWordList {
 
 		return $words;
 	}//end load()
-
-	/**
-	 * The words of a text, lower case, letters only.
-	 *
-	 * @param string $text The text.
-	 *
-	 * @return list<string> The words, in order, repeats kept.
-	 *
-	 * @spec openspec/changes/archive/2026-11-30-search-sort-by-relevance/specs/portal-federated-search/spec.md#requirement-a-search-that-finds-little-offers-a-checked-correction-req-ssr-005
-	 */
-	public static function wordsOf(string $text): array {
-		$parts = preg_split('/[^\p{L}]+/u', mb_strtolower($text));
-		if ($parts === false) {
-			return [];
-		}
-
-		return array_values(
-			array_filter(
-				$parts,
-				static fn (string $word): bool => mb_strlen($word) >= self::MIN_WORD_LENGTH
-			)
-		);
-	}//end wordsOf()
-
 	/**
 	 * Whether a row is a publication the public may read.
 	 *
@@ -230,7 +201,7 @@ class SuggestionWordList {
 	 * @return array<string, int> The counts.
 	 */
 	private function count(array $words, string $text): array {
-		foreach (self::wordsOf(text: $text) as $word) {
+		foreach ((new SuggestionWords())->wordsOf(text: $text) as $word) {
 			$words[$word] = (($words[$word] ?? 0) + 1);
 		}
 

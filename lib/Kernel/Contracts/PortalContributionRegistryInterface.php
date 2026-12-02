@@ -77,7 +77,7 @@ interface PortalContributionRegistryInterface {
 	 *
 	 * @return array<string, mixed> `{ audience, organisation, contributions[] }`.
 	 *
-	 * @spec openspec/changes/supplier-portal/tasks.md#T04
+	 * @spec openspec/changes/archive/2026-12-02-supplier-portal/tasks.md#T04
 	 * @spec openspec/changes/update-row-action-condition/specs/portal-contribution-contract/spec.md#requirement-a-malformed-row-condition-must-be-dropped-with-a-warning-req-urc-002
 	 */
 	public function aggregateFor(array $subject): array;

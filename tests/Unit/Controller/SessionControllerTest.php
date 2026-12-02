@@ -690,6 +690,60 @@ class SessionControllerTest extends TestCase {
 	}//end testOidcCallbackCarriesTheLoginBranchIntoTheSession()
 
 	/**
+	 * Through the REAL claim mapper: an organisation that maps the broker's
+	 * KVK claim signs the company's number on the session, beside the
+	 * per-person identity.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/site-mandates-the-represented-manage/tasks.md#t0
+	 */
+	public function testOidcCallbackCarriesTheCompanyKvkIntoTheSession(): void {
+		$orgConfig = $this->createMock(originalClassName: PortalOrganisationConfigService::class);
+		$orgConfig->method('isLoginProviderAllowed')->willReturn(true);
+		$mapper = new OidcClaimMapperService();
+		$broker = ['issuer' => 'https://broker.example', 'clientId' => 'rp', 'clientSecret' => 'x', 'claimMap' => ['kvk' => 'kvkNummer']];
+		$orgConfig->method('resolveOidcConfig')->willReturn($mapper->applyPreset('eherkenning', $broker));
+
+		$oidc = $this->createMock(originalClassName: OidcClientService::class);
+		$oidc->method('discover')->willReturn($this->discoveryFixture());
+		$oidc->method('exchangeCode')->willReturn(['id_token' => 'x.y.z']);
+		$oidc->method('verifyIdToken')->willReturn(['sub' => 'person-7f3', 'acr' => 'high-loa', 'kvkNummer' => '87654321']);
+
+		$stateStore = $this->createMock(originalClassName: OidcStateStoreService::class);
+		$stateStore->method('consume')->willReturn($this->pendingFixture());
+
+		$accounts = $this->createMock(originalClassName: PortalAccountService::class);
+		$accounts->method('findOrCreate')->willReturn(['subjectRef' => 'server-derived-subject', 'isNew' => false]);
+
+		$issuedWith = [];
+		$session    = $this->createMock(originalClassName: PortalSessionService::class);
+		$session->expects($this->once())->method('issueSession')
+			->willReturnCallback(
+				function (...$args) use (&$issuedWith): array {
+					$issuedWith = $args;
+					return ['token' => 'signed.bearer.jwt', 'jti' => 'jti-1'];
+				}
+			);
+
+		$urlGenerator = $this->createMock(originalClassName: IURLGenerator::class);
+		$urlGenerator->method('getAbsoluteURL')->willReturnCallback(fn (string $url) => 'https://portal.example' . $url);
+
+		$this->controller(
+			session: $session,
+			orgConfig: $orgConfig,
+			oidc: $oidc,
+			claimMapper: $mapper,
+			stateStore: $stateStore,
+			accounts: $accounts,
+			urlGenerator: $urlGenerator
+		)->oidcCallback(state: 's', code: 'c');
+
+		$this->assertSame(expected: 'server-derived-subject', actual: ($issuedWith['subjectRef'] ?? $issuedWith[0] ?? null));
+		$this->assertSame(expected: '87654321', actual: ($issuedWith['kvk'] ?? $issuedWith[7] ?? null));
+	}//end testOidcCallbackCarriesTheCompanyKvkIntoTheSession()
+
+	/**
 	 * portal-scoping-and-auth Task 4: the OIDC callback binds the session to
 	 * the portal its state row says the login started on.
 	 *

@@ -30,7 +30,7 @@
  * Run: eval "$(NC_URL=<base> tests/e2e/fixtures/seed-woo-scale.sh)", then
  * `npx playwright test tests/e2e/woo-search-at-scale.spec.ts`.
  *
- * @spec openspec/changes/retire-the-vendored-woo-bundle/specs/portaliq-cms/spec.md#requirement-the-publication-blocks-must-serve-a-real-publication-register
+ * @spec openspec/specs/portaliq-cms/spec.md#requirement-the-publication-blocks-must-serve-a-real-publication-register
  */
 
 import type { APIRequestContext, Page } from '@playwright/test'

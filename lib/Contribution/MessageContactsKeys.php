@@ -29,7 +29,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/site-messages-per-record/specs/portal-contribution-contract/spec.md#requirement-a-collection-may-name-who-a-resident-may-write-to-about-each-row
+ * @spec openspec/changes/archive/2026-12-02-site-messages-per-record/specs/portal-contribution-contract/spec.md#requirement-a-collection-may-name-who-a-resident-may-write-to-about-each-row
  */
 
 declare(strict_types=1);
@@ -41,7 +41,7 @@ use OCA\Portaliq\Kernel\Contracts\MessageContactsKeysInterface;
 /**
  * Keeps a collection's `contacts` key, and a provider's answer, in shape.
  *
- * @spec openspec/changes/site-messages-per-record/specs/portal-contribution-contract/spec.md#requirement-a-collection-may-name-who-a-resident-may-write-to-about-each-row
+ * @spec openspec/changes/archive/2026-12-02-site-messages-per-record/specs/portal-contribution-contract/spec.md#requirement-a-collection-may-name-who-a-resident-may-write-to-about-each-row
  */
 class MessageContactsKeys implements MessageContactsKeysInterface {
 	/**
@@ -68,7 +68,7 @@ class MessageContactsKeys implements MessageContactsKeysInterface {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/site-messages-per-record/specs/portal-contribution-contract/spec.md#requirement-a-collection-may-name-who-a-resident-may-write-to-about-each-row
+	 * @spec openspec/changes/archive/2026-12-02-site-messages-per-record/specs/portal-contribution-contract/spec.md#requirement-a-collection-may-name-who-a-resident-may-write-to-about-each-row
 	 */
 	public function normalise(array $collection): array {
 		if (array_key_exists('contacts', $collection) === false) {
@@ -138,7 +138,7 @@ class MessageContactsKeys implements MessageContactsKeysInterface {
 	 *
 	 * @return array<int, array{staffRef: string, name: string, role: string}>
 	 *
-	 * @spec openspec/changes/site-messages-per-record/specs/portal-contribution-contract/spec.md#requirement-a-collection-may-name-who-a-resident-may-write-to-about-each-row
+	 * @spec openspec/changes/archive/2026-12-02-site-messages-per-record/specs/portal-contribution-contract/spec.md#requirement-a-collection-may-name-who-a-resident-may-write-to-about-each-row
 	 */
 	public function contacts(array $entries): array {
 		$out  = [];

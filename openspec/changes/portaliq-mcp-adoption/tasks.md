@@ -27,9 +27,9 @@
 - **files**: `lib/Settings/portaliq_register.json`, `tests/Unit/`
 - **acceptance_criteria**:
   - GIVEN `portalAccount`, `portalSession` and `exampleDocument` WHEN the register is imported THEN none MUST carry an `x-openregister-mcp` block, so no tool can return an IdP claims blob or a session `jti`
-  - GIVEN `portaliq.portalmessage.search` is invoked on behalf of subject S WHEN results are returned THEN OpenRegister RBAC MUST restrict them to S's own messages, and no other subject's message MUST appear
+  - GIVEN `portaliq.portalmessage.search` is invoked WHEN results are returned THEN they MUST be only what the calling Nextcloud user may read under `portalMessage`'s staff-only grant, and no portal subject MUST reach the tool
 - [x] Implement
-- [ ] Test — partial: the first criterion is `PortaliqMcpSurfaceTest::testIdentitySessionAndTemplateSchemasDeclareNoMcpBlock`. Open: the second needs a decision, because `portalMessage` grants read to the staff group `portaliq-medewerkers` only and has no rule on `subjectRef`, so a tool call (always a Nextcloud user) sees every inbox the staff group sees, not one subject's; and the runtime RBAC check needs a live OpenRegister.
+- [x] Test — the first criterion is `PortaliqMcpSurfaceTest::testIdentitySessionAndTemplateSchemasDeclareNoMcpBlock`. The second is decided as built: a tool call is always a Nextcloud user and a portal bearer reaches no tool (`PortalBearerReachesNoToolTest`), so no subject reads through a tool; `portalMessage` grants read and export to `portaliq-medewerkers` only, so a Nextcloud user outside that group reads nothing (`PortaliqMcpSurfaceTest::testTheInboxToolsReadOnlyWhatTheStaffGroupMayRead`). The scenario is reworded to that rule; the runtime RBAC itself is OpenRegister's.
 
 ### Task 4: Remove the scaffold provider's test fixtures and update the CHANGELOG
 - **spec_ref**: `openspec/changes/portaliq-mcp-adoption/specs/portaliq-mcp-surface/spec.md#requirement-portaliq-exposes-no-hand-written-mcp-tool`

@@ -171,7 +171,7 @@ class DestinationIntake implements DestinationIntakeInterface {
 	 * @spec openspec/changes/submit-creates-the-case-directly/specs/portal-intake-form/spec.md#requirement-a-submission-is-validated-against-its-destinations-schema-before-anything-is-stored-req-pifo-004
 	 */
 	public static function refusal(?array $submitted): array {
-		return DestinationRefusal::of(submitted: $submitted);
+		return (new DestinationRefusal())->forSubmission(submitted: $submitted);
 	}//end refusal()
 
 	/**

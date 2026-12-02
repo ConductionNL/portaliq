@@ -390,7 +390,7 @@ class PortalEmbedController extends Controller {
 			idempotencyKey: (string)$this->request->getHeader('Idempotency-Key')
 		);
 		if ($submitted['ok'] === false) {
-			$refusal = DestinationRefusal::of(submitted: $submitted);
+			$refusal = (new DestinationRefusal())->forSubmission(submitted: $submitted);
 			return new JSONResponse($refusal['body'], $refusal['status']);
 		}
 
