@@ -161,14 +161,14 @@ class PortalDomainVerifierTest extends TestCase {
 		$global = new \ReflectionMethod(TlsCertificateProbe::class, 'isGlobalAddress');
 		$probe  = new TlsCertificateProbe();
 		foreach (['100.64.0.1', '198.18.0.1', '192.0.2.1', '198.51.100.1', '203.0.113.5', '192.0.0.8', '10.0.0.1', '127.0.0.1', '169.254.169.254', '0.0.0.0'] as $address) {
-			$this->assertFalse($global->invoke($probe, $address), $address);
+			$this->assertFalse(condition: $global->invoke($probe, $address), message: $address);
 		}
 
-		$this->assertTrue($global->invoke($probe, '8.8.8.8'));
+		$this->assertTrue(condition: $global->invoke($probe, '8.8.8.8'));
 	}
 
 	public function testThePrivateHostIsNeverContacted(): void {
-		$this->assertNull((new TlsCertificateProbe())->endOf(host: 'localhost'));
+		$this->assertNull(actual: (new TlsCertificateProbe())->endOf(host: 'localhost'));
 	}
 
 	/**
