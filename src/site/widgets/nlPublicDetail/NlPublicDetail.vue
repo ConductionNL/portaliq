@@ -221,7 +221,7 @@ function keptChoice(detail) {
 }
 
 /**
- * @spec openspec/changes/public-detail-page-for-a-provider-item/tasks.md#task-3
+ * @spec openspec/changes/archive/2026-12-02-public-detail-page-for-a-provider-item/tasks.md#task-3
  */
 export default {
 	name: 'NlPublicDetail',
@@ -270,7 +270,7 @@ export default {
 	computed: {
 		/**
 		 * @return {string} The page's heading: the app's, else the index item's.
-		 * @spec openspec/changes/public-detail-page-for-a-provider-item/tasks.md#task-3
+		 * @spec openspec/changes/archive/2026-12-02-public-detail-page-for-a-provider-item/tasks.md#task-3
 		 */
 		title() {
 			return this.detail?.title || this.item?.title || ''
@@ -278,7 +278,7 @@ export default {
 
 		/**
 		 * @return {string} The resident area's name.
-		 * @spec openspec/changes/public-detail-page-for-a-provider-item/tasks.md#task-4
+		 * @spec openspec/changes/archive/2026-12-02-public-detail-page-for-a-provider-item/tasks.md#task-4
 		 */
 		area() {
 			return areaName(this.areaLabel, this.portal)
@@ -286,7 +286,7 @@ export default {
 
 		/**
 		 * @return {boolean} Whether the action asks the visitor to sign in first.
-		 * @spec openspec/changes/public-detail-page-for-a-provider-item/tasks.md#task-4
+		 * @spec openspec/changes/archive/2026-12-02-public-detail-page-for-a-provider-item/tasks.md#task-4
 		 */
 		needsSignIn() {
 			return (
@@ -297,7 +297,7 @@ export default {
 
 		/**
 		 * @return {boolean} Whether the signed-in visitor's audience may not perform the action.
-		 * @spec openspec/changes/public-detail-page-for-a-provider-item/tasks.md#task-4
+		 * @spec openspec/changes/archive/2026-12-02-public-detail-page-for-a-provider-item/tasks.md#task-4
 		 */
 		refused() {
 			return audienceRefused(
@@ -309,7 +309,7 @@ export default {
 
 		/**
 		 * @return {string} Why the action is refused, naming who may perform it when the app says.
-		 * @spec openspec/changes/public-detail-page-for-a-provider-item/tasks.md#task-4
+		 * @spec openspec/changes/archive/2026-12-02-public-detail-page-for-a-provider-item/tasks.md#task-4
 		 */
 		refusal() {
 			const who = this.detail?.action?.audienceLabel || ''
@@ -320,7 +320,7 @@ export default {
 
 		/**
 		 * @return {{label: string, href: string, route: string}} The action card's one button.
-		 * @spec openspec/changes/public-detail-page-for-a-provider-item/tasks.md#task-4
+		 * @spec openspec/changes/archive/2026-12-02-public-detail-page-for-a-provider-item/tasks.md#task-4
 		 */
 		actionButton() {
 			const action = this.detail?.action
@@ -346,7 +346,7 @@ export default {
 
 		/**
 		 * @return {object} The link back.
-		 * @spec openspec/changes/public-detail-page-for-a-provider-item/tasks.md#task-3
+		 * @spec openspec/changes/archive/2026-12-02-public-detail-page-for-a-provider-item/tasks.md#task-3
 		 */
 		back() {
 			return authoredLink(this.backHref) || authoredLink('/')
@@ -360,7 +360,7 @@ export default {
 	/**
 	 * Read the item once the widget is on the page.
 	 *
-	 * @spec openspec/changes/public-detail-page-for-a-provider-item/tasks.md#task-3
+	 * @spec openspec/changes/archive/2026-12-02-public-detail-page-for-a-provider-item/tasks.md#task-3
 	 */
 	mounted() {
 		this.load()
@@ -381,7 +381,7 @@ export default {
 		 * had chosen before signing in.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/public-detail-page-for-a-provider-item/tasks.md#task-3
+		 * @spec openspec/changes/archive/2026-12-02-public-detail-page-for-a-provider-item/tasks.md#task-3
 		 */
 		async load() {
 			const query = detailQuery(this)
@@ -411,7 +411,7 @@ export default {
 		 * @param {string} key A string key.
 		 * @param {object} [vars] Placeholders.
 		 * @return {string} The words in the page language.
-		 * @spec openspec/changes/public-detail-page-for-a-provider-item/tasks.md#task-3
+		 * @spec openspec/changes/archive/2026-12-02-public-detail-page-for-a-provider-item/tasks.md#task-3
 		 */
 		say(key, vars) {
 			return interpolate((strings[pageLocale()] || strings.nl)[key], vars)
@@ -420,7 +420,7 @@ export default {
 		/**
 		 * @param {object} entry A date.
 		 * @return {string} The date's card heading: the app's label, else the day.
-		 * @spec openspec/changes/public-detail-page-for-a-provider-item/tasks.md#task-3
+		 * @spec openspec/changes/archive/2026-12-02-public-detail-page-for-a-provider-item/tasks.md#task-3
 		 */
 		dateLabel(entry) {
 			return entry.label || longDate(entry.date, this.contentLocale())
@@ -429,7 +429,7 @@ export default {
 		/**
 		 * @param {object} entry A date.
 		 * @return {string} Its places line.
-		 * @spec openspec/changes/public-detail-page-for-a-provider-item/tasks.md#task-3
+		 * @spec openspec/changes/archive/2026-12-02-public-detail-page-for-a-provider-item/tasks.md#task-3
 		 */
 		placesText(entry) {
 			return placesLine(entry, (key, vars) => this.say(key, vars))
@@ -438,7 +438,7 @@ export default {
 		/**
 		 * @param {object} entry A date.
 		 * @return {boolean} Whether it can be chosen.
-		 * @spec openspec/changes/public-detail-page-for-a-provider-item/tasks.md#task-3
+		 * @spec openspec/changes/archive/2026-12-02-public-detail-page-for-a-provider-item/tasks.md#task-3
 		 */
 		choosable(entry) {
 			return isChoosable(entry)
@@ -448,7 +448,7 @@ export default {
 		 * The count stays inside what the action allows.
 		 *
 		 * @return {void}
-		 * @spec openspec/changes/public-detail-page-for-a-provider-item/tasks.md#task-4
+		 * @spec openspec/changes/archive/2026-12-02-public-detail-page-for-a-provider-item/tasks.md#task-4
 		 */
 		onCount() {
 			this.count = clampCount(this.count, this.detail?.action?.countMax)
@@ -459,7 +459,7 @@ export default {
 		 * Keep the choices while the visitor signs in.
 		 *
 		 * @return {void}
-		 * @spec openspec/changes/public-detail-page-for-a-provider-item/tasks.md#task-4
+		 * @spec openspec/changes/archive/2026-12-02-public-detail-page-for-a-provider-item/tasks.md#task-4
 		 */
 		keep() {
 			keepChoice(sessionStore(), pagePath(), {
@@ -474,7 +474,7 @@ export default {
 		 *
 		 * @param {MouseEvent} event The click.
 		 * @return {void}
-		 * @spec openspec/changes/public-detail-page-for-a-provider-item/tasks.md#task-4
+		 * @spec openspec/changes/archive/2026-12-02-public-detail-page-for-a-provider-item/tasks.md#task-4
 		 */
 		openAction(event) {
 			this.keep()
@@ -487,7 +487,7 @@ export default {
 		/**
 		 * @param {MouseEvent} event The click.
 		 * @return {void}
-		 * @spec openspec/changes/public-detail-page-for-a-provider-item/tasks.md#task-3
+		 * @spec openspec/changes/archive/2026-12-02-public-detail-page-for-a-provider-item/tasks.md#task-3
 		 */
 		openBack(event) {
 			if (staysInSite(event, this.back)) {

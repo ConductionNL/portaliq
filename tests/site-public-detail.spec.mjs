@@ -5,7 +5,7 @@
 // their places, and an action that asks for sign-in first with the choices
 // kept (public-detail-page-for-a-provider-item).
 //
-// @spec openspec/changes/public-detail-page-for-a-provider-item/specs/portal-contribution-contract/spec.md
+// @spec openspec/changes/archive/2026-12-02-public-detail-page-for-a-provider-item/specs/portal-contribution-contract/spec.md
 
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
