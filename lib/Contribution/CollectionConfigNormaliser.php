@@ -141,14 +141,14 @@ class CollectionConfigNormaliser {
 		$collection = (new StepsProviderMethod())->normalise(collection: $collection);
 		// Who a resident may write to about each row (site-messages-per-record).
 		$collection = (new MessageContactsKeys())->normalise(collection: $collection);
-		$collection = $this->normaliseClosedField(collection: $collection);
+		$collection = $this->keepProjectedField(collection: $collection, key: 'closedField');
 		$collection = $this->normaliseOutcome(collection: $collection);
 		// The field holding the case a task belongs to (case-page-tasks-decision-dates-and-next-step).
 		$collection = (new CaseFieldKey())->normalise(collection: $collection);
 		$collection = (new CaseStatusLabelField())->normalise(collection: $collection);
 		$collection = (new CollectionIntroKey())->normalise(collection: $collection);
 
-		$collection = $this->normaliseGroupByField(collection: $collection);
+		$collection = $this->keepProjectedField(collection: $collection, key: 'groupByField');
 
 		// How the groups are ordered, once the group field is settled (collection-group-order).
 		return (new CollectionGroupOrderKey())->normalise(collection: $collection);
@@ -217,34 +217,35 @@ class CollectionConfigNormaliser {
 	}//end normaliseKind()
 
 	/**
-	 * Keep `closedField` only when it names a field the collection projects.
+	 * Keep a field-naming key (`closedField`, `groupByField`) only when it
+	 * names a field the collection projects.
 	 *
 	 * The closed marker tells "My cases" which field, once it holds a value,
-	 * makes a case closed. It is kept only as a non-empty string naming one of
-	 * the projected `fields` (or any field, when the collection projects none),
-	 * because a marker on a field the row never carries would file every case
-	 * as open without anyone noticing.
+	 * makes a case closed; the group hint tells the portal to show the rows in
+	 * groups, one per value of that field (learniq groups a guardian's grades
+	 * per child on `learnerRef`). Each is kept only as a non-empty string
+	 * naming one of the projected `fields` (or any field, when the collection
+	 * projects none), because a marker on a field the row never carries would
+	 * file every case as open, and grouping on it would put every row under one
+	 * unnamed heading, without anyone noticing.
 	 *
 	 * @param array<string, mixed> $collection The collection.
+	 * @param string               $key        The key that names a field.
 	 *
 	 * @return array<string, mixed>
 	 *
 	 * @spec openspec/specs/portal-my-cases/spec.md#requirement-open-and-closed-cases-are-told-apart-by-a-declared-field-req-cmc-002
+	 * @spec openspec/changes/archive/2026-10-07-collection-group-by-field/tasks.md#T2
 	 */
-	private function normaliseClosedField(array $collection): array {
-		if (array_key_exists('closedField', $collection) === false) {
-			return $collection;
-		}
-
-		$field = $collection['closedField'];
-		$fields = ($collection['fields'] ?? null);
-		$named = (is_string($field) === true && $field !== '');
-		if ($named === false || (is_array($fields) === true && in_array($field, $fields, true) === false)) {
-			unset($collection['closedField']);
+	private function keepProjectedField(array $collection, string $key): array {
+		if (array_key_exists($key, $collection) === true
+			&& $this->namesProjected(field: $collection[$key], fields: ($collection['fields'] ?? null)) === false
+		) {
+			unset($collection[$key]);
 		}
 
 		return $collection;
-	}//end normaliseClosedField()
+	}//end keepProjectedField()
 
 	/**
 	 * Keep an `outcome` block's `labelField` and `descriptionField` only when
@@ -319,37 +320,6 @@ class CollectionConfigNormaliser {
 		return is_string($field) === true && $field !== ''
 			&& (is_array($fields) === false || in_array($field, $fields, true) === true);
 	}//end namesProjected()
-
-	/**
-	 * Keep `groupByField` only when it names a field the collection projects.
-	 *
-	 * The hint tells the portal to show the rows in groups, one per value of
-	 * that field (learniq groups a guardian's grades per child on
-	 * `learnerRef`). It is kept only as a non-empty string naming one of the
-	 * projected `fields` (or any field, when the collection projects none),
-	 * because grouping on a field the rows never carry would put every row
-	 * under one unnamed heading.
-	 *
-	 * @param array<string, mixed> $collection The collection.
-	 *
-	 * @return array<string, mixed>
-	 *
-	 * @spec openspec/changes/archive/2026-10-07-collection-group-by-field/tasks.md#T2
-	 */
-	private function normaliseGroupByField(array $collection): array {
-		if (array_key_exists('groupByField', $collection) === false) {
-			return $collection;
-		}
-
-		$field = $collection['groupByField'];
-		$fields = ($collection['fields'] ?? null);
-		$named = (is_string($field) === true && $field !== '');
-		if ($named === false || (is_array($fields) === true && in_array($field, $fields, true) === false)) {
-			unset($collection['groupByField']);
-		}
-
-		return $collection;
-	}//end normaliseGroupByField()
 
 	/**
 	 * Coerce the opt-in file flags to strict booleans.
