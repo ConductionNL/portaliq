@@ -119,14 +119,14 @@
 				data-testid="theme-cases">
 				<div class="pq-theme__head">
 					<h2 id="pq-theme-cases" class="utrecht-heading-2">
-						{{ t('My cases') }}
+						{{ casesHeading }}
 					</h2>
 					<button
 						type="button"
 						class="utrecht-link utrecht-link--button pq-theme__link"
 						data-testid="theme-all-cases"
 						@click="navigate('__cases__')">
-						{{ t('View all my cases') }}
+						{{ t('All cases') }}
 					</button>
 				</div>
 				<ul class="pq-theme__stack">
@@ -298,6 +298,7 @@ import {
 	productView,
 	rowActions,
 	sortedProducts,
+	themeCasesHeading,
 	themeCaseViews,
 } from './themes.js'
 
@@ -450,6 +451,14 @@ export default {
 					key: `${this.keyOf(entry)}:${item.id || index}`,
 				})),
 			)
+		},
+
+		/**
+		 * @return {string} The heading of the cases block: the label the theme's cases collections share ("Mijn zaken over parkeren", board ThemeOverview), or "My cases" when they name none or differ.
+		 * @spec openspec/changes/life-domain-theme-pages/tasks.md#t09
+		 */
+		casesHeading() {
+			return themeCasesHeading(this.gathered.cases) || this.t('My cases')
 		},
 
 		/**

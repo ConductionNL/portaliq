@@ -34,6 +34,7 @@ import {
 	sortedProducts,
 	themeCaseCollections,
 	themeCaseCounts,
+	themeCasesHeading,
 	themeCaseViews,
 	themesToList,
 	whenHolds,
@@ -528,4 +529,25 @@ test('the theme page draws a running case as a card with its due day on the righ
 	assert.match(page.textOf(card), /Parkeervergunning binnenstad In behandeling/)
 	assert.match(page.textOf(card), /Zaaknummer 2026-0061/)
 	assert.equal(page.textOf(page.find('theme-case-due')), 'Due by 14 november')
+})
+
+test('a meta field the app gives an empty label stands without one, not after the schema title', () => {
+	const collection = {
+		...PERMITS,
+		columns: [{ field: 'street', label: 'Address' }, { field: 'plate', label: 'Plate' }],
+		fieldConfigs: { plate: { label: 'Kenteken' }, street: { label: '' } },
+	}
+	const view = productView(ROWS[0], { collection, today: TODAY, format: (d) => d, t })
+	assert.equal(view.meta, 'Kenteken GZ-482-K · Lindelaan 12 · in effect since 2026-01-01')
+	const undeclared = productView(ROWS[0], { collection: { ...collection, fieldConfigs: { plate: { label: 'Kenteken' } } }, today: TODAY, format: (d) => d, t })
+	assert.equal(undeclared.meta, 'Kenteken GZ-482-K · Address Lindelaan 12 · in effect since 2026-01-01', 'no declared label: the column label')
+})
+
+test('the cases block is headed by the label its collections share', () => {
+	const entry = (label) => ({ app: 'dossiq', collection: { id: 'c', kind: 'cases', label } })
+	assert.equal(themeCasesHeading([entry('Mijn zaken over parkeren')]), 'Mijn zaken over parkeren')
+	assert.equal(themeCasesHeading([entry('Mijn zaken over parkeren'), entry('Mijn zaken over parkeren')]), 'Mijn zaken over parkeren')
+	assert.equal(themeCasesHeading([entry('A'), entry('B')]), '', 'labels differ: the page\'s own heading')
+	assert.equal(themeCasesHeading([entry('')]), '', 'no label')
+	assert.equal(themeCasesHeading([]), '')
 })

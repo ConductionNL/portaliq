@@ -45,8 +45,9 @@ class CollectionFieldConfigNormaliser {
 	private const MAX_LABEL_LENGTH = 200;
 
 	/**
-	 * Sanitise the collection's `fieldConfigs`: per field, a non-blank string
-	 * `label` and a well-formed `valueLabels`, for a field the collection
+	 * Sanitise the collection's `fieldConfigs`: per field, a string `label`
+	 * (a blank one kept as '', the field then reads without a label) and a
+	 * well-formed `valueLabels`, for a field the collection
 	 * projects (or any field, when it projects none). The key goes when
 	 * nothing usable is left.
 	 *
@@ -130,7 +131,12 @@ class CollectionFieldConfigNormaliser {
 	private function entry(array $config): array {
 		$entry = [];
 		$label = ($config['label'] ?? null);
-		if (is_string($label) === true && trim($label) !== '' && mb_strlen($label) <= self::MAX_LABEL_LENGTH) {
+		if (is_string($label) === true && trim($label) === '') {
+			// An empty label is a choice: the field reads without one (the
+			// address in a product's meta line, board ThemeOverview), and the
+			// schema's title is not filled in for it.
+			$entry['label'] = '';
+		} else if (is_string($label) === true && mb_strlen($label) <= self::MAX_LABEL_LENGTH) {
 			$entry['label'] = $label;
 		}
 
