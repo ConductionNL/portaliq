@@ -16,3 +16,8 @@ SHALL be fictional.
 - **GIVEN** the site is installed and a clerk made an account for Bakkerij De Gouden Korst
 - **WHEN** Fenna chooses "Inloggen met je account" and signs in with that account
 - **THEN** she lands on her overview of Mijn KVK
+
+#### Scenario: The overview names the organisation
+- **GIVEN** Fenna signed in with the account made for Bakkerij De Gouden Korst
+- **WHEN** her overview opens
+- **THEN** the resident menu opens with "Je bent ingelogd voor" and "Bakkerij De Gouden Korst"

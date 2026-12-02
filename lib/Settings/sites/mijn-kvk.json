@@ -45,6 +45,7 @@
 			"email": "adviesteam@kvk.example"
 		},
 		"residentMenu": {
+			"cardLabel": "Je bent ingelogd voor",
 			"groups": [
 				{
 					"title": "Mijn KVK",
