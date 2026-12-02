@@ -66,3 +66,28 @@ test('the committed l10n/en.js holds exactly the non-identity entries of l10n/en
 	assert.deepEqual(served, expected)
 	assert.ok(Object.keys(json.translations).length > Object.keys(served).length)
 })
+
+// The admin bundle registers the English catalogue for keys the reader's
+// locale lacks. It imports it through the same rule (`?browser`), so the
+// bundle every portaliq page loads carries no identity entries.
+
+test('the ?browser loader serves a catalogue with only its browser entries', () => {
+	const loader = require('../scripts/l10n-browser-entries-loader.js')
+	const source = JSON.stringify({
+		translations: { Save: 'Save', 'app.title': 'Portals', '_%n step_::_%n steps_': ['%n step', '%n steps'] },
+		pluralForm: 'nplurals=2; plural=(n != 1);',
+	})
+	const en = JSON.parse(loader.call({ resourcePath: '/app/l10n/en.json' }, source))
+	assert.deepEqual(en.translations, { 'app.title': 'Portals', '_%n step_::_%n steps_': ['%n step', '%n steps'] })
+	assert.equal(en.pluralForm, 'nplurals=2; plural=(n != 1);')
+	const nl = JSON.parse(loader.call({ resourcePath: '/app/l10n/nl.json' }, JSON.stringify({ translations: { Save: 'Save' } })))
+	assert.deepEqual(nl.translations, { Save: 'Save' })
+})
+
+test('main.js takes the English catalogue through the ?browser rule', () => {
+	const main = readFileSync(join(ROOT, 'src', 'main.js'), 'utf8')
+	assert.match(main, /^import enTranslations from '\.\.\/l10n\/en\.json\?browser'$/m)
+	assert.doesNotMatch(main, /from '\.\.\/l10n\/en\.json'/)
+	const config = readFileSync(join(ROOT, 'webpack.config.js'), 'utf8')
+	assert.match(config, /resourceQuery: \/browser\/,\s*type: 'json',\s*use: \[path\.join\(__dirname, 'scripts', 'l10n-browser-entries-loader\.js'\)\]/)
+})
