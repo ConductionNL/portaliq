@@ -3564,6 +3564,13 @@
                         "description": "The text of one button in the header that opens the visitor's own area, where they choose how to sign in. Empty shows a link for each way to sign in instead.",
                         "example": "Mijn Wilgenboom"
                     },
+                    "greetingLine": {
+                        "title": "Line under the greeting",
+                        "type": "string",
+                        "description": "A sentence under the greeting that opens the own area, with what the signed-in company's account says in braces: {organisationName} and any claim the account carries, such as {kvkNumber}. A line with a value missing is not shown. Empty shows no line.",
+                        "maxLength": 300,
+                        "example": "Je bent ingelogd voor {organisationName}, KVK-nummer {kvkNumber}."
+                    },
                     "breadcrumb": {
                         "title": "Words of the breadcrumb",
                         "type": "string",

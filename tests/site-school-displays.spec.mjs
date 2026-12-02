@@ -26,7 +26,7 @@ import {
 	titled,
 	toneOf,
 } from '../src/site/components/mijn/displays.js'
-import { firstNameOf, greetingFor } from '../src/site/components/mijn/greeting.js'
+import { firstNameOf, greetingFor, greetingLineFor } from '../src/site/components/mijn/greeting.js'
 import { homeGreets, homeListsTasks } from '../src/site/components/mijn/home.js'
 import { decidedInWords, mijnTranslator, statusNoteInWords } from '../src/site/components/mijn/rows.js'
 import { resolveBlocks } from '../src/site/pages/collections/pageBlocks.js'
@@ -420,4 +420,21 @@ test('a page the menu lists once per record draws no switcher of its own', async
 	assert.equal(showsRecordSwitcher({ record: { collection: 'kids' } }, rows), false, 'a record page without records never switched')
 	assert.equal(showsRecordSwitcher(null, rows), false)
 	assert.match(readFileSync(new URL('../src/site/pages/collections/ContributionPage.vue', import.meta.url), 'utf8'), /<RecordSwitcher\s+v-if="showsSwitcher"/)
+})
+
+test('a portal words a line under the greeting from the company facts, never a half line', () => {
+	const session = {
+		organisationName: 'Bakkerij De Gouden Korst',
+		organisationFacts: { organisationName: 'Bakkerij De Gouden Korst', kvkNumber: '90012345' },
+	}
+	const template = 'Je bent ingelogd voor {organisationName}, KVK-nummer {kvkNumber}.'
+	assert.equal(
+		greetingLineFor(template, session),
+		'Je bent ingelogd voor Bakkerij De Gouden Korst, KVK-nummer 90012345.',
+	)
+	assert.equal(greetingLineFor(template, { organisationName: 'Bakkerij De Gouden Korst' }), '')
+	assert.equal(greetingLineFor('Je bent ingelogd voor {organisationName}.', { organisationName: 'X BV' }), 'Je bent ingelogd voor X BV.')
+	assert.equal(greetingLineFor('', session), '')
+	assert.equal(greetingLineFor(undefined, session), '')
+	assert.equal(greetingLineFor(template, null), '')
 })

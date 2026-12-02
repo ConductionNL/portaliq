@@ -1015,6 +1015,40 @@ class SessionControllerTest extends TestCase {
 	}//end testIndexNamesTheCompanyFromAClaim()
 
 	/**
+	 * greeting-line-names-the-account: the session serves the text and
+	 * number claims of the namespace that names the company, and nothing of
+	 * another namespace.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/greeting-line-names-the-account/specs/portal-identity-space/spec.md#requirement-the-session-serves-the-companys-claims-req-pis-gl-001
+	 */
+	public function testIndexServesTheCompanysClaims(): void {
+		$session = $this->createMock(PortalSessionService::class);
+		$session->method('resolveFromBearer')->willReturn(self::SUBJECT);
+		$cases = [
+			'the company namespace' => [
+				['claims' => [
+					'other' => ['secret' => 'x'],
+					'portaliq' => ['organisationName' => ' Bakkerij De Gouden Korst ', 'kvkNumber' => '90012345', 'count' => 3, 'empty' => ' ', 'list' => ['a'], 'bad key' => 'y'],
+				]],
+				['organisationName' => 'Bakkerij De Gouden Korst', 'kvkNumber' => '90012345', 'count' => '3'],
+			],
+			'no company' => [['claims' => ['portaliq' => ['kvkNumber' => '90012345']]], []],
+			'no account' => [null, []],
+		];
+		foreach ($cases as $label => [$account, $expected]) {
+			$accounts = $this->createMock(PortalAccountService::class);
+			$accounts->method('findBySubjectRef')->willReturn($account === null ? null : $account + ['subjectRef' => 's1']);
+
+			$data = $this->controller(session: $session, accounts: $accounts)->index()->getData();
+
+			$this->assertSame($expected, $data['organisationFacts'], $label);
+		}
+
+	}//end testIndexServesTheCompanysClaims()
+
+	/**
 	 * An OIDC sign-in for an account an app invited as `employer` keeps that
 	 * audience, whatever the claim map proposes.
 	 *

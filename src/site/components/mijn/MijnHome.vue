@@ -71,6 +71,7 @@
 				<ContributionPage
 					:entry="entry"
 					:session="session"
+					:portal="portal"
 					:homeHeading="homeGreets && entry === homeEntries[0]"
 					:api="api"
 					:contributions="contributions"
@@ -145,6 +146,8 @@ export default {
 	props: {
 		/** The session, for the greeting. */
 		session: { type: Object, default: null },
+		/** The portal record, for its line under the greeting. */
+		portal: { type: Object, default: null },
 		/** The signed-in navigation. */
 		nav: { type: Array, default: () => [] },
 		/** The contributions aggregate. */
