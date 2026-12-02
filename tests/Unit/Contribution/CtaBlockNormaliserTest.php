@@ -167,6 +167,30 @@ class CtaBlockNormaliserTest extends TestCase {
 	}//end testMalformedOptionalKeysAreDropped()
 
 	/**
+	 * A tile may carry the heading and line its run stands under; a line
+	 * without a heading, and either over its length, are dropped.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/zuiddrecht-resident-pages-match-the-boards/specs/portal-contribution-contract/spec.md#requirement-a-run-of-tiles-may-stand-under-a-heading-and-a-line
+	 */
+	public function testAGroupHeadingAndLineAreKeptWhenWellFormed(): void {
+		$block = ['page' => 'home', 'label' => 'Melding doen'];
+		$this->assertSame(
+			expected: ['type' => 'cta', 'page' => 'home', 'label' => 'Melding doen', 'groupHeading' => 'Wat kan ik regelen', 'groupLead' => 'Dit kunt u meteen online regelen.'],
+			actual: $this->normalise(block: $block + ['groupHeading' => ' Wat kan ik regelen ', 'groupLead' => 'Dit kunt u meteen online regelen.'])
+		);
+		$this->assertSame(
+			expected: ['type' => 'cta', 'page' => 'home', 'label' => 'Melding doen', 'groupHeading' => 'Wat kan ik regelen'],
+			actual: $this->normalise(block: $block + ['groupHeading' => 'Wat kan ik regelen', 'groupLead' => str_repeat('x', 241)])
+		);
+		$plain = ['type' => 'cta', 'page' => 'home', 'label' => 'Melding doen'];
+		$this->assertSame(expected: $plain, actual: $this->normalise(block: $block + ['groupLead' => 'Only a line']));
+		$this->assertSame(expected: $plain, actual: $this->normalise(block: $block + ['groupHeading' => str_repeat('x', 121)]));
+		$this->assertSame(expected: $plain, actual: $this->normalise(block: $block + ['groupHeading' => ['x']]));
+	}//end testAGroupHeadingAndLineAreKeptWhenWellFormed()
+
+	/**
 	 * The root route and percent-encoded routes are allowed.
 	 *
 	 * @return void
