@@ -161,6 +161,33 @@ class PortalCaseListReaderTest extends TestCase {
 
 	}//end testACollectionAboveTheSubjectsTrustIsSkipped()
 
+	/**
+	 * A case two collections of one app hold, Mijn zaken and a theme's cases,
+	 * is listed once, stamped by the first collection.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/life-domain-theme-pages/specs/life-domain-themes/spec.md
+	 */
+	public function testACaseTwoCollectionsHoldIsListedOnce(): void {
+		$reader = $this->readerReturning(
+			rows: [
+				['id' => 'case-1', 'reference' => 'ZAAK-1'],
+				['id' => 'case-2', 'reference' => 'ZAAK-2'],
+			]
+		);
+		$theme = $this->casesCollection();
+		$theme['id'] = 'parkerenZaken';
+		$theme['theme'] = 'parkeren';
+		$aggregate = ['contributions' => [['app' => 'dossiq', 'label' => 'Zaken', 'collections' => [$this->casesCollection(), $theme]]]];
+
+		$rows = (new PortalCaseListReader(reader: $reader))->listCases(subject: $this->subject(), aggregate: $aggregate);
+
+		$this->assertSame(expected: ['ZAAK-1', 'ZAAK-2'], actual: array_column(array: $rows, column_key: 'reference'));
+		$sources = array_column(array: $rows, column_key: '_source');
+		$this->assertSame(expected: ['cases', 'cases'], actual: array_column(array: $sources, column_key: 'collection'));
+	}//end testACaseTwoCollectionsHoldIsListedOnce()
+
 	public function testTheNewestCaseComesFirst(): void {
 		$reader = $this->readerReturning([
 			['reference' => 'OLD', 'created' => '2026-01-01T00:00:00+00:00'],
