@@ -12,7 +12,6 @@
 import {
 	navKeyFor,
 	OPEN_STORAGE_KEY,
-	opensAsRecordPage,
 	parseOpenFragment,
 } from '../../../shared/openRecord.js'
 import { routeForNav } from '../../../shared/portalNav.js'
@@ -163,14 +162,16 @@ export function withoutMessages(messages, ids) {
  * @param {{app: string, collection: string, id: string}} link The record link.
  * @return {string|null} The route.
  * @spec openspec/specs/site-portal-parity/spec.md#requirement-the-inbox-must-merge-every-apps-messages-req-srp-030
+ * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-a-case-on-mijn-zaken-opens-on-its-own-address
  */
 export function recordRoute(nav, link) {
 	const entry = navEntryFor(nav, link)
 	if (!entry) {
 		return null
 	}
-	// A record page opens on that record's route (REQ-SMO-010).
-	if (opensOnRecord(entry, link)) {
+	// The record opens on its own route, on its record page (REQ-SMO-010)
+	// and on a page that lists it, so the address reopens it.
+	if (link?.id) {
 		return `${routeForNav(entry)}/${encodeURIComponent(link.id)}`
 	}
 	return routeForNav(entry)
@@ -186,18 +187,6 @@ export function recordRoute(nav, link) {
 function navEntryFor(nav, link) {
 	const key = navKeyFor(nav, link)
 	return key ? (nav || []).find((n) => n.key === key) : null
-}
-
-/**
- * Whether a page opens on the linked record itself: the link names a
- * record and the page is that collection's record page.
- *
- * @param {object} entry The navigation entry.
- * @param {{collection: string, id: string}} link The record link.
- * @return {boolean}
- */
-function opensOnRecord(entry, link) {
-	return Boolean(link?.id) && opensAsRecordPage(entry, link.collection)
 }
 
 /**

@@ -119,7 +119,8 @@ export function accountRedirect(nav, route) {
  * On a page opened for one record from the menu (a `perRecord` page: one
  * child), the last crumb is that record's menu item, its name and link,
  * as board wilgenboom/Detail ends "Mijn Wilgenboom > Vera" and not on the
- * page's own label.
+ * page's own label. One message opened from the inbox adds "Bericht" after
+ * the inbox, as board MessageDetail ends "Berichten > Bericht".
  *
  * @param {object|null} entry The entry on screen, or null.
  * @param {(key: string) => string} t The translator.
@@ -128,6 +129,7 @@ export function accountRedirect(nav, route) {
  * @return {Array<{route: string, label: string, href: string}>} The crumbs.
  * @spec openspec/changes/archive/2026-11-12-portal-shared-runtime/specs/portal-shared-runtime/spec.md#requirement-the-portal-must-boot-the-shared-runtime-and-ship-no-react
  * @spec openspec/changes/site-school-blocks/tasks.md#T12
+ * @spec openspec/changes/a-resident-opens-one-message/tasks.md#T11
  */
 export function accountCrumbs(entry, t, hrefFor, here = {}) {
 	const crumbs = [
@@ -156,8 +158,28 @@ export function accountCrumbs(entry, t, hrefFor, here = {}) {
 					}
 				: { route, label: entry.crumb || entry.label, href: hrefFor(route) },
 		)
+		if (entry.special === 'inbox' && opensOneMessage(route, here)) {
+			crumbs.push({ route: here.route, label: t('Message'), href: hrefFor(here.route) })
+		}
 	}
 	return crumbs
+}
+
+/**
+ * Whether the route on screen opens one message of the inbox page:
+ * `<inbox route>/<source>/<id>`.
+ *
+ * @param {string} inboxRoute The inbox page's route.
+ * @param {{route?: string}} here The route on screen.
+ * @return {boolean}
+ */
+function opensOneMessage(inboxRoute, here) {
+	const route = String(here?.route || '')
+	if (!route.startsWith(`${inboxRoute}/`)) {
+		return false
+	}
+	const parts = route.slice(inboxRoute.length + 1).split('/')
+	return parts.length === 2 && parts.every((part) => part !== '')
 }
 
 /**

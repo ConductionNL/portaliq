@@ -314,7 +314,7 @@ test('a cases block shows open cases as cards and asks for steps only for the ca
 	await ctx.loadSteps()
 	assert.equal(asked.length, 4, 'a card is asked once')
 	assert.equal(ctx.entries[0].card.position.text, 'Stap 2 van 4')
-	assert.equal(ctx.entries[0].route, '/mijn/dossiq/zaken')
+	assert.equal(ctx.entries[0].route, '/mijn/dossiq/zaken/z-3')
 
 	const html = await renderComponent(
 		inState(CasesBlock, { steps: { 'z-3': { steps: STEPS } } }),

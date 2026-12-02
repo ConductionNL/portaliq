@@ -254,6 +254,7 @@ const HOST_PROPS = {
 		signedIn: vm.signedIn === true,
 		publications: vm.publications,
 		portal: vm.portal,
+		organisationNames: organisationFacetNames(vm.organisation).organization || {},
 	}),
 
 	// The subject page takes its subject from the route, after the authored

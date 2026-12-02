@@ -145,6 +145,22 @@ export default {
 	padding: 0;
 }
 
+/* Board FormFields: the question larger than the text, the description under
+   it smaller and muted. */
+.pq-field-shell .utrecht-form-label {
+	font-size: var(--pq-form-label-font-size, 1.1875rem);
+	font-weight: var(--utrecht-typography-weight-scale-bold-font-weight, 600);
+}
+
+.pq-field-shell .utrecht-form-field-description {
+	color: var(
+		--nldesign-color-text-muted,
+		var(--utrecht-form-field-description-color, inherit)
+	);
+	font-size: var(--utrecht-form-field-description-font-size, 1rem);
+	line-height: 1.5;
+}
+
 /* A field with an error: a red bar along its start, the message in dark red
    with its icon, so the error never rests on colour alone. */
 .pq-field-shell.utrecht-form-field--invalid {

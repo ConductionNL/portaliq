@@ -40,6 +40,13 @@ class PortalFieldChecks {
 	private readonly PortalFieldLimits $limits;
 
 	/**
+	 * The time and amount readers.
+	 *
+	 * @var TimeAndAmount
+	 */
+	private readonly TimeAndAmount $timeAndAmount;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param IL10N        $l10n    The sentences a refusal is given with.
@@ -49,7 +56,8 @@ class PortalFieldChecks {
 		private readonly IL10N $l10n,
 		private readonly DutchFormats $formats,
 	) {
-		$this->limits = new PortalFieldLimits(l10n: $l10n);
+		$this->limits        = new PortalFieldLimits(l10n: $l10n);
+		$this->timeAndAmount = new TimeAndAmount();
 	}//end __construct()
 
 	/**
@@ -67,6 +75,11 @@ class PortalFieldChecks {
 	 */
 	public function checkValue(array $field, mixed $value): ?string {
 		$error = $this->typeError(type: (string)($field['type'] ?? 'string'), value: $value);
+		if ($error !== null) {
+			return $error;
+		}
+
+		$error = $this->timeOrAmountError(type: (string)($field['type'] ?? ''), value: $value);
 		if ($error !== null) {
 			return $error;
 		}
@@ -120,6 +133,28 @@ class PortalFieldChecks {
 
 		return null;
 	}//end typeError()
+
+	/**
+	 * Whether a time is hours and minutes and an amount is one in euro.
+	 *
+	 * @param string $type The declared type.
+	 * @param mixed $value The submitted value.
+	 *
+	 * @return string|null
+	 *
+	 * @spec openspec/changes/data-lookups-and-checks-in-forms/tasks.md#t08
+	 */
+	private function timeOrAmountError(string $type, mixed $value): ?string {
+		if ($type === TimeAndAmount::TIME && $this->timeAndAmount->timeOf(value: $value) === null) {
+			return $this->l10n->t('Fill in a time as hours and minutes, for example 14:30.');
+		}
+
+		if ($type === TimeAndAmount::AMOUNT && $this->timeAndAmount->amountOf(value: $value) === null) {
+			return $this->l10n->t('Fill in an amount in euro, for example 125,00.');
+		}
+
+		return null;
+	}//end timeOrAmountError()
 
 	/**
 	 * Whether a signature is a PNG image of at most 200 kB, sent as a data address.
@@ -236,7 +271,8 @@ class PortalFieldChecks {
 	}//end formatError()
 
 	/**
-	 * The value as it is stored: normalised when the field names a format.
+	 * The value as it is stored: normalised when the field names a format,
+	 * a time as HH:MM and an amount with a point and two decimals.
 	 *
 	 * @param array<string, mixed> $field The field's declaration.
 	 * @param mixed $value The accepted value.
@@ -246,6 +282,15 @@ class PortalFieldChecks {
 	 * @spec openspec/specs/portal-intake-form/spec.md
 	 */
 	public function stored(array $field, mixed $value): mixed {
+		$type = (string)($field['type'] ?? '');
+		if ($type === TimeAndAmount::TIME) {
+			return ($this->timeAndAmount->timeOf(value: $value) ?? $value);
+		}
+
+		if ($type === TimeAndAmount::AMOUNT) {
+			return ($this->timeAndAmount->amountOf(value: $value) ?? $value);
+		}
+
 		$format = (string)($field['format'] ?? '');
 		if ($this->formats->knows(format: $format) === true && is_string($value) === true) {
 			return ($this->formats->normalise(format: $format, value: $value) ?? $value);

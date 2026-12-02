@@ -3869,6 +3869,8 @@
         "Start of the maintenance window, as a local date and time.": "Begin van het onderhoudsvenster, als lokale datum en tijd.",
         "End of the maintenance window, as a local date and time.": "Einde van het onderhoudsvenster, als lokale datum en tijd.",
         "What the form says during the maintenance window; empty for the standard text.": "Wat het formulier tijdens het onderhoudsvenster zegt; leeg voor de standaardtekst.",
+        "Fill in a time as hours and minutes, for example 14:30.": "Vul een tijd in als uren en minuten, bijvoorbeeld 14:30.",
+        "Fill in an amount in euro, for example 125,00.": "Vul een bedrag in euro in, bijvoorbeeld 125,00.",
         "Where a staff member opens the record this conversation is about, a path of this instance copied from the collection's recordLink when the thread is started.": "Waar een medewerker het record opent waar dit gesprek over gaat, een pad van deze omgeving, overgenomen uit de recordLink van de collectie als het gesprek begint.",
         "All records ({count})": "Alle dossiers ({count})",
         "Choose a conversation to read it and reply.": "Kies een gesprek om het te lezen en te beantwoorden.",

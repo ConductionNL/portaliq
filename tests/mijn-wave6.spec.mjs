@@ -456,7 +456,7 @@ test('a message about a case opens the case page with that case chosen', () => {
 		'dossiq:lijst',
 		'a page with a list block keeps precedence',
 	)
-	assert.equal(recordRoute([casePage, listPage], link), '/mijn/dossiq/lijst')
+	assert.equal(recordRoute([casePage, listPage], link), '/mijn/dossiq/lijst/2026-0003')
 	assert.equal(navKeyFor([casePage], { ...link, app: 'learniq' }), null)
 })
 
