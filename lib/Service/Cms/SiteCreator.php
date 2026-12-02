@@ -45,7 +45,7 @@ final class SiteCreator {
 	 *
 	 * @spec openspec/specs/portaliq-cms/spec.md#requirement-the-portal-names-its-organisation-type-from-tooi-req-pia-003
 	 */
-	public static function content(array $portal, ?array $organisation): string {
+	public function content(array $portal, ?array $organisation): string {
 		$name = trim((string)($organisation['name'] ?? ''));
 		if ($name === '') {
 			$name = trim((string)($portal['title'] ?? ''));

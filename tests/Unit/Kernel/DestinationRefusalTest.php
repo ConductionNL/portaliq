@@ -69,7 +69,7 @@ class DestinationRefusalTest extends TestCase {
 	 */
 	#[DataProvider('answers')]
 	public function testTheRefusalTheResidentSees(?array $submitted, array $expected): void {
-		$this->assertSame(expected: $expected, actual: DestinationRefusal::of(submitted: $submitted));
+		$this->assertSame(expected: $expected, actual: (new DestinationRefusal())->forSubmission(submitted: $submitted));
 	}//end testTheRefusalTheResidentSees()
 
 	/**

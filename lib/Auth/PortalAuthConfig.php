@@ -243,6 +243,8 @@ final class PortalAuthConfig {
 	 * @param mixed $value The stored `oidc`.
 	 *
 	 * @return array{issuer: string|null, clientId: string|null}|null
+	 *
+	 * @spec openspec/specs/portal-scoping-and-auth/spec.md#requirement-each-portal-must-declare-its-authentication-failing-closed
 	 */
 	private static function declaredOidc(mixed $value): ?array {
 		if ($value === null) {
@@ -253,6 +255,34 @@ final class PortalAuthConfig {
 			return null;
 		}
 
+		$named = self::oidcFields(value: $value);
+		if ($named === null) {
+			return null;
+		}
+
+		if ($named['issuer'] === null) {
+			return ['issuer' => null, 'clientId' => $named['clientId']];
+		}
+
+		$issuer = self::normalIssuer(value: $named['issuer']);
+		if ($issuer === '') {
+			return null;
+		}
+
+		return ['issuer' => $issuer, 'clientId' => $named['clientId']];
+	}//end declaredOidc()
+
+	/**
+	 * The `issuer` and `clientId` of a stored `oidc` sub-block, each a
+	 * non-blank string or null, or null when either is anything else.
+	 *
+	 * @param array<array-key, mixed> $value The stored `oidc`.
+	 *
+	 * @return array{issuer: string|null, clientId: string|null}|null
+	 *
+	 * @spec openspec/specs/portal-scoping-and-auth/spec.md#requirement-each-portal-must-declare-its-authentication-failing-closed
+	 */
+	private static function oidcFields(array $value): ?array {
 		$named = [];
 		foreach (['issuer', 'clientId'] as $field) {
 			$given = ($value[$field] ?? null);
@@ -263,15 +293,8 @@ final class PortalAuthConfig {
 			$named[$field] = $given;
 		}
 
-		if ($named['issuer'] !== null) {
-			$named['issuer'] = self::normalIssuer(value: $named['issuer']);
-			if ($named['issuer'] === '') {
-				return null;
-			}
-		}
-
-		return ['issuer' => $named['issuer'], 'clientId' => $named['clientId']];
-	}//end declaredOidc()
+		return $named;
+	}//end oidcFields()
 
 	/**
 	 * An issuer compared without surrounding space or a trailing slash, or ''

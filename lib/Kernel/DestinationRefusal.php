@@ -47,7 +47,7 @@ final class DestinationRefusal {
 	 * @spec openspec/changes/submit-creates-the-case-directly/specs/portal-intake-form/spec.md#requirement-a-submission-is-validated-against-its-destinations-schema-before-anything-is-stored-req-pifo-004
 	 * @spec openspec/changes/archive/2026-11-29-form-governance-availability-retention-and-routing/specs/portal-form-governance/spec.md#requirement-a-failed-submit-is-reported-and-can-be-sent-again-req-fgv-003
 	 */
-	public static function of(?array $submitted): array {
+	public function forSubmission(?array $submitted): array {
 		$status = (int)($submitted['status'] ?? 503);
 		if ($status === 422) {
 			return ['body' => ['error' => 'refused_by_destination', 'errors' => (array)($submitted['errors'] ?? [])], 'status' => 422];
@@ -63,5 +63,5 @@ final class DestinationRefusal {
 		}
 
 		return ['body' => $body, 'status' => 503];
-	}//end of()
+	}//end forSubmission()
 }//end class

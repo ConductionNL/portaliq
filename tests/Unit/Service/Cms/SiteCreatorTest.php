@@ -22,17 +22,17 @@ final class SiteCreatorTest extends TestCase {
 	public function testTheOrganisationIsNamedWithItsType(): void {
 		self::assertSame(
 			'Hoogheemraadschap Noord (waterschap)',
-			SiteCreator::content(portal: ['title' => 'Mijn Noord', 'organisationTypeLabel' => ' waterschap '], organisation: ['id' => 'o1', 'name' => 'Hoogheemraadschap Noord'])
+			(new SiteCreator())->content(portal: ['title' => 'Mijn Noord', 'organisationTypeLabel' => ' waterschap '], organisation: ['id' => 'o1', 'name' => 'Hoogheemraadschap Noord'])
 		);
 	}//end testTheOrganisationIsNamedWithItsType()
 
 	public function testWithoutAnOrganisationThePortalTitleStands(): void {
-		self::assertSame('Mijn Noord (waterschap)', SiteCreator::content(portal: ['title' => 'Mijn Noord', 'organisationTypeLabel' => 'waterschap'], organisation: null));
-		self::assertSame('Mijn Noord', SiteCreator::content(portal: ['title' => 'Mijn Noord'], organisation: ['id' => 'o1', 'name' => '  ']));
+		self::assertSame('Mijn Noord (waterschap)', (new SiteCreator())->content(portal: ['title' => 'Mijn Noord', 'organisationTypeLabel' => 'waterschap'], organisation: null));
+		self::assertSame('Mijn Noord', (new SiteCreator())->content(portal: ['title' => 'Mijn Noord'], organisation: ['id' => 'o1', 'name' => '  ']));
 	}//end testWithoutAnOrganisationThePortalTitleStands()
 
 	public function testNoNameMeansNoCreator(): void {
-		self::assertSame('', SiteCreator::content(portal: ['organisationTypeLabel' => 'waterschap'], organisation: null));
+		self::assertSame('', (new SiteCreator())->content(portal: ['organisationTypeLabel' => 'waterschap'], organisation: null));
 	}//end testNoNameMeansNoCreator()
 
 	/**
