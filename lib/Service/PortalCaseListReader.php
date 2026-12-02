@@ -115,17 +115,19 @@ class PortalCaseListReader implements PortalCaseListReaderInterface {
 	 * @return array<int, array<string, mixed>>
 	 */
 	private function ownRowsOfContribution(CaseListRun $run, array $contribution): array {
-		$rows = [];
+		$lists = [];
 		foreach (($contribution['collections'] ?? []) as $collection) {
 			if ($this->isListedCollection(run: $run, collection: $collection) === false) {
 				continue;
 			}
 
-			$source = new CaseListSource(contribution: $contribution, collection: $collection);
-			$rows   = array_merge($rows, $this->ownRowsOfCollection(run: $run, source: $source));
+			$source  = new CaseListSource(contribution: $contribution, collection: $collection);
+			$lists[] = $this->ownRowsOfCollection(run: $run, source: $source);
 		}
 
-		return $rows;
+		// A case two collections of the app hold (Mijn zaken and a theme's
+		// cases) is listed once, as the first collection stamped it.
+		return (new UniqueCaseRows())->merged(lists: $lists);
 	}//end ownRowsOfContribution()
 
 	/**
@@ -275,10 +277,10 @@ class PortalCaseListReader implements PortalCaseListReaderInterface {
 			}
 
 			$source = new CaseListSource(contribution: $contribution, collection: $collection);
-			$rows   = array_merge($rows, $this->mandatedRowsOfCollection(run: $run, source: $source));
+			$rows[] = $this->mandatedRowsOfCollection(run: $run, source: $source);
 		}
 
-		return $rows;
+		return (new UniqueCaseRows())->merged(lists: $rows);
 	}//end mandatedRowsOfContribution()
 
 	/**
