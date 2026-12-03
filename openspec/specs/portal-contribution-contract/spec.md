@@ -2087,6 +2087,16 @@ A collection block with `display: rows` MAY declare `amountField`, a numeric fie
 - THEN the thermostat invoice reads "VF-2026-0318", "€ 185,00" and "Open", as board zuidwaard/PtOverview draws the Facturen card
 - @e2e exclude pure function, covered by `node --test tests/site-school-displays.spec.mjs` ("a dated row shows its amount in euros") and PHPUnit `SchoolBlockKeysTest::testRowsKeepTheirAmountField`
 
+### Requirement: A dated row may write its sub line as a sentence with fields
+
+A collection block with `display: rows` MAY declare `subtitleTemplate`, a sentence of at most 200 characters naming row fields in braces, and `subtitleTemplates`, a map from a stored `statusField` value to such a sentence (at most 20). Portaliq MUST keep each by the rule a row's `titleTemplate` follows (every name a field the collection projects) and MUST drop them from any other display. The site MUST write a row's sub line from the `subtitleTemplates` entry for the row's status, else from `subtitleTemplate`: each part between " · " filled from the row, a part naming a field the row leaves empty left out, and a date written as a day in words ("28 november", with the year when it is not this year's). Without a sentence, or when no part fills, the sub line MUST stay `subtitleField`.
+
+#### Scenario: Wilma's invoices on Mijn Zuidwaard
+- GIVEN the invoicing app's rows block declares `subtitleTemplate` "factuur {invoiceNumber} · {invoiceDate} · betalen voor {dueDate}" and for `paid` "factuur {invoiceNumber} · {invoiceDate}"
+- WHEN Wilma Brands opens her overview on 3 December 2026
+- THEN her open invoice reads "factuur 2026-0944 · 28 november · betalen voor 12 december" and her paid one "factuur 2026-0917 · 7 november", as board zuidwaard/PtOverview draws the Facturen card
+- @e2e exclude pure function, covered by `node --test tests/site-school-displays.spec.mjs` ("a dated row writes its sub line as a sentence") and PHPUnit `DisplayKeysTest::testADatedRowKeepsItsSubLineSentences`; the rendered card checked live on Mijn Zuidwaard
+
 ### Requirement: A contributed page may add its blocks to the overview
 
 A contributed page MAY declare `homeSection: true`. Its blocks MUST then be drawn on /mijn after the home pages (or after the default overview when no contribution has a home page), in contribution order, without the app's name as a heading above them, so one overview can hold parts of several apps while the one home page keeps its greeting as the screen's heading. A `homeSection` page MUST NOT count as a home page. The normaliser MUST keep the key only when it is `true`, and MUST drop it from a page that also declares `home: true`.
