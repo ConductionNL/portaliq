@@ -2091,13 +2091,16 @@ A collection block with `display: rows` MAY declare `amountField`, a numeric fie
 
 A collection block with `display: rows` MAY declare `titleDateField`, a date or date-time field of the collection. Each row's title MUST then lead with that day in words in the page language ("Dinsdag 6 oktober", "Tuesday 6 October"; with the year when it is not this year), followed by its other title after a comma; a row without a date there MUST show no day. The normaliser MUST keep `titleDateField` like the other rows keys, and only when the collection projects that field.
 
-A rows block MUST draw the collection's row actions (endpoint row actions and updates) as buttons on each row that offers them (`rowWhen`, `availableWhen`), with the `unavailableReasonField` text where one is not offered, and a click MUST run the same step as the table's button. An endpoint row action MAY declare `rowLabel` (at most 500 characters), its button's words on one row: each `{field}` is filled from the row, `{field|day}` as the day in words in the middle of a sentence ("dinsdag 6 oktober"); when a place it names is empty on the row, the button MUST read the action's `label`. The normaliser MUST drop a `rowLabel` that is not non-blank text, and from any other kind of action.
+A rows block MUST draw the collection's row actions (endpoint row actions and updates) as buttons on each row that offers them (`rowWhen`, `availableWhen`), with the `unavailableReasonField` text where one is not offered, and a click MUST run the same step as the table's button. An endpoint row action MAY declare `rowLabel` (at most 500 characters), its button's words on one row: each `{field}` is filled from the row, `{field:day}` as the day in words in the middle of a sentence ("dinsdag 6 oktober"); when a place it names is empty on the row, the button MUST read the action's `label`. The normaliser MUST drop a `rowLabel` that is not non-blank text, and from any other kind of action. A click on such a button MUST open the same step below the block as a table row action does; that step MUST NOT ask for the action's `rowField` or `subjectField`, which the row and the signed-in resident fill in.
+
+On a record page, a rows block over the page's own record collection MUST let the resident open a row's record from its title, as a table row does ("Wiskunde A" in Mijn vakken opens that subject).
 
 #### Scenario: Fenna picks the date of her support lesson
-- GIVEN learniq's support-lesson rows block on Fenna's Wiskunde A page declares `titleDateField: startsAt`, and its sign-up action `rowLabel: "Sign up for {startsAt|day}"` (Dutch "Inschrijven voor {startsAt|day}")
+- GIVEN learniq's support-lesson rows block on Fenna's Wiskunde A page declares `titleDateField: startsAt`, and its sign-up action `rowLabel: "Sign up for {startsAt:day}"` (Dutch "Inschrijven voor {startsAt:day}")
 - WHEN Fenna opens the page
 - THEN the lesson of 6 October reads "Dinsdag 6 oktober" with "Inschrijven voor dinsdag 6 oktober" under it, and the full Thursday reads "Donderdag 8 oktober" with no button, as board vaartveld/Detail draws them
-- @e2e exclude pure function, covered by `node --test tests/site-school-displays.spec.mjs` ("a lesson row is titled by its day and its button names that day"), PHPUnit `SchoolBlockKeysTest::testRowsKeepTheirTitleDateField` and `RowActionInputsTest::testARowLabelIsKeptOnlyAsShortText`
+- AND "Inschrijven voor dinsdag 6 oktober" opens the confirm step with no field to fill in, and "Verder" signs her up for that date
+- @e2e exclude pure function, covered by `node --test tests/site-school-displays.spec.mjs` ("a lesson row is titled by its day and its button names that day"), PHPUnit `SchoolBlockKeysTest::testRowsKeepTheirTitleDateField` and `RowActionInputsTest::testARowLabelIsKeptOnlyAsShortText`; live on NC34+PG16 (Fenna de Jong, vo set)
 
 ### Requirement: A contributed page may add its blocks to the overview
 

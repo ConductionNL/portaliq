@@ -220,7 +220,7 @@ export function dayTitleOf(row, block, locale = '', now = new Date()) {
 
 /**
  * The words on a row action's button in a dated row: its `rowLabel` with
- * each `{field}` filled from the row, `{field|day}` as the day in words in
+ * each `{field}` filled from the row, `{field:day}` as the day in words in
  * the middle of a sentence ("Inschrijven voor dinsdag 6 oktober"); its
  * `label` when it has no `rowLabel` or the row leaves a place empty.
  *
@@ -239,7 +239,7 @@ export function rowActionLabel(action, row, locale = '', now = new Date()) {
 	}
 	let complete = true
 	const text = template.replace(
-		/\{([A-Za-z_][A-Za-z0-9_]*)(\|day)?\}/g,
+		/\{([A-Za-z_][A-Za-z0-9_]*)(:day)?\}/g,
 		(match, name, asDay) => {
 			const raw = row?.[name]
 			const value = asDay

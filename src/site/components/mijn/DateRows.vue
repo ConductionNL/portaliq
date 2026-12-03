@@ -42,7 +42,18 @@
 						{{ lineAbove(entry) }}
 					</p>
 					<p v-if="entry.title" class="pq-date-rows__title">
-						{{ entry.title }}
+						<!-- On a record page's list the title opens its record. -->
+						<button
+							v-if="selectable"
+							type="button"
+							class="pq-date-rows__open"
+							data-testid="mijn-date-row-open"
+							@click="$emit('select', entry.row)">
+							{{ entry.title }}
+						</button>
+						<template v-else>
+							{{ entry.title }}
+						</template>
 					</p>
 					<p v-if="entry.subtitle" class="pq-date-rows__line">
 						{{ entry.subtitle }}
@@ -141,9 +152,11 @@ export default {
 		offers: { type: Function, default: null },
 		/** The id of the row whose action is running. */
 		busyRow: { type: [String, Number], default: null },
+		/** Whether a row's title opens its record (a record page's list). */
+		selectable: { type: Boolean, default: false },
 	},
 
-	emits: ['rowAction'],
+	emits: ['rowAction', 'select'],
 
 	data() {
 		counter += 1
@@ -317,6 +330,17 @@ export default {
 		--thematiq-website-text-muted,
 		var(--nldesign-color-text-muted, var(--utrecht-document-color, CanvasText))
 	);
+}
+
+.pq-date-rows__open {
+	padding: 0;
+	border: 0;
+	background: none;
+	font: inherit;
+	color: var(--utrecht-link-color, LinkText);
+	text-align: start;
+	text-decoration: underline;
+	cursor: pointer;
 }
 
 .pq-date-rows__actions {

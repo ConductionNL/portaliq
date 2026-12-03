@@ -533,9 +533,9 @@ test('a lesson row is titled by its day and its button names that day', () => {
 	const titled = dateRows([{ ...lesson, room: '2.14' }], { ...block, titleFields: ['room'] }, null, 'nl')[0]
 	assert.match(titled.title, /^Dinsdag 6 oktober( \d{4})?, 2\.14$/)
 
-	const action = { id: 'signUp', label: 'Inschrijven voor deze les', rowLabel: 'Inschrijven voor {startsAt|day}' }
+	const action = { id: 'signUp', label: 'Inschrijven voor deze les', rowLabel: 'Inschrijven voor {startsAt:day}' }
 	assert.equal(rowActionLabel(action, lesson, 'nl', now), 'Inschrijven voor dinsdag 6 oktober')
-	assert.equal(rowActionLabel({ ...action, rowLabel: 'Sign up for {startsAt|day}' }, lesson, 'en', now), 'Sign up for Tuesday 6 October')
+	assert.equal(rowActionLabel({ ...action, rowLabel: 'Sign up for {startsAt:day}' }, lesson, 'en', now), 'Sign up for Tuesday 6 October')
 	assert.equal(rowActionLabel({ ...action, rowLabel: 'Kom naar {room}' }, { room: '2.14' }, 'nl', now), 'Kom naar 2.14')
 	assert.equal(rowActionLabel(action, { startsAt: '' }, 'nl', now), 'Inschrijven voor deze les', 'an empty place falls back to the label')
 	assert.equal(rowActionLabel({ id: 'x', label: 'Go' }, lesson, 'nl', now), 'Go', 'no rowLabel, the label')

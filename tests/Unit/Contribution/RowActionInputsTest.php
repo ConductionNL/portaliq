@@ -82,8 +82,8 @@ class RowActionInputsTest extends TestCase {
 	public function testARowLabelIsKeptOnlyAsShortText(): void {
 		$inputs = new RowActionInputs();
 
-		$kept = $inputs->normaliseAction(self::action(['rowLabel' => 'Inschrijven voor {startsAt|day}']));
-		$this->assertSame('Inschrijven voor {startsAt|day}', $kept['rowLabel']);
+		$kept = $inputs->normaliseAction(self::action(['rowLabel' => 'Inschrijven voor {startsAt:day}']));
+		$this->assertSame('Inschrijven voor {startsAt:day}', $kept['rowLabel']);
 
 		$this->assertArrayNotHasKey('rowLabel', $inputs->normaliseAction(self::action(['rowLabel' => ['x']])));
 		$this->assertArrayNotHasKey('rowLabel', $inputs->normaliseAction(self::action(['rowLabel' => '  '])));

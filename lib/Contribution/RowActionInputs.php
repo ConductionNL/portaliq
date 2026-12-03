@@ -115,7 +115,7 @@ class RowActionInputs {
 	 */
 	private function withValidTexts(array $action): array {
 		// `rowLabel`: the button's words on one row of a dated rows block,
-		// `{field}` and `{field|day}` filled from the row (vaartveld/Detail).
+		// `{field}` and `{field:day}` filled from the row (vaartveld/Detail).
 		foreach (['confirmText', 'successText', 'rowLabel'] as $textKey) {
 			if (array_key_exists($textKey, $action) === true) {
 				if ($this->isInvalidText(text: $action[$textKey]) === true) {
