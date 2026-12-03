@@ -92,7 +92,7 @@ import '@utrecht/link-css/dist/index.css'
 import '@utrecht/paragraph-css/dist/index.css'
 
 /**
- * @spec openspec/changes/site-school-blocks/specs/portaliq-cms/spec.md#requirement-a-dated-list-shows-each-date-as-a-tile-or-a-label
+ * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-dated-list-shows-each-date-as-a-tile-or-a-label
  */
 /**
  * What the list asks the catalogue for its source: an app's own index (its
@@ -169,7 +169,7 @@ export default {
 	computed: {
 		/**
 		 * @return {string} `tiles` or `labels`.
-		 * @spec openspec/changes/site-school-blocks/specs/portaliq-cms/spec.md#requirement-a-dated-list-shows-each-date-as-a-tile-or-a-label
+		 * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-dated-list-shows-each-date-as-a-tile-or-a-label
 		 */
 		mode() {
 			return this.display === 'labels' ? 'labels' : 'tiles'
@@ -177,7 +177,7 @@ export default {
 
 		/**
 		 * @return {Array<object>} The rows.
-		 * @spec openspec/changes/site-school-blocks/specs/portaliq-cms/spec.md#requirement-a-dated-list-shows-each-date-as-a-tile-or-a-label
+		 * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-dated-list-shows-each-date-as-a-tile-or-a-label
 		 */
 		rows() {
 			return eventRows(this.fetched || this.items, {
@@ -189,7 +189,7 @@ export default {
 
 		/**
 		 * @return {object|null} The link under the list.
-		 * @spec openspec/changes/site-school-blocks/specs/portaliq-cms/spec.md#requirement-a-dated-list-shows-each-date-as-a-tile-or-a-label
+		 * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-dated-list-shows-each-date-as-a-tile-or-a-label
 		 */
 		more() {
 			return this.moreLabel.trim() ? authoredLink(this.moreHref) : null
@@ -225,7 +225,7 @@ export default {
 		 * @param {MouseEvent} event The click.
 		 * @param {object} link The link.
 		 * @return {void}
-		 * @spec openspec/changes/site-school-blocks/specs/portaliq-cms/spec.md#requirement-a-dated-list-shows-each-date-as-a-tile-or-a-label
+		 * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-dated-list-shows-each-date-as-a-tile-or-a-label
 		 */
 		open(event, link) {
 			if (staysInSite(event, link)) {

@@ -138,4 +138,59 @@ class PortalSignInTextTest extends TestCase {
 		$this->assertSame(['title' => '', 'items' => [['title' => 'Snel', 'text' => 'In 1 minuut', 'icon' => 'clock']]], $page['panel']);
 		$this->assertSame([], $this->text->project(['signInPage' => ['panel' => ['items' => [['text' => 'x']]]]]));
 	}//end testPanelKeepsTitledItems()
+
+
+	/**
+	 * A language's translation is written over the site's own text, part by part, and projected the same way.
+	 *
+	 * @return void
+	 */
+	public function testTranslationsOverlayTheSitesOwnText(): void {
+		$public = $this->text->project(
+			auth: [
+				'modeLabels'   => ['digid' => ['title' => 'Met DigiD', 'button' => 'Inloggen met DigiD', 'hint' => 'Houd uw app bij de hand']],
+				'signInPage'   => [
+					'title'     => 'Inloggen',
+					'intro'     => 'Log in met DigiD.',
+					'staffLink' => ['text' => 'Werkt u hier?', 'label' => 'Inloggen medewerkers', 'href' => '/login'],
+				],
+				'translations' => [
+					'en'      => [
+						'modeLabels' => ['digid' => ['title' => 'With DigiD', 'button' => 'Log in with DigiD', 'secret' => 'x'], 'nope' => ['title' => 'x']],
+						'signInPage' => ['title' => 'Log in', 'staffLink' => ['label' => 'Staff sign-in', 'href' => 'javascript:alert(1)']],
+					],
+					'english' => ['signInPage' => ['title' => 'x']],
+					'de'      => 'x',
+				],
+			]
+		);
+
+		$this->assertSame(expected: ['en'], actual: array_keys(array: $public['translations']));
+		$this->assertSame(
+			expected: ['title' => 'With DigiD', 'button' => 'Log in with DigiD', 'hint' => 'Houd uw app bij de hand'],
+			actual: $public['translations']['en']['modeLabels']['digid']
+		);
+		$this->assertSame(expected: 'Log in', actual: $public['translations']['en']['signInPage']['title']);
+		$this->assertSame(expected: 'Log in met DigiD.', actual: $public['translations']['en']['signInPage']['intro']);
+		$this->assertArrayNotHasKey(key: 'staffLink', array: $public['translations']['en']['signInPage']);
+		$this->assertSame(expected: 'Met DigiD', actual: $public['modeLabels']['digid']['title']);
+	}//end testTranslationsOverlayTheSitesOwnText()
+
+
+	/**
+	 * A translated staff line keeps the site's link when it names none.
+	 *
+	 * @return void
+	 */
+	public function testTranslatedStaffLineKeepsTheSitesLink(): void {
+		$public = $this->text->project(
+			auth: [
+				'signInPage'   => ['staffLink' => ['label' => 'Medewerkers', 'href' => '/login']],
+				'translations' => ['en' => ['signInPage' => ['staffLink' => ['label' => 'Staff']]]],
+			]
+		);
+
+		$this->assertSame(expected: ['label' => 'Staff', 'href' => '/login'], actual: $public['translations']['en']['signInPage']['staffLink']);
+		$this->assertArrayNotHasKey(key: 'translations', array: $this->text->project(auth: ['translations' => []]));
+	}//end testTranslatedStaffLineKeepsTheSitesLink()
 }//end class

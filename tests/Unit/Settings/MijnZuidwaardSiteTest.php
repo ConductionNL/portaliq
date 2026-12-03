@@ -17,6 +17,7 @@ declare(strict_types=1);
 
 namespace OCA\Portaliq\Tests\Unit\Settings;
 
+use OCA\Portaliq\Service\Cms\PortalGreetingActions;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -52,9 +53,40 @@ class MijnZuidwaardSiteTest extends TestCase {
 		$this->assertSame(expected: 'Mijn Zuidwaard', actual: $portal['title']);
 		$this->assertSame(expected: 'zuidwaard', actual: $portal['organisation']);
 		$this->assertSame(expected: 'zuidwaard', actual: $portal['theme']);
-		$this->assertSame(expected: ['public'], actual: $portal['authentication']['modes']);
+		// The e-mail link is the board's way in (zuidwaard/PtStart); the set adds `nextcloud`.
+		$this->assertSame(expected: ['public', 'email-link'], actual: $portal['authentication']['modes']);
 		$this->assertStringContainsString(needle: 'bestaat niet', haystack: $portal['footer']['colophon']);
 	}//end testThePortalIsTheBusinessExamples()
+
+	/**
+	 * The start page's sign-in card lists the e-mail link and the example
+	 * client, with the board's note (board zuidwaard/PtStart, nl and en).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-12-03-sign-in-card-lists-the-portals-ways-in/tasks.md#T04
+	 */
+	public function testTheStartCardListsTheBoardsWaysIn(): void {
+		$site  = $this->read(path: 'sites/mijn-zuidwaard.json');
+		$cards = [];
+		foreach ($site['pages'] as $page) {
+			foreach (($page['body']['widgets'] ?? []) as $widget) {
+				if (($widget['widgetKey'] ?? '') === 'nlSignIn') {
+					$cards[] = $widget['props'];
+				}
+			}
+		}
+
+		$this->assertCount(expectedCount: 2, haystack: $cards);
+		foreach ($cards as $props) {
+			$this->assertSame(expected: ['email-link', 'example-resident'], actual: $props['listWays']);
+			$this->assertStringContainsString(needle: 'DigiD', haystack: $props['note']);
+		}
+
+		$this->assertStringContainsString(needle: 'Zuidwaard is een bedrijf, geen overheid', haystack: $cards[0]['note']);
+		// Board zuidwaard/PtStart labels the field "E-mailadres", not the sign-in page's sentence.
+		$this->assertSame(expected: ['E-mailadres', 'E-mail address'], actual: array_column($cards, 'emailLabel'));
+	}//end testTheStartCardListsTheBoardsWaysIn()
 
 	/**
 	 * Every internal link of the menus and the pages lands on a page of the site or on the signed-in area.
@@ -145,4 +177,28 @@ class MijnZuidwaardSiteTest extends TestCase {
 			$this->assertSame(expected: 'planninq', actual: $answer['app']);
 		}
 	}//end testTheJobLookupOpensItsAnswerPage()
+
+	/**
+	 * The overview's greeting offers the board's two buttons, each to a page of the site.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-place-buttons-beside-the-greeting-req-ga-001
+	 */
+	public function testTheGreetingOffersTheBoardsTwoButtons(): void {
+		$site    = $this->read(path: 'sites/mijn-zuidwaard.json');
+		$actions = (new PortalGreetingActions())->project(actions: ($site['portal']['greetingActions'] ?? null));
+		$this->assertSame(expected: ['Storing melden', 'Afspraak verzetten'], actual: array_column($actions, 'label'));
+		$this->assertSame(expected: ['Report a fault', 'Change an appointment'], actual: array_column(array_column($actions, 'labels'), 'en'));
+
+		foreach ($actions as $action) {
+			foreach (['nl', 'en'] as $locale) {
+				$found = array_filter(
+					$site['pages'],
+					static fn (array $page): bool => $page['route'] === $action['route'] && ($page['locale'] ?? '') === $locale
+				);
+				$this->assertNotEmpty($found, $action['route'].' '.$locale);
+			}
+		}
+	}//end testTheGreetingOffersTheBoardsTwoButtons()
 }//end class

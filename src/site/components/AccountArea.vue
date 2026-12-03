@@ -212,8 +212,10 @@ import {
 } from '../../shared/portalNav.js'
 import { sectionOf } from '../lib/help.js'
 import { menuCurrentRoute } from '../lib/residentMenu.js'
+import { authenticationIn } from '../lib/signInText.js'
 import { isFormPage, pageOwnsHeading, sitePageLoader } from '../pages/registry.js'
 import { personOf } from './chrome/person.js'
+import { portalTextIn } from './mijn/greeting.js'
 
 // The sign-in links are button links. Without this stylesheet their classes
 // name nothing and the browser draws its own blue link.
@@ -363,7 +365,8 @@ export default {
 		 * @spec openspec/specs/site-resident-menu/spec.md#requirement-the-menu-may-open-with-whom-the-resident-acts-for
 		 */
 		menuCard() {
-			const label = this.portal?.residentMenu?.cardLabel
+			const menu = this.portal?.residentMenu
+			const label = portalTextIn(menu?.cardLabel, menu?.cardLabels, this.locale)
 			const title = this.session?.organisationName
 			return label && title ? { label, title } : null
 		},
@@ -376,7 +379,10 @@ export default {
 		 * @spec openspec/specs/site-chrome/spec.md#requirement-the-sign-in-page-must-offer-each-way-in-as-a-card-for-its-role
 		 */
 		signInPageText() {
-			return this.portal?.authentication?.signInPage || {}
+			return (
+				authenticationIn(this.portal?.authentication, this.locale)
+					.signInPage || {}
+			)
 		},
 
 		/**

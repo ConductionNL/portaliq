@@ -41,7 +41,10 @@ test('a collection the login is too low for gets one entry at its route, unless 
 	]
 	const entries = stepUpEntries(stepUp, nav)
 	assert.deepEqual(entries.map((e) => [e.key, e.label]), [['dossiq:stukken', 'Stukken']])
-	assert.deepEqual(entries[0], { key: 'dossiq:stukken', label: 'Stukken', icon: 'Lock', stepUp: { app: 'dossiq', collection: 'stukken', minTrust: 'high' } })
+	assert.deepEqual(entries[0], { key: 'dossiq:stukken', label: 'Stukken', icon: 'Lock', stepUp: { app: 'dossiq', appLabel: 'dossiq', collection: 'stukken', minTrust: 'high' } })
+	// The entry goes by its app's display name when a page of that app gave one.
+	const named = stepUpEntries(stepUp, [{ key: 'dossiq:zaken', contribution: { app: 'dossiq', label: 'Zaken en verzoeken' } }])
+	assert.equal(named[0].stepUp.appLabel, 'Zaken en verzoeken')
 	assert.deepEqual(stepUpEntries(stepUp).map((e) => e.key), ['dossiq:zaken', 'dossiq:stukken'])
 	assert.deepEqual(stepUpEntries(stepUp, null).map((e) => e.key), ['dossiq:zaken', 'dossiq:stukken'])
 	assert.deepEqual(stepUpEntries('x', nav), [])

@@ -31,6 +31,7 @@ use OCA\Portaliq\Kernel\Contracts\PortalRuntimeConfigResolverInterface;
 use OCA\Portaliq\Service\ExampleResident\ExampleResidentSignIn;
 use OCA\Portaliq\Service\ExampleResident\ExampleSetResidents;
 use OCA\Portaliq\Service\Identity\PortalWaysInResolver;
+use OCA\Portaliq\Service\Theme\PortalHouseStyle;
 use OCP\IConfig;
 use OCP\IRequest;
 
@@ -338,6 +339,10 @@ class PortalRuntimeConfigResolver implements PortalRuntimeConfigResolverInterfac
 	 * @return array<string, mixed> The config with this portal's presentation.
 	 */
 	private function applyPortalBranding(array $config, array $portal): array {
+		// The set, logo and tokens the portal renders with: its own, or the
+		// instance's house style when it follows it (portal-follows-the-house-style).
+		$portal = (array)(new PortalHouseStyle(resolver: $this->themeResolver, config: $this->config))->applyTo(portal: $portal);
+
 		// `title` -> `organisationName`. This is the visible half of the
 		// change: the SPA header renders this string, and the schema says of
 		// `title` that it "replaces the hard-coded literal 'Portaliq' every

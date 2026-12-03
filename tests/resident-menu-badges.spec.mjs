@@ -14,6 +14,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { buildNav } from '../src/shared/portalNav.js'
 import {
+	groupTitleIn,
 	loadPerRecordRows,
 	openTaskCount,
 	residentMenuGroups,
@@ -198,4 +199,19 @@ test('the open-task count reads the page "My tasks" lists, and a failed read cou
 	assert.equal(openTaskCount({ results: [], total: 0, failed: true }), 0)
 	assert.equal(openTaskCount({ results: [{ id: 'a' }], failed: true }), 0)
 	assert.equal(openTaskCount(null), 0)
+})
+
+test('a portal group reads its title in the page language (site-resident-menu)', () => {
+	const group = { title: 'Lopende zaken', titles: { en: 'Ongoing cases' }, items: ['tasks'] }
+	assert.equal(groupTitleIn(group, 'en'), 'Ongoing cases')
+	assert.equal(groupTitleIn(group, 'en-GB'), 'Ongoing cases', 'the language of a regional tag')
+	assert.equal(groupTitleIn(group, 'nl'), 'Lopende zaken', 'no title in the language: the site\'s own')
+	assert.equal(groupTitleIn({ title: ' Berichtenbox ' }, 'en'), 'Berichtenbox')
+	assert.equal(groupTitleIn({ title: 'Zaken', titles: { en: '  ' } }, 'en'), 'Zaken', 'an empty title is no title')
+	const nav = buildNav([], t, { tasks: true })
+	const layout = [group]
+	const english = residentMenuGroups(nav, { t, unread: 0, hrefFor: href, recordRows: {}, layout, leaveOut: null, openTasks: 0, locale: 'en' })
+	const dutch = residentMenuGroups(nav, { t, unread: 0, hrefFor: href, recordRows: {}, layout, leaveOut: null, openTasks: 0, locale: 'nl' })
+	assert.equal(english[0].title, 'Ongoing cases')
+	assert.equal(dutch[0].title, 'Lopende zaken')
 })

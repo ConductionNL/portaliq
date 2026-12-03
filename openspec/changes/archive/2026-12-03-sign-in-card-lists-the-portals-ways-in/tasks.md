@@ -1,0 +1,9 @@
+# Tasks: sign-in-card-lists-the-portals-ways-in
+
+- [x] **T01**: `listedWays()` in `src/site/widgets/nlSignIn/signIn.js`: the portal's ways of the named kinds, in that order, only site paths (the e-mail form by its API path)
+  - node `tests/sign-in-card-lists-ways.spec.mjs`
+- [x] **T02**: `WidgetGrid` hands each way's mode, the e-mail form's API path and portal, a demo way's title and hint
+- [x] **T03**: `NlSignIn` card: `listWays` prop, e-mail form, "of" line, way cards with a DEMO mark; signed in, the one button; editor field in `meta.js`; words nl + en
+- [x] **T04**: `mijn-zuidwaard`: mode `email-link`, start card lists `email-link` and `example-resident`, board note (nl + en); the zuidwaard set's card hint after the board
+- [x] **T05**: Live: Mijn Zuidwaard's start card against board zuidwaard/PtStart (NEEDS-LOCAL)
+  - 3 Dec 2026 (helper-dossiq-2, helping portaliq): live on NC 34 + PostgreSQL 16, php -S, OpenRegister main 0caa5266, portaliq, pipelinq and shillinq development; `occ portaliq:example-site:install mijn-zuidwaard`, `occ openregister:example-set:install zuidwaard`, `email_link_signin` 1 and `example_resident_demo_login` yes. RED first: the e-mail field read the sign-in page's "Het e-mailadres waarmee u bent ingeschreven" where the board writes "E-mailadres"; fixed: the card takes `emailLabel` (handed to the e-mail form as its field label; empty keeps the page's words) and Mijn Zuidwaard sets "E-mailadres" / "E-mail address". Then the start card reads as the board: Inloggen, E-mailadres, Stuur mij een inloglink, of, DEMO Inloggen als Wilma Brands / de voorbeeldklant, Dijkweg 14 in Zuiddrecht, the demo note; in English Log in, E-mail address, Send me a sign-in link, or, Log in as Wilma Brands. The DEMO card signs Wilma in (/mijn). Left: the card line under Wilma's name is the set's Dutch text in English too; the light band behind the first row is its own change.

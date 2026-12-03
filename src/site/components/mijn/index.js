@@ -34,4 +34,6 @@ export const blocks = {
 	calendarTiles: () => import('./CalendarTiles.vue'),
 	// calendar-timetable-display
 	timetable: () => import('./TimetableDay.vue'),
+	// The portal's own note under a contributed block.
+	blockNote: () => import('./BlockNote.vue'),
 }

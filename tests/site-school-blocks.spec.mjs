@@ -8,7 +8,7 @@
 // Usage:
 //   node --test tests/site-school-blocks.spec.mjs
 //
-// @spec openspec/changes/site-school-blocks/specs/portaliq-cms/spec.md
+// @spec openspec/specs/portaliq-cms/spec.md
 
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'

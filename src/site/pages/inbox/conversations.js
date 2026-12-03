@@ -398,7 +398,10 @@ export function takeMessageTo(storage) {
 
 /**
  * The "to" choice for a kept target: the record and staff member it names,
- * else the record's only contact; '' when neither is offered.
+ * else the record's only contact; when the record offers no contact at all
+ * (a subject's final grade is no record anyone writes about), that staff
+ * member's contact on another of the resident's records, the first if there
+ * are several; '' when none of these is offered.
  *
  * @param {Array<{value: string, recordRef: string}>} options The "to" choices.
  * @param {{recordRef?: string, staffRef?: string}|null} target The kept target.
@@ -413,5 +416,11 @@ export function chosenContact(options, target) {
 		(o) => o.value === `${target.recordRef}|${target.staffRef}`,
 	)
 	const ofRecord = options.filter((o) => o.recordRef === target.recordRef)
-	return exact?.value || (ofRecord.length === 1 ? ofRecord[0].value : '')
+	if (exact || ofRecord.length > 0) {
+		return exact?.value || (ofRecord.length === 1 ? ofRecord[0].value : '')
+	}
+	const ofStaff = target.staffRef
+		? options.find((o) => o.staffRef === target.staffRef)
+		: null
+	return ofStaff?.value || ''
 }

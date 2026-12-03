@@ -11,7 +11,7 @@
 // Usage:
 //   node --test tests/site-woo-pages.spec.mjs
 //
-// @spec openspec/changes/site-matches-the-zuiddrecht-boards/specs/portaliq-cms/spec.md
+// @spec openspec/specs/portaliq-cms/spec.md
 
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'

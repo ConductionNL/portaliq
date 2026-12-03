@@ -178,6 +178,39 @@ export function recordRoute(nav, link) {
 }
 
 /**
+ * The site route of the page that lists a collection's records, or null.
+ * When the collection's page is its record page with no list block on it,
+ * that page needs a record and opens empty without one, so the list is the section the record
+ * page sits under (`record.under`, else Mijn zaken for a page that holds
+ * cases), when the resident's menu carries it.
+ *
+ * @param {Array<object>} nav The navigation entries.
+ * @param {{app: string, collection: string}} link The app and collection.
+ * @return {string|null} The route.
+ * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-a-case-card-must-show-what-a-resident-needs-to-decide-whether-to-open-it-req-smo-002
+ */
+export function listRoute(nav, link) {
+	const entry = navEntryFor(nav, link)
+	if (!entry) {
+		return null
+	}
+	const record = entry.page?.record
+	const lists = (entry.page?.blocks || []).some(
+		(block) =>
+			block?.type === 'collection' && block.collection === link?.collection,
+	)
+	if (lists || !record || record.collection !== link?.collection) {
+		return routeForNav(entry)
+	}
+	const section =
+		typeof record.under === 'string' && record.under !== ''
+			? record.under
+			: 'cases'
+	const listed = (nav || []).find((candidate) => candidate.special === section)
+	return listed ? routeForNav(listed) : null
+}
+
+/**
  * The navigation entry of the page that shows a record link, or null.
  *
  * @param {Array<object>} nav The navigation entries.

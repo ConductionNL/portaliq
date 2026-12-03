@@ -63,6 +63,11 @@
  *   `{type: collection, register, schema, labelField, valueField}` — a collection
  *   dropdown is populated through the SUBJECT-SCOPED collection endpoint, so it can
  *   only offer values the subject may already read), `submitLabel`, `successMessage`.
+ * - Create actions: `followUp` (`{action, collection, skipLabel, note?}`): the submit button
+ *   creates the record, then runs the row action `action` on it through the collection
+ *   `collection` (the ordinary row-action forward, scope and `rowWhen` checked); a second
+ *   button labelled `skipLabel` creates it only; `note` stands under the buttons. A malformed
+ *   one is dropped (create-action-follow-up).
  * - Create actions: `onCase` (`{crossRef, order, window?: {from, days}, closedText?}`) places
  *   the action on the page of the case its `crossRefs[crossRef]` points at, in `order`; the
  *   window opens the day after the case's `from` date and lasts `days` days, Europe/Amsterdam.

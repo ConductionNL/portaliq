@@ -1017,3 +1017,59 @@ test('with onCase declared, Bezwaar maken and Klacht indienen are in the case sc
 	})
 	assert.doesNotMatch(none, /Meer acties voor deze zaak/)
 })
+
+test('"Alle zaken" never opens the case page without a case: a record page without a list leads to Mijn zaken', async () => {
+	// dossiq's mijnZaken page is the page one case opens on (citizenCase and
+	// detail blocks, record.under 'cases'); without a case it is an empty
+	// "Uw zaak" page, as seen live on MijnOverheid (voorbeeld).
+	const recordOnly = {
+		key: 'dossiq:mijnZaken',
+		label: 'Uw zaak',
+		contribution: { app: 'dossiq' },
+		page: {
+			id: 'mijnZaken',
+			record: {
+				collection: 'mijnZaken',
+				titleFields: ['title'],
+				under: 'cases',
+			},
+			blocks: [
+				{ type: 'citizenCase', collection: 'mijnZaken', display: 'outcome' },
+				{ type: 'detail', collection: 'mijnZaken' },
+			],
+		},
+	}
+	const block = {
+		type: 'cases',
+		collection: 'mijnZaken',
+		display: 'compact',
+		showAll: true,
+		label: 'Lopende zaken',
+	}
+	const base = {
+		collection: ZAKEN,
+		rows: [WOO, PARKEREN],
+		app: 'dossiq',
+		locale: 'nl',
+		today: TODAY,
+		initialSteps: {},
+		block,
+	}
+	const withCases = await renderComponent(CasesBlock, {
+		...base,
+		nav: [{ key: 'cases', special: 'cases', label: 'Mijn zaken' }, recordOnly],
+	})
+	assert.match(
+		withCases,
+		/href="\/mijn\/cases"[^>]*data-testid="mijn-cases-all"|data-testid="mijn-cases-all"[^>]*href="\/mijn\/cases"|href="\/mijn\/cases"/,
+	)
+	assert.doesNotMatch(withCases, /href="\/mijn\/dossiq\/mijnZaken"/)
+	// Without Mijn zaken in the menu there is no list to lead to: no link.
+	const withoutCases = await renderComponent(CasesBlock, {
+		...base,
+		nav: [recordOnly],
+	})
+	assert.doesNotMatch(withoutCases, /Alle zaken/)
+	// A case still opens on its own address on the record page.
+	assert.match(withCases, /\/mijn\/dossiq\/mijnZaken\//)
+})
