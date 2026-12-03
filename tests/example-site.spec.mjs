@@ -479,7 +479,14 @@ for (const { file, site } of sites) {
 	})
 
 	test(`${file}: what tells objects apart is unique`, () => {
-		const routes = site.pages.map((page) => page.route)
+		// A route may come back once per locale: the installer tells a page in
+		// another language than the portal's first apart by its locale.
+		const first = (site.portal.locales || [])[0] || ''
+		const routes = site.pages.map((page) =>
+			first && page.locale && page.locale !== first
+				? `${page.route} ${page.locale}`
+				: page.route,
+		)
 		assert.equal(new Set(routes).size, routes.length, 'two pages share a route')
 		const menus = site.menus.map((menu) => `${menu.position} ${menu.title}`)
 		assert.equal(

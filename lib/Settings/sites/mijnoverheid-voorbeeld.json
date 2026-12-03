@@ -113,6 +113,7 @@
 		{
 			"title": "Hoofdmenu",
 			"position": 0,
+			"locale": "nl",
 			"items": [
 				{
 					"order": 1,
@@ -129,6 +130,7 @@
 		{
 			"title": "Over deze site",
 			"position": 1,
+			"locale": "nl",
 			"items": [
 				{
 					"order": 1,
@@ -145,6 +147,7 @@
 		{
 			"title": "Gegevensverwerking",
 			"position": 1,
+			"locale": "nl",
 			"items": [
 				{
 					"order": 1,
@@ -156,6 +159,7 @@
 		{
 			"title": "Service",
 			"position": 1,
+			"locale": "nl",
 			"items": [
 				{
 					"order": 1,
@@ -172,6 +176,7 @@
 		{
 			"title": "Aangesloten organisaties",
 			"position": 1,
+			"locale": "nl",
 			"items": [
 				{
 					"order": 1,
@@ -191,6 +196,96 @@
 				{
 					"order": 4,
 					"name": "Alle organisaties",
+					"link": "/aangesloten-organisaties"
+				}
+			]
+		},
+		{
+			"title": "Main menu",
+			"position": 0,
+			"locale": "en",
+			"items": [
+				{
+					"order": 1,
+					"name": "Home",
+					"link": "/"
+				},
+				{
+					"order": 2,
+					"name": "Overview",
+					"link": "/mijn"
+				}
+			]
+		},
+		{
+			"title": "About this site",
+			"position": 1,
+			"locale": "en",
+			"items": [
+				{
+					"order": 1,
+					"name": "What is MijnOverheid (example)",
+					"link": "/over-deze-site"
+				},
+				{
+					"order": 2,
+					"name": "Accessibility",
+					"link": "/toegankelijkheid"
+				}
+			]
+		},
+		{
+			"title": "Data processing",
+			"position": 1,
+			"locale": "en",
+			"items": [
+				{
+					"order": 1,
+					"name": "Privacy statement",
+					"link": "/privacyverklaring"
+				}
+			]
+		},
+		{
+			"title": "Help",
+			"position": 1,
+			"locale": "en",
+			"items": [
+				{
+					"order": 1,
+					"name": "Frequently asked questions",
+					"link": "/veelgestelde-vragen"
+				},
+				{
+					"order": 2,
+					"name": "Contact",
+					"link": "/contact"
+				}
+			]
+		},
+		{
+			"title": "Connected organisations",
+			"position": 1,
+			"locale": "en",
+			"items": [
+				{
+					"order": 1,
+					"name": "Ministerie van Voorbeeldzaken",
+					"link": "/aangesloten-organisaties"
+				},
+				{
+					"order": 2,
+					"name": "Dienst Voorbeeldregelingen",
+					"link": "/aangesloten-organisaties"
+				},
+				{
+					"order": 3,
+					"name": "Gemeente Zuiddrecht",
+					"link": "/aangesloten-organisaties"
+				},
+				{
+					"order": 4,
+					"name": "All organisations",
 					"link": "/aangesloten-organisaties"
 				}
 			]
@@ -882,6 +977,698 @@
 						"gridHeight": 1,
 						"props": {
 							"label": "Probleem melden",
+							"href": "/contact",
+							"kind": "primary"
+						}
+					}
+				]
+			}
+		},
+		{
+			"route": "/",
+			"title": "MijnOverheid (example)",
+			"summary": "Your government mail, your open cases and your personal details in one place. An example.",
+			"status": "published",
+			"locale": "en",
+			"body": {
+				"type": "grid",
+				"widgets": [
+					{
+						"id": "mo-start-01-notice-en",
+						"widgetKey": "nlBanner",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 12,
+						"gridHeight": 1,
+						"props": {
+							"kind": "notice",
+							"band": true,
+							"closable": false,
+							"lead": "New: open cases from your municipality",
+							"text": "You now also see your open cases at a connected municipality, with their steps and deadline.",
+							"linkLabel": "Read more",
+							"linkHref": "/over-deze-site"
+						}
+					},
+					{
+						"id": "mo-start-02-heading-en",
+						"widgetKey": "nlHeading",
+						"gridX": 0,
+						"gridY": 1,
+						"gridWidth": 7,
+						"gridHeight": 1,
+						"props": {
+							"text": "MijnOverheid (example)",
+							"level": 1
+						}
+					},
+					{
+						"id": "mo-start-03-promises-en",
+						"widgetKey": "nlList",
+						"gridX": 0,
+						"gridY": 2,
+						"gridWidth": 7,
+						"gridHeight": 1,
+						"props": {
+							"items": [
+								"Receive government mail digitally.",
+								"Your cases and details in one place."
+							]
+						}
+					},
+					{
+						"id": "mo-start-04-signin-en",
+						"widgetKey": "nlSignIn",
+						"gridX": 7,
+						"gridY": 1,
+						"gridWidth": 5,
+						"gridHeight": 3,
+						"props": {
+							"heading": "Log in",
+							"display": "card",
+							"tone": "light",
+							"buttonLabel": "Log in with DigiD",
+							"note": "This is a demo. No real DigiD is used. Everyone shown here is made up."
+						}
+					},
+					{
+						"id": "mo-start-05-ways-in-en",
+						"widgetKey": "nlLinkList",
+						"gridX": 0,
+						"gridY": 3,
+						"gridWidth": 7,
+						"gridHeight": 1,
+						"props": {
+							"links": [
+								{
+									"label": "See all ways to log in",
+									"href": "/mijn"
+								},
+								{
+									"label": "I am new here",
+									"href": "/over-deze-site"
+								}
+							]
+						}
+					},
+					{
+						"id": "mo-start-06-what-en",
+						"widgetKey": "nlHeading",
+						"gridX": 0,
+						"gridY": 4,
+						"gridWidth": 12,
+						"gridHeight": 1,
+						"props": {
+							"text": "What can you do with MijnOverheid?",
+							"level": 2
+						}
+					},
+					{
+						"id": "mo-start-10-berichtenbox-heading-en",
+						"widgetKey": "nlHeading",
+						"gridX": 0,
+						"gridY": 5,
+						"gridWidth": 4,
+						"gridHeight": 1,
+						"props": {
+							"text": "Message box",
+							"level": 3
+						}
+					},
+					{
+						"id": "mo-start-10-berichtenbox-text-en",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 6,
+						"gridWidth": 4,
+						"gridHeight": 1,
+						"props": {
+							"text": "Your personal digital letterbox for government mail. For example about:"
+						}
+					},
+					{
+						"id": "mo-start-10-berichtenbox-list-en",
+						"widgetKey": "nlList",
+						"gridX": 0,
+						"gridY": 7,
+						"gridWidth": 4,
+						"gridHeight": 1,
+						"props": {
+							"items": [
+								"A decision on your application",
+								"An extended deadline",
+								"An appointment at the municipality"
+							]
+						}
+					},
+					{
+						"id": "mo-start-10-berichtenbox-more-en",
+						"widgetKey": "nlLink",
+						"gridX": 0,
+						"gridY": 8,
+						"gridWidth": 4,
+						"gridHeight": 1,
+						"props": {
+							"label": "Read more about the message box",
+							"href": "/veelgestelde-vragen"
+						}
+					},
+					{
+						"id": "mo-start-11-zaken-heading-en",
+						"widgetKey": "nlHeading",
+						"gridX": 4,
+						"gridY": 5,
+						"gridWidth": 4,
+						"gridHeight": 1,
+						"props": {
+							"text": "Open cases",
+							"level": 3
+						}
+					},
+					{
+						"id": "mo-start-11-zaken-text-en",
+						"widgetKey": "nlParagraph",
+						"gridX": 4,
+						"gridY": 6,
+						"gridWidth": 4,
+						"gridHeight": 1,
+						"props": {
+							"text": "Follow an application, request or objection at a connected organisation, step by step. For example:"
+						}
+					},
+					{
+						"id": "mo-start-11-zaken-list-en",
+						"widgetKey": "nlList",
+						"gridX": 4,
+						"gridY": 7,
+						"gridWidth": 4,
+						"gridHeight": 1,
+						"props": {
+							"items": [
+								"A Woo request (Open Government Act) to a ministry",
+								"A grant application",
+								"A permit from your municipality"
+							]
+						}
+					},
+					{
+						"id": "mo-start-11-zaken-more-en",
+						"widgetKey": "nlLink",
+						"gridX": 4,
+						"gridY": 8,
+						"gridWidth": 4,
+						"gridHeight": 1,
+						"props": {
+							"label": "Read more about open cases",
+							"href": "/veelgestelde-vragen"
+						}
+					},
+					{
+						"id": "mo-start-12-gegevens-heading-en",
+						"widgetKey": "nlHeading",
+						"gridX": 8,
+						"gridY": 5,
+						"gridWidth": 4,
+						"gridHeight": 1,
+						"props": {
+							"text": "Your details",
+							"level": 3
+						}
+					},
+					{
+						"id": "mo-start-12-gegevens-text-en",
+						"widgetKey": "nlParagraph",
+						"gridX": 8,
+						"gridY": 6,
+						"gridWidth": 4,
+						"gridHeight": 1,
+						"props": {
+							"text": "Find your personal details and information in one place. For example:"
+						}
+					},
+					{
+						"id": "mo-start-12-gegevens-list-en",
+						"widgetKey": "nlList",
+						"gridX": 8,
+						"gridY": 7,
+						"gridWidth": 4,
+						"gridHeight": 1,
+						"props": {
+							"items": [
+								"Your registration with the municipality",
+								"Your address and family members",
+								"Who you have authorised"
+							]
+						}
+					},
+					{
+						"id": "mo-start-12-gegevens-more-en",
+						"widgetKey": "nlLink",
+						"gridX": 8,
+						"gridY": 8,
+						"gridWidth": 4,
+						"gridHeight": 1,
+						"props": {
+							"label": "Read more about your details",
+							"href": "/veelgestelde-vragen"
+						}
+					},
+					{
+						"id": "mo-start-20-orgs-heading-en",
+						"widgetKey": "nlHeading",
+						"gridX": 0,
+						"gridY": 9,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Connected organisations",
+							"level": 2
+						}
+					},
+					{
+						"id": "mo-start-21-orgs-text-en",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 10,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "More and more organisations send their mail and cases to MijnOverheid. In this example they are:"
+						}
+					},
+					{
+						"id": "mo-start-22-orgs-en",
+						"widgetKey": "nlLinkList",
+						"gridX": 0,
+						"gridY": 11,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"links": [
+								{
+									"label": "Ministerie van Voorbeeldzaken",
+									"href": "/aangesloten-organisaties"
+								},
+								{
+									"label": "Dienst Voorbeeldregelingen",
+									"href": "/aangesloten-organisaties"
+								},
+								{
+									"label": "Gemeente Zuiddrecht",
+									"href": "/aangesloten-organisaties"
+								},
+								{
+									"label": "All connected organisations",
+									"href": "/aangesloten-organisaties"
+								}
+							]
+						}
+					},
+					{
+						"id": "mo-start-23-contact-heading-en",
+						"widgetKey": "nlHeading",
+						"gridX": 8,
+						"gridY": 9,
+						"gridWidth": 4,
+						"gridHeight": 1,
+						"props": {
+							"text": "Contact us",
+							"level": 2
+						}
+					},
+					{
+						"id": "mo-start-24-contact-en",
+						"widgetKey": "nlDescriptionList",
+						"gridX": 8,
+						"gridY": 10,
+						"gridWidth": 4,
+						"gridHeight": 2,
+						"props": {
+							"items": [
+								{
+									"term": "Phone",
+									"description": "088 000 0000 (example number), weekdays from 8.00 to 18.00"
+								},
+								{
+									"term": "Contact form",
+									"description": "Do you have a question, complaint or suggestion? Use the contact form."
+								}
+							]
+						}
+					},
+					{
+						"id": "mo-start-25-contact-links-en",
+						"widgetKey": "nlLinkList",
+						"gridX": 8,
+						"gridY": 12,
+						"gridWidth": 4,
+						"gridHeight": 1,
+						"props": {
+							"links": [
+								{
+									"label": "Contact form",
+									"href": "/contact"
+								},
+								{
+									"label": "Frequently asked questions",
+									"href": "/veelgestelde-vragen"
+								}
+							]
+						}
+					}
+				]
+			}
+		},
+		{
+			"route": "/aangesloten-organisaties",
+			"title": "Connected organisations",
+			"summary": "The organisations that send mail and cases to MijnOverheid in this example.",
+			"status": "published",
+			"locale": "en",
+			"body": {
+				"type": "grid",
+				"widgets": [
+					{
+						"id": "mo-orgs-01-heading-en",
+						"widgetKey": "nlHeading",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Connected organisations",
+							"level": 1
+						}
+					},
+					{
+						"id": "mo-orgs-02-lead-en",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 1,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "In this example these organisations send their mail to your message box and show their cases under Open cases. They are made-up organisations.",
+							"lead": true
+						}
+					},
+					{
+						"id": "mo-orgs-03-list-en",
+						"widgetKey": "nlDescriptionList",
+						"gridX": 0,
+						"gridY": 2,
+						"gridWidth": 8,
+						"gridHeight": 2,
+						"props": {
+							"items": [
+								{
+									"term": "Ministerie van Voorbeeldzaken",
+									"description": "Policy, legislation, parliamentary questions and Woo requests about the work of the ministry."
+								},
+								{
+									"term": "Dienst Voorbeeldregelingen",
+									"description": "Grants and schemes for residents, such as the grant for insulating an owner-occupied home."
+								},
+								{
+									"term": "Gemeente Zuiddrecht",
+									"description": "Permits, reports and the population register (BRP) for residents of Zuiddrecht."
+								}
+							]
+						}
+					},
+					{
+						"id": "mo-orgs-04-note-en",
+						"widgetKey": "nlAlert",
+						"gridX": 0,
+						"gridY": 4,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"kind": "info",
+							"heading": "Gemeente Zuiddrecht",
+							"text": "You apply to the municipality on Mijn Zuiddrecht. Here you follow the case and read the mail."
+						}
+					}
+				]
+			}
+		},
+		{
+			"route": "/contact",
+			"title": "Contact",
+			"summary": "Call or write to us about MijnOverheid (example).",
+			"status": "published",
+			"locale": "en",
+			"body": {
+				"type": "grid",
+				"widgets": [
+					{
+						"id": "mo-contact-01-heading-en",
+						"widgetKey": "nlHeading",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Contact",
+							"level": 1
+						}
+					},
+					{
+						"id": "mo-contact-02-lead-en",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 1,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Do you have a question about MijnOverheid (example), about logging in or about your message box? Call or write to us. For a question about a case itself, contact the organisation that handles it.",
+							"lead": true
+						}
+					},
+					{
+						"id": "mo-contact-03-ways-en",
+						"widgetKey": "nlDescriptionList",
+						"gridX": 0,
+						"gridY": 2,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"items": [
+								{
+									"term": "Phone",
+									"description": "088 000 0000 (example number)"
+								},
+								{
+									"term": "Opening hours",
+									"description": "Weekdays from 8.00 to 18.00"
+								},
+								{
+									"term": "Email",
+									"description": "contact@mijnoverheid-voorbeeld.example"
+								}
+							]
+						}
+					},
+					{
+						"id": "mo-contact-04-help-en",
+						"widgetKey": "nlAlert",
+						"gridX": 0,
+						"gridY": 3,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"kind": "info",
+							"heading": "Help with digital matters",
+							"text": "Stuck online? A Digital Government Information Point (Informatiepunt Digitale Overheid) in the library helps you for free."
+						}
+					}
+				]
+			}
+		},
+		{
+			"route": "/veelgestelde-vragen",
+			"title": "Frequently asked questions",
+			"summary": "Answers about the message box, open cases and your details.",
+			"status": "published",
+			"locale": "en",
+			"body": {
+				"type": "grid",
+				"widgets": [
+					{
+						"id": "mo-faq-01-heading-en",
+						"widgetKey": "nlHeading",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Frequently asked questions",
+							"level": 1
+						}
+					},
+					{
+						"id": "mo-faq-02-list-en",
+						"widgetKey": "nlAccordion",
+						"gridX": 0,
+						"gridY": 1,
+						"gridWidth": 8,
+						"gridHeight": 3,
+						"props": {
+							"items": [
+								{
+									"title": "What is the message box?",
+									"text": "Your personal digital letterbox for government mail. You get an email when new mail arrives. A message stays until you delete it yourself."
+								},
+								{
+									"title": "What do I see under Open cases?",
+									"text": "Your applications, requests and objections at connected organisations. For each case you see the steps, what has happened so far and when you get a decision."
+								},
+								{
+									"title": "Where do my details come from?",
+									"text": "From the population register (Basisregistratie Personen, BRP). Is something wrong? Tell your municipality, it corrects it."
+								},
+								{
+									"title": "Can I handle matters for someone else?",
+									"text": "Yes, with an authorisation. At the top of the menu you then choose whose matters you are viewing."
+								},
+								{
+									"title": "Is this a real government website?",
+									"text": "No. This is an example by Conduction, modelled on MijnOverheid. All people, organisations and cases are made up."
+								}
+							]
+						}
+					}
+				]
+			}
+		},
+		{
+			"route": "/over-deze-site",
+			"title": "About this site",
+			"summary": "What this example portal is, and what it is not.",
+			"status": "published",
+			"locale": "en",
+			"body": {
+				"type": "grid",
+				"widgets": [
+					{
+						"id": "mo-about-01-heading-en",
+						"widgetKey": "nlHeading",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "About this site",
+							"level": 1
+						}
+					},
+					{
+						"id": "mo-about-02-lead-en",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 1,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Conduction designed this portal after the model of mijn.overheid.nl. It shows how PortalIQ can carry a citizen portal of the Dutch central government.",
+							"lead": true
+						}
+					},
+					{
+						"id": "mo-about-03-points-en",
+						"widgetKey": "nlList",
+						"gridX": 0,
+						"gridY": 2,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"items": [
+								"It is not a website of the Dutch central government.",
+								"The government logo, the word mark and the Rijkshuisstijl are reserved for the Dutch central government. The crown here is a mark of our own, made for this example.",
+								"All people, organisations and cases are made up.",
+								"Logging in with DigiD is a demo here. No real DigiD is used."
+							]
+						}
+					}
+				]
+			}
+		},
+		{
+			"route": "/privacyverklaring",
+			"title": "Privacy statement",
+			"summary": "Which data this example uses.",
+			"status": "published",
+			"locale": "en",
+			"body": {
+				"type": "grid",
+				"widgets": [
+					{
+						"id": "mo-privacy-01-heading-en",
+						"widgetKey": "nlHeading",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Privacy statement",
+							"level": 1
+						}
+					},
+					{
+						"id": "mo-privacy-02-text-en",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 1,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "This example holds made-up data only. A real portal lists here which data it processes, for what purpose, how long it keeps them and how you exercise your rights."
+						}
+					}
+				]
+			}
+		},
+		{
+			"route": "/toegankelijkheid",
+			"title": "Accessibility",
+			"summary": "How to report an accessibility problem.",
+			"status": "published",
+			"locale": "en",
+			"body": {
+				"type": "grid",
+				"widgets": [
+					{
+						"id": "mo-a11y-01-heading-en",
+						"widgetKey": "nlHeading",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Accessibility",
+							"level": 1
+						}
+					},
+					{
+						"id": "mo-a11y-02-text-en",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 1,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "We want everyone to be able to use this portal. Does something not work for you? Let us know through the contact form."
+						}
+					},
+					{
+						"id": "mo-a11y-03-action-en",
+						"widgetKey": "nlButtonLink",
+						"gridX": 0,
+						"gridY": 2,
+						"gridWidth": 4,
+						"gridHeight": 1,
+						"props": {
+							"label": "Report a problem",
 							"href": "/contact",
 							"kind": "primary"
 						}

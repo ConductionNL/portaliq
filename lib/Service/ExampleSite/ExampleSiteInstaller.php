@@ -168,9 +168,10 @@ class ExampleSiteInstaller implements ExampleSiteInstallerInterface {
 		$schema   = self::SCHEMAS[$list];
 		$objects  = ($run->site[$list] ?? []);
 		$counts   = ['declared' => count($objects), 'created' => 0, 'kept' => 0, 'arrived' => 0];
-		$existing = $this->rows->keyed(schema: $schema, slug: $run->slug);
+		$locale   = $this->firstLocale(site: $run->site);
+		$existing = $this->rows->keyed(schema: $schema, slug: $run->slug, defaultLocale: $locale);
 		foreach ($objects as $object) {
-			$key = $this->rows->keyOf(schema: $schema, object: $object);
+			$key = $this->rows->keyOf(schema: $schema, object: $object, defaultLocale: $locale);
 			if (isset($existing[$key]) === true) {
 				$counts['kept']++;
 				continue;
@@ -304,7 +305,7 @@ class ExampleSiteInstaller implements ExampleSiteInstallerInterface {
 	 * @return array<string, mixed> The finished report.
 	 */
 	private function proven(array $report, ExampleSiteInstallRun $run): array {
-		$stored = $this->stored(slug: $report['portal']);
+		$stored = $this->stored(slug: $report['portal'], defaultLocale: $this->firstLocale(site: $run->site));
 		foreach ($this->declared(site: $run->site) as $schema => $objects) {
 			foreach ($objects as $key => $object) {
 				$report = $this->provenObject(
@@ -361,10 +362,11 @@ class ExampleSiteInstaller implements ExampleSiteInstallerInterface {
 	 */
 	private function declared(array $site): array {
 		$declared = ['portal' => [(string)$site['portal']['slug'] => $site['portal']]];
+		$locale   = $this->firstLocale(site: $site);
 		foreach (self::SCHEMAS as $list => $schema) {
 			$declared[$schema] = [];
 			foreach (($site[$list] ?? []) as $object) {
-				$declared[$schema][$this->rows->keyOf(schema: $schema, object: $object)] = $object;
+				$declared[$schema][$this->rows->keyOf(schema: $schema, object: $object, defaultLocale: $locale)] = $object;
 			}
 		}
 
@@ -374,11 +376,12 @@ class ExampleSiteInstaller implements ExampleSiteInstallerInterface {
 	/**
 	 * What the instance holds for the portal, in the same shape.
 	 *
-	 * @param string $slug The portal's slug.
+	 * @param string $slug          The portal's slug.
+	 * @param string $defaultLocale The portal's first locale ('' when it names none).
 	 *
 	 * @return array<string, array<string, array<string, mixed>>>
 	 */
-	private function stored(string $slug): array {
+	private function stored(string $slug, string $defaultLocale): array {
 		$stored = ['portal' => []];
 		$portal = $this->rows->portal(slug: $slug);
 		if ($portal !== null) {
@@ -386,9 +389,25 @@ class ExampleSiteInstaller implements ExampleSiteInstallerInterface {
 		}
 
 		foreach (self::SCHEMAS as $schema) {
-			$stored[$schema] = $this->rows->keyed(schema: $schema, slug: $slug);
+			$stored[$schema] = $this->rows->keyed(schema: $schema, slug: $slug, defaultLocale: $defaultLocale);
 		}
 
 		return $stored;
 	}//end stored()
+
+	/**
+	 * The first locale the declared portal publishes in, '' when it names none.
+	 *
+	 * @param array<string, mixed> $site The declaration.
+	 *
+	 * @return string
+	 */
+	private function firstLocale(array $site): string {
+		$locales = ($site['portal']['locales'] ?? []);
+		if (is_array($locales) === false || isset($locales[0]) === false || is_string($locales[0]) === false) {
+			return '';
+		}
+
+		return $locales[0];
+	}//end firstLocale()
 }//end class
