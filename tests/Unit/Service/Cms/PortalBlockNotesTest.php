@@ -1,0 +1,130 @@
+<?php
+
+/**
+ * Tests for PortalBlockNotes: a portal's note under a contributed block.
+ *
+ * @category Test
+ * @package  OCA\Portaliq\Tests\Unit\Service\Cms
+ *
+ * @author    Conduction Development Team <info@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ *
+ * @link https://conduction.nl
+ *
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-place-a-note-under-a-contributed-block
+ */
+
+declare(strict_types=1);
+
+namespace OCA\Portaliq\Tests\Unit\Service\Cms;
+
+use OCA\Portaliq\Service\Cms\PortalBlockNotes;
+use OCA\Portaliq\Service\Cms\PortalShell;
+use PHPUnit\Framework\TestCase;
+
+/**
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-place-a-note-under-a-contributed-block
+ */
+class PortalBlockNotesTest extends TestCase {
+
+	/**
+	 * The Zuidwaard note keeps its words, its link and its English.
+	 *
+	 * @return void
+	 */
+	public function testANoteKeepsItsWordsLinkAndLanguages(): void {
+		$notes = (new PortalBlockNotes())->project(
+			notes: [
+				[
+					'app'          => 'planninq',
+					'collection'   => 'clientInstallations',
+					'title'        => ' Onderhoudscontract ',
+					'text'         => 'Na de oplevering kun je kiezen voor Basis of Zeker.',
+					'link'         => ['label' => 'Vergelijk Basis en Zeker', 'route' => '/onderhoudscontract'],
+					'translations' => [
+						'en'  => ['title' => 'Maintenance contract', 'text' => 'After the handover you can choose.', 'label' => 'Compare'],
+						'x y' => ['title' => 'dropped'],
+						'de'  => 'dropped',
+					],
+				],
+			],
+		);
+
+		$this->assertSame(
+			expected: [
+				[
+					'collection'   => 'clientInstallations',
+					'app'          => 'planninq',
+					'title'        => 'Onderhoudscontract',
+					'text'         => 'Na de oplevering kun je kiezen voor Basis of Zeker.',
+					'label'        => 'Vergelijk Basis en Zeker',
+					'route'        => '/onderhoudscontract',
+					'translations' => [
+						'en' => ['title' => 'Maintenance contract', 'text' => 'After the handover you can choose.', 'label' => 'Compare'],
+					],
+				],
+			],
+			actual: $notes,
+		);
+	}//end testANoteKeepsItsWordsLinkAndLanguages()
+
+	/**
+	 * A note without a collection or a text is left out; a link to another site loses its link.
+	 *
+	 * @return void
+	 */
+	public function testIllFormedNotesAndLinksAreLeftOut(): void {
+		$notes = (new PortalBlockNotes())->project(
+			notes: [
+				['collection' => 'clientInstallations'],
+				['text' => 'No block named.'],
+				['collection' => '../x', 'text' => 'A collection id is a name.'],
+				'not a note',
+				[
+					'collection' => 'clientInstallations',
+					'text'       => 'A note.',
+					'link'       => ['label' => 'Elsewhere', 'route' => '//example.com/x'],
+				],
+				['collection' => 'clientProjects', 'text' => 'Plain.', 'link' => 'not a link', 'app' => 'Not An App'],
+			],
+		);
+
+		$this->assertSame(
+			expected: [
+				['collection' => 'clientInstallations', 'text' => 'A note.'],
+				['collection' => 'clientProjects', 'text' => 'Plain.'],
+			],
+			actual: $notes,
+		);
+	}//end testIllFormedNotesAndLinksAreLeftOut()
+
+	/**
+	 * No notes, or something else than a list, gives none; at most twelve are kept.
+	 *
+	 * @return void
+	 */
+	public function testNoneOrTooMany(): void {
+		$notes = new PortalBlockNotes();
+		$this->assertSame(expected: [], actual: $notes->project(notes: null));
+		$this->assertSame(expected: [], actual: $notes->project(notes: ['a' => ['collection' => 'x', 'text' => 'y']]));
+		$many = array_fill(start_index: 0, count: 20, value: ['collection' => 'x', 'text' => 'y']);
+		$this->assertCount(expectedCount: PortalBlockNotes::MAX, haystack: $notes->project(notes: $many));
+	}//end testNoneOrTooMany()
+
+	/**
+	 * The shell serves the portal's notes to the site.
+	 *
+	 * @return void
+	 */
+	public function testTheShellServesTheNotes(): void {
+		$shell = (new PortalShell())->project(
+			portal: ['blockNotes' => [['collection' => 'clientInstallations', 'text' => 'A note.']]],
+		);
+		$this->assertSame(expected: [['collection' => 'clientInstallations', 'text' => 'A note.']], actual: $shell['blockNotes']);
+		$this->assertSame(expected: [], actual: (new PortalShell())->project(portal: [])['blockNotes']);
+	}//end testTheShellServesTheNotes()
+}//end class

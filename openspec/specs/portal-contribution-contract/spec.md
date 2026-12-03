@@ -3521,3 +3521,35 @@ key is not a language code SHALL be left out.
 - **GIVEN** the same portal
 - **WHEN** Fenna reads the overview in Dutch, or in French
 - **THEN** the line reads "Je bent ingelogd voor Bakkerij De Gouden Korst, KVK-nummer 90412736."
+
+### Requirement: A portal may place a note under a contributed block
+
+A portal MAY name `blockNotes`, at most twelve entries. An entry names its block by `collection`
+(the collection id of a collection block an app contributes) and optionally by `app` (the
+contributing app); it carries an optional `title`, a `text` and optionally a `link` of a `label`
+and an in-site `route` (one leading slash), and MAY carry `translations` keyed by language with
+`title`, `text` and `label`. Under every collection block that matches, the own area SHALL draw the
+note in the page language: its heading, its text and its link, each word of the page language when
+`translations` has it. The note SHALL show only where its block shows (a block hidden when empty
+hides its note). An entry without a collection or a text SHALL NOT be drawn; a link without a label
+or with another route SHALL be left out. The words are the portal's own, so the contributing app's
+page stays generic.
+
+#### Scenario: The maintenance contract under the installations
+- **GIVEN** portal `mijn-zuidwaard` with a note for planninq's `clientInstallations`: "Onderhoudscontract", "Na de oplevering kun je kiezen voor Basis (jaarlijkse beurt, € 165) of Zeker (...)" and "Vergelijk Basis en Zeker" → `/onderhoudscontract`
+- **WHEN** Wilma Brands opens /mijn
+- **THEN** under "Je installaties" stand "Onderhoudscontract", that text and the link "Vergelijk Basis en Zeker", which opens /onderhoudscontract in the site
+
+#### Scenario: In English
+- **GIVEN** the note carries `translations.en`
+- **WHEN** the page is in English
+- **THEN** it reads "Maintenance contract" with the English text and "Compare Basis and Zeker"
+
+#### Scenario: Another app's block of the same name
+- **GIVEN** the note names `app` planninq
+- **WHEN** another app contributes a collection `clientInstallations`
+- **THEN** no note is drawn under that block
+
+#### Scenario: A portal without notes
+- **GIVEN** a portal without `blockNotes`
+- **THEN** every block is drawn as before

@@ -581,6 +581,13 @@
 				:locale="lang"
 				:portalHelp="(portal && portal.help) || null"
 				@created="(object, written) => afterWrite(written || item.action)" />
+
+			<!-- The portal's own note under a contributed block ("Onderhoudscontract"
+			     under "Je installaties"); it shows only where its block shows. -->
+			<BlockNote
+				v-if="item.kind === 'table' && blockNoteOf(item)"
+				:note="blockNoteOf(item)"
+				@navigate="$emit('navigate', $event)" />
 		</template>
 	</section>
 </template>
@@ -630,6 +637,7 @@ import {
 import { isEndpointRowAction, offersRowAction } from '../../../shared/rowAction.js'
 import { dialogFor } from '../../../shared/signing.js'
 import { rowIdOf } from '../../components/collections/cells.js'
+import { blockNoteFor } from '../../components/mijn/blockNotes.js'
 import { askBlockOf } from '../../components/mijn/caseMessages.js'
 import { eachRecordBlock } from '../../components/mijn/documents.js'
 import { greetingLineFor, portalTextIn } from '../../components/mijn/greeting.js'
@@ -720,6 +728,7 @@ export default {
 		MarkChips: defineAsyncComponent(mijnBlocks.chips),
 		SegmentedFigure: defineAsyncComponent(mijnBlocks.segments),
 		GreetingBlock: defineAsyncComponent(mijnBlocks.greeting),
+		BlockNote: defineAsyncComponent(mijnBlocks.blockNote),
 		CalendarTiles: defineAsyncComponent(mijnBlocks.calendarTiles),
 		TimetableDay: defineAsyncComponent(mijnBlocks.timetable),
 	},
@@ -1752,6 +1761,24 @@ export default {
 		 * @return {object} Props and the listener for the display component.
 		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-dated-row-may-be-titled-by-its-day-and-offer-its-row-actions
 		 */
+		/**
+		 * The portal's note under a collection block, in the page language, or null.
+		 *
+		 * @param {object} item The resolved block.
+		 * @return {object|null} `{title, text, label, route}`.
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-place-a-note-under-a-contributed-block
+		 */
+		blockNoteOf(item) {
+			return blockNoteFor(
+				this.portal?.blockNotes,
+				{
+					app: this.currentContribution?.app || '',
+					collection: item.collection?.id || '',
+				},
+				this.lang,
+			)
+		},
+
 		rowsProps(item) {
 			if (item.block.display !== 'rows') {
 				return {}
