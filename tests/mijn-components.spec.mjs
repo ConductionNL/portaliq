@@ -257,6 +257,14 @@ test('an action row is one link with the badge inside it; a row with nowhere to 
 	)
 	assert.doesNotMatch(text, /<a |<button|<svg/)
 
+	const linked = await renderComponent(ActionRow, { title: 'Betaal de leges', button: true, linkTitle: true })
+	assert.match(
+		linked,
+		/<button class="denhaag-action denhaag-action--single pq-action-row__control pq-action-row--link-title" type="button">/,
+		'a link-title row (board ThemeOverview) is still one button, its title drawn as a link',
+	)
+	assert.doesNotMatch(text, /pq-action-row--link-title/, 'other rows keep their plain title')
+
 	const badge = await renderComponent(ActionRow, {
 		title: 'x',
 		button: true,
