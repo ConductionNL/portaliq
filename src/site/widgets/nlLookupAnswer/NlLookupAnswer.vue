@@ -195,7 +195,7 @@ export default {
 	display: grid;
 	grid-template-columns: minmax(8rem, max-content) 1fr;
 	gap: 0.5rem 1.5rem;
-	margin: 0 0 1.5rem;
+	margin: 0.75rem 0 1.5rem;
 }
 
 .nl-lookup-answer__facts > div {

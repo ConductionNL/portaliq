@@ -202,5 +202,35 @@ export function addressOfRecord(id, href, config) {
  * @spec openspec/changes/archive/2026-12-02-site-at-the-root-of-a-portal-host/specs/portal-settings/spec.md#requirement-the-renderer-must-read-and-write-the-addresses-of-its-host-req-srh-004
  */
 export function addressAfterMove(route, href, config) {
-	return withRoute(new URL(href), route, config, true)
+	const { path, query } = splitRoute(route)
+	const url = withRoute(new URL(href), path, config, true)
+	// A lookup form opens a page with its answers in the address
+	// (`/stand-van-je-klus?reference=...`): those go on the address as
+	// parameters of their own, never inside the route.
+	for (const [name, value] of query) {
+		if (name !== 'route' && name !== 'portal') {
+			url.searchParams.set(name, value)
+		}
+	}
+	return url
+}
+
+/**
+ * A site link split into its route and its query: `/a?b=1` is route `/a`
+ * with `b=1`.
+ *
+ * @param {string} link The link.
+ * @return {{path: string, query: URLSearchParams}} The route and the query.
+ * @spec openspec/changes/a-visitor-follows-a-job-by-reference-and-postcode/tasks.md#task-3
+ */
+export function splitRoute(link) {
+	const text = String(link ?? '')
+	const at = text.indexOf('?')
+	if (at === -1) {
+		return { path: text, query: new URLSearchParams() }
+	}
+	return {
+		path: text.slice(0, at) || '/',
+		query: new URLSearchParams(text.slice(at + 1)),
+	}
 }

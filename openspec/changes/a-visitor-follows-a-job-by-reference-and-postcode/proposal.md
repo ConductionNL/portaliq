@@ -19,6 +19,9 @@ public catalogue only answers public items, and a household's job is not public.
   of miss, never cached.
 - Site widget `nlLookupAnswer`: placed on the page a lookup form opens; reads the two values from
   the address and shows the app's answer, or "nothing found".
+- The site shell: a link with a query (`/stand-van-je-klus?reference=...`) moves to its route and
+  puts the query on the address as parameters of their own. Before, on a Nextcloud-served address
+  the query ended up inside `?route=` and the page answered 404 (the Zuiddrecht lookup form too).
 - Example site `mijn-zuidwaard`: the board's lookup block on the start page and a page
   `/stand-van-je-klus` that answers it (planninq), nl and en.
 
