@@ -4694,8 +4694,8 @@
       "type": "library",
       "name": "card",
       "group": "@gemeente-denhaag",
-      "version": "5.1.4",
-      "bom-ref": "portaliq@0.1.0|@gemeente-denhaag/card@5.1.4",
+      "version": "5.2.1",
+      "bom-ref": "portaliq@0.1.0|@gemeente-denhaag/card@5.2.1",
       "licenses": [
         {
           "license": {
@@ -4703,15 +4703,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40gemeente-denhaag/card@5.1.4",
+      "purl": "pkg:npm/%40gemeente-denhaag/card@5.2.1",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/@gemeente-denhaag/card/-/card-5.1.4.tgz",
+          "url": "https://registry.npmjs.org/@gemeente-denhaag/card/-/card-5.2.1.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "0387286b2d4d74daf89cd15b30e55f425cbf5f273854165fe4073111abca400f22b79386ae1f2398a28071e38ae993524d20ad25cfbd1fd87300f9f5c2cd4796"
+              "content": "24ebb0af12c392fcf7d62ec4382055a359306240a6cb888ae771753e069ded921341c198382376db726004b619a0caad1f7ec8ba89916c33f3be56bc36e0c3b1"
             }
           ],
           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
@@ -4721,6 +4721,76 @@
         {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@gemeente-denhaag/card"
+        }
+      ],
+      "components": [
+        {
+          "type": "library",
+          "name": "link",
+          "group": "@gemeente-denhaag",
+          "version": "4.2.3",
+          "bom-ref": "portaliq@0.1.0|@gemeente-denhaag/card@5.2.1|@gemeente-denhaag/link@4.2.3",
+          "licenses": [
+            {
+              "license": {
+                "id": "EUPL-1.2"
+              }
+            }
+          ],
+          "purl": "pkg:npm/%40gemeente-denhaag/link@4.2.3",
+          "externalReferences": [
+            {
+              "url": "https://registry.npmjs.org/@gemeente-denhaag/link/-/link-4.2.3.tgz",
+              "type": "distribution",
+              "hashes": [
+                {
+                  "alg": "SHA-512",
+                  "content": "e80146f59a51f190668d2dc95618512e8808ce55961ed4868dab641c24ab35470a81ef522e513a0026f534b15220e5f644bebefca85a2a48a4a1c99416ea09dc"
+                }
+              ],
+              "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
+            }
+          ],
+          "properties": [
+            {
+              "name": "cdx:npm:package:path",
+              "value": "node_modules/@gemeente-denhaag/card/node_modules/@gemeente-denhaag/link"
+            }
+          ]
+        },
+        {
+          "type": "library",
+          "name": "paragraph",
+          "group": "@gemeente-denhaag",
+          "version": "2.2.3",
+          "bom-ref": "portaliq@0.1.0|@gemeente-denhaag/card@5.2.1|@gemeente-denhaag/paragraph@2.2.3",
+          "licenses": [
+            {
+              "license": {
+                "id": "EUPL-1.2"
+              }
+            }
+          ],
+          "purl": "pkg:npm/%40gemeente-denhaag/paragraph@2.2.3",
+          "externalReferences": [
+            {
+              "url": "https://registry.npmjs.org/@gemeente-denhaag/paragraph/-/paragraph-2.2.3.tgz",
+              "type": "distribution",
+              "hashes": [
+                {
+                  "alg": "SHA-512",
+                  "content": "68737409b811dd9132cc1e3f96de2d821036ff3bdedab68563932d0bd4857d09aac995edf177e792ce95a0a71d6a29297d3168de5616a0d9c01369e6e3a3b94b"
+                }
+              ],
+              "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
+            }
+          ],
+          "properties": [
+            {
+              "name": "cdx:npm:package:path",
+              "value": "node_modules/@gemeente-denhaag/card/node_modules/@gemeente-denhaag/paragraph"
+            }
+          ]
         }
       ]
     },
