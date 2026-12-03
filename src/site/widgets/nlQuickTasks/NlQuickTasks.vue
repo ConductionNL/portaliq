@@ -142,7 +142,7 @@ export default {
 
 		/**
 		 * @return {number} The rows a phone shows as a list; every row when no limit is set.
-		 * @spec openspec/changes/site-matches-the-zuiddrecht-boards/specs/portaliq-cms/spec.md#requirement-the-task-list-may-draw-bare-icons-and-a-phone-list
+		 * @spec openspec/specs/portaliq-cms/spec.md#requirement-the-task-list-may-draw-bare-icons-and-a-phone-list
 		 */
 		narrowCount() {
 			const count = Math.trunc(Number(this.narrowLimit))

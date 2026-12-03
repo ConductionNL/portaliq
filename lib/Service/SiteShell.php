@@ -373,7 +373,7 @@ class SiteShell implements SiteShellInterface {
 	 *
 	 * @return string A well-formed language tag, or ''.
 	 *
-	 * @spec openspec/changes/site-matches-the-zuiddrecht-boards/specs/portaliq-cms/spec.md#requirement-the-document-language-follows-the-portal
+	 * @spec openspec/specs/portaliq-cms/spec.md#requirement-the-document-language-follows-the-portal
 	 */
 	private function chosenLocale(): string {
 		$value = $this->request->getParam('lang');
@@ -395,7 +395,7 @@ class SiteShell implements SiteShellInterface {
 	 *
 	 * @return array<string, mixed>|null
 	 *
-	 * @spec openspec/changes/site-matches-the-zuiddrecht-boards/specs/portaliq-cms/spec.md#requirement-the-document-language-follows-the-portal
+	 * @spec openspec/specs/portaliq-cms/spec.md#requirement-the-document-language-follows-the-portal
 	 */
 	private function servingPortal(): ?array {
 		try {
