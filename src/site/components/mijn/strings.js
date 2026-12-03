@@ -56,6 +56,8 @@ export default {
 		'{count} days left': 'Nog {count} dagen',
 		'1 day left': 'Nog 1 dag',
 		'Due today': 'Vandaag',
+		// a-row-may-carry-a-line-above-its-title: a row due today
+		Today: 'Vandaag',
 		Overdue: 'Verlopen',
 		New: 'Nieuw',
 		Loading: 'Bezig met laden',
@@ -180,6 +182,7 @@ export default {
 		'{count} days left': '{count} days left',
 		'1 day left': '1 day left',
 		'Due today': 'Due today',
+		Today: 'Today',
 		Overdue: 'Overdue',
 		New: 'New',
 		Loading: 'Loading',

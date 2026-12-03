@@ -115,3 +115,44 @@ export function isPast(start, end, now = new Date()) {
 	const day = new Date(last.getFullYear(), last.getMonth(), last.getDate())
 	return day < today
 }
+
+/**
+ * A day as a row's line above its title reads it: "Vrijdag 2 okt",
+ * "Friday 2 Oct", with the year when it is not this year's. Capitalised,
+ * since it opens the line; the short month without its dot.
+ *
+ * @param {string} value The date.
+ * @param {string} [locale] The page language.
+ * @param {Date} [now] Today, for a test.
+ * @return {string} The day, or '' when it is not one.
+ * @spec openspec/changes/a-row-may-carry-a-line-above-its-title/specs/portal-contribution-contract/spec.md#requirement-a-dated-row-may-carry-a-line-above-its-title
+ */
+export function weekdayDay(value, locale, now = new Date()) {
+	const date = toDate(value)
+	if (!date) {
+		return ''
+	}
+	const lang = dateLocale(locale)
+	const weekday = new Intl.DateTimeFormat(lang, { weekday: 'long' }).format(date)
+	const month = new Intl.DateTimeFormat(lang, { month: 'short' })
+		.format(date)
+		.replace(/\.$/, '')
+	const year = date.getFullYear() === now.getFullYear() ? '' : ` ${date.getFullYear()}`
+	const text = `${weekday} ${date.getDate()} ${month}${year}`
+	return text.charAt(0).toUpperCase() + text.slice(1)
+}
+
+/**
+ * Whether a date falls on today.
+ *
+ * @param {string} value The date.
+ * @param {Date} [now] Today, for a test.
+ * @return {boolean} True on the same calendar day.
+ */
+export function isToday(value, now = new Date()) {
+	const date = toDate(value)
+	return Boolean(date)
+		&& date.getFullYear() === now.getFullYear()
+		&& date.getMonth() === now.getMonth()
+		&& date.getDate() === now.getDate()
+}

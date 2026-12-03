@@ -21,7 +21,9 @@ import {
 	dateRows,
 	markText,
 	numberOf,
+	overlineOf,
 	segmentsOf,
+	statusText,
 	textOf,
 	titled,
 	toneOf,
@@ -449,4 +451,37 @@ test('a dated row writes a number in the page language: a grade reads 6,9 on a D
 	assert.equal(dateRows([{ id: 'g3', value: 7 }], block, null, 'nl')[0].status, '7')
 	const labelled = { fieldConfigs: { value: { valueLabels: { 1: 'Voldaan' } } } }
 	assert.equal(dateRows([{ id: 'g4', value: 1 }], block, labelled, 'nl')[0].status, 'Voldaan', 'a value label wins')
+})
+
+test('a row carries a line above its title: its day, "Vandaag" today, then its fields (vaartveld/MyOverview)', () => {
+	const block = { overlineDateField: 'dueAt', overlineFields: ['courseName'] }
+	const now = new Date(2026, 9, 5, 9, 0)
+	const nl = { now, tr: mijnTranslator(null, 'nl'), locale: 'nl' }
+	const en = { now, tr: mijnTranslator(null, 'en'), locale: 'en' }
+	assert.equal(overlineOf({ dueAt: '2026-10-05T08:30:00+02:00', courseName: 'Nederlands' }, block, null, nl), 'Vandaag · Nederlands')
+	assert.equal(overlineOf({ dueAt: '2026-10-02', courseName: 'Economie' }, block, null, nl), 'Vrijdag 2 okt · Economie')
+	assert.equal(overlineOf({ dueAt: '2026-10-02', courseName: 'Economie' }, block, null, en), 'Friday 2 Oct · Economie')
+	assert.equal(overlineOf({ dueAt: '2025-10-02' }, block, null, nl), 'Donderdag 2 okt 2025')
+	assert.equal(overlineOf({ courseName: 'Engels' }, block, null, nl), 'Engels')
+	assert.equal(overlineOf({ dueAt: 'not a date' }, block, null, nl), '')
+	assert.equal(overlineOf({ dueAt: '2026-10-05' }, {}, null, nl), '')
+})
+
+test('a rows block may name the words of its status; the tone stays on the stored value', () => {
+	const block = {
+		statusField: 'handIn',
+		statusLabels: { open: 'Open', submitted: 'Ingeleverd', late: 'Te laat ingeleverd' },
+		statusTones: { open: 'warning', submitted: 'success', late: 'error' },
+	}
+	const [open, late, other] = dateRows([{ handIn: 'open' }, { handIn: 'late' }, { handIn: 'returned' }], block)
+	assert.equal(open.status, 'Open')
+	assert.equal(open.tone, 'warning')
+	assert.equal(late.status, 'Te laat ingeleverd')
+	assert.equal(late.tone, 'error')
+	// A value without words reads as stored, as before.
+	assert.equal(other.status, 'returned')
+	assert.equal(other.tone, 'neutral')
+	// The collection's own words still serve when the block names none.
+	assert.equal(statusText({ reden: 'sick' }, { statusField: 'reden' }, COLLECTION), 'Ziek')
+	assert.equal(statusText({ value: 6.9 }, { statusField: 'value' }, null, 'nl'), '6,9')
 })

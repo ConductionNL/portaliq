@@ -42,7 +42,7 @@ class DisplayKeys {
 	 */
 	private const FIELDS = [
 		'cards' => ['statusField', 'noteField', 'soonField'],
-		'rows'  => ['dateField', 'subtitleField', 'quoteField', 'statusField', 'statusNoteField', 'statusNoteAtField'],
+		'rows'  => ['dateField', 'subtitleField', 'quoteField', 'statusField', 'statusNoteField', 'statusNoteAtField', 'overlineDateField'],
 		'bars'  => ['labelField', 'valueField', 'noteField', 'captionField'],
 		'chips' => ['labelField', 'valuesField', 'averageField'],
 	];
@@ -91,6 +91,7 @@ class DisplayKeys {
 		$out = ['display' => $display] + $this->fieldKeys(block: $block, collection: $collection) + $this->textKeys(block: $block);
 		return $out + $this->lists(display: $display, block: $block, collection: $collection)
 			+ $this->numbers(display: $display, block: $block) + $this->tones(display: $display, block: $block)
+			+ $this->statusLabels(display: $display, block: $block)
 			+ $this->statusNotes(display: $display, block: $block, collection: $collection)
 			+ (new RowTitleTemplate())->keys(display: $display, block: $block, collection: $collection);
 	}//end keys()
@@ -166,8 +167,42 @@ class DisplayKeys {
 	}//end tones()
 
 	/**
-	 * The field lists a display keeps: `titleFields` on rows, `subtitleFields`
-	 * on cards, and `avatar` on cards.
+	 * The words of each status value on rows and cards: `statusLabels`, a map
+	 * from a stored value to its words, for a status the collection gives no
+	 * words for (a looked-up one). The contributing app translates them; the
+	 * tone stays keyed on the stored value.
+	 *
+	 * @param string               $display The display.
+	 * @param array<string, mixed> $block   The declared block.
+	 *
+	 * @return array<string, array<string, string>>
+	 *
+	 * @spec openspec/changes/a-row-may-carry-a-line-above-its-title/specs/portal-contribution-contract/spec.md#requirement-a-rows-block-may-name-the-words-of-its-status
+	 */
+	private function statusLabels(string $display, array $block): array {
+		if (in_array($display, ['rows', 'cards'], true) === false || is_array($block['statusLabels'] ?? null) === false) {
+			return [];
+		}
+
+		$labels = [];
+		foreach ($block['statusLabels'] as $value => $label) {
+			if (is_string($value) === true && $value !== '' && is_string($label) === true && trim($label) !== ''
+				&& mb_strlen($label) <= self::MAX_TEXT
+			) {
+				$labels[$value] = trim($label);
+			}
+		}
+
+		if ($labels === []) {
+			return [];
+		}
+
+		return ['statusLabels' => array_slice($labels, 0, self::MAX_TONES, true)];
+	}//end statusLabels()
+
+	/**
+	 * The field lists a display keeps: `titleFields` and `overlineFields` on
+	 * rows, `subtitleFields` on cards, and `avatar` on cards.
 	 *
 	 * @param string                    $display    The display.
 	 * @param array<string, mixed>      $block      The declared block.
@@ -177,16 +212,17 @@ class DisplayKeys {
 	 */
 	private function lists(string $display, array $block, ?array $collection): array {
 		$out = [];
-		$list = ['rows' => 'titleFields', 'cards' => 'subtitleFields'];
-		if (isset($list[$display]) === true) {
+		// A row's line above its title names its fields too (a-row-may-carry-a-line-above-its-title).
+		$lists = ['rows' => ['titleFields', 'overlineFields'], 'cards' => ['subtitleFields']];
+		foreach (($lists[$display] ?? []) as $key) {
 			$fields = array_values(
 				array_filter(
-					(array)($block[$list[$display]] ?? []),
+					(array)($block[$key] ?? []),
 					fn ($field): bool => $this->projects(collection: $collection, field: $field)
 				)
 			);
 			if ($fields !== []) {
-				$out[$list[$display]] = $fields;
+				$out[$key] = $fields;
 			}
 		}
 

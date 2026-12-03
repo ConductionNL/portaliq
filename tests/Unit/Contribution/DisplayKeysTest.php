@@ -186,6 +186,43 @@ class DisplayKeysTest extends TestCase {
 	}//end testStatusTonesKeepTheKnownTones()
 
 	/**
+	 * Status words keep a word per stored value on rows and cards only, each
+	 * trimmed and at most 80 characters (a-row-may-carry-a-line-above-its-title).
+	 *
+	 * @return void
+	 */
+	public function testStatusLabelsKeepAWordPerValue(): void {
+		$labels = ['open' => ' Open ', 'submitted' => 'Ingeleverd', 'late' => '', '' => 'Leeg', 'x' => 3, 'long' => str_repeat('a', 81)];
+		$this->assertSame(
+			expected: ['open' => 'Open', 'submitted' => 'Ingeleverd'],
+			actual: $this->keys(block: ['display' => 'rows', 'statusLabels' => $labels])['statusLabels']
+		);
+		$this->assertSame(
+			expected: ['open' => 'Open'],
+			actual: $this->keys(block: ['display' => 'cards', 'statusLabels' => ['open' => 'Open']])['statusLabels']
+		);
+		$this->assertArrayNotHasKey(key: 'statusLabels', array: $this->keys(block: ['display' => 'bars', 'statusLabels' => ['open' => 'Open']]));
+		$this->assertArrayNotHasKey(key: 'statusLabels', array: $this->keys(block: ['display' => 'rows', 'statusLabels' => 'Open']));
+	}//end testStatusLabelsKeepAWordPerValue()
+
+	/**
+	 * A row's line above its title keeps a projected date field and its
+	 * projected fields, on rows only.
+	 *
+	 * @return void
+	 */
+	public function testRowsKeepTheLineAboveTheTitle(): void {
+		$keys = $this->keys(block: ['display' => 'rows', 'overlineDateField' => 'date', 'overlineFields' => ['label', 'bsn']]);
+		$this->assertSame(expected: 'date', actual: $keys['overlineDateField']);
+		$this->assertSame(expected: ['label'], actual: $keys['overlineFields']);
+		$unprojected = $this->keys(block: ['display' => 'rows', 'overlineDateField' => 'bsn', 'overlineFields' => ['bsn']]);
+		$this->assertSame(expected: ['display' => 'rows'], actual: $unprojected);
+		$cards = $this->keys(block: ['display' => 'cards', 'overlineDateField' => 'date', 'overlineFields' => ['label']]);
+		$this->assertArrayNotHasKey(key: 'overlineDateField', array: $cards);
+		$this->assertArrayNotHasKey(key: 'overlineFields', array: $cards);
+	}//end testRowsKeepTheLineAboveTheTitle()
+
+	/**
 	 * At most twenty tones are kept, keeping their keys.
 	 *
 	 * @return void
