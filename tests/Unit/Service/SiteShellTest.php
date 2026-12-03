@@ -17,7 +17,9 @@ use OCA\Portaliq\Service\RequestedPortal;
 use OCA\Portaliq\Service\SiteAddressing;
 use OCA\Portaliq\Service\SiteShell;
 use OCA\Portaliq\Service\SiteShellTheme;
+use OCA\Portaliq\Service\Theme\PortalHouseStyle;
 use OCA\Portaliq\Service\Theme\PortalThemeParents;
+use OCP\IConfig;
 use OCP\IRequest;
 use OCP\IURLGenerator;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -32,6 +34,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(SiteAddressing::class)]
 #[UsesClass(SiteCreator::class)]
 #[UsesClass(PortalThemeParents::class)]
+#[UsesClass(PortalHouseStyle::class)]
 #[UsesClass(PortalTokenCss::class)]
 #[UsesClass(RequestedPortal::class)]
 class SiteShellTest extends TestCase {
@@ -44,10 +47,11 @@ class SiteShellTest extends TestCase {
 	 * @param bool                 $resolverThrows Whether resolve() throws.
 	 * @param bool                 $orgThrows Whether the organisation lookup throws.
 	 * @param array<string, string> $headers Other request headers, by name.
+	 * @param array<string, string>|null $houseConfig App config as `<app>.<key>` => value, for the house style; null leaves it out.
 	 *
 	 * @return array{0: SiteShell, 1: array<string, \PHPUnit\Framework\MockObject\MockObject>}
 	 */
-	private function shell(array $params, string $accept, ?array $portal, bool $resolverThrows=false, bool $orgThrows=false, array $headers=[], ?SiteIcon $siteIcon=null, ?SiteOrganisationInterface $organisation=null): array {
+	private function shell(array $params, string $accept, ?array $portal, bool $resolverThrows=false, bool $orgThrows=false, array $headers=[], ?SiteIcon $siteIcon=null, ?SiteOrganisationInterface $organisation=null, ?array $houseConfig=null): array {
 		$request = $this->createMock(IRequest::class);
 		$request->method('getParam')->willReturnCallback(static fn (string $key, $default = null) => ($params[$key] ?? $default));
 		$request->method('getHeader')->willReturnCallback(static fn (string $name): string => ($name === 'Accept-Language' ? $accept : ($headers[$name] ?? '')));
@@ -90,7 +94,17 @@ class SiteShellTest extends TestCase {
 		$config->method('resolvePortal')->willReturn($portal);
 		$config->method('runtimeConfigFor')->willReturn(['devLogin' => true, 'silentSignIn' => 'digid', 'waysIn' => ['digid']]);
 
-		$shell = new SiteShell($request, $resolver, $theme, $urls, $head, $notices, $config, $siteIcon, $organisation);
+		// The theme app's active set and this app's follow switch, when given.
+		$houseStyle = null;
+		if ($houseConfig !== null) {
+			$appConfig = $this->createMock(IConfig::class);
+			$appConfig->method('getAppValue')->willReturnCallback(
+				static fn (string $app, string $key, string $default): string => (string)($houseConfig[$app.'.'.$key] ?? $default)
+			);
+			$houseStyle = new PortalHouseStyle(resolver: $theme, config: $appConfig);
+		}
+
+		$shell = new SiteShell($request, $resolver, $theme, $urls, $head, $notices, $config, $siteIcon, $organisation, $houseStyle);
 
 		return [$shell, ['resolver' => $resolver, 'notices' => $notices]];
 	}//end shell()
@@ -271,4 +285,27 @@ class SiteShellTest extends TestCase {
 		[$shell] = $this->shell(['org' => 'acme'], '', null, false, true);
 		$this->assertSame('', $shell->requestedPortalSlug());
 	}//end testOrganisationLookupFailure()
+	/**
+	 * A portal that follows the house style links the theme app's active set,
+	 * its logo, and none of its own token overrides.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/portal-follows-the-house-style/specs/portaliq-cms/spec.md#requirement-a-portal-follows-the-instances-house-style-req-phs-001
+	 */
+	public function testTheSiteWearsTheHouseStyleWhenThePortalFollowsIt(): void {
+		$portal = ['slug' => 'zuid', 'theme' => 'base', 'tokens' => ['--nldesign-color-primary' => '#123456']];
+
+		[$own] = $this->shell([], 'nl', $portal);
+		$ownParams = $own->templateParams();
+		$this->assertSame('/css/base.css', $ownParams['themeStylesheet']);
+
+		[$following] = $this->shell([], 'nl', $portal, houseConfig: ['nldesign.token_set' => 'child', 'portaliq.theme_follows_house_style' => '1']);
+		$params = $following->templateParams();
+		$this->assertSame('/css/child.css', $params['themeStylesheet']);
+		$this->assertSame('/apps/nldesign/img/child.css.svg', $params['themeLogoUrl']);
+		$this->assertSame('', $params['themeTokenCss']);
+		$this->assertSame('tokens/dark/child', $params['themeAppSheets']['dark']);
+	}//end testTheSiteWearsTheHouseStyleWhenThePortalFollowsIt()
+
 }//end class
