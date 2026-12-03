@@ -351,6 +351,7 @@ import {
 	sortedProducts,
 	taskView,
 	themeCasesHeading,
+	themeCaseSteps,
 	themeCaseViews,
 	themePortalTasks,
 	themeYourTurn,
@@ -399,6 +400,8 @@ export default {
 		return {
 			loading: true,
 			rows: {},
+			// Per case id the steps its collection's provider answered, or null.
+			steps: {},
 			portalTasks: [],
 			editing: null,
 			notice: '',
@@ -482,7 +485,7 @@ export default {
 			}))
 			const asked = this.gathered.tasks.flatMap((task) =>
 				(this.rows[this.keyOf(task)] || []).map((row, index) => {
-					const view = taskView(row, task.collection)
+					const view = taskView(row, task.collection, reading)
 					return {
 						key: `${this.keyOf(task)}:${row.id ?? index}`,
 						title: view.title,
@@ -517,6 +520,7 @@ export default {
 					{
 						...reading,
 						yourTurn: themeYourTurn(entry, this.contributions?.contributions),
+						steps: this.steps,
 					},
 				).map((item, index) => ({
 					...item,
@@ -650,6 +654,10 @@ export default {
 			this.portalTasks = Array.isArray(page?.results) && page.failed !== true ? page.results : []
 			this.rows = rows
 			this.loading = false
+			this.steps = await themeCaseSteps(
+				this.api,
+				this.gathered.cases.map((entry) => ({ collection: entry.collection, rows: rows[this.keyOf(entry)] })),
+			)
 		},
 
 		/**

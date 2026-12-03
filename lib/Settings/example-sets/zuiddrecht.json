@@ -2349,6 +2349,7 @@
 				"portalTheme": "parkeren",
 				"summary": "Betaal de leges",
 				"actionLabel": "Betalen",
+				"amountDue": 38.5,
 				"missingItems": [
 					{
 						"item": "Leges parkeervergunning, € 38,50",

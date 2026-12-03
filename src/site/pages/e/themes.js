@@ -128,7 +128,7 @@ function metaParts(row, collection) {
 				return ''
 			}
 			const config = collection.fieldConfigs?.[field] || {}
-			const shown = config.format === 'nl-licence-plate' ? plateWithDashes(value) : value
+			const shown = shownValue(value, config)
 			// A template writes the value inside its own words ("Nog {value}
 			// bezoekersuren over", board ThemeOverview) in place of the label.
 			if (typeof config.template === 'string' && config.template.includes('{value}')) {
@@ -137,6 +137,29 @@ function metaParts(row, collection) {
 			return `${metaLabel(collection, field)} ${shown}`.trim()
 		})
 		.filter(Boolean)
+}
+
+/**
+ * A field's value as the page writes it: a plate with its dashes, an
+ * amount in euros ("€ 38,50"), anything else as it is.
+ *
+ * @param {unknown} value The value.
+ * @param {object} config The field's `fieldConfigs` entry.
+ * @param {string} [locale] The page language.
+ * @return {string} The value to show.
+ */
+export function shownValue(value, config, locale = 'nl') {
+	const text = String(value ?? '').trim()
+	if (config?.format === 'nl-licence-plate') {
+		return plateWithDashes(text)
+	}
+	if (config?.format === 'eur' && text !== '' && Number.isFinite(Number(text))) {
+		return new Intl.NumberFormat(String(locale || 'nl').startsWith('en') ? 'en-GB' : 'nl-NL', {
+			style: 'currency',
+			currency: 'EUR',
+		}).format(Number(text))
+	}
+	return text
 }
 
 /** Side codes 1 to 6 read in pairs; the later ones split where letters and digits meet. */
@@ -418,26 +441,31 @@ export function themesToList(themes) {
  * tag is the turn's words in the warning tone ("Wacht op u", the board's
  * amber pill) and the line leaves them out; otherwise the tag is the status
  * in the info tone, as the board card on "Mijn zaken" (`CaseCard.boardTag`).
+ * When the collection's steps provider answered for the case, the line
+ * names where it stands after its number ("Zaaknummer 2026-0061 · stap 2
+ * van 4", board ThemeOverview).
  *
  * @param {Array<object>} rows The collection's rows.
  * @param {object} collection The `cases` collection.
- * @param {{tr: (key: string, vars?: object) => string, locale: string, today: Date, yourTurn?: Array<string>}} reading The translator, the page language, today and the turn values at which the resident must act.
+ * @param {{tr: (key: string, vars?: object) => string, locale: string, today: Date, yourTurn?: Array<string>, steps?: Record<string, Array<object>|null>}} reading The translator, the page language, today, the turn values at which the resident must act and the steps read per case id.
  * @return {Array<{id: string, title: string, status: string, tone: string, line: string, dueDay: string}>} The cases.
  *
  * @spec openspec/changes/life-domain-theme-pages/tasks.md#t09
  */
 export function themeCaseViews(rows, collection, reading) {
 	return runningCaseRows(rows, collection).map((row) => {
-		const card = caseCard(row, collection, reading)
+		const id = String(row.id ?? row.uuid ?? '')
+		const card = caseCard(row, collection, { ...reading, steps: reading?.steps?.[id] || null })
 		const waits = Boolean(card.yourTurn && card.turn)
 		return {
-			id: String(row.id ?? row.uuid ?? ''),
+			id,
 			title: card.title,
 			number: card.number || '',
 			status: waits ? card.turn : card.status,
 			tone: waits ? 'warning' : 'info',
 			line: [
 				card.number ? `${card.numberLabel} ${card.number}` : '',
+				card.position ? reading.tr('step {current} of {total}', card.position) : '',
 				waits ? '' : card.turn,
 			]
 				.filter((part) => typeof part === 'string' && part !== '')
@@ -445,6 +473,39 @@ export function themeCaseViews(rows, collection, reading) {
 			dueDay: card.dueDay,
 		}
 	})
+}
+
+/**
+ * Where each running case of the theme's cases collections stands: the
+ * steps the collection's steps provider answers per case (board
+ * ThemeOverview writes "stap 2 van 4" on the case line). Only running cases
+ * of a collection that declares a provider are asked; a failed read is null.
+ *
+ * @param {{fetchSteps?: (collection: object, id: string) => Promise<object|null>}} api The portal api.
+ * @param {Array<{collection: object, rows: Array<object>}>} entries The cases collections with their rows.
+ * @return {Promise<Record<string, Array<object>|null>>} The steps per case id.
+ *
+ * @spec openspec/changes/life-domain-theme-pages/tasks.md#t09
+ */
+export async function themeCaseSteps(api, entries) {
+	const steps = {}
+	if (typeof api?.fetchSteps !== 'function') {
+		return steps
+	}
+	const wanted = (entries || [])
+		.filter((entry) => entry?.collection?.steps)
+		.flatMap((entry) =>
+			runningCaseRows(entry.rows, entry.collection)
+				.map((row) => ({ collection: entry.collection, id: String(row.id ?? row.uuid ?? '') }))
+				.filter(({ id }) => id !== ''),
+		)
+	await Promise.all(
+		wanted.map(async ({ collection, id }) => {
+			const answer = await Promise.resolve(api.fetchSteps(collection, id)).catch(() => null)
+			steps[id] = Array.isArray(answer?.steps) ? answer.steps : null
+		}),
+	)
+	return steps
 }
 
 /**
@@ -504,18 +565,20 @@ export function taskFields(collection) {
  * One task row's title, its line and its day value, as the theme page lists
  * it. The line is the values of the collection's `subtitleFields` that hold
  * text, joined by a comma, each inside its `fieldConfigs` template when it
- * has one: dossiq names the case the request belongs to and its number
- * (`caseTitle`, `caseIdentifier`), so the row reads "Parkeervergunning
- * Lindelaan, zaak 2026-0061" under its title, as board ThemeOverview draws
- * the case under a task.
+ * has one and written by its `format`: dossiq names the case the request
+ * belongs to and its number (`caseTitle`, `caseIdentifier`) and what a
+ * payment asks (`amountDue`, format `eur`), so the row reads
+ * "Parkeervergunning Lindelaan, zaak 2026-0061, € 38,50" under its title,
+ * as board ThemeOverview draws the case under a task.
  *
  * @param {object} row The row.
  * @param {object} collection Its collection.
+ * @param {string} [locale] The page language, for an amount.
  * @return {{title: string, sub: string, due: string}} The values; `due` is the raw date, '' when none.
  *
  * @spec openspec/changes/life-domain-theme-pages/tasks.md#t09
  */
-export function taskView(row, collection) {
+export function taskView(row, collection, locale = 'nl') {
 	const fields = taskFields(collection)
 	const text = (value) => (value === null || value === undefined ? '' : String(value))
 	const subtitles = Array.isArray(collection?.subtitleFields) ? collection.subtitleFields : []
@@ -525,7 +588,7 @@ export function taskView(row, collection) {
 			.map((field) => [field, row?.[field]])
 			.filter(([, value]) => (typeof value === 'string' && value.trim() !== '') || typeof value === 'number')
 			.map(([field, value]) => {
-				const shown = String(value).trim()
+				const shown = shownValue(value, collection?.fieldConfigs?.[field], locale)
 				// A template writes the value inside its own words: dossiq's case
 				// number reads "zaak 2026-0061" (board ThemeOverview).
 				const template = collection?.fieldConfigs?.[field]?.template
