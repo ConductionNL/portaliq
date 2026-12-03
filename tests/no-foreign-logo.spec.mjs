@@ -35,3 +35,15 @@ test('the restatement comes after the set stylesheets and before the portal own 
 	assert.ok(links > 0 && restate > links, 'after the set')
 	assert.ok(ownTokens > restate && themeLogo > restate && portalLogo > restate, 'before what the portal says itself')
 })
+
+test('in dark the set logo is restated absolute with the dark file selectors, after the set and only without a portal logo', () => {
+	const dark = template.indexOf('@media (prefers-color-scheme: dark){body:not([data-theme-light])')
+	const links = template.indexOf('<?php foreach ($stylesheets as $href) { ?>')
+	assert.ok(dark > links, 'after the set stylesheets, so equal weight and the later position win')
+	assert.match(
+		template,
+		/<\?php if \(\$themeLogoUrl !== '' && \(string\)\(\$themeAppSheets\['dark'\] \?\? ''\) !== '' && \$themeLogoInverseUrl !== '' && \$portalLogoUrl === ''\) \{ \?>/,
+	)
+	assert.match(template, /:root:is\(:not\(:has\(> body:is\(\[data-theme-light\],\[data-theme-dark\],\[data-theme-light-highcontrast\],\[data-theme-dark-highcontrast\]\)\)\)\)\{--nldesign-logo-url:url\("<\?php p\(\$themeLogoInverseUrl\); \?>"\)\}/)
+	assert.match(template, /body\[data-theme-dark\],body\[data-themes\*=dark\],:root:is\(:has\(> body\[data-theme-dark\]\),:has\(> body\[data-themes\*=dark\]\)\)\{--nldesign-logo-url:url\("<\?php p\(\$themeLogoInverseUrl\); \?>"\)\}/)
+})
