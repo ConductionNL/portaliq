@@ -60,6 +60,7 @@ export const loaders = {
 	nlEventList: () => import('./nlEventList/NlEventList.vue'),
 	nlLinkColumns: () => import('./nlLinkColumns/NlLinkColumns.vue'),
 	nlLookupForm: () => import('./nlLookupForm/NlLookupForm.vue'),
+	nlLookupAnswer: () => import('./nlLookupAnswer/NlLookupAnswer.vue'),
 	nlCatalogue: () => import('./nlCatalogue/NlCatalogue.vue'),
 	nlPublicTable: () => import('./nlPublicTable/NlPublicTable.vue'),
 	nlPublicDetail: () => import('./nlPublicDetail/NlPublicDetail.vue'),

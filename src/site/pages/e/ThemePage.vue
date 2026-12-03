@@ -238,7 +238,15 @@
 						data-testid="theme-product">
 						<span class="pq-theme__main">
 							<span class="pq-theme__title">
-								<strong class="pq-theme__name">{{
+								<a
+									v-if="item.route"
+									class="utrecht-link pq-theme__name pq-theme__case-link"
+									:href="hrefOf(item.route)"
+									data-testid="theme-product-link"
+									@click="openRoute($event, item.route)"
+									>{{ item.view.title }}</a
+								>
+								<strong v-else class="pq-theme__name">{{
 									item.view.title
 								}}</strong>
 								<DataBadge
@@ -351,6 +359,7 @@ import {
 	sortedProducts,
 	taskView,
 	themeCasesHeading,
+	themeCaseSteps,
 	themeCaseViews,
 	themePortalTasks,
 	themeYourTurn,
@@ -399,6 +408,8 @@ export default {
 		return {
 			loading: true,
 			rows: {},
+			// Per case id the steps its collection's provider answered, or null.
+			steps: {},
 			portalTasks: [],
 			editing: null,
 			notice: '',
@@ -482,7 +493,7 @@ export default {
 			}))
 			const asked = this.gathered.tasks.flatMap((task) =>
 				(this.rows[this.keyOf(task)] || []).map((row, index) => {
-					const view = taskView(row, task.collection)
+					const view = taskView(row, task.collection, reading)
 					return {
 						key: `${this.keyOf(task)}:${row.id ?? index}`,
 						title: view.title,
@@ -517,6 +528,7 @@ export default {
 					{
 						...reading,
 						yourTurn: themeYourTurn(entry, this.contributions?.contributions),
+						steps: this.steps,
 					},
 				).map((item, index) => ({
 					...item,
@@ -650,6 +662,10 @@ export default {
 			this.portalTasks = Array.isArray(page?.results) && page.failed !== true ? page.results : []
 			this.rows = rows
 			this.loading = false
+			this.steps = await themeCaseSteps(
+				this.api,
+				this.gathered.cases.map((entry) => ({ collection: entry.collection, rows: rows[this.keyOf(entry)] })),
+			)
 		},
 
 		/**
@@ -740,22 +756,27 @@ export default {
 		 * The products to list: valid first, at most three; on the full list every one, expired last.
 		 *
 		 * @param {{app: string, collection: object, rows: Array<object>}} product A product collection with its rows.
-		 * @return {Array<{row: object, view: object, actions: Array<object>}>} The rows to show.
+		 * @return {Array<{row: object, view: object, actions: Array<object>, route: string}>} The rows to show; `route` opens the product's own page when its app declares one (board ThemeOverview draws the title as a link), else ''.
 		 * @spec openspec/changes/life-domain-theme-pages/tasks.md#t05
+		 * @spec openspec/changes/life-domain-theme-pages/tasks.md#t09
 		 */
 		shownProducts(product) {
 			const sorted = sortedProducts(product.rows, product.collection, this.day)
 			const list = this.allProducts ? sorted : sorted.slice(0, PRODUCT_LIMIT)
-			return list.map((row) => ({
-				row,
-				view: productView(row, {
+			return list.map((row) => {
+				const view = productView(row, {
 					collection: product.collection,
 					today: this.day,
 					format: (date) => this.dateOf(date),
 					t: this.t,
-				}),
-				actions: rowActions(row, product, this.gathered.actions),
-			}))
+				})
+				return {
+					row,
+					view,
+					actions: rowActions(row, product, this.gathered.actions),
+					route: recordRoute(product, view.id, this.contributions?.contributions),
+				}
+			})
 		},
 
 		/**

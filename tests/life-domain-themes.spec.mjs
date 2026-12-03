@@ -35,12 +35,14 @@ import {
 	recordRoute,
 	rowActions,
 	runningCases,
+	shownValue,
 	sortedProducts,
 	taskFields,
 	taskView,
 	themeCaseCollections,
 	themeCaseCounts,
 	themeCasesHeading,
+	themeCaseSteps,
 	themeCaseViews,
 	themePortalTasks,
 	themesToList,
@@ -247,6 +249,13 @@ test('the page lists its blocks and says so when a theme has nothing for the res
 	const shown = page.methods.shownProducts.call(vm, vm.products[0])
 	assert.deepEqual(shown.map((s) => s.view.id), ['p1', 'p3', 'p2'])
 	assert.deepEqual(shown[0].actions.map((a) => a.id), ['plate'])
+	assert.deepEqual(shown.map((s) => s.route), ['', '', ''], 'no page reads one permit, so the titles stay text')
+	// dossiq's mijnVergunning: a record page on the permits makes each title a link (board ThemeOverview).
+	const withPage = { ...vm, contributions: { contributions: [{ ...CONTRIBUTIONS[0], pages: [{ id: 'mijnVergunning', record: { collection: 'permits' }, blocks: [] }] }, CONTRIBUTIONS[1]] } }
+	assert.deepEqual(
+		page.methods.shownProducts.call(withPage, vm.products[0]).map((s) => s.route),
+		['/mijn/dossiq/mijnVergunning/p1', '/mijn/dossiq/mijnVergunning/p3', '/mijn/dossiq/mijnVergunning/p2'],
+	)
 	vm.allProducts = true
 	assert.deepEqual(
 		page.methods.shownProducts.call(vm, vm.products[0]).map((s) => s.view.id),
@@ -672,6 +681,70 @@ test('a task line writes a field inside its template, as dossiq declares the cas
 	)
 	// No number: no template words either.
 	assert.equal(taskView({ caseTitle: 'Parkeervergunning Lindelaan', caseIdentifier: '' }, collection).sub, 'Parkeervergunning Lindelaan')
+})
+
+// @spec openspec/changes/life-domain-theme-pages/tasks.md#t09
+test('a payment task writes its amount in euros after the case, as dossiq declares it', () => {
+	// dossiq's parkerenTaken with amountDue (aanvullingsverzoek 1.7.0).
+	const collection = {
+		subtitleFields: ['caseTitle', 'caseIdentifier', 'amountDue'],
+		fieldConfigs: {
+			caseIdentifier: { label: 'Zaak', template: 'zaak {value}' },
+			amountDue: { label: 'Te betalen', format: 'eur' },
+		},
+	}
+	const row = { summary: 'Betaal de leges', caseTitle: 'Parkeervergunning binnenstad', caseIdentifier: '2026-0061', amountDue: 38.5 }
+	assert.equal(taskView(row, collection).sub.replace(/\u00a0/g, ' '), 'Parkeervergunning binnenstad, zaak 2026-0061, € 38,50')
+	assert.equal(taskView(row, collection, 'en').sub, 'Parkeervergunning binnenstad, zaak 2026-0061, €38.50')
+	// A request that asks no payment keeps its line as it was.
+	assert.equal(taskView({ ...row, amountDue: null }, collection).sub, 'Parkeervergunning binnenstad, zaak 2026-0061')
+	// Not a number: written as it is, never as "€ NaN".
+	assert.equal(shownValue('gratis', { format: 'eur' }), 'gratis')
+})
+
+// @spec openspec/changes/life-domain-theme-pages/tasks.md#t09
+test('a running case names its step after its number when its steps were read', () => {
+	const collection = {
+		...PERMIT_REQUESTS,
+		turnField: 'portalTurn',
+		fieldConfigs: { portalTurn: { valueLabels: { applicant: 'Wacht op u' } } },
+		steps: { label: 'Waar staat uw aanvraag?', provider: 'caseSteps' },
+	}
+	const rows = [
+		{ id: 'z1', title: 'Parkeervergunning Lindelaan', reference: '2026-4885', statusLabel: 'In behandeling', portalTurn: 'applicant' },
+		{ id: 'z2', title: 'Ontheffing laden en lossen', reference: '2026-4886' },
+	]
+	const steps = {
+		z1: [
+			{ label: 'Ontvangen', state: 'done' },
+			{ label: 'In behandeling', state: 'current' },
+			{ label: 'Besluit', state: 'todo' },
+			{ label: 'Afgehandeld', state: 'todo' },
+		],
+		z2: null,
+	}
+	const reading = { tr: t, locale: 'nl', today: new Date('2026-12-03T12:00:00'), yourTurn: ['applicant'], steps }
+	assert.deepEqual(themeCaseViews(rows, collection, reading).map((view) => view.line), [
+		'Case number 2026-4885 · step 2 of 4',
+		'Case number 2026-4886',
+	], 'a case whose steps could not be read keeps its line without a step')
+	assert.deepEqual(
+		themeCaseViews(rows, collection, { ...reading, steps: undefined }).map((view) => view.line),
+		['Case number 2026-4885', 'Case number 2026-4886'],
+	)
+})
+
+// @spec openspec/changes/life-domain-theme-pages/tasks.md#t09
+test('the theme page reads the steps of its running cases only, from the collection\'s provider', async () => {
+	const asked = []
+	const api = { fetchSteps: async (collection, id) => { asked.push([collection.id, id]); return id === 'bad' ? null : { steps: [{ label: 'A', state: 'current' }] } } }
+	const steps = await themeCaseSteps(api, [
+		{ collection: { id: 'parkerenZaken', steps: { provider: 'caseSteps' } }, rows: [{ id: 'open' }, { id: 'bad' }, { id: 'dicht', _closed: true }] },
+		{ collection: { id: 'zonderStappen' }, rows: [{ id: 'x' }] },
+	])
+	assert.deepEqual(asked, [['parkerenZaken', 'open'], ['parkerenZaken', 'bad']], 'a closed case and a collection without a provider are not asked')
+	assert.deepEqual(steps, { open: [{ label: 'A', state: 'current' }], bad: null })
+	assert.deepEqual(await themeCaseSteps({}, [{ collection: { steps: {} }, rows: [{ id: 'open' }] }]), {}, 'an api without fetchSteps reads none')
 })
 
 // @spec openspec/changes/life-domain-theme-pages/tasks.md#t09

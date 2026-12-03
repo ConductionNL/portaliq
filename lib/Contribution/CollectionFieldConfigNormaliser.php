@@ -47,7 +47,7 @@ class CollectionFieldConfigNormaliser {
 	/**
 	 * The display formats a field may ask for.
 	 */
-	private const FORMATS = ['nl-licence-plate'];
+	private const FORMATS = ['nl-licence-plate', 'eur'];
 
 	/**
 	 * Sanitise the collection's `fieldConfigs`: per field, a string `label`

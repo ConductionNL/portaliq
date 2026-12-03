@@ -228,3 +228,29 @@ export async function fetchCatalogueDetail(portal, address) {
 	const body = await response.json()
 	return body?.detail ? { item: body.item || {}, detail: body.detail } : null
 }
+
+/**
+ * What one app answers for a reference and a postcode, for a visitor who is
+ * not signed in (a-visitor-follows-a-job-by-reference-and-postcode).
+ *
+ * @param {string} portal The portal slug.
+ * @param {{app: string, reference: string, postcode: string, locale: string}} query What to ask.
+ * @return {Promise<object|null>} `{title?, facts, sections}`, or null when nothing matches.
+ * @spec openspec/changes/a-visitor-follows-a-job-by-reference-and-postcode/tasks.md#task-3
+ */
+export async function fetchReferenceLookup(portal, query) {
+	const url = catalogueUrl('/lookup')
+	setPresentParams(url, { portal, ...query })
+	const response = await fetch(url.toString(), {
+		headers: requestHeaders(),
+		cache: 'no-store',
+	})
+	if (response.status === 404) {
+		return null
+	}
+	if (!response.ok) {
+		throw contentApiError(response.status, '/lookup')
+	}
+	const body = await response.json()
+	return body?.answer || null
+}

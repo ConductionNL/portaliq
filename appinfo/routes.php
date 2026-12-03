@@ -180,6 +180,9 @@ return \OCA\Portaliq\Middleware\Support\ApiPathAliases::withVersionedAliases([
         ['name' => 'contentCatalogue#kinds', 'url' => '/api/content/catalogue/kinds', 'verb' => 'GET'],
         // One item of an app's public index on a page of its own (public-detail-page-for-a-provider-item).
         ['name' => 'contentCatalogue#detail', 'url' => '/api/content/catalogue/detail', 'verb' => 'GET'],
+        // What one app answers for a reference and a postcode, without signing in
+        // (a-visitor-follows-a-job-by-reference-and-postcode).
+        ['name' => 'contentLookup#show', 'url' => '/api/content/lookup', 'verb' => 'GET'],
         [
             'name' => 'content#page',
             'url' => '/api/content/page/{route}',

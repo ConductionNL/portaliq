@@ -247,6 +247,9 @@ test('every widget with its own stylesheet is one design D5 names', () => {
 		// numbered list beside it, which no Utrecht component draws. Layout and
 		// theme tokens only.
 		'nlLocationMap',
+		// a-visitor-follows-a-job-by-reference-and-postcode: the answer's facts
+		// grid, as nlPublicDetail's; layout only.
+		'nlLookupAnswer',
 	]
 
 	for (const { key, source } of components()) {
