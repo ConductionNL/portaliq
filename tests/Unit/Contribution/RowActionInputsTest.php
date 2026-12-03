@@ -74,6 +74,22 @@ class RowActionInputsTest extends TestCase {
 		$this->assertSame('You withdraw from the contract.', $words['confirmText'], 'the contribution\'s words are kept unchanged');
 	}
 
+	/**
+	 * A row label is kept as the contribution words it, and dropped when it is not short text.
+	 *
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-dated-row-may-be-titled-by-its-day-and-offer-its-row-actions
+	 */
+	public function testARowLabelIsKeptOnlyAsShortText(): void {
+		$inputs = new RowActionInputs();
+
+		$kept = $inputs->normaliseAction(self::action(['rowLabel' => 'Inschrijven voor {startsAt|day}']));
+		$this->assertSame('Inschrijven voor {startsAt|day}', $kept['rowLabel']);
+
+		$this->assertArrayNotHasKey('rowLabel', $inputs->normaliseAction(self::action(['rowLabel' => ['x']])));
+		$this->assertArrayNotHasKey('rowLabel', $inputs->normaliseAction(self::action(['rowLabel' => '  '])));
+		$this->assertArrayNotHasKey('rowLabel', $inputs->normaliseAction(['id' => 'new', 'type' => 'create', 'rowLabel' => 'x']));
+	}
+
 	public function testTheActionNormaliserAppliesIt(): void {
 		$out = (new PortalManifestNormaliser())->normalise(contribution: [
 			'collections' => [],

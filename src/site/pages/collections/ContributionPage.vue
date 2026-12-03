@@ -200,7 +200,8 @@
 				:level="sectionLevel"
 				:loading="loadedOf(item.collection).loading"
 				:t="tr"
-				:locale="lang" />
+				:locale="lang"
+				v-bind="rowsActionProps(item)" />
 
 			<div
 				v-else-if="item.kind === 'table'"
@@ -1715,6 +1716,26 @@ export default {
 
 		offers(action, row) {
 			return offersRowAction(action, row)
+		},
+
+		/**
+		 * The row actions a dated-rows block draws on its rows, with where a
+		 * click goes; nothing for bars and chips, which have no buttons.
+		 *
+		 * @param {object} item The page block.
+		 * @return {object} Props and the listener for the display component.
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-dated-row-may-be-titled-by-its-day-and-offer-its-row-actions
+		 */
+		rowsActionProps(item) {
+			if (item.block.display !== 'rows' || !(item.tableActions || []).length) {
+				return {}
+			}
+			return {
+				rowActions: item.tableActions,
+				offers: this.offers,
+				busyRow: this.busyRow,
+				onRowAction: (action, row) => this.onRowAction(item, action, row),
+			}
 		},
 
 		/**

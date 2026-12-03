@@ -94,6 +94,23 @@ class SchoolBlockKeysTest extends TestCase {
 		$this->assertSame('bedrag', $block['amountField']);
 	}//end testRowsKeepTheirAmountField()
 
+	/**
+	 * A rows block keeps the date field its title leads with, when the collection projects it.
+	 *
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-dated-row-may-be-titled-by-its-day-and-offer-its-row-actions
+	 */
+	public function testRowsKeepTheirTitleDateField(): void {
+		$block = $this->blocks([[
+			'type' => 'collection', 'collection' => 'meldingen', 'display' => 'rows', 'titleDateField' => 'datum',
+		]])[0];
+		$this->assertSame('datum', $block['titleDateField']);
+
+		$unknown = $this->blocks([[
+			'type' => 'collection', 'collection' => 'meldingen', 'display' => 'rows', 'titleDateField' => 'nergens',
+		]])[0];
+		$this->assertArrayNotHasKey('titleDateField', $unknown, 'a field the collection does not project is dropped');
+	}//end testRowsKeepTheirTitleDateField()
+
 	public function testBarsAndChipsKeepTheirNumbersWithinBounds(): void {
 		$this->assertSame(
 			[['type' => 'collection', 'collection' => 'cijfers', 'display' => 'bars', 'labelField' => 'vak', 'valueField' => 'cijfer', 'noteField' => 'opmerking', 'noteLabel' => 'Van de leerkracht', 'max' => 10]],

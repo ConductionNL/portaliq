@@ -2087,6 +2087,18 @@ A collection block with `display: rows` MAY declare `amountField`, a numeric fie
 - THEN the thermostat invoice reads "VF-2026-0318", "€ 185,00" and "Open", as board zuidwaard/PtOverview draws the Facturen card
 - @e2e exclude pure function, covered by `node --test tests/site-school-displays.spec.mjs` ("a dated row shows its amount in euros") and PHPUnit `SchoolBlockKeysTest::testRowsKeepTheirAmountField`
 
+### Requirement: A dated row may be titled by its day and offer its row actions
+
+A collection block with `display: rows` MAY declare `titleDateField`, a date or date-time field of the collection. Each row's title MUST then lead with that day in words in the page language ("Dinsdag 6 oktober", "Tuesday 6 October"; with the year when it is not this year), followed by its other title after a comma; a row without a date there MUST show no day. The normaliser MUST keep `titleDateField` like the other rows keys, and only when the collection projects that field.
+
+A rows block MUST draw the collection's row actions (endpoint row actions and updates) as buttons on each row that offers them (`rowWhen`, `availableWhen`), with the `unavailableReasonField` text where one is not offered, and a click MUST run the same step as the table's button. An endpoint row action MAY declare `rowLabel` (at most 500 characters), its button's words on one row: each `{field}` is filled from the row, `{field|day}` as the day in words in the middle of a sentence ("dinsdag 6 oktober"); when a place it names is empty on the row, the button MUST read the action's `label`. The normaliser MUST drop a `rowLabel` that is not non-blank text, and from any other kind of action.
+
+#### Scenario: Fenna picks the date of her support lesson
+- GIVEN learniq's support-lesson rows block on Fenna's Wiskunde A page declares `titleDateField: startsAt`, and its sign-up action `rowLabel: "Sign up for {startsAt|day}"` (Dutch "Inschrijven voor {startsAt|day}")
+- WHEN Fenna opens the page
+- THEN the lesson of 6 October reads "Dinsdag 6 oktober" with "Inschrijven voor dinsdag 6 oktober" under it, and the full Thursday reads "Donderdag 8 oktober" with no button, as board vaartveld/Detail draws them
+- @e2e exclude pure function, covered by `node --test tests/site-school-displays.spec.mjs` ("a lesson row is titled by its day and its button names that day"), PHPUnit `SchoolBlockKeysTest::testRowsKeepTheirTitleDateField` and `RowActionInputsTest::testARowLabelIsKeptOnlyAsShortText`
+
 ### Requirement: A contributed page may add its blocks to the overview
 
 A contributed page MAY declare `homeSection: true`. Its blocks MUST then be drawn on /mijn after the home pages (or after the default overview when no contribution has a home page), in contribution order, without the app's name as a heading above them, so one overview can hold parts of several apps while the one home page keeps its greeting as the screen's heading. A `homeSection` page MUST NOT count as a home page. The normaliser MUST keep the key only when it is `true`, and MUST drop it from a page that also declares `home: true`.

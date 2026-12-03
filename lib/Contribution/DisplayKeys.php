@@ -42,7 +42,17 @@ class DisplayKeys {
 	 */
 	private const FIELDS = [
 		'cards' => ['statusField', 'noteField', 'soonField'],
-		'rows'  => ['dateField', 'subtitleField', 'quoteField', 'statusField', 'statusNoteField', 'statusNoteAtField', 'overlineDateField', 'amountField'],
+		'rows'  => [
+			'dateField',
+			'subtitleField',
+			'quoteField',
+			'statusField',
+			'statusNoteField',
+			'statusNoteAtField',
+			'overlineDateField',
+			'amountField',
+			'titleDateField',
+		],
 		'bars'  => ['labelField', 'valueField', 'noteField', 'captionField'],
 		'chips' => ['labelField', 'valuesField', 'averageField'],
 	];

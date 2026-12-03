@@ -68,7 +68,7 @@ class RowActionInputs {
 	 */
 	public function normaliseAction(array $action): array {
 		$isEndpoint = ((new RowActionResolver())->isEndpointRowAction(action: $action) === true);
-		$keys       = ['rowInputs', 'availableWhen', 'unavailableReasonField', 'confirmText', 'successText', 'files'];
+		$keys       = ['rowInputs', 'availableWhen', 'unavailableReasonField', 'confirmText', 'successText', 'files', 'rowLabel'];
 		$whitelist  = array_values(array_filter((array)($action['fields'] ?? []), 'is_string'));
 		if ($isEndpoint === false) {
 			return $this->endpointFormFiles(action: $action, stripped: array_diff_key($action, array_flip($keys)), whitelist: $whitelist);
@@ -114,7 +114,9 @@ class RowActionInputs {
 	 * @spec openspec/changes/archive/2026-11-24-case-actions-row-inputs-and-conditions/tasks.md#t01
 	 */
 	private function withValidTexts(array $action): array {
-		foreach (['confirmText', 'successText'] as $textKey) {
+		// `rowLabel`: the button's words on one row of a dated rows block,
+		// `{field}` and `{field|day}` filled from the row (vaartveld/Detail).
+		foreach (['confirmText', 'successText', 'rowLabel'] as $textKey) {
 			if (array_key_exists($textKey, $action) === true) {
 				if ($this->isInvalidText(text: $action[$textKey]) === true) {
 					unset($action[$textKey]);
