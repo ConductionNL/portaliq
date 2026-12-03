@@ -226,7 +226,7 @@ is fictional, and every name, number and address in it SHALL be fictional.
 
 #### Scenario: Installing the site
 - **WHEN** an administrator runs `occ portaliq:example-site:install mijn-zuidwaard`
-- **THEN** the portal `mijn-zuidwaard`, its three menus and its 17 pages exist, and the list of installable sites names `mijn-zuidwaard`
+- **THEN** the portal `mijn-zuidwaard`, its three menus and its 17 pages exist in Dutch and in English, and the list of installable sites names `mijn-zuidwaard`
 
 #### Scenario: A visitor opens the start page
 - **GIVEN** the site is installed
@@ -242,3 +242,21 @@ account on `mijn-zuidwaard`, an example-resident card, and the `nextcloud` way i
 - **GIVEN** the site and then the zuidwaard example set are installed, and `example_resident_demo_login` is `yes`
 - **WHEN** a visitor opens the sign-in page of `mijn-zuidwaard`
 - **THEN** it offers the card "Wilma Brands", and choosing it opens her signed-in overview
+
+### Requirement: An example site may ship a page route in more than one locale
+
+The installer SHALL tell a page apart by its route and, when the page names a locale that is not
+the first of its portal's `locales`, by that locale as well. A page without a locale or in the
+first locale SHALL be keyed by its route alone, so an example site installed before matches on a
+rerun and on remove.
+
+#### Scenario: The same route in Dutch and English
+- **GIVEN** a site whose portal names locales `nl`, `en` and pages `/contact` in `nl` and `/contact` in `en`
+- **WHEN** the administrator installs it
+- **THEN** both pages are created
+- **AND** a rerun creates neither again
+
+#### Scenario: A site installed before
+- **GIVEN** an installed site whose pages all carry the portal's first locale
+- **WHEN** the administrator reruns the install
+- **THEN** every page is kept and none is created

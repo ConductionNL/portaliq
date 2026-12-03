@@ -201,7 +201,7 @@ class ExampleSiteRows {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/example-site-pages-per-locale/specs/example-site/spec.md#requirement-an-example-site-may-ship-a-page-route-in-more-than-one-locale
+	 * @spec openspec/specs/example-site/spec.md#requirement-an-example-site-may-ship-a-page-route-in-more-than-one-locale
 	 */
 	private function pageKey(array $page, string $defaultLocale): string {
 		$route  = (string)($page['route'] ?? '');
