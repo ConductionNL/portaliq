@@ -1691,6 +1691,23 @@ A `richText` block on a record page MAY declare `template` instead of `markdown`
 - WHEN a template places `{title}`
 - THEN the page shows the asterisks as text
 
+### Requirement: A text block may write a field as a mark
+
+A number placed by a `template` MUST be written in the page's language ("5,2" in Dutch, "5.2" in English), with at most two decimals. A template block MAY declare `marks`, a list of field names: a number placed for one of those fields MUST be written with exactly one decimal ("6,0"), as a report writes a mark. A `marks` entry that is not a field name MUST be dropped; a `marks` that is not a list MUST be dropped whole.
+
+#### Scenario: What the next test does
+- GIVEN learniq's subject page (board vaartveld/Detail) with `template: "Je gemiddelde is {value}. Met een {markNeeded} voor de volgende toets sta je weer voldoende."` and `marks: [value, markNeeded]`
+- AND the open subject has `value: 5.2` and `markNeeded: 6`
+- WHEN the block renders in Dutch
+- THEN it reads "Je gemiddelde is 5,2." and "Met een 6,0 voor de volgende toets sta je weer voldoende."
+- AND in English the first sentence reads "Your average is 5.2."
+
+#### Scenario: A plain number keeps its own decimals
+- GIVEN a template placing `{weightTotal}` not named in `marks`
+- AND the record has `weightTotal: 5`
+- WHEN the block renders in Dutch
+- THEN it reads "5", not "5,0"
+
 ### Requirement: A collection block MAY show its rows as cards with a progress figure (REQ-SMO-028)
 
 A `collection` block MAY declare `display: cards` and `progress: { valueField, totalField, label }`, both fields projected. Each card MUST show the row's title, the figure as text ("120 van 400 uur") and a decorative bar. A row with no total MUST show no figure. A `progress` naming an unprojected field MUST be dropped.

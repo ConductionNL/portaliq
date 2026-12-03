@@ -2616,6 +2616,11 @@
                                                 "type": "object",
                                                 "description": "Per field: the sentence to show when the field has no value."
                                             },
+                                            "marks": {
+                                                "title": "Marks",
+                                                "type": "array",
+                                                "description": "On a text with fields: the fields written as a mark, with one decimal in the page's language (6,0)."
+                                            },
                                             "page": {
                                                 "title": "Page",
                                                 "type": "string",
