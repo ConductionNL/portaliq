@@ -595,6 +595,14 @@ for (const { file, site } of sites) {
 		const routes = new Set(site.pages.map((page) => page.route))
 		const dead = linksOf(site)
 			.filter(({ href }) => !/^(https?:\/\/|mailto:|tel:)/.test(href))
+			// A language link (`?lang=en`) opens the same page in a language
+			// the portal offers.
+			.filter(
+				({ href }) =>
+					!(site.portal?.locales || []).some(
+						(locale) => href === `?lang=${locale}`,
+					),
+			)
 			.filter(
 				({ href }) =>
 					!routes.has(href)
