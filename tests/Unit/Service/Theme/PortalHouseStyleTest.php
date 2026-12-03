@@ -23,7 +23,7 @@ use PHPUnit\Framework\TestCase;
  * A portal follows the instance's house style (portal-follows-the-house-style
  * REQ-PHS-001).
  *
- * @spec openspec/changes/portal-follows-the-house-style/specs/portaliq-cms/spec.md#requirement-a-portal-follows-the-instances-house-style-req-phs-001
+ * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-portal-follows-the-instances-house-style-req-phs-001
  */
 class PortalHouseStyleTest extends TestCase {
 
