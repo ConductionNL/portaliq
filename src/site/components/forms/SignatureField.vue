@@ -264,8 +264,10 @@ export default {
 	touch-action: none;
 	cursor: crosshair;
 	background: var(--utrecht-document-background-color, Canvas);
-	border: var(--utrecht-border-width-sm, 1px) solid
+	/* A dashed box to draw in, as board FormMap draws it. */
+	border: var(--utrecht-border-width-md, 2px) dashed
 		var(--utrecht-color-grey-80, currentcolor);
+	border-radius: var(--utrecht-border-radius-sm, 4px);
 }
 
 .pq-signature__box--invalid {

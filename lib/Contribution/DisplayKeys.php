@@ -177,7 +177,7 @@ class DisplayKeys {
 	 *
 	 * @return array<string, array<string, string>>
 	 *
-	 * @spec openspec/changes/a-row-may-carry-a-line-above-its-title/specs/portal-contribution-contract/spec.md#requirement-a-rows-block-may-name-the-words-of-its-status
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-rows-block-may-name-the-words-of-its-status
 	 */
 	private function statusLabels(string $display, array $block): array {
 		if (in_array($display, ['rows', 'cards'], true) === false || is_array($block['statusLabels'] ?? null) === false) {

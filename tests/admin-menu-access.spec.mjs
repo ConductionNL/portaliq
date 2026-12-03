@@ -51,12 +51,14 @@ function visibleMenu(raw) {
 
 const NONE = { admin: false, pages: false, accounts: false, accessRequests: false }
 
-test('a teacher sees the dashboard, News and the documentation, and no administration', () => {
-	assert.deepEqual(visibleMenu(NONE), ['Dashboard', 'NewsMenu', 'Documentation'])
+// Every staff member reads the residents' messages about their records
+// (staff-screen-for-record-messages): Conversations has no access predicate.
+test('a teacher sees the dashboard, News, Conversations and the documentation, and no administration', () => {
+	assert.deepEqual(visibleMenu(NONE), ['Dashboard', 'NewsMenu', 'ConversationsMenu', 'Documentation'])
 })
 
 test('a missing answer gives no administration either', () => {
-	assert.deepEqual(visibleMenu(null), ['Dashboard', 'NewsMenu', 'Documentation'])
+	assert.deepEqual(visibleMenu(null), ['Dashboard', 'NewsMenu', 'ConversationsMenu', 'Documentation'])
 	assert.deepEqual(normaliseAccess({ admin: 'yes', pages: 1 }), NONE)
 })
 
@@ -70,18 +72,21 @@ test('each flag opens its own pages', () => {
 		'PublicationReportsMenu',
 		'NewsMenu',
 		'ArticlesMenu',
+		'ConversationsMenu',
 		'Documentation',
 	])
 	assert.deepEqual(visibleMenu({ ...NONE, accounts: true }), [
 		'Dashboard',
 		'NewsMenu',
 		'PortalAccounts',
+		'ConversationsMenu',
 		'InvitationsMenu',
 		'Documentation',
 	])
 	assert.deepEqual(visibleMenu({ ...NONE, accessRequests: true }), [
 		'Dashboard',
 		'NewsMenu',
+		'ConversationsMenu',
 		'AccessRequestsMenu',
 		'Documentation',
 	])

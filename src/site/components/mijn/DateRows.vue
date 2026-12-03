@@ -135,7 +135,7 @@ export default {
 		 *
 		 * @param {object} entry The row as drawn.
 		 * @return {string} The line.
-		 * @spec openspec/changes/a-row-may-carry-a-line-above-its-title/specs/portal-contribution-contract/spec.md#requirement-a-dated-row-may-carry-a-line-above-its-title
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-dated-row-may-carry-a-line-above-its-title
 		 */
 		lineAbove(entry) {
 			return overlineOf(entry.row, this.block, this.collection, {
