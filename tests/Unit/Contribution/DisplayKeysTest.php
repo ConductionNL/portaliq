@@ -146,6 +146,18 @@ class DisplayKeysTest extends TestCase {
 	}//end testRowsKeepAProjectedAvatarField()
 
 	/**
+	 * A dated row may list the entries of a projected field; a field the
+	 * collection does not project, or another display, keeps no list field.
+	 *
+	 * @return void
+	 */
+	public function testRowsKeepAProjectedListField(): void {
+		$this->assertSame(expected: 'who', actual: $this->keys(block: ['display' => 'rows', 'listField' => 'who'])['listField']);
+		$this->assertArrayNotHasKey(key: 'listField', array: $this->keys(block: ['display' => 'rows', 'listField' => 'bsn']));
+		$this->assertArrayNotHasKey(key: 'listField', array: $this->keys(block: ['display' => 'cards', 'listField' => 'who']));
+	}//end testRowsKeepAProjectedListField()
+
+	/**
 	 * Numbers and whether they are kept.
 	 *
 	 * @return array<string, array{0: mixed, 1: bool}>

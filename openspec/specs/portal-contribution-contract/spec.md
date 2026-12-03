@@ -3525,6 +3525,20 @@ the row's text.
 - **THEN** the row shows "KR" beside "Kees Rozendaal komt, met Niek van Doorn en Youssef Haddaoui"
 - @e2e exclude Unit tests in node: tests/site-school-displays.spec.mjs; PHPUnit DisplayKeysTest
 
+### Requirement: A dated row may list the entries of a field under its text
+
+A `display: rows` block MAY declare `listField`, a field the collection projects that holds a list.
+A row SHALL show the entries of that list under its text, one per line, each with a decorative
+check: an entry that is a text, or an object with a `text`, in the list's order; empty entries
+SHALL be left out and at most twenty shown. A row whose field holds no list, or an empty one, SHALL
+be drawn as before. A field the collection does not project SHALL be dropped from the block.
+
+#### Scenario: What the client can prepare for the visit
+- **GIVEN** planninq's "What you can prepare" block over Wilma Brands' `clientVisits` with `listField: clientPreparation`, `rowsWhen: {field: status, in: [open, in_progress]}` and `limit: 1`
+- **WHEN** her project page renders on the day of the commissioning
+- **THEN** the commissioning row lists "De meterkast is bereikbaar …", "Iemand is thuis …" and the other entries under its title
+- @e2e exclude Unit tests in node: tests/site-school-displays.spec.mjs; PHPUnit DisplayKeysTest
+
 ### Requirement: A create action may run a row action on the record it wrote
 
 A `type: create` action MAY declare `followUp: {action, collection, skipLabel, note?}`. `action` and

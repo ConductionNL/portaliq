@@ -54,6 +54,8 @@ class DisplayKeys {
 			'titleDateField',
 			// The person a row is about, as initials where no date tile stands.
 			'avatarField',
+			// A field holding a list, its entries shown under the row's text.
+			'listField',
 		],
 		'bars'  => ['labelField', 'valueField', 'noteField', 'captionField'],
 		'chips' => ['labelField', 'valuesField', 'averageField'],

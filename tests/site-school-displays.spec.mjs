@@ -663,3 +663,20 @@ test('a block with rowsWhen shows only the rows whose field holds one of its val
 	assert.equal(rowsWhen(rows, {}).length, 3)
 	assert.equal(rowsWhen(rows, { rowsWhen: { field: 'status', in: [] } }).length, 3)
 })
+
+// A dated row with a list under its text (board zuidwaard/PtProject, what the
+// client can prepare for the visit).
+test('a dated row lists the entries of its list field', async () => {
+	const { dateRows, listItemsOf } = await import('../src/site/components/mijn/displays.js')
+	assert.deepEqual(listItemsOf({ prep: ['De meterkast is bereikbaar.', ' ', { text: 'De radiatoren staan open.' }, {}, null] }, 'prep'), [
+		'De meterkast is bereikbaar.',
+		'De radiatoren staan open.',
+	])
+	assert.deepEqual(listItemsOf({ prep: 'niet een lijst' }, 'prep'), [])
+	assert.deepEqual(listItemsOf({ prep: ['a'] }, undefined), [])
+	assert.equal(listItemsOf({ prep: Array.from({ length: 30 }, (v, i) => `stap ${i}`) }, 'prep').length, 20)
+	const [row] = dateRows([{ id: 't1', title: 'Inbedrijfstelling', prep: ['Iemand is thuis.'] }], { listField: 'prep', titleFields: ['title'] })
+	assert.deepEqual(row.items, ['Iemand is thuis.'])
+	const [plain] = dateRows([{ id: 't2', title: 'Montage' }], { titleFields: ['title'] })
+	assert.deepEqual(plain.items, [])
+})

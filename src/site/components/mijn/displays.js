@@ -172,6 +172,31 @@ export function initialsOf(row, field) {
 }
 
 /**
+ * The texts a row lists under its title (`listField`): "De radiatoren staan
+ * open", one per entry of a field that holds a list. An entry may be a text
+ * or an object with a `text`; empty entries are left out, at most twenty are
+ * kept, and a field that holds no list gives none.
+ *
+ * @param {object} row The row.
+ * @param {string} [field] The field that holds the list.
+ * @return {Array<string>} The texts.
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-dated-row-may-list-the-entries-of-a-field-under-its-text
+ */
+export function listItemsOf(row, field) {
+	const value = field ? row?.[field] : undefined
+	if (!Array.isArray(value)) {
+		return []
+	}
+	return value
+		.map((entry) => {
+			const text = entry !== null && typeof entry === 'object' ? entry.text : entry
+			return typeof text === 'string' || typeof text === 'number' ? String(text).trim() : ''
+		})
+		.filter((text) => text !== '')
+		.slice(0, 20)
+}
+
+/**
  * A dated row's title: its `titleTemplate` filled from the row when the block
  * declares one and every name in it has a value, else its title fields joined.
  *
@@ -285,6 +310,8 @@ export function dateRows(rows, block, collection = null, locale = '', now = new 
 			subtitleOf(row, block, collection, locale, now)
 			|| localText(row, block?.subtitleField, collection, locale),
 		quote: textOf(row, block?.quoteField, collection),
+		// What the row lists under its text ("wat je kunt voorbereiden").
+		items: listItemsOf(row, block?.listField),
 		amount: amountOf(row, block, locale),
 		// A grade as its value reads "6,9" on a Dutch page, not "6.9"; a
 		// status the block names words for reads those (`statusLabels`).
