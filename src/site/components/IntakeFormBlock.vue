@@ -768,6 +768,7 @@ import {
 	choiceCardOptions,
 	DUTCH,
 	explainsOptional,
+	optionLabel as fieldOptionLabel,
 	plainFieldErrors,
 	showsChoiceCards,
 	summaryEntries,
@@ -935,13 +936,19 @@ function chosenOption(field, value) {
 }
 
 /**
- * What the review shows for a chosen option: its label, else the option.
+ * What the review shows for a chosen option: an option object's label, a
+ * plain option's words from the field's `optionLabels`, else the option.
  *
+ * @param {object} field The field.
  * @param {object|string} option The option.
  * @return {string} The text.
+ * @spec openspec/specs/landing-page-provisioning/spec.md#requirement-a-select-field-shows-words-for-its-stored-values
  */
-function optionLabel(option) {
-	return String(option?.label ?? option)
+function chosenOptionLabel(field, option) {
+	if (option !== null && typeof option === 'object') {
+		return String(option.label ?? option.value ?? '')
+	}
+	return fieldOptionLabel(field, String(option))
 }
 
 /**
@@ -2216,7 +2223,7 @@ export default {
 			const value = String(this.values[field.name] ?? '')
 			const option = chosenOption(field, value)
 			if (option !== undefined) {
-				return optionLabel(option)
+				return chosenOptionLabel(field, option)
 			}
 			return this.isDate(field) && ISO_DAY.test(value)
 				? dutchDay(value)
