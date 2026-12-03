@@ -54,3 +54,18 @@ test('without texts the site translator is handed back as it is', () => {
 	assert.equal(withPortalTexts(t, { en: { a: 'b' } }, 'nl'), t)
 	assert.deepEqual(portalTextsFor('x', 'nl'), {})
 })
+
+test('the own area\'s strings follow the portal\'s words too, and a je-portal writes no u', async () => {
+	const { mijnTranslator } = await import('../src/site/components/mijn/rows.js')
+	const texts = site('mijn-zuidwaard').portal.texts
+	const t = mijnTranslator(withPortalTexts(createTranslator('nl'), texts, 'nl'), 'nl')
+	assert.equal(t('What you still have to do'), 'Wat je nog moet doen')
+	assert.equal(t('Your tasks could not be loaded.'), 'Je taken konden niet worden geladen.')
+	// Without the portal's words the own area keeps the u of the site.
+	assert.equal(mijnTranslator(createTranslator('nl'), 'nl')('What you still have to do'), 'Wat u nog moet doen')
+	for (const slug of ['mijn-zuidwaard', 'mijn-kvk']) {
+		for (const value of Object.values(site(slug).portal.texts.nl)) {
+			assert.doesNotMatch(value, /\b(u|uw|U|Uw)\b/, `${slug}: ${value}`)
+		}
+	}
+})
