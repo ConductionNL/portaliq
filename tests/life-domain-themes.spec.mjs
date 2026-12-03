@@ -249,6 +249,13 @@ test('the page lists its blocks and says so when a theme has nothing for the res
 	const shown = page.methods.shownProducts.call(vm, vm.products[0])
 	assert.deepEqual(shown.map((s) => s.view.id), ['p1', 'p3', 'p2'])
 	assert.deepEqual(shown[0].actions.map((a) => a.id), ['plate'])
+	assert.deepEqual(shown.map((s) => s.route), ['', '', ''], 'no page reads one permit, so the titles stay text')
+	// dossiq's mijnVergunning: a record page on the permits makes each title a link (board ThemeOverview).
+	const withPage = { ...vm, contributions: { contributions: [{ ...CONTRIBUTIONS[0], pages: [{ id: 'mijnVergunning', record: { collection: 'permits' }, blocks: [] }] }, CONTRIBUTIONS[1]] } }
+	assert.deepEqual(
+		page.methods.shownProducts.call(withPage, vm.products[0]).map((s) => s.route),
+		['/mijn/dossiq/mijnVergunning/p1', '/mijn/dossiq/mijnVergunning/p3', '/mijn/dossiq/mijnVergunning/p2'],
+	)
 	vm.allProducts = true
 	assert.deepEqual(
 		page.methods.shownProducts.call(vm, vm.products[0]).map((s) => s.view.id),
