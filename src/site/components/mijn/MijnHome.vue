@@ -102,12 +102,33 @@
 				:locale="locale"
 				@navigate="$emit('navigate', $event)" />
 		</template>
+
+		<!-- The signed-in company's facts, as the portal lists them (example-site-mijn-kvk T03). -->
+		<section
+			v-if="organisationCard"
+			class="pq-mijn-home__organisation"
+			aria-labelledby="pq-mijn-home-organisation"
+			data-testid="mijn-home-organisation">
+			<h2 id="pq-mijn-home-organisation" class="utrecht-heading-3">
+				{{ organisationCard.title }}
+			</h2>
+			<DescriptionList
+				:items="organisationCard.rows"
+				itemTestid="mijn-home-organisation-fact" />
+			<p
+				v-if="organisationCard.note"
+				class="pq-mijn-home__note"
+				data-testid="mijn-home-organisation-note">
+				{{ organisationCard.note }}
+			</p>
+		</section>
 	</section>
 </template>
 
 <script>
 import { defineAsyncComponent } from 'vue'
 import ActionRow from './ActionRow.vue'
+import DescriptionList from './DescriptionList.vue'
 import EmptyState from './EmptyState.vue'
 import InboxBlock from './InboxBlock.vue'
 import LoadError from './LoadError.vue'
@@ -117,6 +138,7 @@ import {
 	sessionStore,
 	TASKS_ROUTE,
 } from '../../pages/inbox/inbox.js'
+import { organisationCardFor } from './greeting.js'
 import {
 	caseOverviewsOf,
 	homeEntriesOf,
@@ -133,6 +155,7 @@ export default {
 
 	components: {
 		ActionRow,
+		DescriptionList,
 		ContributionPage: defineAsyncComponent(
 			() => import('../../pages/collections/ContributionPage.vue'),
 		),
@@ -197,6 +220,21 @@ export default {
 				|| name === this.session?.subjectRef
 				? this.tr('Welcome')
 				: this.tr('Welcome, {name}', { name: first })
+		},
+
+		/**
+		 * The portal's card about the signed-in company, filled from the
+		 * session, or null.
+		 *
+		 * @return {object|null}
+		 * @spec openspec/changes/example-site-mijn-kvk/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-show-the-signed-in-companys-facts-on-the-overview-req-exs-kvk-002
+		 */
+		organisationCard() {
+			return organisationCardFor(
+				this.portal?.organisationCard,
+				this.session,
+				this.locale,
+			)
 		},
 
 		/**
@@ -337,6 +375,12 @@ export default {
 <style scoped>
 .pq-mijn-home > * + * {
 	margin-block-start: var(--utrecht-space-block-lg, 1.5rem);
+}
+
+.pq-mijn-home__note {
+	margin-block: var(--utrecht-space-block-sm, 0.5rem) 0;
+	color: var(--utrecht-document-subtle-color, inherit);
+	font-size: var(--utrecht-typography-scale-sm-font-size, 0.875rem);
 }
 
 .pq-mijn-home__list {

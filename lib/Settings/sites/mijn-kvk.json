@@ -62,6 +62,76 @@
 		},
 		"accountLabel": "Mijn KVK",
 		"greetingLine": "Je bent ingelogd voor {organisationName}, KVK-nummer {kvkNumber}.",
+		"greetingActions": [
+			{
+				"label": "Wijziging doorgeven",
+				"route": "/verhuizing-doorgeven",
+				"labels": {
+					"en": "Report a change"
+				}
+			},
+			{
+				"label": "Uittreksel bestellen",
+				"route": "/mijn/cases",
+				"labels": {
+					"en": "Order an extract"
+				}
+			}
+		],
+		"organisationCard": {
+			"title": "Je organisatie",
+			"titles": {
+				"en": "Your organisation"
+			},
+			"rows": [
+				{
+					"label": "Naam",
+					"fact": "organisationName",
+					"labels": {
+						"en": "Name"
+					}
+				},
+				{
+					"label": "KVK-nummer",
+					"fact": "kvkNumber",
+					"labels": {
+						"en": "KVK number"
+					}
+				},
+				{
+					"label": "Rechtsvorm",
+					"fact": "legalForm",
+					"labels": {
+						"en": "Legal form"
+					}
+				},
+				{
+					"label": "Vestiging",
+					"fact": "address",
+					"labels": {
+						"en": "Establishment"
+					}
+				},
+				{
+					"label": "Activiteit",
+					"fact": "activity",
+					"labels": {
+						"en": "Activity"
+					}
+				},
+				{
+					"label": "Vennoten",
+					"fact": "partners",
+					"labels": {
+						"en": "Partners"
+					}
+				}
+			],
+			"note": "Gegevens uit het Handelsregister.",
+			"notes": {
+				"en": "Details from the Business Register."
+			}
+		},
 		"help": {
 			"intro": "Hulp nodig?",
 			"phone": "088 585 22 22 (voorbeeldnummer)",
