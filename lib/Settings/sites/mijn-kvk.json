@@ -73,6 +73,9 @@
 			}
 		},
 		"greetingLine": "Je bent ingelogd voor {organisationName}, KVK-nummer {kvkNumber}.",
+		"greetingLines": {
+			"en": "You are logged in for {organisationName}, KVK number {kvkNumber}."
+		},
 		"greetingActions": [
 			{
 				"label": "Wijziging doorgeven",
@@ -152,6 +155,9 @@
 		},
 		"residentMenu": {
 			"cardLabel": "Je bent ingelogd voor",
+			"cardLabels": {
+				"en": "You are logged in for"
+			},
 			"groups": [
 				{
 					"title": "Mijn KVK",

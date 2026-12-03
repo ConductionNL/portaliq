@@ -3,7 +3,7 @@
     "info": {
         "title": "Portaliq Register",
         "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry, traffic record, form and landing-page submission the app reads and writes.",
-        "version": "0.147.0"
+        "version": "0.148.0"
     },
     "x-openregister": {
         "type": "application",
@@ -20,7 +20,7 @@
                 "slug": "portaliq",
                 "title": "Portaliq Register",
                 "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry and traffic record the app reads and writes.",
-                "version": "0.147.0",
+                "version": "0.148.0",
                 "schemas": [
                     "exampleDocument",
                     "glossaryTerm",
@@ -2908,7 +2908,7 @@
             "portal": {
                 "slug": "portal",
                 "icon": "Web",
-                "version": "0.44.0",
+                "version": "0.45.0",
                 "title": "Portal",
                 "authorization": {
                     "read": [
@@ -3622,6 +3622,18 @@
                         "maxLength": 300,
                         "example": "Je bent ingelogd voor {organisationName}, KVK-nummer {kvkNumber}."
                     },
+                    "greetingLines": {
+                        "title": "Line under the greeting, per language",
+                        "type": "object",
+                        "description": "The line under the greeting in another language of the site, by language code (en, en-GB), with the same braces. A language without its own line reads greetingLine.",
+                        "additionalProperties": {
+                            "type": "string",
+                            "maxLength": 300
+                        },
+                        "example": {
+                            "en": "You are logged in for {organisationName}, KVK number {kvkNumber}."
+                        }
+                    },
                     "texts": {
                         "title": "Own words for the site's texts",
                         "type": "object",
@@ -3761,6 +3773,17 @@
                                 "type": "string",
                                 "description": "The line above the organisation's name at the top of the menu, shown while the visitor acts for an organisation, such as U regelt het voor. Empty shows no card.",
                                 "example": "U regelt het voor"
+                            },
+                            "cardLabels": {
+                                "title": "Card label, per language",
+                                "type": "object",
+                                "description": "The card label in another language of the site, by language code (en, en-GB). A language without its own label reads cardLabel.",
+                                "additionalProperties": {
+                                    "type": "string"
+                                },
+                                "example": {
+                                    "en": "You are logged in for"
+                                }
                             },
                             "groups": {
                                 "title": "Groups",

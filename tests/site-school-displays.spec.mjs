@@ -29,7 +29,7 @@ import {
 	titled,
 	toneOf,
 } from '../src/site/components/mijn/displays.js'
-import { firstNameOf, greetingActionsFor, greetingFor, greetingLineFor } from '../src/site/components/mijn/greeting.js'
+import { firstNameOf, greetingActionsFor, greetingFor, greetingLineFor, portalTextIn } from '../src/site/components/mijn/greeting.js'
 import { homeGreets, homeListsTasks } from '../src/site/components/mijn/home.js'
 import { decidedInWords, mijnTranslator, statusNoteInWords } from '../src/site/components/mijn/rows.js'
 import { resolveBlocks } from '../src/site/pages/collections/pageBlocks.js'
@@ -515,3 +515,23 @@ test('a dated row shows its amount in euros when the block names an amount field
 	assert.equal(amountOf({ grossAmount: 185 }, {}, 'nl'), '', 'no amountField, no amount')
 })
 
+test('the greeting line and the menu card read the page language, else the portal\'s own', () => {
+	const line = 'Je bent ingelogd voor {organisationName}.'
+	const lines = { en: 'You are logged in for {organisationName}.' }
+	assert.equal(portalTextIn(line, lines, 'en'), 'You are logged in for {organisationName}.')
+	assert.equal(portalTextIn(line, lines, 'en-GB'), 'You are logged in for {organisationName}.')
+	assert.equal(portalTextIn(line, { 'en-GB': 'Signed in for {organisationName}.', en: 'x' }, 'en-GB'), 'Signed in for {organisationName}.')
+	assert.equal(portalTextIn(line, lines, 'nl'), line)
+	assert.equal(portalTextIn(line, lines, 'fr'), line)
+	assert.equal(portalTextIn(line, { en: '  ' }, 'en'), line)
+	assert.equal(portalTextIn(line, null, 'en'), line)
+	assert.equal(portalTextIn(undefined, ['x'], 'en'), '')
+	assert.equal(
+		greetingLineFor(portalTextIn(line, lines, 'en'), { organisationName: 'Bakkerij De Gouden Korst' }),
+		'You are logged in for Bakkerij De Gouden Korst.',
+	)
+	const page = readFileSync(new URL('../src/site/pages/collections/ContributionPage.vue', import.meta.url), 'utf8')
+	assert.match(page, /portalTextIn\(this\.portal\?\.greetingLine, this\.portal\?\.greetingLines, this\.lang\)/)
+	const area = readFileSync(new URL('../src/site/components/AccountArea.vue', import.meta.url), 'utf8')
+	assert.match(area, /portalTextIn\(menu\?\.cardLabel, menu\?\.cardLabels, this\.locale\)/)
+})
