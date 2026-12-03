@@ -45,6 +45,11 @@
 			}
 		},
 		"accountLabel": "Mijn Zuidwaard",
+		"texts": {
+			"nl": {
+				"Add an e-mail address so we can tell you when something changes.": "Voeg een e-mailadres toe. Dan laten we je weten als er iets verandert."
+			}
+		},
 		"greetingActions": [
 			{
 				"label": "Storing melden",

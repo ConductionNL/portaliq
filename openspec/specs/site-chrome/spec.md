@@ -148,6 +148,29 @@ language (or its base language) MUST show that footer; any other language keeps 
 - WHEN `/api/content/site` is read
 - THEN the English footer's button reads "Contact us" and leads to `/contact`
 
+### Requirement: A portal may word the site's own strings
+
+A portal MAY write `texts`, by language code and then by a string's English source text, giving
+that string its own words on this portal, for example the Dutch of a portal that addresses its
+visitors with "je" where the site says "u". The content API MUST serve only text: a key that is not
+a language code, a string or value that is not non-empty text, or one longer than 1000 characters, is
+dropped, and at most 200 strings per language are served. The site's translator MUST show the
+portal's words for the page language (the full code, else its base language), filling the same
+`{placeholders}`, and the site's own words for every other string.
+
+#### Scenario: A je-portal asks for an e-mail address
+@e2e exclude Node tests/portal-texts.spec.mjs; PHPUnit tests/Unit/Service/Cms/PortalTextsTest.php
+- GIVEN Mijn Zuidwaard, which says "je", with its own Dutch for the add-an-e-mail prompt
+- WHEN Wilma signs in without an e-mail address on her account
+- THEN the prompt reads "Voeg een e-mailadres toe. Dan laten we je weten als er iets verandert."
+- AND on Zuiddrecht, which writes no `texts`, it still reads "Dan laten we u weten als er iets verandert." (board MyOverview)
+
+#### Scenario: Only text is served
+@e2e exclude PHPUnit tests/Unit/Service/Cms/PortalTextsTest.php
+- GIVEN `texts` with a key `dutch`, a number as a value and an empty value
+- WHEN `/api/content/site` is read
+- THEN none of them is served
+
 ### Requirement: Browser translation leaves names and personal data alone (REQ-PDU-001)
 
 The site SHALL mark with `translate="no"` the resident's name, the represented party's name, addresses, e-mail addresses, phone numbers, licence plates and reference numbers wherever it shows them, and SHALL NOT mark the labels and sentences around them. A contribution field marked `personal: true`, or typed as e-mail, telephone or URI, SHALL be marked the same way.
