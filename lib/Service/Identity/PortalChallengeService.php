@@ -141,7 +141,8 @@ class PortalChallengeService implements PortalChallengeServiceInterface {
 	 * @spec openspec/specs/portal-identity-and-the-organisations-cases/spec.md
 	 */
 	public function signatureFor(string $nonce, string $surface, string $portal, int $expiresAt): string {
-		return $this->crypto->calculateHMAC($nonce . ':' . $surface . ':' . $portal . ':' . $expiresAt);
+		// ICrypto::calculateHMAC answers raw bytes; the visitor carries the signature in JSON, so hex.
+		return bin2hex($this->crypto->calculateHMAC($nonce . ':' . $surface . ':' . $portal . ':' . $expiresAt));
 	}//end signatureFor()
 
 	/**
