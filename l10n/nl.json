@@ -3617,6 +3617,8 @@
         "Reply": "Antwoorden",
         "Reply to the report": "Antwoorden op de melding",
         "Visible to the reporter": "Zichtbaar voor de melder",
+        "This is the feedback on the report": "Dit is de terugkoppeling op de melding",
+        "Meets the feedback term. Only a message visible to the reporter can be the feedback.": "Hiermee is de termijn voor terugkoppeling gehaald. Alleen een bericht dat de melder kan lezen, kan de terugkoppeling zijn.",
         "Your message is saved.": "Uw bericht is opgeslagen.",
         "Request reveal": "Onthulling aanvragen",
         "Ask the custodian to reveal the reporter": "Vraag de vertrouwenspersoon de melder bekend te maken",

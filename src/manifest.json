@@ -3175,6 +3175,12 @@
                 "type": "boolean",
                 "title": "Visible to the reporter",
                 "default": false
+              },
+              "isFeedback": {
+                "type": "boolean",
+                "title": "This is the feedback on the report",
+                "description": "Meets the feedback term. Only a message visible to the reporter can be the feedback.",
+                "default": false
               }
             },
             "successMessage": "Your message is saved."

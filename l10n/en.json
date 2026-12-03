@@ -3457,6 +3457,8 @@
         "Reply": "Reply",
         "Reply to the report": "Reply to the report",
         "Visible to the reporter": "Visible to the reporter",
+        "This is the feedback on the report": "This is the feedback on the report",
+        "Meets the feedback term. Only a message visible to the reporter can be the feedback.": "Meets the feedback term. Only a message visible to the reporter can be the feedback.",
         "Your message is saved.": "Your message is saved.",
         "Request reveal": "Request reveal",
         "Ask the custodian to reveal the reporter": "Ask the custodian to reveal the reporter",
