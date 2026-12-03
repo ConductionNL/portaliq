@@ -82,7 +82,7 @@
 					class="utrecht-button utrecht-button--primary-action pq-tasks-block__highlight-button"
 					:href="hrefOf(entry.route)"
 					@click.prevent="open(entry)">
-					{{ block.buttonLabel || tr('Open') }}
+					{{ buttonOf(entry) }}
 				</a>
 			</li>
 		</ul>
@@ -272,6 +272,23 @@ export default {
 				}
 			}
 			return parts.filter(Boolean).join(', ')
+		},
+
+		/**
+		 * The words on a highlight's button: the row's own (`buttonLabelField`,
+		 * a fee reads "Betalen"), else the block's `buttonLabel`, else "Open".
+		 *
+		 * @param {object} entry The row.
+		 * @return {string}
+		 * @spec openspec/changes/zuiddrecht-resident-pages-match-the-boards/specs/portal-contribution-contract/spec.md#requirement-a-contribution-may-declare-the-board-displays
+		 */
+		buttonOf(entry) {
+			const field = this.block?.buttonLabelField
+			const own = field ? entry.row?.[field] : null
+			if (typeof own === 'string' && own.trim() !== '') {
+				return own.trim()
+			}
+			return this.block?.buttonLabel || this.tr('Open')
 		},
 
 		/**

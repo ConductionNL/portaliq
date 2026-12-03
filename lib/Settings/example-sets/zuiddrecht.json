@@ -2326,6 +2326,7 @@
 				"portalSubject": "{{cast:sanne.uid}}",
 				"portalTheme": "parkeren",
 				"summary": "Lees en onderteken de verklaring bij uw bewonersvergunning",
+				"actionLabel": "Ondertekenen",
 				"missingItems": [
 					{
 						"item": "Ondertekende verklaring bij de bewonersvergunning",
@@ -2348,6 +2349,7 @@
 				"portalSubject": "{{cast:sanne.uid}}",
 				"portalTheme": "parkeren",
 				"summary": "Betaal de leges",
+				"actionLabel": "Betalen",
 				"missingItems": [
 					{
 						"item": "Leges parkeervergunning, € 38,50",

@@ -350,6 +350,48 @@ test('a highlight with a tone and the due day in its line; without them, as befo
 	assert.match(plain, /Voor uw aanvraag parkeervergunning</)
 })
 
+test('a highlight row names its own button with buttonLabelField; without it, buttonLabel', async () => {
+	const casePage = {
+		id: 'zaak',
+		record: { collection: 'mijnZaken' },
+		blocks: [{ type: 'tasks', collection: 'vragenAanU', recordField: 'case' }],
+	}
+	const html = await renderComponent(TasksBlock, {
+		collection: {
+			id: 'vragenAanU',
+			fields: ['summary', 'case', 'actionLabel'],
+		},
+		rows: [
+			{
+				id: 'q1',
+				summary: 'Betaal de leges',
+				case: 'c-77',
+				actionLabel: 'Betalen',
+			},
+			{
+				id: 'q2',
+				summary: 'Stuur een kopie van uw ID-bewijs',
+				case: 'c-78',
+				actionLabel: '  ',
+			},
+		],
+		app: 'dossiq',
+		locale: 'nl',
+		today: TODAY,
+		nav: [{ key: 'dossiq:zaak', contribution: { app: 'dossiq' }, page: casePage }],
+		block: {
+			type: 'tasks',
+			collection: 'vragenAanU',
+			display: 'highlight',
+			titleFields: ['summary'],
+			buttonLabel: 'Document toevoegen',
+			buttonLabelField: 'actionLabel',
+		},
+	})
+	assert.match(html, /href="[^"]*\/c-77"[^>]*>\s*Betalen\s*</)
+	assert.match(html, /href="[^"]*\/c-78"[^>]*>\s*Document toevoegen\s*</)
+})
+
 test('a highlight without a page of its own opens its case page with the button', async () => {
 	const casePage = {
 		id: 'zaak',
