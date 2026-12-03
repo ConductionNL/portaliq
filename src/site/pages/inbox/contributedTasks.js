@@ -219,6 +219,34 @@ export function contributedTaskEntries(source, rows, nav) {
 }
 
 /**
+ * How many entries the apps' `tasks` blocks add to "My tasks": the open rows
+ * of each collection, read as the page reads them, so the menu's count is
+ * the count of the list. A collection that could not be read adds none.
+ *
+ * @param {object|Array|null} aggregate The contributions aggregate, or its list.
+ * @param {(collection: object, options: object) => Promise<Array<object>|null>} fetchCollection The portal api's collection read.
+ * @return {Promise<number>} The count.
+ * @spec openspec/changes/life-domain-theme-pages/tasks.md#t09
+ */
+export async function contributedTaskCount(aggregate, fetchCollection) {
+	if (typeof fetchCollection !== 'function') {
+		return 0
+	}
+	const counts = await Promise.all(
+		contributedTaskSources(aggregate).map(async (source) => {
+			let rows
+			try {
+				rows = await fetchCollection(source.collection, { orNull: true })
+			} catch {
+				rows = null
+			}
+			return contributedTaskEntries(source, rows, []).length
+		}),
+	)
+	return counts.reduce((sum, count) => sum + count, 0)
+}
+
+/**
  * The record a task row belongs to, found from the pages in the navigation:
  * a page that shows the row's collection in a `tasks` block under its record
  * (`recordField`) opens that record. Dossiq's request names its case, so the

@@ -2186,18 +2186,42 @@ export default {
 				contributions?.contributions,
 				this.api,
 			)
-			// The count beside "My tasks", from the same read that page lists.
-			this.openTasks =
-				shellSections({ session: this.session, ...this.account }).tasks
-					=== true && typeof this.api.fetchTasks === 'function'
-					? openTaskCount(await this.api.fetchTasks().catch(() => null))
-					: 0
+			// The count beside "My tasks", from the same reads that page lists:
+			// the portal's tasks and what the apps ask in their tasks blocks.
+			this.openTasks = await this.myTasksCount(contributions)
 			// The mandates the resident holds, so the acting-for bar can name
 			// its party before Mijn zaken was opened (REQ-SMO-008). Only when
 			// the portal lists cases: that answer carries the mandates.
 			if (contributions?.cases?.enabled === true) {
 				learnMandates(await this.api.fetchMyCases().catch(() => null))
 			}
+		},
+
+		/**
+		 * The count beside "My tasks": the portal's open tasks plus the open
+		 * rows of the apps' tasks blocks, as the page lists both; none when
+		 * the portal has no tasks section.
+		 *
+		 * @param {object|null} contributions The contributions aggregate.
+		 * @return {Promise<number>} The count.
+		 * @spec openspec/changes/life-domain-theme-pages/tasks.md#t09
+		 */
+		async myTasksCount(contributions) {
+			if (shellSections({ session: this.session, ...this.account }).tasks !== true) {
+				return 0
+			}
+			const portal = typeof this.api.fetchTasks === 'function'
+				? openTaskCount(await this.api.fetchTasks().catch(() => null))
+				: 0
+			// The tasks page's own chunk: the shell's entry stays as small as it was.
+			const { contributedTaskCount } = await import('./pages/inbox/contributedTasks.js')
+			const apps = await contributedTaskCount(
+				contributions,
+				typeof this.api.fetchCollection === 'function'
+					? (collection, options) => this.api.fetchCollection(collection, options)
+					: null,
+			).catch(() => 0)
+			return portal + apps
 		},
 
 		/**
