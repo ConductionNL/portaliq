@@ -163,6 +163,14 @@ function waysIn(routes) {
 		id: r.key || r.mode,
 		label: r.label,
 		href: r.href,
+		// The kind, where the id does not say it (a demo way's id names its resident).
+		...(r.key && r.mode && r.key !== r.mode ? { mode: r.mode } : {}),
+		// What a card that lists the ways itself draws (board
+		// zuidwaard/PtStart): the e-mail link's form, a demo card's lines.
+		...(r.form ? { form: r.form, authBase: r.authBase, portal: r.portal } : {}),
+		...(r.demo ? { demo: true } : {}),
+		...(r.card && r.card.title ? { title: r.card.title } : {}),
+		...(r.card && r.card.text ? { text: r.card.text } : {}),
 	}))
 }
 

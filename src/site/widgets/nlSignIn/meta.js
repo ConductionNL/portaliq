@@ -29,6 +29,11 @@ export const metaOf = {
 		{ name: 'points', kind: 'json', label: 'Punten op de kaart' },
 		{ name: 'buttonLabel', kind: 'string', label: 'Tekst op de knop' },
 		{ name: 'note', kind: 'string', label: 'Regel onder de knop' },
+		{
+			name: 'listWays',
+			kind: 'json',
+			label: 'Manieren van inloggen op de kaart (bijv. email-link, example-resident)',
+		},
 		{ name: 'tone', kind: 'string', label: 'Kleur: inverse, light of outline' },
 	],
 	defaultSize: { gridWidth: 4, gridHeight: 2 },

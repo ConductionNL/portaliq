@@ -52,9 +52,38 @@ class MijnZuidwaardSiteTest extends TestCase {
 		$this->assertSame(expected: 'Mijn Zuidwaard', actual: $portal['title']);
 		$this->assertSame(expected: 'zuidwaard', actual: $portal['organisation']);
 		$this->assertSame(expected: 'zuidwaard', actual: $portal['theme']);
-		$this->assertSame(expected: ['public'], actual: $portal['authentication']['modes']);
+		// The e-mail link is the board's way in (zuidwaard/PtStart); the set adds `nextcloud`.
+		$this->assertSame(expected: ['public', 'email-link'], actual: $portal['authentication']['modes']);
 		$this->assertStringContainsString(needle: 'bestaat niet', haystack: $portal['footer']['colophon']);
 	}//end testThePortalIsTheBusinessExamples()
+
+	/**
+	 * The start page's sign-in card lists the e-mail link and the example
+	 * client, with the board's note (board zuidwaard/PtStart, nl and en).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/sign-in-card-lists-the-portals-ways-in/tasks.md#T04
+	 */
+	public function testTheStartCardListsTheBoardsWaysIn(): void {
+		$site  = $this->read(path: 'sites/mijn-zuidwaard.json');
+		$cards = [];
+		foreach ($site['pages'] as $page) {
+			foreach (($page['body']['widgets'] ?? []) as $widget) {
+				if (($widget['widgetKey'] ?? '') === 'nlSignIn') {
+					$cards[] = $widget['props'];
+				}
+			}
+		}
+
+		$this->assertCount(expectedCount: 2, haystack: $cards);
+		foreach ($cards as $props) {
+			$this->assertSame(expected: ['email-link', 'example-resident'], actual: $props['listWays']);
+			$this->assertStringContainsString(needle: 'DigiD', haystack: $props['note']);
+		}
+
+		$this->assertStringContainsString(needle: 'Zuidwaard is een bedrijf, geen overheid', haystack: $cards[0]['note']);
+	}//end testTheStartCardListsTheBoardsWaysIn()
 
 	/**
 	 * Every internal link of the menus and the pages lands on a page of the site or on the signed-in area.
