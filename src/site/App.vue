@@ -655,6 +655,7 @@ import {
 	menusWithAddresses,
 	registerRouteOf,
 } from './lib/shellData.js'
+import { authenticationIn } from './lib/signInText.js'
 import {
 	addressAfterMove,
 	addressOfRoute,
@@ -1759,7 +1760,15 @@ export default {
 		 * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-portal-must-offer-only-the-sign-in-routes-it-declares
 		 */
 		signInRoutes() {
-			return signInRoutes(this.site, {
+			// The cards in the page language (sign-in page per language).
+			const site = {
+				...this.site,
+				authentication: authenticationIn(
+					this.site?.authentication,
+					this.locale,
+				),
+			}
+			return signInRoutes(site, {
 				authBase: authBaseFrom(resolveApiBase()),
 				t: this.t,
 				// One click on a demo per example resident, beside the portal's

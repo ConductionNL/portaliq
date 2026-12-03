@@ -32,6 +32,16 @@ namespace OCA\Portaliq\Service\Cms;
 class PortalSignInText {
 
 	/**
+	 * Constructor.
+	 *
+	 * @param PortalSignInOverlay $overlay Writes a language's text over the site's own.
+	 */
+	public function __construct(
+		private readonly PortalSignInOverlay $overlay=new PortalSignInOverlay(),
+	) {
+	}//end __construct()
+
+	/**
 	 * The ways in a sign-in card may be written for (the portal's modes
 	 * besides `public`).
 	 */
@@ -42,11 +52,29 @@ class PortalSignInText {
 	 *
 	 * @param array<array-key, mixed> $auth The portal's authentication block.
 	 *
-	 * @return array<string, mixed> `modeLabels` and `signInPage`, each only when not empty.
+	 * @return array<string, mixed> `modeLabels`, `signInPage` and `translations`, each only when not empty.
 	 *
 	 * @spec openspec/specs/site-chrome/spec.md#requirement-the-sign-in-page-must-offer-each-way-in-as-a-card-for-its-role
 	 */
 	public function project(array $auth): array {
+		$public = $this->projectOne(auth: $auth);
+
+		$translations = $this->translations(auth: $auth);
+		if ($translations !== []) {
+			$public['translations'] = $translations;
+		}
+
+		return $public;
+	}//end project()
+
+	/**
+	 * The cards and the page text of one language.
+	 *
+	 * @param array<array-key, mixed> $auth The authentication block, or a language's merge of it.
+	 *
+	 * @return array<string, mixed> `modeLabels` and `signInPage`, each only when not empty.
+	 */
+	private function projectOne(array $auth): array {
 		$public = [];
 		$labels = $this->modeLabels(labels: ($auth['modeLabels'] ?? []));
 		if ($labels !== []) {
@@ -59,7 +87,43 @@ class PortalSignInText {
 		}
 
 		return $public;
-	}//end project()
+	}//end projectOne()
+
+	/**
+	 * The sign-in text in each other language of the site: a language's
+	 * `translations` entry written over the site's own text, part by part,
+	 * so a translation that leaves a part out keeps the site's own. Keys are
+	 * language tags (`en`, `en-GB`); anything else is left out.
+	 *
+	 * @param array<array-key, mixed> $auth The portal's authentication block.
+	 *
+	 * @return array<string, array<string, mixed>> Language to `{modeLabels?, signInPage?}`.
+	 *
+	 * @spec openspec/specs/site-chrome/spec.md#requirement-the-sign-in-page-may-speak-each-language-of-the-site
+	 */
+	private function translations(array $auth): array {
+		$authored = $auth['translations'] ?? null;
+		if (is_array($authored) === false) {
+			return [];
+		}
+
+		$out = [];
+		foreach ($authored as $locale => $overlay) {
+			if (is_string($locale) === false
+				|| preg_match('/^[a-z]{2}(-[A-Za-z]{2})?$/', $locale) !== 1
+				|| is_array($overlay) === false
+			) {
+				continue;
+			}
+
+			$one = $this->projectOne(auth: $this->overlay->merged(auth: $auth, overlay: $overlay));
+			if ($one !== []) {
+				$out[$locale] = $one;
+			}
+		}
+
+		return $out;
+	}//end translations()
 
 	/**
 	 * The sign-in card per way in: title, text, button, hint and icon, each

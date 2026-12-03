@@ -54,6 +54,34 @@
                 "notice": {
                     "text": "Geen DigiD? Bel 14 0999. Wij helpen u op een andere manier."
                 }
+            },
+            "translations": {
+                "en": {
+                    "modeLabels": {
+                        "digid": {
+                            "title": "As a resident",
+                            "text": "For your own cases, messages and files.",
+                            "button": "Log in with DigiD"
+                        },
+                        "eherkenning": {
+                            "title": "On behalf of a business",
+                            "text": "For permits, reports and cases of your organisation.",
+                            "button": "Log in with eHerkenning"
+                        },
+                        "nextcloud": {
+                            "title": "With an account",
+                            "text": "For anyone who follows publications, keeps files or asks a question. No DigiD needed.",
+                            "button": "Log in with your account"
+                        }
+                    },
+                    "signInPage": {
+                        "title": "Log in to Mijn Zuiddrecht",
+                        "intro": "Choose how you log in. As a resident you use DigiD. On behalf of a business you use eHerkenning. Without legal identification you can use an account.",
+                        "notice": {
+                            "text": "No DigiD? Call 14 0999. We will help you another way."
+                        }
+                    }
+                }
             }
         },
         "headerSearch": {

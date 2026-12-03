@@ -40,6 +40,24 @@
 				"notice": {
 					"text": "Vragen over inloggen? Bel het KVK Adviesteam op werkdagen van 8.30 tot 17.00 uur."
 				}
+			},
+			"translations": {
+				"en": {
+					"modeLabels": {
+						"nextcloud": {
+							"title": "With your KVK account",
+							"text": "For entrepreneurs who got an account from KVK when they registered.",
+							"button": "Log in with your account"
+						}
+					},
+					"signInPage": {
+						"title": "Log in to Mijn KVK",
+						"intro": "Choose how you log in. Did you get an account when you registered? Then log in with your e-mail address and password.",
+						"notice": {
+							"text": "Questions about logging in? Call the KVK Advice Team on working days from 8.30 to 17.00."
+						}
+					}
+				}
 			}
 		},
 		"accountLabel": "Mijn KVK",
