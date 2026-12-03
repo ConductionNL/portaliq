@@ -99,8 +99,9 @@
 						class="pq-theme__card pq-theme__card--action"
 						data-testid="theme-action">
 						<!-- An action with a start page is one link to it, title,
-						     line and chevron (board ThemeOverview); an endpoint
-						     action works on a product row below and stays text. -->
+						     line and chevron (board ThemeOverview); an action on
+						     the one product it applies to opens that row's form;
+						     else it stays text and works on a row below. -->
 						<a
 							v-if="routeOfAction(entry)"
 							class="pq-theme__action-link"
@@ -133,6 +134,38 @@
 									stroke-width="2" />
 							</svg>
 						</a>
+						<button
+							v-else-if="heldOffer(entry)"
+							type="button"
+							class="pq-theme__action-link pq-theme__action-button"
+							data-testid="theme-action-link"
+							@click="editing = heldOffer(entry)">
+							<span class="pq-theme__action-text">
+								<span class="pq-theme__name pq-theme__action-name">{{
+									entry.action.label
+									|| entry.action.title
+									|| entry.action.id
+								}}</span>
+								<span
+									v-if="entry.action.summary || entry.action.description"
+									class="pq-theme__sub"
+									>{{
+										entry.action.summary || entry.action.description
+									}}</span
+								>
+							</span>
+							<svg
+								class="pq-theme__chevron"
+								viewBox="0 0 24 24"
+								aria-hidden="true"
+								focusable="false">
+								<path
+									d="M9 6l6 6-6 6"
+									fill="none"
+									stroke="currentColor"
+									stroke-width="2" />
+							</svg>
+						</button>
 						<template v-else>
 							<strong class="pq-theme__name">{{
 								entry.action.label
@@ -352,11 +385,13 @@ import {
 	countLine,
 	gather,
 	offeredActions,
+	offerTarget,
 	PRODUCT_LIMIT,
 	productView,
 	recordRoute,
 	rowActions,
 	sortedProducts,
+	startsFirst,
 	taskView,
 	themeCasesHeading,
 	themeCaseSteps,
@@ -551,7 +586,10 @@ export default {
 		 * @spec openspec/changes/life-domain-theme-pages/tasks.md#t06
 		 */
 		offered() {
-			return offeredActions(this.gathered.actions, this.products)
+			return startsFirst(
+				offeredActions(this.gathered.actions, this.products),
+				this.contributions?.contributions || this.contributions,
+			)
 		},
 
 		/**
@@ -675,6 +713,22 @@ export default {
 		 */
 		routeOfAction(entry) {
 			return actionRoute(entry, this.contributions?.contributions || this.contributions)
+		},
+
+		/**
+		 * The form an action card opens when the action works on one product
+		 * shown on this page (its row's own button opens the same one).
+		 *
+		 * @param {{app: string, action: object}} entry An offered action.
+		 * @return {{id: string, action: object, row: object}|null} What `editing` takes, or null.
+		 * @spec openspec/changes/life-domain-theme-pages/tasks.md#t09
+		 */
+		heldOffer(entry) {
+			const target = offerTarget(entry, this.products, this.contributions?.contributions || this.contributions)
+			if (!target || !this.shownProducts(target.product).some((item) => item.view.id === target.id)) {
+				return null
+			}
+			return { id: target.id, action: entry.action, row: target.row }
 		},
 
 		/**
@@ -896,6 +950,16 @@ export default {
 	block-size: 100%;
 	color: inherit;
 	text-decoration: none;
+}
+
+.pq-theme__action-button {
+	inline-size: 100%;
+	padding: 0;
+	border: 0;
+	background: none;
+	font: inherit;
+	text-align: start;
+	cursor: pointer;
 }
 
 .pq-theme__action-text {
