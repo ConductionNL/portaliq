@@ -942,7 +942,7 @@ export default {
 		 * Read the case again every few seconds when the portal asks for it,
 		 * so a status the handler sets shows without a reload.
 		 *
-		 * @spec openspec/changes/case-page-follows-the-status/specs/site-portal-parity/spec.md
+		 * @spec openspec/changes/archive/2026-12-03-case-page-follows-the-status/specs/site-portal-parity/spec.md
 		 */
 		startFollowing() {
 			const seconds = Number(this.siteCaseRefreshSeconds()) || 0
@@ -966,7 +966,7 @@ export default {
 		 *
 		 * @return {Promise<void>} Resolves when read.
 		 *
-		 * @spec openspec/changes/case-page-follows-the-status/specs/site-portal-parity/spec.md
+		 * @spec openspec/changes/archive/2026-12-03-case-page-follows-the-status/specs/site-portal-parity/spec.md
 		 */
 		async refresh() {
 			if (

@@ -146,7 +146,7 @@ class DestinationIntake implements DestinationIntakeInterface {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/binding-stamps-values-from-the-account/specs/portal-intake-form/spec.md
+	 * @spec openspec/changes/archive/2026-12-03-binding-stamps-values-from-the-account/specs/portal-intake-form/spec.md
 	 */
 	private function withAccountValues(array $binding, string $subjectRef): array {
 		if ($subjectRef === '' || $this->accounts === null || is_array($binding['destination']['fromAccount'] ?? null) === false) {

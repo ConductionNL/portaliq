@@ -17,7 +17,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/binding-stamps-values-from-the-account/specs/portal-intake-form/spec.md
+ * @spec openspec/changes/archive/2026-12-03-binding-stamps-values-from-the-account/specs/portal-intake-form/spec.md
  */
 
 declare(strict_types=1);
@@ -33,7 +33,7 @@ namespace OCA\Portaliq\Service\Intake;
  * visitor cannot change it: a business can only file for its own registration.
  * A path the account does not hold stamps nothing.
  *
- * @spec openspec/changes/binding-stamps-values-from-the-account/specs/portal-intake-form/spec.md
+ * @spec openspec/changes/archive/2026-12-03-binding-stamps-values-from-the-account/specs/portal-intake-form/spec.md
  */
 final class AccountStampedValues {
 
