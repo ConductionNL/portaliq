@@ -464,6 +464,7 @@
 					v-model="values[field.name]"
 					:multiple="field.multiple === true"
 					:accept="typeof field.accept === 'string' ? field.accept : ''"
+					:ownLimit="helpOf(field) !== ''"
 					:required="field.required === true"
 					:invalid="!!errors[field.name]"
 					:testid="`intake-field-${field.name}`" />
