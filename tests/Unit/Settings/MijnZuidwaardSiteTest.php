@@ -115,7 +115,7 @@ class MijnZuidwaardSiteTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/a-visitor-follows-a-job-by-reference-and-postcode/tasks.md#task-4
+	 * @spec openspec/changes/archive/2026-12-03-a-visitor-follows-a-job-by-reference-and-postcode/tasks.md#task-4
 	 */
 	public function testTheJobLookupOpensItsAnswerPage(): void {
 		$site = $this->read(path: 'sites/mijn-zuidwaard.json');

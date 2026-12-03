@@ -4,7 +4,7 @@
 // The lookup answer reads the reference and the postcode from the address
 // (a-visitor-follows-a-job-by-reference-and-postcode).
 //
-// @spec openspec/changes/a-visitor-follows-a-job-by-reference-and-postcode/tasks.md#task-3
+// @spec openspec/changes/archive/2026-12-03-a-visitor-follows-a-job-by-reference-and-postcode/tasks.md#task-3
 
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'

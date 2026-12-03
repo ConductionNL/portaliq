@@ -58,7 +58,7 @@ interface ReferenceLookupInterface {
 	 *
 	 * @return array<string, mixed>|null `{title?, facts, sections}`.
 	 *
-	 * @spec openspec/changes/a-visitor-follows-a-job-by-reference-and-postcode/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-12-03-a-visitor-follows-a-job-by-reference-and-postcode/tasks.md#task-1
 	 */
 	public function answerFor(string $portal, string $app, string $reference, string $postcode, string $locale): ?array;
 }//end interface

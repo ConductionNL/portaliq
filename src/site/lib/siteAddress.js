@@ -221,7 +221,7 @@ export function addressAfterMove(route, href, config) {
  *
  * @param {string} link The link.
  * @return {{path: string, query: URLSearchParams}} The route and the query.
- * @spec openspec/changes/a-visitor-follows-a-job-by-reference-and-postcode/tasks.md#task-3
+ * @spec openspec/changes/archive/2026-12-03-a-visitor-follows-a-job-by-reference-and-postcode/tasks.md#task-3
  */
 export function splitRoute(link) {
 	const text = String(link ?? '')

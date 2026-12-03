@@ -236,7 +236,7 @@ export async function fetchCatalogueDetail(portal, address) {
  * @param {string} portal The portal slug.
  * @param {{app: string, reference: string, postcode: string, locale: string}} query What to ask.
  * @return {Promise<object|null>} `{title?, facts, sections}`, or null when nothing matches.
- * @spec openspec/changes/a-visitor-follows-a-job-by-reference-and-postcode/tasks.md#task-3
+ * @spec openspec/changes/archive/2026-12-03-a-visitor-follows-a-job-by-reference-and-postcode/tasks.md#task-3
  */
 export async function fetchReferenceLookup(portal, query) {
 	const url = catalogueUrl('/lookup')

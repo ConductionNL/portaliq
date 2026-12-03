@@ -68,7 +68,7 @@ class RecordingLookupProvider {
 /**
  * The reference lookup checks the input, asks the app and keeps only title, facts and sections.
  *
- * @spec openspec/changes/a-visitor-follows-a-job-by-reference-and-postcode/tasks.md#task-1
+ * @spec openspec/changes/archive/2026-12-03-a-visitor-follows-a-job-by-reference-and-postcode/tasks.md#task-1
  */
 class ReferenceLookupTest extends TestCase {
 

@@ -20,7 +20,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/a-visitor-follows-a-job-by-reference-and-postcode/tasks.md#task-1
+ * @spec openspec/changes/archive/2026-12-03-a-visitor-follows-a-job-by-reference-and-postcode/tasks.md#task-1
  */
 
 declare(strict_types=1);
@@ -38,7 +38,7 @@ use Throwable;
  * sections of its answer: no documents, dates or actions reach a visitor who
  * only proved a reference and a postcode. Nothing is cached.
  *
- * @spec openspec/changes/a-visitor-follows-a-job-by-reference-and-postcode/tasks.md#task-1
+ * @spec openspec/changes/archive/2026-12-03-a-visitor-follows-a-job-by-reference-and-postcode/tasks.md#task-1
  */
 class ReferenceLookup implements ReferenceLookupInterface {
 
@@ -96,7 +96,7 @@ class ReferenceLookup implements ReferenceLookupInterface {
 	 *
 	 * @return array<string, mixed>|null `{title?, facts, sections}`.
 	 *
-	 * @spec openspec/changes/a-visitor-follows-a-job-by-reference-and-postcode/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-12-03-a-visitor-follows-a-job-by-reference-and-postcode/tasks.md#task-1
 	 */
 	public function answerFor(string $portal, string $app, string $reference, string $postcode, string $locale): ?array {
 		$reference = strtoupper(trim($reference));
@@ -135,7 +135,7 @@ class ReferenceLookup implements ReferenceLookupInterface {
 	 *
 	 * @return string|null
 	 *
-	 * @spec openspec/changes/a-visitor-follows-a-job-by-reference-and-postcode/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-12-03-a-visitor-follows-a-job-by-reference-and-postcode/tasks.md#task-1
 	 */
 	public static function postcode(string $value): ?string {
 		$plain = strtoupper((string)preg_replace('/\s+/', '', $value));
