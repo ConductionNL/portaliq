@@ -323,6 +323,7 @@
 	"We cannot show this dossier right now. Try again later.": "We kunnen dit dossier nu niet tonen. Probeer het later opnieuw.",
 	"Other": "Overig",
 	"Saved.": "Opgeslagen.",
+	"Saved, but the next step did not go through. You can take it from the list.": "Opgeslagen, maar de volgende stap is niet gelukt. U kunt die vanuit de lijst nog doen.",
 	"Saving did not work.": "Opslaan is niet gelukt.",
 	"{field} is required.": "{field} is verplicht.",
 	"Choose an option": "Kies een optie",
