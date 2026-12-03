@@ -10,7 +10,7 @@
 // another origin is the one link on a government page that must never be
 // authorable.
 //
-// @spec openspec/changes/site-school-blocks/specs/portaliq-cms/spec.md#requirement-the-sign-in-card-offers-the-portals-own-ways-in
+// @spec openspec/specs/portaliq-cms/spec.md#requirement-the-sign-in-card-offers-the-portals-own-ways-in
 
 /**
  * The ways in that name a route inside this site.

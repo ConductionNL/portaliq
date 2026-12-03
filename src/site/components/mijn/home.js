@@ -60,7 +60,7 @@ export function caseOverviewsOf(contributions, label) {
  *
  * @param {Array<object>} entries The home entries.
  * @return {boolean} True when the greeting takes the heading's place.
- * @spec openspec/changes/site-school-blocks/specs/portal-contribution-contract/spec.md#requirement-a-greeting-block-opens-the-overview
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-greeting-block-opens-the-overview
  */
 export function homeGreets(entries) {
 	return (

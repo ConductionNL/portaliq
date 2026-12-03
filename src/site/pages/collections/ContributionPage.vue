@@ -783,7 +783,7 @@ export default {
 		 * The index of the page's first greeting block, -1 without one.
 		 *
 		 * @return {number}
-		 * @spec openspec/changes/site-school-blocks/specs/portal-contribution-contract/spec.md#requirement-a-greeting-block-opens-the-overview
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-greeting-block-opens-the-overview
 		 */
 		firstGreetingIndex() {
 			const first = this.blocks.find((item) => item.kind === 'greeting')
@@ -868,7 +868,7 @@ export default {
 		 * once per record, whose switcher is the menu.
 		 *
 		 * @return {boolean}
-		 * @spec openspec/changes/site-school-blocks/specs/portal-contribution-contract/spec.md#requirement-a-per-record-page-draws-no-switcher-of-its-own
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-per-record-page-draws-no-switcher-of-its-own
 		 */
 		showsSwitcher() {
 			return showsRecordSwitcher(this.currentPage, this.recordRows)
@@ -1004,7 +1004,7 @@ export default {
 		 * @return {Array<object>}
 		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-page-may-be-the-record-page-of-a-collection
 		 * @spec openspec/specs/portal-my-cases/spec.md#requirement-a-case-read-under-a-mandate-offers-no-writes
-		 * @spec openspec/changes/site-school-blocks/specs/portal-contribution-contract/spec.md#requirement-a-collection-block-may-leave-the-page-while-it-is-empty
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-block-may-leave-the-page-while-it-is-empty
 		 */
 		visibleBlocks() {
 			return this.recordBlocks.filter(
@@ -1169,7 +1169,7 @@ export default {
 		 *
 		 * @param {string} display The block's display.
 		 * @return {string|null} The component name.
-		 * @spec openspec/changes/site-school-blocks/specs/portal-contribution-contract/spec.md#requirement-a-collection-block-may-draw-its-rows-as-dated-rows-bars-chips-or-richer-cards
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-block-may-draw-its-rows-as-dated-rows-bars-chips-or-richer-cards
 		 */
 		displayComponent(display) {
 			return (

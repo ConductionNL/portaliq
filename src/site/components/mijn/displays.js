@@ -7,7 +7,7 @@
 // so node tests them. A field a block names but a row lacks shows nothing,
 // never the field's name.
 //
-// @spec openspec/changes/site-school-blocks/specs/portal-contribution-contract/spec.md#requirement-a-collection-block-may-draw-its-rows-as-dated-rows-bars-chips-or-richer-cards
+// @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-block-may-draw-its-rows-as-dated-rows-bars-chips-or-richer-cards
 
 import { fieldConfigOf, valueLabel } from '../collections/cells.js'
 import { isToday, weekdayDay } from './dates.js'

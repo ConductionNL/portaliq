@@ -6,7 +6,7 @@
 // number or the subject reference is no name. Imports nothing, so node tests
 // it.
 //
-// @spec openspec/changes/site-school-blocks/specs/portal-contribution-contract/spec.md#requirement-a-greeting-block-opens-the-overview
+// @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-greeting-block-opens-the-overview
 
 /**
  * The first name the session gives, or ''.

@@ -8,7 +8,7 @@
 //
 // Imports nothing, so node tests it (tests/site-school-blocks.spec.mjs).
 //
-// @spec openspec/changes/site-school-blocks/specs/portaliq-cms/spec.md#requirement-a-dated-list-shows-each-date-as-a-tile-or-a-label
+// @spec openspec/specs/portaliq-cms/spec.md#requirement-a-dated-list-shows-each-date-as-a-tile-or-a-label
 
 /**
  * A stored value as a Date, or null when it is not a date.
