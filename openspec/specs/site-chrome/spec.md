@@ -79,6 +79,21 @@ other footer MUST keep its order.
 - WHEN it renders
 - THEN the menus come first and the brand column last, as before
 
+### Requirement: A portal may stand its footer on a light ground with only its menu columns
+
+A portal's `footer.ground` MAY be `light` (default `brand`) and its `footer.brandColumn` MAY be `false` (default shown). On a light ground the footer's link band MUST stand on a light tint of the set's primary colour under a rule in that colour, with headings in the text colour and links as underlined links without list bullets, and the bottom band MUST take the primary colour; the motif is not drawn over it. With `brandColumn: false` the link band MUST hold only the menu (and contact) columns, without the logo, name and footer text. Both are the same in every language of the site. The content API MUST serve `ground` only when it is `light` and `brandColumn` only when it is `false`, so a footer that sets neither keeps its shape. Board rijkshuisstijl/PtFooter (design-system #1320) draws this footer.
+
+#### Scenario: The ministry portal's footer
+- GIVEN MijnOverheid (voorbeeld) sets `footer.ground: light` and `footer.brandColumn: false`
+- WHEN a visitor opens any page, in Dutch or in English
+- THEN the footer shows its four menu columns on a light ground under a rule in the primary colour, without bullets and without a brand column, and the statement on a band in the primary colour
+- @e2e exclude pinned by `tests/footer-look.spec.mjs` "a light footer without its brand column keeps its look in every language"
+
+#### Scenario: Any other footer
+- GIVEN a portal that sets neither key
+- THEN its footer keeps the brand ground and the brand column, and the content API serves the footer without `ground` and `brandColumn`
+- @e2e exclude pinned by `tests/footer-look.spec.mjs` "a footer that sets neither keeps the brand ground and the brand column" and `PortalShellTest::testAFooterServesItsLightGroundAndAHiddenBrandColumn`
+
 ### Requirement: The sign-in page must offer each way in as a card for its role
 
 A portal that writes `authentication.modeLabels` or `authentication.signInPage` MUST get a

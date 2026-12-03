@@ -154,6 +154,8 @@
 			]
 		},
 		"footer": {
+			"ground": "light",
+			"brandColumn": false,
 			"description": "MijnOverheid (voorbeeld): post, zaken en gegevens van de overheid op één plek.",
 			"colophon": "Voorbeeld. Dit portaal is door Conduction getekend naar het model van mijn.overheid.nl om te laten zien hoe PortalIQ een burgerportaal van de Rijksoverheid kan dragen. Het is geen website van de Rijksoverheid. Het Rijkslogo, het woordmerk en de Rijkshuisstijl zijn voorbehouden aan de Rijksoverheid; de kroon hier is een eigen voorbeeldmerk. Alle personen, organisaties en zaken zijn fictief.",
 			"translations": {

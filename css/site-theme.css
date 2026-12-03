@@ -3788,3 +3788,51 @@ body:has(.pq-plain__header) .pq-site__skip {
 	min-block-size: 24px;
 	line-height: 24px;
 }
+
+/*
+ * A FOOTER ON A LIGHT GROUND (`footer.ground: light`). The link band stands
+ * on a light tint of the set's primary colour under a rule in that colour,
+ * its headings in the text colour and its links as links, without bullets;
+ * the bottom band takes the primary colour and the motif is not drawn. Board
+ * rijkshuisstijl/PtFooter. Every colour comes from the set.
+ */
+.pq-site .ac-footer.pq-footer--light > .pq-footer__band--content {
+	background-color: var(
+		--thematiq-footer-light-background-color,
+		color-mix(in srgb, var(--nldesign-color-primary) 6%, var(--tilburg-color-white))
+	);
+	background-image: none;
+	border-block-start: 4px solid var(--nldesign-color-primary);
+	color: var(--utrecht-document-color);
+}
+
+.pq-site .ac-footer.pq-footer--light > .pq-footer__band--content::before {
+	block-size: 0;
+}
+
+.pq-site .ac-footer.pq-footer--light > .pq-footer__band--content h3 {
+	color: var(--utrecht-document-color);
+}
+
+.pq-site .ac-footer.pq-footer--light > .pq-footer__band--content ul {
+	list-style: none;
+	padding-inline-start: 0;
+}
+
+.pq-site .ac-footer.pq-footer--light > .pq-footer__band--content ul li {
+	padding-inline-start: 0;
+}
+
+.pq-site .ac-footer.pq-footer--light > .pq-footer__band--content a {
+	color: var(--utrecht-link-color);
+	text-decoration-line: underline;
+}
+
+.pq-site .ac-footer.pq-footer--light > .pq-footer__band--content a:hover {
+	color: var(--utrecht-link-hover-color, var(--utrecht-link-color));
+}
+
+.pq-site .ac-footer.pq-footer--light > section.pq-footer__band--legal.pq-footer__band {
+	background-color: var(--nldesign-color-primary);
+	color: var(--nldesign-color-primary-text, var(--tilburg-color-white));
+}

@@ -266,7 +266,7 @@
     "check:form-row-fields": "node --test tests/form-row-fields.spec.mjs",
     "check:portal-home-page": "node --test tests/portal-home-page.spec.mjs",
     "check:claim-invitation": "node --test tests/claim-invitation.spec.mjs",
-    "check:site-chrome": "node --test tests/site-chrome.spec.mjs",
+    "check:site-chrome": "node --test tests/site-chrome.spec.mjs tests/footer-look.spec.mjs",
     "check:header-utility-bar": "node --test tests/header-utility-bar.spec.mjs",
     "check:hero-links-read-on-every-hero": "node --test tests/hero-links-read-on-every-hero.spec.mjs",
     "check:no-foreign-logo": "node --test tests/no-foreign-logo.spec.mjs",
