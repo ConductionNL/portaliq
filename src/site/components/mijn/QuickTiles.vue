@@ -129,7 +129,7 @@ export default {
 		 *
 		 * @param {object} tile The tile, with its declared block.
 		 * @return {{d: string, filled: boolean}|null}
-		 * @spec openspec/changes/zuiddrecht-resident-pages-match-the-boards/specs/portal-contribution-contract/spec.md#requirement-a-tile-under-a-heading-may-draw-an-icon-before-its-label
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-tile-under-a-heading-may-draw-an-icon-before-its-label
 		 */
 		iconOf(tile) {
 			const block = tile?.block || {}

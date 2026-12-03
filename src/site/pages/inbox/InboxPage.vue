@@ -643,7 +643,7 @@ export default {
 		 *
 		 * @param {string} value An ISO date-time.
 		 * @return {string} The formatted value.
-		 * @spec openspec/changes/zuiddrecht-resident-pages-match-the-boards/specs/portal-contribution-contract/spec.md#requirement-a-contribution-may-declare-the-board-displays
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-contribution-may-declare-the-board-displays
 		 */
 		moment(value) {
 			return formatMessageMoment(value, this.lang)

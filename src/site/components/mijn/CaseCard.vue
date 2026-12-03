@@ -286,7 +286,7 @@ export default {
 		 * case: neutral); null without either.
 		 *
 		 * @return {{text: string, state: string}|null}
-		 * @spec openspec/changes/zuiddrecht-resident-pages-match-the-boards/specs/portal-contribution-contract/spec.md#requirement-a-contribution-may-declare-the-board-displays
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-contribution-may-declare-the-board-displays
 		 */
 		boardTag() {
 			if (this.card.yourTurn && this.card.turn) {
@@ -306,7 +306,7 @@ export default {
 		 * mandate; on the cases page folder, else the case type.
 		 *
 		 * @return {string}
-		 * @spec openspec/changes/zuiddrecht-resident-pages-match-the-boards/specs/portal-contribution-contract/spec.md#requirement-a-contribution-may-declare-the-board-displays
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-contribution-may-declare-the-board-displays
 		 */
 		via() {
 			if (this.mandate) {
@@ -320,7 +320,7 @@ export default {
 		 * day the case is due by, joined by a middle dot.
 		 *
 		 * @return {string}
-		 * @spec openspec/changes/zuiddrecht-resident-pages-match-the-boards/specs/portal-contribution-contract/spec.md#requirement-a-contribution-may-declare-the-board-displays
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-contribution-may-declare-the-board-displays
 		 */
 		stepLine() {
 			return [this.card.position?.text, this.card.readyBy]

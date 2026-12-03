@@ -965,7 +965,7 @@ export default {
 		 * declares `heading: record`).
 		 *
 		 * @return {boolean}
-		 * @spec openspec/changes/zuiddrecht-resident-pages-match-the-boards/specs/portal-contribution-contract/spec.md#requirement-a-contribution-may-declare-the-board-displays
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-contribution-may-declare-the-board-displays
 		 */
 		recordHeads() {
 			return this.recordPage?.heading === 'record'
@@ -976,7 +976,7 @@ export default {
 		 * reference ("Uw zaak · 2026-0082").
 		 *
 		 * @return {string}
-		 * @spec openspec/changes/zuiddrecht-resident-pages-match-the-boards/specs/portal-contribution-contract/spec.md#requirement-a-contribution-may-declare-the-board-displays
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-contribution-may-declare-the-board-displays
 		 */
 		eyebrow() {
 			const record = this.activeRecord || {}

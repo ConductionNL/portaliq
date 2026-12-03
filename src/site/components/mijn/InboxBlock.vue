@@ -281,7 +281,7 @@ export default {
 
 		/**
 		 * @return {boolean} Whether the block draws the plain list.
-		 * @spec openspec/changes/zuiddrecht-resident-pages-match-the-boards/specs/portal-contribution-contract/spec.md#requirement-a-contribution-may-declare-the-board-displays
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-contribution-may-declare-the-board-displays
 		 */
 		plain() {
 			return this.block?.display === 'list'
@@ -292,7 +292,7 @@ export default {
 		 * only messages about a record, each with its first line.
 		 *
 		 * @return {boolean}
-		 * @spec openspec/changes/zuiddrecht-resident-pages-match-the-boards/specs/portal-contribution-contract/spec.md#requirement-an-inbox-block-may-list-recent-changes-to-the-residents-records
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-an-inbox-block-may-list-recent-changes-to-the-residents-records
 		 */
 		recent() {
 			return this.block?.display === 'recent'
@@ -359,7 +359,7 @@ export default {
 		 *
 		 * @param {string} value An ISO date-time.
 		 * @return {string}
-		 * @spec openspec/changes/zuiddrecht-resident-pages-match-the-boards/specs/portal-contribution-contract/spec.md#requirement-a-contribution-may-declare-the-board-displays
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-contribution-may-declare-the-board-displays
 		 */
 		dayOf(value) {
 			const at = value ? new Date(value) : null
@@ -384,7 +384,7 @@ export default {
 		/**
 		 * @param {string} route An in-site route.
 		 * @return {string} Its real address.
-		 * @spec openspec/changes/zuiddrecht-resident-pages-match-the-boards/specs/portal-contribution-contract/spec.md#requirement-a-contribution-may-declare-the-board-displays
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-contribution-may-declare-the-board-displays
 		 */
 		hrefOf(route) {
 			return siteHref(route)
@@ -396,7 +396,7 @@ export default {
 		 * @param {MouseEvent} event The click.
 		 * @param {object} entry The row.
 		 * @return {void}
-		 * @spec openspec/changes/zuiddrecht-resident-pages-match-the-boards/specs/portal-contribution-contract/spec.md#requirement-a-contribution-may-declare-the-board-displays
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-contribution-may-declare-the-board-displays
 		 */
 		openRow(event, entry) {
 			if (event?.ctrlKey || event?.metaKey || event?.shiftKey) {
@@ -433,7 +433,7 @@ export default {
 		 * Mark every unread change in the list read, as the inbox marks a message.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/zuiddrecht-resident-pages-match-the-boards/specs/portal-contribution-contract/spec.md#requirement-an-inbox-block-may-list-recent-changes-to-the-residents-records
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-an-inbox-block-may-list-recent-changes-to-the-residents-records
 		 */
 		async markAllSeen() {
 			this.marking = true

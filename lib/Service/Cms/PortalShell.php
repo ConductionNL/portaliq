@@ -108,7 +108,7 @@ class PortalShell {
 	 *
 	 * @return array<string, string>
 	 *
-	 * @spec openspec/changes/zuiddrecht-resident-pages-match-the-boards/specs/site-resident-menu/spec.md#requirement-a-portal-may-lay-out-the-resident-menu-and-its-cases-page
+	 * @spec openspec/specs/site-resident-menu/spec.md#requirement-a-portal-may-lay-out-the-resident-menu-and-its-cases-page
 	 */
 	private function myCases(array $portal): array {
 		$cases = $portal['myCases'] ?? [];

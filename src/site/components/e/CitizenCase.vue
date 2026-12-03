@@ -655,7 +655,7 @@ export default {
 
 		/**
 		 * @return {string} Why the window is shut, in the server's words.
-		 * @spec openspec/changes/zuiddrecht-resident-pages-match-the-boards/specs/portal-contribution-contract/spec.md#requirement-a-contribution-may-declare-the-board-displays
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-contribution-may-declare-the-board-displays
 		 */
 		windowReason() {
 			return (this.writableSet.window && this.writableSet.window.reason) || ''
@@ -666,7 +666,7 @@ export default {
 		 * documents are other blocks' on the page.
 		 *
 		 * @return {boolean}
-		 * @spec openspec/changes/zuiddrecht-resident-pages-match-the-boards/specs/portal-contribution-contract/spec.md#requirement-a-contribution-may-declare-the-board-displays
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-contribution-may-declare-the-board-displays
 		 */
 		actionsOnly() {
 			return this.block?.display === 'actions'
@@ -712,7 +712,7 @@ export default {
 		 * nothing to save, so the save button stays away.
 		 *
 		 * @return {boolean}
-		 * @spec openspec/changes/zuiddrecht-resident-pages-match-the-boards/specs/portal-contribution-contract/spec.md#requirement-a-contribution-may-declare-the-board-displays
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-contribution-may-declare-the-board-displays
 		 */
 		hasWritableField() {
 			return this.fields.some(

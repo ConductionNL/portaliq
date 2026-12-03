@@ -329,7 +329,7 @@ export default {
 		 * deeper (a case opened from "Mijn zaken") the item it belongs to.
 		 *
 		 * @return {string} The route.
-		 * @spec openspec/changes/zuiddrecht-resident-pages-match-the-boards/specs/site-resident-menu/spec.md#requirement-a-portal-may-lay-out-the-resident-menu-and-its-cases-page
+		 * @spec openspec/specs/site-resident-menu/spec.md#requirement-a-portal-may-lay-out-the-resident-menu-and-its-cases-page
 		 */
 		menuRoute() {
 			return menuCurrentRoute(this.currentRoute, {
