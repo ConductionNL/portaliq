@@ -1178,7 +1178,7 @@
 						"gridHeight": 6,
 						"props": {
 							"route": "/woo-verzoek-indienen",
-							"hideFormName": false
+							"hideFormName": true
 						}
 					}
 				]
