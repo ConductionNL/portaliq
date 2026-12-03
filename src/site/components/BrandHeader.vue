@@ -269,6 +269,9 @@ import SiteMenu from './SiteMenu.vue'
 import { inLanguage } from '../lib/inLanguage.js'
 import { markAround } from '../lib/markAround.js'
 
+// The action's button-link classes need their stylesheet, or the browser draws its own blue link.
+import '@utrecht/button-link-css/dist/index.css'
+
 /**
  * The portal's header block (`brandHeader`).
  *
@@ -419,6 +422,7 @@ export default {
 		designed() {
 			return Boolean(this.accountLabel) || this.searchBox.enabled === true
 		},
+
 		/**
 		 * The utility bar's line in the page's language: the text, or the
 		 * entry of the current language, else Dutch, else ''.
@@ -430,6 +434,7 @@ export default {
 		utilityText() {
 			return inLanguage(this.utilityLine, this.languages?.current)
 		},
+
 		/**
 		 * The action as a link: `{route, href, label}`, or null when it names
 		 * no site route or no label.
