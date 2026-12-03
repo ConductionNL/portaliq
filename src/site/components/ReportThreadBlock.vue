@@ -54,15 +54,15 @@
 				<p class="utrecht-paragraph">
 					{{ words.hereWithCode }}
 				</p>
-				<h2 class="utrecht-heading-3" data-testid="report-thread-subject">
-					{{ thread.report.subject || words.yourReport }}
-				</h2>
-				<p
-					v-if="statusFact"
-					class="pq-report-thread__status"
-					data-testid="report-thread-status">
-					<span class="utrecht-badge-status">{{ statusFact.value }}</span>
-				</p>
+				<div class="pq-report-thread__head">
+					<h2 class="utrecht-heading-3" data-testid="report-thread-subject">
+						{{ thread.report.subject || words.yourReport }}
+					</h2>
+					<span
+						v-if="statusFact"
+						class="pq-report-thread__status"
+						data-testid="report-thread-status">{{ statusFact.value }}</span>
+				</div>
 				<dl
 					v-if="otherFacts.length > 0"
 					class="pq-report-thread__facts"
@@ -420,8 +420,30 @@ export default {
 	margin-block-start: var(--utrecht-space-block-md, 1rem);
 }
 
+/* Board ReportConversation: the subject and, on its row, where the case stands as a pill. */
+.pq-report-thread__head {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px 16px;
+	align-items: center;
+	justify-content: space-between;
+}
+
+.pq-report-thread__head > h2 {
+	margin: 0;
+}
+
 .pq-report-thread__status {
-	margin-block: 0;
+	display: inline-flex;
+	align-items: center;
+	min-block-size: 28px;
+	padding-inline: 12px;
+	border-radius: 14px;
+	background: var(--nldesign-color-primary-light, #eaf0f7);
+	color: var(--nldesign-color-primary-light-text, #234a78);
+	font-size: 0.9375rem;
+	font-weight: 600;
+	white-space: nowrap;
 }
 
 .pq-report-thread__facts {
