@@ -619,3 +619,44 @@ export function recordRoute(entry, id, contributions) {
 	})
 	return page?.id ? `${routeForNav({ contribution: { app: entry.app }, page })}/${encodeURIComponent(id)}` : ''
 }
+
+/** The states of a portal task that leave nothing to do. */
+const DONE_TASK_STATES = ['completed', 'cancelled', 'terminated', 'closed']
+
+/**
+ * The resident's open portal tasks on the theme's running cases, as task
+ * rows: a portal task (such as "Stuur een kopie van uw ID-bewijs") belongs to
+ * a case by its `objectUuid`, not to a tagged collection, so the page lists it
+ * under "Wat moet ik regelen" when its case is one of the theme's (board
+ * ThemeOverview draws three tasks on the parking case, one of them that
+ * upload). Its line is the case's title, as the app's own task rows show.
+ *
+ * @param {Array<object>|null} tasks The portal tasks (`fetchTasks().results`).
+ * @param {Array<{id: string, title: string}>} cases The theme's running cases.
+ * @return {Array<{key: string, uuid: string, title: string, sub: string, due: string}>} The rows; `due` is the raw date, '' when none.
+ *
+ * @spec openspec/changes/life-domain-theme-pages/tasks.md#t09
+ */
+export function themePortalTasks(tasks, cases) {
+	const titles = new Map(
+		(Array.isArray(cases) ? cases : [])
+			.filter((item) => item && item.id)
+			.map((item) => [String(item.id), String(item.title || '')]),
+	)
+	return (Array.isArray(tasks) ? tasks : [])
+		.filter((task) => {
+			const object = String(task?.objectUuid ?? task?.object ?? '')
+			return (
+				task?.uuid
+				&& titles.has(object)
+				&& !DONE_TASK_STATES.includes(String(task.state || '').toLowerCase())
+			)
+		})
+		.map((task) => ({
+			key: `portal-task:${task.uuid}`,
+			uuid: String(task.uuid),
+			title: String(task.displayTitle || task.title || ''),
+			sub: titles.get(String(task.objectUuid ?? task.object)),
+			due: typeof task.dueAt === 'string' ? task.dueAt.slice(0, 10) : '',
+		}))
+}

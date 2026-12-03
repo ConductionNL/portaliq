@@ -79,7 +79,7 @@
 						"
 						button
 						data-testid="theme-task"
-						@open="navigate('__tasks__')" />
+						@open="openTask(task)" />
 				</ul>
 			</section>
 
@@ -336,6 +336,7 @@ import {
 } from '../../../shared/portalNav.js'
 import { isEndpointRowAction } from '../../../shared/rowAction.js'
 import { mijnTranslator, siteHref } from '../../components/mijn/rows.js'
+import { keepTaskToOpen, sessionStore } from '../inbox/inbox.js'
 import { dayInYear, longDate, readerLocale } from './format.js'
 import {
 	actionRoute,
@@ -350,6 +351,7 @@ import {
 	taskView,
 	themeCasesHeading,
 	themeCaseViews,
+	themePortalTasks,
 	themeYourTurn,
 } from './themes.js'
 
@@ -396,6 +398,7 @@ export default {
 		return {
 			loading: true,
 			rows: {},
+			portalTasks: [],
 			editing: null,
 			notice: '',
 		}
@@ -467,17 +470,32 @@ export default {
 		 * @spec openspec/changes/life-domain-theme-pages/tasks.md#t03
 		 */
 		tasks() {
-			return this.gathered.tasks.flatMap((task) =>
+			const reading = readerLocale(this.locale)
+			const today = new Date(`${this.day}T12:00:00`)
+			// The portal tasks on the theme's running cases first, then what
+			// the apps ask in their tagged collections, soonest day first.
+			const portal = themePortalTasks(this.portalTasks, this.cases).map((task) => ({
+				...task,
+				raw: task.due,
+				due: dayInYear(task.due, reading, today),
+			}))
+			const asked = this.gathered.tasks.flatMap((task) =>
 				(this.rows[this.keyOf(task)] || []).map((row, index) => {
 					const view = taskView(row, task.collection)
 					return {
 						key: `${this.keyOf(task)}:${row.id ?? index}`,
 						title: view.title,
 						sub: view.sub,
-						due: dayInYear(view.due, readerLocale(this.locale), new Date(`${this.day}T12:00:00`)),
+						raw: view.due,
+						due: dayInYear(view.due, reading, today),
 					}
 				}),
 			)
+			const time = (task) => {
+				const ms = Date.parse(task.raw || '')
+				return Number.isNaN(ms) ? Number.POSITIVE_INFINITY : ms
+			}
+			return [...portal, ...asked].sort((a, b) => time(a) - time(b))
 		},
 
 		/**
@@ -560,6 +578,21 @@ export default {
 
 	methods: {
 		/**
+		 * Open a task: a portal task on "Mijn taken" with it picked, an app's
+		 * task on "Mijn taken" itself.
+		 *
+		 * @param {{uuid?: string}} task The task row.
+		 * @return {void}
+		 * @spec openspec/changes/life-domain-theme-pages/tasks.md#t09
+		 */
+		openTask(task) {
+			if (task?.uuid) {
+				keepTaskToOpen(sessionStore(), task.uuid)
+			}
+			this.navigate('__tasks__')
+		},
+
+		/**
 		 * @param {string} state A product's state: valid, upcoming or expired.
 		 * @return {string} The tone of its tag.
 		 * @spec openspec/changes/life-domain-theme-pages/tasks.md#t09
@@ -599,14 +632,21 @@ export default {
 				...this.gathered.products,
 			]
 			const rows = {}
-			await Promise.all(
-				wanted.map(async (entry) => {
+			// The resident's portal tasks, only when the theme has cases they
+			// can belong to; a failed read lists none.
+			const portalTasks = this.gathered.cases.length > 0 && typeof this.api.fetchTasks === 'function'
+				? this.api.fetchTasks().catch(() => null)
+				: Promise.resolve(null)
+			const [page] = await Promise.all([
+				portalTasks,
+				...wanted.map(async (entry) => {
 					const answer = await this.api.fetchCollection(entry.collection, {
 						orNull: true,
 					})
 					rows[this.keyOf(entry)] = Array.isArray(answer) ? answer : []
 				}),
-			)
+			])
+			this.portalTasks = Array.isArray(page?.results) && page.failed !== true ? page.results : []
 			this.rows = rows
 			this.loading = false
 		},

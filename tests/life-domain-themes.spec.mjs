@@ -42,6 +42,7 @@ import {
 	themeCaseCounts,
 	themeCasesHeading,
 	themeCaseViews,
+	themePortalTasks,
 	themesToList,
 	themeYourTurn,
 	whenHolds,
@@ -701,4 +702,68 @@ test('a theme case opens on the app\'s case page for the same data', () => {
 	assert.equal(recordRoute({ app: 'dossiq', collection: { id: 'mijnVergunningen', register: 'dossiq', schema: 'permit' } }, 'p1', contributions), '', 'no page reads permits')
 	assert.equal(recordRoute(cases, '', contributions), '')
 	assert.equal(recordRoute({ ...cases, app: 'pipelinq' }, 'x', contributions), '', 'another app has no such page')
+})
+
+test('a portal task on one of the theme\'s cases is a task of the theme, under its case', () => {
+	const cases = [{ id: 'z1', title: 'Parkeervergunning Lindelaan' }]
+	const rows = themePortalTasks([
+		{ uuid: 't1', title: 'Stuur een kopie van uw ID-bewijs', objectUuid: 'z1', state: 'active', dueAt: '2026-12-13T00:00:00+00:00' },
+		{ uuid: 't2', title: 'Elders', objectUuid: 'other', state: 'active' },
+		{ uuid: 't3', title: 'Al gedaan', objectUuid: 'z1', state: 'completed' },
+		{ title: 'Geen uuid', objectUuid: 'z1' },
+	], cases)
+	assert.deepEqual(rows, [{ key: 'portal-task:t1', uuid: 't1', title: 'Stuur een kopie van uw ID-bewijs', sub: 'Parkeervergunning Lindelaan', due: '2026-12-13' }])
+	assert.deepEqual(themePortalTasks(null, cases), [], 'a failed read lists none')
+	assert.deepEqual(themePortalTasks([{ uuid: 't1', objectUuid: 'z1' }], []), [], 'no case of the theme, no task')
+})
+
+test('the theme page lists the portal task on its case beside the app\'s tasks and opens it on my tasks', async () => {
+	const collection = { ...PERMIT_REQUESTS, dueField: 'dueDate' }
+	const tasks = { id: 'parkingTasks', kind: 'tasks', theme: 'parkeren', register: 'dossiq', schema: 'aanvullingsverzoek', titleFields: ['summary'], subtitleFields: ['caseTitle'], dueField: 'hersteltermijn' }
+	const went = []
+	const stored = {}
+	const hadWindow = 'window' in globalThis
+	const oldWindow = globalThis.window
+	globalThis.window = globalThis.window || {}
+	const oldStorage = globalThis.window.sessionStorage
+	globalThis.window.sessionStorage = { setItem: (k, v) => { stored[k] = v }, getItem: (k) => stored[k] ?? null, removeItem: (k) => { delete stored[k] } }
+	try {
+		const page = await mountSfc('src/site/pages/e/ThemePage.vue', {
+			entry: { theme: { slug: 'parkeren', title: 'Parkeren', intro: '', productsLabel: '' } },
+			contributions: { contributions: [{ app: 'dossiq', collections: [collection, tasks], actions: [] }] },
+			api: {
+				fetchCollection: async (c) => (c.id === 'parkingTasks'
+					? [{ id: 'r1', summary: 'Betaal de leges', caseTitle: 'Parkeervergunning Lindelaan', hersteltermijn: '2026-12-20' }]
+					: [{ id: 'z1', title: 'Parkeervergunning Lindelaan', reference: '2026-4885', statusLabel: 'In behandeling' }]),
+				fetchTasks: async () => ({ results: [{ uuid: 'pt1', title: 'Stuur een kopie van uw ID-bewijs', objectUuid: 'z1', state: 'active', dueAt: '2026-12-13' }], total: 1 }),
+			},
+			t,
+			locale: 'nl',
+			today: TODAY,
+			navigate: (target) => went.push(target),
+		})
+		for (let i = 0; i < 5; i++) {
+			await new Promise((resolve) => setTimeout(resolve, 10))
+			await page.flush()
+		}
+		const rows = page.findAll((n) => n.props?.['data-testid'] === 'theme-task')
+		assert.equal(rows.length, 2, 'the portal task and the app\'s task')
+		assert.match(page.textOf(rows[0]), /Stuur een kopie van uw ID-bewijs/, 'soonest first')
+		assert.match(page.textOf(rows[0]), /Parkeervergunning Lindelaan/, 'its case under it')
+		assert.match(page.textOf(rows[1]), /Betaal de leges/)
+		const control = page.findAll((n) => n.tag === 'button' && n.parent === rows[0])[0]
+		assert.ok(control, 'the row is one control')
+		await page.fire(control, 'click')
+		assert.deepEqual(went, ['__tasks__'])
+		assert.equal(Object.values(stored)[0], 'pt1', 'my tasks opens on that task')
+	} finally {
+		if (hadWindow) {
+			globalThis.window = oldWindow
+			if (oldWindow) {
+				oldWindow.sessionStorage = oldStorage
+			}
+		} else {
+			delete globalThis.window
+		}
+	}
 })
