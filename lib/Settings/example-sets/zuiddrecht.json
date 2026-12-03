@@ -2288,6 +2288,7 @@
 				"statusHistory"
 			],
 			"data": {
+				"identifier": "2026-0061",
 				"title": "Parkeervergunning Lindelaan",
 				"description": "Ik vraag een bewonersvergunning aan voor mijn auto bij mijn huis aan de Lindelaan.",
 				"caseType": "{{lookup:caseType}}",
@@ -2321,6 +2322,7 @@
 			"data": {
 				"case": "{{object:parkeervergunning-sanne.id}}",
 				"caseTitle": "{{object:parkeervergunning-sanne.title}}",
+				"caseIdentifier": "{{object:parkeervergunning-sanne.identifier}}",
 				"portalSubject": "{{cast:sanne.uid}}",
 				"portalTheme": "parkeren",
 				"summary": "Lees en onderteken de verklaring bij uw bewonersvergunning",
@@ -2342,6 +2344,7 @@
 			"data": {
 				"case": "{{object:parkeervergunning-sanne.id}}",
 				"caseTitle": "{{object:parkeervergunning-sanne.title}}",
+				"caseIdentifier": "{{object:parkeervergunning-sanne.identifier}}",
 				"portalSubject": "{{cast:sanne.uid}}",
 				"portalTheme": "parkeren",
 				"summary": "Betaal de leges",
