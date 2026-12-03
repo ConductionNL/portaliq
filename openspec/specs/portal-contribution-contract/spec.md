@@ -2077,6 +2077,27 @@ A collection block with `display: rows` MAY declare `statusNoteAtField`, a date-
 - THEN the row reads "Goedgekeurd" with "Meester Daan, 1 oktober 8:20 uur" under it, and a report decided that morning reads "Juf Esra, vandaag 8:12 uur"
 - @e2e exclude pure function, covered by `node --test tests/site-school-displays.spec.mjs` ("the line under a status says who set it and when") and PHPUnit `SchoolBlockKeysTest::testRowsKeepTheMomentTheStatusWasSet`
 
+### Requirement: A dated row may show an amount
+
+A collection block with `display: rows` MAY declare `amountField`, a numeric field of the collection. Each row MUST then show that value as an amount in euros above its status ("€ 185,00" on a Dutch page, "€185.00" on an English one); a row without a number there MUST show no amount. The normaliser MUST keep `amountField` like the other rows keys, and only when the collection projects that field.
+
+#### Scenario: Wilma's open invoice on Mijn Zuidwaard
+- GIVEN the invoicing app's rows block over the customer's invoices declares `amountField: grossAmount` and `statusField: lifecycleState`
+- WHEN Wilma Brands opens her overview
+- THEN the thermostat invoice reads "VF-2026-0318", "€ 185,00" and "Open", as board zuidwaard/PtOverview draws the Facturen card
+- @e2e exclude pure function, covered by `node --test tests/site-school-displays.spec.mjs` ("a dated row shows its amount in euros") and PHPUnit `SchoolBlockKeysTest::testRowsKeepTheirAmountField`
+
+### Requirement: A contributed page may add its blocks to the overview
+
+A contributed page MAY declare `homeSection: true`. Its blocks MUST then be drawn on /mijn after the home pages (or after the default overview when no contribution has a home page), in contribution order, without the app's name as a heading above them, so one overview can hold parts of several apps while the one home page keeps its greeting as the screen's heading. A `homeSection` page MUST NOT count as a home page. The normaliser MUST keep the key only when it is `true`, and MUST drop it from a page that also declares `home: true`.
+
+#### Scenario: Facturen under Mijn project
+- GIVEN the planning app's client overview is the one page with `home: true` and opens with a greeting
+- AND the invoicing app declares a page with `homeSection: true` and `menu: false` holding a Facturen rows block
+- WHEN Wilma Brands opens /mijn
+- THEN she reads "Goedemorgen, Wilma" as the heading, the project and appointments, and under them the Facturen card, with no "Bestellingen en facturen" heading above it
+- @e2e exclude covered by `node --test tests/mijn-home.spec.mjs` ("another app's homeSection page joins the overview") and PHPUnit `PageMenuKeysTest::testAHomeSectionIsKeptOnlyWhenTrueAndNeverBesideHome`; live on NC34+PG16
+
 ### Requirement: A cta label may name any field of the open record
 
 On a record page a cta label MAY hold `{field}` for any field of the open record besides `{title}`, filled as plain text. A cta MAY declare `labelWhenEmpty` (at most 120 characters); when a field its label names is empty on the open record, that label MUST be shown instead. Without it the empty placeholder is left out.

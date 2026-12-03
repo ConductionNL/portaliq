@@ -21,6 +21,26 @@ export function homeEntriesOf(nav) {
 }
 
 /**
+ * The pages a contribution marks `homeSection: true`, in contribution order:
+ * another app's part of the one overview (an installer's invoices under the
+ * planner's project). Their blocks follow the home page on /mijn without a
+ * heading of their own, so the home page keeps the greeting and the screen's
+ * heading; each block names itself.
+ *
+ * @param {Array<object>} nav The signed-in navigation.
+ * @return {Array<object>} Their entries.
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-contributed-page-may-add-its-blocks-to-the-overview
+ */
+export function homeSectionsOf(nav) {
+	return (Array.isArray(nav) ? nav : []).filter(
+		(entry) =>
+			!entry.special
+			&& entry.page?.homeSection === true
+			&& entry.page?.home !== true,
+	)
+}
+
+/**
  * Without a home page: one overview page per contribution with `cases`
  * collections, a `cases` block per collection, open cases only, four each.
  *
