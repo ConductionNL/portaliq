@@ -64,6 +64,7 @@
 						v-for="task in tasks.slice(0, 5)"
 						:key="task.key"
 						:title="task.title"
+						:meta="task.sub"
 						:badges="
 							task.due
 								? [
@@ -188,7 +189,8 @@
 								<DataBadge
 									v-if="item.status"
 									:text="item.status"
-									state="info" />
+									:state="item.tone"
+									data-testid="theme-case-tag" />
 							</span>
 							<span v-if="item.line" class="pq-theme__sub">{{
 								item.line
@@ -348,6 +350,7 @@ import {
 	taskView,
 	themeCasesHeading,
 	themeCaseViews,
+	themeYourTurn,
 } from './themes.js'
 
 /** The tag tone per product state, as the board colours it: green while valid. */
@@ -470,6 +473,7 @@ export default {
 					return {
 						key: `${this.keyOf(task)}:${row.id ?? index}`,
 						title: view.title,
+						sub: view.sub,
 						due: dayInYear(view.due, readerLocale(this.locale), new Date(`${this.day}T12:00:00`)),
 					}
 				}),
@@ -491,7 +495,10 @@ export default {
 				themeCaseViews(
 					this.rows[this.keyOf(entry)],
 					entry.collection,
-					reading,
+					{
+						...reading,
+						yourTurn: themeYourTurn(entry, this.contributions?.contributions),
+					},
 				).map((item, index) => ({
 					...item,
 					key: `${this.keyOf(entry)}:${item.id || index}`,

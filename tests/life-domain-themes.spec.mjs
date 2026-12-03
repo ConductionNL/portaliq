@@ -43,6 +43,7 @@ import {
 	themeCasesHeading,
 	themeCaseViews,
 	themesToList,
+	themeYourTurn,
 	whenHolds,
 } from '../src/site/pages/e/themes.js'
 import { sitePageLoader } from '../src/site/pages/registry.js'
@@ -484,10 +485,53 @@ test('a running case reads as the board card: number and turn on one line, the d
 	]
 	const views = themeCaseViews(rows, collection, { tr: t, locale: 'nl', today: new Date('2026-10-08T12:00:00') })
 	assert.deepEqual(views, [
-		{ id: 'z1', title: 'Parkeervergunning binnenstad', status: 'Wacht op u', line: 'Case number 2026-0061 · wij wachten op een document', dueDay: '14 november' },
-		{ id: 'z3', title: 'Ontheffing laden en lossen', status: '', line: '', dueDay: '' },
+		{ id: 'z1', title: 'Parkeervergunning binnenstad', status: 'Wacht op u', tone: 'info', line: 'Case number 2026-0061 · wij wachten op een document', dueDay: '14 november' },
+		{ id: 'z3', title: 'Ontheffing laden en lossen', status: '', tone: 'info', line: '', dueDay: '' },
 	], 'the closed case stays out; a case without number, turn or due day has an empty line and no day')
 	assert.deepEqual(themeCaseViews(null, collection, { tr: t, locale: 'nl', today: new Date() }), [])
+})
+
+test('a case that waits on the resident carries the turn words as its amber tag, not its status', () => {
+	const collection = {
+		...PERMIT_REQUESTS,
+		turnField: 'portalTurn',
+		fieldConfigs: { portalTurn: { valueLabels: { applicant: 'Wacht op u', us: 'In behandeling' } } },
+	}
+	const rows = [
+		{ id: 'z1', title: 'Parkeervergunning Lindelaan', reference: '2026-4885', statusLabel: 'In behandeling', portalTurn: 'applicant' },
+		{ id: 'z2', title: 'Ontheffing laden en lossen', reference: '2026-4886', statusLabel: 'In behandeling', portalTurn: 'us' },
+	]
+	const reading = { tr: t, locale: 'nl', today: new Date('2026-12-03T12:00:00'), yourTurn: ['applicant'] }
+	assert.deepEqual(themeCaseViews(rows, collection, reading).map((v) => [v.status, v.tone, v.line]), [
+		['Wacht op u', 'warning', 'Case number 2026-4885'],
+		['In behandeling', 'info', 'Case number 2026-4886 · In behandeling'],
+	], 'the turn words move from the line into the tag only when it is the resident\'s turn')
+	assert.deepEqual(
+		themeCaseViews(rows, collection, { ...reading, yourTurn: [] }).map((v) => [v.status, v.tone]),
+		[['In behandeling', 'info'], ['In behandeling', 'info']],
+		'without turn values the tag stays the status',
+	)
+})
+
+test('a theme collection takes its turn values from the app\'s cases block over the same data', () => {
+	const contributions = [
+		{
+			app: 'dossiq',
+			collections: [
+				{ id: 'mijnZaken', register: 'dossiq', schema: 'case' },
+				{ id: 'mijnVergunningen', register: 'dossiq', schema: 'permit' },
+			],
+			pages: [
+				{ id: 'overzicht', blocks: [{ type: 'cases', collection: 'mijnZaken', yourTurn: ['applicant'] }, { type: 'cases', collection: 'mijnVergunningen', yourTurn: ['other'] }] },
+				{ id: 'zaken', blocks: [{ type: 'cases', collection: 'mijnZaken' }] },
+			],
+		},
+		{ app: 'pipelinq', collections: [{ id: 'mijnZaken', register: 'dossiq', schema: 'case' }], pages: [{ id: 'x', blocks: [{ type: 'cases', collection: 'mijnZaken', yourTurn: ['elsewhere'] }] }] },
+	]
+	const entry = { app: 'dossiq', collection: { id: 'parkerenZaken', register: 'dossiq', schema: 'case' } }
+	assert.deepEqual(themeYourTurn(entry, contributions), ['applicant'])
+	assert.deepEqual(themeYourTurn({ app: 'dossiq', collection: { register: 'dossiq', schema: 'task' } }, contributions), [], 'other data names no turn')
+	assert.deepEqual(themeYourTurn(entry, null), [])
 })
 
 test('the theme page draws the board: task rows with a due tag, product cards with their last day on the right', async () => {
@@ -591,12 +635,27 @@ test('a task row takes its title and day from the columns when the collection na
 	assert.deepEqual(taskFields(collection), { title: 'summary', due: 'hersteltermijn' })
 	assert.deepEqual(
 		taskView({ summary: 'Betaal de leges', hersteltermijn: '2026-12-10', requestedAt: '2026-11-27' }, collection),
-		{ title: 'Betaal de leges', due: '2026-12-10' },
+		{ title: 'Betaal de leges', sub: '', due: '2026-12-10' },
 	)
 	// Declared fields win over the columns.
 	assert.deepEqual(taskFields({ ...collection, titleFields: ['caseTitle'], dueField: 'requestedAt' }), { title: 'caseTitle', due: 'requestedAt' })
 	// Neither: the title or name, no day.
-	assert.deepEqual(taskView({ name: 'Vraag' }, {}), { title: 'Vraag', due: '' })
+	assert.deepEqual(taskView({ name: 'Vraag' }, {}), { title: 'Vraag', sub: '', due: '' })
+})
+
+// @spec openspec/changes/life-domain-theme-pages/tasks.md#t09
+test('a task row names its case under its title when the collection says which field holds it', () => {
+	// dossiq's parkerenTaken as the aggregate served it live on 3 Dec 2026.
+	const collection = { id: 'parkerenTaken', titleFields: ['summary'], subtitleFields: ['caseTitle', 'caseNumber'], dueField: 'hersteltermijn' }
+	assert.deepEqual(
+		taskView({ summary: 'Betaal de leges', caseTitle: 'Parkeervergunning Lindelaan', caseNumber: null, hersteltermijn: '2026-12-11' }, collection),
+		{ title: 'Betaal de leges', sub: 'Parkeervergunning Lindelaan', due: '2026-12-11' },
+		'an empty field leaves no stray comma',
+	)
+	assert.equal(
+		taskView({ summary: 'x', caseTitle: 'Parkeervergunning binnenstad', caseNumber: 'zaak 2026-0061' }, collection).sub,
+		'Parkeervergunning binnenstad, zaak 2026-0061',
+	)
 })
 
 // @spec openspec/changes/life-domain-theme-pages/tasks.md#t09

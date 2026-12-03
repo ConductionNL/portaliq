@@ -412,26 +412,32 @@ export function themesToList(themes) {
 
 /**
  * The running cases of a cases collection as the ThemeOverview board draws
- * them: the title with its status as a tag, one line under it with the case
- * number and whose turn it is, and on the right the day it is due by.
+ * them: the title with a tag, one line under it with the case number and
+ * whose turn it is, and on the right the day it is due by. When the case
+ * waits on the resident (its turn value is one of `reading.yourTurn`) the
+ * tag is the turn's words in the warning tone ("Wacht op u", the board's
+ * amber pill) and the line leaves them out; otherwise the tag is the status
+ * in the info tone, as the board card on "Mijn zaken" (`CaseCard.boardTag`).
  *
  * @param {Array<object>} rows The collection's rows.
  * @param {object} collection The `cases` collection.
- * @param {{tr: (key: string, vars?: object) => string, locale: string, today: Date}} reading The translator, the page language and today.
- * @return {Array<{id: string, title: string, status: string, line: string, dueDay: string}>} The cases.
+ * @param {{tr: (key: string, vars?: object) => string, locale: string, today: Date, yourTurn?: Array<string>}} reading The translator, the page language, today and the turn values at which the resident must act.
+ * @return {Array<{id: string, title: string, status: string, tone: string, line: string, dueDay: string}>} The cases.
  *
  * @spec openspec/changes/life-domain-theme-pages/tasks.md#t09
  */
 export function themeCaseViews(rows, collection, reading) {
 	return runningCaseRows(rows, collection).map((row) => {
 		const card = caseCard(row, collection, reading)
+		const waits = Boolean(card.yourTurn && card.turn)
 		return {
 			id: String(row.id ?? row.uuid ?? ''),
 			title: card.title,
-			status: card.status,
+			status: waits ? card.turn : card.status,
+			tone: waits ? 'warning' : 'info',
 			line: [
 				card.number ? `${card.numberLabel} ${card.number}` : '',
-				card.turn,
+				waits ? '' : card.turn,
 			]
 				.filter((part) => typeof part === 'string' && part !== '')
 				.join(' · '),
@@ -494,19 +500,29 @@ export function taskFields(collection) {
 }
 
 /**
- * One task row's title and day value, as the theme page lists it.
+ * One task row's title, its line and its day value, as the theme page lists
+ * it. The line is the values of the collection's `subtitleFields` that hold
+ * text, joined by a comma: dossiq names the case the request belongs to
+ * (`caseTitle`), so the row reads "Parkeervergunning Lindelaan" under its
+ * title, as board ThemeOverview draws the case under a task.
  *
  * @param {object} row The row.
  * @param {object} collection Its collection.
- * @return {{title: string, due: string}} The values; `due` is the raw date, '' when none.
+ * @return {{title: string, sub: string, due: string}} The values; `due` is the raw date, '' when none.
  *
  * @spec openspec/changes/life-domain-theme-pages/tasks.md#t09
  */
 export function taskView(row, collection) {
 	const fields = taskFields(collection)
 	const text = (value) => (value === null || value === undefined ? '' : String(value))
+	const subtitles = Array.isArray(collection?.subtitleFields) ? collection.subtitleFields : []
 	return {
 		title: text(row?.[fields.title] ?? row?.title ?? row?.name),
+		sub: subtitles
+			.map((field) => row?.[field])
+			.filter((value) => (typeof value === 'string' && value.trim() !== '') || typeof value === 'number')
+			.map((value) => String(value).trim())
+			.join(', '),
 		due: fields.due ? text(row?.[fields.due]) : '',
 	}
 }
@@ -533,6 +549,43 @@ export function actionRoute(entry, contributions) {
 		(candidate?.blocks || []).some((block) => block?.type === 'action' && block.action === id),
 	)
 	return page?.id ? routeForNav({ contribution: { app: entry.app }, page }) : ''
+}
+
+/**
+ * The turn values at which a theme's case waits on the resident: those the
+ * same app's `cases` blocks declare (`yourTurn`) over a collection that reads
+ * the same register and schema as the theme collection. A theme collection
+ * is the app's case list narrowed to the theme ("Mijn zaken over parkeren"
+ * is "Mijn zaken" for Parkeren), so the app said it once already, on the
+ * block that lists those cases.
+ *
+ * @param {{app: string, collection: object}} entry The theme collection.
+ * @param {Array<object>} contributions The aggregate's contributions.
+ * @return {Array<string>} The turn values, or [] when no block names any.
+ *
+ * @spec openspec/changes/life-domain-theme-pages/tasks.md#t09
+ */
+export function themeYourTurn(entry, contributions) {
+	if (!entry?.collection) {
+		return []
+	}
+	const contribution = (Array.isArray(contributions) ? contributions : []).find((candidate) => candidate?.app === entry.app)
+	const collections = contribution?.collections || []
+	const sameData = (name) => {
+		const target = collections.find((candidate) => candidate?.id === name)
+		return Boolean(target)
+			&& target.register === entry.collection.register
+			&& target.schema === entry.collection.schema
+	}
+	const turns = new Set()
+	for (const page of contribution?.pages || []) {
+		for (const block of page?.blocks || []) {
+			if (block?.type === 'cases' && Array.isArray(block.yourTurn) && sameData(block.collection)) {
+				block.yourTurn.forEach((value) => turns.add(String(value)))
+			}
+		}
+	}
+	return [...turns]
 }
 
 /**
