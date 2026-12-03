@@ -125,7 +125,7 @@ export function isPast(start, end, now = new Date()) {
  * @param {string} [locale] The page language.
  * @param {Date} [now] Today, for a test.
  * @return {string} The day, or '' when it is not one.
- * @spec openspec/changes/a-row-may-carry-a-line-above-its-title/specs/portal-contribution-contract/spec.md#requirement-a-dated-row-may-carry-a-line-above-its-title
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-dated-row-may-carry-a-line-above-its-title
  */
 export function weekdayDay(value, locale, now = new Date()) {
 	const date = toDate(value)
