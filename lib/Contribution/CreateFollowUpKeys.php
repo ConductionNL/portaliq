@@ -29,7 +29,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/create-action-follow-up/specs/portal-contribution-contract/spec.md#requirement-a-create-action-may-run-a-row-action-on-the-record-it-wrote
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-create-action-may-run-a-row-action-on-the-record-it-wrote
  */
 
 declare(strict_types=1);
@@ -39,7 +39,7 @@ namespace OCA\Portaliq\Contribution;
 /**
  * Keeps a well-formed `followUp` on a create action, drops it elsewhere.
  *
- * @spec openspec/changes/create-action-follow-up/specs/portal-contribution-contract/spec.md#requirement-a-create-action-may-run-a-row-action-on-the-record-it-wrote
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-create-action-may-run-a-row-action-on-the-record-it-wrote
  */
 class CreateFollowUpKeys {
 	/**
@@ -64,7 +64,7 @@ class CreateFollowUpKeys {
 	 *
 	 * @return array<string, mixed> The action.
 	 *
-	 * @spec openspec/changes/create-action-follow-up/specs/portal-contribution-contract/spec.md#requirement-a-create-action-may-run-a-row-action-on-the-record-it-wrote
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-create-action-may-run-a-row-action-on-the-record-it-wrote
 	 */
 	public function normalise(array $action): array {
 		if (array_key_exists(self::KEY, $action) === false) {

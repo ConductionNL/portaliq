@@ -10,7 +10,7 @@
  * record under the collection's scope and checks the action's `rowWhen` on
  * it, so nothing here widens what the resident may do.
  *
- * @spec openspec/changes/create-action-follow-up/specs/portal-contribution-contract/spec.md#requirement-a-create-action-may-run-a-row-action-on-the-record-it-wrote
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-create-action-may-run-a-row-action-on-the-record-it-wrote
  */
 
 /**

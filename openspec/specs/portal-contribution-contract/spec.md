@@ -3358,76 +3358,6 @@ switcher. The page MUST still open on the record its route names.
 - WHEN the guardian opens Fenna from the menu
 - THEN the page shows Fenna's name and no "Kies voor wie" list of the children
 
-## Non-Functional Requirements
-
-- **Performance:** trust filtering adds no OpenRegister queries; `scopeClaim`
-  resolution adds at most one portalAccount lookup per collection read; `via`
-  adds exactly one join query (row-capped) before the outer read in BOTH match
-  directions (the reverse `match` is an in-memory per-row set membership, no
-  extra query). Manifest aggregation stays a single pass over installed apps.
-- **Accessibility:** no portaliq UI change in this slice; the SPA renders the
-  (already filtered) manifest exactly as before.
-- **Internationalization:** no new user-facing strings on the portaliq side
-  (error payloads are machine-readable keys); any future UI strings MUST ship
-  Dutch and English (ADR-007).
-- **Security (ADR-005):** every new path fails closed — unknown trust → `low`,
-  unresolvable claim → empty, invalid `via` → empty, unauthorised action →
-  403, assertion-as-bearer → 401; subject identity is only ever derived
-  server-side from the validated session.
-
-## Acceptance Criteria
-
-- [ ] A provider exposing `getAudiences()` is consulted for each listed audience; `getAudience()`-only providers behave exactly as v1
-- [ ] Below-`minTrust` entries are absent from the manifest AND rejected 403 on direct read/create/action calls
-- [ ] `scopeClaim` collections scope by the server-resolved claim; absent claim → 200 with zero rows; client-supplied `claims` never reaches a write
-- [ ] `via` collections return only per-row-verified targets referenced by the subject's verified join rows; invalid/nested `via` → zero rows
-- [ ] `via.match: 'scopeField'` (reverse) returns only outer rows whose own `scopeField` value (scalar or any array element, strict) is in the verified set; forward `match: 'id'`/absent is byte-for-byte unchanged; empty set / absent-null `scopeField` / malformed `match` → zero rows
-- [ ] `POST /portal/api/actions/{appId}/{actionId}` authorises against the subject's own manifest, forwards with a ≈60s `X-Portal-Subject` assertion, relays the response
-- [ ] An assertion presented as a session bearer is rejected 401
-- [ ] Existing supplier-portal unit suite stays green (v1 manifests unchanged in behaviour)
-- [ ] Rows of a `fields`-declaring collection contain only declared properties plus identifiers, on both direct and `via` read paths; absent `fields` → full rows; malformed `fields` → identifiers-only
-- [ ] The assertion wire-format pin test asserts header alg and every claim explicitly
-
-## Notes
-
-- Canonical contract text: ADR-046 amendment 2026-07-06
-  (`hydra/openspec/architecture/adr-046-portaliq-external-portal.md`, A2–A6).
-  This spec is portaliq's enforcement view; per-app provider behaviour lands
-  in each contributor's own `portal-contribution` change.
-- OCP surfaces used: `OCP\App\IAppManager` + `Psr\Container\ContainerInterface`
-  (provider discovery, unchanged), `OCP\Http\Client\IClientService` (A6
-  forward), `OCP\Security\ISecureRandom` (assertion `jti`), `OCP\IConfig`
-  (signing-secret sourcing, unchanged).
-- Schema.org: no new entity is introduced — `claims` is a property on the
-  existing `portalAccount` (which intentionally carries no `x-schema-org`
-  marker: it is an auth-edge linking record, not a public entity; markers are
-  schema-level only per the fleet convention).
-- Receiving-app assertion verification (A6 consumer side) is out of scope
-  here by design — tracked per app in the ADR-046 rollout waves.
-- This spec was created by the `contract-v2` change (delta:
-  `openspec/specs/portal-contribution-contract/spec.md`);
-  keep both in sync until the change archives.
-- The "Read-side field projection" and "Frozen assertion wire format"
-  requirements were added by the `field-projection` change (delta:
-  `openspec/specs/portal-contribution-contract/spec.md`);
-  same sync discipline until that change archives.
-- The reverse `via.match` direction was added to "One-hop via join scoping" by
-  the `reverse-scope-join` change (delta:
-  `openspec/specs/portal-contribution-contract/spec.md`,
-  tracking Conduction/portaliq#14); same sync discipline until it archives.
-- The "Manifest UI configuration is presentation-only", "Scoped option
-  providers", "Page composition with resolvable, same-contribution blocks", and
-  "v2 manifests are unchanged by normalisation" requirements were added by the
-  `contribution-manifest-v3` change (delta:
-  `openspec/changes/archive/2026-09-29-contribution-manifest-v3/specs/portal-contribution-contract/spec.md`);
-  enforced by `PortalManifestNormaliser` and frozen in hydra ADR-063; same sync
-  discipline until it archives.
-- The "Scoped single-object read" and "Scoped verified update" requirements
-  were added by the `portal-scoped-crud` change (delta:
-  `openspec/specs/portal-contribution-contract/spec.md`,
-  ADR-062 Phase 1, closing Conduction/portaliq#16); same sync discipline until
-  it archives.
-
 ### Requirement: A portal may place buttons beside the greeting (REQ-GA-001)
 
 A portal MAY name `greetingActions`, at most two entries of a `label`, an in-site `route` (one
@@ -3553,3 +3483,90 @@ page stays generic.
 #### Scenario: A portal without notes
 - **GIVEN** a portal without `blockNotes`
 - **THEN** every block is drawn as before
+
+### Requirement: A create action may run a row action on the record it wrote
+
+A `type: create` action MAY declare `followUp: {action, collection, skipLabel, note?}`. `action` and
+`collection` SHALL be plain identifiers naming a row action and a collection of the same contribution,
+and `action` MUST NOT be the create action itself; `skipLabel` and `note` SHALL be non-empty texts of
+at most 300 characters. A declaration that breaks any of these SHALL be dropped whole and the action
+kept. The follow-up SHALL run as the ordinary row-action forward, so the server reads the new record
+under the collection's scope and checks the action's `rowWhen` on it; the key widens nothing.
+
+#### Scenario: A hand-in declares its follow-up
+- **WHEN** learniq's `createSubmission` declares `followUp: {action: handIn, collection: studentSubmissions, skipLabel: "Bewaren als concept"}`
+- **THEN** the normalised action carries that follow-up unchanged
+
+#### Scenario: A follow-up on an update
+- **WHEN** an update action declares a `followUp`
+- **THEN** the key is dropped and the action is offered without it
+
+## Non-Functional Requirements
+
+- **Performance:** trust filtering adds no OpenRegister queries; `scopeClaim`
+  resolution adds at most one portalAccount lookup per collection read; `via`
+  adds exactly one join query (row-capped) before the outer read in BOTH match
+  directions (the reverse `match` is an in-memory per-row set membership, no
+  extra query). Manifest aggregation stays a single pass over installed apps.
+- **Accessibility:** no portaliq UI change in this slice; the SPA renders the
+  (already filtered) manifest exactly as before.
+- **Internationalization:** no new user-facing strings on the portaliq side
+  (error payloads are machine-readable keys); any future UI strings MUST ship
+  Dutch and English (ADR-007).
+- **Security (ADR-005):** every new path fails closed — unknown trust → `low`,
+  unresolvable claim → empty, invalid `via` → empty, unauthorised action →
+  403, assertion-as-bearer → 401; subject identity is only ever derived
+  server-side from the validated session.
+
+## Acceptance Criteria
+
+- [ ] A provider exposing `getAudiences()` is consulted for each listed audience; `getAudience()`-only providers behave exactly as v1
+- [ ] Below-`minTrust` entries are absent from the manifest AND rejected 403 on direct read/create/action calls
+- [ ] `scopeClaim` collections scope by the server-resolved claim; absent claim → 200 with zero rows; client-supplied `claims` never reaches a write
+- [ ] `via` collections return only per-row-verified targets referenced by the subject's verified join rows; invalid/nested `via` → zero rows
+- [ ] `via.match: 'scopeField'` (reverse) returns only outer rows whose own `scopeField` value (scalar or any array element, strict) is in the verified set; forward `match: 'id'`/absent is byte-for-byte unchanged; empty set / absent-null `scopeField` / malformed `match` → zero rows
+- [ ] `POST /portal/api/actions/{appId}/{actionId}` authorises against the subject's own manifest, forwards with a ≈60s `X-Portal-Subject` assertion, relays the response
+- [ ] An assertion presented as a session bearer is rejected 401
+- [ ] Existing supplier-portal unit suite stays green (v1 manifests unchanged in behaviour)
+- [ ] Rows of a `fields`-declaring collection contain only declared properties plus identifiers, on both direct and `via` read paths; absent `fields` → full rows; malformed `fields` → identifiers-only
+- [ ] The assertion wire-format pin test asserts header alg and every claim explicitly
+
+## Notes
+
+- Canonical contract text: ADR-046 amendment 2026-07-06
+  (`hydra/openspec/architecture/adr-046-portaliq-external-portal.md`, A2–A6).
+  This spec is portaliq's enforcement view; per-app provider behaviour lands
+  in each contributor's own `portal-contribution` change.
+- OCP surfaces used: `OCP\App\IAppManager` + `Psr\Container\ContainerInterface`
+  (provider discovery, unchanged), `OCP\Http\Client\IClientService` (A6
+  forward), `OCP\Security\ISecureRandom` (assertion `jti`), `OCP\IConfig`
+  (signing-secret sourcing, unchanged).
+- Schema.org: no new entity is introduced — `claims` is a property on the
+  existing `portalAccount` (which intentionally carries no `x-schema-org`
+  marker: it is an auth-edge linking record, not a public entity; markers are
+  schema-level only per the fleet convention).
+- Receiving-app assertion verification (A6 consumer side) is out of scope
+  here by design — tracked per app in the ADR-046 rollout waves.
+- This spec was created by the `contract-v2` change (delta:
+  `openspec/specs/portal-contribution-contract/spec.md`);
+  keep both in sync until the change archives.
+- The "Read-side field projection" and "Frozen assertion wire format"
+  requirements were added by the `field-projection` change (delta:
+  `openspec/specs/portal-contribution-contract/spec.md`);
+  same sync discipline until that change archives.
+- The reverse `via.match` direction was added to "One-hop via join scoping" by
+  the `reverse-scope-join` change (delta:
+  `openspec/specs/portal-contribution-contract/spec.md`,
+  tracking Conduction/portaliq#14); same sync discipline until it archives.
+- The "Manifest UI configuration is presentation-only", "Scoped option
+  providers", "Page composition with resolvable, same-contribution blocks", and
+  "v2 manifests are unchanged by normalisation" requirements were added by the
+  `contribution-manifest-v3` change (delta:
+  `openspec/changes/archive/2026-09-29-contribution-manifest-v3/specs/portal-contribution-contract/spec.md`);
+  enforced by `PortalManifestNormaliser` and frozen in hydra ADR-063; same sync
+  discipline until it archives.
+- The "Scoped single-object read" and "Scoped verified update" requirements
+  were added by the `portal-scoped-crud` change (delta:
+  `openspec/specs/portal-contribution-contract/spec.md`,
+  ADR-062 Phase 1, closing Conduction/portaliq#16); same sync discipline until
+  it archives.
