@@ -85,3 +85,32 @@ test('without a heading the tiles stay the bare list', async () => {
 	assert.doesNotMatch(html, /<section|<h2/)
 	assert.match(html, /^<ul class="pq-quick-tiles"/)
 })
+
+// A tile under a heading may draw an icon before its label (board MyOverview:
+// a filled icon in a round ground, the label, the chevron at the end).
+test('a tile under a heading draws its own icon filled before the label, the chevron after it', async () => {
+	const own = 'M12,2A7,7 0 0,1 19,9C19,14.25 12,22 12,22Z'
+	const html = strip(
+		await renderSfc(TILES, {
+			heading: 'Wat kan ik regelen',
+			tiles: [
+				{ key: '0:0', label: 'Melding doen', route: '/melden', block: { iconPath: own, icon: 'document' } },
+				{ key: '0:1', label: 'Afspraak maken', route: '/afspraak', block: { icon: 'calendar' } },
+				{ key: '0:2', label: 'Verhuizing', route: '/verhuizen', block: { icon: 'noSuchIcon' } },
+			],
+		}),
+	)
+	const items = html.split('<li').slice(1)
+	assert.equal(items.length, 3)
+	// The own path wins over the name and is drawn filled.
+	assert.match(items[0], /class="[^"]*pq-quick-tiles__badge--filled[^"]*"/)
+	assert.ok(items[0].includes(`d="${own}"`))
+	assert.ok(items[0].indexOf('data-testid="mijn-quick-tile-icon"') < items[0].indexOf('Melding doen'))
+	assert.ok(items[0].indexOf('Melding doen') < items[0].indexOf('M9 6l6 6-6 6'), 'the chevron comes after the label')
+	// A named icon of the task-tile family is drawn as a line.
+	assert.match(items[1], /class="pq-quick-tiles__badge"/)
+	assert.doesNotMatch(items[1], /badge--filled/)
+	// A name outside the family draws no icon; the tile stays.
+	assert.doesNotMatch(items[2], /mijn-quick-tile-icon/)
+	assert.match(items[2], /Verhuizing/)
+})

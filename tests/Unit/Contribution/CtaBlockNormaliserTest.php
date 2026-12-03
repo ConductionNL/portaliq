@@ -191,6 +191,27 @@ class CtaBlockNormaliserTest extends TestCase {
 	}//end testAGroupHeadingAndLineAreKeptWhenWellFormed()
 
 	/**
+	 * A tile may name an icon or carry its own path on the 24 grid; a name
+	 * that is not a plain word and a path that is not path data, or longer
+	 * than 400 characters, are dropped.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/zuiddrecht-resident-pages-match-the-boards/specs/portal-contribution-contract/spec.md#requirement-a-tile-under-a-heading-may-draw-an-icon-before-its-label
+	 */
+	public function testATileKeepsAWellFormedIcon(): void {
+		$block = ['page' => 'home', 'label' => 'Melding doen'];
+		$plain = ['type' => 'cta', 'page' => 'home', 'label' => 'Melding doen'];
+		$this->assertSame(
+			expected: $plain + ['icon' => 'document', 'iconPath' => 'M12,2A7,7 0 0,1 19,9Z'],
+			actual: $this->normalise(block: $block + ['icon' => 'document', 'iconPath' => ' M12,2A7,7 0 0,1 19,9Z '])
+		);
+		$this->assertSame(expected: $plain, actual: $this->normalise(block: $block + ['icon' => 'doc ument', 'iconPath' => '<script>']));
+		$this->assertSame(expected: $plain, actual: $this->normalise(block: $block + ['icon' => ['x'], 'iconPath' => 'M'.str_repeat('1 ', 201)]));
+		$this->assertSame(expected: $plain, actual: $this->normalise(block: $block + ['iconPath' => 'M0 0" onload="x']));
+	}//end testATileKeepsAWellFormedIcon()
+
+	/**
 	 * The root route and percent-encoded routes are allowed.
 	 *
 	 * @return void

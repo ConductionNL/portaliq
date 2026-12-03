@@ -358,10 +358,10 @@ export default {
 	padding: 0;
 }
 
-/* The board: cards from 300px, 16px apart, and the link beside the heading. */
+/* The board: cards from 300px, 20px apart, and the link beside the heading. */
 .pq-cases-block__list--compact {
 	grid-template-columns: repeat(auto-fit, minmax(min(100%, 18.75rem), 1fr));
-	gap: 1rem;
+	gap: 1.25rem;
 }
 
 .pq-cases-block__head {

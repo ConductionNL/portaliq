@@ -469,9 +469,11 @@ class PortaliqRegisterConfigTest extends TestCase {
 		// instance a submit posts to (landing-form-posts-to-an-app-endpoint). Additive.
 		// 0.138.0 (messageThread 0.3.0): `recordUrl`, where a staff member opens the record (staff-screen-for-record-messages). Additive.
 		// 0.139.0 (portalPage 0.14.0): a cta's `groupHeading` and `groupLead`, the heading a run of tiles stands under (zuiddrecht-resident-pages-match-the-boards). Additive.
+		// 0.140.0 (portalPage 0.15.0): a cta's `icon` and `iconPath`, the icon a tile under a heading draws before its label (zuiddrecht-resident-pages-match-the-boards). Additive.
 		$this->assertSame(expected: 120, actual: self::$register['components']['schemas']['portalPage']['properties']['pages']['items']['properties']['blocks']['items']['properties']['groupHeading']['maxLength']);
-		$this->assertSame(expected: '0.139.0', actual: self::$register['info']['version']);
-		$this->assertSame(expected: '0.139.0', actual: self::$register['components']['registers']['portaliq']['version']);
+		$this->assertSame(expected: 400, actual: self::$register['components']['schemas']['portalPage']['properties']['pages']['items']['properties']['blocks']['items']['properties']['iconPath']['maxLength']);
+		$this->assertSame(expected: '0.140.0', actual: self::$register['info']['version']);
+		$this->assertSame(expected: '0.140.0', actual: self::$register['components']['registers']['portaliq']['version']);
 		$this->assertSame(expected: '0.3.0', actual: self::$register['components']['schemas']['messageThread']['version']);
 		$this->assertSame(expected: 'string', actual: self::$register['components']['schemas']['messageThread']['properties']['recordUrl']['type']);
 		$this->assertSame(expected: '0.5.0', actual: self::$register['components']['schemas']['portalSubmission']['version']);
@@ -521,8 +523,9 @@ class PortaliqRegisterConfigTest extends TestCase {
 		// instance a submit posts to (landing-form-posts-to-an-app-endpoint). Additive.
 		// 0.138.0 (messageThread 0.3.0): `recordUrl`, where a staff member opens the record (staff-screen-for-record-messages). Additive.
 		// 0.139.0 (portalPage 0.14.0): a cta's `groupHeading` and `groupLead`, the heading a run of tiles stands under (zuiddrecht-resident-pages-match-the-boards). Additive.
-		$this->assertSame(expected: '0.139.0', actual: self::$register['info']['version']);
-		$this->assertSame(expected: '0.139.0', actual: self::$register['components']['registers']['portaliq']['version']);
+		// 0.140.0 (portalPage 0.15.0): a cta's `icon` and `iconPath`, the icon a tile under a heading draws before its label (zuiddrecht-resident-pages-match-the-boards). Additive.
+		$this->assertSame(expected: '0.140.0', actual: self::$register['info']['version']);
+		$this->assertSame(expected: '0.140.0', actual: self::$register['components']['registers']['portaliq']['version']);
 		$this->assertSame(expected: 'string', actual: self::$register['components']['schemas']['portalPage']['properties']['pages']['items']['properties']['blocks']['items']['properties']['messageTo']['type']);
 		$this->assertContains(needle: 'yivi', haystack: self::$register['components']['schemas']['portalAccount']['properties']['identityType']['enum']);
 		$this->assertSame(expected: 'date-time', actual: self::$register['components']['schemas']['guardianMessage']['properties']['readAt']['format']);
@@ -535,7 +538,7 @@ class PortaliqRegisterConfigTest extends TestCase {
 		$this->assertSame('object', self::$register['components']['schemas']['form']['properties']['destination']['type']);
 		$destination = self::$register['components']['schemas']['form']['properties']['destination'];
 		$this->assertSame(expected: 'string', actual: $destination['properties']['endpoint']['type']);
-		$this->assertSame(expected: '0.14.0', actual: self::$register['components']['schemas']['portalPage']['version']);
+		$this->assertSame(expected: '0.15.0', actual: self::$register['components']['schemas']['portalPage']['version']);
 		$action = self::$register['components']['schemas']['portalPage']['properties']['actions']['items']['properties'];
 		$this->assertContains(needle: 'propose-change', haystack: $action['type']['enum']);
 		$this->assertSame(expected: 'string', actual: $action['proposable']['items']['type']);
@@ -612,7 +615,7 @@ class PortaliqRegisterConfigTest extends TestCase {
 		$this->assertSame(['admin'], self::$register['components']['schemas']['portalDraft']['authorization']['read']);
 		$this->assertContains('portalDraft', self::$register['components']['registers']['portaliq']['schemas']);
 		$this->assertSame('0.19.0', self::$register['components']['schemas']['portalAccount']['version']);
-		$this->assertSame(expected: '0.14.0', actual: self::$register['components']['schemas']['portalPage']['version']);
+		$this->assertSame(expected: '0.15.0', actual: self::$register['components']['schemas']['portalPage']['version']);
 		$this->assertSame('0.3.0', self::$register['components']['schemas']['messageThread']['version']);
 		$this->assertArrayHasKey('recordRef', self::$register['components']['schemas']['messageThread']['properties']);
 		$this->assertSame('0.4.0', self::$register['components']['schemas']['portalSession']['version']);

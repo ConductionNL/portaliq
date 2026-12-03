@@ -31,6 +31,19 @@
 					:href="hrefOf(tile.route)"
 					data-testid="mijn-quick-tile"
 					@click="open($event, tile)">
+					<!-- The tile's own icon in a round ground, before the label
+					     (board MyOverview); decorative, the label names the tile. -->
+					<span
+						v-if="iconOf(tile)"
+						class="pq-quick-tiles__badge"
+						:class="{ 'pq-quick-tiles__badge--filled': iconOf(tile).filled }"
+						aria-hidden="true"
+						data-testid="mijn-quick-tile-icon">
+						<svg viewBox="0 0 24 24" focusable="false">
+							<path :d="iconOf(tile).d" />
+						</svg>
+					</span>
+					<span class="pq-quick-tiles__label">{{ tile.label }}</span>
 					<svg
 						class="pq-quick-tiles__icon"
 						viewBox="0 0 24 24"
@@ -42,7 +55,6 @@
 							stroke="currentColor"
 							stroke-width="2" />
 					</svg>
-					<span>{{ tile.label }}</span>
 				</a>
 			</li>
 		</ul>
@@ -72,6 +84,7 @@
 </template>
 
 <script>
+import { iconPathOf } from '../../widgets/nlQuickTasks/iconPath.js'
 import { siteHref } from './rows.js'
 
 /** A number per mounted list, so every heading id on the page is unique. */
@@ -107,6 +120,24 @@ export default {
 		 */
 		hrefOf(route) {
 			return siteHref(route)
+		},
+
+		/**
+		 * The icon a tile draws before its label: its own path on the 24 grid,
+		 * drawn filled as board MyOverview draws its tiles, else a named icon
+		 * of the task-tile family, drawn as a line. Null without either.
+		 *
+		 * @param {object} tile The tile, with its declared block.
+		 * @return {{d: string, filled: boolean}|null}
+		 * @spec openspec/changes/zuiddrecht-resident-pages-match-the-boards/specs/portal-contribution-contract/spec.md#requirement-a-tile-under-a-heading-may-draw-an-icon-before-its-label
+		 */
+		iconOf(tile) {
+			const block = tile?.block || {}
+			const d = iconPathOf(block)
+			if (d === '') {
+				return null
+			}
+			return { d, filled: d === String(block.iconPath ?? '').trim() }
 		},
 
 		/**
@@ -162,11 +193,53 @@ export default {
 }
 
 .pq-quick-tiles-section .pq-quick-tiles__link {
-	flex-direction: row-reverse;
-	justify-content: space-between;
-	padding: 0.875rem 1rem;
+	gap: 0.875rem;
+	min-block-size: 4rem;
+	box-sizing: border-box;
+	padding: 0.875rem 1.125rem;
 	border-radius: var(--nldesign-website-border-radius, 0.25rem);
+}
+
+.pq-quick-tiles-section .pq-quick-tiles__label {
+	flex: 1 1 auto;
 	text-decoration: underline;
+}
+
+.pq-quick-tiles-section .pq-quick-tiles__icon {
+	inline-size: 1.5rem;
+	block-size: 1.5rem;
+}
+
+/* The tile's icon: 22px in a 40px round ground of the light primary, in the
+   deep primary (board MyOverview, "Wat kan ik regelen"). */
+.pq-quick-tiles__badge {
+	flex: none;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	inline-size: 2.5rem;
+	block-size: 2.5rem;
+	border-radius: 50%;
+	background: var(--nldesign-color-primary-light, transparent);
+	color: var(
+		--nldesign-color-primary-light-text,
+		var(--nldesign-color-primary, currentcolor)
+	);
+}
+
+.pq-quick-tiles__badge svg {
+	inline-size: 1.375rem;
+	block-size: 1.375rem;
+	fill: none;
+	stroke: currentcolor;
+	stroke-width: 1.9;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+}
+
+.pq-quick-tiles__badge--filled svg {
+	fill: currentcolor;
+	stroke: none;
 }
 
 .pq-quick-tiles {

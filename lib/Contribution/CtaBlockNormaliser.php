@@ -77,8 +77,8 @@ class CtaBlockNormaliser {
 	}//end normalise()
 
 	/**
-	 * A cta with its optional keys: `withRecord`, `labelWhenEmpty` and
-	 * `messageTo`.
+	 * A cta with its optional keys: `withRecord`, `labelWhenEmpty`,
+	 * `messageTo`, the group heading and line, and the icon.
 	 *
 	 * @param array<string, mixed> $entry The cta so far.
 	 * @param array<string, mixed> $block The declared block.
@@ -93,7 +93,8 @@ class CtaBlockNormaliser {
 			$entry['withRecord'] = true;
 		}
 
-		return $entry + $this->labelWhenEmptyOf(block: $block) + $this->messageToOf(block: $block) + $this->groupOf(block: $block);
+		return $entry + $this->labelWhenEmptyOf(block: $block) + $this->messageToOf(block: $block)
+			+ $this->groupOf(block: $block) + $this->iconOf(block: $block);
 	}//end withOptions()
 
 	/**
@@ -161,6 +162,36 @@ class CtaBlockNormaliser {
 
 		return $out;
 	}//end groupOf()
+
+	/**
+	 * The icon a tile draws before its label (board MyOverview, "Wat kan ik
+	 * regelen"): a named icon from the site's task-tile family (`icon`), or
+	 * the author's own path on the 24 grid (`iconPath`), held to SVG path
+	 * data of at most 400 characters so it can draw a shape but never carry
+	 * markup. A malformed value is dropped.
+	 *
+	 * @param array<string, mixed> $block The declared block.
+	 *
+	 * @return array<string, string> `icon`, `iconPath`, both or neither.
+	 *
+	 * @spec openspec/changes/zuiddrecht-resident-pages-match-the-boards/specs/portal-contribution-contract/spec.md#requirement-a-tile-under-a-heading-may-draw-an-icon-before-its-label
+	 */
+	private function iconOf(array $block): array {
+		$out  = [];
+		$name = ($block['icon'] ?? null);
+		if (is_string($name) === true && preg_match('/^[A-Za-z][A-Za-z0-9]{0,39}$/', $name) === 1) {
+			$out['icon'] = $name;
+		}
+
+		$path = ($block['iconPath'] ?? null);
+		if (is_string($path) === true && trim($path) !== '' && strlen(trim($path)) <= 400
+			&& preg_match('/^[MmLlHhVvCcSsQqTtAaZz0-9 .,-]+$/', trim($path)) === 1
+		) {
+			$out['iconPath'] = trim($path);
+		}
+
+		return $out;
+	}//end iconOf()
 
 	/**
 	 * Whether a declared target resolves: a known action or page, or a route
