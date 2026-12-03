@@ -392,3 +392,50 @@ export function footerIn(footer, locale) {
 	}
 	return { ...look, ...block }
 }
+
+/**
+ * The header bar of a signed-in resident when the portal puts the resident's
+ * own groups there (`residentMenu.inHeader`), as the central government's
+ * portal board draws it: one link per group, named by the group, opening the
+ * group's first item, with that group's first count beside it (the unread
+ * messages beside the message box). Null when the portal does not ask for
+ * it, when nobody is signed in, or when there are no groups, so the bar keeps
+ * the website's own menus.
+ *
+ * @param {object} site The public site record.
+ * @param {object} resident What the bar is built from.
+ * @param {object|null} resident.session The visitor's portal session.
+ * @param {Array<{title: string, items: Array<object>}>} resident.groups The resident menu's groups.
+ * @param {string} resident.title The bar's accessible name.
+ * @return {object|null} One header menu, or null.
+ *
+ * @spec openspec/specs/site-resident-menu/spec.md#requirement-a-portal-may-put-the-residents-groups-in-the-header-bar
+ */
+export function residentBarMenu(site, { session, groups, title }) {
+	if (!session || site?.residentMenu?.inHeader !== true || !Array.isArray(groups)) {
+		return null
+	}
+	const items = groups
+		.filter((group) => Array.isArray(group?.items) && group.items.length > 0)
+		.map((group) => {
+			const first = group.items[0]
+			const counted = group.items.find((item) => item.badge)
+			const item = {
+				name: String(group.title || first.name || ''),
+				link: first.link,
+			}
+			if (first.href) {
+				item.href = first.href
+			}
+			if (counted) {
+				item.badge = counted.badge
+				item.badgeLabel = counted.badgeLabel || counted.badge
+			}
+			return item
+		})
+		.filter((item) => item.name !== '' && item.link)
+	if (items.length === 0) {
+		return null
+	}
+	return { title, position: 0, items }
+}

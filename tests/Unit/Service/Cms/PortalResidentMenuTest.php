@@ -44,6 +44,21 @@ class PortalResidentMenuTest extends TestCase {
 	}//end testWhatIsNotTextOrANameIsLeftOut()
 
 	/**
+	 * The groups go in the header bar only when the portal says so with a
+	 * real true, never on a string or a number.
+	 *
+	 * @return void
+	 */
+	public function testTheGroupsGoInTheHeaderOnlyWhenThePortalSaysSo(): void {
+		$menu = new PortalResidentMenu();
+
+		$this->assertSame(expected: ['inHeader' => true], actual: $menu->project(portal: ['residentMenu' => ['inHeader' => true]]));
+		$this->assertSame(expected: [], actual: $menu->project(portal: ['residentMenu' => ['inHeader' => false]]));
+		$this->assertSame(expected: [], actual: $menu->project(portal: ['residentMenu' => ['inHeader' => 'yes']]));
+		$this->assertSame(expected: [], actual: $menu->project(portal: ['residentMenu' => ['inHeader' => 1]]));
+	}//end testTheGroupsGoInTheHeaderOnlyWhenThePortalSaysSo()
+
+	/**
 	 * At most 12 groups of 20 items, and at most 40 left-out items, each once.
 	 *
 	 * @return void

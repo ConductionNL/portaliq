@@ -40,8 +40,9 @@ class PortalResidentMenu {
 	 *
 	 * @param array<string, mixed> $portal The portal record.
 	 *
-	 * @return array<string, mixed> `{cardLabel?, cardLabels?, groups?, leaveOut?}`.
+	 * @return array<string, mixed> `{cardLabel?, cardLabels?, groups?, leaveOut?, inHeader?}`.
 	 *
+	 * @spec openspec/specs/site-resident-menu/spec.md#requirement-a-portal-may-put-the-residents-groups-in-the-header-bar
 	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-the-greeting-line-and-the-menu-card-follow-the-page-language-req-gl-003
 	 *
 	 * @spec openspec/specs/site-resident-menu/spec.md#requirement-the-menu-may-open-with-whom-the-resident-acts-for
@@ -55,7 +56,7 @@ class PortalResidentMenu {
 		}
 
 		// An empty part is left out.
-		return array_filter(
+		$projected = array_filter(
 			[
 				'cardLabel' => $this->text(value: ($menu['cardLabel'] ?? '')),
 				// The label in the site's other languages (greeting-line-in-the-page-language).
@@ -65,6 +66,13 @@ class PortalResidentMenu {
 			],
 			static fn ($part): bool => $part !== '' && $part !== []
 		);
+
+		// The groups in the header bar while signed in, only when the portal says so.
+		if (($menu['inHeader'] ?? false) === true) {
+			$projected['inHeader'] = true;
+		}
+
+		return $projected;
 	}//end project()
 
 	/**

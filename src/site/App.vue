@@ -63,7 +63,7 @@
 				v-bind="authoredProps(block)"
 				:title="site.title || ''"
 				:variant="headerVariant"
-				:menus="headerMenus"
+				:menus="barMenus"
 				:showNavigation="!menuOnPage"
 				:currentRoute="menuRoute"
 				:breadcrumbs="breadcrumbs"
@@ -658,6 +658,7 @@ import {
 	menuLabelFor,
 	menusWithAddresses,
 	registerRouteOf,
+	residentBarMenu,
 } from './lib/shellData.js'
 import { authenticationIn } from './lib/signInText.js'
 import {
@@ -1398,6 +1399,27 @@ export default {
 				return []
 			}
 			return residentMenuGroups(this.nav, this.residentMenuSource)
+		},
+
+		/**
+		 * What the header bar draws: the website's menus, or, for a signed-in
+		 * resident on a portal that asks for it (`residentMenu.inHeader`), the
+		 * resident's own groups as one link each (board rijkshuisstijl/PtHeader).
+		 *
+		 * @return {Array} The bar's menus.
+		 *
+		 * @spec openspec/specs/site-resident-menu/spec.md#requirement-a-portal-may-put-the-residents-groups-in-the-header-bar
+		 */
+		barMenus() {
+			const bar = residentBarMenu(this.site, {
+				session: this.session,
+				groups:
+					this.session && this.nav.length > 0
+						? residentMenuGroups(this.nav, this.residentMenuSource)
+						: [],
+				title: this.site?.accountLabel || this.t('Menu'),
+			})
+			return bar ? [bar] : this.headerMenus
 		},
 
 		/**

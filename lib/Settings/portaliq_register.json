@@ -3,7 +3,7 @@
     "info": {
         "title": "Portaliq Register",
         "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry, traffic record, form and landing-page submission the app reads and writes.",
-        "version": "0.151.0"
+        "version": "0.152.0"
     },
     "x-openregister": {
         "type": "application",
@@ -20,7 +20,7 @@
                 "slug": "portaliq",
                 "title": "Portaliq Register",
                 "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry and traffic record the app reads and writes.",
-                "version": "0.151.0",
+                "version": "0.152.0",
                 "schemas": [
                     "exampleDocument",
                     "glossaryTerm",
@@ -2914,7 +2914,7 @@
             "portal": {
                 "slug": "portal",
                 "icon": "Web",
-                "version": "0.47.0",
+                "version": "0.48.0",
                 "title": "Portal",
                 "authorization": {
                     "read": [
@@ -3863,6 +3863,12 @@
                                     "tasks",
                                     "access"
                                 ]
+                            },
+                            "inHeader": {
+                                "title": "Groups in the header bar",
+                                "type": "boolean",
+                                "description": "When on, a signed-in visitor's header bar shows this menu's groups, one link each named by the group and opening its first item, with the group's count beside it (the unread messages beside the message box), instead of the website's own menu, as the central government's portal board draws it. The menu beside the own pages stays. Off keeps the website's menu in the bar.",
+                                "example": true
                             }
                         }
                     },

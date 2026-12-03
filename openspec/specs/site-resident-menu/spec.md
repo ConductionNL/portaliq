@@ -26,7 +26,9 @@ The site's resident menu MUST put every contributed page that declares a `group`
 ### Requirement: The blue bar must carry the website's pages only (REQ-SRM-001)
 
 The site's header menus SHALL be the portal's CMS header menus (position 0),
-signed in or not. The signed-in navigation SHALL NOT be added to them.
+signed in or not. The signed-in navigation SHALL NOT be added to them, unless the
+portal puts the resident's groups in the bar instead (see "A portal may put the
+resident's groups in the header bar").
 
 #### Scenario: A signed-in resident on a public page
 
@@ -210,3 +212,27 @@ Without `titles` the group MUST read as before.
 - WHEN Esther opens her own area with English chosen
 - THEN the menu's group headings MUST read in English
 - AND with Dutch chosen they MUST read Overzicht, Berichtenbox, Lopende zaken, Uw gegevens and Instellingen
+
+### Requirement: A portal may put the resident's groups in the header bar
+A portal MAY set `residentMenu.inHeader` to `true`. For a signed-in resident the header bar MUST
+then show the resident menu's groups (after `groups` and `leaveOut`) in place of the website's
+header menus: one link per group, named by the group's title in the page language, opening the
+group's first item, with the first count among the group's items beside it. The menu beside the
+own pages MUST stay. A visitor who is not signed in, a resident without groups, and every portal
+that does not set it to `true` MUST see the website's header menus as before. The projection MUST
+pass on only a real `true`.
+
+#### Scenario: Esther's bar on MijnOverheid (voorbeeld)
+@e2e exclude Static: tests/resident-bar.spec.mjs builds the bar; PortalResidentMenuTest pins the projection; checked live on MijnOverheid (voorbeeld) as Esther van Dam
+- GIVEN MijnOverheid (voorbeeld) with `residentMenu.inHeader: true` and its five groups
+- AND Esther van Dam signed in with unread messages
+- WHEN she opens any page of the portal
+- THEN the bar MUST read Overzicht, Berichtenbox, Lopende zaken, Uw gegevens and Instellingen, as board rijkshuisstijl/PtHeader draws it
+- AND Berichtenbox MUST carry the unread count
+- AND signed out, the bar MUST stay away as the emblem header draws it
+
+#### Scenario: A portal that does not ask for it
+@e2e exclude Static: tests/resident-bar.spec.mjs
+- GIVEN the Zuiddrecht portal, which does not set `inHeader`
+- WHEN a resident is signed in
+- THEN the bar MUST show the website's pages only
