@@ -112,7 +112,7 @@ class ObjectAccountController extends Controller {
 	 * @param string               $displayName The person's name, or '' for the object's name.
 	 * @param string               $audience    The account's audience, or '' for `supplier`.
 	 * @param string               $nameField   The object's name field, or '' for the defaults.
-	 * @param array<string, mixed> $claimFields Claim name to object field path.
+	 * @param array<string, mixed> $claimFields Claim name to object field path, `{path}` template or list field.
 	 *
 	 * @return JSONResponse The account, or a refusal.
 	 *
