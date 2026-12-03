@@ -520,12 +520,60 @@
 						}
 					},
 					{
-						"id": "mz-start-30",
-						"widgetKey": "nlLinkList",
+						"id": "mz-start-27",
+						"widgetKey": "nlHeading",
 						"gridX": 0,
 						"gridY": 9,
 						"gridWidth": 6,
+						"gridHeight": 1,
+						"props": {
+							"text": "Je afspraak of storing volgen zonder in te loggen",
+							"level": 2
+						}
+					},
+					{
+						"id": "mz-start-29",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 10,
+						"gridWidth": 6,
+						"gridHeight": 1,
+						"props": {
+							"text": "Heb je een klusnummer en je postcode? Dan zie je de stand en de verwachte aankomst van de monteur zonder Mijn Zuidwaard."
+						}
+					},
+					{
+						"id": "mz-start-28",
+						"widgetKey": "nlLookupForm",
+						"gridX": 0,
+						"gridY": 11,
+						"gridWidth": 6,
 						"gridHeight": 2,
+						"props": {
+							"fields": [
+								{
+									"name": "reference",
+									"label": "Klusnummer",
+									"width": "12rem"
+								},
+								{
+									"name": "postcode",
+									"label": "Postcode",
+									"width": "8rem",
+									"autocomplete": "postal-code"
+								}
+							],
+							"buttonLabel": "Stand bekijken",
+							"href": "/stand-van-je-klus"
+						}
+					},
+					{
+						"id": "mz-start-30",
+						"widgetKey": "nlLinkList",
+						"gridX": 6,
+						"gridY": 9,
+						"gridWidth": 6,
+						"gridHeight": 4,
 						"props": {
 							"heading": "Storing buiten kantoortijd?",
 							"intro": "Onze storingsdienst is er 7 dagen per week van 7.00 tot 22.00 uur. Met een contract Zeker staat een monteur binnen 24 uur voor de deur. Bel, of meld de storing hier, dan bellen wij jou.",
@@ -1826,6 +1874,55 @@
 			}
 		},
 		{
+			"route": "/stand-van-je-klus",
+			"title": "Stand van je klus",
+			"summary": "De stand van je klus en je volgende afspraak, met je klusnummer en je postcode.",
+			"status": "published",
+			"locale": "nl",
+			"body": {
+				"type": "grid",
+				"widgets": [
+					{
+						"id": "mz-stand-01",
+						"widgetKey": "nlHeading",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Stand van je klus",
+							"level": 1
+						}
+					},
+					{
+						"id": "mz-stand-02",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 1,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Dit zie je bij je klusnummer en je postcode. Klopt er iets niet of wil je de afspraak verzetten? Bel ons op 0800 000 0000."
+						}
+					},
+					{
+						"id": "mz-stand-03",
+						"widgetKey": "nlLookupAnswer",
+						"gridX": 0,
+						"gridY": 2,
+						"gridWidth": 8,
+						"gridHeight": 6,
+						"props": {
+							"app": "planninq",
+							"notFound": "We vinden geen klus bij dit klusnummer en deze postcode. Je klusnummer staat op je offerte en in onze bevestiging, het begint met ZI.",
+							"backLabel": "Terug naar de startpagina",
+							"backHref": "/"
+						}
+					}
+				]
+			}
+		},
+		{
 			"route": "/",
 			"title": "Mijn Zuidwaard",
 			"summary": "Follow your installation, your appointments, your messages and your invoices from Zuidwaard Installatietechniek. An example.",
@@ -2020,12 +2117,60 @@
 						}
 					},
 					{
-						"id": "mz-start-30-en",
-						"widgetKey": "nlLinkList",
+						"id": "mz-start-27-en",
+						"widgetKey": "nlHeading",
 						"gridX": 0,
 						"gridY": 9,
 						"gridWidth": 6,
+						"gridHeight": 1,
+						"props": {
+							"text": "Follow your appointment or fault without logging in",
+							"level": 2
+						}
+					},
+					{
+						"id": "mz-start-29-en",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 10,
+						"gridWidth": 6,
+						"gridHeight": 1,
+						"props": {
+							"text": "Do you have a job number and your postcode? Then you see where things stand and when the engineer is expected, without Mijn Zuidwaard."
+						}
+					},
+					{
+						"id": "mz-start-28-en",
+						"widgetKey": "nlLookupForm",
+						"gridX": 0,
+						"gridY": 11,
+						"gridWidth": 6,
 						"gridHeight": 2,
+						"props": {
+							"fields": [
+								{
+									"name": "reference",
+									"label": "Job number",
+									"width": "12rem"
+								},
+								{
+									"name": "postcode",
+									"label": "Postcode",
+									"width": "8rem",
+									"autocomplete": "postal-code"
+								}
+							],
+							"buttonLabel": "See where it stands",
+							"href": "/stand-van-je-klus"
+						}
+					},
+					{
+						"id": "mz-start-30-en",
+						"widgetKey": "nlLinkList",
+						"gridX": 6,
+						"gridY": 9,
+						"gridWidth": 6,
+						"gridHeight": 4,
 						"props": {
 							"heading": "A fault outside office hours?",
 							"intro": "Our fault service is there 7 days a week from 7.00 to 22.00. With a Zeker contract an engineer is at your door within 24 hours. Call, or report the fault here and we call you.",
@@ -3320,6 +3465,55 @@
 						"gridHeight": 1,
 						"props": {
 							"text": "Interested? Email werken@zuidwaard.example."
+						}
+					}
+				]
+			}
+		},
+		{
+			"route": "/stand-van-je-klus",
+			"title": "Where your job stands",
+			"summary": "Where your job stands and your next appointment, with your job number and your postcode.",
+			"status": "published",
+			"locale": "en",
+			"body": {
+				"type": "grid",
+				"widgets": [
+					{
+						"id": "mz-stand-01-en",
+						"widgetKey": "nlHeading",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Where your job stands",
+							"level": 1
+						}
+					},
+					{
+						"id": "mz-stand-02-en",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 1,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "This is what we have for your job number and postcode. Something wrong, or do you want to move the appointment? Call us on 0800 000 0000."
+						}
+					},
+					{
+						"id": "mz-stand-03-en",
+						"widgetKey": "nlLookupAnswer",
+						"gridX": 0,
+						"gridY": 2,
+						"gridWidth": 8,
+						"gridHeight": 6,
+						"props": {
+							"app": "planninq",
+							"notFound": "We find no job for this job number and this postcode. Your job number is on your quote and in our confirmation, it starts with ZI.",
+							"backLabel": "Back to the start page",
+							"backHref": "/"
 						}
 					}
 				]

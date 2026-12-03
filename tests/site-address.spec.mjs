@@ -20,6 +20,7 @@ import {
 	addressingOf,
 	addressOfRoute,
 	routeOfLocation,
+	splitRoute,
 } from '../src/site/lib/siteAddress.js'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
@@ -301,4 +302,30 @@ test('the shell reads and writes its address through the helper', () => {
 		/searchParams\.set\('route'/,
 		'the shell builds no `?route=` of its own',
 	)
+})
+
+test('a move to a route with a query puts the query on the address, not in the route', () => {
+	// a-visitor-follows-a-job-by-reference-and-postcode: a lookup form opens its answer page.
+	assert.equal(
+		addressAfterMove(
+			'/stand-van-je-klus?reference=ZI-2026-0917&postcode=2999+DA',
+			'https://cloud.example/index.php/apps/portaliq/site?portal=demo&route=%2F',
+			LONG,
+		).toString(),
+		'https://cloud.example/index.php/apps/portaliq/site?portal=demo&route=%2Fstand-van-je-klus&reference=ZI-2026-0917&postcode=2999+DA',
+	)
+	assert.equal(
+		addressAfterMove(
+			'/stand-van-je-klus?reference=ZI-1&route=/x&portal=other',
+			'https://portal.example/',
+			AT_ROOT,
+		).toString(),
+		'https://portal.example/stand-van-je-klus?reference=ZI-1',
+	)
+	assert.deepEqual(
+		{ ...splitRoute('/a?b=1'), query: splitRoute('/a?b=1').query.toString() },
+		{ path: '/a', query: 'b=1' },
+	)
+	assert.equal(splitRoute('/a').path, '/a')
+	assert.equal(splitRoute('?b=1').path, '/')
 })

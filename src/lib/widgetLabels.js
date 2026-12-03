@@ -63,6 +63,7 @@ const PUBLIC_LABELS = {
 	nlList: 'Lijst',
 	nlLocationMap: 'Kaart met locatie',
 	nlLookupForm: 'Opzoekformulier',
+	nlLookupAnswer: 'Antwoord op een opzoekformulier',
 	nlNewsArticle: 'Nieuwsbericht',
 	nlNewsList: 'Nieuwslijst',
 	nlNote: 'Notitie',

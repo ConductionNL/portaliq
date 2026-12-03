@@ -659,6 +659,7 @@ import {
 	addressAfterMove,
 	addressOfRoute,
 	routeOfLocation,
+	splitRoute,
 } from './lib/siteAddress.js'
 import {
 	hasNavigationBlock,
@@ -3174,10 +3175,12 @@ export default {
 				return
 			}
 
-			this.route = link
+			// A link may carry a query (a lookup form's answers): the route is its path.
+			const { path } = splitRoute(link)
+			this.route = path
 			const url = addressAfterMove(link, window.location.href, runtimeConfig())
 			window.history.pushState({}, '', url)
-			this.loadRoute(link)
+			this.loadRoute(path)
 		},
 	},
 }

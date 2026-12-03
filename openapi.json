@@ -80,6 +80,10 @@
             "description": "Serves a portal's public catalogue."
         },
         {
+            "name": "content-lookup",
+            "description": "A reference lookup without signing in."
+        },
+        {
             "name": "content-media",
             "description": "Serves a published media item of the serving portal."
         },
@@ -1640,6 +1644,79 @@
                         "in": "query",
                         "required": false,
                         "description": "The item's slug.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/content/lookup": {
+            "get": {
+                "operationId": "content-lookup-show",
+                "summary": "What the app answers for the reference and the postcode.",
+                "description": "What one app answers for a reference and a postcode, for a visitor who is not signed in: the title, facts and sections of the record when both belong together. Every miss answers the same 404 and is throttled; nothing is cached. Public: it needs no login.",
+                "tags": [
+                    "content-lookup"
+                ],
+                "security": [],
+                "parameters": [
+                    {
+                        "name": "portal",
+                        "in": "query",
+                        "required": false,
+                        "description": "The portal slug; else resolved from the request.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "app",
+                        "in": "query",
+                        "required": false,
+                        "description": "The app asked, e.g. planninq.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "reference",
+                        "in": "query",
+                        "required": false,
+                        "description": "The reference the visitor typed.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "postcode",
+                        "in": "query",
+                        "required": false,
+                        "description": "The postcode the visitor typed.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "locale",
+                        "in": "query",
+                        "required": false,
+                        "description": "The page language.",
                         "schema": {
                             "type": "string"
                         }

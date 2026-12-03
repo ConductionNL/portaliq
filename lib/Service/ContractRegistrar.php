@@ -225,6 +225,7 @@ use OCA\Portaliq\Kernel\Contracts\PublicCatalogueInterface;
 use OCA\Portaliq\Kernel\Contracts\PublicCatalogueQueryInterface;
 use OCA\Portaliq\Kernel\Contracts\PublicNewsReaderInterface;
 use OCA\Portaliq\Kernel\Contracts\PublicRecordReaderInterface;
+use OCA\Portaliq\Kernel\Contracts\ReferenceLookupInterface;
 use OCA\Portaliq\Kernel\Contracts\PublicSourceScopeInterface;
 use OCA\Portaliq\Kernel\Contracts\PublishedPortalsInterface;
 use OCA\Portaliq\Kernel\Contracts\PushDeliveryServiceInterface;
@@ -920,6 +921,7 @@ final class ContractRegistrar {
 		$context->registerServiceAlias(PublicCatalogueQueryInterface::class, PublicCatalogueQuery::class);
 		$context->registerServiceAlias(PublicNewsReaderInterface::class, PublicNewsReader::class);
 		$context->registerServiceAlias(PublicRecordReaderInterface::class, PublicRecordReader::class);
+		$context->registerServiceAlias(ReferenceLookupInterface::class, ReferenceLookup::class);
 		$context->registerServiceAlias(PublicSourceScopeInterface::class, PublicSourceScope::class);
 		$context->registerServiceAlias(PublishedPortalsInterface::class, PublishedPortals::class);
 		$context->registerServiceAlias(PushDeliveryServiceInterface::class, PushDeliveryService::class);
