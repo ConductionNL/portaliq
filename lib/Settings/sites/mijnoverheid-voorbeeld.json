@@ -106,6 +106,16 @@
 		"footer": {
 			"description": "MijnOverheid (voorbeeld): post, zaken en gegevens van de overheid op één plek.",
 			"colophon": "Voorbeeld. Dit portaal is door Conduction getekend naar het model van mijn.overheid.nl om te laten zien hoe PortalIQ een burgerportaal van de Rijksoverheid kan dragen. Het is geen website van de Rijksoverheid. Het Rijkslogo, het woordmerk en de Rijkshuisstijl zijn voorbehouden aan de Rijksoverheid; de kroon hier is een eigen voorbeeldmerk. Alle personen, organisaties en zaken zijn fictief."
+		},
+		"statementTexts": {
+			"truth": {
+				"text": "Ik dien dit verzoek in voor mezelf, niet namens iemand anders, en wat ik heb ingevuld is juist.",
+				"version": "2026-12-03"
+			},
+			"privacy": {
+				"text": "Ik heb de privacyverklaring gelezen en begrijp hoe mijn gegevens worden gebruikt.",
+				"version": "2026-12-03"
+			}
 		}
 	},
 	"forms": [],
@@ -716,6 +726,22 @@
 							"heading": "Gemeente Zuiddrecht",
 							"text": "Een aanvraag bij de gemeente doet u op Mijn Zuiddrecht. Hier volgt u de zaak en leest u de post."
 						}
+					},
+					{
+						"id": "mo-orgs-05-request",
+						"widgetKey": "nlLinkList",
+						"gridX": 0,
+						"gridY": 5,
+						"gridWidth": 12,
+						"gridHeight": 1,
+						"props": {
+							"links": [
+								{
+									"label": "Woo-verzoek indienen bij het ministerie of de Dienst Voorbeeldregelingen",
+									"href": "/woo-verzoek-indienen"
+								}
+							]
+						}
 					}
 				]
 			}
@@ -979,6 +1005,31 @@
 							"label": "Probleem melden",
 							"href": "/contact",
 							"kind": "primary"
+						}
+					}
+				]
+			}
+		},
+		{
+			"route": "/woo-verzoek-indienen",
+			"title": "Woo-verzoek indienen",
+			"summary": "Vraag een organisatie om documenten openbaar te maken. Dit kan dankzij de Wet open overheid (Woo).",
+			"status": "published",
+			"locale": "nl",
+			"body": {
+				"type": "grid",
+				"widgets": [
+					{
+						"id": "mo-woo-nl-02-intakeform",
+						"widgetKey": "intakeForm",
+						"slot": "body",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 12,
+						"gridHeight": 6,
+						"props": {
+							"route": "/woo-verzoek-indienen",
+							"hideFormName": false
 						}
 					}
 				]
@@ -1408,6 +1459,22 @@
 							"heading": "Gemeente Zuiddrecht",
 							"text": "You apply to the municipality on Mijn Zuiddrecht. Here you follow the case and read the mail."
 						}
+					},
+					{
+						"id": "mo-orgs-05-request-en",
+						"widgetKey": "nlLinkList",
+						"gridX": 0,
+						"gridY": 5,
+						"gridWidth": 12,
+						"gridHeight": 1,
+						"props": {
+							"links": [
+								{
+									"label": "Submit a Woo request to the ministry or the Dienst Voorbeeldregelingen",
+									"href": "/woo-verzoek-indienen"
+								}
+							]
+						}
 					}
 				]
 			}
@@ -1671,6 +1738,42 @@
 							"label": "Report a problem",
 							"href": "/contact",
 							"kind": "primary"
+						}
+					}
+				]
+			}
+		},
+		{
+			"route": "/woo-verzoek-indienen",
+			"title": "Submit a Woo request",
+			"summary": "Ask an organisation to make documents public under the Dutch Open Government Act (Woo).",
+			"status": "published",
+			"locale": "en",
+			"body": {
+				"type": "grid",
+				"widgets": [
+					{
+						"id": "mo-woo-en-01-note",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 12,
+						"gridHeight": 1,
+						"props": {
+							"text": "The Woo request form is in Dutch: a request under the Wet open overheid (Open Government Act) is made in Dutch. Need help? Call 088 000 0000 (example number) on weekdays from 8.00 to 18.00."
+						}
+					},
+					{
+						"id": "mo-woo-en-02-intakeform",
+						"widgetKey": "intakeForm",
+						"slot": "body",
+						"gridX": 0,
+						"gridY": 1,
+						"gridWidth": 12,
+						"gridHeight": 6,
+						"props": {
+							"route": "/woo-verzoek-indienen",
+							"hideFormName": false
 						}
 					}
 				]

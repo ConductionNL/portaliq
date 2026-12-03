@@ -547,3 +547,50 @@ export function optionLabel(field, option) {
 		? labels[option]
 		: option
 }
+
+/**
+ * Whether a choice field draws its options as radio cards rather than a
+ * select: it says `display: 'cards'` and offers options. A card carries the
+ * option's explanation on a second line (board rijkshuisstijl/PtForm).
+ *
+ * @param {object} field One declared form field.
+ * @return {boolean} True when the field shows cards.
+ * @spec openspec/specs/landing-page-provisioning/spec.md#requirement-a-choice-field-may-show-its-options-as-cards
+ */
+export function showsChoiceCards(field) {
+	return Boolean(field)
+		&& field.display === 'cards'
+		&& Array.isArray(field.options)
+		&& field.options.length > 0
+}
+
+/**
+ * The options of a choice field as cards. An option may be a plain value,
+ * shown with its `optionLabels` words and its `optionDescriptions` line, or
+ * an object `{value, label, description}`. The value is what the form sends.
+ *
+ * @param {object} field One declared form field.
+ * @return {Array<{value: string, label: string, description: string}>} The cards.
+ * @spec openspec/specs/landing-page-provisioning/spec.md#requirement-a-choice-field-may-show-its-options-as-cards
+ */
+export function choiceCardOptions(field) {
+	const options = field && Array.isArray(field.options) ? field.options : []
+	const lines = (field && field.optionDescriptions) || {}
+	return options.map((option) => {
+		if (option !== null && typeof option === 'object') {
+			const value = String(option.value ?? '')
+			return {
+				...option,
+				value,
+				label: String(option.label ?? value),
+				description: String(option.description ?? lines[value] ?? ''),
+			}
+		}
+		const value = String(option)
+		return {
+			value,
+			label: optionLabel(field, value),
+			description: typeof lines[value] === 'string' ? lines[value] : '',
+		}
+	})
+}
