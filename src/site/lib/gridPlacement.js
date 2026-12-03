@@ -24,11 +24,12 @@ import { cellOf } from '../../editor/geometry.js'
  *
  * @param {Array}                    widgets The placements, in order.
  * @param {(key: string, widget: object) => boolean} isBand  Whether a widget is a band.
- * @return {Array} `{band: true, widget}` and `{band: false, widgets, rowOffset}` entries.
+ * @param {Array<{from: number, to: number, tone: string}>} rowBands The page's row bands (`rowBandsOf`), or none.
+ * @return {Array} `{band: true, widget}` and `{band: false, widgets, rowOffset, tone?}` entries.
  *
  * @spec openspec/changes/archive/2026-12-02-portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-the-hero-must-cap-its-calls-to-action-and-keep-one-outline-entry-req-ptb-006
  */
-export function runsFor(widgets, isBand) {
+export function runsFor(widgets, isBand, rowBands = []) {
 	const out = []
 
 	for (const widget of widgets || []) {
@@ -37,11 +38,16 @@ export function runsFor(widgets, isBand) {
 			continue
 		}
 
+		// A widget on rows the page paints as a band (`bands`) starts a run
+		// of its own tone, so the band can reach the viewport edge.
+		const tone = toneOfRow(rowBands, widget.gridY)
 		const last = out[out.length - 1]
-		if (last && last.band === false) {
+		if (last && last.band === false && (last.tone || '') === tone) {
 			last.widgets.push(widget)
 		} else {
-			out.push({ band: false, widgets: [widget], rowOffset: 0 })
+			out.push(tone === ''
+				? { band: false, widgets: [widget], rowOffset: 0 }
+				: { band: false, widgets: [widget], rowOffset: 0, tone })
 		}
 	}
 
@@ -233,6 +239,7 @@ export function liftHalvesRows(runs) {
 				band: false,
 				widgets: segment.widgets,
 				rowOffset: Math.min(...segment.widgets.map((w) => cellOf(w).gridY)),
+				...(run.tone ? { tone: run.tone } : {}),
 			})
 		}
 	}
@@ -310,4 +317,51 @@ export function asideStacks(widgets) {
 	close()
 
 	return pieces
+}
+
+/**
+ * The tones a row band may take, each a ground the theme's set defines:
+ * `primary-light` paints `--nldesign-color-primary-light`, the tint a
+ * company start page draws behind its welcome and sign-in card.
+ *
+ * @type {string[]}
+ */
+export const ROW_BAND_TONES = ['primary-light']
+
+/**
+ * The rows a page paints edge to edge on a tone of the theme
+ * (`bands: [{from, to, tone}]` on the page body): `from` is the first row,
+ * `to` the row after the last. A band with rows that make no range, or a tone
+ * the site does not know, is left out, so a typo paints nothing.
+ *
+ * @param {object|null} body The page body.
+ * @return {Array<{from: number, to: number, tone: string}>} The bands, in order.
+ *
+ * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-page-may-paint-rows-on-a-band-of-the-theme-req-rob-001
+ */
+export function rowBandsOf(body) {
+	const bands = body && typeof body === 'object' && Array.isArray(body.bands) ? body.bands : []
+	return bands
+		.map((band) => ({
+			from: Number(band?.from),
+			to: Number(band?.to),
+			tone: typeof band?.tone === 'string' ? band.tone : '',
+		}))
+		.filter((band) => Number.isInteger(band.from) && Number.isInteger(band.to)
+			&& band.from >= 0 && band.to > band.from && ROW_BAND_TONES.includes(band.tone))
+}
+
+/**
+ * The tone of the band a row lies on, or '' when it lies on none.
+ *
+ * @param {Array<{from: number, to: number, tone: string}>} rowBands The page's row bands.
+ * @param {number} gridY The row.
+ * @return {string}
+ *
+ * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-page-may-paint-rows-on-a-band-of-the-theme-req-rob-001
+ */
+export function toneOfRow(rowBands, gridY) {
+	const row = Math.max(0, Number(gridY) || 0)
+	const band = (rowBands || []).find((candidate) => row >= candidate.from && row < candidate.to)
+	return band ? band.tone : ''
 }

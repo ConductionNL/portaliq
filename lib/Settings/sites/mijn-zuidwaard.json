@@ -343,6 +343,13 @@
 			"locale": "nl",
 			"body": {
 				"type": "grid",
+				"bands": [
+					{
+						"from": 0,
+						"to": 4,
+						"tone": "primary-light"
+					}
+				],
 				"widgets": [
 					{
 						"id": "mz-start-01",
@@ -1945,6 +1952,13 @@
 			"locale": "en",
 			"body": {
 				"type": "grid",
+				"bands": [
+					{
+						"from": 0,
+						"to": 4,
+						"tone": "primary-light"
+					}
+				],
 				"widgets": [
 					{
 						"id": "mz-start-01-en",

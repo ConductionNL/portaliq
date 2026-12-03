@@ -864,6 +864,29 @@ class CmsReaderTest extends TestCase {
 	}//end testAGridPageServesItsAsideColumn()
 
 	/**
+	 * A grid page serves the rows it paints on a band, and leaves out a band
+	 * that names no rows; a page without bands serves none.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-page-may-paint-rows-on-a-band-of-the-theme-req-rob-001
+	 */
+	public function testAGridPageServesItsRowBands(): void {
+		$this->withRows(
+			rows: [
+				['title' => 'Home', 'route' => '/', 'body' => ['type' => 'grid', 'bands' => [['from' => '0', 'to' => 4, 'tone' => 'primary-light'], ['tone' => 'primary-light'], 'x'], 'widgets' => []]],
+				['title' => 'Over', 'route' => '/over', 'body' => ['type' => 'grid', 'widgets' => []]],
+			]
+		);
+
+		$home = $this->reader->page(portal: 'open-tilburg', route: '/', locale: 'nl', audience: 'anonymous');
+		$over = $this->reader->page(portal: 'open-tilburg', route: '/over', locale: 'nl', audience: 'anonymous');
+
+		$this->assertSame(expected: [['from' => 0, 'to' => 4, 'tone' => 'primary-light']], actual: $home['body']['bands']);
+		$this->assertArrayNotHasKey(key: 'bands', array: $over['body']);
+	}//end testAGridPageServesItsRowBands()
+
+	/**
 	 * A grid page without widgets serves `regions` as an empty JSON object,
 	 * and a markdown page still carries the regions it clears.
 	 *
