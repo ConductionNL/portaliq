@@ -328,7 +328,7 @@ export function reportApi(
 		 * Open the thread a code belongs to.
 		 *
 		 * @param {string} code The receipt code.
-		 * @return {Promise<{report: object, messages: Array<object>, terms: Array<object>}|null>} Null for a code that opens nothing.
+		 * @return {Promise<{report: object, messages: Array<object>, terms: Array<object>, facts: Array<object>}|null>} Null for a code that opens nothing.
 		 */
 		async thread(code) {
 			const answer = await post(
@@ -345,6 +345,7 @@ export function reportApi(
 					? answer.data.messages
 					: [],
 				terms: Array.isArray(answer.data.terms) ? answer.data.terms : [],
+				facts: Array.isArray(answer.data.facts) ? answer.data.facts : [],
 			}
 		},
 

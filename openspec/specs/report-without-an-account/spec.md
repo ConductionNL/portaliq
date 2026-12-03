@@ -81,6 +81,12 @@ show only what the contribution declares visible to the reporter.
 - **THEN** the note is not shown
 - @e2e exclude Visibility at the contract seam; covered by PHPUnit
 
+#### Scenario: The reporter sees where the case stands, as the app declares it
+- **GIVEN** an app whose contribution lists the report's case type in `reportCaseTypes` and names a `reportThreadFacts` method
+- **WHEN** the reporter opens the thread
+- **THEN** the thread shows the facts that method answers for the report, a `status` fact as the pill beside the subject (board ReportConversation "In behandeling"), plain text only and ten at most; an app that declares no method shows nothing, and no other app is asked
+- @e2e exclude Facts at the contract seam; covered by PHPUnit `ReportThreadFactsTest` and `ReportControllerTest::testAnOpenedThreadCarriesTheFactsTheAppDeclaresForTheReport`
+
 ### Requirement: Contact details are held apart from the report (REQ-RWA-004)
 
 Where a reporter gives contact details, the portal SHALL store them as a

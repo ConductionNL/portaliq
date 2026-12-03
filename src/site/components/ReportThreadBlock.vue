@@ -54,9 +54,24 @@
 				<p class="utrecht-paragraph">
 					{{ words.hereWithCode }}
 				</p>
-				<h2 class="utrecht-heading-3" data-testid="report-thread-subject">
-					{{ thread.report.subject || words.yourReport }}
-				</h2>
+				<div class="pq-report-thread__head">
+					<h2 class="utrecht-heading-3" data-testid="report-thread-subject">
+						{{ thread.report.subject || words.yourReport }}
+					</h2>
+					<span
+						v-if="statusFact"
+						class="pq-report-thread__status"
+						data-testid="report-thread-status">{{ statusFact.value }}</span>
+				</div>
+				<dl
+					v-if="otherFacts.length > 0"
+					class="pq-report-thread__facts"
+					data-testid="report-thread-facts">
+					<template v-for="fact in otherFacts" :key="fact.key">
+						<dt>{{ fact.label || fact.key }}</dt>
+						<dd>{{ fact.kind === 'date' ? day(fact.value) || fact.value : fact.value }}</dd>
+					</template>
+				</dl>
 				<p v-if="thread.report.receivedAt" class="utrecht-paragraph">
 					{{
 						fill(words.receivedOn, {
@@ -241,6 +256,22 @@ export default {
 				termLines(term, this.words, (iso) => this.day(iso)),
 			)
 		},
+
+		/**
+		 * @return {object|null} The fact the app marks as where the case stands, drawn as the pill.
+		 * @spec openspec/specs/report-without-an-account/spec.md#requirement-the-conversation-runs-against-the-code-both-ways-req-rwa-003
+		 */
+		statusFact() {
+			return (this.thread?.facts || []).find((fact) => fact.kind === 'status') || null
+		},
+
+		/**
+		 * @return {Array<object>} The other facts the app declares the reporter sees.
+		 * @spec openspec/specs/report-without-an-account/spec.md#requirement-the-conversation-runs-against-the-code-both-ways-req-rwa-003
+		 */
+		otherFacts() {
+			return (this.thread?.facts || []).filter((fact) => fact.kind !== 'status')
+		},
 	},
 
 	/**
@@ -387,6 +418,43 @@ export default {
 .pq-report-thread__answer > * + *,
 .pq-report-thread__aside > * + * {
 	margin-block-start: var(--utrecht-space-block-md, 1rem);
+}
+
+/* Board ReportConversation: the subject and, on its row, where the case stands as a pill. */
+.pq-report-thread__head {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px 16px;
+	align-items: center;
+	justify-content: space-between;
+}
+
+.pq-report-thread__head > h2 {
+	margin: 0;
+}
+
+.pq-report-thread__status {
+	display: inline-flex;
+	align-items: center;
+	min-block-size: 28px;
+	padding-inline: 12px;
+	border-radius: 14px;
+	background: var(--nldesign-color-primary-light, #eaf0f7);
+	color: var(--nldesign-color-primary-light-text, #234a78);
+	font-size: 0.9375rem;
+	font-weight: 600;
+	white-space: nowrap;
+}
+
+.pq-report-thread__facts {
+	display: grid;
+	grid-template-columns: max-content 1fr;
+	gap: 4px 16px;
+	margin: 0;
+}
+
+.pq-report-thread__facts dd {
+	margin: 0;
 }
 
 .pq-report-thread textarea,

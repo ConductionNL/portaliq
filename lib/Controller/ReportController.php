@@ -42,6 +42,7 @@ use OCA\Portaliq\Kernel\Contracts\PortalResolverInterface;
 use OCA\Portaliq\Kernel\Contracts\ReportIntakeServiceInterface;
 use OCA\Portaliq\Kernel\Contracts\ReportProjectionInterface;
 use OCA\Portaliq\Kernel\Contracts\ReportTermsServiceInterface;
+use OCA\Portaliq\Kernel\Contracts\ReportThreadFactsInterface;
 use OCA\Portaliq\Kernel\Contracts\ReportThreadServiceInterface;
 use OCA\Portaliq\Kernel\Contracts\RevealServiceInterface;
 use OCP\AppFramework\Controller;
@@ -109,6 +110,7 @@ class ReportController extends Controller {
 	 * @param CaseTypeReaderInterface $caseTypes Reads the declaration.
 	 * @param IUserSession $userSession The staff user, when there is one.
 	 * @param RequestedPortalInterface $requestedPortal The RequestedPortal helper.
+	 * @param ReportThreadFactsInterface $facts What the app that took the report shows its reporter.
 	 */
 	public function __construct(
 		IRequest $request,
@@ -123,6 +125,7 @@ class ReportController extends Controller {
 		private readonly CaseTypeReaderInterface $caseTypes,
 		private readonly IUserSession $userSession,
 		private readonly RequestedPortalInterface $requestedPortal,
+		private readonly ReportThreadFactsInterface $facts,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
@@ -278,7 +281,7 @@ class ReportController extends Controller {
 	 *
 	 * @param string $code The receipt code.
 	 *
-	 * @return JSONResponse The report, the visible messages and the terms.
+	 * @return JSONResponse The report, the visible messages, the terms and the declared facts.
 	 *
 	 * @spec openspec/specs/report-without-an-account/spec.md
 	 */
@@ -299,6 +302,9 @@ class ReportController extends Controller {
 			'report' => $view,
 			'messages' => $this->threads->messagesForReporter(reportId: (string)$view['id']),
 			'terms' => $this->terms->forReport(caseType: $this->declarationFor(report: $report), report: $report),
+			// What the app that took the report declares its reporter sees
+			// about the case, such as where it stands (REQ-RWA-003).
+			'facts' => $this->facts->forReport(report: $view),
 		]);
 	}//end thread()
 

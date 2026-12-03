@@ -26,6 +26,7 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use OCA\Portaliq\Kernel\Contracts\ReportThreadFactsInterface;
 use PHPUnit\Framework\TestCase;
 use OCA\Portaliq\Service\RequestedPortal;
 
@@ -221,7 +222,8 @@ class ReportListsControllerTest extends TestCase {
 			projection: new ReportProjection(),
 			reader: $reader,
 			caseTypes: $caseTypes,
-			userSession: $session, requestedPortal: new RequestedPortal()
+			userSession: $session, requestedPortal: new RequestedPortal(),
+			facts: $this->createMock(originalClassName: ReportThreadFactsInterface::class)
 		);
 	}//end controller()
 }//end class
