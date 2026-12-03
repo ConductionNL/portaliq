@@ -11,6 +11,8 @@
 	pill ("€ 185,00", an invoice). The pill says the status in words; its
 	tone only adds weight. A row without a date shows no tile; with
 	`avatarField` it shows the initials of the person it is about there.
+	With `listField` the entries of a list field stand under the text, each
+	with a check ("wat je kunt voorbereiden").
 -->
 <template>
 	<section
@@ -70,6 +72,18 @@
 					<p v-if="entry.quote" class="pq-date-rows__line">
 						“{{ entry.quote }}”
 					</p>
+					<!-- The entries of the row's list (`listField`), each with a check. -->
+					<ul
+						v-if="entry.items.length > 0"
+						class="pq-date-rows__items"
+						data-testid="mijn-date-row-items">
+						<li
+							v-for="(item, i) in entry.items"
+							:key="i"
+							class="pq-date-rows__item">
+							{{ item }}
+						</li>
+					</ul>
 					<!-- The block's row actions on this row ("Inschrijven voor
 					     dinsdag 6 oktober"), and why one is not offered. -->
 					<p
@@ -358,6 +372,32 @@ export default {
 		--thematiq-website-text-muted,
 		var(--nldesign-color-text-muted, var(--utrecht-document-color, CanvasText))
 	);
+}
+
+.pq-date-rows__items {
+	display: grid;
+	gap: 0.5rem;
+	margin: 0.75rem 0 0;
+	padding: 0;
+	list-style: none;
+}
+
+.pq-date-rows__item {
+	position: relative;
+	padding-inline-start: 1.75rem;
+}
+
+/* A check before each entry, in the house colour; decorative only. */
+.pq-date-rows__item::before {
+	position: absolute;
+	inset-block-start: 0.3em;
+	inset-inline-start: 0.25rem;
+	inline-size: 0.4rem;
+	block-size: 0.75rem;
+	border: solid var(--nldesign-color-primary, var(--utrecht-link-color, LinkText));
+	border-width: 0 0.15rem 0.15rem 0;
+	transform: rotate(45deg);
+	content: '';
 }
 
 .pq-date-rows__open {
