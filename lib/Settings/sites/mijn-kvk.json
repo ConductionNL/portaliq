@@ -1,5 +1,5 @@
 {
-	"$comment": "The business portal of the KVK example (openspec/changes/example-site-mijn-kvk), after the boards kvk/PtStart, PtHeader, PtOverview and PtFooter. Read by ExampleSiteInstaller for `occ portaliq:example-site:install mijn-kvk`. A business signs in with the account a clerk made for its organisation (account-for-a-register-object): the `nextcloud` way in, audience `supplier`; the overview names the organisation from the account's claims. Every name, number and address is fictional. An object that already exists is never changed: only what is missing is written.",
+	"$comment": "The business portal of the KVK example (openspec/changes/example-site-mijn-kvk), after the boards kvk/PtStart, PtHeader, PtOverview and PtFooter. Read by ExampleSiteInstaller for `occ portaliq:example-site:install mijn-kvk`. The portal binds itself to the instance's default organisation and carries the KVK logo (example-site-binds-its-organisation-and-logo). A business signs in with the account a clerk made for its organisation (account-for-a-register-object): the `nextcloud` way in, audience `supplier`; the overview names the organisation from the account's claims. Every name, number and address is fictional. An object that already exists is never changed: only what is missing is written.",
 	"id": "mijn-kvk",
 	"name": "Mijn KVK",
 	"description": "A business portal for a chamber of commerce: a start page that explains Mijn KVK and leads to sign-in, and the signed-in overview of the organisation, its cases and its messages.",
@@ -7,6 +7,8 @@
 		"slug": "mijn-kvk",
 		"title": "Mijn KVK",
 		"organisation": "kvk",
+		"bindsDefaultOrganisation": true,
+		"logoAsset": "example-sites/kvk-logo.svg",
 		"status": "published",
 		"kind": "site",
 		"theme": "kvk",

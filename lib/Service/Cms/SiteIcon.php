@@ -74,6 +74,26 @@ class SiteIcon {
 	}//end forPortal()
 
 	/**
+	 * The portal's own logo, or '' when it sets none that resolves.
+	 *
+	 * The site header draws it over the logo its token set draws, so a portal
+	 * on a borrowed or shared set still shows its own mark.
+	 *
+	 * @param array<string, mixed>|null $portal The serving portal, or null.
+	 *
+	 * @return string The public address, or ''.
+	 *
+	 * @spec openspec/changes/example-site-binds-its-organisation-and-logo/specs/portaliq-cms/spec.md#requirement-the-site-header-draws-the-portals-own-logo
+	 */
+	public function logoForPortal(?array $portal): string {
+		if ($portal === null) {
+			return '';
+		}
+
+		return $this->address(portal: (string) ($portal['slug'] ?? ''), value: ($portal['logo'] ?? null));
+	}//end logoForPortal()
+
+	/**
 	 * The first candidate that is set: the portal's icon, the theme's icon, the own mark.
 	 *
 	 * @param string ...$candidates The addresses in order of preference.
