@@ -29,6 +29,7 @@ import {
 	countLine,
 	gather,
 	offeredActions,
+	offerTarget,
 	plateWithDashes,
 	productState,
 	productView,
@@ -37,6 +38,7 @@ import {
 	runningCases,
 	shownValue,
 	sortedProducts,
+	startsFirst,
 	taskFields,
 	taskView,
 	themeCaseCollections,
@@ -792,6 +794,48 @@ test('a theme case opens on the app\'s case page for the same data', () => {
 	assert.equal(recordRoute({ ...cases, app: 'pipelinq' }, 'x', contributions), '', 'another app has no such page')
 })
 
+// @spec openspec/changes/life-domain-theme-pages/tasks.md#t09
+test('an action on what the resident holds opens the one product it applies to, and starts come first', () => {
+	const contributions = [
+		{ app: 'dossiq', pages: [
+			{ id: 'startParkeervergunningBewoners', blocks: [{ type: 'action', action: 'startParkeervergunningBewoners' }] },
+			{ id: 'bezoekersuren', blocks: [{ type: 'action', action: 'bezoekersurenKopen' }] },
+		] },
+	]
+	const permits = {
+		app: 'dossiq',
+		collection: { id: 'mijnVergunningen', register: 'dossiq', schema: 'permit', rowActions: ['changePermitPlate'] },
+		rows: [{ id: 'p1', soort: 'parkeren-bewoner' }, { id: 'p2', soort: 'parkeren-bezoeker' }],
+	}
+	const endpoint = { id: 'changePermitPlate', type: 'endpoint', endpoint: '/x', rowField: 'id', when: { field: 'soort', op: 'eq', value: 'parkeren-bewoner' } }
+	const kenteken = { app: 'dossiq', action: endpoint }
+	const aanvragen = { app: 'dossiq', action: { id: 'startParkeervergunningBewoners' } }
+	const uren = { app: 'dossiq', action: { id: 'bezoekersurenKopen' } }
+	const target = offerTarget(kenteken, [permits], contributions)
+	assert.equal(target?.id, 'p1', 'only the resident permit holds the when')
+	assert.equal(target.product, permits)
+	assert.equal(offerTarget(aanvragen, [permits], contributions), null, 'a start page wins')
+	const noWhen = { app: 'dossiq', action: { ...endpoint, when: undefined } }
+	assert.equal(offerTarget(noWhen, [permits], contributions), null, 'two permits: no one row to open')
+	assert.equal(offerTarget(kenteken, [], contributions), null)
+	assert.equal(offerTarget({ app: 'pipelinq', action: endpoint }, [permits], contributions), null, 'another app\'s action')
+	assert.deepEqual(
+		startsFirst([kenteken, aanvragen, uren], contributions).map((entry) => entry.action.id),
+		['startParkeervergunningBewoners', 'bezoekersurenKopen', 'changePermitPlate'],
+	)
+})
+
+test('the card of an action on one shown product opens that row\'s form', async () => {
+	const page = await loadSfc('src/site/pages/e/ThemePage.vue')
+	const action = { id: 'changePermitPlate', type: 'endpoint', endpoint: '/x', rowField: 'id', when: { field: 'soort', op: 'eq', value: 'parkeren-bewoner' } }
+	const product = { app: 'dossiq', collection: { id: 'mijnVergunningen', register: 'dossiq', schema: 'permit', rowActions: ['changePermitPlate'] }, rows: [{ id: 'p1', soort: 'parkeren-bewoner' }] }
+	const vm = { products: [product], contributions: { contributions: [] }, shownProducts: () => [{ view: { id: 'p1' } }] }
+	assert.deepEqual(page.methods.heldOffer.call(vm, { app: 'dossiq', action }), { id: 'p1', action, row: product.rows[0] })
+	vm.shownProducts = () => []
+	assert.equal(page.methods.heldOffer.call(vm, { app: 'dossiq', action }), null, 'a row not on the page: the card stays text')
+})
+
+// @spec openspec/changes/life-domain-theme-pages/tasks.md#t09
 test('a portal task on one of the theme\'s cases is a task of the theme, under its case', () => {
 	const cases = [{ id: 'z1', title: 'Parkeervergunning Lindelaan' }]
 	const rows = themePortalTasks([

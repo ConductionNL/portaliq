@@ -606,6 +606,49 @@ export function actionRoute(entry, contributions) {
 }
 
 /**
+ * The one product an offered action without a start page works on: dossiq's
+ * "Kenteken wijzigen" applies to the resident permit only (its `when`), so
+ * its card can open the same form the permit's own button opens. null when
+ * the action has a start page, or applies to none or to more than one row.
+ *
+ * @param {{app: string, action: object}} entry An offered action.
+ * @param {Array<{app: string, collection: object, rows: Array<object>}>} products The theme's product collections with their rows.
+ * @param {Array<object>} contributions The aggregate's contributions.
+ * @return {{product: object, row: object, id: string}|null} The product collection, its row and the row's id.
+ *
+ * @spec openspec/changes/life-domain-theme-pages/tasks.md#t09
+ */
+export function offerTarget(entry, products, contributions) {
+	if (!entry?.action || actionRoute(entry, contributions) !== '') {
+		return null
+	}
+	const held = (Array.isArray(products) ? products : []).flatMap((product) => (product.rows || [])
+		.filter((row) => rowActions(row, product, [entry]).length > 0)
+		.map((row) => ({ product, row, id: String(row?.id ?? row?.uuid ?? '') })))
+	return held.length === 1 && held[0].id !== '' ? held[0] : null
+}
+
+/**
+ * The offered actions in the board's order: those that start something new
+ * (with a start page) before those that change what the resident holds,
+ * each group in the order the apps declared them (board ThemeOverview:
+ * "Parkeervergunning aanvragen" first, "Kenteken wijzigen" after).
+ *
+ * @param {Array<{app: string, action: object}>} offered The offered actions.
+ * @param {Array<object>} contributions The aggregate's contributions.
+ * @return {Array<{app: string, action: object}>} The same actions, reordered.
+ *
+ * @spec openspec/changes/life-domain-theme-pages/tasks.md#t09
+ */
+export function startsFirst(offered, contributions) {
+	const starts = (entry) => actionRoute(entry, contributions) !== ''
+	return [
+		...offered.filter((entry) => starts(entry)),
+		...offered.filter((entry) => !starts(entry)),
+	]
+}
+
+/**
  * The turn values at which a theme's case waits on the resident: those the
  * same app's `cases` blocks declare (`yourTurn`) over a collection that reads
  * the same register and schema as the theme collection. A theme collection
