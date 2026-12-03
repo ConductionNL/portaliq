@@ -139,8 +139,16 @@ class ZuiddrechtFormBoardsTest extends TestCase {
 		$site  = json_decode((string)file_get_contents(self::SETTINGS.'sites/zuiddrecht.json'), true);
 		$pages = array_column($site['pages'], null, 'route');
 		foreach (['koppeling-buurtfeest', 'koppeling-woo-verzoek'] as $key) {
-			$route  = $this->objects()[$key]['data']['route'];
-			$widget = ($pages[$route]['body']['widgets'][0] ?? []);
+			$route = $this->objects()[$key]['data']['route'];
+			// A page may open with a lead paragraph (board FormMap); the form is the page's intakeForm block.
+			$forms  = array_values(
+				array_filter(
+					($pages[$route]['body']['widgets'] ?? []),
+					static fn (array $widget): bool => (($widget['widgetKey'] ?? '') === 'intakeForm')
+				)
+			);
+			$widget = ($forms[0] ?? []);
+			$this->assertCount(expectedCount: 1, haystack: $forms, message: $route);
 			$this->assertSame(expected: 'intakeForm', actual: ($widget['widgetKey'] ?? ''), message: $route);
 			$this->assertSame(expected: $route, actual: ($widget['props']['route'] ?? ''), message: $route);
 		}
