@@ -134,6 +134,18 @@ class DisplayKeysTest extends TestCase {
 	}//end testTheListKeysBelongToRowsAndCards()
 
 	/**
+	 * A dated row may name the person it is about; a field the collection
+	 * does not project, or another display, keeps no avatar field.
+	 *
+	 * @return void
+	 */
+	public function testRowsKeepAProjectedAvatarField(): void {
+		$this->assertSame(expected: 'who', actual: $this->keys(block: ['display' => 'rows', 'avatarField' => 'who'])['avatarField']);
+		$this->assertArrayNotHasKey(key: 'avatarField', array: $this->keys(block: ['display' => 'rows', 'avatarField' => 'bsn']));
+		$this->assertArrayNotHasKey(key: 'avatarField', array: $this->keys(block: ['display' => 'bars', 'avatarField' => 'who']));
+	}//end testRowsKeepAProjectedAvatarField()
+
+	/**
 	 * Numbers and whether they are kept.
 	 *
 	 * @return array<string, array{0: mixed, 1: bool}>
