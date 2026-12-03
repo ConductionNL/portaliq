@@ -55,6 +55,7 @@ class PortalShell {
 	 * @param PortalResidentMenu    $residentMenu    The resident menu's card label, groups and left-out items.
 	 * @param PortalHelp            $help            The help details and section help texts.
 	 * @param PortalGreetingActions $greetingActions The buttons beside the overview's greeting.
+	 * @param PortalFooterOverlay   $footerOverlay   The footer's text per language.
 	 */
 	public function __construct(
 		private readonly PortalRegionResolver $regions=new PortalRegionResolver(),
@@ -62,6 +63,7 @@ class PortalShell {
 		private readonly PortalResidentMenu $residentMenu=new PortalResidentMenu(),
 		private readonly PortalHelp $help=new PortalHelp(),
 		private readonly PortalGreetingActions $greetingActions=new PortalGreetingActions(),
+		private readonly PortalFooterOverlay $footerOverlay=new PortalFooterOverlay(),
 	) {
 	}//end __construct()
 
@@ -236,7 +238,8 @@ class PortalShell {
 	 *
 	 * @param array<string, mixed> $portal The portal record.
 	 *
-	 * @return array<string, mixed> `{description, colophon, socials, legalLinks, badges, cta, contact}`; each list holds `{label, href}` entries.
+	 * @return array<string, mixed> `{description, colophon, socials, legalLinks, badges, cta, contact, translations?}`;
+	 *                              each list holds `{label, href}` entries, `translations` the same parts per language.
 	 *
 	 * @spec openspec/changes/archive/2026-12-02-portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-the-footer-must-be-a-block-whose-bands-are-styled-by-role-req-ptb-005
 	 * @spec openspec/specs/site-chrome/spec.md#requirement-the-footer-must-carry-the-motif-the-light-logo-and-the-brand-column-first
@@ -247,6 +250,29 @@ class PortalShell {
 			$footer = [];
 		}
 
+		$public       = $this->footerParts(footer: $footer);
+		$translations = [];
+		foreach ($this->footerOverlay->languages(footer: $footer) as $locale => $merged) {
+			$translations[$locale] = $this->footerParts(footer: $merged);
+		}
+
+		if ($translations !== []) {
+			$public['translations'] = $translations;
+		}
+
+		return $public;
+	}//end footer()
+
+	/**
+	 * One language's footer content, on named keys only.
+	 *
+	 * @param array<array-key, mixed> $footer The authored footer, or a language's merge of it.
+	 *
+	 * @return array<string, mixed> `{description, colophon, socials, legalLinks, badges, cta, contact}`.
+	 *
+	 * @spec openspec/specs/site-chrome/spec.md#requirement-the-footer-may-speak-each-language-of-the-site
+	 */
+	private function footerParts(array $footer): array {
 		$cta = $this->links(entries: [($footer['cta'] ?? null)], extra: null);
 
 		return [
@@ -258,7 +284,7 @@ class PortalShell {
 			'cta'         => ($cta[0] ?? null),
 			'contact'     => $this->contact(contact: ($footer['contact'] ?? null)),
 		];
-	}//end footer()
+	}//end footerParts()
 
 	/**
 	 * The footer's contact column: a title and plain lines, a line with a

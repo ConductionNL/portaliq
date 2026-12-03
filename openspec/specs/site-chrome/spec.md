@@ -127,6 +127,27 @@ site's own.
 - WHEN `/api/content/site` is read
 - THEN that language keeps the site's own intro, card button and staff link
 
+### Requirement: The footer may speak each language of the site
+
+A portal MAY write `footer.translations`, by language code, each holding the footer's parts
+(`description`, `colophon`, `cta`, `contact`, link lists) in their own shape. The content API MUST
+serve each language as the site's own footer with that language's parts written over it, projected
+like the site's own: a part the translation leaves out keeps the site's own, a button without an
+address keeps the site's address, and a key that is not a language code is dropped. A page in that
+language (or its base language) MUST show that footer; any other language keeps the site's own.
+
+#### Scenario: An English page
+@e2e exclude Node tests/footer-languages.spec.mjs; live screenshot under the lane folder
+- GIVEN MijnOverheid (voorbeeld) with an `en` footer description and colophon
+- WHEN a visitor opens the site with the page in English
+- THEN the footer reads "MijnOverheid (example): mail, cases and details from the government in one place."
+
+#### Scenario: A button label translated
+@e2e exclude PHPUnit tests/Unit/Service/Cms/PortalShellTest.php
+- GIVEN a footer button `Contact` to `/contact` and an `en` button label only
+- WHEN `/api/content/site` is read
+- THEN the English footer's button reads "Contact us" and leads to `/contact`
+
 ### Requirement: Browser translation leaves names and personal data alone (REQ-PDU-001)
 
 The site SHALL mark with `translate="no"` the resident's name, the represented party's name, addresses, e-mail addresses, phone numbers, licence plates and reference numbers wherever it shows them, and SHALL NOT mark the labels and sentences around them. A contribution field marked `personal: true`, or typed as e-mail, telephone or URI, SHALL be marked the same way.

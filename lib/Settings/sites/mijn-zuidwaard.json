@@ -150,7 +150,33 @@
 					}
 				]
 			},
-			"colophon": "Zuidwaard Installatietechniek bestaat niet: het is de voorbeeldonderneming van de workspace-demo. Alle personen, adressen en bedragen zijn fictief. KVK 90614233 (voorbeeld)."
+			"colophon": "Zuidwaard Installatietechniek bestaat niet: het is de voorbeeldonderneming van de workspace-demo. Alle personen, adressen en bedragen zijn fictief. KVK 90614233 (voorbeeld).",
+			"translations": {
+				"en": {
+					"description": "A question about your heat pump, your solar panels or a fault? Call or e-mail us, we are happy to help. Faults can be reported 7 days a week.",
+					"cta": {
+						"label": "Contact and opening hours"
+					},
+					"contact": {
+						"title": "Contact",
+						"lines": [
+							{
+								"text": "Phone: 0800 000 0000 (example number)"
+							},
+							{
+								"text": "Fault service: 7 days a week, 7.00 to 22.00"
+							},
+							{
+								"text": "Ambachtsweg 8, 2999 CK Zuiddrecht"
+							},
+							{
+								"text": "Showroom open: Mon to Fri 8.00 to 17.00, Sat 9.00 to 13.00"
+							}
+						]
+					},
+					"colophon": "Zuidwaard Installatietechniek does not exist: it is the example business of the workspace demo. All people, addresses and amounts are fictitious. KVK 90614233 (example)."
+				}
+			}
 		}
 	},
 	"forms": [],
