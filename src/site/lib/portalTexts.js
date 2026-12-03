@@ -56,3 +56,46 @@ export function withPortalTexts(t, texts, locale) {
 		return text
 	}
 }
+
+/** The words of a contributed block a portal may word in its own way. */
+const BLOCK_WORDS = ['label', 'groupHeading', 'groupLead']
+
+/**
+ * A contributed page with the portal's own words for what the app wrote on
+ * it: a block's `label`, `groupHeading` and `groupLead` whose text, exactly
+ * as the app sent it in the page language, is a key of the portal's
+ * `texts` for that language. The app words its blocks itself ("Wat u nog
+ * moet doen"), so a je-portal keys them by that text. The page is not
+ * changed; without own words it is returned as is.
+ *
+ * @param {object|null|undefined} page The contribution page.
+ * @param {object|null|undefined} texts The portal's `texts`.
+ * @param {string} locale The page language.
+ * @return {object|null|undefined} The page with the portal's words.
+ * @spec openspec/specs/site-chrome/spec.md#requirement-a-portals-own-words-reach-what-an-app-writes-on-its-pages-req-ptx-002
+ */
+export function withOwnBlockWords(page, texts, locale) {
+	const own = portalTextsFor(texts, locale)
+	if (!page || !Array.isArray(page.blocks) || Object.keys(own).length === 0) {
+		return page
+	}
+	const word = (value) => {
+		const mine = typeof value === 'string' ? own[value] : undefined
+		return typeof mine === 'string' && mine !== '' ? mine : value
+	}
+	return {
+		...page,
+		blocks: page.blocks.map((block) => {
+			if (!block || typeof block !== 'object') {
+				return block
+			}
+			const changed = { ...block }
+			for (const name of BLOCK_WORDS) {
+				if (typeof block[name] === 'string') {
+					changed[name] = word(block[name])
+				}
+			}
+			return changed
+		}),
+	}
+}
