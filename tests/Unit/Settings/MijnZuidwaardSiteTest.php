@@ -109,4 +109,40 @@ class MijnZuidwaardSiteTest extends TestCase {
 		$this->assertSame(expected: ['slug' => 'mijn-zuidwaard'], actual: $fragment['changes'][0]['where']);
 		$this->assertSame(expected: 'nextcloud', actual: $fragment['changes'][0]['append']['authentication.modes']);
 	}//end testTheFragmentNamesThisPortal()
+
+	/**
+	 * The start page's lookup block opens the page that asks planninq, in both languages.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/a-visitor-follows-a-job-by-reference-and-postcode/tasks.md#task-4
+	 */
+	public function testTheJobLookupOpensItsAnswerPage(): void {
+		$site = $this->read(path: 'sites/mijn-zuidwaard.json');
+		foreach (['nl', 'en'] as $locale) {
+			$form   = null;
+			$answer = null;
+			foreach ($site['pages'] as $page) {
+				if (($page['locale'] ?? '') !== $locale) {
+					continue;
+				}
+
+				foreach ($page['body']['widgets'] as $widget) {
+					if ($page['route'] === '/' && $widget['widgetKey'] === 'nlLookupForm') {
+						$form = $widget['props'];
+					}
+
+					if ($page['route'] === '/stand-van-je-klus' && $widget['widgetKey'] === 'nlLookupAnswer') {
+						$answer = $widget['props'];
+					}
+				}
+			}
+
+			$this->assertNotNull($form, $locale);
+			$this->assertNotNull($answer, $locale);
+			$this->assertSame(expected: '/stand-van-je-klus', actual: $form['href']);
+			$this->assertSame(expected: ['reference', 'postcode'], actual: array_column($form['fields'], 'name'));
+			$this->assertSame(expected: 'planninq', actual: $answer['app']);
+		}
+	}//end testTheJobLookupOpensItsAnswerPage()
 }//end class

@@ -1037,6 +1037,11 @@ export const SITE_COMPOSITIONS = [
 		why: 'A few fields in one row and a button that opens a page with the answers in its address ("Toon mijn afvalkalender").',
 	},
 	{
+		key: 'nlLookupAnswer',
+		composes: ['Description List', 'Heading'],
+		why: 'The page a lookup form opens: what an app holds for a reference and a postcode, without signing in ("Je afspraak of storing volgen").',
+	},
+	{
 		key: 'nlCatalogue',
 		composes: [
 			'Text Input',

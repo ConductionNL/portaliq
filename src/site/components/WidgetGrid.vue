@@ -317,6 +317,8 @@ const HOST_PROPS = {
 	nlCatalogue: withPortal,
 	nlEventList: withPortal,
 	nlPublicTable: withPortal,
+	// a-visitor-follows-a-job-by-reference-and-postcode: the answer asks THIS portal.
+	nlLookupAnswer: withPortal,
 
 	// site-shared-page-blocks: the nested grid gets the page's own props.
 	sharedBlock: (vm, props) => ({
