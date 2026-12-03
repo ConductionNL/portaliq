@@ -49,7 +49,7 @@
  *
  *     PLAYWRIGHT_BASE_URL=http://localhost:8095 npx playwright test resident-identity-in-forms
  *
- * @spec openspec/changes/resident-identity-in-forms/specs/portal-form-identity/spec.md
+ * @spec openspec/specs/portal-form-identity/spec.md
  */
 
 import type { APIRequestContext } from '@playwright/test'

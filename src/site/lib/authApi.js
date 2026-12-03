@@ -572,7 +572,7 @@ function modeRoute(mode, { site, authBase, slug, query, label, t = dutchLabel })
  * @param {string} mode The mode.
  * @param {(key: string, vars?: object) => string} t The translator.
  * @return {{card?: {text: string}}} The card, or nothing.
- * @spec openspec/changes/resident-identity-in-forms/tasks.md#T05
+ * @spec openspec/changes/archive/2026-12-03-resident-identity-in-forms/tasks.md#T05
  */
 function defaultCard(mode, t) {
 	if (mode !== 'yivi') {

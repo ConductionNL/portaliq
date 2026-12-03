@@ -382,7 +382,7 @@ class PortalIntakeController extends Controller implements PortalProtected {
 	 * @return array<string, mixed>
 	 *
 	 * @spec openspec/specs/portal-intake-form/spec.md
-	 * @spec openspec/changes/resident-identity-in-forms/specs/portal-form-identity/spec.md#requirement-an-employee-can-fill-in-a-form-for-a-resident-or-company-req-rif-005
+	 * @spec openspec/specs/portal-form-identity/spec.md#requirement-an-employee-can-fill-in-a-form-for-a-resident-or-company-req-rif-005
 	 */
 	private function withCompanions(array $render, array $site, array|null $subject, array $binding, array|null $employee): array {
 		// An employee's own account never prefills the applicant: the
@@ -427,7 +427,7 @@ class PortalIntakeController extends Controller implements PortalProtected {
 	 * @return JSONResponse The reference, the per-field errors, or a refusal.
 	 *
 	 * @spec openspec/specs/portal-intake-form/spec.md
-	 * @spec openspec/changes/resident-identity-in-forms/specs/portal-form-identity/spec.md#requirement-an-employee-can-fill-in-a-form-for-a-resident-or-company-req-rif-005
+	 * @spec openspec/specs/portal-form-identity/spec.md#requirement-an-employee-can-fill-in-a-form-for-a-resident-or-company-req-rif-005
 	 */
 	#[PublicPage]
 	#[NoCSRFRequired]
@@ -489,7 +489,7 @@ class PortalIntakeController extends Controller implements PortalProtected {
 	 *         form, the subject and the desk employee's server values, or the refusal.
 	 *
 	 * @spec openspec/specs/portal-intake-form/spec.md
-	 * @spec openspec/changes/resident-identity-in-forms/specs/portal-form-identity/spec.md#requirement-an-employee-can-fill-in-a-form-for-a-resident-or-company-req-rif-005
+	 * @spec openspec/specs/portal-form-identity/spec.md#requirement-an-employee-can-fill-in-a-form-for-a-resident-or-company-req-rif-005
 	 */
 	private function admitted(array $site, array $binding, array $onBehalf = []): array|JSONResponse {
 		$unavailable = $this->availability?->unavailable(binding: $binding);
@@ -530,7 +530,7 @@ class PortalIntakeController extends Controller implements PortalProtected {
 	 *
 	 * @return JSONResponse `{applicant, filledBy, available, prefill, reason}`, or 400, 403 or 404.
 	 *
-	 * @spec openspec/changes/resident-identity-in-forms/specs/portal-form-identity/spec.md#requirement-an-employee-can-fill-in-a-form-for-a-resident-or-company-req-rif-005
+	 * @spec openspec/specs/portal-form-identity/spec.md#requirement-an-employee-can-fill-in-a-form-for-a-resident-or-company-req-rif-005
 	 */
 	#[PublicPage]
 	#[NoCSRFRequired]
@@ -574,7 +574,7 @@ class PortalIntakeController extends Controller implements PortalProtected {
 	 *
 	 * @return array{uid: string, displayName: string}|JSONResponse|null
 	 *
-	 * @spec openspec/changes/resident-identity-in-forms/specs/portal-form-identity/spec.md#requirement-an-employee-can-fill-in-a-form-for-a-resident-or-company-req-rif-005
+	 * @spec openspec/specs/portal-form-identity/spec.md#requirement-an-employee-can-fill-in-a-form-for-a-resident-or-company-req-rif-005
 	 */
 	private function deskEmployee(array $site, array $binding, ?array $subject): array|JSONResponse|null {
 		if ($subject === null || ($subject['provider'] ?? '') !== OnBehalfFillingInterface::PROVIDER) {
@@ -714,7 +714,7 @@ class PortalIntakeController extends Controller implements PortalProtected {
 	 *
 	 * @return JSONResponse The held acknowledgement, the co-signer field's error, or 503.
 	 *
-	 * @spec openspec/changes/resident-identity-in-forms/specs/portal-form-identity/spec.md#requirement-a-form-can-require-a-second-person-to-co-sign-req-rif-003
+	 * @spec openspec/specs/portal-form-identity/spec.md#requirement-a-form-can-require-a-second-person-to-co-sign-req-rif-003
 	 */
 	private function heldForCosigner(array $binding, array $render, array $prepared, ?array $subject, array $site): JSONResponse {
 		$held = $this->cosign->holdAtSubmit(

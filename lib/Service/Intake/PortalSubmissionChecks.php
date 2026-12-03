@@ -397,7 +397,7 @@ class PortalSubmissionChecks implements PortalSubmissionChecksInterface {
 	 *
 	 * @return array<int, array{address: string, verifiedAt: string}>
 	 *
-	 * @spec openspec/changes/resident-identity-in-forms/tasks.md#t03
+	 * @spec openspec/changes/archive/2026-12-03-resident-identity-in-forms/tasks.md#t03
 	 */
 	private function verifiedRecord(array $render, array $answers): array {
 		if ($this->emailVerification === null) {
@@ -418,7 +418,7 @@ class PortalSubmissionChecks implements PortalSubmissionChecksInterface {
 	 *
 	 * @return array<string, string> The errors by field name.
 	 *
-	 * @spec openspec/changes/resident-identity-in-forms/tasks.md#t03
+	 * @spec openspec/changes/archive/2026-12-03-resident-identity-in-forms/tasks.md#t03
 	 */
 	private function unverifiedEmails(array $render, array $answers, array $proofs, array $site, string $route): array {
 		if ($this->emailVerification === null) {

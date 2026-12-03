@@ -177,7 +177,7 @@ class PortalIntakeQueue implements PortalIntakeQueueInterface {
 	 *
 	 * @return array{reference: string, state: string}|null The reference, or null when it could not be recorded.
 	 *
- * @spec openspec/changes/resident-identity-in-forms/specs/portal-form-identity/spec.md#requirement-a-form-can-require-a-second-person-to-co-sign-req-rif-003
+ * @spec openspec/specs/portal-form-identity/spec.md#requirement-a-form-can-require-a-second-person-to-co-sign-req-rif-003
 	 */
 	public function hold(QueuedSubmission $submission, array $cosign): ?array {
 		if ($submission->portal === '') {
@@ -210,7 +210,7 @@ class PortalIntakeQueue implements PortalIntakeQueueInterface {
 	 *
 	 * @return array<int, array<string, mixed>>
 	 *
- * @spec openspec/changes/resident-identity-in-forms/specs/portal-form-identity/spec.md#requirement-a-form-can-require-a-second-person-to-co-sign-req-rif-003
+ * @spec openspec/specs/portal-form-identity/spec.md#requirement-a-form-can-require-a-second-person-to-co-sign-req-rif-003
 	 */
 	public function awaitingCosign(int $limit = 500): array {
 		$rows = $this->reader->readCollection(
@@ -239,7 +239,7 @@ class PortalIntakeQueue implements PortalIntakeQueueInterface {
 	 *
 	 * @return array<int, array<string, mixed>> Each with reference, route, submittedAt, state and the cosign line.
 	 *
-	 * @spec openspec/changes/resident-identity-in-forms/specs/portal-form-identity/spec.md#requirement-a-form-can-require-a-second-person-to-co-sign-req-rif-003
+	 * @spec openspec/specs/portal-form-identity/spec.md#requirement-a-form-can-require-a-second-person-to-co-sign-req-rif-003
 	 */
 	public function heldFor(string $subjectRef, string $portal, int $limit = 50): array {
 		if ($subjectRef === '' || $portal === '') {
@@ -287,7 +287,7 @@ class PortalIntakeQueue implements PortalIntakeQueueInterface {
 	 *
 	 * @return bool Whether it was written.
 	 *
- * @spec openspec/changes/resident-identity-in-forms/specs/portal-form-identity/spec.md#requirement-a-form-can-require-a-second-person-to-co-sign-req-rif-003
+ * @spec openspec/specs/portal-form-identity/spec.md#requirement-a-form-can-require-a-second-person-to-co-sign-req-rif-003
 	 */
 	public function answerCosign(array $submission, array $cosign): bool {
 		$state = self::STATE_NOT_COSIGNED;
@@ -400,7 +400,7 @@ class PortalIntakeQueue implements PortalIntakeQueueInterface {
 	 *
 	 * @return array<string, array<string, string>>
 	 *
- * @spec openspec/changes/resident-identity-in-forms/specs/portal-form-identity/spec.md#requirement-a-form-can-require-a-second-person-to-co-sign-req-rif-003
+ * @spec openspec/specs/portal-form-identity/spec.md#requirement-a-form-can-require-a-second-person-to-co-sign-req-rif-003
 	 */
 	private function cosignStatus(array $row): array {
 		$cosign = $row['cosign'] ?? null;

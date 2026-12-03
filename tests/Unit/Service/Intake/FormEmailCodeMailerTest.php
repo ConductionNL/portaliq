@@ -38,7 +38,7 @@ use RuntimeException;
  *
  * @covers \OCA\Portaliq\Service\Intake\FormEmailCodeMailer
  *
- * @spec openspec/changes/resident-identity-in-forms/tasks.md#t03
+ * @spec openspec/changes/archive/2026-12-03-resident-identity-in-forms/tasks.md#t03
  */
 class FormEmailCodeMailerTest extends TestCase {
 

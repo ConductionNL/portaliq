@@ -78,7 +78,7 @@ class PortalApplicantPrefill implements PortalApplicantPrefillInterface {
 	 *         with no session.
 	 *
 	 * @spec openspec/specs/portal-intake-form/spec.md
-	 * @spec openspec/changes/resident-identity-in-forms/tasks.md#T05
+	 * @spec openspec/changes/archive/2026-12-03-resident-identity-in-forms/tasks.md#T05
 	 */
 	public function forSubject(?array $subject, array $fields, array $binding = []): array {
 		$account = $this->ownAccount(subject: $subject);
@@ -106,7 +106,7 @@ class PortalApplicantPrefill implements PortalApplicantPrefillInterface {
 	 *
 	 * @return list<string>
 	 *
-	 * @spec openspec/changes/resident-identity-in-forms/tasks.md#T05
+	 * @spec openspec/changes/archive/2026-12-03-resident-identity-in-forms/tasks.md#T05
 	 */
 	public function yiviRequest(array $binding): array {
 		return array_column($this->yivi->requested(binding: $binding), 'attribute');

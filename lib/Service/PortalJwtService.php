@@ -276,7 +276,7 @@ class PortalJwtService implements PortalJwtServiceInterface {
 	 *
 	 * @return array<string, array<string, string>>
 	 *
-	 * @spec openspec/changes/resident-identity-in-forms/tasks.md#T05
+	 * @spec openspec/changes/archive/2026-12-03-resident-identity-in-forms/tasks.md#T05
 	 */
 	private function attributesClaim(array $context): array {
 		$attributes = (new YiviAttributes())->disclosed(claim: ($context['attributes'] ?? null));

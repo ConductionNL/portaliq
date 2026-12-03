@@ -111,7 +111,7 @@ const WORDS = {
  * @param {string} locale The locale; anything but English reads as Dutch.
  * @return {Record<string, string>} The words.
  *
- * @spec openspec/changes/resident-identity-in-forms/tasks.md#t02
+ * @spec openspec/changes/archive/2026-12-03-resident-identity-in-forms/tasks.md#t02
  */
 export function identityWords(locale) {
 	return String(locale || '')
@@ -128,7 +128,7 @@ export function identityWords(locale) {
  * @param {string} reason The reason the server gave.
  * @return {string} The sentence.
  *
- * @spec openspec/changes/resident-identity-in-forms/tasks.md#t03
+ * @spec openspec/changes/archive/2026-12-03-resident-identity-in-forms/tasks.md#t03
  */
 export function emailCodeProblem(words, reason) {
 	const sentences = {
@@ -149,7 +149,7 @@ export function emailCodeProblem(words, reason) {
  * @param {string} reason The reason: `not_found`, `invalid_applicant`, `staff_mode_refused` or another.
  * @return {string} The sentence.
  *
- * @spec openspec/changes/resident-identity-in-forms/tasks.md#T06
+ * @spec openspec/changes/archive/2026-12-03-resident-identity-in-forms/tasks.md#T06
  */
 export function deskProblem(words, reason) {
 	const sentences = {
@@ -168,7 +168,7 @@ export function deskProblem(words, reason) {
  * @param {string} id The attribute id.
  * @return {string} The name.
  *
- * @spec openspec/changes/resident-identity-in-forms/tasks.md#T05
+ * @spec openspec/changes/archive/2026-12-03-resident-identity-in-forms/tasks.md#T05
  */
 export function yiviAttributeName(id) {
 	const parts = String(id || '').split('.')
@@ -181,7 +181,7 @@ export function yiviAttributeName(id) {
  * @param {string} name What was typed.
  * @return {string} The name to draw, or '' when nothing is left.
  *
- * @spec openspec/changes/resident-identity-in-forms/tasks.md#t02
+ * @spec openspec/changes/archive/2026-12-03-resident-identity-in-forms/tasks.md#t02
  */
 export function typedSignatureName(name) {
 	return String(name || '')

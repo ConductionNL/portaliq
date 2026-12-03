@@ -152,7 +152,7 @@ import {
  * nobody types one), the DigiD sign-in, the request read-only, and
  * "Mede-ondertekenen" or "Weigeren".
  *
- * @spec openspec/changes/resident-identity-in-forms/specs/portal-form-identity/spec.md#requirement-a-form-can-require-a-second-person-to-co-sign-req-rif-003
+ * @spec openspec/specs/portal-form-identity/spec.md#requirement-a-form-can-require-a-second-person-to-co-sign-req-rif-003
  */
 export default {
 	name: 'CosignPage',
@@ -216,7 +216,7 @@ export default {
 	/**
 	 * Take the code out of the address fragment into the tab and open what it names.
 	 *
-	 * @spec openspec/changes/resident-identity-in-forms/specs/portal-form-identity/spec.md#requirement-a-form-can-require-a-second-person-to-co-sign-req-rif-003
+	 * @spec openspec/specs/portal-form-identity/spec.md#requirement-a-form-can-require-a-second-person-to-co-sign-req-rif-003
 	 */
 	mounted() {
 		if (this.initialState) {
@@ -246,7 +246,7 @@ export default {
 		 * Sign in with DigiD, or open at once when signed in: the code came with the link.
 		 *
 		 * @return {void}
-		 * @spec openspec/changes/resident-identity-in-forms/specs/portal-form-identity/spec.md#requirement-a-form-can-require-a-second-person-to-co-sign-req-rif-003
+		 * @spec openspec/specs/portal-form-identity/spec.md#requirement-a-form-can-require-a-second-person-to-co-sign-req-rif-003
 		 */
 		start() {
 			const code = recallCode(this.storage)
@@ -288,7 +288,7 @@ export default {
 		 *
 		 * @param {'sign'|'refuse'} action The choice.
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/resident-identity-in-forms/specs/portal-form-identity/spec.md#requirement-a-form-can-require-a-second-person-to-co-sign-req-rif-003
+		 * @spec openspec/specs/portal-form-identity/spec.md#requirement-a-form-can-require-a-second-person-to-co-sign-req-rif-003
 		 */
 		async answer(action) {
 			if (action === 'sign' && this.confirmed !== true) {
@@ -317,7 +317,7 @@ export default {
 		 * @param {string} status The refusal.
 		 * @return {string}
 		 *
-		 * @spec openspec/changes/resident-identity-in-forms/specs/portal-form-identity/spec.md#requirement-a-form-can-require-a-second-person-to-co-sign-req-rif-003
+		 * @spec openspec/specs/portal-form-identity/spec.md#requirement-a-form-can-require-a-second-person-to-co-sign-req-rif-003
 		 */
 		problemFor(status) {
 			const problems = {

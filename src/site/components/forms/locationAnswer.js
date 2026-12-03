@@ -47,7 +47,7 @@ const WORDS = {
  *
  * @param {string} locale The page language.
  * @return {Record<string, string>} The words.
- * @spec openspec/changes/resident-identity-in-forms/specs/portal-form-identity/spec.md#requirement-a-request-form-may-ask-for-a-place
+ * @spec openspec/specs/portal-form-identity/spec.md#requirement-a-request-form-may-ask-for-a-place
  */
 export function locationWords(locale) {
 	return String(locale || '')
@@ -76,7 +76,7 @@ function unit(value) {
  *
  * @param {*} value A value.
  * @return {boolean}
- * @spec openspec/changes/resident-identity-in-forms/specs/portal-form-identity/spec.md#requirement-a-request-form-may-ask-for-a-place
+ * @spec openspec/specs/portal-form-identity/spec.md#requirement-a-request-form-may-ask-for-a-place
  */
 export function isPoint(value) {
 	return (
@@ -96,7 +96,7 @@ export function isPoint(value) {
  *
  * @param {*} value The field's answer.
  * @return {{address: string, point: {x: number, y: number}|null}} The place.
- * @spec openspec/changes/resident-identity-in-forms/specs/portal-form-identity/spec.md#requirement-a-request-form-may-ask-for-a-place
+ * @spec openspec/specs/portal-form-identity/spec.md#requirement-a-request-form-may-ask-for-a-place
  */
 export function storedPlace(value) {
 	if (!value || typeof value !== 'object' || Array.isArray(value)) {
@@ -115,7 +115,7 @@ export function storedPlace(value) {
  * @param {string} address The address or description.
  * @param {{x: number, y: number}|null} point The marker, or none.
  * @return {{address: string, point: {x: number, y: number}|null}|null} The answer.
- * @spec openspec/changes/resident-identity-in-forms/specs/portal-form-identity/spec.md#requirement-a-request-form-may-ask-for-a-place
+ * @spec openspec/specs/portal-form-identity/spec.md#requirement-a-request-form-may-ask-for-a-place
  */
 export function placeAnswer(address, point) {
 	const text = String(address || '').slice(0, MAX_ADDRESS)
@@ -134,7 +134,7 @@ export function placeAnswer(address, point) {
  *
  * @param {*} value The field's answer.
  * @return {string} The text.
- * @spec openspec/changes/resident-identity-in-forms/specs/portal-form-identity/spec.md#requirement-a-request-form-may-ask-for-a-place
+ * @spec openspec/specs/portal-form-identity/spec.md#requirement-a-request-form-may-ask-for-a-place
  */
 export function locationAnswer(value) {
 	return storedPlace(value).address.trim()
@@ -150,7 +150,7 @@ const POSTCODE_SEARCH =
  *
  * @param {string} search What the resident typed.
  * @return {{postcode: string, number: string, letter: string, addition: string}|null} The address block.
- * @spec openspec/changes/resident-identity-in-forms/specs/portal-form-identity/spec.md#requirement-a-request-form-may-ask-for-a-place
+ * @spec openspec/specs/portal-form-identity/spec.md#requirement-a-request-form-may-ask-for-a-place
  */
 export function postcodeSearch(search) {
 	const match = POSTCODE_SEARCH.exec(String(search || ''))
@@ -171,7 +171,7 @@ export function postcodeSearch(search) {
  * @param {object} found The lookup's answer (`street`, `town`) with the block searched.
  * @param {{postcode: string, number: string, letter: string, addition: string}} block The block searched.
  * @return {string} The line, or '' when the lookup found no street.
- * @spec openspec/changes/resident-identity-in-forms/specs/portal-form-identity/spec.md#requirement-a-request-form-may-ask-for-a-place
+ * @spec openspec/specs/portal-form-identity/spec.md#requirement-a-request-form-may-ask-for-a-place
  */
 export function foundLine(found, block) {
 	const street = String(found?.street || '').trim()
@@ -191,7 +191,7 @@ export function foundLine(found, block) {
  * @param {number} clientX The pointer's x.
  * @param {number} clientY The pointer's y.
  * @return {{x: number, y: number}} The point.
- * @spec openspec/changes/resident-identity-in-forms/specs/portal-form-identity/spec.md#requirement-a-request-form-may-ask-for-a-place
+ * @spec openspec/specs/portal-form-identity/spec.md#requirement-a-request-form-may-ask-for-a-place
  */
 export function pointAt(rect, clientX, clientY) {
 	const width = Number(rect?.width) || 1
@@ -217,7 +217,7 @@ const ARROWS = {
  * @param {{x: number, y: number}|null} point The marker, or none.
  * @param {string} key The key pressed.
  * @return {{x: number, y: number}|null} The new point.
- * @spec openspec/changes/resident-identity-in-forms/specs/portal-form-identity/spec.md#requirement-a-request-form-may-ask-for-a-place
+ * @spec openspec/specs/portal-form-identity/spec.md#requirement-a-request-form-may-ask-for-a-place
  */
 export function movedPoint(point, key) {
 	if (!Object.hasOwn(ARROWS, key)) {

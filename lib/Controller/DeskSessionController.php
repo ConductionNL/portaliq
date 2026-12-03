@@ -19,7 +19,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/resident-identity-in-forms/tasks.md#T06
+ * @spec openspec/changes/archive/2026-12-03-resident-identity-in-forms/tasks.md#T06
  */
 
 declare(strict_types=1);
@@ -45,7 +45,7 @@ use OCP\IUserSession;
 /**
  * Nextcloud checks the password; this only checks the desk group and the form.
  *
- * @spec openspec/changes/resident-identity-in-forms/tasks.md#T06
+ * @spec openspec/changes/archive/2026-12-03-resident-identity-in-forms/tasks.md#T06
  *
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects) -- the count includes the route attributes
  *   (NoAdminRequired, NoCSRFRequired, ...) a controller declares.
@@ -94,7 +94,7 @@ class DeskSessionController extends Controller {
 	 *
 	 * @return Response
 	 *
-	 * @spec openspec/changes/resident-identity-in-forms/specs/portal-form-identity/spec.md#requirement-an-employee-can-fill-in-a-form-for-a-resident-or-company-req-rif-005
+	 * @spec openspec/specs/portal-form-identity/spec.md#requirement-an-employee-can-fill-in-a-form-for-a-resident-or-company-req-rif-005
 	 */
 	#[NoAdminRequired]
 	#[NoCSRFRequired]

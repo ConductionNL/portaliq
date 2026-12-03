@@ -20,7 +20,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/resident-identity-in-forms/specs/portal-form-identity/spec.md#requirement-a-request-form-may-ask-for-a-file
+ * @spec openspec/specs/portal-form-identity/spec.md#requirement-a-request-form-may-ask-for-a-file
  */
 
 declare(strict_types=1);
@@ -32,7 +32,7 @@ use OCP\IL10N;
 /**
  * Checks and stores the answer of a `file` field.
  *
- * @spec openspec/changes/resident-identity-in-forms/specs/portal-form-identity/spec.md#requirement-a-request-form-may-ask-for-a-file
+ * @spec openspec/specs/portal-form-identity/spec.md#requirement-a-request-form-may-ask-for-a-file
  */
 class FileAnswer {
 	/**
@@ -62,7 +62,7 @@ class FileAnswer {
 	 *
 	 * @return string|null
 	 *
-	 * @spec openspec/changes/resident-identity-in-forms/specs/portal-form-identity/spec.md#requirement-a-request-form-may-ask-for-a-file
+	 * @spec openspec/specs/portal-form-identity/spec.md#requirement-a-request-form-may-ask-for-a-file
 	 */
 	public function error(mixed $value): ?string {
 		if (is_array($value) === false || array_is_list($value) === false || count($value) > PortalFormValidator::MAX_FILES) {
@@ -86,7 +86,7 @@ class FileAnswer {
 	 *
 	 * @return mixed The stored files, or the value as it came when it is no list.
 	 *
-	 * @spec openspec/changes/resident-identity-in-forms/specs/portal-form-identity/spec.md#requirement-a-request-form-may-ask-for-a-file
+	 * @spec openspec/specs/portal-form-identity/spec.md#requirement-a-request-form-may-ask-for-a-file
 	 */
 	public function stored(mixed $value): mixed {
 		if (is_array($value) === false) {

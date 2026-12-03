@@ -75,7 +75,7 @@ interface PortalCosignInterface {
 	 *
 	 * @return array<int, array<string, mixed>> Each with reference, route, submittedAt, state and the cosign line.
 	 *
-	 * @spec openspec/changes/resident-identity-in-forms/specs/portal-form-identity/spec.md#requirement-a-form-can-require-a-second-person-to-co-sign-req-rif-003
+	 * @spec openspec/specs/portal-form-identity/spec.md#requirement-a-form-can-require-a-second-person-to-co-sign-req-rif-003
 	 */
 	public function heldBy(string $subjectRef, string $portal): array;
 
@@ -88,7 +88,7 @@ interface PortalCosignInterface {
 	 *
 	 * @return array{ok: bool, reason: string, submission: array<string, mixed>}
 	 *
-	 * @spec openspec/changes/resident-identity-in-forms/specs/portal-form-identity/spec.md#requirement-a-form-can-require-a-second-person-to-co-sign-req-rif-003
+	 * @spec openspec/specs/portal-form-identity/spec.md#requirement-a-form-can-require-a-second-person-to-co-sign-req-rif-003
 	 */
 	public function open(string $code, string $subjectRef, DateTimeImmutable $now): array;
 
@@ -102,7 +102,7 @@ interface PortalCosignInterface {
 	 *
 	 * @return array{ok: bool, reason: string, reference: string, portal?: string, cosign?: array<string, mixed>}
 	 *
-	 * @spec openspec/changes/resident-identity-in-forms/specs/portal-form-identity/spec.md#requirement-a-form-can-require-a-second-person-to-co-sign-req-rif-003
+	 * @spec openspec/specs/portal-form-identity/spec.md#requirement-a-form-can-require-a-second-person-to-co-sign-req-rif-003
 	 */
 	public function sign(string $code, string $subjectRef, string $levelOfAssurance, DateTimeImmutable $now): array;
 }//end interface

@@ -33,7 +33,7 @@ use PHPUnit\Framework\TestCase;
  * Who may fill a form in for a resident, who the applicant is, and what the
  * registers say about them.
  *
- * @spec openspec/changes/resident-identity-in-forms/specs/portal-form-identity/spec.md#requirement-an-employee-can-fill-in-a-form-for-a-resident-or-company-req-rif-005
+ * @spec openspec/specs/portal-form-identity/spec.md#requirement-an-employee-can-fill-in-a-form-for-a-resident-or-company-req-rif-005
  */
 class OnBehalfFillingTest extends TestCase {
 

@@ -19,7 +19,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/resident-identity-in-forms/specs/portal-form-identity/spec.md#requirement-a-form-can-require-a-second-person-to-co-sign-req-rif-003
+ * @spec openspec/specs/portal-form-identity/spec.md#requirement-a-form-can-require-a-second-person-to-co-sign-req-rif-003
  */
 
 declare(strict_types=1);
@@ -37,7 +37,7 @@ use OCP\IL10N;
  * `cosigner: true`; their name, for the submitter's waiting line, is the
  * answer to a field marked `cosignerName: true`.
  *
- * @spec openspec/changes/resident-identity-in-forms/specs/portal-form-identity/spec.md#requirement-a-form-can-require-a-second-person-to-co-sign-req-rif-003
+ * @spec openspec/specs/portal-form-identity/spec.md#requirement-a-form-can-require-a-second-person-to-co-sign-req-rif-003
  */
 class PortalCosignFlow {
 	/**
@@ -76,7 +76,7 @@ class PortalCosignFlow {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/resident-identity-in-forms/specs/portal-form-identity/spec.md#requirement-a-form-can-require-a-second-person-to-co-sign-req-rif-003
+	 * @spec openspec/specs/portal-form-identity/spec.md#requirement-a-form-can-require-a-second-person-to-co-sign-req-rif-003
 	 */
 	public function cosignLink(array $site, string $code): string {
 		$base      = $this->deepLinks->forSite(
@@ -98,7 +98,7 @@ class PortalCosignFlow {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/resident-identity-in-forms/specs/portal-form-identity/spec.md#requirement-a-form-can-require-a-second-person-to-co-sign-req-rif-003
+	 * @spec openspec/specs/portal-form-identity/spec.md#requirement-a-form-can-require-a-second-person-to-co-sign-req-rif-003
 	 */
 	public function required(array $binding): bool {
 		return $this->cosign->required(binding: $binding);
@@ -116,7 +116,7 @@ class PortalCosignFlow {
 	 * @return array{ok: bool, errors?: array<string, string>, reference?: string, state?: string, cosign?: array<string, string>, invited?: bool}
 	 *         Field errors when the form names no co-signer address, `ok: false` without errors when nothing was recorded.
 	 *
-	 * @spec openspec/changes/resident-identity-in-forms/specs/portal-form-identity/spec.md#requirement-a-form-can-require-a-second-person-to-co-sign-req-rif-003
+	 * @spec openspec/specs/portal-form-identity/spec.md#requirement-a-form-can-require-a-second-person-to-co-sign-req-rif-003
 	 */
 	public function holdAtSubmit(array $site, array $binding, array $render, QueuedSubmission $submission, DateTimeImmutable $now): array {
 		$fields  = (array)($render['fields'] ?? []);
@@ -167,7 +167,7 @@ class PortalCosignFlow {
 	 *
 	 * @return array{ok: bool, reason: string, reference: string}
 	 *
-	 * @spec openspec/changes/resident-identity-in-forms/specs/portal-form-identity/spec.md#requirement-a-form-can-require-a-second-person-to-co-sign-req-rif-003
+	 * @spec openspec/specs/portal-form-identity/spec.md#requirement-a-form-can-require-a-second-person-to-co-sign-req-rif-003
 	 */
 	public function refuse(array $site, string $code, string $subjectRef, DateTimeImmutable $now): array {
 		$refused = $this->cosign->refuse(code: $code, subjectRef: $subjectRef, now: $now);
@@ -185,7 +185,7 @@ class PortalCosignFlow {
 	 *
 	 * @return array<int, string> The references that lapsed.
 	 *
-	 * @spec openspec/changes/resident-identity-in-forms/specs/portal-form-identity/spec.md#requirement-a-form-can-require-a-second-person-to-co-sign-req-rif-003
+	 * @spec openspec/specs/portal-form-identity/spec.md#requirement-a-form-can-require-a-second-person-to-co-sign-req-rif-003
 	 */
 	public function lapse(DateTimeImmutable $now): array {
 		return $this->cosign->expire(
@@ -208,7 +208,7 @@ class PortalCosignFlow {
 	 *
 	 * @return array{email: string, field: string, name: string}
 	 *
-	 * @spec openspec/changes/resident-identity-in-forms/specs/portal-form-identity/spec.md#requirement-a-form-can-require-a-second-person-to-co-sign-req-rif-003
+	 * @spec openspec/specs/portal-form-identity/spec.md#requirement-a-form-can-require-a-second-person-to-co-sign-req-rif-003
 	 */
 	public static function invitee(array $fields, array $answers): array {
 		$found = ['email' => '', 'field' => 'cosigner', 'name' => ''];
@@ -242,7 +242,7 @@ class PortalCosignFlow {
 	 *
 	 * @return string The address, or ''.
 	 *
-	 * @spec openspec/changes/resident-identity-in-forms/specs/portal-form-identity/spec.md#requirement-a-form-can-require-a-second-person-to-co-sign-req-rif-003
+	 * @spec openspec/specs/portal-form-identity/spec.md#requirement-a-form-can-require-a-second-person-to-co-sign-req-rif-003
 	 */
 	public static function submitterAddress(array $fields, array $answers): string {
 		foreach ($fields as $field) {

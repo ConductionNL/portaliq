@@ -19,7 +19,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/resident-identity-in-forms/specs/portal-form-identity/spec.md#requirement-a-form-can-require-a-second-person-to-co-sign-req-rif-003
+ * @spec openspec/specs/portal-form-identity/spec.md#requirement-a-form-can-require-a-second-person-to-co-sign-req-rif-003
  */
 
 declare(strict_types=1);
@@ -45,7 +45,7 @@ use OCP\IRequest;
 /**
  * Open, co-sign or refuse a request that waits for a co-signer.
  *
- * @spec openspec/changes/resident-identity-in-forms/specs/portal-form-identity/spec.md#requirement-a-form-can-require-a-second-person-to-co-sign-req-rif-003
+ * @spec openspec/specs/portal-form-identity/spec.md#requirement-a-form-can-require-a-second-person-to-co-sign-req-rif-003
  */
 class PortalCosignController extends Controller implements PortalProtected {
 
@@ -100,7 +100,7 @@ class PortalCosignController extends Controller implements PortalProtected {
 	 *
 	 * @return JSONResponse `{submission}`, or the refusal with its reason.
 	 *
-	 * @spec openspec/changes/resident-identity-in-forms/specs/portal-form-identity/spec.md#requirement-a-form-can-require-a-second-person-to-co-sign-req-rif-003
+	 * @spec openspec/specs/portal-form-identity/spec.md#requirement-a-form-can-require-a-second-person-to-co-sign-req-rif-003
 	 */
 	#[PublicPage]
 	#[NoCSRFRequired]
@@ -123,7 +123,7 @@ class PortalCosignController extends Controller implements PortalProtected {
 	 *
 	 * @return JSONResponse `{state: signed, reference}`, or the refusal.
 	 *
-	 * @spec openspec/changes/resident-identity-in-forms/specs/portal-form-identity/spec.md#requirement-a-form-can-require-a-second-person-to-co-sign-req-rif-003
+	 * @spec openspec/specs/portal-form-identity/spec.md#requirement-a-form-can-require-a-second-person-to-co-sign-req-rif-003
 	 */
 	#[PublicPage]
 	#[NoCSRFRequired]
@@ -156,7 +156,7 @@ class PortalCosignController extends Controller implements PortalProtected {
 	 *
 	 * @return JSONResponse `{state: refused, reference}`, or the refusal.
 	 *
-	 * @spec openspec/changes/resident-identity-in-forms/specs/portal-form-identity/spec.md#requirement-a-form-can-require-a-second-person-to-co-sign-req-rif-003
+	 * @spec openspec/specs/portal-form-identity/spec.md#requirement-a-form-can-require-a-second-person-to-co-sign-req-rif-003
 	 */
 	#[PublicPage]
 	#[NoCSRFRequired]
@@ -183,7 +183,7 @@ class PortalCosignController extends Controller implements PortalProtected {
 	 *
 	 * @return JSONResponse `{requests}`, 401 without a session, 404 without a portal.
 	 *
-	 * @spec openspec/changes/resident-identity-in-forms/specs/portal-form-identity/spec.md#requirement-a-form-can-require-a-second-person-to-co-sign-req-rif-003
+	 * @spec openspec/specs/portal-form-identity/spec.md#requirement-a-form-can-require-a-second-person-to-co-sign-req-rif-003
 	 */
 	#[PublicPage]
 	#[NoCSRFRequired]

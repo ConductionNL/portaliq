@@ -395,7 +395,7 @@ class PortalFormValidatorTest extends TestCase {
 	 * resident-identity-in-forms REQ-RIF-001: a signature is a PNG under 200 kB sent as a data address,
 	 * and an empty required one is refused.
 	 *
-	 * @spec openspec/changes/resident-identity-in-forms/tasks.md#t02
+	 * @spec openspec/changes/archive/2026-12-03-resident-identity-in-forms/tasks.md#t02
 	 */
 	public function testASignatureIsAPngUnder200kbAndARequiredOneMayNotBeEmpty(): void {
 		$validator = $this->validator();
