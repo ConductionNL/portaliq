@@ -74,7 +74,9 @@ interface OidcClientServiceInterface {
 	 * throttled (adopt-connection-registry). A cache hit makes no call, so
 	 * it reports nothing.
 	 *
-	 * @param string $issuer The configured issuer base URL.
+	 * @param string $issuer       The configured issuer base URL.
+	 * @param string $discoveryUrl Where to fetch the document instead of
+	 *                             `<issuer>/.well-known/openid-configuration`, or ''.
 	 *
 	 * The broker's `end_session_endpoint` is kept too, '' when it announces
 	 * none (signin-session-idle-warning-and-sso D6). A document cached before
@@ -85,8 +87,9 @@ interface OidcClientServiceInterface {
 	 * @spec openspec/changes/archive/2026-07-24-portal-oidc-broker-login/tasks.md#T03
 	 * @spec openspec/changes/archive/2026-09-30-signin-session-idle-warning-and-sso/tasks.md#T10
 	 * @spec openspec/changes/adopt-connection-registry/specs/app-connections/spec.md#requirement-req-portaliq-conn-003-a-broker-call-reports-what-the-broker-answered-throttled
+	 * @spec openspec/specs/supplier-portal/spec.md#requirement-a-brokers-discovery-document-can-be-fetched-from-a-separate-address
 	 */
-	public function discover(string $issuer): ?array;
+	public function discover(string $issuer, string $discoveryUrl = ''): ?array;
 
 	/**
 	 * Exchange an authorization code for tokens at the broker's token endpoint.

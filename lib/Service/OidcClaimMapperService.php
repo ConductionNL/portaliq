@@ -124,7 +124,7 @@ class OidcClaimMapperService implements OidcClaimMapperServiceInterface {
 	 * identically to "no OIDC config for this org/provider".
 	 *
 	 * @param string $provider One of `digid|eherkenning|eidas|generic`.
-	 * @param array<string, mixed> $rawConfig The org's raw override (`issuer`,
+	 * @param array<string, mixed> $rawConfig The org's raw override (`issuer`, `discoveryUrl`,
 	 *                                        `clientId`, `clientSecret`, and
 	 *                                        optionally `scopes`, `claimMap`,
 	 *                                        `loaMap`, `identityType`, `audience`,
@@ -172,8 +172,36 @@ class OidcClaimMapperService implements OidcClaimMapperServiceInterface {
 			'clientId' => (string)($rawConfig['clientId'] ?? ''),
 			'clientSecret' => (string)($rawConfig['clientSecret'] ?? ''),
 			'scopes' => array_values($scopes),
+			'discoveryUrl' => self::discoveryUrlOf(value: ($rawConfig['discoveryUrl'] ?? '')),
 		];
 	}//end clientPart()
+
+	/**
+	 * The address the broker's discovery document is fetched from, when the
+	 * organisation names one apart from its issuer, else ''. Only an absolute
+	 * http(s) address counts, so a typo falls back to the issuer's own
+	 * document instead of fetching something else.
+	 *
+	 * @param mixed $value The raw `discoveryUrl`.
+	 *
+	 * @return string
+	 *
+	 * @spec openspec/specs/supplier-portal/spec.md#requirement-a-brokers-discovery-document-can-be-fetched-from-a-separate-address
+	 */
+	private static function discoveryUrlOf(mixed $value): string {
+		if (is_string($value) === false) {
+			return '';
+		}
+
+		$url    = trim($value);
+		$scheme = strtolower((string)parse_url($url, PHP_URL_SCHEME));
+		$host   = (string)parse_url($url, PHP_URL_HOST);
+		if (in_array($scheme, ['http', 'https'], true) === false || $host === '') {
+			return '';
+		}
+
+		return $url;
+	}//end discoveryUrlOf()
 
 	/**
 	 * The claim half of a merged config: which claims carry the identity,

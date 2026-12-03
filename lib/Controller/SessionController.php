@@ -674,7 +674,7 @@ class SessionController extends Controller {
 			return null;
 		}
 
-		$endpoints = $this->oidc->discover(issuer: (string)$config['issuer']);
+		$endpoints = $this->oidc->discover(issuer: (string)$config['issuer'], discoveryUrl: (string)($config['discoveryUrl'] ?? ''));
 		if ($endpoints === null) {
 			return null;
 		}
@@ -1375,7 +1375,8 @@ class SessionController extends Controller {
 			return '';
 		}
 
-		$endSession = (string)($this->oidc->discover(issuer: (string)$config['issuer'])['end_session_endpoint'] ?? '');
+		$discovered = $this->oidc->discover(issuer: (string)$config['issuer'], discoveryUrl: (string)($config['discoveryUrl'] ?? ''));
+		$endSession = (string)($discovered['end_session_endpoint'] ?? '');
 		if ($endSession === '') {
 			return '';
 		}

@@ -43,6 +43,7 @@ class OidcClaimPresetGoldenTest extends TestCase {
 				'clientId'         => 'c',
 				'clientSecret'     => 's',
 				'scopes'           => $config['scopes'],
+				'discoveryUrl'     => '',
 				'identityType'     => $config['identityType'],
 				'identityRefClaim' => 'sub',
 				'subjectRefMap'    => OidcClaimMapperService::SUBJECT_REF_DERIVE,
@@ -80,6 +81,7 @@ class OidcClaimPresetGoldenTest extends TestCase {
 				'clientId'     => 'c',
 				'clientSecret' => 's',
 				'scopes'       => ['b' => 'openid', 'a' => 'profile'],
+				'discoveryUrl' => 'http://keycloak:8080/realms/demo/.well-known/openid-configuration',
 				'identityType' => 'eherkenning',
 				'claimMap'     => ['identityRef' => 'kvk', 'subjectRef' => 'claim:pid', 'audience' => 'literal:business', 'branch' => 'vestiging', 'kvk' => 'urn:etoegang:kvk'],
 				'loaClaim'     => 'loa',
@@ -95,6 +97,7 @@ class OidcClaimPresetGoldenTest extends TestCase {
 				'clientId'         => 'c',
 				'clientSecret'     => 's',
 				'scopes'           => ['openid', 'profile'],
+				'discoveryUrl'     => 'http://keycloak:8080/realms/demo/.well-known/openid-configuration',
 				'identityType'     => 'eherkenning',
 				'identityRefClaim' => 'kvk',
 				'subjectRefMap'    => 'claim:pid',
@@ -120,6 +123,10 @@ class OidcClaimPresetGoldenTest extends TestCase {
 		$this->assertSame($plain, $junk);
 		$this->assertSame(['openid'], $mapper->applyPreset('digid', ['scopes' => 'openid profile'])['scopes']);
 		$this->assertSame('', $plain['issuer']);
+		$this->assertSame('', $plain['discoveryUrl']);
+		foreach (['file:///etc/passwd', 'keycloak:8080/x', '/relative', ['http://a.example']] as $badAddress) {
+			$this->assertSame('', $mapper->applyPreset('digid', ['discoveryUrl' => $badAddress])['discoveryUrl']);
+		}
 	}//end testJunkOverridesFallBack()
 
 	/**

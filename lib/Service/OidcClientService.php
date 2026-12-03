@@ -162,7 +162,10 @@ class OidcClientService implements OidcClientServiceInterface {
 	 * throttled (adopt-connection-registry). A cache hit makes no call, so
 	 * it reports nothing.
 	 *
-	 * @param string $issuer The configured issuer base URL.
+	 * @param string $issuer       The configured issuer base URL.
+	 * @param string $discoveryUrl Where to fetch the document instead of
+	 *                             `<issuer>/.well-known/openid-configuration`
+	 *                             (a broker reached on an inside address), or ''.
 	 *
 	 * The broker's `end_session_endpoint` is kept too, '' when it announces
 	 * none (signin-session-idle-warning-and-sso D6). A document cached before
@@ -173,24 +176,30 @@ class OidcClientService implements OidcClientServiceInterface {
 	 * @spec openspec/changes/archive/2026-07-24-portal-oidc-broker-login/tasks.md#T03
 	 * @spec openspec/changes/archive/2026-09-30-signin-session-idle-warning-and-sso/tasks.md#T10
 	 * @spec openspec/changes/adopt-connection-registry/specs/app-connections/spec.md#requirement-req-portaliq-conn-003-a-broker-call-reports-what-the-broker-answered-throttled
+	 * @spec openspec/specs/supplier-portal/spec.md#requirement-a-brokers-discovery-document-can-be-fetched-from-a-separate-address
 	 */
-	public function discover(string $issuer): ?array {
+	public function discover(string $issuer, string $discoveryUrl = ''): ?array {
 		if ($issuer === '') {
 			return null;
 		}
 
+		$url = $discoveryUrl;
+		if ($url === '') {
+			$url = rtrim($issuer, '/') . '/.well-known/openid-configuration';
+		}
+
 		$cache = $this->cacheFactory->createDistributed(self::CACHE_PREFIX . '_discovery');
-		$cached = $cache->get($issuer);
+		$cached = $cache->get($url);
 		if (is_array($cached) === true) {
 			return $cached;
 		}
 
-		$endpoints = $this->fetchedEndpoints(issuer: $issuer);
+		$endpoints = $this->fetchedEndpoints(issuer: $issuer, url: $url);
 		if ($endpoints === null) {
 			return null;
 		}
 
-		$cache->set($issuer, $endpoints, self::CACHE_TTL);
+		$cache->set($url, $endpoints, self::CACHE_TTL);
 
 		return $endpoints;
 	}//end discover()
@@ -200,12 +209,12 @@ class OidcClientService implements OidcClientServiceInterface {
 	 * it cannot be fetched, is no JSON or lacks a required endpoint; each
 	 * failure reported (adopt-connection-registry).
 	 *
-	 * @param string $issuer The configured issuer base URL.
+	 * @param string $issuer The configured issuer base URL, named in reports.
+	 * @param string $url    The discovery document's address.
 	 *
 	 * @return array{authorization_endpoint: string, token_endpoint: string, jwks_uri: string, end_session_endpoint: string}|null
 	 */
-	private function fetchedEndpoints(string $issuer): ?array {
-		$url = rtrim($issuer, '/') . '/.well-known/openid-configuration';
+	private function fetchedEndpoints(string $issuer, string $url): ?array {
 
 		try {
 			$client = $this->clientService->newClient();
