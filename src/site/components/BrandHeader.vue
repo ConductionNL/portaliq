@@ -17,12 +17,57 @@
 		class="ac-header pq-site__header"
 		:class="{ 'pq-site__header--designed': designed }"
 		data-testid="site-header">
+		<!-- THE UTILITY BAR (header-utility-bar), only when the block names a
+		     line: the line at the left, the languages and the way in at the
+		     right, as a company start board draws them above the masthead. -->
+		<div
+			v-if="utilityText"
+			class="pq-site__utility"
+			data-testid="site-header-utility">
+			<div class="container pq-site__utility-row">
+				<p class="pq-site__utility-line">{{ utilityText }}</p>
+				<div v-if="designed" class="pq-site__utility-tools">
+					<p
+						v-if="signinFailedMessage && !session"
+						role="alert"
+						data-testid="site-signin-failed">
+						{{ signinFailedMessage }}
+					</p>
+					<NlLanguageNav
+						v-if="languageEntries.length > 1"
+						class="pq-site__header-languages"
+						:locales="languageEntries"
+						:current="languages.current || ''"
+						:label="languageLabel" />
+					<HeaderTools
+						:searchBox="searchBox"
+						:searchLabel="searchLabel"
+						:accountLabel="accountLabel"
+						:accountHref="accountHref"
+						:session="session"
+						:accountLink="accountLink"
+						:pillLabel="pillLabel"
+						:signedInLabel="signedInLabel"
+						:signOutLabel="signOutLabel"
+						:hasMenu="showNavigation && menus.length > 0"
+						:menuOpen="menuOpen"
+						:menuLabel="menuLabel"
+						@search="$emit('search', $event)"
+						@navigate="$emit('navigate', $event)"
+						@signout="$emit('signout')"
+						@toggleMenu="menuOpen = !menuOpen" />
+				</div>
+			</div>
+		</div>
 		<div class="ac-header__navigation-main">
 			<div class="ac-header__logo">
 				<div>
 					<div class="con-logo-container header" />
 					<span class="sr-only">{{ logoLabel }}</span>
-					<span class="logo-text" data-testid="site-title">
+					<span
+						class="logo-text"
+						:class="{ 'sr-only': logoOnly }"
+						data-testid="site-title">
 						{{ title || '…' }}
 					</span>
 				</div>
@@ -30,7 +75,9 @@
 
 			<div
 				v-if="single && showNavigation"
+				:id="designed ? 'pq-site-navigation' : undefined"
 				class="ac-c-navigation__container pq-site__header-nav"
+				:class="{ 'pq-site__nav--open': designed && menuOpen }"
 				data-testid="site-header-nav">
 				<SiteMenu
 					v-for="menu in menus"
@@ -48,7 +95,17 @@
 			<div class="ac-header__right-section">
 				<!-- A designed header (site-chrome-follows-the-design): search,
 				     one way to the own area, the person chip, loaded on demand. -->
-				<template v-if="designed">
+				<!-- The block's one action, outlined, at the end of the masthead
+				     (header-utility-bar), such as a company's "Offerte aanvragen". -->
+				<a
+					v-if="actionLink"
+					class="utrecht-button-link utrecht-button-link--html-a utrecht-button-link--secondary-action pq-site__header-action"
+					:href="actionLink.href"
+					data-testid="site-header-action"
+					@click.prevent="$emit('navigate', actionLink.route)">
+					{{ actionLink.label }}
+				</a>
+				<template v-if="designed && !utilityText">
 					<!-- The portal's languages before the search, as board
 					     zuiddrecht/Header draws them; only with two or more. -->
 					<NlLanguageNav
@@ -82,7 +139,7 @@
 						@toggleMenu="menuOpen = !menuOpen" />
 				</template>
 				<div
-					v-else-if="session || signInRoutes.length || signinFailedMessage"
+					v-else-if="!designed && (session || signInRoutes.length || signinFailedMessage)"
 					class="ac-navigation pq-site__auth"
 					data-testid="site-auth">
 					<template v-if="session">
@@ -209,6 +266,7 @@
 import { defineAsyncComponent } from 'vue'
 import NoTranslate from './NoTranslate.vue'
 import SiteMenu from './SiteMenu.vue'
+import { inLanguage } from '../lib/inLanguage.js'
 import { markAround } from '../lib/markAround.js'
 
 /**
@@ -289,6 +347,20 @@ export default {
 		languages: { type: Object, default: () => ({ locales: [], current: '' }) },
 		/** The language switch's accessible name. */
 		languageLabel: { type: String, default: 'Taal' },
+		/**
+		 * The utility bar's line, as text or per language (`{nl, en}`); empty
+		 * draws no utility bar (header-utility-bar).
+		 */
+		utilityLine: { type: [String, Object], default: '' },
+		/**
+		 * The masthead's one outlined action: `{label, route}`, the label as
+		 * text or per language; without both, none (header-utility-bar).
+		 */
+		action: { type: Object, default: null },
+		/** Whether the masthead shows the logo alone, the name for screen readers only. */
+		logoOnly: { type: Boolean, default: false },
+		/** Turns a route into its address on this host; the shell passes its own. */
+		hrefFor: { type: Function, default: (route) => route },
 	},
 
 	emits: ['navigate', 'signout', 'search'],
@@ -347,11 +419,81 @@ export default {
 		designed() {
 			return Boolean(this.accountLabel) || this.searchBox.enabled === true
 		},
+		/**
+		 * The utility bar's line in the page's language: the text, or the
+		 * entry of the current language, else Dutch, else ''.
+		 *
+		 * @return {string}
+		 *
+		 * @spec openspec/specs/portaliq-cms/spec.md#requirement-the-header-may-carry-a-utility-bar-and-one-action-req-hub-001
+		 */
+		utilityText() {
+			return inLanguage(this.utilityLine, this.languages?.current)
+		},
+		/**
+		 * The action as a link: `{route, href, label}`, or null when it names
+		 * no site route or no label.
+		 *
+		 * @return {object|null}
+		 *
+		 * @spec openspec/specs/portaliq-cms/spec.md#requirement-the-header-may-carry-a-utility-bar-and-one-action-req-hub-001
+		 */
+		actionLink() {
+			const route = typeof this.action?.route === 'string' ? this.action.route.trim() : ''
+			const label = inLanguage(this.action?.label, this.languages?.current)
+			if (!route.startsWith('/') || route.startsWith('//') || label === '') {
+				return null
+			}
+			return { route, href: this.hrefFor(route), label }
+		},
 	},
 }
 </script>
 
 <style scoped>
+/* The utility bar (header-utility-bar): a quiet band above the masthead. */
+.pq-site__utility {
+	background: var(--nldesign-color-background-subtle, var(--utrecht-color-grey-95, #f4f5f7));
+	font-size: 0.875rem;
+}
+.pq-site__utility-row {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 4px 16px;
+	min-block-size: 36px;
+}
+.pq-site__utility-line {
+	margin: 0;
+}
+.pq-site__utility-tools {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+}
+.pq-site__header-action {
+	white-space: nowrap;
+}
+/* In the utility bar the way in is a quiet link with its icon, as the board
+   draws "Inloggen" there; the filled button stays on the masthead. */
+.pq-site__utility-tools :deep(.pq-header-tools__account) {
+	min-block-size: 36px;
+	padding-inline: 4px;
+	border: 0;
+	background: transparent;
+	color: var(--utrecht-document-color, CanvasText);
+	font-size: inherit;
+	font-weight: 700;
+}
+.pq-site__utility-tools :deep(.pq-site__header-languages .utrecht-alternate-lang-nav__link) {
+	min-block-size: 36px;
+}
+.pq-site__utility-tools :deep(.pq-header-tools__menu) {
+	border: 0;
+	background: transparent;
+}
 /*
  * THE SIGN-OUT BUTTON WAS IN THE DOM AND NOWHERE ON SCREEN.
  *
@@ -430,6 +572,29 @@ export default {
 	/* Board zuiddrecht/MobileHome draws no language switch on a phone. */
 	.pq-site__header-languages {
 		display: none;
+	}
+
+	/* A designed single bar folds its menu behind the Menu button, as the
+	   two-bar header does (header-utility-bar): the logo and the action
+	   keep the row, the open menu takes a row of its own below them. */
+	.pq-site__header--designed .pq-site__header-nav {
+		display: none;
+	}
+	.pq-site__header--designed .pq-site__header-nav.pq-site__nav--open {
+		display: block;
+		flex-basis: 100%;
+		order: 3;
+	}
+	.pq-site__header--designed .pq-site__header-nav.pq-site__nav--open :deep(.ac-c-navigation__ul) {
+		flex-direction: column;
+		align-items: stretch;
+	}
+	.pq-site__header .ac-header__logo,
+	.pq-site__header-action {
+		flex: 0 0 auto;
+	}
+	.pq-site__header-action {
+		margin-inline-end: 16px;
 	}
 }
 

@@ -34,6 +34,29 @@
 			}
 		},
 		"accountLabel": "Mijn Zuidwaard",
+		"headerVariant": "single",
+		"regions": {
+			"header": [
+				{
+					"id": "header",
+					"widgetKey": "brandHeader",
+					"props": {
+						"logoOnly": true,
+						"utilityLine": {
+							"nl": "Storing? Bel 0800 000 0000, 7 dagen per week van 7.00 tot 22.00 uur",
+							"en": "A fault? Call 0800 000 0000, 7 days a week from 7.00 to 22.00"
+						},
+						"action": {
+							"label": {
+								"nl": "Offerte aanvragen",
+								"en": "Request a quote"
+							},
+							"route": "/offerte-aanvragen"
+						}
+					}
+				}
+			]
+		},
 		"help": {
 			"intro": "Hulp nodig?",
 			"phone": "0800 000 0000 (voorbeeldnummer)",
@@ -150,11 +173,6 @@
 					"order": 5,
 					"name": "Contact",
 					"link": "/contact"
-				},
-				{
-					"order": 6,
-					"name": "Offerte aanvragen",
-					"link": "/offerte-aanvragen"
 				}
 			]
 		},
@@ -256,11 +274,6 @@
 					"order": 5,
 					"name": "Contact",
 					"link": "/contact"
-				},
-				{
-					"order": 6,
-					"name": "Request a quote",
-					"link": "/offerte-aanvragen"
 				}
 			]
 		},

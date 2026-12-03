@@ -84,6 +84,7 @@
 				:searchLabel="t('Search')"
 				:accountLabel="site.accountLabel || ''"
 				:accountHref="hrefForRoute('/mijn')"
+				:hrefFor="hrefForRoute"
 				:menuLabel="t('Menu')"
 				:languages="languages"
 				:languageLabel="t('Language')"
