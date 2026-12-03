@@ -822,7 +822,7 @@ test('the own area carries the name the portal gives it', async () => {
 	// The site's one translator is the named one.
 	assert.match(
 		read('src/site/App.vue'),
-		/withAreaName\(\s*createTranslator\(this\.locale\),\s*this\.site\?\.accountLabel,?\s*\)/,
+		/withAreaName\(\s*withPortalTexts\(\s*createTranslator\(this\.locale\),\s*this\.site\?\.texts,\s*this\.locale,?\s*\),\s*this\.site\?\.accountLabel,?\s*\)/,
 	)
 })
 
@@ -873,7 +873,7 @@ test('the Zuiddrecht site lays out its own area as the MyMenu and MyCases boards
 		'rows',
 		'folders',
 	])
-	assert.equal(portal.version, '0.42.0')
+	assert.equal(portal.version, '0.44.0')
 	// 0.111.0: a form binding's `availability` (form-governance-availability-retention-and-routing).
 	// 0.112.0: a portal's `adminGroups` (operate-portals-per-organisation).
 	// 0.113.0 and 0.114.0: the Yivi identity type and the portal's desk group (resident-identity-in-forms).
@@ -907,7 +907,9 @@ test('the Zuiddrecht site lays out its own area as the MyMenu and MyCases boards
 	// 0.143.0: page 0.9.0, a grid body's row bands (rows-on-a-band).
 	// 0.144.0: portal 0.41.0, authentication.translations (sign-in page per language).
 	// 0.145.0: portal 0.42.0, footer.translations (footer per language).
-	assert.equal(register.info.version, '0.145.0')
+	// 0.146.0: portal 0.43.0, texts (a portal's own words for the site's texts).
+	// 0.147.0: portal 0.44.0, organisationCard (example-site-mijn-kvk T03).
+	assert.equal(register.info.version, '0.147.0')
 })
 
 // zuiddrecht-site-details: the portal names the organisation of the example

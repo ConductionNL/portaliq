@@ -114,3 +114,56 @@ export function greetingActionsFor(actions, locale) {
 		.slice(0, 2)
 		.map((action, index) => ({ ...action, primary: index === 0 }))
 }
+
+/**
+ * The card about the signed-in company a portal places on the overview
+ * (`organisationCard`), in the page language and filled from what the
+ * session says about the company: `{title, rows: [{key, label, value}], note}`.
+ * A row whose claim has no value is left out; without any row the card is
+ * null, so a person who signs in for no company sees no empty card.
+ *
+ * @param {object|null} card The portal's `organisationCard`.
+ * @param {object|null} session The session.
+ * @param {string} locale The page language.
+ * @return {{title: string, rows: Array<{key: string, label: string, value: string}>, note: string}|null} The card.
+ * @spec openspec/changes/example-site-mijn-kvk/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-show-the-signed-in-companys-facts-on-the-overview-req-exs-kvk-002
+ */
+export function organisationCardFor(card, session, locale) {
+	if (!card || typeof card !== 'object' || !Array.isArray(card.rows)) {
+		return null
+	}
+	const lang = String(locale || '')
+	const base = lang.split('-')[0]
+	const inLanguage = (map, fallback) => {
+		const texts = map && typeof map === 'object' ? map : {}
+		return String(texts[lang] || texts[base] || fallback || '').trim()
+	}
+	const facts = {
+		...(session?.organisationName
+			? { organisationName: String(session.organisationName) }
+			: {}),
+		...(session?.organisationFacts
+		&& typeof session.organisationFacts === 'object'
+			? session.organisationFacts
+			: {}),
+	}
+	const rows = card.rows
+		.map((row) => {
+			const fact = String(row?.fact || '')
+			return {
+				key: fact,
+				label: inLanguage(row?.labels, row?.label),
+				value: Object.hasOwn(facts, fact)
+					? String(facts[fact] ?? '').trim()
+					: '',
+			}
+		})
+		.filter(
+			({ key, label, value }) => key !== '' && label !== '' && value !== '',
+		)
+	const title = inLanguage(card.titles, card.title)
+	if (title === '' || rows.length === 0) {
+		return null
+	}
+	return { title, rows, note: inLanguage(card.notes, card.note) }
+}

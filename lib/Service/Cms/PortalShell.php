@@ -56,6 +56,8 @@ class PortalShell {
 	 * @param PortalHelp            $help            The help details and section help texts.
 	 * @param PortalGreetingActions $greetingActions The buttons beside the overview's greeting.
 	 * @param PortalFooterOverlay   $footerOverlay   The footer's text per language.
+	 * @param PortalTexts           $texts           The portal's own wording of the site's strings.
+	 * @param PortalOrganisationCard $organisationCard The company card on the overview.
 	 */
 	public function __construct(
 		private readonly PortalRegionResolver $regions=new PortalRegionResolver(),
@@ -64,6 +66,8 @@ class PortalShell {
 		private readonly PortalHelp $help=new PortalHelp(),
 		private readonly PortalGreetingActions $greetingActions=new PortalGreetingActions(),
 		private readonly PortalFooterOverlay $footerOverlay=new PortalFooterOverlay(),
+		private readonly PortalTexts $texts=new PortalTexts(),
+		private readonly PortalOrganisationCard $organisationCard=new PortalOrganisationCard(),
 	) {
 	}//end __construct()
 
@@ -80,6 +84,7 @@ class PortalShell {
 	 *
 	 * @spec openspec/changes/archive/2026-12-02-portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-the-header-must-be-a-block-whose-shape-the-portal-chooses-req-ptb-004
 	 * @spec openspec/specs/site-chrome/spec.md#requirement-the-header-must-carry-the-search-box-and-one-way-to-the-own-area
+	 * @spec openspec/specs/site-chrome/spec.md#requirement-a-portal-may-word-the-sites-own-strings
 	 * @spec openspec/changes/archive/2026-11-29-site-breadcrumb-follows-the-school-boards/specs/site-look/spec.md#requirement-a-portal-chooses-the-words-of-the-last-crumb
 	 */
 	public function project(array $portal): array {
@@ -93,6 +98,8 @@ class PortalShell {
 			'greetingLine'   => mb_substr($this->text(value: ($portal['greetingLine'] ?? '')), 0, 300),
 			// The buttons beside that greeting (greeting-actions-from-the-portal).
 			'greetingActions' => $this->greetingActions->project(actions: ($portal['greetingActions'] ?? null)),
+			// The company's facts on the overview, filled from the session (example-site-mijn-kvk T03).
+			'organisationCard' => $this->organisationCard->project(card: ($portal['organisationCard'] ?? null)),
 			'breadcrumb'     => $this->breadcrumb(portal: $portal),
 			'residentMenu'   => $this->residentMenu->project(portal: $portal),
 			// How Mijn zaken draws its list (zuiddrecht-resident-pages-match-the-boards).
@@ -103,6 +110,8 @@ class PortalShell {
 			// (help-texts-and-form-help).
 			'help'           => $this->help->details(help: ($portal['help'] ?? null)),
 			'sectionHelp'    => $this->help->sections(sections: ($portal['sectionHelp'] ?? null)),
+			// The portal's own words for the site's strings, per language (a je-portal's "je").
+			'texts'          => $this->texts->project(texts: ($portal['texts'] ?? null)),
 		];
 	}//end project()
 

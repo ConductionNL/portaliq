@@ -637,6 +637,7 @@ import { instanceRootFrom } from './lib/instanceRoot.js'
 import { languageEntries, requestedLocale } from './lib/languageNav.js'
 import { loadSiteEditor } from './lib/loadSiteEditor.js'
 import { blocksOwnHeading } from './lib/pageHeading.js'
+import { withPortalTexts } from './lib/portalTexts.js'
 import { pageRegionsOf, resolveRegions } from './lib/regions.js'
 import {
 	loadPerRecordRows,
@@ -1468,10 +1469,15 @@ export default {
 		 *
 		 * @spec openspec/changes/archive/2026-11-12-portal-shared-runtime/specs/portal-shared-runtime/spec.md#requirement-the-portal-must-boot-the-shared-runtime-and-ship-no-react
 		 * @spec openspec/changes/example-site-zuiddrecht/specs/example-site/spec.md#requirement-the-own-area-must-carry-the-name-the-portal-gives-it
+		 * @spec openspec/specs/site-chrome/spec.md#requirement-a-portal-may-word-the-sites-own-strings
 		 */
 		t() {
 			return withAreaName(
-				createTranslator(this.locale),
+				withPortalTexts(
+					createTranslator(this.locale),
+					this.site?.texts,
+					this.locale,
+				),
 				this.site?.accountLabel,
 			)
 		},

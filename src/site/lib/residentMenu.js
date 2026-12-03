@@ -535,7 +535,8 @@ function withDistinctName(item, { counts, t }) {
 	const source = item.source
 	delete item.source
 	delete item.perRecord
-	if (source !== undefined && counts.get(item.name.toLowerCase()) > 1) {
+	// An app without a name adds nothing to tell two items apart: "()" is not a name.
+	if (source && counts.get(item.name.toLowerCase()) > 1) {
 		item.name = t('{label} ({source})', { label: item.name, source })
 	}
 }
@@ -1077,13 +1078,35 @@ function recordName(row, fields) {
 }
 
 /**
+ * The app an entry belongs to: a contributed page's contribution, or for a
+ * step-up entry (a page shown locked until the resident signs in more
+ * securely) the app its `stepUp` names.
+ *
+ * @param {object} entry A navigation entry.
+ * @return {{app: string, label: string}} The app's id and display name, possibly empty.
+ */
+function ownerOf(entry) {
+	if (entry.contribution) {
+		return {
+			app: entry.contribution.app || '',
+			label: entry.contribution.label || '',
+		}
+	}
+	return {
+		app: entry.stepUp?.app || '',
+		label: entry.stepUp?.appLabel || '',
+	}
+}
+
+/**
  * The name an app goes by in the menu: its display name, else its id.
  *
  * @param {object} entry A navigation entry of a contributed page.
  * @return {string} The name.
  */
 function appNameOf(entry) {
-	return entry.contribution?.label || entry.contribution?.app || ''
+	const owner = ownerOf(entry)
+	return owner.label || owner.app
 }
 
 /**
@@ -1102,7 +1125,7 @@ export function pageGroupOf(entry) {
 		return { key: `group:${title.toLowerCase()}`, title }
 	}
 	return {
-		key: `app:${entry.contribution?.app || ''}`,
+		key: `app:${ownerOf(entry).app}`,
 		title: appNameOf(entry),
 	}
 }
