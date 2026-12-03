@@ -396,7 +396,7 @@ class PortalResolver implements PortalResolverInterface {
 	 * that asks for another; only a language the visitor chose on the site
 	 * changes it (a Dutch demo with an English switch opens in Dutch).
 	 *
-	 * @spec openspec/changes/site-matches-the-zuiddrecht-boards/specs/portaliq-cms/spec.md#requirement-the-document-language-follows-the-portal
+	 * @spec openspec/specs/portaliq-cms/spec.md#requirement-the-document-language-follows-the-portal
 	 */
 	public function localeFor(?array $portal, string $locale): string {
 		return (new PortalLocales())->forBrowser(portal: $portal, locale: $locale);
@@ -408,7 +408,7 @@ class PortalResolver implements PortalResolverInterface {
 	 *
 	 * @return string The language to serve: the choice when the portal declares it, else its first locale.
 	 *
-	 * @spec openspec/changes/site-matches-the-zuiddrecht-boards/specs/portaliq-cms/spec.md#requirement-the-document-language-follows-the-portal
+	 * @spec openspec/specs/portaliq-cms/spec.md#requirement-the-document-language-follows-the-portal
 	 */
 	public function chosenLocaleFor(?array $portal, string $locale): string {
 		return (new PortalLocales())->forChoice(portal: $portal, locale: $locale);

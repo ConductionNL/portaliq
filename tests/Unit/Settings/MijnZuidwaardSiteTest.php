@@ -63,7 +63,7 @@ class MijnZuidwaardSiteTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/sign-in-card-lists-the-portals-ways-in/tasks.md#T04
+	 * @spec openspec/changes/archive/2026-12-03-sign-in-card-lists-the-portals-ways-in/tasks.md#T04
 	 */
 	public function testTheStartCardListsTheBoardsWaysIn(): void {
 		$site  = $this->read(path: 'sites/mijn-zuidwaard.json');
@@ -83,6 +83,8 @@ class MijnZuidwaardSiteTest extends TestCase {
 		}
 
 		$this->assertStringContainsString(needle: 'Zuidwaard is een bedrijf, geen overheid', haystack: $cards[0]['note']);
+		// Board zuidwaard/PtStart labels the field "E-mailadres", not the sign-in page's sentence.
+		$this->assertSame(expected: ['E-mailadres', 'E-mail address'], actual: array_column($cards, 'emailLabel'));
 	}//end testTheStartCardListsTheBoardsWaysIn()
 
 	/**

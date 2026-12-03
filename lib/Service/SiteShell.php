@@ -27,6 +27,7 @@ namespace OCA\Portaliq\Service;
 use OCA\Portaliq\Kernel\Contracts\SiteShellInterface;
 use OCA\Portaliq\Service\Cms\SiteCreator;
 use OCA\Portaliq\Service\Cms\SiteIcon;
+use OCA\Portaliq\Service\Theme\PortalHouseStyle;
 use OCA\Portaliq\Kernel\Contracts\SiteOrganisationInterface;
 use OCP\IRequest;
 use OCP\IURLGenerator;
@@ -75,6 +76,7 @@ class SiteShell implements SiteShellInterface {
 	 * @param PortalRuntimeConfigResolverInterface $configResolver Resolves the runtime config built from the portal.
 	 * @param SiteIcon|null               $siteIcon       The portal's own tab icon; null leaves it to the theme.
 	 * @param SiteOrganisationInterface|null $siteOrganisation Names the portal's organisation in the head's creator.
+	 * @param PortalHouseStyle|null          $houseStyle       Puts the instance's house style on a portal that follows it.
 	 */
 	public function __construct(
 		private readonly IRequest $request,
@@ -86,6 +88,7 @@ class SiteShell implements SiteShellInterface {
 		private readonly PortalRuntimeConfigResolverInterface $configResolver,
 		private readonly ?SiteIcon $siteIcon=null,
 		private readonly ?SiteOrganisationInterface $siteOrganisation=null,
+		private readonly ?PortalHouseStyle $houseStyle=null,
 	) {
 		$this->addressing = new SiteAddressing(portalResolver: $portalResolver, urlGenerator: $urlGenerator);
 	}//end __construct()
@@ -300,7 +303,8 @@ class SiteShell implements SiteShellInterface {
 				portalResolver: $this->portalResolver,
 				themeResolver: $this->themeResolver,
 				urlGenerator: $this->urlGenerator,
-				slug: $this->requestedPortalSlug()
+				slug: $this->requestedPortalSlug(),
+				houseStyle: $this->houseStyle
 			);
 		}
 
@@ -373,7 +377,7 @@ class SiteShell implements SiteShellInterface {
 	 *
 	 * @return string A well-formed language tag, or ''.
 	 *
-	 * @spec openspec/changes/site-matches-the-zuiddrecht-boards/specs/portaliq-cms/spec.md#requirement-the-document-language-follows-the-portal
+	 * @spec openspec/specs/portaliq-cms/spec.md#requirement-the-document-language-follows-the-portal
 	 */
 	private function chosenLocale(): string {
 		$value = $this->request->getParam('lang');
@@ -395,7 +399,7 @@ class SiteShell implements SiteShellInterface {
 	 *
 	 * @return array<string, mixed>|null
 	 *
-	 * @spec openspec/changes/site-matches-the-zuiddrecht-boards/specs/portaliq-cms/spec.md#requirement-the-document-language-follows-the-portal
+	 * @spec openspec/specs/portaliq-cms/spec.md#requirement-the-document-language-follows-the-portal
 	 */
 	private function servingPortal(): ?array {
 		try {
@@ -455,6 +459,8 @@ class SiteShell implements SiteShellInterface {
 
 		try {
 			$portal = $this->portalResolver->resolve(request: $this->request, portalSlug: $this->requestedPortalSlug());
+			// A portal wearing the house style shows that set's icon and logo.
+			$portal = ($this->houseStyle?->applyTo(portal: $portal) ?? $portal);
 			return $this->siteIcon->forPortal(portal: $portal);
 		} catch (\Throwable) {
 			return '';
@@ -475,6 +481,8 @@ class SiteShell implements SiteShellInterface {
 
 		try {
 			$portal = $this->portalResolver->resolve(request: $this->request, portalSlug: $this->requestedPortalSlug());
+			// A portal wearing the house style shows that set's icon and logo.
+			$portal = ($this->houseStyle?->applyTo(portal: $portal) ?? $portal);
 			return $this->siteIcon->logoForPortal(portal: $portal);
 		} catch (\Throwable) {
 			return '';

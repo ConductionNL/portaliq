@@ -24,6 +24,7 @@ declare(strict_types=1);
 
 namespace OCA\Portaliq\Service;
 
+use OCA\Portaliq\Service\Theme\PortalHouseStyle;
 use OCA\Portaliq\Service\Theme\PortalThemeParents;
 use OCP\IRequest;
 use OCP\IURLGenerator;
@@ -46,6 +47,7 @@ class SiteShellTheme {
 	 * @param PortalThemeResolverInterface $themeResolver Maps the portal's theme to a token stylesheet.
 	 * @param IURLGenerator       $urlGenerator   Builds the logo address.
 	 * @param string              $slug           The portal slug the request names, or ''.
+	 * @param PortalHouseStyle|null $houseStyle   Puts the instance's house style on a portal that follows it; null keeps the portal's own.
 	 */
 	public function __construct(
 		private readonly IRequest $request,
@@ -53,6 +55,7 @@ class SiteShellTheme {
 		private readonly PortalThemeResolverInterface $themeResolver,
 		private readonly IURLGenerator $urlGenerator,
 		private readonly string $slug,
+		private readonly ?PortalHouseStyle $houseStyle=null,
 	) {
 	}//end __construct()
 
@@ -71,15 +74,7 @@ class SiteShellTheme {
 	 * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-portals-theme-must-change-what-a-visitor-sees
 	 */
 	public function stylesheet(): string {
-		try {
-			$portal = $this->portalResolver->resolve(
-				request: $this->request,
-				portalSlug: $this->slug
-			);
-		} catch (\Throwable) {
-			return '';
-		}
-
+		$portal = $this->servingPortalOrNull();
 		if ($portal === null) {
 			return '';
 		}
@@ -128,13 +123,21 @@ class SiteShellTheme {
 	 */
 	private function servingPortalOrNull(): ?array {
 		try {
-			return $this->portalResolver->resolve(
+			$portal = $this->portalResolver->resolve(
 				request: $this->request,
 				portalSlug: $this->slug
 			);
 		} catch (\Throwable) {
 			return null;
 		}
+
+		// The set the portal renders with: its own, or the instance's house
+		// style when it follows it (portal-follows-the-house-style).
+		if ($this->houseStyle === null) {
+			return $portal;
+		}
+
+		return $this->houseStyle->applyTo(portal: $portal);
 	}//end servingPortalOrNull()
 
 	/**
@@ -271,15 +274,7 @@ class SiteShellTheme {
 	 * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-portals-theme-must-change-what-a-visitor-sees
 	 */
 	public function nldsStylesheet(): string {
-		try {
-			$portal = $this->portalResolver->resolve(
-				request: $this->request,
-				portalSlug: $this->slug
-			);
-		} catch (\Throwable) {
-			return '';
-		}
-
+		$portal = $this->servingPortalOrNull();
 		if ($portal === null) {
 			return '';
 		}

@@ -410,6 +410,7 @@
 								"email-link",
 								"example-resident"
 							],
+							"emailLabel": "E-mailadres",
 							"note": "Dit is een demo. Er wordt geen echte inloglink verstuurd. Zuidwaard is een bedrijf, geen overheid: inloggen met DigiD of eHerkenning hoort hier niet bij."
 						}
 					},
@@ -2011,6 +2012,7 @@
 								"email-link",
 								"example-resident"
 							],
+							"emailLabel": "E-mail address",
 							"note": "This is a demo. No real sign-in link is sent. Zuidwaard is a company, not a government body: signing in with DigiD or eHerkenning does not belong here."
 						}
 					},

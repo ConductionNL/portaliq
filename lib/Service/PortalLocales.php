@@ -22,7 +22,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/site-matches-the-zuiddrecht-boards/specs/portaliq-cms/spec.md#requirement-the-document-language-follows-the-portal
+ * @spec openspec/specs/portaliq-cms/spec.md#requirement-the-document-language-follows-the-portal
  */
 
 declare(strict_types=1);
@@ -32,7 +32,7 @@ namespace OCA\Portaliq\Service;
 /**
  * Picks the language to serve from a portal's declared locales.
  *
- * @spec openspec/changes/site-matches-the-zuiddrecht-boards/specs/portaliq-cms/spec.md#requirement-the-document-language-follows-the-portal
+ * @spec openspec/specs/portaliq-cms/spec.md#requirement-the-document-language-follows-the-portal
  */
 class PortalLocales {
 	/**
@@ -43,7 +43,7 @@ class PortalLocales {
 	 *
 	 * @return string The language to serve.
 	 *
-	 * @spec openspec/changes/site-matches-the-zuiddrecht-boards/specs/portaliq-cms/spec.md#requirement-the-document-language-follows-the-portal
+	 * @spec openspec/specs/portaliq-cms/spec.md#requirement-the-document-language-follows-the-portal
 	 */
 	public function forBrowser(?array $portal, string $locale): string {
 		$declared = $this->declared(portal: $portal);
@@ -63,7 +63,7 @@ class PortalLocales {
 	 *
 	 * @return string The language when the portal declares it, else its first locale.
 	 *
-	 * @spec openspec/changes/site-matches-the-zuiddrecht-boards/specs/portaliq-cms/spec.md#requirement-the-document-language-follows-the-portal
+	 * @spec openspec/specs/portaliq-cms/spec.md#requirement-the-document-language-follows-the-portal
 	 */
 	public function forChoice(?array $portal, string $locale): string {
 		$declared = $this->declared(portal: $portal);
@@ -86,7 +86,7 @@ class PortalLocales {
 	 *
 	 * @return list<string> Its declared locales, lower case, blanks left out.
 	 *
-	 * @spec openspec/changes/site-matches-the-zuiddrecht-boards/specs/portaliq-cms/spec.md#requirement-the-document-language-follows-the-portal
+	 * @spec openspec/specs/portaliq-cms/spec.md#requirement-the-document-language-follows-the-portal
 	 */
 	private function declared(?array $portal): array {
 		$declared = [];

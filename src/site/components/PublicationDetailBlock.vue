@@ -681,7 +681,7 @@ export default {
 		 */
 		/**
 		 * @return {boolean} Whether the cards variant is drawn.
-		 * @spec openspec/changes/site-matches-the-zuiddrecht-boards/specs/portaliq-cms/spec.md#requirement-the-publication-page-may-draw-the-boards-cards
+		 * @spec openspec/specs/portaliq-cms/spec.md#requirement-the-publication-page-may-draw-the-boards-cards
 		 */
 		cards() {
 			return this.variant === 'cards'
@@ -689,7 +689,7 @@ export default {
 
 		/**
 		 * @return {string} The information category's name, for the pill.
-		 * @spec openspec/changes/site-matches-the-zuiddrecht-boards/specs/portaliq-cms/spec.md#requirement-the-publication-page-may-draw-the-boards-cards
+		 * @spec openspec/specs/portaliq-cms/spec.md#requirement-the-publication-page-may-draw-the-boards-cards
 		 */
 		categoryName() {
 			const row = this.fields.find((field) => field.name === 'wooCategory')

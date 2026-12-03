@@ -328,7 +328,7 @@ export default {
 		 * The portal's languages as the switch lists them.
 		 *
 		 * @return {Array<object>} `{locale, label, href}` entries.
-		 * @spec openspec/changes/site-matches-the-zuiddrecht-boards/specs/portaliq-cms/spec.md#requirement-the-document-language-follows-the-portal
+		 * @spec openspec/specs/portaliq-cms/spec.md#requirement-the-document-language-follows-the-portal
 		 */
 		languageEntries() {
 			const locales = this.languages?.locales

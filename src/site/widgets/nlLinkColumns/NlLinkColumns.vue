@@ -68,7 +68,7 @@ import '@utrecht/link-css/dist/index.css'
 const MAX_COLUMNS = 4
 
 /**
- * @spec openspec/changes/site-matches-the-zuiddrecht-boards/specs/portaliq-cms/spec.md#requirement-link-columns-draw-a-heading-over-columns-of-links-on-a-band
+ * @spec openspec/specs/portaliq-cms/spec.md#requirement-link-columns-draw-a-heading-over-columns-of-links-on-a-band
  */
 export default {
 	name: 'NlLinkColumns',
@@ -87,7 +87,7 @@ export default {
 	computed: {
 		/**
 		 * @return {string} `surface` or `plain`.
-		 * @spec openspec/changes/site-matches-the-zuiddrecht-boards/specs/portaliq-cms/spec.md#requirement-link-columns-draw-a-heading-over-columns-of-links-on-a-band
+		 * @spec openspec/specs/portaliq-cms/spec.md#requirement-link-columns-draw-a-heading-over-columns-of-links-on-a-band
 		 */
 		safeTone() {
 			return this.tone === 'plain' ? 'plain' : 'surface'
@@ -98,7 +98,7 @@ export default {
 		 * without words or an address this site can follow is left out.
 		 *
 		 * @return {Array<{title: string, links: Array<object>}>} The columns.
-		 * @spec openspec/changes/site-matches-the-zuiddrecht-boards/specs/portaliq-cms/spec.md#requirement-link-columns-draw-a-heading-over-columns-of-links-on-a-band
+		 * @spec openspec/specs/portaliq-cms/spec.md#requirement-link-columns-draw-a-heading-over-columns-of-links-on-a-band
 		 */
 		safeColumns() {
 			return (Array.isArray(this.columns) ? this.columns : [])
@@ -124,7 +124,7 @@ export default {
 
 		/**
 		 * @return {string} An id for the heading, unique enough per page.
-		 * @spec openspec/changes/site-matches-the-zuiddrecht-boards/specs/portaliq-cms/spec.md#requirement-link-columns-draw-a-heading-over-columns-of-links-on-a-band
+		 * @spec openspec/specs/portaliq-cms/spec.md#requirement-link-columns-draw-a-heading-over-columns-of-links-on-a-band
 		 */
 		headingId() {
 			return `nl-link-columns-${this.heading.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`
@@ -138,7 +138,7 @@ export default {
 		 * @param {MouseEvent} event The click.
 		 * @param {object} link The link.
 		 * @return {void}
-		 * @spec openspec/changes/site-matches-the-zuiddrecht-boards/specs/portaliq-cms/spec.md#requirement-link-columns-draw-a-heading-over-columns-of-links-on-a-band
+		 * @spec openspec/specs/portaliq-cms/spec.md#requirement-link-columns-draw-a-heading-over-columns-of-links-on-a-band
 		 */
 		open(event, link) {
 			if (staysInSite(event, link)) {

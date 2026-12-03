@@ -152,7 +152,7 @@ export function cardIntro({ intro, signedInIntro, signedIn }) {
  * @param {Array<string>} kinds The modes to list, in order (`email-link`, `example-resident`, `digid`, ...).
  * @return {Array<object>} The listed ways, each `{id, mode, label, href, form, authBase, portal, demo, title, text}`.
  *
- * @spec openspec/changes/sign-in-card-lists-the-portals-ways-in/specs/portaliq-cms/spec.md#requirement-a-sign-in-card-may-list-the-portals-own-ways-in
+ * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-sign-in-card-may-list-the-portals-own-ways-in
  */
 export function listedWays(ways, kinds) {
 	const order = (Array.isArray(kinds) ? kinds : [])

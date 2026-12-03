@@ -17,7 +17,7 @@ const PATH_DATA = /^[MmLlHhVvCcSsQqTtAaZz0-9 .,-]+$/
  *
  * @param {object} item The authored item.
  * @return {string} The path's `d`, or '' for no icon.
- * @spec openspec/changes/site-matches-the-zuiddrecht-boards/specs/portaliq-cms/spec.md#requirement-the-task-list-may-draw-bare-icons-and-a-phone-list
+ * @spec openspec/specs/portaliq-cms/spec.md#requirement-the-task-list-may-draw-bare-icons-and-a-phone-list
  */
 export function iconPathOf(item) {
 	const own = String(item?.iconPath ?? '').trim()
