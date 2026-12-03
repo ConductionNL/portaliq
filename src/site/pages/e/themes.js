@@ -433,6 +433,7 @@ export function themeCaseViews(rows, collection, reading) {
 		return {
 			id: String(row.id ?? row.uuid ?? ''),
 			title: card.title,
+			number: card.number || '',
 			status: waits ? card.turn : card.status,
 			tone: waits ? 'warning' : 'info',
 			line: [
@@ -642,16 +643,25 @@ const DONE_TASK_STATES = ['completed', 'cancelled', 'terminated', 'closed']
  * upload). Its line is the case's title, as the app's own task rows show.
  *
  * @param {Array<object>|null} tasks The portal tasks (`fetchTasks().results`).
- * @param {Array<{id: string, title: string}>} cases The theme's running cases.
+ * @param {Array<{id: string, title: string, number?: string}>} cases The theme's running cases.
+ * @param {((key: string, vars?: object) => string)|null} tr The reader's translator; with it, a case number joins the line.
  * @return {Array<{key: string, uuid: string, title: string, sub: string, due: string}>} The rows; `due` is the raw date, '' when none.
  *
  * @spec openspec/changes/life-domain-theme-pages/tasks.md#t09
  */
-export function themePortalTasks(tasks, cases) {
+export function themePortalTasks(tasks, cases, tr = null) {
+	// The case's title, and its number when the case has one and a translator
+	// is given: "Parkeervergunning Lindelaan, zaak 2026-0061", the line the
+	// apps' own task rows carry (board ThemeOverview).
+	const line = (item) => {
+		const title = String(item.title || '')
+		const number = String(item.number || '')
+		return number !== '' && typeof tr === 'function' ? tr('{title}, case {number}', { title, number }) : title
+	}
 	const titles = new Map(
 		(Array.isArray(cases) ? cases : [])
 			.filter((item) => item && item.id)
-			.map((item) => [String(item.id), String(item.title || '')]),
+			.map((item) => [String(item.id), line(item)]),
 	)
 	return (Array.isArray(tasks) ? tasks : [])
 		.filter((task) => {

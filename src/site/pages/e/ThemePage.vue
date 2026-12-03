@@ -474,7 +474,7 @@ export default {
 			const today = new Date(`${this.day}T12:00:00`)
 			// The portal tasks on the theme's running cases first, then what
 			// the apps ask in their tagged collections, soonest day first.
-			const portal = themePortalTasks(this.portalTasks, this.cases).map((task) => ({
+			const portal = themePortalTasks(this.portalTasks, this.cases, mijnTranslator(this.t, this.locale)).map((task) => ({
 				...task,
 				raw: task.due,
 				due: dayInYear(task.due, reading, today),
