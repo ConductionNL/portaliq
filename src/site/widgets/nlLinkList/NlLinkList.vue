@@ -107,7 +107,7 @@ export default {
 	computed: {
 		/**
 		 * @return {string} `plain`, `card`, `tinted`, `inverse` or `accent`.
-		 * @spec openspec/changes/site-matches-the-zuiddrecht-boards/specs/portaliq-cms/spec.md#requirement-a-link-list-may-draw-as-a-card-or-under-an-accent-line
+		 * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-link-list-may-draw-as-a-card-or-under-an-accent-line
 		 * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-link-list-may-draw-as-a-card-on-the-primary-colour
 		 */
 		safeDisplay() {

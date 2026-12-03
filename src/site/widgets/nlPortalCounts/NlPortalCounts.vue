@@ -105,7 +105,7 @@ export default {
 	computed: {
 		/**
 		 * @return {boolean} Whether the counts draw as one card.
-		 * @spec openspec/changes/site-matches-the-zuiddrecht-boards/specs/portaliq-cms/spec.md#requirement-the-live-counts-may-draw-as-one-card-with-an-intro-a-note-and-a-link
+		 * @spec openspec/specs/portaliq-cms/spec.md#requirement-the-live-counts-may-draw-as-one-card-with-an-intro-a-note-and-a-link
 		 */
 		isCard() {
 			return this.display === 'card'
@@ -113,7 +113,7 @@ export default {
 
 		/**
 		 * @return {Array<object>} The counts, at most `limit` of them.
-		 * @spec openspec/changes/site-matches-the-zuiddrecht-boards/specs/portaliq-cms/spec.md#requirement-the-live-counts-may-draw-as-one-card-with-an-intro-a-note-and-a-link
+		 * @spec openspec/specs/portaliq-cms/spec.md#requirement-the-live-counts-may-draw-as-one-card-with-an-intro-a-note-and-a-link
 		 */
 		shown() {
 			const limit = Number(this.limit) || 0
@@ -122,7 +122,7 @@ export default {
 
 		/**
 		 * @return {object|null} The link under the counts, when both parts are declared and safe.
-		 * @spec openspec/changes/site-matches-the-zuiddrecht-boards/specs/portaliq-cms/spec.md#requirement-the-live-counts-may-draw-as-one-card-with-an-intro-a-note-and-a-link
+		 * @spec openspec/specs/portaliq-cms/spec.md#requirement-the-live-counts-may-draw-as-one-card-with-an-intro-a-note-and-a-link
 		 */
 		more() {
 			if (String(this.linkLabel || '').trim() === '') {
@@ -152,7 +152,7 @@ export default {
 		 *
 		 * @param {MouseEvent} event The click.
 		 * @return {void}
-		 * @spec openspec/changes/site-matches-the-zuiddrecht-boards/specs/portaliq-cms/spec.md#requirement-the-live-counts-may-draw-as-one-card-with-an-intro-a-note-and-a-link
+		 * @spec openspec/specs/portaliq-cms/spec.md#requirement-the-live-counts-may-draw-as-one-card-with-an-intro-a-note-and-a-link
 		 */
 		open(event) {
 			if (staysInSite(event, this.more)) {

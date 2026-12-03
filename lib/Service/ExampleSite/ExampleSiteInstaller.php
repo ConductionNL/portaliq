@@ -64,6 +64,7 @@ class ExampleSiteInstaller implements ExampleSiteInstallerInterface {
 	 * @param ExampleSiteProof    $proof  Compares declared with stored.
 	 * @param PortalThemeResolver $themes Says whether the theme app offers the site's set.
 	 * @param PortalNameSetting   $name   Names the portal for other apps.
+	 * @param ExampleSitePortalBinding|null $binding Binds the portal to this instance; null installs it as declared.
 	 *
 	 * @return void
 	 */
@@ -74,6 +75,7 @@ class ExampleSiteInstaller implements ExampleSiteInstallerInterface {
 		private readonly ExampleSiteProof $proof,
 		private readonly PortalThemeResolver $themes,
 		private readonly PortalNameSetting $name,
+		private readonly ?ExampleSitePortalBinding $binding=null,
 	) {
 	}//end __construct()
 
@@ -92,6 +94,13 @@ class ExampleSiteInstaller implements ExampleSiteInstallerInterface {
 		$report = $this->opening(site: $site);
 		if ($report['available'] === false) {
 			return $report;
+		}
+
+		// The organisation and the logo address only this instance can name
+		// (example-site-binds-its-organisation-and-logo), before anything is
+		// written, so shared blocks and the proof see the bound portal too.
+		if ($this->binding !== null) {
+			$site = $this->binding->bound(site: $site);
 		}
 
 		$run = new ExampleSiteInstallRun(site: $site, record: $this->record->read(site: $report['site']));
@@ -198,7 +207,7 @@ class ExampleSiteInstaller implements ExampleSiteInstallerInterface {
 	 *
 	 * @return array<string, mixed> The data to write.
 	 *
-	 * @spec openspec/changes/site-matches-the-zuiddrecht-boards/specs/portaliq-cms/spec.md#requirement-an-example-site-may-ship-a-shared-block-and-place-it-by-its-title
+	 * @spec openspec/specs/portaliq-cms/spec.md#requirement-an-example-site-may-ship-a-shared-block-and-place-it-by-its-title
 	 */
 	private function owned(string $schema, array $object, ExampleSiteInstallRun $run): array {
 		if ($schema === 'sharedBlock') {
@@ -239,7 +248,7 @@ class ExampleSiteInstaller implements ExampleSiteInstallerInterface {
 	 *
 	 * @return array<int, array<string, mixed>> The pages to install.
 	 *
-	 * @spec openspec/changes/site-matches-the-zuiddrecht-boards/specs/portaliq-cms/spec.md#requirement-an-example-site-may-ship-a-shared-block-and-place-it-by-its-title
+	 * @spec openspec/specs/portaliq-cms/spec.md#requirement-an-example-site-may-ship-a-shared-block-and-place-it-by-its-title
 	 */
 	private function withBlockIds(array $pages, array $blocks): array {
 		foreach ($pages as $p => $page) {

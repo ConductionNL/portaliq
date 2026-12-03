@@ -6,7 +6,7 @@
 // board wilgenboom/Detail opens Vera's page under "Mijn kinderen" with no
 // second list of the children above it (site-school-blocks T12).
 //
-// @spec openspec/changes/site-school-blocks/specs/portal-contribution-contract/spec.md#requirement-a-per-record-page-draws-no-switcher-of-its-own
+// @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-per-record-page-draws-no-switcher-of-its-own
 
 /**
  * Whether the page shows the record switcher.

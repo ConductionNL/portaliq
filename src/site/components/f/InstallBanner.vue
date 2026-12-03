@@ -201,7 +201,7 @@ export default {
 		 * @param {boolean} open Whether it is on screen.
 		 * @return {void}
 		 *
-		 * @spec openspec/changes/site-matches-the-zuiddrecht-boards/specs/portaliq-cms/spec.md#requirement-the-install-offer-is-a-dialog-over-the-page-that-remembers-not-now
+		 * @spec openspec/specs/portaliq-cms/spec.md#requirement-the-install-offer-is-a-dialog-over-the-page-that-remembers-not-now
 		 */
 		visible(open) {
 			if (open) {
@@ -284,7 +284,7 @@ export default {
 		 * @return {void}
 		 *
 		 * @spec openspec/specs/site-portal-parity/spec.md#requirement-the-install-offer-must-be-dismissible-req-srp-046
-		 * @spec openspec/changes/site-matches-the-zuiddrecht-boards/specs/portaliq-cms/spec.md#requirement-the-install-offer-is-a-dialog-over-the-page-that-remembers-not-now
+		 * @spec openspec/specs/portaliq-cms/spec.md#requirement-the-install-offer-is-a-dialog-over-the-page-that-remembers-not-now
 		 */
 		dismiss() {
 			this.dismissed = true
@@ -298,7 +298,7 @@ export default {
 		 * @param {KeyboardEvent} event The key.
 		 * @return {void}
 		 *
-		 * @spec openspec/changes/site-matches-the-zuiddrecht-boards/specs/portaliq-cms/spec.md#requirement-the-install-offer-is-a-dialog-over-the-page-that-remembers-not-now
+		 * @spec openspec/specs/portaliq-cms/spec.md#requirement-the-install-offer-is-a-dialog-over-the-page-that-remembers-not-now
 		 */
 		onKey(event) {
 			if (event.key === 'Escape') {

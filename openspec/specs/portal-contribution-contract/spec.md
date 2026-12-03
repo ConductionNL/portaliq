@@ -1691,6 +1691,23 @@ A `richText` block on a record page MAY declare `template` instead of `markdown`
 - WHEN a template places `{title}`
 - THEN the page shows the asterisks as text
 
+### Requirement: A text block may write a field as a mark
+
+A number placed by a `template` MUST be written in the page's language ("5,2" in Dutch, "5.2" in English), with at most two decimals. A template block MAY declare `marks`, a list of field names: a number placed for one of those fields MUST be written with exactly one decimal ("6,0"), as a report writes a mark. A `marks` entry that is not a field name MUST be dropped; a `marks` that is not a list MUST be dropped whole.
+
+#### Scenario: What the next test does
+- GIVEN learniq's subject page (board vaartveld/Detail) with `template: "Je gemiddelde is {value}. Met een {markNeeded} voor de volgende toets sta je weer voldoende."` and `marks: [value, markNeeded]`
+- AND the open subject has `value: 5.2` and `markNeeded: 6`
+- WHEN the block renders in Dutch
+- THEN it reads "Je gemiddelde is 5,2." and "Met een 6,0 voor de volgende toets sta je weer voldoende."
+- AND in English the first sentence reads "Your average is 5.2."
+
+#### Scenario: A plain number keeps its own decimals
+- GIVEN a template placing `{weightTotal}` not named in `marks`
+- AND the record has `weightTotal: 5`
+- WHEN the block renders in Dutch
+- THEN it reads "5", not "5,0"
+
 ### Requirement: A collection block MAY show its rows as cards with a progress figure (REQ-SMO-028)
 
 A `collection` block MAY declare `display: cards` and `progress: { valueField, totalField, label }`, both fields projected. Each card MUST show the row's title, the figure as text ("120 van 400 uur") and a decorative bar. A row with no total MUST show no figure. A `progress` naming an unprojected field MUST be dropped.
@@ -2060,6 +2077,62 @@ A collection block with `display: rows` MAY declare `statusNoteAtField`, a date-
 - THEN the row reads "Goedgekeurd" with "Meester Daan, 1 oktober 8:20 uur" under it, and a report decided that morning reads "Juf Esra, vandaag 8:12 uur"
 - @e2e exclude pure function, covered by `node --test tests/site-school-displays.spec.mjs` ("the line under a status says who set it and when") and PHPUnit `SchoolBlockKeysTest::testRowsKeepTheMomentTheStatusWasSet`
 
+### Requirement: A dated row may show an amount
+
+A collection block with `display: rows` MAY declare `amountField`, a numeric field of the collection. Each row MUST then show that value as an amount in euros above its status ("€ 185,00" on a Dutch page, "€185.00" on an English one); a row without a number there MUST show no amount. The normaliser MUST keep `amountField` like the other rows keys, and only when the collection projects that field.
+
+#### Scenario: Wilma's open invoice on Mijn Zuidwaard
+- GIVEN the invoicing app's rows block over the customer's invoices declares `amountField: grossAmount` and `statusField: lifecycleState`
+- WHEN Wilma Brands opens her overview
+- THEN the thermostat invoice reads "VF-2026-0318", "€ 185,00" and "Open", as board zuidwaard/PtOverview draws the Facturen card
+- @e2e exclude pure function, covered by `node --test tests/site-school-displays.spec.mjs` ("a dated row shows its amount in euros") and PHPUnit `SchoolBlockKeysTest::testRowsKeepTheirAmountField`
+
+### Requirement: A dated row may be titled by its day and offer its row actions
+
+A collection block with `display: rows` MAY declare `titleDateField`, a date or date-time field of the collection. Each row's title MUST then lead with that day in words in the page language ("Dinsdag 6 oktober", "Tuesday 6 October"; with the year when it is not this year), followed by its other title after a comma; a row without a date there MUST show no day. The normaliser MUST keep `titleDateField` like the other rows keys, and only when the collection projects that field.
+
+A rows block MUST draw the collection's row actions (endpoint row actions and updates) as buttons on each row that offers them (`rowWhen`, `availableWhen`), with the `unavailableReasonField` text where one is not offered, and a click MUST run the same step as the table's button. An endpoint row action MAY declare `rowLabel` (at most 500 characters), its button's words on one row: each `{field}` is filled from the row, `{field:day}` as the day in words in the middle of a sentence ("dinsdag 6 oktober"); when a place it names is empty on the row, the button MUST read the action's `label`. The normaliser MUST drop a `rowLabel` that is not non-blank text, and from any other kind of action. A click on such a button MUST open the same step below the block as a table row action does; that step MUST NOT ask for the action's `rowField` or `subjectField`, which the row and the signed-in resident fill in.
+
+On a record page, a rows block over the page's own record collection MUST let the resident open a row's record from its title, as a table row does ("Wiskunde A" in Mijn vakken opens that subject).
+
+#### Scenario: Fenna picks the date of her support lesson
+- GIVEN learniq's support-lesson rows block on Fenna's Wiskunde A page declares `titleDateField: startsAt`, and its sign-up action `rowLabel: "Sign up for {startsAt:day}"` (Dutch "Inschrijven voor {startsAt:day}")
+- WHEN Fenna opens the page
+- THEN the lesson of 6 October reads "Dinsdag 6 oktober" with "Inschrijven voor dinsdag 6 oktober" under it, and the full Thursday reads "Donderdag 8 oktober" with no button, as board vaartveld/Detail draws them
+- AND "Inschrijven voor dinsdag 6 oktober" opens the confirm step with no field to fill in, and "Verder" signs her up for that date
+- @e2e exclude pure function, covered by `node --test tests/site-school-displays.spec.mjs` ("a lesson row is titled by its day and its button names that day"), PHPUnit `SchoolBlockKeysTest::testRowsKeepTheirTitleDateField` and `RowActionInputsTest::testARowLabelIsKeptOnlyAsShortText`; live on NC34+PG16 (Fenna de Jong, vo set)
+
+### Requirement: A dated row may write its sub line as a sentence with fields
+
+A collection block with `display: rows` MAY declare `subtitleTemplate`, a sentence of at most 200 characters naming row fields in braces, and `subtitleTemplates`, a map from a stored `statusField` value to such a sentence (at most 20). Portaliq MUST keep each by the rule a row's `titleTemplate` follows (every name a field the collection projects) and MUST drop them from any other display. The site MUST write a row's sub line from the `subtitleTemplates` entry for the row's status, else from `subtitleTemplate`: each part between " · " filled from the row, a part naming a field the row leaves empty left out, and a date written as a day in words ("28 november", with the year when it is not this year's). Without a sentence, or when no part fills, the sub line MUST stay `subtitleField`.
+
+#### Scenario: Wilma's invoices on Mijn Zuidwaard
+- GIVEN the invoicing app's rows block declares `subtitleTemplate` "factuur {invoiceNumber} · {invoiceDate} · betalen voor {dueDate}" and for `paid` "factuur {invoiceNumber} · {invoiceDate}"
+- WHEN Wilma Brands opens her overview on 3 December 2026
+- THEN her open invoice reads "factuur 2026-0944 · 28 november · betalen voor 12 december" and her paid one "factuur 2026-0917 · 7 november", as board zuidwaard/PtOverview draws the Facturen card
+- @e2e exclude pure function, covered by `node --test tests/site-school-displays.spec.mjs` ("a dated row writes its sub line as a sentence") and PHPUnit `DisplayKeysTest::testADatedRowKeepsItsSubLineSentences`; the rendered card checked live on Mijn Zuidwaard
+
+### Requirement: A dated row's sentence may name a path into a field
+
+A place in a `display: rows` block's `titleTemplate`, `subtitleTemplate` or `subtitleTemplates` sentence MAY name a path into a field: the field name followed by at most three `.key` or `.index` steps ("{invoiceLines.0.itemName}"). Portaliq MUST keep such a sentence when the first step of every place is a field the collection projects, and MUST drop it otherwise. The site MUST read the string or number the path ends on (a number in the page's language, a date in words in a sub line); a path that leads nowhere or ends on a structure MUST leave the place empty, so a title falls back to its title fields and a sub-line part is left out. Task title templates are unchanged.
+
+#### Scenario: Wilma's invoice titled by what it is for
+- GIVEN the invoicing app's rows block declares `titleFields` invoiceNumber and `titleTemplate` "{invoiceLines.0.itemName}"
+- WHEN Wilma Brands opens her overview
+- THEN her open invoice is titled "Thermostaat extra zone slaapkamer, meerwerk bij de warmtepomp Dijkweg 14", and an invoice without lines is titled by its number
+- @e2e exclude pure function, covered by `node --test tests/site-school-displays.spec.mjs` ("a dated row's sentence may name a path into a field") and PHPUnit `DisplayKeysTest::testADatedRowsSentenceMayNameAPathIntoAField`; the rendered card checked live on Mijn Zuidwaard
+
+### Requirement: A contributed page may add its blocks to the overview
+
+A contributed page MAY declare `homeSection: true`. Its blocks MUST then be drawn on /mijn after the home pages (or after the default overview when no contribution has a home page), in contribution order, without the app's name as a heading above them, so one overview can hold parts of several apps while the one home page keeps its greeting as the screen's heading. A `homeSection` page MUST NOT count as a home page. The normaliser MUST keep the key only when it is `true`, and MUST drop it from a page that also declares `home: true`.
+
+#### Scenario: Facturen under Mijn project
+- GIVEN the planning app's client overview is the one page with `home: true` and opens with a greeting
+- AND the invoicing app declares a page with `homeSection: true` and `menu: false` holding a Facturen rows block
+- WHEN Wilma Brands opens /mijn
+- THEN she reads "Goedemorgen, Wilma" as the heading, the project and appointments, and under them the Facturen card, with no "Bestellingen en facturen" heading above it
+- @e2e exclude covered by `node --test tests/mijn-home.spec.mjs` ("another app's homeSection page joins the overview") and PHPUnit `PageMenuKeysTest::testAHomeSectionIsKeptOnlyWhenTrueAndNeverBesideHome`; live on NC34+PG16
+
 ### Requirement: A cta label may name any field of the open record
 
 On a record page a cta label MAY hold `{field}` for any field of the open record besides `{title}`, filled as plain text. A cta MAY declare `labelWhenEmpty` (at most 120 characters); when a field its label names is empty on the open record, that label MUST be shown instead. Without it the empty placeholder is left out.
@@ -2073,7 +2146,7 @@ On a record page a cta label MAY hold `{field}` for any field of the open record
 
 ### Requirement: A message button opens the form with its teacher chosen
 
-A cta block MAY declare `messageTo`, the name of a field of the open record that holds a staff member's reference. Opening such a cta on a record page MUST keep the open record and that staff member for the browser tab, and the messages page MUST, once, open its form with the matching contact chosen in "Aan" and the form in view. When no contact matches both, it MUST choose the record's contact if there is exactly one, and no one otherwise. A `messageTo` that is not a plain field name MUST be dropped.
+A cta block MAY declare `messageTo`, the name of a field of the open record that holds a staff member's reference. Opening such a cta on a record page MUST keep the open record and that staff member for the browser tab, and the messages page MUST, once, open its form with the matching contact chosen in "Aan" and the form in view. When no contact matches both, it MUST choose the record's contact if there is exactly one, and no one when the record offers several. When the record offers no contact at all, it MUST choose that staff member's contact on another of the resident's records (the first, when several offer them), and no one when none does. A `messageTo` that is not a plain field name MUST be dropped.
 
 #### Scenario: Bericht aan meester Daan
 - GIVEN Vera's page with a cta `route: /mijn/messages`, label "Bericht aan {teacherName}" and `messageTo: teacherRef`, and Vera's record with `teacherRef` meester Daan
@@ -2081,6 +2154,13 @@ A cta block MAY declare `messageTo`, the name of a field of the open record that
 - THEN the messages page opens with "Meester Daan, over Vera" chosen in "Aan"
 - AND opening the messages page again later chooses no one
 - @e2e exclude pure functions, covered by `node --test tests/site-messages-per-record.spec.mjs` ("Bericht aan meester Daan" opens the form with meester Daan chosen) and PHPUnit `PortalBlockResolverTest::testACtaKeepsWhomItsMessageGoesTo`
+
+#### Scenario: Stuur meneer Bos een bericht on a subject page
+- GIVEN Fenna's subject page Wiskunde A, a final grade with `teacherRef` Sander Bos, and Fenna's contacts naming Sander Bos on her class 3HV-B
+- WHEN she presses "Stuur Sander Bos een bericht"
+- THEN the messages page opens with "Sander Bos, over Fenna (3HV-B)" chosen in "Aan"
+- AND a teacher none of her records offers chooses no one
+- @e2e exclude pure function, covered by `node --test tests/site-messages-per-record.spec.mjs` ("Stuur meneer Bos een bericht" on a subject page chooses that teacher on her class)
 
 #### Scenario: Before the first message
 - GIVEN Fatima has no conversation yet and learniq's `parentChildren` collection declares `contacts`
@@ -2661,7 +2741,6 @@ A contribution collection that keeps `groupByField` MAY declare `groupOrder`. Wi
 - THEN `groupOrder` is dropped
 - @e2e exclude pinned by `PortalManifestNormaliserTest::testAGroupOrderIsKeptOnlyAsRowsOrHeadingBesideAGroupField`
 
-
 ### Requirement: An endpoint action MAY keep its draft on a declared schema
 
 An action that is not a `create`, names an `endpoint` and keeps a `draft` MAY declare `draftSchema` with a `register` and a `schema`. The normaliser MUST keep `draftSchema` only on such an action and only when both are slugs, and MUST drop it otherwise. portaliq MUST keep the resident's unfinished answers of that action on that schema through OpenRegister's drafts, under the same owner, retention and lookup as a create action's draft (REQ-SMF-021), stamped with the action's `subjectField`, else its `scopeField`, else `subjectRef`. The endpoint MUST receive only the final body. Once the endpoint answers 2xx, portaliq MUST discard the resident's draft of that action; a refused body MUST keep it; a discard that fails MUST NOT change the answer.
@@ -3196,6 +3275,286 @@ the site's own menu groups with icons, folder cards on Mijn zaken, the page labe
 - WHEN each is rendered
 - THEN none MUST carry a compact, row, list, tone or actions class
 - AND the case card MUST still be a Den Haag case card with its step line above the bar
+
+### Requirement: A collection block may draw its rows as dated rows, bars, chips or richer cards
+
+A `collection` block MAY declare `display` as `rows`, `bars` or `chips`, and a `cards` block MAY declare more parts. Every field a display names MUST be one its collection projects; a field that is not MUST be dropped and the display MUST draw without it. An unknown display MUST add nothing. A value MUST read as the collection's word for it (`fieldConfigs.<field>.valueLabels`) when it has one.
+
+- `rows`: `dateField` (a date tile), `titleFields` (joined with " · "), `subtitleField`, `quoteField` (in quotes), `statusField` (a pill) with `statusTones` (value to `neutral`, `success`, `warning` or `error`) and `statusNoteField` (the line under the pill).
+- `bars`: `labelField`, `valueField` against `max` (default 10), the figure as text and the bar decorative; `captionField` and `noteField` with `noteLabel` read from the first row.
+- `chips`: `labelField`, `valuesField` (a list of marks), `averageField`, and `lowBelow`; a mark or average below it MUST be marked in words for assistive technology as well as in tint.
+- `cards`: besides `titleFields` and `progress`, `subtitleFields`, `statusField` with `statusTones`, `noteField`, `soonField` with `soonLabel`, and `avatar`.
+
+#### Scenario: An absence list as dated rows
+- GIVEN a collection of excuse requests and a block with `display: rows`, `dateField: date`, `titleFields: [child, reason]` and `statusField: status`
+- WHEN the page renders
+- THEN each row shows a date tile, "Sami · Ziek" and the status in words
+
+#### Scenario: A field the collection does not project
+- GIVEN a `rows` block whose `subtitleField` the collection does not project
+- WHEN the manifest is normalised
+- THEN `subtitleField` is dropped and the rows draw without a sub line
+
+#### Scenario: A mark below the pass mark
+- GIVEN a `chips` block with `lowBelow: 5.5` and a mark of 4,7
+- WHEN it renders
+- THEN that chip has the warning tint and its text includes "onvoldoende" for a screen reader
+
+### Requirement: The overview blocks may take the school displays
+
+A `tasks` block MAY declare `display: highlight` with `eyebrow`, `subtitleFields` and `buttonLabel`: each row MUST then be a card on the accent-light ground with the small uppercase label and one button that opens the row, never a coloured edge alone. A `kpi` block MAY declare `display: segmented` with up to five `segments` (`field`, `label`, `tone`: `positive`, `waiting` or `warning`), `totalField` or `target`, and `unit`; it MAY then stand without cards. The figure MUST say each part in words with its number; the bar is decorative. A `calendar` block MAY declare `display: tiles` and a source MAY name a `metaField`; the items from today MUST then be drawn as date tiles with their title and meta line.
+
+#### Scenario: Hours as one segmented bar
+- GIVEN a row with 96 approved, 16 waiting and 8 returned hours and `target: 480`
+- WHEN the kpi block renders
+- THEN it reads "96 van 480 uur" and lists each part with its number
+
+#### Scenario: The task to do first
+- GIVEN a tasks block with `display: highlight`, `eyebrow: "Eerst dit"` and `buttonLabel: "Tijd kiezen"`
+- WHEN the overview renders
+- THEN the task is a card with the label "EERST DIT" and a "Tijd kiezen" button that opens it
+
+### Requirement: A greeting block opens the overview
+
+A contributed page MAY hold a `greeting` block. It MUST show today's date (unless `showDate` is false) and "Goedemorgen", "Goedemiddag" or "Goedenavond" by the hour, followed by the first name from the session when the session holds a real name. With a `label` and exactly one of `page`, `route` or `action` that resolves, it MUST show that one call to action; a target that does not resolve MUST be dropped and the greeting MUST stay. On `/mijn`, when exactly one home page holds a greeting, the greeting MUST be the screen's heading, carrying the heading's id, and the shell's own greeting MUST NOT also show.
+
+#### Scenario: Monday morning on /mijn
+- GIVEN Fatima signed in at 8.30 on Monday 5 October 2026 and a home page that opens with a greeting naming the absence action
+- WHEN `/mijn` opens
+- THEN it reads "Maandag 5 oktober 2026", "Goedemorgen, Fatima" and offers "Afwezig melden", with one heading at the top
+
+### Requirement: A collection may keep a row back until its moment has passed
+
+A collection MAY declare `visibleFromField`, naming the field that holds a date or date-time. A row whose moment lies ahead MUST NOT be served: not in the collection's list, not in the inbox, and its read by id MUST answer the same 404 as a row that is not the subject's. The moment MUST be compared with the server's clock. A row whose field is empty or not a date MUST be served. The field MUST be projected, so the server adds it to the collection's `fields` when it is missing rather than ignoring the declaration.
+
+#### Scenario: A grade notice for Monday
+- GIVEN an inbox collection with `visibleFromField: visibleFrom` and a notice with `visibleFrom` Monday 08.00
+- WHEN the pupil opens the inbox on Sunday
+- THEN the notice is not there, and its own address answers 404
+- AND on Monday after 08.00 it is there
+
+### Requirement: A collection block may leave the page while it is empty
+
+A collection block MAY declare `hideWhenEmpty: true`. Portaliq MUST keep the key only when it is
+`true`. Once the block's rows have loaded and it would show none, the site MUST leave the whole
+block out, heading and empty text included; while its rows load, and without the key, the block
+MUST show as before.
+
+#### Scenario: Nothing waits for the school
+@e2e exclude Unit tests: tests/site-school-displays.spec.mjs, PHPUnit tests/Unit/Contribution/CollectionListKeysTest.php
+- GIVEN the guardian overview with "Wacht op de school" declaring `hideWhenEmpty` and no open request
+- WHEN the overview has loaded
+- THEN the page has no "Wacht op de school" heading and no "Hier staat nog niets."
+
+### Requirement: A per-record page draws no switcher of its own
+
+A page that declares `records` MUST show its "for whom" switcher above its content, unless it also
+declares `perRecord`: the resident menu then lists the page once per record, and that list is its
+switcher. The page MUST still open on the record its route names.
+
+#### Scenario: A child's page under "Mijn kinderen"
+@e2e exclude Unit test in node: tests/site-school-displays.spec.mjs
+- GIVEN learniq's child page with `perRecord` and `records` over the guardian's children
+- WHEN the guardian opens Fenna from the menu
+- THEN the page shows Fenna's name and no "Kies voor wie" list of the children
+
+### Requirement: A portal may place buttons beside the greeting (REQ-GA-001)
+
+A portal MAY name `greetingActions`, at most two entries of a `label`, an in-site `route` (one
+leading slash) and optionally `labels` keyed by language. When the greeting block has no action of
+its own, it SHALL draw these buttons beside the greeting: the first as the primary action, a second
+as the secondary one, each with the label of the page language when `labels` has one. An entry
+without a label or with another route SHALL NOT be drawn.
+
+#### Scenario: The ministry overview
+- **GIVEN** portal `mijnoverheid-voorbeeld` with "Iets aanvragen of melden" → `/woo-verzoek-indienen` and "Uw gegevens bekijken" → `/mijn/details`
+- **WHEN** Esther van Dam opens /mijn
+- **THEN** beside the greeting stand "Iets aanvragen of melden" as the primary button and "Uw gegevens bekijken" as the secondary one
+
+#### Scenario: In English
+- **GIVEN** the first entry carries `labels.en` "Request or report something"
+- **WHEN** the page is in English
+- **THEN** the primary button reads "Request or report something"
+
+#### Scenario: The block's own action wins
+- **GIVEN** a greeting block with a `label` and a page of its own
+- **THEN** that action is drawn and the portal's buttons are not
+
+#### Scenario: A portal without buttons
+- **GIVEN** a portal without `greetingActions`
+- **THEN** the greeting is drawn as before
+
+### Requirement: A portal may show the signed-in company's facts on the overview (REQ-EXS-KVK-002)
+
+A portal MAY declare `organisationCard`: a heading (`title`, `titles` per language), rows that each
+name a label (`label`, `labels` per language) and an account claim (`fact`, such as
+`organisationName` or `kvkNumber`), and a note under them (`note`, `notes` per language). The
+content API SHALL serve the card well formed only (at most twelve rows; a row without a label or
+with a claim name that is not a plain identifier is left out; a card without heading or rows is
+none). The overview of the own area SHALL draw the card after its other content with the values
+of the signed-in person's own account claims (`organisationName`, `organisationFacts`), in the page
+language. A row whose claim has no value SHALL be left out, and a card without any value SHALL
+NOT be drawn. The portal never holds a value.
+
+#### Scenario: Fenna's overview shows her company
+- **GIVEN** the portal `mijn-kvk` declares the card "Je organisatie" with Naam, KVK-nummer and Rechtsvorm
+- **AND** Fenna's account claims `organisationName` "Bakkerij De Gouden Korst" and `kvkNumber` "90012345", and no legal form
+- **WHEN** her overview opens
+- **THEN** it shows "Je organisatie" with Naam "Bakkerij De Gouden Korst" and KVK-nummer "90012345", and no Rechtsvorm row
+
+#### Scenario: A resident who signs in for no company
+- **GIVEN** the same portal
+- **WHEN** a person whose account names no company opens the overview
+- **THEN** no card "Je organisatie" is drawn
+
+#### Scenario: The English page
+- **WHEN** Fenna reads the overview in English
+- **THEN** the card reads "Your organisation" with "Name" and "KVK number"
+
+### Requirement: A portal may word a line under the greeting (REQ-GL-002)
+
+A portal MAY name `greetingLine`, a sentence with `{placeholders}`. The greeting block on /mijn
+SHALL show it under the greeting with every placeholder filled from the session's
+`organisationFacts` (and `organisationName`), and SHALL NOT show it when it is empty or a
+placeholder has no value.
+
+#### Scenario: The business overview
+- **GIVEN** portal `mijn-kvk` with `greetingLine` "Je bent ingelogd voor {organisationName}, KVK-nummer {kvkNumber}."
+- **AND** Fenna's session names Bakkerij De Gouden Korst with `kvkNumber` 90012345
+- **WHEN** she opens /mijn
+- **THEN** under the greeting reads "Je bent ingelogd voor Bakkerij De Gouden Korst, KVK-nummer 90012345."
+
+#### Scenario: A value missing
+- **GIVEN** the same line and a session without `kvkNumber`
+- **THEN** no line is shown
+
+#### Scenario: A portal without a line
+- **GIVEN** a portal without `greetingLine`
+- **THEN** the greeting is drawn as before
+
+### Requirement: The greeting line and the menu card follow the page language (REQ-GL-003)
+
+A portal MAY declare `greetingLines` and `residentMenu.cardLabels`: the line under the greeting and
+the resident menu's card label per language code (`en`, `en-GB`), the line with the same braces as
+`greetingLine`. The site SHALL show the entry of the page language, else the entry of its base
+language (`en` for `en-GB`), else `greetingLine` / `cardLabel`. An entry that is not text or whose
+key is not a language code SHALL be left out.
+
+#### Scenario: The English page
+- **GIVEN** portal `mijn-kvk` with `greetingLine` "Je bent ingelogd voor {organisationName}, KVK-nummer {kvkNumber}." and `greetingLines.en` "You are logged in for {organisationName}, KVK number {kvkNumber}."
+- **AND** `residentMenu.cardLabel` "Je bent ingelogd voor" and `cardLabels.en` "You are logged in for"
+- **WHEN** Fenna, signed in for Bakkerij De Gouden Korst, reads the overview in English
+- **THEN** the line reads "You are logged in for Bakkerij De Gouden Korst, KVK number 90412736."
+- **AND** the menu card reads "You are logged in for" above the company's name
+
+#### Scenario: A language without its own line
+- **GIVEN** the same portal
+- **WHEN** Fenna reads the overview in Dutch, or in French
+- **THEN** the line reads "Je bent ingelogd voor Bakkerij De Gouden Korst, KVK-nummer 90412736."
+
+### Requirement: A portal may place a note under a contributed block
+
+A portal MAY name `blockNotes`, at most twelve entries. An entry names its block by `collection`
+(the collection id of a collection block an app contributes) and optionally by `app` (the
+contributing app); it carries an optional `title`, a `text` and optionally a `link` of a `label`
+and an in-site `route` (one leading slash), and MAY carry `translations` keyed by language with
+`title`, `text` and `label`. Under every collection block that matches, the own area SHALL draw the
+note in the page language: its heading, its text and its link, each word of the page language when
+`translations` has it. The note SHALL show only where its block shows (a block hidden when empty
+hides its note). An entry without a collection or a text SHALL NOT be drawn; a link without a label
+or with another route SHALL be left out. The words are the portal's own, so the contributing app's
+page stays generic.
+
+#### Scenario: The maintenance contract under the installations
+- **GIVEN** portal `mijn-zuidwaard` with a note for planninq's `clientInstallations`: "Onderhoudscontract", "Na de oplevering kun je kiezen voor Basis (jaarlijkse beurt, € 165) of Zeker (...)" and "Vergelijk Basis en Zeker" → `/onderhoudscontract`
+- **WHEN** Wilma Brands opens /mijn
+- **THEN** under "Je installaties" stand "Onderhoudscontract", that text and the link "Vergelijk Basis en Zeker", which opens /onderhoudscontract in the site
+
+#### Scenario: In English
+- **GIVEN** the note carries `translations.en`
+- **WHEN** the page is in English
+- **THEN** it reads "Maintenance contract" with the English text and "Compare Basis and Zeker"
+
+#### Scenario: Another app's block of the same name
+- **GIVEN** the note names `app` planninq
+- **WHEN** another app contributes a collection `clientInstallations`
+- **THEN** no note is drawn under that block
+
+#### Scenario: A portal without notes
+- **GIVEN** a portal without `blockNotes`
+- **THEN** every block is drawn as before
+
+### Requirement: A collection block may show only the rows whose field holds one of its values
+
+A collection block MAY declare `rowsWhen: {field, in}`. It SHALL be kept only when `field` is a
+field the collection projects and `in` lists one to twenty strings or numbers; any other value
+SHALL be dropped whole, and the block then shows every row as before. The site SHALL show only the
+rows whose field holds one of the values, before the block's `skip` and `limit` and also when the
+resident opens the whole list; a block hidden when empty SHALL count the rows it keeps. The
+condition narrows what the block draws, never what the subject may read.
+
+#### Scenario: The next visit, not the visits already made
+- **GIVEN** planninq's `clientVisits` block over Wilma Brands' appointments with `rowsWhen: {field: status, in: [open, in_progress]}`, sorted by start date and `limit: 1`
+- **WHEN** her project page renders, with the survey and both mounting days done and the commissioning today open
+- **THEN** the block shows the commissioning only
+- @e2e exclude Unit tests in node: tests/site-school-displays.spec.mjs; PHPUnit CollectionListKeysTest
+
+### Requirement: A dated row's sentence writes a list as words
+
+A place in a dated row's `titleTemplate` that names a field holding a list SHALL be filled with its
+texts joined in the page language: "Niek en Youssef", "Niek, Sam en Youssef", in English "Niek and
+Youssef". A list without a text leaves the place empty, so the title falls back to its title fields.
+
+#### Scenario: Who comes along
+- **GIVEN** a block with `titleTemplate: "{assignedTo} komt, met {sharedWith}"` over a visit of Kees Rozendaal with Niek van Doorn and Youssef Haddaoui
+- **WHEN** the page is in Dutch
+- **THEN** the row reads "Kees Rozendaal komt, met Niek van Doorn en Youssef Haddaoui"
+- @e2e exclude Unit tests in node: tests/site-school-displays.spec.mjs
+
+### Requirement: A dated row may show a person's initials instead of a date
+
+A `display: rows` block MAY declare `avatarField`, a field the collection projects. A row without a
+date SHALL show the initials of the name in that field where the date tile would stand: the first
+letter of its first and of its last word ("KR" for Kees Rozendaal), of the first name when the field
+holds a list. A row with a date keeps its date tile. The initials are decorative; the name stays in
+the row's text.
+
+#### Scenario: The technician who comes
+- **GIVEN** the `clientVisits` block with `avatarField: assignedTo`, whose `render: user` column answers "Kees Rozendaal"
+- **WHEN** Wilma Brands opens her project page
+- **THEN** the row shows "KR" beside "Kees Rozendaal komt, met Niek van Doorn en Youssef Haddaoui"
+- @e2e exclude Unit tests in node: tests/site-school-displays.spec.mjs; PHPUnit DisplayKeysTest
+
+### Requirement: A dated row may list the entries of a field under its text
+
+A `display: rows` block MAY declare `listField`, a field the collection projects that holds a list.
+A row SHALL show the entries of that list under its text, one per line, each with a decorative
+check: an entry that is a text, or an object with a `text`, in the list's order; empty entries
+SHALL be left out and at most twenty shown. A row whose field holds no list, or an empty one, SHALL
+be drawn as before. A field the collection does not project SHALL be dropped from the block.
+
+#### Scenario: What the client can prepare for the visit
+- **GIVEN** planninq's "What you can prepare" block over Wilma Brands' `clientVisits` with `listField: clientPreparation`, `rowsWhen: {field: status, in: [open, in_progress]}` and `limit: 1`
+- **WHEN** her project page renders on the day of the commissioning
+- **THEN** the commissioning row lists "De meterkast is bereikbaar …", "Iemand is thuis …" and the other entries under its title
+- @e2e exclude Unit tests in node: tests/site-school-displays.spec.mjs; PHPUnit DisplayKeysTest
+
+### Requirement: A create action may run a row action on the record it wrote
+
+A `type: create` action MAY declare `followUp: {action, collection, skipLabel, note?}`. `action` and
+`collection` SHALL be plain identifiers naming a row action and a collection of the same contribution,
+and `action` MUST NOT be the create action itself; `skipLabel` and `note` SHALL be non-empty texts of
+at most 300 characters. A declaration that breaks any of these SHALL be dropped whole and the action
+kept. The follow-up SHALL run as the ordinary row-action forward, so the server reads the new record
+under the collection's scope and checks the action's `rowWhen` on it; the key widens nothing.
+
+#### Scenario: A hand-in declares its follow-up
+- **WHEN** learniq's `createSubmission` declares `followUp: {action: handIn, collection: studentSubmissions, skipLabel: "Bewaren als concept"}`
+- **THEN** the normalised action carries that follow-up unchanged
+
+#### Scenario: A follow-up on an update
+- **WHEN** an update action declares a `followUp`
+- **THEN** the key is dropped and the action is offered without it
 
 ## Non-Functional Requirements
 

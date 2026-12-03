@@ -164,4 +164,13 @@ class PageMenuKeysTest extends TestCase {
 			$this->assertArrayNotHasKey('badge', $this->pages([$this->page(['badge' => $bad])])[0], (string)json_encode($bad));
 		}
 	}//end testABadgeNamesACollectionOfTheContribution()
+
+	public function testAHomeSectionIsKeptOnlyWhenTrueAndNeverBesideHome(): void {
+		$this->assertTrue($this->pages([$this->page(['homeSection' => true])])[0]['homeSection']);
+		$this->assertArrayNotHasKey('homeSection', $this->pages([$this->page(['homeSection' => 'yes'])])[0]);
+
+		$both = $this->pages([$this->page(['home' => true, 'homeSection' => true])])[0];
+		$this->assertTrue($both['home']);
+		$this->assertArrayNotHasKey('homeSection', $both);
+	}//end testAHomeSectionIsKeptOnlyWhenTrueAndNeverBesideHome()
 }

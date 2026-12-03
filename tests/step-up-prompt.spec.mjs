@@ -83,6 +83,8 @@ test('each step-up collection becomes one entry at the route its page would have
 	assert.equal(entries[0].label, 'Vertrouwelijke stukken')
 	assert.deepEqual(entries[0].stepUp, {
 		app: 'decidiq',
+		// No page of decidiq named the app, so it goes by its id.
+		appLabel: 'decidiq',
 		collection: 'confidentialPapers',
 		minTrust: 'substantial',
 	})

@@ -21,7 +21,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/greeting-actions-from-the-portal/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-place-buttons-beside-the-greeting-req-ga-001
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-place-buttons-beside-the-greeting-req-ga-001
  */
 
 declare(strict_types=1);
@@ -31,7 +31,7 @@ namespace OCA\Portaliq\Service\Cms;
 /**
  * Holds a portal's greeting actions to a fixed shape.
  *
- * @spec openspec/changes/greeting-actions-from-the-portal/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-place-buttons-beside-the-greeting-req-ga-001
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-place-buttons-beside-the-greeting-req-ga-001
  */
 class PortalGreetingActions {
 
@@ -52,7 +52,7 @@ class PortalGreetingActions {
 	 *
 	 * @return array<int, array<string, mixed>> The actions, at most {@see self::MAX}.
 	 *
-	 * @spec openspec/changes/greeting-actions-from-the-portal/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-place-buttons-beside-the-greeting-req-ga-001
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-place-buttons-beside-the-greeting-req-ga-001
 	 */
 	public function project(mixed $actions): array {
 		if (is_array($actions) === false || array_is_list($actions) === false) {

@@ -17,7 +17,10 @@
 		The legal band always names someone: the portal's colophon, or its
 		title when it has none.
 	-->
-	<footer class="ac-footer pq-site__footer" data-testid="site-footer">
+	<footer
+		class="ac-footer pq-site__footer"
+		:class="{ 'pq-footer--light': content.ground === 'light' }"
+		data-testid="site-footer">
 		<h2 class="sr-only">{{ landmarkLabel }}</h2>
 
 		<section
@@ -249,22 +252,28 @@ export default {
 		 * The columns in reading order. A footer with a button or a contact
 		 * column is a designed one: the brand column first, then contact, then
 		 * the menus. Any other footer keeps the menus first and the brand last.
+		 * A footer with `brandColumn: false` has no brand column.
 		 *
 		 * @return {Array<object>} `{key, brand?, contact?, menu?}` entries.
 		 *
 		 * @spec openspec/specs/site-chrome/spec.md#requirement-the-footer-must-carry-the-motif-the-light-logo-and-the-brand-column-first
+		 * @spec openspec/specs/site-chrome/spec.md#requirement-a-portal-may-stand-its-footer-on-a-light-ground-with-only-its-menu-columns
 		 */
 		columns() {
 			const menus = this.menus.map((menu) => ({
 				key: 'menu:' + menu.title,
 				menu,
 			}))
-			const brand = { key: 'brand', brand: true }
+			// A portal may leave the brand column out: only the menu columns
+			// stand in the band, as board rijkshuisstijl/PtFooter draws them.
+			const brand = this.content.brandColumn !== false
+				? [{ key: 'brand', brand: true }]
+				: []
 			if (!this.content.cta && !this.content.contact) {
-				return [...menus, brand]
+				return [...menus, ...brand]
 			}
 			return [
-				brand,
+				...brand,
 				...(this.content.contact ? [{ key: 'contact', contact: true }] : []),
 				...menus,
 			]

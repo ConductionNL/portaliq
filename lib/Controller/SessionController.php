@@ -452,7 +452,7 @@ class SessionController extends Controller {
 	 *
 	 * @return array<string, string>
 	 *
-	 * @spec openspec/changes/greeting-line-names-the-account/specs/portal-identity-space/spec.md#requirement-the-session-serves-the-companys-claims-req-pis-gl-001
+	 * @spec openspec/specs/portal-identity-space/spec.md#requirement-the-session-serves-the-companys-claims-req-pis-gl-001
 	 */
 	private function organisationFactsOf(?array $account): array {
 		$facts = [];

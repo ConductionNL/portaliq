@@ -44,20 +44,50 @@ class PortalResidentMenuTest extends TestCase {
 	}//end testWhatIsNotTextOrANameIsLeftOut()
 
 	/**
-	 * At most 12 groups of 20 items, and at most 20 left-out items, each once.
+	 * At most 12 groups of 20 items, and at most 40 left-out items, each once.
 	 *
 	 * @return void
 	 */
 	public function testTheLimitsHold(): void {
-		$items   = array_map(static fn (int $n): string => 'item-'.$n, range(1, 25));
+		$items   = array_map(static fn (int $n): string => 'item-'.$n, range(1, 45));
 		$groups  = array_fill(0, 15, ['title' => 'Groep', 'items' => $items]);
 		$leave   = array_merge(['tasks', 'tasks'], $items);
 		$project = (new PortalResidentMenu())->project(portal: ['residentMenu' => ['groups' => $groups, 'leaveOut' => $leave]]);
 
 		$this->assertCount(12, $project['groups']);
 		$this->assertCount(20, $project['groups'][0]['items']);
-		$this->assertSame(array_merge(['tasks'], array_slice($items, 0, 18)), $project['leaveOut']);
+		$this->assertSame(array_merge(['tasks'], array_slice($items, 0, 38)), $project['leaveOut']);
 	}//end testTheLimitsHold()
+
+	/**
+	 * A group names itself in the site's other languages by language tag;
+	 * an untagged key or an empty title is left out, and a group without
+	 * any keeps no `titles`.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/site-resident-menu/spec.md#requirement-a-group-title-may-name-itself-in-each-language-of-the-site
+	 */
+	public function testAGroupTitleNamesItselfPerLanguage(): void {
+		$project = (new PortalResidentMenu())->project(portal: ['residentMenu' => [
+			'groups' => [
+				[
+					'title'  => 'Lopende zaken',
+					'titles' => ['en' => ' Ongoing cases ', 'en-GB' => 'Cases', 'english' => 'x', 'de' => '', 0 => 'y'],
+					'items'  => ['cases'],
+				],
+				['title' => 'Berichtenbox', 'titles' => 'Inbox', 'items' => ['inbox']],
+			],
+		]]);
+
+		$this->assertSame(
+			expected: [
+				['title' => 'Lopende zaken', 'items' => ['cases'], 'titles' => ['en' => 'Ongoing cases', 'en-GB' => 'Cases']],
+				['title' => 'Berichtenbox', 'items' => ['inbox']],
+			],
+			actual: $project['groups']
+		);
+	}//end testAGroupTitleNamesItselfPerLanguage()
 	/**
 	 * A theme's item is named by its navigation key `__theme__:<slug>`, so a
 	 * portal can lay out "Thema’s" as its own group (board MyMenu) and leave
@@ -74,4 +104,34 @@ class PortalResidentMenuTest extends TestCase {
 		$this->assertSame(expected: [['title' => 'Thema’s', 'items' => ['__theme__:parkeren']]], actual: $project['groups']);
 		$this->assertSame(expected: ['__theme__:afval'], actual: $project['leaveOut']);
 	}//end testAThemeIsNamedByItsNavigationKey()
+
+	/**
+	 * `inHeader` reaches the site only as `true`; anything else is left out.
+	 *
+	 * @return void
+	 */
+	public function testTheMenuInTheHeaderBarIsProjectedOnlyWhenTrue(): void {
+		$menu = new PortalResidentMenu();
+
+		$this->assertSame(expected: ['inHeader' => true], actual: $menu->project(portal: ['residentMenu' => ['inHeader' => true]]));
+		$this->assertSame(expected: [], actual: $menu->project(portal: ['residentMenu' => ['inHeader' => false]]));
+		$this->assertSame(expected: [], actual: $menu->project(portal: ['residentMenu' => ['inHeader' => 'yes']]));
+	}//end testTheMenuInTheHeaderBarIsProjectedOnlyWhenTrue()
+
+	/**
+	 * The card label per language (greeting-line-in-the-page-language): language tags only.
+	 *
+	 * @return void
+	 */
+	public function testTheCardLabelMayNameItselfPerLanguage(): void {
+		$menu = new PortalResidentMenu();
+
+		$this->assertSame(
+			['cardLabel' => 'Je bent ingelogd voor', 'cardLabels' => ['en' => 'You are logged in for']],
+			$menu->project(portal: ['residentMenu' => [
+				'cardLabel'  => 'Je bent ingelogd voor',
+				'cardLabels' => ['en' => ' You are logged in for ', 'x y' => 'z', 'de' => ''],
+			]])
+		);
+	}//end testTheCardLabelMayNameItselfPerLanguage()
 }//end class

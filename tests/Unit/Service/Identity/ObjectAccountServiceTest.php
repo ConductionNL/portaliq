@@ -6,7 +6,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/account-for-a-register-object/specs/portal-identity-space/spec.md#requirement-a-clerk-may-create-an-account-for-a-register-object-req-pis-obj-001
+ * @spec openspec/specs/portal-identity-space/spec.md#requirement-a-clerk-may-create-an-account-for-a-register-object-req-pis-obj-001
  */
 
 declare(strict_types=1);
@@ -18,15 +18,18 @@ use OCA\Portaliq\Kernel\Contracts\PortalAccountServiceInterface;
 use OCA\Portaliq\Service\Identity\ObjectAccountService;
 use OCA\Portaliq\Service\PortalObjectReader;
 use OCA\Portaliq\Service\PublishedPortals;
+use OCP\EventDispatcher\IEventDispatcher;
+use OCP\HintException;
 use OCP\IAppConfig;
 use OCP\IUser;
 use OCP\IUserManager;
+use OCP\Security\Events\GenerateSecurePasswordEvent;
 use OCP\Security\ISecureRandom;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @spec openspec/changes/account-for-a-register-object/specs/portal-identity-space/spec.md#requirement-a-clerk-may-create-an-account-for-a-register-object-req-pis-obj-001
+ * @spec openspec/specs/portal-identity-space/spec.md#requirement-a-clerk-may-create-an-account-for-a-register-object-req-pis-obj-001
  */
 class ObjectAccountServiceTest extends TestCase {
 	/**
@@ -76,7 +79,7 @@ class ObjectAccountServiceTest extends TestCase {
 	 *
 	 * @return ObjectAccountService
 	 */
-	private function service(string $setting = '', array $authentication = []): ObjectAccountService {
+	private function service(string $setting = '', array $authentication = [], ?IEventDispatcher $events = null): ObjectAccountService {
 		$random = $this->createMock(ISecureRandom::class);
 		$random->method('generate')->willReturn('initial-secret-1');
 
@@ -100,7 +103,7 @@ class ObjectAccountServiceTest extends TestCase {
 		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturn($setting);
 
-		return new ObjectAccountService($this->reader, $this->users, $random, $this->provisioner, $this->accounts, $portals, $appConfig);
+		return new ObjectAccountService($this->reader, $this->users, $random, $this->provisioner, $this->accounts, $portals, $appConfig, events: $events);
 	}//end service()
 
 	/**
@@ -160,7 +163,7 @@ class ObjectAccountServiceTest extends TestCase {
 	 * Without an audience in the ask, the account takes the audience the
 	 * portal gives its business contacts.
 	 *
-	 * @spec openspec/changes/object-account-takes-the-portal-business-audience/specs/portal-identity-space/spec.md#requirement-an-account-for-a-register-object-takes-the-portals-business-audience-req-pis-obj-003
+	 * @spec openspec/specs/portal-identity-space/spec.md#requirement-an-account-for-a-register-object-takes-the-portals-business-audience-req-pis-obj-003
 	 *
 	 * @return void
 	 */
@@ -179,7 +182,7 @@ class ObjectAccountServiceTest extends TestCase {
 	/**
 	 * An audience in the ask wins over the portal's.
 	 *
-	 * @spec openspec/changes/object-account-takes-the-portal-business-audience/specs/portal-identity-space/spec.md#requirement-an-account-for-a-register-object-takes-the-portals-business-audience-req-pis-obj-003
+	 * @spec openspec/specs/portal-identity-space/spec.md#requirement-an-account-for-a-register-object-takes-the-portals-business-audience-req-pis-obj-003
 	 *
 	 * @return void
 	 */
@@ -304,4 +307,84 @@ class ObjectAccountServiceTest extends TestCase {
 		$this->assertSame('Utrecht', (new \OCA\Portaliq\Service\Identity\ObjectAccountFields())->objectName(object: self::OBJECT, nameField: 'address.place'));
 		$this->assertSame('', (new \OCA\Portaliq\Service\Identity\ObjectAccountFields())->objectName(object: []));
 	}//end testTheObjectNameFollowsTheFields()
+
+	/**
+	 * A password policy refuses the random password: the policy's own password is used.
+	 *
+	 * @return void
+	 */
+	public function testARefusedRandomPasswordIsReplacedByThePolicysPassword(): void {
+		$this->reader->method('readObjectAsUser')->willReturn(self::OBJECT);
+		$this->users->method('get')->willReturn(null);
+
+		$events = $this->createMock(IEventDispatcher::class);
+		$events->expects($this->once())->method('dispatchTyped')->willReturnCallback(
+			function (object $event): void {
+				$this->assertInstanceOf(GenerateSecurePasswordEvent::class, $event);
+				$event->setPassword('/&],#+#)*$');
+			}
+		);
+
+		$user = $this->createMock(IUser::class);
+		$this->users->expects($this->exactly(2))->method('createUser')->willReturnCallback(
+			function (string $uid, string $password) use ($user): IUser {
+				$this->assertSame('fenna@example.org', $uid);
+				if ($password === 'initial-secret-1') {
+					throw new HintException('Password needs to contain at least one special character.');
+				}
+
+				$this->assertSame('/&],#+#)*$', $password);
+				return $user;
+			}
+		);
+		$this->provisioner->method('provision')
+			->willReturn(['subjectRef' => 'fenna@example.org', 'status' => 'active', 'isNew' => true]);
+
+		$answer = $this->service(events: $events)->provision(ask: self::ASK);
+
+		$this->assertIsArray($answer);
+		$this->assertSame('/&],#+#)*$', $answer['initialPassword']);
+	}//end testARefusedRandomPasswordIsReplacedByThePolicysPassword()
+
+	/**
+	 * The random password is accepted: no policy password is asked for.
+	 *
+	 * @return void
+	 */
+	public function testAnAcceptedRandomPasswordAsksNoPolicy(): void {
+		$this->reader->method('readObjectAsUser')->willReturn(self::OBJECT);
+		$this->users->method('get')->willReturn(null);
+
+		$events = $this->createMock(IEventDispatcher::class);
+		$events->expects($this->never())->method('dispatchTyped');
+
+		$user = $this->createMock(IUser::class);
+		$this->users->expects($this->once())->method('createUser')->with('fenna@example.org', 'initial-secret-1')->willReturn($user);
+		$this->provisioner->method('provision')
+			->willReturn(['subjectRef' => 'fenna@example.org', 'status' => 'active', 'isNew' => true]);
+
+		$answer = $this->service(events: $events)->provision(ask: self::ASK);
+
+		$this->assertIsArray($answer);
+		$this->assertSame('initial-secret-1', $answer['initialPassword']);
+	}//end testAnAcceptedRandomPasswordAsksNoPolicy()
+
+	/**
+	 * A refused password and no policy that answers: unavailable, as before.
+	 *
+	 * @return void
+	 */
+	public function testARefusedPasswordWithoutAPolicyAnswerIsUnavailable(): void {
+		$this->reader->method('readObjectAsUser')->willReturn(self::OBJECT);
+		$this->users->method('get')->willReturn(null);
+
+		$events = $this->createMock(IEventDispatcher::class);
+		$events->expects($this->once())->method('dispatchTyped');
+
+		$this->users->expects($this->once())->method('createUser')
+			->willThrowException(new HintException('Password needs to contain at least one special character.'));
+		$this->provisioner->expects($this->never())->method('provision');
+
+		$this->assertSame('unavailable', $this->service(events: $events)->provision(ask: self::ASK));
+	}//end testARefusedPasswordWithoutAPolicyAnswerIsUnavailable()
 }//end class

@@ -160,4 +160,17 @@ interface PortalThemeResolverInterface {
 	 * @spec openspec/changes/archive/2026-12-02-nldesign-theme-integration/specs/nldesign-theme-integration/spec.md
 	 */
 	public function catalogue(): array;
+
+	/**
+	 * The token values a resolvable set declares, name to value; empty when
+	 * the set does not resolve.
+	 *
+	 * @param string $theme The set id.
+	 *
+	 * @return array<string, string>
+	 *
+	 * @spec openspec/changes/archive/2026-12-02-nldesign-theme-integration/specs/nldesign-theme-integration/spec.md
+	 */
+	public function tokenValuesFor(string $theme): array;
+
 }//end interface
