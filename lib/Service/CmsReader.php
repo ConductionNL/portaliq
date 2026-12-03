@@ -661,7 +661,7 @@ class CmsReader implements CmsReaderInterface {
 	 *
 	 * @return array `['bands' => ...]`, or nothing.
 	 *
-	 * @spec openspec/changes/rows-on-a-band/specs/portaliq-cms/spec.md#requirement-a-page-may-paint-rows-on-a-band-of-the-theme-req-rob-001
+	 * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-page-may-paint-rows-on-a-band-of-the-theme-req-rob-001
 	 */
 	private function shapeBands(array $body): array {
 		$bands = [];

@@ -307,7 +307,9 @@ export default {
 }
 
 /* A white card with a thin line round it (board Publicatie, "Bewaren of
-   volgen"): the page's own ink, a primary button. */
+   volgen"): the page's own ink, a primary button. The page's own ground,
+   not transparent, so the card stays white on a band of the theme
+   (rows-on-a-band; board zuidwaard/PtStart). */
 .nl-signin-card--outline {
 	padding: 1.5rem;
 	border: 1px solid
@@ -318,7 +320,7 @@ export default {
 				var(--utrecht-color-grey-80, currentcolor)
 			)
 		);
-	background: transparent;
+	background: var(--utrecht-document-background-color, Canvas);
 }
 
 .nl-signin-card__heading,

@@ -1119,7 +1119,7 @@ export default {
 		 *
 		 * @return {Array<{from: number, to: number, tone: string}>}
 		 *
-		 * @spec openspec/changes/rows-on-a-band/specs/portaliq-cms/spec.md#requirement-a-page-may-paint-rows-on-a-band-of-the-theme-req-rob-001
+		 * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-page-may-paint-rows-on-a-band-of-the-theme-req-rob-001
 		 */
 		pageRowBands() {
 			return rowBandsOf(this.page && this.page.body)

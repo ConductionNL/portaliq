@@ -337,7 +337,7 @@ export const ROW_BAND_TONES = ['primary-light']
  * @param {object|null} body The page body.
  * @return {Array<{from: number, to: number, tone: string}>} The bands, in order.
  *
- * @spec openspec/changes/rows-on-a-band/specs/portaliq-cms/spec.md#requirement-a-page-may-paint-rows-on-a-band-of-the-theme-req-rob-001
+ * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-page-may-paint-rows-on-a-band-of-the-theme-req-rob-001
  */
 export function rowBandsOf(body) {
 	const bands = body && typeof body === 'object' && Array.isArray(body.bands) ? body.bands : []
@@ -358,7 +358,7 @@ export function rowBandsOf(body) {
  * @param {number} gridY The row.
  * @return {string}
  *
- * @spec openspec/changes/rows-on-a-band/specs/portaliq-cms/spec.md#requirement-a-page-may-paint-rows-on-a-band-of-the-theme-req-rob-001
+ * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-page-may-paint-rows-on-a-band-of-the-theme-req-rob-001
  */
 export function toneOfRow(rowBands, gridY) {
 	const row = Math.max(0, Number(gridY) || 0)
