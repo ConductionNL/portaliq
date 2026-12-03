@@ -188,19 +188,37 @@
 			</section>
 
 			<!-- Dated rows, bars and mark chips (site-school-blocks). -->
-			<component
-				:is="displayComponent(item.block.display)"
+			<template
 				v-else-if="
 					item.kind === 'table' && displayComponent(item.block.display)
-				"
-				:rows="tableWindow(item).rows"
-				:block="item.block"
-				:collection="item.collection"
-				:label="item.block.label || item.collection.label || ''"
-				:level="sectionLevel"
-				:loading="loadedOf(item.collection).loading"
-				:t="tr"
-				:locale="lang" />
+				">
+				<component
+					:is="displayComponent(item.block.display)"
+					:rows="tableWindow(item).rows"
+					:block="item.block"
+					:collection="item.collection"
+					:label="item.block.label || item.collection.label || ''"
+					:level="sectionLevel"
+					:loading="loadedOf(item.collection).loading"
+					:t="tr"
+					:locale="lang"
+					v-bind="rowsProps(item)" />
+				<!-- A dated row's action takes the same step as the table's. -->
+				<SlotHost
+					v-if="pending && pending.collectionId === item.collection.id"
+					:key="pendingKey"
+					name="rowAction"
+					:dialog="pending.dialog"
+					:action="pending.action"
+					:viewAction="item.viewAction"
+					:collection="item.collection"
+					:row="pending.row"
+					:api="api"
+					:t="tr"
+					:locale="lang"
+					@done="afterWrite(item.collection)"
+					@close="pending = null" />
+			</template>
 
 			<div
 				v-else-if="item.kind === 'table'"
@@ -1723,6 +1741,35 @@ export default {
 
 		offers(action, row) {
 			return offersRowAction(action, row)
+		},
+
+		/**
+		 * The row actions a dated-rows block draws on its rows, with where a
+		 * click goes, and on a record page's list the row that opens its
+		 * record; nothing for bars and chips.
+		 *
+		 * @param {object} item The page block.
+		 * @return {object} Props and the listener for the display component.
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-dated-row-may-be-titled-by-its-day-and-offer-its-row-actions
+		 */
+		rowsProps(item) {
+			if (item.block.display !== 'rows') {
+				return {}
+			}
+			const props = {}
+			if ((item.tableActions || []).length) {
+				props.rowActions = item.tableActions
+				props.offers = this.offers
+				props.busyRow = this.busyRow
+				props.onRowAction = (action, row) => this.onRowAction(item, action, row)
+			}
+			// The list of a record page opens the record a resident picks,
+			// as the table's row does ("Wiskunde A" opens that subject).
+			if (this.recordPage && item.collection?.id === this.recordPage.collection) {
+				props.selectable = true
+				props.onSelect = (row) => this.select(item.collection, row)
+			}
+			return props
 		},
 
 		/**

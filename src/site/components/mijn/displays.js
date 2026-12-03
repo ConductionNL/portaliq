@@ -10,7 +10,7 @@
 // @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-block-may-draw-its-rows-as-dated-rows-bars-chips-or-richer-cards
 
 import { fieldConfigOf, formatCell, valueLabel } from '../collections/cells.js'
-import { isToday, weekdayDay } from './dates.js'
+import { fullDay, isToday, weekdayDay } from './dates.js'
 
 /** The tones a status pill may take. */
 const TONES = ['neutral', 'success', 'warning', 'error']
@@ -223,8 +223,11 @@ export function dateRows(rows, block, collection = null, locale = '', now = new 
 		row,
 		date: String(row?.[block?.dateField] ?? '').trim(),
 		// A declared `titleTemplate` ("{givenName} {familyName}") titles the
-		// row; else its title fields joined by a dot ("Sami · Rekenen").
-		title: titled(row, block, collection),
+		// row; else its title fields joined by a dot ("Sami · Rekenen"). With
+		// `titleDateField` the row's day leads ("Dinsdag 6 oktober").
+		title: [dayTitleOf(row, block, locale, now), titled(row, block, collection)]
+			.filter(Boolean)
+			.join(', '),
 		// A declared sub-line sentence ("factuur {invoiceNumber} · {invoiceDate}
 		// · betalen voor {dueDate}") wins over `subtitleField`.
 		subtitle:
@@ -238,6 +241,62 @@ export function dateRows(rows, block, collection = null, locale = '', now = new 
 		tone: toneOf(row, block),
 		...statusNoteOf(row, block, collection),
 	}))
+}
+
+/**
+ * The day a row's title leads with (`titleDateField`): "Dinsdag 6 oktober"
+ * (vaartveld/Detail, one row per lesson). '' when the block names no such
+ * field or the row holds no date there.
+ *
+ * @param {object} row The row.
+ * @param {object} block The block.
+ * @param {string} [locale] The page language.
+ * @param {Date} [now] Today, for a test.
+ * @return {string} The day, or ''.
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-dated-row-may-be-titled-by-its-day-and-offer-its-row-actions
+ */
+export function dayTitleOf(row, block, locale = '', now = new Date()) {
+	const field = block?.titleDateField
+	if (typeof field !== 'string' || field === '') {
+		return ''
+	}
+	return fullDay(row?.[field], locale, { now })
+}
+
+/**
+ * The words on a row action's button in a dated row: its `rowLabel` with
+ * each `{field}` filled from the row, `{field:day}` as the day in words in
+ * the middle of a sentence ("Inschrijven voor dinsdag 6 oktober"); its
+ * `label` when it has no `rowLabel` or the row leaves a place empty.
+ *
+ * @param {object} action The resolved row action.
+ * @param {object} row The row.
+ * @param {string} [locale] The page language.
+ * @param {Date} [now] Today, for a test.
+ * @return {string} The button's words.
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-dated-row-may-be-titled-by-its-day-and-offer-its-row-actions
+ */
+export function rowActionLabel(action, row, locale = '', now = new Date()) {
+	const fallback = String(action?.label || action?.id || '')
+	const template = typeof action?.rowLabel === 'string' ? action.rowLabel.trim() : ''
+	if (template === '') {
+		return fallback
+	}
+	let complete = true
+	const text = template.replace(
+		/\{([A-Za-z_][A-Za-z0-9_]*)(:day)?\}/g,
+		(match, name, asDay) => {
+			const raw = row?.[name]
+			const value = asDay
+				? fullDay(raw, locale, { now, lower: true })
+				: (raw === null || raw === undefined || typeof raw === 'object' ? '' : String(raw).trim())
+			if (value === '') {
+				complete = false
+			}
+			return value
+		},
+	)
+	return complete ? text : fallback
 }
 
 /**

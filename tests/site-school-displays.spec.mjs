@@ -20,10 +20,12 @@ import {
 	cardParts,
 	chipRows,
 	dateRows,
+	dayTitleOf,
 	markText,
 	numberOf,
 	overlineOf,
 	placeText,
+	rowActionLabel,
 	segmentsOf,
 	statusText,
 	subtitleOf,
@@ -517,6 +519,29 @@ test('a dated row shows its amount in euros when the block names an amount field
 	assert.equal(amountOf({ grossAmount: 185 }, {}, 'nl'), '', 'no amountField, no amount')
 })
 
+
+test('a lesson row is titled by its day and its button names that day', () => {
+	// Mijn Zuiddrecht (board vaartveld/Detail): "Dinsdag 6 oktober" with
+	// "Inschrijven voor dinsdag 6 oktober" under it.
+	const now = new Date(2026, 9, 5)
+	const block = { titleDateField: 'startsAt', subtitleField: 'placesLeftLine' }
+	const lesson = { id: 'l1', startsAt: '2026-10-06T15:20:00', placesLeftLine: 'Nog 6 plekken' }
+	assert.equal(dayTitleOf(lesson, block, 'nl', now), 'Dinsdag 6 oktober')
+	assert.equal(dayTitleOf(lesson, block, 'en', now), 'Tuesday 6 October')
+	assert.equal(dayTitleOf({ startsAt: '2027-01-05T15:20:00' }, block, 'nl', now), 'Dinsdag 5 januari 2027', 'another year names it')
+	assert.equal(dayTitleOf(lesson, {}, 'nl', now), '', 'no titleDateField, no day')
+	const [row] = dateRows([lesson], block, null, 'nl')
+	assert.match(row.title, /^Dinsdag 6 oktober( \d{4})?$/)
+	const titled = dateRows([{ ...lesson, room: '2.14' }], { ...block, titleFields: ['room'] }, null, 'nl')[0]
+	assert.match(titled.title, /^Dinsdag 6 oktober( \d{4})?, 2\.14$/)
+
+	const action = { id: 'signUp', label: 'Inschrijven voor deze les', rowLabel: 'Inschrijven voor {startsAt:day}' }
+	assert.equal(rowActionLabel(action, lesson, 'nl', now), 'Inschrijven voor dinsdag 6 oktober')
+	assert.equal(rowActionLabel({ ...action, rowLabel: 'Sign up for {startsAt:day}' }, lesson, 'en', now), 'Sign up for Tuesday 6 October')
+	assert.equal(rowActionLabel({ ...action, rowLabel: 'Kom naar {room}' }, { room: '2.14' }, 'nl', now), 'Kom naar 2.14')
+	assert.equal(rowActionLabel(action, { startsAt: '' }, 'nl', now), 'Inschrijven voor deze les', 'an empty place falls back to the label')
+	assert.equal(rowActionLabel({ id: 'x', label: 'Go' }, lesson, 'nl', now), 'Go', 'no rowLabel, the label')
+})
 
 test('a dated row writes its sub line as a sentence: dates in words, an empty part left out, a sentence per status', () => {
 	// shillinq's invoices on Mijn Zuidwaard (board zuidwaard/PtOverview).
