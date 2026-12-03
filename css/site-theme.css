@@ -4013,6 +4013,20 @@ body:has(.pq-plain__header) .pq-site__skip {
 	font-weight: 500;
 }
 
+/* A count in the bar (residentMenu.inHeader) stands beside its name, light on
+   the primary band, as board rijkshuisstijl/PtHeader draws the message box. */
+.pq-site .pq-site__header--emblem .ac-header__navigation-secondary .pq-menu__link:has(.pq-menu__badge) {
+	display: flex;
+	flex-direction: row;
+	align-items: center;
+}
+
+.pq-site .pq-site__header--emblem .ac-header__navigation-secondary .pq-menu__badge {
+	background: var(--nldesign-color-primary-text, var(--tilburg-color-white, Canvas));
+	color: var(--nldesign-color-primary, var(--utrecht-link-color, CanvasText));
+	font-weight: 700;
+}
+
 .pq-site .pq-site__header--emblem .ac-header__navigation-secondary .pq-menu__link[aria-current='page'] {
 	background-color: var(--utrecht-link-color);
 	box-shadow: inset 0 -4px 0 var(--nldesign-color-primary-text, var(--tilburg-color-white));
