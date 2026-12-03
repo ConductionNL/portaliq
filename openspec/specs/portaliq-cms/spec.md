@@ -1,17 +1,17 @@
 
 
-### Requirement: The hero's popular links read on the band the set draws (REQ-HLR-001)
+### Requirement: A portal shows its set's logo or none, never another organisation's (REQ-NFL-001)
 
-When the portal's set, and every set it extends, declares no `--nldesign-hero-background-color`,
-the hero band is the primary colour, and the plain hero's popular label and links SHALL take
-the hero's own type colour (`--nldesign-hero-body-color`). When the set declares a hero ground,
-they SHALL keep the set's muted ink and primary link colour.
+With a resolved set, the site SHALL draw the header and navbar logo from the set's logo file and
+the footer logo from the set's light logo, else its logo file. When the set ships no logo file,
+the site SHALL draw no logo, whatever image the set's token file declares for those roles. The
+portal's own token overrides and its own logo SHALL still take precedence.
 
-#### Scenario: A municipal portal restyled to a set with a primary hero
-- **GIVEN** portal `zuiddrecht` wearing `rijkshuisstijl`, which declares no hero ground
-- **WHEN** a visitor opens the home page
-- **THEN** "Veel gezocht:" and its links are drawn in the hero's type colour on the blue band
+#### Scenario: A set whose token file carries another organisation's logo
+- **GIVEN** a portal wearing `kvk`, which ships no logo file and declares the VNG mark as its header image
+- **WHEN** a visitor opens the portal
+- **THEN** the header shows no logo and the portal's name stands in its place
 
-#### Scenario: A set with a light hero of its own
-- **GIVEN** portal `zuiddrecht` on its own set `zuiddrecht`, which declares a light hero ground
-- **THEN** the label stays muted ink and the links the primary colour
+#### Scenario: A set with its own logo file
+- **GIVEN** a portal wearing `zuiddrecht`
+- **THEN** the header shows `zuiddrecht.svg` and the footer `zuiddrecht-dark.svg`

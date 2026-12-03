@@ -247,6 +247,19 @@ $favicon = SiteIcon::first((string)($_['portalIcon'] ?? ''), $themeIcon, $asset(
     <?php foreach ($stylesheets as $href) { ?>
     <link rel="stylesheet" href="<?php p($href); ?>">
     <?php } ?>
+    <?php if ($themeStylesheet !== '') { ?>
+    <!--
+        THE LOGO COMES FROM THE SET'S LOGO FILE, OR THERE IS NONE
+        (no-foreign-logo). The theme app's public bridge maps the header,
+        navbar and footer logo roles onto --nldesign-logo-url (and the inverse
+        logo for the dark footer), but a converted set that loads after it
+        redeclares those roles with an inline image, and in every set that
+        carries one it is the same VNG mark: a KVK or Venray portal showed
+        another organisation's logo. Restated here, after the set and before
+        the portal's own tokens and logo, which still win.
+    -->
+    <style>:root{--conduction-logo-header-background-image:var(--nldesign-logo-url,none);--conduction-logo-navbar-background-image:var(--nldesign-logo-url,none);--conduction-logo-footer-background-image:var(--nldesign-logo-inverse-url,var(--nldesign-logo-url,none))}</style>
+    <?php } ?>
     <?php $themeTokenCss = (string)($_['themeTokenCss'] ?? ''); ?>
     <?php if ($themeTokenCss !== '') { ?>
     <!-- The portal's own token overrides, after its theme (REQ-PTB-002). Already filtered by PortalTokenCss. -->
