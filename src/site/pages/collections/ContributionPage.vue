@@ -614,7 +614,7 @@ import { dialogFor } from '../../../shared/signing.js'
 import { rowIdOf } from '../../components/collections/cells.js'
 import { askBlockOf } from '../../components/mijn/caseMessages.js'
 import { eachRecordBlock } from '../../components/mijn/documents.js'
-import { greetingLineFor } from '../../components/mijn/greeting.js'
+import { greetingLineFor, portalTextIn } from '../../components/mijn/greeting.js'
 import { blocks as mijnBlocks } from '../../components/mijn/index.js'
 import { mijnTranslator, siteHref } from '../../components/mijn/rows.js'
 import { fillTemplate, recordLabel } from '../../components/mijn/template.js'
@@ -797,7 +797,10 @@ export default {
 		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-word-a-line-under-the-greeting-req-gl-002
 		 */
 		greetingLine() {
-			return greetingLineFor(this.portal?.greetingLine, this.session)
+			return greetingLineFor(
+				portalTextIn(this.portal?.greetingLine, this.portal?.greetingLines, this.lang),
+				this.session,
+			)
 		},
 
 		currentPage() {

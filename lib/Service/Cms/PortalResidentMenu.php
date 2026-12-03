@@ -40,7 +40,9 @@ class PortalResidentMenu {
 	 *
 	 * @param array<string, mixed> $portal The portal record.
 	 *
-	 * @return array<string, mixed> `{cardLabel?, groups?, leaveOut?}`.
+	 * @return array<string, mixed> `{cardLabel?, cardLabels?, groups?, leaveOut?}`.
+	 *
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-the-greeting-line-and-the-menu-card-follow-the-page-language-req-gl-003
 	 *
 	 * @spec openspec/specs/site-resident-menu/spec.md#requirement-the-menu-may-open-with-whom-the-resident-acts-for
 	 * @spec openspec/specs/site-resident-menu/spec.md#requirement-a-portal-may-lay-out-the-resident-menu-and-its-cases-page
@@ -56,6 +58,8 @@ class PortalResidentMenu {
 		return array_filter(
 			[
 				'cardLabel' => $this->text(value: ($menu['cardLabel'] ?? '')),
+				// The label in the site's other languages (greeting-line-in-the-page-language).
+				'cardLabels' => $this->titles(titles: ($menu['cardLabels'] ?? null)),
 				'groups'    => $this->groups(groups: ($menu['groups'] ?? [])),
 				'leaveOut'  => $this->leaveOut(declared: ($menu['leaveOut'] ?? [])),
 			],
