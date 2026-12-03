@@ -116,6 +116,7 @@
 				}
 			],
 			"leaveOut": [
+				"portaliq:meldingen",
 				"decidiq:citizenReactions",
 				"decidiq:citizenVotes",
 				"decidiq:citizenBudgetProposals",
