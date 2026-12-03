@@ -196,6 +196,29 @@
                         "text": "Stadskantoor: Lindelaan 1, Zuiddrecht"
                     }
                 ]
+            },
+            "translations": {
+                "en": {
+                    "description": "Do you have a question? Call or e-mail us. We are happy to help.",
+                    "colophon": "Gemeente Zuiddrecht is an example municipality. This website shows how portaliq and Nextcloud work together.",
+                    "cta": {
+                        "label": "Contact and opening hours"
+                    },
+                    "contact": {
+                        "title": "Contact",
+                        "lines": [
+                            {
+                                "text": "Phone: 14 0999 (example number)"
+                            },
+                            {
+                                "text": "E-mail: info@zuiddrecht.example"
+                            },
+                            {
+                                "text": "City office: Lindelaan 1, Zuiddrecht"
+                            }
+                        ]
+                    }
+                }
             }
         },
         "themes": [

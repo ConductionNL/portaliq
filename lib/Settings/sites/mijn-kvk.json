@@ -117,6 +117,23 @@
 						"text": "E-mail: adviesteam@kvk.example"
 					}
 				]
+			},
+			"translations": {
+				"en": {
+					"description": "Questions about your registration? Call or chat with the KVK Advice Team.",
+					"colophon": "This is a demo. All businesses, people and numbers are made up.",
+					"contact": {
+						"title": "Contact",
+						"lines": [
+							{
+								"text": "Phone: 088 585 22 22 (example number)"
+							},
+							{
+								"text": "E-mail: adviesteam@kvk.example"
+							}
+						]
+					}
+				}
 			}
 		}
 	},

@@ -288,4 +288,53 @@ class PortalShellTest extends TestCase {
 		$this->assertSame('hero', $regions['hero'][0]['slot']);
 		$this->assertSame([], (new PortalShell())->regions(portal: ['regions' => 'broken']));
 	}//end testThePortalsRegionsKeepAPresentEmptyKeyAndDropStyling()
+
+
+	/**
+	 * A footer translation is written over the site's own footer and projected the same way.
+	 *
+	 * @return void
+	 */
+	public function testAFooterTranslationIsWrittenOverTheSitesOwn(): void {
+		$footer = (new PortalShell())->footer(
+			portal: [
+				'footer' => [
+					'description'  => 'Heeft u een vraag?',
+					'colophon'     => 'Een voorbeeldgemeente.',
+					'cta'          => ['label' => 'Contact', 'href' => '/contact'],
+					'translations' => [
+						'en'    => [
+							'description' => 'Do you have a question?',
+							'cta'         => ['label' => 'Contact and opening hours', 'href' => 'javascript:x'],
+						],
+						'en-GB' => ['colophon' => 'An example municipality.'],
+						'eng'   => ['colophon' => 'x'],
+						'de'    => 'x',
+					],
+				],
+			]
+		);
+
+		$this->assertSame(expected: ['en', 'en-GB'], actual: array_keys(array: $footer['translations']));
+		$this->assertSame(expected: 'Do you have a question?', actual: $footer['translations']['en']['description']);
+		$this->assertSame(expected: 'Een voorbeeldgemeente.', actual: $footer['translations']['en']['colophon']);
+		$this->assertNull(actual: $footer['translations']['en']['cta']);
+		$this->assertSame(expected: ['label' => 'Contact', 'href' => '/contact'], actual: $footer['cta']);
+		$this->assertSame(expected: 'An example municipality.', actual: $footer['translations']['en-GB']['colophon']);
+		$this->assertArrayNotHasKey(key: 'translations', array: (new PortalShell())->footer(portal: ['footer' => ['translations' => []]]));
+	}//end testAFooterTranslationIsWrittenOverTheSitesOwn()
+
+
+	/**
+	 * A translated button label keeps the site's address.
+	 *
+	 * @return void
+	 */
+	public function testATranslatedFooterButtonKeepsTheSitesAddress(): void {
+		$footer = (new PortalShell())->footer(
+			portal: ['footer' => ['cta' => ['label' => 'Contact', 'href' => '/contact'], 'translations' => ['en' => ['cta' => ['label' => 'Contact us']]]]]
+		);
+
+		$this->assertSame(expected: ['label' => 'Contact us', 'href' => '/contact'], actual: $footer['translations']['en']['cta']);
+	}//end testATranslatedFooterButtonKeepsTheSitesAddress()
 }//end class

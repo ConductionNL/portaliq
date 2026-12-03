@@ -329,3 +329,24 @@ function ownLabel(item, wanted) {
 	const name = String(item?.name || '').trim()
 	return link === wanted ? name : ''
 }
+
+/**
+ * The portal's footer in the page language: `translations[locale]`, else
+ * that of its language (`en` for `en-GB`), else the site's own. The content
+ * API already wrote each language over the site's own footer.
+ *
+ * @param {object|null|undefined} footer The public site's `footer`.
+ * @param {string} [locale] The page language.
+ * @return {object} The footer of that language.
+ * @spec openspec/specs/site-chrome/spec.md#requirement-the-footer-may-speak-each-language-of-the-site
+ */
+export function footerIn(footer, locale) {
+	const own = footer && typeof footer === 'object' ? footer : {}
+	const all =
+		own.translations && typeof own.translations === 'object'
+			? own.translations
+			: {}
+	const lang = String(locale || '')
+	const block = all[lang] || all[lang.split('-')[0]]
+	return block && typeof block === 'object' ? block : own
+}

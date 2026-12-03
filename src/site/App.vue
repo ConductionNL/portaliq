@@ -540,7 +540,7 @@
 				:tagline="site.tagline || ''"
 				:menus="footerMenus"
 				:legalLinks="legalLinks"
-				:footer="site.footer || {}"
+				:footer="footerInLocale"
 				:kindLine="site.organisationKindLine || ''"
 				:addressOf="hrefForRoute"
 				@navigate="go" />
@@ -648,6 +648,7 @@ import {
 } from './lib/residentMenu.js'
 import { isSharedDossierRoute, sharedDossierToken } from './lib/sharedDossier.js'
 import {
+	footerIn,
 	footerMenusOf,
 	headerMenusOf,
 	headerSearchOf,
@@ -1762,6 +1763,17 @@ export default {
 		 */
 		guestAuthBase() {
 			return authBaseFrom(resolveApiBase())
+		},
+
+		/**
+		 * The portal's footer in the page language.
+		 *
+		 * @return {object} `footer`, or its translation for the page language.
+		 *
+		 * @spec openspec/specs/site-chrome/spec.md#requirement-the-footer-may-speak-each-language-of-the-site
+		 */
+		footerInLocale() {
+			return footerIn(this.site?.footer, this.locale)
 		},
 
 		/**
