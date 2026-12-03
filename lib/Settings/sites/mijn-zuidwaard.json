@@ -45,6 +45,22 @@
 			}
 		},
 		"accountLabel": "Mijn Zuidwaard",
+		"greetingActions": [
+			{
+				"label": "Storing melden",
+				"route": "/storing-melden",
+				"labels": {
+					"en": "Report a fault"
+				}
+			},
+			{
+				"label": "Afspraak verzetten",
+				"route": "/contact",
+				"labels": {
+					"en": "Change an appointment"
+				}
+			}
+		],
 		"headerVariant": "single",
 		"regions": {
 			"header": [

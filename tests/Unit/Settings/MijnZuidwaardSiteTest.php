@@ -17,6 +17,7 @@ declare(strict_types=1);
 
 namespace OCA\Portaliq\Tests\Unit\Settings;
 
+use OCA\Portaliq\Service\Cms\PortalGreetingActions;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -176,4 +177,28 @@ class MijnZuidwaardSiteTest extends TestCase {
 			$this->assertSame(expected: 'planninq', actual: $answer['app']);
 		}
 	}//end testTheJobLookupOpensItsAnswerPage()
+
+	/**
+	 * The overview's greeting offers the board's two buttons, each to a page of the site.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-place-buttons-beside-the-greeting-req-ga-001
+	 */
+	public function testTheGreetingOffersTheBoardsTwoButtons(): void {
+		$site    = $this->read(path: 'sites/mijn-zuidwaard.json');
+		$actions = (new PortalGreetingActions())->project(actions: ($site['portal']['greetingActions'] ?? null));
+		$this->assertSame(expected: ['Storing melden', 'Afspraak verzetten'], actual: array_column($actions, 'label'));
+		$this->assertSame(expected: ['Report a fault', 'Change an appointment'], actual: array_column(array_column($actions, 'labels'), 'en'));
+
+		foreach ($actions as $action) {
+			foreach (['nl', 'en'] as $locale) {
+				$found = array_filter(
+					$site['pages'],
+					static fn (array $page): bool => $page['route'] === $action['route'] && ($page['locale'] ?? '') === $locale
+				);
+				$this->assertNotEmpty($found, $action['route'].' '.$locale);
+			}
+		}
+	}//end testTheGreetingOffersTheBoardsTwoButtons()
 }//end class
