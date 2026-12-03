@@ -105,6 +105,28 @@ the plain list of buttons.
 - WHEN `/api/content/site` is read
 - THEN neither card is served
 
+### Requirement: The sign-in page may speak each language of the site
+
+A portal MAY write `authentication.translations`, by language code (`en`, `en-GB`), each holding
+`modeLabels` and `signInPage` in their own shape. The content API MUST serve each language as the
+site's own text with that language's parts written over it, projected like the site's own text: a
+part the translation leaves out keeps the site's own, a staff line without a link keeps the site's
+link, and a key that is not a language code is dropped. A page in that language (or in its base
+language for a regional tag) MUST show those cards and that page text; any other language keeps the
+site's own.
+
+#### Scenario: An English page
+@e2e exclude Node tests/sign-in-page-languages.spec.mjs; live screenshot under the lane folder
+- GIVEN MijnOverheid (voorbeeld) with an `en` translation of its DigiD card and page text
+- WHEN a visitor opens `/mijn` signed out with the page in English
+- THEN the page reads "Log in to MijnOverheid (example)" and the button "Log in with DigiD"
+
+#### Scenario: A part left out
+@e2e exclude PHPUnit tests/Unit/Service/Cms/PortalSignInTextTest.php
+- GIVEN a translation with only a card title and a staff-line label
+- WHEN `/api/content/site` is read
+- THEN that language keeps the site's own intro, card button and staff link
+
 ### Requirement: Browser translation leaves names and personal data alone (REQ-PDU-001)
 
 The site SHALL mark with `translate="no"` the resident's name, the represented party's name, addresses, e-mail addresses, phone numbers, licence plates and reference numbers wherever it shows them, and SHALL NOT mark the labels and sentences around them. A contribution field marked `personal: true`, or typed as e-mail, telephone or URI, SHALL be marked the same way.

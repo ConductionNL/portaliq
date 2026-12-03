@@ -212,6 +212,7 @@ import {
 } from '../../shared/portalNav.js'
 import { sectionOf } from '../lib/help.js'
 import { menuCurrentRoute } from '../lib/residentMenu.js'
+import { authenticationIn } from '../lib/signInText.js'
 import { isFormPage, pageOwnsHeading, sitePageLoader } from '../pages/registry.js'
 import { personOf } from './chrome/person.js'
 
@@ -376,7 +377,10 @@ export default {
 		 * @spec openspec/specs/site-chrome/spec.md#requirement-the-sign-in-page-must-offer-each-way-in-as-a-card-for-its-role
 		 */
 		signInPageText() {
-			return this.portal?.authentication?.signInPage || {}
+			return (
+				authenticationIn(this.portal?.authentication, this.locale)
+					.signInPage || {}
+			)
 		},
 
 		/**

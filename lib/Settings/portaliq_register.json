@@ -3,7 +3,7 @@
     "info": {
         "title": "Portaliq Register",
         "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry, traffic record, form and landing-page submission the app reads and writes.",
-        "version": "0.143.0"
+        "version": "0.144.0"
     },
     "x-openregister": {
         "type": "application",
@@ -20,7 +20,7 @@
                 "slug": "portaliq",
                 "title": "Portaliq Register",
                 "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry and traffic record the app reads and writes.",
-                "version": "0.143.0",
+                "version": "0.144.0",
                 "schemas": [
                     "exampleDocument",
                     "glossaryTerm",
@@ -2908,7 +2908,7 @@
             "portal": {
                 "slug": "portal",
                 "icon": "Web",
-                "version": "0.40.0",
+                "version": "0.41.0",
                 "title": "Portal",
                 "authorization": {
                     "read": [
@@ -4047,6 +4047,33 @@
                                                     }
                                                 }
                                             }
+                                        }
+                                    }
+                                }
+                            },
+                            "translations": {
+                                "title": "Sign-in text per language",
+                                "type": "object",
+                                "description": "The sign-in cards and page text in another language of the site, by language code, such as en. Each holds modeLabels and signInPage in the same shape; a part it leaves out keeps the site's own text, and a staff line without a link keeps the site's link. A page in that language reads it. Empty keeps the site's own text in every language.",
+                                "additionalProperties": {
+                                    "type": "object",
+                                    "properties": {
+                                        "modeLabels": {
+                                            "title": "Sign-in cards in this language",
+                                            "type": "object",
+                                            "description": "The cards of modeLabels in this language, by mode."
+                                        },
+                                        "signInPage": {
+                                            "title": "Sign-in page in this language",
+                                            "type": "object",
+                                            "description": "The text of signInPage in this language."
+                                        }
+                                    }
+                                },
+                                "example": {
+                                    "en": {
+                                        "signInPage": {
+                                            "title": "Log in to Mijn Zuiddrecht"
                                         }
                                     }
                                 }
