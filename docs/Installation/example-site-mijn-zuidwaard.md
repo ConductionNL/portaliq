@@ -25,4 +25,4 @@ The command only writes what is missing, like the [Zuiddrecht example site](exam
 
 ## Signing in
 
-Install the site first, then the zuidwaard example set: `occ openregister:example-set:install zuidwaard`. Portaliq's part of it gives the example client Wilma Brands a portal account. With `occ config:app:set portaliq example_resident_demo_login --value=yes`, the sign-in page shows a one-click card for her.
+Install the site first, then the zuidwaard example set: `occ openregister:example-set:install zuidwaard`. Portaliq's part of it gives the example customer Wilma Brands a portal account. Install it after pipelinq and shillinq: her account points at her client in pipelinq and her debtor in shillinq, so once signed in she sees her heat pump project with its steps and visits (planninq) and her invoices (shillinq). With `occ config:app:set portaliq example_resident_demo_login --value=yes`, the sign-in page shows a one-click card for her.
