@@ -256,6 +256,7 @@ export default {
 				termLines(term, this.words, (iso) => this.day(iso)),
 			)
 		},
+
 		/**
 		 * @return {object|null} The fact the app marks as where the case stands, drawn as the pill.
 		 * @spec openspec/specs/report-without-an-account/spec.md#requirement-the-conversation-runs-against-the-code-both-ways-req-rwa-003
@@ -263,6 +264,7 @@ export default {
 		statusFact() {
 			return (this.thread?.facts || []).find((fact) => fact.kind === 'status') || null
 		},
+
 		/**
 		 * @return {Array<object>} The other facts the app declares the reporter sees.
 		 * @spec openspec/specs/report-without-an-account/spec.md#requirement-the-conversation-runs-against-the-code-both-ways-req-rwa-003
