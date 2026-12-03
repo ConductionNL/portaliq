@@ -229,6 +229,7 @@ export default {
 		NlLanguageNav: defineAsyncComponent(
 			() => import('../widgets/nlLanguageNav/NlLanguageNav.vue'),
 		),
+
 		NoTranslate,
 		SiteMenu,
 		// Only a designed header loads it (site-chrome-follows-the-design).

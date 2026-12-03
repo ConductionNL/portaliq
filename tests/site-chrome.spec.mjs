@@ -358,6 +358,14 @@ test('the shell hands the portal sign-in ways to the widget grid, and the header
 	assert.match(app, /searchRoute\(\) \{\s*return this\.headerSearch\.route/)
 })
 
+// The header loads the switch on demand; the widget's own markup is
+// language-nav.spec.mjs's, so here a stand-in shows what the header hands it.
+const LANGUAGE_NAV_STUB = {
+	...LIBRARY,
+	'../widgets/nlLanguageNav/NlLanguageNav.vue':
+		"import { h } from 'vue'\nexport default { props: ['locales', 'current', 'label'], render() { return h('nav', { 'aria-label': this.label, 'data-testid': 'nl-language-nav' }, this.locales.map((e) => h('a', { hreflang: e.locale, 'aria-current': e.locale === this.current ? 'true' : null }, e.label))) } }\n",
+}
+
 test('a designed header lists two or more portal languages before the search; one or none shows no switch', async () => {
 	const languages = {
 		locales: [
@@ -378,7 +386,7 @@ test('a designed header lists two or more portal languages before the search; on
 	const html = await renderSfc(
 		'src/site/components/BrandHeader.vue',
 		{ ...designed, languages, languageLabel: 'Taal' },
-		LIBRARY,
+		LANGUAGE_NAV_STUB,
 	)
 	assert.match(
 		html,
@@ -392,13 +400,13 @@ test('a designed header lists two or more portal languages before the search; on
 			...designed,
 			languages: { locales: languages.locales.slice(0, 1), current: 'nl' },
 		},
-		LIBRARY,
+		LANGUAGE_NAV_STUB,
 	)
 	assert.doesNotMatch(one, /nl-language-nav/)
 	const plain = await renderSfc(
 		'src/site/components/BrandHeader.vue',
 		{ title: 'Gemeente Zuiddrecht', languages },
-		LIBRARY,
+		LANGUAGE_NAV_STUB,
 	)
 	assert.doesNotMatch(
 		plain,
