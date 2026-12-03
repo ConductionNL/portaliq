@@ -424,6 +424,11 @@ export default {
 	.pq-site__header .ac-header__right-section {
 		margin-inline: 16px;
 	}
+
+	/* Board zuiddrecht/MobileHome draws no language switch on a phone. */
+	.pq-site__header-languages {
+		display: none;
+	}
 }
 
 /*
