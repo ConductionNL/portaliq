@@ -8,7 +8,8 @@
 
 /**
  * The report case types an author can place a report block on, from the
- * anonymous contributions answer (`GET /api/content/contributions`).
+ * anonymous contributions answer (`GET /api/content/contributions`), each
+ * case type of an app once.
  *
  * @param {object} answer The answer's body.
  * @return {Array<{app: string, id: string, label: string, register: string, schema: string}>} The case types.
@@ -16,6 +17,9 @@
  */
 export function reportCaseTypesFrom(answer) {
 	const caseTypes = []
+	// An app contributes once per audience it serves, so the same case type
+	// can arrive more than once; it is offered once.
+	const seen = new Set()
 	const contributions = Array.isArray(answer?.contributions)
 		? answer.contributions
 		: []
@@ -25,11 +29,13 @@ export function reportCaseTypesFrom(answer) {
 			: []
 		for (const entry of entries) {
 			const id = text(entry?.id)
-			if (id === '') {
+			const app = text(contribution?.app)
+			if (id === '' || seen.has(`${app}/${id}`)) {
 				continue
 			}
+			seen.add(`${app}/${id}`)
 			caseTypes.push({
-				app: text(contribution?.app),
+				app,
 				id,
 				label: text(entry?.label) || id,
 				register: text(entry?.register),

@@ -40,6 +40,23 @@ test('the case types that name an id, in answer order, with their app', () => {
 	)
 })
 
+test('a case type an app contributes for several audiences is offered once', () => {
+	const melding = { id: 'ct-1', label: 'Melding', register: '27', schema: '42' }
+	assert.deepEqual(
+		reportCaseTypesFrom({
+			contributions: [
+				{ app: 'dossiq', reportCaseTypes: [melding] },
+				{ app: 'dossiq', reportCaseTypes: [melding] },
+				{ app: 'other', reportCaseTypes: [melding] },
+			],
+		}),
+		[
+			{ app: 'dossiq', ...melding },
+			{ app: 'other', ...melding },
+		],
+	)
+})
+
 test('a choice sets the case type with its register and schema; an unknown one clears all three', () => {
 	const offered = [
 		{ app: 'dossiq', id: 'ct-1', label: 'Melding', register: '7', schema: '12' },
