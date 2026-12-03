@@ -86,6 +86,7 @@ import LoadError from './LoadError.vue'
 import Skeleton from './Skeleton.vue'
 import {
 	keepRecordToOpen,
+	listRoute,
 	recordRoute,
 	sessionStore,
 } from '../../pages/inbox/inbox.js'
@@ -223,12 +224,13 @@ export default {
 		},
 
 		/**
-		 * @return {string} The route of the collection's own page, or ''.
+		 * @return {string} The route of the page that lists the collection's
+		 *   cases, or '': never the record page, which opens empty without one.
 		 * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-a-case-card-must-show-what-a-resident-needs-to-decide-whether-to-open-it-req-smo-002
 		 */
 		allRoute() {
 			return (
-				recordRoute(this.nav, {
+				listRoute(this.nav, {
 					app: this.app,
 					collection: this.block.collection,
 				}) || ''

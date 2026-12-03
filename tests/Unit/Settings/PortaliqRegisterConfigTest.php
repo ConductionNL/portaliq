@@ -1053,7 +1053,9 @@ class PortaliqRegisterConfigTest extends TestCase {
 			'badges'      => [['label' => 'ISO 27001', 'href' => 'https://cert.example']],
 		]]));
 		$this->assertFalse($valid(['title' => 'Docs', 'footer' => ['socials' => 'https://social.example']]), 'socials is a list');
-		$this->assertSame(['description', 'colophon', 'socials', 'legalLinks', 'badges', 'cta', 'contact', 'translations'], array_keys($schema['properties']['footer']['properties']));
+		$this->assertTrue($valid(['title' => 'Docs', 'footer' => ['ground' => 'light', 'brandColumn' => false]]));
+		$this->assertFalse($valid(['title' => 'Docs', 'footer' => ['ground' => 'dark']]), 'ground is brand or light');
+		$this->assertSame(['description', 'ground', 'brandColumn', 'colophon', 'socials', 'legalLinks', 'badges', 'cta', 'contact', 'translations'], array_keys($schema['properties']['footer']['properties']));
 	}//end testThePortalDeclaresItsFooter()
 
 	/**
