@@ -193,9 +193,29 @@ function ownAreaEntries(enabled, t) {
  */
 export function stepUpEntries(stepUp, nav = []) {
 	const taken = new Set((nav || []).map((entry) => entry.key))
+	const appLabels = appLabelsOf(nav)
 	return (Array.isArray(stepUp) ? stepUp : [])
-		.map(stepUpEntry)
+		.map((item) => stepUpEntry(item, appLabels))
 		.filter((entry) => claimsRoute(entry, taken))
+}
+
+/**
+ * The display name of each app that contributed a page, by app id, so a
+ * step-up entry goes by the same name as its app's pages.
+ *
+ * @param {Array<object>} nav The navigation built so far.
+ * @return {Map<string, string>} The names by app id.
+ */
+function appLabelsOf(nav) {
+	const labels = new Map()
+	for (const entry of nav || []) {
+		const app = textOr(entry?.contribution?.app, '')
+		const label = textOr(entry?.contribution?.label, '')
+		if (app !== '' && label !== '' && !labels.has(app)) {
+			labels.set(app, label)
+		}
+	}
+	return labels
 }
 
 /**
@@ -219,9 +239,11 @@ function claimsRoute(entry, taken) {
  * both its app and its collection.
  *
  * @param {object|null} item `{app, collection, label, minTrust}`.
- * @return {{key: string, label: string, icon: string, stepUp: object}|null} The entry.
+ * @param {Map<string, string>} [appLabels] The display name of each app, by id.
+ * @return {{key: string, label: string, icon: string, stepUp: object}|null} The entry;
+ *   `stepUp.appLabel` is the app's display name, else its id.
  */
-function stepUpEntry(item) {
+function stepUpEntry(item, appLabels = new Map()) {
 	const app = textOr(item?.app, '')
 	const collection = textOr(item?.collection, '')
 	if (app === '' || collection === '') {
@@ -233,6 +255,7 @@ function stepUpEntry(item) {
 		icon: 'Lock',
 		stepUp: {
 			app,
+			appLabel: appLabels.get(app) || app,
 			collection,
 			minTrust: textOr(item.minTrust, ''),
 		},

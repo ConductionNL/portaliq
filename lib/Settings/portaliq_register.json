@@ -3,7 +3,7 @@
     "info": {
         "title": "Portaliq Register",
         "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry, traffic record, form and landing-page submission the app reads and writes.",
-        "version": "0.146.0"
+        "version": "0.147.0"
     },
     "x-openregister": {
         "type": "application",
@@ -20,7 +20,7 @@
                 "slug": "portaliq",
                 "title": "Portaliq Register",
                 "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry and traffic record the app reads and writes.",
-                "version": "0.146.0",
+                "version": "0.147.0",
                 "schemas": [
                     "exampleDocument",
                     "glossaryTerm",
@@ -2908,7 +2908,7 @@
             "portal": {
                 "slug": "portal",
                 "icon": "Web",
-                "version": "0.43.0",
+                "version": "0.44.0",
                 "title": "Portal",
                 "authorization": {
                     "read": [
@@ -3621,6 +3621,23 @@
                         "description": "A sentence under the greeting that opens the own area, with what the signed-in company's account says in braces: {organisationName} and any claim the account carries, such as {kvkNumber}. A line with a value missing is not shown. Empty shows no line.",
                         "maxLength": 300,
                         "example": "Je bent ingelogd voor {organisationName}, KVK-nummer {kvkNumber}."
+                    },
+                    "texts": {
+                        "title": "Own words for the site's texts",
+                        "type": "object",
+                        "description": "The portal's own words for texts the site shows, per language code and then by the text's English original, such as the Dutch of a portal that says je where the site says u. A text without its own words here keeps the site's. At most 200 texts per language.",
+                        "additionalProperties": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string",
+                                "maxLength": 1000
+                            }
+                        },
+                        "example": {
+                            "nl": {
+                                "Add an e-mail address so we can tell you when something changes.": "Voeg een e-mailadres toe. Dan laten we je weten als er iets verandert."
+                            }
+                        }
                     },
                     "greetingActions": {
                         "title": "Buttons beside the greeting",
