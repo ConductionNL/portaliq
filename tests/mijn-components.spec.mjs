@@ -445,6 +445,34 @@ test('an unread message carries "Nieuw" inside its link, and "Alle berichten" le
 	)
 })
 
+test('an inbox row names who sent the message when the message says so', async () => {
+	const messages = [
+		{
+			id: 'm3',
+			subject: 'Vanmiddag kom ik om 14.00 uur, is de meterkast vrij?',
+			read: false,
+			senderRole: 'Kees Rozendaal',
+			receivedAt: new Date(2026, 9, 2, 7, 50).toISOString(),
+			_source: { appId: 'portaliq', collection: 'inbox', label: '' },
+		},
+		{
+			id: 'm4',
+			subject: 'Je montage is bevestigd',
+			read: true,
+			receivedAt: new Date(2026, 9, 2, 6, 10).toISOString(),
+			_source: { appId: 'dossiq', collection: 'berichten', label: 'Dossiq' },
+		},
+	]
+	const html = await renderComponent(
+		inState(InboxBlock, { messages, failed: false }),
+		{ block: { type: 'inbox', label: 'Berichten' }, nav: NAV, locale: 'nl', today: TODAY },
+	)
+	const rows = html.split('<li class="pq-action-row"').slice(1)
+	assert.equal(rows.length, 2)
+	assert.match(rows[0], /Kees Rozendaal, Vandaag om 07\.50 uur/)
+	assert.match(rows[1], /Dossiq, Vandaag om 06\.10 uur/, 'without a sender the app still names it')
+})
+
 test('no messages yet reads as a sentence; a failed read says so and is not empty', async () => {
 	// REQ-SMO-009 scenario "No messages yet".
 	const none = await renderComponent(

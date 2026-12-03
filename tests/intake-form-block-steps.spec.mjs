@@ -233,6 +233,12 @@ test('answerText writes each kind of answer for the review', () => {
 	assert.equal(BLOCK.methods.answerText.call(vm, { name: 'none', type: 'group' }), '')
 	assert.equal(BLOCK.methods.answerText.call(vm, { name: 'pick', options: [{ value: 'a', label: 'Aa' }, { value: 'b', label: 'Bee' }] }), 'Bee')
 	assert.equal(BLOCK.methods.answerText.call(vm, { name: 'pick', options: ['a', 'b'] }), 'b')
+	// A plain option shows the words its field's optionLabels give (board rijkshuisstijl/PtForm's organisation cards).
+	assert.equal(
+		BLOCK.methods.answerText.call(vm, { name: 'pick', display: 'cards', options: ['a', 'b'], optionLabels: { a: 'Aa', b: 'Ministerie van Voorbeeldzaken' } }),
+		'Ministerie van Voorbeeldzaken',
+	)
+	assert.equal(BLOCK.methods.answerText.call(vm, { name: 'pick', options: ['a', 'b'], optionLabels: { b: '' } }), 'b')
 	assert.equal(BLOCK.methods.answerText.call(vm, { name: 'day', type: 'date' }), '4 maart 2026')
 	assert.equal(BLOCK.methods.answerText.call(vm, { name: 'free', type: 'date' }), 'tekst')
 	assert.equal(BLOCK.methods.answerText.call(vm, { name: 'loose', options: 'nope' }), 'zomaar')

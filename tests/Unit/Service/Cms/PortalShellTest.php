@@ -53,6 +53,18 @@ class PortalShellTest extends TestCase {
 		// The line under the greeting (greeting-line-names-the-account).
 		$this->assertSame('Je bent ingelogd voor {organisationName}.', (new PortalShell())->project(portal: ['greetingLine' => ' Je bent ingelogd voor {organisationName}. '])['greetingLine']);
 		$this->assertSame('', (new PortalShell())->project(portal: ['greetingLine' => ['x']])['greetingLine']);
+		// That line per language (greeting-line-in-the-page-language): language tags only, empty left out.
+		$this->assertSame(
+			['en' => 'You are logged in for {organisationName}.', 'en-GB' => 'Signed in for {organisationName}.'],
+			(new PortalShell())->project(portal: ['greetingLines' => [
+				'en'    => ' You are logged in for {organisationName}. ',
+				'en-GB' => 'Signed in for {organisationName}.',
+				'fr'    => '',
+				'not a tag' => 'x',
+				'de'    => ['x'],
+			]])['greetingLines']
+		);
+		$this->assertSame([], (new PortalShell())->project(portal: ['greetingLines' => 'x'])['greetingLines']);
 		// The buttons beside the greeting (greeting-actions-from-the-portal): well formed, at most two.
 		$this->assertSame([], (new PortalShell())->project(portal: [])['greetingActions']);
 		$this->assertSame([], (new PortalShell())->project(portal: ['greetingActions' => 'x'])['greetingActions']);
@@ -275,6 +287,26 @@ class PortalShellTest extends TestCase {
 		);
 	}//end testAPortalWithoutAFooterServesTheEmptyShape()
 
+	/**
+	 * A light footer without its brand column is served as authored; any other value is not served.
+	 *
+	 * @spec openspec/specs/site-chrome/spec.md#requirement-a-portal-may-stand-its-footer-on-a-light-ground-with-only-its-menu-columns
+	 */
+	public function testAFooterServesItsLightGroundAndAHiddenBrandColumn(): void {
+		$footer = (new PortalShell())->footer(portal: ['footer' => ['ground' => 'light', 'brandColumn' => false, 'translations' => ['en' => ['colophon' => 'Example.']]]]);
+		$this->assertSame(expected: 'light', actual: $footer['ground']);
+		$this->assertFalse(condition: $footer['brandColumn']);
+		$this->assertArrayNotHasKey(key: 'ground', array: $footer['translations']['en']);
+
+		$plain = (new PortalShell())->footer(portal: ['footer' => ['ground' => 'brand', 'brandColumn' => true]]);
+		$this->assertArrayNotHasKey(key: 'ground', array: $plain);
+		$this->assertArrayNotHasKey(key: 'brandColumn', array: $plain);
+
+		$odd = (new PortalShell())->footer(portal: ['footer' => ['ground' => 'purple', 'brandColumn' => 'no']]);
+		$this->assertArrayNotHasKey(key: 'ground', array: $odd);
+		$this->assertArrayNotHasKey(key: 'brandColumn', array: $odd);
+	}//end testAFooterServesItsLightGroundAndAHiddenBrandColumn()
+
 	public function testThePortalsRegionsKeepAPresentEmptyKeyAndDropStyling(): void {
 		$regions = (new PortalShell())->regions(portal: ['regions' => [
 			'footer'  => [],
@@ -288,4 +320,53 @@ class PortalShellTest extends TestCase {
 		$this->assertSame('hero', $regions['hero'][0]['slot']);
 		$this->assertSame([], (new PortalShell())->regions(portal: ['regions' => 'broken']));
 	}//end testThePortalsRegionsKeepAPresentEmptyKeyAndDropStyling()
+
+
+	/**
+	 * A footer translation is written over the site's own footer and projected the same way.
+	 *
+	 * @return void
+	 */
+	public function testAFooterTranslationIsWrittenOverTheSitesOwn(): void {
+		$footer = (new PortalShell())->footer(
+			portal: [
+				'footer' => [
+					'description'  => 'Heeft u een vraag?',
+					'colophon'     => 'Een voorbeeldgemeente.',
+					'cta'          => ['label' => 'Contact', 'href' => '/contact'],
+					'translations' => [
+						'en'    => [
+							'description' => 'Do you have a question?',
+							'cta'         => ['label' => 'Contact and opening hours', 'href' => 'javascript:x'],
+						],
+						'en-GB' => ['colophon' => 'An example municipality.'],
+						'eng'   => ['colophon' => 'x'],
+						'de'    => 'x',
+					],
+				],
+			]
+		);
+
+		$this->assertSame(expected: ['en', 'en-GB'], actual: array_keys(array: $footer['translations']));
+		$this->assertSame(expected: 'Do you have a question?', actual: $footer['translations']['en']['description']);
+		$this->assertSame(expected: 'Een voorbeeldgemeente.', actual: $footer['translations']['en']['colophon']);
+		$this->assertNull(actual: $footer['translations']['en']['cta']);
+		$this->assertSame(expected: ['label' => 'Contact', 'href' => '/contact'], actual: $footer['cta']);
+		$this->assertSame(expected: 'An example municipality.', actual: $footer['translations']['en-GB']['colophon']);
+		$this->assertArrayNotHasKey(key: 'translations', array: (new PortalShell())->footer(portal: ['footer' => ['translations' => []]]));
+	}//end testAFooterTranslationIsWrittenOverTheSitesOwn()
+
+
+	/**
+	 * A translated button label keeps the site's address.
+	 *
+	 * @return void
+	 */
+	public function testATranslatedFooterButtonKeepsTheSitesAddress(): void {
+		$footer = (new PortalShell())->footer(
+			portal: ['footer' => ['cta' => ['label' => 'Contact', 'href' => '/contact'], 'translations' => ['en' => ['cta' => ['label' => 'Contact us']]]]]
+		);
+
+		$this->assertSame(expected: ['label' => 'Contact us', 'href' => '/contact'], actual: $footer['translations']['en']['cta']);
+	}//end testATranslatedFooterButtonKeepsTheSitesAddress()
 }//end class

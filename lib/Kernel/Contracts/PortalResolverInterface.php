@@ -121,7 +121,7 @@ interface PortalResolverInterface {
 	 * A portal with `defaultLocaleWins` serves its first locale to any
 	 * browser; see chosenLocaleFor() for a language chosen on the site.
 	 *
-	 * @spec openspec/changes/site-matches-the-zuiddrecht-boards/specs/portaliq-cms/spec.md#requirement-the-document-language-follows-the-portal
+	 * @spec openspec/specs/portaliq-cms/spec.md#requirement-the-document-language-follows-the-portal
 	 */
 	public function localeFor(?array $portal, string $locale): string;
 
@@ -133,7 +133,7 @@ interface PortalResolverInterface {
 	 *
 	 * As localeFor(), but `defaultLocaleWins` does not apply: the visitor chose.
 	 *
-	 * @spec openspec/changes/site-matches-the-zuiddrecht-boards/specs/portaliq-cms/spec.md#requirement-the-document-language-follows-the-portal
+	 * @spec openspec/specs/portaliq-cms/spec.md#requirement-the-document-language-follows-the-portal
 	 */
 	public function chosenLocaleFor(?array $portal, string $locale): string;
 

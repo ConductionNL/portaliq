@@ -30,3 +30,5 @@ The command only writes what is missing, like the [Zuiddrecht example site](exam
 ## Signing in
 
 The start page shows "Inloggen met DigiD" with the note that no real DigiD is used. On a demo, the example set of the ministry installs the example residents, and `occ config:app:set portaliq example_resident_demo_login --value=yes` puts a one-click card per resident on the sign-in page.
+
+Once a resident is signed in, the bar under the header holds their own menu, as board rijkshuisstijl/PtHeader draws it: Overzicht, Berichtenbox with the number of unread messages, Lopende zaken, Uw gegevens and Instellingen. The portal asks for this with `residentMenu.inHeader`; the own pages then have no menu column beside them, so every link is on the page once.

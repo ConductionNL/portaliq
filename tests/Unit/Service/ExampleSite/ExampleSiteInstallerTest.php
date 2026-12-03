@@ -219,7 +219,7 @@ class ExampleSiteInstallerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/site-matches-the-zuiddrecht-boards/specs/portaliq-cms/spec.md#requirement-an-example-site-may-ship-a-shared-block-and-place-it-by-its-title
+	 * @spec openspec/specs/portaliq-cms/spec.md#requirement-an-example-site-may-ship-a-shared-block-and-place-it-by-its-title
 	 */
 	public function testASharedBlockArrivesBeforeThePageThatPlacesIt(): void {
 		$report = $this->installer()->install(site: $this->zuiddrecht());

@@ -293,6 +293,7 @@ export function residentMenuGroups(nav, menu) {
 		layout = null,
 		leaveOut = null,
 		openTasks = 0,
+		locale = '',
 	} = menu
 	const ctx = {
 		entries: Array.isArray(nav) ? nav : [],
@@ -304,9 +305,19 @@ export function residentMenuGroups(nav, menu) {
 		area: menu.area,
 		themeCases: menu.themeCases || {},
 	}
-	const groups = defaultGroups(ctx).filter((group) => group.items.length > 0)
+	// Left-out items go first: a name is only made distinct ("Mijn afspraken
+	// (Mijn project)") against an item that is still in the menu.
+	const groups = withoutLeftOut(
+		defaultGroups(ctx).filter((group) => group.items.length > 0),
+		leaveOut,
+	)
 	withDistinctNames(groups, t)
-	return laidOut(withoutLeftOut(groups, leaveOut), { layout, t, hrefFor })
+	return laidOut(groups, {
+		layout,
+		t,
+		hrefFor,
+		locale,
+	})
 }
 
 /**
@@ -459,7 +470,9 @@ function contributedGroups(ctx) {
 		groupIn(appGroups, pageGroupOf(entry)).items.push(
 			named(
 				{ ...itemFor(entry, ctx), source: appNameOf(entry) },
-				`${entry.contribution?.app || ''}:${entry.page?.id || ''}`,
+				// A step-up entry (locked) has no page: it goes by `app:collection`,
+				// so a portal's layout and leaveOut reach it too.
+				entry.page ? `${ownerOf(entry).app}:${entry.page.id || ''}` : `${ownerOf(entry).app}:${entry.stepUp?.collection || ''}`,
 			),
 		)
 	}
@@ -529,7 +542,8 @@ function withDistinctName(item, { counts, t }) {
 	const source = item.source
 	delete item.source
 	delete item.perRecord
-	if (source !== undefined && counts.get(item.name.toLowerCase()) > 1) {
+	// An app without a name adds nothing to tell two items apart: "()" is not a name.
+	if (source && counts.get(item.name.toLowerCase()) > 1) {
 		item.name = t('{label} ({source})', { label: item.name, source })
 	}
 }
@@ -568,7 +582,7 @@ export function menuCurrentRoute(route, { groups, nav = [], contributions = null
  * @param {Array<string>} links The menu's links.
  * @param {Array<object>} nav The signed-in navigation.
  * @return {string} The home page's link, or ''.
- * @spec openspec/changes/site-school-blocks/tasks.md#T12
+ * @spec openspec/changes/archive/2026-12-03-site-school-blocks/tasks.md#T12
  */
 function homeLinkIn(links, nav) {
 	const home = listOf(nav).find(
@@ -738,13 +752,14 @@ export function withoutLeftOut(groups, leaveOut) {
  *
  * @param {Array<{key: string, title: string, items: Array<object>}>} groups The site's own groups.
  * @param {object} portal The portal's layout.
- * @param {Array<{title: string, items: Array<string>}>|null} portal.layout The portal's groups.
+ * @param {Array<{title: string, titles?: object, items: Array<string>}>|null} portal.layout The portal's groups.
  * @param {(key: string, vars?: object) => string} portal.t The translator.
+ * @param {string} [portal.locale] The page language, for a group's `titles`.
  * @param {(route: string) => string} portal.hrefFor A real address for a route.
  * @return {Array<{key: string, title: string, items: Array<object>}>}
  * @spec openspec/specs/site-resident-menu/spec.md#requirement-a-portal-may-lay-out-the-resident-menu-and-its-cases-page
  */
-export function laidOut(groups, { layout, t, hrefFor }) {
+export function laidOut(groups, { layout, t, hrefFor, locale = '' }) {
 	if (!Array.isArray(layout) || layout.length === 0) {
 		return groups
 	}
@@ -756,12 +771,31 @@ export function laidOut(groups, { layout, t, hrefFor }) {
 		if (items.length > 0) {
 			out.push({
 				key: `layout:${index}`,
-				title: String(group?.title ?? '').trim(),
+				title: groupTitleIn(group, locale),
 				items,
 			})
 		}
 	})
 	return withRestOf(out, { groups, placed })
+}
+
+/**
+ * A portal group's title in the page language: `titles[locale]`, else
+ * `titles` of its language (`en` for `en-GB`), else `title`, the site's own
+ * language (resident-menu group titles per language).
+ *
+ * @param {{title?: string, titles?: object}} group The portal's group.
+ * @param {string} [locale] The page language.
+ * @return {string} The title.
+ * @spec openspec/specs/site-resident-menu/spec.md#requirement-a-group-title-may-name-itself-in-each-language-of-the-site
+ */
+export function groupTitleIn(group, locale) {
+	const titles =
+		group?.titles && typeof group.titles === 'object' ? group.titles : {}
+	const lang = String(locale || '')
+	const base = lang.split('-')[0]
+	const own = String(titles[lang] || titles[base] || '').trim()
+	return own !== '' ? own : String(group?.title ?? '').trim()
 }
 
 /**
@@ -1051,13 +1085,35 @@ function recordName(row, fields) {
 }
 
 /**
+ * The app an entry belongs to: a contributed page's contribution, or for a
+ * step-up entry (a page shown locked until the resident signs in more
+ * securely) the app its `stepUp` names.
+ *
+ * @param {object} entry A navigation entry.
+ * @return {{app: string, label: string}} The app's id and display name, possibly empty.
+ */
+function ownerOf(entry) {
+	if (entry.contribution) {
+		return {
+			app: entry.contribution.app || '',
+			label: entry.contribution.label || '',
+		}
+	}
+	return {
+		app: entry.stepUp?.app || '',
+		label: entry.stepUp?.appLabel || '',
+	}
+}
+
+/**
  * The name an app goes by in the menu: its display name, else its id.
  *
  * @param {object} entry A navigation entry of a contributed page.
  * @return {string} The name.
  */
 function appNameOf(entry) {
-	return entry.contribution?.label || entry.contribution?.app || ''
+	const owner = ownerOf(entry)
+	return owner.label || owner.app
 }
 
 /**
@@ -1076,7 +1132,56 @@ export function pageGroupOf(entry) {
 		return { key: `group:${title.toLowerCase()}`, title }
 	}
 	return {
-		key: `app:${entry.contribution?.app || ''}`,
+		key: `app:${ownerOf(entry).app}`,
 		title: appNameOf(entry),
 	}
+}
+
+/**
+ * The resident menu as one bar menu, for a portal that draws it in the header
+ * (`residentMenu.inHeader`, board rijkshuisstijl/PtHeader): each group one
+ * entry named by its title. A group of one item is that item under the
+ * group's name, with its count (the unread messages beside Berichtenbox); a
+ * group of more opens its items as a dropdown and leads to the first.
+ *
+ * @param {Array<{key: string, title: string, items: Array<object>}>} groups The groups.
+ * @param {string} title The menu's accessible name.
+ * @return {{title: string, items: Array<object>}|null} The menu, or null without groups.
+ * @spec openspec/specs/site-resident-menu/spec.md#requirement-a-portal-may-draw-the-resident-menu-in-the-header-bar
+ */
+export function residentBarMenu(groups, title) {
+	const items = (Array.isArray(groups) ? groups : [])
+		.filter((group) => Array.isArray(group.items) && group.items.length > 0)
+		.map((group) => {
+			const [first] = group.items
+			const entry = {
+				key: group.key,
+				name: group.title || first.name,
+				link: first.link,
+				href: first.href,
+			}
+			if (group.items.length === 1) {
+				if (first.badge) {
+					entry.badge = first.badge
+					entry.badgeLabel = first.badgeLabel
+				}
+				return entry
+			}
+			entry.items = group.items.map((item) => ({
+				key: item.key,
+				name: item.name,
+				link: item.link,
+				href: item.href,
+			}))
+			return entry
+		})
+	// An entry whose address holds a sibling's ("/mijn" above "/mijn/inbox")
+	// is that sibling's neighbour in the bar, not its section: it marks only
+	// its own page.
+	for (const entry of items) {
+		if (items.some((other) => other !== entry && String(other.link || '').startsWith(`${entry.link}/`))) {
+			entry.exact = true
+		}
+	}
+	return items.length > 0 ? { title, items } : null
 }

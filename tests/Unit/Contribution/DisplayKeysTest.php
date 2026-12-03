@@ -134,6 +134,30 @@ class DisplayKeysTest extends TestCase {
 	}//end testTheListKeysBelongToRowsAndCards()
 
 	/**
+	 * A dated row may name the person it is about; a field the collection
+	 * does not project, or another display, keeps no avatar field.
+	 *
+	 * @return void
+	 */
+	public function testRowsKeepAProjectedAvatarField(): void {
+		$this->assertSame(expected: 'who', actual: $this->keys(block: ['display' => 'rows', 'avatarField' => 'who'])['avatarField']);
+		$this->assertArrayNotHasKey(key: 'avatarField', array: $this->keys(block: ['display' => 'rows', 'avatarField' => 'bsn']));
+		$this->assertArrayNotHasKey(key: 'avatarField', array: $this->keys(block: ['display' => 'bars', 'avatarField' => 'who']));
+	}//end testRowsKeepAProjectedAvatarField()
+
+	/**
+	 * A dated row may list the entries of a projected field; a field the
+	 * collection does not project, or another display, keeps no list field.
+	 *
+	 * @return void
+	 */
+	public function testRowsKeepAProjectedListField(): void {
+		$this->assertSame(expected: 'who', actual: $this->keys(block: ['display' => 'rows', 'listField' => 'who'])['listField']);
+		$this->assertArrayNotHasKey(key: 'listField', array: $this->keys(block: ['display' => 'rows', 'listField' => 'bsn']));
+		$this->assertArrayNotHasKey(key: 'listField', array: $this->keys(block: ['display' => 'cards', 'listField' => 'who']));
+	}//end testRowsKeepAProjectedListField()
+
+	/**
 	 * Numbers and whether they are kept.
 	 *
 	 * @return array<string, array{0: mixed, 1: bool}>
@@ -304,4 +328,62 @@ class DisplayKeysTest extends TestCase {
 		$cards = (new DisplayKeys())->keys(block: ['display' => 'cards', 'titleTemplate' => '{givenName}'], collection: $collection);
 		$this->assertArrayNotHasKey(key: 'titleTemplate', array: $cards);
 	}//end testADatedRowKeepsATitleTemplateOverProjectedFields()
+
+	/**
+	 * A dated row keeps a `subtitleTemplate` and per-status `subtitleTemplates`
+	 * whose names the collection projects, and only a dated row does
+	 * (shillinq's invoices on Mijn Zuidwaard, board zuidwaard/PtOverview).
+	 *
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-dated-row-may-write-its-sub-line-as-a-sentence-with-fields
+	 *
+	 * @return void
+	 */
+	public function testADatedRowKeepsItsSubLineSentences(): void {
+		$collection = ['fields' => ['invoiceNumber', 'invoiceDate', 'dueDate', 'lifecycleState']];
+		$block      = [
+			'display'           => 'rows',
+			'subtitleTemplate'  => ' invoice {invoiceNumber} · {invoiceDate} · pay before {dueDate} ',
+			'subtitleTemplates' => [
+				'paid'     => 'invoice {invoiceNumber} · {invoiceDate}',
+				'overdue'  => 'invoice {invoiceNumber} · {bsn}',
+				'disputed' => ['not a sentence'],
+			],
+		];
+		$keys       = (new DisplayKeys())->keys(block: $block, collection: $collection);
+		$this->assertSame(expected: 'invoice {invoiceNumber} · {invoiceDate} · pay before {dueDate}', actual: $keys['subtitleTemplate']);
+		$this->assertSame(expected: ['paid' => 'invoice {invoiceNumber} · {invoiceDate}'], actual: $keys['subtitleTemplates']);
+
+		$unknown = (new DisplayKeys())->keys(block: ['display' => 'rows', 'subtitleTemplate' => '{bsn}'], collection: $collection);
+		$this->assertArrayNotHasKey(key: 'subtitleTemplate', array: $unknown);
+		$this->assertArrayNotHasKey(key: 'subtitleTemplates', array: $unknown);
+		$cards = (new DisplayKeys())->keys(block: ['display' => 'cards'] + $block, collection: $collection);
+		$this->assertArrayNotHasKey(key: 'subtitleTemplate', array: $cards);
+	}//end testADatedRowKeepsItsSubLineSentences()
+
+	/**
+	 * A dated row's sentence may name a path into a projected field; a path
+	 * whose field the collection does not project drops the sentence.
+	 *
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-dated-rows-sentence-may-name-a-path-into-a-field
+	 *
+	 * @return void
+	 */
+	public function testADatedRowsSentenceMayNameAPathIntoAField(): void {
+		$collection = ['fields' => ['invoiceNumber', 'invoiceLines']];
+		$keys       = (new DisplayKeys())->keys(
+			block: [
+				'display'          => 'rows',
+				'titleTemplate'    => '{invoiceLines.0.itemName}',
+				'subtitleTemplate' => 'factuur {invoiceNumber} · {invoiceLines.0.netAmount}',
+			],
+			collection: $collection
+		);
+		$this->assertSame(expected: '{invoiceLines.0.itemName}', actual: $keys['titleTemplate']);
+		$this->assertSame(expected: 'factuur {invoiceNumber} · {invoiceLines.0.netAmount}', actual: $keys['subtitleTemplate']);
+
+		$unknown = (new DisplayKeys())->keys(block: ['display' => 'rows', 'titleTemplate' => '{dunning.stage}'], collection: $collection);
+		$this->assertArrayNotHasKey(key: 'titleTemplate', array: $unknown);
+		$tooDeep = (new DisplayKeys())->keys(block: ['display' => 'rows', 'titleTemplate' => '{invoiceLines.0.a.b.c}'], collection: $collection);
+		$this->assertArrayNotHasKey(key: 'titleTemplate', array: $tooDeep);
+	}//end testADatedRowsSentenceMayNameAPathIntoAField()
 }//end class

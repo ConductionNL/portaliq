@@ -315,7 +315,7 @@ class NewsControllerTest extends TestCase {
 	 * Staff may put an item on one portal's public website; without a valid
 	 * portal slug the item stays off it (site-school-blocks).
 	 *
-	 * @spec openspec/changes/site-school-blocks/specs/portaliq-cms/spec.md#requirement-a-news-item-shows-on-a-portals-public-website-only-when-staff-put-it-there
+	 * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-news-item-shows-on-a-portals-public-website-only-when-staff-put-it-there
 	 */
 	public function testCreatePutsAnItemOnOnePortalsWebsiteOnlyWithAPortal(): void {
 		$objectService = new class {
@@ -355,7 +355,7 @@ class NewsControllerTest extends TestCase {
 	 * A screen that does not send the website choice leaves it as it was, so
 	 * editing the text never takes an item off the website by accident.
 	 *
-	 * @spec openspec/changes/site-school-blocks/specs/portaliq-cms/spec.md#requirement-a-news-item-shows-on-a-portals-public-website-only-when-staff-put-it-there
+	 * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-news-item-shows-on-a-portals-public-website-only-when-staff-put-it-there
 	 */
 	public function testUpdateWithoutTheWebsiteChoiceKeepsIt(): void {
 		$objectService = new class {

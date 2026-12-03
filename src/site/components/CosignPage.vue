@@ -142,6 +142,7 @@ import {
 	digidHref,
 	forgetCode,
 	openCosign,
+	recallCase,
 	recallCode,
 	takeCodeFromLink,
 } from '../lib/cosign.js'
@@ -272,7 +273,11 @@ export default {
 		 */
 		async open() {
 			this.busy = true
-			const opened = await openCosign(this.conn, this.code)
+			const opened = await openCosign(
+				this.conn,
+				this.code,
+				recallCase(this.storage),
+			)
 			this.busy = false
 			if (opened.status === 'ok') {
 				this.request = opened.submission
@@ -300,6 +305,7 @@ export default {
 				code: this.code,
 				action,
 				confirmed: this.confirmed,
+				where: recallCase(this.storage),
 			})
 			this.busy = false
 			if (answered.status === 'signed' || answered.status === 'refused') {
