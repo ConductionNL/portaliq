@@ -124,11 +124,41 @@ function metaParts(row, collection) {
 		.filter((field) => !days.includes(field))
 		.map((field) => {
 			const value = String(row?.[field] ?? '').trim()
-			return value === ''
-				? ''
-				: `${metaLabel(collection, field)} ${value}`.trim()
+			if (value === '') {
+				return ''
+			}
+			const config = collection.fieldConfigs?.[field] || {}
+			const shown = config.format === 'nl-licence-plate' ? plateWithDashes(value) : value
+			// A template writes the value inside its own words ("Nog {value}
+			// bezoekersuren over", board ThemeOverview) in place of the label.
+			if (typeof config.template === 'string' && config.template.includes('{value}')) {
+				return config.template.replace('{value}', shown).trim()
+			}
+			return `${metaLabel(collection, field)} ${shown}`.trim()
 		})
 		.filter(Boolean)
+}
+
+/** Side codes 1 to 6 read in pairs; the later ones split where letters and digits meet. */
+const PAIRED_PLATES = ['LLDDDD', 'DDDDLL', 'DDLLDD', 'LLDDLL', 'LLLLDD', 'DDLLLL']
+
+/**
+ * A Dutch licence plate as it is written, with its dashes (GZ482K as GZ-482-K).
+ *
+ * @param {string} value The plate, stored without dashes.
+ * @return {string} The plate with dashes, or the value as it was when it is no plate.
+ */
+export function plateWithDashes(value) {
+	const code = value.replace(/[\s-]+/g, '').toUpperCase()
+	if (!/^[A-Z0-9]{6}$/.test(code)) {
+		return value
+	}
+	const shape = code.replace(/[A-Z]/g, 'L').replace(/\d/g, 'D')
+	if (PAIRED_PLATES.includes(shape)) {
+		return code.match(/.{2}/g).join('-')
+	}
+	const runs = code.match(/[A-Z]+|\d+/g)
+	return runs.length === 3 ? runs.join('-') : value
 }
 
 /**

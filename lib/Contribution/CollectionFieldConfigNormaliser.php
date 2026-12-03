@@ -45,8 +45,14 @@ class CollectionFieldConfigNormaliser {
 	private const MAX_LABEL_LENGTH = 200;
 
 	/**
+	 * The display formats a field may ask for.
+	 */
+	private const FORMATS = ['nl-licence-plate'];
+
+	/**
 	 * Sanitise the collection's `fieldConfigs`: per field, a string `label`
-	 * (a blank one kept as '', the field then reads without a label) and a
+	 * (a blank one kept as '', the field then reads without a label), a
+	 * known display `format`, a `template` that holds `{value}`, and a
 	 * well-formed `valueLabels`, for a field the collection
 	 * projects (or any field, when it projects none). The key goes when
 	 * nothing usable is left.
@@ -138,6 +144,21 @@ class CollectionFieldConfigNormaliser {
 			$entry['label'] = '';
 		} else if (is_string($label) === true && mb_strlen($label) <= self::MAX_LABEL_LENGTH) {
 			$entry['label'] = $label;
+		}
+
+		$format = ($config['format'] ?? null);
+		if (in_array($format, self::FORMATS, true) === true) {
+			$entry['format'] = $format;
+		}
+
+		// A template writes the value inside its own words in a product's
+		// meta line ("Nog {value} bezoekersuren over", board ThemeOverview).
+		$template = ($config['template'] ?? null);
+		if (is_string($template) === true
+			&& str_contains($template, '{value}') === true
+			&& mb_strlen($template) <= self::MAX_LABEL_LENGTH
+		) {
+			$entry['template'] = $template;
 		}
 
 		return (new ValueLabelsNormaliser())->apply(entry: $entry, source: $config);

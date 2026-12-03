@@ -122,4 +122,30 @@ class CollectionFieldConfigNormaliserTest extends TestCase {
 		$normalised = (new CollectionFieldConfigNormaliser())->normalise(collection: ['fieldConfigs' => ['status' => ['label' => $label]]]);
 		$this->assertSame(expected: $label, actual: $normalised['fieldConfigs']['status']['label']);
 	}//end testALabelAtTheLimitIsKeptAsDeclared()
+
+	/**
+	 * A known display format and a template with `{value}` are kept; an
+	 * unknown format and a template without the value are dropped.
+	 *
+	 * @return void
+	 */
+	public function testAFormatAndATemplateAreKeptWhenTheyHold(): void {
+		$normalised = (new CollectionFieldConfigNormaliser())->normalise(
+			collection: [
+				'fieldConfigs' => [
+					'kenteken' => ['label' => 'Kenteken', 'format' => 'nl-licence-plate'],
+					'uren'     => ['template' => 'Nog {value} bezoekersuren over'],
+					'other'    => ['label' => 'X', 'format' => 'html', 'template' => 'no value here'],
+				],
+			]
+		);
+		$this->assertSame(
+			expected: [
+				'kenteken' => ['label' => 'Kenteken', 'format' => 'nl-licence-plate'],
+				'uren'     => ['template' => 'Nog {value} bezoekersuren over'],
+				'other'    => ['label' => 'X'],
+			],
+			actual: $normalised['fieldConfigs']
+		);
+	}//end testAFormatAndATemplateAreKeptWhenTheyHold()
 }//end class
