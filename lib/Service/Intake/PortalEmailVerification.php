@@ -468,6 +468,7 @@ class PortalEmailVerification implements PortalEmailVerificationInterface {
 	 * @return string
 	 */
 	private function sign(string $portal, string $route, string $email, int $expires): string {
-		return $this->crypto->calculateHMAC('email-verified:'.$portal."\n".$route."\n".$email."\n".$expires);
+		// ICrypto::calculateHMAC answers raw bytes; the proof travels in JSON, so hex.
+		return bin2hex($this->crypto->calculateHMAC('email-verified:'.$portal."\n".$route."\n".$email."\n".$expires));
 	}//end sign()
 }//end class
