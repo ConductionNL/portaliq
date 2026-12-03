@@ -418,7 +418,10 @@ test('the Zuiddrecht site holds what the design shows', () => {
 for (const { file, site } of sites) {
 	test(`${file}: every object fits the schema it is imported into`, () => {
 		const problems = []
-		hold(site.portal, schemas.portal, 'portal', problems)
+		// Install directives, not portal fields: ExampleSitePortalBinding
+		// reads and removes them before the portal is written.
+		const { bindsDefaultOrganisation, logoAsset, ...portal } = site.portal
+		hold(portal, schemas.portal, 'portal', problems)
 		site.menus.forEach((menu, index) =>
 			hold(
 				{ ...menu, portal: site.portal.slug },
