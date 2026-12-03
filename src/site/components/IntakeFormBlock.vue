@@ -497,15 +497,17 @@
 					:invalid="!!errors[field.name]"
 					:testid="`intake-field-${field.name}`" />
 
-				<!-- A product's variants with their price as radio cards (board PtFormPrice, REQ-DIF-006); the server fills the options from the catalogue. -->
+				<!-- A product's variants with their price as radio cards (board PtFormPrice, REQ-DIF-006); the server fills the options from the catalogue.
+				     A choice field with `display: cards` draws its options the same way, each with its explanation (board rijkshuisstijl/PtForm). -->
 				<ChoiceCards
 					v-else-if="
-						field.type === 'productVariant'
-						&& Array.isArray(field.options)
+						(field.type === 'productVariant'
+							&& Array.isArray(field.options))
+						|| showsChoiceCards(field)
 					"
 					:id="elementId(field)"
 					v-model="values[field.name]"
-					:options="field.options"
+					:options="choiceCardOptions(field)"
 					:required="field.required === true"
 					:invalid="!!errors[field.name]"
 					:selectPlaceholder="selectPlaceholder" />
@@ -763,9 +765,11 @@ import {
 	requiredFlags,
 } from './forms/fieldKinds.js'
 import {
+	choiceCardOptions,
 	DUTCH,
 	explainsOptional,
 	plainFieldErrors,
+	showsChoiceCards,
 	summaryEntries,
 	summaryHeadingOf,
 } from './forms/fields.js'
@@ -2321,6 +2325,28 @@ export default {
 			if (this.$refs.summary) {
 				this.$refs.summary.focus()
 			}
+		},
+
+		/**
+		 * Whether a choice field draws its options as radio cards.
+		 *
+		 * @param {object} field The field.
+		 * @return {boolean} True for `display: cards` with options.
+		 * @spec openspec/specs/landing-page-provisioning/spec.md#requirement-a-choice-field-may-show-its-options-as-cards
+		 */
+		showsChoiceCards(field) {
+			return showsChoiceCards(field)
+		},
+
+		/**
+		 * The options of a choice field as cards: value, label, explanation.
+		 *
+		 * @param {object} field The field.
+		 * @return {Array<{value: string, label: string, description: string}>} The cards.
+		 * @spec openspec/specs/landing-page-provisioning/spec.md#requirement-a-choice-field-may-show-its-options-as-cards
+		 */
+		choiceCardOptions(field) {
+			return choiceCardOptions(field)
 		},
 
 		/**
