@@ -3,6 +3,8 @@
  * SPDX-License-Identifier: EUPL-1.2
  */
 
+import { hrefForLocale } from './languageNav.js'
+
 /**
  * The shell blocks' data, derived from the portal's public record and menus.
  *
@@ -65,15 +67,39 @@ export function isSiteRoute(link) {
  *
  * @param {string} link The authored link.
  * @param {function(string): string|null} addressOf A route to the address that opens it.
+ * @param {string} [here] The address on screen, for a language link (`?lang=en`).
  * @return {string} The href.
  *
  * @spec openspec/specs/site-navigation/spec.md#requirement-a-menu-link-to-a-site-page-carries-the-sites-own-address
  * @spec openspec/specs/site-navigation/spec.md#requirement-a-block-link-to-a-site-page-carries-the-sites-own-address
+ * @spec openspec/specs/site-navigation/spec.md#requirement-a-menu-link-may-switch-the-page-to-another-language
  */
-export function linkAddress(link, addressOf) {
+export function linkAddress(link, addressOf, here = globalThis.location?.href) {
+	const language = languageOfLink(link)
+	if (language !== '' && typeof here === 'string' && here !== '') {
+		return hrefForLocale(here, language)
+	}
+
 	return typeof addressOf === 'function' && isSiteRoute(link)
 		? addressOf(link)
 		: link
+}
+
+/**
+ * The language a link switches to, when the link is only that: `?lang=en`.
+ *
+ * A footer's "English" is authored as `?lang=en`. Followed as it is, the
+ * browser would replace the whole query and drop the portal and the page;
+ * as a language link it opens the same page in that language instead.
+ *
+ * @param {string} link The authored link.
+ * @return {string} The language tag, or '' for any other link.
+ *
+ * @spec openspec/specs/site-navigation/spec.md#requirement-a-menu-link-may-switch-the-page-to-another-language
+ */
+export function languageOfLink(link) {
+	const match = /^\?lang=([a-z]{2,3}(?:-[a-z0-9]{2,8})?)$/i.exec(String(link || ''))
+	return match ? match[1].toLowerCase() : ''
 }
 
 /**

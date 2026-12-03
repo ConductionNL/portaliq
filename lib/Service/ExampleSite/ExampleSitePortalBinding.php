@@ -18,7 +18,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/example-site-binds-its-organisation-and-logo/specs/example-site/spec.md#requirement-an-example-portal-may-bind-the-instances-default-organisation
+ * @spec openspec/specs/example-site/spec.md#requirement-an-example-portal-may-bind-the-instances-default-organisation
  */
 
 declare(strict_types=1);
@@ -81,8 +81,8 @@ class ExampleSitePortalBinding {
 	 *
 	 * @return array<string, mixed> The declaration as it is installed.
 	 *
-	 * @spec openspec/changes/example-site-binds-its-organisation-and-logo/specs/example-site/spec.md#requirement-an-example-portal-may-bind-the-instances-default-organisation
-	 * @spec openspec/changes/example-site-binds-its-organisation-and-logo/specs/example-site/spec.md#requirement-an-example-portal-may-name-a-logo-the-app-ships
+	 * @spec openspec/specs/example-site/spec.md#requirement-an-example-portal-may-bind-the-instances-default-organisation
+	 * @spec openspec/specs/example-site/spec.md#requirement-an-example-portal-may-name-a-logo-the-app-ships
 	 */
 	public function bound(array $site): array {
 		$portal = ($site['portal'] ?? null);

@@ -12,7 +12,7 @@ import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { test } from 'node:test'
 import { fileURLToPath } from 'node:url'
-import { portalTextsFor, withPortalTexts } from '../src/site/lib/portalTexts.js'
+import { portalTextsFor, withOwnBlockWords, withPortalTexts } from '../src/site/lib/portalTexts.js'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 const site = (slug) => JSON.parse(readFileSync(join(ROOT, 'lib', 'Settings', 'sites', `${slug}.json`), 'utf8'))
@@ -68,4 +68,54 @@ test('the own area\'s strings follow the portal\'s words too, and a je-portal wr
 			assert.doesNotMatch(value, /\b(u|uw|U|Uw)\b/, `${slug}: ${value}`)
 		}
 	}
+})
+
+test('a je-portal words the headings an app writes on its pages, by the text the app sent', () => {
+	const texts = site('mijn-kvk').portal.texts
+	const page = {
+		id: 'overzicht',
+		blocks: [
+			{ type: 'tasks', label: 'Wat u nog moet doen' },
+			{ type: 'cta', label: 'Parkeervergunning aanvragen', groupHeading: 'Wat kan ik regelen', groupLead: 'Dit kunt u meteen online regelen.' },
+			{ type: 'collection', label: 'Lopende zaken van uw bedrijf' },
+			{ type: 'inbox', label: 'Recent' },
+			'not a block',
+		],
+	}
+	const worded = withOwnBlockWords(page, texts, 'nl')
+	assert.equal(worded.blocks[0].label, 'Wat je nog moet doen')
+	assert.equal(worded.blocks[1].label, 'Parkeervergunning aanvragen')
+	assert.equal(worded.blocks[1].groupHeading, 'Wat kan ik regelen')
+	assert.equal(worded.blocks[1].groupLead, 'Dit kun je meteen online regelen.')
+	assert.equal(worded.blocks[2].label, 'Lopende zaken van je bedrijf')
+	assert.equal(worded.blocks[3].label, 'Recent')
+	assert.equal(worded.blocks[4], 'not a block')
+	// The page itself is not changed.
+	assert.equal(page.blocks[0].label, 'Wat u nog moet doen')
+	// Another language, or a portal without texts, keeps the app's words.
+	assert.equal(withOwnBlockWords(page, texts, 'en'), page)
+	assert.equal(withOwnBlockWords(page, null, 'nl'), page)
+	assert.equal(withOwnBlockWords(null, texts, 'nl'), null)
+	assert.match(
+		readFileSync(join(ROOT, 'src', 'site', 'pages', 'collections', 'ContributionPage.vue'), 'utf8'),
+		/withOwnBlockWords\(this\.currentPage, this\.portal\?\.texts, this\.lang\)/,
+	)
+})
+
+test('a je-portal words every u-string of the own area', async () => {
+	// Mijn Zuidwaard's overview read "U hoeft nu niets te doen." and "U heeft nog geen berichten.".
+	const strings = (await import('../src/site/components/mijn/strings.js')).default
+	const dutch = strings.nl || strings
+	const withU = Object.keys(dutch).filter((key) => typeof dutch[key] === 'string' && /\b(u|uw|U|Uw)\b/.test(dutch[key]))
+	assert.ok(withU.length > 10)
+	for (const slug of ['mijn-zuidwaard', 'mijn-kvk']) {
+		const texts = site(slug).portal.texts.nl
+		for (const key of withU) {
+			assert.ok(typeof texts[key] === 'string' && texts[key] !== '', `${slug} has no je wording for: ${key}`)
+		}
+	}
+	const { mijnTranslator } = await import('../src/site/components/mijn/rows.js')
+	const t = mijnTranslator(withPortalTexts(createTranslator('nl'), site('mijn-zuidwaard').portal.texts, 'nl'), 'nl')
+	assert.equal(t('You have nothing to do right now.'), 'Je hoeft nu niets te doen.')
+	assert.equal(t('You have no messages yet.'), 'Je hebt nog geen berichten.')
 })

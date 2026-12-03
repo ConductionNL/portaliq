@@ -7,4 +7,4 @@
 - [x] **T02b**: `GET /api/accounts/for-object` and the setting `object_account_portal` (REQ-PIS-OBJ-002)
   - PHPUnit `ObjectAccountServiceTest::testTheConfiguredPortalMustBePublished`, `ObjectAccountControllerTest`
 - [x] **T03**: Strings in `l10n/` (en, nl)
-- [ ] **T04**: Live: dossiq's organisation page action creates Fenna's account; she signs in through "Met een account" (NEEDS-LOCAL, lane KMC)
+- [x] **T04**: Live: dossiq's organisation page action creates Fenna's account; she signs in through "Met een account" (live NC34 + PostgreSQL 16, 2026-12-03: done)

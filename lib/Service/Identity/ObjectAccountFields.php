@@ -19,7 +19,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/account-for-a-register-object/specs/portal-identity-space/spec.md#requirement-a-clerk-may-create-an-account-for-a-register-object-req-pis-obj-001
+ * @spec openspec/specs/portal-identity-space/spec.md#requirement-a-clerk-may-create-an-account-for-a-register-object-req-pis-obj-001
  */
 
 declare(strict_types=1);
@@ -29,7 +29,7 @@ namespace OCA\Portaliq\Service\Identity;
 /**
  * Reads an object's name and the account's claims off a register object.
  *
- * @spec openspec/changes/account-for-a-register-object/specs/portal-identity-space/spec.md#requirement-a-clerk-may-create-an-account-for-a-register-object-req-pis-obj-001
+ * @spec openspec/specs/portal-identity-space/spec.md#requirement-a-clerk-may-create-an-account-for-a-register-object-req-pis-obj-001
  */
 class ObjectAccountFields {
 	/**
@@ -45,7 +45,7 @@ class ObjectAccountFields {
 	 *
 	 * @return string The name, or ''.
 	 *
-	 * @spec openspec/changes/account-for-a-register-object/specs/portal-identity-space/spec.md#requirement-a-clerk-may-create-an-account-for-a-register-object-req-pis-obj-001
+	 * @spec openspec/specs/portal-identity-space/spec.md#requirement-a-clerk-may-create-an-account-for-a-register-object-req-pis-obj-001
 	 */
 	public function objectName(array $object, string $nameField = ''): string {
 		$fields = self::NAME_FIELDS;
@@ -66,13 +66,13 @@ class ObjectAccountFields {
 	/**
 	 * The claims that tie the account to its object.
 	 *
-	 * @param array<string, mixed> $ask    The ask (`claimFields`).
+	 * @param array<string, mixed> $ask    The ask (`claimFields`: claim name to a path, a `{path}` template or a list field).
 	 * @param array<string, mixed> $object The object.
 	 * @param string               $name   The object's name.
 	 *
 	 * @return array<string, string> Claim name to value.
 	 *
-	 * @spec openspec/changes/account-for-a-register-object/specs/portal-identity-space/spec.md#requirement-a-clerk-may-create-an-account-for-a-register-object-req-pis-obj-001
+	 * @spec openspec/specs/portal-identity-space/spec.md#requirement-a-clerk-may-create-an-account-for-a-register-object-req-pis-obj-001
 	 */
 	public function claims(array $ask, array $object, string $name): array {
 		$claims = [
@@ -87,19 +87,182 @@ class ObjectAccountFields {
 			return $claims;
 		}
 
-		foreach ($mapped as $claimName => $path) {
-			if (is_string($claimName) === false || $claimName === '' || is_string($path) === false) {
+		foreach ($mapped as $claimName => $field) {
+			if (is_string($claimName) === false || $claimName === '') {
 				continue;
 			}
 
-			$value = $this->readPath(object: $object, path: $path);
-			if (is_scalar($value) === true && (string)$value !== '') {
-				$claims[$claimName] = (string)$value;
+			$value = $this->claimValue(object: $object, field: $field);
+			if ($value !== '') {
+				$claims[$claimName] = $value;
 			}
 		}
 
 		return $claims;
 	}//end claims()
+
+	/**
+	 * One claim's text, from the way the caller names its field.
+	 *
+	 * A path (`legalForm`, `address.place`) reads one value. A text with
+	 * `{path}` placeholders (`{address.street} {address.number}, {address.city}`)
+	 * reads each and drops what is empty. A path with `*` (`officers.*.name`),
+	 * or `{ path, where?, join? }`, reads every item of a list, keeps those whose
+	 * fields equal `where`, and joins them with `join` (", " by default).
+	 *
+	 * @param array<string, mixed> $object The object.
+	 * @param mixed                $field  The path, template or list field.
+	 *
+	 * @return string The text, or '' when there is none.
+	 *
+	 * @spec openspec/changes/object-account-composed-claims/specs/portal-identity-space/spec.md
+	 */
+	private function claimValue(array $object, mixed $field): string {
+		if (is_array($field) === true) {
+			$path = $field['path'] ?? null;
+			if (is_string($path) === false || $path === '') {
+				return '';
+			}
+
+			$where = $field['where'] ?? [];
+			if (is_array($where) === false) {
+				$where = [];
+			}
+
+			$join = $field['join'] ?? ', ';
+			if (is_string($join) === false) {
+				$join = ', ';
+			}
+
+			return $this->listText(object: $object, path: $path, where: $where, join: $join);
+		}
+
+		if (is_string($field) === false || trim($field) === '') {
+			return '';
+		}
+
+		if (str_contains($field, '{') === true) {
+			return $this->templateText(object: $object, template: $field);
+		}
+
+		if (str_contains($field, '*') === true) {
+			return $this->listText(object: $object, path: $field, where: [], join: ', ');
+		}
+
+		return $this->scalarText(value: $this->readPath(object: $object, path: $field));
+	}//end claimValue()
+
+	/**
+	 * A template with each `{path}` filled; empty parts leave no stray separators.
+	 *
+	 * @param array<string, mixed> $object   The object.
+	 * @param string               $template The template.
+	 *
+	 * @return string The text, or '' when every placeholder is empty.
+	 */
+	private function templateText(array $object, string $template): string {
+		$filled = false;
+		$text   = (string)preg_replace_callback(
+			'/\{([A-Za-z0-9_.*]+)\}/',
+			function (array $match) use ($object, &$filled): string {
+				$value = $this->claimValue(object: $object, field: $match[1]);
+				if ($value !== '') {
+					$filled = true;
+				}
+
+				return $value;
+			},
+			$template
+		);
+		if ($filled === false) {
+			return '';
+		}
+
+		$text = (string)preg_replace('/\s+/', ' ', $text);
+		$text = (string)preg_replace('/\s*,(\s*,)+/', ',', $text);
+		return trim($text, " ,\t\n");
+	}//end templateText()
+
+	/**
+	 * The values a list path reads, filtered and joined.
+	 *
+	 * @param array<string, mixed> $object The object.
+	 * @param string               $path   The path, its list marked with `*` (`officers.*.name`).
+	 * @param array<string, mixed> $where  Fields an item must equal to count.
+	 * @param string               $join   What goes between the values.
+	 *
+	 * @return string The text, or ''.
+	 */
+	private function listText(array $object, string $path, array $where, string $join): string {
+		$parts = explode('.*', $path, 2);
+		$list  = $this->readPath(object: $object, path: $parts[0]);
+		$rest  = ltrim(($parts[1] ?? ''), '.');
+		if (is_array($list) === false) {
+			return '';
+		}
+
+		$values = [];
+		foreach ($list as $item) {
+			if ($this->matches(item: $item, where: $where) === false) {
+				continue;
+			}
+
+			$value = $item;
+			if ($rest !== '' && is_array($item) === true) {
+				$value = $this->readPath(object: $item, path: $rest);
+			} else if ($rest !== '') {
+				$value = null;
+			}
+
+			$text = $this->scalarText(value: $value);
+			if ($text !== '') {
+				$values[] = $text;
+			}
+		}
+
+		return implode($join, $values);
+	}//end listText()
+
+	/**
+	 * Whether a list item has every field `where` names, with that value.
+	 *
+	 * @param mixed                $item  The item.
+	 * @param array<string, mixed> $where The fields and values.
+	 *
+	 * @return bool True when it matches, or when `where` is empty.
+	 */
+	private function matches(mixed $item, array $where): bool {
+		if ($where === []) {
+			return true;
+		}
+
+		if (is_array($item) === false) {
+			return false;
+		}
+
+		foreach ($where as $key => $expected) {
+			if (is_string($key) === false || (string)($item[$key] ?? '') !== (string)$expected) {
+				return false;
+			}
+		}
+
+		return true;
+	}//end matches()
+
+	/**
+	 * A scalar as trimmed text, anything else as ''.
+	 *
+	 * @param mixed $value The value.
+	 *
+	 * @return string The text.
+	 */
+	private function scalarText(mixed $value): string {
+		if (is_scalar($value) === false) {
+			return '';
+		}
+
+		return trim((string)$value);
+	}//end scalarText()
 
 	/**
 	 * Read a dotted path from an object.

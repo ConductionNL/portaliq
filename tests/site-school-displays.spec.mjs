@@ -24,14 +24,16 @@ import {
 	markText,
 	numberOf,
 	overlineOf,
+	placeText,
 	rowActionLabel,
 	segmentsOf,
 	statusText,
+	subtitleOf,
 	textOf,
 	titled,
 	toneOf,
 } from '../src/site/components/mijn/displays.js'
-import { firstNameOf, greetingActionsFor, greetingFor, greetingLineFor } from '../src/site/components/mijn/greeting.js'
+import { firstNameOf, greetingActionsFor, greetingFor, greetingLineFor, portalTextIn } from '../src/site/components/mijn/greeting.js'
 import { homeGreets, homeListsTasks } from '../src/site/components/mijn/home.js'
 import { decidedInWords, mijnTranslator, statusNoteInWords } from '../src/site/components/mijn/rows.js'
 import { resolveBlocks } from '../src/site/pages/collections/pageBlocks.js'
@@ -539,4 +541,73 @@ test('a lesson row is titled by its day and its button names that day', () => {
 	assert.equal(rowActionLabel({ ...action, rowLabel: 'Kom naar {room}' }, { room: '2.14' }, 'nl', now), 'Kom naar 2.14')
 	assert.equal(rowActionLabel(action, { startsAt: '' }, 'nl', now), 'Inschrijven voor deze les', 'an empty place falls back to the label')
 	assert.equal(rowActionLabel({ id: 'x', label: 'Go' }, lesson, 'nl', now), 'Go', 'no rowLabel, the label')
+})
+
+test('a dated row writes its sub line as a sentence: dates in words, an empty part left out, a sentence per status', () => {
+	// shillinq's invoices on Mijn Zuidwaard (board zuidwaard/PtOverview).
+	const now = new Date('2026-12-03T10:00:00')
+	const block = {
+		display: 'rows',
+		statusField: 'lifecycleState',
+		subtitleField: 'invoiceType',
+		subtitleTemplate: 'factuur {invoiceNumber} · {invoiceDate} · betalen voor {dueDate}',
+		subtitleTemplates: { paid: 'factuur {invoiceNumber} · {invoiceDate}' },
+	}
+	const open = { id: 'a', invoiceNumber: '2026-0944', invoiceDate: '2026-11-28', dueDate: '2026-12-12', lifecycleState: 'issued' }
+	assert.equal(dateRows([open], block, null, 'nl', now)[0].subtitle, 'factuur 2026-0944 · 28 november · betalen voor 12 december')
+	assert.equal(subtitleOf(open, { ...block, subtitleTemplate: 'invoice {invoiceNumber} · {invoiceDate} · pay before {dueDate}' }, null, 'en', now), 'invoice 2026-0944 · 28 November · pay before 12 December')
+	const paid = { ...open, invoiceNumber: '2026-0917', invoiceDate: '2026-11-07', lifecycleState: 'paid' }
+	assert.equal(subtitleOf(paid, block, null, 'nl', now), 'factuur 2026-0917 · 7 november')
+	// A part whose field is empty is left out; last year's date names its year.
+	assert.equal(subtitleOf({ invoiceNumber: 'X-1', invoiceDate: '2025-11-07T09:00:00Z' }, block, null, 'nl', now), 'factuur X-1 · 7 november 2025')
+	// Without a sentence the sub line stays its field.
+	assert.equal(dateRows([{ invoiceType: 'standaard' }], { display: 'rows', subtitleField: 'invoiceType' }, null, 'nl', now)[0].subtitle, 'standaard')
+	assert.equal(subtitleOf({ lifecycleState: 'toString' }, { statusField: 'lifecycleState', subtitleTemplates: {} }), '')
+})
+
+test('the greeting line and the menu card read the page language, else the portal\'s own', () => {
+	const line = 'Je bent ingelogd voor {organisationName}.'
+	const lines = { en: 'You are logged in for {organisationName}.' }
+	assert.equal(portalTextIn(line, lines, 'en'), 'You are logged in for {organisationName}.')
+	assert.equal(portalTextIn(line, lines, 'en-GB'), 'You are logged in for {organisationName}.')
+	assert.equal(portalTextIn(line, { 'en-GB': 'Signed in for {organisationName}.', en: 'x' }, 'en-GB'), 'Signed in for {organisationName}.')
+	assert.equal(portalTextIn(line, lines, 'nl'), line)
+	assert.equal(portalTextIn(line, lines, 'fr'), line)
+	assert.equal(portalTextIn(line, { en: '  ' }, 'en'), line)
+	assert.equal(portalTextIn(line, null, 'en'), line)
+	assert.equal(portalTextIn(undefined, ['x'], 'en'), '')
+	assert.equal(
+		greetingLineFor(portalTextIn(line, lines, 'en'), { organisationName: 'Bakkerij De Gouden Korst' }),
+		'You are logged in for Bakkerij De Gouden Korst.',
+	)
+	const page = readFileSync(new URL('../src/site/pages/collections/ContributionPage.vue', import.meta.url), 'utf8')
+	assert.match(page, /portalTextIn\(this\.portal\?\.greetingLine, this\.portal\?\.greetingLines, this\.lang\)/)
+	const area = readFileSync(new URL('../src/site/components/AccountArea.vue', import.meta.url), 'utf8')
+	assert.match(area, /portalTextIn\(menu\?\.cardLabel, menu\?\.cardLabels, this\.locale\)/)
+})
+
+test('a dated row\'s sentence may name a path into a field', () => {
+	// shillinq's invoice titled by what it is for (board zuidwaard/PtOverview).
+	const now = new Date('2026-12-03T10:00:00')
+	const row = {
+		invoiceNumber: 'VF-2026-0318',
+		invoiceDate: '2026-11-29',
+		invoiceLines: [{ itemName: 'Thermostaat extra zone slaapkamer', netAmount: 152.89, deliveredOn: '2026-11-20' }],
+	}
+	const block = {
+		display: 'rows',
+		titleFields: ['invoiceNumber'],
+		titleTemplate: '{invoiceLines.0.itemName}',
+		subtitleTemplate: 'factuur {invoiceNumber} · {invoiceDate} · geleverd {invoiceLines.0.deliveredOn}',
+	}
+	const [entry] = dateRows([row], block, null, 'nl', now)
+	assert.equal(entry.title, 'Thermostaat extra zone slaapkamer')
+	assert.equal(entry.subtitle, 'factuur VF-2026-0318 · 29 november · geleverd 20 november')
+	assert.equal(placeText(row, 'invoiceLines.0.netAmount', null, 'nl'), '152,89')
+	// A path that leads nowhere, or ends on a structure, leaves the place empty:
+	// the title falls back to its fields, the sub line drops the part.
+	assert.equal(dateRows([{ ...row, invoiceLines: [] }], block, null, 'nl', now)[0].title, 'VF-2026-0318')
+	assert.equal(placeText(row, 'invoiceLines.0', null, 'nl'), '')
+	assert.equal(placeText(row, 'invoiceLines.toString', null, 'nl'), '')
+	assert.equal(subtitleOf({ invoiceNumber: 'X' }, block, null, 'nl', now), 'factuur X')
 })

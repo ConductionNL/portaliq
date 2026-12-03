@@ -226,7 +226,7 @@
     "check:news-dialog-eyebrow": "node --test tests/news-dialog-eyebrow.spec.mjs",
     "check:intake-entry": "node --test tests/intake-entry.spec.mjs",
     "check:intake-catalogue-costs": "node --test tests/intake-catalogue-costs.spec.mjs",
-    "check:language-nav": "node --test tests/language-nav.spec.mjs",
+    "check:language-nav": "node --test tests/language-nav.spec.mjs tests/menu-language-link.spec.mjs",
     "check:access-request-asker": "node --test tests/access-request-asker.spec.mjs",
     "check:registered-details": "node --test tests/registered-details.spec.mjs",
     "check:branch-choice": "node --test tests/branch-choice.spec.mjs",

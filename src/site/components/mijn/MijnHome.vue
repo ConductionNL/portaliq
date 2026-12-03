@@ -248,7 +248,7 @@ export default {
 		 * session, or null.
 		 *
 		 * @return {object|null}
-		 * @spec openspec/changes/example-site-mijn-kvk/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-show-the-signed-in-companys-facts-on-the-overview-req-exs-kvk-002
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-show-the-signed-in-companys-facts-on-the-overview-req-exs-kvk-002
 		 */
 		organisationCard() {
 			return organisationCardFor(

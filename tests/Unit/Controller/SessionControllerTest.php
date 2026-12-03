@@ -1021,7 +1021,7 @@ class SessionControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/greeting-line-names-the-account/specs/portal-identity-space/spec.md#requirement-the-session-serves-the-companys-claims-req-pis-gl-001
+	 * @spec openspec/specs/portal-identity-space/spec.md#requirement-the-session-serves-the-companys-claims-req-pis-gl-001
 	 */
 	public function testIndexServesTheCompanysClaims(): void {
 		$session = $this->createMock(PortalSessionService::class);

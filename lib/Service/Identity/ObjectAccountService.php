@@ -21,7 +21,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/account-for-a-register-object/specs/portal-identity-space/spec.md#requirement-a-clerk-may-create-an-account-for-a-register-object-req-pis-obj-001
+ * @spec openspec/specs/portal-identity-space/spec.md#requirement-a-clerk-may-create-an-account-for-a-register-object-req-pis-obj-001
  */
 
 declare(strict_types=1);
@@ -36,13 +36,15 @@ use OCA\Portaliq\Service\PublishedPortals;
 use OCP\IAppConfig;
 use OCP\IUser;
 use OCP\IUserManager;
+use OCP\EventDispatcher\IEventDispatcher;
+use OCP\Security\Events\GenerateSecurePasswordEvent;
 use OCP\Security\ISecureRandom;
 use Throwable;
 
 /**
  * Creates, or finds, the account a register object's person signs in with.
  *
- * @spec openspec/changes/account-for-a-register-object/specs/portal-identity-space/spec.md#requirement-a-clerk-may-create-an-account-for-a-register-object-req-pis-obj-001
+ * @spec openspec/specs/portal-identity-space/spec.md#requirement-a-clerk-may-create-an-account-for-a-register-object-req-pis-obj-001
  */
 class ObjectAccountService {
 	/**
@@ -77,6 +79,7 @@ class ObjectAccountService {
 	 * @param PublishedPortals                     $portals     The published portals.
 	 * @param IAppConfig                           $appConfig   The portal the deployment names.
 	 * @param ObjectAccountFields                  $fields      Reads the name and claims off the object.
+	 * @param IEventDispatcher|null                $events      Asks the password policy for an initial password.
 	 */
 	public function __construct(
 		private readonly PortalObjectReader $reader,
@@ -87,6 +90,7 @@ class ObjectAccountService {
 		private readonly PublishedPortals $portals,
 		private readonly IAppConfig $appConfig,
 		private readonly ObjectAccountFields $fields = new ObjectAccountFields(),
+		private readonly ?IEventDispatcher $events = null,
 	) {
 	}//end __construct()
 
@@ -101,7 +105,7 @@ class ObjectAccountService {
 	 *         The account, or a refusal word: `refused`, `invalid_email`, `unknown_object`,
 	 *         `unknown_portal`, `unavailable`, or one of the provisioner's.
 	 *
-	 * @spec openspec/changes/account-for-a-register-object/specs/portal-identity-space/spec.md#requirement-a-clerk-may-create-an-account-for-a-register-object-req-pis-obj-001
+	 * @spec openspec/specs/portal-identity-space/spec.md#requirement-a-clerk-may-create-an-account-for-a-register-object-req-pis-obj-001
 	 */
 	public function provision(array $ask): array|string {
 		if ($this->text(ask: $ask, key: 'portal') === '') {
@@ -143,7 +147,7 @@ class ObjectAccountService {
 	 *
 	 * @return array{subjectRef: string, loginName: string, initialPassword: string, organisationName: string, isNew: bool, status: string}|string
 	 *
-	 * @spec openspec/changes/account-for-a-register-object/specs/portal-identity-space/spec.md#requirement-a-clerk-may-create-an-account-for-a-register-object-req-pis-obj-001
+	 * @spec openspec/specs/portal-identity-space/spec.md#requirement-a-clerk-may-create-an-account-for-a-register-object-req-pis-obj-001
 	 */
 	private function provisionFor(array $ask, array $object, string $organisation): array|string {
 		$name = $this->fields->objectName(object: $object, nameField: $this->text(ask: $ask, key: 'nameField'));
@@ -206,7 +210,7 @@ class ObjectAccountService {
 	 *
 	 * @return string The slug, or '' when none is named or it is not published.
 	 *
-	 * @spec openspec/changes/account-for-a-register-object/specs/portal-identity-space/spec.md#requirement-the-clerks-button-shows-only-where-a-portal-is-named-req-pis-obj-002
+	 * @spec openspec/specs/portal-identity-space/spec.md#requirement-the-clerks-button-shows-only-where-a-portal-is-named-req-pis-obj-002
 	 */
 	public function configuredPortal(): string {
 		$slug = trim($this->appConfig->getValueString(app: AppIdentity::APP_ID, key: self::PORTAL_SETTING, default: ''));
@@ -270,7 +274,7 @@ class ObjectAccountService {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/object-account-takes-the-portal-business-audience/specs/portal-identity-space/spec.md#requirement-an-account-for-a-register-object-takes-the-portals-business-audience-req-pis-obj-003
+	 * @spec openspec/specs/portal-identity-space/spec.md#requirement-an-account-for-a-register-object-takes-the-portals-business-audience-req-pis-obj-003
 	 */
 	private function portalBusinessAudience(array $portal): string {
 		$authentication = ($portal['authentication'] ?? null);
@@ -308,7 +312,17 @@ class ObjectAccountService {
 		try {
 			$user = $this->users->createUser($uid, $password);
 		} catch (Throwable $exception) {
-			return null;
+			// The password_policy app refuses it (for example: no special character); use its own.
+			$password = $this->policyPassword();
+			if ($password === null) {
+				return null;
+			}
+
+			try {
+				$user = $this->users->createUser($uid, $password);
+			} catch (Throwable $again) {
+				return null;
+			}
 		}
 
 		if (($user instanceof IUser) === false) {
@@ -323,6 +337,28 @@ class ObjectAccountService {
 
 		return ['user' => $user, 'password' => $password];
 	}//end nextcloudUser()
+
+	/**
+	 * A password the instance's password policy accepts, or null when no policy answers.
+	 *
+	 * The password_policy app answers GenerateSecurePasswordEvent with a password that meets its rules.
+	 *
+	 * @return string|null
+	 */
+	private function policyPassword(): ?string {
+		if ($this->events === null) {
+			return null;
+		}
+
+		$event = new GenerateSecurePasswordEvent();
+		$this->events->dispatchTyped($event);
+		$password = $event->getPassword();
+		if (is_string($password) === false || $password === '') {
+			return null;
+		}
+
+		return $password;
+	}//end policyPassword()
 
 	/**
 	 * Write the claims, skipping an empty value.

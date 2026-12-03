@@ -305,9 +305,14 @@ export function residentMenuGroups(nav, menu) {
 		area: menu.area,
 		themeCases: menu.themeCases || {},
 	}
-	const groups = defaultGroups(ctx).filter((group) => group.items.length > 0)
+	// Left-out items go first: a name is only made distinct ("Mijn afspraken
+	// (Mijn project)") against an item that is still in the menu.
+	const groups = withoutLeftOut(
+		defaultGroups(ctx).filter((group) => group.items.length > 0),
+		leaveOut,
+	)
 	withDistinctNames(groups, t)
-	return laidOut(withoutLeftOut(groups, leaveOut), {
+	return laidOut(groups, {
 		layout,
 		t,
 		hrefFor,
@@ -465,7 +470,9 @@ function contributedGroups(ctx) {
 		groupIn(appGroups, pageGroupOf(entry)).items.push(
 			named(
 				{ ...itemFor(entry, ctx), source: appNameOf(entry) },
-				`${entry.contribution?.app || ''}:${entry.page?.id || ''}`,
+				// A step-up entry (locked) has no page: it goes by `app:collection`,
+				// so a portal's layout and leaveOut reach it too.
+				entry.page ? `${ownerOf(entry).app}:${entry.page.id || ''}` : `${ownerOf(entry).app}:${entry.stepUp?.collection || ''}`,
 			),
 		)
 	}

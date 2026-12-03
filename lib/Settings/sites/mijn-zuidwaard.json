@@ -53,7 +53,25 @@
 				"Your messages could not be loaded.": "Je berichten konden niet worden geladen.",
 				"Your registered details cannot be shown right now.": "Je geregistreerde gegevens kunnen nu niet worden getoond.",
 				"Your account cannot be shown right now.": "Je account kan nu niet worden getoond.",
-				"A field without \"optional\" must be filled in.": "Een veld zonder \"niet verplicht\" moet je invullen."
+				"A field without \"optional\" must be filled in.": "Een veld zonder \"niet verplicht\" moet je invullen.",
+				"You wrote": "Je schreef",
+				"You have nothing to do right now.": "Je hoeft nu niets te doen.",
+				"You have no messages yet.": "Je hebt nog geen berichten.",
+				"Nothing has changed on your records lately.": "Er is de laatste tijd niets veranderd aan je zaken.",
+				"Your conversations could not be loaded.": "Je gesprekken konden niet worden geladen.",
+				"Your cases could not be loaded.": "Je zaken konden niet worden geladen.",
+				"What you still have to do could not be loaded.": "Wat je nog moet doen kon niet worden geladen.",
+				"Where your case stands could not be loaded.": "Waar je zaak staat kon niet worden geladen.",
+				"You have no running cases.": "Je hebt geen lopende zaken.",
+				"You have no cases yet.": "Je hebt nog geen zaken.",
+				"{name} has been added to your case.": "{name} is toegevoegd aan je zaak.",
+				"From you": "Van jou",
+				"Read the conditions and accept them before you download this document.": "Lees de voorwaarden en ga ermee akkoord voordat je dit document downloadt.",
+				"On whose behalf you act": "Namens wie je werkt",
+				"You are now acting for {party}.": "Je regelt nu zaken voor {party}.",
+				"You are now handling your own affairs.": "Je regelt nu je eigen zaken.",
+				"You now see the cases of everyone you act for.": "Je ziet nu de zaken van iedereen voor wie je zaken regelt.",
+				"Everyone you act for": "Iedereen voor wie je zaken regelt"
 			}
 		},
 		"greetingActions": [
@@ -114,6 +132,33 @@
 					]
 				},
 				{
+					"title": "Mijn project",
+					"titles": {
+						"en": "My project"
+					},
+					"items": [
+						"planninq:clientProjects"
+					]
+				},
+				{
+					"title": "Afspraken",
+					"titles": {
+						"en": "Appointments"
+					},
+					"items": [
+						"planninq:clientAppointments"
+					]
+				},
+				{
+					"title": "Facturen",
+					"titles": {
+						"en": "Invoices"
+					},
+					"items": [
+						"shillinq:salesInvoices"
+					]
+				},
+				{
 					"title": "Berichten",
 					"titles": {
 						"en": "Messages"
@@ -151,7 +196,17 @@
 				"zaakafhandelapp:citizenTaken",
 				"zaakafhandelapp:citizenBerichten",
 				"tasks",
-				"access"
+				"access",
+				"shillinq:invoices",
+				"shillinq:projectInvoices",
+				"shillinq:quotes",
+				"shillinq:salesOrders",
+				"shillinq:contracts",
+				"shillinq:paymentRequests",
+				"shillinq:requestPayments",
+				"shillinq:subscriptions",
+				"pipelinq:customerLoyalty",
+				"pipelinq:customerBookings"
 			]
 		},
 		"footer": {
