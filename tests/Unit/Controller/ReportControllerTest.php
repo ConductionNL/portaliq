@@ -284,6 +284,36 @@ class ReportControllerTest extends TestCase {
 
 	}//end testAVisibleReplyAcknowledgesTheReportAndANoteDoesNot()
 
+	public function testAReplyMarkedAsFeedbackRecordsTheFeedbackAndAnUnmarkedOneDoesNot(): void {
+		$controller = $this->controller();
+		$this->doubles['reader']->method('readObjectAsUser')->willReturn($this->storedReport());
+		$this->doubles['threads']->method('write')->willReturn(true);
+		$this->doubles['threads']->method('acknowledge')->willReturn(true);
+		$this->doubles['threads']
+			->expects($this->once())
+			->method('recordFeedback')
+			->with($this->storedReport())
+			->willReturn(true);
+
+		$this->assertSame(['written' => true], $controller->reply(id: 'report-1', body: 'We kijken ernaar.', visibleToReporter: true)->getData());
+		$feedback = $controller->reply(id: 'report-1', body: 'Wij hebben de melding onderzocht.', visibleToReporter: true, isFeedback: true);
+		$this->assertSame(['written' => true], $feedback->getData());
+
+	}//end testAReplyMarkedAsFeedbackRecordsTheFeedbackAndAnUnmarkedOneDoesNot()
+
+	public function testFeedbackTheReporterCannotReadIsRefusedBeforeAnythingIsWritten(): void {
+		$controller = $this->controller();
+		$this->doubles['reader']->method('readObjectAsUser')->willReturn($this->storedReport());
+		$this->doubles['threads']->expects($this->never())->method('write');
+		$this->doubles['threads']->expects($this->never())->method('recordFeedback');
+
+		$response = $controller->reply(id: 'report-1', body: 'Interne nota.', isFeedback: true);
+
+		$this->assertSame(Http::STATUS_BAD_REQUEST, $response->getStatus());
+		$this->assertSame(['error' => 'feedback_must_be_visible'], $response->getData());
+
+	}//end testFeedbackTheReporterCannotReadIsRefusedBeforeAnythingIsWritten()
+
 	public function testARevealRequestWithoutAMotivationRecordsNothing(): void {
 		$controller = $this->controller();
 		$this->doubles['reader']->method('readObjectAsUser')->willReturn($this->storedReport());
@@ -502,7 +532,7 @@ class ReportControllerTest extends TestCase {
 			'request' => $request,
 			'challenge' => $this->double(PortalChallengeService::class, ['accepts']),
 			'intake' => $this->double(ReportIntakeService::class, ['accept']),
-			'threads' => $this->double(ReportThreadService::class, ['openByCode', 'messagesForReporter', 'allMessages', 'write', 'acknowledge']),
+			'threads' => $this->double(ReportThreadService::class, ['openByCode', 'messagesForReporter', 'allMessages', 'write', 'acknowledge', 'recordFeedback']),
 			'terms' => $this->double(ReportTermsService::class, ['forReport']),
 			'reveals' => $this->double(RevealService::class, ['request', 'decide', 'mayHandle']),
 			'reader' => $this->double(PortalObjectReader::class, ['readObject', 'readObjectAsUser']),

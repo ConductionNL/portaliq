@@ -484,17 +484,20 @@ class ReportController extends Controller {
 	 * @param string $id The report.
 	 * @param string $body What they write.
 	 * @param bool $visibleToReporter Whether the reporter may read it.
+	 * @param bool $isFeedback Whether this reply is the feedback the report's
+	 *                         feedback term asks for; only a reply the
+	 *                         reporter may read can be.
 	 *
 	 * @return JSONResponse
 	 *
 	 * @spec openspec/specs/report-without-an-account/spec.md
 	 *
-	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) -- request-bound field, not
-	 * a mode switch: it is stored on the message as its visibility and is not
-	 * branched on here. Splitting the method would fork the route.
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) -- request-bound fields, not
+	 * mode switches: one is stored on the message as its visibility, the other
+	 * records the report's feedback moment. Splitting the method would fork the route.
 	 */
 	#[NoAdminRequired]
-	public function reply(string $id, string $body, bool $visibleToReporter = false): JSONResponse {
+	public function reply(string $id, string $body, bool $visibleToReporter = false, bool $isFeedback = false): JSONResponse {
 		$user = $this->userSession->getUser();
 		if ($user === null) {
 			return new JSONResponse(['error' => 'not_authenticated'], Http::STATUS_UNAUTHORIZED);
@@ -503,6 +506,12 @@ class ReportController extends Controller {
 		$report = $this->handledReport(id: $id, user: $user);
 		if ($report === null) {
 			return new JSONResponse(['error' => 'report_not_found'], Http::STATUS_NOT_FOUND);
+		}
+
+		// Feedback the reporter cannot read meets no term: refused before
+		// anything lands, so the handler can correct the choice.
+		if ($isFeedback === true && $visibleToReporter === false) {
+			return new JSONResponse(['error' => 'feedback_must_be_visible'], Http::STATUS_BAD_REQUEST);
 		}
 
 		$written = $this->threads->write(
@@ -523,6 +532,12 @@ class ReportController extends Controller {
 		// the acknowledgement term is met (REQ-RWA-006).
 		if ($visibleToReporter === true) {
 			$this->threads->acknowledge(report: $report);
+		}
+
+		// A reply the handler marked as the feedback meets the feedback term
+		// (decision 3 Dec 2026: an explicit choice on the reply, Wbk art. 2a).
+		if ($isFeedback === true) {
+			$this->threads->recordFeedback(report: $report);
 		}
 
 		return new JSONResponse(['written' => true]);

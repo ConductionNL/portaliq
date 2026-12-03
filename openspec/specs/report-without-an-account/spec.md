@@ -152,6 +152,14 @@ portaliq.
 - **AND** an internal note, or a later reply, leaves that moment as it is
 - @e2e exclude a stored moment read back on the thread; covered by PHPUnit `ReportAcknowledgedOnReplyTest` and `ReportControllerTest::testAVisibleReplyAcknowledgesTheReportAndANoteDoesNot`
 
+#### Scenario: A reply marked as the feedback meets the feedback term
+- **GIVEN** a report whose feedback term is not met
+- **WHEN** a handler writes a message the reporter may read and marks it as the feedback on the report
+- **THEN** the report records the moment as `feedbackAt`, and the thread shows the feedback term as met
+- **AND** a reply not marked as the feedback, or a later one, leaves that moment as it is
+- **AND** a message marked as the feedback that the reporter may not read is refused and nothing is written
+- @e2e exclude a stored moment read back on the thread; covered by PHPUnit `ReportAcknowledgedOnReplyTest::testMarkedFeedbackIsRecordedOnce` and `ReportControllerTest::testAReplyMarkedAsFeedbackRecordsTheFeedbackAndAnUnmarkedOneDoesNot`
+
 #### Scenario: A changed declaration changes what is rendered
 - **GIVEN** a case type whose feedback term is changed
 - **WHEN** the reporter opens the thread
