@@ -44,19 +44,19 @@ class PortalResidentMenuTest extends TestCase {
 	}//end testWhatIsNotTextOrANameIsLeftOut()
 
 	/**
-	 * At most 12 groups of 20 items, and at most 20 left-out items, each once.
+	 * At most 12 groups of 20 items, and at most 40 left-out items, each once.
 	 *
 	 * @return void
 	 */
 	public function testTheLimitsHold(): void {
-		$items   = array_map(static fn (int $n): string => 'item-'.$n, range(1, 25));
+		$items   = array_map(static fn (int $n): string => 'item-'.$n, range(1, 45));
 		$groups  = array_fill(0, 15, ['title' => 'Groep', 'items' => $items]);
 		$leave   = array_merge(['tasks', 'tasks'], $items);
 		$project = (new PortalResidentMenu())->project(portal: ['residentMenu' => ['groups' => $groups, 'leaveOut' => $leave]]);
 
 		$this->assertCount(12, $project['groups']);
 		$this->assertCount(20, $project['groups'][0]['items']);
-		$this->assertSame(array_merge(['tasks'], array_slice($items, 0, 18)), $project['leaveOut']);
+		$this->assertSame(array_merge(['tasks'], array_slice($items, 0, 38)), $project['leaveOut']);
 	}//end testTheLimitsHold()
 
 	/**

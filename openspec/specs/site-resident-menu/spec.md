@@ -105,7 +105,8 @@ A page that declares `perRecord` MUST be named `<app>:<page>` in the resident me
 
 ### Requirement: A portal may leave items out of the resident menu
 
-A portal MAY declare `residentMenu.leaveOut`, a list of item names. The site MUST leave those
+A portal MAY declare `residentMenu.leaveOut`, a list of at most 40 item names (the normaliser keeps
+the first 40, each once). The site MUST leave those
 items out of the resident menu and drop a group that is then empty. `overview` MUST always stay.
 Without the key the menu MUST be built as before.
 
@@ -114,6 +115,12 @@ Without the key the menu MUST be built as before.
 - GIVEN a portal with `residentMenu.leaveOut` `["cases", "tasks", "access"]`
 - WHEN a signed-in guardian opens the own area
 - THEN the menu has no "Mijn zaken en verzoeken" group, and every other group is as before
+
+#### Scenario: Mijn Zuidwaard keeps the board's menu
+@e2e exclude PHPUnit PortalResidentMenuTest::testTheLimitsHold; the live menu checked on Mijn Zuidwaard
+- GIVEN mijn-zuidwaard's layout Overzicht, Mijn project, Afspraken, Facturen, Berichten, Mijn gegevens and a `leaveOut` of 28 names, among them shillinq's quotes, orders, contracts and payment pages and pipelinq's customer card and bookings
+- WHEN Wilma Brands opens her own area
+- THEN the menu holds those six groups only, in that order, as board zuidwaard/PtHeader draws it
 
 #### Scenario: Nothing declared
 @e2e exclude Unit test in node: tests/site-look/resident-menu-leave-out.spec.mjs
