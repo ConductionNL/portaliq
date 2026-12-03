@@ -1309,6 +1309,7 @@ export default {
 				whenEmpty: item.block.whenEmpty || {},
 				fields: Array.isArray(collection?.fields) ? collection.fields : null,
 				locale: this.lang,
+				marks: Array.isArray(item.block.marks) ? item.block.marks : [],
 			})
 		},
 
