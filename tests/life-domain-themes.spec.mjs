@@ -659,6 +659,20 @@ test('a task row names its case under its title when the collection says which f
 })
 
 // @spec openspec/changes/life-domain-theme-pages/tasks.md#t09
+test('a task line writes a field inside its template, as dossiq declares the case number', () => {
+	const collection = {
+		subtitleFields: ['caseTitle', 'caseIdentifier'],
+		fieldConfigs: { caseIdentifier: { label: 'Zaak', template: 'zaak {value}' } },
+	}
+	assert.equal(
+		taskView({ summary: 'Betaal de leges', caseTitle: 'Parkeervergunning Lindelaan', caseIdentifier: ' 2026-0061 ' }, collection).sub,
+		'Parkeervergunning Lindelaan, zaak 2026-0061',
+	)
+	// No number: no template words either.
+	assert.equal(taskView({ caseTitle: 'Parkeervergunning Lindelaan', caseIdentifier: '' }, collection).sub, 'Parkeervergunning Lindelaan')
+})
+
+// @spec openspec/changes/life-domain-theme-pages/tasks.md#t09
 test('an offered action links to the page that starts it; an endpoint action has none', () => {
 	const contributions = [
 		{ app: 'dossiq', pages: [

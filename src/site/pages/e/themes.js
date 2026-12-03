@@ -502,9 +502,11 @@ export function taskFields(collection) {
 /**
  * One task row's title, its line and its day value, as the theme page lists
  * it. The line is the values of the collection's `subtitleFields` that hold
- * text, joined by a comma: dossiq names the case the request belongs to
- * (`caseTitle`), so the row reads "Parkeervergunning Lindelaan" under its
- * title, as board ThemeOverview draws the case under a task.
+ * text, joined by a comma, each inside its `fieldConfigs` template when it
+ * has one: dossiq names the case the request belongs to and its number
+ * (`caseTitle`, `caseIdentifier`), so the row reads "Parkeervergunning
+ * Lindelaan, zaak 2026-0061" under its title, as board ThemeOverview draws
+ * the case under a task.
  *
  * @param {object} row The row.
  * @param {object} collection Its collection.
@@ -519,9 +521,17 @@ export function taskView(row, collection) {
 	return {
 		title: text(row?.[fields.title] ?? row?.title ?? row?.name),
 		sub: subtitles
-			.map((field) => row?.[field])
-			.filter((value) => (typeof value === 'string' && value.trim() !== '') || typeof value === 'number')
-			.map((value) => String(value).trim())
+			.map((field) => [field, row?.[field]])
+			.filter(([, value]) => (typeof value === 'string' && value.trim() !== '') || typeof value === 'number')
+			.map(([field, value]) => {
+				const shown = String(value).trim()
+				// A template writes the value inside its own words: dossiq's case
+				// number reads "zaak 2026-0061" (board ThemeOverview).
+				const template = collection?.fieldConfigs?.[field]?.template
+				return typeof template === 'string' && template.includes('{value}')
+					? template.replace('{value}', shown).trim()
+					: shown
+			})
 			.join(', '),
 		due: fields.due ? text(row?.[fields.due]) : '',
 	}
