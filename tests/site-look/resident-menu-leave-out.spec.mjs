@@ -60,10 +60,11 @@ test('leaving its items out removes the group and nothing else', () => {
 	assert.deepEqual(after, before)
 })
 
-test('the site hands the portal list to the menu in both places', () => {
+test('the site hands the portal list to the menu in every place', () => {
 	const app = readFileSync(join(ROOT, 'src/site/App.vue'), 'utf8')
 	assert.match(app, /residentMenuSource\(\) \{[^}]*leaveOut: this\.site\?\.residentMenu\?\.leaveOut,/)
-	assert.equal(app.split('residentMenuGroups(this.nav, this.residentMenuSource)').length - 1, 2)
+	// Beside the content, in the menu block, and in the header bar (residentMenu.inHeader).
+	assert.equal(app.split('residentMenuGroups(this.nav, this.residentMenuSource)').length - 1, 3)
 })
 
 test('Zuiddrecht leaves out the contributed pages its MyMenu board does not draw', () => {

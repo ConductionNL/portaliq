@@ -643,6 +643,7 @@ import {
 	loadPerRecordRows,
 	openTaskCount,
 	ownAreaLink as ownAreaLinkFor,
+	residentBarMenu,
 	residentMenuGroups,
 	showsResidentMenu,
 	withAreaName,
@@ -1373,13 +1374,20 @@ export default {
 		 * THE SIGNED-IN NAVIGATION USED TO BE ONE MORE MENU HERE, and a resident
 		 * with a few apps installed got a bar of twenty links: the website's
 		 * pages and every app's pages in one row. It now sits beside the content
-		 * on the `/mijn` pages (residentMenu below, site-resident-menu).
+		 * on the `/mijn` pages (residentMenu below, site-resident-menu), unless
+		 * the portal draws it in this bar instead (`residentMenu.inHeader`),
+		 * never both.
 		 *
 		 * @return {Array} The header menus.
 		 *
 		 * @spec openspec/specs/site-resident-menu/spec.md#requirement-the-blue-bar-must-carry-the-websites-pages-only-req-srm-001
 		 */
 		headerMenus() {
+			// A portal that draws the own menu in the bar shows it there once
+			// signed in, in place of the website's pages (ownBarMenu below).
+			if (this.ownBarMenu) {
+				return [this.ownBarMenu]
+			}
 			// A menu link opens its page where the site is served under the
 			// app path as well as on a portal domain (siteAddress.js).
 			return menusWithAddresses(headerMenusOf(this.menus), this.hrefForRoute)
@@ -1394,10 +1402,50 @@ export default {
 		 * @spec openspec/specs/site-resident-menu/spec.md#requirement-the-residents-own-items-must-sit-in-a-menu-beside-the-content-req-srm-002
 		 */
 		residentMenu() {
+			// In the header bar it is on the page once already.
+			if (this.residentMenuInHeader) {
+				return []
+			}
 			if (!showsResidentMenu(this.session, this.route, this.nav)) {
 				return []
 			}
 			return residentMenuGroups(this.nav, this.residentMenuSource)
+		},
+
+		/**
+		 * Whether the resident menu stands in the header bar instead of
+		 * beside the content: the portal asks for it and a resident is
+		 * signed in with something to put in it.
+		 *
+		 * @return {boolean}
+		 *
+		 * @spec openspec/specs/site-resident-menu/spec.md#requirement-a-portal-may-draw-the-resident-menu-in-the-header-bar
+		 */
+		residentMenuInHeader() {
+			return (
+				this.site?.residentMenu?.inHeader === true
+				&& Boolean(this.session)
+				&& Array.isArray(this.nav)
+				&& this.nav.length > 0
+			)
+		},
+
+		/**
+		 * The resident menu as one bar menu for the header, null unless the
+		 * portal draws it there (board rijkshuisstijl/PtHeader).
+		 *
+		 * @return {object|null} `{title, items}`.
+		 *
+		 * @spec openspec/specs/site-resident-menu/spec.md#requirement-a-portal-may-draw-the-resident-menu-in-the-header-bar
+		 */
+		ownBarMenu() {
+			if (!this.residentMenuInHeader) {
+				return null
+			}
+			return residentBarMenu(
+				residentMenuGroups(this.nav, this.residentMenuSource),
+				this.site?.accountLabel || this.t('My area'),
+			)
 		},
 
 		/**

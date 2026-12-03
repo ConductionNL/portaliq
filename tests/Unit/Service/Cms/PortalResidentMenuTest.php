@@ -106,6 +106,19 @@ class PortalResidentMenuTest extends TestCase {
 	}//end testAThemeIsNamedByItsNavigationKey()
 
 	/**
+	 * `inHeader` reaches the site only as `true`; anything else is left out.
+	 *
+	 * @return void
+	 */
+	public function testTheMenuInTheHeaderBarIsProjectedOnlyWhenTrue(): void {
+		$menu = new PortalResidentMenu();
+
+		$this->assertSame(expected: ['inHeader' => true], actual: $menu->project(portal: ['residentMenu' => ['inHeader' => true]]));
+		$this->assertSame(expected: [], actual: $menu->project(portal: ['residentMenu' => ['inHeader' => false]]));
+		$this->assertSame(expected: [], actual: $menu->project(portal: ['residentMenu' => ['inHeader' => 'yes']]));
+	}//end testTheMenuInTheHeaderBarIsProjectedOnlyWhenTrue()
+
+	/**
 	 * The card label per language (greeting-line-in-the-page-language): language tags only.
 	 *
 	 * @return void

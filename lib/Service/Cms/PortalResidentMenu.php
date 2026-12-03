@@ -19,6 +19,7 @@
  *
  * @spec openspec/specs/site-resident-menu/spec.md#requirement-a-portal-may-lay-out-the-resident-menu-and-its-cases-page
  * @spec openspec/specs/site-resident-menu/spec.md#requirement-a-portal-may-leave-items-out-of-the-resident-menu
+ * @spec openspec/specs/site-resident-menu/spec.md#requirement-a-portal-may-draw-the-resident-menu-in-the-header-bar
  */
 
 declare(strict_types=1);
@@ -40,7 +41,7 @@ class PortalResidentMenu {
 	 *
 	 * @param array<string, mixed> $portal The portal record.
 	 *
-	 * @return array<string, mixed> `{cardLabel?, cardLabels?, groups?, leaveOut?}`.
+	 * @return array<string, mixed> `{cardLabel?, cardLabels?, groups?, leaveOut?, inHeader?}`.
 	 *
 	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-the-greeting-line-and-the-menu-card-follow-the-page-language-req-gl-003
 	 *
@@ -55,7 +56,7 @@ class PortalResidentMenu {
 		}
 
 		// An empty part is left out.
-		return array_filter(
+		$projected = array_filter(
 			[
 				'cardLabel' => $this->text(value: ($menu['cardLabel'] ?? '')),
 				// The label in the site's other languages (greeting-line-in-the-page-language).
@@ -65,6 +66,13 @@ class PortalResidentMenu {
 			],
 			static fn ($part): bool => $part !== '' && $part !== []
 		);
+
+		// The menu in the header bar instead of beside the content, only when asked for.
+		if (($menu['inHeader'] ?? false) === true) {
+			$projected['inHeader'] = true;
+		}
+
+		return $projected;
 	}//end project()
 
 	/**

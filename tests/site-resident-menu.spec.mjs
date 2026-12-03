@@ -94,6 +94,9 @@ test('the blue bar holds the website menus only, never the resident items', () =
 	const headerMenus = app.slice(app.indexOf('\t\theaderMenus() {'), app.indexOf('\t\tresidentMenu() {'))
 	assert.match(headerMenus, /menusWithAddresses\(headerMenusOf\(this\.menus\), this\.hrefForRoute\)/)
 	assert.doesNotMatch(headerMenus, /this\.nav|accountMenu|residentMenu/)
+	// The one exception: a portal that draws the own menu in the bar
+	// (residentMenu.inHeader), in place of the website's pages, never beside them.
+	assert.match(headerMenus, /if \(this\.ownBarMenu\) \{\n\t+return \[this\.ownBarMenu\]/)
 	assert.doesNotMatch(read('src', 'site', 'lib', 'accountArea.js'), /export function accountMenu/)
 
 	const cms = [

@@ -1136,3 +1136,52 @@ export function pageGroupOf(entry) {
 		title: appNameOf(entry),
 	}
 }
+
+/**
+ * The resident menu as one bar menu, for a portal that draws it in the header
+ * (`residentMenu.inHeader`, board rijkshuisstijl/PtHeader): each group one
+ * entry named by its title. A group of one item is that item under the
+ * group's name, with its count (the unread messages beside Berichtenbox); a
+ * group of more opens its items as a dropdown and leads to the first.
+ *
+ * @param {Array<{key: string, title: string, items: Array<object>}>} groups The groups.
+ * @param {string} title The menu's accessible name.
+ * @return {{title: string, items: Array<object>}|null} The menu, or null without groups.
+ * @spec openspec/specs/site-resident-menu/spec.md#requirement-a-portal-may-draw-the-resident-menu-in-the-header-bar
+ */
+export function residentBarMenu(groups, title) {
+	const items = (Array.isArray(groups) ? groups : [])
+		.filter((group) => Array.isArray(group.items) && group.items.length > 0)
+		.map((group) => {
+			const [first] = group.items
+			const entry = {
+				key: group.key,
+				name: group.title || first.name,
+				link: first.link,
+				href: first.href,
+			}
+			if (group.items.length === 1) {
+				if (first.badge) {
+					entry.badge = first.badge
+					entry.badgeLabel = first.badgeLabel
+				}
+				return entry
+			}
+			entry.items = group.items.map((item) => ({
+				key: item.key,
+				name: item.name,
+				link: item.link,
+				href: item.href,
+			}))
+			return entry
+		})
+	// An entry whose address holds a sibling's ("/mijn" above "/mijn/inbox")
+	// is that sibling's neighbour in the bar, not its section: it marks only
+	// its own page.
+	for (const entry of items) {
+		if (items.some((other) => other !== entry && String(other.link || '').startsWith(`${entry.link}/`))) {
+			entry.exact = true
+		}
+	}
+	return items.length > 0 ? { title, items } : null
+}
