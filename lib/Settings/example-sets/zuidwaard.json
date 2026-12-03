@@ -1,6 +1,10 @@
 {
 	"set": "zuidwaard",
-	"$comment": "portaliq's part of the Zuidwaard example set (Zuidwaard Installatietechniek, the fictitious installer of the workspace-demo type `business`): the portal account of the client Wilma Brands (Dijkweg 14, Zuiddrecht) on the customer portal Mijn Zuidwaard (site mijn-zuidwaard, `occ portaliq:example-site:install mijn-zuidwaard`, boards zuidwaard/PtStart and PtOverview), her example-resident card on its sign-in page, and the `nextcloud` way in that the one-click demo sign-in needs (a change on the installed portal, labelled as the account sign-in, with the one-click card below it; install the site before the set). Wilma, her account id and the organisation slug `zuidwaard` come from OpenRegister's cast. Everything is fictional: Wilma has no BSN and her e-mail address ends in .example.",
+	"$comment": "portaliq's part of the Zuidwaard example set (Zuidwaard Installatietechniek, the fictitious installer of the workspace-demo type `business`): the portal account of the customer Wilma Brands (Dijkweg 14, Zuiddrecht; audience `customer`, a household) on the customer portal Mijn Zuidwaard (site mijn-zuidwaard, `occ portaliq:example-site:install mijn-zuidwaard`, boards zuidwaard/PtStart and PtOverview), her example-resident card on its sign-in page, and the `nextcloud` way in that the one-click demo sign-in needs (a change on the installed portal, labelled as the account sign-in, with the one-click card below it; install the site before the set). Her account carries two claims so the signed-in pages show her own records: `planninq.clientRef`, her client in pipelinq (planninq shows the projects whose client it is, with their steps and visits), and `shillinq.customerMasterId`, her debtor in shillinq (her invoices, payable). Both are found by her e-mail address, so this fragment installs after pipelinq and shillinq. Wilma, her account id and the organisation slug `zuidwaard` come from OpenRegister's cast. Everything is fictional: Wilma has no BSN and her e-mail address ends in .example.",
+	"after": [
+		"pipelinq",
+		"shillinq"
+	],
 	"exampleResident": [
 		{
 			"portal": "mijn-zuidwaard",
@@ -17,10 +21,34 @@
 			"key": "portaalaccount-wilma",
 			"register": "portaliq",
 			"schema": "portalAccount",
+			"lookups": {
+				"klant": {
+					"register": "pipelinq",
+					"schema": "client",
+					"where": {
+						"email": "{{cast:wilma.email}}"
+					}
+				},
+				"debiteur": {
+					"register": "shillinq",
+					"schema": "CustomerMaster",
+					"where": {
+						"email": "{{cast:wilma.email}}"
+					}
+				}
+			},
 			"data": {
 				"subjectRef": "{{cast:wilma.uid}}",
-				"audience": "client",
+				"audience": "customer",
 				"organisation": "zuidwaard",
+				"claims": {
+					"planninq": {
+						"clientRef": "{{lookup:klant}}"
+					},
+					"shillinq": {
+						"customerMasterId": "{{lookup:debiteur}}"
+					}
+				},
 				"displayName": "{{cast:wilma.displayName}}",
 				"identityType": "dev",
 				"identityRef": "example-resident",
