@@ -1531,6 +1531,14 @@ A collection MAY declare `fieldConfigs`: per field, a `label` and a `valueLabels
 - THEN those entries are dropped, and the key goes when nothing is left
 - @e2e exclude pinned by `CollectionFieldConfigsTest::testFieldConfigsAreFailClosed`
 
+#### Scenario: A product's meta line writes a plate with its dashes and a count in its own words
+- GIVEN dossiq's permit collection declares `fieldConfigs.kenteken: {label: "Kenteken", format: "nl-licence-plate"}` and `fieldConfigs.bezoekersurenOver: {template: "Nog {value} bezoekersuren over"}`, both meta fields
+- AND a permit stores `kenteken: "GZ482K"` and `bezoekersurenOver: 26`
+- WHEN the theme page draws the permit card
+- THEN its meta line reads "Kenteken GZ-482-K · Nog 26 bezoekersuren over", as board ThemeOverview draws it
+- AND the normaliser keeps only the known `format` `nl-licence-plate` and a `template` of at most 200 characters that holds `{value}`; a template replaces the label
+- @e2e exclude pinned by `tests/life-domain-themes.spec.mjs` ("a plate reads with its dashes and a template writes the value in its own words") and `CollectionFieldConfigNormaliserTest::testAFormatAndATemplateAreKeptWhenTheyHold`
+
 ### Requirement: A contributed page MAY place itself in the menu, per record, or as home (REQ-SMO-020)
 
 The page resolver MUST keep these page keys and drop malformed ones: `group` (a string of 1 to 80 characters), `menu` (only the value `false`), `perRecord` (a collection id of the contribution), `records` (`{ collection, titleFields?, subtitleFields? }`, or a bare collection id read as `{ collection }`) and `home` (only `true`). `perRecord` MUST be dropped unless the page is a record page on the same collection. A page with `menu: false` MUST keep its route and MUST NOT appear in the menu. A page with `perRecord` MUST appear in the menu once per row of that collection the resident may read, under a group titled by the row.

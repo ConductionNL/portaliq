@@ -29,6 +29,7 @@ import {
 	countLine,
 	gather,
 	offeredActions,
+	plateWithDashes,
 	productState,
 	productView,
 	recordRoute,
@@ -546,6 +547,24 @@ test('a meta field the app gives an empty label stands without one, not after th
 	assert.equal(view.meta, 'Kenteken GZ-482-K · Lindelaan 12 · in effect since 2026-01-01')
 	const undeclared = productView(ROWS[0], { collection: { ...collection, fieldConfigs: { plate: { label: 'Kenteken' } } }, today: TODAY, format: (d) => d, t })
 	assert.equal(undeclared.meta, 'Kenteken GZ-482-K · Address Lindelaan 12 · in effect since 2026-01-01', 'no declared label: the column label')
+})
+
+test('a plate reads with its dashes and a template writes the value in its own words', () => {
+	const collection = {
+		...PERMITS,
+		fields: ['name', 'plate', 'hours'],
+		metaFields: ['plate', 'hours'],
+		fieldConfigs: { plate: { label: 'Kenteken', format: 'nl-licence-plate' }, hours: { label: 'Uren', template: 'Nog {value} bezoekersuren over' } },
+	}
+	const view = productView({ ...ROWS[0], plate: 'GZ482K', hours: 26 }, { collection, today: TODAY, format: (d) => d, t })
+	assert.equal(view.meta, 'Kenteken GZ-482-K · Nog 26 bezoekersuren over · in effect since 2026-01-01')
+	const none = productView({ ...ROWS[0], plate: 'GZ482K' }, { collection, today: TODAY, format: (d) => d, t })
+	assert.equal(none.meta, 'Kenteken GZ-482-K · in effect since 2026-01-01', 'no hours: the template is left out')
+	assert.equal(plateWithDashes('GZ482K'), 'GZ-482-K', 'side code 9 splits where letters and digits meet')
+	assert.equal(plateWithDashes('AB1234'), 'AB-12-34', 'side code 1 reads in pairs')
+	assert.equal(plateWithDashes('12ABC3'), '12-ABC-3')
+	assert.equal(plateWithDashes('gz-482-k'), 'GZ-482-K')
+	assert.equal(plateWithDashes('not a plate'), 'not a plate', 'no plate: as it was')
 })
 
 test('the cases block is headed by the label its collections share', () => {
