@@ -418,7 +418,7 @@
     "axe-core": "^4.10.0",
     "css-loader": "~7.1.5",
     "eslint": "^10.15.0",
-    "eslint-config-prettier": "^10.1.8",
+    "eslint-config-prettier": "^10.1.9",
     "path-browserify": "^1.0.1",
     "prettier": "^3.9.10",
     "sass": "^1.106.1",
