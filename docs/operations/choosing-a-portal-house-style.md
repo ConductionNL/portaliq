@@ -39,3 +39,22 @@ When a custom set is deleted in the theme app while a portal wears it, the porta
 ## Uploaded fonts
 
 Font faces uploaded in the theme app reach every portal: the site links the theme app's public font stylesheet when the installed theme app has font uploads. The design system's own faces stay as they are.
+
+## Following Nextcloud's house style
+
+A portal can wear the house style Nextcloud itself wears: the set that is active in the theme app.
+
+- A portal that names no house style of its own follows it.
+- To make every portal follow it, also the ones that name their own, turn on:
+
+  ```bash
+  occ config:app:set portaliq theme_follows_house_style --value=1
+  ```
+
+  A portal that named another set then also drops that set's own colours, logo and tab icon, so the active set's logo and colours show. Turn it off with `--value=0`.
+
+- The stock Nextcloud set is no house style: portals keep what they have.
+
+Change the active set in the theme app (or `occ config:app:set thematiq token_set --value=<set>`) and the next page load shows it. Nothing is cached and the portal itself is not changed, so this widget keeps showing the portal's own choice.
+
+To check which set a portal wears, read its site address: the page links `css/tokens/<set>.css` of the theme app, and `/apps/portaliq/api/content/site?portal=<slug>` answers `"theme": "<set>"`.

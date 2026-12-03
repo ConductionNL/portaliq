@@ -19,7 +19,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/account-for-a-register-object/specs/portal-identity-space/spec.md#requirement-a-clerk-may-create-an-account-for-a-register-object-req-pis-obj-001
+ * @spec openspec/specs/portal-identity-space/spec.md#requirement-a-clerk-may-create-an-account-for-a-register-object-req-pis-obj-001
  */
 
 declare(strict_types=1);
@@ -42,7 +42,7 @@ use OCP\IUserSession;
 /**
  * Staff route: an account for a register object.
  *
- * @spec openspec/changes/account-for-a-register-object/specs/portal-identity-space/spec.md#requirement-a-clerk-may-create-an-account-for-a-register-object-req-pis-obj-001
+ * @spec openspec/specs/portal-identity-space/spec.md#requirement-a-clerk-may-create-an-account-for-a-register-object-req-pis-obj-001
  */
 class ObjectAccountController extends Controller {
 	/**
@@ -86,7 +86,7 @@ class ObjectAccountController extends Controller {
 	 *
 	 * @return JSONResponse `{available, portal}`.
 	 *
-	 * @spec openspec/changes/account-for-a-register-object/specs/portal-identity-space/spec.md#requirement-the-clerks-button-shows-only-where-a-portal-is-named-req-pis-obj-002
+	 * @spec openspec/specs/portal-identity-space/spec.md#requirement-the-clerks-button-shows-only-where-a-portal-is-named-req-pis-obj-002
 	 */
 	#[NoAdminRequired]
 	public function availability(): JSONResponse {
@@ -112,11 +112,11 @@ class ObjectAccountController extends Controller {
 	 * @param string               $displayName The person's name, or '' for the object's name.
 	 * @param string               $audience    The account's audience, or '' for `supplier`.
 	 * @param string               $nameField   The object's name field, or '' for the defaults.
-	 * @param array<string, mixed> $claimFields Claim name to object field path.
+	 * @param array<string, mixed> $claimFields Claim name to object field path, `{path}` template or list field.
 	 *
 	 * @return JSONResponse The account, or a refusal.
 	 *
-	 * @spec openspec/changes/account-for-a-register-object/specs/portal-identity-space/spec.md#requirement-a-clerk-may-create-an-account-for-a-register-object-req-pis-obj-001
+	 * @spec openspec/specs/portal-identity-space/spec.md#requirement-a-clerk-may-create-an-account-for-a-register-object-req-pis-obj-001
 	 *
 	 * @SuppressWarnings(PHPMD.ExcessiveParameterList) -- one parameter per field
 	 * of the request body; the service takes them as one ask.

@@ -3,6 +3,8 @@
  * SPDX-License-Identifier: EUPL-1.2
  */
 
+import { hrefForLocale } from './languageNav.js'
+
 /**
  * The shell blocks' data, derived from the portal's public record and menus.
  *
@@ -18,13 +20,13 @@
  *
  * @type {Array<string>}
  */
-export const HEADER_VARIANTS = ['double', 'single']
+export const HEADER_VARIANTS = ['double', 'single', 'emblem']
 
 /**
  * The header variant to render: the portal's choice, or `double`.
  *
  * @param {object} site The public site record.
- * @return {string} `double` or `single`.
+ * @return {string} `double`, `single` or `emblem`.
  *
  * @spec openspec/changes/archive/2026-12-02-portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-the-header-must-be-a-block-whose-shape-the-portal-chooses-req-ptb-004
  */
@@ -65,15 +67,39 @@ export function isSiteRoute(link) {
  *
  * @param {string} link The authored link.
  * @param {function(string): string|null} addressOf A route to the address that opens it.
+ * @param {string} [here] The address on screen, for a language link (`?lang=en`).
  * @return {string} The href.
  *
  * @spec openspec/specs/site-navigation/spec.md#requirement-a-menu-link-to-a-site-page-carries-the-sites-own-address
  * @spec openspec/specs/site-navigation/spec.md#requirement-a-block-link-to-a-site-page-carries-the-sites-own-address
+ * @spec openspec/specs/site-navigation/spec.md#requirement-a-menu-link-may-switch-the-page-to-another-language
  */
-export function linkAddress(link, addressOf) {
+export function linkAddress(link, addressOf, here = globalThis.location?.href) {
+	const language = languageOfLink(link)
+	if (language !== '' && typeof here === 'string' && here !== '') {
+		return hrefForLocale(here, language)
+	}
+
 	return typeof addressOf === 'function' && isSiteRoute(link)
 		? addressOf(link)
 		: link
+}
+
+/**
+ * The language a link switches to, when the link is only that: `?lang=en`.
+ *
+ * A footer's "English" is authored as `?lang=en`. Followed as it is, the
+ * browser would replace the whole query and drop the portal and the page;
+ * as a language link it opens the same page in that language instead.
+ *
+ * @param {string} link The authored link.
+ * @return {string} The language tag, or '' for any other link.
+ *
+ * @spec openspec/specs/site-navigation/spec.md#requirement-a-menu-link-may-switch-the-page-to-another-language
+ */
+export function languageOfLink(link) {
+	const match = /^\?lang=([a-z]{2,3}(?:-[a-z0-9]{2,8})?)$/i.exec(String(link || ''))
+	return match ? match[1].toLowerCase() : ''
 }
 
 /**
@@ -151,11 +177,13 @@ export function footerMenusOf(menus) {
  * renders without a guard per list.
  *
  * @param {object} site The public site record.
- * @return {object} `{description, colophon, socials, legalLinks, badges, cta, contact}`;
- *   `cta` is `{label, href}` or null, `contact` is `{title, lines}` or null.
+ * @return {object} `{description, colophon, socials, legalLinks, badges, cta, contact, ground?, brandColumn?}`;
+ *   `cta` is `{label, href}` or null, `contact` is `{title, lines}` or null; `ground: 'light'` and
+ *   `brandColumn: false` only when the portal set them.
  *
  * @spec openspec/changes/archive/2026-12-02-portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-the-footer-must-be-a-block-whose-bands-are-styled-by-role-req-ptb-005
  * @spec openspec/specs/site-chrome/spec.md#requirement-the-footer-must-carry-the-motif-the-light-logo-and-the-brand-column-first
+ * @spec openspec/specs/site-chrome/spec.md#requirement-a-portal-may-stand-its-footer-on-a-light-ground-with-only-its-menu-columns
  */
 export function footerContentOf(site) {
 	const footer = (site && site.footer) || {}
@@ -168,6 +196,10 @@ export function footerContentOf(site) {
 		badges: listOf(footer.badges),
 		cta: footerCta(footer.cta),
 		contact: footerContact(footer.contact),
+		// Only a footer that changes its look says so: the shape of every
+		// other footer stays as it was.
+		...(footer.ground === 'light' ? { ground: 'light' } : {}),
+		...(footer.brandColumn === false ? { brandColumn: false } : {}),
 	}
 }
 
@@ -286,7 +318,7 @@ export function headerSearchOf(site) {
  * @param {string} route The route.
  * @return {string} The menu item's name, or ''.
  *
- * @spec openspec/changes/site-matches-the-zuiddrecht-boards/specs/portaliq-cms/spec.md#requirement-a-breadcrumb-reads-like-the-menu
+ * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-breadcrumb-reads-like-the-menu
  */
 export function menuLabelFor(menus, route) {
 	const wanted = String(route || '').replace(/\/+$/, '') || '/'
@@ -328,4 +360,35 @@ function ownLabel(item, wanted) {
 	const link = String(item?.link || '').replace(/\/+$/, '') || '/'
 	const name = String(item?.name || '').trim()
 	return link === wanted ? name : ''
+}
+
+/**
+ * The portal's footer in the page language: `translations[locale]`, else
+ * that of its language (`en` for `en-GB`), else the site's own. The content
+ * API already wrote each language over the site's own footer.
+ *
+ * @param {object|null|undefined} footer The public site's `footer`.
+ * @param {string} [locale] The page language.
+ * @return {object} The footer of that language.
+ * @spec openspec/specs/site-chrome/spec.md#requirement-the-footer-may-speak-each-language-of-the-site
+ */
+export function footerIn(footer, locale) {
+	const own = footer && typeof footer === 'object' ? footer : {}
+	const all =
+		own.translations && typeof own.translations === 'object'
+			? own.translations
+			: {}
+	const lang = String(locale || '')
+	const block = all[lang] || all[lang.split('-')[0]]
+	if (!block || typeof block !== 'object') {
+		return own
+	}
+	// How the footer stands on the page is the same in every language.
+	const look = {}
+	for (const key of ['ground', 'brandColumn']) {
+		if (key in own) {
+			look[key] = own[key]
+		}
+	}
+	return { ...look, ...block }
 }

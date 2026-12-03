@@ -42,6 +42,21 @@ A link in the header menu, the menu block or the footer that names a page of the
 - THEN each carries the long address, and a link to another site stays as authored
 - @e2e exclude pinned by `tests/site-shell-blocks.spec.mjs` "the site menu and the footer write a site route in the site address"
 
+### Requirement: A menu link may switch the page to another language
+
+A menu or footer link authored as only `?lang=<tag>` (for example the footer's "English" on a board) MUST open the page on screen in that language: its address is the current address with `lang` set to the tag and no fragment, so the portal (`?portal=`) and the page (`route` or path) stay. Followed as authored, the browser would replace the whole query and lose both. Any other link keeps the addressing of the requirement above.
+
+#### Scenario: The footer's English link on the app path
+- GIVEN the ministry portal is served at `/index.php/apps/portaliq/site?portal=mijnoverheid-voorbeeld&route=%2Fcontact`
+- WHEN the footer shows "English" authored as `?lang=en`
+- THEN its link is the same address with `lang=en`, so the contact page opens in English on the same portal
+- @e2e exclude pinned by `tests/menu-language-link.spec.mjs` "a language link keeps the portal and the page on the address"
+
+#### Scenario: Not a language link
+- GIVEN a link `/contact`, `https://example.com/?lang=en` or `?lang=en&x=1`
+- THEN it is not a language link and keeps its own addressing
+- @e2e exclude pinned by `tests/menu-language-link.spec.mjs` "any other link is not a language link"
+
 ### Requirement: A block link to a site page carries the site's own address
 
 A link a page block draws to a page of the site (a path starting with one `/`) MUST carry the address that opens that page in the site's addressing, as the menus and the footer do: the hero's popular links and actions, the portal counts, the featured subjects, and the public detail's documents and secondary link. A query on the link MUST stay on the address beside the route. A click MUST still move to the route in place. A link to another site, a `mailto:` or a `tel:` address MUST stay as authored.

@@ -8,7 +8,7 @@
 //
 // Imports nothing, so node tests it (tests/site-school-blocks.spec.mjs).
 //
-// @spec openspec/changes/site-school-blocks/specs/portaliq-cms/spec.md#requirement-a-dated-list-shows-each-date-as-a-tile-or-a-label
+// @spec openspec/specs/portaliq-cms/spec.md#requirement-a-dated-list-shows-each-date-as-a-tile-or-a-label
 
 /**
  * A stored value as a Date, or null when it is not a date.
@@ -139,6 +139,36 @@ export function weekdayDay(value, locale, now = new Date()) {
 		.replace(/\.$/, '')
 	const year = date.getFullYear() === now.getFullYear() ? '' : ` ${date.getFullYear()}`
 	const text = `${weekday} ${date.getDate()} ${month}${year}`
+	return text.charAt(0).toUpperCase() + text.slice(1)
+}
+
+/**
+ * A date as its full day: the weekday, the day and the whole month
+ * ("Dinsdag 6 oktober", "Tuesday 6 October"), with the year only when it
+ * is not this year. `lower` keeps the weekday lower case, for the middle of
+ * a sentence ("Inschrijven voor dinsdag 6 oktober"). '' when not a date.
+ *
+ * @param {string} value An ISO date or date-time.
+ * @param {string} [locale] The page language.
+ * @param {{now?: Date, lower?: boolean}} [options] Today, and whether to keep it lower case.
+ * @return {string} The day in words.
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-dated-row-may-be-titled-by-its-day-and-offer-its-row-actions
+ */
+export function fullDay(value, locale, options = {}) {
+	const date = toDate(value)
+	if (!date) {
+		return ''
+	}
+	const now = options.now || new Date()
+	const lang = dateLocale(locale)
+	const weekday = new Intl.DateTimeFormat(lang, { weekday: 'long' }).format(date)
+	const month = new Intl.DateTimeFormat(lang, { month: 'long' }).format(date)
+	const year = date.getFullYear() === now.getFullYear() ? '' : ` ${date.getFullYear()}`
+	const text = `${weekday} ${date.getDate()} ${month}${year}`
+	// English writes its weekday with a capital everywhere; Dutch only at the start.
+	if (options.lower && lang !== 'en-GB') {
+		return text.toLowerCase()
+	}
 	return text.charAt(0).toUpperCase() + text.slice(1)
 }
 

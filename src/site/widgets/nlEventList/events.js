@@ -5,7 +5,7 @@
 // sorted by day, the past left out when asked, cut to the limit. Plain
 // functions, so node tests them.
 //
-// @spec openspec/changes/site-school-blocks/specs/portaliq-cms/spec.md#requirement-a-dated-list-shows-each-date-as-a-tile-or-a-label
+// @spec openspec/specs/portaliq-cms/spec.md#requirement-a-dated-list-shows-each-date-as-a-tile-or-a-label
 
 import { dayLabel, isPast, toDate } from '../../components/mijn/dates.js'
 import { authoredLink } from '../../components/mijn/links.js'

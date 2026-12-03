@@ -57,7 +57,7 @@ import { mijnTranslator } from './rows.js'
 let counter = 0
 
 /**
- * @spec openspec/changes/site-school-blocks/specs/portal-contribution-contract/spec.md#requirement-a-collection-block-may-draw-its-rows-as-dated-rows-bars-chips-or-richer-cards
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-block-may-draw-its-rows-as-dated-rows-bars-chips-or-richer-cards
  */
 export default {
 	name: 'GradeBars',
@@ -91,7 +91,7 @@ export default {
 	computed: {
 		/**
 		 * @return {Function} The translator.
-		 * @spec openspec/changes/site-school-blocks/specs/portal-contribution-contract/spec.md#requirement-a-collection-block-may-draw-its-rows-as-dated-rows-bars-chips-or-richer-cards
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-block-may-draw-its-rows-as-dated-rows-bars-chips-or-richer-cards
 		 */
 		tr() {
 			return mijnTranslator(this.t, this.locale)
@@ -99,7 +99,7 @@ export default {
 
 		/**
 		 * @return {Array<object>} The bars.
-		 * @spec openspec/changes/site-school-blocks/specs/portal-contribution-contract/spec.md#requirement-a-collection-block-may-draw-its-rows-as-dated-rows-bars-chips-or-richer-cards
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-block-may-draw-its-rows-as-dated-rows-bars-chips-or-richer-cards
 		 */
 		bars() {
 			return barRows(this.rows, this.block, this.locale, this.collection)
@@ -107,7 +107,7 @@ export default {
 
 		/**
 		 * @return {string} The first row's note.
-		 * @spec openspec/changes/site-school-blocks/specs/portal-contribution-contract/spec.md#requirement-a-collection-block-may-draw-its-rows-as-dated-rows-bars-chips-or-richer-cards
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-block-may-draw-its-rows-as-dated-rows-bars-chips-or-richer-cards
 		 */
 		note() {
 			return textOf(this.rows[0], this.block.noteField, this.collection)
@@ -115,7 +115,7 @@ export default {
 
 		/**
 		 * @return {string} The first row's caption.
-		 * @spec openspec/changes/site-school-blocks/specs/portal-contribution-contract/spec.md#requirement-a-collection-block-may-draw-its-rows-as-dated-rows-bars-chips-or-richer-cards
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-block-may-draw-its-rows-as-dated-rows-bars-chips-or-richer-cards
 		 */
 		caption() {
 			return textOf(this.rows[0], this.block.captionField, this.collection)

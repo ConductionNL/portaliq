@@ -8,7 +8,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/site-school-blocks/specs/portal-contribution-contract/spec.md
+ * @spec openspec/specs/portal-contribution-contract/spec.md
  */
 
 declare(strict_types=1);
@@ -19,7 +19,7 @@ use OCA\Portaliq\Contribution\PortalManifestNormaliser;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @spec openspec/changes/site-school-blocks/specs/portal-contribution-contract/spec.md
+ * @spec openspec/specs/portal-contribution-contract/spec.md
  */
 class SchoolBlockKeysTest extends TestCase {
 
@@ -34,7 +34,7 @@ class SchoolBlockKeysTest extends TestCase {
 		$out = (new PortalManifestNormaliser())->normalise(
 			[
 				'collections' => [
-					['id' => 'meldingen', 'schema' => 'excuse', 'fields' => ['datum', 'kind', 'reden', 'toelichting', 'status', 'gezien', 'besluitOp']],
+					['id' => 'meldingen', 'schema' => 'excuse', 'fields' => ['datum', 'kind', 'reden', 'toelichting', 'status', 'gezien', 'besluitOp', 'bedrag']],
 					['id' => 'cijfers', 'schema' => 'grade', 'fields' => ['vak', 'cijfer', 'cijfers', 'gemiddelde', 'opmerking']],
 					['id' => 'uren', 'schema' => 'hours', 'fields' => ['goedgekeurd', 'wachtend', 'terug', 'doel']],
 					['id' => 'taken', 'schema' => 'task', 'fields' => ['titel', 'wanneer', 'deadline']],
@@ -81,6 +81,35 @@ class SchoolBlockKeysTest extends TestCase {
 		]])[0];
 		$this->assertSame('besluitOp', $block['statusNoteAtField']);
 	}//end testRowsKeepTheMomentTheStatusWasSet()
+
+	/**
+	 * A rows block keeps the field its amount is read from.
+	 *
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-dated-row-may-show-an-amount
+	 */
+	public function testRowsKeepTheirAmountField(): void {
+		$block = $this->blocks([[
+			'type' => 'collection', 'collection' => 'meldingen', 'display' => 'rows', 'statusField' => 'status', 'amountField' => 'bedrag',
+		]])[0];
+		$this->assertSame('bedrag', $block['amountField']);
+	}//end testRowsKeepTheirAmountField()
+
+	/**
+	 * A rows block keeps the date field its title leads with, when the collection projects it.
+	 *
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-dated-row-may-be-titled-by-its-day-and-offer-its-row-actions
+	 */
+	public function testRowsKeepTheirTitleDateField(): void {
+		$block = $this->blocks([[
+			'type' => 'collection', 'collection' => 'meldingen', 'display' => 'rows', 'titleDateField' => 'datum',
+		]])[0];
+		$this->assertSame('datum', $block['titleDateField']);
+
+		$unknown = $this->blocks([[
+			'type' => 'collection', 'collection' => 'meldingen', 'display' => 'rows', 'titleDateField' => 'nergens',
+		]])[0];
+		$this->assertArrayNotHasKey('titleDateField', $unknown, 'a field the collection does not project is dropped');
+	}//end testRowsKeepTheirTitleDateField()
 
 	public function testBarsAndChipsKeepTheirNumbersWithinBounds(): void {
 		$this->assertSame(

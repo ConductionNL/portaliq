@@ -5,7 +5,7 @@
 // (`/api/content/news`, site-school-blocks). Loaded only by the news widgets,
 // so the site entry carries none of it.
 //
-// @spec openspec/changes/site-school-blocks/specs/portaliq-cms/spec.md#requirement-a-news-list-shows-the-news-staff-put-on-the-website
+// @spec openspec/specs/portaliq-cms/spec.md#requirement-a-news-list-shows-the-news-staff-put-on-the-website
 
 import { adoptSessionToken } from './authApi.js'
 import { getContent, unlessMissing } from './contentRequest.js'

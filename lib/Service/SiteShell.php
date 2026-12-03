@@ -27,6 +27,7 @@ namespace OCA\Portaliq\Service;
 use OCA\Portaliq\Kernel\Contracts\SiteShellInterface;
 use OCA\Portaliq\Service\Cms\SiteCreator;
 use OCA\Portaliq\Service\Cms\SiteIcon;
+use OCA\Portaliq\Service\Theme\PortalHouseStyle;
 use OCA\Portaliq\Kernel\Contracts\SiteOrganisationInterface;
 use OCP\IRequest;
 use OCP\IURLGenerator;
@@ -75,6 +76,7 @@ class SiteShell implements SiteShellInterface {
 	 * @param PortalRuntimeConfigResolverInterface $configResolver Resolves the runtime config built from the portal.
 	 * @param SiteIcon|null               $siteIcon       The portal's own tab icon; null leaves it to the theme.
 	 * @param SiteOrganisationInterface|null $siteOrganisation Names the portal's organisation in the head's creator.
+	 * @param PortalHouseStyle|null          $houseStyle       Puts the instance's house style on a portal that follows it.
 	 */
 	public function __construct(
 		private readonly IRequest $request,
@@ -86,6 +88,7 @@ class SiteShell implements SiteShellInterface {
 		private readonly PortalRuntimeConfigResolverInterface $configResolver,
 		private readonly ?SiteIcon $siteIcon=null,
 		private readonly ?SiteOrganisationInterface $siteOrganisation=null,
+		private readonly ?PortalHouseStyle $houseStyle=null,
 	) {
 		$this->addressing = new SiteAddressing(portalResolver: $portalResolver, urlGenerator: $urlGenerator);
 	}//end __construct()
@@ -145,6 +148,8 @@ class SiteShell implements SiteShellInterface {
 			'themeTokenCss' => $theme->tokenCss(),
 			'themeLogoUrl' => $theme->logoUrl(),
 			'themeAppSheets' => $theme->appSheets(),
+			// How the set draws its hero band (hero-links-read-on-every-hero).
+			'themeHeroGround' => $theme->heroGround(),
 			// The NLDS token set this app ships for the serving portal's
 			// theme, when it has one. Separate from the line above because
 			// they answer different questions: that one is "which theme
@@ -168,6 +173,9 @@ class SiteShell implements SiteShellInterface {
 			// REQ-PIA-002). The template falls back to the theme's icon, then
 			// this app's own mark.
 			'portalIcon'      => $this->sitePortalIcon(),
+			// The portal's own logo, which the header draws over its set's
+			// (example-site-binds-its-organisation-and-logo); '' leaves the set's.
+			'portalLogoUrl'   => $this->sitePortalLogo(),
 			// Who made the pages, with the organisation's kind (REQ-PIA-003).
 			'creator'         => $this->siteCreator(),
 		];
@@ -297,7 +305,8 @@ class SiteShell implements SiteShellInterface {
 				portalResolver: $this->portalResolver,
 				themeResolver: $this->themeResolver,
 				urlGenerator: $this->urlGenerator,
-				slug: $this->requestedPortalSlug()
+				slug: $this->requestedPortalSlug(),
+				houseStyle: $this->houseStyle
 			);
 		}
 
@@ -370,7 +379,7 @@ class SiteShell implements SiteShellInterface {
 	 *
 	 * @return string A well-formed language tag, or ''.
 	 *
-	 * @spec openspec/changes/site-matches-the-zuiddrecht-boards/specs/portaliq-cms/spec.md#requirement-the-document-language-follows-the-portal
+	 * @spec openspec/specs/portaliq-cms/spec.md#requirement-the-document-language-follows-the-portal
 	 */
 	private function chosenLocale(): string {
 		$value = $this->request->getParam('lang');
@@ -392,7 +401,7 @@ class SiteShell implements SiteShellInterface {
 	 *
 	 * @return array<string, mixed>|null
 	 *
-	 * @spec openspec/changes/site-matches-the-zuiddrecht-boards/specs/portaliq-cms/spec.md#requirement-the-document-language-follows-the-portal
+	 * @spec openspec/specs/portaliq-cms/spec.md#requirement-the-document-language-follows-the-portal
 	 */
 	private function servingPortal(): ?array {
 		try {
@@ -452,11 +461,35 @@ class SiteShell implements SiteShellInterface {
 
 		try {
 			$portal = $this->portalResolver->resolve(request: $this->request, portalSlug: $this->requestedPortalSlug());
+			// A portal wearing the house style shows that set's icon and logo.
+			$portal = ($this->houseStyle?->applyTo(portal: $portal) ?? $portal);
 			return $this->siteIcon->forPortal(portal: $portal);
 		} catch (\Throwable) {
 			return '';
 		}
 	}//end sitePortalIcon()
+
+	/**
+	 * The serving portal's own logo, or '' when it sets none that resolves.
+	 *
+	 * @return string
+	 *
+	 * @spec openspec/specs/portaliq-cms/spec.md#requirement-the-site-header-draws-the-portals-own-logo
+	 */
+	private function sitePortalLogo(): string {
+		if ($this->siteIcon === null) {
+			return '';
+		}
+
+		try {
+			$portal = $this->portalResolver->resolve(request: $this->request, portalSlug: $this->requestedPortalSlug());
+			// A portal wearing the house style shows that set's icon and logo.
+			$portal = ($this->houseStyle?->applyTo(portal: $portal) ?? $portal);
+			return $this->siteIcon->logoForPortal(portal: $portal);
+		} catch (\Throwable) {
+			return '';
+		}
+	}//end sitePortalLogo()
 
 	/**
 	 * The head's `DCTERMS.creator`: the portal's organisation and its type, or ''.

@@ -34,9 +34,9 @@ test('stepUpEntries: one entry per collection, skipping taken and unnamed ones',
 			[{ key: 'raadiq:taken' }],
 		),
 		[
-			{ key: 'raadiq:papers', label: 'Stukken', icon: 'Lock', stepUp: { app: 'raadiq', collection: 'papers', minTrust: 'high' } },
-			{ key: 'raadiq:votes', label: 'votes', icon: 'Lock', stepUp: { app: 'raadiq', collection: 'votes', minTrust: '' } },
-			{ key: 'b:c', label: 'c', icon: 'Lock', stepUp: { app: 'b', collection: 'c', minTrust: '' } },
+			{ key: 'raadiq:papers', label: 'Stukken', icon: 'Lock', stepUp: { app: 'raadiq', appLabel: 'raadiq', collection: 'papers', minTrust: 'high' } },
+			{ key: 'raadiq:votes', label: 'votes', icon: 'Lock', stepUp: { app: 'raadiq', appLabel: 'raadiq', collection: 'votes', minTrust: '' } },
+			{ key: 'b:c', label: 'c', icon: 'Lock', stepUp: { app: 'b', appLabel: 'b', collection: 'c', minTrust: '' } },
 		],
 	)
 })

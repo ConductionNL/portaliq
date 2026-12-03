@@ -30,7 +30,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/site-school-blocks/specs/portal-contribution-contract/spec.md#requirement-the-overview-blocks-may-take-the-school-displays
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-the-overview-blocks-may-take-the-school-displays
  */
 
 declare(strict_types=1);
@@ -40,7 +40,7 @@ namespace OCA\Portaliq\Contribution;
 /**
  * Normalises the school displays on tasks, kpi and calendar blocks, and the greeting block.
  *
- * @spec openspec/changes/site-school-blocks/specs/portal-contribution-contract/spec.md#requirement-the-overview-blocks-may-take-the-school-displays
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-the-overview-blocks-may-take-the-school-displays
  */
 class SchoolBlockKeys {
 	/**
@@ -66,7 +66,7 @@ class SchoolBlockKeys {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/site-school-blocks/specs/portal-contribution-contract/spec.md#requirement-the-overview-blocks-may-take-the-school-displays
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-the-overview-blocks-may-take-the-school-displays
 	 */
 	public function tasksKeys(array $block, array $collection): array {
 		if (($block['display'] ?? null) !== 'highlight') {
@@ -103,7 +103,7 @@ class SchoolBlockKeys {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/site-school-blocks/specs/portal-contribution-contract/spec.md#requirement-the-overview-blocks-may-take-the-school-displays
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-the-overview-blocks-may-take-the-school-displays
 	 */
 	public function segmentedKeys(array $block): array {
 		if (($block['display'] ?? null) !== 'segmented') {
@@ -162,7 +162,7 @@ class SchoolBlockKeys {
 	 *
 	 * @return array<string, string>
 	 *
-	 * @spec openspec/changes/site-school-blocks/specs/portal-contribution-contract/spec.md#requirement-the-overview-blocks-may-take-the-school-displays
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-the-overview-blocks-may-take-the-school-displays
 	 */
 	public function calendarKeys(array $block): array {
 		if (($block['display'] ?? null) === 'tiles') {
@@ -184,7 +184,7 @@ class SchoolBlockKeys {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/site-school-blocks/specs/portal-contribution-contract/spec.md#requirement-a-greeting-block-opens-the-overview
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-greeting-block-opens-the-overview
 	 */
 	public function greetingBlock(array $block, array $actionIds, array $pageIds): array {
 		$out = ['type' => 'greeting', 'showDate' => (($block['showDate'] ?? true) !== false)];

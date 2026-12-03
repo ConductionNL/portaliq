@@ -100,6 +100,23 @@ class ActionChoiceTest extends TestCase {
 	}//end testMinistryExampleSiteLeavesOutTheParkingStarts()
 
 	/**
+	 * Mijn KVK, a business portal of a chamber of commerce, leaves out the
+	 * municipal starts dossiq offers every portal: Woo, melding, parking.
+	 *
+	 * @return void
+	 */
+	public function testKvkExampleSiteLeavesOutTheMunicipalStarts(): void {
+		$site = json_decode((string)file_get_contents(__DIR__ . '/../../../lib/Settings/sites/mijn-kvk.json'), true);
+		$aggregate = $this->aggregate();
+		$aggregate['contributions'][0]['actions'][] = ['id' => 'startMeldingOpenbareRuimte', 'type' => 'create'];
+		$aggregate['contributions'][0]['actions'][] = ['id' => 'startWooVerzoekAlgemeen', 'type' => 'create'];
+		$aggregate['contributions'][0]['actions'][] = ['id' => 'amendCase', 'type' => 'update'];
+		$out = (new ActionChoice())->arrange(aggregate: $aggregate, hidden: $site['portal']['hiddenActions']);
+
+		self::assertSame(expected: ['amendCase'], actual: array_column($out['contributions'][0]['actions'], 'id'));
+	}//end testKvkExampleSiteLeavesOutTheMunicipalStarts()
+
+	/**
 	 * A start page that only starts a hidden action goes with it, so the
 	 * overview's tile to it goes too; every other page stays.
 	 *
