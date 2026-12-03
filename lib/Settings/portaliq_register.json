@@ -2799,6 +2799,11 @@
                                                 "type": "string",
                                                 "description": "On highlight tasks: the words on the button."
                                             },
+                                            "buttonLabelField": {
+                                                "title": "buttonLabelField",
+                                                "type": "string",
+                                                "description": "On highlight tasks: the field whose row value names the button; buttonLabel for a row without one."
+                                            },
                                             "segments": {
                                                 "title": "segments",
                                                 "type": "array",

@@ -8,7 +8,8 @@
  * normalisers so each stays readable:
  *
  * - `tasks` with `display: highlight`: the "do this first" card, with an
- *   uppercase `eyebrow`, a sub line from `subtitleFields` and a `buttonLabel`;
+ *   uppercase `eyebrow`, a sub line from `subtitleFields` and a `buttonLabel`
+ *   (or a `buttonLabelField` whose row value names the button, a fee: Betalen);
  * - `kpi` with `display: segmented`: one bar of `segments` (`field`, `label`,
  *   `tone`) against `totalField` or a fixed `target`, with a `unit`;
  * - `calendar` with `display: tiles`: date tiles instead of the month list;
@@ -81,6 +82,13 @@ class SchoolBlockKeys {
 		);
 		if ($fields !== []) {
 			$out['subtitleFields'] = $fields;
+		}
+
+		// A row that names its own button (a fee reads Betalen); buttonLabel
+		// stays the words for a row without one.
+		$labelField = ($block['buttonLabelField'] ?? null);
+		if ($this->projects(collection: $collection, field: $labelField) === true) {
+			$out['buttonLabelField'] = $labelField;
 		}
 
 		// The card's tone and the due day in its line

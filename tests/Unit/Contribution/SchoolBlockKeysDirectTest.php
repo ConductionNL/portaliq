@@ -51,6 +51,23 @@ class SchoolBlockKeysDirectTest extends TestCase {
 	}//end testTheHighlightDisplayKeepsTextsAndFields()
 
 	/**
+	 * A button label field is kept only when the collection projects it.
+	 *
+	 * @return void
+	 */
+	public function testAButtonLabelFieldIsKeptWhenProjected(): void {
+		$keys = new SchoolBlockKeys();
+		$block = ['display' => 'highlight', 'buttonLabel' => 'Document toevoegen', 'buttonLabelField' => 'actionLabel'];
+		$kept = $keys->tasksKeys(block: $block, collection: ['fields' => ['summary', 'actionLabel']]);
+		$this->assertSame(expected: 'actionLabel', actual: ($kept['buttonLabelField'] ?? null));
+		$this->assertSame(expected: 'Document toevoegen', actual: ($kept['buttonLabel'] ?? null));
+		$dropped = $keys->tasksKeys(block: $block, collection: ['fields' => ['summary']]);
+		$this->assertArrayNotHasKey(key: 'buttonLabelField', array: $dropped);
+		$junk = $keys->tasksKeys(block: ['display' => 'highlight', 'buttonLabelField' => 7], collection: []);
+		$this->assertArrayNotHasKey(key: 'buttonLabelField', array: $junk);
+	}//end testAButtonLabelFieldIsKeptWhenProjected()
+
+	/**
 	 * Any other display yields no tasks keys at all.
 	 *
 	 * @return void

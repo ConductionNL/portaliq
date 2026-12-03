@@ -8,7 +8,9 @@ A contribution MAY declare, and the server MUST keep only when well formed: on a
 it), `showAll: true` (the link to every case beside the heading whenever the collection has a
 page) and `yourTurn` (the values of the collection's `turnField` at which the tag reads the turn's
 words in the warning tone instead of the status); on a `tasks` block with `display: highlight`
-a `tone` of `warning` or `info` and `dueInLine: true` (the due day joins the sub line); on an
+a `tone` of `warning` or `info`, `dueInLine: true` (the due day joins the sub line) and a
+`buttonLabelField` the collection projects (a row's own non-blank value names its button, a fee
+reads "Betalen"; `buttonLabel` stays the words for a row without one); on an
 `inbox` block `display: list` (a title and the day in words, no badge); on a `documents` block
 `upload: true` (an outlined button beside the heading that adds a document through the case
 screen's route); on a `detail` block a `label` (a heading over the facts) and `timeline: false`
