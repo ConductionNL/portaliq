@@ -57,12 +57,14 @@ class PortalCosignFlow {
 	 * @param FormCosignMailer      $mailer    Mails the invitation and the notice.
 	 * @param IL10N                 $l10n      Words the field error.
 	 * @param PortalDeepLinkBuilder $deepLinks Builds the link to the portal's site.
+	 * @param CaseObligationGateway|null $cases Reads and answers a request that waits on its case.
 	 */
 	public function __construct(
 		private readonly PortalCosign $cosign,
 		private readonly FormCosignMailer $mailer,
 		private readonly IL10N $l10n,
 		private readonly PortalDeepLinkBuilder $deepLinks,
+		private readonly ?CaseObligationGateway $cases = null,
 	) {
 	}//end __construct()
 
@@ -71,14 +73,20 @@ class PortalCosignFlow {
 	 * the invitation's personal link (board CoSign: no code to type).
 	 * A fragment never reaches a server or its log.
 	 *
-	 * @param array<string, mixed> $site The portal.
-	 * @param string               $code The code.
+	 * A request that waits on its case also names the case and the obligation
+	 * kind there (cosign-waits-on-the-case); the code stays the only secret.
+	 *
+	 * @param array<string, mixed> $site   The portal.
+	 * @param string               $code   The code.
+	 * @param string               $caseId The case that waits, or '' for a request the portal holds.
+	 * @param string               $kind   The obligation kind on that case.
 	 *
 	 * @return string
 	 *
 	 * @spec openspec/specs/portal-form-identity/spec.md#requirement-a-form-can-require-a-second-person-to-co-sign-req-rif-003
+	 * @spec openspec/changes/cosign-waits-on-the-case/specs/portal-form-identity/spec.md
 	 */
-	public function cosignLink(array $site, string $code): string {
+	public function cosignLink(array $site, string $code, string $caseId = '', string $kind = ''): string {
 		$base      = $this->deepLinks->forSite(
 			portalSlug: trim((string)($site['slug'] ?? '')),
 			organisation: trim((string)($site['organisation'] ?? ''))
@@ -88,7 +96,12 @@ class PortalCosignFlow {
 			$separator = '&';
 		}
 
-		return $base . $separator . 'route=' . rawurlencode(self::COSIGN_ROUTE) . '#' . self::CODE_FRAGMENT . '=' . rawurlencode($code);
+		$fragment = self::CODE_FRAGMENT . '=' . rawurlencode($code);
+		if ($caseId !== '') {
+			$fragment .= '&case=' . rawurlencode($caseId) . '&kind=' . rawurlencode($kind);
+		}
+
+		return $base . $separator . 'route=' . rawurlencode(self::COSIGN_ROUTE) . '#' . $fragment;
 	}//end cosignLink()
 
 	/**
@@ -199,6 +212,31 @@ class PortalCosignFlow {
 			}
 		);
 	}//end lapse()
+
+	/**
+	 * Read, sign or refuse a request that waits on its case, for its signed-in
+	 * co-signer. The case app keeps the answer and the case shows it to the
+	 * submitter.
+	 *
+	 * @param array<string, mixed>  $subject The co-signer's resolved subject.
+	 * @param array<string, string> $claim   `case`, `kind` and `code` from the invitation.
+	 * @param string                $answer  `sign`, `refuse`, or '' to read.
+	 *
+	 * @return array{ok: bool, reason: string, submission?: array<string, mixed>, reference?: string}
+	 *
+	 * @spec openspec/changes/cosign-waits-on-the-case/specs/portal-form-identity/spec.md
+	 */
+	public function onCase(array $subject, array $claim, string $answer): array {
+		if ($this->cases === null) {
+			return ['ok' => false, 'reason' => 'unavailable', 'submission' => [], 'reference' => ''];
+		}
+
+		if ($answer === '') {
+			return $this->cases->review(subject: $subject, claim: $claim);
+		}
+
+		return $this->cases->answer(subject: $subject, claim: $claim, answer: $answer);
+	}//end onCase()
 
 	/**
 	 * The co-signer the form names: the address, its field and the name.
