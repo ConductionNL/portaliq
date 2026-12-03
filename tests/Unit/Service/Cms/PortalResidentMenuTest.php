@@ -104,4 +104,21 @@ class PortalResidentMenuTest extends TestCase {
 		$this->assertSame(expected: [['title' => 'Thema’s', 'items' => ['__theme__:parkeren']]], actual: $project['groups']);
 		$this->assertSame(expected: ['__theme__:afval'], actual: $project['leaveOut']);
 	}//end testAThemeIsNamedByItsNavigationKey()
+
+	/**
+	 * The card label per language (greeting-line-in-the-page-language): language tags only.
+	 *
+	 * @return void
+	 */
+	public function testTheCardLabelMayNameItselfPerLanguage(): void {
+		$menu = new PortalResidentMenu();
+
+		$this->assertSame(
+			['cardLabel' => 'Je bent ingelogd voor', 'cardLabels' => ['en' => 'You are logged in for']],
+			$menu->project(portal: ['residentMenu' => [
+				'cardLabel'  => 'Je bent ingelogd voor',
+				'cardLabels' => ['en' => ' You are logged in for ', 'x y' => 'z', 'de' => ''],
+			]])
+		);
+	}//end testTheCardLabelMayNameItselfPerLanguage()
 }//end class

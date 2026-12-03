@@ -85,6 +85,46 @@ export function joined(row, fields, glue = ' · ', collection = null) {
 }
 
 /**
+ * A place in a row's sentence: a field name, then at most three `.key` or
+ * `.index` steps into it ("{invoiceLines.0.itemName}").
+ */
+const PLACE = /\{([A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z0-9_]+){0,3})\}/g
+
+/**
+ * The text at a place: a plain field reads as `textOf`; a path walks into the
+ * field and reads the string or number it ends on, '' for anything else.
+ * With a locale and a day, a date at the end of a path reads in words.
+ *
+ * @param {object} row The row.
+ * @param {string} place The field or the path.
+ * @param {object} [collection] The collection, for its value labels.
+ * @param {string} [locale] The page language.
+ * @param {Date} [now] Today.
+ * @return {string} The text.
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-dated-rows-sentence-may-name-a-path-into-a-field
+ */
+export function placeText(row, place, collection = null, locale = '', now = null) {
+	const [field, ...steps] = String(place).split('.')
+	if (steps.length === 0) {
+		return now ? sentenceValue(row, field, collection, locale, now) : textOf(row, field, collection)
+	}
+	let value = row?.[field]
+	for (const step of steps) {
+		if (value === null || typeof value !== 'object' || !Object.hasOwn(value, step)) {
+			return ''
+		}
+		value = value[step]
+	}
+	if (typeof value === 'number' && Number.isFinite(value)) {
+		return locale ? localText({ value }, 'value', null, locale) : String(value)
+	}
+	if (typeof value !== 'string') {
+		return ''
+	}
+	return now ? sentenceValue({ value }, 'value', null, locale, now) : value.trim()
+}
+
+/**
  * A dated row's title: its `titleTemplate` filled from the row when the block
  * declares one and every name in it has a value, else its title fields joined.
  *
@@ -100,9 +140,9 @@ export function titled(row, block, collection = null) {
 	if (template !== '') {
 		let complete = true
 		const text = template.replace(
-			/\{([A-Za-z_][A-Za-z0-9_]*)\}/g,
+			PLACE,
 			(match, name) => {
-				const value = textOf(row, name, collection)
+				const value = placeText(row, name, collection)
 				if (value === '') {
 					complete = false
 				}
@@ -173,10 +213,11 @@ export function statusText(row, block, collection = null, locale = '') {
  * @param {object} block The block.
  * @param {object} [collection] The collection, for its value labels.
  * @param {string} [locale] The page language, for numbers ("6,9" in Dutch).
+ * @param {Date} [now] Today, for the dates in a sub-line sentence.
  * @return {Array<object>} `{key, row, date, title, subtitle, quote, amount, status, tone, statusNote, statusNoteAt, statusNoteTemplate}`.
  * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-dated-row-may-say-when-its-status-was-set
  */
-export function dateRows(rows, block, collection = null, locale = '') {
+export function dateRows(rows, block, collection = null, locale = '', now = new Date()) {
 	return (Array.isArray(rows) ? rows : []).map((row, index) => ({
 		key: keyOf(row, index),
 		row,
@@ -184,7 +225,11 @@ export function dateRows(rows, block, collection = null, locale = '') {
 		// A declared `titleTemplate` ("{givenName} {familyName}") titles the
 		// row; else its title fields joined by a dot ("Sami · Rekenen").
 		title: titled(row, block, collection),
-		subtitle: localText(row, block?.subtitleField, collection, locale),
+		// A declared sub-line sentence ("factuur {invoiceNumber} · {invoiceDate}
+		// · betalen voor {dueDate}") wins over `subtitleField`.
+		subtitle:
+			subtitleOf(row, block, collection, locale, now)
+			|| localText(row, block?.subtitleField, collection, locale),
 		quote: textOf(row, block?.quoteField, collection),
 		amount: amountOf(row, block, locale),
 		// A grade as its value reads "6,9" on a Dutch page, not "6.9"; a
@@ -193,6 +238,83 @@ export function dateRows(rows, block, collection = null, locale = '') {
 		tone: toneOf(row, block),
 		...statusNoteOf(row, block, collection),
 	}))
+}
+
+/**
+ * A dated row's sub line from its block's sentence: the `subtitleTemplates`
+ * entry for the row's stored status, else `subtitleTemplate`. The sentence's
+ * parts between " · " are filled from the row; a part naming a field the row
+ * leaves empty is left out ("betalen voor {dueDate}" on a row without a due
+ * date), and a date reads as a day in words ("28 november", with the year
+ * when it is not this year's). '' without a sentence or when nothing fills.
+ *
+ * @param {object} row The row.
+ * @param {object} block The block.
+ * @param {object} [collection] The collection, for its value labels.
+ * @param {string} [locale] The page language.
+ * @param {Date} [now] Today.
+ * @return {string} The sub line, or ''.
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-dated-row-may-write-its-sub-line-as-a-sentence-with-fields
+ */
+export function subtitleOf(row, block, collection = null, locale = '', now = new Date()) {
+	const own = block?.subtitleTemplates
+	const status = String(row?.[block?.statusField] ?? '')
+	let template = block?.subtitleTemplate
+	if (own && typeof own === 'object' && status !== '' && Object.hasOwn(own, status)) {
+		template = own[status]
+	}
+	if (typeof template !== 'string' || template.trim() === '') {
+		return ''
+	}
+	return template
+		.split(' · ')
+		.map((part) => {
+			let complete = true
+			const text = part.replace(PLACE, (match, name) => {
+				const value = sentenceValue(row, name, collection, locale, now)
+				if (value === '') {
+					complete = false
+				}
+				return value
+			})
+			return complete ? text.trim() : ''
+		})
+		.filter(Boolean)
+		.join(' · ')
+}
+
+/**
+ * A field's value in a sentence: a date ("2026-11-28", or a date-time) as a
+ * day in words, anything else as `localText`.
+ *
+ * @param {object} row The row.
+ * @param {string} field The field.
+ * @param {object} [collection] The collection, for its value labels.
+ * @param {string} [locale] The page language.
+ * @param {Date} now Today.
+ * @return {string} The text.
+ */
+function sentenceValue(row, field, collection, locale, now) {
+	if (field.includes('.')) {
+		return placeText(row, field, collection, locale, now)
+	}
+	const value = row?.[field]
+	if (typeof value === 'string' && /^\d{4}-\d{2}-\d{2}(T|$)/.test(value.trim())) {
+		const day = /^\d{4}-\d{2}-\d{2}$/.test(value.trim())
+			? new Date(`${value.trim()}T00:00:00`)
+			: new Date(value.trim())
+		if (!Number.isNaN(day.getTime())) {
+			const options = { day: 'numeric', month: 'long' }
+			if (day.getFullYear() !== now.getFullYear()) {
+				options.year = 'numeric'
+			}
+			return day.toLocaleDateString(
+				String(locale || 'nl').toLowerCase().startsWith('en') ? 'en-GB' : 'nl-NL',
+				options,
+			)
+		}
+	}
+	return localText(row, field, collection, locale)
 }
 
 /**

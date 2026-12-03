@@ -2087,6 +2087,26 @@ A collection block with `display: rows` MAY declare `amountField`, a numeric fie
 - THEN the thermostat invoice reads "VF-2026-0318", "€ 185,00" and "Open", as board zuidwaard/PtOverview draws the Facturen card
 - @e2e exclude pure function, covered by `node --test tests/site-school-displays.spec.mjs` ("a dated row shows its amount in euros") and PHPUnit `SchoolBlockKeysTest::testRowsKeepTheirAmountField`
 
+### Requirement: A dated row may write its sub line as a sentence with fields
+
+A collection block with `display: rows` MAY declare `subtitleTemplate`, a sentence of at most 200 characters naming row fields in braces, and `subtitleTemplates`, a map from a stored `statusField` value to such a sentence (at most 20). Portaliq MUST keep each by the rule a row's `titleTemplate` follows (every name a field the collection projects) and MUST drop them from any other display. The site MUST write a row's sub line from the `subtitleTemplates` entry for the row's status, else from `subtitleTemplate`: each part between " · " filled from the row, a part naming a field the row leaves empty left out, and a date written as a day in words ("28 november", with the year when it is not this year's). Without a sentence, or when no part fills, the sub line MUST stay `subtitleField`.
+
+#### Scenario: Wilma's invoices on Mijn Zuidwaard
+- GIVEN the invoicing app's rows block declares `subtitleTemplate` "factuur {invoiceNumber} · {invoiceDate} · betalen voor {dueDate}" and for `paid` "factuur {invoiceNumber} · {invoiceDate}"
+- WHEN Wilma Brands opens her overview on 3 December 2026
+- THEN her open invoice reads "factuur 2026-0944 · 28 november · betalen voor 12 december" and her paid one "factuur 2026-0917 · 7 november", as board zuidwaard/PtOverview draws the Facturen card
+- @e2e exclude pure function, covered by `node --test tests/site-school-displays.spec.mjs` ("a dated row writes its sub line as a sentence") and PHPUnit `DisplayKeysTest::testADatedRowKeepsItsSubLineSentences`; the rendered card checked live on Mijn Zuidwaard
+
+### Requirement: A dated row's sentence may name a path into a field
+
+A place in a `display: rows` block's `titleTemplate`, `subtitleTemplate` or `subtitleTemplates` sentence MAY name a path into a field: the field name followed by at most three `.key` or `.index` steps ("{invoiceLines.0.itemName}"). Portaliq MUST keep such a sentence when the first step of every place is a field the collection projects, and MUST drop it otherwise. The site MUST read the string or number the path ends on (a number in the page's language, a date in words in a sub line); a path that leads nowhere or ends on a structure MUST leave the place empty, so a title falls back to its title fields and a sub-line part is left out. Task title templates are unchanged.
+
+#### Scenario: Wilma's invoice titled by what it is for
+- GIVEN the invoicing app's rows block declares `titleFields` invoiceNumber and `titleTemplate` "{invoiceLines.0.itemName}"
+- WHEN Wilma Brands opens her overview
+- THEN her open invoice is titled "Thermostaat extra zone slaapkamer, meerwerk bij de warmtepomp Dijkweg 14", and an invoice without lines is titled by its number
+- @e2e exclude pure function, covered by `node --test tests/site-school-displays.spec.mjs` ("a dated row's sentence may name a path into a field") and PHPUnit `DisplayKeysTest::testADatedRowsSentenceMayNameAPathIntoAField`; the rendered card checked live on Mijn Zuidwaard
+
 ### Requirement: A contributed page may add its blocks to the overview
 
 A contributed page MAY declare `homeSection: true`. Its blocks MUST then be drawn on /mijn after the home pages (or after the default overview when no contribution has a home page), in contribution order, without the app's name as a heading above them, so one overview can hold parts of several apps while the one home page keeps its greeting as the screen's heading. A `homeSection` page MUST NOT count as a home page. The normaliser MUST keep the key only when it is `true`, and MUST drop it from a page that also declares `home: true`.
@@ -3466,3 +3486,23 @@ placeholder has no value.
 #### Scenario: A portal without a line
 - **GIVEN** a portal without `greetingLine`
 - **THEN** the greeting is drawn as before
+
+### Requirement: The greeting line and the menu card follow the page language (REQ-GL-003)
+
+A portal MAY declare `greetingLines` and `residentMenu.cardLabels`: the line under the greeting and
+the resident menu's card label per language code (`en`, `en-GB`), the line with the same braces as
+`greetingLine`. The site SHALL show the entry of the page language, else the entry of its base
+language (`en` for `en-GB`), else `greetingLine` / `cardLabel`. An entry that is not text or whose
+key is not a language code SHALL be left out.
+
+#### Scenario: The English page
+- **GIVEN** portal `mijn-kvk` with `greetingLine` "Je bent ingelogd voor {organisationName}, KVK-nummer {kvkNumber}." and `greetingLines.en` "You are logged in for {organisationName}, KVK number {kvkNumber}."
+- **AND** `residentMenu.cardLabel` "Je bent ingelogd voor" and `cardLabels.en` "You are logged in for"
+- **WHEN** Fenna, signed in for Bakkerij De Gouden Korst, reads the overview in English
+- **THEN** the line reads "You are logged in for Bakkerij De Gouden Korst, KVK number 90412736."
+- **AND** the menu card reads "You are logged in for" above the company's name
+
+#### Scenario: A language without its own line
+- **GIVEN** the same portal
+- **WHEN** Fenna reads the overview in Dutch, or in French
+- **THEN** the line reads "Je bent ingelogd voor Bakkerij De Gouden Korst, KVK-nummer 90412736."

@@ -873,7 +873,7 @@ test('the Zuiddrecht site lays out its own area as the MyMenu and MyCases boards
 		'rows',
 		'folders',
 	])
-	assert.equal(portal.version, '0.44.0')
+	assert.equal(portal.version, '0.45.0')
 	// 0.111.0: a form binding's `availability` (form-governance-availability-retention-and-routing).
 	// 0.112.0: a portal's `adminGroups` (operate-portals-per-organisation).
 	// 0.113.0 and 0.114.0: the Yivi identity type and the portal's desk group (resident-identity-in-forms).
@@ -909,8 +909,9 @@ test('the Zuiddrecht site lays out its own area as the MyMenu and MyCases boards
 	// 0.145.0: portal 0.42.0, footer.translations (footer per language).
 	// 0.146.0: portal 0.43.0, texts (a portal's own words for the site's texts).
 	// 0.147.0: portal 0.44.0, organisationCard (example-site-mijn-kvk T03).
-	// 0.148.0: portalMessage 0.9.0, senderRole (who sent a message, on the inbox block's line).
-	assert.equal(register.info.version, '0.148.0')
+	// 0.148.0: portal 0.45.0, greetingLines and residentMenu.cardLabels (greeting-line-in-the-page-language).
+	// 0.149.0: portalMessage 0.9.0, senderRole (who sent a message, on the inbox block's line).
+	assert.equal(register.info.version, '0.149.0')
 })
 
 // zuiddrecht-site-details: the portal names the organisation of the example

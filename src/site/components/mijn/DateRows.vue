@@ -131,7 +131,7 @@ export default {
 		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-block-may-draw-its-rows-as-dated-rows-bars-chips-or-richer-cards
 		 */
 		entries() {
-			return dateRows(this.rows, this.block, this.collection, this.locale)
+			return dateRows(this.rows, this.block, this.collection, this.locale, this.now)
 		},
 	},
 
