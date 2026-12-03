@@ -226,7 +226,7 @@ export function contributedTaskEntries(source, rows, nav) {
  * @param {object|Array|null} aggregate The contributions aggregate, or its list.
  * @param {(collection: object, options: object) => Promise<Array<object>|null>} fetchCollection The portal api's collection read.
  * @return {Promise<number>} The count.
- * @spec openspec/changes/life-domain-theme-pages/tasks.md#t09
+ * @spec openspec/changes/archive/2026-12-03-life-domain-theme-pages/tasks.md#t09
  */
 export async function contributedTaskCount(aggregate, fetchCollection) {
 	if (typeof fetchCollection !== 'function') {

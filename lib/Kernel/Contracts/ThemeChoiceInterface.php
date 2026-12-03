@@ -45,7 +45,7 @@ interface ThemeChoiceInterface {
 	 *
 	 * @return array<string, mixed> The aggregate; `themes` lists the declared themes that have a collection or action tagged for this resident.
 	 *
-	 * @spec openspec/changes/life-domain-theme-pages/tasks.md#t02
+	 * @spec openspec/changes/archive/2026-12-03-life-domain-theme-pages/tasks.md#t02
 	 */
 	public function arrange(array $aggregate, mixed $themes): array;
 }//end interface

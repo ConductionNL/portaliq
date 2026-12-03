@@ -54,7 +54,7 @@
 
 <script>
 /**
- * @spec openspec/changes/life-domain-theme-pages/tasks.md#t05
+ * @spec openspec/changes/archive/2026-12-03-life-domain-theme-pages/tasks.md#t05
  */
 export default {
 	name: 'ProductUpdateForm',
@@ -94,7 +94,7 @@ export default {
 		 *
 		 * @param {string} field The field.
 		 * @return {string} The label.
-		 * @spec openspec/changes/life-domain-theme-pages/tasks.md#t05
+		 * @spec openspec/changes/archive/2026-12-03-life-domain-theme-pages/tasks.md#t05
 		 */
 		labelOf(field) {
 			return this.action.fieldConfigs?.[field]?.label || field
@@ -104,7 +104,7 @@ export default {
 		 * Save the changed values through the contribution; a refusal is told in words.
 		 *
 		 * @return {Promise<void>} Resolves when answered.
-		 * @spec openspec/changes/life-domain-theme-pages/tasks.md#t05
+		 * @spec openspec/changes/archive/2026-12-03-life-domain-theme-pages/tasks.md#t05
 		 */
 		async save() {
 			this.problem = ''

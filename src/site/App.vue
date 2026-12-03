@@ -2204,7 +2204,7 @@ export default {
 		 *
 		 * @param {object|null} contributions The contributions aggregate.
 		 * @return {Promise<number>} The count.
-		 * @spec openspec/changes/life-domain-theme-pages/tasks.md#t09
+		 * @spec openspec/changes/archive/2026-12-03-life-domain-theme-pages/tasks.md#t09
 		 */
 		async myTasksCount(contributions) {
 			if (shellSections({ session: this.session, ...this.account }).tasks !== true) {

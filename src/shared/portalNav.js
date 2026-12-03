@@ -366,7 +366,7 @@ function entryPage(entry) {
  *
  * @param {object|null} entry A navigation entry.
  * @return {string} The route, or ''.
- * @spec openspec/changes/life-domain-theme-pages/tasks.md#t05b
+ * @spec openspec/changes/archive/2026-12-03-life-domain-theme-pages/tasks.md#t05b
  */
 export function themeProductsRoute(entry) {
 	return entry?.theme ? `${routeForNav(entry)}/${THEME_PRODUCTS_SEGMENT}` : ''
@@ -378,7 +378,7 @@ export function themeProductsRoute(entry) {
  * @param {object|null} entry A navigation entry.
  * @param {string} route The route on screen.
  * @return {boolean}
- * @spec openspec/changes/life-domain-theme-pages/tasks.md#t05b
+ * @spec openspec/changes/archive/2026-12-03-life-domain-theme-pages/tasks.md#t05b
  */
 export function isThemeProductsRoute(entry, route) {
 	const products = themeProductsRoute(entry)

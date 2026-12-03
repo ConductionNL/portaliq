@@ -10,7 +10,7 @@
 // Usage:
 //   node --test tests/life-domain-themes.spec.mjs
 //
-// @spec openspec/changes/life-domain-theme-pages/specs/life-domain-themes/spec.md
+// @spec openspec/changes/archive/2026-12-03-life-domain-theme-pages/specs/life-domain-themes/spec.md
 
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
@@ -633,7 +633,7 @@ test('the cases block is headed by the label its collections share', () => {
 	assert.equal(themeCasesHeading([]), '')
 })
 
-// @spec openspec/changes/life-domain-theme-pages/tasks.md#t09
+// @spec openspec/changes/archive/2026-12-03-life-domain-theme-pages/tasks.md#t09
 test('a task row takes its title and day from the columns when the collection names neither', () => {
 	// dossiq's parkerenTaken as the aggregate serves it: no titleFields, and
 	// no dueField (kept on cases collections only), but its columns.
@@ -656,7 +656,7 @@ test('a task row takes its title and day from the columns when the collection na
 	assert.deepEqual(taskView({ name: 'Vraag' }, {}), { title: 'Vraag', sub: '', due: '' })
 })
 
-// @spec openspec/changes/life-domain-theme-pages/tasks.md#t09
+// @spec openspec/changes/archive/2026-12-03-life-domain-theme-pages/tasks.md#t09
 test('a task row names its case under its title when the collection says which field holds it', () => {
 	// dossiq's parkerenTaken as the aggregate served it live on 3 Dec 2026.
 	const collection = { id: 'parkerenTaken', titleFields: ['summary'], subtitleFields: ['caseTitle', 'caseNumber'], dueField: 'hersteltermijn' }
@@ -671,7 +671,7 @@ test('a task row names its case under its title when the collection says which f
 	)
 })
 
-// @spec openspec/changes/life-domain-theme-pages/tasks.md#t09
+// @spec openspec/changes/archive/2026-12-03-life-domain-theme-pages/tasks.md#t09
 test('a task line writes a field inside its template, as dossiq declares the case number', () => {
 	const collection = {
 		subtitleFields: ['caseTitle', 'caseIdentifier'],
@@ -685,7 +685,7 @@ test('a task line writes a field inside its template, as dossiq declares the cas
 	assert.equal(taskView({ caseTitle: 'Parkeervergunning Lindelaan', caseIdentifier: '' }, collection).sub, 'Parkeervergunning Lindelaan')
 })
 
-// @spec openspec/changes/life-domain-theme-pages/tasks.md#t09
+// @spec openspec/changes/archive/2026-12-03-life-domain-theme-pages/tasks.md#t09
 test('a payment task writes its amount in euros after the case, as dossiq declares it', () => {
 	// dossiq's parkerenTaken with amountDue (aanvullingsverzoek 1.7.0).
 	const collection = {
@@ -704,7 +704,7 @@ test('a payment task writes its amount in euros after the case, as dossiq declar
 	assert.equal(shownValue('gratis', { format: 'eur' }), 'gratis')
 })
 
-// @spec openspec/changes/life-domain-theme-pages/tasks.md#t09
+// @spec openspec/changes/archive/2026-12-03-life-domain-theme-pages/tasks.md#t09
 test('a running case names its step after its number when its steps were read', () => {
 	const collection = {
 		...PERMIT_REQUESTS,
@@ -736,7 +736,7 @@ test('a running case names its step after its number when its steps were read', 
 	)
 })
 
-// @spec openspec/changes/life-domain-theme-pages/tasks.md#t09
+// @spec openspec/changes/archive/2026-12-03-life-domain-theme-pages/tasks.md#t09
 test('the theme page reads the steps of its running cases only, from the collection\'s provider', async () => {
 	const asked = []
 	const api = { fetchSteps: async (collection, id) => { asked.push([collection.id, id]); return id === 'bad' ? null : { steps: [{ label: 'A', state: 'current' }] } } }
@@ -749,7 +749,7 @@ test('the theme page reads the steps of its running cases only, from the collect
 	assert.deepEqual(await themeCaseSteps({}, [{ collection: { steps: {} }, rows: [{ id: 'open' }] }]), {}, 'an api without fetchSteps reads none')
 })
 
-// @spec openspec/changes/life-domain-theme-pages/tasks.md#t09
+// @spec openspec/changes/archive/2026-12-03-life-domain-theme-pages/tasks.md#t09
 test('an offered action links to the page that starts it; an endpoint action has none', () => {
 	const contributions = [
 		{ app: 'dossiq', pages: [
@@ -767,7 +767,7 @@ test('an offered action links to the page that starts it; an endpoint action has
 	assert.equal(actionRoute({ app: 'dossiq', action: { id: 'x' } }, null), '')
 })
 
-// @spec openspec/changes/life-domain-theme-pages/tasks.md#t09
+// @spec openspec/changes/archive/2026-12-03-life-domain-theme-pages/tasks.md#t09
 test('a task day reads without the year in this year, with it otherwise', () => {
 	const today = new Date('2026-12-02T12:00:00')
 	assert.equal(dayInYear('2026-12-08', 'nl', today), '8 december')
@@ -775,7 +775,7 @@ test('a task day reads without the year in this year, with it otherwise', () => 
 	assert.equal(dayInYear('', 'nl', today), '')
 })
 
-// @spec openspec/changes/life-domain-theme-pages/tasks.md#t09
+// @spec openspec/changes/archive/2026-12-03-life-domain-theme-pages/tasks.md#t09
 test('a theme case opens on the app\'s case page for the same data', () => {
 	const contributions = [
 		{ app: 'dossiq', collections: [
@@ -794,7 +794,7 @@ test('a theme case opens on the app\'s case page for the same data', () => {
 	assert.equal(recordRoute({ ...cases, app: 'pipelinq' }, 'x', contributions), '', 'another app has no such page')
 })
 
-// @spec openspec/changes/life-domain-theme-pages/tasks.md#t09
+// @spec openspec/changes/archive/2026-12-03-life-domain-theme-pages/tasks.md#t09
 test('an action on what the resident holds opens the one product it applies to, and starts come first', () => {
 	const contributions = [
 		{ app: 'dossiq', pages: [
@@ -835,7 +835,7 @@ test('the card of an action on one shown product opens that row\'s form', async 
 	assert.equal(page.methods.heldOffer.call(vm, { app: 'dossiq', action }), null, 'a row not on the page: the card stays text')
 })
 
-// @spec openspec/changes/life-domain-theme-pages/tasks.md#t09
+// @spec openspec/changes/archive/2026-12-03-life-domain-theme-pages/tasks.md#t09
 test('a portal task on one of the theme\'s cases is a task of the theme, under its case', () => {
 	const cases = [{ id: 'z1', title: 'Parkeervergunning Lindelaan' }]
 	const rows = themePortalTasks([
