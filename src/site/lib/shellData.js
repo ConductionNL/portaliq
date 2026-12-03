@@ -20,13 +20,13 @@ import { hrefForLocale } from './languageNav.js'
  *
  * @type {Array<string>}
  */
-export const HEADER_VARIANTS = ['double', 'single']
+export const HEADER_VARIANTS = ['double', 'single', 'emblem']
 
 /**
  * The header variant to render: the portal's choice, or `double`.
  *
  * @param {object} site The public site record.
- * @return {string} `double` or `single`.
+ * @return {string} `double`, `single` or `emblem`.
  *
  * @spec openspec/changes/archive/2026-12-02-portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-the-header-must-be-a-block-whose-shape-the-portal-chooses-req-ptb-004
  */

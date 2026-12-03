@@ -1,5 +1,5 @@
 {
-	"$comment": "The citizen portal of the ministry example (workspace-demo type `ministry`, organisation Ministerie van Voorbeeldzaken), after the boards rijkshuisstijl/PtStart, PtHeader and PtFooter (design-system #1320; the footer's four columns carry every link the board draws, each with its page, and the other language as a `?lang=` link): an example modelled on mijn.overheid.nl and marked as an example on every page, in the `rijkshuisstijl` house style. Read by ExampleSiteInstaller for `occ portaliq:example-site:install mijnoverheid-voorbeeld`. Residents sign in with DigiD (the demo's example resident Esther van Dam, her one-click way in and her card come from portaliq's fragment of the voorbeeldzaken example set, whose cast names the organisation slug); the signed-in overview is portaliq's own, its menu after PtHeader (Overzicht, Berichtenbox, Lopende zaken, Uw gegevens, Instellingen). Every name, number and organisation is fictional. An object that already exists is never changed: only what is missing is written.",
+	"$comment": "The citizen portal of the ministry example (workspace-demo type `ministry`, organisation Ministerie van Voorbeeldzaken), after the boards rijkshuisstijl/PtStart, PtHeader and PtFooter (design-system #1320; the header hangs the example crown on a band in the primary colour under a note that it is an example; the footer's four columns carry every link the board draws, each with its page, and the other language as a `?lang=` link): an example modelled on mijn.overheid.nl and marked as an example on every page, in the `rijkshuisstijl` house style. Read by ExampleSiteInstaller for `occ portaliq:example-site:install mijnoverheid-voorbeeld`. Residents sign in with DigiD (the demo's example resident Esther van Dam, her one-click way in and her card come from portaliq's fragment of the voorbeeldzaken example set, whose cast names the organisation slug); the signed-in overview is portaliq's own, its menu after PtHeader (Overzicht, Berichtenbox, Lopende zaken, Uw gegevens, Instellingen). Every name, number and organisation is fictional. An object that already exists is never changed: only what is missing is written.",
 	"id": "mijnoverheid-voorbeeld",
 	"name": "MijnOverheid (voorbeeld)",
 	"description": "The citizen portal of the ministry example: post, cases and personal details from the Ministerie van Voorbeeldzaken, the Dienst Voorbeeldregelingen and Gemeente Zuiddrecht in one place, in the rijkshuisstijl house style.",
@@ -10,6 +10,8 @@
 		"status": "published",
 		"kind": "site",
 		"theme": "rijkshuisstijl",
+		"headerVariant": "emblem",
+		"logoAsset": "example-sites/mijnoverheid-voorbeeld-kroon.svg",
 		"domains": [],
 		"hiddenActions": [
 			"dossiq:startParkeervergunningBewoners",
@@ -59,6 +61,24 @@
 			}
 		},
 		"accountLabel": "MijnOverheid",
+		"regions": {
+			"header": [
+				{
+					"id": "header",
+					"widgetKey": "brandHeader",
+					"props": {
+						"utilityLabel": {
+							"nl": "Voorbeeld",
+							"en": "Example"
+						},
+						"utilityLine": {
+							"nl": "Een voorbeeld van Conduction naar het model van MijnOverheid. Geen website van de Rijksoverheid. Het Rijkslogo en de Rijkshuisstijl zijn voorbehouden aan de Rijksoverheid, dit portaal gebruikt een eigen kroonmerk.",
+							"en": "An example by Conduction after the model of MijnOverheid. Not a website of the central government. The national logo and the central government house style are reserved for the central government; this portal uses a crown mark of its own."
+						}
+					}
+				}
+			]
+		},
 		"greetingActions": [
 			{
 				"label": "Iets aanvragen of melden",

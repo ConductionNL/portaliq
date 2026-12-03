@@ -4185,6 +4185,10 @@
                     {
                       "value": "single",
                       "label": "One line"
+                    },
+                    {
+                      "value": "emblem",
+                      "label": "Emblem on a band, menu below"
                     }
                   ],
                   "default": "double"

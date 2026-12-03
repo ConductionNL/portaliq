@@ -3,7 +3,7 @@
     "info": {
         "title": "Portaliq Register",
         "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry, traffic record, form and landing-page submission the app reads and writes.",
-        "version": "0.150.0"
+        "version": "0.151.0"
     },
     "x-openregister": {
         "type": "application",
@@ -20,7 +20,7 @@
                 "slug": "portaliq",
                 "title": "Portaliq Register",
                 "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry and traffic record the app reads and writes.",
-                "version": "0.150.0",
+                "version": "0.151.0",
                 "schemas": [
                     "exampleDocument",
                     "glossaryTerm",
@@ -2914,7 +2914,7 @@
             "portal": {
                 "slug": "portal",
                 "icon": "Web",
-                "version": "0.46.0",
+                "version": "0.47.0",
                 "title": "Portal",
                 "authorization": {
                     "read": [
@@ -3593,10 +3593,11 @@
                     "headerVariant": {
                         "title": "Header shape",
                         "type": "string",
-                        "description": "How the header is laid out. `double` puts the menu in a bar under the portal name. `single` puts the name, the menu and sign-in on one bar. Empty or unknown means `double`.",
+                        "description": "How the header is laid out. `double` puts the menu in a bar under the portal name. `single` puts the name, the menu and sign-in on one bar. `emblem` hangs the logo from the top of the page on a band in the primary colour, in the middle for a visitor and at the start beside the portal name for a signed-in resident, with the languages and the sign-out at the end and the menu in a bar in the primary colour, as the central government's portal boards draw it. Empty or unknown means `double`.",
                         "enum": [
                             "double",
-                            "single"
+                            "single",
+                            "emblem"
                         ],
                         "example": "double"
                     },

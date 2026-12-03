@@ -15,7 +15,10 @@
 	-->
 	<header
 		class="ac-header pq-site__header"
-		:class="{ 'pq-site__header--designed': designed }"
+		:class="{
+			'pq-site__header--designed': designed && !emblem,
+			'pq-site__header--emblem': emblem,
+		}"
 		data-testid="site-header">
 		<!-- THE UTILITY BAR (header-utility-bar), only when the block names a
 		     line: the line at the left, the languages and the way in at the
@@ -25,8 +28,14 @@
 			class="pq-site__utility"
 			data-testid="site-header-utility">
 			<div class="container pq-site__utility-row">
-				<p class="pq-site__utility-line">{{ utilityText }}</p>
-				<div v-if="designed" class="pq-site__utility-tools">
+				<p class="pq-site__utility-line">
+					<strong
+						v-if="utilityLabelText"
+						class="pq-site__utility-label"
+						data-testid="site-header-utility-label">{{ utilityLabelText }}</strong>
+					{{ utilityText }}
+				</p>
+				<div v-if="designed && !emblem" class="pq-site__utility-tools">
 					<p
 						v-if="signinFailedMessage && !session"
 						role="alert"
@@ -59,7 +68,76 @@
 				</div>
 			</div>
 		</div>
-		<div class="ac-header__navigation-main">
+		<!-- THE EMBLEM MASTHEAD (`emblem`): the logo hangs from the top of
+		     the page on a band in the primary colour. A visitor sees it in the
+		     middle; a signed-in resident sees it at the start beside the
+		     portal's name, with their name and the sign-out at the end
+		     (board rijkshuisstijl/PtHeader). -->
+		<div
+			v-if="emblem"
+			class="container pq-site__emblem-row"
+			:class="{ 'pq-site__emblem-row--signed-in': Boolean(session) }"
+			data-testid="site-header-emblem">
+			<div class="pq-site__emblem-start">
+				<a
+					v-if="session"
+					class="pq-site__emblem-home"
+					:href="homeHref"
+					data-testid="site-header-emblem-home"
+					@click.prevent="$emit('navigate', homeRoute)">
+					<span class="pq-site__emblem-band pq-site__emblem-band--small" aria-hidden="true">
+						<span class="con-logo-container header" />
+					</span>
+					<span class="pq-site__emblem-name" data-testid="site-title">{{ title || '…' }}</span>
+				</a>
+			</div>
+			<div class="pq-site__emblem-middle">
+				<a
+					v-if="!session"
+					class="pq-site__emblem-band"
+					:href="homeHref"
+					:aria-label="title || logoLabel"
+					data-testid="site-header-emblem-home"
+					@click.prevent="$emit('navigate', homeRoute)">
+					<span class="con-logo-container header" aria-hidden="true" />
+					<span class="sr-only" data-testid="site-title">{{ title || '…' }}</span>
+				</a>
+			</div>
+			<div class="pq-site__emblem-end">
+				<a
+					v-for="entry in otherLanguages"
+					:key="entry.locale"
+					class="pq-site__emblem-language"
+					:href="entry.href"
+					:hreflang="entry.locale"
+					:lang="entry.locale"
+					:data-testid="`site-header-language-${entry.locale}`">
+					{{ entry.label }}
+				</a>
+				<p
+					v-if="signinFailedMessage && !session"
+					role="alert"
+					data-testid="site-signin-failed">
+					{{ signinFailedMessage }}
+				</p>
+				<template v-if="session">
+					<slot name="account" />
+					<span class="pq-site__emblem-person" data-testid="site-auth-subject">
+						<span class="pq-site__emblem-initials" aria-hidden="true">{{ initials }}</span>
+						<NoTranslate :value="personName" />
+					</span>
+					<button
+						type="button"
+						class="pq-site__emblem-signout"
+						data-testid="site-signout"
+						@click="$emit('signout')">
+						{{ signOutLabel }}
+					</button>
+				</template>
+			</div>
+		</div>
+
+		<div v-else class="ac-header__navigation-main">
 			<div class="ac-header__logo">
 				<div>
 					<div class="con-logo-container header" />
@@ -210,7 +288,7 @@
 		<!-- No navigation bar when the page carries a menu block, so every
 		     link is on the page once (site-navigation-block). -->
 		<div
-			v-if="!single && showNavigation"
+			v-if="!single && showNavigation && (!emblem || session)"
 			:id="designed ? 'pq-site-navigation' : undefined"
 			class="ac-header__navigation-secondary"
 			:class="{ 'pq-site__nav--open': designed && menuOpen }">
@@ -360,6 +438,11 @@ export default {
 		 * text or per language; without both, none (header-utility-bar).
 		 */
 		action: { type: Object, default: null },
+		/**
+		 * The utility bar's bold first word, such as "Voorbeeld", as text or
+		 * per language (`{nl, en}`); empty shows none.
+		 */
+		utilityLabel: { type: [String, Object], default: '' },
 		/** Whether the masthead shows the logo alone, the name for screen readers only. */
 		logoOnly: { type: Boolean, default: false },
 		/** Turns a route into its address on this host; the shell passes its own. */
@@ -397,6 +480,84 @@ export default {
 		 */
 		single() {
 			return this.variant === 'single'
+		},
+
+		/**
+		 * Whether the logo hangs on a band in the primary colour.
+		 *
+		 * @return {boolean} True for the `emblem` variant only.
+		 *
+		 * @spec openspec/specs/site-chrome/spec.md#requirement-a-portal-may-hang-its-logo-on-a-band-in-the-primary-colour
+		 */
+		emblem() {
+			return this.variant === 'emblem'
+		},
+
+		/**
+		 * Where the emblem leads: the own area for a signed-in resident, else home.
+		 *
+		 * @return {string} The route.
+		 */
+		homeRoute() {
+			return this.session && this.accountLink?.route ? this.accountLink.route : '/'
+		},
+
+		/**
+		 * The emblem's address.
+		 *
+		 * @return {string} The href.
+		 */
+		homeHref() {
+			return this.session && this.accountLink?.href
+				? this.accountLink.href
+				: this.hrefFor('/')
+		},
+
+		/**
+		 * The languages the page is not in, each a link (the emblem masthead
+		 * names only the other language, as "English" on a Dutch page).
+		 *
+		 * @return {Array<object>} `{locale, label, href}` entries.
+		 */
+		otherLanguages() {
+			const current = String(this.languages?.current || '')
+				.toLowerCase()
+				.split(/[-_]/)[0]
+			return this.languageEntries.filter(
+				(entry) => String(entry.locale || '').toLowerCase().split(/[-_]/)[0] !== current,
+			)
+		},
+
+		/**
+		 * The signed-in resident's name.
+		 *
+		 * @return {string}
+		 */
+		personName() {
+			return String(this.session?.displayName || this.session?.name || '').trim()
+		},
+
+		/**
+		 * The first letters of the first and last word of the name.
+		 *
+		 * @return {string} Such as `ED` for Esther van Dam, or an empty string.
+		 */
+		initials() {
+			const words = this.personName.split(/\s+/).filter(Boolean)
+			if (words.length === 0) {
+				return ''
+			}
+			const last = words.length > 1 ? words[words.length - 1][0] : ''
+			return (words[0][0] + last).toUpperCase()
+		},
+
+		/**
+		 * The utility bar's bold first word in the page's language.
+		 *
+		 * @return {string}
+		 */
+		utilityLabelText() {
+			return inLanguage(this.utilityLabel, this.languages?.current)
 		},
 
 		/**

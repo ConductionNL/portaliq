@@ -39,7 +39,7 @@ class PortalShell {
 	/**
 	 * The header shapes a portal may choose. The first is the default.
 	 */
-	public const HEADER_VARIANTS = ['double', 'single'];
+	public const HEADER_VARIANTS = ['double', 'single', 'emblem'];
 
 	/**
 	 * The words a breadcrumb may name the page on screen by. The first is the default.
@@ -200,7 +200,7 @@ class PortalShell {
 	 *
 	 * @param array<string, mixed> $portal The portal record.
 	 *
-	 * @return string `double` or `single`.
+	 * @return string `double`, `single` or `emblem`.
 	 *
 	 * @spec openspec/changes/archive/2026-12-02-portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-the-header-must-be-a-block-whose-shape-the-portal-chooses-req-ptb-004
 	 */
