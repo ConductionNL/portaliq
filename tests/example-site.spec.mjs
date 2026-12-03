@@ -910,7 +910,8 @@ test('the Zuiddrecht site lays out its own area as the MyMenu and MyCases boards
 	// 0.146.0: portal 0.43.0, texts (a portal's own words for the site's texts).
 	// 0.147.0: portal 0.44.0, organisationCard (example-site-mijn-kvk T03).
 	// 0.148.0: portal 0.45.0, greetingLines and residentMenu.cardLabels (greeting-line-in-the-page-language).
-	assert.equal(register.info.version, '0.148.0')
+	// 0.149.0: portalMessage 0.9.0, senderRole (who sent a message, on the inbox block's line).
+	assert.equal(register.info.version, '0.149.0')
 })
 
 // zuiddrecht-site-details: the portal names the organisation of the example
