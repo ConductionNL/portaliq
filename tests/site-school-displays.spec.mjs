@@ -438,3 +438,15 @@ test('a portal words a line under the greeting from the company facts, never a h
 	assert.equal(greetingLineFor(undefined, session), '')
 	assert.equal(greetingLineFor(template, null), '')
 })
+
+test('a dated row writes a number in the page language: a grade reads 6,9 on a Dutch page', () => {
+	const block = { titleFields: ['courseName'], statusField: 'value' }
+	const rows = [{ id: 'g1', courseName: 'Engels', value: 6.9 }]
+	assert.equal(dateRows(rows, block, null, 'nl')[0].status, '6,9')
+	assert.equal(dateRows(rows, block, null, 'en')[0].status, '6.9')
+	assert.equal(dateRows(rows, block)[0].status, '6.9', 'no locale: as stored')
+	assert.equal(dateRows([{ id: 'g2', value: 'Goed' }], block, null, 'nl')[0].status, 'Goed', 'text stays text')
+	assert.equal(dateRows([{ id: 'g3', value: 7 }], block, null, 'nl')[0].status, '7')
+	const labelled = { fieldConfigs: { value: { valueLabels: { 1: 'Voldaan' } } } }
+	assert.equal(dateRows([{ id: 'g4', value: 1 }], block, labelled, 'nl')[0].status, 'Voldaan', 'a value label wins')
+})
