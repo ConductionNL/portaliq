@@ -163,6 +163,14 @@ function waysIn(routes) {
 		id: r.key || r.mode,
 		label: r.label,
 		href: r.href,
+		// The kind, where the id does not say it (a demo way's id names its resident).
+		...(r.key && r.mode && r.key !== r.mode ? { mode: r.mode } : {}),
+		// What a card that lists the ways itself draws (board
+		// zuidwaard/PtStart): the e-mail link's form, a demo card's lines.
+		...(r.form ? { form: r.form, authBase: r.authBase, portal: r.portal } : {}),
+		...(r.demo ? { demo: true } : {}),
+		...(r.card && r.card.title ? { title: r.card.title } : {}),
+		...(r.card && r.card.text ? { text: r.card.text } : {}),
 	}))
 }
 
@@ -851,7 +859,7 @@ export default {
 		 *
 		 * @spec openspec/changes/archive/2026-12-02-portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-blocks-must-take-their-data-as-props-and-nothing-else-req-ptb-007
 		 * @spec openspec/specs/portaliq-cms/spec.md#requirement-the-language-switch-offers-the-portals-locales-and-the-choice-reaches-the-content
-		 * @spec openspec/changes/site-school-blocks/specs/portaliq-cms/spec.md#requirement-the-sign-in-card-offers-the-portals-own-ways-in
+		 * @spec openspec/specs/portaliq-cms/spec.md#requirement-the-sign-in-card-offers-the-portals-own-ways-in
 		 * @spec openspec/specs/portal-federated-search/spec.md
 		 */
 		propsFor(widget) {

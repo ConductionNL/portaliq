@@ -212,7 +212,7 @@ export default {
 		 * takes the heading's place (site-school-blocks).
 		 *
 		 * @return {boolean}
-		 * @spec openspec/changes/site-school-blocks/specs/portal-contribution-contract/spec.md#requirement-a-greeting-block-opens-the-overview
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-greeting-block-opens-the-overview
 		 */
 		homeGreets() {
 			return homeGreets(this.homeEntries)

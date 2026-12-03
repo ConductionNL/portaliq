@@ -194,7 +194,7 @@ import '@utrecht/link-css/dist/index.css'
 import '@utrecht/paragraph-css/dist/index.css'
 
 /**
- * @spec openspec/changes/site-school-blocks/specs/portaliq-cms/spec.md#requirement-a-news-article-page-shows-one-public-item-chosen-by-the-route
+ * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-news-article-page-shows-one-public-item-chosen-by-the-route
  */
 export default {
 	name: 'NlNewsArticle',
@@ -255,7 +255,7 @@ export default {
 	computed: {
 		/**
 		 * @return {{lead: string, rest: string}} The lead and the body.
-		 * @spec openspec/changes/site-school-blocks/specs/portaliq-cms/spec.md#requirement-a-news-article-page-shows-one-public-item-chosen-by-the-route
+		 * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-news-article-page-shows-one-public-item-chosen-by-the-route
 		 */
 		parts() {
 			return splitLead(this.item?.body)
@@ -271,7 +271,7 @@ export default {
 
 		/**
 		 * @return {string} "2 oktober 2026 · hele school".
-		 * @spec openspec/changes/site-school-blocks/specs/portaliq-cms/spec.md#requirement-a-news-article-page-shows-one-public-item-chosen-by-the-route
+		 * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-news-article-page-shows-one-public-item-chosen-by-the-route
 		 */
 		meta() {
 			return [
@@ -431,7 +431,7 @@ export default {
 
 		/**
 		 * @return {object} The link back.
-		 * @spec openspec/changes/site-school-blocks/specs/portaliq-cms/spec.md#requirement-a-news-article-page-shows-one-public-item-chosen-by-the-route
+		 * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-news-article-page-shows-one-public-item-chosen-by-the-route
 		 */
 		back() {
 			return authoredLink(this.backHref) || authoredLink('/nieuws')
@@ -445,7 +445,7 @@ export default {
 	/**
 	 * Read the news once the widget is on the page.
 	 *
-	 * @spec openspec/changes/site-school-blocks/specs/portaliq-cms/spec.md#requirement-a-news-article-page-shows-one-public-item-chosen-by-the-route
+	 * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-news-article-page-shows-one-public-item-chosen-by-the-route
 	 */
 	mounted() {
 		this.load()
@@ -456,7 +456,7 @@ export default {
 		 * Read the item the route names.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/site-school-blocks/specs/portaliq-cms/spec.md#requirement-a-news-article-page-shows-one-public-item-chosen-by-the-route
+		 * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-news-article-page-shows-one-public-item-chosen-by-the-route
 		 */
 		async load() {
 			if (!this.routeParam) {
@@ -563,7 +563,7 @@ export default {
 		 * @param {string} key A string key.
 		 * @param {object} [vars] Placeholders.
 		 * @return {string} The words in the page language.
-		 * @spec openspec/changes/site-school-blocks/specs/portaliq-cms/spec.md#requirement-a-news-article-page-shows-one-public-item-chosen-by-the-route
+		 * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-news-article-page-shows-one-public-item-chosen-by-the-route
 		 */
 		say(key, vars) {
 			return interpolate((strings[pageLocale()] || strings.nl)[key], vars)
@@ -588,7 +588,7 @@ export default {
 		 * @param {MouseEvent} event The click.
 		 * @param {object} link The link.
 		 * @return {void}
-		 * @spec openspec/changes/site-school-blocks/specs/portaliq-cms/spec.md#requirement-a-news-article-page-shows-one-public-item-chosen-by-the-route
+		 * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-news-article-page-shows-one-public-item-chosen-by-the-route
 		 */
 		open(event, link) {
 			if (staysInSite(event, link)) {

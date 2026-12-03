@@ -10,7 +10,7 @@
 // another origin is the one link on a government page that must never be
 // authorable.
 //
-// @spec openspec/changes/site-school-blocks/specs/portaliq-cms/spec.md#requirement-the-sign-in-card-offers-the-portals-own-ways-in
+// @spec openspec/specs/portaliq-cms/spec.md#requirement-the-sign-in-card-offers-the-portals-own-ways-in
 
 /**
  * The ways in that name a route inside this site.
@@ -137,4 +137,66 @@ function signInPage(signInHref) {
  */
 export function cardIntro({ intro, signedInIntro, signedIn }) {
 	return String((signedIn ? signedInIntro : intro) ?? '').trim()
+}
+
+/**
+ * The ways in a card lists itself, in the order the placement names their
+ * kinds (board zuidwaard/PtStart: the e-mail link, "of", the demo client).
+ *
+ * The placement only CHOOSES among the portal's own ways: a kind the portal
+ * does not offer lists nothing, and every way keeps the address the host
+ * built. The e-mail link is a form, so it carries no address but the
+ * portal's own API path; any other way needs a path inside this site.
+ *
+ * @param {Array<object>} ways The host's ways: `{id, mode, label, href, form, authBase, portal, demo, title, text}`.
+ * @param {Array<string>} kinds The modes to list, in order (`email-link`, `example-resident`, `digid`, ...).
+ * @return {Array<object>} The listed ways, each `{id, mode, label, href, form, authBase, portal, demo, title, text}`.
+ *
+ * @spec openspec/changes/sign-in-card-lists-the-portals-ways-in/specs/portaliq-cms/spec.md#requirement-a-sign-in-card-may-list-the-portals-own-ways-in
+ */
+export function listedWays(ways, kinds) {
+	const order = (Array.isArray(kinds) ? kinds : [])
+		.map((kind) => String(kind ?? '').trim())
+		.filter(Boolean)
+	if (order.length === 0) {
+		return []
+	}
+	const offered = (Array.isArray(ways) ? ways : [])
+		.map(listedWay)
+		.filter((way) => way !== null && order.includes(way.mode))
+	return order.flatMap((kind) => offered.filter((way) => way.mode === kind))
+}
+
+/**
+ * One host way as a card lists it, or null when it is not safe to list.
+ *
+ * @param {object} way The host's way.
+ * @return {object|null} The way, or null.
+ */
+function listedWay(way) {
+	const listed = {
+		id: String(way?.id ?? '').trim(),
+		mode: String(way?.mode ?? way?.id ?? '').trim(),
+		label: String(way?.label ?? '').trim(),
+		href: String(way?.href ?? '').trim(),
+		form: way?.form === 'email-link' ? 'email-link' : '',
+		authBase: String(way?.authBase ?? '').trim(),
+		portal: String(way?.portal ?? '').trim(),
+		demo: way?.demo === true,
+		title: String(way?.title ?? '').trim(),
+		text: String(way?.text ?? '').trim(),
+	}
+	if (listed.id === '' || listed.label === '') {
+		return null
+	}
+	const target = listed.form ? listed.authBase : listed.href
+	return isSitePath(target) ? listed : null
+}
+
+/**
+ * @param {string} path An address.
+ * @return {boolean} Whether it is a path inside this site.
+ */
+function isSitePath(path) {
+	return path.startsWith('/') && !path.startsWith('//')
 }

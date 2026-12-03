@@ -102,7 +102,7 @@ export default {
 
 		/**
 		 * @return {boolean} Whether the lines are drawn as steps.
-		 * @spec openspec/changes/site-school-blocks/specs/portaliq-cms/spec.md#requirement-a-list-may-show-numbered-steps-with-a-title-and-a-line
+		 * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-list-may-show-numbered-steps-with-a-title-and-a-line
 		 */
 		steps() {
 			return this.display === 'steps'
