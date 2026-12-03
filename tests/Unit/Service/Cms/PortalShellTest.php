@@ -53,6 +53,18 @@ class PortalShellTest extends TestCase {
 		// The line under the greeting (greeting-line-names-the-account).
 		$this->assertSame('Je bent ingelogd voor {organisationName}.', (new PortalShell())->project(portal: ['greetingLine' => ' Je bent ingelogd voor {organisationName}. '])['greetingLine']);
 		$this->assertSame('', (new PortalShell())->project(portal: ['greetingLine' => ['x']])['greetingLine']);
+		// That line per language (greeting-line-in-the-page-language): language tags only, empty left out.
+		$this->assertSame(
+			['en' => 'You are logged in for {organisationName}.', 'en-GB' => 'Signed in for {organisationName}.'],
+			(new PortalShell())->project(portal: ['greetingLines' => [
+				'en'    => ' You are logged in for {organisationName}. ',
+				'en-GB' => 'Signed in for {organisationName}.',
+				'fr'    => '',
+				'not a tag' => 'x',
+				'de'    => ['x'],
+			]])['greetingLines']
+		);
+		$this->assertSame([], (new PortalShell())->project(portal: ['greetingLines' => 'x'])['greetingLines']);
 		// The buttons beside the greeting (greeting-actions-from-the-portal): well formed, at most two.
 		$this->assertSame([], (new PortalShell())->project(portal: [])['greetingActions']);
 		$this->assertSame([], (new PortalShell())->project(portal: ['greetingActions' => 'x'])['greetingActions']);

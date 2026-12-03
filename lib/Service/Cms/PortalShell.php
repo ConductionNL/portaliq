@@ -80,7 +80,7 @@ class PortalShell {
 	 *                              `breadcrumb`, `residentMenu`, `footer` and `regions`.
 	 *
 	 * @spec openspec/specs/site-resident-menu/spec.md#requirement-the-menu-may-open-with-whom-the-resident-acts-for
-	 * @spec openspec/changes/greeting-line-names-the-account/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-word-a-line-under-the-greeting-req-gl-002
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-word-a-line-under-the-greeting-req-gl-002
 	 *
 	 * @spec openspec/changes/archive/2026-12-02-portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-the-header-must-be-a-block-whose-shape-the-portal-chooses-req-ptb-004
 	 * @spec openspec/specs/site-chrome/spec.md#requirement-the-header-must-carry-the-search-box-and-one-way-to-the-own-area
@@ -96,6 +96,8 @@ class PortalShell {
 			// The line under the overview's greeting, with the company's claims as {placeholders}
 			// (greeting-line-names-the-account); the site fills it from the session.
 			'greetingLine'   => mb_substr($this->text(value: ($portal['greetingLine'] ?? '')), 0, 300),
+			// That line in the site's other languages (greeting-line-in-the-page-language).
+			'greetingLines'  => $this->greetingLines(lines: ($portal['greetingLines'] ?? null)),
 			// The buttons beside that greeting (greeting-actions-from-the-portal).
 			'greetingActions' => $this->greetingActions->project(actions: ($portal['greetingActions'] ?? null)),
 			// The company's facts on the overview, filled from the session (example-site-mijn-kvk T03).
@@ -511,6 +513,33 @@ class PortalShell {
 	private function followable(string $href): bool {
 		return preg_match('#^(/(?!/)|https?://|mailto:|tel:)#i', $href) === 1;
 	}//end followable()
+
+	/**
+	 * The greeting line per language: keys are language tags (`en`, `en-GB`),
+	 * values the line with its braces, at most 300 characters; anything else
+	 * is left out.
+	 *
+	 * @param mixed $lines The portal's `greetingLines`.
+	 *
+	 * @return array<string, string>
+	 *
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-the-greeting-line-and-the-menu-card-follow-the-page-language-req-gl-003
+	 */
+	private function greetingLines(mixed $lines): array {
+		if (is_array($lines) === false) {
+			return [];
+		}
+
+		$out = [];
+		foreach ($lines as $locale => $line) {
+			$text = mb_substr($this->text(value: $line), 0, 300);
+			if (is_string($locale) === true && preg_match('/^[a-z]{2}(-[A-Za-z]{2})?$/', $locale) === 1 && $text !== '') {
+				$out[$locale] = $text;
+			}
+		}
+
+		return $out;
+	}//end greetingLines()
 
 	/**
 	 * A scalar as trimmed text; anything else as empty.

@@ -21,7 +21,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/account-for-a-register-object/specs/portal-identity-space/spec.md#requirement-a-clerk-may-create-an-account-for-a-register-object-req-pis-obj-001
+ * @spec openspec/specs/portal-identity-space/spec.md#requirement-a-clerk-may-create-an-account-for-a-register-object-req-pis-obj-001
  */
 
 declare(strict_types=1);
@@ -42,7 +42,7 @@ use Throwable;
 /**
  * Creates, or finds, the account a register object's person signs in with.
  *
- * @spec openspec/changes/account-for-a-register-object/specs/portal-identity-space/spec.md#requirement-a-clerk-may-create-an-account-for-a-register-object-req-pis-obj-001
+ * @spec openspec/specs/portal-identity-space/spec.md#requirement-a-clerk-may-create-an-account-for-a-register-object-req-pis-obj-001
  */
 class ObjectAccountService {
 	/**
@@ -101,7 +101,7 @@ class ObjectAccountService {
 	 *         The account, or a refusal word: `refused`, `invalid_email`, `unknown_object`,
 	 *         `unknown_portal`, `unavailable`, or one of the provisioner's.
 	 *
-	 * @spec openspec/changes/account-for-a-register-object/specs/portal-identity-space/spec.md#requirement-a-clerk-may-create-an-account-for-a-register-object-req-pis-obj-001
+	 * @spec openspec/specs/portal-identity-space/spec.md#requirement-a-clerk-may-create-an-account-for-a-register-object-req-pis-obj-001
 	 */
 	public function provision(array $ask): array|string {
 		if ($this->text(ask: $ask, key: 'portal') === '') {
@@ -143,7 +143,7 @@ class ObjectAccountService {
 	 *
 	 * @return array{subjectRef: string, loginName: string, initialPassword: string, organisationName: string, isNew: bool, status: string}|string
 	 *
-	 * @spec openspec/changes/account-for-a-register-object/specs/portal-identity-space/spec.md#requirement-a-clerk-may-create-an-account-for-a-register-object-req-pis-obj-001
+	 * @spec openspec/specs/portal-identity-space/spec.md#requirement-a-clerk-may-create-an-account-for-a-register-object-req-pis-obj-001
 	 */
 	private function provisionFor(array $ask, array $object, string $organisation): array|string {
 		$name = $this->fields->objectName(object: $object, nameField: $this->text(ask: $ask, key: 'nameField'));
@@ -206,7 +206,7 @@ class ObjectAccountService {
 	 *
 	 * @return string The slug, or '' when none is named or it is not published.
 	 *
-	 * @spec openspec/changes/account-for-a-register-object/specs/portal-identity-space/spec.md#requirement-the-clerks-button-shows-only-where-a-portal-is-named-req-pis-obj-002
+	 * @spec openspec/specs/portal-identity-space/spec.md#requirement-the-clerks-button-shows-only-where-a-portal-is-named-req-pis-obj-002
 	 */
 	public function configuredPortal(): string {
 		$slug = trim($this->appConfig->getValueString(app: AppIdentity::APP_ID, key: self::PORTAL_SETTING, default: ''));
@@ -270,7 +270,7 @@ class ObjectAccountService {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/object-account-takes-the-portal-business-audience/specs/portal-identity-space/spec.md#requirement-an-account-for-a-register-object-takes-the-portals-business-audience-req-pis-obj-003
+	 * @spec openspec/specs/portal-identity-space/spec.md#requirement-an-account-for-a-register-object-takes-the-portals-business-audience-req-pis-obj-003
 	 */
 	private function portalBusinessAudience(array $portal): string {
 		$authentication = ($portal['authentication'] ?? null);
