@@ -41,6 +41,22 @@
 			}
 		},
 		"accountLabel": "MijnOverheid",
+		"greetingActions": [
+			{
+				"label": "Iets aanvragen of melden",
+				"route": "/woo-verzoek-indienen",
+				"labels": {
+					"en": "Request or report something"
+				}
+			},
+			{
+				"label": "Uw gegevens bekijken",
+				"route": "/mijn/details",
+				"labels": {
+					"en": "View your details"
+				}
+			}
+		],
 		"help": {
 			"intro": "Hulp nodig?",
 			"phone": "088 000 0000 (voorbeeldnummer)",

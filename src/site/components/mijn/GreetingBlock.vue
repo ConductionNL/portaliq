@@ -57,13 +57,33 @@
 			@click="open">
 			{{ block.label }}
 		</a>
+		<!-- Without an action of its own, the buttons the portal places here
+		     (greeting-actions-from-the-portal): the first the main one. -->
+		<div
+			v-else-if="portalActions.length > 0"
+			class="pq-greeting__action pq-greeting__actions"
+			data-testid="mijn-greeting-actions">
+			<a
+				v-for="action in portalActions"
+				:key="action.route"
+				class="utrecht-button" :class="[
+					action.primary
+						? 'utrecht-button--primary-action'
+						: 'utrecht-button--secondary-action',
+				]"
+				:href="action.href"
+				data-testid="mijn-greeting-portal-action"
+				@click="go($event, action.route)">
+				{{ action.label }}
+			</a>
+		</div>
 	</div>
 </template>
 
 <script>
 import NoTranslate from '../NoTranslate.vue'
 import { markAround } from '../../lib/markAround.js'
-import { firstNameOf, greetingFor } from './greeting.js'
+import { firstNameOf, greetingActionsFor, greetingFor } from './greeting.js'
 import { mijnTranslator, siteHref } from './rows.js'
 
 /**
@@ -91,6 +111,8 @@ export default {
 		t: { type: Function, default: null },
 		/** The page language. */
 		locale: { type: String, default: 'nl' },
+		/** The portal's `greetingActions`, drawn when the block has no action of its own. */
+		actions: { type: Array, default: () => [] },
 	},
 
 	emits: ['navigate'],
@@ -143,6 +165,17 @@ export default {
 			const route = this.block.route || this.route
 			return route ? { route, href: siteHref(route) } : null
 		},
+
+		/**
+		 * @return {Array<object>} The portal's buttons, in the page language, with their addresses.
+		 * @spec openspec/changes/greeting-actions-from-the-portal/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-place-buttons-beside-the-greeting-req-ga-001
+		 */
+		portalActions() {
+			return greetingActionsFor(this.actions, this.locale).map((action) => ({
+				...action,
+				href: siteHref(action.route),
+			}))
+		},
 	},
 
 	methods: {
@@ -159,6 +192,22 @@ export default {
 			}
 			event?.preventDefault?.()
 			this.$emit('navigate', this.cta.route)
+		},
+
+		/**
+		 * A plain click on one of the portal's buttons stays in the site.
+		 *
+		 * @param {MouseEvent} event The click.
+		 * @param {string} route The button's route.
+		 * @return {void}
+		 * @spec openspec/changes/greeting-actions-from-the-portal/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-place-buttons-beside-the-greeting-req-ga-001
+		 */
+		go(event, route) {
+			if (event?.ctrlKey || event?.metaKey || event?.shiftKey) {
+				return
+			}
+			event?.preventDefault?.()
+			this.$emit('navigate', route)
 		},
 	},
 }
@@ -193,5 +242,11 @@ export default {
 
 .pq-greeting__action {
 	flex: none;
+}
+
+.pq-greeting__actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.625rem;
 }
 </style>
