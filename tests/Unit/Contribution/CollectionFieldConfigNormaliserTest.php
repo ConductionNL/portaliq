@@ -135,6 +135,7 @@ class CollectionFieldConfigNormaliserTest extends TestCase {
 				'fieldConfigs' => [
 					'kenteken' => ['label' => 'Kenteken', 'format' => 'nl-licence-plate'],
 					'uren'     => ['template' => 'Nog {value} bezoekersuren over'],
+					'leges'    => ['label' => 'Te betalen', 'format' => 'eur'],
 					'other'    => ['label' => 'X', 'format' => 'html', 'template' => 'no value here'],
 				],
 			]
@@ -143,6 +144,7 @@ class CollectionFieldConfigNormaliserTest extends TestCase {
 			expected: [
 				'kenteken' => ['label' => 'Kenteken', 'format' => 'nl-licence-plate'],
 				'uren'     => ['template' => 'Nog {value} bezoekersuren over'],
+				'leges'    => ['label' => 'Te betalen', 'format' => 'eur'],
 				'other'    => ['label' => 'X'],
 			],
 			actual: $normalised['fieldConfigs']
