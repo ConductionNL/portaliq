@@ -57,6 +57,7 @@ class PortalShell {
 	 * @param PortalGreetingActions $greetingActions The buttons beside the overview's greeting.
 	 * @param PortalFooterOverlay   $footerOverlay   The footer's text per language.
 	 * @param PortalTexts           $texts           The portal's own wording of the site's strings.
+	 * @param PortalOrganisationCard $organisationCard The company card on the overview.
 	 */
 	public function __construct(
 		private readonly PortalRegionResolver $regions=new PortalRegionResolver(),
@@ -66,6 +67,7 @@ class PortalShell {
 		private readonly PortalGreetingActions $greetingActions=new PortalGreetingActions(),
 		private readonly PortalFooterOverlay $footerOverlay=new PortalFooterOverlay(),
 		private readonly PortalTexts $texts=new PortalTexts(),
+		private readonly PortalOrganisationCard $organisationCard=new PortalOrganisationCard(),
 	) {
 	}//end __construct()
 
@@ -96,6 +98,8 @@ class PortalShell {
 			'greetingLine'   => mb_substr($this->text(value: ($portal['greetingLine'] ?? '')), 0, 300),
 			// The buttons beside that greeting (greeting-actions-from-the-portal).
 			'greetingActions' => $this->greetingActions->project(actions: ($portal['greetingActions'] ?? null)),
+			// The company's facts on the overview, filled from the session (example-site-mijn-kvk T03).
+			'organisationCard' => $this->organisationCard->project(card: ($portal['organisationCard'] ?? null)),
 			'breadcrumb'     => $this->breadcrumb(portal: $portal),
 			'residentMenu'   => $this->residentMenu->project(portal: $portal),
 			// How Mijn zaken draws its list (zuiddrecht-resident-pages-match-the-boards).
