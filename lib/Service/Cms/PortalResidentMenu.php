@@ -69,7 +69,7 @@ class PortalResidentMenu {
 	 *
 	 * @param mixed $groups The authored groups.
 	 *
-	 * @return array<int, array{title: string, items: array<int, string>}>
+	 * @return array<int, array{title: string, items: array<int, string>, titles?: array<string, string>}>
 	 *
 	 * @spec openspec/specs/site-resident-menu/spec.md#requirement-a-portal-may-lay-out-the-resident-menu-and-its-cases-page
 	 */
@@ -82,13 +82,47 @@ class PortalResidentMenu {
 
 			$items = $this->items(items: ($group['items'] ?? []));
 			$title = $this->text(value: ($group['title'] ?? ''));
-			if ($items !== [] && $title !== '') {
-				$out[] = ['title' => $title, 'items' => $items];
+			if ($items === [] || $title === '') {
+				continue;
 			}
+
+			$one    = ['title' => $title, 'items' => $items];
+			$titles = $this->titles(titles: ($group['titles'] ?? null));
+			if ($titles !== []) {
+				$one['titles'] = $titles;
+			}
+
+			$out[] = $one;
 		}
 
 		return $out;
 	}//end groups()
+
+	/**
+	 * A group's title in the site's other languages: keys are language tags
+	 * (`en`, `en-GB`), values plain text; anything else is left out.
+	 *
+	 * @param mixed $titles The group's `titles`.
+	 *
+	 * @return array<string, string>
+	 *
+	 * @spec openspec/specs/site-resident-menu/spec.md#requirement-a-group-title-may-name-itself-in-each-language-of-the-site
+	 */
+	private function titles(mixed $titles): array {
+		if (is_array($titles) === false) {
+			return [];
+		}
+
+		$out = [];
+		foreach ($titles as $locale => $title) {
+			$text = $this->text(value: $title);
+			if (is_string($locale) === true && preg_match('/^[a-z]{2}(-[A-Za-z]{2})?$/', $locale) === 1 && $text !== '') {
+				$out[$locale] = $text;
+			}
+		}
+
+		return $out;
+	}//end titles()
 
 	/**
 	 * The item names of one group, at most 20; anything that is not a name

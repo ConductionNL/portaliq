@@ -1233,6 +1233,7 @@ export default {
 				layout: this.site?.residentMenu?.groups,
 				leaveOut: this.site?.residentMenu?.leaveOut,
 				openTasks: this.openTasks,
+				locale: this.locale,
 				themeCases: themeCaseCounts(
 					this.account?.contributions?.contributions,
 					this.recordRows,
