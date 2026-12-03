@@ -274,6 +274,20 @@ $favicon = SiteIcon::first((string)($_['portalIcon'] ?? ''), $themeIcon, $asset(
     <style>:root{--nldesign-logo-url:url("<?php p($themeLogoUrl); ?>")}</style>
     <?php } ?>
     <?php $portalLogoUrl = (string)($_['portalLogoUrl'] ?? ''); ?>
+    <?php if ($themeLogoUrl !== '' && (string)($themeAppSheets['dark'] ?? '') !== '' && $themeLogoInverseUrl !== '' && $portalLogoUrl === '') { ?>
+    <!--
+        THE DARK LOGO HAS TO BE ABSOLUTE TOO (nldesign-theme-integration 2.2).
+        The set's dark variant redeclares --nldesign-logo-url with a relative
+        url() under selectors that outweigh the plain :root above (a
+        :root:is(:not(:has(...))) and the body), so in a browser that prefers
+        dark the relative value won and resolved against this app: the header
+        requested /apps/portaliq/img/logos/<set>-dark.svg and drew no logo.
+        Restated here with the dark file's own selectors, after it, so the
+        same weight and the later position win. A portal with its own logo
+        keeps it in both schemes.
+    -->
+    <style>@media (prefers-color-scheme: dark){body:not([data-theme-light]):not([data-theme-dark]):not([data-theme-light-highcontrast]):not([data-theme-dark-highcontrast]),:root:is(:not(:has(> body:is([data-theme-light],[data-theme-dark],[data-theme-light-highcontrast],[data-theme-dark-highcontrast])))){--nldesign-logo-url:url("<?php p($themeLogoInverseUrl); ?>")}}body[data-theme-dark],body[data-themes*=dark],:root:is(:has(> body[data-theme-dark]),:has(> body[data-themes*=dark])){--nldesign-logo-url:url("<?php p($themeLogoInverseUrl); ?>")}</style>
+    <?php } ?>
     <?php if ($portalLogoUrl !== '') { ?>
     <!--
         The portal's own logo (example-site-binds-its-organisation-and-logo),
