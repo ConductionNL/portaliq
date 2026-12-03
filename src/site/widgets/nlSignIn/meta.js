@@ -34,6 +34,7 @@ export const metaOf = {
 			kind: 'json',
 			label: 'Manieren van inloggen op de kaart (bijv. email-link, example-resident)',
 		},
+		{ name: 'emailLabel', kind: 'string', label: 'Label van het e-mailveld op de kaart' },
 		{ name: 'tone', kind: 'string', label: 'Kleur: inverse, light of outline' },
 	],
 	defaultSize: { gridWidth: 4, gridHeight: 2 },
