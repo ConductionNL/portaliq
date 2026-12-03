@@ -90,7 +90,7 @@ export function greetingLineFor(template, session) {
  * @param {Array<object>|null} actions The portal's `greetingActions`.
  * @param {string} locale The page language.
  * @return {Array<{label: string, route: string, primary: boolean}>} The buttons.
- * @spec openspec/changes/greeting-actions-from-the-portal/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-place-buttons-beside-the-greeting-req-ga-001
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-place-buttons-beside-the-greeting-req-ga-001
  */
 export function greetingActionsFor(actions, locale) {
 	if (!Array.isArray(actions)) {

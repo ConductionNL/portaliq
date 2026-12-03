@@ -168,7 +168,7 @@ export default {
 
 		/**
 		 * @return {Array<object>} The portal's buttons, in the page language, with their addresses.
-		 * @spec openspec/changes/greeting-actions-from-the-portal/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-place-buttons-beside-the-greeting-req-ga-001
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-place-buttons-beside-the-greeting-req-ga-001
 		 */
 		portalActions() {
 			return greetingActionsFor(this.actions, this.locale).map((action) => ({
@@ -200,7 +200,7 @@ export default {
 		 * @param {MouseEvent} event The click.
 		 * @param {string} route The button's route.
 		 * @return {void}
-		 * @spec openspec/changes/greeting-actions-from-the-portal/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-place-buttons-beside-the-greeting-req-ga-001
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-place-buttons-beside-the-greeting-req-ga-001
 		 */
 		go(event, route) {
 			if (event?.ctrlKey || event?.metaKey || event?.shiftKey) {
