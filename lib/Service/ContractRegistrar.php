@@ -235,6 +235,7 @@ use OCA\Portaliq\Kernel\Contracts\RecipientMaskInterface;
 use OCA\Portaliq\Kernel\Contracts\ReportIntakeServiceInterface;
 use OCA\Portaliq\Kernel\Contracts\ReportProjectionInterface;
 use OCA\Portaliq\Kernel\Contracts\ReportTermsServiceInterface;
+use OCA\Portaliq\Kernel\Contracts\ReportThreadFactsInterface;
 use OCA\Portaliq\Kernel\Contracts\ReportThreadServiceInterface;
 use OCA\Portaliq\Kernel\Contracts\RequestedPortalInterface;
 use OCA\Portaliq\Kernel\Contracts\RequiredFieldsGuardInterface;
@@ -406,6 +407,7 @@ use OCA\Portaliq\Service\Proposals\ProposalService;
 use OCA\Portaliq\Service\Reports\ReportIntakeService;
 use OCA\Portaliq\Service\Reports\ReportProjection;
 use OCA\Portaliq\Service\Reports\ReportTermsService;
+use OCA\Portaliq\Service\Reports\ReportThreadFacts;
 use OCA\Portaliq\Service\Reports\ReportThreadService;
 use OCA\Portaliq\Service\Reports\RevealService;
 use OCA\Portaliq\Service\Signin\BrokerLogin;
@@ -944,6 +946,7 @@ final class ContractRegistrar {
 	private function aliasReportTermsServiceToSignInAddressChange(IRegistrationContext $context): void {
 		$context->registerServiceAlias(ReportTermsServiceInterface::class, ReportTermsService::class);
 		$context->registerServiceAlias(ReportThreadServiceInterface::class, ReportThreadService::class);
+		$context->registerServiceAlias(ReportThreadFactsInterface::class, ReportThreadFacts::class);
 		$context->registerServiceAlias(RequestedPortalInterface::class, RequestedPortal::class);
 		$context->registerServiceAlias(RequiredFieldsGuardInterface::class, RequiredFieldsGuard::class);
 		$context->registerServiceAlias(RevealServiceInterface::class, RevealService::class);

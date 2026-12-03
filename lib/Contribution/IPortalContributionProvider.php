@@ -106,6 +106,12 @@
  *   when an author places a report block, and a choice sets the block's `caseType`, `register`
  *   and `schema`. Configuration only: a report is still checked against the case type's own
  *   declaration when it is filed.
+ * - `reportThreadFacts` (`string`) — a public method of the provider (a plain identifier, never a
+ *   contract method) that portaliq calls with a report id when the reporter opens the thread of a
+ *   report on one of this app's `reportCaseTypes`. It returns `[{key, value, label?, kind?}]`:
+ *   what the app shows the reporter about the case, such as where it stands. `kind` is `status`
+ *   (drawn as the pill beside the subject), `date` or `text`. Portaliq keeps ten facts at most,
+ *   plain text only; an app that declares nothing shows nothing (REQ-RWA-003).
  *
  * @category Contribution
  * @package  OCA\Portaliq\Contribution

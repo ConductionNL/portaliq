@@ -13,6 +13,7 @@ use OCA\Portaliq\Service\PortalResolver;
 use OCA\Portaliq\Service\Reports\ReportIntakeService;
 use OCA\Portaliq\Service\Reports\ReportProjection;
 use OCA\Portaliq\Service\Reports\ReportTermsService;
+use OCA\Portaliq\Service\Reports\ReportThreadFacts;
 use OCA\Portaliq\Service\Reports\ReportThreadService;
 use OCA\Portaliq\Service\Reports\RevealService;
 use OCP\AppFramework\Http;
@@ -205,6 +206,21 @@ class ReportControllerTest extends TestCase {
 		$this->assertSame('op tijd', $data['terms']['acknowledgement']);
 
 	}//end testAnOpenedThreadCarriesNoContactDetail()
+
+	public function testAnOpenedThreadCarriesTheFactsTheAppDeclaresForTheReport(): void {
+		$controller = $this->controller();
+		$this->doubles['threads']->method('openByCode')->willReturn($this->storedReport());
+		$this->doubles['threads']->method('messagesForReporter')->willReturn([]);
+		$this->doubles['terms']->method('forReport')->willReturn([]);
+		$fact = ['key' => 'status', 'label' => 'Status', 'value' => 'In behandeling', 'kind' => 'status'];
+		$this->doubles['facts']->expects($this->once())->method('forReport')
+			->with($this->callback(static fn (array $report): bool => $report['id'] === 'report-1' && isset($report['contactRef']) === false))
+			->willReturn([$fact]);
+
+		$data = $controller->thread(code: 'MELD-7Q2X')->getData();
+
+		$this->assertSame([$fact], $data['facts']);
+	}//end testAnOpenedThreadCarriesTheFactsTheAppDeclaresForTheReport()
 
 	public function testAnAnswerOnAnUnopenedThreadWritesNothing(): void {
 		$controller = $this->controller();
@@ -534,6 +550,7 @@ class ReportControllerTest extends TestCase {
 			'intake' => $this->double(ReportIntakeService::class, ['accept']),
 			'threads' => $this->double(ReportThreadService::class, ['openByCode', 'messagesForReporter', 'allMessages', 'write', 'acknowledge', 'recordFeedback']),
 			'terms' => $this->double(ReportTermsService::class, ['forReport']),
+			'facts' => $this->double(ReportThreadFacts::class, ['forReport']),
 			'reveals' => $this->double(RevealService::class, ['request', 'decide', 'mayHandle']),
 			'reader' => $this->double(PortalObjectReader::class, ['readObject', 'readObjectAsUser']),
 			'writer' => $this->double(PortalObjectWriter::class, ['createObject', 'updateObject']),
@@ -560,7 +577,8 @@ class ReportControllerTest extends TestCase {
 			$this->doubles['reader'],
 			$caseTypes,
 			$session,
-			new RequestedPortal()
+			new RequestedPortal(),
+			$this->doubles['facts']
 		);
 	}//end controller()
 

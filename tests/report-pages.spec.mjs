@@ -173,6 +173,28 @@ test('the follow-up opens with the code, says the same for a wrong code, and ans
 	assert.equal(block.methods.authorOf.call(vm, { author: 'handler', authorName: 'R. Bos' }), 'R. Bos')
 })
 
+test('the thread draws the status the app declares as a pill, and its other facts as rows', async () => {
+	const block = await loadSfc(THREAD)
+	const vm = {
+		thread: {
+			report: { subject: 'Dienstauto' },
+			messages: [],
+			terms: [],
+			facts: [
+				{ key: 'status', label: 'Status', value: 'In behandeling', kind: 'status' },
+				{ key: 'deadline', label: 'Uiterlijk', value: '2026-12-30', kind: 'date' },
+			],
+		},
+	}
+	assert.deepEqual(block.computed.statusFact.call(vm), vm.thread.facts[0])
+	assert.deepEqual(block.computed.otherFacts.call(vm), [vm.thread.facts[1]])
+	assert.equal(block.computed.statusFact.call({ thread: { facts: [] } }), null)
+	assert.deepEqual(block.computed.otherFacts.call({ thread: null }), [])
+	const source = readFileSync(THREAD, 'utf8')
+	assert.match(source, /data-testid="report-thread-status"/)
+	assert.match(source, /<span class="utrecht-badge-status">\{\{ statusFact\.value \}\}<\/span>/)
+})
+
 test('both blocks are public widgets the host hands the portal, and the designer names them', async () => {
 	const grid = readFileSync('src/site/components/WidgetGrid.vue', 'utf8')
 	assert.match(grid, /report: ReportBlock/)

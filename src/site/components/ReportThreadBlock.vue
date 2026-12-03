@@ -57,6 +57,21 @@
 				<h2 class="utrecht-heading-3" data-testid="report-thread-subject">
 					{{ thread.report.subject || words.yourReport }}
 				</h2>
+				<p
+					v-if="statusFact"
+					class="pq-report-thread__status"
+					data-testid="report-thread-status">
+					<span class="utrecht-badge-status">{{ statusFact.value }}</span>
+				</p>
+				<dl
+					v-if="otherFacts.length > 0"
+					class="pq-report-thread__facts"
+					data-testid="report-thread-facts">
+					<template v-for="fact in otherFacts" :key="fact.key">
+						<dt>{{ fact.label || fact.key }}</dt>
+						<dd>{{ fact.kind === 'date' ? day(fact.value) || fact.value : fact.value }}</dd>
+					</template>
+				</dl>
 				<p v-if="thread.report.receivedAt" class="utrecht-paragraph">
 					{{
 						fill(words.receivedOn, {
@@ -241,6 +256,20 @@ export default {
 				termLines(term, this.words, (iso) => this.day(iso)),
 			)
 		},
+		/**
+		 * @return {object|null} The fact the app marks as where the case stands, drawn as the pill.
+		 * @spec openspec/specs/report-without-an-account/spec.md#requirement-the-conversation-runs-against-the-code-both-ways-req-rwa-003
+		 */
+		statusFact() {
+			return (this.thread?.facts || []).find((fact) => fact.kind === 'status') || null
+		},
+		/**
+		 * @return {Array<object>} The other facts the app declares the reporter sees.
+		 * @spec openspec/specs/report-without-an-account/spec.md#requirement-the-conversation-runs-against-the-code-both-ways-req-rwa-003
+		 */
+		otherFacts() {
+			return (this.thread?.facts || []).filter((fact) => fact.kind !== 'status')
+		},
 	},
 
 	/**
@@ -387,6 +416,21 @@ export default {
 .pq-report-thread__answer > * + *,
 .pq-report-thread__aside > * + * {
 	margin-block-start: var(--utrecht-space-block-md, 1rem);
+}
+
+.pq-report-thread__status {
+	margin-block: 0;
+}
+
+.pq-report-thread__facts {
+	display: grid;
+	grid-template-columns: max-content 1fr;
+	gap: 4px 16px;
+	margin: 0;
+}
+
+.pq-report-thread__facts dd {
+	margin: 0;
 }
 
 .pq-report-thread textarea,

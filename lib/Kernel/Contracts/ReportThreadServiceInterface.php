@@ -106,4 +106,15 @@ interface ReportThreadServiceInterface {
 	 * @spec openspec/specs/report-without-an-account/spec.md#requirement-the-reporter-sees-where-the-statutory-terms-stand-req-rwa-006
 	 */
 	public function acknowledge(array $report): bool;
+
+	/**
+	 * Record that the organisation gave the reporter its feedback, once.
+	 *
+	 * @param array<string, mixed> $report The report as read for the handler.
+	 *
+	 * @return bool True when the report's feedback is recorded afterwards.
+	 *
+	 * @spec openspec/specs/report-without-an-account/spec.md#requirement-the-reporter-sees-where-the-statutory-terms-stand-req-rwa-006
+	 */
+	public function recordFeedback(array $report): bool;
 }//end interface
