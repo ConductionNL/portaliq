@@ -1,23 +1,17 @@
 
 
-### Requirement: The header may carry a utility bar and one action (REQ-HUB-001)
+### Requirement: The hero's popular links read on the band the set draws (REQ-HLR-001)
 
-A `brandHeader` block MAY name `utilityLine` (text, or text per language), `action`
-(`{label, route}`, the label as text or per language) and `logoOnly`. A text per language SHALL
-read in the page's language, else in Dutch, else not at all. With a `utilityLine` the header
-SHALL draw a bar above the masthead with the line, and a designed header SHALL draw its languages
-and its way in there, once. An `action` whose route is an in-site route and whose label is not
-empty SHALL be drawn as one outlined button at the end of the masthead, linking to that route on
-this host; any other action SHALL draw nothing. With `logoOnly` the portal name SHALL be read by
-screen readers only. Without these props the header SHALL be drawn as before. On a phone, a
-designed `single` header SHALL fold its menu behind the Menu button.
+When the portal's set, and every set it extends, declares no `--nldesign-hero-background-color`,
+the hero band is the primary colour, and the plain hero's popular label and links SHALL take
+the hero's own type colour (`--nldesign-hero-body-color`). When the set declares a hero ground,
+they SHALL keep the set's muted ink and primary link colour.
 
-#### Scenario: The company header in English
-- **GIVEN** portal `mijn-zuidwaard` with `headerVariant` `single` and a header block with `utilityLine` `{nl: "Storing? Bel 0800 000 0000, …", en: "A fault? Call 0800 000 0000, …"}`, `action` `{label: {nl: "Offerte aanvragen", en: "Request a quote"}, route: "/offerte-aanvragen"}` and `logoOnly`
-- **WHEN** a visitor opens the site in English
-- **THEN** the bar above the masthead reads "A fault? Call 0800 000 0000, …" beside the languages and the way in
-- **AND** the masthead shows the logo, the menu and an outlined "Request a quote" to /offerte-aanvragen
+#### Scenario: A municipal portal restyled to a set with a primary hero
+- **GIVEN** portal `zuiddrecht` wearing `rijkshuisstijl`, which declares no hero ground
+- **WHEN** a visitor opens the home page
+- **THEN** "Veel gezocht:" and its links are drawn in the hero's type colour on the blue band
 
-#### Scenario: An action off the site
-- **GIVEN** an `action` with route `https://example.org`
-- **THEN** no action is drawn
+#### Scenario: A set with a light hero of its own
+- **GIVEN** portal `zuiddrecht` on its own set `zuiddrecht`, which declares a light hero ground
+- **THEN** the label stays muted ink and the links the primary colour

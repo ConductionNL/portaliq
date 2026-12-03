@@ -48,10 +48,11 @@ class SiteShellTest extends TestCase {
 	 * @param bool                 $orgThrows Whether the organisation lookup throws.
 	 * @param array<string, string> $headers Other request headers, by name.
 	 * @param array<string, string>|null $houseConfig App config as `<app>.<key>` => value, for the house style; null leaves it out.
+	 * @param string[]              $heroSets The sets that declare a hero ground of their own.
 	 *
 	 * @return array{0: SiteShell, 1: array<string, \PHPUnit\Framework\MockObject\MockObject>}
 	 */
-	private function shell(array $params, string $accept, ?array $portal, bool $resolverThrows=false, bool $orgThrows=false, array $headers=[], ?SiteIcon $siteIcon=null, ?SiteOrganisationInterface $organisation=null, ?array $houseConfig=null): array {
+	private function shell(array $params, string $accept, ?array $portal, bool $resolverThrows=false, bool $orgThrows=false, array $headers=[], ?SiteIcon $siteIcon=null, ?SiteOrganisationInterface $organisation=null, ?array $houseConfig=null, array $heroSets=[]): array {
 		$request = $this->createMock(IRequest::class);
 		$request->method('getParam')->willReturnCallback(static fn (string $key, $default = null) => ($params[$key] ?? $default));
 		$request->method('getHeader')->willReturnCallback(static fn (string $name): string => ($name === 'Accept-Language' ? $accept : ($headers[$name] ?? '')));
@@ -80,6 +81,8 @@ class SiteShellTest extends TestCase {
 		$theme->method('darkStylesheetFor')->willReturnCallback(static fn (string $t): ?string => ($t === 'child' ? 'tokens/dark/child' : null));
 		$theme->method('logoFileFor')->willReturnCallback(static fn (string $t, string $v = ''): ?string => ($v === 'emblem' ? null : 'img/' . $t . $v . '.svg'));
 		$theme->method('themeAppId')->willReturn('nldesign');
+		// The sets in $heroSets draw their own light hero; others the primary band.
+		$theme->method('tokenValuesFor')->willReturnCallback(static fn (string $t): array => (in_array($t, $heroSets, true) ? ['--nldesign-hero-background-color' => '#EAF0F7'] : ['--nldesign-color-primary' => '#154273']));
 
 		$urls = $this->createMock(IURLGenerator::class);
 		$urls->method('linkToRoute')->willReturn('/api/site');
@@ -307,5 +310,25 @@ class SiteShellTest extends TestCase {
 		$this->assertSame('', $params['themeTokenCss']);
 		$this->assertSame('tokens/dark/child', $params['themeAppSheets']['dark']);
 	}//end testTheSiteWearsTheHouseStyleWhenThePortalFollowsIt()
+
+	/**
+	 * The shell says how the set draws its hero: its own ground when the set
+	 * or a set it extends declares one, else the primary colour.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/portaliq-cms/spec.md#requirement-the-heros-popular-links-read-on-the-band-the-set-draws-req-hlr-001
+	 */
+	public function testTheShellSaysHowTheSetDrawsItsHero(): void {
+		// `child` extends `base`: a hero ground declared by the parent counts.
+		[$inherited] = $this->shell([], 'nl', ['slug' => 'zuid', 'theme' => 'child'], heroSets: ['base']);
+		$this->assertSame('own', $inherited->templateParams()['themeHeroGround']);
+
+		[$primary] = $this->shell([], 'nl', ['slug' => 'zuid', 'theme' => 'child']);
+		$this->assertSame('primary', $primary->templateParams()['themeHeroGround']);
+
+		[$none] = $this->shell([], 'nl', ['slug' => 'zuid', 'theme' => 'unknown'], heroSets: ['unknown']);
+		$this->assertSame('', $none->templateParams()['themeHeroGround']);
+	}//end testTheShellSaysHowTheSetDrawsItsHero()
 
 }//end class

@@ -148,6 +148,8 @@ class SiteShell implements SiteShellInterface {
 			'themeTokenCss' => $theme->tokenCss(),
 			'themeLogoUrl' => $theme->logoUrl(),
 			'themeAppSheets' => $theme->appSheets(),
+			// How the set draws its hero band (hero-links-read-on-every-hero).
+			'themeHeroGround' => $theme->heroGround(),
 			// The NLDS token set this app ships for the serving portal's
 			// theme, when it has one. Separate from the line above because
 			// they answer different questions: that one is "which theme
