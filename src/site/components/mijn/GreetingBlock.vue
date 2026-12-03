@@ -66,8 +66,7 @@
 			<a
 				v-for="action in portalActions"
 				:key="action.route"
-				:class="[
-					'utrecht-button',
+				class="utrecht-button" :class="[
 					action.primary
 						? 'utrecht-button--primary-action'
 						: 'utrecht-button--secondary-action',
@@ -166,6 +165,7 @@ export default {
 			const route = this.block.route || this.route
 			return route ? { route, href: siteHref(route) } : null
 		},
+
 		/**
 		 * @return {Array<object>} The portal's buttons, in the page language, with their addresses.
 		 * @spec openspec/changes/greeting-actions-from-the-portal/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-place-buttons-beside-the-greeting-req-ga-001

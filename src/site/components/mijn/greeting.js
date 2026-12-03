@@ -100,10 +100,13 @@ export function greetingActionsFor(actions, locale) {
 	const base = lang.split('-')[0]
 	return actions
 		.map((action) => {
-			const labels = action?.labels && typeof action.labels === 'object'
-				? action.labels
-				: {}
-			const label = String(labels[lang] || labels[base] || action?.label || '').trim()
+			const labels =
+				action?.labels && typeof action.labels === 'object'
+					? action.labels
+					: {}
+			const label = String(
+				labels[lang] || labels[base] || action?.label || '',
+			).trim()
 			const route = String(action?.route || '').trim()
 			return { label, route }
 		})
