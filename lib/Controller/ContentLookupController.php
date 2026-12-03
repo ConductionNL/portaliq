@@ -19,7 +19,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/a-visitor-follows-a-job-by-reference-and-postcode/tasks.md#task-2
+ * @spec openspec/changes/archive/2026-12-03-a-visitor-follows-a-job-by-reference-and-postcode/tasks.md#task-2
  */
 
 declare(strict_types=1);
@@ -46,7 +46,7 @@ use OCP\IRequest;
  * so references cannot be walked; the anonymous rate limit caps the rest.
  * Answers are never cached: they are about one household.
  *
- * @spec openspec/changes/a-visitor-follows-a-job-by-reference-and-postcode/tasks.md#task-2
+ * @spec openspec/changes/archive/2026-12-03-a-visitor-follows-a-job-by-reference-and-postcode/tasks.md#task-2
  */
 class ContentLookupController extends Controller {
 	use PublicContentGate;
@@ -88,7 +88,7 @@ class ContentLookupController extends Controller {
 	 *
 	 * @return JSONResponse `{answer: {title?, facts, sections}}`, or 401 / 403 / 404.
 	 *
-	 * @spec openspec/changes/a-visitor-follows-a-job-by-reference-and-postcode/tasks.md#task-2
+	 * @spec openspec/changes/archive/2026-12-03-a-visitor-follows-a-job-by-reference-and-postcode/tasks.md#task-2
 	 */
 	#[PublicPage]
 	#[NoCSRFRequired]

@@ -68,7 +68,7 @@ import '@utrecht/link-css/dist/index.css'
 import '@utrecht/paragraph-css/dist/index.css'
 
 /**
- * @spec openspec/changes/a-visitor-follows-a-job-by-reference-and-postcode/tasks.md#task-3
+ * @spec openspec/changes/archive/2026-12-03-a-visitor-follows-a-job-by-reference-and-postcode/tasks.md#task-3
  */
 export default {
 	name: 'NlLookupAnswer',
@@ -104,7 +104,7 @@ export default {
 	computed: {
 		/**
 		 * @return {object|null} The link back.
-		 * @spec openspec/changes/a-visitor-follows-a-job-by-reference-and-postcode/tasks.md#task-3
+		 * @spec openspec/changes/archive/2026-12-03-a-visitor-follows-a-job-by-reference-and-postcode/tasks.md#task-3
 		 */
 		back() {
 			return authoredLink(this.backHref)
@@ -114,7 +114,7 @@ export default {
 	/**
 	 * Ask once the widget is on the page.
 	 *
-	 * @spec openspec/changes/a-visitor-follows-a-job-by-reference-and-postcode/tasks.md#task-3
+	 * @spec openspec/changes/archive/2026-12-03-a-visitor-follows-a-job-by-reference-and-postcode/tasks.md#task-3
 	 */
 	mounted() {
 		this.load()
@@ -125,7 +125,7 @@ export default {
 		 * Ask the app for what the address names.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/a-visitor-follows-a-job-by-reference-and-postcode/tasks.md#task-3
+		 * @spec openspec/changes/archive/2026-12-03-a-visitor-follows-a-job-by-reference-and-postcode/tasks.md#task-3
 		 */
 		async load() {
 			const search =
@@ -165,7 +165,7 @@ export default {
 		 * @param {string} key A string key.
 		 * @param {object} [vars] Placeholders.
 		 * @return {string} The words in the page language.
-		 * @spec openspec/changes/a-visitor-follows-a-job-by-reference-and-postcode/tasks.md#task-3
+		 * @spec openspec/changes/archive/2026-12-03-a-visitor-follows-a-job-by-reference-and-postcode/tasks.md#task-3
 		 */
 		say(key, vars) {
 			return interpolate((strings[pageLocale()] || strings.nl)[key], vars)
@@ -176,7 +176,7 @@ export default {
 		 *
 		 * @param {MouseEvent} event The click.
 		 * @return {void}
-		 * @spec openspec/changes/a-visitor-follows-a-job-by-reference-and-postcode/tasks.md#task-3
+		 * @spec openspec/changes/archive/2026-12-03-a-visitor-follows-a-job-by-reference-and-postcode/tasks.md#task-3
 		 */
 		openBack(event) {
 			if (!staysInSite(event, this.back)) {

@@ -6,7 +6,7 @@
 // address carries and whether they are worth asking about. No Vue, so node
 // tests it.
 //
-// @spec openspec/changes/a-visitor-follows-a-job-by-reference-and-postcode/tasks.md#task-3
+// @spec openspec/changes/archive/2026-12-03-a-visitor-follows-a-job-by-reference-and-postcode/tasks.md#task-3
 
 /** A field name an author may choose. */
 const PARAM = /^[a-zA-Z0-9_-]{1,40}$/
