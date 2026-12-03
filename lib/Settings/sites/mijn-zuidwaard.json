@@ -21,7 +21,8 @@
 		],
 		"authentication": {
 			"modes": [
-				"public"
+				"public",
+				"email-link"
 			],
 			"minTrust": "low",
 			"signInPage": {
@@ -394,9 +395,13 @@
 						"props": {
 							"heading": "Inloggen",
 							"display": "card",
-							"tone": "light",
+							"tone": "outline",
 							"buttonLabel": "Inloggen",
-							"note": "Dit is een demo. Je logt in als Wilma Brands, Dijkweg 14 in Zuiddrecht. Er wordt geen echte inloglink, DigiD of eHerkenning gebruikt."
+							"listWays": [
+								"email-link",
+								"example-resident"
+							],
+							"note": "Dit is een demo. Er wordt geen echte inloglink verstuurd. Zuidwaard is een bedrijf, geen overheid: inloggen met DigiD of eHerkenning hoort hier niet bij."
 						}
 					},
 					{
@@ -1991,9 +1996,13 @@
 						"props": {
 							"heading": "Log in",
 							"display": "card",
-							"tone": "light",
+							"tone": "outline",
 							"buttonLabel": "Log in",
-							"note": "This is a demo. You log in as Wilma Brands, Dijkweg 14 in Zuiddrecht. No real sign-in link, DigiD or eHerkenning is used."
+							"listWays": [
+								"email-link",
+								"example-resident"
+							],
+							"note": "This is a demo. No real sign-in link is sent. Zuidwaard is a company, not a government body: signing in with DigiD or eHerkenning does not belong here."
 						}
 					},
 					{

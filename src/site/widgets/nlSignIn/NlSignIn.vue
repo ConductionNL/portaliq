@@ -37,7 +37,48 @@
 				<span>{{ point }}</span>
 			</li>
 		</ul>
+		<!-- The card lists the portal's own ways in, when the placement names
+		     which (board zuidwaard/PtStart): the e-mail link's form, "of",
+		     the one-click demo card. Signed in, the one button again. -->
+		<div
+			v-if="listed.length > 0"
+			class="nl-signin-card__ways"
+			data-testid="nl-sign-in-ways">
+			<template v-for="(way, index) in listed" :key="way.id">
+				<div
+					v-if="index > 0"
+					class="nl-signin-card__or"
+					data-testid="nl-sign-in-or">
+					<span>{{ say('or') }}</span>
+				</div>
+				<EmailLinkForm
+					v-if="way.form === 'email-link'"
+					:authBase="way.authBase"
+					:portal="way.portal"
+					:label="way.label"
+					:secondary="false" />
+				<a
+					v-else
+					class="nl-signin-card__way"
+					:href="way.href"
+					:data-testid="`nl-sign-in-${way.id}`">
+					<span
+						v-if="way.demo"
+						class="nl-signin-card__mark"
+						aria-hidden="true"
+						>{{ say('demoMark') }}</span
+					>
+					<span class="nl-signin-card__way-text">
+						<span>{{ way.label }}</span>
+						<span v-if="way.text" class="nl-signin-card__way-hint">{{
+							way.text
+						}}</span>
+					</span>
+				</a>
+			</template>
+		</div>
 		<a
+			v-else
 			class="utrecht-button nl-signin-card__button"
 			:class="{
 				'utrecht-button--primary-action': ['light', 'outline'].includes(
@@ -75,9 +116,10 @@
 </template>
 
 <script>
+import { defineAsyncComponent } from 'vue'
 import { authoredLink, staysInSite } from '../../components/mijn/links.js'
 import { interpolate, pageLocale } from '../../pages/inbox/translate.js'
-import { cardButton, cardIntro, safeWays } from './signIn.js'
+import { cardButton, cardIntro, listedWays, safeWays } from './signIn.js'
 import strings from './strings.js'
 
 import '@utrecht/digid-button-css/dist/index.css'
@@ -87,6 +129,12 @@ import '@utrecht/paragraph-css/dist/index.css'
 
 export default {
 	name: 'NlSignIn',
+
+	components: {
+		EmailLinkForm: defineAsyncComponent(
+			() => import('../../components/EmailLinkForm.vue'),
+		),
+	},
 
 	props: {
 		/** The heading above the buttons or on the card. */
@@ -111,6 +159,11 @@ export default {
 		note: { type: String, default: '' },
 		/** `inverse` (a dark card) or `light`. */
 		tone: { type: String, default: 'inverse' },
+		/**
+		 * The kinds of way in the card lists itself, in order (`email-link`,
+		 * `example-resident`, ...); empty keeps the one button.
+		 */
+		listWays: { type: Array, default: () => [] },
 		/** Whether the visitor is signed in, from the host. */
 		signedIn: { type: Boolean, default: false },
 	},
@@ -125,6 +178,14 @@ export default {
 		 */
 		waysIn() {
 			return safeWays(this.ways)
+		},
+
+		/**
+		 * @return {Array<object>} The ways the card lists; none once signed in.
+		 * @spec openspec/changes/sign-in-card-lists-the-portals-ways-in/specs/portaliq-cms/spec.md#requirement-a-sign-in-card-may-list-the-portals-own-ways-in
+		 */
+		listed() {
+			return this.signedIn ? [] : listedWays(this.ways, this.listWays)
 		},
 
 		/**
@@ -304,6 +365,78 @@ export default {
 	border-color: var(--nldesign-color-primary-text, Canvas);
 	background-color: var(--nldesign-color-primary-text, Canvas);
 	color: var(--nldesign-color-primary-hover, CanvasText);
+}
+
+/* The listed ways (board zuidwaard/PtStart): a form, a thin "of" line,
+   a white card per further way with a small mark. Tokens only. */
+.nl-signin-card__ways {
+	display: flex;
+	flex-direction: column;
+	gap: 0.875rem;
+}
+
+.nl-signin-card__or {
+	display: flex;
+	align-items: center;
+	gap: 0.75rem;
+	font-size: 0.875rem;
+	color: var(
+		--nldesign-color-text-muted,
+		var(--utrecht-document-color, CanvasText)
+	);
+}
+
+.nl-signin-card__or::before,
+.nl-signin-card__or::after {
+	content: '';
+	flex: 1;
+	block-size: 1px;
+	background: var(
+		--nldesign-color-border,
+		var(--utrecht-color-grey-90, currentcolor)
+	);
+}
+
+.nl-signin-card__way {
+	display: flex;
+	align-items: center;
+	gap: 0.875rem;
+	padding: 0.75rem 1rem;
+	border: 1px solid
+		var(--nldesign-color-border-dark, var(--utrecht-color-grey-80, currentcolor));
+	border-radius: var(--utrecht-border-radius-md, 0.375rem);
+	background: var(--utrecht-document-background-color, Canvas);
+	color: var(--utrecht-document-color, CanvasText);
+	font-weight: 600;
+	text-decoration: none;
+}
+
+.nl-signin-card__way:hover,
+.nl-signin-card__way:focus-visible {
+	border-color: var(--nldesign-color-primary, currentcolor);
+}
+
+.nl-signin-card__mark {
+	flex: none;
+	padding: 0.25rem 0.5rem;
+	border-radius: var(--utrecht-border-radius-sm, 0.25rem);
+	background: var(--nldesign-color-primary, CanvasText);
+	color: var(--nldesign-color-primary-text, Canvas);
+	font-size: 0.75rem;
+	font-weight: 700;
+	letter-spacing: 0.04em;
+}
+
+.nl-signin-card__way-text {
+	display: flex;
+	flex-direction: column;
+	gap: 0.125rem;
+}
+
+.nl-signin-card__way-hint {
+	font-size: 0.8125rem;
+	font-weight: 400;
+	color: var(--nldesign-color-text-muted, inherit);
 }
 
 .nl-signin-card__note {
