@@ -357,3 +357,52 @@ test('the shell hands the portal sign-in ways to the widget grid, and the header
 	assert.match(app, /@search="goSearch"/)
 	assert.match(app, /searchRoute\(\) \{\s*return this\.headerSearch\.route/)
 })
+
+test('a designed header lists two or more portal languages before the search; one or none shows no switch', async () => {
+	const languages = {
+		locales: [
+			{
+				locale: 'nl',
+				label: 'Nederlands',
+				href: '/site?portal=zuiddrecht&lang=nl',
+			},
+			{
+				locale: 'en',
+				label: 'English',
+				href: '/site?portal=zuiddrecht&lang=en',
+			},
+		],
+		current: 'nl',
+	}
+	const designed = { title: 'Gemeente Zuiddrecht', searchBox: { enabled: true } }
+	const html = await renderSfc(
+		'src/site/components/BrandHeader.vue',
+		{ ...designed, languages, languageLabel: 'Taal' },
+		LIBRARY,
+	)
+	assert.match(
+		html,
+		/<nav[^>]*aria-label="Taal"[^>]*data-testid="nl-language-nav"/,
+	)
+	assert.match(html, /hreflang="nl"[^>]*aria-current="true"[^>]*>\s*Nederlands/)
+	assert.match(html, /hreflang="en"[^>]*>\s*English/)
+	const one = await renderSfc(
+		'src/site/components/BrandHeader.vue',
+		{
+			...designed,
+			languages: { locales: languages.locales.slice(0, 1), current: 'nl' },
+		},
+		LIBRARY,
+	)
+	assert.doesNotMatch(one, /nl-language-nav/)
+	const plain = await renderSfc(
+		'src/site/components/BrandHeader.vue',
+		{ title: 'Gemeente Zuiddrecht', languages },
+		LIBRARY,
+	)
+	assert.doesNotMatch(
+		plain,
+		/nl-language-nav/,
+		'an undesigned header keeps its markup',
+	)
+})
