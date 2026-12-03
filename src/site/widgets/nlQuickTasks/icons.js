@@ -6,7 +6,7 @@
 // this list draws no icon: an icon is decorative, the label carries the
 // meaning. Names say what the icon shows, not what a portal uses it for.
 //
-// @spec openspec/changes/site-school-blocks/specs/portaliq-cms/spec.md#requirement-a-task-list-shows-a-portals-most-asked-tasks-as-tiles
+// @spec openspec/specs/portaliq-cms/spec.md#requirement-a-task-list-shows-a-portals-most-asked-tasks-as-tiles
 
 export default {
 	alert: 'M12 3v10M12 17v.5M5 21h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2z',

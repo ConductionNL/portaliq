@@ -197,7 +197,7 @@ class CollectionListKeysTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/site-school-blocks/specs/portal-contribution-contract/spec.md#requirement-a-collection-block-may-leave-the-page-while-it-is-empty
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-block-may-leave-the-page-while-it-is-empty
 	 */
 	public function testHideWhenEmptyIsKeptOnlyWhenTrue(): void {
 		$this->assertSame(expected: ['hideWhenEmpty' => true], actual: $this->keys(block: ['hideWhenEmpty' => true]));

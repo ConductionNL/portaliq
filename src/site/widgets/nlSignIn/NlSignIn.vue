@@ -141,7 +141,7 @@ export default {
 
 		/**
 		 * @return {Array<string>} The card's points, empty ones left out.
-		 * @spec openspec/changes/site-school-blocks/specs/portaliq-cms/spec.md#requirement-the-sign-in-card-offers-the-portals-own-ways-in
+		 * @spec openspec/specs/portaliq-cms/spec.md#requirement-the-sign-in-card-offers-the-portals-own-ways-in
 		 */
 		pointList() {
 			return (Array.isArray(this.points) ? this.points : [])
@@ -151,7 +151,7 @@ export default {
 
 		/**
 		 * @return {object} The card's one button, with a real address.
-		 * @spec openspec/changes/site-school-blocks/specs/portaliq-cms/spec.md#requirement-the-sign-in-card-offers-the-portals-own-ways-in
+		 * @spec openspec/specs/portaliq-cms/spec.md#requirement-the-sign-in-card-offers-the-portals-own-ways-in
 		 */
 		button() {
 			const button = cardButton({
@@ -173,7 +173,7 @@ export default {
 		 * @param {string} key A string key.
 		 * @param {object} [vars] Placeholders.
 		 * @return {string} The words in the page language.
-		 * @spec openspec/changes/site-school-blocks/specs/portaliq-cms/spec.md#requirement-the-sign-in-card-offers-the-portals-own-ways-in
+		 * @spec openspec/specs/portaliq-cms/spec.md#requirement-the-sign-in-card-offers-the-portals-own-ways-in
 		 */
 		say(key, vars) {
 			return interpolate((strings[pageLocale()] || strings.nl)[key], vars)
@@ -185,7 +185,7 @@ export default {
 		 *
 		 * @param {MouseEvent} event The click.
 		 * @return {void}
-		 * @spec openspec/changes/site-school-blocks/specs/portaliq-cms/spec.md#requirement-the-sign-in-card-offers-the-portals-own-ways-in
+		 * @spec openspec/specs/portaliq-cms/spec.md#requirement-the-sign-in-card-offers-the-portals-own-ways-in
 		 */
 		open(event) {
 			if (staysInSite(event, this.button)) {

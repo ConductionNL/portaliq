@@ -7,7 +7,7 @@
 // decides nothing (site-school-blocks T12). While its rows load it stays, so
 // the page does not jump.
 //
-// @spec openspec/changes/site-school-blocks/specs/portal-contribution-contract/spec.md#requirement-a-collection-block-may-leave-the-page-while-it-is-empty
+// @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-block-may-leave-the-page-while-it-is-empty
 
 /**
  * Whether a block is left out of the page now.

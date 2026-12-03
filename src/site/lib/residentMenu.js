@@ -568,7 +568,7 @@ export function menuCurrentRoute(route, { groups, nav = [], contributions = null
  * @param {Array<string>} links The menu's links.
  * @param {Array<object>} nav The signed-in navigation.
  * @return {string} The home page's link, or ''.
- * @spec openspec/changes/site-school-blocks/tasks.md#T12
+ * @spec openspec/changes/archive/2026-12-03-site-school-blocks/tasks.md#T12
  */
 function homeLinkIn(links, nav) {
 	const home = listOf(nav).find(

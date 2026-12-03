@@ -46,7 +46,7 @@ interface PublicNewsReaderInterface {
 	 *
 	 * @return array<string, mixed>|null The summary plus `body` (markdown), or null.
 	 *
-	 * @spec openspec/changes/site-school-blocks/specs/portaliq-cms/spec.md#requirement-a-news-item-shows-on-a-portals-public-website-only-when-staff-put-it-there
+	 * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-news-item-shows-on-a-portals-public-website-only-when-staff-put-it-there
 	 */
 	public function itemFor(string $portal, string $id): ?array;
 
@@ -58,7 +58,7 @@ interface PublicNewsReaderInterface {
 	 *
 	 * @return array<int, array<string, mixed>> Each `{id, title, intro, publishedAt, audienceLabel, image}`.
 	 *
-	 * @spec openspec/changes/site-school-blocks/specs/portaliq-cms/spec.md#requirement-a-news-item-shows-on-a-portals-public-website-only-when-staff-put-it-there
+	 * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-news-item-shows-on-a-portals-public-website-only-when-staff-put-it-there
 	 */
 	public function listFor(string $portal, int $limit): array;
 

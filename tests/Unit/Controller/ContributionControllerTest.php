@@ -670,7 +670,7 @@ class ContributionControllerTest extends TestCase {
 	 * A row whose `visibleFromField` lies ahead is not in the list and its
 	 * read by id is the shared 404 (site-school-blocks).
 	 *
-	 * @spec openspec/changes/site-school-blocks/specs/portal-contribution-contract/spec.md#requirement-a-collection-may-keep-a-row-back-until-its-moment-has-passed
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-may-keep-a-row-back-until-its-moment-has-passed
 	 */
 	public function testARowBeforeItsVisibleFromMomentIsNotServed(): void {
 		$aggregate = $this->aggregate(
