@@ -4696,11 +4696,24 @@
                 "type": "grid",
                 "widgets": [
                     {
+                        "id": "zd-buurtfeest-00-nlparagraph",
+                        "widgetKey": "nlParagraph",
+                        "slot": "body",
+                        "gridX": 0,
+                        "gridY": 0,
+                        "gridWidth": 7,
+                        "gridHeight": 1,
+                        "props": {
+                            "text": "Vraag toestemming om de straat af te sluiten voor een feest met de buren.",
+                            "lead": true
+                        }
+                    },
+                    {
                         "id": "zd-buurtfeest-01-intakeform",
                         "widgetKey": "intakeForm",
                         "slot": "body",
                         "gridX": 0,
-                        "gridY": 0,
+                        "gridY": 1,
                         "gridWidth": 12,
                         "gridHeight": 6,
                         "props": {

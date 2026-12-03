@@ -130,3 +130,19 @@ test('the request form draws a file field with it and reviews it by name', () =>
 	assert.match(form, /<IntakeFileField\s+v-else-if="field\.type === 'file'"/)
 	assert.match(form, /file: \(field, value\) => fileAnswer\(value\)/)
 })
+
+test('a file field whose own description says the limits shows no second limit line', async () => {
+	const own = await renderSfc(FIELD, {
+		id: 'f-plan',
+		ownLimit: true,
+		testid: 'intake-field-plan',
+	})
+	assert.doesNotMatch(own, /Hoogstens 2 MB per bestand\./)
+	assert.doesNotMatch(own, /f-plan-limit/)
+	const built = await renderSfc(FIELD, {
+		id: 'f-plan',
+		testid: 'intake-field-plan',
+	})
+	assert.match(built, /id="f-plan-limit"[^>]*>\s*Hoogstens 2 MB per bestand\./)
+	assert.match(built, /aria-describedby="f-plan-limit"/)
+})

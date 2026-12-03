@@ -21,7 +21,7 @@
 			:labelledBy="labelledBy"
 			:describedBy="describedBy"
 			:buttonLabel="words.choose"
-			:limitText="words.limit"
+			:limitText="ownLimit ? '' : words.limit"
 			:removeLabel="words.remove"
 			@pick="pick" />
 		<p
@@ -62,6 +62,8 @@ export default {
 		multiple: { type: Boolean, default: false },
 		/** The accepted types, comma separated, '' for any. */
 		accept: { type: String, default: '' },
+		/** Whether the field's own description says the limits; the built-in line is then left out. */
+		ownLimit: { type: Boolean, default: false },
 		/** Whether a file is required. */
 		required: { type: Boolean, default: false },
 		/** Whether the server refused the answer. */

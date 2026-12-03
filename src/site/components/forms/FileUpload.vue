@@ -26,7 +26,10 @@
 			data-testid="file-upload-button">
 			{{ buttonLabel }}
 		</label>
-		<p :id="`${id}-limit`" class="utrecht-form-field-description">
+		<p
+			v-if="limitText"
+			:id="`${id}-limit`"
+			class="utrecht-form-field-description">
 			{{ limitText }}
 		</p>
 		<ul
@@ -123,7 +126,7 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-29-site-multi-step-forms/specs/site-forms/spec.md#requirement-a-file-field-on-an-action-must-look-like-a-button-and-list-the-chosen-file-req-smf-004
 		 */
 		describedByAll() {
-			const ids = [this.describedBy, `${this.id}-limit`]
+			const ids = [this.describedBy, this.limitText ? `${this.id}-limit` : '']
 			if (this.files.length > 0) {
 				ids.push(`${this.id}-picked`)
 			}
