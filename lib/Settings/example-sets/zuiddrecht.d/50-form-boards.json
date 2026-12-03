@@ -42,7 +42,7 @@
 							{"name": "adres", "label": "Adres", "type": "text"}
 						]
 					},
-					{"name": "plattegrond", "label": "Plattegrond van het feest", "type": "file", "description": "Maximaal 2 bestanden van elk 10 MB. PDF, JPG of PNG. Wij controleren elk bestand op virussen.", "required": false, "order": 6},
+					{"name": "plattegrond", "label": "Plattegrond van het feest", "type": "file", "multiple": true, "accept": ".pdf,.jpg,.jpeg,.png", "description": "Maximaal 5 bestanden van elk 2 MB. PDF, JPG of PNG.", "required": false, "order": 6},
 					{"name": "handtekening", "label": "Uw handtekening", "type": "signature", "required": true, "order": 7}
 				]
 			}
