@@ -19,7 +19,10 @@
 		:class="
 			safeDisplay === 'plain'
 				? null
-				: `nl-link-list nl-link-list--${safeDisplay}`
+				: [
+					`nl-link-list nl-link-list--${safeDisplay}`,
+					{ 'nl-link-list--tile': isTile },
+				]
 		"
 		:aria-labelledby="heading ? headingId : undefined"
 		data-testid="nl-link-list">
@@ -38,8 +41,15 @@
 					class="utrecht-link utrecht-link-list__link"
 					:href="link.href"
 					@click="open($event, link)"
-					>{{ link.label }}</a
-				>
+					>{{ link.label
+					}}<svg
+						v-if="isTile"
+						class="nl-link-list__chevron"
+						viewBox="0 0 24 24"
+						aria-hidden="true"
+						focusable="false">
+						<path d="M8.59,16.58L13.17,12L8.59,7.41L10,6L16,12L10,18L8.59,16.58Z" /></svg
+				></a>
 				<span v-if="link.description" class="utrecht-link-list__description">
 					{{ link.description }}
 				</span>
@@ -98,7 +108,7 @@ export default {
 		/**
 		 * @return {string} `plain`, `card`, `tinted`, `inverse` or `accent`.
 		 * @spec openspec/changes/site-matches-the-zuiddrecht-boards/specs/portaliq-cms/spec.md#requirement-a-link-list-may-draw-as-a-card-or-under-an-accent-line
-		 * @spec openspec/changes/link-list-on-the-primary-colour/specs/portaliq-cms/spec.md#requirement-a-link-list-may-draw-as-a-card-on-the-primary-colour
+		 * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-link-list-may-draw-as-a-card-on-the-primary-colour
 		 */
 		safeDisplay() {
 			return ['plain', 'card', 'tinted', 'inverse', 'accent'].includes(
@@ -106,6 +116,22 @@ export default {
 			)
 				? this.display
 				: 'plain'
+		},
+
+		/**
+		 * A card without a heading that holds one link is a tile, as board
+		 * zuidwaard/PtStart draws "Storing melden": the whole card is the
+		 * link, its label the tile's title with a chevron in the accent.
+		 *
+		 * @return {boolean}
+		 * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-card-with-one-link-and-no-heading-is-a-tile
+		 */
+		isTile() {
+			return (
+				this.safeDisplay === 'card'
+				&& !this.heading
+				&& this.safeLinks.length === 1
+			)
 		},
 
 		/**
@@ -223,6 +249,103 @@ export default {
 
 .nl-link-list--inverse .utrecht-link-list__description {
 	color: inherit;
+}
+
+/* On the primary colour the links are outlined buttons side by side (board
+   zuidwaard/PtStart: "Bel 0800 000 0000", "Storing melden"). */
+.nl-link-list--inverse .utrecht-link-list {
+	display: flex;
+	flex-direction: row;
+	flex-wrap: wrap;
+	gap: 0.625rem;
+	padding: 0;
+	list-style: none;
+}
+
+.nl-link-list--inverse .utrecht-link-list__item {
+	display: flex;
+	flex-direction: column;
+	gap: 0.25rem;
+	margin: 0;
+	padding: 0;
+}
+
+.nl-link-list--inverse .utrecht-link-list__item::before {
+	content: none;
+}
+
+.nl-link-list--inverse .utrecht-link-list__link {
+	display: inline-flex;
+	align-items: center;
+	min-block-size: 2.75rem;
+	box-sizing: border-box;
+	padding: 0 1.125rem;
+	border: 2px solid var(--nldesign-color-primary-text, Canvas);
+	border-radius: 6px;
+}
+
+/* The tile's title and the buttons on the primary colour carry no underline
+   (board zuidwaard/PtStart), also under the designed header's rule that
+   underlines every link-list link; hovering underlines them. */
+.nl-link-list.nl-link-list--inverse .utrecht-link.utrecht-link-list__link,
+.nl-link-list.nl-link-list--tile .utrecht-link.utrecht-link-list__link {
+	text-decoration-line: none;
+}
+
+.nl-link-list.nl-link-list--inverse .utrecht-link.utrecht-link-list__link:hover,
+.nl-link-list.nl-link-list--tile:hover .utrecht-link.utrecht-link-list__link {
+	text-decoration-line: underline;
+}
+
+/* A one-link card is a tile (board zuidwaard/PtStart): the whole card is the
+   link, the label a title in the primary colour with the accent chevron. */
+.nl-link-list--tile {
+	position: relative;
+	padding: 1.5rem;
+}
+
+.nl-link-list--tile .utrecht-link-list {
+	padding: 0;
+	list-style: none;
+}
+
+.nl-link-list--tile .utrecht-link-list__item {
+	display: flex;
+	flex-direction: column;
+	gap: 0.625rem;
+	margin: 0;
+	padding: 0;
+}
+
+.nl-link-list--tile .utrecht-link-list__item::before {
+	content: none;
+}
+
+.nl-link-list--tile .utrecht-link-list__link {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.5rem;
+	font-size: 1.25rem;
+	font-weight: 700;
+	color: var(--nldesign-color-primary, var(--utrecht-link-color, LinkText));
+}
+
+.nl-link-list--tile .utrecht-link-list__link::after {
+	content: '';
+	position: absolute;
+	inset: 0;
+}
+
+.nl-link-list--tile:hover {
+	border-color: var(--nldesign-color-primary, currentcolor);
+}
+
+.nl-link-list__chevron {
+	flex: none;
+	inline-size: 1.25rem;
+	block-size: 1.25rem;
+	fill: var(--nldesign-color-accent, currentcolor);
 }
 
 .nl-link-list--inverse h2 {

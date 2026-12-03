@@ -261,3 +261,37 @@ test('a call to action carries the open case into a create form, and the form do
 	assert.doesNotMatch(form, /againstCaseId/)
 	assert.match(form, /subject/)
 })
+
+test('on the primary colour the links are outlined buttons side by side', () => {
+	const css = read('src/site/widgets/nlLinkList/NlLinkList.vue')
+	assert.match(css, /\.nl-link-list--inverse \.utrecht-link-list \{[^}]*display: flex;[^}]*flex-direction: row;[^}]*flex-wrap: wrap;/)
+	assert.match(
+		css,
+		/\.nl-link-list--inverse \.utrecht-link-list__link \{[^}]*border: 2px solid var\(--nldesign-color-primary-text, Canvas\);/,
+		'board zuidwaard/PtStart: "Bel 0800 000 0000" and "Storing melden" as outlined buttons',
+	)
+	// No underline, also under the designed header's rule for link-list links.
+	assert.match(css, /\.nl-link-list\.nl-link-list--inverse \.utrecht-link\.utrecht-link-list__link,\s*\.nl-link-list\.nl-link-list--tile \.utrecht-link\.utrecht-link-list__link \{\s*text-decoration-line: none;/)
+})
+
+test('a card without a heading that holds one link is a tile with an accent chevron', async () => {
+	const tile = await renderSfc('src/site/widgets/nlLinkList/NlLinkList.vue', {
+		display: 'card',
+		links: [{ label: 'Storing melden', href: '/storing-melden', description: 'Geen warm water?' }],
+	})
+	assert.match(tile, /nl-link-list--card nl-link-list--tile|nl-link-list--tile/)
+	assert.match(tile, /Storing melden<svg class="nl-link-list__chevron"/)
+	assert.match(tile, /Geen warm water\?/)
+	// A card with a heading, or with two links, stays a card of links.
+	for (const props of [
+		{ heading: 'Regelen', display: 'card', links: [{ label: 'A', href: '/a' }] },
+		{ display: 'card', links: [{ label: 'A', href: '/a' }, { label: 'B', href: '/b' }] },
+		{ display: 'inverse', links: [{ label: 'A', href: '/a' }] },
+	]) {
+		const html = await renderSfc('src/site/widgets/nlLinkList/NlLinkList.vue', props)
+		assert.doesNotMatch(html, /nl-link-list--tile|nl-link-list__chevron/, JSON.stringify(props))
+	}
+	const css = read('src/site/widgets/nlLinkList/NlLinkList.vue')
+	assert.match(css, /\.nl-link-list--tile \.utrecht-link-list__link::after \{[^}]*inset: 0;/, 'the whole tile is the link')
+	assert.match(css, /\.nl-link-list__chevron \{[^}]*fill: var\(--nldesign-color-accent/)
+})

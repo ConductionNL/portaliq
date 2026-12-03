@@ -1,0 +1,7 @@
+# Tasks: link-list-on-the-primary-colour
+
+- [x] **T01**: `nlLinkList` accepts `display: inverse` (REQ: a link list may draw as a card on the primary colour) — node `tests/site-board-columns.spec.mjs`
+- [x] **T02**: Example site `mijn-zuidwaard`: six `card` link lists and the `inverse` fault-service card, nl and en — PHPUnit `MijnZuidwaardSiteTest`
+- [x] **T03**: Live: the start page against board zuidwaard/PtStart at 1440 (NEEDS-LOCAL)
+  - 3 Dec 2026 (helper-portaliq-2; sandbox Nextcloud 34.0.6 on PostgreSQL 16, OpenRegister main, portaliq development 764aaee plus this branch, thematiq development with `zuidwaard`, example site `mijn-zuidwaard`, a visitor; 1440 and 390, no sideways scroll). "Storing buiten kantoortijd?" stands on the primary colour with light heading and intro; its two links were underlined text links and are now the board's outlined buttons side by side (wrapping at 390). The six cards under "Wil je iets regelen zonder in te loggen?" were small underlined links; a card with one link and no heading is now the board's tile: the whole card the link, a bold title in the primary colour with the orange chevron, the description under it (new requirement; `tests/site-board-columns.spec.mjs`). Not this change: the header's utility bar and outlined "Offerte aanvragen", the band with the house behind the welcome, the sign-in card with an e-mail link, DigiD and eHerkenning, and the follow-your-job block's layout are demo-portals' PtStart NOTE (2 Dec 02:17Z).
+
