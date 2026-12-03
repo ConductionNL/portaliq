@@ -10,6 +10,7 @@
 // @spec openspec/changes/site-school-blocks/specs/portal-contribution-contract/spec.md#requirement-a-collection-block-may-draw-its-rows-as-dated-rows-bars-chips-or-richer-cards
 
 import { fieldConfigOf, valueLabel } from '../collections/cells.js'
+import { isToday, weekdayDay } from './dates.js'
 
 /** The tones a status pill may take. */
 const TONES = ['neutral', 'success', 'warning', 'error']
@@ -140,6 +141,31 @@ export function toneOf(row, block) {
 }
 
 /**
+ * A row's status in words: the block's own word for the stored value
+ * (`statusLabels`, for a status the collection has no words for, such as a
+ * looked-up one: "Ingeleverd" for `submitted`), else the field's text.
+ *
+ * @param {object} row The row.
+ * @param {object} block The block.
+ * @param {object} [collection] The collection, for its value labels.
+ * @param {string} [locale] The page language.
+ * @return {string} The status.
+ * @spec openspec/changes/a-row-may-carry-a-line-above-its-title/specs/portal-contribution-contract/spec.md#requirement-a-rows-block-may-name-the-words-of-its-status
+ */
+export function statusText(row, block, collection = null, locale = '') {
+	const value = row?.[block?.statusField]
+	const labels = block?.statusLabels
+	const own =
+		labels && typeof labels === 'object' && value !== undefined && value !== null
+			? labels[String(value)]
+			: undefined
+	if (typeof own === 'string' && own.trim() !== '') {
+		return own.trim()
+	}
+	return localText(row, block?.statusField, collection, locale)
+}
+
+/**
  * `display: rows`: a date tile, a title, a sub line, a quote, a status pill
  * with a line under it: who set the status and, with `statusNoteAtField`, when.
  *
@@ -160,11 +186,41 @@ export function dateRows(rows, block, collection = null, locale = '') {
 		title: titled(row, block, collection),
 		subtitle: localText(row, block?.subtitleField, collection, locale),
 		quote: textOf(row, block?.quoteField, collection),
-		// A grade as its value reads "6,9" on a Dutch page, not "6.9".
-		status: localText(row, block?.statusField, collection, locale),
+		// A grade as its value reads "6,9" on a Dutch page, not "6.9"; a
+		// status the block names words for reads those (`statusLabels`).
+		status: statusText(row, block, collection, locale),
 		tone: toneOf(row, block),
 		...statusNoteOf(row, block, collection),
 	}))
+}
+
+/**
+ * The line above a dated row's title (`overlineDateField`,
+ * `overlineFields`): the day in words, "Vandaag" on today, then the fields
+ * joined by a dot: "Vandaag · Nederlands", "Vrijdag 2 okt · Economie"
+ * (vaartveld/MyOverview). '' when the block declares neither or the row
+ * fills neither.
+ *
+ * @param {object} row The row.
+ * @param {object} block The block.
+ * @param {object} [collection] The collection, for its value labels.
+ * @param {{now?: Date, tr?: (key: string) => string, locale?: string}} [context] Today, the translator and the page language.
+ * @return {string} The line.
+ * @spec openspec/changes/a-row-may-carry-a-line-above-its-title/specs/portal-contribution-contract/spec.md#requirement-a-dated-row-may-carry-a-line-above-its-title
+ */
+export function overlineOf(row, block, collection = null, context = {}) {
+	const now = context.now || new Date()
+	const field = block?.overlineDateField
+	const value = field ? row?.[field] : ''
+	let day = ''
+	if (value) {
+		day = isToday(value, now)
+			? (typeof context.tr === 'function' ? context.tr('Today') : 'Today')
+			: weekdayDay(value, context.locale, now)
+	}
+	return [day, joined(row, block?.overlineFields, ' · ', collection)]
+		.filter(Boolean)
+		.join(' · ')
 }
 
 /**

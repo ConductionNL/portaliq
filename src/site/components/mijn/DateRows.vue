@@ -34,6 +34,12 @@
 				data-testid="mijn-date-row">
 				<DateTile v-if="entry.date" :date="entry.date" :locale="locale" />
 				<div class="pq-date-rows__text">
+					<p
+						v-if="lineAbove(entry)"
+						class="pq-date-rows__overline"
+						data-testid="mijn-date-row-overline">
+						{{ lineAbove(entry) }}
+					</p>
 					<p v-if="entry.title" class="pq-date-rows__title">
 						{{ entry.title }}
 					</p>
@@ -65,7 +71,7 @@ import DataBadge from './DataBadge.vue'
 import DateTile from './DateTile.vue'
 import EmptyState from './EmptyState.vue'
 import Skeleton from './Skeleton.vue'
-import { dateRows } from './displays.js'
+import { dateRows, overlineOf } from './displays.js'
 import { mijnTranslator, statusNoteInWords } from './rows.js'
 
 let counter = 0
@@ -124,6 +130,22 @@ export default {
 
 	methods: {
 		/**
+		 * The line above a row's title: its day and fields ("Vandaag ·
+		 * Nederlands"), or ''.
+		 *
+		 * @param {object} entry The row as drawn.
+		 * @return {string} The line.
+		 * @spec openspec/changes/a-row-may-carry-a-line-above-its-title/specs/portal-contribution-contract/spec.md#requirement-a-dated-row-may-carry-a-line-above-its-title
+		 */
+		lineAbove(entry) {
+			return overlineOf(entry.row, this.block, this.collection, {
+				now: this.now,
+				tr: this.tr,
+				locale: this.locale,
+			})
+		},
+
+		/**
 		 * The line under a row's status: who set it and when.
 		 *
 		 * @param {object} entry The row as drawn.
@@ -174,6 +196,15 @@ export default {
 .pq-date-rows__text {
 	flex: 1;
 	min-inline-size: 0;
+}
+
+.pq-date-rows__overline {
+	margin: 0 0 0.125rem;
+	font-size: 0.9375rem;
+	color: var(
+		--thematiq-website-text-muted,
+		var(--nldesign-color-text-muted, var(--utrecht-document-color, CanvasText))
+	);
 }
 
 .pq-date-rows__title {

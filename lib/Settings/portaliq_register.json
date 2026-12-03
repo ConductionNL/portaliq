@@ -2709,6 +2709,21 @@
                                                 "type": "string",
                                                 "description": "On rows and cards: the field shown as a status pill."
                                             },
+                                            "statusLabels": {
+                                                "title": "statusLabels",
+                                                "type": "object",
+                                                "description": "On rows and cards: the words of each status value, for a status the collection gives no words for (a looked-up one); the tone stays keyed on the stored value."
+                                            },
+                                            "overlineDateField": {
+                                                "title": "overlineDateField",
+                                                "type": "string",
+                                                "description": "On rows: a date written as a day at the start of the line above the title (\"Vandaag\", \"Vrijdag 2 okt\")."
+                                            },
+                                            "overlineFields": {
+                                                "title": "overlineFields",
+                                                "type": "array",
+                                                "description": "On rows: the fields of the line above the title, after its day (\"Vandaag · Nederlands\")."
+                                            },
                                             "statusTones": {
                                                 "title": "statusTones",
                                                 "type": "object",
