@@ -52,8 +52,19 @@
 					"register": "dossiq",
 					"schema": "case",
 					"subjectField": "portalSubject",
-					"fixed": {"title": "Verhuizing doorgeven", "intakeChannel": "website"},
-					"fromAccount": {"kvkNummer": "claims.portaliq.kvkNumber", "handelsnaam": "claims.portaliq.organisationName"}
+					"fixed": {
+						"title": "Verhuizing doorgeven",
+						"description": "De onderneming geeft in het ondernemersportaal een nieuw bezoekadres door en vraagt de verhuizing in te schrijven in het Handelsregister.",
+						"intakeChannel": "website",
+						"initiatorType": "company"
+					},
+					"fromAccount": {
+						"kvkNummer": "claims.portaliq.kvkNumber",
+						"handelsnaam": "claims.portaliq.organisationName",
+						"requester": "claims.portaliq.objectId",
+						"initiatorSourceId": "claims.portaliq.kvkNumber",
+						"initiatorDisplayName": "claims.portaliq.organisationName"
+					}
 				},
 				"confirmationText": "We hebben je verhuizing ontvangen. Je volgt de wijziging bij Mijn zaken. KVK verwerkt hem meestal binnen vijf werkdagen.",
 				"status": "published"
