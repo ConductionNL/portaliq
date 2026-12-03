@@ -93,7 +93,8 @@ class DisplayKeys {
 			+ $this->numbers(display: $display, block: $block) + $this->tones(display: $display, block: $block)
 			+ $this->statusLabels(display: $display, block: $block)
 			+ $this->statusNotes(display: $display, block: $block, collection: $collection)
-			+ (new RowTitleTemplate())->keys(display: $display, block: $block, collection: $collection);
+			+ (new RowTitleTemplate())->keys(display: $display, block: $block, collection: $collection)
+			+ (new RowSubtitleTemplate())->keys(display: $display, block: $block, collection: $collection);
 	}//end keys()
 
 

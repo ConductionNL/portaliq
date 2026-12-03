@@ -304,4 +304,35 @@ class DisplayKeysTest extends TestCase {
 		$cards = (new DisplayKeys())->keys(block: ['display' => 'cards', 'titleTemplate' => '{givenName}'], collection: $collection);
 		$this->assertArrayNotHasKey(key: 'titleTemplate', array: $cards);
 	}//end testADatedRowKeepsATitleTemplateOverProjectedFields()
+
+	/**
+	 * A dated row keeps a `subtitleTemplate` and per-status `subtitleTemplates`
+	 * whose names the collection projects, and only a dated row does
+	 * (shillinq's invoices on Mijn Zuidwaard, board zuidwaard/PtOverview).
+	 *
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-dated-row-may-write-its-sub-line-as-a-sentence-with-fields
+	 *
+	 * @return void
+	 */
+	public function testADatedRowKeepsItsSubLineSentences(): void {
+		$collection = ['fields' => ['invoiceNumber', 'invoiceDate', 'dueDate', 'lifecycleState']];
+		$block      = [
+			'display'           => 'rows',
+			'subtitleTemplate'  => ' invoice {invoiceNumber} · {invoiceDate} · pay before {dueDate} ',
+			'subtitleTemplates' => [
+				'paid'     => 'invoice {invoiceNumber} · {invoiceDate}',
+				'overdue'  => 'invoice {invoiceNumber} · {bsn}',
+				'disputed' => ['not a sentence'],
+			],
+		];
+		$keys       = (new DisplayKeys())->keys(block: $block, collection: $collection);
+		$this->assertSame(expected: 'invoice {invoiceNumber} · {invoiceDate} · pay before {dueDate}', actual: $keys['subtitleTemplate']);
+		$this->assertSame(expected: ['paid' => 'invoice {invoiceNumber} · {invoiceDate}'], actual: $keys['subtitleTemplates']);
+
+		$unknown = (new DisplayKeys())->keys(block: ['display' => 'rows', 'subtitleTemplate' => '{bsn}'], collection: $collection);
+		$this->assertArrayNotHasKey(key: 'subtitleTemplate', array: $unknown);
+		$this->assertArrayNotHasKey(key: 'subtitleTemplates', array: $unknown);
+		$cards = (new DisplayKeys())->keys(block: ['display' => 'cards'] + $block, collection: $collection);
+		$this->assertArrayNotHasKey(key: 'subtitleTemplate', array: $cards);
+	}//end testADatedRowKeepsItsSubLineSentences()
 }//end class

@@ -25,6 +25,7 @@ import {
 	overlineOf,
 	segmentsOf,
 	statusText,
+	subtitleOf,
 	textOf,
 	titled,
 	toneOf,
@@ -515,3 +516,25 @@ test('a dated row shows its amount in euros when the block names an amount field
 	assert.equal(amountOf({ grossAmount: 185 }, {}, 'nl'), '', 'no amountField, no amount')
 })
 
+
+test('a dated row writes its sub line as a sentence: dates in words, an empty part left out, a sentence per status', () => {
+	// shillinq's invoices on Mijn Zuidwaard (board zuidwaard/PtOverview).
+	const now = new Date('2026-12-03T10:00:00')
+	const block = {
+		display: 'rows',
+		statusField: 'lifecycleState',
+		subtitleField: 'invoiceType',
+		subtitleTemplate: 'factuur {invoiceNumber} · {invoiceDate} · betalen voor {dueDate}',
+		subtitleTemplates: { paid: 'factuur {invoiceNumber} · {invoiceDate}' },
+	}
+	const open = { id: 'a', invoiceNumber: '2026-0944', invoiceDate: '2026-11-28', dueDate: '2026-12-12', lifecycleState: 'issued' }
+	assert.equal(dateRows([open], block, null, 'nl', now)[0].subtitle, 'factuur 2026-0944 · 28 november · betalen voor 12 december')
+	assert.equal(subtitleOf(open, { ...block, subtitleTemplate: 'invoice {invoiceNumber} · {invoiceDate} · pay before {dueDate}' }, null, 'en', now), 'invoice 2026-0944 · 28 November · pay before 12 December')
+	const paid = { ...open, invoiceNumber: '2026-0917', invoiceDate: '2026-11-07', lifecycleState: 'paid' }
+	assert.equal(subtitleOf(paid, block, null, 'nl', now), 'factuur 2026-0917 · 7 november')
+	// A part whose field is empty is left out; last year's date names its year.
+	assert.equal(subtitleOf({ invoiceNumber: 'X-1', invoiceDate: '2025-11-07T09:00:00Z' }, block, null, 'nl', now), 'factuur X-1 · 7 november 2025')
+	// Without a sentence the sub line stays its field.
+	assert.equal(dateRows([{ invoiceType: 'standaard' }], { display: 'rows', subtitleField: 'invoiceType' }, null, 'nl', now)[0].subtitle, 'standaard')
+	assert.equal(subtitleOf({ lifecycleState: 'toString' }, { statusField: 'lifecycleState', subtitleTemplates: {} }), '')
+})
