@@ -54,6 +54,27 @@ whose first tile declares no heading MUST render as the bare tile list it was.
 - WHEN Sanne opens Mijn overzicht
 - THEN "Wat kan ik regelen" is a heading with "Dit kunt u meteen online regelen." under it, and the start tiles stand under it
 
+### Requirement: A tile under a heading may draw an icon before its label
+
+A `cta` block that opens a page or a route MAY declare `icon`, a named icon of the site's task-tile
+family, or `iconPath`, its own SVG path data on a 24 by 24 grid of at most 400 characters. In a run
+under a heading the tile MUST draw that icon before its label, in a round ground of the light
+primary colour, and the chevron after the label. `iconPath` MUST win over `icon` and MUST be drawn
+filled; a named icon MUST be drawn as a line. A name outside the family, or a path that is not path
+data, MUST draw no icon and leave the tile as it is.
+
+#### Scenario: "Melding doen" with its pin
+@e2e exclude Rendered in node: tests/tiles-heading.spec.mjs; normalised in PHPUnit CtaBlockNormaliserTest::testATileKeepsAWellFormedIcon
+- GIVEN a start tile under "Wat kan ik regelen" declaring the pin as `iconPath`
+- WHEN Sanne opens Mijn overzicht
+- THEN the tile reads the pin in a light round ground, "Melding doen" as a link, and a chevron at its end, as board MyOverview draws it
+
+#### Scenario: A path that is not path data
+@e2e exclude normalised in PHPUnit CtaBlockNormaliserTest::testATileKeepsAWellFormedIcon
+- GIVEN a tile whose `iconPath` holds markup
+- WHEN the contribution is normalised
+- THEN the path is dropped and the tile draws no icon
+
 ### Requirement: An inbox block may list recent changes to the resident's records
 
 An `inbox` block with `display: "recent"` MUST list only the messages that carry a `recordLink` (the

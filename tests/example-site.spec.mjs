@@ -883,7 +883,8 @@ test('the Zuiddrecht site lays out its own area as the MyMenu and MyCases boards
 	// 0.137.0: form 0.5.0 carries destination.endpoint and bodyKey (landing-form-posts-to-an-app-endpoint T1).
 	// 0.138.0: messageThread 0.3.0 carries recordUrl (staff-screen-for-record-messages).
 	// 0.139.0: portalPage 0.14.0, a cta's groupHeading and groupLead (zuiddrecht-resident-pages-match-the-boards).
-	assert.equal(register.info.version, '0.139.0')
+	// 0.140.0: portalPage 0.15.0, a cta's icon and iconPath (zuiddrecht-resident-pages-match-the-boards).
+	assert.equal(register.info.version, '0.140.0')
 })
 
 // zuiddrecht-site-details: the portal names the organisation of the example

@@ -3,7 +3,7 @@
     "info": {
         "title": "Portaliq Register",
         "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry, traffic record, form and landing-page submission the app reads and writes.",
-        "version": "0.139.0"
+        "version": "0.140.0"
     },
     "x-openregister": {
         "type": "application",
@@ -20,7 +20,7 @@
                 "slug": "portaliq",
                 "title": "Portaliq Register",
                 "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry and traffic record the app reads and writes.",
-                "version": "0.139.0",
+                "version": "0.140.0",
                 "schemas": [
                     "exampleDocument",
                     "glossaryTerm",
@@ -1919,7 +1919,7 @@
                     ]
                 },
                 "icon": "WebBox",
-                "version": "0.14.0",
+                "version": "0.15.0",
                 "title": "Portal Page",
                 "description": "A data-provisioned portal contribution (ADR-046, portal-page-provisioning). Mirrors the IPortalContributionProvider manifest shape 1:1 so Portaliq's built-in provider can read this object and hand it to the same PortalManifestNormaliser every PHP provider's output passes through. Owned by the app that provisions the page; never publicly readable — the built-in provider is the only reader, server-side.",
                 "type": "object",
@@ -2657,6 +2657,19 @@
                                                 "type": "string",
                                                 "maxLength": 240,
                                                 "description": "On a call to action with a group heading: the line under that heading."
+                                            },
+                                            "icon": {
+                                                "title": "Icon",
+                                                "type": "string",
+                                                "pattern": "^[A-Za-z][A-Za-z0-9]{0,39}$",
+                                                "description": "On a call to action under a group heading: a named icon from the site's task-tile family, drawn before the label."
+                                            },
+                                            "iconPath": {
+                                                "title": "Icon path",
+                                                "type": "string",
+                                                "maxLength": 400,
+                                                "pattern": "^[MmLlHhVvCcSsQqTtAaZz0-9 .,-]+$",
+                                                "description": "On a call to action under a group heading: the tile's own icon as SVG path data on a 24 by 24 grid, drawn filled; wins over icon."
                                             },
                                             "messageTo": {
                                                 "title": "Message to",
