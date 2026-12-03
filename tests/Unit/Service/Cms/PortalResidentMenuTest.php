@@ -71,17 +71,21 @@ class PortalResidentMenuTest extends TestCase {
 	public function testAGroupTitleNamesItselfPerLanguage(): void {
 		$project = (new PortalResidentMenu())->project(portal: ['residentMenu' => [
 			'groups' => [
-				['title' => 'Lopende zaken', 'titles' => ['en' => ' Ongoing cases ', 'en-GB' => 'Cases', 'english' => 'x', 'de' => '', 0 => 'y'], 'items' => ['cases']],
+				[
+					'title'  => 'Lopende zaken',
+					'titles' => ['en' => ' Ongoing cases ', 'en-GB' => 'Cases', 'english' => 'x', 'de' => '', 0 => 'y'],
+					'items'  => ['cases'],
+				],
 				['title' => 'Berichtenbox', 'titles' => 'Inbox', 'items' => ['inbox']],
 			],
 		]]);
 
 		$this->assertSame(
-			[
+			expected: [
 				['title' => 'Lopende zaken', 'items' => ['cases'], 'titles' => ['en' => 'Ongoing cases', 'en-GB' => 'Cases']],
 				['title' => 'Berichtenbox', 'items' => ['inbox']],
 			],
-			$project['groups']
+			actual: $project['groups']
 		);
 	}//end testAGroupTitleNamesItselfPerLanguage()
 	/**
