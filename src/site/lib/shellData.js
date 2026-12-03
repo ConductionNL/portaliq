@@ -286,7 +286,7 @@ export function headerSearchOf(site) {
  * @param {string} route The route.
  * @return {string} The menu item's name, or ''.
  *
- * @spec openspec/changes/site-matches-the-zuiddrecht-boards/specs/portaliq-cms/spec.md#requirement-a-breadcrumb-reads-like-the-menu
+ * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-breadcrumb-reads-like-the-menu
  */
 export function menuLabelFor(menus, route) {
 	const wanted = String(route || '').replace(/\/+$/, '') || '/'

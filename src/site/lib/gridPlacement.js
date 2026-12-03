@@ -93,8 +93,8 @@ export function cellStyle(widget, rowOffset = 0) {
  * @param {object} widget The placement.
  * @return {boolean} True when it must not be wrapped in a grid cell.
  *
- * @spec openspec/changes/site-matches-the-zuiddrecht-boards/specs/portaliq-cms/spec.md#requirement-link-columns-draw-a-heading-over-columns-of-links-on-a-band
- * @spec openspec/changes/site-matches-the-zuiddrecht-boards/specs/portaliq-cms/spec.md#requirement-a-banner-may-carry-a-lead-and-a-link
+ * @spec openspec/specs/portaliq-cms/spec.md#requirement-link-columns-draw-a-heading-over-columns-of-links-on-a-band
+ * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-banner-may-carry-a-lead-and-a-link
  */
 export function ownBand(key, widget) {
 	if (key === 'nlLinkColumns') {
@@ -171,7 +171,7 @@ export function isAsideRun(widgets) {
  * @param {Array<object>} widgets The placements.
  * @return {boolean}
  *
- * @spec openspec/changes/site-matches-the-zuiddrecht-boards/specs/portaliq-cms/spec.md#requirement-a-melding-may-be-an-amber-notice-and-two-meldingen-may-stand-as-halves
+ * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-melding-may-be-an-amber-notice-and-two-meldingen-may-stand-as-halves
  */
 export function isHalvesRow(widgets) {
 	const cells = (widgets || []).map((widget) => cellOf(widget))
@@ -192,7 +192,7 @@ export function isHalvesRow(widgets) {
  * @param {Array} runs The entries `runsFor` returns.
  * @return {Array} The same entries, a run split around each row of halves.
  *
- * @spec openspec/changes/site-matches-the-zuiddrecht-boards/specs/portaliq-cms/spec.md#requirement-a-melding-may-be-an-amber-notice-and-two-meldingen-may-stand-as-halves
+ * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-melding-may-be-an-amber-notice-and-two-meldingen-may-stand-as-halves
  */
 export function liftHalvesRows(runs) {
 	const out = []
@@ -272,7 +272,7 @@ export function asideCellStyle(widget, rowOffset = 0) {
  * @param {Array} widgets The run's placements.
  * @return {Array<{gridColumn: string, gridRow: string, widgets: Array}>} The pieces, top to bottom, main before aside.
  *
- * @spec openspec/changes/site-matches-the-zuiddrecht-boards/specs/portaliq-cms/spec.md#requirement-beside-an-aside-each-column-stacks-on-its-own
+ * @spec openspec/specs/portaliq-cms/spec.md#requirement-beside-an-aside-each-column-stacks-on-its-own
  */
 export function asideStacks(widgets) {
 	const ordered = (widgets || [])

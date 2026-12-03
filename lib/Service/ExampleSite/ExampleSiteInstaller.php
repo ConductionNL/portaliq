@@ -207,7 +207,7 @@ class ExampleSiteInstaller implements ExampleSiteInstallerInterface {
 	 *
 	 * @return array<string, mixed> The data to write.
 	 *
-	 * @spec openspec/changes/site-matches-the-zuiddrecht-boards/specs/portaliq-cms/spec.md#requirement-an-example-site-may-ship-a-shared-block-and-place-it-by-its-title
+	 * @spec openspec/specs/portaliq-cms/spec.md#requirement-an-example-site-may-ship-a-shared-block-and-place-it-by-its-title
 	 */
 	private function owned(string $schema, array $object, ExampleSiteInstallRun $run): array {
 		if ($schema === 'sharedBlock') {
@@ -248,7 +248,7 @@ class ExampleSiteInstaller implements ExampleSiteInstallerInterface {
 	 *
 	 * @return array<int, array<string, mixed>> The pages to install.
 	 *
-	 * @spec openspec/changes/site-matches-the-zuiddrecht-boards/specs/portaliq-cms/spec.md#requirement-an-example-site-may-ship-a-shared-block-and-place-it-by-its-title
+	 * @spec openspec/specs/portaliq-cms/spec.md#requirement-an-example-site-may-ship-a-shared-block-and-place-it-by-its-title
 	 */
 	private function withBlockIds(array $pages, array $blocks): array {
 		foreach ($pages as $p => $page) {

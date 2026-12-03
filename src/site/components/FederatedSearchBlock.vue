@@ -1006,7 +1006,7 @@ export default {
 	computed: {
 		/**
 		 * @return {boolean} Whether a finished search found nothing.
-		 * @spec openspec/changes/site-matches-the-zuiddrecht-boards/specs/portaliq-cms/spec.md
+		 * @spec openspec/specs/portaliq-cms/spec.md
 		 */
 		nothingFound() {
 			return (
@@ -1016,7 +1016,7 @@ export default {
 
 		/**
 		 * @return {boolean} Whether a filter or a period is on.
-		 * @spec openspec/changes/site-matches-the-zuiddrecht-boards/specs/portaliq-cms/spec.md
+		 * @spec openspec/specs/portaliq-cms/spec.md
 		 */
 		filtersOn() {
 			return (
@@ -1031,7 +1031,7 @@ export default {
 		/**
 		 * @return {string} The way on's href: a site route in this host's own
 		 *   addressing, anything else as it is.
-		 * @spec openspec/changes/site-matches-the-zuiddrecht-boards/specs/portaliq-cms/spec.md
+		 * @spec openspec/specs/portaliq-cms/spec.md
 		 */
 		emptyActionAddress() {
 			const href = this.emptyActionHref
@@ -1052,7 +1052,7 @@ export default {
 		/**
 		 * @return {string} The fewer-words tip with the term's last word, or ''
 		 *   for a term of one word.
-		 * @spec openspec/changes/site-matches-the-zuiddrecht-boards/specs/portaliq-cms/spec.md
+		 * @spec openspec/specs/portaliq-cms/spec.md
 		 */
 		fewerWordsTip() {
 			const words = String(this.query || '')
@@ -1796,7 +1796,7 @@ export default {
 		 * Take every filter and the period off and search again.
 		 *
 		 * @return {void}
-		 * @spec openspec/changes/site-matches-the-zuiddrecht-boards/specs/portaliq-cms/spec.md
+		 * @spec openspec/specs/portaliq-cms/spec.md
 		 */
 		clearFilters() {
 			this.facets = {}

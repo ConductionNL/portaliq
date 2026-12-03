@@ -190,7 +190,7 @@ test('the Zuiddrecht Home asks for the board aside of 340px', () => {
 	assert.equal(isAsideRun(home.body.widgets.filter((w) => w.gridY >= 9 && w.gridY < 18)), true)
 })
 
-// @spec openspec/changes/site-matches-the-zuiddrecht-boards/specs/portaliq-cms/spec.md#requirement-beside-an-aside-each-column-stacks-on-its-own
+// @spec openspec/specs/portaliq-cms/spec.md#requirement-beside-an-aside-each-column-stacks-on-its-own
 test('beside an aside each column stacks, so a tall card opens no gap in the other', () => {
 	const run = [
 		{ id: 'top', gridX: 0, gridY: 0, gridWidth: 12, gridHeight: 1 },
