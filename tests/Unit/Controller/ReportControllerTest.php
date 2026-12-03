@@ -262,6 +262,28 @@ class ReportControllerTest extends TestCase {
 
 	}//end testAHandlerNoteIsInternalUnlessTheHandlerSaysOtherwise()
 
+	/**
+	 * A reply the reporter may read acknowledges the report; an internal note does not (REQ-RWA-006).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/report-without-an-account/spec.md#requirement-the-reporter-sees-where-the-statutory-terms-stand-req-rwa-006
+	 */
+	public function testAVisibleReplyAcknowledgesTheReportAndANoteDoesNot(): void {
+		$controller = $this->controller();
+		$this->doubles['reader']->method('readObjectAsUser')->willReturn($this->storedReport());
+		$this->doubles['threads']->method('write')->willReturn(true);
+		$this->doubles['threads']
+			->expects($this->once())
+			->method('acknowledge')
+			->with($this->storedReport())
+			->willReturn(true);
+
+		$this->assertSame(['written' => true], $controller->reply(id: 'report-1', body: 'Nota.')->getData());
+		$this->assertSame(['written' => true], $controller->reply(id: 'report-1', body: 'Dank voor uw melding.', visibleToReporter: true)->getData());
+
+	}//end testAVisibleReplyAcknowledgesTheReportAndANoteDoesNot()
+
 	public function testARevealRequestWithoutAMotivationRecordsNothing(): void {
 		$controller = $this->controller();
 		$this->doubles['reader']->method('readObjectAsUser')->willReturn($this->storedReport());
@@ -480,7 +502,7 @@ class ReportControllerTest extends TestCase {
 			'request' => $request,
 			'challenge' => $this->double(PortalChallengeService::class, ['accepts']),
 			'intake' => $this->double(ReportIntakeService::class, ['accept']),
-			'threads' => $this->double(ReportThreadService::class, ['openByCode', 'messagesForReporter', 'allMessages', 'write']),
+			'threads' => $this->double(ReportThreadService::class, ['openByCode', 'messagesForReporter', 'allMessages', 'write', 'acknowledge']),
 			'terms' => $this->double(ReportTermsService::class, ['forReport']),
 			'reveals' => $this->double(RevealService::class, ['request', 'decide', 'mayHandle']),
 			'reader' => $this->double(PortalObjectReader::class, ['readObject', 'readObjectAsUser']),

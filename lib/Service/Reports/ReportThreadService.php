@@ -265,6 +265,50 @@ class ReportThreadService implements ReportThreadServiceInterface {
 	}//end write()
 
 	/**
+	 * Record that the organisation acknowledged the report, once: its first
+	 * message the reporter may read meets the acknowledgement term (REQ-RWA-006).
+	 *
+	 * A report already acknowledged keeps its moment; the check is made again
+	 * on the row the write verified, so two handlers answering at once
+	 * record the first.
+	 *
+	 * @param array<string, mixed> $report The report as read for the handler.
+	 *
+	 * @return bool True when the report is acknowledged afterwards.
+	 *
+	 * @spec openspec/specs/report-without-an-account/spec.md#requirement-the-reporter-sees-where-the-statutory-terms-stand-req-rwa-006
+	 */
+	public function acknowledge(array $report): bool {
+		if (trim((string)($report['acknowledgedAt'] ?? '')) !== '') {
+			return true;
+		}
+
+		$id     = (string)($report['id'] ?? ($report['@self']['id'] ?? ''));
+		$portal = (string)($report['portal'] ?? '');
+		if ($id === '' || $portal === '') {
+			return false;
+		}
+
+		$moment = (new DateTimeImmutable())->format(DATE_ATOM);
+
+		return $this->writer->updateObject(
+			register: self::REGISTER,
+			schema: self::SCHEMA,
+			scopeField: 'portal',
+			subjectRef: $portal,
+			organisation: '',
+			id: $id,
+			data: static function (array $row) use ($moment): array {
+				if (trim((string)($row['acknowledgedAt'] ?? '')) !== '') {
+					return [];
+				}
+
+				return ['acknowledgedAt' => $moment];
+			}
+		) !== null;
+	}//end acknowledge()
+
+	/**
 	 * Register a failed attempt, and let the throttler delay the caller.
 	 *
 	 * @param string $address The caller's address.

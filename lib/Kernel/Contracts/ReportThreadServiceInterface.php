@@ -95,4 +95,15 @@ interface ReportThreadServiceInterface {
 	 * forces true for a reporter, whose messages are never internal.
 	 */
 	public function write(string $reportId, string $author, string $body, bool $visibleToReporter = false, string $authorName = ''): bool;
+
+	/**
+	 * Record that the organisation acknowledged the report, once.
+	 *
+	 * @param array<string, mixed> $report The report as read for the handler.
+	 *
+	 * @return bool True when the report is acknowledged afterwards.
+	 *
+	 * @spec openspec/specs/report-without-an-account/spec.md#requirement-the-reporter-sees-where-the-statutory-terms-stand-req-rwa-006
+	 */
+	public function acknowledge(array $report): bool;
 }//end interface
