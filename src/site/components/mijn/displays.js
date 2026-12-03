@@ -48,7 +48,7 @@ export function textOf(row, field, collection) {
  * @param {object} [collection] The collection, for its value labels.
  * @param {string} [locale] The page language.
  * @return {string} The text.
- * @spec openspec/changes/rows-write-numbers-in-the-page-language/specs/portal-contribution-contract/spec.md#requirement-a-dated-row-writes-a-number-in-the-pages-language
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-dated-row-writes-a-number-in-the-pages-language
  */
 export function localText(row, field, collection = null, locale = '') {
 	const value = field ? row?.[field] : undefined
