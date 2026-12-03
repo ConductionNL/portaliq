@@ -15,6 +15,7 @@ import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { calendarItems } from '../src/shared/recordPage.js'
 import {
+	amountOf,
 	barRows,
 	cardParts,
 	chipRows,
@@ -503,3 +504,14 @@ test('a portal places at most two buttons beside the greeting, in the page langu
 	assert.deepEqual(greetingActionsFor(null, 'nl'), [])
 	assert.deepEqual(greetingActionsFor('x', 'nl'), [])
 })
+
+test('a dated row shows its amount in euros when the block names an amount field', () => {
+	// Mijn Zuidwaard (board zuidwaard/PtOverview): "Thermostaat extra zone · € 185 · Open".
+	const block = { titleFields: ['invoiceNumber'], amountField: 'grossAmount', statusField: 'lifecycleState' }
+	const [row] = dateRows([{ id: 'f1', invoiceNumber: 'VF-2026-0318', grossAmount: 185, lifecycleState: 'issued' }], block, null, 'nl')
+	assert.equal(row.amount.replace(/\s/g, ' '), '€ 185,00')
+	assert.equal(amountOf({ grossAmount: '6560.0' }, block, 'en').replace(/\s/g, ' '), '€6,560.00')
+	assert.equal(amountOf({ grossAmount: 'x' }, block, 'nl'), '', 'no number, no amount')
+	assert.equal(amountOf({ grossAmount: 185 }, {}, 'nl'), '', 'no amountField, no amount')
+})
+

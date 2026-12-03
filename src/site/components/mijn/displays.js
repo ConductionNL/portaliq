@@ -9,7 +9,7 @@
 //
 // @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-block-may-draw-its-rows-as-dated-rows-bars-chips-or-richer-cards
 
-import { fieldConfigOf, valueLabel } from '../collections/cells.js'
+import { fieldConfigOf, formatCell, valueLabel } from '../collections/cells.js'
 import { isToday, weekdayDay } from './dates.js'
 
 /** The tones a status pill may take. */
@@ -173,7 +173,7 @@ export function statusText(row, block, collection = null, locale = '') {
  * @param {object} block The block.
  * @param {object} [collection] The collection, for its value labels.
  * @param {string} [locale] The page language, for numbers ("6,9" in Dutch).
- * @return {Array<object>} `{key, row, date, title, subtitle, quote, status, tone, statusNote, statusNoteAt, statusNoteTemplate}`.
+ * @return {Array<object>} `{key, row, date, title, subtitle, quote, amount, status, tone, statusNote, statusNoteAt, statusNoteTemplate}`.
  * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-dated-row-may-say-when-its-status-was-set
  */
 export function dateRows(rows, block, collection = null, locale = '') {
@@ -186,12 +186,37 @@ export function dateRows(rows, block, collection = null, locale = '') {
 		title: titled(row, block, collection),
 		subtitle: localText(row, block?.subtitleField, collection, locale),
 		quote: textOf(row, block?.quoteField, collection),
+		amount: amountOf(row, block, locale),
 		// A grade as its value reads "6,9" on a Dutch page, not "6.9"; a
 		// status the block names words for reads those (`statusLabels`).
 		status: statusText(row, block, collection, locale),
 		tone: toneOf(row, block),
 		...statusNoteOf(row, block, collection),
 	}))
+}
+
+/**
+ * A row's amount in euros (`amountField`): "€ 185,00" on a Dutch page,
+ * "€185.00" on an English one; '' when the block names no amount field or
+ * the row holds no number there.
+ *
+ * @param {object} row The row.
+ * @param {object} block The block.
+ * @param {string} [locale] The page language.
+ * @return {string} The amount, or ''.
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-dated-row-may-show-an-amount
+ */
+export function amountOf(row, block, locale = '') {
+	const field = block?.amountField
+	if (typeof field !== 'string' || field === '') {
+		return ''
+	}
+	const value = numberOf(row?.[field])
+	if (value === null) {
+		return ''
+	}
+	const lang = String(locale || 'nl').toLowerCase().startsWith('en') ? 'en-GB' : 'nl-NL'
+	return formatCell(value, 'currency', { locale: lang, t: (key) => key })
 }
 
 /**

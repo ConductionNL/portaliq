@@ -6,7 +6,8 @@
 <!--
 	What /mijn opens on (design D4): a greeting, then "Wat u nog moet doen"
 	(the open portal tasks), then every page a contribution marks
-	`home: true`, each under its app's name when there are several. Without a
+	`home: true`, each under its app's name when there are several, then the
+	pages another app marks `homeSection: true` as part of it. Without a
 	home page it shows the running cases of every `cases` collection and the
 	newest messages instead. It is never blank: with nothing to do it says so.
 -->
@@ -102,6 +103,25 @@
 				:locale="locale"
 				@navigate="$emit('navigate', $event)" />
 		</template>
+
+		<!-- Another app's part of the overview: its blocks, no app heading. -->
+		<section
+			v-for="entry in homeSections"
+			:key="entry.key"
+			class="pq-mijn-home__page pq-mijn-home__section"
+			:data-page="entry.page.id"
+			data-testid="mijn-home-section">
+			<ContributionPage
+				:entry="entry"
+				:session="session"
+				:portal="portal"
+				:api="api"
+				:contributions="contributions"
+				:nav="nav"
+				:t="t"
+				:locale="locale"
+				@navigate="$emit('navigate', $event)" />
+		</section>
 	</section>
 </template>
 
@@ -121,6 +141,7 @@ import {
 	caseOverviewsOf,
 	homeEntriesOf,
 	homeGreets,
+	homeSectionsOf,
 	homeListsTasks,
 } from './home.js'
 import { deadlineBadge, mijnTranslator } from './rows.js'
@@ -205,6 +226,14 @@ export default {
 		 */
 		homeEntries() {
 			return homeEntriesOf(this.nav)
+		},
+
+		/**
+		 * @return {Array<object>} Other apps' parts of the overview.
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-contributed-page-may-add-its-blocks-to-the-overview
+		 */
+		homeSections() {
+			return homeSectionsOf(this.nav)
 		},
 
 		/**

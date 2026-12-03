@@ -7,7 +7,8 @@
 	A collection's rows as dated cards (site-school-blocks, `display: rows`):
 	a date tile, a title ("Sami · Ziek"), a sub line, a quote, and on the
 	right a status pill with a line under it ("Gezien door de leerkracht",
-	"Juf Esra, vandaag 8.12 uur"). The pill says the status in words; its
+	"Juf Esra, vandaag 8.12 uur"), with `amountField` an amount above the
+	pill ("€ 185,00", an invoice). The pill says the status in words; its
 	tone only adds weight. A row without a date shows no tile.
 -->
 <template>
@@ -51,8 +52,14 @@
 					</p>
 				</div>
 				<div
-					v-if="entry.status || noteOf(entry)"
+					v-if="entry.status || entry.amount || noteOf(entry)"
 					class="pq-date-rows__status">
+					<p
+						v-if="entry.amount"
+						class="pq-date-rows__amount"
+						data-testid="mijn-date-row-amount">
+						{{ entry.amount }}
+					</p>
 					<DataBadge
 						v-if="entry.status"
 						:text="entry.status"
@@ -191,6 +198,13 @@ export default {
 		var(--utrecht-border-radius-md, 0.75rem)
 	);
 	background: var(--utrecht-document-background-color, Canvas);
+}
+
+.pq-date-rows__amount {
+	margin: 0 0 0.25rem;
+	font-weight: 700;
+	font-variant-numeric: tabular-nums;
+	text-align: end;
 }
 
 .pq-date-rows__text {

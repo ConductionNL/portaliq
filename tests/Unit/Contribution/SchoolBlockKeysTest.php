@@ -34,7 +34,7 @@ class SchoolBlockKeysTest extends TestCase {
 		$out = (new PortalManifestNormaliser())->normalise(
 			[
 				'collections' => [
-					['id' => 'meldingen', 'schema' => 'excuse', 'fields' => ['datum', 'kind', 'reden', 'toelichting', 'status', 'gezien', 'besluitOp']],
+					['id' => 'meldingen', 'schema' => 'excuse', 'fields' => ['datum', 'kind', 'reden', 'toelichting', 'status', 'gezien', 'besluitOp', 'bedrag']],
 					['id' => 'cijfers', 'schema' => 'grade', 'fields' => ['vak', 'cijfer', 'cijfers', 'gemiddelde', 'opmerking']],
 					['id' => 'uren', 'schema' => 'hours', 'fields' => ['goedgekeurd', 'wachtend', 'terug', 'doel']],
 					['id' => 'taken', 'schema' => 'task', 'fields' => ['titel', 'wanneer', 'deadline']],
@@ -81,6 +81,18 @@ class SchoolBlockKeysTest extends TestCase {
 		]])[0];
 		$this->assertSame('besluitOp', $block['statusNoteAtField']);
 	}//end testRowsKeepTheMomentTheStatusWasSet()
+
+	/**
+	 * A rows block keeps the field its amount is read from.
+	 *
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-dated-row-may-show-an-amount
+	 */
+	public function testRowsKeepTheirAmountField(): void {
+		$block = $this->blocks([[
+			'type' => 'collection', 'collection' => 'meldingen', 'display' => 'rows', 'statusField' => 'status', 'amountField' => 'bedrag',
+		]])[0];
+		$this->assertSame('bedrag', $block['amountField']);
+	}//end testRowsKeepTheirAmountField()
 
 	public function testBarsAndChipsKeepTheirNumbersWithinBounds(): void {
 		$this->assertSame(
