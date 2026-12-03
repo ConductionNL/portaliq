@@ -40,6 +40,7 @@ use OCA\Portaliq\Kernel\Contracts\PublicAssistantChannelInterface;
 use OCA\Portaliq\Kernel\Contracts\PublicSourceScopeInterface;
 use OCA\Portaliq\Kernel\Contracts\SiteOrganisationInterface;
 use OCA\Portaliq\Kernel\Contracts\TrafficConfigResolverInterface;
+use OCA\Portaliq\Service\Theme\PortalHouseStyle;
 use OCA\Portaliq\Service\Cms\MediaReferenceCheck;
 use OCA\Portaliq\Service\Cms\MediaReferences;
 use OCA\Portaliq\Service\Cms\SiteCreator;
@@ -106,6 +107,7 @@ class ContentController extends Controller {
 	 * @param NextcloudRegistrationDoorInterface|null $registrationDoor Where "Create an account" leads (REQ-NCL-005).
 	 * @param SiteOrganisationInterface|null      $siteOrganisation Names the portal's organisation.
 	 * @param MediaReferences|null       $media        Resolves the portal's media:<id> images.
+	 * @param PortalHouseStyle|null      $houseStyle   Puts the instance's house style on a portal that follows it.
 	 *
 	 * @return void
 	 */
@@ -128,6 +130,7 @@ class ContentController extends Controller {
 		private readonly ?NextcloudRegistrationDoorInterface $registrationDoor = null,
 		private readonly ?SiteOrganisationInterface $siteOrganisation = null,
 		private readonly ?MediaReferences $media = null,
+		private readonly ?PortalHouseStyle $houseStyle = null,
 	) {
 		parent::__construct(appName: $appName, request: $request);
 	}//end __construct()
@@ -182,6 +185,10 @@ class ContentController extends Controller {
 		if ($portal === null) {
 			return $this->notFound();
 		}
+
+		// The set and logo the portal renders with: its own, or the
+		// instance's house style when it follows it (portal-follows-the-house-style).
+		$portal = ($this->houseStyle?->applyTo(portal: $portal) ?? $portal);
 
 		return $this->publicJson(
 			payload: [

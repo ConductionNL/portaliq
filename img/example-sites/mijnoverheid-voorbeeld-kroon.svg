@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="t-emblem-wit">
+  <title id="t-emblem-wit">Kroon, voorbeeldmerk</title>
+  <g fill="none" stroke="#ffffff" stroke-linecap="round" stroke-linejoin="round" stroke-width="4">
+    <path d="M32 5v9M27.5 9.5h9"/>
+    <path d="M9 44C9 30 20 23 32 20M55 44C55 30 44 23 32 20M32 44V20"/>
+    <path d="M20 44C20 34 25 26 32 20M44 44C44 34 39 26 32 20" stroke-width="3"/>
+  </g>
+  <g fill="#ffffff">
+    <circle cx="32" cy="19" r="5"/>
+    <circle cx="9" cy="43" r="3.2"/><circle cx="20" cy="43" r="3.2"/><circle cx="32" cy="43" r="3.2"/><circle cx="44" cy="43" r="3.2"/><circle cx="55" cy="43" r="3.2"/>
+    <path d="M5 46h54v13H5z"/>
+  </g>
+  <g fill="none" stroke="currentColor" stroke-width="0">
+  </g>
+  <g fill="#154273">
+    <path d="M14 48.5l3.5 4-3.5 4-3.5-4z"/><circle cx="32" cy="52.5" r="3.4"/><path d="M50 48.5l3.5 4-3.5 4-3.5-4z"/>
+  </g>
+</svg>

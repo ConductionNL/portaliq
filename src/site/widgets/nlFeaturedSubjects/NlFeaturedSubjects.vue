@@ -101,7 +101,7 @@ export default {
 	computed: {
 		/**
 		 * @return {boolean} Whether the subjects draw as rows.
-		 * @spec openspec/changes/site-matches-the-zuiddrecht-boards/specs/portaliq-cms/spec.md#requirement-featured-subjects-may-draw-as-a-list
+		 * @spec openspec/specs/portaliq-cms/spec.md#requirement-featured-subjects-may-draw-as-a-list
 		 */
 		isList() {
 			return this.display === 'list'

@@ -188,19 +188,37 @@
 			</section>
 
 			<!-- Dated rows, bars and mark chips (site-school-blocks). -->
-			<component
-				:is="displayComponent(item.block.display)"
+			<template
 				v-else-if="
 					item.kind === 'table' && displayComponent(item.block.display)
-				"
-				:rows="tableWindow(item).rows"
-				:block="item.block"
-				:collection="item.collection"
-				:label="item.block.label || item.collection.label || ''"
-				:level="sectionLevel"
-				:loading="loadedOf(item.collection).loading"
-				:t="tr"
-				:locale="lang" />
+				">
+				<component
+					:is="displayComponent(item.block.display)"
+					:rows="tableWindow(item).rows"
+					:block="item.block"
+					:collection="item.collection"
+					:label="item.block.label || item.collection.label || ''"
+					:level="sectionLevel"
+					:loading="loadedOf(item.collection).loading"
+					:t="tr"
+					:locale="lang"
+					v-bind="rowsProps(item)" />
+				<!-- A dated row's action takes the same step as the table's. -->
+				<SlotHost
+					v-if="pending && pending.collectionId === item.collection.id"
+					:key="pendingKey"
+					name="rowAction"
+					:dialog="pending.dialog"
+					:action="pending.action"
+					:viewAction="item.viewAction"
+					:collection="item.collection"
+					:row="pending.row"
+					:api="api"
+					:t="tr"
+					:locale="lang"
+					@done="afterWrite(item.collection)"
+					@close="pending = null" />
+			</template>
 
 			<div
 				v-else-if="item.kind === 'table'"
@@ -563,6 +581,13 @@
 				:locale="lang"
 				:portalHelp="(portal && portal.help) || null"
 				@created="(object, written) => afterWrite(written || item.action)" />
+
+			<!-- The portal's own note under a contributed block ("Onderhoudscontract"
+			     under "Je installaties"); it shows only where its block shows. -->
+			<BlockNote
+				v-if="item.kind === 'table' && blockNoteOf(item)"
+				:note="blockNoteOf(item)"
+				@navigate="$emit('navigate', $event)" />
 		</template>
 	</section>
 </template>
@@ -612,12 +637,14 @@ import {
 import { isEndpointRowAction, offersRowAction } from '../../../shared/rowAction.js'
 import { dialogFor } from '../../../shared/signing.js'
 import { rowIdOf } from '../../components/collections/cells.js'
+import { blockNoteFor } from '../../components/mijn/blockNotes.js'
 import { askBlockOf } from '../../components/mijn/caseMessages.js'
 import { eachRecordBlock } from '../../components/mijn/documents.js'
-import { greetingLineFor } from '../../components/mijn/greeting.js'
+import { greetingLineFor, portalTextIn } from '../../components/mijn/greeting.js'
 import { blocks as mijnBlocks } from '../../components/mijn/index.js'
 import { mijnTranslator, siteHref } from '../../components/mijn/rows.js'
 import { fillTemplate, recordLabel } from '../../components/mijn/template.js'
+import { withOwnBlockWords } from '../../lib/portalTexts.js'
 import { accountPageTranslator } from '../e/translate.js'
 import { keepMessageTo } from '../inbox/conversations.js'
 import { keepRecordToOpen, sessionStore as tabStore } from '../inbox/inbox.js'
@@ -701,6 +728,7 @@ export default {
 		MarkChips: defineAsyncComponent(mijnBlocks.chips),
 		SegmentedFigure: defineAsyncComponent(mijnBlocks.segments),
 		GreetingBlock: defineAsyncComponent(mijnBlocks.greeting),
+		BlockNote: defineAsyncComponent(mijnBlocks.blockNote),
 		CalendarTiles: defineAsyncComponent(mijnBlocks.calendarTiles),
 		TimetableDay: defineAsyncComponent(mijnBlocks.timetable),
 	},
@@ -783,7 +811,7 @@ export default {
 		 * The index of the page's first greeting block, -1 without one.
 		 *
 		 * @return {number}
-		 * @spec openspec/changes/site-school-blocks/specs/portal-contribution-contract/spec.md#requirement-a-greeting-block-opens-the-overview
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-greeting-block-opens-the-overview
 		 */
 		firstGreetingIndex() {
 			const first = this.blocks.find((item) => item.kind === 'greeting')
@@ -794,10 +822,13 @@ export default {
 		 * The portal's line under the greeting, filled from the session: '' without one.
 		 *
 		 * @return {string}
-		 * @spec openspec/changes/greeting-line-names-the-account/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-word-a-line-under-the-greeting-req-gl-002
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-word-a-line-under-the-greeting-req-gl-002
 		 */
 		greetingLine() {
-			return greetingLineFor(this.portal?.greetingLine, this.session)
+			return greetingLineFor(
+				portalTextIn(this.portal?.greetingLine, this.portal?.greetingLines, this.lang),
+				this.session,
+			)
 		},
 
 		currentPage() {
@@ -839,7 +870,11 @@ export default {
 		},
 
 		blocks() {
-			return resolveBlocks(this.currentPage, this.currentContribution)
+			// The portal's own words for what the app wrote on the page (a je-portal's "je").
+			return resolveBlocks(
+				withOwnBlockWords(this.currentPage, this.portal?.texts, this.lang),
+				this.currentContribution,
+			)
 		},
 
 		/**
@@ -868,7 +903,7 @@ export default {
 		 * once per record, whose switcher is the menu.
 		 *
 		 * @return {boolean}
-		 * @spec openspec/changes/site-school-blocks/specs/portal-contribution-contract/spec.md#requirement-a-per-record-page-draws-no-switcher-of-its-own
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-per-record-page-draws-no-switcher-of-its-own
 		 */
 		showsSwitcher() {
 			return showsRecordSwitcher(this.currentPage, this.recordRows)
@@ -1004,7 +1039,7 @@ export default {
 		 * @return {Array<object>}
 		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-page-may-be-the-record-page-of-a-collection
 		 * @spec openspec/specs/portal-my-cases/spec.md#requirement-a-case-read-under-a-mandate-offers-no-writes
-		 * @spec openspec/changes/site-school-blocks/specs/portal-contribution-contract/spec.md#requirement-a-collection-block-may-leave-the-page-while-it-is-empty
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-block-may-leave-the-page-while-it-is-empty
 		 */
 		visibleBlocks() {
 			return this.recordBlocks.filter(
@@ -1169,7 +1204,7 @@ export default {
 		 *
 		 * @param {string} display The block's display.
 		 * @return {string|null} The component name.
-		 * @spec openspec/changes/site-school-blocks/specs/portal-contribution-contract/spec.md#requirement-a-collection-block-may-draw-its-rows-as-dated-rows-bars-chips-or-richer-cards
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-block-may-draw-its-rows-as-dated-rows-bars-chips-or-richer-cards
 		 */
 		displayComponent(display) {
 			return (
@@ -1309,6 +1344,7 @@ export default {
 				whenEmpty: item.block.whenEmpty || {},
 				fields: Array.isArray(collection?.fields) ? collection.fields : null,
 				locale: this.lang,
+				marks: Array.isArray(item.block.marks) ? item.block.marks : [],
 			})
 		},
 
@@ -1714,6 +1750,53 @@ export default {
 
 		offers(action, row) {
 			return offersRowAction(action, row)
+		},
+
+		/**
+		 * The row actions a dated-rows block draws on its rows, with where a
+		 * click goes, and on a record page's list the row that opens its
+		 * record; nothing for bars and chips.
+		 *
+		 * @param {object} item The page block.
+		 * @return {object} Props and the listener for the display component.
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-dated-row-may-be-titled-by-its-day-and-offer-its-row-actions
+		 */
+		/**
+		 * The portal's note under a collection block, in the page language, or null.
+		 *
+		 * @param {object} item The resolved block.
+		 * @return {object|null} `{title, text, label, route}`.
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-place-a-note-under-a-contributed-block
+		 */
+		blockNoteOf(item) {
+			return blockNoteFor(
+				this.portal?.blockNotes,
+				{
+					app: this.currentContribution?.app || '',
+					collection: item.collection?.id || '',
+				},
+				this.lang,
+			)
+		},
+
+		rowsProps(item) {
+			if (item.block.display !== 'rows') {
+				return {}
+			}
+			const props = {}
+			if ((item.tableActions || []).length) {
+				props.rowActions = item.tableActions
+				props.offers = this.offers
+				props.busyRow = this.busyRow
+				props.onRowAction = (action, row) => this.onRowAction(item, action, row)
+			}
+			// The list of a record page opens the record a resident picks,
+			// as the table's row does ("Wiskunde A" opens that subject).
+			if (this.recordPage && item.collection?.id === this.recordPage.collection) {
+				props.selectable = true
+				props.onSelect = (row) => this.select(item.collection, row)
+			}
+			return props
 		},
 
 		/**

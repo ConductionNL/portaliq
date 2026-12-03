@@ -99,8 +99,35 @@ class CaseQuestions {
 			}
 		}
 
-		return $questions;
+		return $this->oncePerQuestion(questions: $questions);
 	}//end forCase()
+
+	/**
+	 * Each question once. An app may read the same question through more than
+	 * one collection (dossiq's `vragenAanU` and a theme's `parkerenTaken` both
+	 * hold aanvullingsverzoeken), and the case page would then ask the resident
+	 * the same thing twice. The first collection in declaration order keeps it.
+	 *
+	 * @param list<array<string, mixed>> $questions The questions, in collection order.
+	 *
+	 * @return list<array<string, mixed>>
+	 */
+	private function oncePerQuestion(array $questions): array {
+		$seen = [];
+		$once = [];
+		foreach ($questions as $question) {
+			$collection = (array)($question['collection'] ?? []);
+			$key        = ($collection['register'] ?? '').'/'.($collection['schema'] ?? '').'/'.($question['id'] ?? '');
+			if (isset($seen[$key]) === true) {
+				continue;
+			}
+
+			$seen[$key] = true;
+			$once[]     = $question;
+		}
+
+		return $once;
+	}//end oncePerQuestion()
 
 	/**
 	 * The open questions on the case from one contribution's question collections.

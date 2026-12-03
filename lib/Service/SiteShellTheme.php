@@ -24,6 +24,7 @@ declare(strict_types=1);
 
 namespace OCA\Portaliq\Service;
 
+use OCA\Portaliq\Service\Theme\PortalHouseStyle;
 use OCA\Portaliq\Service\Theme\PortalThemeParents;
 use OCP\IRequest;
 use OCP\IURLGenerator;
@@ -46,6 +47,7 @@ class SiteShellTheme {
 	 * @param PortalThemeResolverInterface $themeResolver Maps the portal's theme to a token stylesheet.
 	 * @param IURLGenerator       $urlGenerator   Builds the logo address.
 	 * @param string              $slug           The portal slug the request names, or ''.
+	 * @param PortalHouseStyle|null $houseStyle   Puts the instance's house style on a portal that follows it; null keeps the portal's own.
 	 */
 	public function __construct(
 		private readonly IRequest $request,
@@ -53,6 +55,7 @@ class SiteShellTheme {
 		private readonly PortalThemeResolverInterface $themeResolver,
 		private readonly IURLGenerator $urlGenerator,
 		private readonly string $slug,
+		private readonly ?PortalHouseStyle $houseStyle=null,
 	) {
 	}//end __construct()
 
@@ -71,15 +74,7 @@ class SiteShellTheme {
 	 * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-portals-theme-must-change-what-a-visitor-sees
 	 */
 	public function stylesheet(): string {
-		try {
-			$portal = $this->portalResolver->resolve(
-				request: $this->request,
-				portalSlug: $this->slug
-			);
-		} catch (\Throwable) {
-			return '';
-		}
-
+		$portal = $this->servingPortalOrNull();
 		if ($portal === null) {
 			return '';
 		}
@@ -128,13 +123,21 @@ class SiteShellTheme {
 	 */
 	private function servingPortalOrNull(): ?array {
 		try {
-			return $this->portalResolver->resolve(
+			$portal = $this->portalResolver->resolve(
 				request: $this->request,
 				portalSlug: $this->slug
 			);
 		} catch (\Throwable) {
 			return null;
 		}
+
+		// The set the portal renders with: its own, or the instance's house
+		// style when it follows it (portal-follows-the-house-style).
+		if ($this->houseStyle === null) {
+			return $portal;
+		}
+
+		return $this->houseStyle->applyTo(portal: $portal);
 	}//end servingPortalOrNull()
 
 	/**
@@ -178,6 +181,42 @@ class SiteShellTheme {
 			return $none;
 		}
 	}//end appSheets()
+
+	/**
+	 * How the set draws its hero band: `own` when the set (or a set it
+	 * extends) declares a hero ground of its own, a light band with dark type;
+	 * `primary` when it declares none, so the band falls back to the primary
+	 * colour; '' without a resolved set.
+	 *
+	 * The site's popular links under a plain hero are drawn in the set's
+	 * muted ink and primary colour, which suit a light band and vanish on a
+	 * primary one (a Zuiddrecht portal restyled to rijkshuisstijl).
+	 *
+	 * @return string `own`, `primary` or ''.
+	 *
+	 * @spec openspec/specs/portaliq-cms/spec.md#requirement-the-heros-popular-links-read-on-the-band-the-set-draws-req-hlr-001
+	 */
+	public function heroGround(): string {
+		$stylesheet = $this->stylesheet();
+		if ($stylesheet === '') {
+			return '';
+		}
+
+		// `tokens/<set>` (or a path ending in `<set>.css`) to `<set>`.
+		$themes = array_map(static fn (string $sheet): string => basename($sheet, '.css'), $this->parents());
+		$themes[] = basename($stylesheet, '.css');
+		foreach ($themes as $theme) {
+			try {
+				if (array_key_exists('--nldesign-hero-background-color', $this->themeResolver->tokenValuesFor(theme: $theme)) === true) {
+					return 'own';
+				}
+			} catch (\Throwable) {
+				continue;
+			}
+		}
+
+		return 'primary';
+	}//end heroGround()
 
 	/**
 	 * An ABSOLUTE URL for the serving portal's theme logo, or ''.
@@ -271,15 +310,7 @@ class SiteShellTheme {
 	 * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-portals-theme-must-change-what-a-visitor-sees
 	 */
 	public function nldsStylesheet(): string {
-		try {
-			$portal = $this->portalResolver->resolve(
-				request: $this->request,
-				portalSlug: $this->slug
-			);
-		} catch (\Throwable) {
-			return '';
-		}
-
+		$portal = $this->servingPortalOrNull();
 		if ($portal === null) {
 			return '';
 		}

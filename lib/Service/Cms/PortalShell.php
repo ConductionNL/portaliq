@@ -39,7 +39,7 @@ class PortalShell {
 	/**
 	 * The header shapes a portal may choose. The first is the default.
 	 */
-	public const HEADER_VARIANTS = ['double', 'single'];
+	public const HEADER_VARIANTS = ['double', 'single', 'emblem'];
 
 	/**
 	 * The words a breadcrumb may name the page on screen by. The first is the default.
@@ -55,6 +55,10 @@ class PortalShell {
 	 * @param PortalResidentMenu    $residentMenu    The resident menu's card label, groups and left-out items.
 	 * @param PortalHelp            $help            The help details and section help texts.
 	 * @param PortalGreetingActions $greetingActions The buttons beside the overview's greeting.
+	 * @param PortalFooterOverlay   $footerOverlay   The footer's text per language.
+	 * @param PortalTexts           $texts           The portal's own wording of the site's strings.
+	 * @param PortalOrganisationCard $organisationCard The company card on the overview.
+	 * @param PortalBlockNotes      $blockNotes      The portal's notes under contributed blocks.
 	 */
 	public function __construct(
 		private readonly PortalRegionResolver $regions=new PortalRegionResolver(),
@@ -62,6 +66,10 @@ class PortalShell {
 		private readonly PortalResidentMenu $residentMenu=new PortalResidentMenu(),
 		private readonly PortalHelp $help=new PortalHelp(),
 		private readonly PortalGreetingActions $greetingActions=new PortalGreetingActions(),
+		private readonly PortalFooterOverlay $footerOverlay=new PortalFooterOverlay(),
+		private readonly PortalTexts $texts=new PortalTexts(),
+		private readonly PortalOrganisationCard $organisationCard=new PortalOrganisationCard(),
+		private readonly PortalBlockNotes $blockNotes=new PortalBlockNotes(),
 	) {
 	}//end __construct()
 
@@ -74,10 +82,11 @@ class PortalShell {
 	 *                              `breadcrumb`, `residentMenu`, `footer` and `regions`.
 	 *
 	 * @spec openspec/specs/site-resident-menu/spec.md#requirement-the-menu-may-open-with-whom-the-resident-acts-for
-	 * @spec openspec/changes/greeting-line-names-the-account/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-word-a-line-under-the-greeting-req-gl-002
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-word-a-line-under-the-greeting-req-gl-002
 	 *
 	 * @spec openspec/changes/archive/2026-12-02-portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-the-header-must-be-a-block-whose-shape-the-portal-chooses-req-ptb-004
 	 * @spec openspec/specs/site-chrome/spec.md#requirement-the-header-must-carry-the-search-box-and-one-way-to-the-own-area
+	 * @spec openspec/specs/site-chrome/spec.md#requirement-a-portal-may-word-the-sites-own-strings
 	 * @spec openspec/changes/archive/2026-11-29-site-breadcrumb-follows-the-school-boards/specs/site-look/spec.md#requirement-a-portal-chooses-the-words-of-the-last-crumb
 	 */
 	public function project(array $portal): array {
@@ -89,8 +98,14 @@ class PortalShell {
 			// The line under the overview's greeting, with the company's claims as {placeholders}
 			// (greeting-line-names-the-account); the site fills it from the session.
 			'greetingLine'   => mb_substr($this->text(value: ($portal['greetingLine'] ?? '')), 0, 300),
+			// That line in the site's other languages (greeting-line-in-the-page-language).
+			'greetingLines'  => $this->greetingLines(lines: ($portal['greetingLines'] ?? null)),
 			// The buttons beside that greeting (greeting-actions-from-the-portal).
 			'greetingActions' => $this->greetingActions->project(actions: ($portal['greetingActions'] ?? null)),
+			// The company's facts on the overview, filled from the session (example-site-mijn-kvk T03).
+			'organisationCard' => $this->organisationCard->project(card: ($portal['organisationCard'] ?? null)),
+			// The portal's own notes under a block an app contributes (an offer, a contract).
+			'blockNotes'     => $this->blockNotes->project(notes: ($portal['blockNotes'] ?? null)),
 			'breadcrumb'     => $this->breadcrumb(portal: $portal),
 			'residentMenu'   => $this->residentMenu->project(portal: $portal),
 			// How Mijn zaken draws its list (zuiddrecht-resident-pages-match-the-boards).
@@ -101,6 +116,8 @@ class PortalShell {
 			// (help-texts-and-form-help).
 			'help'           => $this->help->details(help: ($portal['help'] ?? null)),
 			'sectionHelp'    => $this->help->sections(sections: ($portal['sectionHelp'] ?? null)),
+			// The portal's own words for the site's strings, per language (a je-portal's "je").
+			'texts'          => $this->texts->project(texts: ($portal['texts'] ?? null)),
 		];
 	}//end project()
 
@@ -187,7 +204,7 @@ class PortalShell {
 	 *
 	 * @param array<string, mixed> $portal The portal record.
 	 *
-	 * @return string `double` or `single`.
+	 * @return string `double`, `single` or `emblem`.
 	 *
 	 * @spec openspec/changes/archive/2026-12-02-portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-the-header-must-be-a-block-whose-shape-the-portal-chooses-req-ptb-004
 	 */
@@ -236,7 +253,8 @@ class PortalShell {
 	 *
 	 * @param array<string, mixed> $portal The portal record.
 	 *
-	 * @return array<string, mixed> `{description, colophon, socials, legalLinks, badges, cta, contact}`; each list holds `{label, href}` entries.
+	 * @return array<string, mixed> `{description, colophon, socials, legalLinks, badges, cta, contact, ground?, brandColumn?, translations?}`;
+	 *                              each list holds `{label, href}` entries, `translations` the same parts per language.
 	 *
 	 * @spec openspec/changes/archive/2026-12-02-portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-the-footer-must-be-a-block-whose-bands-are-styled-by-role-req-ptb-005
 	 * @spec openspec/specs/site-chrome/spec.md#requirement-the-footer-must-carry-the-motif-the-light-logo-and-the-brand-column-first
@@ -247,6 +265,53 @@ class PortalShell {
 			$footer = [];
 		}
 
+		$public       = $this->footerParts(footer: $footer) + $this->footerLook(footer: $footer);
+		$translations = [];
+		foreach ($this->footerOverlay->languages(footer: $footer) as $locale => $merged) {
+			$translations[$locale] = $this->footerParts(footer: $merged);
+		}
+
+		if ($translations !== []) {
+			$public['translations'] = $translations;
+		}
+
+		return $public;
+	}//end footer()
+
+	/**
+	 * How the footer stands on the page, the same in every language: `ground`
+	 * only when it is `light`, `brandColumn` only when the portal turned the
+	 * brand column off. A footer that sets neither keeps its shape.
+	 *
+	 * @param array<array-key, mixed> $footer The authored footer.
+	 *
+	 * @return array<string, mixed> `{ground?: 'light', brandColumn?: false}`.
+	 *
+	 * @spec openspec/specs/site-chrome/spec.md#requirement-a-portal-may-stand-its-footer-on-a-light-ground-with-only-its-menu-columns
+	 */
+	private function footerLook(array $footer): array {
+		$look = [];
+		if (($footer['ground'] ?? null) === 'light') {
+			$look['ground'] = 'light';
+		}
+
+		if (($footer['brandColumn'] ?? null) === false) {
+			$look['brandColumn'] = false;
+		}
+
+		return $look;
+	}//end footerLook()
+
+	/**
+	 * One language's footer content, on named keys only.
+	 *
+	 * @param array<array-key, mixed> $footer The authored footer, or a language's merge of it.
+	 *
+	 * @return array<string, mixed> `{description, colophon, socials, legalLinks, badges, cta, contact}`.
+	 *
+	 * @spec openspec/specs/site-chrome/spec.md#requirement-the-footer-may-speak-each-language-of-the-site
+	 */
+	private function footerParts(array $footer): array {
 		$cta = $this->links(entries: [($footer['cta'] ?? null)], extra: null);
 
 		return [
@@ -258,7 +323,7 @@ class PortalShell {
 			'cta'         => ($cta[0] ?? null),
 			'contact'     => $this->contact(contact: ($footer['contact'] ?? null)),
 		];
-	}//end footer()
+	}//end footerParts()
 
 	/**
 	 * The footer's contact column: a title and plain lines, a line with a
@@ -476,6 +541,33 @@ class PortalShell {
 	private function followable(string $href): bool {
 		return preg_match('#^(/(?!/)|https?://|mailto:|tel:)#i', $href) === 1;
 	}//end followable()
+
+	/**
+	 * The greeting line per language: keys are language tags (`en`, `en-GB`),
+	 * values the line with its braces, at most 300 characters; anything else
+	 * is left out.
+	 *
+	 * @param mixed $lines The portal's `greetingLines`.
+	 *
+	 * @return array<string, string>
+	 *
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-the-greeting-line-and-the-menu-card-follow-the-page-language-req-gl-003
+	 */
+	private function greetingLines(mixed $lines): array {
+		if (is_array($lines) === false) {
+			return [];
+		}
+
+		$out = [];
+		foreach ($lines as $locale => $line) {
+			$text = mb_substr($this->text(value: $line), 0, 300);
+			if (is_string($locale) === true && preg_match('/^[a-z]{2}(-[A-Za-z]{2})?$/', $locale) === 1 && $text !== '') {
+				$out[$locale] = $text;
+			}
+		}
+
+		return $out;
+	}//end greetingLines()
 
 	/**
 	 * A scalar as trimmed text; anything else as empty.

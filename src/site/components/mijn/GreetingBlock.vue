@@ -87,7 +87,7 @@ import { firstNameOf, greetingActionsFor, greetingFor } from './greeting.js'
 import { mijnTranslator, siteHref } from './rows.js'
 
 /**
- * @spec openspec/changes/site-school-blocks/specs/portal-contribution-contract/spec.md#requirement-a-greeting-block-opens-the-overview
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-greeting-block-opens-the-overview
  */
 export default {
 	name: 'GreetingBlock',
@@ -120,7 +120,7 @@ export default {
 	computed: {
 		/**
 		 * @return {Function} The translator.
-		 * @spec openspec/changes/site-school-blocks/specs/portal-contribution-contract/spec.md#requirement-a-greeting-block-opens-the-overview
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-greeting-block-opens-the-overview
 		 */
 		tr() {
 			return mijnTranslator(this.t, this.locale)
@@ -128,7 +128,7 @@ export default {
 
 		/**
 		 * @return {string} "Goedemorgen, Fatima".
-		 * @spec openspec/changes/site-school-blocks/specs/portal-contribution-contract/spec.md#requirement-a-greeting-block-opens-the-overview
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-greeting-block-opens-the-overview
 		 */
 		words() {
 			return greetingFor(this.session, this.now || new Date(), this.tr)
@@ -144,7 +144,7 @@ export default {
 
 		/**
 		 * @return {string} "Maandag 5 oktober 2026".
-		 * @spec openspec/changes/site-school-blocks/specs/portal-contribution-contract/spec.md#requirement-a-greeting-block-opens-the-overview
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-greeting-block-opens-the-overview
 		 */
 		today() {
 			const text = new Intl.DateTimeFormat(
@@ -156,7 +156,7 @@ export default {
 
 		/**
 		 * @return {object|null} The call to action, with its address.
-		 * @spec openspec/changes/site-school-blocks/specs/portal-contribution-contract/spec.md#requirement-a-greeting-block-opens-the-overview
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-greeting-block-opens-the-overview
 		 */
 		cta() {
 			if (!this.block.label) {
@@ -168,7 +168,7 @@ export default {
 
 		/**
 		 * @return {Array<object>} The portal's buttons, in the page language, with their addresses.
-		 * @spec openspec/changes/greeting-actions-from-the-portal/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-place-buttons-beside-the-greeting-req-ga-001
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-place-buttons-beside-the-greeting-req-ga-001
 		 */
 		portalActions() {
 			return greetingActionsFor(this.actions, this.locale).map((action) => ({
@@ -184,7 +184,7 @@ export default {
 		 *
 		 * @param {MouseEvent} event The click.
 		 * @return {void}
-		 * @spec openspec/changes/site-school-blocks/specs/portal-contribution-contract/spec.md#requirement-a-greeting-block-opens-the-overview
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-greeting-block-opens-the-overview
 		 */
 		open(event) {
 			if (event?.ctrlKey || event?.metaKey || event?.shiftKey) {
@@ -200,7 +200,7 @@ export default {
 		 * @param {MouseEvent} event The click.
 		 * @param {string} route The button's route.
 		 * @return {void}
-		 * @spec openspec/changes/greeting-actions-from-the-portal/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-place-buttons-beside-the-greeting-req-ga-001
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-place-buttons-beside-the-greeting-req-ga-001
 		 */
 		go(event, route) {
 			if (event?.ctrlKey || event?.metaKey || event?.shiftKey) {

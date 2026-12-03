@@ -7464,7 +7464,7 @@
 				"requirement": [
 					"openspec/specs/portaliq-cms/spec.md :: A news item carries the moment it was published",
 					"openspec/specs/portaliq-cms/spec.md :: Staff write, change and publish news on a News screen",
-					"openspec/changes/site-school-blocks/specs/portaliq-cms/spec.md :: A news list shows the news staff put on the website"
+					"openspec/specs/portaliq-cms/spec.md :: A news list shows the news staff put on the website"
 				],
 				"plan": [
 					"site-article-page-follows-the-board",

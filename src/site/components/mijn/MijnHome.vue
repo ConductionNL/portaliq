@@ -6,7 +6,8 @@
 <!--
 	What /mijn opens on (design D4): a greeting, then "Wat u nog moet doen"
 	(the open portal tasks), then every page a contribution marks
-	`home: true`, each under its app's name when there are several. Without a
+	`home: true`, each under its app's name when there are several, then the
+	pages another app marks `homeSection: true` as part of it. Without a
 	home page it shows the running cases of every `cases` collection and the
 	newest messages instead. It is never blank: with nothing to do it says so.
 -->
@@ -102,12 +103,52 @@
 				:locale="locale"
 				@navigate="$emit('navigate', $event)" />
 		</template>
+
+		<!-- Another app's part of the overview: its blocks, no app heading. -->
+		<section
+			v-for="entry in homeSections"
+			:key="entry.key"
+			class="pq-mijn-home__page pq-mijn-home__section"
+			:data-page="entry.page.id"
+			data-testid="mijn-home-section">
+			<ContributionPage
+				:entry="entry"
+				:session="session"
+				:portal="portal"
+				:api="api"
+				:contributions="contributions"
+				:nav="nav"
+				:t="t"
+				:locale="locale"
+				@navigate="$emit('navigate', $event)" />
+		</section>
+
+		<!-- The signed-in company's facts, as the portal lists them (example-site-mijn-kvk T03). -->
+		<section
+			v-if="organisationCard"
+			class="pq-mijn-home__organisation"
+			aria-labelledby="pq-mijn-home-organisation"
+			data-testid="mijn-home-organisation">
+			<h2 id="pq-mijn-home-organisation" class="utrecht-heading-3">
+				{{ organisationCard.title }}
+			</h2>
+			<DescriptionList
+				:items="organisationCard.rows"
+				itemTestid="mijn-home-organisation-fact" />
+			<p
+				v-if="organisationCard.note"
+				class="pq-mijn-home__note"
+				data-testid="mijn-home-organisation-note">
+				{{ organisationCard.note }}
+			</p>
+		</section>
 	</section>
 </template>
 
 <script>
 import { defineAsyncComponent } from 'vue'
 import ActionRow from './ActionRow.vue'
+import DescriptionList from './DescriptionList.vue'
 import EmptyState from './EmptyState.vue'
 import InboxBlock from './InboxBlock.vue'
 import LoadError from './LoadError.vue'
@@ -117,10 +158,12 @@ import {
 	sessionStore,
 	TASKS_ROUTE,
 } from '../../pages/inbox/inbox.js'
+import { organisationCardFor } from './greeting.js'
 import {
 	caseOverviewsOf,
 	homeEntriesOf,
 	homeGreets,
+	homeSectionsOf,
 	homeListsTasks,
 } from './home.js'
 import { deadlineBadge, mijnTranslator } from './rows.js'
@@ -133,6 +176,7 @@ export default {
 
 	components: {
 		ActionRow,
+		DescriptionList,
 		ContributionPage: defineAsyncComponent(
 			() => import('../../pages/collections/ContributionPage.vue'),
 		),
@@ -200,6 +244,21 @@ export default {
 		},
 
 		/**
+		 * The portal's card about the signed-in company, filled from the
+		 * session, or null.
+		 *
+		 * @return {object|null}
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-show-the-signed-in-companys-facts-on-the-overview-req-exs-kvk-002
+		 */
+		organisationCard() {
+			return organisationCardFor(
+				this.portal?.organisationCard,
+				this.session,
+				this.locale,
+			)
+		},
+
+		/**
 		 * @return {Array<object>} The home pages.
 		 * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-mijn-must-open-on-what-the-resident-still-has-to-do-req-smo-007
 		 */
@@ -208,11 +267,19 @@ export default {
 		},
 
 		/**
+		 * @return {Array<object>} Other apps' parts of the overview.
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-contributed-page-may-add-its-blocks-to-the-overview
+		 */
+		homeSections() {
+			return homeSectionsOf(this.nav)
+		},
+
+		/**
 		 * Whether the one home page opens with a greeting block, which then
 		 * takes the heading's place (site-school-blocks).
 		 *
 		 * @return {boolean}
-		 * @spec openspec/changes/site-school-blocks/specs/portal-contribution-contract/spec.md#requirement-a-greeting-block-opens-the-overview
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-greeting-block-opens-the-overview
 		 */
 		homeGreets() {
 			return homeGreets(this.homeEntries)
@@ -337,6 +404,12 @@ export default {
 <style scoped>
 .pq-mijn-home > * + * {
 	margin-block-start: var(--utrecht-space-block-lg, 1.5rem);
+}
+
+.pq-mijn-home__note {
+	margin-block: var(--utrecht-space-block-sm, 0.5rem) 0;
+	color: var(--utrecht-document-subtle-color, inherit);
+	font-size: var(--utrecht-typography-scale-sm-font-size, 0.875rem);
 }
 
 .pq-mijn-home__list {

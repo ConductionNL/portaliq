@@ -7,8 +7,12 @@
 	A collection's rows as dated cards (site-school-blocks, `display: rows`):
 	a date tile, a title ("Sami · Ziek"), a sub line, a quote, and on the
 	right a status pill with a line under it ("Gezien door de leerkracht",
-	"Juf Esra, vandaag 8.12 uur"). The pill says the status in words; its
-	tone only adds weight. A row without a date shows no tile.
+	"Juf Esra, vandaag 8.12 uur"), with `amountField` an amount above the
+	pill ("€ 185,00", an invoice). The pill says the status in words; its
+	tone only adds weight. A row without a date shows no tile; with
+	`avatarField` it shows the initials of the person it is about there.
+	With `listField` the entries of a list field stand under the text, each
+	with a check ("wat je kunt voorbereiden").
 -->
 <template>
 	<section
@@ -33,6 +37,14 @@
 				class="pq-date-rows__row"
 				data-testid="mijn-date-row">
 				<DateTile v-if="entry.date" :date="entry.date" :locale="locale" />
+				<!-- Without a date, the person the row is about (`avatarField`). -->
+				<span
+					v-else-if="entry.avatar"
+					class="pq-date-rows__avatar"
+					aria-hidden="true"
+					data-testid="mijn-date-row-avatar"
+					>{{ entry.avatar }}</span
+				>
 				<div class="pq-date-rows__text">
 					<p
 						v-if="lineAbove(entry)"
@@ -41,7 +53,18 @@
 						{{ lineAbove(entry) }}
 					</p>
 					<p v-if="entry.title" class="pq-date-rows__title">
-						{{ entry.title }}
+						<!-- On a record page's list the title opens its record. -->
+						<button
+							v-if="selectable"
+							type="button"
+							class="pq-date-rows__open"
+							data-testid="mijn-date-row-open"
+							@click="$emit('select', entry.row)">
+							{{ entry.title }}
+						</button>
+						<template v-else>
+							{{ entry.title }}
+						</template>
 					</p>
 					<p v-if="entry.subtitle" class="pq-date-rows__line">
 						{{ entry.subtitle }}
@@ -49,10 +72,51 @@
 					<p v-if="entry.quote" class="pq-date-rows__line">
 						“{{ entry.quote }}”
 					</p>
+					<!-- The entries of the row's list (`listField`), each with a check. -->
+					<ul
+						v-if="entry.items.length > 0"
+						class="pq-date-rows__items"
+						data-testid="mijn-date-row-items">
+						<li
+							v-for="(item, i) in entry.items"
+							:key="i"
+							class="pq-date-rows__item">
+							{{ item }}
+						</li>
+					</ul>
+					<!-- The block's row actions on this row ("Inschrijven voor
+					     dinsdag 6 oktober"), and why one is not offered. -->
+					<p
+						v-if="actionsFor(entry.row).length > 0"
+						class="pq-date-rows__actions">
+						<button
+							v-for="action in actionsFor(entry.row)"
+							:key="action.id"
+							type="button"
+							class="utrecht-button utrecht-button--secondary-action"
+							:disabled="isBusy(entry.row)"
+							data-testid="mijn-date-row-action"
+							@click="$emit('rowAction', action, entry.row)">
+							{{ labelOf(action, entry.row) }}
+						</button>
+					</p>
+					<p
+						v-for="reason in reasonsFor(entry.row)"
+						:key="reason.id"
+						class="pq-date-rows__line"
+						data-testid="mijn-date-row-reason">
+						{{ reason.text }}
+					</p>
 				</div>
 				<div
-					v-if="entry.status || noteOf(entry)"
+					v-if="entry.status || entry.amount || noteOf(entry)"
 					class="pq-date-rows__status">
+					<p
+						v-if="entry.amount"
+						class="pq-date-rows__amount"
+						data-testid="mijn-date-row-amount">
+						{{ entry.amount }}
+					</p>
 					<DataBadge
 						v-if="entry.status"
 						:text="entry.status"
@@ -71,13 +135,15 @@ import DataBadge from './DataBadge.vue'
 import DateTile from './DateTile.vue'
 import EmptyState from './EmptyState.vue'
 import Skeleton from './Skeleton.vue'
-import { dateRows, overlineOf } from './displays.js'
+import { unavailableReason } from '../../../shared/rowAction.js'
+import { rowIdOf } from '../collections/cells.js'
+import { dateRows, overlineOf, rowActionLabel } from './displays.js'
 import { mijnTranslator, statusNoteInWords } from './rows.js'
 
 let counter = 0
 
 /**
- * @spec openspec/changes/site-school-blocks/specs/portal-contribution-contract/spec.md#requirement-a-collection-block-may-draw-its-rows-as-dated-rows-bars-chips-or-richer-cards
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-block-may-draw-its-rows-as-dated-rows-bars-chips-or-richer-cards
  */
 export default {
 	name: 'DateRows',
@@ -103,7 +169,17 @@ export default {
 		locale: { type: String, default: 'nl' },
 		/** Today; a test pins it. */
 		now: { type: Date, default: () => new Date() },
+		/** The block's row actions (endpoint actions and updates). */
+		rowActions: { type: Array, default: () => [] },
+		/** `(action, row) => boolean`: whether a row offers an action. */
+		offers: { type: Function, default: null },
+		/** The id of the row whose action is running. */
+		busyRow: { type: [String, Number], default: null },
+		/** Whether a row's title opens its record (a record page's list). */
+		selectable: { type: Boolean, default: false },
 	},
+
+	emits: ['rowAction', 'select'],
 
 	data() {
 		counter += 1
@@ -113,7 +189,7 @@ export default {
 	computed: {
 		/**
 		 * @return {Function} The translator.
-		 * @spec openspec/changes/site-school-blocks/specs/portal-contribution-contract/spec.md#requirement-a-collection-block-may-draw-its-rows-as-dated-rows-bars-chips-or-richer-cards
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-block-may-draw-its-rows-as-dated-rows-bars-chips-or-richer-cards
 		 */
 		tr() {
 			return mijnTranslator(this.t, this.locale)
@@ -121,10 +197,10 @@ export default {
 
 		/**
 		 * @return {Array<object>} The rows to draw.
-		 * @spec openspec/changes/site-school-blocks/specs/portal-contribution-contract/spec.md#requirement-a-collection-block-may-draw-its-rows-as-dated-rows-bars-chips-or-richer-cards
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-block-may-draw-its-rows-as-dated-rows-bars-chips-or-richer-cards
 		 */
 		entries() {
-			return dateRows(this.rows, this.block, this.collection, this.locale)
+			return dateRows(this.rows, this.block, this.collection, this.locale, this.now)
 		},
 	},
 
@@ -152,6 +228,58 @@ export default {
 		 * @return {string} The line, or ''.
 		 * @spec openspec/changes/rows-status-note-per-state/specs/portal-contribution-contract/spec.md#requirement-a-dated-row-may-say-a-different-note-per-status
 		 */
+		/**
+		 * The row actions this row offers.
+		 *
+		 * @param {object} row The row.
+		 * @return {Array<object>} The actions.
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-dated-row-may-be-titled-by-its-day-and-offer-its-row-actions
+		 */
+		actionsFor(row) {
+			return (Array.isArray(this.rowActions) ? this.rowActions : []).filter(
+				(action) => !this.offers || this.offers(action, row),
+			)
+		},
+
+		/**
+		 * Why an action is not offered on this row, where the action names it.
+		 *
+		 * @param {object} row The row.
+		 * @return {Array<{id: string, text: string}>} The reasons.
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-dated-row-may-be-titled-by-its-day-and-offer-its-row-actions
+		 */
+		reasonsFor(row) {
+			const out = []
+			for (const action of Array.isArray(this.rowActions) ? this.rowActions : []) {
+				if (this.offers && !this.offers(action, row)) {
+					const text = unavailableReason(action, row)
+					if (text !== '') {
+						out.push({ id: action.id, text })
+					}
+				}
+			}
+			return out
+		},
+
+		/**
+		 * @param {object} action A row action.
+		 * @param {object} row The row.
+		 * @return {string} Its button's words on this row.
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-dated-row-may-be-titled-by-its-day-and-offer-its-row-actions
+		 */
+		labelOf(action, row) {
+			return rowActionLabel(action, row, this.locale, this.now)
+		},
+
+		/**
+		 * @param {object} row The row.
+		 * @return {boolean} Whether this row's action is running.
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-dated-row-may-be-titled-by-its-day-and-offer-its-row-actions
+		 */
+		isBusy(row) {
+			return this.busyRow !== null && this.busyRow !== undefined && this.busyRow === rowIdOf(row)
+		},
+
 		noteOf(entry) {
 			return statusNoteInWords(
 				{
@@ -179,6 +307,25 @@ export default {
 	list-style: none;
 }
 
+.pq-date-rows__avatar {
+	display: flex;
+	flex: none;
+	align-items: center;
+	justify-content: center;
+	inline-size: 3rem;
+	block-size: 3rem;
+	border-radius: 50%;
+	background: var(
+		--nldesign-color-primary-light,
+		var(--utrecht-color-grey-90, transparent)
+	);
+	color: var(
+		--nldesign-color-primary-hover,
+		var(--utrecht-document-color, CanvasText)
+	);
+	font-weight: 700;
+}
+
 .pq-date-rows__row {
 	display: flex;
 	align-items: center;
@@ -191,6 +338,13 @@ export default {
 		var(--utrecht-border-radius-md, 0.75rem)
 	);
 	background: var(--utrecht-document-background-color, Canvas);
+}
+
+.pq-date-rows__amount {
+	margin: 0 0 0.25rem;
+	font-weight: 700;
+	font-variant-numeric: tabular-nums;
+	text-align: end;
 }
 
 .pq-date-rows__text {
@@ -218,6 +372,50 @@ export default {
 		--thematiq-website-text-muted,
 		var(--nldesign-color-text-muted, var(--utrecht-document-color, CanvasText))
 	);
+}
+
+.pq-date-rows__items {
+	display: grid;
+	gap: 0.5rem;
+	margin: 0.75rem 0 0;
+	padding: 0;
+	list-style: none;
+}
+
+.pq-date-rows__item {
+	position: relative;
+	padding-inline-start: 1.75rem;
+}
+
+/* A check before each entry, in the house colour; decorative only. */
+.pq-date-rows__item::before {
+	position: absolute;
+	inset-block-start: 0.3em;
+	inset-inline-start: 0.25rem;
+	inline-size: 0.4rem;
+	block-size: 0.75rem;
+	border: solid var(--nldesign-color-primary, var(--utrecht-link-color, LinkText));
+	border-width: 0 0.15rem 0.15rem 0;
+	transform: rotate(45deg);
+	content: '';
+}
+
+.pq-date-rows__open {
+	padding: 0;
+	border: 0;
+	background: none;
+	font: inherit;
+	color: var(--utrecht-link-color, LinkText);
+	text-align: start;
+	text-decoration: underline;
+	cursor: pointer;
+}
+
+.pq-date-rows__actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem;
+	margin: 0.75rem 0 0;
 }
 
 .pq-date-rows__status {

@@ -99,7 +99,7 @@ class ExampleSiteRows {
 	 *
 	 * @return array<int, array<string, mixed>> The rows; none when the portal is missing or names no organisation.
 	 *
-	 * @spec openspec/changes/site-matches-the-zuiddrecht-boards/specs/portaliq-cms/spec.md#requirement-an-example-site-may-ship-a-shared-block-and-place-it-by-its-title
+	 * @spec openspec/specs/portaliq-cms/spec.md#requirement-an-example-site-may-ship-a-shared-block-and-place-it-by-its-title
 	 */
 	public function blocksOf(string $slug): array {
 		$organisation = (string)($this->portal(slug: $slug)['organisation'] ?? '');

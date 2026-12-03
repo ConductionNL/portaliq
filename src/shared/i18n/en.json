@@ -323,6 +323,7 @@
 	"We cannot show this dossier right now. Try again later.": "We cannot show this dossier right now. Try again later.",
 	"Other": "Other",
 	"Saved.": "Saved.",
+	"Saved, but the next step did not go through. You can take it from the list.": "Saved, but the next step did not go through. You can take it from the list.",
 	"Saving did not work.": "Saving did not work.",
 	"{field} is required.": "{field} is required.",
 	"Choose an option": "Choose an option",

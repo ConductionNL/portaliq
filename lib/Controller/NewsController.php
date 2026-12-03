@@ -108,7 +108,7 @@ class NewsController extends Controller {
 	 * @return JSONResponse The created object, or a 400/500.
 	 *
 	 * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-newsitem-is-authored-per-school-group-or-child-and-tracks-read-receipts
-	 * @spec openspec/changes/site-school-blocks/specs/portaliq-cms/spec.md#requirement-a-news-item-shows-on-a-portals-public-website-only-when-staff-put-it-there
+	 * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-news-item-shows-on-a-portals-public-website-only-when-staff-put-it-there
 	 *
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) -- `public` is a request parameter the framework
 	 * binds by name; it is data the item stores, not a switch between two behaviours here.
@@ -161,7 +161,7 @@ class NewsController extends Controller {
 	 * @return JSONResponse The updated object, a 400 or a 404.
 	 *
 	 * @spec openspec/changes/archive/2026-10-07-staff-news-screen/tasks.md#T1
-	 * @spec openspec/changes/site-school-blocks/specs/portaliq-cms/spec.md#requirement-a-news-item-shows-on-a-portals-public-website-only-when-staff-put-it-there
+	 * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-news-item-shows-on-a-portals-public-website-only-when-staff-put-it-there
 	 */
 	#[NoAdminRequired]
 	public function update(
@@ -316,7 +316,7 @@ class NewsController extends Controller {
 	 *
 	 * @return array{public: bool, portal: string, audienceLabel: string}
 	 *
-	 * @spec openspec/changes/site-school-blocks/specs/portaliq-cms/spec.md#requirement-a-news-item-shows-on-a-portals-public-website-only-when-staff-put-it-there
+	 * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-news-item-shows-on-a-portals-public-website-only-when-staff-put-it-there
 	 */
 	private function website(bool $public, string $portal, string $audienceLabel): array {
 		$portal = trim($portal);

@@ -20,7 +20,7 @@
 import { dayAndMonth, longDate } from './dates.js'
 
 /**
- * @spec openspec/changes/site-school-blocks/specs/portaliq-cms/spec.md#requirement-a-dated-list-shows-each-date-as-a-tile-or-a-label
+ * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-dated-list-shows-each-date-as-a-tile-or-a-label
  */
 export default {
 	name: 'DateTile',
@@ -35,7 +35,7 @@ export default {
 	computed: {
 		/**
 		 * @return {{day: string, month: string}|null} The two lines.
-		 * @spec openspec/changes/site-school-blocks/specs/portaliq-cms/spec.md#requirement-a-dated-list-shows-each-date-as-a-tile-or-a-label
+		 * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-dated-list-shows-each-date-as-a-tile-or-a-label
 		 */
 		lines() {
 			return dayAndMonth(this.date, this.locale)
@@ -43,7 +43,7 @@ export default {
 
 		/**
 		 * @return {string} The date in full, for assistive technology.
-		 * @spec openspec/changes/site-school-blocks/specs/portaliq-cms/spec.md#requirement-a-dated-list-shows-each-date-as-a-tile-or-a-label
+		 * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-dated-list-shows-each-date-as-a-tile-or-a-label
 		 */
 		full() {
 			return longDate(this.date, this.locale)

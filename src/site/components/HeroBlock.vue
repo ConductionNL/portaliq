@@ -289,7 +289,7 @@ export default {
 
 		/**
 		 * @return {boolean} Whether the band draws the plain variant.
-		 * @spec openspec/changes/site-matches-the-zuiddrecht-boards/specs/portaliq-cms/spec.md#requirement-the-hero-may-draw-its-search-plain-with-popular-links
+		 * @spec openspec/specs/portaliq-cms/spec.md#requirement-the-hero-may-draw-its-search-plain-with-popular-links
 		 */
 		plain() {
 			return this.variant === 'plain'
@@ -299,7 +299,7 @@ export default {
 		 * The popular links that render: labelled, in-site or on the web, six at most.
 		 *
 		 * @return {Array<{label: string, href: string}>} The links.
-		 * @spec openspec/changes/site-matches-the-zuiddrecht-boards/specs/portaliq-cms/spec.md#requirement-the-hero-may-draw-its-search-plain-with-popular-links
+		 * @spec openspec/specs/portaliq-cms/spec.md#requirement-the-hero-may-draw-its-search-plain-with-popular-links
 		 */
 		popular() {
 			return heroPopularLinks(this.popularLinks)

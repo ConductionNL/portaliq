@@ -261,8 +261,10 @@ export default {
 		/**
 		 * @return {object} The action narrowed to the fields this dialog asks:
 		 *                  its declared `fields` without file fields (a row
-		 *                  action carries files through `files`) and without
-		 *                  hidden ones.
+		 *                  action carries files through `files`), without
+		 *                  hidden ones and without the fields the row and the
+		 *                  signed-in resident fill in (`rowField`,
+		 *                  `subjectField`): nobody types the row's own id.
 		 * @spec openspec/changes/archive/2026-11-24-case-actions-row-inputs-and-conditions/specs/portal-row-action-inputs/spec.md#requirement-a-row-action-collects-the-fields-it-declares-req-rai-001
 		 */
 		fieldAction() {
@@ -272,6 +274,8 @@ export default {
 				fields: formFields(this.action).filter(
 					(field) =>
 						!files.includes(field)
+						&& field !== this.action.rowField
+						&& field !== this.action.subjectField
 						&& fieldConfig(this.action, field).visible !== false,
 				),
 			}

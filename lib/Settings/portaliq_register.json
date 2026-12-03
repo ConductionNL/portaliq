@@ -3,7 +3,7 @@
     "info": {
         "title": "Portaliq Register",
         "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry, traffic record, form and landing-page submission the app reads and writes.",
-        "version": "0.141.0"
+        "version": "0.153.0"
     },
     "x-openregister": {
         "type": "application",
@@ -20,7 +20,7 @@
                 "slug": "portaliq",
                 "title": "Portaliq Register",
                 "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry and traffic record the app reads and writes.",
-                "version": "0.141.0",
+                "version": "0.153.0",
                 "schemas": [
                     "exampleDocument",
                     "glossaryTerm",
@@ -1365,7 +1365,7 @@
                     ]
                 },
                 "icon": "EmailOutline",
-                "version": "0.8.0",
+                "version": "0.9.0",
                 "configuration": {
                     "linkedTypes": [
                         "talk"
@@ -1512,6 +1512,12 @@
                         "type": "string",
                         "description": "An id the sending app chooses, shared by every copy of one sending, so the readers of one letter can be listed together.",
                         "example": "brief-groep-5b-2026-10-07"
+                    },
+                    "senderRole": {
+                        "title": "Sender",
+                        "type": "string",
+                        "description": "Who sent the message, as the resident reads it: a person, a team or the organisation. The inbox shows it beside the moment it came in; absent, it names the app the message came from.",
+                        "example": "Kees Rozendaal, monteur"
                     }
                 },
                 "x-openregister-mcp": {
@@ -2616,6 +2622,11 @@
                                                 "type": "object",
                                                 "description": "Per field: the sentence to show when the field has no value."
                                             },
+                                            "marks": {
+                                                "title": "Marks",
+                                                "type": "array",
+                                                "description": "On a text with fields: the fields written as a mark, with one decimal in the page's language (6,0)."
+                                            },
                                             "page": {
                                                 "title": "Page",
                                                 "type": "string",
@@ -2903,7 +2914,7 @@
             "portal": {
                 "slug": "portal",
                 "icon": "Web",
-                "version": "0.39.0",
+                "version": "0.49.0",
                 "title": "Portal",
                 "authorization": {
                     "read": [
@@ -2993,6 +3004,22 @@
                                 "type": "string",
                                 "description": "A short line under the portal name in the footer.",
                                 "example": "Eén loket voor inwoners en ondernemers"
+                            },
+                            "ground": {
+                                "title": "Footer ground",
+                                "type": "string",
+                                "description": "How the footer's link band stands on the page: `brand` (the default) on the house style's footer colour, `light` on a light ground under a rule in the primary colour, with plain link lists, as the central government's portal boards draw it.",
+                                "enum": [
+                                    "brand",
+                                    "light"
+                                ],
+                                "example": "light"
+                            },
+                            "brandColumn": {
+                                "title": "Brand column",
+                                "type": "boolean",
+                                "description": "Whether the footer shows the column with the portal's logo, name and footer text. Off leaves only the menu columns. Empty shows it.",
+                                "example": false
                             },
                             "colophon": {
                                 "title": "Colophon",
@@ -3112,6 +3139,19 @@
                                                 }
                                             }
                                         }
+                                    }
+                                }
+                            },
+                            "translations": {
+                                "title": "Footer per language",
+                                "type": "object",
+                                "description": "The footer in another language of the site, by language code, such as en: description, colophon, cta and contact in the same shape. A part it leaves out keeps the site's own; a button without an address keeps the site's address. A page in that language reads it. Empty keeps the site's own footer in every language.",
+                                "additionalProperties": {
+                                    "type": "object"
+                                },
+                                "example": {
+                                    "en": {
+                                        "description": "Do you have a question? Call or e-mail us."
                                     }
                                 }
                             }
@@ -3553,10 +3593,11 @@
                     "headerVariant": {
                         "title": "Header shape",
                         "type": "string",
-                        "description": "How the header is laid out. `double` puts the menu in a bar under the portal name. `single` puts the name, the menu and sign-in on one bar. Empty or unknown means `double`.",
+                        "description": "How the header is laid out. `double` puts the menu in a bar under the portal name. `single` puts the name, the menu and sign-in on one bar. `emblem` hangs the logo from the top of the page on a band in the primary colour, in the middle for a visitor and at the start beside the portal name for a signed-in resident, with the languages and the sign-out at the end and the menu in a bar in the primary colour, as the central government's portal boards draw it. Empty or unknown means `double`.",
                         "enum": [
                             "double",
-                            "single"
+                            "single",
+                            "emblem"
                         ],
                         "example": "double"
                     },
@@ -3604,6 +3645,35 @@
                         "maxLength": 300,
                         "example": "Je bent ingelogd voor {organisationName}, KVK-nummer {kvkNumber}."
                     },
+                    "greetingLines": {
+                        "title": "Line under the greeting, per language",
+                        "type": "object",
+                        "description": "The line under the greeting in another language of the site, by language code (en, en-GB), with the same braces. A language without its own line reads greetingLine.",
+                        "additionalProperties": {
+                            "type": "string",
+                            "maxLength": 300
+                        },
+                        "example": {
+                            "en": "You are logged in for {organisationName}, KVK number {kvkNumber}."
+                        }
+                    },
+                    "texts": {
+                        "title": "Own words for the site's texts",
+                        "type": "object",
+                        "description": "The portal's own words for texts the site shows, per language code and then by the text's English original, such as the Dutch of a portal that says je where the site says u. A text without its own words here keeps the site's. At most 200 texts per language.",
+                        "additionalProperties": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string",
+                                "maxLength": 1000
+                            }
+                        },
+                        "example": {
+                            "nl": {
+                                "Add an e-mail address so we can tell you when something changes.": "Voeg een e-mailadres toe. Dan laten we je weten als er iets verandert."
+                            }
+                        }
+                    },
                     "greetingActions": {
                         "title": "Buttons beside the greeting",
                         "type": "array",
@@ -3638,6 +3708,137 @@
                             ]
                         }
                     },
+                    "blockNotes": {
+                        "title": "Notes under contributed blocks",
+                        "type": "array",
+                        "description": "A short note the portal places under a block an app contributes to the own area, such as the offer of a maintenance contract under the installations a company looks after. `collection` names the block by its collection id, `app` optionally by the app that contributes it. A note has an optional heading, a text and at most one link to a page of the site. `translations` gives the words in another language of the site, by language code. The note shows only where its block shows. Empty shows none.",
+                        "maxItems": 12,
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "collection": {
+                                    "type": "string",
+                                    "maxLength": 80,
+                                    "example": "clientInstallations"
+                                },
+                                "app": {
+                                    "type": "string",
+                                    "maxLength": 80,
+                                    "example": "planninq"
+                                },
+                                "title": {
+                                    "type": "string",
+                                    "maxLength": 80,
+                                    "example": "Onderhoudscontract"
+                                },
+                                "text": {
+                                    "type": "string",
+                                    "maxLength": 400,
+                                    "example": "Na de oplevering kun je kiezen voor een onderhoudscontract."
+                                },
+                                "link": {
+                                    "type": "object",
+                                    "properties": {
+                                        "label": {
+                                            "type": "string",
+                                            "maxLength": 80,
+                                            "example": "Vergelijk de contracten"
+                                        },
+                                        "route": {
+                                            "type": "string",
+                                            "description": "A path in the site, starting with one slash.",
+                                            "example": "/onderhoudscontract"
+                                        }
+                                    }
+                                },
+                                "translations": {
+                                    "type": "object",
+                                    "additionalProperties": {
+                                        "type": "object"
+                                    },
+                                    "example": {
+                                        "en": {
+                                            "title": "Maintenance contract",
+                                            "text": "After the handover you can choose a maintenance contract.",
+                                            "label": "Compare the contracts"
+                                        }
+                                    }
+                                }
+                            },
+                            "required": [
+                                "collection",
+                                "text"
+                            ]
+                        }
+                    },
+                    "organisationCard": {
+                        "title": "Card about the signed-in company",
+                        "type": "object",
+                        "description": "A card on the overview of the own area that shows what the signed-in company's account says: each row a label and the name of a claim of the account, such as organisationName or kvkNumber. A row whose claim has no value is not shown; a card without any value is not shown. `titles`, a row's `labels` and `notes` give the text in another language of the site, by language code. Empty shows no card.",
+                        "properties": {
+                            "title": {
+                                "type": "string",
+                                "maxLength": 80,
+                                "example": "Je organisatie"
+                            },
+                            "titles": {
+                                "type": "object",
+                                "additionalProperties": {
+                                    "type": "string"
+                                },
+                                "example": {
+                                    "en": "Your organisation"
+                                }
+                            },
+                            "rows": {
+                                "type": "array",
+                                "maxItems": 12,
+                                "items": {
+                                    "type": "object",
+                                    "properties": {
+                                        "label": {
+                                            "type": "string",
+                                            "maxLength": 80,
+                                            "example": "KVK-nummer"
+                                        },
+                                        "fact": {
+                                            "type": "string",
+                                            "description": "The name of the account claim this row shows.",
+                                            "pattern": "^[A-Za-z][A-Za-z0-9_]{0,63}$",
+                                            "example": "kvkNumber"
+                                        },
+                                        "labels": {
+                                            "type": "object",
+                                            "additionalProperties": {
+                                                "type": "string"
+                                            },
+                                            "example": {
+                                                "en": "KVK number"
+                                            }
+                                        }
+                                    },
+                                    "required": [
+                                        "label",
+                                        "fact"
+                                    ]
+                                }
+                            },
+                            "note": {
+                                "type": "string",
+                                "maxLength": 300,
+                                "example": "Gegevens uit het Handelsregister."
+                            },
+                            "notes": {
+                                "type": "object",
+                                "additionalProperties": {
+                                    "type": "string"
+                                },
+                                "example": {
+                                    "en": "Details from the Business Register."
+                                }
+                            }
+                        }
+                    },
                     "breadcrumb": {
                         "title": "Words of the breadcrumb",
                         "type": "string",
@@ -3659,6 +3860,17 @@
                                 "description": "The line above the organisation's name at the top of the menu, shown while the visitor acts for an organisation, such as U regelt het voor. Empty shows no card.",
                                 "example": "U regelt het voor"
                             },
+                            "cardLabels": {
+                                "title": "Card label, per language",
+                                "type": "object",
+                                "description": "The card label in another language of the site, by language code (en, en-GB). A language without its own label reads cardLabel.",
+                                "additionalProperties": {
+                                    "type": "string"
+                                },
+                                "example": {
+                                    "en": "You are logged in for"
+                                }
+                            },
                             "groups": {
                                 "title": "Groups",
                                 "type": "array",
@@ -3670,6 +3882,17 @@
                                             "title": "Group title",
                                             "type": "string",
                                             "description": "The heading over this group of the menu, such as Zaken en taken."
+                                        },
+                                        "titles": {
+                                            "title": "Group title per language",
+                                            "type": "object",
+                                            "description": "The heading in another language of the site, by language code, such as en. A page in that language reads it instead of the title. Empty keeps the title in every language.",
+                                            "additionalProperties": {
+                                                "type": "string"
+                                            },
+                                            "example": {
+                                                "en": "Ongoing cases"
+                                            }
                                         },
                                         "items": {
                                             "title": "Group items",
@@ -3703,6 +3926,12 @@
                                     "tasks",
                                     "access"
                                 ]
+                            },
+                            "inHeader": {
+                                "title": "Menu in the header bar",
+                                "type": "boolean",
+                                "description": "Draws the menu of the own area in the header bar once the visitor is signed in, each group one entry named by its title, in place of the website's own pages, and leaves the menu beside the content out so every link is on the page once. A group of one item leads to it and shows its count, such as the unread messages; a group of more opens its items. Off keeps the menu beside the content.",
+                                "default": false
                             }
                         }
                     },
@@ -3798,8 +4027,18 @@
                                 "type": "object",
                                 "description": "Provider configuration when `oidc` is enabled. `issuer` (and optionally `clientId`) names the one provider this portal accepts: a login through any other provider is refused. Absent, the organisation's provider is accepted. The client secret is held in the credential broker, never here.",
                                 "properties": {
-                                    "issuer": {"title": "Issuer", "type": "string", "description": "The issuer of the only OIDC provider this portal accepts.", "example": "https://login.example.nl"},
-                                    "clientId": {"title": "Client id", "type": "string", "description": "The client id that provider must use, when pinned.", "example": "portal-client"}
+                                    "issuer": {
+                                        "title": "Issuer",
+                                        "type": "string",
+                                        "description": "The issuer of the only OIDC provider this portal accepts.",
+                                        "example": "https://login.example.nl"
+                                    },
+                                    "clientId": {
+                                        "title": "Client id",
+                                        "type": "string",
+                                        "description": "The client id that provider must use, when pinned.",
+                                        "example": "portal-client"
+                                    }
                                 },
                                 "additionalProperties": true
                             },
@@ -4031,6 +4270,33 @@
                                                     }
                                                 }
                                             }
+                                        }
+                                    }
+                                }
+                            },
+                            "translations": {
+                                "title": "Sign-in text per language",
+                                "type": "object",
+                                "description": "The sign-in cards and page text in another language of the site, by language code, such as en. Each holds modeLabels and signInPage in the same shape; a part it leaves out keeps the site's own text, and a staff line without a link keeps the site's link. A page in that language reads it. Empty keeps the site's own text in every language.",
+                                "additionalProperties": {
+                                    "type": "object",
+                                    "properties": {
+                                        "modeLabels": {
+                                            "title": "Sign-in cards in this language",
+                                            "type": "object",
+                                            "description": "The cards of modeLabels in this language, by mode."
+                                        },
+                                        "signInPage": {
+                                            "title": "Sign-in page in this language",
+                                            "type": "object",
+                                            "description": "The text of signInPage in this language."
+                                        }
+                                    }
+                                },
+                                "example": {
+                                    "en": {
+                                        "signInPage": {
+                                            "title": "Log in to Mijn Zuiddrecht"
                                         }
                                     }
                                 }
@@ -5455,7 +5721,7 @@
             "page": {
                 "slug": "page",
                 "icon": "FileDocument",
-                "version": "0.8.2",
+                "version": "0.9.0",
                 "title": "Page",
                 "configuration": {
                     "objectNameField": "title",
@@ -5605,6 +5871,45 @@
                                     "gap": 56
                                 }
                             },
+                            "bands": {
+                                "title": "Rows on a band",
+                                "type": "array",
+                                "description": "For a grid body: rows painted edge to edge on a tone of the theme, such as the light band behind a start page's welcome and sign-in card. `from` is the first row, `to` the row after the last; `primary-light` paints the set's primary-light tint. A band without a range or with another tone paints nothing.",
+                                "items": {
+                                    "type": "object",
+                                    "properties": {
+                                        "from": {
+                                            "title": "First row",
+                                            "type": "integer",
+                                            "minimum": 0
+                                        },
+                                        "to": {
+                                            "title": "Row after the last",
+                                            "type": "integer",
+                                            "minimum": 1
+                                        },
+                                        "tone": {
+                                            "title": "Tone",
+                                            "type": "string",
+                                            "enum": [
+                                                "primary-light"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "from",
+                                        "to",
+                                        "tone"
+                                    ]
+                                },
+                                "example": [
+                                    {
+                                        "from": 0,
+                                        "to": 4,
+                                        "tone": "primary-light"
+                                    }
+                                ]
+                            },
                             "markdown": {
                                 "title": "Markdown",
                                 "type": "string",
@@ -5744,6 +6049,45 @@
                                     "width": 340,
                                     "gap": 56
                                 }
+                            },
+                            "bands": {
+                                "title": "Rows on a band",
+                                "type": "array",
+                                "description": "For a grid body: rows painted edge to edge on a tone of the theme, such as the light band behind a start page's welcome and sign-in card. `from` is the first row, `to` the row after the last; `primary-light` paints the set's primary-light tint. A band without a range or with another tone paints nothing.",
+                                "items": {
+                                    "type": "object",
+                                    "properties": {
+                                        "from": {
+                                            "title": "First row",
+                                            "type": "integer",
+                                            "minimum": 0
+                                        },
+                                        "to": {
+                                            "title": "Row after the last",
+                                            "type": "integer",
+                                            "minimum": 1
+                                        },
+                                        "tone": {
+                                            "title": "Tone",
+                                            "type": "string",
+                                            "enum": [
+                                                "primary-light"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "from",
+                                        "to",
+                                        "tone"
+                                    ]
+                                },
+                                "example": [
+                                    {
+                                        "from": 0,
+                                        "to": 4,
+                                        "tone": "primary-light"
+                                    }
+                                ]
                             },
                             "markdown": {
                                 "title": "Markdown",

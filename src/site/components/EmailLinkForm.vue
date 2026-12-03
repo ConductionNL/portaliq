@@ -10,7 +10,7 @@
 		@submit.prevent="send">
 		<div class="utrecht-form-field">
 			<label class="utrecht-form-label" :for="fieldId">{{
-				say('The e-mail address you signed up with')
+				fieldLabel || say('The e-mail address you signed up with')
 			}}</label>
 			<input
 				:id="fieldId"
@@ -70,6 +70,8 @@ export default {
 		portal: { type: String, default: '' },
 		/** The button's words, from the portal's card. */
 		label: { type: String, default: '' },
+		/** The field's label, from the card that holds the form; empty keeps the sign-in page's words. */
+		fieldLabel: { type: String, default: '' },
 		/** Whether this card's button is a secondary one (not the page's first card). */
 		secondary: { type: Boolean, default: false },
 	},

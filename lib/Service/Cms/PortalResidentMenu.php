@@ -19,6 +19,7 @@
  *
  * @spec openspec/specs/site-resident-menu/spec.md#requirement-a-portal-may-lay-out-the-resident-menu-and-its-cases-page
  * @spec openspec/specs/site-resident-menu/spec.md#requirement-a-portal-may-leave-items-out-of-the-resident-menu
+ * @spec openspec/specs/site-resident-menu/spec.md#requirement-a-portal-may-draw-the-resident-menu-in-the-header-bar
  */
 
 declare(strict_types=1);
@@ -40,7 +41,9 @@ class PortalResidentMenu {
 	 *
 	 * @param array<string, mixed> $portal The portal record.
 	 *
-	 * @return array<string, mixed> `{cardLabel?, groups?, leaveOut?}`.
+	 * @return array<string, mixed> `{cardLabel?, cardLabels?, groups?, leaveOut?, inHeader?}`.
+	 *
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-the-greeting-line-and-the-menu-card-follow-the-page-language-req-gl-003
 	 *
 	 * @spec openspec/specs/site-resident-menu/spec.md#requirement-the-menu-may-open-with-whom-the-resident-acts-for
 	 * @spec openspec/specs/site-resident-menu/spec.md#requirement-a-portal-may-lay-out-the-resident-menu-and-its-cases-page
@@ -53,14 +56,23 @@ class PortalResidentMenu {
 		}
 
 		// An empty part is left out.
-		return array_filter(
+		$projected = array_filter(
 			[
 				'cardLabel' => $this->text(value: ($menu['cardLabel'] ?? '')),
+				// The label in the site's other languages (greeting-line-in-the-page-language).
+				'cardLabels' => $this->titles(titles: ($menu['cardLabels'] ?? null)),
 				'groups'    => $this->groups(groups: ($menu['groups'] ?? [])),
 				'leaveOut'  => $this->leaveOut(declared: ($menu['leaveOut'] ?? [])),
 			],
 			static fn ($part): bool => $part !== '' && $part !== []
 		);
+
+		// The menu in the header bar instead of beside the content, only when asked for.
+		if (($menu['inHeader'] ?? false) === true) {
+			$projected['inHeader'] = true;
+		}
+
+		return $projected;
 	}//end project()
 
 	/**
@@ -69,7 +81,7 @@ class PortalResidentMenu {
 	 *
 	 * @param mixed $groups The authored groups.
 	 *
-	 * @return array<int, array{title: string, items: array<int, string>}>
+	 * @return array<int, array{title: string, items: array<int, string>, titles?: array<string, string>}>
 	 *
 	 * @spec openspec/specs/site-resident-menu/spec.md#requirement-a-portal-may-lay-out-the-resident-menu-and-its-cases-page
 	 */
@@ -82,13 +94,47 @@ class PortalResidentMenu {
 
 			$items = $this->items(items: ($group['items'] ?? []));
 			$title = $this->text(value: ($group['title'] ?? ''));
-			if ($items !== [] && $title !== '') {
-				$out[] = ['title' => $title, 'items' => $items];
+			if ($items === [] || $title === '') {
+				continue;
 			}
+
+			$one    = ['title' => $title, 'items' => $items];
+			$titles = $this->titles(titles: ($group['titles'] ?? null));
+			if ($titles !== []) {
+				$one['titles'] = $titles;
+			}
+
+			$out[] = $one;
 		}
 
 		return $out;
 	}//end groups()
+
+	/**
+	 * A group's title in the site's other languages: keys are language tags
+	 * (`en`, `en-GB`), values plain text; anything else is left out.
+	 *
+	 * @param mixed $titles The group's `titles`.
+	 *
+	 * @return array<string, string>
+	 *
+	 * @spec openspec/specs/site-resident-menu/spec.md#requirement-a-group-title-may-name-itself-in-each-language-of-the-site
+	 */
+	private function titles(mixed $titles): array {
+		if (is_array($titles) === false) {
+			return [];
+		}
+
+		$out = [];
+		foreach ($titles as $locale => $title) {
+			$text = $this->text(value: $title);
+			if (is_string($locale) === true && preg_match('/^[a-z]{2}(-[A-Za-z]{2})?$/', $locale) === 1 && $text !== '') {
+				$out[$locale] = $text;
+			}
+		}
+
+		return $out;
+	}//end titles()
 
 	/**
 	 * The item names of one group, at most 20; anything that is not a name
@@ -115,7 +161,8 @@ class PortalResidentMenu {
 
 	/**
 	 * The items a portal leaves out of the menu: well-formed names, at most
-	 * 20, each once, never `overview` (resident-menu-leave-out).
+	 * 40, each once, never `overview` (resident-menu-leave-out). A portal on
+	 * an instance with many apps names more than 20 (Mijn Zuidwaard: 28).
 	 *
 	 * @param mixed $declared The declared list.
 	 *
@@ -130,7 +177,7 @@ class PortalResidentMenu {
 		}
 
 		$names = [];
-		foreach (array_slice($declared, 0, 20) as $item) {
+		foreach (array_slice($declared, 0, 40) as $item) {
 			if ($item !== 'overview' && $this->isName(item: $item) === true) {
 				$names[] = $item;
 			}
