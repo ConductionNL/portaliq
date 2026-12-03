@@ -260,6 +260,15 @@ $favicon = SiteIcon::first((string)($_['portalIcon'] ?? ''), $themeIcon, $asset(
     -->
     <style>:root{--nldesign-logo-url:url("<?php p($themeLogoUrl); ?>")}</style>
     <?php } ?>
+    <?php $portalLogoUrl = (string)($_['portalLogoUrl'] ?? ''); ?>
+    <?php if ($portalLogoUrl !== '') { ?>
+    <!--
+        The portal's own logo (example-site-binds-its-organisation-and-logo),
+        after the set's: a set may draw its header and navbar logo directly,
+        so all three tokens are restated. A portal without a logo emits nothing.
+    -->
+    <style>:root{--nldesign-logo-url:url("<?php p($portalLogoUrl); ?>");--conduction-logo-header-background-image:url("<?php p($portalLogoUrl); ?>");--conduction-logo-navbar-background-image:url("<?php p($portalLogoUrl); ?>")}</style>
+    <?php } ?>
     <?php if ($themeLogoInverseUrl !== '') { ?>
     <style>:root{--nldesign-logo-inverse-url:url("<?php p($themeLogoInverseUrl); ?>")}</style>
     <?php } ?>

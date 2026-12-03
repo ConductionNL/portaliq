@@ -168,6 +168,9 @@ class SiteShell implements SiteShellInterface {
 			// REQ-PIA-002). The template falls back to the theme's icon, then
 			// this app's own mark.
 			'portalIcon'      => $this->sitePortalIcon(),
+			// The portal's own logo, which the header draws over its set's
+			// (example-site-binds-its-organisation-and-logo); '' leaves the set's.
+			'portalLogoUrl'   => $this->sitePortalLogo(),
 			// Who made the pages, with the organisation's kind (REQ-PIA-003).
 			'creator'         => $this->siteCreator(),
 		];
@@ -457,6 +460,26 @@ class SiteShell implements SiteShellInterface {
 			return '';
 		}
 	}//end sitePortalIcon()
+
+	/**
+	 * The serving portal's own logo, or '' when it sets none that resolves.
+	 *
+	 * @return string
+	 *
+	 * @spec openspec/changes/example-site-binds-its-organisation-and-logo/specs/portaliq-cms/spec.md#requirement-the-site-header-draws-the-portals-own-logo
+	 */
+	private function sitePortalLogo(): string {
+		if ($this->siteIcon === null) {
+			return '';
+		}
+
+		try {
+			$portal = $this->portalResolver->resolve(request: $this->request, portalSlug: $this->requestedPortalSlug());
+			return $this->siteIcon->logoForPortal(portal: $portal);
+		} catch (\Throwable) {
+			return '';
+		}
+	}//end sitePortalLogo()
 
 	/**
 	 * The head's `DCTERMS.creator`: the portal's organisation and its type, or ''.
