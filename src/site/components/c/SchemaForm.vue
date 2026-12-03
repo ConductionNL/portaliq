@@ -803,7 +803,7 @@ export default {
 		 * (create-action-follow-up).
 		 *
 		 * @return {object|null}
-		 * @spec openspec/changes/create-action-follow-up/specs/site-forms/spec.md#requirement-a-form-whose-create-has-a-follow-up-offers-a-second-button-that-only-saves
+		 * @spec openspec/specs/site-forms/spec.md#requirement-a-form-whose-create-has-a-follow-up-offers-a-second-button-that-only-saves
 		 */
 		followUp() {
 			return this.send ? null : followUpOf(this.action)
@@ -1058,7 +1058,7 @@ export default {
 		 * (create-action-follow-up).
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/create-action-follow-up/specs/site-forms/spec.md#requirement-a-form-whose-create-has-a-follow-up-offers-a-second-button-that-only-saves
+		 * @spec openspec/specs/site-forms/spec.md#requirement-a-form-whose-create-has-a-follow-up-offers-a-second-button-that-only-saves
 		 */
 		saveOnly() {
 			return this.submit({ followUp: false })
@@ -1420,7 +1420,7 @@ export default {
 		 *
 		 * @param {string} id The new record's id.
 		 * @return {Promise<boolean>} Whether it went through.
-		 * @spec openspec/changes/create-action-follow-up/specs/site-forms/spec.md#requirement-a-form-whose-create-has-a-follow-up-runs-it-on-the-record-it-wrote
+		 * @spec openspec/specs/site-forms/spec.md#requirement-a-form-whose-create-has-a-follow-up-runs-it-on-the-record-it-wrote
 		 */
 		async followUpOn(id) {
 			this.submitting = true

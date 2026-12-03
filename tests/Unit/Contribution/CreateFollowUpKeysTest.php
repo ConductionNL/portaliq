@@ -11,7 +11,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * A create action's follow-up is kept whole or dropped whole (create-action-follow-up).
  *
- * @spec openspec/changes/create-action-follow-up/specs/portal-contribution-contract/spec.md#requirement-a-create-action-may-run-a-row-action-on-the-record-it-wrote
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-create-action-may-run-a-row-action-on-the-record-it-wrote
  */
 #[CoversClass(CreateFollowUpKeys::class)]
 class CreateFollowUpKeysTest extends TestCase {
