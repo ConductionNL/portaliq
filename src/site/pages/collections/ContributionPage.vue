@@ -120,6 +120,7 @@
 				:route="item.block.page ? tileTarget(item.block).route || '' : ''"
 				:pageHeading="homeHeading && item.index === firstGreetingIndex"
 				:line="greetingLine"
+				:actions="portal?.greetingActions || []"
 				:t="tr"
 				:locale="lang"
 				@navigate="$emit('navigate', $event)">

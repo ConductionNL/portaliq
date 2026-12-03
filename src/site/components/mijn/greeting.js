@@ -80,3 +80,34 @@ export function greetingLineFor(template, session) {
 	})
 	return missing ? '' : line
 }
+
+/**
+ * The buttons a portal places beside the greeting, in the page language:
+ * `[{label, route, primary}]`, at most two, the first the primary one. A
+ * label in `labels[locale]` (or its language, `en` for `en-GB`) wins over
+ * `label`; an entry without a label or an in-site route is left out.
+ *
+ * @param {Array<object>|null} actions The portal's `greetingActions`.
+ * @param {string} locale The page language.
+ * @return {Array<{label: string, route: string, primary: boolean}>} The buttons.
+ * @spec openspec/changes/greeting-actions-from-the-portal/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-place-buttons-beside-the-greeting-req-ga-001
+ */
+export function greetingActionsFor(actions, locale) {
+	if (!Array.isArray(actions)) {
+		return []
+	}
+	const lang = String(locale || '')
+	const base = lang.split('-')[0]
+	return actions
+		.map((action) => {
+			const labels = action?.labels && typeof action.labels === 'object'
+				? action.labels
+				: {}
+			const label = String(labels[lang] || labels[base] || action?.label || '').trim()
+			const route = String(action?.route || '').trim()
+			return { label, route }
+		})
+		.filter(({ label, route }) => label !== '' && /^\/(?!\/)\S*$/.test(route))
+		.slice(0, 2)
+		.map((action, index) => ({ ...action, primary: index === 0 }))
+}

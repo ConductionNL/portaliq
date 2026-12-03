@@ -28,7 +28,7 @@ import {
 	titled,
 	toneOf,
 } from '../src/site/components/mijn/displays.js'
-import { firstNameOf, greetingFor, greetingLineFor } from '../src/site/components/mijn/greeting.js'
+import { firstNameOf, greetingActionsFor, greetingFor, greetingLineFor } from '../src/site/components/mijn/greeting.js'
 import { homeGreets, homeListsTasks } from '../src/site/components/mijn/home.js'
 import { decidedInWords, mijnTranslator, statusNoteInWords } from '../src/site/components/mijn/rows.js'
 import { resolveBlocks } from '../src/site/pages/collections/pageBlocks.js'
@@ -484,4 +484,22 @@ test('a rows block may name the words of its status; the tone stays on the store
 	// The collection's own words still serve when the block names none.
 	assert.equal(statusText({ reden: 'sick' }, { statusField: 'reden' }, COLLECTION), 'Ziek')
 	assert.equal(statusText({ value: 6.9 }, { statusField: 'value' }, null, 'nl'), '6,9')
+})
+
+test('a portal places at most two buttons beside the greeting, in the page language (greeting-actions-from-the-portal)', () => {
+	const actions = [
+		{ label: 'Iets aanvragen of melden', route: '/woo-verzoek-indienen', labels: { en: 'Request or report something' } },
+		{ label: 'Uw gegevens bekijken', route: '/mijn/details' },
+		{ label: 'Derde', route: '/contact' },
+	]
+	assert.deepEqual(greetingActionsFor(actions, 'nl'), [
+		{ label: 'Iets aanvragen of melden', route: '/woo-verzoek-indienen', primary: true },
+		{ label: 'Uw gegevens bekijken', route: '/mijn/details', primary: false },
+	])
+	assert.equal(greetingActionsFor(actions, 'en')[0].label, 'Request or report something')
+	assert.equal(greetingActionsFor(actions, 'en-GB')[0].label, 'Request or report something', 'the language of a regional tag')
+	assert.equal(greetingActionsFor(actions, 'en')[1].label, 'Uw gegevens bekijken', 'no English label: the label')
+	assert.deepEqual(greetingActionsFor([{ label: 'Weg', route: 'https://example.com' }, { label: '', route: '/x' }, { label: 'Twee', route: '//x' }], 'nl'), [])
+	assert.deepEqual(greetingActionsFor(null, 'nl'), [])
+	assert.deepEqual(greetingActionsFor('x', 'nl'), [])
 })

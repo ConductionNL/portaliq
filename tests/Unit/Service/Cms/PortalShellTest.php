@@ -53,6 +53,27 @@ class PortalShellTest extends TestCase {
 		// The line under the greeting (greeting-line-names-the-account).
 		$this->assertSame('Je bent ingelogd voor {organisationName}.', (new PortalShell())->project(portal: ['greetingLine' => ' Je bent ingelogd voor {organisationName}. '])['greetingLine']);
 		$this->assertSame('', (new PortalShell())->project(portal: ['greetingLine' => ['x']])['greetingLine']);
+		// The buttons beside the greeting (greeting-actions-from-the-portal): well formed, at most two.
+		$this->assertSame([], (new PortalShell())->project(portal: [])['greetingActions']);
+		$this->assertSame([], (new PortalShell())->project(portal: ['greetingActions' => 'x'])['greetingActions']);
+		$this->assertSame(
+			[
+				['label' => 'Iets aanvragen of melden', 'route' => '/woo-verzoek-indienen', 'labels' => ['en' => 'Request or report something']],
+				['label' => 'Uw gegevens bekijken', 'route' => '/mijn/details'],
+			],
+			(new PortalShell())->project(
+				portal: [
+					'greetingActions' => [
+						['label' => ' Iets aanvragen of melden ', 'route' => '/woo-verzoek-indienen', 'labels' => ['en' => 'Request or report something', 'x y' => 'no', 'de' => ['no']]],
+						['label' => 'Elders', 'route' => 'https://example.com/'],
+						['label' => 'Dubbel', 'route' => '//example.com/'],
+						['label' => '', 'route' => '/mijn'],
+						['label' => 'Uw gegevens bekijken', 'route' => '/mijn/details', 'labels' => 'x'],
+						['label' => 'Derde', 'route' => '/contact'],
+					],
+				]
+			)['greetingActions']
+		);
 		// The card label of the resident menu (resident-menu-badges-and-cards).
 		$this->assertSame(['cardLabel' => 'U regelt het voor'], (new PortalShell())->project(portal: ['residentMenu' => ['cardLabel' => ' U regelt het voor ', 'secret' => 'x']])['residentMenu']);
 		$this->assertSame([], (new PortalShell())->project(portal: ['residentMenu' => 'x'])['residentMenu']);

@@ -50,16 +50,18 @@ class PortalShell {
 	/**
 	 * Constructor.
 	 *
-	 * @param PortalRegionResolver $regions      The closed list of regions.
-	 * @param PortalSignInText     $signInText   The sign-in page's text.
-	 * @param PortalResidentMenu   $residentMenu The resident menu's card label, groups and left-out items.
-	 * @param PortalHelp           $help         The help details and section help texts.
+	 * @param PortalRegionResolver  $regions         The closed list of regions.
+	 * @param PortalSignInText      $signInText      The sign-in page's text.
+	 * @param PortalResidentMenu    $residentMenu    The resident menu's card label, groups and left-out items.
+	 * @param PortalHelp            $help            The help details and section help texts.
+	 * @param PortalGreetingActions $greetingActions The buttons beside the overview's greeting.
 	 */
 	public function __construct(
 		private readonly PortalRegionResolver $regions=new PortalRegionResolver(),
 		private readonly PortalSignInText $signInText=new PortalSignInText(),
 		private readonly PortalResidentMenu $residentMenu=new PortalResidentMenu(),
 		private readonly PortalHelp $help=new PortalHelp(),
+		private readonly PortalGreetingActions $greetingActions=new PortalGreetingActions(),
 	) {
 	}//end __construct()
 
@@ -87,6 +89,8 @@ class PortalShell {
 			// The line under the overview's greeting, with the company's claims as {placeholders}
 			// (greeting-line-names-the-account); the site fills it from the session.
 			'greetingLine'   => mb_substr($this->text(value: ($portal['greetingLine'] ?? '')), 0, 300),
+			// The buttons beside that greeting (greeting-actions-from-the-portal).
+			'greetingActions' => $this->greetingActions->project(actions: ($portal['greetingActions'] ?? null)),
 			'breadcrumb'     => $this->breadcrumb(portal: $portal),
 			'residentMenu'   => $this->residentMenu->project(portal: $portal),
 			// How Mijn zaken draws its list (zuiddrecht-resident-pages-match-the-boards).

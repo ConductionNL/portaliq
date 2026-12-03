@@ -3,7 +3,7 @@
     "info": {
         "title": "Portaliq Register",
         "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry, traffic record, form and landing-page submission the app reads and writes.",
-        "version": "0.140.0"
+        "version": "0.141.0"
     },
     "x-openregister": {
         "type": "application",
@@ -20,7 +20,7 @@
                 "slug": "portaliq",
                 "title": "Portaliq Register",
                 "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry and traffic record the app reads and writes.",
-                "version": "0.140.0",
+                "version": "0.141.0",
                 "schemas": [
                     "exampleDocument",
                     "glossaryTerm",
@@ -2903,7 +2903,7 @@
             "portal": {
                 "slug": "portal",
                 "icon": "Web",
-                "version": "0.38.0",
+                "version": "0.39.0",
                 "title": "Portal",
                 "authorization": {
                     "read": [
@@ -3603,6 +3603,40 @@
                         "description": "A sentence under the greeting that opens the own area, with what the signed-in company's account says in braces: {organisationName} and any claim the account carries, such as {kvkNumber}. A line with a value missing is not shown. Empty shows no line.",
                         "maxLength": 300,
                         "example": "Je bent ingelogd voor {organisationName}, KVK-nummer {kvkNumber}."
+                    },
+                    "greetingActions": {
+                        "title": "Buttons beside the greeting",
+                        "type": "array",
+                        "description": "At most two buttons beside the greeting that opens the own area, each a label and a page of the site. The first is the main action, a second is drawn as the secondary one. `labels` gives the label in another language of the site, by language code. A button the greeting block of an app already carries wins. Empty shows none.",
+                        "maxItems": 2,
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "label": {
+                                    "type": "string",
+                                    "maxLength": 80,
+                                    "example": "Iets aanvragen of melden"
+                                },
+                                "route": {
+                                    "type": "string",
+                                    "description": "A path in the site, starting with one slash.",
+                                    "example": "/woo-verzoek-indienen"
+                                },
+                                "labels": {
+                                    "type": "object",
+                                    "additionalProperties": {
+                                        "type": "string"
+                                    },
+                                    "example": {
+                                        "en": "Request or report something"
+                                    }
+                                }
+                            },
+                            "required": [
+                                "label",
+                                "route"
+                            ]
+                        }
                     },
                     "breadcrumb": {
                         "title": "Words of the breadcrumb",
