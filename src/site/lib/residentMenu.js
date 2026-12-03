@@ -293,6 +293,7 @@ export function residentMenuGroups(nav, menu) {
 		layout = null,
 		leaveOut = null,
 		openTasks = 0,
+		locale = '',
 	} = menu
 	const ctx = {
 		entries: Array.isArray(nav) ? nav : [],
@@ -306,7 +307,12 @@ export function residentMenuGroups(nav, menu) {
 	}
 	const groups = defaultGroups(ctx).filter((group) => group.items.length > 0)
 	withDistinctNames(groups, t)
-	return laidOut(withoutLeftOut(groups, leaveOut), { layout, t, hrefFor })
+	return laidOut(withoutLeftOut(groups, leaveOut), {
+		layout,
+		t,
+		hrefFor,
+		locale,
+	})
 }
 
 /**
@@ -738,13 +744,14 @@ export function withoutLeftOut(groups, leaveOut) {
  *
  * @param {Array<{key: string, title: string, items: Array<object>}>} groups The site's own groups.
  * @param {object} portal The portal's layout.
- * @param {Array<{title: string, items: Array<string>}>|null} portal.layout The portal's groups.
+ * @param {Array<{title: string, titles?: object, items: Array<string>}>|null} portal.layout The portal's groups.
  * @param {(key: string, vars?: object) => string} portal.t The translator.
+ * @param {string} [portal.locale] The page language, for a group's `titles`.
  * @param {(route: string) => string} portal.hrefFor A real address for a route.
  * @return {Array<{key: string, title: string, items: Array<object>}>}
  * @spec openspec/specs/site-resident-menu/spec.md#requirement-a-portal-may-lay-out-the-resident-menu-and-its-cases-page
  */
-export function laidOut(groups, { layout, t, hrefFor }) {
+export function laidOut(groups, { layout, t, hrefFor, locale = '' }) {
 	if (!Array.isArray(layout) || layout.length === 0) {
 		return groups
 	}
@@ -756,12 +763,31 @@ export function laidOut(groups, { layout, t, hrefFor }) {
 		if (items.length > 0) {
 			out.push({
 				key: `layout:${index}`,
-				title: String(group?.title ?? '').trim(),
+				title: groupTitleIn(group, locale),
 				items,
 			})
 		}
 	})
 	return withRestOf(out, { groups, placed })
+}
+
+/**
+ * A portal group's title in the page language: `titles[locale]`, else
+ * `titles` of its language (`en` for `en-GB`), else `title`, the site's own
+ * language (resident-menu group titles per language).
+ *
+ * @param {{title?: string, titles?: object}} group The portal's group.
+ * @param {string} [locale] The page language.
+ * @return {string} The title.
+ * @spec openspec/specs/site-resident-menu/spec.md#requirement-a-group-title-may-name-itself-in-each-language-of-the-site
+ */
+export function groupTitleIn(group, locale) {
+	const titles =
+		group?.titles && typeof group.titles === 'object' ? group.titles : {}
+	const lang = String(locale || '')
+	const base = lang.split('-')[0]
+	const own = String(titles[lang] || titles[base] || '').trim()
+	return own !== '' ? own : String(group?.title ?? '').trim()
 }
 
 /**

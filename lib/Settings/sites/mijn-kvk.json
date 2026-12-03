@@ -56,6 +56,9 @@
 			"groups": [
 				{
 					"title": "Mijn KVK",
+					"titles": {
+						"en": "My KVK"
+					},
 					"items": [
 						"overview",
 						"inbox"
@@ -63,6 +66,9 @@
 				},
 				{
 					"title": "Mijn zaken",
+					"titles": {
+						"en": "My cases"
+					},
 					"items": [
 						"cases",
 						"tasks"
@@ -70,6 +76,9 @@
 				},
 				{
 					"title": "Je gegevens",
+					"titles": {
+						"en": "Your details"
+					},
 					"items": [
 						"details",
 						"account"

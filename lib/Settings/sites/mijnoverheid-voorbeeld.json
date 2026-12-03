@@ -69,18 +69,27 @@
 			"groups": [
 				{
 					"title": "Overzicht",
+					"titles": {
+						"en": "Overview"
+					},
 					"items": [
 						"overview"
 					]
 				},
 				{
 					"title": "Berichtenbox",
+					"titles": {
+						"en": "Message box"
+					},
 					"items": [
 						"inbox"
 					]
 				},
 				{
 					"title": "Lopende zaken",
+					"titles": {
+						"en": "Open cases"
+					},
 					"items": [
 						"cases",
 						"tasks"
@@ -88,6 +97,9 @@
 				},
 				{
 					"title": "Uw gegevens",
+					"titles": {
+						"en": "Your details"
+					},
 					"items": [
 						"details",
 						"access"
@@ -95,6 +107,9 @@
 				},
 				{
 					"title": "Instellingen",
+					"titles": {
+						"en": "Settings"
+					},
 					"items": [
 						"account"
 					]

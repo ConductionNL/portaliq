@@ -77,6 +77,9 @@
             "groups": [
                 {
                     "title": "Mijn Zuiddrecht",
+                    "titles": {
+                    	"en": "My Zuiddrecht"
+                    },
                     "items": [
                         "overview",
                         "inbox"
@@ -84,6 +87,9 @@
                 },
                 {
                     "title": "Mijn zaken en verzoeken",
+                    "titles": {
+                    	"en": "My cases and requests"
+                    },
                     "items": [
                         "cases",
                         "tasks",
@@ -92,6 +98,9 @@
                 },
                 {
                     "title": "Samenwerken",
+                    "titles": {
+                    	"en": "Working together"
+                    },
                     "items": [
                         "samenwerken",
                         "contacts"
@@ -99,12 +108,18 @@
                 },
                 {
                     "title": "Vragen en contact",
+                    "titles": {
+                    	"en": "Questions and contact"
+                    },
                     "items": [
                         "portaliq:meldingen"
                     ]
                 },
                 {
                     "title": "Uw gegevens",
+                    "titles": {
+                    	"en": "Your details"
+                    },
                     "items": [
                         "details",
                         "account"

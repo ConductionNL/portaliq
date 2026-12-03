@@ -45,18 +45,27 @@
 			"groups": [
 				{
 					"title": "Overzicht",
+					"titles": {
+						"en": "Overview"
+					},
 					"items": [
 						"overview"
 					]
 				},
 				{
 					"title": "Berichten",
+					"titles": {
+						"en": "Messages"
+					},
 					"items": [
 						"inbox"
 					]
 				},
 				{
 					"title": "Mijn gegevens",
+					"titles": {
+						"en": "My details"
+					},
 					"items": [
 						"details",
 						"account"

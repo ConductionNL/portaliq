@@ -3,7 +3,7 @@
     "info": {
         "title": "Portaliq Register",
         "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry, traffic record, form and landing-page submission the app reads and writes.",
-        "version": "0.141.0"
+        "version": "0.142.0"
     },
     "x-openregister": {
         "type": "application",
@@ -20,7 +20,7 @@
                 "slug": "portaliq",
                 "title": "Portaliq Register",
                 "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry and traffic record the app reads and writes.",
-                "version": "0.141.0",
+                "version": "0.142.0",
                 "schemas": [
                     "exampleDocument",
                     "glossaryTerm",
@@ -2903,7 +2903,7 @@
             "portal": {
                 "slug": "portal",
                 "icon": "Web",
-                "version": "0.39.0",
+                "version": "0.40.0",
                 "title": "Portal",
                 "authorization": {
                     "read": [
@@ -3670,6 +3670,17 @@
                                             "title": "Group title",
                                             "type": "string",
                                             "description": "The heading over this group of the menu, such as Zaken en taken."
+                                        },
+                                        "titles": {
+                                            "title": "Group title per language",
+                                            "type": "object",
+                                            "description": "The heading in another language of the site, by language code, such as en. A page in that language reads it instead of the title. Empty keeps the title in every language.",
+                                            "additionalProperties": {
+                                                "type": "string"
+                                            },
+                                            "example": {
+                                                "en": "Ongoing cases"
+                                            }
                                         },
                                         "items": {
                                             "title": "Group items",

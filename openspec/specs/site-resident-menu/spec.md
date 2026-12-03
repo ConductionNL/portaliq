@@ -189,3 +189,17 @@ they were.
 - GIVEN a portal with `myCases.display: rows` and a contribution whose cases collection names a due field
 - WHEN Mijn zaken renders
 - THEN each case MUST be a row with "Uiterlijk klaar op" and the day in words
+
+### Requirement: A group title may name itself in each language of the site
+A group in `residentMenu.groups` MAY declare `titles`: its heading in another language of the
+site, by language code (`en`, `en-GB`). The projection MUST keep only codes of two letters with an
+optional region and non-empty text. The menu MUST show the title in the page language when the
+group declares one for it (else for that language without its region), and `title` otherwise.
+Without `titles` the group MUST read as before.
+
+#### Scenario: Esther's menu in English
+@e2e exclude Static: tests/resident-menu-badges.spec.mjs builds the groups; PortalResidentMenuTest pins the projection; checked live on MijnOverheid (voorbeeld) as Esther van Dam
+- GIVEN the MijnOverheid (voorbeeld) groups, each with an English title (Overview, Message box, Open cases, Your details, Settings)
+- WHEN Esther opens her own area with English chosen
+- THEN the menu's group headings MUST read in English
+- AND with Dutch chosen they MUST read Overzicht, Berichtenbox, Lopende zaken, Uw gegevens and Instellingen
