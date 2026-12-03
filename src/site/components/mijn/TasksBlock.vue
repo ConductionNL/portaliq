@@ -257,7 +257,7 @@ export default {
 		 *
 		 * @param {object} entry The row.
 		 * @return {string}
-		 * @spec openspec/changes/zuiddrecht-resident-pages-match-the-boards/specs/portal-contribution-contract/spec.md#requirement-a-contribution-may-declare-the-board-displays
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-contribution-may-declare-the-board-displays
 		 */
 		lineOf(entry) {
 			const parts = [entry.subtitle]
@@ -280,7 +280,7 @@ export default {
 		 *
 		 * @param {object} entry The row.
 		 * @return {string}
-		 * @spec openspec/changes/zuiddrecht-resident-pages-match-the-boards/specs/portal-contribution-contract/spec.md#requirement-a-contribution-may-declare-the-board-displays
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-contribution-may-declare-the-board-displays
 		 */
 		buttonOf(entry) {
 			const field = this.block?.buttonLabelField

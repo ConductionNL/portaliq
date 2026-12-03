@@ -146,7 +146,7 @@ class CtaBlockNormaliser {
 	 *
 	 * @return array<string, string> `groupHeading` and `groupLead`, or neither.
 	 *
-	 * @spec openspec/changes/zuiddrecht-resident-pages-match-the-boards/specs/portal-contribution-contract/spec.md#requirement-a-run-of-tiles-may-stand-under-a-heading-and-a-line
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-run-of-tiles-may-stand-under-a-heading-and-a-line
 	 */
 	private function groupOf(array $block): array {
 		$heading = ($block['groupHeading'] ?? null);
@@ -174,7 +174,7 @@ class CtaBlockNormaliser {
 	 *
 	 * @return array<string, string> `icon`, `iconPath`, both or neither.
 	 *
-	 * @spec openspec/changes/zuiddrecht-resident-pages-match-the-boards/specs/portal-contribution-contract/spec.md#requirement-a-tile-under-a-heading-may-draw-an-icon-before-its-label
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-tile-under-a-heading-may-draw-an-icon-before-its-label
 	 */
 	private function iconOf(array $block): array {
 		$out  = [];

@@ -358,7 +358,7 @@ export default {
 
 		/**
 		 * @return {boolean} Whether the portal draws the list as rows.
-		 * @spec openspec/changes/zuiddrecht-resident-pages-match-the-boards/specs/site-resident-menu/spec.md#requirement-a-portal-may-lay-out-the-resident-menu-and-its-cases-page
+		 * @spec openspec/specs/site-resident-menu/spec.md#requirement-a-portal-may-lay-out-the-resident-menu-and-its-cases-page
 		 */
 		asRows() {
 			return this.portal?.myCases?.display === 'rows'
@@ -366,7 +366,7 @@ export default {
 
 		/**
 		 * @return {boolean} Whether the portal draws the list as board folders.
-		 * @spec openspec/changes/zuiddrecht-resident-pages-match-the-boards/specs/site-resident-menu/spec.md#requirement-a-portal-may-lay-out-the-resident-menu-and-its-cases-page
+		 * @spec openspec/specs/site-resident-menu/spec.md#requirement-a-portal-may-lay-out-the-resident-menu-and-its-cases-page
 		 */
 		asFolders() {
 			return this.portal?.myCases?.display === 'folders'
@@ -374,7 +374,7 @@ export default {
 
 		/**
 		 * @return {string} The case card display the portal asks for: row, folder or '' (the Den Haag card).
-		 * @spec openspec/changes/zuiddrecht-resident-pages-match-the-boards/specs/site-resident-menu/spec.md#requirement-a-portal-may-lay-out-the-resident-menu-and-its-cases-page
+		 * @spec openspec/specs/site-resident-menu/spec.md#requirement-a-portal-may-lay-out-the-resident-menu-and-its-cases-page
 		 */
 		boardDisplay() {
 			if (this.asRows) {
@@ -489,7 +489,7 @@ export default {
 		 *
 		 * @param {object} row A case row of the merged list.
 		 * @return {object|null}
-		 * @spec openspec/changes/zuiddrecht-resident-pages-match-the-boards/specs/site-resident-menu/spec.md#requirement-a-portal-may-lay-out-the-resident-menu-and-its-cases-page
+		 * @spec openspec/specs/site-resident-menu/spec.md#requirement-a-portal-may-lay-out-the-resident-menu-and-its-cases-page
 		 */
 		collectionOf(row) {
 			const list = Array.isArray(this.contributions)

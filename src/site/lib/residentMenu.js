@@ -281,7 +281,7 @@ const NAMES = new WeakMap()
  * @return {Array<{key: string, title: string, items: Array<object>}>} The groups.
  * @spec openspec/specs/site-resident-menu/spec.md#requirement-the-residents-own-items-must-sit-in-a-menu-beside-the-content-req-srm-002
  * @spec openspec/specs/site-resident-menu/spec.md#requirement-a-contributed-page-may-name-the-menu-group-it-belongs-to-req-srm-005
- * @spec openspec/changes/zuiddrecht-resident-pages-match-the-boards/specs/site-resident-menu/spec.md#requirement-a-portal-may-lay-out-the-resident-menu-and-its-cases-page
+ * @spec openspec/specs/site-resident-menu/spec.md#requirement-a-portal-may-lay-out-the-resident-menu-and-its-cases-page
  * @spec openspec/specs/site-resident-menu/spec.md#requirement-a-portal-may-leave-items-out-of-the-resident-menu
  */
 export function residentMenuGroups(nav, menu) {
@@ -547,7 +547,7 @@ function withDistinctName(item, { counts, t }) {
  * @param {Array<object>} [menu.nav] The signed-in navigation.
  * @param {object|null} [menu.contributions] The contributions aggregate (`{contributions: [{app, collections}]}`).
  * @return {string} The route of the item to mark, or the route itself.
- * @spec openspec/changes/zuiddrecht-resident-pages-match-the-boards/specs/site-resident-menu/spec.md#requirement-a-portal-may-lay-out-the-resident-menu-and-its-cases-page
+ * @spec openspec/specs/site-resident-menu/spec.md#requirement-a-portal-may-lay-out-the-resident-menu-and-its-cases-page
  */
 export function menuCurrentRoute(route, { groups, nav = [], contributions = null }) {
 	const links = menuLinks(groups)
@@ -635,7 +635,7 @@ function listOf(value) {
  * @param {string} route The route on screen.
  * @param {{links: Array<string>, nav: Array<object>, contributions: object|null}} menu The menu's links, the navigation and the contributions aggregate.
  * @return {string} The route to mark.
- * @spec openspec/changes/zuiddrecht-resident-pages-match-the-boards/specs/site-resident-menu/spec.md#requirement-a-portal-may-lay-out-the-resident-menu-and-its-cases-page
+ * @spec openspec/specs/site-resident-menu/spec.md#requirement-a-portal-may-lay-out-the-resident-menu-and-its-cases-page
  */
 function casesRouteFor(route, { links, nav, contributions }) {
 	const entries = listOf(nav)
@@ -669,7 +669,7 @@ function showsRoute(candidate, route) {
  * @param {object} entry A navigation entry.
  * @param {object|null} contributions The contributions aggregate.
  * @return {boolean}
- * @spec openspec/changes/zuiddrecht-resident-pages-match-the-boards/specs/site-resident-menu/spec.md#requirement-a-portal-may-lay-out-the-resident-menu-and-its-cases-page
+ * @spec openspec/specs/site-resident-menu/spec.md#requirement-a-portal-may-lay-out-the-resident-menu-and-its-cases-page
  */
 function isCasesPage(entry, contributions) {
 	const app = entry.contribution?.app || ''
@@ -742,7 +742,7 @@ export function withoutLeftOut(groups, leaveOut) {
  * @param {(key: string, vars?: object) => string} portal.t The translator.
  * @param {(route: string) => string} portal.hrefFor A real address for a route.
  * @return {Array<{key: string, title: string, items: Array<object>}>}
- * @spec openspec/changes/zuiddrecht-resident-pages-match-the-boards/specs/site-resident-menu/spec.md#requirement-a-portal-may-lay-out-the-resident-menu-and-its-cases-page
+ * @spec openspec/specs/site-resident-menu/spec.md#requirement-a-portal-may-lay-out-the-resident-menu-and-its-cases-page
  */
 export function laidOut(groups, { layout, t, hrefFor }) {
 	if (!Array.isArray(layout) || layout.length === 0) {
@@ -801,7 +801,7 @@ function plainItem(item) {
  * @param {{items?: Array<string>}} group The declared group.
  * @param {{byName: Map<string, Array<object>>, placed: Set<object>, t: (key: string, vars?: object) => string, hrefFor: (route: string) => string}} found The items by name, the items placed so far (changed in place), the translator and the address of a route.
  * @return {Array<object>} The items.
- * @spec openspec/changes/zuiddrecht-resident-pages-match-the-boards/specs/site-resident-menu/spec.md#requirement-a-portal-may-lay-out-the-resident-menu-and-its-cases-page
+ * @spec openspec/specs/site-resident-menu/spec.md#requirement-a-portal-may-lay-out-the-resident-menu-and-its-cases-page
  * @spec openspec/specs/site-resident-menu/spec.md#requirement-a-portals-layout-may-place-a-per-record-page-with-all-its-rows
  */
 function declaredItems(group, found) {
@@ -834,7 +834,7 @@ function declaredItems(group, found) {
  * @param {Array<object>} out The declared groups (changed in place).
  * @param {{groups: Array<object>, placed: Set<object>}} site The site's own groups and the items already placed.
  * @return {Array<object>} The groups.
- * @spec openspec/changes/zuiddrecht-resident-pages-match-the-boards/specs/site-resident-menu/spec.md#requirement-a-portal-may-lay-out-the-resident-menu-and-its-cases-page
+ * @spec openspec/specs/site-resident-menu/spec.md#requirement-a-portal-may-lay-out-the-resident-menu-and-its-cases-page
  */
 function withRestOf(out, { groups, placed }) {
 	for (const group of groups) {

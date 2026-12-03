@@ -172,7 +172,7 @@ class CtaBlockNormaliserTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/zuiddrecht-resident-pages-match-the-boards/specs/portal-contribution-contract/spec.md#requirement-a-run-of-tiles-may-stand-under-a-heading-and-a-line
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-run-of-tiles-may-stand-under-a-heading-and-a-line
 	 */
 	public function testAGroupHeadingAndLineAreKeptWhenWellFormed(): void {
 		$block = ['page' => 'home', 'label' => 'Melding doen'];
@@ -197,7 +197,7 @@ class CtaBlockNormaliserTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/zuiddrecht-resident-pages-match-the-boards/specs/portal-contribution-contract/spec.md#requirement-a-tile-under-a-heading-may-draw-an-icon-before-its-label
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-tile-under-a-heading-may-draw-an-icon-before-its-label
 	 */
 	public function testATileKeepsAWellFormedIcon(): void {
 		$block = ['page' => 'home', 'label' => 'Melding doen'];

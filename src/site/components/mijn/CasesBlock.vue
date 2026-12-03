@@ -180,7 +180,7 @@ export default {
 
 		/**
 		 * @return {boolean} Whether the block draws the board card.
-		 * @spec openspec/changes/zuiddrecht-resident-pages-match-the-boards/specs/portal-contribution-contract/spec.md#requirement-a-contribution-may-declare-the-board-displays
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-contribution-may-declare-the-board-displays
 		 */
 		compact() {
 			return this.block?.display === 'compact'
@@ -191,7 +191,7 @@ export default {
 		 * `showAll` and the collection has a page.
 		 *
 		 * @return {boolean}
-		 * @spec openspec/changes/zuiddrecht-resident-pages-match-the-boards/specs/portal-contribution-contract/spec.md#requirement-a-contribution-may-declare-the-board-displays
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-contribution-may-declare-the-board-displays
 		 */
 		showAllLink() {
 			return this.block?.showAll === true && this.allRoute !== ''

@@ -27,7 +27,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * The board keys survive normalisation when well formed, and nothing else does.
  *
- * @spec openspec/changes/zuiddrecht-resident-pages-match-the-boards/specs/portal-contribution-contract/spec.md#requirement-a-contribution-may-declare-the-board-displays
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-contribution-may-declare-the-board-displays
  */
 class BoardKeysTest extends TestCase {
 

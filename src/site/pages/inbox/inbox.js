@@ -62,7 +62,7 @@ export function formatDateTime(value, locale) {
  * @param {string} value An ISO date-time.
  * @param {string} locale `nl` or `en`.
  * @return {string} The formatted value.
- * @spec openspec/changes/zuiddrecht-resident-pages-match-the-boards/specs/portal-contribution-contract/spec.md#requirement-a-contribution-may-declare-the-board-displays
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-contribution-may-declare-the-board-displays
  */
 export function formatMessageMoment(value, locale) {
 	if (!value) {

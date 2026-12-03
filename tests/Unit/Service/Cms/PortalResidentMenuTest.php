@@ -14,7 +14,7 @@ use PHPUnit\Framework\TestCase;
  * The resident menu's public projection: plain text, item names only, and
  * the declared limits.
  *
- * @spec openspec/changes/zuiddrecht-resident-pages-match-the-boards/specs/site-resident-menu/spec.md#requirement-a-portal-may-lay-out-the-resident-menu-and-its-cases-page
+ * @spec openspec/specs/site-resident-menu/spec.md#requirement-a-portal-may-lay-out-the-resident-menu-and-its-cases-page
  * @spec openspec/specs/site-resident-menu/spec.md#requirement-a-portal-may-leave-items-out-of-the-resident-menu
  * @spec openspec/changes/life-domain-theme-pages/tasks.md#t09
  */

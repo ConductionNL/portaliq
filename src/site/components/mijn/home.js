@@ -81,7 +81,7 @@ export function homeGreets(entries) {
  *
  * @param {Array<object>} entries The home entries.
  * @return {boolean} True when the home page owns the task list.
- * @spec openspec/changes/zuiddrecht-resident-pages-match-the-boards/tasks.md
+ * @spec openspec/changes/archive/2026-12-03-zuiddrecht-resident-pages-match-the-boards/tasks.md
  */
 export function homeListsTasks(entries) {
 	return (

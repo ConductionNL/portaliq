@@ -227,7 +227,7 @@ export function contributedTaskEntries(source, rows, nav) {
  * @param {Array<object>} nav Every navigation entry.
  * @param {{app: string, collection: string, row: object}} task The row, its app and collection.
  * @return {{link: {app: string, collection: string, id: string}, route: string}|null} The record and its route, or null.
- * @spec openspec/changes/zuiddrecht-resident-pages-match-the-boards/specs/portal-contribution-contract/spec.md#requirement-a-contribution-may-declare-the-board-displays
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-contribution-may-declare-the-board-displays
  */
 export function belongingRecordRoute(nav, task) {
 	const entries = (Array.isArray(nav) ? nav : []).filter(
