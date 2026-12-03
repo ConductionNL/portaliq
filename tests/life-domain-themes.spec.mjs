@@ -51,7 +51,8 @@ import { sitePageLoader } from '../src/site/pages/registry.js'
 import { mountSfc } from './support/mount-sfc.mjs'
 import { loadSfc, renderSfc } from './support/render-sfc.mjs'
 
-const t = (key, vars = {}) => key.replace(/\{(\w+)\}/g, (_, name) => String(vars[name] ?? ''))
+// As @nextcloud/l10n: a placeholder without a value stays as it is.
+const t = (key, vars = {}) => key.replace(/\{(\w+)\}/g, (whole, name) => (name in vars ? String(vars[name]) : whole))
 const TODAY = '2026-10-08'
 const PERMITS = {
 	id: 'permits', register: 'dossiq', schema: 'permit', kind: 'products', theme: 'parkeren',
@@ -486,8 +487,8 @@ test('a running case reads as the board card: number and turn on one line, the d
 	]
 	const views = themeCaseViews(rows, collection, { tr: t, locale: 'nl', today: new Date('2026-10-08T12:00:00') })
 	assert.deepEqual(views, [
-		{ id: 'z1', title: 'Parkeervergunning binnenstad', status: 'Wacht op u', tone: 'info', line: 'Case number 2026-0061 · wij wachten op een document', dueDay: '14 november' },
-		{ id: 'z3', title: 'Ontheffing laden en lossen', status: '', tone: 'info', line: '', dueDay: '' },
+		{ id: 'z1', title: 'Parkeervergunning binnenstad', number: '2026-0061', status: 'Wacht op u', tone: 'info', line: 'Case number 2026-0061 · wij wachten op een document', dueDay: '14 november' },
+		{ id: 'z3', title: 'Ontheffing laden en lossen', number: '', status: '', tone: 'info', line: '', dueDay: '' },
 	], 'the closed case stays out; a case without number, turn or due day has an empty line and no day')
 	assert.deepEqual(themeCaseViews(null, collection, { tr: t, locale: 'nl', today: new Date() }), [])
 })
@@ -727,6 +728,12 @@ test('a portal task on one of the theme\'s cases is a task of the theme, under i
 		{ title: 'Geen uuid', objectUuid: 'z1' },
 	], cases)
 	assert.deepEqual(rows, [{ key: 'portal-task:t1', uuid: 't1', title: 'Stuur een kopie van uw ID-bewijs', sub: 'Parkeervergunning Lindelaan', due: '2026-12-13' }])
+	const numbered = themePortalTasks(
+		[{ uuid: 't1', title: 'Stuur een kopie van uw ID-bewijs', objectUuid: 'z1', state: 'active' }],
+		[{ id: 'z1', title: 'Parkeervergunning Lindelaan', number: '2026-0061' }],
+		(key, vars) => key.replace('case', 'zaak').replace(/\{(\w+)\}/g, (_, name) => String(vars[name] ?? '')),
+	)
+	assert.equal(numbered[0].sub, 'Parkeervergunning Lindelaan, zaak 2026-0061', 'the line names the case number, as the apps\' task rows do')
 	assert.deepEqual(themePortalTasks(null, cases), [], 'a failed read lists none')
 	assert.deepEqual(themePortalTasks([{ uuid: 't1', objectUuid: 'z1' }], []), [], 'no case of the theme, no task')
 })
