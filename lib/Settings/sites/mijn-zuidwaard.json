@@ -132,6 +132,33 @@
 					]
 				},
 				{
+					"title": "Mijn project",
+					"titles": {
+						"en": "My project"
+					},
+					"items": [
+						"planninq:clientProjects"
+					]
+				},
+				{
+					"title": "Afspraken",
+					"titles": {
+						"en": "Appointments"
+					},
+					"items": [
+						"planninq:clientAppointments"
+					]
+				},
+				{
+					"title": "Facturen",
+					"titles": {
+						"en": "Invoices"
+					},
+					"items": [
+						"shillinq:salesInvoices"
+					]
+				},
+				{
 					"title": "Berichten",
 					"titles": {
 						"en": "Messages"
@@ -169,7 +196,17 @@
 				"zaakafhandelapp:citizenTaken",
 				"zaakafhandelapp:citizenBerichten",
 				"tasks",
-				"access"
+				"access",
+				"shillinq:invoices",
+				"shillinq:projectInvoices",
+				"shillinq:quotes",
+				"shillinq:salesOrders",
+				"shillinq:contracts",
+				"shillinq:paymentRequests",
+				"shillinq:requestPayments",
+				"shillinq:subscriptions",
+				"pipelinq:customerLoyalty",
+				"pipelinq:customerBookings"
 			]
 		},
 		"footer": {
