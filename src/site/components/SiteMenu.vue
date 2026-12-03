@@ -56,7 +56,7 @@
 				<a
 					class="ac-c-navigation__link-container pq-menu__link"
 					:href="item.href || item.link"
-					:aria-current="currentOf(item.link)"
+					:aria-current="currentOf(item.link, item.exact)"
 					:aria-expanded="
 						hasChildren(item) ? String(open === item.name) : undefined
 					"
@@ -226,11 +226,14 @@ export default {
 		 * "Uw kind afwezig melden" as the design draws it.
 		 *
 		 * @param {string} link The item's link.
+		 * @param {boolean} [exact] Mark the item's own page only.
 		 * @return {'page'|'true'|undefined} The value.
 		 * @spec openspec/specs/site-look/spec.md#requirement-the-menu-must-mark-the-section-of-the-page-on-screen
 		 */
-		currentOf(link) {
-			return menuCurrent(link, this.currentRoute)
+		currentOf(link, exact = false) {
+			const current = menuCurrent(link, this.currentRoute)
+			// An `exact` item marks its own page only, never a section.
+			return exact && current !== 'page' ? undefined : current
 		},
 	},
 }

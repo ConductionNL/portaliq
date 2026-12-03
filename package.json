@@ -149,7 +149,7 @@
     "check:row-menus-as-drawn": "node --test tests/row-menus-as-drawn.spec.mjs",
     "check:account-dialogs-board-rhythm": "node --test tests/account-dialogs-board-form.spec.mjs tests/account-dialogs-board-rhythm.spec.mjs",
     "check:site-signed-in-shell": "node --test tests/site-signed-in-shell.spec.mjs",
-    "check:site-resident-menu": "node --test tests/site-resident-menu.spec.mjs",
+    "check:site-resident-menu": "node --test tests/site-resident-menu.spec.mjs tests/resident-menu-in-header.spec.mjs",
     "check:portal-texts": "node --test tests/portal-texts.spec.mjs",
     "check:admin-menu-access": "node --test tests/admin-menu-access.spec.mjs",
     "check:news-list-refresh": "node --test tests/news-list-refresh.spec.mjs",
