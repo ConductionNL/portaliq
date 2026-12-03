@@ -152,6 +152,8 @@ const FIELD_OVERRIDES = {
  */
 const KIND_OVERRIDES = {
 	publicRecords: { list: 'recordList' },
+	// The case types the apps take a report on (REQ-RWA-008).
+	report: { caseType: 'reportCaseType' },
 }
 
 /**

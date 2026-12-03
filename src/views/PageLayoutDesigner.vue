@@ -191,6 +191,7 @@
 			:editor="editor"
 			:loadBlocks="loadBlocks"
 			:loadRecordLists="loadRecordLists"
+			:loadReportCaseTypes="loadReportCaseTypes"
 			:loadCatalogueKinds="loadCatalogueKinds"
 			:excludedPaths="excludedPaths"
 			:formRows="formRows" />
@@ -237,6 +238,7 @@ import {
 	loadExcludedPaths,
 	pageToBlock,
 	recordListsFrom,
+	reportCaseTypesFrom,
 } from '../editor/index.js'
 import { withMedia } from '../lib/mediaLibrary.js'
 import { pageSiteUrl } from '../lib/pageSiteUrl.js'
@@ -443,11 +445,39 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-29-site-member-voting-record-and-confidential-papers/tasks.md#t3
 		 */
 		async loadRecordLists() {
-			const { data } = await axios.get(
-				generateUrl('/apps/portaliq/api/content/contributions'),
-				{ params: this.page.portal ? { portal: this.page.portal } : {} },
-			)
-			return recordListsFrom(data)
+			return recordListsFrom(await this.contributionsAnswer())
+		},
+
+		/**
+		 * The case types the installed apps take a report on, for the report
+		 * block's picker, read from the same anonymous answer.
+		 *
+		 * @return {Promise<Array<{app: string, id: string, label: string, register: string, schema: string}>>} The case types.
+		 * @spec openspec/specs/report-without-an-account/spec.md#requirement-a-report-block-offers-the-case-types-the-apps-declare-req-rwa-008
+		 */
+		async loadReportCaseTypes() {
+			return reportCaseTypesFrom(await this.contributionsAnswer())
+		},
+
+		/**
+		 * The anonymous contributions answer for this page's portal, read once
+		 * for both pickers.
+		 *
+		 * @return {Promise<object>} The answer's body.
+		 */
+		contributionsAnswer() {
+			if (!this.contributionsRead) {
+				this.contributionsRead = axios
+					.get(generateUrl('/apps/portaliq/api/content/contributions'), {
+						params: this.page.portal ? { portal: this.page.portal } : {},
+					})
+					.then(({ data }) => data)
+				// A failed read is tried again by the next caller.
+				this.contributionsRead.catch(() => {
+					this.contributionsRead = null
+				})
+			}
+			return this.contributionsRead
 		},
 
 		/**
