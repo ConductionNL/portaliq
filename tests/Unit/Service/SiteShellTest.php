@@ -66,6 +66,7 @@ class SiteShellTest extends TestCase {
 		}
 
 		$resolver->method('localeFor')->willReturnCallback(static fn (?array $p, string $l): string => $l);
+		$resolver->method('chosenLocaleFor')->willReturnCallback(static fn (?array $p, string $l): string => $l);
 
 		$theme = $this->createMock(PortalThemeResolver::class);
 		$theme->method('stylesheetFor')->willReturnCallback(static fn (string $t): ?string => ($t === 'child' ? '/css/child.css' : ($t === 'base' ? '/css/base.css' : null)));
@@ -230,6 +231,19 @@ class SiteShellTest extends TestCase {
 		$this->assertSame([], $params['themeParents']);
 		$this->assertSame('en', $params['locale']);
 	}//end testResolverFailureDegrades()
+
+	/**
+	 * A language chosen with the site's switch (`?lang=`) wins over the browser's and is passed on as chosen.
+	 *
+	 * @return void
+	 */
+	public function testAChosenLanguageWinsOverTheBrowser(): void {
+		[$shell] = $this->shell(['lang' => ' EN '], 'nl-NL', ['slug' => 'zuiddrecht']);
+		$this->assertSame('en', $shell->templateParams()['locale']);
+
+		[$malformed] = $this->shell(['lang' => 'en"><script>'], 'nl-NL', ['slug' => 'zuiddrecht']);
+		$this->assertSame('nl-NL', $malformed->templateParams()['locale']);
+	}//end testAChosenLanguageWinsOverTheBrowser()
 
 	/**
 	 * The slug comes from `portal`, else from the organisation, and is cached.

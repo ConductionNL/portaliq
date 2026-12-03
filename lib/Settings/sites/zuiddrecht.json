@@ -15,8 +15,10 @@
         "headerVariant": "double",
         "domains": [],
         "locales": [
-            "nl"
+            "nl",
+            "en"
         ],
+        "defaultLocaleWins": true,
         "authentication": {
             "modes": [
                 "public",

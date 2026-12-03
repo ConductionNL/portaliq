@@ -118,10 +118,24 @@ interface PortalResolverInterface {
 	 * only `nl` serves `nl` to a browser that asks for English: the document
 	 * language, and so every date the widgets print, follow the portal. A
 	 * portal that declares nothing, or null, serves what the visitor asked for.
+	 * A portal with `defaultLocaleWins` serves its first locale to any
+	 * browser; see chosenLocaleFor() for a language chosen on the site.
 	 *
 	 * @spec openspec/changes/site-matches-the-zuiddrecht-boards/specs/portaliq-cms/spec.md#requirement-the-document-language-follows-the-portal
 	 */
 	public function localeFor(?array $portal, string $locale): string;
+
+	/**
+	 * @param array<string, mixed>|null $portal The serving portal, or null when it could not be resolved.
+	 * @param string                    $locale The language the visitor chose with the site's switch (`?lang=`).
+	 *
+	 * @return string The language to serve: the choice when the portal declares it, else its first locale.
+	 *
+	 * As localeFor(), but `defaultLocaleWins` does not apply: the visitor chose.
+	 *
+	 * @spec openspec/changes/site-matches-the-zuiddrecht-boards/specs/portaliq-cms/spec.md#requirement-the-document-language-follows-the-portal
+	 */
+	public function chosenLocaleFor(?array $portal, string $locale): string;
 
 	/**
 	 * The verified domain entry this request is served on, or null.
