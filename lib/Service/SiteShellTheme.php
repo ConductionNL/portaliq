@@ -183,6 +183,42 @@ class SiteShellTheme {
 	}//end appSheets()
 
 	/**
+	 * How the set draws its hero band: `own` when the set (or a set it
+	 * extends) declares a hero ground of its own, a light band with dark type;
+	 * `primary` when it declares none, so the band falls back to the primary
+	 * colour; '' without a resolved set.
+	 *
+	 * The site's popular links under a plain hero are drawn in the set's
+	 * muted ink and primary colour, which suit a light band and vanish on a
+	 * primary one (a Zuiddrecht portal restyled to rijkshuisstijl).
+	 *
+	 * @return string `own`, `primary` or ''.
+	 *
+	 * @spec openspec/specs/portaliq-cms/spec.md#requirement-the-heros-popular-links-read-on-the-band-the-set-draws-req-hlr-001
+	 */
+	public function heroGround(): string {
+		$stylesheet = $this->stylesheet();
+		if ($stylesheet === '') {
+			return '';
+		}
+
+		// `tokens/<set>` (or a path ending in `<set>.css`) to `<set>`.
+		$themes = array_map(static fn (string $sheet): string => basename($sheet, '.css'), $this->parents());
+		$themes[] = basename($stylesheet, '.css');
+		foreach ($themes as $theme) {
+			try {
+				if (array_key_exists('--nldesign-hero-background-color', $this->themeResolver->tokenValuesFor(theme: $theme)) === true) {
+					return 'own';
+				}
+			} catch (\Throwable) {
+				continue;
+			}
+		}
+
+		return 'primary';
+	}//end heroGround()
+
+	/**
 	 * An ABSOLUTE URL for the serving portal's theme logo, or ''.
 	 *
 	 * Token sets declare `--nldesign-logo-url` as a path relative to the token
