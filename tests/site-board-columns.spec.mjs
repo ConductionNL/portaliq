@@ -119,6 +119,23 @@ test('a link list may draw tinted, and an unknown display stays plain', async ()
 	assert.doesNotMatch(card, /nl-link-list--tinted/)
 })
 
+test('a link list may draw as a card on the primary colour', async () => {
+	const inverse = await renderSfc('src/site/widgets/nlLinkList/NlLinkList.vue', {
+		heading: 'Storing buiten kantoortijd?',
+		intro: 'Onze storingsdienst is er 7 dagen per week.',
+		display: 'inverse',
+		links: [{ label: 'Storing melden', href: '/storing-melden' }],
+	})
+	assert.match(inverse, /nl-link-list--inverse/)
+	assert.match(inverse, /Onze storingsdienst/)
+	const css = read('src/site/widgets/nlLinkList/NlLinkList.vue')
+	assert.match(
+		css,
+		/\.nl-link-list--inverse \{[^}]*background: var\(\s*--nldesign-color-primary-hover/,
+		'the card stands on the primary colour, as the inverse sign-in card',
+	)
+})
+
 test('a sign-in card may be outlined, with a primary button; the default stays inverse', async () => {
 	const outline = await renderSfc('src/site/widgets/nlSignIn/NlSignIn.vue', {
 		heading: 'Bewaren of volgen',

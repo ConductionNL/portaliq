@@ -67,7 +67,11 @@ export default {
 		heading: { type: String, default: '' },
 		/** The links: `{label, href, description}`. */
 		links: { type: Array, default: () => [] },
-		/** `plain`, `card` (a bordered card) or `accent` (a thick line in the accent above). */
+		/**
+		 * `plain`, `card` (a bordered card), `tinted` (a light ground of the
+		 * primary colour), `inverse` (a card on the primary colour, light text)
+		 * or `accent` (a thick line in the accent above).
+		 */
 		display: { type: String, default: 'plain' },
 		/** A line under the heading, before the links. */
 		intro: { type: String, default: '' },
@@ -92,11 +96,14 @@ export default {
 
 	computed: {
 		/**
-		 * @return {string} `plain`, `card` or `accent`.
+		 * @return {string} `plain`, `card`, `tinted`, `inverse` or `accent`.
 		 * @spec openspec/changes/site-matches-the-zuiddrecht-boards/specs/portaliq-cms/spec.md#requirement-a-link-list-may-draw-as-a-card-or-under-an-accent-line
+		 * @spec openspec/changes/link-list-on-the-primary-colour/specs/portaliq-cms/spec.md#requirement-a-link-list-may-draw-as-a-card-on-the-primary-colour
 		 */
 		safeDisplay() {
-			return ['plain', 'card', 'tinted', 'accent'].includes(this.display)
+			return ['plain', 'card', 'tinted', 'inverse', 'accent'].includes(
+				this.display,
+			)
 				? this.display
 				: 'plain'
 		},
@@ -185,6 +192,41 @@ export default {
 		var(--utrecht-border-radius-md, 0.75rem)
 	);
 	background: var(--nldesign-color-primary-light, transparent);
+}
+
+/* A card on the primary colour with light text and links (board
+   zuidwaard/PtStart, "Storing buiten kantoortijd?"). The same colours as the
+   inverse sign-in card, so the two read as one family. */
+.nl-link-list--inverse {
+	padding: 1.75rem;
+	border-radius: var(
+		--nldesign-website-border-radius-large,
+		var(--utrecht-border-radius-md, 0.75rem)
+	);
+	background: var(
+		--nldesign-color-primary-hover,
+		var(--nldesign-color-primary, CanvasText)
+	);
+	color: var(--nldesign-color-primary-text, Canvas);
+	--utrecht-heading-3-color: var(--nldesign-color-primary-text, Canvas);
+	--utrecht-paragraph-color: var(--nldesign-color-primary-text, Canvas);
+	--utrecht-link-color: var(--nldesign-color-primary-text, Canvas);
+	--utrecht-link-hover-color: var(--nldesign-color-primary-text, Canvas);
+	--utrecht-link-visited-color: var(--nldesign-color-primary-text, Canvas);
+	--utrecht-link-list-marker-color: var(--nldesign-color-primary-text, Canvas);
+}
+
+.nl-link-list--inverse .utrecht-link-list__link {
+	font-weight: 600;
+	color: var(--nldesign-color-primary-text, Canvas);
+}
+
+.nl-link-list--inverse .utrecht-link-list__description {
+	color: inherit;
+}
+
+.nl-link-list--inverse h2 {
+	margin-block-end: 0.75rem;
 }
 
 .nl-link-list--accent {

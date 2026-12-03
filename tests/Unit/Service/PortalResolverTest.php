@@ -750,6 +750,25 @@ class PortalResolverTest extends TestCase {
 
 
 	/**
+	 * With defaultLocaleWins the first locale beats the browser; a choice on the site still wins.
+	 *
+	 * @return void
+	 */
+	public function testTheDefaultLocaleWinsOverTheBrowserNotOverAChoice(): void {
+		$portal = ['locales' => ['nl', 'en'], 'defaultLocaleWins' => true];
+		$this->assertSame(expected: 'nl', actual: $this->resolver->localeFor(portal: $portal, locale: 'en-US'));
+		$this->assertSame(expected: 'en', actual: $this->resolver->chosenLocaleFor(portal: $portal, locale: 'en'));
+		$this->assertSame(expected: 'nl', actual: $this->resolver->chosenLocaleFor(portal: $portal, locale: 'de'));
+		$this->assertSame(
+			expected: 'en-US',
+			actual: $this->resolver->localeFor(portal: ['locales' => ['nl', 'en'], 'defaultLocaleWins' => 'yes'], locale: 'en-US'),
+			message: 'only a real true switches the browser off'
+		);
+
+	}//end testTheDefaultLocaleWinsOverTheBrowserNotOverAChoice()
+
+
+	/**
 	 * A verified host is served on its own domain entry, settings included.
 	 *
 	 * The POSITIVE half of the serving-domain rule: without it every refusal

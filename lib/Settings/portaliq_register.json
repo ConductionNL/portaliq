@@ -3689,6 +3689,12 @@
                             "en"
                         ]
                     },
+                    "defaultLocaleWins": {
+                        "title": "Default locale wins",
+                        "type": "boolean",
+                        "default": false,
+                        "description": "When true, the site opens in its first locale whatever language the visitor's browser asks for; only the site's own language switch changes it. Off: the browser's language picks among the locales."
+                    },
                     "authentication": {
                         "title": "Authentication",
                         "type": "object",

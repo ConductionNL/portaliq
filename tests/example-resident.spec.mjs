@@ -700,7 +700,10 @@ test('PtAccessRequests: the eight drawn requests, three open, decided by Pieter 
 	}
 })
 
-test('MyTasks: Sanne has three open tasks, none on the Woo case DqCaseTasks measures, so the menu counts 3', () => {
+// The verklaring is dossiq's request on the parking case (vraag-parkeren-verklaring,
+// portalTheme parkeren); a portal task with the same words drew it twice on Mijn taken
+// and on the Parkeren page.
+test('MyTasks: Sanne has two open portal tasks, none on the Woo case DqCaseTasks measures; the verklaring is a request, not a second task', () => {
 	const open = zuiddrechtSet().tasks.filter(
 		(task) => task.data.assignee === `party:${SANNE}` && task.data.state === 'active' && task.data.performerType === 'external',
 	)
@@ -708,10 +711,13 @@ test('MyTasks: Sanne has three open tasks, none on the Woo case DqCaseTasks meas
 		open.map((task) => [task.data.title, task.data.objectUuid, dayCount(task.data.dueAt)]),
 		[
 			['Stuur een kopie van uw ID-bewijs', '{{object:parkeervergunning-sanne.id}}', 10],
-			['Lees en onderteken de verklaring bij uw bewonersvergunning', '{{object:parkeervergunning-sanne.id}}', 12],
 			['Kies of u het besluit per post wilt ontvangen', '{{object:vergunning-dakkapel.id}}', 3],
 		],
-		'Voor 18 oktober, Voor 20 oktober, Nog 3 dagen',
+		'Voor 18 oktober, Nog 3 dagen',
+	)
+	assert.ok(
+		!open.some((task) => task.data.title === 'Lees en onderteken de verklaring bij uw bewonersvergunning'),
+		'the verklaring is dossiq\'s request on the parking case, not also a portal task',
 	)
 	assert.deepEqual(
 		zuiddrechtSet().tasks.filter((task) => task.data.objectUuid === '{{object:woo-fietspad.id}}' && task.data.state === 'active').map((task) => task.key),

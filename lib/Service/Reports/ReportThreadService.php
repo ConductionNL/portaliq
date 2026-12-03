@@ -279,7 +279,35 @@ class ReportThreadService implements ReportThreadServiceInterface {
 	 * @spec openspec/specs/report-without-an-account/spec.md#requirement-the-reporter-sees-where-the-statutory-terms-stand-req-rwa-006
 	 */
 	public function acknowledge(array $report): bool {
-		if (trim((string)($report['acknowledgedAt'] ?? '')) !== '') {
+		return $this->stampOnce(report: $report, field: 'acknowledgedAt');
+	}//end acknowledge()
+
+	/**
+	 * Record that the organisation gave the reporter its feedback, once: a
+	 * visible reply the handler marked as the feedback meets the feedback
+	 * term (REQ-RWA-006, Wbk art. 2a).
+	 *
+	 * @param array<string, mixed> $report The report as read for the handler.
+	 *
+	 * @return bool True when the report's feedback is recorded afterwards.
+	 *
+	 * @spec openspec/specs/report-without-an-account/spec.md#requirement-the-reporter-sees-where-the-statutory-terms-stand-req-rwa-006
+	 */
+	public function recordFeedback(array $report): bool {
+		return $this->stampOnce(report: $report, field: 'feedbackAt');
+	}//end recordFeedback()
+
+	/**
+	 * Write the current moment into one of the report's term fields, unless it
+	 * already holds one; decided again on the row the write verified.
+	 *
+	 * @param array<string, mixed> $report The report as read for the handler.
+	 * @param string               $field  `acknowledgedAt` or `feedbackAt`.
+	 *
+	 * @return bool True when the field holds a moment afterwards.
+	 */
+	private function stampOnce(array $report, string $field): bool {
+		if (trim((string)($report[$field] ?? '')) !== '') {
 			return true;
 		}
 
@@ -298,15 +326,15 @@ class ReportThreadService implements ReportThreadServiceInterface {
 			subjectRef: $portal,
 			organisation: '',
 			id: $id,
-			data: static function (array $row) use ($moment): array {
-				if (trim((string)($row['acknowledgedAt'] ?? '')) !== '') {
+			data: static function (array $row) use ($field, $moment): array {
+				if (trim((string)($row[$field] ?? '')) !== '') {
 					return [];
 				}
 
-				return ['acknowledgedAt' => $moment];
+				return [$field => $moment];
 			}
 		) !== null;
-	}//end acknowledge()
+	}//end stampOnce()
 
 	/**
 	 * Register a failed attempt, and let the throttler delay the caller.

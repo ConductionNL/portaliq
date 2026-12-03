@@ -72,6 +72,30 @@ class ReportAcknowledgedOnReplyTest extends TestCase {
 	}//end testARefusedWriteIsNotAnAcknowledgement()
 
 	/**
+	 * A reply marked as the feedback records `feedbackAt` once, on the row the
+	 * write verified; a report whose feedback is recorded keeps its moment.
+	 *
+	 * @return void
+	 */
+	public function testMarkedFeedbackIsRecordedOnce(): void {
+		$writer = $this->createMock(PortalObjectWriter::class);
+		$writer->expects($this->once())->method('updateObject')->willReturnCallback(
+			static function (string $register, string $schema, string $scopeField, string $subjectRef, string $organisation, string $id, \Closure $data): array {
+				self::assertSame(['portaliq', 'portalReport', 'portal', 'gemeente-x', 'report-1'], [$register, $schema, $scopeField, $subjectRef, $id]);
+				self::assertSame([], $data(['feedbackAt' => '2026-12-03T09:00:00+00:00']));
+				$fields = $data(['acknowledgedAt' => '2026-12-01T09:00:00+00:00', 'feedbackAt' => '']);
+				self::assertSame(['feedbackAt'], array_keys($fields));
+				self::assertMatchesRegularExpression('/^\d{4}-\d{2}-\d{2}T/', (string)$fields['feedbackAt']);
+				return ['id' => $id] + $fields;
+			}
+		);
+		$threads = $this->threads(writer: $writer);
+
+		$this->assertTrue($threads->recordFeedback(report: ['id' => 'report-1', 'portal' => 'gemeente-x', 'feedbackAt' => '']));
+		$this->assertTrue($threads->recordFeedback(report: ['id' => 'report-1', 'portal' => 'gemeente-x', 'feedbackAt' => '2026-12-03T09:00:00+00:00']));
+	}//end testMarkedFeedbackIsRecordedOnce()
+
+	/**
 	 * The thread service over doubles.
 	 *
 	 * @param PortalObjectWriter $writer The writer.

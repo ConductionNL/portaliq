@@ -413,255 +413,131 @@
 					},
 					{
 						"id": "mz-start-10",
-						"widgetKey": "nlHeading",
+						"widgetKey": "nlLinkList",
 						"gridX": 0,
 						"gridY": 5,
 						"gridWidth": 4,
-						"gridHeight": 1,
+						"gridHeight": 2,
 						"props": {
-							"text": "Storing melden",
-							"level": 3
-						}
-					},
-					{
-						"id": "mz-start-11",
-						"widgetKey": "nlParagraph",
-						"gridX": 0,
-						"gridY": 6,
-						"gridWidth": 4,
-						"gridHeight": 1,
-						"props": {
-							"text": "Geen warm water, een foutcode of een omvormer die niets doet? Meld het, we bellen je terug en plannen een monteur."
-						}
-					},
-					{
-						"id": "mz-start-12",
-						"widgetKey": "nlLink",
-						"gridX": 0,
-						"gridY": 7,
-						"gridWidth": 4,
-						"gridHeight": 1,
-						"props": {
-							"label": "Storing melden",
-							"href": "/storing-melden"
+							"display": "card",
+							"links": [
+								{
+									"label": "Storing melden",
+									"href": "/storing-melden",
+									"description": "Geen warm water, een foutcode of een omvormer die niets doet? Meld het, we bellen je terug en plannen een monteur."
+								}
+							]
 						}
 					},
 					{
 						"id": "mz-start-13",
-						"widgetKey": "nlHeading",
+						"widgetKey": "nlLinkList",
 						"gridX": 4,
 						"gridY": 5,
 						"gridWidth": 4,
-						"gridHeight": 1,
+						"gridHeight": 2,
 						"props": {
-							"text": "Offerte aanvragen",
-							"level": 3
-						}
-					},
-					{
-						"id": "mz-start-14",
-						"widgetKey": "nlParagraph",
-						"gridX": 4,
-						"gridY": 6,
-						"gridWidth": 4,
-						"gridHeight": 1,
-						"props": {
-							"text": "Een warmtepomp, zonnepanelen of een thuisbatterij. Een adviseur komt langs en rekent het voor je uit, zonder kosten."
-						}
-					},
-					{
-						"id": "mz-start-15",
-						"widgetKey": "nlLink",
-						"gridX": 4,
-						"gridY": 7,
-						"gridWidth": 4,
-						"gridHeight": 1,
-						"props": {
-							"label": "Offerte aanvragen",
-							"href": "/offerte-aanvragen"
+							"display": "card",
+							"links": [
+								{
+									"label": "Offerte aanvragen",
+									"href": "/offerte-aanvragen",
+									"description": "Een warmtepomp, zonnepanelen of een thuisbatterij. Een adviseur komt langs en rekent het voor je uit, zonder kosten."
+								}
+							]
 						}
 					},
 					{
 						"id": "mz-start-16",
-						"widgetKey": "nlHeading",
+						"widgetKey": "nlLinkList",
 						"gridX": 8,
 						"gridY": 5,
 						"gridWidth": 4,
-						"gridHeight": 1,
+						"gridHeight": 2,
 						"props": {
-							"text": "Onderhoudsbeurt plannen",
-							"level": 3
-						}
-					},
-					{
-						"id": "mz-start-17",
-						"widgetKey": "nlParagraph",
-						"gridX": 8,
-						"gridY": 6,
-						"gridWidth": 4,
-						"gridHeight": 1,
-						"props": {
-							"text": "Kies een dag, wij bevestigen binnen een werkdag. Met een contract Basis of Zeker plannen we de beurt voor je in."
-						}
-					},
-					{
-						"id": "mz-start-18",
-						"widgetKey": "nlLink",
-						"gridX": 8,
-						"gridY": 7,
-						"gridWidth": 4,
-						"gridHeight": 1,
-						"props": {
-							"label": "Onderhoud en storing",
-							"href": "/onderhoud-en-storing"
+							"display": "card",
+							"links": [
+								{
+									"label": "Onderhoudsbeurt plannen",
+									"href": "/onderhoud-en-storing",
+									"description": "Kies een dag, wij bevestigen binnen een werkdag. Met een contract Basis of Zeker plannen we de beurt voor je in."
+								}
+							]
 						}
 					},
 					{
 						"id": "mz-start-19",
-						"widgetKey": "nlHeading",
+						"widgetKey": "nlLinkList",
 						"gridX": 0,
-						"gridY": 8,
+						"gridY": 7,
 						"gridWidth": 4,
-						"gridHeight": 1,
+						"gridHeight": 2,
 						"props": {
-							"text": "Subsidie ISDE uitgelegd",
-							"level": 3
-						}
-					},
-					{
-						"id": "mz-start-20",
-						"widgetKey": "nlParagraph",
-						"gridX": 0,
-						"gridY": 9,
-						"gridWidth": 4,
-						"gridHeight": 1,
-						"props": {
-							"text": "Hoeveel krijg je terug op een warmtepomp, en wat verandert er in 2027? Wij vragen de subsidie voor je aan als je dat wilt."
-						}
-					},
-					{
-						"id": "mz-start-21",
-						"widgetKey": "nlLink",
-						"gridX": 0,
-						"gridY": 10,
-						"gridWidth": 4,
-						"gridHeight": 1,
-						"props": {
-							"label": "Lees over de subsidie",
-							"href": "/subsidie-isde"
+							"display": "card",
+							"links": [
+								{
+									"label": "Subsidie ISDE uitgelegd",
+									"href": "/subsidie-isde",
+									"description": "Hoeveel krijg je terug op een warmtepomp, en wat verandert er in 2027? Wij vragen de subsidie voor je aan als je dat wilt."
+								}
+							]
 						}
 					},
 					{
 						"id": "mz-start-22",
-						"widgetKey": "nlHeading",
+						"widgetKey": "nlLinkList",
 						"gridX": 4,
-						"gridY": 8,
+						"gridY": 7,
 						"gridWidth": 4,
-						"gridHeight": 1,
+						"gridHeight": 2,
 						"props": {
-							"text": "Opbrengst van je panelen",
-							"level": 3
-						}
-					},
-					{
-						"id": "mz-start-23",
-						"widgetKey": "nlParagraph",
-						"gridX": 4,
-						"gridY": 9,
-						"gridWidth": 4,
-						"gridHeight": 1,
-						"props": {
-							"text": "Wat levert een dak in Zuiddrecht op? Zie een schatting per jaar voor 8, 12 of 16 panelen."
-						}
-					},
-					{
-						"id": "mz-start-24",
-						"widgetKey": "nlLink",
-						"gridX": 4,
-						"gridY": 10,
-						"gridWidth": 4,
-						"gridHeight": 1,
-						"props": {
-							"label": "Bekijk de opbrengst",
-							"href": "/zonnepanelen"
+							"display": "card",
+							"links": [
+								{
+									"label": "Opbrengst van je panelen",
+									"href": "/zonnepanelen",
+									"description": "Wat levert een dak in Zuiddrecht op? Zie een schatting per jaar voor 8, 12 of 16 panelen."
+								}
+							]
 						}
 					},
 					{
 						"id": "mz-start-25",
-						"widgetKey": "nlHeading",
+						"widgetKey": "nlLinkList",
 						"gridX": 8,
-						"gridY": 8,
+						"gridY": 7,
 						"gridWidth": 4,
-						"gridHeight": 1,
+						"gridHeight": 2,
 						"props": {
-							"text": "Veelgestelde vragen",
-							"level": 3
-						}
-					},
-					{
-						"id": "mz-start-26",
-						"widgetKey": "nlParagraph",
-						"gridX": 8,
-						"gridY": 9,
-						"gridWidth": 4,
-						"gridHeight": 1,
-						"props": {
-							"text": "Over levertijden, geluid van een buitenunit, de meterkast en wat je zelf voorbereidt voor de montage."
-						}
-					},
-					{
-						"id": "mz-start-27",
-						"widgetKey": "nlLink",
-						"gridX": 8,
-						"gridY": 10,
-						"gridWidth": 4,
-						"gridHeight": 1,
-						"props": {
-							"label": "Alle vragen",
-							"href": "/veelgestelde-vragen"
+							"display": "card",
+							"links": [
+								{
+									"label": "Veelgestelde vragen",
+									"href": "/veelgestelde-vragen",
+									"description": "Over levertijden, geluid van een buitenunit, de meterkast en wat je zelf voorbereidt voor de montage."
+								}
+							]
 						}
 					},
 					{
 						"id": "mz-start-30",
-						"widgetKey": "nlHeading",
+						"widgetKey": "nlLinkList",
 						"gridX": 0,
-						"gridY": 11,
-						"gridWidth": 8,
-						"gridHeight": 1,
+						"gridY": 9,
+						"gridWidth": 6,
+						"gridHeight": 2,
 						"props": {
-							"text": "Storing buiten kantoortijd?",
-							"level": 2
-						}
-					},
-					{
-						"id": "mz-start-31",
-						"widgetKey": "nlParagraph",
-						"gridX": 0,
-						"gridY": 12,
-						"gridWidth": 8,
-						"gridHeight": 1,
-						"props": {
-							"text": "Onze storingsdienst is er 7 dagen per week van 7.00 tot 22.00 uur. Met een contract Zeker staat een monteur binnen 24 uur voor de deur. Bel, of meld de storing hier, dan bellen wij jou."
-						}
-					},
-					{
-						"id": "mz-start-32",
-						"widgetKey": "nlActionGroup",
-						"gridX": 0,
-						"gridY": 13,
-						"gridWidth": 8,
-						"gridHeight": 1,
-						"props": {
-							"buttons": [
+							"heading": "Storing buiten kantoortijd?",
+							"intro": "Onze storingsdienst is er 7 dagen per week van 7.00 tot 22.00 uur. Met een contract Zeker staat een monteur binnen 24 uur voor de deur. Bel, of meld de storing hier, dan bellen wij jou.",
+							"display": "inverse",
+							"links": [
 								{
 									"label": "Bel 0800 000 0000",
-									"href": "tel:08000000000",
-									"kind": "secondary"
+									"href": "tel:08000000000"
 								},
 								{
 									"label": "Storing melden",
-									"href": "/storing-melden",
-									"kind": "primary"
+									"href": "/storing-melden"
 								}
 							]
 						}
@@ -2037,255 +1913,131 @@
 					},
 					{
 						"id": "mz-start-10-en",
-						"widgetKey": "nlHeading",
+						"widgetKey": "nlLinkList",
 						"gridX": 0,
 						"gridY": 5,
 						"gridWidth": 4,
-						"gridHeight": 1,
+						"gridHeight": 2,
 						"props": {
-							"text": "Report a fault",
-							"level": 3
-						}
-					},
-					{
-						"id": "mz-start-11-en",
-						"widgetKey": "nlParagraph",
-						"gridX": 0,
-						"gridY": 6,
-						"gridWidth": 4,
-						"gridHeight": 1,
-						"props": {
-							"text": "No hot water, an error code or an inverter that does nothing? Report it, we call you back and schedule an engineer."
-						}
-					},
-					{
-						"id": "mz-start-12-en",
-						"widgetKey": "nlLink",
-						"gridX": 0,
-						"gridY": 7,
-						"gridWidth": 4,
-						"gridHeight": 1,
-						"props": {
-							"label": "Report a fault",
-							"href": "/storing-melden"
+							"display": "card",
+							"links": [
+								{
+									"label": "Report a fault",
+									"href": "/storing-melden",
+									"description": "No hot water, an error code or an inverter that does nothing? Report it, we call you back and schedule an engineer."
+								}
+							]
 						}
 					},
 					{
 						"id": "mz-start-13-en",
-						"widgetKey": "nlHeading",
+						"widgetKey": "nlLinkList",
 						"gridX": 4,
 						"gridY": 5,
 						"gridWidth": 4,
-						"gridHeight": 1,
+						"gridHeight": 2,
 						"props": {
-							"text": "Request a quote",
-							"level": 3
-						}
-					},
-					{
-						"id": "mz-start-14-en",
-						"widgetKey": "nlParagraph",
-						"gridX": 4,
-						"gridY": 6,
-						"gridWidth": 4,
-						"gridHeight": 1,
-						"props": {
-							"text": "A heat pump, solar panels or a home battery. An adviser visits and works out the numbers for you, free of charge."
-						}
-					},
-					{
-						"id": "mz-start-15-en",
-						"widgetKey": "nlLink",
-						"gridX": 4,
-						"gridY": 7,
-						"gridWidth": 4,
-						"gridHeight": 1,
-						"props": {
-							"label": "Request a quote",
-							"href": "/offerte-aanvragen"
+							"display": "card",
+							"links": [
+								{
+									"label": "Request a quote",
+									"href": "/offerte-aanvragen",
+									"description": "A heat pump, solar panels or a home battery. An adviser visits and works out the numbers for you, free of charge."
+								}
+							]
 						}
 					},
 					{
 						"id": "mz-start-16-en",
-						"widgetKey": "nlHeading",
+						"widgetKey": "nlLinkList",
 						"gridX": 8,
 						"gridY": 5,
 						"gridWidth": 4,
-						"gridHeight": 1,
+						"gridHeight": 2,
 						"props": {
-							"text": "Schedule a service visit",
-							"level": 3
-						}
-					},
-					{
-						"id": "mz-start-17-en",
-						"widgetKey": "nlParagraph",
-						"gridX": 8,
-						"gridY": 6,
-						"gridWidth": 4,
-						"gridHeight": 1,
-						"props": {
-							"text": "Pick a day, we confirm within one working day. With a Basis or Zeker contract we schedule the visit for you."
-						}
-					},
-					{
-						"id": "mz-start-18-en",
-						"widgetKey": "nlLink",
-						"gridX": 8,
-						"gridY": 7,
-						"gridWidth": 4,
-						"gridHeight": 1,
-						"props": {
-							"label": "Maintenance and faults",
-							"href": "/onderhoud-en-storing"
+							"display": "card",
+							"links": [
+								{
+									"label": "Schedule a service visit",
+									"href": "/onderhoud-en-storing",
+									"description": "Pick a day, we confirm within one working day. With a Basis or Zeker contract we schedule the visit for you."
+								}
+							]
 						}
 					},
 					{
 						"id": "mz-start-19-en",
-						"widgetKey": "nlHeading",
+						"widgetKey": "nlLinkList",
 						"gridX": 0,
-						"gridY": 8,
+						"gridY": 7,
 						"gridWidth": 4,
-						"gridHeight": 1,
+						"gridHeight": 2,
 						"props": {
-							"text": "The ISDE grant explained",
-							"level": 3
-						}
-					},
-					{
-						"id": "mz-start-20-en",
-						"widgetKey": "nlParagraph",
-						"gridX": 0,
-						"gridY": 9,
-						"gridWidth": 4,
-						"gridHeight": 1,
-						"props": {
-							"text": "How much do you get back on a heat pump, and what changes in 2027? We apply for the grant for you if you like."
-						}
-					},
-					{
-						"id": "mz-start-21-en",
-						"widgetKey": "nlLink",
-						"gridX": 0,
-						"gridY": 10,
-						"gridWidth": 4,
-						"gridHeight": 1,
-						"props": {
-							"label": "Read about the grant",
-							"href": "/subsidie-isde"
+							"display": "card",
+							"links": [
+								{
+									"label": "The ISDE grant explained",
+									"href": "/subsidie-isde",
+									"description": "How much do you get back on a heat pump, and what changes in 2027? We apply for the grant for you if you like."
+								}
+							]
 						}
 					},
 					{
 						"id": "mz-start-22-en",
-						"widgetKey": "nlHeading",
+						"widgetKey": "nlLinkList",
 						"gridX": 4,
-						"gridY": 8,
+						"gridY": 7,
 						"gridWidth": 4,
-						"gridHeight": 1,
+						"gridHeight": 2,
 						"props": {
-							"text": "What your panels yield",
-							"level": 3
-						}
-					},
-					{
-						"id": "mz-start-23-en",
-						"widgetKey": "nlParagraph",
-						"gridX": 4,
-						"gridY": 9,
-						"gridWidth": 4,
-						"gridHeight": 1,
-						"props": {
-							"text": "What does a roof in Zuiddrecht yield? See a yearly estimate for 8, 12 or 16 panels."
-						}
-					},
-					{
-						"id": "mz-start-24-en",
-						"widgetKey": "nlLink",
-						"gridX": 4,
-						"gridY": 10,
-						"gridWidth": 4,
-						"gridHeight": 1,
-						"props": {
-							"label": "See the yield",
-							"href": "/zonnepanelen"
+							"display": "card",
+							"links": [
+								{
+									"label": "What your panels yield",
+									"href": "/zonnepanelen",
+									"description": "What does a roof in Zuiddrecht yield? See a yearly estimate for 8, 12 or 16 panels."
+								}
+							]
 						}
 					},
 					{
 						"id": "mz-start-25-en",
-						"widgetKey": "nlHeading",
+						"widgetKey": "nlLinkList",
 						"gridX": 8,
-						"gridY": 8,
+						"gridY": 7,
 						"gridWidth": 4,
-						"gridHeight": 1,
+						"gridHeight": 2,
 						"props": {
-							"text": "Frequently asked questions",
-							"level": 3
-						}
-					},
-					{
-						"id": "mz-start-26-en",
-						"widgetKey": "nlParagraph",
-						"gridX": 8,
-						"gridY": 9,
-						"gridWidth": 4,
-						"gridHeight": 1,
-						"props": {
-							"text": "About lead times, the noise of an outdoor unit, the meter cupboard and what you prepare for the installation."
-						}
-					},
-					{
-						"id": "mz-start-27-en",
-						"widgetKey": "nlLink",
-						"gridX": 8,
-						"gridY": 10,
-						"gridWidth": 4,
-						"gridHeight": 1,
-						"props": {
-							"label": "All questions",
-							"href": "/veelgestelde-vragen"
+							"display": "card",
+							"links": [
+								{
+									"label": "Frequently asked questions",
+									"href": "/veelgestelde-vragen",
+									"description": "About lead times, the noise of an outdoor unit, the meter cupboard and what you prepare for the installation."
+								}
+							]
 						}
 					},
 					{
 						"id": "mz-start-30-en",
-						"widgetKey": "nlHeading",
+						"widgetKey": "nlLinkList",
 						"gridX": 0,
-						"gridY": 11,
-						"gridWidth": 8,
-						"gridHeight": 1,
+						"gridY": 9,
+						"gridWidth": 6,
+						"gridHeight": 2,
 						"props": {
-							"text": "A fault outside office hours?",
-							"level": 2
-						}
-					},
-					{
-						"id": "mz-start-31-en",
-						"widgetKey": "nlParagraph",
-						"gridX": 0,
-						"gridY": 12,
-						"gridWidth": 8,
-						"gridHeight": 1,
-						"props": {
-							"text": "Our fault service is there 7 days a week from 7.00 to 22.00. With a Zeker contract an engineer is at your door within 24 hours. Call, or report the fault here and we call you."
-						}
-					},
-					{
-						"id": "mz-start-32-en",
-						"widgetKey": "nlActionGroup",
-						"gridX": 0,
-						"gridY": 13,
-						"gridWidth": 8,
-						"gridHeight": 1,
-						"props": {
-							"buttons": [
+							"heading": "A fault outside office hours?",
+							"intro": "Our fault service is there 7 days a week from 7.00 to 22.00. With a Zeker contract an engineer is at your door within 24 hours. Call, or report the fault here and we call you.",
+							"display": "inverse",
+							"links": [
 								{
 									"label": "Call 0800 000 0000",
-									"href": "tel:08000000000",
-									"kind": "secondary"
+									"href": "tel:08000000000"
 								},
 								{
 									"label": "Report a fault",
-									"href": "/storing-melden",
-									"kind": "primary"
+									"href": "/storing-melden"
 								}
 							]
 						}
