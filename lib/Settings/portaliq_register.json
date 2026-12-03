@@ -3,7 +3,7 @@
     "info": {
         "title": "Portaliq Register",
         "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry, traffic record, form and landing-page submission the app reads and writes.",
-        "version": "0.153.0"
+        "version": "0.154.0"
     },
     "x-openregister": {
         "type": "application",
@@ -20,7 +20,7 @@
                 "slug": "portaliq",
                 "title": "Portaliq Register",
                 "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry and traffic record the app reads and writes.",
-                "version": "0.153.0",
+                "version": "0.154.0",
                 "schemas": [
                     "exampleDocument",
                     "glossaryTerm",
@@ -2914,7 +2914,7 @@
             "portal": {
                 "slug": "portal",
                 "icon": "Web",
-                "version": "0.49.0",
+                "version": "0.50.0",
                 "title": "Portal",
                 "authorization": {
                     "read": [
@@ -3726,6 +3726,12 @@
                                     "maxLength": 80,
                                     "example": "planninq"
                                 },
+                                "type": {
+                                    "type": "string",
+                                    "maxLength": 80,
+                                    "description": "The type of the block the note is for, when its collection has several blocks on a page (steps, detail, documents). Empty: any block of the collection.",
+                                    "example": "steps"
+                                },
                                 "title": {
                                     "type": "string",
                                     "maxLength": 80,
@@ -3763,6 +3769,15 @@
                                             "label": "Compare the contracts"
                                         }
                                     }
+                                },
+                                "place": {
+                                    "type": "string",
+                                    "enum": [
+                                        "below",
+                                        "aside"
+                                    ],
+                                    "description": "Where the note stands: `below` its block (the default) or `aside`, in the page's side column, as a section of its own under the title. A text of several lines in the side column reads as a short list.",
+                                    "example": "aside"
                                 }
                             },
                             "required": [
@@ -3770,6 +3785,88 @@
                                 "text"
                             ]
                         }
+                    },
+                    "blockLayout": {
+                        "title": "Layout of contributed blocks",
+                        "type": "array",
+                        "maxItems": 24,
+                        "description": "How the portal draws a block an app contributes to the own area, so the app's page reads like the portal's own boards. `type` and `collection` name the block (`app` optionally the app that contributes it, `page` the page it stands on). `display` changes how a block draws where its type knows another display (steps: list, bars or highlight). `label` gives the block's heading, `labels` the heading in another language of the site by language code. `place` puts the block across the width at the `top`, in the `main` column, or in a side column (`aside`) beside it; a page that places a block aside draws two columns on a wide screen and one on a narrow screen, the side column after the main one. A block no entry names stays as the app wrote it. Empty changes nothing.",
+                        "items": {
+                            "type": "object",
+                            "required": [
+                                "type",
+                                "collection"
+                            ],
+                            "properties": {
+                                "type": {
+                                    "type": "string",
+                                    "maxLength": 80,
+                                    "example": "steps"
+                                },
+                                "collection": {
+                                    "type": "string",
+                                    "maxLength": 80,
+                                    "example": "mijnZaken"
+                                },
+                                "app": {
+                                    "type": "string",
+                                    "maxLength": 80,
+                                    "example": "dossiq"
+                                },
+                                "page": {
+                                    "type": "string",
+                                    "maxLength": 80,
+                                    "description": "The id of the page the block stands on, when the same block type stands on several pages (a tasks list on the overview and on the case page). Empty: every page.",
+                                    "example": "mijnZaken"
+                                },
+                                "display": {
+                                    "type": "string",
+                                    "enum": [
+                                        "list",
+                                        "bars",
+                                        "highlight"
+                                    ],
+                                    "example": "bars"
+                                },
+                                "label": {
+                                    "type": "string",
+                                    "maxLength": 80,
+                                    "example": "Stappen"
+                                },
+                                "labels": {
+                                    "type": "object",
+                                    "additionalProperties": {
+                                        "type": "string",
+                                        "maxLength": 80
+                                    },
+                                    "example": {
+                                        "en": "Steps"
+                                    }
+                                },
+                                "place": {
+                                    "type": "string",
+                                    "enum": [
+                                        "top",
+                                        "main",
+                                        "aside"
+                                    ],
+                                    "example": "top"
+                                }
+                            }
+                        },
+                        "default": [],
+                        "example": [
+                            {
+                                "type": "steps",
+                                "collection": "mijnZaken",
+                                "display": "bars",
+                                "place": "top",
+                                "label": "Stappen",
+                                "labels": {
+                                    "en": "Steps"
+                                }
+                            }
+                        ]
                     },
                     "organisationCard": {
                         "title": "Card about the signed-in company",

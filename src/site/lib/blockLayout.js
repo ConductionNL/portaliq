@@ -1,0 +1,149 @@
+// SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+// SPDX-License-Identifier: EUPL-1.2
+//
+// The portal's own layout of the blocks an app contributes (`blockLayout`):
+// how a block draws (`display`), what it is called (`label`, per language in
+// `labels`) and where it stands on the page (`place`: `top` across the
+// width, `main`, or `aside` in a side column). The app's page stays generic;
+// the portal draws it the way its own boards do. Plain functions without
+// Vue, so node tests them.
+//
+// @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-lay-out-the-blocks-an-app-contributes
+
+/** Where a block may stand. `main` is where every block stands by default. */
+export const PLACES = ['top', 'main', 'aside']
+
+/** The displays a portal may give a block, per block type. */
+const DISPLAYS = {
+	steps: ['list', 'bars', 'highlight'],
+}
+
+/**
+ * The label of an entry in the page language: `labels[locale]` (or its
+ * language, `en` for `en-GB`), else `label`, else ''.
+ *
+ * @param {object} entry The layout entry.
+ * @param {string} locale The page language.
+ * @return {string} The label, or ''.
+ */
+function labelIn(entry, locale) {
+	const all =
+		entry.labels && typeof entry.labels === 'object' ? entry.labels : {}
+	const lang = String(locale || '')
+	const own = all[lang] || all[lang.split('-')[0]]
+	return String((typeof own === 'string' && own) || entry.label || '').trim()
+}
+
+/**
+ * The entry that lays out one block: the first whose `type` and
+ * `collection` are the block's, whose `app` (when it names one) is the
+ * contributing app, and whose `page` (when it names one) is the page, so a
+ * block type that stands on several pages (a tasks list on the overview and
+ * on the case page) is laid out on one of them only.
+ *
+ * @param {Array<object>|null} layout The portal's `blockLayout`.
+ * @param {object} block The page block.
+ * @param {string} app The contributing app.
+ * @param {string} page The page id.
+ * @return {object|null} The entry.
+ */
+function entryFor(layout, block, app, page) {
+	if (!Array.isArray(layout) || !block || typeof block !== 'object') {
+		return null
+	}
+	const collection = String(block.collection || '')
+	return (
+		layout.find(
+			(entry) =>
+				entry
+				&& typeof entry === 'object'
+				&& entry.type === block.type
+				&& String(entry.collection || '') === collection
+				&& (!entry.app || entry.app === app)
+				&& (!entry.page || entry.page === page),
+		) || null
+	)
+}
+
+/**
+ * A page with the portal's layout applied to each block it names: a known
+ * `display` for that block type, a non-empty `label`, and a known `place`.
+ * A block no entry names is left as the app wrote it; an unknown display or
+ * place is ignored, never guessed.
+ *
+ * @param {object|null} page The contribution page.
+ * @param {Array<object>|null} layout The portal's `blockLayout`.
+ * @param {string} app The contributing app.
+ * @param {string} locale The page language.
+ * @return {object|null} The page, laid out.
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-lay-out-the-blocks-an-app-contributes
+ */
+export function withBlockLayout(page, layout, app, locale) {
+	if (
+		!page
+		|| !Array.isArray(page.blocks)
+		|| !Array.isArray(layout)
+		|| layout.length === 0
+	) {
+		return page
+	}
+	return {
+		...page,
+		blocks: page.blocks.map((block) => {
+			const entry = entryFor(layout, block, String(app || ''), String(page.id || ''))
+			if (!entry) {
+				return block
+			}
+			const changed = { ...block }
+			if ((DISPLAYS[block.type] || []).includes(entry.display)) {
+				changed.display = entry.display
+			}
+			const label = labelIn(entry, locale)
+			if (label !== '') {
+				changed.label = label
+			}
+			if (PLACES.includes(entry.place)) {
+				changed.place = entry.place
+			}
+			return changed
+		}),
+	}
+}
+
+/**
+ * Where a resolved block stands: its `place`, else `main`.
+ *
+ * @param {object} item The resolved block.
+ * @return {string} `top`, `main` or `aside`.
+ */
+export function placeOf(item) {
+	const place = item?.block?.place
+	return PLACES.includes(place) ? place : 'main'
+}
+
+/**
+ * The page's blocks in the parts they stand in, in page order within each
+ * part. A page that places nothing outside `main` is one part, `all`, so it
+ * draws exactly as before; otherwise `top`, `main` and `aside`, each only
+ * when it holds something (an aside also when the portal puts notes there).
+ *
+ * @param {Array<object>} items The visible resolved blocks.
+ * @param {boolean} asideNotes Whether the portal puts notes in the side column.
+ * @return {Array<{place: string, items: Array<object>}>} The parts.
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-lay-out-the-blocks-an-app-contributes
+ */
+export function pageParts(items, asideNotes = false) {
+	const list = Array.isArray(items) ? items : []
+	const placed = list.some((item) => placeOf(item) !== 'main')
+	if (!placed && !asideNotes) {
+		return [{ place: 'all', items: list }]
+	}
+	const parts = PLACES.map((place) => ({
+		place,
+		items: list.filter((item) => placeOf(item) === place),
+	}))
+	return parts.filter(
+		(part) =>
+			part.items.length > 0 || (part.place === 'aside' && asideNotes),
+	)
+}

@@ -195,6 +195,78 @@
 				"text": "Ik heb de privacyverklaring gelezen en begrijp hoe mijn gegevens worden gebruikt.",
 				"version": "2026-12-03"
 			}
+		},
+		"blockLayout": [
+			{
+				"type": "steps",
+				"collection": "mijnZaken",
+				"app": "dossiq",
+				"page": "mijnZaken",
+				"display": "bars",
+				"place": "top",
+				"label": "Stappen",
+				"labels": {
+					"en": "Steps"
+				}
+			},
+			{
+				"type": "detail",
+				"collection": "mijnZaken",
+				"app": "dossiq",
+				"page": "mijnZaken",
+				"label": "Uw verzoek",
+				"labels": {
+					"en": "Your request"
+				}
+			},
+			{
+				"type": "documents",
+				"collection": "mijnZaken",
+				"app": "dossiq",
+				"page": "mijnZaken",
+				"label": "Documenten",
+				"labels": {
+					"en": "Documents"
+				}
+			},
+			{
+				"type": "timeline",
+				"collection": "mijnZaken",
+				"app": "dossiq",
+				"page": "mijnZaken",
+				"label": "Verloop",
+				"labels": {
+					"en": "History"
+				}
+			},
+			{
+				"type": "tasks",
+				"collection": "vragenAanU",
+				"app": "dossiq",
+				"page": "mijnZaken",
+				"place": "aside"
+			}
+		],
+		"blockNotes": [
+			{
+				"collection": "mijnZaken",
+				"app": "dossiq",
+				"type": "steps",
+				"place": "aside",
+				"title": "Uw rechten",
+				"text": "Blijft een besluit uit na de termijn? Dan kunt u de organisatie in gebreke stellen.\nTegen een besluit kunt u binnen zes weken bezwaar maken.\nU kunt uw verzoek intrekken zolang er geen besluit is.",
+				"translations": {
+					"en": {
+						"title": "Your rights",
+						"text": "No decision after the term? Then you can give the organisation notice of default.\nYou can object to a decision within six weeks.\nYou can withdraw your request as long as there is no decision."
+					}
+				}
+			}
+		],
+		"tokens": {
+			"--nldesign-component-step-bar-done-color": "#39870c",
+			"--nldesign-component-step-bar-current-color": "#154273",
+			"--nldesign-component-step-bar-todo-color": "#cbd5e1"
 		}
 	},
 	"forms": [],

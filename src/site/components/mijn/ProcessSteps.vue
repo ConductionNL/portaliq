@@ -263,17 +263,28 @@ export default {
 	block-size: 6px;
 	margin-block-end: 0.75rem;
 	border-radius: 3px;
-	background-color: var(--nldesign-color-border, currentcolor);
+	/* A portal may colour the bars itself (its `tokens`), as board
+	   rijkshuisstijl/PtCase draws done green, current blue, to do grey. */
+	background-color: var(
+		--nldesign-component-step-bar-todo-color,
+		var(--nldesign-color-border, currentcolor)
+	);
 }
 
 .pq-step-bars__step--checked .pq-step-bars__bar {
-	background-color: var(--nldesign-color-primary, currentcolor);
+	background-color: var(
+		--nldesign-component-step-bar-done-color,
+		var(--nldesign-color-primary, currentcolor)
+	);
 }
 
 .pq-step-bars__step--current .pq-step-bars__bar {
 	background-color: var(
-		--thematiq-accent-color,
-		var(--nldesign-color-accent, var(--nldesign-color-primary, currentcolor))
+		--nldesign-component-step-bar-current-color,
+		var(
+			--thematiq-accent-color,
+			var(--nldesign-color-accent, var(--nldesign-color-primary, currentcolor))
+		)
 	);
 }
 
