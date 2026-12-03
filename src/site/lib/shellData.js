@@ -177,11 +177,13 @@ export function footerMenusOf(menus) {
  * renders without a guard per list.
  *
  * @param {object} site The public site record.
- * @return {object} `{description, colophon, socials, legalLinks, badges, cta, contact}`;
- *   `cta` is `{label, href}` or null, `contact` is `{title, lines}` or null.
+ * @return {object} `{description, colophon, socials, legalLinks, badges, cta, contact, ground?, brandColumn?}`;
+ *   `cta` is `{label, href}` or null, `contact` is `{title, lines}` or null; `ground: 'light'` and
+ *   `brandColumn: false` only when the portal set them.
  *
  * @spec openspec/changes/archive/2026-12-02-portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-the-footer-must-be-a-block-whose-bands-are-styled-by-role-req-ptb-005
  * @spec openspec/specs/site-chrome/spec.md#requirement-the-footer-must-carry-the-motif-the-light-logo-and-the-brand-column-first
+ * @spec openspec/specs/site-chrome/spec.md#requirement-a-portal-may-stand-its-footer-on-a-light-ground-with-only-its-menu-columns
  */
 export function footerContentOf(site) {
 	const footer = (site && site.footer) || {}
@@ -194,6 +196,10 @@ export function footerContentOf(site) {
 		badges: listOf(footer.badges),
 		cta: footerCta(footer.cta),
 		contact: footerContact(footer.contact),
+		// Only a footer that changes its look says so: the shape of every
+		// other footer stays as it was.
+		...(footer.ground === 'light' ? { ground: 'light' } : {}),
+		...(footer.brandColumn === false ? { brandColumn: false } : {}),
 	}
 }
 
@@ -374,5 +380,15 @@ export function footerIn(footer, locale) {
 			: {}
 	const lang = String(locale || '')
 	const block = all[lang] || all[lang.split('-')[0]]
-	return block && typeof block === 'object' ? block : own
+	if (!block || typeof block !== 'object') {
+		return own
+	}
+	// How the footer stands on the page is the same in every language.
+	const look = {}
+	for (const key of ['ground', 'brandColumn']) {
+		if (key in own) {
+			look[key] = own[key]
+		}
+	}
+	return { ...look, ...block }
 }

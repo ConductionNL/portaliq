@@ -3,7 +3,7 @@
     "info": {
         "title": "Portaliq Register",
         "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry, traffic record, form and landing-page submission the app reads and writes.",
-        "version": "0.149.0"
+        "version": "0.150.0"
     },
     "x-openregister": {
         "type": "application",
@@ -20,7 +20,7 @@
                 "slug": "portaliq",
                 "title": "Portaliq Register",
                 "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry and traffic record the app reads and writes.",
-                "version": "0.149.0",
+                "version": "0.150.0",
                 "schemas": [
                     "exampleDocument",
                     "glossaryTerm",
@@ -2914,7 +2914,7 @@
             "portal": {
                 "slug": "portal",
                 "icon": "Web",
-                "version": "0.45.0",
+                "version": "0.46.0",
                 "title": "Portal",
                 "authorization": {
                     "read": [
@@ -3004,6 +3004,22 @@
                                 "type": "string",
                                 "description": "A short line under the portal name in the footer.",
                                 "example": "Eén loket voor inwoners en ondernemers"
+                            },
+                            "ground": {
+                                "title": "Footer ground",
+                                "type": "string",
+                                "description": "How the footer's link band stands on the page: `brand` (the default) on the house style's footer colour, `light` on a light ground under a rule in the primary colour, with plain link lists, as the central government's portal boards draw it.",
+                                "enum": [
+                                    "brand",
+                                    "light"
+                                ],
+                                "example": "light"
+                            },
+                            "brandColumn": {
+                                "title": "Brand column",
+                                "type": "boolean",
+                                "description": "Whether the footer shows the column with the portal's logo, name and footer text. Off leaves only the menu columns. Empty shows it.",
+                                "example": false
                             },
                             "colophon": {
                                 "title": "Colophon",

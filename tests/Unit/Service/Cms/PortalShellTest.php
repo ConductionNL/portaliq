@@ -287,6 +287,26 @@ class PortalShellTest extends TestCase {
 		);
 	}//end testAPortalWithoutAFooterServesTheEmptyShape()
 
+	/**
+	 * A light footer without its brand column is served as authored; any other value is not served.
+	 *
+	 * @spec openspec/specs/site-chrome/spec.md#requirement-a-portal-may-stand-its-footer-on-a-light-ground-with-only-its-menu-columns
+	 */
+	public function testAFooterServesItsLightGroundAndAHiddenBrandColumn(): void {
+		$footer = (new PortalShell())->footer(portal: ['footer' => ['ground' => 'light', 'brandColumn' => false, 'translations' => ['en' => ['colophon' => 'Example.']]]]);
+		$this->assertSame(expected: 'light', actual: $footer['ground']);
+		$this->assertFalse(condition: $footer['brandColumn']);
+		$this->assertArrayNotHasKey(key: 'ground', array: $footer['translations']['en']);
+
+		$plain = (new PortalShell())->footer(portal: ['footer' => ['ground' => 'brand', 'brandColumn' => true]]);
+		$this->assertArrayNotHasKey(key: 'ground', array: $plain);
+		$this->assertArrayNotHasKey(key: 'brandColumn', array: $plain);
+
+		$odd = (new PortalShell())->footer(portal: ['footer' => ['ground' => 'purple', 'brandColumn' => 'no']]);
+		$this->assertArrayNotHasKey(key: 'ground', array: $odd);
+		$this->assertArrayNotHasKey(key: 'brandColumn', array: $odd);
+	}//end testAFooterServesItsLightGroundAndAHiddenBrandColumn()
+
 	public function testThePortalsRegionsKeepAPresentEmptyKeyAndDropStyling(): void {
 		$regions = (new PortalShell())->regions(portal: ['regions' => [
 			'footer'  => [],
