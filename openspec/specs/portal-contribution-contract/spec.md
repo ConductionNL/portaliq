@@ -2097,6 +2097,16 @@ A collection block with `display: rows` MAY declare `subtitleTemplate`, a senten
 - THEN her open invoice reads "factuur 2026-0944 · 28 november · betalen voor 12 december" and her paid one "factuur 2026-0917 · 7 november", as board zuidwaard/PtOverview draws the Facturen card
 - @e2e exclude pure function, covered by `node --test tests/site-school-displays.spec.mjs` ("a dated row writes its sub line as a sentence") and PHPUnit `DisplayKeysTest::testADatedRowKeepsItsSubLineSentences`; the rendered card checked live on Mijn Zuidwaard
 
+### Requirement: A dated row's sentence may name a path into a field
+
+A place in a `display: rows` block's `titleTemplate`, `subtitleTemplate` or `subtitleTemplates` sentence MAY name a path into a field: the field name followed by at most three `.key` or `.index` steps ("{invoiceLines.0.itemName}"). Portaliq MUST keep such a sentence when the first step of every place is a field the collection projects, and MUST drop it otherwise. The site MUST read the string or number the path ends on (a number in the page's language, a date in words in a sub line); a path that leads nowhere or ends on a structure MUST leave the place empty, so a title falls back to its title fields and a sub-line part is left out. Task title templates are unchanged.
+
+#### Scenario: Wilma's invoice titled by what it is for
+- GIVEN the invoicing app's rows block declares `titleFields` invoiceNumber and `titleTemplate` "{invoiceLines.0.itemName}"
+- WHEN Wilma Brands opens her overview
+- THEN her open invoice is titled "Thermostaat extra zone slaapkamer, meerwerk bij de warmtepomp Dijkweg 14", and an invoice without lines is titled by its number
+- @e2e exclude pure function, covered by `node --test tests/site-school-displays.spec.mjs` ("a dated row's sentence may name a path into a field") and PHPUnit `DisplayKeysTest::testADatedRowsSentenceMayNameAPathIntoAField`; the rendered card checked live on Mijn Zuidwaard
+
 ### Requirement: A contributed page may add its blocks to the overview
 
 A contributed page MAY declare `homeSection: true`. Its blocks MUST then be drawn on /mijn after the home pages (or after the default overview when no contribution has a home page), in contribution order, without the app's name as a heading above them, so one overview can hold parts of several apps while the one home page keeps its greeting as the screen's heading. A `homeSection` page MUST NOT count as a home page. The normaliser MUST keep the key only when it is `true`, and MUST drop it from a page that also declares `home: true`.
