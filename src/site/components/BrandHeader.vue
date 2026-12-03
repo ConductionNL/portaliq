@@ -551,12 +551,15 @@ export default {
 	min-block-size: 44px;
 	padding-inline: 10px;
 	font-weight: 500;
+	/* The theme's link colour, light and dark; without it the browser draws its own blue. */
+	color: var(--utrecht-link-color, LinkText);
 }
 
 .pq-site__header-languages
 	:deep(.utrecht-alternate-lang-nav__link[aria-current='true']) {
 	font-weight: 700;
-	color: inherit;
+	/* The page's text colour: the header sets none, so inherit gave black on the dark header. */
+	color: var(--utrecht-document-color, CanvasText);
 	text-decoration: none;
 	box-shadow: inset 0 -3px 0 var(--utrecht-link-color, currentColor);
 }
