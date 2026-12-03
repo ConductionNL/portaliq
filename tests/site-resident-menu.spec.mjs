@@ -461,3 +461,21 @@ test('every string the menu and header show has a Dutch and an English value', (
 		assert.doesNotMatch(nlBundle[key], /—/)
 	}
 })
+
+test('a locked page sits under its app and never reads "()" beside a same-named page', () => {
+	// A step-up entry (a page shown locked until a more secure sign-in) has
+	// no contribution of its own. It took the app's group and name from the
+	// pages of the same app, and a twin name was told apart with an empty
+	// app name: "Mijn afspraken ()" (demo-portals, Mijn Zuidwaard, 3 Dec).
+	const nav = [
+		{ key: 'planninq:clientAppointments', label: 'Mijn afspraken', page: { id: 'clientAppointments' }, contribution: { app: 'planninq', label: 'Planninq' } },
+		{ key: 'shillinq:appointments', label: 'Mijn afspraken', icon: 'Lock', stepUp: { app: 'shillinq', appLabel: '', collection: 'appointments', minTrust: 'high' } },
+	]
+	const groups = residentMenuGroups(nav, { t: nl, unread: 0, hrefFor: href })
+	const names = groups.flatMap((group) => group.items.map((item) => item.name))
+	assert.ok(names.includes('Mijn afspraken (Planninq)'), names.join(', '))
+	assert.ok(names.includes('Mijn afspraken (shillinq)'), names.join(', '))
+	assert.ok(names.every((name) => !name.includes('()')), names.join(', '))
+	const locked = groups.find((group) => group.items.some((item) => item.name === 'Mijn afspraken (shillinq)'))
+	assert.equal(locked.title, 'shillinq')
+})
