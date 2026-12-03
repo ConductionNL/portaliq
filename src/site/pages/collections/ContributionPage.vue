@@ -618,6 +618,7 @@ import { greetingLineFor, portalTextIn } from '../../components/mijn/greeting.js
 import { blocks as mijnBlocks } from '../../components/mijn/index.js'
 import { mijnTranslator, siteHref } from '../../components/mijn/rows.js'
 import { fillTemplate, recordLabel } from '../../components/mijn/template.js'
+import { withOwnBlockWords } from '../../lib/portalTexts.js'
 import { accountPageTranslator } from '../e/translate.js'
 import { keepMessageTo } from '../inbox/conversations.js'
 import { keepRecordToOpen, sessionStore as tabStore } from '../inbox/inbox.js'
@@ -842,7 +843,11 @@ export default {
 		},
 
 		blocks() {
-			return resolveBlocks(this.currentPage, this.currentContribution)
+			// The portal's own words for what the app wrote on the page (a je-portal's "je").
+			return resolveBlocks(
+				withOwnBlockWords(this.currentPage, this.portal?.texts, this.lang),
+				this.currentContribution,
+			)
 		},
 
 		/**
