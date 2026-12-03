@@ -1,0 +1,7 @@
+# Tasks: example-site-mijnoverheid-voorbeeld
+
+- [x] **T01**: `lib/Settings/sites/mijnoverheid-voorbeeld.json`: portal, start page and the linked pages (REQ-EXS-MO-001)
+  - PHPUnit `ExampleSite*` and `ExampleSiteCommandsTest` (the installable list names `mijnoverheid-voorbeeld`)
+- [x] **T02**: Live: install on Nextcloud 34 + PostgreSQL 16 and render `/` in the rijkshuisstijl set (1 portal, 5 menus, 7 pages; start, organisations, FAQ and sign-in pages render)
+- [x] **T03**: Esther van Dam signs in with the demo card (waits on the ministry example set, lane demo-ministry)
+  - Live 3 Dec 2026 (helper-portaliq-2; Nextcloud 34 on PostgreSQL 16, OpenRegister main 2c3aaa74, portaliq development 2cc24427, dossiq 49a74dea, pipelinq 67372045): `occ portaliq:example-site:install mijnoverheid-voorbeeld`, `occ dossiq:package:install subsidie kamervragen beleidsnota`, `occ openregister:example-set:install voorbeeldzaken` with the eight staff adopted (0 refusals; portaliq's fragment wrote Esther's portal account, the one-click way in and 2 Berichtenbox messages), `example_resident_demo_login` on. The one-click way in signs Esther van Dam in: "Goedenavond, Esther", Lopende zaken lists MVZ-2026-1187 "Sluiting servicepunt Rijksdienstverlening Zuiddrecht", In behandeling, stap 2 van 5; Berichten shows 1 unread with both messages under Nieuwe berichten. "Wat kan ik regelen" offers only "Informatie opvragen (Woo-verzoek)" (the parking starts leave since portaliq#3367; before it, on 6b798f6a..f781e5a0, they still showed).
