@@ -350,34 +350,57 @@ class SiteShell implements SiteShellInterface {
 	 * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-request-must-resolve-to-exactly-one-portal-or-to-none
 	 */
 	private function siteLocale(): string {
+		// A language the visitor chose with the site's switch wins over the
+		// browser's, as it does for the content the site loads.
+		$chosen = $this->chosenLocale();
+		if ($chosen !== '') {
+			return $this->portalResolver->chosenLocaleFor(portal: $this->servingPortal(), locale: $chosen);
+		}
+
 		$locale = $this->resolveLocale();
 		if ($locale === '') {
 			$locale = 'nl';
 		}
 
-		return $this->localeThePortalServes(locale: $locale);
+		return $this->portalResolver->localeFor(portal: $this->servingPortal(), locale: $locale);
 	}//end siteLocale()
 
 	/**
-	 * The visitor's language held to the portal's declared locales
-	 * (PortalResolver::localeFor). A portal that cannot be resolved serves
-	 * what the visitor asked for, as before.
+	 * The language the visitor chose with the site's switch (`?lang=`), or ''.
 	 *
-	 * @param string $locale The visitor's language, never empty.
-	 *
-	 * @return string The language to serve.
+	 * @return string A well-formed language tag, or ''.
 	 *
 	 * @spec openspec/changes/site-matches-the-zuiddrecht-boards/specs/portaliq-cms/spec.md#requirement-the-document-language-follows-the-portal
 	 */
-	private function localeThePortalServes(string $locale): string {
-		try {
-			$portal = $this->portalResolver->resolve(request: $this->request, portalSlug: $this->requestedPortalSlug());
-		} catch (\Throwable) {
-			$portal = null;
+	private function chosenLocale(): string {
+		$value = $this->request->getParam('lang');
+		if (is_string($value) === false) {
+			return '';
 		}
 
-		return $this->portalResolver->localeFor(portal: $portal, locale: $locale);
-	}//end localeThePortalServes()
+		$value = strtolower(trim($value));
+		if (preg_match('/^[a-z]{2,3}(-[a-z0-9]{2,8})*$/', $value) !== 1) {
+			return '';
+		}
+
+		return $value;
+	}//end chosenLocale()
+
+	/**
+	 * The portal this request is served as, for its declared locales; null
+	 * when it cannot be resolved (the visitor's language is served as asked).
+	 *
+	 * @return array<string, mixed>|null
+	 *
+	 * @spec openspec/changes/site-matches-the-zuiddrecht-boards/specs/portaliq-cms/spec.md#requirement-the-document-language-follows-the-portal
+	 */
+	private function servingPortal(): ?array {
+		try {
+			return $this->portalResolver->resolve(request: $this->request, portalSlug: $this->requestedPortalSlug());
+		} catch (\Throwable) {
+			return null;
+		}
+	}//end servingPortal()
 
 	/**
 	 * The document head for the route this request asks for

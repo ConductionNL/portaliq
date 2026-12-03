@@ -126,12 +126,22 @@ instead of the page's title or the humanised path segment.
 
 The site's document language MUST be the visitor's `Accept-Language` only when the serving portal
 declares no `locales` or declares a locale with the same language; otherwise it MUST be the
-portal's first declared locale. With no header the language MUST stay `nl`.
+portal's first declared locale. With no header the language MUST stay `nl`. A portal with
+`defaultLocaleWins: true` MUST serve its first declared locale whatever the browser asks for. A
+language the visitor chose with the site's switch (`?lang=`) MUST win over the browser's, and over
+`defaultLocaleWins`, when the portal declares it.
 
 #### Scenario: A browser asking for English on a Dutch portal
 - GIVEN a portal with `locales: ["nl"]` and a request with `Accept-Language: en-US`
 - WHEN the site renders
 - THEN `<html lang="nl">`, and the news dates print in Dutch
+
+#### Scenario: A Dutch demo with an English switch opens in Dutch
+@e2e exclude Static: tests/Unit/Service/PortalResolverTest.php and tests/Unit/Service/SiteShellTest.php
+- GIVEN Zuiddrecht with `locales: ["nl", "en"]` and `defaultLocaleWins: true`
+- WHEN a browser asking for `en-US` opens the site
+- THEN `<html lang="nl">` and the header shows the switch "Nederlands English"
+- AND after the visitor picks English (`?lang=en`) the page is `<html lang="en">`
 
 ### Requirement: The Zuiddrecht declaration follows the boards
 
