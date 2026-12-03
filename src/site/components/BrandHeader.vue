@@ -207,7 +207,6 @@
 
 <script>
 import { defineAsyncComponent } from 'vue'
-import NlLanguageNav from '../widgets/nlLanguageNav/NlLanguageNav.vue'
 import NoTranslate from './NoTranslate.vue'
 import SiteMenu from './SiteMenu.vue'
 import { markAround } from '../lib/markAround.js'
@@ -226,7 +225,10 @@ export default {
 	name: 'BrandHeader',
 
 	components: {
-		NlLanguageNav,
+		// Loaded only for a portal with two or more languages.
+		NlLanguageNav: defineAsyncComponent(
+			() => import('../widgets/nlLanguageNav/NlLanguageNav.vue'),
+		),
 		NoTranslate,
 		SiteMenu,
 		// Only a designed header loads it (site-chrome-follows-the-design).
