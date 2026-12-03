@@ -173,6 +173,18 @@ test('the follow-up opens with the code, says the same for a wrong code, and ans
 	assert.equal(block.methods.authorOf.call(vm, { author: 'handler', authorName: 'R. Bos' }), 'R. Bos')
 })
 
+test('the thread call carries the facts the app declares, and none when the answer holds none', async () => {
+	const fact = { key: 'status', label: 'Status', value: 'In behandeling', kind: 'status' }
+	const withFacts = reportApi('/portal/api', 'zuid', fetchFor({
+		'/portal/api/reports/thread': { status: 200, body: { report: { subject: 's' }, messages: [], terms: [], facts: [fact] } },
+	}, []))
+	assert.deepEqual((await withFacts.thread('GOOD')).facts, [fact])
+	const without = reportApi('/portal/api', 'zuid', fetchFor({
+		'/portal/api/reports/thread': { status: 200, body: { report: {}, messages: [], terms: [] } },
+	}, []))
+	assert.deepEqual((await without.thread('GOOD')).facts, [])
+})
+
 test('the thread draws the status the app declares as a pill, and its other facts as rows', async () => {
 	const block = await loadSfc(THREAD)
 	const vm = {
