@@ -382,18 +382,24 @@ test('the document language follows the portal', () => {
 	const controller = read('lib/Controller/PortalPageController.php')
 	assert.match(controller, /new SiteShell\(/)
 	const shell = read('lib/Service/SiteShell.php')
-	assert.match(shell, /localeThePortalServes\(string \$locale\)/)
 	assert.match(
 		shell,
-		/portalResolver->localeFor\(portal: \$portal, locale: \$locale\)/,
+		/portalResolver->localeFor\(portal: \$this->servingPortal\(\), locale: \$locale\)/,
+	)
+	// A language chosen with the switch (`?lang=`) is held to the portal too.
+	assert.match(
+		shell,
+		/portalResolver->chosenLocaleFor\(portal: \$this->servingPortal\(\), locale: \$chosen\)/,
 	)
 	const resolver = read('lib/Service/PortalResolver.php')
 	assert.match(
 		resolver,
 		/public function localeFor\(\?array \$portal, string \$locale\): string/,
 	)
-	assert.match(resolver, /\$portal\['locales'\]/)
-	assert.match(resolver, /return \$declared\[0\];/)
+	const locales = read('lib/Service/PortalLocales.php')
+	assert.match(locales, /\$portal\['locales'\]/)
+	assert.match(locales, /\$portal\['defaultLocaleWins'\]/)
+	assert.match(locales, /return \$declared\[0\];/)
 })
 
 test('the Zuiddrecht declaration follows the boards and keeps every route', () => {

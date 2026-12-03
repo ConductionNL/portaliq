@@ -49,6 +49,14 @@
 				<!-- A designed header (site-chrome-follows-the-design): search,
 				     one way to the own area, the person chip, loaded on demand. -->
 				<template v-if="designed">
+					<!-- The portal's languages before the search, as board
+					     zuiddrecht/Header draws them; only with two or more. -->
+					<NlLanguageNav
+						v-if="languageEntries.length > 1"
+						class="pq-site__header-languages"
+						:locales="languageEntries"
+						:current="languages.current || ''"
+						:label="languageLabel" />
 					<p
 						v-if="signinFailedMessage && !session"
 						role="alert"
@@ -217,6 +225,11 @@ export default {
 	name: 'BrandHeader',
 
 	components: {
+		// Loaded only for a portal with two or more languages.
+		NlLanguageNav: defineAsyncComponent(
+			() => import('../widgets/nlLanguageNav/NlLanguageNav.vue'),
+		),
+
 		NoTranslate,
 		SiteMenu,
 		// Only a designed header loads it (site-chrome-follows-the-design).
@@ -272,6 +285,10 @@ export default {
 		accountHref: { type: String, default: '' },
 		/** The phone menu button's text. */
 		menuLabel: { type: String, default: 'Menu' },
+		/** `{locales, current}` from the shell: the portal's languages as links; a designed header shows two or more. */
+		languages: { type: Object, default: () => ({ locales: [], current: '' }) },
+		/** The language switch's accessible name. */
+		languageLabel: { type: String, default: 'Taal' },
 	},
 
 	emits: ['navigate', 'signout', 'search'],
@@ -305,6 +322,17 @@ export default {
 		 */
 		single() {
 			return this.variant === 'single'
+		},
+
+		/**
+		 * The portal's languages as the switch lists them.
+		 *
+		 * @return {Array<object>} `{locale, label, href}` entries.
+		 * @spec openspec/changes/site-matches-the-zuiddrecht-boards/specs/portaliq-cms/spec.md#requirement-the-document-language-follows-the-portal
+		 */
+		languageEntries() {
+			const locales = this.languages?.locales
+			return Array.isArray(locales) ? locales : []
 		},
 
 		/**
@@ -352,6 +380,40 @@ export default {
  * sign-out button sat over the blue bar. Below tablet width the controls
  * take their own row under the logo instead.
  */
+/* The language switch sits on the masthead row, before the search. */
+@media (min-width: 768px) {
+	.pq-site__header--designed .ac-header__right-section {
+		display: flex;
+		align-items: center;
+		flex-wrap: wrap;
+		gap: 12px;
+	}
+}
+
+.pq-site__header-languages :deep(.utrecht-alternate-lang-nav__list) {
+	display: flex;
+	gap: 2px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.pq-site__header-languages :deep(.utrecht-alternate-lang-nav__link) {
+	display: inline-flex;
+	align-items: center;
+	min-block-size: 44px;
+	padding-inline: 10px;
+	font-weight: 500;
+}
+
+.pq-site__header-languages
+	:deep(.utrecht-alternate-lang-nav__link[aria-current='true']) {
+	font-weight: 700;
+	color: inherit;
+	text-decoration: none;
+	box-shadow: inset 0 -3px 0 var(--utrecht-link-color, currentColor);
+}
+
 @media (max-width: 767px) {
 	.pq-site__header .ac-header__navigation-main {
 		flex-wrap: wrap;
@@ -363,6 +425,11 @@ export default {
 
 	.pq-site__header .ac-header__right-section {
 		margin-inline: 16px;
+	}
+
+	/* Board zuiddrecht/MobileHome draws no language switch on a phone. */
+	.pq-site__header-languages {
+		display: none;
 	}
 }
 

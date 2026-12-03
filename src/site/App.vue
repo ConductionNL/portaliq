@@ -85,6 +85,8 @@
 				:accountLabel="site.accountLabel || ''"
 				:accountHref="hrefForRoute('/mijn')"
 				:menuLabel="t('Menu')"
+				:languages="languages"
+				:languageLabel="t('Language')"
 				@navigate="go"
 				@search="goSearch"
 				@signout="signOut" />

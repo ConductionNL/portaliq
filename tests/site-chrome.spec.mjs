@@ -357,3 +357,60 @@ test('the shell hands the portal sign-in ways to the widget grid, and the header
 	assert.match(app, /@search="goSearch"/)
 	assert.match(app, /searchRoute\(\) \{\s*return this\.headerSearch\.route/)
 })
+
+// The header loads the switch on demand; the widget's own markup is
+// language-nav.spec.mjs's, so here a stand-in shows what the header hands it.
+const LANGUAGE_NAV_STUB = {
+	...LIBRARY,
+	'../widgets/nlLanguageNav/NlLanguageNav.vue':
+		"import { h } from 'vue'\nexport default { props: ['locales', 'current', 'label'], render() { return h('nav', { 'aria-label': this.label, 'data-testid': 'nl-language-nav' }, this.locales.map((e) => h('a', { hreflang: e.locale, 'aria-current': e.locale === this.current ? 'true' : null }, e.label))) } }\n",
+}
+
+test('a designed header lists two or more portal languages before the search; one or none shows no switch', async () => {
+	const languages = {
+		locales: [
+			{
+				locale: 'nl',
+				label: 'Nederlands',
+				href: '/site?portal=zuiddrecht&lang=nl',
+			},
+			{
+				locale: 'en',
+				label: 'English',
+				href: '/site?portal=zuiddrecht&lang=en',
+			},
+		],
+		current: 'nl',
+	}
+	const designed = { title: 'Gemeente Zuiddrecht', searchBox: { enabled: true } }
+	const html = await renderSfc(
+		'src/site/components/BrandHeader.vue',
+		{ ...designed, languages, languageLabel: 'Taal' },
+		LANGUAGE_NAV_STUB,
+	)
+	assert.match(
+		html,
+		/<nav[^>]*aria-label="Taal"[^>]*data-testid="nl-language-nav"/,
+	)
+	assert.match(html, /hreflang="nl"[^>]*aria-current="true"[^>]*>\s*Nederlands/)
+	assert.match(html, /hreflang="en"[^>]*>\s*English/)
+	const one = await renderSfc(
+		'src/site/components/BrandHeader.vue',
+		{
+			...designed,
+			languages: { locales: languages.locales.slice(0, 1), current: 'nl' },
+		},
+		LANGUAGE_NAV_STUB,
+	)
+	assert.doesNotMatch(one, /nl-language-nav/)
+	const plain = await renderSfc(
+		'src/site/components/BrandHeader.vue',
+		{ title: 'Gemeente Zuiddrecht', languages },
+		LANGUAGE_NAV_STUB,
+	)
+	assert.doesNotMatch(
+		plain,
+		/nl-language-nav/,
+		'an undesigned header keeps its markup',
+	)
+})
