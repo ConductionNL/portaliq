@@ -9141,8 +9141,8 @@
       "type": "library",
       "name": "button-css",
       "group": "@utrecht",
-      "version": "4.0.1",
-      "bom-ref": "portaliq@0.1.0|@utrecht/button-css@4.0.1",
+      "version": "4.1.0",
+      "bom-ref": "portaliq@0.1.0|@utrecht/button-css@4.1.0",
       "licenses": [
         {
           "license": {
@@ -9150,15 +9150,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40utrecht/button-css@4.0.1",
+      "purl": "pkg:npm/%40utrecht/button-css@4.1.0",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/@utrecht/button-css/-/button-css-4.0.1.tgz",
+          "url": "https://registry.npmjs.org/@utrecht/button-css/-/button-css-4.1.0.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "15418c2e522ef29e5a46d66b5203e4eca9c752755a4dcc12edd62108e1861ea6aeecc51ff08e3584a7e9d6073bee9b7180d020c37b3c100d6f99e1fc51d38df7"
+              "content": "37fa0bd385f99b8b8e3761e123b53bbbe69b3fcd86a1fd83f1c42ef668f6d50330f2f23c872691d77c44b4fdd821ca4d2bf7951b18f96b90bf9181f4a3f66eca"
             }
           ],
           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
@@ -9304,6 +9304,42 @@
         {
           "name": "cdx:npm:package:path",
           "value": "node_modules/@utrecht/button-react"
+        }
+      ],
+      "components": [
+        {
+          "type": "library",
+          "name": "button-css",
+          "group": "@utrecht",
+          "version": "4.0.1",
+          "bom-ref": "portaliq@0.1.0|@utrecht/button-react@3.0.3|@utrecht/button-css@4.0.1",
+          "licenses": [
+            {
+              "license": {
+                "id": "EUPL-1.2"
+              }
+            }
+          ],
+          "purl": "pkg:npm/%40utrecht/button-css@4.0.1",
+          "externalReferences": [
+            {
+              "url": "https://registry.npmjs.org/@utrecht/button-css/-/button-css-4.0.1.tgz",
+              "type": "distribution",
+              "hashes": [
+                {
+                  "alg": "SHA-512",
+                  "content": "15418c2e522ef29e5a46d66b5203e4eca9c752755a4dcc12edd62108e1861ea6aeecc51ff08e3584a7e9d6073bee9b7180d020c37b3c100d6f99e1fc51d38df7"
+                }
+              ],
+              "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
+            }
+          ],
+          "properties": [
+            {
+              "name": "cdx:npm:package:path",
+              "value": "node_modules/@utrecht/button-react/node_modules/@utrecht/button-css"
+            }
+          ]
         }
       ]
     },
