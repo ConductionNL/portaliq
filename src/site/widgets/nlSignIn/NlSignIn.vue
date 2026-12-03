@@ -56,6 +56,7 @@
 					:authBase="way.authBase"
 					:portal="way.portal"
 					:label="way.label"
+					:fieldLabel="emailLabel"
 					:secondary="false" />
 				<a
 					v-else
@@ -164,6 +165,11 @@ export default {
 		 * `example-resident`, ...); empty keeps the one button.
 		 */
 		listWays: { type: Array, default: () => [] },
+		/**
+		 * The label of the e-mail field when the card lists the e-mail link
+		 * (board zuidwaard/PtStart "E-mailadres"); empty keeps the sign-in page's words.
+		 */
+		emailLabel: { type: String, default: '' },
 		/** Whether the visitor is signed in, from the host. */
 		signedIn: { type: Boolean, default: false },
 	},
@@ -182,7 +188,7 @@ export default {
 
 		/**
 		 * @return {Array<object>} The ways the card lists; none once signed in.
-		 * @spec openspec/changes/sign-in-card-lists-the-portals-ways-in/specs/portaliq-cms/spec.md#requirement-a-sign-in-card-may-list-the-portals-own-ways-in
+		 * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-sign-in-card-may-list-the-portals-own-ways-in
 		 */
 		listed() {
 			return this.signedIn ? [] : listedWays(this.ways, this.listWays)
