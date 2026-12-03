@@ -90,6 +90,25 @@
 				}
 			}
 		],
+		"blockNotes": [
+			{
+				"app": "planninq",
+				"collection": "clientInstallations",
+				"title": "Onderhoudscontract",
+				"text": "Na de oplevering kun je kiezen voor Basis (jaarlijkse beurt, € 165) of Zeker (beurt, storingen binnen 24 uur en onderdelen, € 19 per maand).",
+				"link": {
+					"label": "Vergelijk Basis en Zeker",
+					"route": "/onderhoudscontract"
+				},
+				"translations": {
+					"en": {
+						"title": "Maintenance contract",
+						"text": "After the handover you can choose Basis (a yearly service visit, € 165) or Zeker (the visit, faults fixed within 24 hours and the parts, € 19 a month).",
+						"label": "Compare Basis and Zeker"
+					}
+				}
+			}
+		],
 		"headerVariant": "single",
 		"regions": {
 			"header": [

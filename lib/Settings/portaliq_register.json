@@ -3,7 +3,7 @@
     "info": {
         "title": "Portaliq Register",
         "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry, traffic record, form and landing-page submission the app reads and writes.",
-        "version": "0.152.0"
+        "version": "0.153.0"
     },
     "x-openregister": {
         "type": "application",
@@ -20,7 +20,7 @@
                 "slug": "portaliq",
                 "title": "Portaliq Register",
                 "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry and traffic record the app reads and writes.",
-                "version": "0.152.0",
+                "version": "0.153.0",
                 "schemas": [
                     "exampleDocument",
                     "glossaryTerm",
@@ -2914,7 +2914,7 @@
             "portal": {
                 "slug": "portal",
                 "icon": "Web",
-                "version": "0.48.0",
+                "version": "0.49.0",
                 "title": "Portal",
                 "authorization": {
                     "read": [
@@ -3708,6 +3708,69 @@
                             ]
                         }
                     },
+                    "blockNotes": {
+                        "title": "Notes under contributed blocks",
+                        "type": "array",
+                        "description": "A short note the portal places under a block an app contributes to the own area, such as the offer of a maintenance contract under the installations a company looks after. `collection` names the block by its collection id, `app` optionally by the app that contributes it. A note has an optional heading, a text and at most one link to a page of the site. `translations` gives the words in another language of the site, by language code. The note shows only where its block shows. Empty shows none.",
+                        "maxItems": 12,
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "collection": {
+                                    "type": "string",
+                                    "maxLength": 80,
+                                    "example": "clientInstallations"
+                                },
+                                "app": {
+                                    "type": "string",
+                                    "maxLength": 80,
+                                    "example": "planninq"
+                                },
+                                "title": {
+                                    "type": "string",
+                                    "maxLength": 80,
+                                    "example": "Onderhoudscontract"
+                                },
+                                "text": {
+                                    "type": "string",
+                                    "maxLength": 400,
+                                    "example": "Na de oplevering kun je kiezen voor een onderhoudscontract."
+                                },
+                                "link": {
+                                    "type": "object",
+                                    "properties": {
+                                        "label": {
+                                            "type": "string",
+                                            "maxLength": 80,
+                                            "example": "Vergelijk de contracten"
+                                        },
+                                        "route": {
+                                            "type": "string",
+                                            "description": "A path in the site, starting with one slash.",
+                                            "example": "/onderhoudscontract"
+                                        }
+                                    }
+                                },
+                                "translations": {
+                                    "type": "object",
+                                    "additionalProperties": {
+                                        "type": "object"
+                                    },
+                                    "example": {
+                                        "en": {
+                                            "title": "Maintenance contract",
+                                            "text": "After the handover you can choose a maintenance contract.",
+                                            "label": "Compare the contracts"
+                                        }
+                                    }
+                                }
+                            },
+                            "required": [
+                                "collection",
+                                "text"
+                            ]
+                        }
+                    },
                     "organisationCard": {
                         "title": "Card about the signed-in company",
                         "type": "object",
@@ -3964,8 +4027,18 @@
                                 "type": "object",
                                 "description": "Provider configuration when `oidc` is enabled. `issuer` (and optionally `clientId`) names the one provider this portal accepts: a login through any other provider is refused. Absent, the organisation's provider is accepted. The client secret is held in the credential broker, never here.",
                                 "properties": {
-                                    "issuer": {"title": "Issuer", "type": "string", "description": "The issuer of the only OIDC provider this portal accepts.", "example": "https://login.example.nl"},
-                                    "clientId": {"title": "Client id", "type": "string", "description": "The client id that provider must use, when pinned.", "example": "portal-client"}
+                                    "issuer": {
+                                        "title": "Issuer",
+                                        "type": "string",
+                                        "description": "The issuer of the only OIDC provider this portal accepts.",
+                                        "example": "https://login.example.nl"
+                                    },
+                                    "clientId": {
+                                        "title": "Client id",
+                                        "type": "string",
+                                        "description": "The client id that provider must use, when pinned.",
+                                        "example": "portal-client"
+                                    }
                                 },
                                 "additionalProperties": true
                             },
