@@ -315,7 +315,7 @@ const FORMAT_RENDERS = Object.freeze({ 'nl-licence-plate': 'nl-licence-plate', e
  *
  * @param {{format?: string}} config The field's config.
  * @return {string} The render kind, or ''.
- * @spec openspec/changes/life-domain-theme-pages/tasks.md#t09
+ * @spec openspec/changes/archive/2026-12-03-life-domain-theme-pages/tasks.md#t09
  */
 export function formatRender(config) {
 	const format = config?.format

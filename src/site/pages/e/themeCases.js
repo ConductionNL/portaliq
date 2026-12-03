@@ -7,7 +7,7 @@
 // loads on demand (public-bundle-budget). No Vue, so the node specs run it as
 // a plain script.
 //
-// @spec openspec/changes/life-domain-theme-pages/specs/life-domain-themes/spec.md
+// @spec openspec/changes/archive/2026-12-03-life-domain-theme-pages/specs/life-domain-themes/spec.md
 
 import { caseStatus, caseTitle } from '../../../shared/myCases.js'
 import { isClosedCase } from '../../components/mijn/closedCase.js'
@@ -20,7 +20,7 @@ import { isClosedCase } from '../../components/mijn/closedCase.js'
  * @param {object} collection The `cases` collection.
  * @return {Array<{id: string, title: string, status: string}>} The running cases.
  *
- * @spec openspec/changes/life-domain-theme-pages/tasks.md#t10
+ * @spec openspec/changes/archive/2026-12-03-life-domain-theme-pages/tasks.md#t10
  */
 export function runningCases(rows, collection) {
 	return runningCaseRows(rows, collection).map((row) => ({
@@ -38,7 +38,7 @@ export function runningCases(rows, collection) {
  * @param {object} collection The `cases` collection.
  * @return {Array<object>} The rows of the cases that are not closed.
  *
- * @spec openspec/changes/life-domain-theme-pages/tasks.md#t09
+ * @spec openspec/changes/archive/2026-12-03-life-domain-theme-pages/tasks.md#t09
  */
 export function runningCaseRows(rows, collection) {
 	return (Array.isArray(rows) ? rows : []).filter(
@@ -53,7 +53,7 @@ export function runningCaseRows(rows, collection) {
  * @param {Array<object>} contributions The aggregate's contributions.
  * @return {Array<{key: string, slug: string, collection: object}>} The collections.
  *
- * @spec openspec/changes/life-domain-theme-pages/tasks.md#t10
+ * @spec openspec/changes/archive/2026-12-03-life-domain-theme-pages/tasks.md#t10
  */
 export function themeCaseCollections(contributions) {
 	const out = []
@@ -84,7 +84,7 @@ export function themeCaseCollections(contributions) {
  * @param {Record<string, Array<object>>} rows The known rows, by `<app>:<collection>`.
  * @return {Record<string, number>} Theme slug => running cases.
  *
- * @spec openspec/changes/life-domain-theme-pages/tasks.md#t10
+ * @spec openspec/changes/archive/2026-12-03-life-domain-theme-pages/tasks.md#t10
  */
 export function themeCaseCounts(contributions, rows) {
 	const counts = {}

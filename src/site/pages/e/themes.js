@@ -6,7 +6,7 @@
 // the running cases of the theme, and when an action is offered. No Vue, so
 // the node specs run it as a plain script.
 //
-// @spec openspec/changes/life-domain-theme-pages/specs/life-domain-themes/spec.md
+// @spec openspec/changes/archive/2026-12-03-life-domain-theme-pages/specs/life-domain-themes/spec.md
 
 import { routeForNav } from '../../../shared/portalNav.js'
 import { isEndpointRowAction } from '../../../shared/rowAction.js'
@@ -32,8 +32,8 @@ const BUCKETS = { products: 'products', cases: 'cases' }
  * @param {Array<object>} contributions The aggregate's contributions.
  * @return {{tasks: Array<object>, products: Array<object>, cases: Array<object>, actions: Array<object>}} Each entry carries its `app`.
  *
- * @spec openspec/changes/life-domain-theme-pages/tasks.md#t03
- * @spec openspec/changes/life-domain-theme-pages/tasks.md#t10
+ * @spec openspec/changes/archive/2026-12-03-life-domain-theme-pages/tasks.md#t03
+ * @spec openspec/changes/archive/2026-12-03-life-domain-theme-pages/tasks.md#t10
  */
 export function gather(slug, contributions) {
 	const out = { tasks: [], products: [], cases: [], actions: [] }
@@ -74,7 +74,7 @@ function day(value) {
  * @param {string} today Today as `YYYY-MM-DD`.
  * @return {'valid'|'expired'|'upcoming'} The state.
  *
- * @spec openspec/changes/life-domain-theme-pages/tasks.md#t05
+ * @spec openspec/changes/archive/2026-12-03-life-domain-theme-pages/tasks.md#t05
  */
 export function productState(row, collection, today) {
 	const from = day(row?.[collection?.validFromField])
@@ -171,8 +171,8 @@ export function shownValue(value, config, locale = 'nl') {
  * @param {{collection: object, today: string, format: (date: string) => string, t: (key: string, vars?: object) => string}} reading The products collection, today as `YYYY-MM-DD`, how a date is written for the reader, and the translator.
  * @return {{id: string, title: string, state: string, tag: string, meta: string, validUntil: string, validUntilDay: string}} The view; `validUntilDay` is the last day alone, for the card's right-hand column under its own label.
  *
- * @spec openspec/changes/life-domain-theme-pages/tasks.md#t05
- * @spec openspec/changes/life-domain-theme-pages/tasks.md#t09
+ * @spec openspec/changes/archive/2026-12-03-life-domain-theme-pages/tasks.md#t05
+ * @spec openspec/changes/archive/2026-12-03-life-domain-theme-pages/tasks.md#t09
  */
 export function productView(row, reading) {
 	const { collection, today } = reading
@@ -255,7 +255,7 @@ function lastDayLine(until, reading) {
  * @param {string} today Today as `YYYY-MM-DD`.
  * @return {Array<object>} A sorted copy.
  *
- * @spec openspec/changes/life-domain-theme-pages/tasks.md#t05
+ * @spec openspec/changes/archive/2026-12-03-life-domain-theme-pages/tasks.md#t05
  */
 export function sortedProducts(rows, collection, today) {
 	const rank = { valid: 0, upcoming: 1, expired: 2 }
@@ -277,7 +277,7 @@ export function sortedProducts(rows, collection, today) {
  * @param {(key: string, vars?: object) => string} t The translator.
  * @return {string} The line.
  *
- * @spec openspec/changes/life-domain-theme-pages/tasks.md#t05
+ * @spec openspec/changes/archive/2026-12-03-life-domain-theme-pages/tasks.md#t05
  */
 export function countLine(count, collection, t) {
 	const label = collection?.countLabel
@@ -298,7 +298,7 @@ export function countLine(count, collection, t) {
  * @param {object} row The row.
  * @return {boolean} True without a condition, or when the row satisfies it.
  *
- * @spec openspec/changes/life-domain-theme-pages/tasks.md#t06
+ * @spec openspec/changes/archive/2026-12-03-life-domain-theme-pages/tasks.md#t06
  */
 export function whenHolds(when, row) {
 	if (!when || typeof when !== 'object') {
@@ -329,7 +329,7 @@ export function whenHolds(when, row) {
  * @param {Array<{app: string, collection: object, rows: Array<object>}>} products The theme's product collections with their rows.
  * @return {Array<{app: string, action: object}>} The actions to show.
  *
- * @spec openspec/changes/life-domain-theme-pages/tasks.md#t06
+ * @spec openspec/changes/archive/2026-12-03-life-domain-theme-pages/tasks.md#t06
  */
 export function offeredActions(actions, products) {
 	return actions.filter(({ app, action }) => {
@@ -355,7 +355,7 @@ export function offeredActions(actions, products) {
  * @param {{app: string, collection: object}} product The product collection.
  * @return {boolean}
  *
- * @spec openspec/changes/life-domain-theme-pages/tasks.md#t09
+ * @spec openspec/changes/archive/2026-12-03-life-domain-theme-pages/tasks.md#t09
  */
 export function actsOn(app, action, product) {
 	if (app !== product.app) {
@@ -381,7 +381,7 @@ export function actsOn(app, action, product) {
  * @param {Array<{app: string, action: object}>} actions The theme's actions.
  * @return {Array<object>} The actions.
  *
- * @spec openspec/changes/life-domain-theme-pages/tasks.md#t05
+ * @spec openspec/changes/archive/2026-12-03-life-domain-theme-pages/tasks.md#t05
  */
 export function rowActions(row, product, actions) {
 	return actions
@@ -400,7 +400,7 @@ export function rowActions(row, product, actions) {
  * @param {Array<object>} themes The aggregate's `themes`.
  * @return {Array<{slug: string, title: string}>} The themes to list.
  *
- * @spec openspec/changes/life-domain-theme-pages/tasks.md#t04
+ * @spec openspec/changes/archive/2026-12-03-life-domain-theme-pages/tasks.md#t04
  */
 export function themesToList(themes) {
 	return (Array.isArray(themes) ? themes : [])
@@ -430,7 +430,7 @@ export function themesToList(themes) {
  * @param {{tr: (key: string, vars?: object) => string, locale: string, today: Date, yourTurn?: Array<string>, steps?: Record<string, Array<object>|null>}} reading The translator, the page language, today, the turn values at which the resident must act and the steps read per case id.
  * @return {Array<{id: string, title: string, status: string, tone: string, line: string, dueDay: string}>} The cases.
  *
- * @spec openspec/changes/life-domain-theme-pages/tasks.md#t09
+ * @spec openspec/changes/archive/2026-12-03-life-domain-theme-pages/tasks.md#t09
  */
 export function themeCaseViews(rows, collection, reading) {
 	return runningCaseRows(rows, collection).map((row) => {
@@ -465,7 +465,7 @@ export function themeCaseViews(rows, collection, reading) {
  * @param {Array<{collection: object, rows: Array<object>}>} entries The cases collections with their rows.
  * @return {Promise<Record<string, Array<object>|null>>} The steps per case id.
  *
- * @spec openspec/changes/life-domain-theme-pages/tasks.md#t09
+ * @spec openspec/changes/archive/2026-12-03-life-domain-theme-pages/tasks.md#t09
  */
 export async function themeCaseSteps(api, entries) {
 	const steps = {}
@@ -497,7 +497,7 @@ export async function themeCaseSteps(api, entries) {
  * @param {Array<{collection: object}>} entries The gathered cases collections.
  * @return {string} The shared label, or ''.
  *
- * @spec openspec/changes/life-domain-theme-pages/tasks.md#t09
+ * @spec openspec/changes/archive/2026-12-03-life-domain-theme-pages/tasks.md#t09
  */
 export function themeCasesHeading(entries) {
 	const labels = new Set(
@@ -531,7 +531,7 @@ function firstColumn(collection, render) {
  * @param {object} collection The task collection.
  * @return {{title: string, due: string}} The field names, '' for none.
  *
- * @spec openspec/changes/life-domain-theme-pages/tasks.md#t09
+ * @spec openspec/changes/archive/2026-12-03-life-domain-theme-pages/tasks.md#t09
  */
 export function taskFields(collection) {
 	const named = (key) => (Array.isArray(collection?.[key]) && typeof collection[key][0] === 'string' ? collection[key][0] : '')
@@ -556,7 +556,7 @@ export function taskFields(collection) {
  * @param {string} [locale] The page language, for an amount.
  * @return {{title: string, sub: string, due: string}} The values; `due` is the raw date, '' when none.
  *
- * @spec openspec/changes/life-domain-theme-pages/tasks.md#t09
+ * @spec openspec/changes/archive/2026-12-03-life-domain-theme-pages/tasks.md#t09
  */
 export function taskView(row, collection, locale = 'nl') {
 	const fields = taskFields(collection)
@@ -591,7 +591,7 @@ export function taskView(row, collection, locale = 'nl') {
  * @param {Array<object>} contributions The aggregate's contributions.
  * @return {string} The route, such as `/mijn/dossiq/startParkeervergunningBewoners`.
  *
- * @spec openspec/changes/life-domain-theme-pages/tasks.md#t09
+ * @spec openspec/changes/archive/2026-12-03-life-domain-theme-pages/tasks.md#t09
  */
 export function actionRoute(entry, contributions) {
 	const id = String(entry?.action?.id || '')
@@ -616,7 +616,7 @@ export function actionRoute(entry, contributions) {
  * @param {Array<object>} contributions The aggregate's contributions.
  * @return {{product: object, row: object, id: string}|null} The product collection, its row and the row's id.
  *
- * @spec openspec/changes/life-domain-theme-pages/tasks.md#t09
+ * @spec openspec/changes/archive/2026-12-03-life-domain-theme-pages/tasks.md#t09
  */
 export function offerTarget(entry, products, contributions) {
 	if (!entry?.action || actionRoute(entry, contributions) !== '') {
@@ -638,7 +638,7 @@ export function offerTarget(entry, products, contributions) {
  * @param {Array<object>} contributions The aggregate's contributions.
  * @return {Array<{app: string, action: object}>} The same actions, reordered.
  *
- * @spec openspec/changes/life-domain-theme-pages/tasks.md#t09
+ * @spec openspec/changes/archive/2026-12-03-life-domain-theme-pages/tasks.md#t09
  */
 export function startsFirst(offered, contributions) {
 	const starts = (entry) => actionRoute(entry, contributions) !== ''
@@ -660,7 +660,7 @@ export function startsFirst(offered, contributions) {
  * @param {Array<object>} contributions The aggregate's contributions.
  * @return {Array<string>} The turn values, or [] when no block names any.
  *
- * @spec openspec/changes/life-domain-theme-pages/tasks.md#t09
+ * @spec openspec/changes/archive/2026-12-03-life-domain-theme-pages/tasks.md#t09
  */
 export function themeYourTurn(entry, contributions) {
 	if (!entry?.collection) {
@@ -696,7 +696,7 @@ export function themeYourTurn(entry, contributions) {
  * @param {Array<object>} contributions The aggregate's contributions.
  * @return {string} The route, such as `/mijn/dossiq/mijnZaken/<id>`.
  *
- * @spec openspec/changes/life-domain-theme-pages/tasks.md#t09
+ * @spec openspec/changes/archive/2026-12-03-life-domain-theme-pages/tasks.md#t09
  */
 export function recordRoute(entry, id, contributions) {
 	if (!id || !entry?.collection) {
@@ -733,7 +733,7 @@ const DONE_TASK_STATES = ['completed', 'cancelled', 'terminated', 'closed']
  * @param {((key: string, vars?: object) => string)|null} tr The reader's translator; with it, a case number joins the line.
  * @return {Array<{key: string, uuid: string, title: string, sub: string, due: string}>} The rows; `due` is the raw date, '' when none.
  *
- * @spec openspec/changes/life-domain-theme-pages/tasks.md#t09
+ * @spec openspec/changes/archive/2026-12-03-life-domain-theme-pages/tasks.md#t09
  */
 export function themePortalTasks(tasks, cases, tr = null) {
 	// The case's title, and its number when the case has one and a translator

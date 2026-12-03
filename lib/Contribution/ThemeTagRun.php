@@ -19,7 +19,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/life-domain-theme-pages/tasks.md#t02
+ * @spec openspec/changes/archive/2026-12-03-life-domain-theme-pages/tasks.md#t02
  */
 
 declare(strict_types=1);
@@ -31,7 +31,7 @@ namespace OCA\Portaliq\Contribution;
  *
  * @internal
  *
- * @spec openspec/changes/life-domain-theme-pages/tasks.md#t02
+ * @spec openspec/changes/archive/2026-12-03-life-domain-theme-pages/tasks.md#t02
  */
 final class ThemeTagRun {
 	/**

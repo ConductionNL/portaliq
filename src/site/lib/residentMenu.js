@@ -414,7 +414,7 @@ function themeGroup(ctx) {
  * @param {object} entry The theme's navigation entry.
  * @param {MenuContext} ctx What the items are built from.
  * @return {object} The item.
- * @spec openspec/changes/life-domain-theme-pages/tasks.md#t10
+ * @spec openspec/changes/archive/2026-12-03-life-domain-theme-pages/tasks.md#t10
  */
 function withRunningCases(item, entry, ctx) {
 	const count = ctx.themeCases?.[entry.theme?.slug] || 0

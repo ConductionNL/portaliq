@@ -15,6 +15,7 @@
 - [portal-scope-list-membership](../../changes/portal-scope-list-membership/)
 - [action-summary-sentence](../../changes/archive/2026-11-29-action-summary-sentence/)
 - [card-status-today](../../changes/archive/2026-11-29-card-status-today/)
+- [life-domain-theme-pages](../../changes/archive/2026-12-03-life-domain-theme-pages/) _(archived 2026-12-03)_
 
 ## Purpose
 
@@ -1516,7 +1517,7 @@ A contribution page MAY declare `group`: a short label in the reader's language,
 
 ### Requirement: A collection may say how the values of any of its fields read
 
-A collection MAY declare `fieldConfigs`: per field, a `label` and a `valueLabels` map of the same shape a column carries. The normaliser MUST keep a non-blank string label of at most 200 characters and a `valueLabels` map under the column rules, only for a field the collection projects (any field, when it projects none), and MUST drop the key when nothing usable is left. The site MUST use them for a detail field that is no column, and for a column that declares no value labels of its own. A column's own `label` and `valueLabels` MUST win.
+A collection MAY declare `fieldConfigs`: per field, a `label` and a `valueLabels` map of the same shape a column carries. The normaliser MUST keep a string label of at most 200 characters, and MUST keep a blank label as the empty string: that field reads without a label, and the schema's title MUST NOT be filled in for it and a `valueLabels` map under the column rules, only for a field the collection projects (any field, when it projects none), and MUST drop the key when nothing usable is left. The site MUST use them for a detail field that is no column, and for a column that declares no value labels of its own. A column's own `label` and `valueLabels` MUST win. An entry MAY also carry a `format` (`nl-licence-plate` or `eur`) and a `template` holding `{value}`; the normaliser MUST keep them only when they hold. The site MUST write a field with a `format` that way (a plate with its dashes, an amount in euros) on the theme page, in a detail card and in a table column that declares no `render` of its own.
 
 #### Scenario: A complaint's category reads in words on the detail card
 - GIVEN pipelinq's complaint collection declares `fieldConfigs.complaintCategory: {label: "Soort klacht", valueLabels: {"service": "Dienstverlening"}}`
@@ -1526,18 +1527,23 @@ A collection MAY declare `fieldConfigs`: per field, a `label` and a `valueLabels
 - @e2e exclude pinned by `tests/value-labels.spec.mjs` ("the detail card shows the fieldConfigs label and value label") and `CollectionFieldConfigsTest::testAFieldKeepsItsLabelAndValueLabels`
 
 #### Scenario: Malformed field configs are dropped
-- GIVEN `fieldConfigs` that is no map, an entry for a field the collection does not project, or an entry with a blank label and a malformed map
+- GIVEN `fieldConfigs` that is no map, an entry for a field the collection does not project, or an entry with a label that is no string and a malformed map
 - WHEN the manifest is normalised
 - THEN those entries are dropped, and the key goes when nothing is left
 - @e2e exclude pinned by `CollectionFieldConfigsTest::testFieldConfigsAreFailClosed`
 
-#### Scenario: A product's meta line writes a plate with its dashes and a count in its own words
-- GIVEN dossiq's permit collection declares `fieldConfigs.kenteken: {label: "Kenteken", format: "nl-licence-plate"}` and `fieldConfigs.bezoekersurenOver: {template: "Nog {value} bezoekersuren over"}`, both meta fields
-- AND a permit stores `kenteken: "GZ482K"` and `bezoekersurenOver: 26`
-- WHEN the theme page draws the permit card
-- THEN its meta line reads "Kenteken GZ-482-K · Nog 26 bezoekersuren over", as board ThemeOverview draws it
-- AND the normaliser keeps only the known `format` `nl-licence-plate` and a `template` of at most 200 characters that holds `{value}`; a template replaces the label
-- @e2e exclude pinned by `tests/life-domain-themes.spec.mjs` ("a plate reads with its dashes and a template writes the value in its own words") and `CollectionFieldConfigNormaliserTest::testAFormatAndATemplateAreKeptWhenTheyHold`
+#### Scenario: An empty label leaves the field without one
+- GIVEN dossiq's permit collection declares `fieldConfigs.adres: {label: ""}` and `metaFields` names `adres`
+- AND the permit schema titles `adres` "Address"
+- WHEN the resident opens the Parkeren theme page
+- THEN the permit's meta line reads "Lindelaan 14", not "Address Lindelaan 14"
+- @e2e exclude pinned by `CollectionFieldConfigNormaliserTest::testABlankLabelIsKeptAsNoLabel`, `CollectionSchemaLabelsTest::testAnEmptyLabelFromTheAppStaysEmpty` and `tests/life-domain-themes.spec.mjs` ("a meta field the app gives an empty label stands without one")
+
+#### Scenario: A permit's plate reads with its dashes on its own page
+- GIVEN dossiq's permit collection declares `fieldConfigs.kenteken: {format: "nl-licence-plate"}` and stores `GZ482K`
+- WHEN the resident opens the Parkeren theme page, or the permit's own page
+- THEN both read "GZ-482-K"
+- @e2e exclude pinned by `tests/collection-cells-columns-and-values.spec.mjs` ("a field config format writes a plate with its dashes and an amount in euros") and `tests/life-domain-themes.spec.mjs`; checked live 3 Dec 2026
 
 ### Requirement: A contributed page MAY place itself in the menu, per record, or as home (REQ-SMO-020)
 

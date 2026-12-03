@@ -404,7 +404,7 @@ import {
 const PRODUCT_TONES = { valid: 'success', upcoming: 'info', expired: 'neutral' }
 
 /**
- * @spec openspec/changes/life-domain-theme-pages/tasks.md#t03
+ * @spec openspec/changes/archive/2026-12-03-life-domain-theme-pages/tasks.md#t03
  */
 export default {
 	name: 'ThemePage',
@@ -454,7 +454,7 @@ export default {
 	computed: {
 		/**
 		 * @return {string} The theme's own route.
-		 * @spec openspec/changes/life-domain-theme-pages/tasks.md#t05b
+		 * @spec openspec/changes/archive/2026-12-03-life-domain-theme-pages/tasks.md#t05b
 		 */
 		themeRoute() {
 			return this.entry?.special ? routeForNav(this.entry) : ''
@@ -462,7 +462,7 @@ export default {
 
 		/**
 		 * @return {string} The route of the full product list of this theme.
-		 * @spec openspec/changes/life-domain-theme-pages/tasks.md#t05b
+		 * @spec openspec/changes/archive/2026-12-03-life-domain-theme-pages/tasks.md#t05b
 		 */
 		productsRoute() {
 			return themeProductsRoute(this.entry)
@@ -470,7 +470,7 @@ export default {
 
 		/**
 		 * @return {boolean} Whether this is the full product list: every product, expired ones last, and nothing else.
-		 * @spec openspec/changes/life-domain-theme-pages/tasks.md#t05b
+		 * @spec openspec/changes/archive/2026-12-03-life-domain-theme-pages/tasks.md#t05b
 		 */
 		allProducts() {
 			return isThemeProductsRoute(this.entry, this.currentRoute)
@@ -478,7 +478,7 @@ export default {
 
 		/**
 		 * @return {object} The theme: slug, title, intro, productsLabel.
-		 * @spec openspec/changes/life-domain-theme-pages/tasks.md#t03
+		 * @spec openspec/changes/archive/2026-12-03-life-domain-theme-pages/tasks.md#t03
 		 */
 		theme() {
 			return (
@@ -493,7 +493,7 @@ export default {
 
 		/**
 		 * @return {{tasks: Array<object>, products: Array<object>, actions: Array<object>}} What the theme gathers.
-		 * @spec openspec/changes/life-domain-theme-pages/tasks.md#t03
+		 * @spec openspec/changes/archive/2026-12-03-life-domain-theme-pages/tasks.md#t03
 		 */
 		gathered() {
 			return gather(this.theme.slug, this.contributions?.contributions)
@@ -501,7 +501,7 @@ export default {
 
 		/**
 		 * @return {Array<object>} The product collections with their rows.
-		 * @spec openspec/changes/life-domain-theme-pages/tasks.md#t05
+		 * @spec openspec/changes/archive/2026-12-03-life-domain-theme-pages/tasks.md#t05
 		 */
 		products() {
 			return this.gathered.products
@@ -514,7 +514,7 @@ export default {
 
 		/**
 		 * @return {Array<object>} The open tasks of the theme, as rows to list.
-		 * @spec openspec/changes/life-domain-theme-pages/tasks.md#t03
+		 * @spec openspec/changes/archive/2026-12-03-life-domain-theme-pages/tasks.md#t03
 		 */
 		tasks() {
 			const reading = readerLocale(this.locale)
@@ -547,8 +547,8 @@ export default {
 
 		/**
 		 * @return {Array<{key: string, id: string, title: string, status: string, line: string, dueDay: string}>} The running cases of the theme's cases collections, as the board's cards.
-		 * @spec openspec/changes/life-domain-theme-pages/tasks.md#t10
-		 * @spec openspec/changes/life-domain-theme-pages/tasks.md#t09
+		 * @spec openspec/changes/archive/2026-12-03-life-domain-theme-pages/tasks.md#t10
+		 * @spec openspec/changes/archive/2026-12-03-life-domain-theme-pages/tasks.md#t09
 		 */
 		cases() {
 			const reading = {
@@ -575,7 +575,7 @@ export default {
 
 		/**
 		 * @return {string} The heading of the cases block: the label the theme's cases collections share ("Mijn zaken over parkeren", board ThemeOverview), or "My cases" when they name none or differ.
-		 * @spec openspec/changes/life-domain-theme-pages/tasks.md#t09
+		 * @spec openspec/changes/archive/2026-12-03-life-domain-theme-pages/tasks.md#t09
 		 */
 		casesHeading() {
 			return themeCasesHeading(this.gathered.cases) || this.t('My cases')
@@ -583,7 +583,7 @@ export default {
 
 		/**
 		 * @return {Array<object>} The actions to offer: a `when` must hold for a product held.
-		 * @spec openspec/changes/life-domain-theme-pages/tasks.md#t06
+		 * @spec openspec/changes/archive/2026-12-03-life-domain-theme-pages/tasks.md#t06
 		 */
 		offered() {
 			return startsFirst(
@@ -594,7 +594,7 @@ export default {
 
 		/**
 		 * @return {boolean} Whether there is nothing to show.
-		 * @spec openspec/changes/life-domain-theme-pages/tasks.md#t03
+		 * @spec openspec/changes/archive/2026-12-03-life-domain-theme-pages/tasks.md#t03
 		 */
 		isEmpty() {
 			// The full product list is empty when the resident holds none.
@@ -611,7 +611,7 @@ export default {
 
 		/**
 		 * @return {string} Today as `YYYY-MM-DD`.
-		 * @spec openspec/changes/life-domain-theme-pages/tasks.md#t05
+		 * @spec openspec/changes/archive/2026-12-03-life-domain-theme-pages/tasks.md#t05
 		 */
 		day() {
 			return this.today || new Date().toISOString().slice(0, 10)
@@ -621,7 +621,7 @@ export default {
 	/**
 	 * Read the rows of every collection the theme gathers.
 	 *
-	 * @spec openspec/changes/life-domain-theme-pages/tasks.md#t03
+	 * @spec openspec/changes/archive/2026-12-03-life-domain-theme-pages/tasks.md#t03
 	 */
 	async mounted() {
 		await this.load()
@@ -634,7 +634,7 @@ export default {
 		 *
 		 * @param {{uuid?: string}} task The task row.
 		 * @return {void}
-		 * @spec openspec/changes/life-domain-theme-pages/tasks.md#t09
+		 * @spec openspec/changes/archive/2026-12-03-life-domain-theme-pages/tasks.md#t09
 		 */
 		openTask(task) {
 			if (task?.uuid) {
@@ -646,7 +646,7 @@ export default {
 		/**
 		 * @param {string} state A product's state: valid, upcoming or expired.
 		 * @return {string} The tone of its tag.
-		 * @spec openspec/changes/life-domain-theme-pages/tasks.md#t09
+		 * @spec openspec/changes/archive/2026-12-03-life-domain-theme-pages/tasks.md#t09
 		 */
 		toneOf(state) {
 			return PRODUCT_TONES[state] || 'neutral'
@@ -655,7 +655,7 @@ export default {
 		/**
 		 * @param {object} action A row action.
 		 * @return {boolean} Whether it goes to its app's endpoint (its own dialog) rather than an update form.
-		 * @spec openspec/changes/life-domain-theme-pages/tasks.md#t09
+		 * @spec openspec/changes/archive/2026-12-03-life-domain-theme-pages/tasks.md#t09
 		 */
 		isEndpoint(action) {
 			return isEndpointRowAction(action)
@@ -664,7 +664,7 @@ export default {
 		/**
 		 * @param {{app: string, collection: object}} entry A gathered collection.
 		 * @return {string} Its key in `rows`.
-		 * @spec openspec/changes/life-domain-theme-pages/tasks.md#t03
+		 * @spec openspec/changes/archive/2026-12-03-life-domain-theme-pages/tasks.md#t03
 		 */
 		keyOf(entry) {
 			return `${entry.app}:${entry.collection.id}`
@@ -674,7 +674,7 @@ export default {
 		 * Read the rows, each collection on its own: one that fails reads as empty.
 		 *
 		 * @return {Promise<void>} Resolves when read.
-		 * @spec openspec/changes/life-domain-theme-pages/tasks.md#t03
+		 * @spec openspec/changes/archive/2026-12-03-life-domain-theme-pages/tasks.md#t03
 		 */
 		async load() {
 			const wanted = [
@@ -709,7 +709,7 @@ export default {
 		/**
 		 * @param {{app: string, action: object}} entry An offered action.
 		 * @return {string} The in-site route of its start page, or ''.
-		 * @spec openspec/changes/life-domain-theme-pages/tasks.md#t09
+		 * @spec openspec/changes/archive/2026-12-03-life-domain-theme-pages/tasks.md#t09
 		 */
 		routeOfAction(entry) {
 			return actionRoute(entry, this.contributions?.contributions || this.contributions)
@@ -721,7 +721,7 @@ export default {
 		 *
 		 * @param {{app: string, action: object}} entry An offered action.
 		 * @return {{id: string, action: object, row: object}|null} What `editing` takes, or null.
-		 * @spec openspec/changes/life-domain-theme-pages/tasks.md#t09
+		 * @spec openspec/changes/archive/2026-12-03-life-domain-theme-pages/tasks.md#t09
 		 */
 		heldOffer(entry) {
 			const target = offerTarget(entry, this.products, this.contributions?.contributions || this.contributions)
@@ -734,7 +734,7 @@ export default {
 		/**
 		 * @param {string} route An in-site route.
 		 * @return {string} Its address, so a new tab works.
-		 * @spec openspec/changes/life-domain-theme-pages/tasks.md#t09
+		 * @spec openspec/changes/archive/2026-12-03-life-domain-theme-pages/tasks.md#t09
 		 */
 		hrefOf(route) {
 			return siteHref(route)
@@ -746,7 +746,7 @@ export default {
 		 * @param {MouseEvent} event The click.
 		 * @param {{app: string, action: object}} entry The action.
 		 * @return {void}
-		 * @spec openspec/changes/life-domain-theme-pages/tasks.md#t09
+		 * @spec openspec/changes/archive/2026-12-03-life-domain-theme-pages/tasks.md#t09
 		 */
 		openAction(event, entry) {
 			this.openRoute(event, this.routeOfAction(entry))
@@ -758,7 +758,7 @@ export default {
 		 * @param {MouseEvent} event The click.
 		 * @param {string} route The route.
 		 * @return {void}
-		 * @spec openspec/changes/life-domain-theme-pages/tasks.md#t09
+		 * @spec openspec/changes/archive/2026-12-03-life-domain-theme-pages/tasks.md#t09
 		 */
 		openRoute(event, route) {
 			if (event?.ctrlKey || event?.metaKey || event?.shiftKey) {
@@ -771,7 +771,7 @@ export default {
 		/**
 		 * @param {string} value A date.
 		 * @return {string} It as written for the reader, or ''.
-		 * @spec openspec/changes/life-domain-theme-pages/tasks.md#t05
+		 * @spec openspec/changes/archive/2026-12-03-life-domain-theme-pages/tasks.md#t05
 		 */
 		dateOf(value) {
 			return value ? longDate(value, readerLocale(this.locale)) : ''
@@ -780,7 +780,7 @@ export default {
 		/**
 		 * @param {{collection: object, rows: Array<object>}} product A product collection with its rows.
 		 * @return {string} The count line.
-		 * @spec openspec/changes/life-domain-theme-pages/tasks.md#t05
+		 * @spec openspec/changes/archive/2026-12-03-life-domain-theme-pages/tasks.md#t05
 		 */
 		countLine(product) {
 			return countLine(product.rows.length, product.collection, this.t)
@@ -789,7 +789,7 @@ export default {
 		/**
 		 * @param {{collection: object, rows: Array<object>}} product A product collection with its rows.
 		 * @return {boolean} Whether there are more products than the page shows, or any has expired.
-		 * @spec openspec/changes/life-domain-theme-pages/tasks.md#t05
+		 * @spec openspec/changes/archive/2026-12-03-life-domain-theme-pages/tasks.md#t05
 		 */
 		hasMore(product) {
 			return (
@@ -811,8 +811,8 @@ export default {
 		 *
 		 * @param {{app: string, collection: object, rows: Array<object>}} product A product collection with its rows.
 		 * @return {Array<{row: object, view: object, actions: Array<object>, route: string}>} The rows to show; `route` opens the product's own page when its app declares one (board ThemeOverview draws the title as a link), else ''.
-		 * @spec openspec/changes/life-domain-theme-pages/tasks.md#t05
-		 * @spec openspec/changes/life-domain-theme-pages/tasks.md#t09
+		 * @spec openspec/changes/archive/2026-12-03-life-domain-theme-pages/tasks.md#t05
+		 * @spec openspec/changes/archive/2026-12-03-life-domain-theme-pages/tasks.md#t09
 		 */
 		shownProducts(product) {
 			const sorted = sortedProducts(product.rows, product.collection, this.day)
@@ -838,7 +838,7 @@ export default {
 		 *
 		 * @param {{app: string, collection: object}} product The product collection.
 		 * @return {Promise<void>} Resolves when read.
-		 * @spec openspec/changes/life-domain-theme-pages/tasks.md#t05
+		 * @spec openspec/changes/archive/2026-12-03-life-domain-theme-pages/tasks.md#t05
 		 */
 		async saved(product) {
 			this.editing = null

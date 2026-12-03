@@ -16,7 +16,7 @@ use PHPUnit\Framework\TestCase;
  *
  * @spec openspec/specs/site-resident-menu/spec.md#requirement-a-portal-may-lay-out-the-resident-menu-and-its-cases-page
  * @spec openspec/specs/site-resident-menu/spec.md#requirement-a-portal-may-leave-items-out-of-the-resident-menu
- * @spec openspec/changes/life-domain-theme-pages/tasks.md#t09
+ * @spec openspec/changes/archive/2026-12-03-life-domain-theme-pages/tasks.md#t09
  */
 class PortalResidentMenuTest extends TestCase {
 

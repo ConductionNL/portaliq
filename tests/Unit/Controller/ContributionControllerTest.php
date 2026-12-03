@@ -187,7 +187,7 @@ class ContributionControllerTest extends TestCase {
 	/**
 	 * The portal the site names in its header alone decides the themes.
 	 *
-	 * @spec openspec/changes/life-domain-theme-pages/tasks.md#t02
+	 * @spec openspec/changes/archive/2026-12-03-life-domain-theme-pages/tasks.md#t02
 	 */
 	public function testTheSiteHeaderNamesThePortalForTheThemes(): void {
 		$aggregate = [
