@@ -4,5 +4,5 @@
   - node `tests/site-school-displays.spec.mjs`.
 - [x] **T2**: `DisplayKeys` keeps `overlineDateField`, `overlineFields` and `statusLabels`; the register documents them.
   - PHPUnit `DisplayKeysTest::testStatusLabelsKeepAWordPerValue`, `testRowsKeepTheLineAboveTheTitle`.
-- [ ] **T3**: live: Fenna de Jong's overview on Mijn Zuiddrecht (learniq vo set) shows "Huiswerk en toetsen" as rows beside board vaartveld/MyOverview.
-- [ ] **T4**: `openspec validate a-row-may-carry-a-line-above-its-title --strict`
+- [x] **T3**: live: Fenna de Jong's overview on Mijn Zuiddrecht (learniq vo set) shows "Huiswerk en toetsen" as rows beside board vaartveld/MyOverview.
+- [x] **T4**: `openspec validate a-row-may-carry-a-line-above-its-title --strict`
