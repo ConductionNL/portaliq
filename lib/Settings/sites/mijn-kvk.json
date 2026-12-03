@@ -80,7 +80,18 @@
 				"Wat u nog moet doen": "Wat je nog moet doen",
 				"Dit kunt u meteen online regelen.": "Dit kun je meteen online regelen.",
 				"Lopende zaken van uw bedrijf": "Lopende zaken van je bedrijf",
-				"Verzoeken van uw bedrijf": "Verzoeken van je bedrijf"
+				"Verzoeken van uw bedrijf": "Verzoeken van je bedrijf",
+				"You wrote": "Je schreef",
+				"Your conversations could not be loaded.": "Je gesprekken konden niet worden geladen.",
+				"Where your case stands could not be loaded.": "Waar je zaak staat kon niet worden geladen.",
+				"{name} has been added to your case.": "{name} is toegevoegd aan je zaak.",
+				"From you": "Van jou",
+				"Read the conditions and accept them before you download this document.": "Lees de voorwaarden en ga ermee akkoord voordat je dit document downloadt.",
+				"On whose behalf you act": "Namens wie je werkt",
+				"You are now acting for {party}.": "Je regelt nu zaken voor {party}.",
+				"You are now handling your own affairs.": "Je regelt nu je eigen zaken.",
+				"You now see the cases of everyone you act for.": "Je ziet nu de zaken van iedereen voor wie je zaken regelt.",
+				"Everyone you act for": "Iedereen voor wie je zaken regelt"
 			}
 		},
 		"greetingLine": "Je bent ingelogd voor {organisationName}, KVK-nummer {kvkNumber}.",
