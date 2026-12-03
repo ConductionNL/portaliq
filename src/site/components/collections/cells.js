@@ -18,6 +18,7 @@
 // @spec openspec/specs/site-portal-parity/spec.md#requirement-a-collection-table-must-follow-the-declared-columns-req-srp-015
 
 import { DAY_AND_MINUTE } from '../../lib/dayAndMinute.js'
+import { plateWithDashes } from '../../lib/licencePlate.js'
 
 /** Keys a row carries for the machine, never shown as a column. */
 const ENVELOPE = new Set(['@self', '_files', '_columns', 'id', 'uuid'])
@@ -167,7 +168,7 @@ function derivedColumn(collection, field) {
 	return {
 		field,
 		label: columnLabel({ field, label: config.label }),
-		render: 'text',
+		render: formatRender(config) || 'text',
 		...(config.valueLabels ? { valueLabels: config.valueLabels } : {}),
 	}
 }
@@ -208,7 +209,7 @@ function declaredColumn(collection, column) {
 	return {
 		...column,
 		label: columnLabel({ label: config.label, ...withLabel(column) }),
-		render: column.render || 'text',
+		render: column.render || formatRender(config) || 'text',
 		...(valueLabels ? { valueLabels } : {}),
 	}
 }
@@ -297,12 +298,30 @@ export function detailFields(collection, row) {
 		return {
 			field,
 			label: columnLabel(column),
-			render: column.render || 'text',
+			render: column.render || formatRender(config) || 'text',
 			linkLabel: column.linkLabel,
 			valueLabels: column.valueLabels || config.valueLabels,
 			declared: declared.length > 0,
 		}
 	})
+}
+
+/** The render kind a field config's `format` asks for, when the column names none. */
+const FORMAT_RENDERS = Object.freeze({ 'nl-licence-plate': 'nl-licence-plate', eur: 'currency' })
+
+/**
+ * The render kind of a field's `format` (`fieldConfigs.<field>.format`): a
+ * plate with its dashes, an amount in euros; '' for any other.
+ *
+ * @param {{format?: string}} config The field's config.
+ * @return {string} The render kind, or ''.
+ * @spec openspec/changes/life-domain-theme-pages/tasks.md#t09
+ */
+export function formatRender(config) {
+	const format = config?.format
+	return typeof format === 'string' && Object.hasOwn(FORMAT_RENDERS, format)
+		? FORMAT_RENDERS[format]
+		: ''
 }
 
 /**
@@ -579,6 +598,7 @@ const RENDERED = {
 	boolean: (value, { t }) => (value ? t('Yes') : t('No')),
 	date: (value, { locale }) => formatMoment(value, false, locale),
 	datetime: (value, { locale }) => formatMoment(value, true, locale),
+	'nl-licence-plate': (value) => plateWithDashes(String(value)),
 	currency: (value, { locale }) => {
 		try {
 			return new Intl.NumberFormat(locale, {

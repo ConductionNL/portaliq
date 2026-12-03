@@ -158,3 +158,28 @@ test('a QR cell takes wallet and web addresses, makes a path absolute, and nothi
 	assert.equal(qrHref(42, 'https://s.nl'), '')
 	assert.equal(qrHref('', 'https://s.nl'), '')
 })
+
+test('a field config format writes a plate with its dashes and an amount in euros', async () => {
+	const { formatCell, formatRender } = await import('../src/site/components/collections/cells.js')
+	const collection = {
+		columns: [{ field: 'bedrag', render: 'text' }],
+		fieldConfigs: {
+			kenteken: { label: 'Kenteken', format: 'nl-licence-plate' },
+			bedrag: { format: 'eur' },
+			adres: { format: 'unknown' },
+		},
+		detail: { fields: ['kenteken', 'bedrag', 'adres'] },
+	}
+	const fields = detailFields(collection, { kenteken: 'GZ482K', bedrag: 38.5, adres: 'Lindelaan 14' })
+	assert.deepEqual(fields.map((f) => f.render), ['nl-licence-plate', 'text', 'text'], 'a column\'s own render wins')
+	const t = (s) => s
+	assert.equal(formatCell('GZ482K', fields[0].render, { locale: 'nl', t }), 'GZ-482-K')
+	assert.equal(formatCell('not a plate', 'nl-licence-plate', { locale: 'nl', t }), 'not a plate')
+	assert.equal(formatRender({ format: 'eur' }), 'currency')
+	assert.equal(formatRender({}), '')
+	assert.equal(formatRender(null), '')
+	const derived = deriveColumns({ fieldConfigs: collection.fieldConfigs }, [{ kenteken: 'GZ482K' }])
+	assert.equal(derived[0].render, 'nl-licence-plate', 'a derived column takes the format too')
+	const declared = deriveColumns({ columns: [{ field: 'kenteken' }], fieldConfigs: collection.fieldConfigs }, [])
+	assert.equal(declared[0].render, 'nl-licence-plate', 'a declared column without a render takes the format')
+})
