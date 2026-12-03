@@ -37,7 +37,7 @@ use OCP\IConfig;
  * Read per request from app config: a change is picked up on the next page
  * load, nothing is cached here.
  *
- * @spec openspec/changes/portal-follows-the-house-style/specs/portaliq-cms/spec.md#requirement-a-portal-follows-the-instances-house-style-req-phs-001
+ * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-portal-follows-the-instances-house-style-req-phs-001
  */
 class PortalHouseStyle {
 
@@ -92,7 +92,7 @@ class PortalHouseStyle {
 	 *
 	 * @return array<string, mixed>|null
 	 *
-	 * @spec openspec/changes/portal-follows-the-house-style/specs/portaliq-cms/spec.md#requirement-a-portal-follows-the-instances-house-style-req-phs-001
+	 * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-portal-follows-the-instances-house-style-req-phs-001
 	 */
 	public function applyTo(?array $portal): ?array {
 		if ($portal === null) {
@@ -128,7 +128,7 @@ class PortalHouseStyle {
 	 *
 	 * @return string|null
 	 *
-	 * @spec openspec/changes/portal-follows-the-house-style/specs/portaliq-cms/spec.md#requirement-a-portal-follows-the-instances-house-style-req-phs-001
+	 * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-portal-follows-the-instances-house-style-req-phs-001
 	 */
 	public function activeSet(): ?string {
 		$appId = $this->resolver->themeAppId();
@@ -149,7 +149,7 @@ class PortalHouseStyle {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/portal-follows-the-house-style/specs/portaliq-cms/spec.md#requirement-a-portal-follows-the-instances-house-style-req-phs-001
+	 * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-portal-follows-the-instances-house-style-req-phs-001
 	 */
 	private function followsEverywhere(): bool {
 		return $this->config !== null && $this->config->getAppValue('portaliq', self::FOLLOW_KEY, '0') === '1';

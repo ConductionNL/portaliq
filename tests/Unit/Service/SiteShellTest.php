@@ -291,7 +291,7 @@ class SiteShellTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/portal-follows-the-house-style/specs/portaliq-cms/spec.md#requirement-a-portal-follows-the-instances-house-style-req-phs-001
+	 * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-portal-follows-the-instances-house-style-req-phs-001
 	 */
 	public function testTheSiteWearsTheHouseStyleWhenThePortalFollowsIt(): void {
 		$portal = ['slug' => 'zuid', 'theme' => 'base', 'tokens' => ['--nldesign-color-primary' => '#123456']];
