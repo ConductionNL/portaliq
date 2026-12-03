@@ -78,6 +78,7 @@
 								: []
 						"
 						button
+						linkTitle
 						data-testid="theme-task"
 						@open="openTask(task)" />
 				</ul>
