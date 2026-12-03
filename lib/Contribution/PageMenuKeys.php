@@ -10,6 +10,7 @@
  *     "records": {"collection": "children", "titleFields": [...], "subtitleFields": [...]}
  *     "perRecord": "children"           one menu entry per row of that collection
  *     "home": true                      the page opens /mijn
+ *     "homeSection": true               the page's blocks join the /mijn home page under it
  *
  * Every key is kept only in its one valid form and dropped otherwise, so a
  * typo leaves the page as it was without the key. `records` also accepts a
@@ -74,8 +75,9 @@ class PageMenuKeys {
 	}//end keys()
 
 	/**
-	 * The page's menu flags: `menu` only when it is false, `home` only when
-	 * it is true.
+	 * The page's menu flags: `menu` only when it is false, `home` and
+	 * `homeSection` only when they are true. A page cannot be both: `home`
+	 * wins, so a page that opens /mijn is never also drawn under itself.
 	 *
 	 * @param array<string, mixed> $page The declared page.
 	 *
@@ -89,6 +91,10 @@ class PageMenuKeys {
 
 		if (array_key_exists('home', $page) === true && $page['home'] === true) {
 			$out['home'] = true;
+		}
+
+		if (isset($out['home']) === false && ($page['homeSection'] ?? null) === true) {
+			$out['homeSection'] = true;
 		}
 
 		return $out;

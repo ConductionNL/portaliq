@@ -169,7 +169,7 @@ test('the Zuiddrecht Home draws "Online melden" and "Liever bellen?" as the boar
 	assert.equal(isAsideRun(melden.widgets), false)
 })
 
-// @spec openspec/changes/site-matches-the-zuiddrecht-boards/tasks.md
+// @spec openspec/changes/archive/2026-12-03-site-matches-the-zuiddrecht-boards/tasks.md
 test('on a designed site a notice closes with a small underlined "× ..." control, still a button', () => {
 	const css = readFileSync(new URL('../../css/site-theme.css', import.meta.url), 'utf8')
 	const rule = css.match(/\.pq-site:has\(\.pq-site__header--designed\) \.nl-banner \[data-testid="nl-banner-close"\] \{([^}]*)\}/)

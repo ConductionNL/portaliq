@@ -58,6 +58,7 @@ use OCA\Portaliq\Service\SiteShell;
 use OCA\Portaliq\Service\Cms\PlainAddress;
 use OCA\Portaliq\Service\Cms\SiteIcon;
 use OCA\Portaliq\Service\Publication\WithdrawnPublication;
+use OCA\Portaliq\Service\Theme\PortalHouseStyle;
 use OCA\Portaliq\Kernel\Contracts\SiteOrganisationInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\Attribute\AnonRateLimit;
@@ -121,6 +122,7 @@ class PortalPageController extends Controller {
 	 * @param PlainPageRendererInterface|null $plainPage The plain version of a page (site-honest-without-javascript).
 	 * @param SiteOrganisationInterface|null $siteOrganisation Names the portal's organisation in the head.
 	 * @param WithdrawnPublication|null $withdrawn Whether a path is a withdrawn publication's page; absent, none is.
+	 * @param PortalHouseStyle|null     $houseStyle Puts the instance's house style on a portal that follows it.
 	 */
 	public function __construct(
 		IRequest $request,
@@ -135,6 +137,7 @@ class PortalPageController extends Controller {
 		private readonly ?PlainPageRendererInterface $plainPage=null,
 		?SiteOrganisationInterface $siteOrganisation=null,
 		private readonly ?WithdrawnPublication $withdrawn=null,
+		?PortalHouseStyle $houseStyle=null,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 		$this->shell = new SiteShell(
@@ -146,7 +149,8 @@ class PortalPageController extends Controller {
 			notices: $notices,
 			configResolver: $configResolver,
 			siteIcon: $siteIcon,
-			siteOrganisation: $siteOrganisation
+			siteOrganisation: $siteOrganisation,
+			houseStyle: $houseStyle
 		);
 	}//end __construct()
 

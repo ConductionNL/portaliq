@@ -58,7 +58,7 @@ let counter = 0
 const MAX_TILES = 8
 
 /**
- * @spec openspec/changes/site-school-blocks/specs/portal-contribution-contract/spec.md#requirement-the-overview-blocks-may-take-the-school-displays
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-the-overview-blocks-may-take-the-school-displays
  */
 export default {
 	name: 'CalendarTiles',
@@ -97,7 +97,7 @@ export default {
 	computed: {
 		/**
 		 * @return {Function} The translator.
-		 * @spec openspec/changes/site-school-blocks/specs/portal-contribution-contract/spec.md#requirement-the-overview-blocks-may-take-the-school-displays
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-the-overview-blocks-may-take-the-school-displays
 		 */
 		tr() {
 			return mijnTranslator(this.t, this.locale)
@@ -127,7 +127,7 @@ export default {
 
 		/**
 		 * @return {Array<object>} What is coming, at most the limit.
-		 * @spec openspec/changes/site-school-blocks/specs/portal-contribution-contract/spec.md#requirement-the-overview-blocks-may-take-the-school-displays
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-the-overview-blocks-may-take-the-school-displays
 		 */
 		upcoming() {
 			return upcomingItems(this.items, this.fromDay).slice(
@@ -153,7 +153,7 @@ export default {
 		/**
 		 * @param {Date} date A day.
 		 * @return {string} It as `YYYY-MM-DD`, in local time.
-		 * @spec openspec/changes/site-school-blocks/specs/portal-contribution-contract/spec.md#requirement-the-overview-blocks-may-take-the-school-displays
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-the-overview-blocks-may-take-the-school-displays
 		 */
 		dayOf(date) {
 			const pad = (n) => String(n).padStart(2, '0')

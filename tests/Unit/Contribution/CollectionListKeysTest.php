@@ -121,6 +121,26 @@ class CollectionListKeysTest extends TestCase {
 	}//end testASortNeedsAProjectedFieldAndADirection()
 
 	/**
+	 * A block may show only the rows whose projected field holds one of its values.
+	 *
+	 * @return void
+	 */
+	public function testRowsWhenKeepsAProjectedFieldAndAShortListOfScalars(): void {
+		$this->assertSame(
+			expected: ['rowsWhen' => ['field' => 'status', 'in' => ['open', 'in_progress']]],
+			actual: $this->keys(block: ['rowsWhen' => ['field' => 'status', 'in' => ['open', 'in_progress'], 'not' => ['done']]])
+		);
+		$this->assertSame(expected: [], actual: $this->keys(block: ['rowsWhen' => ['field' => 'secret', 'in' => ['open']]]));
+		$this->assertSame(expected: [], actual: $this->keys(block: ['rowsWhen' => ['field' => 'status', 'in' => []]]));
+		$this->assertSame(expected: [], actual: $this->keys(block: ['rowsWhen' => ['field' => 'status', 'in' => 'open']]));
+		$nested = ['rowsWhen' => ['field' => 'status', 'in' => ['open', ['done']]]];
+		$this->assertSame(expected: [], actual: $this->keys(block: $nested));
+		$tooMany = ['rowsWhen' => ['field' => 'status', 'in' => range(1, 21)]];
+		$this->assertSame(expected: [], actual: $this->keys(block: $tooMany));
+		$this->assertSame(expected: [], actual: $this->keys(block: ['rowsWhen' => 'open']));
+	}//end testRowsWhenKeepsAProjectedFieldAndAShortListOfScalars()
+
+	/**
 	 * A collection that names no fields lets any field through: it projects them all.
 	 *
 	 * @return void
@@ -197,7 +217,7 @@ class CollectionListKeysTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/site-school-blocks/specs/portal-contribution-contract/spec.md#requirement-a-collection-block-may-leave-the-page-while-it-is-empty
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-block-may-leave-the-page-while-it-is-empty
 	 */
 	public function testHideWhenEmptyIsKeptOnlyWhenTrue(): void {
 		$this->assertSame(expected: ['hideWhenEmpty' => true], actual: $this->keys(block: ['hideWhenEmpty' => true]));

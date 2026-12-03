@@ -89,6 +89,9 @@ class PortalChallengeServiceTest extends TestCase {
 		$this->assertNotSame('', $issued['nonce']);
 		$this->assertNotSame('', $issued['signature']);
 		$this->assertGreaterThan(time(), $issued['expiresAt']);
+		// The challenge is answered as JSON: a raw HMAC made the endpoint a 500.
+		$this->assertMatchesRegularExpression('/^[0-9a-f]+$/', $issued['signature']);
+		$this->assertIsString(json_encode($issued, JSON_THROW_ON_ERROR));
 
 	}//end testTheIssuedChallengeNamesItsOwnAlgorithm()
 
@@ -303,11 +306,12 @@ class PortalChallengeServiceTest extends TestCase {
 		$random->method('generate')->willReturn('nonce-1');
 
 		// A real HMAC over a fixed key, so the test exercises the signature
-		// rather than a stub that would agree with anything.
+		// rather than a stub that would agree with anything. Raw bytes, as
+		// Nextcloud's ICrypto answers them.
 		$crypto = $this->createMock(ICrypto::class);
 		$crypto->method('calculateHMAC')->willReturnCallback(
 			static function (string $message, string $password = ''): string {
-				return hash_hmac('sha256', $message, ($password !== '' ? $password : 'instance-secret'));
+				return hash_hmac('sha256', $message, ($password !== '' ? $password : 'instance-secret'), true);
 			}
 		);
 

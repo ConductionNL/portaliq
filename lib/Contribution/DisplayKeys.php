@@ -24,7 +24,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/site-school-blocks/specs/portal-contribution-contract/spec.md#requirement-a-collection-block-may-draw-its-rows-as-dated-rows-bars-chips-or-richer-cards
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-block-may-draw-its-rows-as-dated-rows-bars-chips-or-richer-cards
  */
 
 declare(strict_types=1);
@@ -34,7 +34,7 @@ namespace OCA\Portaliq\Contribution;
 /**
  * Normalises the display keys of a collection block.
  *
- * @spec openspec/changes/site-school-blocks/specs/portal-contribution-contract/spec.md#requirement-a-collection-block-may-draw-its-rows-as-dated-rows-bars-chips-or-richer-cards
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-block-may-draw-its-rows-as-dated-rows-bars-chips-or-richer-cards
  */
 class DisplayKeys {
 	/**
@@ -42,7 +42,21 @@ class DisplayKeys {
 	 */
 	private const FIELDS = [
 		'cards' => ['statusField', 'noteField', 'soonField'],
-		'rows'  => ['dateField', 'subtitleField', 'quoteField', 'statusField', 'statusNoteField', 'statusNoteAtField', 'overlineDateField'],
+		'rows'  => [
+			'dateField',
+			'subtitleField',
+			'quoteField',
+			'statusField',
+			'statusNoteField',
+			'statusNoteAtField',
+			'overlineDateField',
+			'amountField',
+			'titleDateField',
+			// The person a row is about, as initials where no date tile stands.
+			'avatarField',
+			// A field holding a list, its entries shown under the row's text.
+			'listField',
+		],
 		'bars'  => ['labelField', 'valueField', 'noteField', 'captionField'],
 		'chips' => ['labelField', 'valuesField', 'averageField'],
 	];
@@ -80,7 +94,7 @@ class DisplayKeys {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/site-school-blocks/specs/portal-contribution-contract/spec.md#requirement-a-collection-block-may-draw-its-rows-as-dated-rows-bars-chips-or-richer-cards
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-block-may-draw-its-rows-as-dated-rows-bars-chips-or-richer-cards
 	 */
 	public function keys(array $block, ?array $collection): array {
 		$display = ($block['display'] ?? null);
@@ -93,7 +107,8 @@ class DisplayKeys {
 			+ $this->numbers(display: $display, block: $block) + $this->tones(display: $display, block: $block)
 			+ $this->statusLabels(display: $display, block: $block)
 			+ $this->statusNotes(display: $display, block: $block, collection: $collection)
-			+ (new RowTitleTemplate())->keys(display: $display, block: $block, collection: $collection);
+			+ (new RowTitleTemplate())->keys(display: $display, block: $block, collection: $collection)
+			+ (new RowSubtitleTemplate())->keys(display: $display, block: $block, collection: $collection);
 	}//end keys()
 
 

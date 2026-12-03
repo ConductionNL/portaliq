@@ -51,9 +51,27 @@ function withApps(value) {
 	}
 	return value
 }
+/**
+ * The portal as ExampleSitePortalBinding installs it: `bindsDefaultOrganisation`
+ * and `logoAsset` are install directives, never stored; the logo becomes the
+ * image's address under the app's `img/` when the portal names no logo.
+ *
+ * @param {object} site The declaration.
+ * @return {object} The declaration with its portal bound.
+ */
+function bound(site) {
+	if (!site.portal || typeof site.portal !== 'object') {
+		return site
+	}
+	const { bindsDefaultOrganisation, logoAsset, ...portal } = site.portal
+	if (typeof logoAsset === 'string' && logoAsset.trim() !== '' && !String(portal.logo || '').trim()) {
+		portal.logo = `/apps/portaliq/img/${logoAsset.trim()}`
+	}
+	return { ...site, portal }
+}
 const sites = siteFiles.map((file) => ({
 	file,
-	site: withApps(JSON.parse(read(`lib/Settings/sites/${file}`))),
+	site: bound(withApps(JSON.parse(read(`lib/Settings/sites/${file}`)))),
 }))
 
 /**
@@ -577,6 +595,14 @@ for (const { file, site } of sites) {
 		const routes = new Set(site.pages.map((page) => page.route))
 		const dead = linksOf(site)
 			.filter(({ href }) => !/^(https?:\/\/|mailto:|tel:)/.test(href))
+			// A language link (`?lang=en`) opens the same page in a language
+			// the portal offers.
+			.filter(
+				({ href }) =>
+					!(site.portal?.locales || []).some(
+						(locale) => href === `?lang=${locale}`,
+					),
+			)
 			.filter(
 				({ href }) =>
 					!routes.has(href)
@@ -804,7 +830,7 @@ test('the own area carries the name the portal gives it', async () => {
 	// The site's one translator is the named one.
 	assert.match(
 		read('src/site/App.vue'),
-		/withAreaName\(\s*createTranslator\(this\.locale\),\s*this\.site\?\.accountLabel,?\s*\)/,
+		/withAreaName\(\s*withPortalTexts\(\s*createTranslator\(this\.locale\),\s*this\.site\?\.texts,\s*this\.locale,?\s*\),\s*this\.site\?\.accountLabel,?\s*\)/,
 	)
 })
 
@@ -855,7 +881,7 @@ test('the Zuiddrecht site lays out its own area as the MyMenu and MyCases boards
 		'rows',
 		'folders',
 	])
-	assert.equal(portal.version, '0.39.0')
+	assert.equal(portal.version, '0.49.0')
 	// 0.111.0: a form binding's `availability` (form-governance-availability-retention-and-routing).
 	// 0.112.0: a portal's `adminGroups` (operate-portals-per-organisation).
 	// 0.113.0 and 0.114.0: the Yivi identity type and the portal's desk group (resident-identity-in-forms).
@@ -885,7 +911,19 @@ test('the Zuiddrecht site lays out its own area as the MyMenu and MyCases boards
 	// 0.139.0: portalPage 0.14.0, a cta's groupHeading and groupLead (zuiddrecht-resident-pages-match-the-boards).
 	// 0.140.0: portalPage 0.15.0, a cta's icon and iconPath (zuiddrecht-resident-pages-match-the-boards).
 	// 0.141.0: portal 0.39.0, greetingActions (greeting-actions-from-the-portal).
-	assert.equal(register.info.version, '0.141.0')
+	// 0.142.0: portal 0.40.0, a resident-menu group's titles per language.
+	// 0.143.0: page 0.9.0, a grid body's row bands (rows-on-a-band).
+	// 0.144.0: portal 0.41.0, authentication.translations (sign-in page per language).
+	// 0.145.0: portal 0.42.0, footer.translations (footer per language).
+	// 0.146.0: portal 0.43.0, texts (a portal's own words for the site's texts).
+	// 0.147.0: portal 0.44.0, organisationCard (example-site-mijn-kvk T03).
+	// 0.148.0: portal 0.45.0, greetingLines and residentMenu.cardLabels (greeting-line-in-the-page-language).
+	// 0.149.0: portalMessage 0.9.0, senderRole (who sent a message, on the inbox block's line).
+	// 0.150.0: portal 0.46.0, footer.ground and footer.brandColumn (board rijkshuisstijl/PtFooter).
+	// 0.151.0: portal 0.47.0, header shape emblem (board rijkshuisstijl/PtHeader).
+	// 0.152.0: portal 0.48.0, residentMenu.inHeader (board rijkshuisstijl/PtHeader's signed-in bar).
+	// 0.153.0: portal 0.49.0, blockNotes (a portal's note under a contributed block).
+	assert.equal(register.info.version, '0.153.0')
 })
 
 // zuiddrecht-site-details: the portal names the organisation of the example

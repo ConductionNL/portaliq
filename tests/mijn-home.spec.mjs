@@ -20,7 +20,12 @@ import {
 	navEntryForRoute,
 	recordIdOfRoute,
 } from '../src/shared/portalNav.js'
-import { caseOverviewsOf, homeEntriesOf } from '../src/site/components/mijn/home.js'
+import {
+	caseOverviewsOf,
+	homeEntriesOf,
+	homeGreets,
+	homeSectionsOf,
+} from '../src/site/components/mijn/home.js'
 import { accountRedirect } from '../src/site/lib/accountArea.js'
 import menuIcons from '../src/site/lib/menuIcons.js'
 import {
@@ -317,6 +322,62 @@ test('home pages are the pages marked home, in contribution order', () => {
 	)
 	assert.deepEqual(homeEntriesOf(null), [])
 	assert.deepEqual(caseOverviewsOf(null, 'x'), [])
+})
+
+test("another app's homeSection page joins the overview without becoming a second home", async () => {
+	// Mijn Zuidwaard (board zuidwaard/PtOverview): the planner's overview
+	// greets, the invoicing app adds its Facturen card under it.
+	const planner = {
+		app: 'planninq',
+		label: 'Mijn project',
+		collections: [{ id: 'clientProjects', register: 'planninq', schema: 'project' }],
+		pages: [
+			{
+				id: 'clientOverview',
+				label: 'Overzicht',
+				home: true,
+				menu: false,
+				blocks: [{ type: 'greeting' }],
+			},
+		],
+	}
+	const invoicing = {
+		app: 'shillinq',
+		label: 'Bestellingen en facturen',
+		collections: [{ id: 'salesInvoices', register: 'shillinq', schema: 'ARInvoice' }],
+		pages: [
+			{
+				id: 'invoicesOnOverview',
+				label: 'Facturen',
+				homeSection: true,
+				menu: false,
+				blocks: [{ type: 'richText', markdown: 'Facturen-kaart' }],
+			},
+		],
+	}
+	const nav = buildNav([planner, invoicing], t, { cases: true })
+	assert.deepEqual(homeEntriesOf(nav).map((entry) => entry.page.id), ['clientOverview'])
+	assert.deepEqual(homeSectionsOf(nav).map((entry) => entry.page.id), ['invoicesOnOverview'])
+	assert.equal(homeGreets(homeEntriesOf(nav)), true, 'one home page still greets')
+	assert.deepEqual(homeSectionsOf(null), [])
+
+	const html = await renderComponent(
+		inState(MijnHome, { tasks: [], tasksFailed: false }),
+		{
+			session: { displayName: 'Wilma Brands' },
+			nav,
+			contributions: { contributions: [planner, invoicing] },
+			api: {},
+			locale: 'nl',
+		},
+	)
+	assert.match(html, /data-testid="mijn-home-section"/)
+	assert.match(html, /data-page="invoicesOnOverview"/)
+	assert.ok(
+		html.indexOf('data-page="clientOverview"') < html.indexOf('data-page="invoicesOnOverview"'),
+		'the section follows the home page',
+	)
+	assert.doesNotMatch(html, />\s*Bestellingen en facturen\s*</, 'no app heading above the section')
 })
 
 test("without a home page the home shows each app's running cases", () => {

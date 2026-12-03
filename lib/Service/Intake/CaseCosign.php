@@ -1,0 +1,255 @@
+<?php
+
+/**
+ * Portaliq Case Cosign
+ *
+ * A form that needs a second signature no longer holds the submission in the
+ * portal: the submit creates the case at once and writes what it waits on in
+ * the case's `intakeObligations` (decision 271). The form names the co-signer
+ * by name and e-mail, not by portal subject, so the entry carries the digest
+ * of the one-time code mailed to that person; the first DigiD subject that
+ * answers with the code becomes the holder (Ruben, 3 Dec 2026, option a).
+ * The case app places the obligation, settles it and lapses it.
+ *
+ * A destination that does not declare `intakeObligations` keeps the older
+ * portal hold (PortalCosign).
+ *
+ * @category Service
+ * @package  OCA\Portaliq\Service\Intake
+ *
+ * @author    Conduction Development Team <info@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ *
+ * @link https://conduction.nl
+ *
+ * @spec openspec/changes/cosign-waits-on-the-case/specs/portal-form-identity/spec.md
+ */
+
+declare(strict_types=1);
+
+namespace OCA\Portaliq\Service\Intake;
+
+use DateTimeImmutable;
+use OCA\Portaliq\Service\PortalSchemaReader;
+use OCP\IL10N;
+use OCP\Security\ISecureRandom;
+
+/**
+ * Writes the co-signer onto the case at submit and mails them the code.
+ *
+ * @SuppressWarnings(PHPMD.StaticAccess) -- PortalCosignFlow::invitee, a pure reading of the form's fields shared with the portal hold.
+ *
+ * @spec openspec/changes/cosign-waits-on-the-case/specs/portal-form-identity/spec.md
+ */
+class CaseCosign {
+
+	/**
+	 * The case property that lists what the case waits on.
+	 *
+	 * @var string
+	 */
+	public const FIELD = 'intakeObligations';
+
+	/**
+	 * The obligation kind when the binding names none.
+	 *
+	 * @var string
+	 */
+	public const DEFAULT_KIND = 'cosign';
+
+	/**
+	 * The state the submitter's acknowledgement reads while the case waits.
+	 *
+	 * @var string
+	 */
+	public const WAITING = 'awaiting-cosign';
+
+	/**
+	 * Constructor.
+	 *
+	 * @param DestinationMapping $mapping Names the binding's destination.
+	 * @param PortalSchemaReader $schemas Reads whether the destination declares the field.
+	 * @param PortalCosignFlow   $flow    Builds the co-sign link.
+	 * @param FormCosignMailer   $mailer  Mails the invitation.
+	 * @param ISecureRandom      $random  Draws the code.
+	 * @param IL10N              $l10n    Words the field error.
+	 */
+	public function __construct(
+		private readonly DestinationMapping $mapping,
+		private readonly PortalSchemaReader $schemas,
+		private readonly PortalCosignFlow $flow,
+		private readonly FormCosignMailer $mailer,
+		private readonly ISecureRandom $random,
+		private readonly IL10N $l10n,
+	) {
+	}//end __construct()
+
+	/**
+	 * Whether this submission's destination keeps the co-signer on the case:
+	 * its schema declares `intakeObligations`.
+	 *
+	 * @param array<string, mixed> $binding The form binding.
+	 * @param array<string, mixed> $answers The answers, for the binding's routing rules.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/changes/cosign-waits-on-the-case/specs/portal-form-identity/spec.md
+	 */
+	public function accepts(array $binding, array $answers): bool {
+		$routed      = (new DestinationRules())->routed(binding: $binding, answers: $answers);
+		$destination = $this->mapping->destinationOf(binding: $routed);
+		if ($destination === null) {
+			return false;
+		}
+
+		$schema = $this->schemas->readSchema(slug: (string)$destination['schema']);
+		return is_array($schema['properties'][self::FIELD] ?? null) === true;
+	}//end accepts()
+
+	/**
+	 * The entry the submit writes on the case, and the code that claims it.
+	 *
+	 * @param array<string, mixed> $binding The form binding.
+	 * @param array<string, mixed> $render  The rendered form.
+	 * @param array<string, mixed> $answers The checked answers.
+	 * @param DateTimeImmutable    $now     The moment of submitting.
+	 *
+	 * @return array<string, mixed>|null Null when the binding asks for no co-signer or its destination does
+	 *         not declare `intakeObligations`; `errors` (a message per field) when the form names no co-signer
+	 *         address; else `entry`, `code`, `invitee` and `server`, the value the submit writes on the case.
+	 *
+	 * @spec openspec/changes/cosign-waits-on-the-case/specs/portal-form-identity/spec.md
+	 */
+	public function prepare(array $binding, array $render, array $answers, DateTimeImmutable $now): ?array {
+		if (($binding['cosign']['required'] ?? false) !== true || $this->accepts(binding: $binding, answers: $answers) === false) {
+			return null;
+		}
+
+		$invitee = PortalCosignFlow::invitee(fields: (array)($render['fields'] ?? []), answers: $answers);
+		if ($invitee['email'] === '') {
+			return ['errors' => [$invitee['field'] => $this->l10n->t('Fill in the e-mail address of the person who co-signs.')]];
+		}
+
+		$cosign = (array)($binding['cosign'] ?? []);
+		$days   = (int)($cosign['deadlineDays'] ?? 0);
+		if ($days <= 0) {
+			$days = PortalCosign::DEFAULT_DEADLINE_DAYS;
+		}
+
+		$code  = $this->code();
+		$entry = [
+			'kind' => self::kindOf(binding: $binding),
+			'holderName' => $invitee['name'],
+			'holderEmail' => $invitee['email'],
+			'dueAt' => $now->modify('+' . $days . ' days')->format('Y-m-d'),
+			'state' => PortalCosign::AWAITING,
+			'claimDigest' => hash('sha256', (string)preg_replace('/[^A-Z0-9]/', '', $code)),
+		];
+		$title = trim((string)($cosign['title'] ?? ''));
+		if ($title !== '') {
+			$entry['title'] = $title;
+		}
+
+		return ['entry' => $entry, 'code' => $code, 'invitee' => $invitee, 'server' => [self::FIELD => [$entry]]];
+	}//end prepare()
+
+	/**
+	 * Mail the co-signer the link to the case's co-sign page, code included.
+	 *
+	 * @param array<string, mixed>                                                  $site     The portal.
+	 * @param array<string, mixed>                                                  $render   The rendered form.
+	 * @param array{entry: array<string, string>, code: string, invitee: array<string, string>} $prepared What prepare() answered.
+	 * @param string                                                                $caseId   The case the submit created.
+	 *
+	 * @return bool Whether the mail went out.
+	 *
+	 * @spec openspec/changes/cosign-waits-on-the-case/specs/portal-form-identity/spec.md
+	 */
+	public function invite(array $site, array $render, array $prepared, string $caseId): bool {
+		return $this->mailer->invite(
+			invitee: ['email' => $prepared['invitee']['email'], 'name' => $prepared['invitee']['name']],
+			request: [
+				'code' => $prepared['code'],
+				'deadline' => $prepared['entry']['dueAt'],
+				'formName' => (string)($render['formName'] ?? ''),
+				'link' => $this->flow->cosignLink(site: $site, code: $prepared['code'], caseId: $caseId, kind: $prepared['entry']['kind']),
+			],
+			site: $site
+		);
+	}//end invite()
+
+	/**
+	 * After the case was created: mail the co-signer, and give the answers the
+	 * submitter's confirmation shows (without the co-signer's address) and the
+	 * waiting line of the acknowledgement.
+	 *
+	 * @param array<string, mixed> $site      The portal.
+	 * @param array<string, mixed> $render    The rendered form.
+	 * @param array<string, mixed>|null $prepared What prepare() answered; null for a submit that waits on nobody.
+	 * @param array<string, mixed> $submitted The destination intake's accepted answer.
+	 * @param array<string, mixed> $answers   The checked answers.
+	 *
+	 * @return array{0: array<string, mixed>, 1: array<string, mixed>} The answers, and the acknowledgement's waiting fields ([] for nobody).
+	 *
+	 * @spec openspec/changes/cosign-waits-on-the-case/specs/portal-form-identity/spec.md
+	 */
+	public function invited(array $site, array $render, ?array $prepared, array $submitted, array $answers): array {
+		if ($prepared === null || isset($prepared['entry']) === false) {
+			return [$answers, []];
+		}
+
+		$this->invite(site: $site, render: $render, prepared: $prepared, caseId: (string)($submitted['answer']['id'] ?? ''));
+
+		return [array_diff_key($answers, [$prepared['invitee']['field'] => true]), $this->waiting(prepared: $prepared)];
+	}//end invited()
+
+	/**
+	 * The waiting line of the submitter's acknowledgement.
+	 *
+	 * @param array{entry: array<string, string>} $prepared What prepare() answered.
+	 *
+	 * @return array{state: string, cosign: array<string, string>}
+	 *
+	 * @spec openspec/changes/cosign-waits-on-the-case/specs/portal-form-identity/spec.md
+	 */
+	public function waiting(array $prepared): array {
+		return [
+			'state' => self::WAITING,
+			'cosign' => [
+				'state' => PortalCosign::AWAITING,
+				'name' => $prepared['entry']['holderName'],
+				'deadline' => $prepared['entry']['dueAt'],
+			],
+		];
+	}//end waiting()
+
+	/**
+	 * The obligation kind the binding asks for.
+	 *
+	 * @param array<string, mixed> $binding The form binding.
+	 *
+	 * @return string
+	 */
+	private static function kindOf(array $binding): string {
+		$kind = trim((string)($binding['cosign']['kind'] ?? ''));
+		if ($kind === '') {
+			return self::DEFAULT_KIND;
+		}
+
+		return $kind;
+	}//end kindOf()
+
+	/**
+	 * Six characters in two groups, such as `7RQ-K2M`, as PortalCosign draws them.
+	 *
+	 * @return string
+	 */
+	private function code(): string {
+		$raw = $this->random->generate(6, PortalCosign::ALPHABET);
+		return substr($raw, 0, 3) . '-' . substr($raw, 3, 3);
+	}//end code()
+}//end class
