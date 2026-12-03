@@ -124,6 +124,9 @@ class ActionFormShape {
 	 * @spec openspec/changes/archive/2026-11-29-site-multi-step-forms/specs/portal-contribution-contract/spec.md#requirement-a-create-or-endpoint-action-may-run-in-steps-with-a-review-a-draft-and-a-confirmation-req-smf-020
 	 */
 	public function flow(array $action, array $whitelist): array {
+		// What a create does after it wrote its record (create-action-follow-up).
+		$action = (new CreateFollowUpKeys())->normalise(action: $action);
+
 		return (new FormStepsNormaliser())->applyToAction(action: $action, whitelist: $whitelist);
 	}//end flow()
 
