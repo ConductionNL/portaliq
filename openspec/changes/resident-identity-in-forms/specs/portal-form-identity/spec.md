@@ -81,3 +81,27 @@ review MUST name the files.
 - WHEN Sanne chooses plattegrond.pdf and sends the request
 - THEN the review lists "plattegrond.pdf" and the submission holds the file as a data address
 
+### Requirement: A request form may ask for a place
+
+A form field of type `location` MUST render an address search, a sketch map with a marker the resident
+clicks, drags or moves with the arrow keys, and a "Gekozen plek" line (board FormMap). The answer MUST be
+`{address, point}`: the address is the place, the point is the marker on the sketch as fractions of its
+size, or null. The map MUST be drawn without a map service. The server MUST check that shape and store only
+those two keys; the review MUST name the address.
+
+#### Scenario: "Waar is het buurtfeest?" on "Buurtfeest aanvragen"
+@e2e exclude Checked in node: tests/intake-location-field.spec.mjs
+- GIVEN the published form "Buurtfeest aanvragen" with the location field "Waar is het buurtfeest?" and the portal's address lookup on
+- WHEN Sanne searches "2801 AB 12", drags the marker to the corner of the street and sends the request
+- THEN "Gekozen plek" and the review show the address the lookup found, and the submission holds it with the marker's point
+
+#### Scenario: A place described in words
+@e2e exclude Checked in node: tests/intake-location-field.spec.mjs
+- GIVEN the same field
+- WHEN Sanne types "Speelveld achter de school", which is no postcode and house number
+- THEN the text is kept as the place, with or without a marker
+
+#### Scenario: The server keeps the place in one shape
+@e2e exclude Checked in PHPUnit PortalFieldChecksTest::testAPlaceAnswerIsCheckedAndStoredInOneShape
+- WHEN a submission carries a place that is a plain text, an empty address, an address over 300 characters or a point outside 0 to 1
+- THEN the field is refused, and an accepted place is stored as its trimmed address and its point only

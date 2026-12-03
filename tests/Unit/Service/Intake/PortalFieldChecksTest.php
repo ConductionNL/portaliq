@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace OCA\Portaliq\Tests\Unit\Service\Intake;
 
 use OCA\Portaliq\Service\Intake\DutchFormats;
+use OCA\Portaliq\Service\Intake\LocationAnswer;
 use OCA\Portaliq\Service\Intake\PortalFieldChecks;
 use OCA\Portaliq\Service\Intake\PortalFieldLimits;
 use OCA\Portaliq\Service\Intake\TimeAndAmount;
@@ -20,6 +21,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(PortalFieldLimits::class)]
 #[UsesClass(DutchFormats::class)]
 #[UsesClass(TimeAndAmount::class)]
+#[CoversClass(LocationAnswer::class)]
 class PortalFieldChecksTest extends TestCase {
 	private PortalFieldChecks $checks;
 
@@ -92,6 +94,35 @@ class PortalFieldChecksTest extends TestCase {
 		$large = ['name' => 'groot.jpg', 'data' => 'data:image/jpeg;base64,' . base64_encode(str_repeat('a', 2097153))];
 		$this->assertSame('The file %s is larger than 2 MB. Choose a smaller file.', $this->checks->checkValue($field, [$large]), 'the size refusal, not the shape one');
 	}//end testAFileAnswerIsCheckedAndStoredInOneShape()
+
+	/**
+	 * A place is an address and a point on the sketch, or none, kept in one shape.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/resident-identity-in-forms/specs/portal-form-identity/spec.md#requirement-a-request-form-may-ask-for-a-place
+	 */
+	public function testAPlaceAnswerIsCheckedAndStoredInOneShape(): void {
+		$field = ['type' => 'location', 'maxLength' => 5];
+		$place = ['address' => ' Lindelaan 12, Zuiddrecht ', 'point' => ['x' => 0.123456, 'y' => 1], 'lat' => 52.1];
+
+		$this->assertNull($this->checks->checkValue($field, $place), 'no text rules after the place check');
+		$this->assertSame(
+			['address' => 'Lindelaan 12, Zuiddrecht', 'point' => ['x' => 0.1235, 'y' => 1.0]],
+			$this->checks->stored($field, $place)
+		);
+		$this->assertSame(
+			['address' => 'Speelveld achter de school', 'point' => null],
+			$this->checks->stored($field, ['address' => 'Speelveld achter de school'])
+		);
+
+		$this->assertNotNull($this->checks->checkValue($field, 'Lindelaan 12'), 'a text alone is no place');
+		$this->assertNotNull($this->checks->checkValue($field, ['Lindelaan 12']), 'a map, not a list');
+		$this->assertNotNull($this->checks->checkValue($field, ['address' => ' ', 'point' => ['x' => 0.5, 'y' => 0.5]]), 'a point needs an address');
+		$this->assertNotNull($this->checks->checkValue($field, ['address' => str_repeat('a', 301)]));
+		$this->assertSame('Put the marker on the map again.', $this->checks->checkValue($field, ['address' => 'Lindelaan', 'point' => ['x' => 1.5, 'y' => 0.5]]));
+		$this->assertNotNull($this->checks->checkValue($field, ['address' => 'Lindelaan', 'point' => ['x' => '0.5', 'y' => 0.5]]));
+	}//end testAPlaceAnswerIsCheckedAndStoredInOneShape()
 
 	/**
 	 * A family-members answer is a list of partner-/child- references.

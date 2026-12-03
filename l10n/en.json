@@ -3755,6 +3755,8 @@
         "{unread} unread in {total} conversations · residents write to you about one of their records, you reply here": "{unread} unread in {total} conversations · residents write to you about one of their records, you reply here",
         "Choose the files again.": "Choose the files again.",
         "The file %s is larger than 2 MB. Choose a smaller file.": "The file %s is larger than 2 MB. Choose a smaller file.",
+        "Search the address or describe the place.": "Search the address or describe the place.",
+        "Put the marker on the map again.": "Put the marker on the map again.",
         "%1$s can now sign in to the portal as %2$s, with the password of that account.": "%1$s can now sign in to the portal as %2$s, with the password of that account.",
         "Account created for %1$s. Login name: %2$s. Initial password: %3$s. Pass this on once; it is not shown again.": "Account created for %1$s. Login name: %2$s. Initial password: %3$s. Pass this on once; it is not shown again.",
         "Enter a valid e-mail address.": "Enter a valid e-mail address.",

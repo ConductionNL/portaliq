@@ -61,7 +61,7 @@
     "check:life-domain-themes": "node --test tests/life-domain-themes.spec.mjs",
     "check:subject-landing": "node --test tests/subject-landing.spec.mjs",
     "check:portal-counts": "node --test tests/portal-counts.spec.mjs",
-    "check:identity-in-forms": "node --test tests/identity-in-forms.spec.mjs",
+    "check:identity-in-forms": "node --test tests/identity-in-forms.spec.mjs tests/intake-location-field.spec.mjs",
     "check:resident-contacts": "node --test tests/resident-contacts.spec.mjs",
     "check:mandates-page": "node --test tests/mandates-page.spec.mjs",
     "check:product-finder": "node --test tests/product-finder.spec.mjs",
