@@ -6,7 +6,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/account-for-a-register-object/specs/portal-identity-space/spec.md#requirement-a-clerk-may-create-an-account-for-a-register-object-req-pis-obj-001
+ * @spec openspec/specs/portal-identity-space/spec.md#requirement-a-clerk-may-create-an-account-for-a-register-object-req-pis-obj-001
  */
 
 declare(strict_types=1);
@@ -26,7 +26,7 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @spec openspec/changes/account-for-a-register-object/specs/portal-identity-space/spec.md#requirement-a-clerk-may-create-an-account-for-a-register-object-req-pis-obj-001
+ * @spec openspec/specs/portal-identity-space/spec.md#requirement-a-clerk-may-create-an-account-for-a-register-object-req-pis-obj-001
  */
 class ObjectAccountServiceTest extends TestCase {
 	/**
@@ -160,7 +160,7 @@ class ObjectAccountServiceTest extends TestCase {
 	 * Without an audience in the ask, the account takes the audience the
 	 * portal gives its business contacts.
 	 *
-	 * @spec openspec/changes/object-account-takes-the-portal-business-audience/specs/portal-identity-space/spec.md#requirement-an-account-for-a-register-object-takes-the-portals-business-audience-req-pis-obj-003
+	 * @spec openspec/specs/portal-identity-space/spec.md#requirement-an-account-for-a-register-object-takes-the-portals-business-audience-req-pis-obj-003
 	 *
 	 * @return void
 	 */
@@ -179,7 +179,7 @@ class ObjectAccountServiceTest extends TestCase {
 	/**
 	 * An audience in the ask wins over the portal's.
 	 *
-	 * @spec openspec/changes/object-account-takes-the-portal-business-audience/specs/portal-identity-space/spec.md#requirement-an-account-for-a-register-object-takes-the-portals-business-audience-req-pis-obj-003
+	 * @spec openspec/specs/portal-identity-space/spec.md#requirement-an-account-for-a-register-object-takes-the-portals-business-audience-req-pis-obj-003
 	 *
 	 * @return void
 	 */

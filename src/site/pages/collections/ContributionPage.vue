@@ -794,7 +794,7 @@ export default {
 		 * The portal's line under the greeting, filled from the session: '' without one.
 		 *
 		 * @return {string}
-		 * @spec openspec/changes/greeting-line-names-the-account/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-word-a-line-under-the-greeting-req-gl-002
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-word-a-line-under-the-greeting-req-gl-002
 		 */
 		greetingLine() {
 			return greetingLineFor(this.portal?.greetingLine, this.session)

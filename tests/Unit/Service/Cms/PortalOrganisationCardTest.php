@@ -16,7 +16,7 @@ use PHPUnit\Framework\TestCase;
  * site well formed only: a heading, rows of a label and a claim name, a note,
  * each optionally per language. Values never come from the portal.
  *
- * @spec openspec/changes/example-site-mijn-kvk/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-show-the-signed-in-companys-facts-on-the-overview-req-exs-kvk-002
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-show-the-signed-in-companys-facts-on-the-overview-req-exs-kvk-002
  */
 class PortalOrganisationCardTest extends TestCase {
 
