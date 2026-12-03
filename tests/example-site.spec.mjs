@@ -51,9 +51,27 @@ function withApps(value) {
 	}
 	return value
 }
+/**
+ * The portal as ExampleSitePortalBinding installs it: `bindsDefaultOrganisation`
+ * and `logoAsset` are install directives, never stored; the logo becomes the
+ * image's address under the app's `img/` when the portal names no logo.
+ *
+ * @param {object} site The declaration.
+ * @return {object} The declaration with its portal bound.
+ */
+function bound(site) {
+	if (!site.portal || typeof site.portal !== 'object') {
+		return site
+	}
+	const { bindsDefaultOrganisation, logoAsset, ...portal } = site.portal
+	if (typeof logoAsset === 'string' && logoAsset.trim() !== '' && !String(portal.logo || '').trim()) {
+		portal.logo = `/apps/portaliq/img/${logoAsset.trim()}`
+	}
+	return { ...site, portal }
+}
 const sites = siteFiles.map((file) => ({
 	file,
-	site: withApps(JSON.parse(read(`lib/Settings/sites/${file}`))),
+	site: bound(withApps(JSON.parse(read(`lib/Settings/sites/${file}`)))),
 }))
 
 /**
