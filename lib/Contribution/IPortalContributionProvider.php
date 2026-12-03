@@ -99,6 +99,14 @@
  *   with the object id, the document id and the session's subject (subjectRef, trust,
  *   identityType, audience). Anything but `true` streams nothing (fail-closed, 503).
  *
+ * a-report-without-an-account (REQ-RWA-008) adds one optional, duck-typed key:
+ *
+ * - `reportCaseTypes` (`[{id, label, register?, schema?}]`) — the case types this app takes a
+ *   report filed without an account on. Read with no subject; the page designer offers them
+ *   when an author places a report block, and a choice sets the block's `caseType`, `register`
+ *   and `schema`. Configuration only: a report is still checked against the case type's own
+ *   declaration when it is filed.
+ *
  * @category Contribution
  * @package  OCA\Portaliq\Contribution
  *

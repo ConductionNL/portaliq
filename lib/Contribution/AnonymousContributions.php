@@ -112,7 +112,7 @@ class AnonymousContributions {
 	}//end providerContribution()
 
 	/**
-	 * The contribution tagged with its app, with its public records attached.
+	 * The contribution tagged with its app, with its public records and report case types attached.
 	 *
 	 * @param AnonymousRead        $read         The read.
 	 * @param array<string, mixed> $contribution The provider's contribution.
@@ -121,6 +121,8 @@ class AnonymousContributions {
 	 */
 	private function tagged(AnonymousRead $read, array $contribution): array {
 		$contribution['app'] = $read->appId;
+		// The report case types an author may place a report block on (REQ-RWA-008).
+		$contribution = (new ReportCaseTypesNormaliser())->attach(contribution: $contribution);
 
 		return (new PublicRecordsNormaliser())->attach(contribution: $contribution, provider: $read->provider, appId: $read->appId);
 	}//end tagged()
@@ -212,6 +214,7 @@ class AnonymousContributions {
 	private function hasAnonymousEntries(array $contribution): bool {
 		return count(($contribution['collections'] ?? [])) > 0
 			|| count(($contribution['actions'] ?? [])) > 0
-			|| count(($contribution['publicRecords'] ?? [])) > 0;
+			|| count(($contribution['publicRecords'] ?? [])) > 0
+			|| count(($contribution['reportCaseTypes'] ?? [])) > 0;
 	}//end hasAnonymousEntries()
 }//end class

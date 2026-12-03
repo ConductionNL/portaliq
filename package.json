@@ -55,7 +55,7 @@
     "check:faq-list": "node --test tests/faq-list.spec.mjs",
     "check:shared-plans": "node --test tests/shared-plans.spec.mjs && npm run check:plan-templates-admin",
     "check:plan-templates-admin": "node --test tests/plan-templates-admin.spec.mjs",
-    "check:report-pages": "node --test tests/report-pages.spec.mjs",
+    "check:report-pages": "node --test tests/report-pages.spec.mjs tests/report-case-types.spec.mjs",
     "check:site-qr-field": "node --test tests/site-qr-field.spec.mjs",
     "check:case-type-columns": "node --test tests/case-type-columns.spec.mjs",
     "check:life-domain-themes": "node --test tests/life-domain-themes.spec.mjs",

@@ -313,6 +313,26 @@
 									{{ recordList.label }} ({{ recordList.app }})
 								</option>
 							</select>
+							<select
+								v-else-if="
+									field.kind === 'reportCaseType'
+									&& reportCaseTypes.length > 0
+								"
+								:id="`field-${field.name}`"
+								class="page-grid-editor__input"
+								:data-testid="`designer-field-${field.name}`"
+								:value="selected.props.caseType || ''"
+								@change="onReportCaseTypeInput($event.target.value)">
+								<option value="">
+									{{ t('portaliq', 'Choose a case type') }}
+								</option>
+								<option
+									v-for="caseType in reportCaseTypes"
+									:key="`${caseType.app}/${caseType.id}`"
+									:value="caseType.id">
+									{{ caseType.label }} ({{ caseType.app }})
+								</option>
+							</select>
 							<input
 								v-else-if="field.kind === 'boolean'"
 								:id="`field-${field.name}`"
@@ -378,6 +398,7 @@ import { boundFormId, formRowEditable } from './formRowFields.js'
 import { cellFromDrop } from './geometry.js'
 import { PALETTE_DRAG_TYPE } from './paletteDrag.js'
 import { recordListChoice } from './recordLists.js'
+import { reportCaseTypeChoice } from './reportCaseTypes.js'
 import { reportPageIsCounted } from './reportExclusion.js'
 import {
 	formWidgetFor,
@@ -448,6 +469,18 @@ export default {
 		 * @type {(() => Promise<Array<{app: string, id: string, label: string}>>)|null}
 		 */
 		loadRecordLists: {
+			type: Function,
+			default: null,
+		},
+
+		/**
+		 * Lists the case types the installed apps take a report on:
+		 * `() => Promise<Array<{app, id, label, register, schema}>>`. Without
+		 * it a report block's case type is a text input for its id.
+		 *
+		 * @type {(() => Promise<Array<{app: string, id: string, label: string, register: string, schema: string}>>)|null}
+		 */
+		loadReportCaseTypes: {
 			type: Function,
 			default: null,
 		},
@@ -532,6 +565,7 @@ export default {
 			 * @type {Array<{app: string, id: string, label: string}>}
 			 */
 			recordLists: [],
+			reportCaseTypes: [],
 
 			/**
 			 * The kinds the apps declare for their public index; empty until
@@ -756,6 +790,13 @@ export default {
 				this.recordLists = await this.loadRecordLists()
 			} catch {
 				this.recordLists = []
+			}
+		}
+		if (this.loadReportCaseTypes) {
+			try {
+				this.reportCaseTypes = await this.loadReportCaseTypes()
+			} catch {
+				this.reportCaseTypes = []
 			}
 		}
 		if (this.loadCatalogueKinds) {
@@ -1002,6 +1043,21 @@ export default {
 			const { app, list } = recordListChoice(this.recordLists, value)
 			this.editor.setProp('app', app)
 			this.editor.setProp('list', list)
+		},
+
+		/**
+		 * Choose a report case type: it sets the case type with the register
+		 * and schema it lives in, so the three never disagree.
+		 *
+		 * @param {string} value The option's case type id, or ''.
+		 * @return {void}
+		 * @spec openspec/specs/report-without-an-account/spec.md#requirement-a-report-block-offers-the-case-types-the-apps-declare-req-rwa-008
+		 */
+		onReportCaseTypeInput(value) {
+			const { caseType, register, schema } = reportCaseTypeChoice(this.reportCaseTypes, value)
+			this.editor.setProp('caseType', caseType)
+			this.editor.setProp('register', register)
+			this.editor.setProp('schema', schema)
 		},
 
 		/**
