@@ -1736,15 +1736,21 @@ body:has(.pq-site) {
 	color: var(--nldesign-hero-body-color, inherit);
 }
 
+/* Muted ink and primary links suit a light hero; on a set whose hero is the
+   primary colour the shell sets --pq-hero-popular-color to the hero's own
+   type colour (hero-links-read-on-every-hero). */
 .pq-site .ac-hero.pq-hero--plain .pq-hero__popular-label {
 	color: var(
-		--thematiq-website-text-muted,
-		var(--nldesign-color-text-muted, inherit)
+		--pq-hero-popular-color,
+		var(
+			--thematiq-website-text-muted,
+			var(--nldesign-color-text-muted, inherit)
+		)
 	);
 }
 
 .pq-site .ac-hero.pq-hero--plain .pq-hero__popular-link {
-	color: var(--nldesign-color-primary, inherit);
+	color: var(--pq-hero-popular-color, var(--nldesign-color-primary, inherit));
 }
 
 .pq-site .ac-hero.pq-hero--plain::after {

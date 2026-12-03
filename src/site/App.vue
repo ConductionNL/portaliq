@@ -84,6 +84,7 @@
 				:searchLabel="t('Search')"
 				:accountLabel="site.accountLabel || ''"
 				:accountHref="hrefForRoute('/mijn')"
+				:hrefFor="hrefForRoute"
 				:menuLabel="t('Menu')"
 				:languages="languages"
 				:languageLabel="t('Language')"
@@ -461,6 +462,7 @@
 								v-if="page.body && page.body.type === 'grid'"
 								:widgets="regions.main"
 								v-bind="gridContext"
+								:rowBands="pageRowBands"
 								@navigate="go"
 								@search="goSearch"
 								@subject="onSubject" />
@@ -629,7 +631,7 @@ import { isCosignRoute } from './lib/cosignRoute.js'
 import { crumbLabel, signInCrumbs } from './lib/crumbWords.js'
 import { documentRouteOf } from './lib/documentRoute.js'
 import { editorBaseFrom, fetchEditingContext } from './lib/editorApi.js'
-import { asideOf } from './lib/gridPlacement.js'
+import { asideOf, rowBandsOf } from './lib/gridPlacement.js'
 import { createIdleTracker, idlePreviewWanted } from './lib/idleTracker.js'
 import { instanceRootFrom } from './lib/instanceRoot.js'
 import { languageEntries, requestedLocale } from './lib/languageNav.js'
@@ -1110,6 +1112,19 @@ export default {
 				pageRegionsOf(this.page && this.page.body),
 				this.site.regions,
 			)
+		},
+
+		/**
+		 * The rows the page body paints edge to edge on a tone of the theme
+		 * (rows-on-a-band); only the main region's grid draws them, since
+		 * their row numbers are the page body's.
+		 *
+		 * @return {Array<{from: number, to: number, tone: string}>}
+		 *
+		 * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-page-may-paint-rows-on-a-band-of-the-theme-req-rob-001
+		 */
+		pageRowBands() {
+			return rowBandsOf(this.page && this.page.body)
 		},
 
 		/**

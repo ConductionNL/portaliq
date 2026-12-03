@@ -269,6 +269,14 @@ $favicon = SiteIcon::first((string)($_['portalIcon'] ?? ''), $themeIcon, $asset(
     -->
     <style>:root{--nldesign-logo-url:url("<?php p($portalLogoUrl); ?>");--conduction-logo-header-background-image:url("<?php p($portalLogoUrl); ?>");--conduction-logo-navbar-background-image:url("<?php p($portalLogoUrl); ?>")}</style>
     <?php } ?>
+    <?php if ((string)($_['themeHeroGround'] ?? '') === 'primary') { ?>
+    <!--
+        The set draws its hero on the primary colour (it declares no hero
+        ground of its own), so the hero's popular links take the hero's own
+        type colour (hero-links-read-on-every-hero).
+    -->
+    <style>:root{--pq-hero-popular-color:var(--nldesign-hero-body-color,#fff)}</style>
+    <?php } ?>
     <?php if ($themeLogoInverseUrl !== '') { ?>
     <style>:root{--nldesign-logo-inverse-url:url("<?php p($themeLogoInverseUrl); ?>")}</style>
     <?php } ?>
