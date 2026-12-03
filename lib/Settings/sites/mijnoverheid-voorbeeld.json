@@ -1,5 +1,5 @@
 {
-	"$comment": "The citizen portal of the ministry example (workspace-demo type `ministry`, organisation Ministerie van Voorbeeldzaken), after the boards rijkshuisstijl/PtStart, PtHeader and PtFooter (design-system #1320): an example modelled on mijn.overheid.nl and marked as an example on every page, in the `rijkshuisstijl` house style. Read by ExampleSiteInstaller for `occ portaliq:example-site:install mijnoverheid-voorbeeld`. Residents sign in with DigiD (the demo's example resident Esther van Dam, her one-click way in and her card come from portaliq's fragment of the voorbeeldzaken example set, whose cast names the organisation slug); the signed-in overview is portaliq's own, its menu after PtHeader (Overzicht, Berichtenbox, Lopende zaken, Uw gegevens, Instellingen). Every name, number and organisation is fictional. An object that already exists is never changed: only what is missing is written.",
+	"$comment": "The citizen portal of the ministry example (workspace-demo type `ministry`, organisation Ministerie van Voorbeeldzaken), after the boards rijkshuisstijl/PtStart, PtHeader and PtFooter (design-system #1320; the footer's four columns carry every link the board draws, each with its page, and the other language as a `?lang=` link): an example modelled on mijn.overheid.nl and marked as an example on every page, in the `rijkshuisstijl` house style. Read by ExampleSiteInstaller for `occ portaliq:example-site:install mijnoverheid-voorbeeld`. Residents sign in with DigiD (the demo's example resident Esther van Dam, her one-click way in and her card come from portaliq's fragment of the voorbeeldzaken example set, whose cast names the organisation slug); the signed-in overview is portaliq's own, its menu after PtHeader (Overzicht, Berichtenbox, Lopende zaken, Uw gegevens, Instellingen). Every name, number and organisation is fictional. An object that already exists is never changed: only what is missing is written.",
 	"id": "mijnoverheid-voorbeeld",
 	"name": "MijnOverheid (voorbeeld)",
 	"description": "The citizen portal of the ministry example: post, cases and personal details from the Ministerie van Voorbeeldzaken, the Dienst Voorbeeldregelingen and Gemeente Zuiddrecht in one place, in the rijkshuisstijl house style.",
@@ -207,6 +207,16 @@
 					"order": 2,
 					"name": "Toegankelijkheid",
 					"link": "/toegankelijkheid"
+				},
+				{
+					"order": 3,
+					"name": "Sitemap",
+					"link": "/sitemap"
+				},
+				{
+					"order": 4,
+					"name": "English",
+					"link": "?lang=en"
 				}
 			]
 		},
@@ -217,8 +227,18 @@
 			"items": [
 				{
 					"order": 1,
+					"name": "Veiligheid",
+					"link": "/veiligheid"
+				},
+				{
+					"order": 2,
 					"name": "Privacyverklaring",
 					"link": "/privacyverklaring"
+				},
+				{
+					"order": 3,
+					"name": "Wet- en regelgeving",
+					"link": "/wet-en-regelgeving"
 				}
 			]
 		},
@@ -229,13 +249,28 @@
 			"items": [
 				{
 					"order": 1,
+					"name": "Mededelingen",
+					"link": "/mededelingen"
+				},
+				{
+					"order": 2,
+					"name": "Herken oplichting",
+					"link": "/herken-oplichting"
+				},
+				{
+					"order": 3,
 					"name": "Veelgestelde vragen",
 					"link": "/veelgestelde-vragen"
 				},
 				{
-					"order": 2,
+					"order": 4,
 					"name": "Contact",
 					"link": "/contact"
+				},
+				{
+					"order": 5,
+					"name": "Klachtafhandeling",
+					"link": "/klachtafhandeling"
 				}
 			]
 		},
@@ -297,6 +332,16 @@
 					"order": 2,
 					"name": "Accessibility",
 					"link": "/toegankelijkheid"
+				},
+				{
+					"order": 3,
+					"name": "Sitemap",
+					"link": "/sitemap"
+				},
+				{
+					"order": 4,
+					"name": "Nederlands",
+					"link": "?lang=nl"
 				}
 			]
 		},
@@ -307,8 +352,18 @@
 			"items": [
 				{
 					"order": 1,
+					"name": "Security",
+					"link": "/veiligheid"
+				},
+				{
+					"order": 2,
 					"name": "Privacy statement",
 					"link": "/privacyverklaring"
+				},
+				{
+					"order": 3,
+					"name": "Laws and regulations",
+					"link": "/wet-en-regelgeving"
 				}
 			]
 		},
@@ -319,13 +374,28 @@
 			"items": [
 				{
 					"order": 1,
+					"name": "Announcements",
+					"link": "/mededelingen"
+				},
+				{
+					"order": 2,
+					"name": "Recognise fraud",
+					"link": "/herken-oplichting"
+				},
+				{
+					"order": 3,
 					"name": "Frequently asked questions",
 					"link": "/veelgestelde-vragen"
 				},
 				{
-					"order": 2,
+					"order": 4,
 					"name": "Contact",
 					"link": "/contact"
+				},
+				{
+					"order": 5,
+					"name": "Complaints",
+					"link": "/klachtafhandeling"
 				}
 			]
 		},
@@ -1092,6 +1162,368 @@
 			}
 		},
 		{
+			"route": "/sitemap",
+			"title": "Sitemap",
+			"summary": "Alle pagina's van dit voorbeeldportaal.",
+			"status": "published",
+			"locale": "nl",
+			"body": {
+				"type": "grid",
+				"widgets": [
+					{
+						"id": "mo-sitemap-01-heading",
+						"widgetKey": "nlHeading",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Sitemap",
+							"level": 1
+						}
+					},
+					{
+						"id": "mo-sitemap-02-lead",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 1,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Alle pagina's van MijnOverheid (voorbeeld) op een rij.",
+							"lead": true
+						}
+					},
+					{
+						"id": "mo-sitemap-03-links",
+						"widgetKey": "nlLinkList",
+						"gridX": 0,
+						"gridY": 2,
+						"gridWidth": 8,
+						"gridHeight": 2,
+						"props": {
+							"heading": "Pagina's",
+							"links": [
+								{
+									"label": "Home",
+									"href": "/"
+								},
+								{
+									"label": "Overzicht",
+									"href": "/mijn"
+								},
+								{
+									"label": "Woo-verzoek indienen",
+									"href": "/woo-verzoek-indienen"
+								},
+								{
+									"label": "Aangesloten organisaties",
+									"href": "/aangesloten-organisaties"
+								},
+								{
+									"label": "Wat is MijnOverheid (voorbeeld)",
+									"href": "/over-deze-site"
+								},
+								{
+									"label": "Toegankelijkheid",
+									"href": "/toegankelijkheid"
+								},
+								{
+									"label": "Veiligheid",
+									"href": "/veiligheid"
+								},
+								{
+									"label": "Privacyverklaring",
+									"href": "/privacyverklaring"
+								},
+								{
+									"label": "Wet- en regelgeving",
+									"href": "/wet-en-regelgeving"
+								},
+								{
+									"label": "Mededelingen",
+									"href": "/mededelingen"
+								},
+								{
+									"label": "Herken oplichting",
+									"href": "/herken-oplichting"
+								},
+								{
+									"label": "Veelgestelde vragen",
+									"href": "/veelgestelde-vragen"
+								},
+								{
+									"label": "Contact",
+									"href": "/contact"
+								},
+								{
+									"label": "Klachtafhandeling",
+									"href": "/klachtafhandeling"
+								}
+							]
+						}
+					}
+				]
+			}
+		},
+		{
+			"route": "/veiligheid",
+			"title": "Veiligheid",
+			"summary": "Zo blijft uw account veilig.",
+			"status": "published",
+			"locale": "nl",
+			"body": {
+				"type": "grid",
+				"widgets": [
+					{
+						"id": "mo-safety-01-heading",
+						"widgetKey": "nlHeading",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Veiligheid",
+							"level": 1
+						}
+					},
+					{
+						"id": "mo-safety-02-lead",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 1,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "U logt in met DigiD. Zo houdt u uw gegevens veilig.",
+							"lead": true
+						}
+					},
+					{
+						"id": "mo-safety-03-points",
+						"widgetKey": "nlList",
+						"gridX": 0,
+						"gridY": 2,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"items": [
+								"Deel uw DigiD-gegevens met niemand, ook niet met een medewerker.",
+								"Log uit als u klaar bent, zeker op een gedeelde computer.",
+								"Na 15 minuten zonder activiteit logt het portaal u zelf uit.",
+								"Dit is een demo. Er wordt geen echte DigiD gebruikt."
+							]
+						}
+					}
+				]
+			}
+		},
+		{
+			"route": "/wet-en-regelgeving",
+			"title": "Wet- en regelgeving",
+			"summary": "De regels waar dit portaal op steunt.",
+			"status": "published",
+			"locale": "nl",
+			"body": {
+				"type": "grid",
+				"widgets": [
+					{
+						"id": "mo-law-01-heading",
+						"widgetKey": "nlHeading",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Wet- en regelgeving",
+							"level": 1
+						}
+					},
+					{
+						"id": "mo-law-02-lead",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 1,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Een echt burgerportaal steunt op deze wetten. In dit voorbeeld zijn ze alleen genoemd.",
+							"lead": true
+						}
+					},
+					{
+						"id": "mo-law-03-points",
+						"widgetKey": "nlList",
+						"gridX": 0,
+						"gridY": 2,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"items": [
+								"Wet digitale overheid (Wdo): veilig inloggen bij de overheid.",
+								"Algemene verordening gegevensbescherming (AVG): hoe de overheid met uw gegevens omgaat.",
+								"Wet open overheid (Woo): informatie van de overheid opvragen.",
+								"Algemene wet bestuursrecht (Awb): termijnen, bezwaar en klachten."
+							]
+						}
+					}
+				]
+			}
+		},
+		{
+			"route": "/mededelingen",
+			"title": "Mededelingen",
+			"summary": "Onderhoud en storingen.",
+			"status": "published",
+			"locale": "nl",
+			"body": {
+				"type": "grid",
+				"widgets": [
+					{
+						"id": "mo-notices-01-heading",
+						"widgetKey": "nlHeading",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Mededelingen",
+							"level": 1
+						}
+					},
+					{
+						"id": "mo-notices-02-lead",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 1,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Hier leest u wanneer het portaal even niet werkt.",
+							"lead": true
+						}
+					},
+					{
+						"id": "mo-notices-03-points",
+						"widgetKey": "nlList",
+						"gridX": 0,
+						"gridY": 2,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"items": [
+								"Er is op dit moment geen onderhoud gepland.",
+								"Er zijn geen storingen bekend."
+							]
+						}
+					}
+				]
+			}
+		},
+		{
+			"route": "/herken-oplichting",
+			"title": "Herken oplichting",
+			"summary": "Zo herkent u een nepbericht.",
+			"status": "published",
+			"locale": "nl",
+			"body": {
+				"type": "grid",
+				"widgets": [
+					{
+						"id": "mo-fraud-01-heading",
+						"widgetKey": "nlHeading",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Herken oplichting",
+							"level": 1
+						}
+					},
+					{
+						"id": "mo-fraud-02-lead",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 1,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Oplichters doen zich soms voor als de overheid. Let op deze signalen.",
+							"lead": true
+						}
+					},
+					{
+						"id": "mo-fraud-03-points",
+						"widgetKey": "nlList",
+						"gridX": 0,
+						"gridY": 2,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"items": [
+								"De overheid vraagt nooit per e-mail of sms om uw DigiD-gegevens.",
+								"Een bericht van de overheid leest u altijd in uw Berichtenbox, na inloggen.",
+								"Twijfelt u over een bericht? Klik niet op de link en bel 088 000 0000 (voorbeeldnummer)."
+							]
+						}
+					}
+				]
+			}
+		},
+		{
+			"route": "/klachtafhandeling",
+			"title": "Klachtafhandeling",
+			"summary": "Een klacht indienen over dit portaal of een organisatie.",
+			"status": "published",
+			"locale": "nl",
+			"body": {
+				"type": "grid",
+				"widgets": [
+					{
+						"id": "mo-complaints-01-heading",
+						"widgetKey": "nlHeading",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Klachtafhandeling",
+							"level": 1
+						}
+					},
+					{
+						"id": "mo-complaints-02-lead",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 1,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Niet tevreden? Dien een klacht in bij de organisatie die uw zaak behandelt.",
+							"lead": true
+						}
+					},
+					{
+						"id": "mo-complaints-03-points",
+						"widgetKey": "nlList",
+						"gridX": 0,
+						"gridY": 2,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"items": [
+								"Gaat uw klacht over een zaak? Dan behandelt de organisatie van die zaak uw klacht.",
+								"Gaat uw klacht over dit portaal? Bel 088 000 0000 (voorbeeldnummer) of mail contact@mijnoverheid-voorbeeld.example.",
+								"U krijgt binnen 6 weken een antwoord.",
+								"Bent u het niet eens met de afhandeling? Dan kunt u naar de Nationale ombudsman."
+							]
+						}
+					}
+				]
+			}
+		},
+		{
 			"route": "/",
 			"title": "MijnOverheid (example)",
 			"summary": "Your government mail, your open cases and your personal details in one place. An example.",
@@ -1830,6 +2262,368 @@
 						"props": {
 							"route": "/woo-verzoek-indienen",
 							"hideFormName": false
+						}
+					}
+				]
+			}
+		},
+		{
+			"route": "/sitemap",
+			"title": "Sitemap",
+			"summary": "Every page of this example portal.",
+			"status": "published",
+			"locale": "en",
+			"body": {
+				"type": "grid",
+				"widgets": [
+					{
+						"id": "mo-sitemap-01-heading-en",
+						"widgetKey": "nlHeading",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Sitemap",
+							"level": 1
+						}
+					},
+					{
+						"id": "mo-sitemap-02-lead-en",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 1,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Every page of MijnOverheid (example) in one list.",
+							"lead": true
+						}
+					},
+					{
+						"id": "mo-sitemap-03-links-en",
+						"widgetKey": "nlLinkList",
+						"gridX": 0,
+						"gridY": 2,
+						"gridWidth": 8,
+						"gridHeight": 2,
+						"props": {
+							"heading": "Pages",
+							"links": [
+								{
+									"label": "Home",
+									"href": "/"
+								},
+								{
+									"label": "Overview",
+									"href": "/mijn"
+								},
+								{
+									"label": "Submit a Woo request",
+									"href": "/woo-verzoek-indienen"
+								},
+								{
+									"label": "Connected organisations",
+									"href": "/aangesloten-organisaties"
+								},
+								{
+									"label": "What is MijnOverheid (example)",
+									"href": "/over-deze-site"
+								},
+								{
+									"label": "Accessibility",
+									"href": "/toegankelijkheid"
+								},
+								{
+									"label": "Security",
+									"href": "/veiligheid"
+								},
+								{
+									"label": "Privacy statement",
+									"href": "/privacyverklaring"
+								},
+								{
+									"label": "Laws and regulations",
+									"href": "/wet-en-regelgeving"
+								},
+								{
+									"label": "Announcements",
+									"href": "/mededelingen"
+								},
+								{
+									"label": "Recognise fraud",
+									"href": "/herken-oplichting"
+								},
+								{
+									"label": "Frequently asked questions",
+									"href": "/veelgestelde-vragen"
+								},
+								{
+									"label": "Contact",
+									"href": "/contact"
+								},
+								{
+									"label": "Complaints",
+									"href": "/klachtafhandeling"
+								}
+							]
+						}
+					}
+				]
+			}
+		},
+		{
+			"route": "/veiligheid",
+			"title": "Security",
+			"summary": "How your account stays safe.",
+			"status": "published",
+			"locale": "en",
+			"body": {
+				"type": "grid",
+				"widgets": [
+					{
+						"id": "mo-safety-01-heading-en",
+						"widgetKey": "nlHeading",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Security",
+							"level": 1
+						}
+					},
+					{
+						"id": "mo-safety-02-lead-en",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 1,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "You log in with DigiD. This is how you keep your details safe.",
+							"lead": true
+						}
+					},
+					{
+						"id": "mo-safety-03-points-en",
+						"widgetKey": "nlList",
+						"gridX": 0,
+						"gridY": 2,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"items": [
+								"Share your DigiD details with no one, not even with an employee.",
+								"Log out when you are done, certainly on a shared computer.",
+								"After 15 minutes without activity the portal logs you out itself.",
+								"This is a demo. No real DigiD is used."
+							]
+						}
+					}
+				]
+			}
+		},
+		{
+			"route": "/wet-en-regelgeving",
+			"title": "Laws and regulations",
+			"summary": "The rules this portal rests on.",
+			"status": "published",
+			"locale": "en",
+			"body": {
+				"type": "grid",
+				"widgets": [
+					{
+						"id": "mo-law-01-heading-en",
+						"widgetKey": "nlHeading",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Laws and regulations",
+							"level": 1
+						}
+					},
+					{
+						"id": "mo-law-02-lead-en",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 1,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "A real citizen portal rests on these laws. In this example they are only named.",
+							"lead": true
+						}
+					},
+					{
+						"id": "mo-law-03-points-en",
+						"widgetKey": "nlList",
+						"gridX": 0,
+						"gridY": 2,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"items": [
+								"Digital Government Act (Wdo): logging in safely with the government.",
+								"General Data Protection Regulation (GDPR): how the government handles your details.",
+								"Open Government Act (Woo): asking the government for information.",
+								"General Administrative Law Act (Awb): time limits, objections and complaints."
+							]
+						}
+					}
+				]
+			}
+		},
+		{
+			"route": "/mededelingen",
+			"title": "Announcements",
+			"summary": "Maintenance and outages.",
+			"status": "published",
+			"locale": "en",
+			"body": {
+				"type": "grid",
+				"widgets": [
+					{
+						"id": "mo-notices-01-heading-en",
+						"widgetKey": "nlHeading",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Announcements",
+							"level": 1
+						}
+					},
+					{
+						"id": "mo-notices-02-lead-en",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 1,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Here you read when the portal is briefly unavailable.",
+							"lead": true
+						}
+					},
+					{
+						"id": "mo-notices-03-points-en",
+						"widgetKey": "nlList",
+						"gridX": 0,
+						"gridY": 2,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"items": [
+								"No maintenance is planned at the moment.",
+								"There are no known outages."
+							]
+						}
+					}
+				]
+			}
+		},
+		{
+			"route": "/herken-oplichting",
+			"title": "Recognise fraud",
+			"summary": "How to spot a fake message.",
+			"status": "published",
+			"locale": "en",
+			"body": {
+				"type": "grid",
+				"widgets": [
+					{
+						"id": "mo-fraud-01-heading-en",
+						"widgetKey": "nlHeading",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Recognise fraud",
+							"level": 1
+						}
+					},
+					{
+						"id": "mo-fraud-02-lead-en",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 1,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Fraudsters sometimes pose as the government. Watch for these signs.",
+							"lead": true
+						}
+					},
+					{
+						"id": "mo-fraud-03-points-en",
+						"widgetKey": "nlList",
+						"gridX": 0,
+						"gridY": 2,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"items": [
+								"The government never asks for your DigiD details by e-mail or text message.",
+								"You always read a message from the government in your Message box, after logging in.",
+								"In doubt about a message? Do not click the link and call 088 000 0000 (example number)."
+							]
+						}
+					}
+				]
+			}
+		},
+		{
+			"route": "/klachtafhandeling",
+			"title": "Complaints",
+			"summary": "File a complaint about this portal or an organisation.",
+			"status": "published",
+			"locale": "en",
+			"body": {
+				"type": "grid",
+				"widgets": [
+					{
+						"id": "mo-complaints-01-heading-en",
+						"widgetKey": "nlHeading",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Complaints",
+							"level": 1
+						}
+					},
+					{
+						"id": "mo-complaints-02-lead-en",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 1,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Not satisfied? File a complaint with the organisation that handles your case.",
+							"lead": true
+						}
+					},
+					{
+						"id": "mo-complaints-03-points-en",
+						"widgetKey": "nlList",
+						"gridX": 0,
+						"gridY": 2,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"items": [
+								"Is your complaint about a case? Then the organisation of that case handles it.",
+								"Is your complaint about this portal? Call 088 000 0000 (example number) or mail contact@mijnoverheid-voorbeeld.example.",
+								"You get an answer within 6 weeks.",
+								"Do you disagree with how it was handled? Then you can go to the National Ombudsman."
+							]
 						}
 					}
 				]
