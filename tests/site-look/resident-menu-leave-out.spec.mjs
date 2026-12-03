@@ -94,3 +94,32 @@ test('Zuiddrecht leaves out the contributed pages its MyMenu board does not draw
 		assert.ok(!leaveOut.includes(name), name)
 	}
 })
+
+test('a locked (step-up) entry goes by app:collection, so leaveOut reaches it', () => {
+	// Mijn Zuidwaard: pipelinq's "Mijn afspraken" stayed in the menu although
+	// the portal left out pipelinq:customerBookings (its name was "pipelinq:").
+	const nav = buildNav([], t, {
+		...shellSections({ session: { subjectRef: 's1' }, contributions: CONTRIBUTIONS, threads: [], news: [] }),
+		stepUp: [{ app: 'pipelinq', collection: 'customerBookings', label: 'Mijn afspraken', minTrust: 'substantial' }],
+	})
+	const groups = (leaveOut) =>
+		residentMenuGroups(nav, { hrefFor: (route) => route, layout: null, leaveOut, recordRows: {}, t, unread: 0 }).map((group) => group.title)
+	assert.ok(groups(null).includes('pipelinq'))
+	assert.ok(!groups(['pipelinq:customerBookings']).includes('pipelinq'))
+})
+
+test('a name is made distinct only against an item still in the menu', () => {
+	// Mijn Zuidwaard: planninq's "Mijn afspraken" read "Mijn afspraken (Mijn project)"
+	// after pipelinq's same-named entry was left out.
+	const contributions = [
+		{ app: 'planninq', label: 'Planninq', pages: [{ id: 'clientAppointments', label: 'Mijn afspraken', group: 'Mijn project' }] },
+		{ app: 'pipelinq', label: 'Pipelinq', pages: [{ id: 'customerBookings', label: 'Mijn afspraken', group: 'Afspraken en klantenkaart' }] },
+	]
+	const fill = (key, vars) => (vars ? key.replace(/\{(\w+)\}/g, (match, name) => vars[name]) : key)
+	const nav = buildNav(contributions, fill, shellSections({ session: { subjectRef: 's1' }, contributions: CONTRIBUTIONS, threads: [], news: [] }))
+	const names = (leaveOut) =>
+		residentMenuGroups(nav, { hrefFor: (route) => route, layout: null, leaveOut, recordRows: {}, t: fill, unread: 0 })
+			.flatMap((group) => group.items.map((item) => item.name))
+	assert.equal(names(null).filter((name) => String(name).startsWith('Mijn afspraken (')).length, 2)
+	assert.ok(names(['pipelinq:customerBookings']).includes('Mijn afspraken'))
+})

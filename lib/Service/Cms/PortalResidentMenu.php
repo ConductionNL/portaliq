@@ -153,7 +153,8 @@ class PortalResidentMenu {
 
 	/**
 	 * The items a portal leaves out of the menu: well-formed names, at most
-	 * 20, each once, never `overview` (resident-menu-leave-out).
+	 * 40, each once, never `overview` (resident-menu-leave-out). A portal on
+	 * an instance with many apps names more than 20 (Mijn Zuidwaard: 28).
 	 *
 	 * @param mixed $declared The declared list.
 	 *
@@ -168,7 +169,7 @@ class PortalResidentMenu {
 		}
 
 		$names = [];
-		foreach (array_slice($declared, 0, 20) as $item) {
+		foreach (array_slice($declared, 0, 40) as $item) {
 			if ($item !== 'overview' && $this->isName(item: $item) === true) {
 				$names[] = $item;
 			}
