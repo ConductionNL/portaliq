@@ -381,11 +381,13 @@ export default {
  * take their own row under the logo instead.
  */
 /* The language switch sits on the masthead row, before the search. */
-.pq-site__header--designed .ac-header__right-section {
-	display: flex;
-	align-items: center;
-	flex-wrap: wrap;
-	gap: 12px;
+@media (min-width: 768px) {
+	.pq-site__header--designed .ac-header__right-section {
+		display: flex;
+		align-items: center;
+		flex-wrap: wrap;
+		gap: 12px;
+	}
 }
 
 .pq-site__header-languages :deep(.utrecht-alternate-lang-nav__list) {
