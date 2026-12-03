@@ -101,3 +101,21 @@ test('a je-portal words the headings an app writes on its pages, by the text the
 		/withOwnBlockWords\(this\.currentPage, this\.portal\?\.texts, this\.lang\)/,
 	)
 })
+
+test('a je-portal words every u-string of the own area', async () => {
+	// Mijn Zuidwaard's overview read "U hoeft nu niets te doen." and "U heeft nog geen berichten.".
+	const strings = (await import('../src/site/components/mijn/strings.js')).default
+	const dutch = strings.nl || strings
+	const withU = Object.keys(dutch).filter((key) => typeof dutch[key] === 'string' && /\b(u|uw|U|Uw)\b/.test(dutch[key]))
+	assert.ok(withU.length > 10)
+	for (const slug of ['mijn-zuidwaard', 'mijn-kvk']) {
+		const texts = site(slug).portal.texts.nl
+		for (const key of withU) {
+			assert.ok(typeof texts[key] === 'string' && texts[key] !== '', `${slug} has no je wording for: ${key}`)
+		}
+	}
+	const { mijnTranslator } = await import('../src/site/components/mijn/rows.js')
+	const t = mijnTranslator(withPortalTexts(createTranslator('nl'), site('mijn-zuidwaard').portal.texts, 'nl'), 'nl')
+	assert.equal(t('You have nothing to do right now.'), 'Je hoeft nu niets te doen.')
+	assert.equal(t('You have no messages yet.'), 'Je hebt nog geen berichten.')
+})
