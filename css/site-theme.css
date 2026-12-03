@@ -1533,6 +1533,15 @@ body:has(.pq-site) {
 		var(--thematiq-accent-color, var(--nldesign-color-primary));
 }
 
+/* The Den Haag link label is a flex row, so a subline would sit beside the
+   name; a row's subline goes under it, as board wilgenboom/MyOverview draws
+   "Vera" over "Groep 7 · Meester Daan" (site-school-blocks T12). */
+.pq-site .pq-account .pq-resident-menu__label {
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 0;
+}
+
 .pq-site .pq-account .pq-resident-menu__subline {
 	display: block;
 	color: var(--nldesign-color-text, var(--utrecht-document-color));
