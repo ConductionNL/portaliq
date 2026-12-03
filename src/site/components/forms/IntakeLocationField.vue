@@ -135,7 +135,7 @@ import '@utrecht/paragraph-css/dist/index.css'
 import '@utrecht/textbox-css/dist/index.css'
 
 /**
- * @spec openspec/changes/resident-identity-in-forms/specs/portal-form-identity/spec.md#requirement-a-request-form-may-ask-for-a-place
+ * @spec openspec/specs/portal-form-identity/spec.md#requirement-a-request-form-may-ask-for-a-place
  */
 export default {
 	name: 'IntakeLocationField',
@@ -216,7 +216,7 @@ export default {
 		 * @param {string} address The address.
 		 * @param {object|null} point The marker.
 		 * @return {void}
-		 * @spec openspec/changes/resident-identity-in-forms/specs/portal-form-identity/spec.md#requirement-a-request-form-may-ask-for-a-place
+		 * @spec openspec/specs/portal-form-identity/spec.md#requirement-a-request-form-may-ask-for-a-place
 		 */
 		emitPlace(address, point) {
 			const answer = placeAnswer(address, point)
@@ -243,7 +243,7 @@ export default {
 		 * Anything else stays as typed.
 		 *
 		 * @return {Promise<void>} Resolves when answered.
-		 * @spec openspec/changes/resident-identity-in-forms/specs/portal-form-identity/spec.md#requirement-a-request-form-may-ask-for-a-place
+		 * @spec openspec/specs/portal-form-identity/spec.md#requirement-a-request-form-may-ask-for-a-place
 		 */
 		async find() {
 			this.missed = false
@@ -305,7 +305,7 @@ export default {
 		 *
 		 * @param {KeyboardEvent} event The key.
 		 * @return {void}
-		 * @spec openspec/changes/resident-identity-in-forms/specs/portal-form-identity/spec.md#requirement-a-request-form-may-ask-for-a-place
+		 * @spec openspec/specs/portal-form-identity/spec.md#requirement-a-request-form-may-ask-for-a-place
 		 */
 		key(event) {
 			const point = movedPoint(this.place.point, event.key)

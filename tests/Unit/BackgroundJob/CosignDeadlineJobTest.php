@@ -30,7 +30,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * The hourly job that lapses co-signatures past their deadline (REQ-RIF-003).
  *
- * @spec openspec/changes/resident-identity-in-forms/specs/portal-form-identity/spec.md#requirement-a-form-can-require-a-second-person-to-co-sign-req-rif-003
+ * @spec openspec/specs/portal-form-identity/spec.md#requirement-a-form-can-require-a-second-person-to-co-sign-req-rif-003
  */
 #[CoversClass(CosignDeadlineJob::class)]
 class CosignDeadlineJobTest extends TestCase {

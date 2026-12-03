@@ -39,7 +39,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\Portaliq\Controller\PortalCosignController
  * @uses   \OCA\Portaliq\Kernel\Support\SessionTrust
  *
- * @spec openspec/changes/resident-identity-in-forms/specs/portal-form-identity/spec.md#requirement-a-form-can-require-a-second-person-to-co-sign-req-rif-003
+ * @spec openspec/specs/portal-form-identity/spec.md#requirement-a-form-can-require-a-second-person-to-co-sign-req-rif-003
  */
 class PortalCosignControllerTest extends TestCase {
 
@@ -198,7 +198,7 @@ class PortalCosignControllerTest extends TestCase {
 	/**
 	 * Mijn zaken: the signed-in resident gets their own held requests of this portal.
 	 *
-	 * @spec openspec/changes/resident-identity-in-forms/specs/portal-form-identity/spec.md#requirement-a-form-can-require-a-second-person-to-co-sign-req-rif-003
+	 * @spec openspec/specs/portal-form-identity/spec.md#requirement-a-form-can-require-a-second-person-to-co-sign-req-rif-003
 	 */
 	public function testHeldListsTheSignedInResidentsOwnRequestsOfThisPortal(): void {
 		$requests = [['reference' => 'AANVRAAG-1', 'route' => 'woo', 'submittedAt' => '', 'state' => 'awaiting-cosign', 'cosign' => ['state' => 'awaiting', 'name' => 'Henk de Vries', 'deadline' => '2026-10-22']]];
@@ -212,7 +212,7 @@ class PortalCosignControllerTest extends TestCase {
 	/**
 	 * Without a session or a portal nothing is listed.
 	 *
-	 * @spec openspec/changes/resident-identity-in-forms/specs/portal-form-identity/spec.md#requirement-a-form-can-require-a-second-person-to-co-sign-req-rif-003
+	 * @spec openspec/specs/portal-form-identity/spec.md#requirement-a-form-can-require-a-second-person-to-co-sign-req-rif-003
 	 */
 	public function testHeldNeedsASessionAndAPortal(): void {
 		$this->cosign->expects($this->never())->method('heldBy');
@@ -229,7 +229,7 @@ class PortalCosignControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/resident-identity-in-forms/specs/portal-form-identity/spec.md#requirement-a-form-can-require-a-second-person-to-co-sign-req-rif-003
+	 * @spec openspec/specs/portal-form-identity/spec.md#requirement-a-form-can-require-a-second-person-to-co-sign-req-rif-003
 	 */
 	public function testHeldReadsThePortalTheSiteNamesInItsHeader(): void {
 		$request = $this->createMock(originalClassName: IRequest::class);

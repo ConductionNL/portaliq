@@ -95,7 +95,7 @@ import { pageLocale } from '../../pages/inbox/translate.js'
 import { emailCodeProblem, identityWords } from './identityWords.js'
 
 /**
- * @spec openspec/changes/resident-identity-in-forms/tasks.md#t03
+ * @spec openspec/changes/archive/2026-12-03-resident-identity-in-forms/tasks.md#t03
  */
 export default {
 	name: 'EmailCodeField',
@@ -141,7 +141,7 @@ export default {
 	computed: {
 		/**
 		 * @return {Record<string, string>} The words in the reader's language.
-		 * @spec openspec/changes/resident-identity-in-forms/tasks.md#t03
+		 * @spec openspec/changes/archive/2026-12-03-resident-identity-in-forms/tasks.md#t03
 		 */
 		words() {
 			return identityWords(pageLocale(this.locale))
@@ -158,7 +158,7 @@ export default {
 		 *
 		 * @param {string} value The new address.
 		 * @return {void}
-		 * @spec openspec/changes/resident-identity-in-forms/tasks.md#t03
+		 * @spec openspec/changes/archive/2026-12-03-resident-identity-in-forms/tasks.md#t03
 		 */
 		addressChanged(value) {
 			if (this.state !== 'idle') {
@@ -175,7 +175,7 @@ export default {
 		 * Ask for a code. A new one can be asked after a minute.
 		 *
 		 * @return {Promise<void>} Resolves when answered.
-		 * @spec openspec/changes/resident-identity-in-forms/tasks.md#t03
+		 * @spec openspec/changes/archive/2026-12-03-resident-identity-in-forms/tasks.md#t03
 		 */
 		async send() {
 			this.problem = ''
@@ -205,7 +205,7 @@ export default {
 		 * Check the typed code and hand the proof to the form.
 		 *
 		 * @return {Promise<void>} Resolves when answered.
-		 * @spec openspec/changes/resident-identity-in-forms/tasks.md#t03
+		 * @spec openspec/changes/archive/2026-12-03-resident-identity-in-forms/tasks.md#t03
 		 */
 		async check() {
 			this.problem = ''

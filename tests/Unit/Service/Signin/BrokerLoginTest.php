@@ -396,7 +396,7 @@ class BrokerLoginTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/resident-identity-in-forms/tasks.md#T05
+	 * @spec openspec/changes/archive/2026-12-03-resident-identity-in-forms/tasks.md#T05
 	 */
 	public function testAYiviEnvelopeMintsASessionWithTheDisclosedAttributes(): void {
 		$routed = $this->routed();

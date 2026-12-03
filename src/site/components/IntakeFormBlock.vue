@@ -1206,7 +1206,7 @@ export default {
 
 		/**
 		 * @return {Record<string, string>} The signature, e-mail, desk and Yivi words in the page language.
-		 * @spec openspec/changes/resident-identity-in-forms/tasks.md#T06
+		 * @spec openspec/changes/archive/2026-12-03-resident-identity-in-forms/tasks.md#T06
 		 */
 		identity() {
 			return identityWords(
@@ -1218,7 +1218,7 @@ export default {
 
 		/**
 		 * @return {string[]} The Yivi attributes the form asks for (REQ-RIF-004).
-		 * @spec openspec/changes/resident-identity-in-forms/tasks.md#T05
+		 * @spec openspec/changes/archive/2026-12-03-resident-identity-in-forms/tasks.md#T05
 		 */
 		yiviAttributes() {
 			const asked = this.render?.yiviAttributes
@@ -1229,7 +1229,7 @@ export default {
 
 		/**
 		 * @return {string} Where "Inloggen met werkaccount" starts, back to this page.
-		 * @spec openspec/changes/resident-identity-in-forms/tasks.md#T06
+		 * @spec openspec/changes/archive/2026-12-03-resident-identity-in-forms/tasks.md#T06
 		 */
 		deskSignInHref() {
 			const here =
@@ -1747,7 +1747,7 @@ export default {
 		 * @param {string} kind `bsn`, `kvk` or `named`.
 		 * @param {string} value The number or the name.
 		 * @return {Promise<object>} The lookup's outcome.
-		 * @spec openspec/changes/resident-identity-in-forms/tasks.md#T06
+		 * @spec openspec/changes/archive/2026-12-03-resident-identity-in-forms/tasks.md#T06
 		 */
 		lookUpApplicant(kind, value) {
 			return lookUpApplicantOnServer(intakeConnection(this.portal), {
@@ -1763,7 +1763,7 @@ export default {
 		 *
 		 * @param {{applicant: object|null, prefill: object}} chosen The applicant and the prefill.
 		 * @return {void}
-		 * @spec openspec/changes/resident-identity-in-forms/tasks.md#T06
+		 * @spec openspec/changes/archive/2026-12-03-resident-identity-in-forms/tasks.md#T06
 		 */
 		onApplicant({ applicant, prefill }) {
 			this.onBehalf = applicant
@@ -2129,7 +2129,7 @@ export default {
 		 * @param {{address: string, proof: string}} verified The address and its proof, '' to drop.
 		 * @return {void}
 		 *
-		 * @spec openspec/changes/resident-identity-in-forms/tasks.md#t03
+		 * @spec openspec/changes/archive/2026-12-03-resident-identity-in-forms/tasks.md#t03
 		 */
 		onVerified(verified) {
 			const address = addressKey(verified?.address)

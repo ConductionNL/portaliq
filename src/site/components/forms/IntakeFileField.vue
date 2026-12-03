@@ -5,7 +5,8 @@
 
 <!--
 	A `file` field on the request form (board FormMap, "Plattegrond van het
-	feest"): the NL Design System file input, each chosen file read into the
+	feest"): the NL Design System file input in a dashed zone a file can also
+	be dropped on ("Sleep een bestand hierheen of"), each chosen file read into the
 	answers as a data address, as a signature is. A file over the limit is
 	not taken; the field says which one and why.
 -->
@@ -20,7 +21,8 @@
 			:invalid="invalid || refused !== ''"
 			:labelledBy="labelledBy"
 			:describedBy="describedBy"
-			:buttonLabel="words.choose"
+			:buttonLabel="words.chooseOne"
+			:dropText="words.dropHere"
 			:limitText="ownLimit ? '' : words.limit"
 			:removeLabel="words.remove"
 			@pick="pick" />
@@ -46,7 +48,7 @@ import {
 } from './fileAnswer.js'
 
 /**
- * @spec openspec/changes/resident-identity-in-forms/specs/portal-form-identity/spec.md#requirement-a-request-form-may-ask-for-a-file
+ * @spec openspec/specs/portal-form-identity/spec.md#requirement-a-request-form-may-ask-for-a-file
  */
 export default {
 	name: 'IntakeFileField',
@@ -101,7 +103,7 @@ export default {
 		 *
 		 * @param {Array<File|object>} picked What the input hands over.
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/resident-identity-in-forms/specs/portal-form-identity/spec.md#requirement-a-request-form-may-ask-for-a-file
+		 * @spec openspec/specs/portal-form-identity/spec.md#requirement-a-request-form-may-ask-for-a-file
 		 */
 		async pick(picked) {
 			this.refused = ''

@@ -116,7 +116,7 @@ class PortalRegisteredDetailsService implements PortalRegisteredDetailsServiceIn
 	 * @return array<string, mixed> As forSubject(): `{available: true, kind: person, person}`
 	 *                              or `{available: false, reason}`.
 	 *
-	 * @spec openspec/changes/resident-identity-in-forms/tasks.md#T06
+	 * @spec openspec/changes/archive/2026-12-03-resident-identity-in-forms/tasks.md#T06
 	 */
 	public function forBsn(string $bsn): array {
 		if (self::isBsn(value: $bsn) === false) {
@@ -135,7 +135,7 @@ class PortalRegisteredDetailsService implements PortalRegisteredDetailsServiceIn
 	 * @return array<string, mixed> As forSubject(): `{available: true, kind: company, company}`
 	 *                              or `{available: false, reason}`.
 	 *
-	 * @spec openspec/changes/resident-identity-in-forms/tasks.md#T06
+	 * @spec openspec/changes/archive/2026-12-03-resident-identity-in-forms/tasks.md#T06
 	 */
 	public function forKvkNumber(string $kvkNumber): array {
 		if (preg_match('/^\d{8}$/', $kvkNumber) !== 1) {

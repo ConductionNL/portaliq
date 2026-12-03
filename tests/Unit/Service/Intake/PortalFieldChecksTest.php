@@ -73,7 +73,7 @@ class PortalFieldChecksTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/resident-identity-in-forms/specs/portal-form-identity/spec.md#requirement-a-request-form-may-ask-for-a-file
+	 * @spec openspec/specs/portal-form-identity/spec.md#requirement-a-request-form-may-ask-for-a-file
 	 */
 	public function testAFileAnswerIsCheckedAndStoredInOneShape(): void {
 		$field = ['type' => 'file'];
@@ -100,7 +100,7 @@ class PortalFieldChecksTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/resident-identity-in-forms/specs/portal-form-identity/spec.md#requirement-a-request-form-may-ask-for-a-place
+	 * @spec openspec/specs/portal-form-identity/spec.md#requirement-a-request-form-may-ask-for-a-place
 	 */
 	public function testAPlaceAnswerIsCheckedAndStoredInOneShape(): void {
 		$field = ['type' => 'location', 'maxLength' => 5];

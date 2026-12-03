@@ -8,7 +8,7 @@
 //
 // Imports nothing, so the node specs run it as a plain script.
 //
-// @spec openspec/changes/resident-identity-in-forms/specs/portal-form-identity/spec.md#requirement-a-form-can-require-a-second-person-to-co-sign-req-rif-003
+// @spec openspec/specs/portal-form-identity/spec.md#requirement-a-form-can-require-a-second-person-to-co-sign-req-rif-003
 
 /** The in-site route of the co-sign page. */
 export const COSIGN_ROUTE = '/mede-ondertekenen'
@@ -18,7 +18,7 @@ export const COSIGN_ROUTE = '/mede-ondertekenen'
  *
  * @param {string} route The in-site route.
  * @return {boolean}
- * @spec openspec/changes/resident-identity-in-forms/specs/portal-form-identity/spec.md#requirement-a-form-can-require-a-second-person-to-co-sign-req-rif-003
+ * @spec openspec/specs/portal-form-identity/spec.md#requirement-a-form-can-require-a-second-person-to-co-sign-req-rif-003
  */
 export function isCosignRoute(route) {
 	const value = String(route || '').replace(/\/$/, '')

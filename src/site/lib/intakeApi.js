@@ -835,7 +835,7 @@ export async function payIntake(conn, reference, returnRoute = '') {
  * @param {{route: string, email: string}} ask The binding route of the form and the address.
  * @return {Promise<{ok: boolean, error: string, resendAfter: number}>} The outcome.
  *
- * @spec openspec/changes/resident-identity-in-forms/tasks.md#t03
+ * @spec openspec/changes/archive/2026-12-03-resident-identity-in-forms/tasks.md#t03
  */
 export async function requestEmailCode(conn, { route, email }) {
 	try {
@@ -857,7 +857,7 @@ export async function requestEmailCode(conn, { route, email }) {
  * @param {{state?: string, cosign?: {name?: string, deadline?: string}}|null} answer The submit or status answer.
  * @return {string} The sentence.
  *
- * @spec openspec/changes/resident-identity-in-forms/specs/portal-form-identity/spec.md#requirement-a-form-can-require-a-second-person-to-co-sign-req-rif-003
+ * @spec openspec/specs/portal-form-identity/spec.md#requirement-a-form-can-require-a-second-person-to-co-sign-req-rif-003
  */
 export function cosignWaiting(answer) {
 	if (answer?.state !== 'awaiting-cosign') {
@@ -895,7 +895,7 @@ function codeRequestOutcome(response, parsed) {
  * @param {{route: string, email: string, code: string}} ask The binding route of the form, the address and the code.
  * @return {Promise<{ok: boolean, error: string, proof: string}>} The outcome.
  *
- * @spec openspec/changes/resident-identity-in-forms/tasks.md#t03
+ * @spec openspec/changes/archive/2026-12-03-resident-identity-in-forms/tasks.md#t03
  */
 export async function checkEmailCode(conn, { route, email, code }) {
 	try {
@@ -948,7 +948,7 @@ function carriesProof(response, parsed) {
  * @param {{route: string, kind: string, value: string}} ask The form, the kind and the number or name.
  * @return {Promise<{ok: boolean, error: string, applicant: object|null, available: boolean, prefill: object, reason: string}>} The outcome.
  *
- * @spec openspec/changes/resident-identity-in-forms/tasks.md#T06
+ * @spec openspec/changes/archive/2026-12-03-resident-identity-in-forms/tasks.md#T06
  */
 export async function lookUpApplicant(conn, { route, kind, value }) {
 	try {
@@ -988,7 +988,7 @@ export async function lookUpApplicant(conn, { route, kind, value }) {
  * @param {{portal: string, route: string, returnTo: string}} where The portal, the form and the page to come back to.
  * @return {string} The address.
  *
- * @spec openspec/changes/resident-identity-in-forms/tasks.md#T06
+ * @spec openspec/changes/archive/2026-12-03-resident-identity-in-forms/tasks.md#T06
  */
 export function deskSignInUrl(base, { portal, route, returnTo }) {
 	return intakeUrl(base, '/session/desk', { portal, route, returnTo })

@@ -146,3 +146,58 @@ test('a file field whose own description says the limits shows no second limit l
 	assert.match(built, /id="f-plan-limit"[^>]*>\s*Hoogstens 2 MB per bestand\./)
 	assert.match(built, /aria-describedby="f-plan-limit"/)
 })
+
+// Board FormMap: the file field is a dashed zone, "Sleep een bestand hierheen
+// of" before a "Kies een bestand" button with an upload arrow.
+test('a request form file field stands in a drop zone with the board words', async () => {
+	const strip = (html) => html.replace(/<!--[\s\S]*?-->/g, '')
+	const words = fileWords('nl')
+	const zone = strip(
+		await renderSfc('src/site/components/forms/FileUpload.vue', {
+			id: 'plan',
+			buttonLabel: words.chooseOne,
+			dropText: words.dropHere,
+		}),
+	)
+	assert.match(zone, /data-testid="file-upload-zone"/)
+	assert.ok(zone.indexOf('Sleep een bestand hierheen of') < zone.indexOf('Kies een bestand'))
+	// The input stays right before its label, so focus still shows on the button.
+	assert.match(zone, /<input[^>]*id="plan"[^>]*>\s*<label[^>]*for="plan"/)
+	assert.match(zone, /class="pq-file-upload__icon"/)
+	// Without the words, no zone: the inbox reply and the schema form are unchanged.
+	const plain = strip(
+		await renderSfc('src/site/components/forms/FileUpload.vue', { id: 'reply' }),
+	)
+	assert.doesNotMatch(plain, /file-upload-zone|pq-file-upload__drop-text|pq-file-upload__icon/)
+	assert.equal(fileWords('en').dropHere, 'Drag a file here or')
+	assert.equal(fileWords('en').chooseOne, 'Choose a file')
+	// The request form's field asks for the zone.
+	assert.match(readFileSync(FIELD, 'utf8'), /:dropText="words\.dropHere"/)
+})
+
+test('a file dropped on the zone is chosen; one only when the field takes one', async () => {
+	const widget = await loadSfc('src/site/components/forms/FileUpload.vue')
+	const a = { name: 'a.pdf' }
+	const b = { name: 'b.pdf' }
+	for (const [multiple, expected] of [[true, [a, b]], [false, [a]]]) {
+		const emitted = []
+		const vm = {
+			dropText: 'Sleep',
+			disabled: false,
+			multiple,
+			dragging: true,
+			$emit: (name, value) => emitted.push([name, value]),
+		}
+		vm.pick = widget.methods.pick.bind(vm)
+		let prevented = false
+		widget.methods.drop.call(vm, { preventDefault: () => (prevented = true), dataTransfer: { files: [a, b] } })
+		assert.equal(prevented, true)
+		assert.equal(vm.dragging, false)
+		assert.deepEqual(emitted, [['pick', expected]])
+	}
+	// Without a zone a drop is left to the browser.
+	const vm = { dropText: '', disabled: false, $emit: () => assert.fail('no pick') }
+	let prevented = false
+	widget.methods.drop.call(vm, { preventDefault: () => (prevented = true), dataTransfer: { files: [a] } })
+	assert.equal(prevented, false)
+})

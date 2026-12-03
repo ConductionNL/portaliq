@@ -163,7 +163,7 @@ class BrokerEnvelopeCheckTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/resident-identity-in-forms/tasks.md#T05
+	 * @spec openspec/changes/archive/2026-12-03-resident-identity-in-forms/tasks.md#T05
 	 */
 	public function testAYiviEnvelopeCarriesOnlyTheDisclosedAttributes(): void {
 		$claims = array_merge(
@@ -189,7 +189,7 @@ class BrokerEnvelopeCheckTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/resident-identity-in-forms/tasks.md#T05
+	 * @spec openspec/changes/archive/2026-12-03-resident-identity-in-forms/tasks.md#T05
 	 */
 	public function testANonYiviEnvelopeCarriesNoAttributes(): void {
 		$checked = $this->check(self::envelope(array_merge(self::claims(), ['attributes' => ['pbdf.gemeente.personalData.fullname' => 'X']])));

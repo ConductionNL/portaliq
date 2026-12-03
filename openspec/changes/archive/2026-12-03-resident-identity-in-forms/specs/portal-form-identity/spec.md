@@ -66,8 +66,10 @@ A binding with `staffMayFill` SHALL show "Voor medewerkers" on its sign-in choic
 
 ### Requirement: A request form may ask for a file
 
-A form field of type `file` MUST render as the NL Design System file input with its limit under it
-("Hoogstens 2 MB per bestand."), list each chosen file by name with a button that removes it, and hold
+A form field of type `file` MUST render as the NL Design System file input in a dashed zone that reads
+"Sleep een bestand hierheen of" before a "Kies een bestand" button and takes a file dropped on it as the
+input would (board FormMap), with its limit under it ("Hoogstens 2 MB per bestand.", left out when the
+field's own description says the limit), list each chosen file by name with a button that removes it, and hold
 each file in the answers as `{name, type, size, data}`, `data` a base64 data address, so the app that
 receives the request receives the file with it. `multiple: true` allows up to five files; otherwise a
 new file replaces the old. A file over 2 MiB MUST NOT be taken, and the field MUST say which one. The
@@ -80,6 +82,12 @@ review MUST name the files.
 - GIVEN the published form "Buurtfeest aanvragen" with the file field "Plattegrond van het feest"
 - WHEN Sanne chooses plattegrond.pdf and sends the request
 - THEN the review lists "plattegrond.pdf" and the submission holds the file as a data address
+
+#### Scenario: A file dropped on the zone
+@e2e exclude Checked in node: tests/intake-file-field.spec.mjs ("a file dropped on the zone is chosen")
+- GIVEN the same field, which takes one file
+- WHEN Sanne drops two photos on the dashed zone
+- THEN the first is chosen as if she had picked it with "Kies een bestand", and the inbox reply's file button, which declares no zone, is unchanged
 
 ### Requirement: A request form may ask for a place
 

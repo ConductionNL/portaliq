@@ -17,6 +17,8 @@ export const MAX_FILES = 5
 const WORDS = {
 	nl: {
 		choose: 'Bestand of foto kiezen',
+		dropHere: 'Sleep een bestand hierheen of',
+		chooseOne: 'Kies een bestand',
 		limit: 'Hoogstens 2 MB per bestand.',
 		remove: '{file} verwijderen',
 		tooLarge: 'Het bestand {file} is groter dan 2 MB. Kies een kleiner bestand.',
@@ -24,6 +26,8 @@ const WORDS = {
 	},
 	en: {
 		choose: 'Choose a file or photo',
+		dropHere: 'Drag a file here or',
+		chooseOne: 'Choose a file',
 		limit: 'At most 2 MB per file.',
 		remove: 'Remove {file}',
 		tooLarge: 'The file {file} is larger than 2 MB. Choose a smaller file.',
@@ -36,7 +40,7 @@ const WORDS = {
  *
  * @param {string} locale The page language.
  * @return {Record<string, string>} The words.
- * @spec openspec/changes/resident-identity-in-forms/specs/portal-form-identity/spec.md#requirement-a-request-form-may-ask-for-a-file
+ * @spec openspec/specs/portal-form-identity/spec.md#requirement-a-request-form-may-ask-for-a-file
  */
 export function fileWords(locale) {
 	return String(locale || '')
@@ -51,7 +55,7 @@ export function fileWords(locale) {
  *
  * @param {*} value A value.
  * @return {boolean}
- * @spec openspec/changes/resident-identity-in-forms/specs/portal-form-identity/spec.md#requirement-a-request-form-may-ask-for-a-file
+ * @spec openspec/specs/portal-form-identity/spec.md#requirement-a-request-form-may-ask-for-a-file
  */
 export function isStoredFile(value) {
 	return (
@@ -68,7 +72,7 @@ export function isStoredFile(value) {
  *
  * @param {*} value The field's answer.
  * @return {Array<{name: string, type: string, size: number, data: string}>} The files.
- * @spec openspec/changes/resident-identity-in-forms/specs/portal-form-identity/spec.md#requirement-a-request-form-may-ask-for-a-file
+ * @spec openspec/specs/portal-form-identity/spec.md#requirement-a-request-form-may-ask-for-a-file
  */
 export function storedFiles(value) {
 	return (Array.isArray(value) ? value : []).filter(isStoredFile)
@@ -79,7 +83,7 @@ export function storedFiles(value) {
  *
  * @param {*} value The field's answer.
  * @return {string} The names, comma separated.
- * @spec openspec/changes/resident-identity-in-forms/specs/portal-form-identity/spec.md#requirement-a-request-form-may-ask-for-a-file
+ * @spec openspec/specs/portal-form-identity/spec.md#requirement-a-request-form-may-ask-for-a-file
  */
 export function fileAnswer(value) {
 	return storedFiles(value)
@@ -93,7 +97,7 @@ export function fileAnswer(value) {
  * @param {File} file A file from the input.
  * @param {Function} Reader The FileReader constructor (a test passes its own).
  * @return {Promise<{name: string, type: string, size: number, data: string}>} The stored file.
- * @spec openspec/changes/resident-identity-in-forms/specs/portal-form-identity/spec.md#requirement-a-request-form-may-ask-for-a-file
+ * @spec openspec/specs/portal-form-identity/spec.md#requirement-a-request-form-may-ask-for-a-file
  */
 export function readFile(file, Reader = globalThis.FileReader) {
 	return new Promise((resolve, reject) => {

@@ -336,7 +336,7 @@ class PortalIntakeControllerTest extends TestCase {
 	 * address refuses a submit whose address has no proof, and a proof of
 	 * another address, and records the address that has one.
 	 *
-	 * @spec openspec/changes/resident-identity-in-forms/tasks.md#t03
+	 * @spec openspec/changes/archive/2026-12-03-resident-identity-in-forms/tasks.md#t03
 	 */
 	public function testASubmitWithoutTheProofOfAVerifiedAddressIsRefused(): void {
 		$render = $this->hostedForm();
@@ -526,7 +526,7 @@ class PortalIntakeControllerTest extends TestCase {
 	 * submission names the resident as applicant and the employee as
 	 * filledBy, without the resident's subject, past the form's DigiD level.
 	 *
-	 * @spec openspec/changes/resident-identity-in-forms/specs/portal-form-identity/spec.md#requirement-an-employee-can-fill-in-a-form-for-a-resident-or-company-req-rif-005
+	 * @spec openspec/specs/portal-form-identity/spec.md#requirement-an-employee-can-fill-in-a-form-for-a-resident-or-company-req-rif-005
 	 */
 	public function testAnEmployeeSendsTheFormForAResidentAndBothAreRecorded(): void {
 		$desk = self::deskSetting();
@@ -552,7 +552,7 @@ class PortalIntakeControllerTest extends TestCase {
 	 * REQ-RIF-005 "Not in the desk group": a desk session of a user taken out
 	 * of the desk group is refused, on the form and on the submit.
 	 *
-	 * @spec openspec/changes/resident-identity-in-forms/specs/portal-form-identity/spec.md#requirement-an-employee-can-fill-in-a-form-for-a-resident-or-company-req-rif-005
+	 * @spec openspec/specs/portal-form-identity/spec.md#requirement-an-employee-can-fill-in-a-form-for-a-resident-or-company-req-rif-005
 	 */
 	public function testADeskSessionOutsideTheDeskGroupIsRefused(): void {
 		$desk = self::deskSetting();
@@ -569,7 +569,7 @@ class PortalIntakeControllerTest extends TestCase {
 	/**
 	 * A form that does not allow staff refuses a desk session, even of a user in the desk group.
 	 *
-	 * @spec openspec/changes/resident-identity-in-forms/specs/portal-form-identity/spec.md#requirement-an-employee-can-fill-in-a-form-for-a-resident-or-company-req-rif-005
+	 * @spec openspec/specs/portal-form-identity/spec.md#requirement-an-employee-can-fill-in-a-form-for-a-resident-or-company-req-rif-005
 	 */
 	public function testAFormThatDoesNotAllowStaffRefusesADeskSession(): void {
 		$desk = self::deskSetting();
@@ -586,7 +586,7 @@ class PortalIntakeControllerTest extends TestCase {
 	 * A resident who names an applicant is refused, not quietly treated as staff;
 	 * an employee who names no valid applicant is refused too.
 	 *
-	 * @spec openspec/changes/resident-identity-in-forms/specs/portal-form-identity/spec.md#requirement-an-employee-can-fill-in-a-form-for-a-resident-or-company-req-rif-005
+	 * @spec openspec/specs/portal-form-identity/spec.md#requirement-an-employee-can-fill-in-a-form-for-a-resident-or-company-req-rif-005
 	 */
 	public function testOnlyAnEmployeeNamesAnApplicantAndOnlyAValidOne(): void {
 		$desk = self::deskSetting();
@@ -609,7 +609,7 @@ class PortalIntakeControllerTest extends TestCase {
 	 * their own account; the lookup route prefills from the BRP and writes
 	 * the audit line with the employee and the BSN.
 	 *
-	 * @spec openspec/changes/resident-identity-in-forms/specs/portal-form-identity/spec.md#requirement-an-employee-can-fill-in-a-form-for-a-resident-or-company-req-rif-005
+	 * @spec openspec/specs/portal-form-identity/spec.md#requirement-an-employee-can-fill-in-a-form-for-a-resident-or-company-req-rif-005
 	 */
 	public function testTheEmployeeLooksTheResidentUpAndTheLookupIsAudited(): void {
 		$desk = self::deskSetting();
@@ -644,13 +644,13 @@ class PortalIntakeControllerTest extends TestCase {
 	/**
 	 * The lookup route answers only a desk session: a resident gets 403 and no lookup happens.
 	 *
-	 * @spec openspec/changes/resident-identity-in-forms/specs/portal-form-identity/spec.md#requirement-an-employee-can-fill-in-a-form-for-a-resident-or-company-req-rif-005
+	 * @spec openspec/specs/portal-form-identity/spec.md#requirement-an-employee-can-fill-in-a-form-for-a-resident-or-company-req-rif-005
 	 */
 	/**
 	 * The sign-in refusal tells the page what to show beside the choice: the
 	 * Yivi attributes the form asks for and whether staff may fill it in.
 	 *
-	 * @spec openspec/changes/resident-identity-in-forms/specs/portal-form-identity/spec.md#requirement-a-resident-can-sign-in-with-yivi-and-share-only-what-the-form-asks-req-rif-004
+	 * @spec openspec/specs/portal-form-identity/spec.md#requirement-a-resident-can-sign-in-with-yivi-and-share-only-what-the-form-asks-req-rif-004
 	 */
 	public function testTheSignInRefusalNamesTheYiviAttributesAndTheStaffMode(): void {
 		$desk = self::deskSetting();
@@ -1377,7 +1377,7 @@ class PortalIntakeControllerTest extends TestCase {
 	 * reference and the waiting line; a missing co-signer address is the
 	 * field's error and a store that records nothing is a 503.
 	 *
-	 * @spec openspec/changes/resident-identity-in-forms/specs/portal-form-identity/spec.md#requirement-a-form-can-require-a-second-person-to-co-sign-req-rif-003
+	 * @spec openspec/specs/portal-form-identity/spec.md#requirement-a-form-can-require-a-second-person-to-co-sign-req-rif-003
 	 */
 	public function testACoSignedFormIsHeldInsteadOfDelivered(): void {
 		$render = $this->hostedForm();
@@ -1418,7 +1418,7 @@ class PortalIntakeControllerTest extends TestCase {
 	/**
 	 * A held submission without a co-signer address, or one nothing recorded, is refused and not delivered.
 	 *
-	 * @spec openspec/changes/resident-identity-in-forms/specs/portal-form-identity/spec.md#requirement-a-form-can-require-a-second-person-to-co-sign-req-rif-003
+	 * @spec openspec/specs/portal-form-identity/spec.md#requirement-a-form-can-require-a-second-person-to-co-sign-req-rif-003
 	 */
 	public function testAHoldThatFailsIsRefusedAndNotDelivered(): void {
 		$flow = $this->createMock(\OCA\Portaliq\Service\Intake\PortalCosignFlow::class);
@@ -1437,7 +1437,7 @@ class PortalIntakeControllerTest extends TestCase {
 	/**
 	 * A form that needs no co-signer is delivered as before.
 	 *
-	 * @spec openspec/changes/resident-identity-in-forms/specs/portal-form-identity/spec.md#requirement-a-form-can-require-a-second-person-to-co-sign-req-rif-003
+	 * @spec openspec/specs/portal-form-identity/spec.md#requirement-a-form-can-require-a-second-person-to-co-sign-req-rif-003
 	 */
 	public function testAFormWithoutCoSigningIsDelivered(): void {
 		$flow = $this->createMock(\OCA\Portaliq\Service\Intake\PortalCosignFlow::class);

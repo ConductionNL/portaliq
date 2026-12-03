@@ -63,7 +63,7 @@ interface PortalEmailVerificationInterface {
 	 *
 	 * @return array{ok: bool, error: string, proof: string} The outcome.
 	 *
-	 * @spec openspec/changes/resident-identity-in-forms/tasks.md#t03
+	 * @spec openspec/changes/archive/2026-12-03-resident-identity-in-forms/tasks.md#t03
 	 */
 	public function check(string $portal, string $route, string $email, string $code, ?int $now=null): array;
 
@@ -78,7 +78,7 @@ interface PortalEmailVerificationInterface {
 	 *
 	 * @return string SENT, INVALID, WAIT, THROTTLED, UNAVAILABLE or FAILED.
 	 *
-	 * @spec openspec/changes/resident-identity-in-forms/tasks.md#t03
+	 * @spec openspec/changes/archive/2026-12-03-resident-identity-in-forms/tasks.md#t03
 	 */
 	public function request(array $site, string $route, string $email, string $client, ?int $now=null): string;
 
@@ -91,7 +91,7 @@ interface PortalEmailVerificationInterface {
 	 *
 	 * @return array<int, array{address: string, verifiedAt: string}> One line per verify field that was answered.
 	 *
-	 * @spec openspec/changes/resident-identity-in-forms/tasks.md#t03
+	 * @spec openspec/changes/archive/2026-12-03-resident-identity-in-forms/tasks.md#t03
 	 */
 	public function record(array $fields, array $answers, string $verifiedAt): array;
 
@@ -106,7 +106,7 @@ interface PortalEmailVerificationInterface {
 	 *
 	 * @return array<string, string> The errors by field name.
 	 *
-	 * @spec openspec/changes/resident-identity-in-forms/tasks.md#t03
+	 * @spec openspec/changes/archive/2026-12-03-resident-identity-in-forms/tasks.md#t03
 	 */
 	public function unverified(array $fields, array $answers, array $proofs, string $portal, string $route): array;
 }//end interface

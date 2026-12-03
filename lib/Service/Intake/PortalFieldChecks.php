@@ -181,7 +181,7 @@ class PortalFieldChecks {
 	 *
 	 * @return string|null
 	 *
-	 * @spec openspec/changes/resident-identity-in-forms/tasks.md#t02
+	 * @spec openspec/changes/archive/2026-12-03-resident-identity-in-forms/tasks.md#t02
 	 */
 	private function signatureError(mixed $value): ?string {
 		$prefix = 'data:image/png;base64,';

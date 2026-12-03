@@ -12,7 +12,7 @@
 // Usage:
 //   node --test tests/site-cosign.spec.mjs
 //
-// @spec openspec/changes/resident-identity-in-forms/specs/portal-form-identity/spec.md#requirement-a-form-can-require-a-second-person-to-co-sign-req-rif-003
+// @spec openspec/specs/portal-form-identity/spec.md#requirement-a-form-can-require-a-second-person-to-co-sign-req-rif-003
 
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'

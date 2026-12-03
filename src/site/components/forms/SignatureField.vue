@@ -78,7 +78,7 @@ import { pageLocale } from '../../pages/inbox/translate.js'
 import { identityWords, typedSignatureName } from './identityWords.js'
 
 /**
- * @spec openspec/changes/resident-identity-in-forms/tasks.md#t02
+ * @spec openspec/changes/archive/2026-12-03-resident-identity-in-forms/tasks.md#t02
  */
 export default {
 	name: 'SignatureField',
@@ -103,7 +103,7 @@ export default {
 	computed: {
 		/**
 		 * @return {Record<string, string>} The words in the reader's language.
-		 * @spec openspec/changes/resident-identity-in-forms/tasks.md#t02
+		 * @spec openspec/changes/archive/2026-12-03-resident-identity-in-forms/tasks.md#t02
 		 */
 		words() {
 			return identityWords(pageLocale(this.locale))
@@ -115,7 +115,7 @@ export default {
 		 * The canvas's context, set up for a pen line.
 		 *
 		 * @return {CanvasRenderingContext2D|null} The context, or null without a canvas.
-		 * @spec openspec/changes/resident-identity-in-forms/tasks.md#t02
+		 * @spec openspec/changes/archive/2026-12-03-resident-identity-in-forms/tasks.md#t02
 		 */
 		pen() {
 			const context = this.$refs.canvas?.getContext?.('2d') ?? null
@@ -132,7 +132,7 @@ export default {
 		 *
 		 * @param {PointerEvent} event The event.
 		 * @return {{x: number, y: number}} The point.
-		 * @spec openspec/changes/resident-identity-in-forms/tasks.md#t02
+		 * @spec openspec/changes/archive/2026-12-03-resident-identity-in-forms/tasks.md#t02
 		 */
 		point(event) {
 			const box = this.$refs.canvas.getBoundingClientRect()
@@ -148,7 +148,7 @@ export default {
 		 *
 		 * @param {PointerEvent} event The event.
 		 * @return {void}
-		 * @spec openspec/changes/resident-identity-in-forms/tasks.md#t02
+		 * @spec openspec/changes/archive/2026-12-03-resident-identity-in-forms/tasks.md#t02
 		 */
 		start(event) {
 			const context = this.pen()
@@ -169,7 +169,7 @@ export default {
 		 *
 		 * @param {PointerEvent} event The event.
 		 * @return {void}
-		 * @spec openspec/changes/resident-identity-in-forms/tasks.md#t02
+		 * @spec openspec/changes/archive/2026-12-03-resident-identity-in-forms/tasks.md#t02
 		 */
 		move(event) {
 			if (!this.drawing) {
@@ -185,7 +185,7 @@ export default {
 		 * End a stroke and hand the picture on.
 		 *
 		 * @return {void}
-		 * @spec openspec/changes/resident-identity-in-forms/tasks.md#t02
+		 * @spec openspec/changes/archive/2026-12-03-resident-identity-in-forms/tasks.md#t02
 		 */
 		stop() {
 			if (!this.drawing) {
@@ -202,7 +202,7 @@ export default {
 		 * Wipe the box and the value.
 		 *
 		 * @return {void}
-		 * @spec openspec/changes/resident-identity-in-forms/tasks.md#t02
+		 * @spec openspec/changes/archive/2026-12-03-resident-identity-in-forms/tasks.md#t02
 		 */
 		clear() {
 			const canvas = this.$refs.canvas
@@ -215,7 +215,7 @@ export default {
 		 * The typed name, drawn as the signature in a plain font.
 		 *
 		 * @return {void}
-		 * @spec openspec/changes/resident-identity-in-forms/tasks.md#t02
+		 * @spec openspec/changes/archive/2026-12-03-resident-identity-in-forms/tasks.md#t02
 		 */
 		typedChanged() {
 			const name = typedSignatureName(this.typed)
@@ -238,7 +238,7 @@ export default {
 		 * Go back to the box; a typed signature is dropped, so the value is what the box shows.
 		 *
 		 * @return {void}
-		 * @spec openspec/changes/resident-identity-in-forms/tasks.md#t02
+		 * @spec openspec/changes/archive/2026-12-03-resident-identity-in-forms/tasks.md#t02
 		 */
 		switchToDraw() {
 			this.mode = 'draw'

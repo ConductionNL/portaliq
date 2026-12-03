@@ -128,7 +128,7 @@ import { deskProblem, identityWords } from './identityWords.js'
 import '@utrecht/button-link-css/dist/index.css'
 
 /**
- * @spec openspec/changes/resident-identity-in-forms/tasks.md#T06
+ * @spec openspec/changes/archive/2026-12-03-resident-identity-in-forms/tasks.md#T06
  */
 export default {
 	name: 'DeskApplicant',
@@ -161,7 +161,7 @@ export default {
 	computed: {
 		/**
 		 * @return {Record<string, string>} The words in the reader's language.
-		 * @spec openspec/changes/resident-identity-in-forms/tasks.md#T06
+		 * @spec openspec/changes/archive/2026-12-03-resident-identity-in-forms/tasks.md#T06
 		 */
 		words() {
 			return identityWords(pageLocale(this.locale))
@@ -169,7 +169,7 @@ export default {
 
 		/**
 		 * @return {Array<{kind: string, label: string}>} The three ways to continue.
-		 * @spec openspec/changes/resident-identity-in-forms/tasks.md#T06
+		 * @spec openspec/changes/archive/2026-12-03-resident-identity-in-forms/tasks.md#T06
 		 */
 		options() {
 			return [
@@ -181,7 +181,7 @@ export default {
 
 		/**
 		 * @return {string} The label of the input for the chosen kind.
-		 * @spec openspec/changes/resident-identity-in-forms/tasks.md#T06
+		 * @spec openspec/changes/archive/2026-12-03-resident-identity-in-forms/tasks.md#T06
 		 */
 		valueLabel() {
 			return {
@@ -193,7 +193,7 @@ export default {
 
 		/**
 		 * @return {string} The chosen applicant as one line: the name or the number.
-		 * @spec openspec/changes/resident-identity-in-forms/tasks.md#T06
+		 * @spec openspec/changes/archive/2026-12-03-resident-identity-in-forms/tasks.md#T06
 		 */
 		chosenText() {
 			if (!this.chosen) {
@@ -209,7 +209,7 @@ export default {
 		 * details still names the applicant; the employee fills in the rest.
 		 *
 		 * @return {Promise<void>} Resolves when answered.
-		 * @spec openspec/changes/resident-identity-in-forms/tasks.md#T06
+		 * @spec openspec/changes/archive/2026-12-03-resident-identity-in-forms/tasks.md#T06
 		 */
 		async choose() {
 			this.problem = ''
@@ -241,7 +241,7 @@ export default {
 		 * Start over with another applicant.
 		 *
 		 * @return {void}
-		 * @spec openspec/changes/resident-identity-in-forms/tasks.md#T06
+		 * @spec openspec/changes/archive/2026-12-03-resident-identity-in-forms/tasks.md#T06
 		 */
 		change() {
 			this.chosen = null

@@ -15,7 +15,7 @@
 //
 // Imports only cosignRoute.js, so tests/site-cosign.spec.mjs runs it as node.
 //
-// @spec openspec/changes/resident-identity-in-forms/specs/portal-form-identity/spec.md#requirement-a-form-can-require-a-second-person-to-co-sign-req-rif-003
+// @spec openspec/specs/portal-form-identity/spec.md#requirement-a-form-can-require-a-second-person-to-co-sign-req-rif-003
 
 import { COSIGN_ROUTE, isCosignRoute } from './cosignRoute.js'
 
@@ -44,7 +44,7 @@ const REFUSALS = {
  *
  * @param {string} typed What the co-signer typed.
  * @return {string}
- * @spec openspec/changes/resident-identity-in-forms/specs/portal-form-identity/spec.md#requirement-a-form-can-require-a-second-person-to-co-sign-req-rif-003
+ * @spec openspec/specs/portal-form-identity/spec.md#requirement-a-form-can-require-a-second-person-to-co-sign-req-rif-003
  */
 export function normaliseCode(typed) {
 	const bare = String(typed || '')
@@ -78,7 +78,7 @@ function storageOf(storage) {
  * @param {string} code The normalised code.
  * @param {object} [storage] A stand-in in a test.
  * @return {boolean} Whether it was kept.
- * @spec openspec/changes/resident-identity-in-forms/specs/portal-form-identity/spec.md#requirement-a-form-can-require-a-second-person-to-co-sign-req-rif-003
+ * @spec openspec/specs/portal-form-identity/spec.md#requirement-a-form-can-require-a-second-person-to-co-sign-req-rif-003
  */
 export function rememberCode(code, storage) {
 	try {
@@ -94,7 +94,7 @@ export function rememberCode(code, storage) {
  *
  * @param {object} [storage] A stand-in in a test.
  * @return {string}
- * @spec openspec/changes/resident-identity-in-forms/specs/portal-form-identity/spec.md#requirement-a-form-can-require-a-second-person-to-co-sign-req-rif-003
+ * @spec openspec/specs/portal-form-identity/spec.md#requirement-a-form-can-require-a-second-person-to-co-sign-req-rif-003
  */
 export function recallCode(storage) {
 	try {
@@ -109,7 +109,7 @@ export function recallCode(storage) {
  *
  * @param {object} [storage] A stand-in in a test.
  * @return {void}
- * @spec openspec/changes/resident-identity-in-forms/specs/portal-form-identity/spec.md#requirement-a-form-can-require-a-second-person-to-co-sign-req-rif-003
+ * @spec openspec/specs/portal-form-identity/spec.md#requirement-a-form-can-require-a-second-person-to-co-sign-req-rif-003
  */
 export function forgetCode(storage) {
 	try {
@@ -147,7 +147,7 @@ export const CODE_FRAGMENT = 'cosign'
  * @param {object} history The window's history (or a stand-in).
  * @param {object} [storage] A stand-in in a test.
  * @return {string}
- * @spec openspec/changes/resident-identity-in-forms/specs/portal-form-identity/spec.md#requirement-a-form-can-require-a-second-person-to-co-sign-req-rif-003
+ * @spec openspec/specs/portal-form-identity/spec.md#requirement-a-form-can-require-a-second-person-to-co-sign-req-rif-003
  */
 export function takeCodeFromLink(location, history, storage) {
 	const hash = String((location && location.hash) || '')
@@ -174,7 +174,7 @@ export function takeCodeFromLink(location, history, storage) {
  * @param {string} authBase The auth edge base (`…/portal/api`).
  * @param {string} portal The portal slug, or ''.
  * @return {string} The address.
- * @spec openspec/changes/resident-identity-in-forms/specs/portal-form-identity/spec.md#requirement-a-form-can-require-a-second-person-to-co-sign-req-rif-003
+ * @spec openspec/specs/portal-form-identity/spec.md#requirement-a-form-can-require-a-second-person-to-co-sign-req-rif-003
  */
 export function digidHref(authBase, portal) {
 	const query = new URLSearchParams({ provider: 'digid' })
@@ -233,7 +233,7 @@ function caller(conn, json) {
  * @param {string} code The normalised code.
  * @return {Promise<{status: string, submission: object|null}>} `ok` with the
  *   request, else `signIn`, `notFound`, `expired`, `sameSubject` or `error`.
- * @spec openspec/changes/resident-identity-in-forms/specs/portal-form-identity/spec.md#requirement-a-form-can-require-a-second-person-to-co-sign-req-rif-003
+ * @spec openspec/specs/portal-form-identity/spec.md#requirement-a-form-can-require-a-second-person-to-co-sign-req-rif-003
  */
 export async function openCosign(conn, code) {
 	if (!conn.token) {
@@ -265,7 +265,7 @@ export async function openCosign(conn, code) {
  * @param {{base: string, portal?: string, token?: string, fetchImpl?: typeof fetch}} conn The connection.
  * @param {{code: string, action: 'sign'|'refuse', confirmed?: boolean}} answer The answer.
  * @return {Promise<{status: string, reference: string}>} `signed` or `refused`, else the refusal.
- * @spec openspec/changes/resident-identity-in-forms/specs/portal-form-identity/spec.md#requirement-a-form-can-require-a-second-person-to-co-sign-req-rif-003
+ * @spec openspec/specs/portal-form-identity/spec.md#requirement-a-form-can-require-a-second-person-to-co-sign-req-rif-003
  */
 export async function answerCosign(conn, { code, action, confirmed = false }) {
 	const body =
@@ -302,7 +302,7 @@ export async function answerCosign(conn, { code, action, confirmed = false }) {
  *
  * @param {object|undefined} submission The server's read-only request.
  * @return {{reference: string, deadline: string, lines: Array<{label: string, value: string}>}}
- * @spec openspec/changes/resident-identity-in-forms/specs/portal-form-identity/spec.md#requirement-a-form-can-require-a-second-person-to-co-sign-req-rif-003
+ * @spec openspec/specs/portal-form-identity/spec.md#requirement-a-form-can-require-a-second-person-to-co-sign-req-rif-003
  */
 export function cosignView(submission) {
 	const answers =
@@ -332,7 +332,7 @@ export function cosignView(submission) {
  * @param {string} value The moment, ISO 8601.
  * @param {string} [locale] The locale, Dutch by default.
  * @return {string}
- * @spec openspec/changes/resident-identity-in-forms/specs/portal-form-identity/spec.md#requirement-a-form-can-require-a-second-person-to-co-sign-req-rif-003
+ * @spec openspec/specs/portal-form-identity/spec.md#requirement-a-form-can-require-a-second-person-to-co-sign-req-rif-003
  */
 export function readableDay(value, locale = 'nl-NL') {
 	const moment = new Date(String(value || ''))
@@ -356,7 +356,7 @@ export function readableDay(value, locale = 'nl-NL') {
  * @param {(key: string, vars?: object) => string} t The translator.
  * @param {string} [locale] The page language, `nl` by default.
  * @return {{reference: string, tone: string, title: string, sentence: string}|null} The line, or null for any other request.
- * @spec openspec/changes/resident-identity-in-forms/specs/portal-form-identity/spec.md#requirement-a-form-can-require-a-second-person-to-co-sign-req-rif-003
+ * @spec openspec/specs/portal-form-identity/spec.md#requirement-a-form-can-require-a-second-person-to-co-sign-req-rif-003
  */
 export function heldLine(request, t, locale = 'nl') {
 	const reference = String(request?.reference || '')

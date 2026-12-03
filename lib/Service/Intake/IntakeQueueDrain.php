@@ -206,7 +206,7 @@ class IntakeQueueDrain implements IntakeQueueDrainInterface {
 	 *
 	 * @return array<string, array<string, string>>
 	 *
-	 * @spec openspec/changes/resident-identity-in-forms/specs/portal-form-identity/spec.md#requirement-a-form-can-require-a-second-person-to-co-sign-req-rif-003
+	 * @spec openspec/specs/portal-form-identity/spec.md#requirement-a-form-can-require-a-second-person-to-co-sign-req-rif-003
 	 */
 	private function cosignValues(array $entry): array {
 		$cosign = $entry['cosign'] ?? null;
