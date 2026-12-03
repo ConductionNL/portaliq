@@ -150,7 +150,7 @@ export function toneOf(row, block) {
  * @param {object} [collection] The collection, for its value labels.
  * @param {string} [locale] The page language.
  * @return {string} The status.
- * @spec openspec/changes/a-row-may-carry-a-line-above-its-title/specs/portal-contribution-contract/spec.md#requirement-a-rows-block-may-name-the-words-of-its-status
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-rows-block-may-name-the-words-of-its-status
  */
 export function statusText(row, block, collection = null, locale = '') {
 	const value = row?.[block?.statusField]
@@ -206,7 +206,7 @@ export function dateRows(rows, block, collection = null, locale = '') {
  * @param {object} [collection] The collection, for its value labels.
  * @param {{now?: Date, tr?: (key: string) => string, locale?: string}} [context] Today, the translator and the page language.
  * @return {string} The line.
- * @spec openspec/changes/a-row-may-carry-a-line-above-its-title/specs/portal-contribution-contract/spec.md#requirement-a-dated-row-may-carry-a-line-above-its-title
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-dated-row-may-carry-a-line-above-its-title
  */
 export function overlineOf(row, block, collection = null, context = {}) {
 	const now = context.now || new Date()
