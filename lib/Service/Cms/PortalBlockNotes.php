@@ -117,6 +117,8 @@ class PortalBlockNotes {
 			unset($one['label']);
 		}
 
+		$one = array_merge($one, $this->placing(note: $note));
+
 		$translations = $this->translations(translations: ($note['translations'] ?? null));
 		if ($translations !== []) {
 			$one['translations'] = $translations;
@@ -124,6 +126,31 @@ class PortalBlockNotes {
 
 		return $one;
 	}//end note()
+
+	/**
+	 * Where the note stands: the block's `type` when the note is for one
+	 * block of its collection, and `place: aside` for the page's side column
+	 * instead of under its block.
+	 *
+	 * @param array<string, mixed> $note The note as stored.
+	 *
+	 * @return array<string, string> The type and place, each only when set.
+	 *
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-lay-out-the-blocks-an-app-contributes
+	 */
+	private function placing(array $note): array {
+		$out  = [];
+		$type = $this->text(value: ($note['type'] ?? ''), length: self::LABEL_LENGTH);
+		if (preg_match('/^[A-Za-z][A-Za-z0-9_-]*$/', $type) === 1) {
+			$out['type'] = $type;
+		}
+
+		if (($note['place'] ?? null) === 'aside') {
+			$out['place'] = 'aside';
+		}
+
+		return $out;
+	}//end placing()
 
 	/**
 	 * The words of a note or of one of its languages: `{title?, text?, label?}`.

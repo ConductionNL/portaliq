@@ -1,0 +1,132 @@
+<?php
+
+/**
+ * Tests for PortalBlockLayout: a portal's layout of contributed blocks.
+ *
+ * @category Test
+ * @package  OCA\Portaliq\Tests\Unit\Service\Cms
+ *
+ * @author    Conduction Development Team <info@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ *
+ * @link https://conduction.nl
+ *
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-lay-out-the-blocks-an-app-contributes
+ */
+
+declare(strict_types=1);
+
+namespace OCA\Portaliq\Tests\Unit\Service\Cms;
+
+use OCA\Portaliq\Service\Cms\PortalBlockLayout;
+use OCA\Portaliq\Service\Cms\PortalBlockNotes;
+use OCA\Portaliq\Service\Cms\PortalShell;
+use PHPUnit\Framework\TestCase;
+
+/**
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-lay-out-the-blocks-an-app-contributes
+ */
+class PortalBlockLayoutTest extends TestCase {
+
+	/**
+	 * The ministry's steps keep their display, place and headings.
+	 *
+	 * @return void
+	 */
+	public function testAnEntryKeepsItsDisplayPlaceAndHeadings(): void {
+		$layout = (new PortalBlockLayout())->project(
+			layout: [
+				[
+					'type'       => 'steps',
+					'collection' => 'mijnZaken',
+					'app'        => 'dossiq',
+					'page'       => 'mijnZaken',
+					'display'    => 'bars',
+					'place'      => 'top',
+					'label'      => ' Stappen ',
+					'labels'     => ['en' => 'Steps', 'x y' => 'dropped', 'de' => ['dropped']],
+				],
+			],
+		);
+
+		$this->assertSame(
+			expected: [
+				[
+					'type'       => 'steps',
+					'collection' => 'mijnZaken',
+					'app'        => 'dossiq',
+					'page'       => 'mijnZaken',
+					'display'    => 'bars',
+					'place'      => 'top',
+					'label'      => 'Stappen',
+					'labels'     => ['en' => 'Steps'],
+				],
+			],
+			actual: $layout,
+		);
+	}//end testAnEntryKeepsItsDisplayPlaceAndHeadings()
+
+	/**
+	 * An unknown display or place is dropped; an entry that names no block or changes nothing is left out.
+	 *
+	 * @return void
+	 */
+	public function testUnknownValuesAndEmptyEntriesAreLeftOut(): void {
+		$layout = (new PortalBlockLayout())->project(
+			layout: [
+				['type' => 'documents', 'collection' => 'mijnZaken', 'display' => 'bars', 'place' => 'aside'],
+				['type' => 'steps', 'collection' => 'mijnZaken', 'display' => 'zigzag', 'place' => 'footer'],
+				['type' => '', 'collection' => 'mijnZaken', 'place' => 'aside'],
+				['type' => 'tasks', 'collection' => 'vragenAanU', 'app' => 'dossiq', 'page' => 'mijnZaken'],
+				['type' => 'tasks', 'collection' => '<b>', 'place' => 'aside'],
+				'not an entry',
+			],
+		);
+
+		$this->assertSame(
+			expected: [['type' => 'documents', 'collection' => 'mijnZaken', 'place' => 'aside']],
+			actual: $layout,
+		);
+		$this->assertSame(expected: [], actual: (new PortalBlockLayout())->project(layout: ['a' => ['type' => 'steps']]));
+		$this->assertSame(expected: [], actual: (new PortalBlockLayout())->project(layout: null));
+	}//end testUnknownValuesAndEmptyEntriesAreLeftOut()
+
+	/**
+	 * A note may stand in the side column; any other place is dropped.
+	 *
+	 * @return void
+	 */
+	public function testANoteMayStandAside(): void {
+		$notes = (new PortalBlockNotes())->project(
+			notes: [
+				['collection' => 'mijnZaken', 'type' => 'steps', 'title' => 'Uw rechten', 'text' => "Een.\nTwee.", 'place' => 'aside'],
+				['collection' => 'mijnZaken', 'text' => 'Onder het blok.', 'place' => 'left'],
+			],
+		);
+
+		$this->assertSame(expected: 'aside', actual: $notes[0]['place']);
+		$this->assertSame(expected: 'steps', actual: $notes[0]['type']);
+		$this->assertSame(expected: "Een.\nTwee.", actual: $notes[0]['text']);
+		$this->assertArrayNotHasKey(key: 'place', array: $notes[1]);
+	}//end testANoteMayStandAside()
+
+	/**
+	 * The shell serves the layout.
+	 *
+	 * @return void
+	 */
+	public function testTheShellServesTheLayout(): void {
+		$shell = (new PortalShell())->project(
+			portal: ['blockLayout' => [['type' => 'tasks', 'collection' => 'vragenAanU', 'place' => 'aside']]],
+		);
+
+		$this->assertSame(
+			expected: [['type' => 'tasks', 'collection' => 'vragenAanU', 'place' => 'aside']],
+			actual: $shell['blockLayout'],
+		);
+	}//end testTheShellServesTheLayout()
+}//end class

@@ -1,0 +1,137 @@
+// SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+// SPDX-License-Identifier: EUPL-1.2
+//
+// A portal lays out the blocks an app contributes (blockLayout): the steps
+// as bars across the width, the facts under the portal's own heading, a side
+// column with the portal's notes, as board rijkshuisstijl/PtCase draws the
+// ministry's case page.
+//
+// @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-lay-out-the-blocks-an-app-contributes
+
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import { test } from 'node:test'
+import { asideNotesFor, blockNoteFor } from '../src/site/components/mijn/blockNotes.js'
+import { pageParts, placeOf, withBlockLayout } from '../src/site/lib/blockLayout.js'
+
+const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8')
+
+const PAGE = {
+	id: 'mijnZaken',
+	blocks: [
+		{ type: 'steps', collection: 'mijnZaken' },
+		{ type: 'detail', collection: 'mijnZaken', label: 'Gegevens' },
+		{ type: 'documents', collection: 'mijnZaken', label: 'Stukken' },
+		{ type: 'tasks', collection: 'vragenAanU', label: 'Uw taken bij deze zaak' },
+	],
+}
+
+const LAYOUT = [
+	{ type: 'steps', collection: 'mijnZaken', display: 'bars', place: 'top', label: 'Stappen', labels: { en: 'Steps' } },
+	{ type: 'detail', collection: 'mijnZaken', label: 'Uw verzoek', labels: { en: 'Your request' } },
+	{ type: 'tasks', collection: 'vragenAanU', place: 'aside' },
+]
+
+test('a block the layout names takes its display, heading and place', () => {
+	const page = withBlockLayout(PAGE, LAYOUT, 'dossiq', 'nl')
+	assert.deepEqual(page.blocks[0], { type: 'steps', collection: 'mijnZaken', display: 'bars', place: 'top', label: 'Stappen' })
+	assert.equal(page.blocks[1].label, 'Uw verzoek')
+	assert.equal(page.blocks[3].place, 'aside')
+	// A block no entry names stays as the app wrote it.
+	assert.deepEqual(page.blocks[2], PAGE.blocks[2])
+	// The app's page itself is not changed.
+	assert.equal(PAGE.blocks[0].display, undefined)
+})
+
+test('the heading follows the page language, its language for a regional code', () => {
+	const page = withBlockLayout(PAGE, LAYOUT, 'dossiq', 'en-GB')
+	assert.equal(page.blocks[0].label, 'Steps')
+	assert.equal(page.blocks[1].label, 'Your request')
+})
+
+test('an unknown display or place is ignored, and an entry for another app does nothing', () => {
+	const page = withBlockLayout(
+		PAGE,
+		[
+			{ type: 'steps', collection: 'mijnZaken', display: 'zigzag', place: 'footer' },
+			{ type: 'detail', collection: 'mijnZaken', app: 'pipelinq', place: 'aside' },
+			{ type: 'documents', collection: 'mijnZaken', display: 'bars' },
+		],
+		'dossiq',
+		'nl',
+	)
+	assert.deepEqual(page.blocks, PAGE.blocks)
+})
+
+test('an entry that names a page lays out the block on that page only', () => {
+	const entry = [{ type: 'tasks', collection: 'vragenAanU', page: 'mijnZaken', place: 'aside' }]
+	assert.equal(withBlockLayout(PAGE, entry, 'dossiq', 'nl').blocks[3].place, 'aside')
+	const overview = { ...PAGE, id: 'overzicht' }
+	assert.deepEqual(withBlockLayout(overview, entry, 'dossiq', 'nl').blocks, PAGE.blocks)
+})
+
+test('without a layout the page is the same object', () => {
+	assert.equal(withBlockLayout(PAGE, [], 'dossiq', 'nl'), PAGE)
+	assert.equal(withBlockLayout(PAGE, null, 'dossiq', 'nl'), PAGE)
+})
+
+test('a page that places nothing is one part, so it draws as before', () => {
+	const items = PAGE.blocks.map((block, index) => ({ index, block }))
+	assert.deepEqual(pageParts(items), [{ place: 'all', items }])
+})
+
+test('placed blocks stand in top, main and aside, in page order', () => {
+	const items = withBlockLayout(PAGE, LAYOUT, 'dossiq', 'nl').blocks.map((block, index) => ({ index, block }))
+	const parts = pageParts(items)
+	assert.deepEqual(parts.map((part) => part.place), ['top', 'main', 'aside'])
+	assert.deepEqual(parts[1].items.map((item) => item.index), [1, 2])
+	assert.equal(placeOf({ block: {} }), 'main')
+})
+
+test('notes for the side column alone still open the side column', () => {
+	const items = PAGE.blocks.map((block, index) => ({ index, block }))
+	assert.deepEqual(pageParts(items, true).map((part) => part.place), ['main', 'aside'])
+})
+
+const RIGHTS = {
+	collection: 'mijnZaken',
+	type: 'steps',
+	place: 'aside',
+	title: 'Uw rechten',
+	text: 'Blijft een besluit uit? Dan kunt u het ministerie in gebreke stellen.\nTegen het besluit kunt u binnen zes weken bezwaar maken.',
+	translations: { en: { title: 'Your rights', text: 'No decision in time? Give notice of default.\nYou can object within six weeks.' } },
+}
+
+test('a note placed aside is not drawn under its block', () => {
+	assert.equal(blockNoteFor([RIGHTS], { app: 'dossiq', collection: 'mijnZaken' }, 'nl'), null)
+})
+
+test('aside notes show where their block is on the page, each line a list item', () => {
+	const notes = asideNotesFor([RIGHTS], { app: 'dossiq', blocks: [{ type: 'steps', collection: 'mijnZaken' }] }, 'nl')
+	assert.equal(notes.length, 1)
+	assert.equal(notes[0].title, 'Uw rechten')
+	assert.deepEqual(notes[0].lines, [
+		'Blijft een besluit uit? Dan kunt u het ministerie in gebreke stellen.',
+		'Tegen het besluit kunt u binnen zes weken bezwaar maken.',
+	])
+	// Not on the overview, whose case list is another block of the same collection.
+	assert.equal(asideNotesFor([RIGHTS], { app: 'dossiq', blocks: [{ type: 'cases', collection: 'mijnZaken' }] }, 'nl').length, 0)
+	assert.equal(asideNotesFor([RIGHTS], { app: 'dossiq', blocks: [{ type: 'steps', collection: 'berichten' }] }, 'nl').length, 0)
+	assert.equal(asideNotesFor([RIGHTS], { app: 'dossiq', blocks: [{ type: 'steps', collection: 'mijnZaken' }] }, 'en')[0].title, 'Your rights')
+})
+
+test('the ministry portal lays out its case page as board PtCase', () => {
+	const site = JSON.parse(read('lib/Settings/sites/mijnoverheid-voorbeeld.json'))
+	const layout = site.portal.blockLayout
+	const steps = layout.find((entry) => entry.type === 'steps')
+	assert.equal(steps.display, 'bars')
+	assert.equal(steps.place, 'top')
+	assert.ok(site.portal.blockNotes.some((note) => note.place === 'aside' && note.title === 'Uw rechten'))
+})
+
+test('the page draws its parts and the side column', () => {
+	const page = read('src/site/pages/collections/ContributionPage.vue')
+	assert.match(page, /v-for="part in parts"/)
+	assert.match(page, /pq-contribution-page--columns/)
+	assert.match(page, /withBlockLayout\(/)
+})

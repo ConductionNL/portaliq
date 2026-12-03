@@ -6,6 +6,7 @@
 <template>
 	<section
 		class="pq-contribution-page"
+		:class="{ 'pq-contribution-page--columns': hasAside }"
 		:data-page="currentPage ? currentPage.id : undefined"
 		data-testid="contribution-page">
 		<p
@@ -86,7 +87,18 @@
 			{{ tr('Open a name to see everything about it.') }}
 		</p>
 
-		<template v-for="item in visibleBlocks" :key="item.index">
+		<!-- The blocks in the parts the portal places them in (blockLayout):
+		     `top` across the width, then `main` beside an `aside` column. A
+		     page that places nothing is one part that draws as before
+		     (a-portal-lays-out-contributed-blocks). -->
+		<div
+			v-for="part in parts"
+			:key="part.place"
+			class="pq-contribution-page__part"
+			:class="`pq-contribution-page__part--${part.place}`"
+			:data-place="part.place"
+			data-testid="contribution-page-part">
+		<template v-for="item in part.items" :key="item.index">
 			<RichTextBlock
 				v-if="item.kind === 'richText'"
 				:markdown="item.block.markdown || ''" />
@@ -589,6 +601,18 @@
 				:note="blockNoteOf(item)"
 				@navigate="$emit('navigate', $event)" />
 		</template>
+			<!-- The portal's notes for the side column ("Uw rechten"), under
+			     the blocks it places there. -->
+			<template v-if="part.place === 'aside'">
+				<BlockNote
+					v-for="(note, n) in asideNotes"
+					:key="`aside-note-${n}`"
+					:note="note"
+					aside
+					:level="sectionLevel"
+					@navigate="$emit('navigate', $event)" />
+			</template>
+		</div>
 	</section>
 </template>
 
@@ -637,13 +661,17 @@ import {
 import { isEndpointRowAction, offersRowAction } from '../../../shared/rowAction.js'
 import { dialogFor } from '../../../shared/signing.js'
 import { rowIdOf } from '../../components/collections/cells.js'
-import { blockNoteFor } from '../../components/mijn/blockNotes.js'
+import {
+	asideNotesFor,
+	blockNoteFor,
+} from '../../components/mijn/blockNotes.js'
 import { askBlockOf } from '../../components/mijn/caseMessages.js'
 import { eachRecordBlock } from '../../components/mijn/documents.js'
 import { greetingLineFor, portalTextIn } from '../../components/mijn/greeting.js'
 import { blocks as mijnBlocks } from '../../components/mijn/index.js'
 import { mijnTranslator, siteHref } from '../../components/mijn/rows.js'
 import { fillTemplate, recordLabel } from '../../components/mijn/template.js'
+import { pageParts, withBlockLayout } from '../../lib/blockLayout.js'
 import { withOwnBlockWords } from '../../lib/portalTexts.js'
 import { accountPageTranslator } from '../e/translate.js'
 import { keepMessageTo } from '../inbox/conversations.js'
@@ -871,10 +899,52 @@ export default {
 
 		blocks() {
 			// The portal's own words for what the app wrote on the page (a je-portal's "je").
+			// The portal's own layout of the app's blocks: display, heading and
+			// place (a-portal-lays-out-contributed-blocks).
 			return resolveBlocks(
-				withOwnBlockWords(this.currentPage, this.portal?.texts, this.lang),
+				withBlockLayout(
+					withOwnBlockWords(this.currentPage, this.portal?.texts, this.lang),
+					this.portal?.blockLayout,
+					this.currentContribution?.app || '',
+					this.lang,
+				),
 				this.currentContribution,
 			)
+		},
+
+		/**
+		 * The portal's notes for the side column, for the blocks on screen.
+		 *
+		 * @return {Array<object>}
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-lay-out-the-blocks-an-app-contributes
+		 */
+		asideNotes() {
+			return asideNotesFor(
+				this.portal?.blockNotes,
+				{
+					app: this.currentContribution?.app || '',
+					blocks: this.visibleBlocks.map((item) => ({
+						type: item.block?.type || '',
+						collection: item.collection?.id || item.block?.collection || '',
+					})),
+				},
+				this.lang,
+			)
+		},
+
+		/**
+		 * The visible blocks in the parts they stand in (top, main, aside).
+		 *
+		 * @return {Array<{place: string, items: Array<object>}>}
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-lay-out-the-blocks-an-app-contributes
+		 */
+		parts() {
+			return pageParts(this.visibleBlocks, this.asideNotes.length > 0)
+		},
+
+		/** Whether the page draws a side column. */
+		hasAside() {
+			return this.parts.some((part) => part.place === 'aside')
 		},
 
 		/**
@@ -1774,6 +1844,7 @@ export default {
 				{
 					app: this.currentContribution?.app || '',
 					collection: item.collection?.id || '',
+					type: item.block?.type || '',
 				},
 				this.lang,
 			)
@@ -2016,5 +2087,45 @@ export default {
 
 .pq-record__title--h1 {
 	line-height: 1.15;
+}
+
+/* The parts of a page (a-portal-lays-out-contributed-blocks). One part
+   draws as if it were not there. */
+.pq-contribution-page__part--all {
+	display: contents;
+}
+
+/* With a side column: what stands before the parts and the top part run
+   across the width, then the main part beside the aside. Narrow screens
+   keep one column, the aside after the main part. */
+.pq-contribution-page--columns {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	column-gap: var(--utrecht-space-block-lg, 1.5rem);
+	align-items: start;
+}
+
+.pq-contribution-page__part--aside {
+	display: flex;
+	flex-direction: column;
+	gap: var(--utrecht-space-block-md, 1rem);
+}
+
+@media (min-width: 64em) {
+	.pq-contribution-page--columns {
+		grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+	}
+
+	.pq-contribution-page--columns > :not(.pq-contribution-page__part--main):not(.pq-contribution-page__part--aside) {
+		grid-column: 1 / -1;
+	}
+
+	.pq-contribution-page--columns > .pq-contribution-page__part--main {
+		grid-column: 1;
+	}
+
+	.pq-contribution-page--columns > .pq-contribution-page__part--aside {
+		grid-column: 2;
+	}
 }
 </style>
