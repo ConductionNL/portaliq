@@ -120,6 +120,27 @@ class CaseQuestionsTest extends TestCase {
 		$this->assertSame(['v-2'], array_column($found, 'id'));
 	}//end testAnAnsweredQuestionIsLeftOutEvenWhenTheActionHasNoRowCondition()
 
+	/**
+	 * Two collections over the same schema (dossiq's vragenAanU and the
+	 * Parkeren theme's parkerenTaken) read the same question: the case page
+	 * asks it once, from the first collection.
+	 *
+	 * @return void
+	 */
+	public function testAQuestionReadThroughTwoCollectionsIsAskedOnce(): void {
+		$contributions = $this->contributions();
+		$contributions[0]['collections'][] = array_merge($contributions[0]['collections'][0], ['id' => 'parkerenTaken']);
+
+		$found = $this->questions(rows: [
+			['id' => 'v-1', 'case' => 'case-uuid-1', 'state' => 'open', 'summary' => 'Betaal de leges'],
+			['id' => 'v-2', 'case' => 'case-uuid-1', 'state' => 'open', 'summary' => 'Lees en onderteken de verklaring'],
+		])->forCase(subject: self::SUBJECT, contributions: $contributions, app: 'dossiq', case: self::CASE);
+
+		$this->assertSame(expected: ['v-1', 'v-2'], actual: array_column(array: $found, column_key: 'id'));
+		$collections = array_column(array: $found, column_key: 'collection');
+		$this->assertSame(expected: ['vragenAanU', 'vragenAanU'], actual: array_column(array: $collections, column_key: 'id'));
+	}//end testAQuestionReadThroughTwoCollectionsIsAskedOnce()
+
 	public function testAnotherAppsCollectionIsNotRead(): void {
 		$found = $this->questions(rows: [['id' => 'v-1', 'case' => '12', 'state' => 'open']])
 			->forCase(subject: self::SUBJECT, contributions: $this->contributions(app: 'pipelinq'), app: 'dossiq', case: self::CASE);
