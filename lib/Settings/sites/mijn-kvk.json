@@ -14,6 +14,13 @@
 		"theme": "kvk",
 		"caseRefreshSeconds": 15,
 		"domains": [],
+		"hiddenActions": [
+			"dossiq:startWooVerzoek",
+			"dossiq:startWooVerzoekAlgemeen",
+			"dossiq:startMeldingOpenbareRuimte",
+			"dossiq:startParkeervergunningBewoners",
+			"dossiq:startBezoekersurenKopen"
+		],
 		"locales": [
 			"nl",
 			"en"
