@@ -52,6 +52,8 @@ class DisplayKeys {
 			'overlineDateField',
 			'amountField',
 			'titleDateField',
+			// The person a row is about, as initials where no date tile stands.
+			'avatarField',
 		],
 		'bars'  => ['labelField', 'valueField', 'noteField', 'captionField'],
 		'chips' => ['labelField', 'valuesField', 'averageField'],

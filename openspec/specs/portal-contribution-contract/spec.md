@@ -3484,6 +3484,47 @@ page stays generic.
 - **GIVEN** a portal without `blockNotes`
 - **THEN** every block is drawn as before
 
+### Requirement: A collection block may show only the rows whose field holds one of its values
+
+A collection block MAY declare `rowsWhen: {field, in}`. It SHALL be kept only when `field` is a
+field the collection projects and `in` lists one to twenty strings or numbers; any other value
+SHALL be dropped whole, and the block then shows every row as before. The site SHALL show only the
+rows whose field holds one of the values, before the block's `skip` and `limit` and also when the
+resident opens the whole list; a block hidden when empty SHALL count the rows it keeps. The
+condition narrows what the block draws, never what the subject may read.
+
+#### Scenario: The next visit, not the visits already made
+- **GIVEN** planninq's `clientVisits` block over Wilma Brands' appointments with `rowsWhen: {field: status, in: [open, in_progress]}`, sorted by start date and `limit: 1`
+- **WHEN** her project page renders, with the survey and both mounting days done and the commissioning today open
+- **THEN** the block shows the commissioning only
+- @e2e exclude Unit tests in node: tests/site-school-displays.spec.mjs; PHPUnit CollectionListKeysTest
+
+### Requirement: A dated row's sentence writes a list as words
+
+A place in a dated row's `titleTemplate` that names a field holding a list SHALL be filled with its
+texts joined in the page language: "Niek en Youssef", "Niek, Sam en Youssef", in English "Niek and
+Youssef". A list without a text leaves the place empty, so the title falls back to its title fields.
+
+#### Scenario: Who comes along
+- **GIVEN** a block with `titleTemplate: "{assignedTo} komt, met {sharedWith}"` over a visit of Kees Rozendaal with Niek van Doorn and Youssef Haddaoui
+- **WHEN** the page is in Dutch
+- **THEN** the row reads "Kees Rozendaal komt, met Niek van Doorn en Youssef Haddaoui"
+- @e2e exclude Unit tests in node: tests/site-school-displays.spec.mjs
+
+### Requirement: A dated row may show a person's initials instead of a date
+
+A `display: rows` block MAY declare `avatarField`, a field the collection projects. A row without a
+date SHALL show the initials of the name in that field where the date tile would stand: the first
+letter of its first and of its last word ("KR" for Kees Rozendaal), of the first name when the field
+holds a list. A row with a date keeps its date tile. The initials are decorative; the name stays in
+the row's text.
+
+#### Scenario: The technician who comes
+- **GIVEN** the `clientVisits` block with `avatarField: assignedTo`, whose `render: user` column answers "Kees Rozendaal"
+- **WHEN** Wilma Brands opens her project page
+- **THEN** the row shows "KR" beside "Kees Rozendaal komt, met Niek van Doorn en Youssef Haddaoui"
+- @e2e exclude Unit tests in node: tests/site-school-displays.spec.mjs; PHPUnit DisplayKeysTest
+
 ### Requirement: A create action may run a row action on the record it wrote
 
 A `type: create` action MAY declare `followUp: {action, collection, skipLabel, note?}`. `action` and

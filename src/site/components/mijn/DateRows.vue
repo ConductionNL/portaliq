@@ -9,7 +9,8 @@
 	right a status pill with a line under it ("Gezien door de leerkracht",
 	"Juf Esra, vandaag 8.12 uur"), with `amountField` an amount above the
 	pill ("€ 185,00", an invoice). The pill says the status in words; its
-	tone only adds weight. A row without a date shows no tile.
+	tone only adds weight. A row without a date shows no tile; with
+	`avatarField` it shows the initials of the person it is about there.
 -->
 <template>
 	<section
@@ -34,6 +35,14 @@
 				class="pq-date-rows__row"
 				data-testid="mijn-date-row">
 				<DateTile v-if="entry.date" :date="entry.date" :locale="locale" />
+				<!-- Without a date, the person the row is about (`avatarField`). -->
+				<span
+					v-else-if="entry.avatar"
+					class="pq-date-rows__avatar"
+					aria-hidden="true"
+					data-testid="mijn-date-row-avatar"
+					>{{ entry.avatar }}</span
+				>
 				<div class="pq-date-rows__text">
 					<p
 						v-if="lineAbove(entry)"
@@ -282,6 +291,25 @@ export default {
 	margin: 0;
 	padding: 0;
 	list-style: none;
+}
+
+.pq-date-rows__avatar {
+	display: flex;
+	flex: none;
+	align-items: center;
+	justify-content: center;
+	inline-size: 3rem;
+	block-size: 3rem;
+	border-radius: 50%;
+	background: var(
+		--nldesign-color-primary-light,
+		var(--utrecht-color-grey-90, transparent)
+	);
+	color: var(
+		--nldesign-color-primary-hover,
+		var(--utrecht-document-color, CanvasText)
+	);
+	font-weight: 700;
 }
 
 .pq-date-rows__row {

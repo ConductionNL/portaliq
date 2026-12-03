@@ -50,6 +50,11 @@ class CollectionListKeys {
 	private const MAX_LABEL = 120;
 
 	/**
+	 * The most values a `rowsWhen` condition may list.
+	 */
+	private const MAX_WHEN_VALUES = 20;
+
+	/**
 	 * The `limit`, `sort`, `label` and `skip` a collection block keeps.
 	 *
 	 * @param array<string, mixed>      $block      The declared block.
@@ -74,6 +79,8 @@ class CollectionListKeys {
 		$out += $this->label(block: $block);
 		// Rows to leave out at the start (collection-skip).
 		$out += $this->skip(block: $block);
+		// Only the rows whose field holds one of these values.
+		$out += $this->rowsWhen(block: $block, collection: $collection);
 		// The block leaves the page while its collection is empty (site-school-blocks T12).
 		if (($block['hideWhenEmpty'] ?? null) === true) {
 			$out['hideWhenEmpty'] = true;
@@ -109,6 +116,41 @@ class CollectionListKeys {
 
 		return ['skip' => $skip];
 	}//end skip()
+
+	/**
+	 * The block's `rowsWhen: {field, in}`: it shows only the rows whose field
+	 * holds one of the values (the visits still to come, not the ones done).
+	 * Kept when the field is projected and `in` lists 1 to MAX_WHEN_VALUES
+	 * strings or numbers; dropped whole otherwise, so the block shows every
+	 * row as it did without one. Presentation only: it narrows what the block
+	 * draws, never what the subject may read.
+	 *
+	 * @param array<string, mixed>      $block      The declared block.
+	 * @param array<string, mixed>|null $collection The collection it reads, or null when unknown.
+	 *
+	 * @return array<string, array{field: string, in: array<int, string|int|float>}>
+	 *
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-block-may-show-only-the-rows-whose-field-holds-one-of-its-values
+	 */
+	private function rowsWhen(array $block, ?array $collection): array {
+		$when = ($block['rowsWhen'] ?? null);
+		if (is_array($when) === false || $this->projects(collection: $collection, field: ($when['field'] ?? null)) === false) {
+			return [];
+		}
+
+		$values = ($when['in'] ?? null);
+		if (is_array($values) === false || $values === [] || count($values) > self::MAX_WHEN_VALUES) {
+			return [];
+		}
+
+		foreach ($values as $value) {
+			if (is_string($value) === false && is_int($value) === false && is_float($value) === false) {
+				return [];
+			}
+		}
+
+		return ['rowsWhen' => ['field' => $when['field'], 'in' => array_values($values)]];
+	}//end rowsWhen()
 
 	/**
 	 * The block's own heading, trimmed, when it is a short non-blank string.

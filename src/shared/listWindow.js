@@ -109,17 +109,38 @@ export function listOrder(block, collection) {
 }
 
 /**
- * The rows without the first `skip` of them (collection-skip): a list that
- * a highlight above already opens with its first row.
+ * The rows whose field holds one of the block's values (`rowsWhen: {field,
+ * in}`): a card that shows the next visit still to come leaves out the visits
+ * already done. Without a condition, every row.
+ *
+ * @param {Array<object>} rows The rows.
+ * @param {object} block The block (`rowsWhen`).
+ * @return {Array<object>}
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-block-may-show-only-the-rows-whose-field-holds-one-of-its-values
+ */
+export function rowsWhen(rows, block) {
+	const when = block?.rowsWhen
+	if (!when || typeof when.field !== 'string' || !Array.isArray(when.in) || when.in.length === 0) {
+		return rows
+	}
+	const wanted = when.in.map((value) => String(value))
+	return rows.filter((row) => wanted.includes(String(row?.[when.field] ?? '')))
+}
+
+/**
+ * The rows the block keeps (`rowsWhen`), without the first `skip` of them
+ * (collection-skip): a list that a highlight above already opens with its
+ * first row.
  *
  * @param {Array<object>} rows The ordered rows.
- * @param {object} block The block (`skip`).
+ * @param {object} block The block (`rowsWhen`, `skip`).
  * @return {Array<object>}
  * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-block-may-leave-out-its-first-rows
  */
 export function skipRows(rows, block) {
+	const kept = rowsWhen(rows, block)
 	const skip = Number.isInteger(block?.skip) && block.skip >= 1 ? block.skip : 0
-	return skip === 0 ? rows : rows.slice(skip)
+	return skip === 0 ? kept : kept.slice(skip)
 }
 
 /**

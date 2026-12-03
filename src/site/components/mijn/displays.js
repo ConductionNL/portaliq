@@ -105,6 +105,9 @@ const PLACE = /\{([A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z0-9_]+){0,3})\}/g
  */
 export function placeText(row, place, collection = null, locale = '', now = null) {
 	const [field, ...steps] = String(place).split('.')
+	if (steps.length === 0 && Array.isArray(row?.[field])) {
+		return listInWords(row[field], locale)
+	}
 	if (steps.length === 0) {
 		return now ? sentenceValue(row, field, collection, locale, now) : textOf(row, field, collection)
 	}
@@ -125,16 +128,61 @@ export function placeText(row, place, collection = null, locale = '', now = null
 }
 
 /**
+ * A list of names in words, as the page's language joins them: "Niek en
+ * Youssef", "Niek, Sam en Youssef"; "Niek and Youssef" in English. Only the
+ * texts in it count; '' when it holds none.
+ *
+ * @param {Array<unknown>} values The list.
+ * @param {string} [locale] The page language.
+ * @return {string} The words.
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-dated-rows-sentence-writes-a-list-as-words
+ */
+export function listInWords(values, locale = '') {
+	const texts = (Array.isArray(values) ? values : [])
+		.filter((value) => typeof value === 'string' || (typeof value === 'number' && Number.isFinite(value)))
+		.map((value) => String(value).trim())
+		.filter(Boolean)
+	if (texts.length < 2) {
+		return texts[0] || ''
+	}
+	const english = String(locale || 'nl').toLowerCase().startsWith('en')
+	return `${texts.slice(0, -1).join(', ')} ${english ? 'and' : 'en'} ${texts[texts.length - 1]}`
+}
+
+/**
+ * The initials of a row's person (`avatarField`): the first letter of the
+ * first and of the last word of the name, "KR" for Kees Rozendaal; one
+ * letter for a one-word name, '' without one.
+ *
+ * @param {object} row The row.
+ * @param {string} [field] The field that holds the name.
+ * @return {string} The initials.
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-dated-row-may-show-a-persons-initials-instead-of-a-date
+ */
+export function initialsOf(row, field) {
+	const value = field ? row?.[field] : undefined
+	const name = Array.isArray(value) ? value[0] : value
+	const words = typeof name === 'string' ? name.trim().split(/\s+/).filter(Boolean) : []
+	if (words.length === 0) {
+		return ''
+	}
+	const first = words[0].charAt(0)
+	const last = words.length > 1 ? words[words.length - 1].charAt(0) : ''
+	return `${first}${last}`.toLocaleUpperCase()
+}
+
+/**
  * A dated row's title: its `titleTemplate` filled from the row when the block
  * declares one and every name in it has a value, else its title fields joined.
  *
  * @param {object} row The row.
  * @param {object} block The block.
  * @param {object} [collection] The collection, for its value labels.
+ * @param {string} [locale] The page language, for a list in the sentence.
  * @return {string} The title.
  * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-dated-row-may-be-titled-by-a-sentence-with-fields
  */
-export function titled(row, block, collection = null) {
+export function titled(row, block, collection = null, locale = '') {
 	const template =
 		typeof block?.titleTemplate === 'string' ? block.titleTemplate : ''
 	if (template !== '') {
@@ -142,7 +190,7 @@ export function titled(row, block, collection = null) {
 		const text = template.replace(
 			PLACE,
 			(match, name) => {
-				const value = placeText(row, name, collection)
+				const value = placeText(row, name, collection, locale)
 				if (value === '') {
 					complete = false
 				}
@@ -222,10 +270,13 @@ export function dateRows(rows, block, collection = null, locale = '', now = new 
 		key: keyOf(row, index),
 		row,
 		date: String(row?.[block?.dateField] ?? '').trim(),
+		// Who the row is about, as initials where a date tile would stand
+		// ("KR", the technician who comes); a row with a date keeps its tile.
+		avatar: initialsOf(row, block?.avatarField),
 		// A declared `titleTemplate` ("{givenName} {familyName}") titles the
 		// row; else its title fields joined by a dot ("Sami · Rekenen"). With
 		// `titleDateField` the row's day leads ("Dinsdag 6 oktober").
-		title: [dayTitleOf(row, block, locale, now), titled(row, block, collection)]
+		title: [dayTitleOf(row, block, locale, now), titled(row, block, collection, locale)]
 			.filter(Boolean)
 			.join(', '),
 		// A declared sub-line sentence ("factuur {invoiceNumber} · {invoiceDate}

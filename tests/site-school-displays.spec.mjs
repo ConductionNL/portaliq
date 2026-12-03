@@ -611,3 +611,55 @@ test('a dated row\'s sentence may name a path into a field', () => {
 	assert.equal(placeText(row, 'invoiceLines.toString', null, 'nl'), '')
 	assert.equal(subtitleOf({ invoiceNumber: 'X' }, block, null, 'nl', now), 'factuur X')
 })
+
+// A dated row about a person: initials where no date tile stands, a list of
+// names in words in its title, and a block that keeps only some rows
+// (board zuidwaard/PtProject, the technician who comes).
+test('a dated row without a date shows the initials of its person', async () => {
+	const { dateRows, initialsOf } = await import('../src/site/components/mijn/displays.js')
+	assert.equal(initialsOf({ who: 'Kees Rozendaal' }, 'who'), 'KR')
+	assert.equal(initialsOf({ who: 'Niek van Doorn' }, 'who'), 'ND')
+	assert.equal(initialsOf({ who: 'Youssef' }, 'who'), 'Y')
+	assert.equal(initialsOf({ who: ['Kees Rozendaal', 'Niek'] }, 'who'), 'KR')
+	assert.equal(initialsOf({ who: '' }, 'who'), '')
+	assert.equal(initialsOf({ who: 'Kees' }, undefined), '')
+	const [row] = dateRows([{ id: 't1', assignedTo: 'Kees Rozendaal' }], { avatarField: 'assignedTo' })
+	assert.equal(row.avatar, 'KR')
+	assert.equal(row.date, '')
+})
+
+test('a list in a row sentence reads as words in the page language', async () => {
+	const { dateRows, listInWords } = await import('../src/site/components/mijn/displays.js')
+	assert.equal(listInWords(['Niek', 'Youssef'], 'nl'), 'Niek en Youssef')
+	assert.equal(listInWords(['Niek', 'Sam', 'Youssef'], 'nl'), 'Niek, Sam en Youssef')
+	assert.equal(listInWords(['Niek', 'Youssef'], 'en'), 'Niek and Youssef')
+	assert.equal(listInWords(['Niek'], 'en'), 'Niek')
+	assert.equal(listInWords([{}, ' '], 'nl'), '')
+	const block = { titleTemplate: '{assignedTo} komt, met {sharedWith}', titleFields: ['assignedTo'] }
+	const rows = [
+		{ id: 'a', assignedTo: 'Kees Rozendaal', sharedWith: ['Niek van Doorn', 'Youssef Haddaoui'] },
+		{ id: 'b', assignedTo: 'Kees Rozendaal', sharedWith: [] },
+	]
+	const [withCrew, alone] = dateRows(rows, block, null, 'nl')
+	assert.equal(withCrew.title, 'Kees Rozendaal komt, met Niek van Doorn en Youssef Haddaoui')
+	// A list without names leaves the sentence half, so the title fields name the row.
+	assert.equal(alone.title, 'Kees Rozendaal')
+})
+
+test('a block with rowsWhen shows only the rows whose field holds one of its values', async () => {
+	const { windowRows, rowsWhen } = await import('../src/shared/listWindow.js')
+	const rows = [
+		{ id: 1, status: 'done', startDate: '2026-11-01' },
+		{ id: 2, status: 'open', startDate: '2026-12-03' },
+		{ id: 3, status: 'open', startDate: '2026-12-04' },
+	]
+	const block = {
+		rowsWhen: { field: 'status', in: ['open', 'in_progress'] },
+		sort: { field: 'startDate', direction: 'asc' },
+		limit: 1,
+	}
+	assert.deepEqual(windowRows(rows, block).rows.map((row) => row.id), [2])
+	assert.equal(windowRows(rows, block).more, true)
+	assert.equal(rowsWhen(rows, {}).length, 3)
+	assert.equal(rowsWhen(rows, { rowsWhen: { field: 'status', in: [] } }).length, 3)
+})
