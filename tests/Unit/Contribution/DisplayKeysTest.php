@@ -335,4 +335,31 @@ class DisplayKeysTest extends TestCase {
 		$cards = (new DisplayKeys())->keys(block: ['display' => 'cards'] + $block, collection: $collection);
 		$this->assertArrayNotHasKey(key: 'subtitleTemplate', array: $cards);
 	}//end testADatedRowKeepsItsSubLineSentences()
+
+	/**
+	 * A dated row's sentence may name a path into a projected field; a path
+	 * whose field the collection does not project drops the sentence.
+	 *
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-dated-rows-sentence-may-name-a-path-into-a-field
+	 *
+	 * @return void
+	 */
+	public function testADatedRowsSentenceMayNameAPathIntoAField(): void {
+		$collection = ['fields' => ['invoiceNumber', 'invoiceLines']];
+		$keys       = (new DisplayKeys())->keys(
+			block: [
+				'display'          => 'rows',
+				'titleTemplate'    => '{invoiceLines.0.itemName}',
+				'subtitleTemplate' => 'factuur {invoiceNumber} · {invoiceLines.0.netAmount}',
+			],
+			collection: $collection
+		);
+		$this->assertSame(expected: '{invoiceLines.0.itemName}', actual: $keys['titleTemplate']);
+		$this->assertSame(expected: 'factuur {invoiceNumber} · {invoiceLines.0.netAmount}', actual: $keys['subtitleTemplate']);
+
+		$unknown = (new DisplayKeys())->keys(block: ['display' => 'rows', 'titleTemplate' => '{dunning.stage}'], collection: $collection);
+		$this->assertArrayNotHasKey(key: 'titleTemplate', array: $unknown);
+		$tooDeep = (new DisplayKeys())->keys(block: ['display' => 'rows', 'titleTemplate' => '{invoiceLines.0.a.b.c}'], collection: $collection);
+		$this->assertArrayNotHasKey(key: 'titleTemplate', array: $tooDeep);
+	}//end testADatedRowsSentenceMayNameAPathIntoAField()
 }//end class

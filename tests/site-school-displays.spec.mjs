@@ -23,6 +23,7 @@ import {
 	markText,
 	numberOf,
 	overlineOf,
+	placeText,
 	segmentsOf,
 	statusText,
 	subtitleOf,
@@ -558,4 +559,30 @@ test('the greeting line and the menu card read the page language, else the porta
 	assert.match(page, /portalTextIn\(this\.portal\?\.greetingLine, this\.portal\?\.greetingLines, this\.lang\)/)
 	const area = readFileSync(new URL('../src/site/components/AccountArea.vue', import.meta.url), 'utf8')
 	assert.match(area, /portalTextIn\(menu\?\.cardLabel, menu\?\.cardLabels, this\.locale\)/)
+})
+
+test('a dated row\'s sentence may name a path into a field', () => {
+	// shillinq's invoice titled by what it is for (board zuidwaard/PtOverview).
+	const now = new Date('2026-12-03T10:00:00')
+	const row = {
+		invoiceNumber: 'VF-2026-0318',
+		invoiceDate: '2026-11-29',
+		invoiceLines: [{ itemName: 'Thermostaat extra zone slaapkamer', netAmount: 152.89, deliveredOn: '2026-11-20' }],
+	}
+	const block = {
+		display: 'rows',
+		titleFields: ['invoiceNumber'],
+		titleTemplate: '{invoiceLines.0.itemName}',
+		subtitleTemplate: 'factuur {invoiceNumber} · {invoiceDate} · geleverd {invoiceLines.0.deliveredOn}',
+	}
+	const [entry] = dateRows([row], block, null, 'nl', now)
+	assert.equal(entry.title, 'Thermostaat extra zone slaapkamer')
+	assert.equal(entry.subtitle, 'factuur VF-2026-0318 · 29 november · geleverd 20 november')
+	assert.equal(placeText(row, 'invoiceLines.0.netAmount', null, 'nl'), '152,89')
+	// A path that leads nowhere, or ends on a structure, leaves the place empty:
+	// the title falls back to its fields, the sub line drops the part.
+	assert.equal(dateRows([{ ...row, invoiceLines: [] }], block, null, 'nl', now)[0].title, 'VF-2026-0318')
+	assert.equal(placeText(row, 'invoiceLines.0', null, 'nl'), '')
+	assert.equal(placeText(row, 'invoiceLines.toString', null, 'nl'), '')
+	assert.equal(subtitleOf({ invoiceNumber: 'X' }, block, null, 'nl', now), 'factuur X')
 })

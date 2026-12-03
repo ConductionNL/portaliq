@@ -106,7 +106,6 @@ class RowSubtitleTemplate {
 	 * @return string|null
 	 */
 	private function kept(mixed $declared, array $collection): ?string {
-		$keys = (new TaskTitleTemplate())->keys(declared: $declared, collection: $collection);
-		return ($keys['titleTemplate'] ?? null);
+		return (new RowSentence())->kept(declared: $declared, collection: $collection);
 	}//end kept()
 }//end class

@@ -85,6 +85,46 @@ export function joined(row, fields, glue = ' · ', collection = null) {
 }
 
 /**
+ * A place in a row's sentence: a field name, then at most three `.key` or
+ * `.index` steps into it ("{invoiceLines.0.itemName}").
+ */
+const PLACE = /\{([A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z0-9_]+){0,3})\}/g
+
+/**
+ * The text at a place: a plain field reads as `textOf`; a path walks into the
+ * field and reads the string or number it ends on, '' for anything else.
+ * With a locale and a day, a date at the end of a path reads in words.
+ *
+ * @param {object} row The row.
+ * @param {string} place The field or the path.
+ * @param {object} [collection] The collection, for its value labels.
+ * @param {string} [locale] The page language.
+ * @param {Date} [now] Today.
+ * @return {string} The text.
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-dated-rows-sentence-may-name-a-path-into-a-field
+ */
+export function placeText(row, place, collection = null, locale = '', now = null) {
+	const [field, ...steps] = String(place).split('.')
+	if (steps.length === 0) {
+		return now ? sentenceValue(row, field, collection, locale, now) : textOf(row, field, collection)
+	}
+	let value = row?.[field]
+	for (const step of steps) {
+		if (value === null || typeof value !== 'object' || !Object.hasOwn(value, step)) {
+			return ''
+		}
+		value = value[step]
+	}
+	if (typeof value === 'number' && Number.isFinite(value)) {
+		return locale ? localText({ value }, 'value', null, locale) : String(value)
+	}
+	if (typeof value !== 'string') {
+		return ''
+	}
+	return now ? sentenceValue({ value }, 'value', null, locale, now) : value.trim()
+}
+
+/**
  * A dated row's title: its `titleTemplate` filled from the row when the block
  * declares one and every name in it has a value, else its title fields joined.
  *
@@ -100,9 +140,9 @@ export function titled(row, block, collection = null) {
 	if (template !== '') {
 		let complete = true
 		const text = template.replace(
-			/\{([A-Za-z_][A-Za-z0-9_]*)\}/g,
+			PLACE,
 			(match, name) => {
-				const value = textOf(row, name, collection)
+				const value = placeText(row, name, collection)
 				if (value === '') {
 					complete = false
 				}
@@ -230,7 +270,7 @@ export function subtitleOf(row, block, collection = null, locale = '', now = new
 		.split(' · ')
 		.map((part) => {
 			let complete = true
-			const text = part.replace(/\{([A-Za-z_][A-Za-z0-9_]*)\}/g, (match, name) => {
+			const text = part.replace(PLACE, (match, name) => {
 				const value = sentenceValue(row, name, collection, locale, now)
 				if (value === '') {
 					complete = false
@@ -255,6 +295,9 @@ export function subtitleOf(row, block, collection = null, locale = '', now = new
  * @return {string} The text.
  */
 function sentenceValue(row, field, collection, locale, now) {
+	if (field.includes('.')) {
+		return placeText(row, field, collection, locale, now)
+	}
 	const value = row?.[field]
 	if (typeof value === 'string' && /^\d{4}-\d{2}-\d{2}(T|$)/.test(value.trim())) {
 		const day = /^\d{4}-\d{2}-\d{2}$/.test(value.trim())
