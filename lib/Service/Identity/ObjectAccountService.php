@@ -36,6 +36,8 @@ use OCA\Portaliq\Service\PublishedPortals;
 use OCP\IAppConfig;
 use OCP\IUser;
 use OCP\IUserManager;
+use OCP\EventDispatcher\IEventDispatcher;
+use OCP\Security\Events\GenerateSecurePasswordEvent;
 use OCP\Security\ISecureRandom;
 use Throwable;
 
@@ -77,6 +79,7 @@ class ObjectAccountService {
 	 * @param PublishedPortals                     $portals     The published portals.
 	 * @param IAppConfig                           $appConfig   The portal the deployment names.
 	 * @param ObjectAccountFields                  $fields      Reads the name and claims off the object.
+	 * @param IEventDispatcher|null                $events      Asks the password policy for an initial password.
 	 */
 	public function __construct(
 		private readonly PortalObjectReader $reader,
@@ -87,6 +90,7 @@ class ObjectAccountService {
 		private readonly PublishedPortals $portals,
 		private readonly IAppConfig $appConfig,
 		private readonly ObjectAccountFields $fields = new ObjectAccountFields(),
+		private readonly ?IEventDispatcher $events = null,
 	) {
 	}//end __construct()
 
@@ -308,7 +312,17 @@ class ObjectAccountService {
 		try {
 			$user = $this->users->createUser($uid, $password);
 		} catch (Throwable $exception) {
-			return null;
+			// The password_policy app refuses it (for example: no special character); use its own.
+			$password = $this->policyPassword();
+			if ($password === null) {
+				return null;
+			}
+
+			try {
+				$user = $this->users->createUser($uid, $password);
+			} catch (Throwable $again) {
+				return null;
+			}
 		}
 
 		if (($user instanceof IUser) === false) {
@@ -323,6 +337,28 @@ class ObjectAccountService {
 
 		return ['user' => $user, 'password' => $password];
 	}//end nextcloudUser()
+
+	/**
+	 * A password the instance's password policy accepts, or null when no policy answers.
+	 *
+	 * The password_policy app answers GenerateSecurePasswordEvent with a password that meets its rules.
+	 *
+	 * @return string|null
+	 */
+	private function policyPassword(): ?string {
+		if ($this->events === null) {
+			return null;
+		}
+
+		$event = new GenerateSecurePasswordEvent();
+		$this->events->dispatchTyped($event);
+		$password = $event->getPassword();
+		if (is_string($password) === false || $password === '') {
+			return null;
+		}
+
+		return $password;
+	}//end policyPassword()
 
 	/**
 	 * Write the claims, skipping an empty value.
