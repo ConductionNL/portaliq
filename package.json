@@ -267,7 +267,7 @@
     "check:site-chrome": "node --test tests/site-chrome.spec.mjs",
     "check:site-look": "node --test tests/site-look/*.spec.mjs",
     "check:signin-button-label-leading": "node --test tests/signin-button-label-leading.spec.mjs",
-    "check:resident-menu-badges": "node --test tests/resident-menu-badges.spec.mjs",
+    "check:resident-menu-badges": "node --test tests/resident-menu-badges.spec.mjs tests/my-tasks-count.spec.mjs",
     "check:resident-menu-label-leading": "node --test tests/resident-menu-label-leading.spec.mjs",
     "check:example-site": "node --test tests/example-site.spec.mjs",
     "check:page-article": "node --test tests/page-article.spec.mjs",
