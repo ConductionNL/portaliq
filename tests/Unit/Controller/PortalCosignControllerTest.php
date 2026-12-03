@@ -277,4 +277,54 @@ class PortalCosignControllerTest extends TestCase {
 
 		return new PortalCosignController(request: $request, portals: $portals, session: $session, cosign: $this->cosign, flow: $this->flow);
 	}//end controller()
+	/**
+	 * cosign-waits-on-the-case: a link that names a case opens, signs and
+	 * refuses there, with the signed-in subject and the code; the portal
+	 * queue is not asked.
+	 *
+	 * @spec openspec/changes/cosign-waits-on-the-case/specs/portal-form-identity/spec.md
+	 */
+	public function testALinkThatNamesACaseIsAnsweredOnTheCase(): void {
+		$this->cosign->expects($this->never())->method('open');
+		$claim = ['case' => 'case-1', 'kind' => 'cosign', 'code' => '7RQ-K3M'];
+		$this->flow->expects($this->exactly(3))->method('onCase')->willReturnCallback(
+			static function (array $subject, array $claim, string $answer): array {
+				if ($subject['subjectRef'] !== 'bsn-henk' || $claim !== ['case' => 'case-1', 'kind' => 'cosign', 'code' => '7RQ-K3M']) {
+					return ['ok' => false, 'reason' => 'unknown', 'reference' => '', 'submission' => []];
+				}
+
+				if ($answer === '') {
+					return ['ok' => true, 'reason' => '', 'submission' => ['reference' => 'ZAAK-1', 'answers' => ['Request' => 'Woo-verzoek']]];
+				}
+
+				return ['ok' => true, 'reason' => '', 'reference' => ''];
+			}
+		);
+		$controller = $this->controller(site: self::SITE, subject: self::HENK);
+
+		$opened  = $controller->open(code: $claim['code'], case: 'case-1', kind: 'cosign');
+		$signed  = $controller->sign(code: $claim['code'], confirmed: true, case: 'case-1', kind: 'cosign');
+		$refused = $controller->refuse(code: $claim['code'], case: 'case-1', kind: 'cosign');
+
+		$this->assertSame(['submission' => ['reference' => 'ZAAK-1', 'answers' => ['Request' => 'Woo-verzoek']]], $opened->getData());
+		$this->assertSame(['state' => 'signed', 'reference' => ''], $signed->getData());
+		$this->assertSame(['state' => 'refused', 'reference' => ''], $refused->getData());
+	}//end testALinkThatNamesACaseIsAnsweredOnTheCase()
+
+	/**
+	 * On a case too: the DigiD session comes first, confirming comes first, and the case app's reasons keep their status.
+	 *
+	 * @spec openspec/changes/cosign-waits-on-the-case/specs/portal-form-identity/spec.md
+	 */
+	public function testOnTheCaseTheSameChecksAndReasonsHold(): void {
+		$this->flow->method('onCase')->willReturn(['ok' => false, 'reason' => 'same-subject', 'reference' => '', 'submission' => []]);
+
+		$signIn  = $this->controller(site: self::SITE, subject: null)->open(code: '7RQ-K3M', case: 'case-1', kind: 'cosign');
+		$confirm = $this->controller(site: self::SITE, subject: self::HENK)->sign(code: '7RQ-K3M', confirmed: false, case: 'case-1', kind: 'cosign');
+		$own     = $this->controller(site: self::SITE, subject: self::HENK)->sign(code: '7RQ-K3M', confirmed: true, case: 'case-1', kind: 'cosign');
+
+		$this->assertSame(Http::STATUS_UNAUTHORIZED, $signIn->getStatus());
+		$this->assertSame(Http::STATUS_BAD_REQUEST, $confirm->getStatus());
+		$this->assertSame([Http::STATUS_FORBIDDEN, ['error' => 'same_subject']], [$own->getStatus(), $own->getData()]);
+	}//end testOnTheCaseTheSameChecksAndReasonsHold()
 }//end class

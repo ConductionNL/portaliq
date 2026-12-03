@@ -3904,7 +3904,9 @@ OC.L10N.register(
         "This record cannot be found, or you may not see it.": "Dit gegeven bestaat niet, of je mag het niet zien.",
         "The portal does not offer sign-in with an account.": "Het portaal biedt geen inloggen met een account.",
         "Another portal account already uses this e-mail address.": "Een ander portaalaccount gebruikt dit e-mailadres al.",
-        "The account could not be created.": "Het account kon niet worden aangemaakt."
+        "The account could not be created.": "Het account kon niet worden aangemaakt.",
+        "Request": "Aanvraag",
+        "What is asked of you": "Wat er van u wordt gevraagd"
     },
     "nplurals=2; plural=(n != 1);"
 )
