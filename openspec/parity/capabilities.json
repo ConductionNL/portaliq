@@ -10985,7 +10985,7 @@
 				"origin": "code",
 				"readOn": "2026-10-08",
 				"change": "life-domain-theme-pages",
-				"requirement": "openspec/changes/life-domain-theme-pages/specs/life-domain-themes/spec.md :: A resident sees the products they hold with their validity (REQ-LDT-004)"
+				"requirement": "openspec/changes/archive/2026-12-03-life-domain-theme-pages/specs/life-domain-themes/spec.md :: A resident sees the products they hold with their validity (REQ-LDT-004)"
 			},
 			"provider": "portaliq",
 			"providerHow": "read-from-code",
@@ -12452,8 +12452,8 @@
 				"owner": "ConductionNL/portaliq",
 				"change": "life-domain-theme-pages",
 				"requirement": [
-					"openspec/changes/life-domain-theme-pages/specs/life-domain-themes/spec.md :: A portal groups a resident's items per life domain (REQ-LDT-001)",
-					"openspec/changes/life-domain-theme-pages/specs/life-domain-themes/spec.md :: A theme page lists the resident's cases in that domain (REQ-LDT-005)"
+					"openspec/changes/archive/2026-12-03-life-domain-theme-pages/specs/life-domain-themes/spec.md :: A portal groups a resident's items per life domain (REQ-LDT-001)",
+					"openspec/changes/archive/2026-12-03-life-domain-theme-pages/specs/life-domain-themes/spec.md :: A theme page lists the resident's cases in that domain (REQ-LDT-005)"
 				]
 			},
 			"provider": "portaliq",
@@ -12490,7 +12490,7 @@
 				"readOn": "2026-10-08",
 				"owner": "ConductionNL/portaliq",
 				"change": "life-domain-theme-pages",
-				"requirement": "openspec/changes/life-domain-theme-pages/specs/life-domain-themes/spec.md :: What you can arrange follows rules on the products you hold (REQ-LDT-002)"
+				"requirement": "openspec/changes/archive/2026-12-03-life-domain-theme-pages/specs/life-domain-themes/spec.md :: What you can arrange follows rules on the products you hold (REQ-LDT-002)"
 			},
 			"provider": "portaliq",
 			"providerHow": "read-from-code",
@@ -12529,7 +12529,7 @@
 				"readOn": "2026-10-08",
 				"owner": "ConductionNL/portaliq",
 				"change": "life-domain-theme-pages",
-				"requirement": "openspec/changes/life-domain-theme-pages/specs/life-domain-themes/spec.md :: A resident can change a product they hold (REQ-LDT-003)"
+				"requirement": "openspec/changes/archive/2026-12-03-life-domain-theme-pages/specs/life-domain-themes/spec.md :: A resident can change a product they hold (REQ-LDT-003)"
 			},
 			"provider": "portaliq",
 			"providerHow": "read-from-code",

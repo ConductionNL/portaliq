@@ -167,7 +167,7 @@ class PortalCaseListReaderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/life-domain-theme-pages/specs/life-domain-themes/spec.md
+	 * @spec openspec/changes/archive/2026-12-03-life-domain-theme-pages/specs/life-domain-themes/spec.md
 	 */
 	public function testACaseTwoCollectionsHoldIsListedOnce(): void {
 		$reader = $this->readerReturning(

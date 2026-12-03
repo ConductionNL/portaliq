@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/life-domain-theme-pages/tasks.md#t02
+ * @spec openspec/changes/archive/2026-12-03-life-domain-theme-pages/tasks.md#t02
  */
 
 declare(strict_types=1);
@@ -30,7 +30,7 @@ use PHPUnit\Framework\TestCase;
  * life-domain-theme-pages REQ-LDT-001, REQ-LDT-002, REQ-LDT-004: what the
  * normaliser keeps and drops, and what the portal's themes decide.
  *
- * @spec openspec/changes/life-domain-theme-pages/specs/life-domain-themes/spec.md
+ * @spec openspec/changes/archive/2026-12-03-life-domain-theme-pages/specs/life-domain-themes/spec.md
  */
 class ThemeTest extends TestCase {
 

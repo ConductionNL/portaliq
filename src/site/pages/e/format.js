@@ -39,7 +39,7 @@ export function longDate(value, locale) {
  * @param {Date} today Today.
  * @return {string} The date.
  *
- * @spec openspec/changes/life-domain-theme-pages/tasks.md#t09
+ * @spec openspec/changes/archive/2026-12-03-life-domain-theme-pages/tasks.md#t09
  */
 export function dayInYear(value, locale, today = new Date()) {
 	const time = Date.parse(value || '')

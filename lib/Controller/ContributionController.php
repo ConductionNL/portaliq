@@ -449,7 +449,7 @@ class ContributionController extends Controller implements PortalProtected {
 	 *
 	 * @return array<string, mixed> The aggregate with `themes`.
 	 *
-	 * @spec openspec/changes/life-domain-theme-pages/tasks.md#t02
+	 * @spec openspec/changes/archive/2026-12-03-life-domain-theme-pages/tasks.md#t02
 	 */
 	private function withThemes(array $aggregate): array {
 		$declared = [];

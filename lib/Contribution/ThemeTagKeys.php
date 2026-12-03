@@ -17,7 +17,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/life-domain-theme-pages/tasks.md#t02
+ * @spec openspec/changes/archive/2026-12-03-life-domain-theme-pages/tasks.md#t02
  */
 
 declare(strict_types=1);
@@ -29,7 +29,7 @@ namespace OCA\Portaliq\Contribution;
  * `when` of an action, each only when it is well formed. A bad value is
  * dropped, never repaired.
  *
- * @spec openspec/changes/life-domain-theme-pages/specs/life-domain-themes/spec.md
+ * @spec openspec/changes/archive/2026-12-03-life-domain-theme-pages/specs/life-domain-themes/spec.md
  */
 class ThemeTagKeys {
 
@@ -60,8 +60,8 @@ class ThemeTagKeys {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/life-domain-theme-pages/tasks.md#t02
-	 * @spec openspec/changes/life-domain-theme-pages/tasks.md#t05
+	 * @spec openspec/changes/archive/2026-12-03-life-domain-theme-pages/tasks.md#t02
+	 * @spec openspec/changes/archive/2026-12-03-life-domain-theme-pages/tasks.md#t05
 	 */
 	public function collection(array $collection): array {
 		$collection = $this->theme(entry: $collection);
@@ -163,7 +163,7 @@ class ThemeTagKeys {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/life-domain-theme-pages/tasks.md#t06
+	 * @spec openspec/changes/archive/2026-12-03-life-domain-theme-pages/tasks.md#t06
 	 */
 	public function action(array $action): array {
 		$action = $this->theme(entry: $action);
