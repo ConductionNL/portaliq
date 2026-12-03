@@ -145,6 +145,13 @@ portaliq.
 - **THEN** the term and the time left on it are shown
 - e2e: `tests/e2e/a-report-without-an-account-and-a-custodian-who-may-reveal-it.spec.ts`
 
+#### Scenario: A reply the reporter may read meets the acknowledgement term
+- **GIVEN** a report whose acknowledgement term is not met
+- **WHEN** a handler writes the first message the reporter may read
+- **THEN** the report records the moment as `acknowledgedAt`, and the thread shows the acknowledgement term as met
+- **AND** an internal note, or a later reply, leaves that moment as it is
+- @e2e exclude a stored moment read back on the thread; covered by PHPUnit `ReportAcknowledgedOnReplyTest` and `ReportControllerTest::testAVisibleReplyAcknowledgesTheReportAndANoteDoesNot`
+
 #### Scenario: A changed declaration changes what is rendered
 - **GIVEN** a case type whose feedback term is changed
 - **WHEN** the reporter opens the thread

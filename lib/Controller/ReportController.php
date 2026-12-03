@@ -500,7 +500,8 @@ class ReportController extends Controller {
 			return new JSONResponse(['error' => 'not_authenticated'], Http::STATUS_UNAUTHORIZED);
 		}
 
-		if ($this->handledReport(id: $id, user: $user) === null) {
+		$report = $this->handledReport(id: $id, user: $user);
+		if ($report === null) {
 			return new JSONResponse(['error' => 'report_not_found'], Http::STATUS_NOT_FOUND);
 		}
 
@@ -516,6 +517,12 @@ class ReportController extends Controller {
 		);
 		if ($written === false) {
 			return new JSONResponse(['error' => 'not_written'], Http::STATUS_BAD_REQUEST);
+		}
+
+		// The first message the reporter may read acknowledges the report:
+		// the acknowledgement term is met (REQ-RWA-006).
+		if ($visibleToReporter === true) {
+			$this->threads->acknowledge(report: $report);
 		}
 
 		return new JSONResponse(['written' => true]);
