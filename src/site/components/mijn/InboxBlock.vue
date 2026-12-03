@@ -155,7 +155,7 @@ import {
 	recordRoute,
 	sessionStore,
 } from '../../pages/inbox/inbox.js'
-import { messageRoute } from '../../pages/inbox/message.js'
+import { messageRoute, senderOf } from '../../pages/inbox/message.js'
 import { dayInWords } from './cases.js'
 import { inboxRows, mijnTranslator, receivedInWords, siteHref } from './rows.js'
 
@@ -320,7 +320,7 @@ export default {
 					key: String(message.id || message.uuid || index),
 					title: message.subject || '',
 					meta: [
-						message._source?.label || '',
+						senderOf(message),
 						receivedInWords(
 							message.receivedAt,
 							this.today || new Date(),

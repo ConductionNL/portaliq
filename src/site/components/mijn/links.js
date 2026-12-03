@@ -8,7 +8,7 @@
 // on it stays in the site. `http(s):`, `mailto:` and `tel:` pass as they are.
 // Anything else is no link at all.
 //
-// @spec openspec/changes/site-school-blocks/specs/portaliq-cms/spec.md#requirement-a-task-list-shows-a-portals-most-asked-tasks-as-tiles
+// @spec openspec/specs/portaliq-cms/spec.md#requirement-a-task-list-shows-a-portals-most-asked-tasks-as-tiles
 
 import { siteHref } from './rows.js'
 

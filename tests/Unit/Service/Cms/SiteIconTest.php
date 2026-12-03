@@ -77,6 +77,15 @@ class SiteIconTest extends TestCase {
 		$this->assertSame('/p.svg', SiteIcon::first('/p.svg', '/apps/nldesign/img/logos/zuid.svg', '/apps/portaliq/img/app.svg'));
 	}//end testNothingSetFallsBackToTheThemeThenTheOwnMark()
 
+	public function testTheHeaderLogoIsThePortalsOwnLogoOnly(): void {
+		// The favicon is the tab's; the header takes the logo alone.
+		$this->assertSame('https://zuid.nl/apps/portaliq/api/content/media/logo?portal=zuid', $this->icon()->logoForPortal(portal: ['slug' => 'zuid', 'favicon' => 'media:fav', 'logo' => 'media:logo']));
+		$this->assertSame('/custom_apps/portaliq/img/example-sites/kvk-logo.svg', $this->icon()->logoForPortal(portal: ['slug' => 'mijn-kvk', 'logo' => '/custom_apps/portaliq/img/example-sites/kvk-logo.svg']));
+		$this->assertSame('', $this->icon()->logoForPortal(portal: ['slug' => 'zuid', 'favicon' => 'media:fav']));
+		$this->assertSame('', $this->icon()->logoForPortal(portal: ['slug' => 'zuid', 'logo' => '//evil.example/x.svg']));
+		$this->assertSame('', $this->icon()->logoForPortal(portal: null));
+	}//end testTheHeaderLogoIsThePortalsOwnLogoOnly()
+
 	/**
 	 * A SiteIcon over portal `zuid`'s published items.
 	 *

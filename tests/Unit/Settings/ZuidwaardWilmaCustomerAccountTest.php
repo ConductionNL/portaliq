@@ -40,4 +40,24 @@ class ZuidwaardWilmaCustomerAccountTest extends TestCase {
 		$this->assertSame(['shillinq', 'CustomerMaster'], [$object['lookups']['debiteur']['register'], $object['lookups']['debiteur']['schema']]);
 		$this->assertSame(['pipelinq', 'shillinq'], $set['after']);
 	}//end testWilmaIsACustomerWithHerOwnRecords()
+
+	/**
+	 * Her inbox holds the three messages of board zuidwaard/PtOverview, each in her own inbox and naming who sent it.
+	 *
+	 * @return void
+	 */
+	public function testWilmasInboxNamesWhoWroteEachMessage(): void {
+		$set      = json_decode((string)file_get_contents(__DIR__.'/../../../lib/Settings/example-sets/zuidwaard.json'), true);
+		$messages = array_values(array_filter($set['objects'], static fn (array $object): bool => $object['schema'] === 'portalMessage'));
+
+		$this->assertSame(['Zuidwaard planning', 'Joost Hermans', 'Kees Rozendaal'], array_column(array_column($messages, 'data'), 'senderRole'));
+		foreach ($messages as $message) {
+			$this->assertSame('portaliq', $message['register']);
+			$this->assertSame('{{cast:wilma.uid}}', $message['data']['subjectRef']);
+			$this->assertSame('zuidwaard', $message['data']['organisation']);
+			$this->assertStringNotContainsString('—', $message['data']['body']);
+		}
+
+		$this->assertSame([true, false, false], array_column(array_column($messages, 'data'), 'read'));
+	}//end testWilmasInboxNamesWhoWroteEachMessage()
 }//end class

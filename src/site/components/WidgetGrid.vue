@@ -35,7 +35,13 @@
 			<!-- A RUN of ordinary widgets: one grid, inside one container. The
 			     container is here rather than around the whole component so a
 			     band between two runs still reaches the viewport edge. -->
-			<div v-else-if="!run.band" class="container">
+			<!-- A run on rows the page paints as a band (`bands`) carries the
+			     band's tone; its ground reaches the viewport edge from CSS. -->
+			<div
+				v-else-if="!run.band"
+				class="container"
+				:class="run.tone ? ['pq-row-band', `pq-row-band--${run.tone}`] : null"
+				:data-row-band="run.tone || null">
 				<div class="pq-grid" :style="gridStyle(run)">
 					<div
 						v-for="(piece, pieceIndex) in piecesOf(run)"
@@ -163,6 +169,14 @@ function waysIn(routes) {
 		id: r.key || r.mode,
 		label: r.label,
 		href: r.href,
+		// The kind, where the id does not say it (a demo way's id names its resident).
+		...(r.key && r.mode && r.key !== r.mode ? { mode: r.mode } : {}),
+		// What a card that lists the ways itself draws (board
+		// zuidwaard/PtStart): the e-mail link's form, a demo card's lines.
+		...(r.form ? { form: r.form, authBase: r.authBase, portal: r.portal } : {}),
+		...(r.demo ? { demo: true } : {}),
+		...(r.card && r.card.title ? { title: r.card.title } : {}),
+		...(r.card && r.card.text ? { text: r.card.text } : {}),
 	}))
 }
 
@@ -572,6 +586,15 @@ export default {
 			default: null,
 		},
 
+		/**
+		 * The page's row bands (`rowBandsOf(page.body)`): rows painted edge
+		 * to edge on a tone of the theme.
+		 */
+		rowBands: {
+			type: Array,
+			default: () => [],
+		},
+
 		/** Widget placements in the canonical manifest-v2 widgetEntry shape. */
 		widgets: {
 			type: Array,
@@ -744,10 +767,11 @@ export default {
 		 * @return {Array} Alternating `{band: true, widget}` / `{band: false, widgets, rowOffset}` entries.
 		 *
 		 * @spec openspec/changes/archive/2026-12-02-portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-the-hero-must-cap-its-calls-to-action-and-keep-one-outline-entry-req-ptb-006
-		 * @spec openspec/changes/site-matches-the-zuiddrecht-boards/specs/portaliq-cms/spec.md#requirement-a-melding-may-be-an-amber-notice-and-two-meldingen-may-stand-as-halves
+		 * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-melding-may-be-an-amber-notice-and-two-meldingen-may-stand-as-halves
+		 * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-page-may-paint-rows-on-a-band-of-the-theme-req-rob-001
 		 */
 		runs() {
-			const runs = runsFor(this.widgets, (key, widget) => this.isBand(key, widget))
+			const runs = runsFor(this.widgets, (key, widget) => this.isBand(key, widget), this.rowBands)
 			// Beside an aside, a row of two halves stands across the page.
 			return this.aside === null ? runs : liftHalvesRows(runs)
 		},
@@ -785,7 +809,7 @@ export default {
 		 * @return {boolean} True when it must not be wrapped in a grid cell.
 		 *
 		 * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-page-body-must-be-either-a-widget-grid-or-markdown
-		 * @spec openspec/changes/site-matches-the-zuiddrecht-boards/specs/portaliq-cms/spec.md#requirement-link-columns-draw-a-heading-over-columns-of-links-on-a-band
+		 * @spec openspec/specs/portaliq-cms/spec.md#requirement-link-columns-draw-a-heading-over-columns-of-links-on-a-band
 		 */
 		isBand(key, widget) {
 			return siteBlockIsBand(key) || ownBand(key, widget)
@@ -851,7 +875,7 @@ export default {
 		 *
 		 * @spec openspec/changes/archive/2026-12-02-portal-theme-blocks-and-contributed-pages/specs/portaliq-cms/spec.md#requirement-blocks-must-take-their-data-as-props-and-nothing-else-req-ptb-007
 		 * @spec openspec/specs/portaliq-cms/spec.md#requirement-the-language-switch-offers-the-portals-locales-and-the-choice-reaches-the-content
-		 * @spec openspec/changes/site-school-blocks/specs/portaliq-cms/spec.md#requirement-the-sign-in-card-offers-the-portals-own-ways-in
+		 * @spec openspec/specs/portaliq-cms/spec.md#requirement-the-sign-in-card-offers-the-portals-own-ways-in
 		 * @spec openspec/specs/portal-federated-search/spec.md
 		 */
 		propsFor(widget) {
@@ -962,6 +986,19 @@ export default {
 </script>
 
 <style scoped>
+/* Rows on a band (rows-on-a-band): the run keeps its container, and its
+   ground is drawn out to the viewport edge by a spread shadow clipped to the
+   run's own height. */
+.pq-row-band {
+	padding-block: 40px;
+}
+
+.pq-row-band--primary-light {
+	background: var(--nldesign-color-primary-light, #e8edf6);
+	box-shadow: 0 0 0 100vmax var(--nldesign-color-primary-light, #e8edf6);
+	clip-path: inset(0 -100vmax);
+}
+
 .pq-grid {
 	display: grid;
 	grid-template-columns: repeat(12, 1fr);

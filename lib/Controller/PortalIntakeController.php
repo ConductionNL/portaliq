@@ -61,6 +61,7 @@ use OCA\Portaliq\Kernel\Contracts\PortalResolverInterface;
 use OCA\Portaliq\Kernel\Contracts\PortalSessionServiceInterface;
 use OCA\Portaliq\Kernel\Contracts\PortalSubmissionChecksInterface;
 use OCA\Portaliq\Service\Intake\FormSignInGate;
+use OCA\Portaliq\Service\Intake\CaseCosign;
 use OCA\Portaliq\Service\Intake\PortalCosignFlow;
 use OCA\Portaliq\Service\Intake\PortalIntakeConfirmation;
 use OCA\Portaliq\Service\Intake\PortalIntakePayments;
@@ -140,6 +141,7 @@ class PortalIntakeController extends Controller implements PortalProtected {
 	 * @param OnBehalfFillingInterface|null $onBehalf The desk employee who fills a form in for a resident (resident-identity-in-forms T06).
 	 * @param PortalCosignFlow|null $cosign Holds a submission for its co-signer (resident-identity-in-forms T04).
 	 * @param PortalFormFetchInterface|null $fetches Runs the fetches a form step declares through integriq (data-lookups-and-checks-in-forms T05).
+	 * @param CaseCosign|null $caseCosign Writes the co-signer onto the case the submit creates (cosign-waits-on-the-case).
 	 */
 	public function __construct(
 		IRequest $request,
@@ -169,6 +171,7 @@ class PortalIntakeController extends Controller implements PortalProtected {
 		private readonly ?OnBehalfFillingInterface $onBehalf = null,
 		private readonly ?PortalCosignFlow $cosign = null,
 		?PortalFormFetchInterface $fetches = null,
+		private readonly ?CaseCosign $caseCosign = null,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 		$this->checks       = new PortalSubmissionChecks(
@@ -682,7 +685,8 @@ class PortalIntakeController extends Controller implements PortalProtected {
 	 * @spec openspec/specs/portal-intake-form/spec.md
 	 */
 	private function deliver(array $binding, array $render, array $prepared, ?array $subject, array $site, array $extra = []): JSONResponse {
-		if ($this->cosign !== null && $this->cosign->required(binding: $binding) === true) {
+		$waiting = $this->caseCosign?->prepare(binding: $binding, render: $render, answers: $prepared['answers'], now: new DateTimeImmutable());
+		if ($this->cosign?->required(binding: $binding) === true && ($waiting === null || isset($waiting['errors']) === true)) {
 			return $this->heldForCosigner(binding: $binding, render: $render, prepared: $prepared, subject: $subject, site: $site);
 		}
 
@@ -691,7 +695,7 @@ class PortalIntakeController extends Controller implements PortalProtected {
 			render: $render,
 			answers: $prepared['answers'],
 			subjectRef: (string)($subject['subjectRef'] ?? ''),
-			server: $this->serverFacts(site: $site, prepared: $prepared) + $extra,
+			server: $this->serverFacts(site: $site, prepared: $prepared) + $extra + (array)($waiting['server'] ?? []),
 			idempotencyKey: (string)$this->request->getHeader('Idempotency-Key')
 		);
 		if ($submitted === null || $submitted['ok'] === false) {
@@ -699,7 +703,7 @@ class PortalIntakeController extends Controller implements PortalProtected {
 			return new JSONResponse($refusal['body'], $refusal['status']);
 		}
 
-		return $this->acknowledged(submitted: $submitted, site: $site, render: $render, prepared: $prepared);
+		return $this->acknowledged(submitted: $submitted, site: $site, render: $render, prepared: $prepared, waiting: $waiting);
 	}//end deliver()
 
 	/**
@@ -786,12 +790,15 @@ class PortalIntakeController extends Controller implements PortalProtected {
 	 * @param array<string, mixed> $site      The portal.
 	 * @param array<string, mixed> $render    The rendered form.
 	 * @param array<string, mixed> $prepared  The checked answers and their server-side companions.
+	 * @param array<string, mixed>|null $waiting The co-signer the case waits on (CaseCosign::prepare()), or null.
 	 *
 	 * @return JSONResponse
 	 *
 	 * @spec openspec/specs/portal-intake-form/spec.md
 	 */
-	private function acknowledged(array $submitted, array $site, array $render, array $prepared): JSONResponse {
+	private function acknowledged(array $submitted, array $site, array $render, array $prepared, ?array $waiting = null): JSONResponse {
+		$invited = $this->caseCosign?->invited(site: $site, render: $render, prepared: $waiting, submitted: $submitted, answers: $prepared['answers']);
+		[$prepared['answers'], $more] = ($invited ?? [$prepared['answers'], []]);
 		$answer    = $submitted['answer'];
 		$reference = (string)($answer['reference'] ?? '');
 		$moments   = (array)($answer['confirmation'] ?? []);
@@ -800,7 +807,8 @@ class PortalIntakeController extends Controller implements PortalProtected {
 		return new JSONResponse(
 			array_merge(
 				$moments,
-				$this->acknowledgement(answer: $answer, reference: $reference, render: $render, mailedTo: $mailedTo)
+				$this->acknowledgement(answer: $answer, reference: $reference, render: $render, mailedTo: $mailedTo),
+				$more
 			)
 		);
 	}//end acknowledged()

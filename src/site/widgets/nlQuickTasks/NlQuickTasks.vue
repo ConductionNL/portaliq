@@ -127,7 +127,7 @@ export default {
 		 * The tiles that have a label and a usable address, at most twelve.
 		 *
 		 * @return {Array<{label: string, link: object, icon: string}>} The tiles.
-		 * @spec openspec/changes/site-school-blocks/specs/portaliq-cms/spec.md#requirement-a-task-list-shows-a-portals-most-asked-tasks-as-tiles
+		 * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-task-list-shows-a-portals-most-asked-tasks-as-tiles
 		 */
 		tasks() {
 			return (Array.isArray(this.items) ? this.items : [])
@@ -142,7 +142,7 @@ export default {
 
 		/**
 		 * @return {number} The rows a phone shows as a list; every row when no limit is set.
-		 * @spec openspec/changes/site-matches-the-zuiddrecht-boards/specs/portaliq-cms/spec.md#requirement-the-task-list-may-draw-bare-icons-and-a-phone-list
+		 * @spec openspec/specs/portaliq-cms/spec.md#requirement-the-task-list-may-draw-bare-icons-and-a-phone-list
 		 */
 		narrowCount() {
 			const count = Math.trunc(Number(this.narrowLimit))
@@ -151,7 +151,7 @@ export default {
 
 		/**
 		 * @return {number} 2, 3 or 4.
-		 * @spec openspec/changes/site-school-blocks/specs/portaliq-cms/spec.md#requirement-a-task-list-shows-a-portals-most-asked-tasks-as-tiles
+		 * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-task-list-shows-a-portals-most-asked-tasks-as-tiles
 		 */
 		columnCount() {
 			const count = Number(this.columns)
@@ -160,7 +160,7 @@ export default {
 
 		/**
 		 * @return {object|null} The link under the tiles.
-		 * @spec openspec/changes/site-school-blocks/specs/portaliq-cms/spec.md#requirement-a-task-list-shows-a-portals-most-asked-tasks-as-tiles
+		 * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-task-list-shows-a-portals-most-asked-tasks-as-tiles
 		 */
 		more() {
 			return this.moreLabel.trim() ? authoredLink(this.moreHref) : null
@@ -168,7 +168,7 @@ export default {
 
 		/**
 		 * @return {string} An id for the heading, unique enough per page.
-		 * @spec openspec/changes/site-school-blocks/specs/portaliq-cms/spec.md#requirement-a-task-list-shows-a-portals-most-asked-tasks-as-tiles
+		 * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-task-list-shows-a-portals-most-asked-tasks-as-tiles
 		 */
 		headingId() {
 			return `nl-quick-tasks-${this.heading.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`
@@ -182,7 +182,7 @@ export default {
 		 * @param {MouseEvent} event The click.
 		 * @param {object} link The link.
 		 * @return {void}
-		 * @spec openspec/changes/site-school-blocks/specs/portaliq-cms/spec.md#requirement-a-task-list-shows-a-portals-most-asked-tasks-as-tiles
+		 * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-task-list-shows-a-portals-most-asked-tasks-as-tiles
 		 */
 		open(event, link) {
 			if (staysInSite(event, link)) {

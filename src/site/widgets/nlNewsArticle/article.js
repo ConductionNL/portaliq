@@ -10,7 +10,7 @@
  *
  * @param {string} body The markdown.
  * @return {{lead: string, rest: string}} The two parts.
- * @spec openspec/changes/site-school-blocks/specs/portaliq-cms/spec.md#requirement-a-news-article-page-shows-one-public-item-chosen-by-the-route
+ * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-news-article-page-shows-one-public-item-chosen-by-the-route
  */
 export function splitLead(body) {
 	const blocks = String(body ?? '')

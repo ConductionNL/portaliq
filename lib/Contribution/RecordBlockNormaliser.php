@@ -365,7 +365,8 @@ class RecordBlockNormaliser {
 
 	/**
 	 * A text filled from the open record (REQ-SMO-027): `template` with
-	 * `{field}` placeholders, and `whenEmpty` per field; null without a template.
+	 * `{field}` placeholders, `whenEmpty` per field and the `marks` it writes
+	 * as a mark; null without a template.
 	 *
 	 * @param array<string, mixed> $block The block.
 	 *
@@ -383,8 +384,30 @@ class RecordBlockNormaliser {
 			$entry['whenEmpty'] = $whenEmpty;
 		}
 
+		$marks = $this->marksOf(block: $block);
+		if ($marks !== []) {
+			$entry['marks'] = $marks;
+		}
+
 		return $entry;
 	}//end templateBlock()
+
+	/**
+	 * The block's `marks`: the fields a template writes as a mark, one
+	 * decimal in the page's language (6,0); names only.
+	 *
+	 * @param array<string, mixed> $block The block.
+	 *
+	 * @return array<int, string>
+	 *
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-text-block-may-write-a-field-as-a-mark
+	 */
+	private function marksOf(array $block): array {
+		return array_values(array_filter(
+			$this->listOf(value: ($block['marks'] ?? null)),
+			static fn (mixed $field): bool => is_string($field) === true && preg_match('/^[A-Za-z_][A-Za-z0-9_]*$/', $field) === 1
+		));
+	}//end marksOf()
 
 	/**
 	 * The block's non-empty `whenEmpty` texts, by field.

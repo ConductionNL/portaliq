@@ -281,6 +281,15 @@
 				{{ submitting ? translate('Please wait…') : submitLabel }}
 			</button>
 			<button
+				v-if="offersSkip"
+				type="button"
+				class="utrecht-button utrecht-button--secondary-action"
+				:disabled="submitting"
+				data-testid="schema-form-skip-follow-up"
+				@click="saveOnly">
+				{{ followUp.skipLabel }}
+			</button>
+			<button
 				v-if="canSaveDraft"
 				type="button"
 				class="utrecht-button utrecht-button--subtle"
@@ -299,6 +308,13 @@
 				{{ translate('Try these files again') }}
 			</button>
 		</div>
+
+		<p
+			v-if="offersSkip && followUp.note"
+			class="utrecht-paragraph pq-schema-form__follow-up-note"
+			data-testid="schema-form-follow-up-note">
+			{{ followUp.note }}
+		</p>
 
 		<p
 			class="utrecht-paragraph pq-schema-form__done"
@@ -337,6 +353,7 @@ import FormProgress from '../forms/FormProgress.vue'
 import ReviewList from '../forms/ReviewList.vue'
 import ActionFields from './ActionFields.vue'
 import SchemaField from './SchemaField.vue'
+import { followUpOf, runFollowUp } from '../../../shared/createFollowUp.js'
 import {
 	oversizedFiles,
 	submitWithFiles,
@@ -781,6 +798,27 @@ export default {
 			)
 		},
 
+		/**
+		 * The row action this create runs on the record it wrote, or null
+		 * (create-action-follow-up).
+		 *
+		 * @return {object|null}
+		 * @spec openspec/specs/site-forms/spec.md#requirement-a-form-whose-create-has-a-follow-up-offers-a-second-button-that-only-saves
+		 */
+		followUp() {
+			return this.send ? null : followUpOf(this.action)
+		},
+
+		/**
+		 * Whether the second button, which saves without the follow-up, shows:
+		 * where the form sends, so on a one-page form or on the review.
+		 *
+		 * @return {boolean}
+		 */
+		offersSkip() {
+			return this.followUp !== null && (!this.hasSteps || this.onReview)
+		},
+
 		submitLabel() {
 			return (
 				this.action.submitLabel
@@ -1013,6 +1051,17 @@ export default {
 				return this.nextStep()
 			}
 			return this.submit()
+		},
+
+		/**
+		 * The second button: save the record without its follow-up
+		 * (create-action-follow-up).
+		 *
+		 * @return {Promise<void>}
+		 * @spec openspec/specs/site-forms/spec.md#requirement-a-form-whose-create-has-a-follow-up-offers-a-second-button-that-only-saves
+		 */
+		saveOnly() {
+			return this.submit({ followUp: false })
 		},
 
 		/**
@@ -1270,15 +1319,18 @@ export default {
 		},
 
 		/**
-		 * Check, create the record, then upload its files.
+		 * Check, create the record, then upload its files and run the
+		 * create's follow-up (create-action-follow-up).
 		 *
+		 * @param {object} [options] How to send.
+		 * @param {boolean} [options.followUp] Run the create's follow-up; false for the second button.
 		 * @return {Promise<void>}
 		 *
 		 * @spec openspec/specs/site-portal-parity/spec.md#requirement-a-file-field-must-upload-after-the-record-exists-req-srp-023
 		 * @spec openspec/specs/site-forms/spec.md#requirement-a-refused-answer-must-say-in-plain-words-which-field-to-change
 		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-forward-that-times-out-says-the-request-may-still-be-processing-req-afs-002
 		 */
-		async submit() {
+		async submit({ followUp = true } = {}) {
 			this.error = ''
 			this.done = ''
 			this.stillProcessing = false
@@ -1343,7 +1395,15 @@ export default {
 			this.fileKey++
 			this.stepIndex = 0
 			this.reportFailed(result.id, result.failed)
+			// The submit button runs the create's follow-up on the new record;
+			// the second button left it out (create-action-follow-up).
+			const followed = followUp && this.followUp !== null && result.failed.length === 0
+				? await this.followUpOn(result.id)
+				: true
 			this.$emit('submitted', result.object, this.action)
+			if (!followed) {
+				return
+			}
 			if (this.action.confirmation && result.failed.length === 0) {
 				this.confirm(result.object)
 				return
@@ -1351,6 +1411,27 @@ export default {
 			if (result.failed.length === 0) {
 				this.done = this.action.successMessage || this.translate('Saved.')
 			}
+		},
+
+		/**
+		 * Run the follow-up on the record just written. When it does not go
+		 * through, the record stays as the create wrote it and the form says
+		 * so (create-action-follow-up).
+		 *
+		 * @param {string} id The new record's id.
+		 * @return {Promise<boolean>} Whether it went through.
+		 * @spec openspec/specs/site-forms/spec.md#requirement-a-form-whose-create-has-a-follow-up-runs-it-on-the-record-it-wrote
+		 */
+		async followUpOn(id) {
+			this.submitting = true
+			const outcome = await runFollowUp(this.api, this.action, id)
+			this.submitting = false
+			if (!outcome.ok) {
+				this.error = this.translate(
+					'Saved, but the next step did not go through. You can take it from the list.',
+				)
+			}
+			return outcome.ok
 		},
 
 		/**
@@ -1437,6 +1518,10 @@ export default {
 		var(--nldesign-color-border, var(--utrecht-color-grey-80, currentcolor));
 	margin-block-start: var(--utrecht-space-block-xl, 2rem);
 	padding-block-start: var(--utrecht-space-block-lg, 1.5rem);
+}
+
+.pq-schema-form__follow-up-note {
+	margin-block-start: var(--utrecht-space-block-sm, 0.5rem);
 }
 
 .pq-schema-form__buttons--steps .pq-schema-form__forward {

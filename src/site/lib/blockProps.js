@@ -90,7 +90,7 @@ export function heroActions(actions) {
  * @param {Array} links The authored links.
  * @return {Array} `{label, href}` entries, six at most.
  *
- * @spec openspec/changes/site-matches-the-zuiddrecht-boards/specs/portaliq-cms/spec.md#requirement-the-hero-may-draw-its-search-plain-with-popular-links
+ * @spec openspec/specs/portaliq-cms/spec.md#requirement-the-hero-may-draw-its-search-plain-with-popular-links
  */
 export function heroPopularLinks(links) {
 	return (Array.isArray(links) ? links : [])

@@ -6,7 +6,7 @@
 // number or the subject reference is no name. Imports nothing, so node tests
 // it.
 //
-// @spec openspec/changes/site-school-blocks/specs/portal-contribution-contract/spec.md#requirement-a-greeting-block-opens-the-overview
+// @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-greeting-block-opens-the-overview
 
 /**
  * The first name the session gives, or ''.
@@ -43,6 +43,24 @@ export function greetingFor(session, now, tr) {
 }
 
 /**
+ * A portal text in the page language: `texts[locale]`, else `texts` of its
+ * language (`en` for `en-GB`), else `text`, the portal's own language.
+ *
+ * @param {string} text The portal's text, such as `greetingLine`.
+ * @param {object|null} texts The text per language, such as `greetingLines`.
+ * @param {string} locale The page language.
+ * @return {string} The text, or ''.
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-the-greeting-line-and-the-menu-card-follow-the-page-language-req-gl-003
+ */
+export function portalTextIn(text, texts, locale) {
+	const map = texts && typeof texts === 'object' && !Array.isArray(texts) ? texts : {}
+	const lang = String(locale || '')
+	const base = lang.split('-')[0]
+	const own = String(map[lang] || map[base] || '').trim()
+	return own !== '' ? own : String(text ?? '').trim()
+}
+
+/**
  * The line a portal words under the greeting, such as "Je bent ingelogd voor
  * {organisationName}, KVK-nummer {kvkNumber}.", filled from what the session
  * says about the company (`organisationFacts`, then `organisationName`).
@@ -52,7 +70,7 @@ export function greetingFor(session, now, tr) {
  * @param {string} template The portal's `greetingLine`.
  * @param {object|null} session The session.
  * @return {string} The line, or ''.
- * @spec openspec/changes/greeting-line-names-the-account/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-word-a-line-under-the-greeting-req-gl-002
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-word-a-line-under-the-greeting-req-gl-002
  */
 export function greetingLineFor(template, session) {
 	const text = typeof template === 'string' ? template.trim() : ''
@@ -90,7 +108,7 @@ export function greetingLineFor(template, session) {
  * @param {Array<object>|null} actions The portal's `greetingActions`.
  * @param {string} locale The page language.
  * @return {Array<{label: string, route: string, primary: boolean}>} The buttons.
- * @spec openspec/changes/greeting-actions-from-the-portal/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-place-buttons-beside-the-greeting-req-ga-001
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-place-buttons-beside-the-greeting-req-ga-001
  */
 export function greetingActionsFor(actions, locale) {
 	if (!Array.isArray(actions)) {
@@ -113,4 +131,57 @@ export function greetingActionsFor(actions, locale) {
 		.filter(({ label, route }) => label !== '' && /^\/(?!\/)\S*$/.test(route))
 		.slice(0, 2)
 		.map((action, index) => ({ ...action, primary: index === 0 }))
+}
+
+/**
+ * The card about the signed-in company a portal places on the overview
+ * (`organisationCard`), in the page language and filled from what the
+ * session says about the company: `{title, rows: [{key, label, value}], note}`.
+ * A row whose claim has no value is left out; without any row the card is
+ * null, so a person who signs in for no company sees no empty card.
+ *
+ * @param {object|null} card The portal's `organisationCard`.
+ * @param {object|null} session The session.
+ * @param {string} locale The page language.
+ * @return {{title: string, rows: Array<{key: string, label: string, value: string}>, note: string}|null} The card.
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-show-the-signed-in-companys-facts-on-the-overview-req-exs-kvk-002
+ */
+export function organisationCardFor(card, session, locale) {
+	if (!card || typeof card !== 'object' || !Array.isArray(card.rows)) {
+		return null
+	}
+	const lang = String(locale || '')
+	const base = lang.split('-')[0]
+	const inLanguage = (map, fallback) => {
+		const texts = map && typeof map === 'object' ? map : {}
+		return String(texts[lang] || texts[base] || fallback || '').trim()
+	}
+	const facts = {
+		...(session?.organisationName
+			? { organisationName: String(session.organisationName) }
+			: {}),
+		...(session?.organisationFacts
+		&& typeof session.organisationFacts === 'object'
+			? session.organisationFacts
+			: {}),
+	}
+	const rows = card.rows
+		.map((row) => {
+			const fact = String(row?.fact || '')
+			return {
+				key: fact,
+				label: inLanguage(row?.labels, row?.label),
+				value: Object.hasOwn(facts, fact)
+					? String(facts[fact] ?? '').trim()
+					: '',
+			}
+		})
+		.filter(
+			({ key, label, value }) => key !== '' && label !== '' && value !== '',
+		)
+	const title = inLanguage(card.titles, card.title)
+	if (title === '' || rows.length === 0) {
+		return null
+	}
+	return { title, rows, note: inLanguage(card.notes, card.note) }
 }
