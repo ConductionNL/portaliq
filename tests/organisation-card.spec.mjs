@@ -5,7 +5,7 @@
 // filled from the session's own claims, in the page language; a row without
 // a value is left out and a card without any value is not drawn.
 //
-// @spec openspec/changes/example-site-mijn-kvk/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-show-the-signed-in-companys-facts-on-the-overview-req-exs-kvk-002
+// @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-show-the-signed-in-companys-facts-on-the-overview-req-exs-kvk-002
 
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'

@@ -52,7 +52,7 @@ export function greetingFor(session, now, tr) {
  * @param {string} template The portal's `greetingLine`.
  * @param {object|null} session The session.
  * @return {string} The line, or ''.
- * @spec openspec/changes/greeting-line-names-the-account/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-word-a-line-under-the-greeting-req-gl-002
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-word-a-line-under-the-greeting-req-gl-002
  */
 export function greetingLineFor(template, session) {
 	const text = typeof template === 'string' ? template.trim() : ''
@@ -126,7 +126,7 @@ export function greetingActionsFor(actions, locale) {
  * @param {object|null} session The session.
  * @param {string} locale The page language.
  * @return {{title: string, rows: Array<{key: string, label: string, value: string}>, note: string}|null} The card.
- * @spec openspec/changes/example-site-mijn-kvk/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-show-the-signed-in-companys-facts-on-the-overview-req-exs-kvk-002
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-show-the-signed-in-companys-facts-on-the-overview-req-exs-kvk-002
  */
 export function organisationCardFor(card, session, locale) {
 	if (!card || typeof card !== 'object' || !Array.isArray(card.rows)) {

@@ -83,7 +83,7 @@ class SiteIcon {
 	 *
 	 * @return string The public address, or ''.
 	 *
-	 * @spec openspec/changes/example-site-binds-its-organisation-and-logo/specs/portaliq-cms/spec.md#requirement-the-site-header-draws-the-portals-own-logo
+	 * @spec openspec/specs/portaliq-cms/spec.md#requirement-the-site-header-draws-the-portals-own-logo
 	 */
 	public function logoForPortal(?array $portal): string {
 		if ($portal === null) {

@@ -474,7 +474,7 @@ class SiteShell implements SiteShellInterface {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/example-site-binds-its-organisation-and-logo/specs/portaliq-cms/spec.md#requirement-the-site-header-draws-the-portals-own-logo
+	 * @spec openspec/specs/portaliq-cms/spec.md#requirement-the-site-header-draws-the-portals-own-logo
 	 */
 	private function sitePortalLogo(): string {
 		if ($this->siteIcon === null) {

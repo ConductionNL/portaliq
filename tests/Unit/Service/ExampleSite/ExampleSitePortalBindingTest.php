@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/example-site-binds-its-organisation-and-logo/specs/example-site/spec.md#requirement-an-example-portal-may-bind-the-instances-default-organisation
+ * @spec openspec/specs/example-site/spec.md#requirement-an-example-portal-may-bind-the-instances-default-organisation
  */
 
 declare(strict_types=1);
