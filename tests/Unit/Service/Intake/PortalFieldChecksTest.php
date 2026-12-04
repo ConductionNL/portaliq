@@ -174,6 +174,28 @@ class PortalFieldChecksTest extends TestCase {
 	}//end testSignature()
 
 	/**
+	 * A tick takes any value and is stored as true or false (board zuidwaard/PtQuote).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/landing-page-provisioning/spec.md#requirement-a-field-may-be-one-tick
+	 */
+	public function testATickIsStoredAsABoolean(): void {
+		$field = ['type' => 'checkbox', 'maxLength' => 2, 'pattern' => '^x$'];
+
+		foreach ([true, false, 'true', 'on', 1, 0, '', null] as $value) {
+			$this->assertNull($this->checks->checkValue($field, $value));
+		}
+
+		$this->assertTrue($this->checks->stored($field, true));
+		$this->assertTrue($this->checks->stored($field, 'true'));
+		$this->assertTrue($this->checks->stored($field, 'on'));
+		$this->assertFalse($this->checks->stored($field, false));
+		$this->assertFalse($this->checks->stored($field, ''));
+		$this->assertFalse($this->checks->stored($field, 'nonsense'));
+	}//end testATickIsStoredAsABoolean()
+
+	/**
 	 * Known formats validate, report their own message, and are stored normalised.
 	 *
 	 * @return void

@@ -50,4 +50,22 @@ class FormConfirmationSummaryTest extends TestCase {
 			$this->assertStringNotContainsString($secret, $all);
 		}
 	}//end testTheSummaryHoldsLabelledAnswersInOrderAndWithholdsTheRest()
+
+	/**
+	 * A ticked box reads as a mark, an unticked one stays out of the mail.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/landing-page-provisioning/spec.md#requirement-a-field-may-be-one-tick
+	 */
+	public function testATickShowsOnlyWhenTicked(): void {
+		$fields = [
+			['name' => 'isde', 'label' => 'ISDE-subsidie erbij', 'type' => 'checkbox'],
+			['name' => 'opbrengst', 'label' => 'Opbrengstschatting erbij', 'type' => 'checkbox'],
+		];
+
+		$lines = (new FormConfirmationSummary())->build($fields, ['isde' => true, 'opbrengst' => false]);
+
+		$this->assertSame([['label' => 'ISDE-subsidie erbij', 'value' => '✓']], $lines);
+	}//end testATickShowsOnlyWhenTicked()
 }

@@ -419,7 +419,8 @@
 				:optionalLabel="text.optional"
 				:help="helpOf(field)"
 				:error="errors[field.name] || ''"
-				:group="isDate(field)"
+				:group="isDate(field) || showsRadios(field)"
+				:checkbox="isTick(field)"
 				:errorTestid="`intake-field-error-${field.name}`">
 				<RepeatingGroup
 					v-if="field.type === 'group'"
@@ -497,6 +498,45 @@
 					:invalid="!!errors[field.name]"
 					:testid="`intake-field-${field.name}`" />
 
+				<!-- A choice with `display: radios` as a plain list of radio buttons under its question (board zuidwaard/PtQuote). -->
+				<div
+					v-else-if="showsRadios(field)"
+					class="pq-radio-list"
+					:data-testid="`intake-field-${field.name}`">
+					<div
+						v-for="(option, index) in choiceCardOptions(field)"
+						:key="option.value"
+						class="utrecht-form-field utrecht-form-field--radio pq-radio-list__item">
+						<input
+							:id="index === 0 ? elementId(field) : `${elementId(field)}-${index}`"
+							v-model="values[field.name]"
+							class="utrecht-radio-button utrecht-radio-button--html-input"
+							:class="{ 'utrecht-radio-button--invalid': !!errors[field.name] }"
+							type="radio"
+							:name="elementId(field)"
+							:value="option.value"
+							:aria-required="field.required === true ? 'true' : undefined"
+							:aria-invalid="errors[field.name] ? 'true' : undefined"
+							:aria-describedby="describedBy"
+							:data-testid="`intake-field-${field.name}-${option.value}`" />
+						<label
+							:for="index === 0 ? elementId(field) : `${elementId(field)}-${index}`"
+							class="utrecht-form-label utrecht-form-label--radio">
+							{{ option.label }}
+						</label>
+					</div>
+				</div>
+				<!-- One tick, its label the sentence beside the box (board zuidwaard/PtQuote). -->
+				<input
+					v-else-if="isTick(field)"
+					:id="elementId(field)"
+					v-model="values[field.name]"
+					class="utrecht-checkbox utrecht-checkbox--html-input"
+					:class="{ 'utrecht-checkbox--invalid': !!errors[field.name] }"
+					type="checkbox"
+					:aria-invalid="errors[field.name] ? 'true' : undefined"
+					:aria-describedby="describedBy"
+					:data-testid="`intake-field-${field.name}`">
 				<!-- A product's variants with their price as radio cards (board PtFormPrice, REQ-DIF-006); the server fills the options from the catalogue.
 				     A choice field with `display: cards` draws its options the same way, each with its explanation (board rijkshuisstijl/PtForm). -->
 				<ChoiceCards
@@ -583,6 +623,29 @@
 					<PlateHelp v-if="isPlate(field)" />
 				</template>
 			</FieldShell>
+
+			<!-- The step's own note under its questions, "Goed om te weten" (board zuidwaard/PtQuote). -->
+			<div
+				v-if="hasSteps && !onReview && currentStep.note"
+				class="pq-intake-form__step-note"
+				data-testid="intake-form-step-note">
+				<h4 v-if="currentStep.note.title" class="utrecht-heading-4">
+					{{ currentStep.note.title }}
+				</h4>
+				<p v-if="currentStep.note.text" class="utrecht-paragraph">
+					{{ currentStep.note.text }}
+				</p>
+				<ul
+					v-if="currentStep.note.items && currentStep.note.items.length"
+					class="utrecht-unordered-list">
+					<li
+						v-for="item in currentStep.note.items"
+						:key="item"
+						class="utrecht-unordered-list__item">
+						{{ item }}
+					</li>
+				</ul>
+			</div>
 
 			<StatementsBlock
 				v-if="statementsShown"
@@ -769,8 +832,10 @@ import {
 	DUTCH,
 	explainsOptional,
 	optionLabel as fieldOptionLabel,
+	isTick,
 	plainFieldErrors,
 	showsChoiceCards,
+	showsRadios,
 	summaryEntries,
 	summaryHeadingOf,
 } from './forms/fields.js'
@@ -890,6 +955,19 @@ const TYPED_ANSWERS = {
 	addressNL: (field, value) => addressLine(value),
 	familyMembers: (field, value) => (value || []).length + '',
 	group: groupAnswer,
+	checkbox: (field, value) => tickAnswer(value),
+}
+
+/**
+ * A tick as the review shows it: "Ja" when ticked, else ''.
+ *
+ * @param {boolean} value Whether the box is ticked.
+ * @return {string} The text.
+ */
+function tickAnswer(value) {
+	return value === true
+		? identityWords(globalThis.document?.documentElement?.lang).ticked
+		: ''
 }
 
 /**
@@ -2346,6 +2424,28 @@ export default {
 		},
 
 		/**
+		 * Whether a choice field draws its options as a plain radio list.
+		 *
+		 * @param {object} field The field.
+		 * @return {boolean} True for `display: radios` with options.
+		 * @spec openspec/specs/landing-page-provisioning/spec.md#requirement-a-choice-field-may-show-its-options-as-a-radio-list
+		 */
+		showsRadios(field) {
+			return showsRadios(field)
+		},
+
+		/**
+		 * Whether a field is one tick.
+		 *
+		 * @param {object} field The field.
+		 * @return {boolean} True for `type: checkbox`.
+		 * @spec openspec/specs/landing-page-provisioning/spec.md#requirement-a-field-may-be-one-tick
+		 */
+		isTick(field) {
+			return isTick(field)
+		},
+
+		/**
 		 * The options of a choice field as cards: value, label, explanation.
 		 *
 		 * @param {object} field The field.
@@ -2454,6 +2554,29 @@ export default {
 </script>
 
 <style scoped>
+/* A choice as a plain radio list, each button with its words beside it (board zuidwaard/PtQuote). */
+.pq-radio-list {
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+}
+
+.pq-radio-list__item {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	margin: 0;
+}
+
+.pq-radio-list__item .utrecht-form-label--radio {
+	font-weight: normal;
+}
+
+/* A step's note, "Goed om te weten", under the step's questions. */
+.pq-intake-form__step-note .utrecht-heading-4 {
+	margin-block-end: 8px;
+}
+
 /* Board WooRequestSent: a green panel, the status lines, the numbered steps. */
 .pq-intake-done {
 	--pq-done-success: var(
