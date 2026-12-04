@@ -508,6 +508,8 @@ class PortalFormBindingResolver implements PortalFormBindingResolverInterface {
 			// Whether the maker opened the form to visitors without a session
 			// (buildiq-registration-form `isPublic`); null when the form does not say.
 			'isPublic' => $this->publicFlag(form: $form),
+			// The form's words in other languages; the site shows the page's (text only).
+			'translations' => (new FormTranslations())->forForm(form: $form, binding: $binding),
 		];
 	}//end hostedPayload()
 

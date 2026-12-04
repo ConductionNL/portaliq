@@ -1,6 +1,6 @@
 {
 	"set": "zuidwaard",
-	"$comment": "The quote request on Mijn Zuidwaard, board zuidwaard/PtQuote: a visitor without an account says what they want a quote for (warmtepomp, zonnepanelen, thuisbatterij or onderhoudscontract, as radio cards with a line under each), how the home is heated now (a plain radio list), an optional note and two ticks (the ISDE grant, the yield estimate for solar panels), under 'Goed om te weten'; then the home, the contact details and the best time to call; then checks and sends. The submit files a pipelinq lead in Zuidwaard's pipeline Verkoop installaties, stage Nieuw, with every answer in the lead's intakeAnswers, so the sales office sees the choices on the lead. The form is a buildiq registrationForm bound on the portal by a portalFormBinding at /offerte-aanvragen, the site's page that places it beside the board's aside. Both are optional: without buildiq, or before pipelinq's part of the set made the pipeline, the set still installs. Procedure is configuration: no code knows this form.",
+	"$comment": "The quote request on Mijn Zuidwaard, board zuidwaard/PtQuote: a visitor without an account says what they want a quote for (warmtepomp, zonnepanelen, thuisbatterij or onderhoudscontract, as radio cards with a line under each), how the home is heated now (a plain radio list), an optional note and two ticks (the ISDE grant, the yield estimate for solar panels), under 'Goed om te weten'; then the home, the contact details and the best time to call; then checks and sends. The submit files a pipelinq lead in Zuidwaard's pipeline Verkoop installaties, stage Nieuw, with every answer in the lead's intakeAnswers, so the sales office sees the choices on the lead. The form is a buildiq registrationForm bound on the portal by a portalFormBinding at /offerte-aanvragen, the site's page that places it beside the board's aside. Both are optional: without buildiq, or before pipelinq's part of the set made the pipeline, the set still installs. The binding carries the form's English words (translations.en), so the English page reads the form in English. Procedure is configuration: no code knows this form.",
 	"objects": [
 		{
 			"key": "formulier-offerte-zuidwaard",
@@ -258,7 +258,106 @@
 					}
 				},
 				"confirmationText": "We hebben je aanvraag ontvangen. Een adviseur belt je binnen een werkdag om een afspraak te maken.",
-				"status": "published"
+				"status": "published",
+				"translations": {
+					"en": {
+						"formName": "Request a quote",
+						"confirmationText": "We have received your request. An adviser calls you within one working day to make an appointment.",
+						"steps": {
+							"wat-wil-je": {
+								"title": "What you want",
+								"description": "Choose what fits best. Not sure? Choose heat pump, and the adviser looks at the rest with you.",
+								"note": {
+									"title": "Good to know",
+									"items": [
+										"Filling this in takes about five minutes.",
+										"An adviser calls you within one working day to make an appointment.",
+										"Your quote is in Mijn Zuidwaard within five working days after the visit.",
+										"We only use your details for this request."
+									]
+								}
+							},
+							"je-woning": {
+								"title": "Your home"
+							},
+							"contact-en-wanneer": {
+								"title": "Contact and when"
+							},
+							"controleren": {
+								"title": "Check and send"
+							}
+						},
+						"fields": {
+							"soort": {
+								"label": "Type of quote",
+								"optionLabels": {
+									"warmtepomp": "Heat pump",
+									"zonnepanelen": "Solar panels",
+									"thuisbatterij": "Home battery",
+									"onderhoudscontract": "Maintenance contract"
+								},
+								"optionDescriptions": {
+									"warmtepomp": "Hybrid or all-electric, with the ISDE grant included",
+									"zonnepanelen": "Panels, inverter and the connection in the meter cupboard",
+									"thuisbatterij": "With panels you already have, or together with new ones",
+									"onderhoudscontract": "Basis or Zeker for an installation already in place"
+								}
+							},
+							"verwarming": {
+								"label": "How do you heat your home now?",
+								"optionLabels": {
+									"cv-ketel-gas": "Gas boiler",
+									"hybride-warmtepomp": "Hybrid heat pump",
+									"stadsverwarming": "District heating",
+									"anders": "Other or I don't know"
+								}
+							},
+							"toelichting": {
+								"label": "Anything else you want to tell us?",
+								"description": "For example: how many people live there, whether you have underfloor heating, or when suits you."
+							},
+							"isde": {
+								"label": "I also want to know what I get back from the ISDE grant. Zuidwaard applies for it for me if I want."
+							},
+							"opbrengstschatting": {
+								"label": "Send me the yield estimate for solar panels on my roof as well."
+							},
+							"adres": {
+								"label": "Address of the home"
+							},
+							"bouwjaar": {
+								"label": "Year built or energy label",
+								"description": "The year your home was built, or the energy label if you know it."
+							},
+							"verbruikGas": {
+								"label": "Yearly gas use in m³",
+								"description": "From your last annual bill."
+							},
+							"verbruikStroom": {
+								"label": "Yearly electricity use in kWh",
+								"description": "From your last annual bill."
+							},
+							"naam": {
+								"label": "Your name"
+							},
+							"email": {
+								"label": "E-mail address"
+							},
+							"telefoon": {
+								"label": "Phone number",
+								"description": "An adviser calls you within one working day to make an appointment."
+							},
+							"belmoment": {
+								"label": "When is the best time to call you?",
+								"optionLabels": {
+									"ochtend": "In the morning",
+									"middag": "In the afternoon",
+									"maakt-niet-uit": "It does not matter"
+								}
+							}
+						}
+					}
+				}
 			}
 		}
 	]
