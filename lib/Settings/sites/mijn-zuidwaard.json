@@ -1126,7 +1126,7 @@
 		{
 			"route": "/storing-melden",
 			"title": "Storing melden",
-			"summary": "Meld een storing aan je warmtepomp, je zonnepanelen of je omvormer.",
+			"summary": "Vertel wat er mis is, dan belt de storingsdienst je terug. Komt er een monteur, dan zie je de afspraak meteen bij Afspraken.",
 			"status": "published",
 			"locale": "nl",
 			"body": {
@@ -1134,97 +1134,118 @@
 				"widgets": [
 					{
 						"id": "mz-storing-01",
-						"widgetKey": "nlHeading",
+						"widgetKey": "intakeForm",
 						"gridX": 0,
 						"gridY": 0,
 						"gridWidth": 8,
-						"gridHeight": 1,
+						"gridHeight": 8,
 						"props": {
-							"text": "Storing melden",
-							"level": 1
+							"route": "/storing-melden",
+							"hideFormName": true,
+							"submitLabel": "Storing versturen"
 						}
 					},
 					{
 						"id": "mz-storing-02",
-						"widgetKey": "nlParagraph",
-						"gridX": 0,
-						"gridY": 1,
-						"gridWidth": 8,
+						"widgetKey": "nlHeading",
+						"gridX": 8,
+						"gridY": 0,
+						"gridWidth": 4,
 						"gridHeight": 1,
 						"props": {
-							"text": "Geen warm water, een foutcode of een omvormer die niets doet? Bel ons. We stellen een paar vragen, vaak lossen we het samen op. Lukt dat niet, dan plannen we een monteur."
+							"text": "Probeer dit eerst",
+							"level": 2
 						}
 					},
 					{
 						"id": "mz-storing-03",
-						"widgetKey": "nlHeading",
-						"gridX": 0,
-						"gridY": 2,
-						"gridWidth": 8,
-						"gridHeight": 1,
-						"props": {
-							"text": "Houd dit bij de hand",
-							"level": 2
-						}
-					},
-					{
-						"id": "mz-storing-04",
 						"widgetKey": "nlList",
-						"gridX": 0,
-						"gridY": 3,
-						"gridWidth": 8,
-						"gridHeight": 1,
-						"props": {
-							"items": [
-								"Je adres en je klusnummer, als je dat hebt",
-								"Het merk en het type van je warmtepomp of omvormer",
-								"De foutcode op het display, of een foto ervan"
-							]
-						}
-					},
-					{
-						"id": "mz-storing-05",
-						"widgetKey": "nlAlert",
-						"gridX": 0,
-						"gridY": 4,
-						"gridWidth": 8,
-						"gridHeight": 1,
-						"props": {
-							"kind": "info",
-							"heading": "Storingsdienst",
-							"text": "Bel 0800 000 0000 (voorbeeldnummer), 7 dagen per week van 7.00 tot 22.00 uur. Ben je klant, dan zie je de stand van je melding in Mijn Zuidwaard."
-						}
-					},
-					{
-						"id": "mz-storing-06",
-						"widgetKey": "nlHeading",
 						"gridX": 8,
 						"gridY": 1,
 						"gridWidth": 4,
 						"gridHeight": 1,
 						"props": {
-							"text": "Storing of vraag?",
+							"items": [
+								"Zet de omvormer of de warmtepomp uit, wacht een minuut en zet hem weer aan.",
+								"Kijk in de meterkast of de groep van de installatie nog aan staat.",
+								"Noteer de code op het display voordat die verdwijnt."
+							],
+							"ordered": true
+						}
+					},
+					{
+						"id": "mz-storing-04",
+						"widgetKey": "nlParagraph",
+						"gridX": 8,
+						"gridY": 2,
+						"gridWidth": 4,
+						"gridHeight": 1,
+						"props": {
+							"text": "Werkt het weer? Dan hoef je niets te melden."
+						}
+					},
+					{
+						"id": "mz-storing-05",
+						"widgetKey": "nlHeading",
+						"gridX": 8,
+						"gridY": 3,
+						"gridWidth": 4,
+						"gridHeight": 1,
+						"props": {
+							"text": "En dan?",
 							"level": 2
 						}
 					},
 					{
-						"id": "mz-storing-07",
-						"widgetKey": "nlDescriptionList",
+						"id": "mz-storing-06",
+						"widgetKey": "nlList",
 						"gridX": 8,
-						"gridY": 2,
+						"gridY": 4,
 						"gridWidth": 4,
-						"gridHeight": 2,
+						"gridHeight": 1,
 						"props": {
 							"items": [
-								{
-									"term": "Telefoon",
-									"description": "0800 000 0000 (voorbeeldnummer)"
-								},
-								{
-									"term": "Storingsdienst",
-									"description": "7 dagen per week, 7.00 tot 22.00 uur"
-								}
-							]
+								"Je krijgt direct een meldingsnummer.",
+								"De storingsdienst belt je binnen een werkdag. Vaak lossen we het aan de telefoon op.",
+								"Is een monteur nodig, dan plannen we die in en zie je de afspraak bij Afspraken."
+							],
+							"ordered": true
+						}
+					},
+					{
+						"id": "mz-storing-07",
+						"widgetKey": "nlAlert",
+						"gridX": 8,
+						"gridY": 5,
+						"gridWidth": 4,
+						"gridHeight": 1,
+						"props": {
+							"kind": "warning",
+							"heading": "Geen warm water of geen verwarming?",
+							"text": "Bel dan direct 0800 000 0000 (voorbeeldnummer). De storingsdienst is er 7 dagen per week van 7.00 tot 22.00 uur."
+						}
+					},
+					{
+						"id": "mz-storing-08",
+						"widgetKey": "nlHeading",
+						"gridX": 8,
+						"gridY": 6,
+						"gridWidth": 4,
+						"gridHeight": 1,
+						"props": {
+							"text": "Nog geen account?",
+							"level": 2
+						}
+					},
+					{
+						"id": "mz-storing-09",
+						"widgetKey": "nlParagraph",
+						"gridX": 8,
+						"gridY": 7,
+						"gridWidth": 4,
+						"gridHeight": 1,
+						"props": {
+							"text": "Een storing melden via de website kan als je klant bent en bent ingelogd. Anders bel je de storingsdienst."
 						}
 					}
 				]
@@ -2768,7 +2789,7 @@
 		{
 			"route": "/storing-melden",
 			"title": "Report a fault",
-			"summary": "Report a fault with your heat pump, your solar panels or your inverter.",
+			"summary": "Tell us what is wrong, and the fault service calls you back. If a technician is needed, you see the appointment straight away under Appointments.",
 			"status": "published",
 			"locale": "en",
 			"body": {
@@ -2776,97 +2797,118 @@
 				"widgets": [
 					{
 						"id": "mz-storing-01-en",
-						"widgetKey": "nlHeading",
+						"widgetKey": "intakeForm",
 						"gridX": 0,
 						"gridY": 0,
 						"gridWidth": 8,
-						"gridHeight": 1,
+						"gridHeight": 8,
 						"props": {
-							"text": "Report a fault",
-							"level": 1
+							"route": "/storing-melden",
+							"hideFormName": true,
+							"submitLabel": "Send the fault report"
 						}
 					},
 					{
 						"id": "mz-storing-02-en",
-						"widgetKey": "nlParagraph",
-						"gridX": 0,
-						"gridY": 1,
-						"gridWidth": 8,
+						"widgetKey": "nlHeading",
+						"gridX": 8,
+						"gridY": 0,
+						"gridWidth": 4,
 						"gridHeight": 1,
 						"props": {
-							"text": "No hot water, an error code or an inverter that does nothing? Call us. We ask a few questions and often solve it together. If not, we schedule an engineer."
+							"text": "Try this first",
+							"level": 2
 						}
 					},
 					{
 						"id": "mz-storing-03-en",
-						"widgetKey": "nlHeading",
-						"gridX": 0,
-						"gridY": 2,
-						"gridWidth": 8,
-						"gridHeight": 1,
-						"props": {
-							"text": "Have this ready",
-							"level": 2
-						}
-					},
-					{
-						"id": "mz-storing-04-en",
 						"widgetKey": "nlList",
-						"gridX": 0,
-						"gridY": 3,
-						"gridWidth": 8,
-						"gridHeight": 1,
-						"props": {
-							"items": [
-								"Your address and your job number, if you have one",
-								"The make and model of your heat pump or inverter",
-								"The error code on the display, or a photo of it"
-							]
-						}
-					},
-					{
-						"id": "mz-storing-05-en",
-						"widgetKey": "nlAlert",
-						"gridX": 0,
-						"gridY": 4,
-						"gridWidth": 8,
-						"gridHeight": 1,
-						"props": {
-							"kind": "info",
-							"heading": "Fault service",
-							"text": "Call 0800 000 0000 (example number), 7 days a week from 7.00 to 22.00. If you are a customer, you see where your report stands in Mijn Zuidwaard."
-						}
-					},
-					{
-						"id": "mz-storing-06-en",
-						"widgetKey": "nlHeading",
 						"gridX": 8,
 						"gridY": 1,
 						"gridWidth": 4,
 						"gridHeight": 1,
 						"props": {
-							"text": "A fault or a question?",
+							"items": [
+								"Switch the inverter or the heat pump off, wait a minute and switch it on again.",
+								"Check in the meter cupboard that the installation's circuit is still on.",
+								"Write down the code on the display before it disappears."
+							],
+							"ordered": true
+						}
+					},
+					{
+						"id": "mz-storing-04-en",
+						"widgetKey": "nlParagraph",
+						"gridX": 8,
+						"gridY": 2,
+						"gridWidth": 4,
+						"gridHeight": 1,
+						"props": {
+							"text": "Working again? Then there is nothing to report."
+						}
+					},
+					{
+						"id": "mz-storing-05-en",
+						"widgetKey": "nlHeading",
+						"gridX": 8,
+						"gridY": 3,
+						"gridWidth": 4,
+						"gridHeight": 1,
+						"props": {
+							"text": "What happens next?",
 							"level": 2
 						}
 					},
 					{
-						"id": "mz-storing-07-en",
-						"widgetKey": "nlDescriptionList",
+						"id": "mz-storing-06-en",
+						"widgetKey": "nlList",
 						"gridX": 8,
-						"gridY": 2,
+						"gridY": 4,
 						"gridWidth": 4,
-						"gridHeight": 2,
+						"gridHeight": 1,
 						"props": {
 							"items": [
-								{
-									"term": "Phone",
-									"description": "0800 000 0000 (example number)"
-								},
-								{
-									"term": "Fault service",
-									"description": "7 days a week, 7.00 to 22.00"
-								}
-							]
+								"You get a report number straight away.",
+								"The fault service calls you within one working day. We often solve it on the phone.",
+								"If a technician is needed, we plan the visit and you see it under Appointments."
+							],
+							"ordered": true
+						}
+					},
+					{
+						"id": "mz-storing-07-en",
+						"widgetKey": "nlAlert",
+						"gridX": 8,
+						"gridY": 5,
+						"gridWidth": 4,
+						"gridHeight": 1,
+						"props": {
+							"kind": "warning",
+							"heading": "No hot water or no heating?",
+							"text": "Call 0800 000 0000 (example number) straight away. The fault service is there 7 days a week from 7.00 to 22.00."
+						}
+					},
+					{
+						"id": "mz-storing-08-en",
+						"widgetKey": "nlHeading",
+						"gridX": 8,
+						"gridY": 6,
+						"gridWidth": 4,
+						"gridHeight": 1,
+						"props": {
+							"text": "No account yet?",
+							"level": 2
+						}
+					},
+					{
+						"id": "mz-storing-09-en",
+						"widgetKey": "nlParagraph",
+						"gridX": 8,
+						"gridY": 7,
+						"gridWidth": 4,
+						"gridHeight": 1,
+						"props": {
+							"text": "You can report a fault on the website once you are a client and signed in. Otherwise call the fault service."
 						}
 					}
 				]

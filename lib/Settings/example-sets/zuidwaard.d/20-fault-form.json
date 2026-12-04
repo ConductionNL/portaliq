@@ -1,0 +1,227 @@
+{
+	"set": "zuidwaard",
+	"$comment": "The fault report on Mijn Zuidwaard, board zuidwaard/PtFault: a client signed in (the example client Wilma Brands) picks which of her installations has the fault, as cards with their address line and status, read from planninq's collection clientInstallations so she sees only her own; says what is wrong (four cards), the code on the display, since when, what she sees, an optional photo, a phone number and when a technician can come. The submit files a task in planninq's project Storingen en service (key SRV), column Te plannen, label Storing, priority high: the installation she chose in the task's installation, the photo as a file of the task, and every other answer as a line in the task's description (summaryAt). planninq stamps the project's members on it, so the planner and the technicians of the storingsdienst see it. The form is a buildiq registrationForm bound on the portal by a portalFormBinding at /storing-melden, the site's page that places it beside the board's aside. Both are optional: without buildiq, or before planninq's part of the set made the project, the set still installs. Procedure is configuration: no code knows this form.",
+	"objects": [
+		{
+			"key": "formulier-storing-zuidwaard",
+			"register": "buildiq",
+			"schema": "registrationForm",
+			"optional": true,
+			"lookups": {
+				"storingsdienst": {
+					"register": "planninq",
+					"schema": "project",
+					"where": {
+						"key": "SRV",
+						"title": "Storingen en service"
+					}
+				}
+			},
+			"data": {
+				"name": "Storing melden",
+				"targetApp": "portaliq",
+				"register": "planninq",
+				"schema": "task",
+				"typeProperty": "project",
+				"typeValue": "{{lookup:storingsdienst}}",
+				"audience": "client",
+				"isPublic": false,
+				"minTrust": "low",
+				"status": "published",
+				"fields": [
+					{
+						"name": "installation",
+						"label": "Om welke installatie gaat het?",
+						"type": "select",
+						"format": "uuid",
+						"display": "cards",
+						"required": true,
+						"order": 1,
+						"options": {
+							"collection": "clientInstallations",
+							"app": "planninq",
+							"label": "{title}",
+							"description": "{address} · geplaatst {installedOn} · {note}",
+							"descriptions": {
+								"installing": "{address} · in gebruik vanaf {inServiceFrom} · een probleem vandaag meld je bij je monteur",
+								"planned": "{address} · in gebruik vanaf {inServiceFrom}"
+							},
+							"badge": "status",
+							"badgeLabels": {
+								"planned": "Gepland",
+								"installing": "In aanbouw",
+								"in_use": "In gebruik",
+								"out_of_use": "Buiten gebruik"
+							},
+							"badgeTones": {
+								"installing": "warning",
+								"in_use": "success"
+							}
+						}
+					},
+					{
+						"name": "probleem",
+						"label": "Wat is er mis?",
+						"type": "select",
+						"display": "cards",
+						"required": true,
+						"order": 2,
+						"options": [
+							"foutmelding",
+							"opbrengst",
+							"beschadigd",
+							"anders"
+						],
+						"optionLabels": {
+							"foutmelding": "Het apparaat geeft een foutmelding",
+							"opbrengst": "Het doet het niet, of veel minder dan eerst",
+							"beschadigd": "Er is iets beschadigd",
+							"anders": "Iets anders"
+						},
+						"optionDescriptions": {
+							"foutmelding": "Een rood lampje, een code op het display of een melding in de app",
+							"opbrengst": "Geen warmte, geen warm water, of de panelen leveren niets",
+							"beschadigd": "Na storm, werk aan het dak of een kabel die loszit",
+							"anders": "Een geluid, een geur of iets dat je niet thuis kunt brengen"
+						}
+					},
+					{
+						"name": "foutcode",
+						"label": "Foutcode op het display",
+						"type": "text",
+						"description": "Als die er is. Bijvoorbeeld Grid fault 32 of E21.",
+						"required": false,
+						"maxLength": 60,
+						"order": 3
+					},
+					{
+						"name": "sinds",
+						"label": "Sinds wanneer?",
+						"type": "select",
+						"display": "radios",
+						"required": true,
+						"order": 4,
+						"options": [
+							"vandaag",
+							"gisteren",
+							"langer"
+						],
+						"optionLabels": {
+							"vandaag": "Vandaag",
+							"gisteren": "Gisteren",
+							"langer": "Langer dan een week"
+						}
+					},
+					{
+						"name": "toelichting",
+						"label": "Wat zie je precies?",
+						"type": "textarea",
+						"description": "Hoe meer je vertelt, hoe beter de monteur het juiste onderdeel meeneemt.",
+						"required": true,
+						"maxLength": 2000,
+						"order": 5
+					},
+					{
+						"name": "photos",
+						"label": "Foto van het apparaat of het display",
+						"type": "file",
+						"description": "Op je telefoon kun je direct een foto maken. Hoogstens 2 MB per foto.",
+						"required": false,
+						"multiple": true,
+						"maxItems": 5,
+						"order": 6
+					},
+					{
+						"name": "telefoon",
+						"label": "Waarop kunnen we je bellen?",
+						"type": "tel",
+						"format": "phone-nl",
+						"required": true,
+						"order": 7
+					},
+					{
+						"name": "wanneer",
+						"label": "Wanneer kan een monteur langskomen?",
+						"type": "select",
+						"display": "radios",
+						"required": true,
+						"order": 8,
+						"options": [
+							"elke-werkdag",
+							"ochtenden",
+							"middagen"
+						],
+						"optionLabels": {
+							"elke-werkdag": "Elke werkdag",
+							"ochtenden": "Alleen ochtenden",
+							"middagen": "Alleen middagen"
+						}
+					}
+				]
+			}
+		},
+		{
+			"key": "koppeling-storing-zuidwaard",
+			"register": "portaliq",
+			"schema": "portalFormBinding",
+			"optional": true,
+			"lookups": {
+				"storingsdienst": {
+					"register": "planninq",
+					"schema": "project",
+					"where": {
+						"key": "SRV",
+						"title": "Storingen en service"
+					}
+				},
+				"teplannen": {
+					"register": "planninq",
+					"schema": "column",
+					"where": {
+						"title": "Te plannen",
+						"project": "{{lookup:storingsdienst}}"
+					}
+				},
+				"storing": {
+					"register": "planninq",
+					"schema": "label",
+					"where": {
+						"title": "Storing",
+						"description": "Een klant meldt dat iets het niet doet."
+					}
+				}
+			},
+			"data": {
+				"portal": "mijn-zuidwaard",
+				"route": "/storing-melden",
+				"typeRegister": "planninq",
+				"typeSchema": "project",
+				"typeId": "{{lookup:storingsdienst}}",
+				"audience": "client",
+				"formName": "Storing melden",
+				"formRegister": "buildiq",
+				"formSchema": "registrationForm",
+				"intakeKind": "hosted",
+				"minTrust": "low",
+				"destination": {
+					"register": "planninq",
+					"schema": "task",
+					"summaryAt": "description",
+					"fixed": {
+						"title": "Storing gemeld in Mijn Zuidwaard",
+						"project": "{{lookup:storingsdienst}}",
+						"column": "{{lookup:teplannen}}",
+						"labels": [
+							"{{lookup:storing}}"
+						],
+						"status": "open",
+						"priority": "high",
+						"issueType": "incident"
+					}
+				},
+				"confirmationText": "We hebben je storing ontvangen. De storingsdienst belt je binnen een werkdag. Is een monteur nodig, dan zie je de afspraak bij Afspraken.",
+				"status": "published"
+			}
+		}
+	]
+}
