@@ -3907,7 +3907,8 @@ OC.L10N.register(
         "Another portal account already uses this e-mail address.": "Een ander portaalaccount gebruikt dit e-mailadres al.",
         "The account could not be created.": "Het account kon niet worden aangemaakt.",
         "Request": "Aanvraag",
-        "What is asked of you": "Wat er van u wordt gevraagd"
+        "What is asked of you": "Wat er van u wordt gevraagd",
+        "The form's words in other languages, by language code: formName, confirmationText, intro, fields by name (label, description, placeholder, optionLabels, optionDescriptions) and steps by id (title, description, note). A page in that language shows them; absent words stay as written.": "De woorden van het formulier in andere talen, per taalcode: formName, confirmationText, intro, velden per naam (label, description, placeholder, optionLabels, optionDescriptions) en stappen per id (title, description, note). Een pagina in die taal toont ze; ontbrekende woorden blijven zoals ze zijn geschreven."
     },
     "nplurals=2; plural=(n != 1);"
 )
