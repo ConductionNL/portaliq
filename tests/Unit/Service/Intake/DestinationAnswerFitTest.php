@@ -36,7 +36,7 @@ class DestinationAnswerFitTest extends TestCase {
 		$this->assertArrayNotHasKey('problem', $fitted['answers']);
 		$this->assertArrayNotHasKey('errorCode', $fitted['answers']);
 		$this->assertSame(
-			"Wat is er mis?: De omvormer geeft een foutmelding\nFoutcode op het display: Grid fault 32\nWat zie je precies?: Het lampje knippert rood.",
+			"Wat is er mis?: De omvormer geeft een foutmelding\nFoutcode op het display: Grid fault 32\nSinds wanneer?: Gisteren\nWat zie je precies?: Het lampje knippert rood.",
 			$fitted['answers']['description']
 		);
 	}
@@ -50,6 +50,13 @@ class DestinationAnswerFitTest extends TestCase {
 		);
 
 		$this->assertSame([self::PHOTO], $fitted['answers']['photos']);
+		$photos = array_values(array_filter($fitted['fields'], static fn (array $field): bool => $field['name'] === 'photos'));
+		$this->assertSame('files', $photos[0]['type']);
+	}
+
+	public function testTheCheckSeesAListOfFilesWithoutAnswers(): void {
+		$fitted = (new DestinationAnswerFit())->fitted(binding: $this->binding(), fields: $this->fields(), answers: [], properties: $this->properties());
+
 		$photos = array_values(array_filter($fitted['fields'], static fn (array $field): bool => $field['name'] === 'photos'));
 		$this->assertSame('files', $photos[0]['type']);
 	}
@@ -77,7 +84,7 @@ class DestinationAnswerFitTest extends TestCase {
 		unset($binding['destination']['summaryAt']);
 		$fitted = (new DestinationAnswerFit())->fitted(binding: $binding, fields: $this->fields(), answers: $this->answers(), properties: $this->properties());
 
-		$this->assertSame(['problem', 'errorCode', 'installation', 'photos', 'notes'], array_column($fitted['fields'], 'name'));
+		$this->assertSame(['problem', 'errorCode', 'since', 'installation', 'photos', 'notes'], array_column($fitted['fields'], 'name'));
 		$this->assertSame('Grid fault 32', $fitted['answers']['errorCode']);
 	}
 
@@ -108,6 +115,7 @@ class DestinationAnswerFitTest extends TestCase {
 		return [
 			['name' => 'problem', 'label' => 'Wat is er mis?', 'type' => 'select', 'options' => [['value' => 'omvormer', 'label' => 'De omvormer geeft een foutmelding']]],
 			['name' => 'errorCode', 'label' => 'Foutcode op het display', 'type' => 'text'],
+			['name' => 'since', 'label' => 'Sinds wanneer?', 'type' => 'select', 'options' => ['vandaag', 'gisteren'], 'optionLabels' => ['gisteren' => 'Gisteren']],
 			['name' => 'installation', 'label' => 'Om welke installatie gaat het?', 'type' => 'select'],
 			['name' => 'photos', 'label' => 'Foto', 'type' => 'file', 'multiple' => true],
 			['name' => 'notes', 'label' => 'Wat zie je precies?', 'type' => 'textarea'],
@@ -121,6 +129,7 @@ class DestinationAnswerFitTest extends TestCase {
 		return [
 			'problem' => 'omvormer',
 			'errorCode' => 'Grid fault 32',
+			'since' => 'gisteren',
 			'installation' => 'inst-1',
 			'photos' => [['name' => 'display.jpg', 'type' => 'image/jpeg', 'size' => 12, 'data' => self::PHOTO]],
 			'notes' => 'Het lampje knippert rood.',

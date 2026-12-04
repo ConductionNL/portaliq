@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace OCA\Portaliq\Tests\Unit\Service\Intake;
 
+use OCA\Portaliq\Contribution\ContributionLanguage;
 use OCA\Portaliq\Kernel\Contracts\PortalContributionRegistryInterface;
 use OCA\Portaliq\Service\Intake\AccountRecordChoices;
 use OCA\Portaliq\Service\ScopedCollectionReaderInterface;
 use OCP\IL10N;
+use OCP\L10N\IFactory;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -44,6 +46,27 @@ class AccountRecordChoicesTest extends TestCase {
 		$this->assertSame('Dijkweg 14 · in gebruik vanaf 2026-12-04', $options[1]['description']);
 		$this->assertSame('in aanbouw', $options[1]['badge']);
 		$this->assertArrayNotHasKey('referenceListEmpty', $render['fields'][0]);
+	}
+
+	public function testADateReadsInTheLanguageThePortalSpeaksToTheVisitor(): void {
+		$language = $this->createMock(ContributionLanguage::class);
+		$language->method('languageFor')->willReturn('nl');
+		$dutch = $this->createMock(IL10N::class);
+		$dutch->method('l')->willReturnCallback(static fn (string $type, $timestamp): string => 'nl:'.gmdate('j-n-Y', (int)$timestamp));
+		$factory = $this->createMock(IFactory::class);
+		$factory->expects($this->once())->method('get')->with('portaliq', 'nl')->willReturn($dutch);
+
+		$base    = $this->choices(rows: $this->rows());
+		$choices = new AccountRecordChoices(
+			registry: (fn () => $this->registry)->call($base),
+			reader: (fn () => $this->reader)->call($base),
+			l10n: $this->createMock(IL10N::class),
+			factory: $factory,
+			language: $language
+		);
+		$render = $choices->filled(render: ['fields' => [$this->field()]], subject: $this->subject());
+
+		$this->assertSame('Dijkweg 14 · geplaatst nl:12-6-2024 · opbrengst dit jaar 4.620 kWh', $render['fields'][0]['options'][0]['description']);
 	}
 
 	public function testTheReadIsTheCollectionsOwnScopedRead(): void {
@@ -124,7 +147,7 @@ class AccountRecordChoicesTest extends TestCase {
 
 		// The date in the visitor's language is IL10N's; here it stays ISO.
 		$l10n = $this->createMock(IL10N::class);
-		$l10n->method('l')->willReturnCallback(static fn (string $type, $date): string => $date->format('Y-m-d'));
+		$l10n->method('l')->willReturnCallback(static fn (string $type, $timestamp): string => gmdate('Y-m-d', (int)$timestamp));
 
 		return new AccountRecordChoices(registry: $registry, reader: $reader, l10n: $l10n);
 	}

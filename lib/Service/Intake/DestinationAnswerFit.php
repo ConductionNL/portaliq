@@ -122,7 +122,17 @@ final class DestinationAnswerFit {
 	 */
 	private function withFileData(array $field, array $answers, array $property): array {
 		$name = (string)($field['name'] ?? '');
-		if (($field['type'] ?? '') !== FileAnswer::TYPE || is_array($answers[$name] ?? null) === false) {
+		if (($field['type'] ?? '') !== FileAnswer::TYPE) {
+			return [$field, $answers];
+		}
+
+		$toList = (($property['type'] ?? '') === 'array' && (($property['items']['type'] ?? '') === 'file'));
+		if ($toList === true) {
+			// The field produces a list of files, also for the publish check, which sends no answers.
+			$field['type'] = 'files';
+		}
+
+		if (is_array($answers[$name] ?? null) === false || ($toList === false && ($property['type'] ?? '') !== 'file')) {
 			return [$field, $answers];
 		}
 
@@ -133,14 +143,9 @@ final class DestinationAnswerFit {
 			}
 		}
 
-		if (($property['type'] ?? '') === 'file') {
+		$answers[$name] = $data;
+		if ($toList === false) {
 			$answers[$name] = ($data[0] ?? null);
-			return [$field, $answers];
-		}
-
-		if (($property['type'] ?? '') === 'array' && (($property['items']['type'] ?? '') === 'file')) {
-			$answers[$name] = $data;
-			$field['type']  = 'files';
 		}
 
 		return [$field, $answers];
