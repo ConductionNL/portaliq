@@ -1865,7 +1865,11 @@ export default {
 			)
 			if (head) {
 				const route = routeForNav(head.entry)
-				props.headLink = { label: head.label, route, href: this.hrefOf(route) }
+				props.headLink = {
+					label: head.label,
+					route,
+					href: this.hrefOf(route),
+				}
 				props.onNavigate = (target) => this.$emit('navigate', target)
 			}
 			if ((item.tableActions || []).length) {

@@ -108,8 +108,46 @@ class DisplayKeys {
 			+ $this->statusLabels(display: $display, block: $block)
 			+ $this->statusNotes(display: $display, block: $block, collection: $collection)
 			+ (new RowTitleTemplate())->keys(display: $display, block: $block, collection: $collection)
-			+ (new RowSubtitleTemplate())->keys(display: $display, block: $block, collection: $collection);
+			+ (new RowSubtitleTemplate())->keys(display: $display, block: $block, collection: $collection)
+			+ $this->headLink(display: $display, block: $block);
 	}//end keys()
+
+	/**
+	 * The link a rows block draws beside its heading: `headLink`, with its
+	 * words, the id of the page it opens and, for a page of another app, that
+	 * app. The site draws it only when the resident is offered that page.
+	 *
+	 * @param string               $display The display.
+	 * @param array<string, mixed> $block   The declared block.
+	 *
+	 * @return array<string, array<string, string>>
+	 *
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-block-may-link-to-another-page-beside-its-heading
+	 */
+	private function headLink(string $display, array $block): array {
+		$link = ($block['headLink'] ?? null);
+		if ($display !== 'rows' || is_array($link) === false) {
+			return [];
+		}
+
+		$label = trim((string) ($link['label'] ?? ''));
+		$page  = ($link['page'] ?? null);
+		$app   = ($link['app'] ?? null);
+		$id    = '/^[A-Za-z][A-Za-z0-9_-]{0,63}$/';
+		if ($label === '' || mb_strlen($label) > self::MAX_TEXT
+			|| is_string($page) === false || preg_match($id, $page) !== 1
+			|| ($app !== null && (is_string($app) === false || preg_match($id, $app) !== 1))
+		) {
+			return [];
+		}
+
+		$out = ['label' => $label, 'page' => $page];
+		if ($app !== null) {
+			$out['app'] = $app;
+		}
+
+		return ['headLink' => $out];
+	}//end headLink()
 
 
 	/**
