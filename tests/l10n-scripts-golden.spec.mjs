@@ -23,6 +23,7 @@ import {
 	readdirSync,
 	readFileSync,
 	rmSync,
+	statSync,
 	writeFileSync,
 } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -108,8 +109,11 @@ const INFO = '<?xml version="1.0"?>\n<info>\n\t<id> demoapp </id>\n</info>\n'
 const BUILD_REPO = {
 	'appinfo/info.xml': INFO,
 	'l10n/source/en.json': JSON.stringify({ translations: { A: 'A', 'Say "hi"': 'Say "hi"' } }),
+	// The server translates 'A' and a key only the Dutch catalogue carries;
+	// both reach l10n/nl.json, the frontend-only 'Say "hi"' does not.
+	'lib/Thing.php': "<?php\n$l->t('A');\n$l->t('Only in nl');\n",
 	'l10n/source/nl.json': JSON.stringify({
-		translations: { A: 'Aa' },
+		translations: { A: 'Aa', 'Only in nl': 'Alleen in het Nederlands' },
 		pluralForm: 'nplurals=2; plural=(n > 1);',
 	}),
 	'l10n/.schema-l10n-baseline.json': '{"uncovered": 1}\n',
@@ -124,6 +128,10 @@ const FULL_JS =
 const CURRENT_EN =
 	'OC.L10N.register(\n    "demoapp",\n    {\n\n    },\n    "nplurals=2; plural=(n != 1);"\n)\n'
 
+// The server catalogue of a locale whose every entry equals its key: PHP falls
+// back to the key, so none is kept.
+const EMPTY_SERVER_JSON = '{\n    "translations": {}\n}\n'
+
 const BUILD_SCENARIOS = {
 	'write every locale': { files: BUILD_REPO, args: [] },
 	'one current, one missing': {
@@ -135,7 +143,14 @@ const BUILD_SCENARIOS = {
 		args: ['--check'],
 	},
 	'check passes': {
-		files: { ...BUILD_REPO, 'l10n/source/nl.json': BUILD_REPO['l10n/source/en.json'], 'l10n/en.js': CURRENT_EN, 'l10n/nl.js': FULL_JS },
+		files: {
+			...BUILD_REPO,
+			'l10n/source/nl.json': BUILD_REPO['l10n/source/en.json'],
+			'l10n/en.js': CURRENT_EN,
+			'l10n/nl.js': FULL_JS,
+			'l10n/en.json': EMPTY_SERVER_JSON,
+			'l10n/nl.json': EMPTY_SERVER_JSON,
+		},
 		args: ['--check'],
 	},
 	'empty translations': {
@@ -172,8 +187,11 @@ function l10nFiles(root) {
 		return {}
 	}
 	const out = {}
-	for (const name of readdirSync(dir).sort()) {
-		out[name] = readFileSync(join(dir, name), 'utf8')
+	for (const name of readdirSync(dir, { recursive: true }).sort()) {
+		const file = join(dir, name)
+		if (statSync(file).isFile()) {
+			out[name] = readFileSync(file, 'utf8')
+		}
 	}
 	return out
 }
@@ -194,6 +212,8 @@ function runScenario(script, scenario) {
 		}
 		mkdirSync(join(root, 'scripts'), { recursive: true })
 		copyFileSync(join(ROOT, script), join(root, script))
+		// build-l10n-js.js takes the server keys from the scanner beside it.
+		copyFileSync(join(ROOT, 'scripts', 'backend-l10n-keys.js'), join(root, 'scripts', 'backend-l10n-keys.js'))
 		const result = spawnSync(process.execPath, [join(root, script), ...scenario.args], {
 			encoding: 'utf8',
 			cwd: root,

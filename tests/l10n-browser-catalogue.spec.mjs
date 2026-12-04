@@ -86,8 +86,8 @@ test('the ?browser loader serves a catalogue with only its browser entries', () 
 
 test('main.js takes the English catalogue through the ?browser rule', () => {
 	const main = readFileSync(join(ROOT, 'src', 'main.js'), 'utf8')
-	assert.match(main, /^import enTranslations from '\.\.\/l10n\/en\.json\?browser'$/m)
-	assert.doesNotMatch(main, /from '\.\.\/l10n\/en\.json'/)
+	assert.match(main, /^import enTranslations from '\.\.\/l10n\/source\/en\.json\?browser'$/m)
+	assert.doesNotMatch(main, /from '\.\.\/l10n\/(source\/)?en\.json'/)
 	const config = readFileSync(join(ROOT, 'webpack.config.js'), 'utf8')
 	assert.match(config, /resourceQuery: \/browser\/,\s*type: 'json',\s*use: \[path\.join\(__dirname, 'scripts', 'l10n-browser-entries-loader\.js'\)\]/)
 })

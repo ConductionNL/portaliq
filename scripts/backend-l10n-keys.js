@@ -360,9 +360,12 @@ function siteProblems(found, declared) {
  * @return {{keys: string[], total: number, sites: Array<{site: string, line: number}>, problems: string[]}} The result.
  */
 function scan(root = REPO_ROOT) {
-	const catalogue =
-		JSON.parse(fs.readFileSync(path.join(root, 'l10n', 'source', 'en.json'), 'utf8'))
-			.translations || {}
+	// No English catalogue yet: no keys, but the literals still count (the
+	// catalogue writer takes each locale's keys against them).
+	const enFile = path.join(root, 'l10n', 'source', 'en.json')
+	const catalogue = fs.existsSync(enFile)
+		? JSON.parse(fs.readFileSync(enFile, 'utf8')).translations || {}
+		: {}
 	const literals = new Set()
 	const sites = []
 	for (const rel of serverFiles(root)) {
@@ -386,6 +389,7 @@ function scan(root = REPO_ROOT) {
 	const keys = backendKeys(Object.keys(catalogue), literals)
 	return {
 		keys,
+		literals,
 		total: Object.keys(catalogue).length,
 		sites,
 		problems: siteProblems(sites, declared),
