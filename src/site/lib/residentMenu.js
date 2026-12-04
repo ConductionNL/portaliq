@@ -70,7 +70,11 @@ export function withAreaName(t, name) {
 	if (own === '') {
 		return t
 	}
-	return (key, vars) => (key === 'My area' ? own : t(key, vars))
+	const translate = (key, vars) => (key === 'My area' ? own : t(key, vars))
+	if (typeof t === 'function' && t.portalWords) {
+		translate.portalWords = t.portalWords
+	}
+	return translate
 }
 
 /**

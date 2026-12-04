@@ -45,7 +45,7 @@ export function withPortalTexts(t, texts, locale) {
 	if (Object.keys(own).length === 0) {
 		return t
 	}
-	return (key, vars) => {
+	const translate = (key, vars) => {
 		if (typeof own[key] !== 'string' || own[key] === '') {
 			return t(key, vars)
 		}
@@ -55,6 +55,25 @@ export function withPortalTexts(t, texts, locale) {
 		}
 		return text
 	}
+	// The words it carries, so a page that keeps its own words for a text
+	// can still let the portal's win (portalWordFor below).
+	translate.portalWords = own
+	return translate
+}
+
+/**
+ * The portal's own words for one text, when the translator carries them: a
+ * page with its own words for a text asks this first, so a je-portal's
+ * wording wins there too.
+ *
+ * @param {((key: string, vars?: object) => string)|null|undefined} t A translator.
+ * @param {string} key The English source string.
+ * @return {boolean} Whether the portal words this text itself.
+ * @spec openspec/specs/site-chrome/spec.md#requirement-a-portal-may-word-the-sites-own-strings
+ */
+export function portalWords(t, key) {
+	const words = typeof t === 'function' ? t.portalWords : null
+	return !!words && typeof words[key] === 'string' && words[key] !== ''
 }
 
 /** The words of a contributed block a portal may word in its own way. */

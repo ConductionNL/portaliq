@@ -67,7 +67,7 @@ export function withStrings(t, locale) {
  */
 export function withBundles(bundles, t, locale) {
 	const bundle = bundles[pageLocale(locale)] || bundles.nl
-	return (key, vars) => {
+	const translate = (key, vars) => {
 		const own = interpolate(bundle[key] || key, vars)
 		if (typeof t !== 'function') {
 			return own
@@ -83,4 +83,9 @@ export function withBundles(bundles, t, locale) {
 		}
 		return shell
 	}
+	// Pass on the portal's own words (src/site/lib/portalTexts.js).
+	if (typeof t === 'function' && t.portalWords) {
+		translate.portalWords = t.portalWords
+	}
+	return translate
 }
