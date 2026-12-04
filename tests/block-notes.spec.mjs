@@ -94,7 +94,7 @@ const CASE = {
 	identifier: 'MVZ-2026-1187',
 	termStartsAt: '2026-11-05',
 	startDate: '2026-11-04T16:12:00+01:00',
-	deadline: '2026-12-16',
+	deadline: '2026-12-17',
 	termNote: 'Vier weken, eenmaal verlengd met twee weken.',
 	assignedGroupPublicName: 'Team Woo',
 }
@@ -124,7 +124,7 @@ const where = { app: 'dossiq', blocks: [{ type: 'steps', collection: 'mijnZaken'
 
 test('the term counts its days from the first filled start to the deadline', () => {
 	const today = new Date(2026, 11, 2)
-	assert.deepEqual(termValues(CASE, TERM.term, today, 'nl'), { termDay: '28', termDays: '42', termUntil: '16 december' })
+	assert.deepEqual(termValues(CASE, TERM.term, today, 'nl'), { termDay: '28', termDays: '42', termUntil: '17 december' })
 	assert.equal(termValues({ ...CASE, termStartsAt: '' }, TERM.term, today, 'en').termDays, '43')
 	// Held between day 1 and the last day; no dates, no term.
 	assert.equal(termValues(CASE, TERM.term, new Date(2027, 0, 9), 'nl').termDay, '42')
@@ -146,13 +146,13 @@ test('the term card in Dutch and English', () => {
 		label: '',
 		route: '',
 		figure: 'Dag 28 van 42',
-		figureNote: 'uiterlijk 16 december',
+		figureNote: 'uiterlijk 17 december',
 	})
 	const [en] = asideNotesFor([TERM], where, 'en')
 	const filled = noteForRecord(en, CASE, { locale: 'en', today })
 	assert.equal(filled.title, 'Term')
 	assert.equal(filled.figure, 'Day 28 of 42')
-	assert.equal(filled.figureNote, 'by 16 December')
+	assert.equal(filled.figureNote, 'by 17 December')
 })
 
 test('who sees the case: one row per line, a line without its value left out', () => {

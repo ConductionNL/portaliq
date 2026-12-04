@@ -184,8 +184,9 @@ function dayOf(value) {
 
 /**
  * A record's term in days, counted from its first filled `from` field to
- * its `until` field: `{termDay, termDays, termUntil}`, where day 1 is the day
- * the term starts and the day is held between 1 and the last day. Empty
+ * its `until` field: `{termDay, termDays, termUntil}`, where `termDays` is the
+ * number of days from the start to `until` (six weeks read 42), day 1 is the
+ * day the term starts and the day is held between 1 and `termDays`. Empty
  * when a date is missing, the term ends before it starts, or the record has
  * ended.
  *
@@ -213,7 +214,8 @@ export function termValues(record, term, today, locale) {
 	if (from === undefined || until === null || now === null || until < from) {
 		return {}
 	}
-	const days = Math.round((until - from) / DAY) + 1
+	// A term of six weeks reads 42 days: the days from its start to its last day.
+	const days = Math.max(1, Math.round((until - from) / DAY))
 	const day = Math.min(days, Math.max(1, Math.round((now - from) / DAY) + 1))
 	const number = new Intl.NumberFormat(intlLocale(locale))
 	return {
