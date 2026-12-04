@@ -18,7 +18,7 @@ import { test } from 'node:test'
 const read = (name) => readFileSync(new URL(`../${name}`, import.meta.url), 'utf8')
 const MANIFEST = JSON.parse(read('src/manifest.json'))
 const SCHEMAS = JSON.parse(read('lib/Settings/portaliq_register.json')).components.schemas
-const NL = JSON.parse(read('l10n/nl.json')).translations
+const NL = JSON.parse(read('l10n/source/nl.json')).translations
 const config = (id) => MANIFEST.pages.find((page) => page.id === id).config
 const pills = (id) => config(id).quickFilters
 const pill = (id, label) => pills(id).find((entry) => entry.label === label)

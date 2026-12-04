@@ -23,8 +23,8 @@ const { conversationName, createSubmissionHandlers, formOptions, portalsOfOrgani
 
 const manifest = JSON.parse(readFileSync(new URL('../src/manifest.json', import.meta.url), 'utf8'))
 const routes = readFileSync(new URL('../appinfo/routes.php', import.meta.url), 'utf8')
-const en = JSON.parse(readFileSync(new URL('../l10n/en.json', import.meta.url), 'utf8')).translations
-const nl = JSON.parse(readFileSync(new URL('../l10n/nl.json', import.meta.url), 'utf8')).translations
+const en = JSON.parse(readFileSync(new URL('../l10n/source/en.json', import.meta.url), 'utf8')).translations
+const nl = JSON.parse(readFileSync(new URL('../l10n/source/nl.json', import.meta.url), 'utf8')).translations
 
 /**
  * The manifest page with this id.

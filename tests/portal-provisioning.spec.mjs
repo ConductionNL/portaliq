@@ -146,8 +146,8 @@ test('the Portals page opens the dialog instead of the generic form', () => {
 })
 
 test('every sentence the dialog and its module show has en and nl', () => {
-	const en = JSON.parse(readFileSync(new URL('../l10n/en.json', import.meta.url), 'utf8')).translations
-	const nl = JSON.parse(readFileSync(new URL('../l10n/nl.json', import.meta.url), 'utf8')).translations
+	const en = JSON.parse(readFileSync(new URL('../l10n/source/en.json', import.meta.url), 'utf8')).translations
+	const nl = JSON.parse(readFileSync(new URL('../l10n/source/nl.json', import.meta.url), 'utf8')).translations
 	const sources = ['../src/lib/portalProvisioning.js', '../src/dialogs/NewPortalDialog.vue']
 		.map((path) => readFileSync(new URL(path, import.meta.url), 'utf8'))
 		.join('\n')

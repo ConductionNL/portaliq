@@ -4,7 +4,7 @@
 //
 // l10n-browser-catalogue.spec.mjs: the generated browser catalogue for the
 // source locale (en) carries only the entries that differ from their key;
-// every other locale, and l10n/en.json itself, stays complete.
+// every other locale, and l10n/source/en.json itself, stays complete.
 //
 // @spec PERF-HANDOFF.md (all apps: drop identity entries from the English catalogue at build time)
 //
@@ -54,8 +54,8 @@ test('an all-identity source catalogue renders as an empty registration', () => 
 	assert.match(js, /"nplurals=2; plural=\(n != 1\);"/)
 })
 
-test('the committed l10n/en.js holds exactly the non-identity entries of l10n/en.json', () => {
-	const json = JSON.parse(readFileSync(join(ROOT, 'l10n', 'en.json'), 'utf8'))
+test('the committed l10n/en.js holds exactly the non-identity entries of l10n/source/en.json', () => {
+	const json = JSON.parse(readFileSync(join(ROOT, 'l10n', 'source', 'en.json'), 'utf8'))
 	const js = readFileSync(join(ROOT, 'l10n', 'en.js'), 'utf8')
 	const body = js.match(/OC\.L10N\.register\(\s*"[^"]+"\s*,\s*(\{.*\})\s*,\s*"nplurals/s)
 	assert.notEqual(body, null)
@@ -77,10 +77,10 @@ test('the ?browser loader serves a catalogue with only its browser entries', () 
 		translations: { Save: 'Save', 'app.title': 'Portals', '_%n step_::_%n steps_': ['%n step', '%n steps'] },
 		pluralForm: 'nplurals=2; plural=(n != 1);',
 	})
-	const en = JSON.parse(loader.call({ resourcePath: '/app/l10n/en.json' }, source))
+	const en = JSON.parse(loader.call({ resourcePath: '/app/l10n/source/en.json' }, source))
 	assert.deepEqual(en.translations, { 'app.title': 'Portals', '_%n step_::_%n steps_': ['%n step', '%n steps'] })
 	assert.equal(en.pluralForm, 'nplurals=2; plural=(n != 1);')
-	const nl = JSON.parse(loader.call({ resourcePath: '/app/l10n/nl.json' }, JSON.stringify({ translations: { Save: 'Save' } })))
+	const nl = JSON.parse(loader.call({ resourcePath: '/app/l10n/source/nl.json' }, JSON.stringify({ translations: { Save: 'Save' } })))
 	assert.deepEqual(nl.translations, { Save: 'Save' })
 })
 

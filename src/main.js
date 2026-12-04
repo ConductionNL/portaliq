@@ -54,7 +54,7 @@ import { createApp } from 'vue'
 import { createRouter, createWebHistory } from 'vue-router'
 import App from './App.vue'
 // Only the entries that differ from their key: t() falls back to the key.
-import enTranslations from '../l10n/en.json?browser'
+import enTranslations from '../l10n/source/en.json?browser'
 import customComponents from './customComponents.js'
 import appIcons from './icons.js'
 import { registerProposalQueueLeaf } from './integrations/registerProposalQueueLeaf.js'

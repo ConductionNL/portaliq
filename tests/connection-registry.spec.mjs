@@ -49,8 +49,8 @@ function libraryBuiltInFormatters() {
 
 describe('connection strings', () => {
 	it('ships an English and a Dutch catalogue entry for every label the page declares', () => {
-		const en = JSON.parse(read('l10n', 'en.json')).translations
-		const nl = JSON.parse(read('l10n', 'nl.json')).translations
+		const en = JSON.parse(read('l10n', 'source', 'en.json')).translations
+		const nl = JSON.parse(read('l10n', 'source', 'nl.json')).translations
 		const labels = [
 			page.title,
 			menu.label,

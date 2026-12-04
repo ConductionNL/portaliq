@@ -71,7 +71,7 @@ const SCHEMA_REPO = {
 	'lib/Settings/deeper/other.json': JSON.stringify({ title: 'T', properties: { y: { title: 'Name' } } }),
 	'lib/Settings/broken.json': '{ not json',
 	'lib/Settings/readme.txt': 'ignored',
-	'l10n/en.json': CATALOGUE,
+	'l10n/source/en.json': CATALOGUE,
 }
 
 const SCHEMA_SCENARIOS = {
@@ -98,7 +98,7 @@ const SCHEMA_SCENARIOS = {
 		args: [],
 	},
 	'catalogue without translations': {
-		files: { ...SCHEMA_REPO, 'l10n/en.json': '{}', 'l10n/.schema-l10n-baseline.json': '{"uncovered": 1}\n' },
+		files: { ...SCHEMA_REPO, 'l10n/source/en.json': '{}', 'l10n/.schema-l10n-baseline.json': '{"uncovered": 1}\n' },
 		args: [],
 	},
 }
@@ -107,8 +107,8 @@ const INFO = '<?xml version="1.0"?>\n<info>\n\t<id> demoapp </id>\n</info>\n'
 
 const BUILD_REPO = {
 	'appinfo/info.xml': INFO,
-	'l10n/en.json': JSON.stringify({ translations: { A: 'A', 'Say "hi"': 'Say "hi"' } }),
-	'l10n/nl.json': JSON.stringify({
+	'l10n/source/en.json': JSON.stringify({ translations: { A: 'A', 'Say "hi"': 'Say "hi"' } }),
+	'l10n/source/nl.json': JSON.stringify({
 		translations: { A: 'Aa' },
 		pluralForm: 'nplurals=2; plural=(n > 1);',
 	}),
@@ -135,19 +135,19 @@ const BUILD_SCENARIOS = {
 		args: ['--check'],
 	},
 	'check passes': {
-		files: { ...BUILD_REPO, 'l10n/nl.json': BUILD_REPO['l10n/en.json'], 'l10n/en.js': CURRENT_EN, 'l10n/nl.js': FULL_JS },
+		files: { ...BUILD_REPO, 'l10n/source/nl.json': BUILD_REPO['l10n/source/en.json'], 'l10n/en.js': CURRENT_EN, 'l10n/nl.js': FULL_JS },
 		args: ['--check'],
 	},
 	'empty translations': {
-		files: { ...BUILD_REPO, 'l10n/nl.json': '{"translations": {}}' },
+		files: { ...BUILD_REPO, 'l10n/source/nl.json': '{"translations": {}}' },
 		args: [],
 	},
 	'catalogue does not parse': {
-		files: { ...BUILD_REPO, 'l10n/de.json': '{ nope' },
+		files: { ...BUILD_REPO, 'l10n/source/de.json': '{ nope' },
 		args: [],
 	},
 	'catalogue without translations': {
-		files: { ...BUILD_REPO, 'l10n/zz.json': '{"pluralForm": "x"}' },
+		files: { ...BUILD_REPO, 'l10n/source/zz.json': '{"pluralForm": "x"}' },
 		args: [],
 	},
 	'no catalogues': {

@@ -27,5 +27,5 @@ test('the page header links to the page on its site', () => {
 
 test('its icon is registered and its label translated', () => {
 	assert.match(read('src/icons.js'), /\n\tEyeOutline,\n/)
-	assert.equal(JSON.parse(read('l10n/nl.json')).translations.View, 'Bekijken')
+	assert.equal(JSON.parse(read('l10n/source/nl.json')).translations.View, 'Bekijken')
 })

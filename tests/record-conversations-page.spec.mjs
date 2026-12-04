@@ -21,7 +21,7 @@ const root = new URL('../', import.meta.url)
 const manifest = JSON.parse(readFileSync(new URL('src/manifest.json', root), 'utf8'))
 const registry = readFileSync(new URL('src/registry.js', root), 'utf8')
 const icons = readFileSync(new URL('src/icons.js', root), 'utf8')
-const nl = JSON.parse(readFileSync(new URL('l10n/nl.json', root), 'utf8')).translations
+const nl = JSON.parse(readFileSync(new URL('l10n/source/nl.json', root), 'utf8')).translations
 
 test('the page is a custom page at /conversations, resolved by the registry', () => {
 	const page = manifest.pages.find((p) => p.id === 'RecordConversations')
