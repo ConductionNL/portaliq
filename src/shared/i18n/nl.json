@@ -327,6 +327,7 @@
 	"Saving did not work.": "Opslaan is niet gelukt.",
 	"{field} is required.": "{field} is verplicht.",
 	"Choose an option": "Kies een optie",
+	"There are no free times left.": "Er zijn geen tijden meer vrij.",
 	"Not everything is filled in yet. Check the fields below.": "Nog niet alles is ingevuld. Controleer de velden hieronder.",
 	"(optional)": "(niet verplicht)",
 	"A field without \"optional\" must be filled in.": "Een veld zonder \"niet verplicht\" moet u invullen.",

@@ -253,4 +253,36 @@ class FieldWidgetNormaliserTest extends TestCase {
 		$this->assertSame(expected: ['label' => 'Tickets'], actual: $configs['tickets']);
 		$this->assertSame(expected: ['widget' => 'count', 'max' => 4], actual: $configs['guests']);
 	}//end testACountWidgetYieldsToAProvider()
+
+	/**
+	 * `timeChoices` stays only over a collection provider that names `startsField`.
+	 *
+	 * @spec openspec/changes/a-message-carries-its-answer-form/tasks.md#t2
+	 *
+	 * @return void
+	 */
+	public function testTimeChoicesNeedsACollectionWithItsMoment(): void {
+		$normaliser = new FieldWidgetNormaliser();
+		$this->assertSame(expected: ['key' => 'slotId', 'widget' => 'timeChoices'], actual: $normaliser->apply(entry: ['key' => 'slotId'], source: ['widget' => 'timeChoices']));
+
+		$collection = ['type' => 'collection', 'register' => 'r', 'schema' => 's', 'labelField' => 'slotLabel', 'valueField' => 'id'];
+		$action     = [
+			'optionsProviders' => [
+				'slotId' => $collection + ['startsField' => 'startsAt'],
+				'other'  => $collection,
+				'fixed'  => ['type' => 'static', 'options' => []],
+			],
+			'fieldConfigs'     => [
+				'slotId' => ['widget' => 'timeChoices', 'label' => 'Time'],
+				'other'  => ['widget' => 'timeChoices', 'label' => 'Other'],
+				'fixed'  => ['widget' => 'timeChoices'],
+				'free'   => ['widget' => 'timeChoices'],
+			],
+		];
+		$configs = $normaliser->reconcile(action: $action)['fieldConfigs'];
+		$this->assertSame(expected: ['widget' => 'timeChoices', 'label' => 'Time'], actual: $configs['slotId']);
+		$this->assertSame(expected: ['label' => 'Other'], actual: $configs['other']);
+		$this->assertSame(expected: [], actual: $configs['fixed']);
+		$this->assertSame(expected: [], actual: $configs['free']);
+	}//end testTimeChoicesNeedsACollectionWithItsMoment()
 }//end class

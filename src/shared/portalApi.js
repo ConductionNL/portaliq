@@ -372,7 +372,12 @@ export function optionOf(row, provider) {
 		label: optionLabel(row, provider),
 	}
 	const description = descriptionOf(row, provider.descriptionField)
-	return description ? { ...option, description } : option
+	const withDescription = description ? { ...option, description } : option
+	// A time picker groups the options by the moment each falls on.
+	const startsAt = provider.startsField ? row[provider.startsField] : undefined
+	return typeof startsAt === 'string' && startsAt !== ''
+		? { ...withDescription, startsAt }
+		: withDescription
 }
 
 /**

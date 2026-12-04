@@ -250,6 +250,21 @@
 						</p>
 					</div>
 
+					<!-- The message asks something the app's own form answers, in
+					     place (a-message-carries-its-answer-form): the times of a
+					     mentor talk inside its invitation. -->
+					<div
+						v-if="formOf(message) && api"
+						class="pq-inbox-row__form"
+						data-testid="inbox-row-form">
+						<SchemaForm
+							:action="formOf(message).action"
+							:api="api"
+							:t="t"
+							:app="formOf(message).app"
+							@submitted="onFormSent(message)" />
+					</div>
+
 					<p
 						v-if="delivery(message)"
 						class="utrecht-paragraph pq-inbox-row__delivery">
@@ -277,7 +292,7 @@
 							{{ tr('Open') }}
 						</a>
 						<a
-							v-if="actionOf(message, origin)"
+							v-if="actionOf(message, origin) && !formOf(message)"
 							class="utrecht-button-link utrecht-button-link--html-a utrecht-button-link--primary-action"
 							:href="actionHref(message)"
 							data-testid="inbox-row-action"
@@ -345,6 +360,7 @@ import {
 	bodyWithoutOpenLink,
 	canDelete,
 	downloadCollection,
+	formActionOf,
 	formatDateTime,
 	formatMessageMoment,
 	hasReadiness,
@@ -396,6 +412,11 @@ export default {
 		),
 
 		NotificationSettings,
+		// On demand: only a message that carries its app's form needs it.
+		SchemaForm: defineAsyncComponent(
+			() => import('../../components/c/SchemaForm.vue'),
+		),
+
 		TranslatedText,
 	},
 
@@ -562,6 +583,38 @@ export default {
 	},
 
 	methods: {
+		/**
+		 * The app's form that answers a message in place, or null.
+		 *
+		 * @param {object} message The message.
+		 * @return {{action: object, app: string}|null} The create action and its app.
+		 * @spec openspec/changes/a-message-carries-its-answer-form/tasks.md#t4
+		 */
+		formOf(message) {
+			return formActionOf(message, this.contributions)
+		},
+
+		/**
+		 * The form inside a message was sent: read the inbox again, so a
+		 * message the answer settles (a time booked) leaves the list.
+		 *
+		 * @param {object} message The message answered.
+		 * @return {Promise<void>}
+		 * @spec openspec/changes/a-message-carries-its-answer-form/tasks.md#t4
+		 */
+		async onFormSent(message) {
+			const action = this.formOf(message)?.action
+			this.notice =
+				typeof action?.successMessage === 'string' && action.successMessage !== ''
+					? action.successMessage
+					: this.tr('Your answer has been sent.')
+			const messages = await this.api.fetchInbox()
+			if (Array.isArray(messages)) {
+				this.messages = messages
+				this.$emit('unread', this.unread)
+			}
+		},
+
 		/**
 		 * The reply a message can be answered with, or null.
 		 *
@@ -1206,6 +1259,11 @@ export default {
 
 .pq-inbox-row--unread .pq-inbox-row__subject {
 	font-weight: bold;
+}
+
+.pq-inbox-row__form {
+	margin-block: var(--utrecht-space-block-md, 1rem);
+	max-inline-size: 48rem;
 }
 
 .pq-inbox-row__actions {

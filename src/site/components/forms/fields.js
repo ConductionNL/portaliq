@@ -445,6 +445,80 @@ function dayWords(ask) {
 }
 
 /**
+ * A field's timed options grouped under the day they fall on, days and times
+ * in start order (`widget: timeChoices`). Each day reads as its weekday, day
+ * and month ("Dinsdag 13 oktober"), each time as its hour and minute in the
+ * site's language ("16:30 uur" in Dutch). An option without a readable
+ * `startsAt` goes in a last group without a day.
+ *
+ * @param {Array<{value: unknown, label: string, startsAt?: string, description?: string}>} options The field's options.
+ * @param {string} [locale] The site's language.
+ * @return {Array<{key: string, label: string, times: Array<{value: string, label: string, description: string}>}>}
+ * @spec openspec/changes/a-message-carries-its-answer-form/tasks.md#t3
+ */
+export function timeDays(options, locale) {
+	const lang = locale || 'nl'
+	const timed = []
+	const loose = []
+	for (const option of Array.isArray(options) ? options : []) {
+		const at = typeof option?.startsAt === 'string' ? new Date(option.startsAt) : null
+		if (at && !Number.isNaN(at.getTime())) {
+			timed.push({ option, at })
+		} else if (option) {
+			loose.push(option)
+		}
+	}
+	timed.sort((a, b) => a.at - b.at)
+	const days = []
+	for (const { option, at } of timed) {
+		const key = localIso(at)
+		if (days.length === 0 || days[days.length - 1].key !== key) {
+			days.push({ key, label: fullDate(at, lang), times: [] })
+		}
+		days[days.length - 1].times.push(timeOf(option, clockTime(at, lang)))
+	}
+	if (loose.length > 0) {
+		days.push({
+			key: '',
+			label: '',
+			times: loose.map((option) => timeOf(option, String(option.label ?? ''))),
+		})
+	}
+	return days
+}
+
+/**
+ * One time card.
+ *
+ * @param {object} option The option.
+ * @param {string} label The card's label.
+ * @return {{value: string, label: string, description: string}}
+ */
+function timeOf(option, label) {
+	return {
+		value: String(option.value),
+		label,
+		description: typeof option.description === 'string' ? option.description : '',
+	}
+}
+
+/**
+ * A moment's hour and minute; Dutch adds "uur" ("16:30 uur").
+ *
+ * @param {Date} at The moment.
+ * @param {string} locale The site's language.
+ * @return {string}
+ */
+function clockTime(at, locale) {
+	const nl = String(locale).toLowerCase().startsWith('nl')
+	const text = new Intl.DateTimeFormat(nl ? 'nl' : locale, {
+		hour: '2-digit',
+		minute: '2-digit',
+	}).format(at)
+	return nl ? `${text} uur` : text
+}
+
+/**
  * A date as its weekday, day and month, with a capital ("Maandag 5 oktober").
  *
  * @param {Date} date The day.

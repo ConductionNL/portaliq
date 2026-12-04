@@ -763,6 +763,27 @@ class PortalInboxReaderTest extends TestCase {
 	}//end testOnlyAMessageWithAReplyDeclarationCarriesIt()
 
 	/**
+	 * A message from a collection that names a form action carries its id, so
+	 * the screen draws the app's form inside the message; others carry none.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/a-message-carries-its-answer-form/tasks.md#t1
+	 */
+	public function testAMessageCarriesItsFormAction(): void {
+		$row = ['id' => 'b1', 'subject' => 'Kies een tijd', 'sentAt' => '2026-10-02T10:00:00Z'];
+		[$aggregate, $reader] = $this->dossiqInbox([$row], ['formAction' => 'bookTime']);
+
+		$byId = array_column((new PortalInboxReader($reader))->aggregateInbox(self::SUBJECT, $aggregate), null, 'id');
+
+		$this->assertSame('bookTime', $byId['b1']['_source']['formAction']);
+		$this->assertArrayNotHasKey('formAction', $byId['own']['_source'], 'portaliq notices carry no form');
+
+		[$plain, $plainReader] = $this->dossiqInbox([$row]);
+		$this->assertArrayNotHasKey('formAction', array_column((new PortalInboxReader($plainReader))->aggregateInbox(self::SUBJECT, $plain), null, 'id')['b1']['_source']);
+	}//end testAMessageCarriesItsFormAction()
+
+	/**
 	 * Files are listed only for a collection that declares `filesDownload`.
 	 *
 	 * @return void
