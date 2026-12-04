@@ -157,6 +157,12 @@ $stylesheets[] = $asset($appId, 'css/site-theme.css');
 // `nlds-fonts.css` re-declares the same families and weights with urls
 // relative to itself. Same family + weight + style means the LAST declaration
 // wins, so this link must stay after the vendored ones.
+//
+// Last wins only for the glyphs the last face has. The shipped Roboto is a
+// Latin subset, so for an arrow or a check mark the browser falls back to the
+// earlier vendored face with the same descriptors. Those vendored Roboto and
+// Avenir faces therefore point at the shipped files too (no 404 for a missing
+// glyph; tests/vendored-font-urls.spec.mjs).
 $stylesheets[] = $asset($appId, 'css/nlds/nlds-fonts.css');
 
 // THE LICENSED FACES ARE LINKED ONLY WHEN THEY EXIST, AND THE CHECK IS THE FIX.
