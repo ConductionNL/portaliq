@@ -652,7 +652,11 @@ for (const { file, site } of sites) {
 			pages: site.pages,
 			news: site.news,
 		})
-		const dashes = all.filter(({ text }) => /[—–]|--/.test(text))
+		// Token values are CSS (`var(--…)`), not text a resident reads.
+		const dashes = all.filter(
+			({ path, text }) =>
+				!path.startsWith('.portal.tokens.') && /[—–]|--/.test(text),
+		)
 		assert.deepEqual(
 			dashes.map(({ path }) => path),
 			[],
