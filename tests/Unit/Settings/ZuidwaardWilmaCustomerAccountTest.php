@@ -38,7 +38,7 @@ class ZuidwaardWilmaCustomerAccountTest extends TestCase {
 		$this->assertSame('{{lookup:debiteur}}', $account['claims']['shillinq']['customerMasterId']);
 		$this->assertSame(['pipelinq', 'client'], [$object['lookups']['klant']['register'], $object['lookups']['klant']['schema']]);
 		$this->assertSame(['shillinq', 'CustomerMaster'], [$object['lookups']['debiteur']['register'], $object['lookups']['debiteur']['schema']]);
-		$this->assertSame(['pipelinq', 'shillinq'], $set['after']);
+		$this->assertSame(['pipelinq', 'shillinq', 'planninq'], $set['after']);
 	}//end testWilmaIsACustomerWithHerOwnRecords()
 
 	/**
