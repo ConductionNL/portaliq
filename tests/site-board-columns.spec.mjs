@@ -89,6 +89,26 @@ test("without the tokens the header keeps today's 1232px column and 16px room", 
 	assert.match(css, /var\(--nldesign-website-page-max-width, 1200px\)/)
 })
 
+test('the footer and the resident area keep the page gutter beside the header column', () => {
+	// Board Footer: max-width 1280px with padding 0 24px OUTSIDE it, so a
+	// 1280px screen still shows 24px of room. A header gutter of 0 must not
+	// put the footer's logo or the resident menu on the screen's edge.
+	const rules = css.split('--pq-header-column-gutter: max(').slice(1)
+	assert.equal(rules.length, 2, 'the footer band and the resident area')
+	for (const rule of rules) {
+		const body = rule.slice(0, rule.indexOf('}'))
+		assert.match(body, /--nldesign-website-header-gutter/)
+		assert.match(body, /--nldesign-website-page-gutter/)
+		assert.match(body, /padding-inline: var\(--pq-header-column-gutter\)/)
+		// The content column stays as wide: the gutter is added to max-width.
+		assert.match(body, /\+\s*2 \* var\(--pq-header-column-gutter\)/)
+	}
+	assert.doesNotMatch(
+		css,
+		/padding-inline: var\(\s*--nldesign-website-header-gutter,\s*var\(--tilburg-space-column-rat\)\s*\);/,
+	)
+})
+
 test('the e-mail prompt has room inside it on a set that names no alert padding', () => {
 	const prompt = read('src/site/components/e/ContactPrompt.vue')
 	for (const side of ['block-start', 'block-end', 'inline-start', 'inline-end']) {

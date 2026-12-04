@@ -2114,6 +2114,12 @@ body:has(.pq-site) {
  * Each falls back to today's measure, so a set that names none of them
  * renders exactly as before. Only a portal with the designed header, and
  * only from 1280px up: a narrower screen keeps the vendored 16px.
+ *
+ * The header's column is the boards' content box: 1280px of content with
+ * the page gutter OUTSIDE it (Footer: max-width 1280px, padding 0 24px).
+ * So the footer and the resident area keep at least the page gutter where
+ * the screen is narrower than the column plus its gutters (1280-1327px on
+ * Zuiddrecht); the content column itself stays as wide as before.
  */
 @media screen and (min-width: 1280px) {
 	.pq-site:has(.pq-site__header--designed) .pq-site__main .container {
@@ -2154,14 +2160,23 @@ body:has(.pq-site) {
 		.ac-footer
 		.pq-footer__band--content
 		.container {
-		max-width: var(
-			--nldesign-website-header-max-width,
-			var(--nldesign-website-page-max-width, 1200px)
+		--pq-header-column-gutter: max(
+			var(--nldesign-website-header-gutter, var(--tilburg-space-column-rat)),
+			var(--nldesign-website-page-gutter, var(--tilburg-space-column-rat))
 		);
-		padding-inline: var(
-			--nldesign-website-header-gutter,
-			var(--tilburg-space-column-rat)
+		max-width: calc(
+			var(
+					--nldesign-website-header-max-width,
+					var(--nldesign-website-page-max-width, 1200px)
+				) -
+				2 *
+				var(
+					--nldesign-website-header-gutter,
+					var(--tilburg-space-column-rat)
+				) +
+				2 * var(--pq-header-column-gutter)
 		);
+		padding-inline: var(--pq-header-column-gutter);
 	}
 }
 
@@ -2222,14 +2237,29 @@ body:has(.pq-site) {
 	.pq-site:has(.pq-site__header--designed)
 		.pq-site__main
 		.container.pq-account--with-menu {
-		max-width: var(
-			--nldesign-website-header-max-width,
-			var(--nldesign-website-page-max-width, 1200px)
-		);
-		padding-inline: var(
-			--nldesign-website-header-gutter,
+		--pq-header-column-gutter: max(
+			var(
+				--nldesign-website-header-gutter,
+				var(--nldesign-website-page-gutter, var(--tilburg-space-column-rat))
+			),
 			var(--nldesign-website-page-gutter, var(--tilburg-space-column-rat))
 		);
+		max-width: calc(
+			var(
+					--nldesign-website-header-max-width,
+					var(--nldesign-website-page-max-width, 1200px)
+				) -
+				2 *
+				var(
+					--nldesign-website-header-gutter,
+					var(
+						--nldesign-website-page-gutter,
+						var(--tilburg-space-column-rat)
+					)
+				) +
+				2 * var(--pq-header-column-gutter)
+		);
+		padding-inline: var(--pq-header-column-gutter);
 	}
 }
 
