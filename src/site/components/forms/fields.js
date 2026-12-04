@@ -265,7 +265,96 @@ export const DUTCH = Object.freeze({
 	firstWorkingDay:
 		'Uw aanvraag kwam binnen buiten onze openingstijden, daarom start de termijn op de eerstvolgende werkdag.',
 	decisionBy: 'U krijgt uiterlijk {date} een besluit.',
+	dateLocale: 'nl-NL',
 })
+
+/**
+ * The same words in English, for a form on a page whose language is English
+ * (zuidwaard-quote-form follow-up: the form in the reader's language). Keys
+ * match DUTCH one for one.
+ *
+ * @spec openspec/specs/landing-page-provisioning/spec.md#requirement-a-published-form-reads-in-the-pages-language
+ */
+export const ENGLISH = Object.freeze({
+	optional: '(optional)',
+	optionalNote: 'Fill in every field that does not say "optional".',
+	summaryHeading: 'Something is still missing',
+	oneError: 'There is 1 error',
+	manyErrors: 'There are {count} errors',
+	summaryIntro: 'Complete this. Then you can go on.',
+	titlePrefix: 'Error: ',
+	required: '{field} is required.',
+	date: '{field}: enter a valid date, for example 1 3 2026.',
+	dateHint: 'For example 1 3 2026',
+	timeHint: 'Hours and minutes, for example 14:30.',
+	addressHint:
+		'Enter your postcode and house number. We look up the street and town.',
+	progress: 'Progress',
+	stepOf: 'Step {n} of {m}',
+	stepHeading: 'Step {n} of {m}: {title}',
+	showSteps: 'Show all steps',
+	hideSteps: 'Hide the steps',
+	stepDone: 'Done',
+	stepCurrent: 'Current step',
+	stepTodo: 'To do',
+	previousStep: 'Previous step',
+	nextStep: 'Next step',
+	checkAndSend: 'Check and send',
+	otherQuestions: 'Other questions',
+	change: 'Change',
+	changeStep: 'Change step {n}',
+	notAnswered: 'Not filled in',
+	mailedTo:
+		'We sent a confirmation to {email}, with a summary of your request. No mail? Look in your junk mail too.',
+	whatNow: 'What happens now?',
+	statusTitle: 'Status of your request',
+	statusNote: 'You only see these lines when they apply to your request.',
+	print: 'Print this page',
+	myCases: 'To my cases',
+	doneHelp:
+		'A question about your request? Mention your reference when you call us on {phone}, or send a message from My cases.',
+	doneHelpCall:
+		'A question about your request? Mention your reference when you call us on {phone}.',
+	statementRequired: 'Tick this statement before you send.',
+	decisionDown: 'A connection has a fault. Your answers are kept.',
+	retry: 'Try again',
+	sendFailed:
+		'Sending did not work. Your answers are still in this form.',
+	errorCode: 'Error code: {code}. Mention this code when you call us.',
+	fetchDownTitle: 'There is a fault',
+	fetchDown:
+		'We cannot fetch your details from another system right now, so you cannot finish this form now. Please try again later.',
+	draftKept: 'Your draft is kept',
+	toArea: 'To {area}',
+	notCalculated: 'Cannot be calculated yet',
+	feeLine: 'This request costs {amount}.',
+	payNow: 'Pay {amount} now',
+	paid: 'Paid',
+	unpaid: 'Not paid yet',
+	paymentFailed: 'The payment failed',
+	paymentUnknown: 'We cannot show the payment yet',
+	payUnavailable: 'You cannot pay right now. Please try again later.',
+	signInFee: 'This request costs a fee of {amount}.',
+	signInFirst: 'Log in first.',
+	receivedOn: 'Received on {date}.',
+	termStartsOn: 'The term starts on {date}.',
+	firstWorkingDay:
+		'Your request came in outside our opening hours, so the term starts on the next working day.',
+	decisionBy: 'You get a decision by {date} at the latest.',
+	dateLocale: 'en-GB',
+})
+
+/**
+ * The form layer's words for a page language: English for `en` (and any
+ * `en-*`), else Dutch.
+ *
+ * @param {string|undefined} lang The page's language, such as `en` or `nl`.
+ * @return {object} DUTCH or ENGLISH.
+ * @spec openspec/specs/landing-page-provisioning/spec.md#requirement-a-published-form-reads-in-the-pages-language
+ */
+export function formWords(lang) {
+	return /^en(?:-|$)/i.test(String(lang || '')) ? ENGLISH : DUTCH
+}
 
 /**
  * The error summary's heading: a failed step counts its errors ("Er is 1
@@ -691,4 +780,33 @@ export function choiceCardOptions(field) {
 			description: typeof lines[value] === 'string' ? lines[value] : '',
 		}
 	})
+}
+
+/**
+ * Whether a choice field draws its options as a plain list of radio buttons
+ * under its question: it says `display: 'radios'` and offers options (board
+ * zuidwaard/PtQuote, "Hoe verwarm je nu?"). The options read as
+ * `choiceCardOptions` gives them; a description is not drawn.
+ *
+ * @param {object} field One declared form field.
+ * @return {boolean} True when the field shows radio buttons.
+ * @spec openspec/specs/landing-page-provisioning/spec.md#requirement-a-choice-field-may-show-its-options-as-a-radio-list
+ */
+export function showsRadios(field) {
+	return Boolean(field)
+		&& field.display === 'radios'
+		&& Array.isArray(field.options)
+		&& field.options.length > 0
+}
+
+/**
+ * Whether a field is one tick: `type: 'checkbox'`, its label the sentence
+ * beside the box, its answer true or false (board zuidwaard/PtQuote).
+ *
+ * @param {object} field One declared form field.
+ * @return {boolean} True for a tick.
+ * @spec openspec/specs/landing-page-provisioning/spec.md#requirement-a-field-may-be-one-tick
+ */
+export function isTick(field) {
+	return Boolean(field) && field.type === 'checkbox'
 }

@@ -419,7 +419,8 @@
 				:optionalLabel="text.optional"
 				:help="helpOf(field)"
 				:error="errors[field.name] || ''"
-				:group="isDate(field)"
+				:group="isDate(field) || showsRadios(field)"
+				:checkbox="isTick(field)"
 				:errorTestid="`intake-field-error-${field.name}`">
 				<RepeatingGroup
 					v-if="field.type === 'group'"
@@ -497,6 +498,45 @@
 					:invalid="!!errors[field.name]"
 					:testid="`intake-field-${field.name}`" />
 
+				<!-- A choice with `display: radios` as a plain list of radio buttons under its question (board zuidwaard/PtQuote). -->
+				<div
+					v-else-if="showsRadios(field)"
+					class="pq-radio-list"
+					:data-testid="`intake-field-${field.name}`">
+					<div
+						v-for="(option, index) in choiceCardOptions(field)"
+						:key="option.value"
+						class="utrecht-form-field utrecht-form-field--radio pq-radio-list__item">
+						<input
+							:id="index === 0 ? elementId(field) : `${elementId(field)}-${index}`"
+							v-model="values[field.name]"
+							class="utrecht-radio-button utrecht-radio-button--html-input"
+							:class="{ 'utrecht-radio-button--invalid': !!errors[field.name] }"
+							type="radio"
+							:name="elementId(field)"
+							:value="option.value"
+							:aria-required="field.required === true ? 'true' : undefined"
+							:aria-invalid="errors[field.name] ? 'true' : undefined"
+							:aria-describedby="describedBy"
+							:data-testid="`intake-field-${field.name}-${option.value}`" />
+						<label
+							:for="index === 0 ? elementId(field) : `${elementId(field)}-${index}`"
+							class="utrecht-form-label utrecht-form-label--radio">
+							{{ option.label }}
+						</label>
+					</div>
+				</div>
+				<!-- One tick, its label the sentence beside the box (board zuidwaard/PtQuote). -->
+				<input
+					v-else-if="isTick(field)"
+					:id="elementId(field)"
+					v-model="values[field.name]"
+					class="utrecht-checkbox utrecht-checkbox--html-input"
+					:class="{ 'utrecht-checkbox--invalid': !!errors[field.name] }"
+					type="checkbox"
+					:aria-invalid="errors[field.name] ? 'true' : undefined"
+					:aria-describedby="describedBy"
+					:data-testid="`intake-field-${field.name}`">
 				<!-- A product's variants with their price as radio cards (board PtFormPrice, REQ-DIF-006); the server fills the options from the catalogue.
 				     A choice field with `display: cards` draws its options the same way, each with its explanation (board rijkshuisstijl/PtForm). -->
 				<ChoiceCards
@@ -583,6 +623,29 @@
 					<PlateHelp v-if="isPlate(field)" />
 				</template>
 			</FieldShell>
+
+			<!-- The step's own note under its questions, "Goed om te weten" (board zuidwaard/PtQuote). -->
+			<div
+				v-if="hasSteps && !onReview && currentStep.note"
+				class="pq-intake-form__step-note"
+				data-testid="intake-form-step-note">
+				<h4 v-if="currentStep.note.title" class="utrecht-heading-4">
+					{{ currentStep.note.title }}
+				</h4>
+				<p v-if="currentStep.note.text" class="utrecht-paragraph">
+					{{ currentStep.note.text }}
+				</p>
+				<ul
+					v-if="currentStep.note.items && currentStep.note.items.length"
+					class="utrecht-unordered-list">
+					<li
+						v-for="item in currentStep.note.items"
+						:key="item"
+						class="utrecht-unordered-list__item">
+						{{ item }}
+					</li>
+				</ul>
+			</div>
 
 			<StatementsBlock
 				v-if="statementsShown"
@@ -766,15 +829,18 @@ import {
 } from './forms/fieldKinds.js'
 import {
 	choiceCardOptions,
-	DUTCH,
 	explainsOptional,
 	optionLabel as fieldOptionLabel,
+	formWords,
+	isTick,
 	plainFieldErrors,
 	showsChoiceCards,
+	showsRadios,
 	summaryEntries,
 	summaryHeadingOf,
 } from './forms/fields.js'
 import { fileAnswer } from './forms/fileAnswer.js'
+import { inLanguage } from './forms/formLanguage.js'
 import { groupCountErrors, itemLines } from './forms/group.js'
 import { ICON_PATHS, statusTone } from './forms/icons.js'
 import { identityWords, yiviAttributeName } from './forms/identityWords.js'
@@ -883,6 +949,52 @@ const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/
  * The review's answer for the field types that do not hold plain text, by
  * type: each takes the field and its answer.
  */
+/**
+ * The block's own labels in Dutch and English; a label prop's default is the
+ * one for the page's language, and a host that passes the prop keeps its own
+ * words (a published form reads in the page's language).
+ */
+const BLOCK_LABELS = {
+	nl: {
+		submitLabel: 'Versturen',
+		loadingLabel: 'Formulier laden…',
+		notFoundLabel: 'Dit formulier bestaat niet (meer). Kies een aanvraag uit de lijst.',
+		noFormLabel: 'Dit formulier is nu niet beschikbaar. Probeer het later opnieuw.',
+		signInLabel: 'Voor dit formulier moet u eerst inloggen. Log in en open het formulier opnieuw.',
+		externalLabel: 'U vult dit formulier in op de website van',
+		startLabel: 'Naar het formulier',
+		doneLabel: 'Bedankt, wij hebben uw aanvraag ontvangen.',
+		referenceLabel: 'Uw kenmerk:',
+		keepReferenceLabel: 'Bewaar dit kenmerk. Hiermee kunt u later zien hoe het met uw aanvraag staat.',
+		selectPlaceholder: 'Maak een keuze',
+	},
+	en: {
+		submitLabel: 'Send',
+		loadingLabel: 'Loading the form…',
+		notFoundLabel: 'This form does not exist (any more). Choose a request from the list.',
+		noFormLabel: 'This form is not available right now. Please try again later.',
+		signInLabel: 'You need to log in for this form. Log in and open the form again.',
+		externalLabel: 'You fill in this form on the website of',
+		startLabel: 'To the form',
+		doneLabel: 'Thank you, we have received your request.',
+		referenceLabel: 'Your reference:',
+		keepReferenceLabel: 'Keep this reference. With it you can see later how your request is doing.',
+		selectPlaceholder: 'Choose one',
+	},
+}
+
+/**
+ * One of the block's own labels in the page's language.
+ *
+ * @param {string} name The label's prop name.
+ * @return {string} The words.
+ * @spec openspec/specs/landing-page-provisioning/spec.md#requirement-a-published-form-reads-in-the-pages-language
+ */
+function blockLabel(name) {
+	const lang = String(globalThis.document?.documentElement?.lang || '')
+	return (/^en(?:-|$)/i.test(lang) ? BLOCK_LABELS.en : BLOCK_LABELS.nl)[name]
+}
+
 const TYPED_ANSWERS = {
 	signature: (field, value) => signatureAnswer(value),
 	file: (field, value) => fileAnswer(value),
@@ -890,6 +1002,19 @@ const TYPED_ANSWERS = {
 	addressNL: (field, value) => addressLine(value),
 	familyMembers: (field, value) => (value || []).length + '',
 	group: groupAnswer,
+	checkbox: (field, value) => tickAnswer(value),
+}
+
+/**
+ * A tick as the review shows it: "Ja" when ticked, else ''.
+ *
+ * @param {boolean} value Whether the box is ticked.
+ * @return {string} The text.
+ */
+function tickAnswer(value) {
+	return value === true
+		? identityWords(globalThis.document?.documentElement?.lang).ticked
+		: ''
 }
 
 /**
@@ -1056,65 +1181,61 @@ export default {
 		/** The submit button's label. */
 		submitLabel: {
 			type: String,
-			default: 'Versturen',
+			default: () => blockLabel('submitLabel'),
 		},
 
 		/** Shown while the form loads. */
 		loadingLabel: {
 			type: String,
-			default: 'Formulier laden…',
+			default: () => blockLabel('loadingLabel'),
 		},
 
 		/** Shown when no form is bound to the route. */
 		notFoundLabel: {
 			type: String,
-			default:
-				'Dit formulier bestaat niet (meer). Kies een aanvraag uit de lijst.',
+			default: () => blockLabel('notFoundLabel'),
 		},
 
 		/** Shown when the binding resolves to no published form. */
 		noFormLabel: {
 			type: String,
-			default:
-				'Dit formulier is nu niet beschikbaar. Probeer het later opnieuw.',
+			default: () => blockLabel('noFormLabel'),
 		},
 
 		/** Shown when the form asks for a sign-in the visitor does not have. */
 		signInLabel: {
 			type: String,
-			default:
-				'Voor dit formulier moet u eerst inloggen. Log in en open het formulier opnieuw.',
+			default: () => blockLabel('signInLabel'),
 		},
 
 		/** Shown before the destination of an externally hosted form. */
 		externalLabel: {
 			type: String,
-			default: 'U vult dit formulier in op de website van',
+			default: () => blockLabel('externalLabel'),
 		},
 
 		/** The button to an externally hosted form. */
 		startLabel: {
 			type: String,
-			default: 'Naar het formulier',
+			default: () => blockLabel('startLabel'),
 		},
 
 		/** Shown after sending when the form carries no confirmation of its own. */
 		doneLabel: {
 			type: String,
-			default: 'Bedankt, wij hebben uw aanvraag ontvangen.',
+			default: () => blockLabel('doneLabel'),
 		},
 
 		/** Shown before the reference. */
 		referenceLabel: {
 			type: String,
-			default: 'Uw kenmerk:',
+			default: () => blockLabel('referenceLabel'),
 		},
 
 		/** Shown after the reference. */
 		keepReferenceLabel: {
 			type: String,
-			default:
-				'Bewaar dit kenmerk. Hiermee kunt u later zien hoe het met uw aanvraag staat.',
+			default: () => blockLabel('keepReferenceLabel'),
 		},
 
 		/** Shown when sending failed; empty uses the form's own words (REQ-FGV-003). */
@@ -1126,7 +1247,7 @@ export default {
 		/** The first, empty choice of a list. */
 		selectPlaceholder: {
 			type: String,
-			default: 'Maak een keuze',
+			default: () => blockLabel('selectPlaceholder'),
 		},
 	},
 
@@ -1583,7 +1704,7 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-29-site-multi-step-forms/specs/site-forms/spec.md#requirement-a-site-form-must-mark-the-fields-that-are-not-required-req-smf-001
 		 */
 		text() {
-			return DUTCH
+			return formWords(globalThis.document?.documentElement?.lang)
 		},
 
 		/**
@@ -1599,7 +1720,7 @@ export default {
 			const area = String(this.siteAccountLabel() || '').trim()
 			return area === ''
 				? null
-				: { label: DUTCH.toArea.replace('{area}', area), href: this.siteHref('/mijn') }
+				: { label: this.text.toArea.replace('{area}', area), href: this.siteHref('/mijn') }
 		},
 
 		/**
@@ -1806,8 +1927,9 @@ export default {
 					intakeConnection(this.portal),
 					this.bindingRoute,
 				)
-				this.render = view.render
-				this.values = initialValues(view.render.fields, view.render.prefill)
+				// The form's own words in the page's language, where it carries them.
+				this.render = inLanguage(view.render, globalThis.document?.documentElement?.lang)
+				this.values = initialValues(this.render.fields, this.render.prefill)
 				this.state =
 					view.state === 'form' && introView(view.render.settings?.intro)
 						? 'intro'
@@ -1888,7 +2010,11 @@ export default {
 
 				this.reference = outcome.reference
 				this.submissionKey = ''
-				this.confirmationText = outcome.confirmationText
+				// The form's confirmation in the page's language wins over the server's (Dutch) one.
+				this.confirmationText
+					= this.render.translations && this.render.settings?.confirmationText
+						? this.render.settings.confirmationText
+						: outcome.confirmationText
 				this.confirmation = outcome.confirmation
 				this.mailedTo = outcome.mailedTo
 				this.waiting = outcome.waiting || ''
@@ -2171,6 +2297,7 @@ export default {
 					)
 					.map(plainCheck),
 				this.plainValues(),
+				this.text,
 			)
 		},
 
@@ -2346,6 +2473,28 @@ export default {
 		},
 
 		/**
+		 * Whether a choice field draws its options as a plain radio list.
+		 *
+		 * @param {object} field The field.
+		 * @return {boolean} True for `display: radios` with options.
+		 * @spec openspec/specs/landing-page-provisioning/spec.md#requirement-a-choice-field-may-show-its-options-as-a-radio-list
+		 */
+		showsRadios(field) {
+			return showsRadios(field)
+		},
+
+		/**
+		 * Whether a field is one tick.
+		 *
+		 * @param {object} field The field.
+		 * @return {boolean} True for `type: checkbox`.
+		 * @spec openspec/specs/landing-page-provisioning/spec.md#requirement-a-field-may-be-one-tick
+		 */
+		isTick(field) {
+			return isTick(field)
+		},
+
+		/**
 		 * The options of a choice field as cards: value, label, explanation.
 		 *
 		 * @param {object} field The field.
@@ -2454,6 +2603,29 @@ export default {
 </script>
 
 <style scoped>
+/* A choice as a plain radio list, each button with its words beside it (board zuidwaard/PtQuote). */
+.pq-radio-list {
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+}
+
+.pq-radio-list__item {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	margin: 0;
+}
+
+.pq-radio-list__item .utrecht-form-label--radio {
+	font-weight: normal;
+}
+
+/* A step's note, "Goed om te weten", under the step's questions. */
+.pq-intake-form__step-note .utrecht-heading-4 {
+	margin-block-end: 8px;
+}
+
 /* Board WooRequestSent: a green panel, the status lines, the numbered steps. */
 .pq-intake-done {
 	--pq-done-success: var(

@@ -130,10 +130,11 @@ export function introView(intro) {
  * A moment as a Dutch reader writes a day, or '' when it is not a date.
  *
  * @param {string|undefined} value An ISO 8601 date or date-time.
+ * @param {string} [locale] The reader's locale, Dutch unless the page says otherwise.
  * @return {string} Such as "24 november 2026".
  * @spec openspec/changes/submit-creates-the-case-directly/tasks.md#2.4
  */
-export function readableDay(value) {
+export function readableDay(value, locale = 'nl-NL') {
 	const text = String(value || '').trim()
 	// A bare date is a calendar day, not midnight UTC: read it as noon so no time zone moves it.
 	const moment = new Date(
@@ -143,7 +144,7 @@ export function readableDay(value) {
 		return ''
 	}
 
-	return new Intl.DateTimeFormat('nl-NL', {
+	return new Intl.DateTimeFormat(locale, {
 		day: 'numeric',
 		month: 'long',
 		year: 'numeric',
@@ -163,13 +164,13 @@ export function readableDay(value) {
  * ontvangstbevestiging cannot disagree.
  *
  * @param {{receivedAt?: string, termStartsAt?: string, deadline?: string, receivedOutsideWorkingHours?: boolean}} moments The destination's confirmation.
- * @param {{receivedOn: string, termStartsOn: string, decisionBy: string, firstWorkingDay?: string}} text The sentences, with `{date}`.
+ * @param {{receivedOn: string, termStartsOn: string, decisionBy: string, firstWorkingDay?: string, dateLocale?: string}} text The sentences, with `{date}`, and the locale the date is written in.
  * @return {string[]} The lines that can be said.
  * @spec openspec/changes/submit-creates-the-case-directly/tasks.md#2.4
  */
 export function momentLines(moments, text) {
 	const say = (value, sentence) => {
-		const day = readableDay(value)
+		const day = readableDay(value, text.dateLocale || 'nl-NL')
 		return day === '' ? '' : sentence.split('{date}').join(day)
 	}
 	const received = say(moments?.receivedAt, text.receivedOn)

@@ -103,11 +103,20 @@ class DestinationIntake implements DestinationIntakeInterface {
 			);
 		}
 
+		$schema   = $this->schemas->readSchema(slug: $destination['schema']);
 		$gathered = $this->mapping->gathered(binding: $binding, fields: (array)($render['fields'] ?? []), answers: $answers);
+		// Answers the destination has no place for become one summary (summaryAt),
+		// and a file bound for a file property travels as its data address.
+		$gathered = (new DestinationAnswerFit())->fitted(
+			binding: $binding,
+			fields: $gathered['fields'],
+			answers: $gathered['answers'],
+			properties: (array)($schema['properties'] ?? [])
+		);
 		$mapping  = $this->mapping->mappingFor(
 			binding: $binding,
 			fields: $gathered['fields'],
-			schema: $this->schemas->readSchema(slug: $destination['schema']),
+			schema: $schema,
 			subjectRef: $subjectRef,
 			server: $server
 		);
@@ -255,10 +264,17 @@ class DestinationIntake implements DestinationIntakeInterface {
 			];
 		}
 
-		$mapping = $this->mapping->mappingFor(
+		$schema  = $this->schemas->readSchema(slug: $destination['schema']);
+		$fitted  = (new DestinationAnswerFit())->fitted(
 			binding: $binding,
 			fields: $this->mapping->gathered(binding: $binding, fields: (array)($render['fields'] ?? []))['fields'],
-			schema: $this->schemas->readSchema(slug: $destination['schema']),
+			answers: [],
+			properties: (array)($schema['properties'] ?? [])
+		);
+		$mapping = $this->mapping->mappingFor(
+			binding: $binding,
+			fields: $fitted['fields'],
+			schema: $schema,
 			subjectRef: DestinationMapping::SUBJECT_PLACEHOLDER
 		);
 

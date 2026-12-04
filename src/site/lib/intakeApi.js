@@ -273,6 +273,7 @@ export function initialValues(fields, prefill) {
  * call makes a new one, so no two fields share it.
  */
 const TYPED_START_VALUES = {
+	checkbox: () => false,
 	familyMembers: () => [],
 	group: () => [],
 	addressNL: () => ({

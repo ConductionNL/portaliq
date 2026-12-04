@@ -3768,7 +3768,8 @@
         "Another portal account already uses this e-mail address.": "Another portal account already uses this e-mail address.",
         "The account could not be created.": "The account could not be created.",
         "Request": "Request",
-        "What is asked of you": "What is asked of you"
+        "What is asked of you": "What is asked of you",
+        "The form's words in other languages, by language code: formName, confirmationText, intro, fields by name (label, description, placeholder, optionLabels, optionDescriptions) and steps by id (title, description, note). A page in that language shows them; absent words stay as written.": "The form's words in other languages, by language code: formName, confirmationText, intro, fields by name (label, description, placeholder, optionLabels, optionDescriptions) and steps by id (title, description, note). A page in that language shows them; absent words stay as written."
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"
