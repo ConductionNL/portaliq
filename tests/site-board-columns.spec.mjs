@@ -109,6 +109,23 @@ test('the footer and the resident area keep the page gutter beside the header co
 	)
 })
 
+test("the header's two rows keep the page gutter beside the header column", () => {
+	// Board zuiddrecht/Header: the logo and the language links at x 24 on a
+	// 1280px screen. A header gutter of 0 must not leave the logo row at 16px
+	// or the top row on the screen's edge.
+	const row = css.split('--pq-header-row-gutter: max(').slice(1)
+	assert.equal(row.length, 1, 'the top row')
+	const top = row[0].slice(0, row[0].indexOf('}'))
+	assert.match(top, /--nldesign-website-page-gutter, 16px/)
+	assert.match(top, /padding-inline: var\(--pq-header-row-gutter\)/)
+	assert.match(top, /\+\s*2 \* var\(--pq-header-row-gutter\)/)
+	// The logo row: at least the page gutter less the header gutter the logo already has.
+	assert.match(
+		css,
+		/calc\(\s*var\(--nldesign-website-page-gutter, 16px\) -\s*var\(--nldesign-website-header-gutter, 1rem\)\s*\)/,
+	)
+})
+
 test('the e-mail prompt has room inside it on a set that names no alert padding', () => {
 	const prompt = read('src/site/components/e/ContactPrompt.vue')
 	for (const side of ['block-start', 'block-end', 'inline-start', 'inline-end']) {

@@ -2155,6 +2155,40 @@ body:has(.pq-site) {
 	margin-inline-start: var(--nldesign-website-header-gutter, 1rem);
 }
 
+/*
+ * The header's two rows keep the page gutter too (board zuiddrecht/Header:
+ * the logo and the language links at x 24 on a 1280px screen, x 80 at
+ * 1440). The rows centre a column of the header width; where the screen is
+ * narrower than that column plus its gutters (1280-1327px on Zuiddrecht) they
+ * used to start at 16px (the logo row) or on the edge (the top row). A set
+ * without the tokens keeps 16px and the 1232px column, as before.
+ */
+@media screen and (min-width: 1280px) {
+	.pq-site .pq-site__header--designed .ac-header__navigation-main {
+		padding-inline: max(
+			16px,
+			calc(
+				var(--nldesign-website-page-gutter, 16px) -
+					var(--nldesign-website-header-gutter, 1rem)
+			),
+			calc((100% - var(--nldesign-website-header-max-width, 1232px)) / 2)
+		);
+	}
+
+	.pq-site .pq-site__header--designed .ac-header__navigation-secondary .container {
+		--pq-header-row-gutter: max(
+			var(--nldesign-website-header-gutter, 16px),
+			var(--nldesign-website-page-gutter, 16px)
+		);
+		max-inline-size: calc(
+			var(--nldesign-website-header-max-width, 1232px) -
+				2 * var(--nldesign-website-header-gutter, 16px) +
+				2 * var(--pq-header-row-gutter)
+		);
+		padding-inline: var(--pq-header-row-gutter);
+	}
+}
+
 @media screen and (min-width: 1280px) {
 	.pq-site:has(.pq-site__header--designed)
 		.ac-footer
