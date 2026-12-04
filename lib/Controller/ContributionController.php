@@ -2329,16 +2329,19 @@ class ContributionController extends Controller implements PortalProtected {
 		// WMEBV (wmebv-submission-receipts): the domain create is already
 		// authoritative and has already succeeded above — this is a fail-safe
 		// follow-on, never a gate. $data is the exact whitelisted+defaults map
-		// just persisted (never the raw request body).
-		$this->receiptService->record(
-			subjectRef: (string)($subject['subjectRef'] ?? ''),
-			organisation: (string)($subject['organisation'] ?? ''),
-			appId: $match['app'],
-			actionId: (string)($action['id'] ?? ''),
-			whitelistedData: $data,
-			audience: (string)($subject['audience'] ?? ''),
-			actionTitle: ($action['label'] ?? '')
-		);
+		// just persisted (never the raw request body). An action that declares
+		// `receipt: false` writes none (create-action-may-write-no-receipt).
+		if ($this->writesReceipt(action: $action) === true) {
+			$this->receiptService->record(
+				subjectRef: (string)($subject['subjectRef'] ?? ''),
+				organisation: (string)($subject['organisation'] ?? ''),
+				appId: $match['app'],
+				actionId: (string)($action['id'] ?? ''),
+				whitelistedData: $data,
+				audience: (string)($subject['audience'] ?? ''),
+				actionTitle: ($action['label'] ?? '')
+			);
+		}
 
 		// The question is stored; the confirmation mail is a follow-on that
 		// never changes the answer (contact-page-question-form-and-not-found).
@@ -3331,7 +3334,9 @@ class ContributionController extends Controller implements PortalProtected {
 		// WMEBV (wmebv-submission-receipts) — the create branch of action():
 		// the domain endpoint is authoritative and has already succeeded (2xx)
 		// by the time this fires; fail-safe follow-on only, never a gate.
-		if (($action['type'] ?? '') === 'create' && $status >= 200 && $status < 300) {
+		if (($action['type'] ?? '') === 'create' && $status >= 200 && $status < 300
+			&& $this->writesReceipt(action: $action) === true
+		) {
 			$this->recordReceipt(subject: $subject, action: $action, target: $target);
 		}
 
@@ -3382,6 +3387,23 @@ class ContributionController extends Controller implements PortalProtected {
 			return;
 		}
 	}//end discardForwardedDraft()
+
+	/**
+	 * Whether a successful create of this action writes the receipt message
+	 * and its proof-log record. Every create does, unless its declaration
+	 * says `receipt: false`: a booking or a pupil's hand-in is no submission
+	 * to a government body, and its own record is the proof. Anything but
+	 * the boolean false keeps the receipt.
+	 *
+	 * @param array<string, mixed> $action The matched create action.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-create-action-may-write-no-receipt
+	 */
+	private function writesReceipt(array $action): bool {
+		return ($action['receipt'] ?? true) !== false;
+	}//end writesReceipt()
 
 	/**
 	 * Record the submission receipt of a create forward that succeeded.
