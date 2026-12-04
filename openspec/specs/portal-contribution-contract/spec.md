@@ -3596,6 +3596,28 @@ under the collection's scope and checks the action's `rowWhen` on it; the key wi
 - **WHEN** an update action declares a `followUp`
 - **THEN** the key is dropped and the action is offered without it
 
+
+### Requirement: A create action may write no receipt
+
+A `type: create` action MAY declare `receipt: false`. A successful create of such an action SHALL
+write no receipt message in the subject's inbox and no `portalSubmission` proof-log record; the
+audit entry and every other follow-on SHALL stay. Any value other than the boolean `false`, and an
+absent key, SHALL keep the receipt (wmebv-submission-receipts). The key is for a create that is no
+submission to a government body, such as a pupil booking a mentor-talk time or handing in work: its
+own record is the proof, and a formal "Bevestiging van ontvangst" would sit in the pupil's messages
+where the board draws none.
+
+#### Scenario: Fenna books her mentor-talk time
+- **GIVEN** learniq's `bookConferenceSlotAsPupil` declares `receipt: false`
+- **WHEN** Fenna books Dinsdag 8 december 15:30 uur from the mentor message
+- **THEN** the booking is written and her Berichten shows no "Bevestiging van ontvangst"
+- @e2e exclude server follow-on, covered by PHPUnit ContributionControllerTest::testCreateThatDeclaresNoReceiptWritesNone
+
+#### Scenario: A declaration that is not the boolean false
+- **WHEN** a create action declares `receipt: "false"`
+- **THEN** the receipt and its proof-log record are written as for any create
+- @e2e exclude covered by PHPUnit ContributionControllerTest::testReceiptStaysUnlessTheDeclarationIsFalse
+
 ## Non-Functional Requirements
 
 - **Performance:** trust filtering adds no OpenRegister queries; `scopeClaim`

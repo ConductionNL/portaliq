@@ -68,6 +68,10 @@
  *   `collection` (the ordinary row-action forward, scope and `rowWhen` checked); a second
  *   button labelled `skipLabel` creates it only; `note` stands under the buttons. A malformed
  *   one is dropped (create-action-follow-up).
+ * - Create actions: `receipt` (bool, default true): `false` writes no receipt message and
+ *   no proof-log record after a successful create, for a create that is no submission to
+ *   a government body (a booking, a pupil's hand-in); its own record is the proof
+ *   (create-action-may-write-no-receipt).
  * - Create actions: `onCase` (`{crossRef, order, window?: {from, days}, closedText?}`) places
  *   the action on the page of the case its `crossRefs[crossRef]` points at, in `order`; the
  *   window opens the day after the case's `from` date and lasts `days` days, Europe/Amsterdam.
