@@ -61,6 +61,7 @@ use OCA\Portaliq\Kernel\Contracts\PortalIntakeQueueInterface;
 use OCA\Portaliq\Kernel\Contracts\PortalResolverInterface;
 use OCA\Portaliq\Kernel\Contracts\PortalSessionServiceInterface;
 use OCA\Portaliq\Kernel\Contracts\PortalSubmissionChecksInterface;
+use OCA\Portaliq\Service\Intake\AccountRecordChoices;
 use OCA\Portaliq\Service\Intake\FormSignInGate;
 use OCA\Portaliq\Service\Intake\CaseCosign;
 use OCA\Portaliq\Service\Intake\PortalCosignFlow;
@@ -173,6 +174,7 @@ class PortalIntakeController extends Controller implements PortalProtected {
 		private readonly ?PortalCosignFlow $cosign = null,
 		?PortalFormFetchInterface $fetches = null,
 		private readonly ?CaseCosign $caseCosign = null,
+		private readonly ?AccountRecordChoices $accountRecords = null,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 		$this->checks       = new PortalSubmissionChecks(
@@ -355,8 +357,8 @@ class PortalIntakeController extends Controller implements PortalProtected {
 	 * @spec openspec/specs/portal-intake-form/spec.md
 	 */
 	private function renderForm(array $site, array $binding): JSONResponse {
-		$render  = $this->bindings->render(binding: $binding);
 		$subject = $this->subject();
+		$render  = $this->withAccountRecords(render: $this->bindings->render(binding: $binding), subject: $subject);
 		$employee = $this->deskEmployee(site: $site, binding: $binding, subject: $subject);
 		if ($employee instanceof JSONResponse) {
 			return $employee;
@@ -502,8 +504,8 @@ class PortalIntakeController extends Controller implements PortalProtected {
 			return new JSONResponse(['error' => 'form_unavailable', 'unavailable' => $unavailable], Http::STATUS_CONFLICT);
 		}
 
-		$render = $this->bindings->render(binding: $binding);
 		$subject = $this->subject();
+		$render = $this->withAccountRecords(render: $this->bindings->render(binding: $binding), subject: $subject);
 		$desk = $this->deskSubmission(site: $site, binding: $binding, subject: $subject, onBehalf: $onBehalf);
 		if ($desk instanceof JSONResponse) {
 			return $desk;
@@ -1065,6 +1067,26 @@ class PortalIntakeController extends Controller implements PortalProtected {
 
 		return $gate->refusal(site: $site, binding: $binding, render: $render, subject: $subject);
 	}//end signInRefusal()
+
+	/**
+	 * The rendered form with the options a field takes from the account's own
+	 * records (choices-from-the-accounts-own-records). The page and the submit
+	 * fill them the same way, so the server takes only a row the account holds.
+	 *
+	 * @param array<string, mixed>      $render  The rendered form.
+	 * @param array<string, mixed>|null $subject The signed-in subject, or null.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/specs/portal-form-data/spec.md#requirement-a-choice-field-may-offer-the-accounts-own-records-req-dif-007
+	 */
+	private function withAccountRecords(array $render, ?array $subject): array {
+		if ($this->accountRecords === null) {
+			return $render;
+		}
+
+		return $this->accountRecords->filled(render: $render, subject: $subject);
+	}//end withAccountRecords()
 
 	/**
 	 * The subject behind the bearer, or null.
