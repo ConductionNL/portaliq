@@ -12,7 +12,9 @@
 	tone only adds weight. A row without a date shows no tile; with
 	`avatarField` it shows the initials of the person it is about there.
 	With `listField` the entries of a list field stand under the text, each
-	with a check ("wat je kunt voorbereiden").
+	with a check ("wat je kunt voorbereiden"). With `calloutField` a row's
+	text in that field stands as a callout under the rows ("De subsidie wordt
+	op jouw rekening gestort ...").
 -->
 <template>
 	<section
@@ -141,6 +143,25 @@
 				</div>
 			</li>
 		</ul>
+		<!-- The rows' callouts (`calloutField`), each a note with an info mark. -->
+		<p
+			v-for="entry in callouts"
+			:key="`callout-${entry.key}`"
+			class="pq-date-rows__callout"
+			role="note"
+			data-testid="mijn-date-rows-callout">
+			<svg
+				class="pq-date-rows__callout-icon"
+				width="20"
+				height="20"
+				viewBox="0 0 24 24"
+				aria-hidden="true">
+				<path
+					fill="currentColor"
+					d="M11,15H13V17H11V15M11,7H13V13H11V7M12,2C6.47,2 2,6.5 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2M12,20A8,8 0 0,1 4,12A8,8 0 0,1 12,4A8,8 0 0,1 20,12A8,8 0 0,1 12,20Z" />
+			</svg>
+			<span>{{ entry.callout }}</span>
+		</p>
 	</section>
 </template>
 
@@ -217,6 +238,14 @@ export default {
 		 */
 		entries() {
 			return dateRows(this.rows, this.block, this.collection, this.locale, this.now)
+		},
+
+		/**
+		 * @return {Array<object>} The rows that hand a callout to the foot of the block.
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-dated-row-may-hand-a-callout-to-the-foot-of-its-block
+		 */
+		callouts() {
+			return this.loading ? [] : this.entries.filter((entry) => entry.callout)
 		},
 	},
 
@@ -329,6 +358,32 @@ export default {
 <style scoped>
 .pq-date-rows {
 	margin-block-end: var(--utrecht-space-block-lg, 1.5rem);
+}
+
+/* A row's callout under the rows: an info mark and the text on a light tint. */
+.pq-date-rows__callout {
+	display: flex;
+	align-items: flex-start;
+	gap: 0.875rem;
+	margin: 0.75rem 0 0;
+	padding: 0.875rem 1rem;
+	border-radius: var(
+		--nldesign-website-border-radius,
+		var(--utrecht-border-radius-md, 0.375rem)
+	);
+	background: var(
+		--nldesign-color-primary-light,
+		color-mix(in srgb, currentColor 8%, transparent)
+	);
+	color: var(--utrecht-document-color, CanvasText);
+	font-size: 0.875rem;
+	line-height: 1.5;
+}
+
+.pq-date-rows__callout-icon {
+	flex: none;
+	margin-block-start: 0.125rem;
+	color: var(--nldesign-color-primary-hover, currentColor);
 }
 
 /* The heading with a link to another page beside it. */
