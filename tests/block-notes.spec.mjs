@@ -83,3 +83,119 @@ test('the page draws the note under a collection block', () => {
 	const shell = read('lib/Service/Cms/PortalShell.php')
 	assert.match(shell, /'blockNotes'\s+=> \$this->blockNotes->project/)
 })
+
+// A side-column note filled from the open record: the term card and who sees
+// the case, as board rijkshuisstijl/PtCase draws them.
+// @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-note-in-the-side-column-may-be-filled-from-the-open-record
+
+const { asideNotesFor, noteForRecord, termValues } = await import('../src/site/components/mijn/blockNotes.js')
+
+const CASE = {
+	identifier: 'MVZ-2026-1187',
+	termStartsAt: '2026-11-05',
+	startDate: '2026-11-04T16:12:00+01:00',
+	deadline: '2026-12-16',
+	termNote: 'Vier weken, eenmaal verlengd met twee weken.',
+	assignedGroupPublicName: 'Team Woo',
+}
+
+const TERM = {
+	collection: 'mijnZaken',
+	place: 'aside',
+	fromRecord: true,
+	title: 'Termijn',
+	figure: 'Dag {termDay} van {termDays}',
+	figureNote: 'uiterlijk {termUntil}',
+	text: '{termNote}',
+	term: { from: ['termStartsAt', 'startDate'], until: 'deadline' },
+	translations: { en: { title: 'Term', figure: 'Day {termDay} of {termDays}', figureNote: 'by {termUntil}' } },
+}
+
+const WHO = {
+	collection: 'mijnZaken',
+	place: 'aside',
+	fromRecord: true,
+	display: 'rows',
+	title: 'Wie ziet deze zaak',
+	text: '{viewer} | verzoeker (u)\n{assignedGroupPublicName} | behandelaar\n{handlerName} | left out while empty',
+}
+
+const where = { app: 'dossiq', blocks: [{ type: 'steps', collection: 'mijnZaken' }] }
+
+test('the term counts its days from the first filled start to the deadline', () => {
+	const today = new Date(2026, 11, 2)
+	assert.deepEqual(termValues(CASE, TERM.term, today, 'nl'), { termDay: '28', termDays: '42', termUntil: '16 december' })
+	assert.equal(termValues({ ...CASE, termStartsAt: '' }, TERM.term, today, 'en').termDays, '43')
+	// Held between day 1 and the last day; no dates, no term.
+	assert.equal(termValues(CASE, TERM.term, new Date(2027, 0, 9), 'nl').termDay, '42')
+	assert.equal(termValues(CASE, TERM.term, new Date(2026, 9, 1), 'nl').termDay, '1')
+	assert.deepEqual(termValues({ deadline: '2026-12-16' }, TERM.term, today, 'nl'), {})
+	// A case that has ended has no running term.
+	const ends = { ...TERM.term, endedField: 'isFinalStatus' }
+	assert.deepEqual(termValues({ ...CASE, isFinalStatus: true }, ends, today, 'nl'), {})
+	assert.equal(termValues({ ...CASE, isFinalStatus: false }, ends, today, 'nl').termDay, '28')
+	assert.deepEqual(termValues({ ...CASE, deadline: '2026-11-01' }, TERM.term, today, 'nl'), {})
+})
+
+test('the term card in Dutch and English', () => {
+	const today = new Date(2026, 11, 2)
+	const [nl] = asideNotesFor([TERM], where, 'nl')
+	assert.deepEqual(noteForRecord(nl, CASE, { locale: 'nl', today }), {
+		title: 'Termijn',
+		text: 'Vier weken, eenmaal verlengd met twee weken.',
+		label: '',
+		route: '',
+		figure: 'Dag 28 van 42',
+		figureNote: 'uiterlijk 16 december',
+	})
+	const [en] = asideNotesFor([TERM], where, 'en')
+	const filled = noteForRecord(en, CASE, { locale: 'en', today })
+	assert.equal(filled.title, 'Term')
+	assert.equal(filled.figure, 'Day 28 of 42')
+	assert.equal(filled.figureNote, 'by 16 December')
+})
+
+test('who sees the case: one row per line, a line without its value left out', () => {
+	const [note] = asideNotesFor([WHO], where, 'nl')
+	const filled = noteForRecord(note, CASE, { locale: 'nl', viewer: 'Esther van Dam' })
+	assert.deepEqual(filled.rows, [
+		{ head: 'Esther van Dam', sub: 'verzoeker (u)' },
+		{ head: 'Team Woo', sub: 'behandelaar' },
+	])
+	assert.equal(filled.lines, undefined)
+})
+
+test('no record, or nothing left to show, draws no note; a plain note is untouched', () => {
+	const [note] = asideNotesFor([WHO], where, 'nl')
+	assert.equal(noteForRecord(note, null, {}), null)
+	assert.equal(noteForRecord(note, { identifier: 'x' }, {}), null)
+	const plain = { title: 'Uw rechten', text: 'Een.\nTwee.', label: '', route: '', lines: ['Een.', 'Twee.'] }
+	assert.equal(noteForRecord(plain, null, {}), plain)
+	// A note that is not filled from the record keeps no figure, rows or term.
+	const [unfilled] = asideNotesFor([{ ...TERM, fromRecord: undefined }], where, 'nl')
+	assert.equal(unfilled.figure, undefined)
+	assert.equal(unfilled.term, undefined)
+})
+
+test('the page fills its side-column notes from the open record', () => {
+	const page = read('src/site/pages/collections/ContributionPage.vue')
+	assert.match(page, /noteForRecord\(note, this\.activeRecord/)
+	const component = read('src/site/components/mijn/BlockNote.vue')
+	assert.match(component, /note\.figure/)
+	assert.match(component, /note\.rows/)
+})
+
+test('the ministry portal draws Termijn and Wie ziet deze zaak beside the case, nl and en', () => {
+	const site = JSON.parse(read('lib/Settings/sites/mijnoverheid-voorbeeld.json'))
+	const titles = site.portal.blockNotes.filter((note) => note.place === 'aside').map((note) => note.title)
+	assert.deepEqual(titles, ['Termijn', 'Wie ziet deze zaak', 'Uw rechten'])
+	const [term, who] = asideNotesFor(site.portal.blockNotes, where, 'en')
+	const today = new Date(2026, 11, 2)
+	const record = { ...CASE, isFinalStatus: false }
+	assert.equal(noteForRecord(term, record, { locale: 'en', today }).figure, 'Day 28 of 42')
+	assert.deepEqual(noteForRecord(who, record, { locale: 'en', viewer: 'Esther van Dam' }).rows[0], { head: 'Esther van Dam', sub: 'requester (you)' })
+	assert.equal(noteForRecord(term, { ...record, isFinalStatus: true }, { locale: 'nl', today }).figure, undefined)
+	for (const note of site.portal.blockNotes) {
+		assert.ok(!JSON.stringify(note).includes('—'), 'no em-dash')
+	}
+})

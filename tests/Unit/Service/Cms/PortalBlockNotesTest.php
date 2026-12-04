@@ -73,6 +73,63 @@ class PortalBlockNotesTest extends TestCase {
 	}//end testANoteKeepsItsWordsLinkAndLanguages()
 
 	/**
+	 * A side-column note filled from the record keeps its figure, its rows
+	 * and a well formed term; a note not filled from the record keeps none.
+	 *
+	 * @return void
+	 */
+	public function testANoteFilledFromTheRecordKeepsItsTermFigureAndRows(): void {
+		$notes = (new PortalBlockNotes())->project(
+			notes: [
+				[
+					'collection'   => 'mijnZaken',
+					'place'        => 'aside',
+					'fromRecord'   => true,
+					'title'        => 'Termijn',
+					'figure'       => 'Dag {termDay} van {termDays}',
+					'figureNote'   => 'uiterlijk {termUntil}',
+					'text'         => '{termNote}',
+					'term'         => ['from' => ['termStartsAt', 'startDate', 'bad field'], 'until' => 'deadline', 'endedField' => 'isFinalStatus'],
+					'translations' => ['en' => ['title' => 'Term', 'figure' => 'Day {termDay} of {termDays}', 'text' => '{termNote}']],
+				],
+				[
+					'collection' => 'mijnZaken',
+					'place'      => 'aside',
+					'fromRecord' => true,
+					'display'    => 'rows',
+					'text'       => '{viewer} | verzoeker (u)',
+					'term'       => ['from' => 'startDate', 'until' => '../x'],
+				],
+				[
+					'collection' => 'mijnZaken',
+					'display'    => 'rows',
+					'term'       => ['from' => 'startDate', 'until' => 'deadline'],
+					'text'       => 'Not filled from the record: no rows, no term.',
+				],
+			],
+		);
+
+		$this->assertSame(
+			expected: [
+				'collection'   => 'mijnZaken',
+				'title'        => 'Termijn',
+				'text'         => '{termNote}',
+				'figure'       => 'Dag {termDay} van {termDays}',
+				'figureNote'   => 'uiterlijk {termUntil}',
+				'place'        => 'aside',
+				'fromRecord'   => true,
+				'term'         => ['from' => ['termStartsAt', 'startDate'], 'until' => 'deadline', 'endedField' => 'isFinalStatus'],
+				'translations' => ['en' => ['title' => 'Term', 'text' => '{termNote}', 'figure' => 'Day {termDay} of {termDays}']],
+			],
+			actual: $notes[0]
+		);
+		$filling = array_intersect_key($notes[1], array_flip(['fromRecord', 'display', 'term']));
+		$this->assertSame(expected: ['fromRecord' => true, 'display' => 'rows'], actual: $filling);
+		$this->assertArrayNotHasKey(key: 'display', array: $notes[2]);
+		$this->assertArrayNotHasKey(key: 'term', array: $notes[2]);
+	}//end testANoteFilledFromTheRecordKeepsItsTermFigureAndRows()
+
+	/**
 	 * A note without a collection or a text is left out; a link to another site loses its link.
 	 *
 	 * @return void
