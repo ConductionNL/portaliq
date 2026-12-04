@@ -44,7 +44,7 @@ const { evaluateVisibleWhenLocal } = await import(new URL('visibleWhen.js', ncvu
 
 const read = (name) => readFileSync(new URL(`../${name}`, import.meta.url), 'utf8')
 const MANIFEST = JSON.parse(read('src/manifest.json'))
-const NL = JSON.parse(read('l10n/nl.json')).translations
+const NL = JSON.parse(read('l10n/source/nl.json')).translations
 const DETAIL = MANIFEST.pages.find((page) => page.id === 'PortalSubmissionDetail').config
 const FACTS = DETAIL.widgets.find((w) => w.id === 'submission-data').content
 

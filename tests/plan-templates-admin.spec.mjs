@@ -49,6 +49,6 @@ describe('the plan templates page', () => {
 	})
 
 	it('names its menu item in Dutch', () => {
-		assert.equal(read('l10n/nl.json').translations['Plan templates'], 'Plansjablonen')
+		assert.equal(read('l10n/source/nl.json').translations['Plan templates'], 'Plansjablonen')
 	})
 })

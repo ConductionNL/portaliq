@@ -21,7 +21,7 @@ import { test } from 'node:test'
 
 const read = (name) => readFileSync(new URL(`../${name}`, import.meta.url), 'utf8')
 const MANIFEST = JSON.parse(read('src/manifest.json'))
-const NL = JSON.parse(read('l10n/nl.json')).translations
+const NL = JSON.parse(read('l10n/source/nl.json')).translations
 const PORTAL = JSON.parse(read('lib/Settings/portaliq_register.json')).components.schemas.portal.properties
 const CONFIG = MANIFEST.pages.find((page) => page.id === 'PortalDetail').config
 const widget = (id) => CONFIG.widgets.find((w) => w.id === id)

@@ -189,7 +189,7 @@ test('the colleague routes are declared', () => {
 })
 
 test('the form title is Dutch in the Dutch catalogue', () => {
-	const nl = JSON.parse(read('l10n/nl.json')).translations
+	const nl = JSON.parse(read('l10n/source/nl.json')).translations
 	assert.equal(nl['Propose a change'], 'Wijziging voorstellen')
 })
 
@@ -236,7 +236,7 @@ test('the review card follows board PtReviewProposal', () => {
 })
 
 test('the board words are Dutch in the Dutch catalogue', () => {
-	const nl = JSON.parse(read('l10n/nl.json')).translations
+	const nl = JSON.parse(read('l10n/source/nl.json')).translations
 	assert.equal(nl['Note: {note}'], 'Toelichting: {note}')
 	assert.equal(nl['From a colleague'], 'Van een collega')
 	assert.equal(nl['From the portal'], 'Via het portaal')

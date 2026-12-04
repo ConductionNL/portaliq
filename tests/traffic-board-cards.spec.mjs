@@ -18,7 +18,7 @@ import { test } from 'node:test'
 
 const read = (name) => readFileSync(new URL(`../${name}`, import.meta.url), 'utf8')
 const MANIFEST = JSON.parse(read('src/manifest.json'))
-const NL = JSON.parse(read('l10n/nl.json')).translations
+const NL = JSON.parse(read('l10n/source/nl.json')).translations
 const TRAFFIC = MANIFEST.pages.find((page) => page.id === 'Traffic').config
 const widget = (id) => TRAFFIC.widgets.find((w) => w.id === id)
 const cell = (id) => TRAFFIC.layout.find((entry) => entry.widgetId === id)

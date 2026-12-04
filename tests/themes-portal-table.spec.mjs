@@ -17,7 +17,7 @@ import { test } from 'node:test'
 
 const read = (name) => readFileSync(new URL(`../${name}`, import.meta.url), 'utf8')
 const MANIFEST = JSON.parse(read('src/manifest.json'))
-const NL = JSON.parse(read('l10n/nl.json')).translations
+const NL = JSON.parse(read('l10n/source/nl.json')).translations
 const THEMES = MANIFEST.pages.find((page) => page.id === 'Themes').config
 const PAGE_IDS = new Set(MANIFEST.pages.map((page) => page.id))
 const table = THEMES.widgets.find((w) => w.id === 'themes-portal-table')

@@ -117,7 +117,7 @@ class PortalTaskDeliveryJob extends TimedJob {
 
 	/**
 	 * Subject-line translation keys per delivery kind (B1, English source
-	 * keys per convention — `l10n/nl.json` carries the Dutch).
+	 * keys per convention — `l10n/source/nl.json` carries the Dutch).
 	 */
 	private const SUBJECT_KEYS = [
 		'ask' => 'You have a new task: %1$s',

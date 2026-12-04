@@ -193,11 +193,11 @@ webpackConfig.module.rules.push({
 	use: ['style-loader', 'css-loader', 'sass-loader'],
 })
 
-// `import doc from '../l10n/<locale>.json?browser'` hands over the catalogue
+// `import doc from '../l10n/source/<locale>.json?browser'` hands over the catalogue
 // with only the entries the browser needs (no English identity entries), the
 // same rule as the generated l10n/<locale>.js files.
 webpackConfig.module.rules.push({
-	test: /[\\/]l10n[\\/][^\\/]+\.json$/,
+	test: /[\\/]l10n[\\/](source[\\/])?[^\\/]+\.json$/,
 	resourceQuery: /browser/,
 	type: 'json',
 	use: [path.join(__dirname, 'scripts', 'l10n-browser-entries-loader.js')],
