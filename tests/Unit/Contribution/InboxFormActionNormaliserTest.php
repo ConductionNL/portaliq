@@ -50,4 +50,40 @@ class InboxFormActionNormaliserTest extends TestCase {
 		]);
 		$this->assertSame('bookConferenceSlotAsPupil', $out['collections'][0]['formAction']);
 	}//end testTheWholeManifestKeepsIt()
+
+	/**
+	 * `formFields` keeps the named fields the action whitelists; it goes with its form action.
+	 *
+	 * @spec openspec/changes/archive/2026-12-04-the-chosen-time-names-the-button/tasks.md#t2
+	 */
+	public function testFormFieldsKeepOnlyTheActionsFields(): void {
+		$collections = $this->inbox('bookConferenceSlotAsPupil');
+		$collections[0]['formFields'] = ['slotId', 'secret', 7, 'slotId'];
+		$out = (new InboxFormActionNormaliser())->resolve(collections: $collections, actions: self::ACTIONS);
+		$this->assertSame(['slotId'], $out[0]['formFields']);
+
+		$collections[0]['formFields'] = ['secret'];
+		$this->assertArrayNotHasKey('formFields', (new InboxFormActionNormaliser())->resolve(collections: $collections, actions: self::ACTIONS)[0], 'none left: none kept');
+
+		$orphan = $this->inbox('withdraw');
+		$orphan[0]['formFields'] = ['slotId'];
+		$this->assertArrayNotHasKey('formFields', (new InboxFormActionNormaliser())->resolve(collections: $orphan, actions: self::ACTIONS)[0], 'no form action: no fields');
+	}//end testFormFieldsKeepOnlyTheActionsFields()
+
+	/**
+	 * A `choiceSubmitLabel` stays only as a string with its `{choice}` place.
+	 *
+	 * @spec openspec/changes/archive/2026-12-04-the-chosen-time-names-the-button/tasks.md#t1
+	 */
+	public function testAChoiceSubmitLabelNeedsItsPlace(): void {
+		$actions = [
+			['id' => 'a', 'type' => 'create', 'register' => 'r', 'schema' => 's', 'fields' => ['slotId'], 'choiceSubmitLabel' => '{choice} vastleggen'],
+			['id' => 'b', 'type' => 'create', 'register' => 'r', 'schema' => 's', 'fields' => ['slotId'], 'choiceSubmitLabel' => 'Vastleggen'],
+			['id' => 'c', 'type' => 'create', 'register' => 'r', 'schema' => 's', 'fields' => ['slotId'], 'choiceSubmitLabel' => ['{choice}']],
+		];
+		$out = array_column((new PortalManifestNormaliser())->normalise(['collections' => [], 'actions' => $actions])['actions'], null, 'id');
+		$this->assertSame('{choice} vastleggen', $out['a']['choiceSubmitLabel']);
+		$this->assertArrayNotHasKey('choiceSubmitLabel', $out['b']);
+		$this->assertArrayNotHasKey('choiceSubmitLabel', $out['c']);
+	}//end testAChoiceSubmitLabelNeedsItsPlace()
 }//end class

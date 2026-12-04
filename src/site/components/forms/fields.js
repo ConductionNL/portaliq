@@ -488,6 +488,30 @@ export function timeDays(options, locale) {
 }
 
 /**
+ * The words a button uses for a chosen time: its weekday and its clock time
+ * ("Dinsdag 16:30 uur"), as board vaartveld/Berichten's "Dinsdag 16:30 uur
+ * vastleggen"; '' when the value is no timed option.
+ *
+ * @param {Array<{value: unknown, startsAt?: string}>} options The field's options.
+ * @param {string} value The chosen value.
+ * @param {string} [locale] The site's language.
+ * @return {string}
+ * @spec openspec/changes/archive/2026-12-04-the-chosen-time-names-the-button/tasks.md#t1
+ */
+export function chosenTimeWords(options, value, locale) {
+	const lang = locale || 'nl'
+	const option = (Array.isArray(options) ? options : []).find(
+		(o) => o && String(o.value) === String(value),
+	)
+	const at = typeof option?.startsAt === 'string' ? new Date(option.startsAt) : null
+	if (!at || Number.isNaN(at.getTime())) {
+		return ''
+	}
+	const day = new Intl.DateTimeFormat(lang, { weekday: 'long' }).format(at)
+	return `${day.charAt(0).toUpperCase() + day.slice(1)} ${clockTime(at, lang)}`
+}
+
+/**
  * One time card.
  *
  * @param {object} option The option.

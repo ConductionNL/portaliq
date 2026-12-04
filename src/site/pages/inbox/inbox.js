@@ -871,5 +871,30 @@ export function formActionOf(message, aggregate) {
 	const action = (contribution?.actions || []).find(
 		(a) => a && a.id === id && a.type === 'create',
 	)
-	return action ? { action, app } : null
+	return action ? { action: withOnlyFields(action, message._source.formFields), app } : null
+}
+
+/**
+ * The action with every field outside `formFields` hidden, unless it is
+ * required: the message asks only what it needs (board vaartveld/Berichten
+ * draws the times and the button, not the optional note).
+ *
+ * @param {object} action The create action.
+ * @param {string[]|undefined} only The fields the message draws.
+ * @return {object} The action, unchanged without a list.
+ * @spec openspec/changes/archive/2026-12-04-the-chosen-time-names-the-button/tasks.md#t2
+ */
+function withOnlyFields(action, only) {
+	if (!Array.isArray(only) || only.length === 0) {
+		return action
+	}
+	const required = new Set(Array.isArray(action.requiredFields) ? action.requiredFields : [])
+	const configs = { ...(action.fieldConfigs || {}) }
+	for (const field of action.fields || []) {
+		const config = configs[field] || {}
+		if (!only.includes(field) && !required.has(field) && config.required !== true) {
+			configs[field] = { ...config, visible: false }
+		}
+	}
+	return { ...action, fieldConfigs: configs }
 }
