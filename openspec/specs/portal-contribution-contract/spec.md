@@ -3545,6 +3545,28 @@ carry `figure` and `figureNote` per language. A note without `fromRecord` SHALL 
 - **WHEN** the page is in English
 - **THEN** the notes read "Term", "Day 28 of 42", "by 17 December", "Who sees this case" and "requester (you)"
 
+### Requirement: A portal may word the head of an open record
+
+A portal MAY name `recordHeads`, at most twelve entries. An entry names a record page by its record
+`collection`, and optionally by `app` (the contributing app). It MAY carry a `badgeField` (a field
+of the record shown as a status badge), a `meta` line and an `intro`, and `translations` with `meta`
+and `intro` per language code. On a page whose record is its heading, with a record open, the site
+SHALL draw the badge and the meta line over the record's title in place of the eyebrow, and the
+intro under the title, each filled from the record as text: a part of the meta line (parts are
+separated by ` · `) or a sentence of the intro whose `{field}` is empty SHALL be left out, a date
+SHALL read in words in the page language. A head with nothing left to show, an entry without a
+collection, and a page no entry names SHALL draw the eyebrow as before.
+
+#### Scenario: The ministry's case head as board rijkshuisstijl/PtCase
+- **GIVEN** portal `mijnoverheid-voorbeeld` words dossiq's `mijnZaken` head: badge `statusPublicLabel`, meta "Ministerie van Voorbeeldzaken · zaaknummer {identifier}", intro "Ingediend op {startDate}. U krijgt uiterlijk {deadline} een besluit."
+- **WHEN** Esther van Dam opens MVZ-2026-1187
+- **THEN** "In behandeling" stands as a badge beside "Ministerie van Voorbeeldzaken · zaaknummer MVZ-2026-1187" over the case's title
+- **AND** under the title: "Ingediend op 4 november 2026. U krijgt uiterlijk 30 december 2026 een besluit."
+
+#### Scenario: In English
+- **WHEN** the page is in English
+- **THEN** the meta line reads "Ministry of Example Affairs · case number MVZ-2026-1187" and the intro "Submitted on 4 November 2026. You will get a decision by 30 December 2026."
+
 #### Scenario: The overview keeps one column
 - **GIVEN** the tasks entry names page `mijnZaken`
 - **WHEN** Esther opens the overview, whose tasks list is a block of the same type and collection
