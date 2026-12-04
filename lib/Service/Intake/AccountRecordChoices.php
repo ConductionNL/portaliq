@@ -31,10 +31,13 @@ declare(strict_types=1);
 namespace OCA\Portaliq\Service\Intake;
 
 use DateTimeImmutable;
+use DateTimeZone;
+use OCA\Portaliq\Contribution\ContributionLanguage;
 use OCA\Portaliq\Kernel\Contracts\PortalContributionRegistryInterface;
 use OCA\Portaliq\Kernel\Support\SessionTrust;
 use OCA\Portaliq\Service\ScopedCollectionReaderInterface;
 use OCP\IL10N;
+use OCP\L10N\IFactory;
 use Throwable;
 
 /**
@@ -56,12 +59,16 @@ class AccountRecordChoices {
 	 *
 	 * @param PortalContributionRegistryInterface $registry The contributions the subject may see.
 	 * @param ScopedCollectionReaderInterface     $reader   Reads a collection scoped to the subject.
-	 * @param IL10N                               $l10n     Writes a date in the visitor's language.
+	 * @param IL10N                               $l10n     Writes a date when the portal's language is unknown.
+	 * @param IFactory|null                       $factory  Gives the date words in the portal's language.
+	 * @param ContributionLanguage|null           $language The language the portal speaks to this visitor.
 	 */
 	public function __construct(
 		private readonly PortalContributionRegistryInterface $registry,
 		private readonly ScopedCollectionReaderInterface $reader,
-		private readonly IL10N $l10n,
+		private IL10N $l10n,
+		private readonly ?IFactory $factory = null,
+		private readonly ?ContributionLanguage $language = null,
 	) {
 	}//end __construct()
 
@@ -81,6 +88,8 @@ class AccountRecordChoices {
 			return $render;
 		}
 
+		$this->speakThePortalsLanguage(subject: (array)$subject);
+
 		foreach ($fields as $index => $field) {
 			if (is_array($field) === true && self::sourceOf(field: $field) !== null) {
 				$fields[$index] = $this->withOptions(field: $field, subject: $subject);
@@ -91,6 +100,25 @@ class AccountRecordChoices {
 
 		return $render;
 	}//end filled()
+
+	/**
+	 * Write dates in the language the portal speaks to this visitor (the
+	 * site's chosen language), not the instance's or a Nextcloud user's.
+	 *
+	 * @param array<string, mixed> $subject The signed-in subject, or [].
+	 *
+	 * @return void
+	 */
+	private function speakThePortalsLanguage(array $subject): void {
+		if ($this->factory === null || $this->language === null) {
+			return;
+		}
+
+		$language = $this->language->languageFor(subject: $subject);
+		if ($language !== '') {
+			$this->l10n = $this->factory->get('portaliq', $language);
+		}
+	}//end speakThePortalsLanguage()
 
 	/**
 	 * The field's `options` when it names a collection, else null.
@@ -314,9 +342,10 @@ class AccountRecordChoices {
 
 		$text = trim((string)$value);
 		if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $text) === 1) {
-			$date = DateTimeImmutable::createFromFormat('!Y-m-d', $text);
+			// Noon UTC, so no time zone moves the day; IL10N takes a timestamp.
+			$date = DateTimeImmutable::createFromFormat('!Y-m-d H:i', $text.' 12:00', new DateTimeZone('UTC'));
 			if ($date !== false) {
-				return (string)$this->l10n->l('date', $date, ['width' => 'long']);
+				return (string)$this->l10n->l('date', $date->getTimestamp(), ['width' => 'long']);
 			}
 		}
 
