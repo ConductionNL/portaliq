@@ -17,7 +17,7 @@ import { test } from 'node:test'
 
 const read = (name) => readFileSync(new URL(`../${name}`, import.meta.url), 'utf8')
 const MANIFEST = JSON.parse(read('src/manifest.json'))
-const NL = JSON.parse(read('l10n/nl.json')).translations
+const NL = JSON.parse(read('l10n/source/nl.json')).translations
 const CONFIG = MANIFEST.pages.find((page) => page.id === 'PageDetail').config
 const TABS = CONFIG.widgets.find((w) => w.id === 'page-tabs').content.tabs
 const KPIS = ['page-kpi-page-views', 'page-kpi-sessions', 'page-kpi-visitors', 'page-kpi-engaged']

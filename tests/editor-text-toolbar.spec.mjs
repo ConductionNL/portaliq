@@ -225,7 +225,7 @@ test('the text field keeps its test id, a labelled toolbar and real buttons', ()
 
 test('every string the toolbar shows reads Dutch for the editor', () => {
 	const nl = JSON.parse(
-		readFileSync(join(ROOT, 'l10n', 'nl.json'), 'utf8'),
+		readFileSync(join(ROOT, 'l10n', 'source', 'nl.json'), 'utf8'),
 	).translations
 	const expected = {
 		Text: 'Tekst',

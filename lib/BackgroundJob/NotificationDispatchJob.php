@@ -128,8 +128,8 @@ class NotificationDispatchJob extends QueuedJob {
 
 	/**
 	 * The subject-line / body translation keys (B1 language level, English key
-	 * text per convention — `l10n/nl.json` supplies the Dutch translation;
-	 * `l10n/en.json` maps it to itself). Deliberately generic: it MUST NOT name
+	 * text per convention — `l10n/source/nl.json` supplies the Dutch translation;
+	 * `l10n/source/en.json` maps it to itself). Deliberately generic: it MUST NOT name
 	 * the triggering app, rule key, or any case content.
 	 */
 	private const SUBJECT_KEY = 'You have a new message in the portal of %1$s';

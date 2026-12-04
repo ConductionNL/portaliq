@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: EUPL-1.2
 // Copyright (C) 2026 Conduction B.V.
 //
-// Webpack loader for `l10n/<locale>.json?browser`: the catalogue with only the
+// Webpack loader for `l10n/source/<locale>.json?browser`: the catalogue with only the
 // entries the browser needs, by the same rule as the `l10n/<locale>.js` files
 // (scripts/build-l10n-js.js browserEntries): for the source locale, an entry
 // equal to its own key is dropped, because `t()` already falls back to the key.

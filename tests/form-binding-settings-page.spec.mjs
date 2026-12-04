@@ -19,7 +19,7 @@ import { test } from 'node:test'
 const read = (name) => readFileSync(new URL(`../${name}`, import.meta.url), 'utf8')
 const MANIFEST = JSON.parse(read('src/manifest.json'))
 const BINDING = JSON.parse(read('lib/Settings/portaliq_register.json')).components.schemas.portalFormBinding
-const NL = JSON.parse(read('l10n/nl.json')).translations
+const NL = JSON.parse(read('l10n/source/nl.json')).translations
 const PAGE = MANIFEST.pages.find((page) => page.id === 'FormBindingDetail')
 const widget = (id) => PAGE.config.widgets.find((w) => w.id === id)
 

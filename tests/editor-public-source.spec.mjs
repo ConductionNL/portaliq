@@ -180,7 +180,7 @@ test('the editor draws the picker only once kinds are known, and both hosts load
 })
 
 test('the picker\'s words are in the Dutch catalogue', () => {
-	const nl = JSON.parse(read('l10n/nl.json')).translations
+	const nl = JSON.parse(read('l10n/source/nl.json')).translations
 	for (const key of ['App and kind', 'No app', 'Categories', 'Any', 'The visitor\'s own', 'Columns']) {
 		assert.ok(nl[key] && nl[key] !== key, key)
 	}

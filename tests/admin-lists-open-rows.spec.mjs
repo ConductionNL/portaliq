@@ -15,7 +15,7 @@ import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 
 const manifest = JSON.parse(readFileSync(new URL('../src/manifest.json', import.meta.url), 'utf8'))
-const nl = JSON.parse(readFileSync(new URL('../l10n/nl.json', import.meta.url), 'utf8')).translations
+const nl = JSON.parse(readFileSync(new URL('../l10n/source/nl.json', import.meta.url), 'utf8')).translations
 
 /**
  * The config of the page with this id.

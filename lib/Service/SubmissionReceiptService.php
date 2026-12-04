@@ -85,14 +85,14 @@ class SubmissionReceiptService implements SubmissionReceiptServiceInterface {
 
 	/**
 	 * The receipt subject-line translation key. English key text per
-	 * convention — `l10n/nl.json` supplies the Dutch translation for this
-	 * EXACT string; `l10n/en.json` maps it to itself.
+	 * convention — `l10n/source/nl.json` supplies the Dutch translation for this
+	 * EXACT string; `l10n/source/en.json` maps it to itself.
 	 */
 	private const SUBJECT_KEY = 'Confirmation of receipt, reference %1$s';
 
 	/**
 	 * The receipt body-text translation key (B1 language level). English key
-	 * text per convention — translated in `l10n/nl.json`.
+	 * text per convention — translated in `l10n/source/nl.json`.
 	 */
 	private const BODY_KEY = 'We received your submission on %2$s (reference %1$s). '
 		. 'This message confirms receipt; we will contact you if further action is needed.';

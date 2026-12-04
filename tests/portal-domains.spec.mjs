@@ -74,7 +74,7 @@ test('the TXT record name and value each have their own copy button', () => {
 	for (const copy of detail.copy) {
 		assert.match(detail.template, new RegExp(`\\{${copy.path}\\}`))
 	}
-	const nl = JSON.parse(readFileSync(new URL('../l10n/nl.json', import.meta.url), 'utf8')).translations
+	const nl = JSON.parse(readFileSync(new URL('../l10n/source/nl.json', import.meta.url), 'utf8')).translations
 	for (const text of ['Copy name', 'Copy value', 'Copied', 'Copying did not work. Select the text and copy it yourself.']) {
 		assert.ok(nl[text], `"${text}" is not in the Dutch catalogue`)
 	}
