@@ -19,9 +19,23 @@
 		class="pq-date-rows"
 		:aria-labelledby="label ? headingId : undefined"
 		data-testid="mijn-date-rows">
+		<!-- With `headLink` a link to another page stands beside the heading
+		     ("Facturen" above a project's money). -->
+		<div v-if="label && headLink" class="pq-date-rows__head">
+			<component :is="`h${level}`" :id="headingId" class="utrecht-heading-3">
+				{{ label }}
+			</component>
+			<a
+				class="utrecht-link pq-date-rows__head-link"
+				:href="headLink.href"
+				data-testid="mijn-date-rows-head-link"
+				@click="openHeadLink"
+				>{{ headLink.label }}</a
+			>
+		</div>
 		<component
 			:is="`h${level}`"
-			v-if="label"
+			v-else-if="label"
 			:id="headingId"
 			class="utrecht-heading-3">
 			{{ label }}
@@ -177,9 +191,11 @@ export default {
 		busyRow: { type: [String, Number], default: null },
 		/** Whether a row's title opens its record (a record page's list). */
 		selectable: { type: Boolean, default: false },
+		/** A link beside the heading: `{label, route, href}`, or null. */
+		headLink: { type: Object, default: null },
 	},
 
-	emits: ['rowAction', 'select'],
+	emits: ['navigate', 'rowAction', 'select'],
 
 	data() {
 		counter += 1
@@ -205,6 +221,22 @@ export default {
 	},
 
 	methods: {
+		/**
+		 * Open the heading's link in the site; a click with a modifier key
+		 * keeps the browser's own way (a new tab).
+		 *
+		 * @param {MouseEvent} event The click.
+		 * @return {void}
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-block-may-link-to-another-page-beside-its-heading
+		 */
+		openHeadLink(event) {
+			if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button > 0) {
+				return
+			}
+			event.preventDefault()
+			this.$emit('navigate', this.headLink.route)
+		},
+
 		/**
 		 * The line above a row's title: its day and fields ("Vandaag ·
 		 * Nederlands"), or ''.
@@ -297,6 +329,20 @@ export default {
 <style scoped>
 .pq-date-rows {
 	margin-block-end: var(--utrecht-space-block-lg, 1.5rem);
+}
+
+/* The heading with a link to another page beside it. */
+.pq-date-rows__head {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: space-between;
+	align-items: baseline;
+	gap: 0.75rem;
+	margin-block-end: var(--utrecht-space-block-sm, 0.5rem);
+}
+
+.pq-date-rows__head > * {
+	margin: 0;
 }
 
 .pq-date-rows__list {

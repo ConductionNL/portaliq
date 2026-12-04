@@ -17,6 +17,7 @@ import { test } from 'node:test'
 import {
 	consumeOpenTarget,
 	forgetOpenTarget,
+	headLinkEntry,
 	navKeyFor,
 	OPEN_STORAGE_KEY,
 	parseOpenFragment,
@@ -289,4 +290,35 @@ test('the page opens a chosen row on the other page\'s record route', () => {
 	assert.match(select, /recordPageForRow\(/)
 	assert.match(select, /\$emit\(\s*'navigate',\s*`\$\{routeForNav\(elsewhere\)\}\/\$\{encodeURIComponent\(id\)\}`/)
 	assert.ok(select.indexOf('return') < select.indexOf('this.selected = '), 'it navigates instead of marking')
+})
+
+// A block's heading may carry a link to another page (headLink), also one
+// another app contributes: "Facturen" above a project's money.
+test('headLinkEntry finds the page a heading links to, in this or another app', () => {
+	const nav = [
+		{ key: 'planninq:clientProject', contribution: { app: 'planninq' }, page: { id: 'clientProject', blocks: [] } },
+		{ key: 'shillinq:salesInvoices', contribution: { app: 'shillinq' }, page: { id: 'salesInvoices', blocks: [] } },
+	]
+	const other = headLinkEntry(nav, { headLink: { label: 'Facturen', app: 'shillinq', page: 'salesInvoices' } }, 'planninq')
+	assert.equal(other.label, 'Facturen')
+	assert.equal(other.entry.key, 'shillinq:salesInvoices')
+	const own = headLinkEntry(nav, { headLink: { label: 'Mijn project', page: 'clientProject' } }, 'planninq')
+	assert.equal(own.entry.key, 'planninq:clientProject')
+})
+
+test('headLinkEntry draws no link without words, or to a page the resident is not offered', () => {
+	const nav = [{ key: 'shillinq:salesInvoices', contribution: { app: 'shillinq' }, page: { id: 'salesInvoices' } }]
+	assert.equal(headLinkEntry(nav, {}, 'planninq'), null)
+	assert.equal(headLinkEntry(nav, { headLink: { label: ' ', app: 'shillinq', page: 'salesInvoices' } }, 'planninq'), null)
+	assert.equal(headLinkEntry(nav, { headLink: { label: 'Facturen', app: 'shillinq', page: 'quotes' } }, 'planninq'), null)
+	assert.equal(headLinkEntry(nav, { headLink: { label: 'Facturen', page: 'salesInvoices' } }, 'planninq'), null)
+})
+
+test('a rows block draws its head link beside the heading and opens it in the site', () => {
+	const rows = readFileSync(new URL('../src/site/components/mijn/DateRows.vue', import.meta.url), 'utf8')
+	assert.match(rows, /data-testid="mijn-date-rows-head-link"/)
+	assert.match(rows, /\$emit\('navigate', this\.headLink\.route\)/)
+	const page = readFileSync(new URL('../src/site/pages/collections/ContributionPage.vue', import.meta.url), 'utf8')
+	assert.match(page, /headLinkEntry\(/)
+	assert.match(page, /props\.onNavigate/)
 })
