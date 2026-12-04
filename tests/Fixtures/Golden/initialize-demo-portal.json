@@ -1,178 +1,26 @@
 {
+    "fresh install, switch unset": [
+        [
+            "info",
+            "Demo portal is opt-in (set demo_portal=yes) — nothing provisioned."
+        ]
+    ],
     "switched off": [
         [
             "info",
-            "Demo portal disabled by configuration — nothing provisioned."
+            "Demo portal is opt-in (set demo_portal=yes) — nothing provisioned."
         ]
     ],
     "switched off and marked": [
         [
             "info",
-            "Demo portal disabled by configuration — nothing provisioned."
+            "Demo portal is opt-in (set demo_portal=yes) — nothing provisioned."
         ]
     ],
     "other switch value": [
         [
-            "count",
-            "portaliq",
-            "portal",
-            []
-        ],
-        [
-            "write",
-            "portaliq",
-            "portal",
-            {
-                "title": "Open Catalogi",
-                "tagline": "Zoek in publicaties uit alle aangesloten catalogi",
-                "slug": "demo",
-                "status": "published",
-                "theme": "opencatalogi",
-                "domains": [],
-                "locales": [
-                    "nl"
-                ],
-                "authentication": {
-                    "modes": [
-                        "public"
-                    ]
-                }
-            }
-        ],
-        [
-            "write",
-            "portaliq",
-            "page",
-            {
-                "title": "Home",
-                "route": "/",
-                "status": "published",
-                "locale": "nl",
-                "summary": "Één plek voor alle publicaties.",
-                "portal": "demo",
-                "body": {
-                    "type": "grid",
-                    "widgets": [
-                        {
-                            "id": "demo-hero",
-                            "widgetKey": "hero",
-                            "gridX": 0,
-                            "gridY": 0,
-                            "gridWidth": 12,
-                            "gridHeight": 4,
-                            "props": {
-                                "title": "Waar bent u naar op zoek?",
-                                "search": true,
-                                "submitLabel": "Zoeken",
-                                "placeholder": "Zoek op naam of trefwoord"
-                            }
-                        },
-                        {
-                            "id": "demo-home-intro",
-                            "widgetKey": "markdown",
-                            "gridX": 0,
-                            "gridY": 4,
-                            "gridWidth": 12,
-                            "gridHeight": 4,
-                            "props": {
-                                "markdown": "## Onderwerpen\n\nBekijk het overzicht van onderwerpen die relevant zijn voor gemeenten en leveranciers binnen het domein van gemeentelijke ICT."
-                            }
-                        }
-                    ]
-                }
-            }
-        ],
-        [
-            "write",
-            "portaliq",
-            "page",
-            {
-                "title": "Publicatie",
-                "route": "/publicatie",
-                "status": "published",
-                "locale": "nl",
-                "summary": "Details van één publicatie.",
-                "portal": "demo",
-                "body": {
-                    "type": "grid",
-                    "widgets": [
-                        {
-                            "id": "demo-publication-detail",
-                            "widgetKey": "publicationDetail",
-                            "gridX": 0,
-                            "gridY": 0,
-                            "gridWidth": 12,
-                            "gridHeight": 8,
-                            "props": {
-                                "endpoint": "/index.php/apps/opencatalogi/api/federation/publications"
-                            }
-                        }
-                    ]
-                }
-            }
-        ],
-        [
-            "write",
-            "portaliq",
-            "menu",
-            {
-                "title": "Sub footer menu 1",
-                "position": 2,
-                "portal": "demo",
-                "items": [
-                    {
-                        "name": "Cookies",
-                        "link": "/cookies"
-                    },
-                    {
-                        "name": "Privacy",
-                        "link": "/privacy"
-                    },
-                    {
-                        "name": "Disclaimer",
-                        "link": "/disclaimer"
-                    }
-                ]
-            }
-        ],
-        [
-            "write",
-            "portaliq",
-            "page",
-            {
-                "title": "Zoeken",
-                "route": "/zoeken",
-                "status": "published",
-                "locale": "nl",
-                "summary": "Doorzoek publicaties uit alle aangesloten catalogi.",
-                "portal": "demo",
-                "body": {
-                    "type": "grid",
-                    "widgets": [
-                        {
-                            "id": "demo-federated-search",
-                            "widgetKey": "federatedSearch",
-                            "gridX": 0,
-                            "gridY": 0,
-                            "gridWidth": 12,
-                            "gridHeight": 8,
-                            "props": {
-                                "placeholder": "Bijvoorbeeld: subsidies"
-                            }
-                        }
-                    ]
-                }
-            }
-        ],
-        [
-            "config",
-            "portaliq",
-            "demo_portal_provisioned",
-            "id-Open Catalogi"
-        ],
-        [
             "info",
-            "Provisioned the \"Open Catalogi\" portal with a landing page, search at /zoeken and publication detail pages."
+            "Demo portal is opt-in (set demo_portal=yes) — nothing provisioned."
         ]
     ],
     "already marked": [
