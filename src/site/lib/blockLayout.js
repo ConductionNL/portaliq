@@ -4,7 +4,8 @@
 // The portal's own layout of the blocks an app contributes (`blockLayout`):
 // how a block draws (`display`), what it is called (`label`, per language in
 // `labels`) and where it stands on the page (`place`: `top` across the
-// width, `main`, or `aside` in a side column). The app's page stays generic;
+// width, `main`, or `aside` in a side column), in which order it stands
+// (`order`) and whether it stands at all (`hidden`). The app's page stays generic;
 // the portal draws it the way its own boards do. Plain functions without
 // Vue, so node tests them.
 //
@@ -16,6 +17,7 @@ export const PLACES = ['top', 'main', 'aside']
 /** The displays a portal may give a block, per block type. */
 const DISPLAYS = {
 	steps: ['list', 'bars', 'highlight'],
+	cases: ['folder', 'compact', 'row'],
 }
 
 /**
@@ -37,9 +39,12 @@ function labelIn(entry, locale) {
 /**
  * The entry that lays out one block: the first whose `type` and
  * `collection` are the block's, whose `app` (when it names one) is the
- * contributing app, and whose `page` (when it names one) is the page, so a
+ * contributing app, whose `page` (when it names one) is the page, so a
  * block type that stands on several pages (a tasks list on the overview and
- * on the case page) is laid out on one of them only.
+ * on the case page) is laid out on one of them only, and whose `blockDisplay`
+ * (when it names one) is the display the app gave the block, so two blocks
+ * on one collection (the messages as a list and as recent changes) are told
+ * apart.
  *
  * @param {Array<object>|null} layout The portal's `blockLayout`.
  * @param {object} block The page block.
@@ -60,16 +65,78 @@ function entryFor(layout, block, app, page) {
 				&& entry.type === block.type
 				&& String(entry.collection || '') === collection
 				&& (!entry.app || entry.app === app)
-				&& (!entry.page || entry.page === page),
+				&& (!entry.page || entry.page === page)
+				&& (!entry.blockDisplay
+					|| entry.blockDisplay === String(block.display || '')),
 		) || null
 	)
 }
 
 /**
+ * One block with the portal's entry applied: a known `display` for that
+ * block type, a non-empty `label`, a known `place`, and `hidden` or a
+ * numeric `order` kept for the page to act on.
+ *
+ * @param {object} block The page block.
+ * @param {object} entry The layout entry.
+ * @param {string} locale The page language.
+ * @return {object} The block, laid out.
+ */
+function laidOut(block, entry, locale) {
+	const changed = { ...block }
+	if ((DISPLAYS[block.type] || []).includes(entry.display)) {
+		changed.display = entry.display
+	}
+	const label = labelIn(entry, locale)
+	if (label !== '') {
+		changed.label = label
+	}
+	if (PLACES.includes(entry.place)) {
+		changed.place = entry.place
+	}
+	if (entry.hidden === true) {
+		changed.hidden = true
+	}
+	if (Number.isFinite(entry.order)) {
+		changed.order = entry.order
+	}
+	return changed
+}
+
+/**
+ * The blocks with an `order` sorted among themselves, in the slots they
+ * held: a block without one keeps its place, so a portal reorders two
+ * blocks without having to number the rest. Equal orders keep page order.
+ *
+ * @param {Array<object>} blocks The laid-out blocks.
+ * @return {Array<object>} The blocks, ordered.
+ */
+function ordered(blocks) {
+	const slots = []
+	blocks.forEach((block, index) => {
+		if (Number.isFinite(block.order)) {
+			slots.push(index)
+		}
+	})
+	if (slots.length < 2) {
+		return blocks
+	}
+	const sorted = slots
+		.map((index) => blocks[index])
+		.sort((a, b) => a.order - b.order)
+	const out = [...blocks]
+	slots.forEach((index, n) => {
+		out[index] = sorted[n]
+	})
+	return out
+}
+
+/**
  * A page with the portal's layout applied to each block it names: a known
- * `display` for that block type, a non-empty `label`, and a known `place`.
- * A block no entry names is left as the app wrote it; an unknown display or
- * place is ignored, never guessed.
+ * `display` for that block type, a non-empty `label`, a known `place`, the
+ * blocks with an `order` in that order, and a block the entry marks
+ * `hidden` left out. A block no entry names is left as the app wrote it; an
+ * unknown display or place is ignored, never guessed.
  *
  * @param {object|null} page The contribution page.
  * @param {Array<object>|null} layout The portal's `blockLayout`.
@@ -87,26 +154,13 @@ export function withBlockLayout(page, layout, app, locale) {
 	) {
 		return page
 	}
+	const blocks = page.blocks.map((block) => {
+		const entry = entryFor(layout, block, String(app || ''), String(page.id || ''))
+		return entry ? laidOut(block, entry, locale) : block
+	})
 	return {
 		...page,
-		blocks: page.blocks.map((block) => {
-			const entry = entryFor(layout, block, String(app || ''), String(page.id || ''))
-			if (!entry) {
-				return block
-			}
-			const changed = { ...block }
-			if ((DISPLAYS[block.type] || []).includes(entry.display)) {
-				changed.display = entry.display
-			}
-			const label = labelIn(entry, locale)
-			if (label !== '') {
-				changed.label = label
-			}
-			if (PLACES.includes(entry.place)) {
-				changed.place = entry.place
-			}
-			return changed
-		}),
+		blocks: ordered(blocks.filter((block) => block?.hidden !== true)),
 	}
 }
 

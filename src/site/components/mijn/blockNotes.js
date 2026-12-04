@@ -10,6 +10,9 @@
 /** An in-site path: one leading slash, no spaces. */
 const IN_SITE = /^\/(?!\/)\S*$/
 
+/** The ways a note's lines may draw besides plain lines. */
+const DISPLAYS = ['rows', 'terms']
+
 /**
  * The words of a note in the page language: `translations[locale]` (or its
  * language, `en` for `en-GB`) wins per word over the note's own.
@@ -141,12 +144,13 @@ function noteIn(note, locale) {
 		if (words.figureNote !== '') {
 			shaped.figureNote = words.figureNote
 		}
-		if (note.display === 'rows') {
-			shaped.display = 'rows'
-		}
 		if (note.term && typeof note.term === 'object') {
 			shaped.term = note.term
 		}
+	}
+	// How the lines draw (`rows`, `terms`) holds with or without a record.
+	if (DISPLAYS.includes(note.display)) {
+		shaped.display = note.display
 	}
 	return lines.length > 1 ? { ...shaped, lines } : shaped
 }
@@ -277,8 +281,11 @@ function filledLine(line, values, locale) {
  * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-note-in-the-side-column-may-be-filled-from-the-open-record
  */
 export function noteForRecord(note, record, { locale = 'nl', viewer = '', today = new Date() } = {}) {
-	if (!note || note.fromRecord !== true) {
-		return note || null
+	if (!note) {
+		return null
+	}
+	if (note.fromRecord !== true) {
+		return noteForViewer(note, viewer, locale)
 	}
 	if (!record) {
 		return null
@@ -309,11 +316,64 @@ export function noteForRecord(note, record, { locale = 'nl', viewer = '', today 
 			out.figureNote = figureNote
 		}
 	}
-	if (note.display === 'rows') {
-		out.rows = lines.map((line) => {
-			const [head, ...rest] = line.split(' | ')
-			return { head: head.trim(), sub: rest.join(' | ').trim() }
-		})
+	return withLineShape(out, note.display, lines)
+}
+
+/**
+ * A note that is not filled from a record, with `{viewer}` replaced by the
+ * signed-in person's name and its lines in their display: a note on the
+ * overview ("Uw gegevens") names the person without a case being open. A
+ * line whose `{viewer}` is empty is left out; a note without a placeholder
+ * or a display comes back as it is.
+ *
+ * @param {object} note The note in the page language.
+ * @param {string} viewer The signed-in person's name.
+ * @param {string} locale The page language.
+ * @return {object|null} The note to draw.
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-lay-out-the-blocks-an-app-contributes
+ */
+function noteForViewer(note, viewer, locale) {
+	const text = String(note.text || '')
+	if (!DISPLAYS.includes(note.display) && !/\{viewer\}/.test(text)) {
+		return note
+	}
+	const lines = text
+		.split('\n')
+		.map((line) => filledLine(line.trim(), { viewer: String(viewer || '').trim() }, locale))
+		.filter((line) => line !== null && line !== '')
+	if (lines.length === 0) {
+		return null
+	}
+	const out = { ...note, text: lines.join('\n') }
+	delete out.lines
+	return withLineShape(out, note.display, lines)
+}
+
+/**
+ * The note with its lines in their display. `rows`: the words before
+ * ` | ` as the head, the words after it under the head ("Esther van Dam",
+ * "verzoeker (u)"). `terms`: the words before ` | ` as a small term, the
+ * words after it as its value under it ("Naam", "Esther van Dam"); a line
+ * without ` | ` stands as a sentence after the terms. Otherwise several
+ * lines read as a list.
+ *
+ * @param {object} out The note so far.
+ * @param {string} display The note's display.
+ * @param {Array<string>} lines The filled lines.
+ * @return {object} The note.
+ */
+function withLineShape(out, display, lines) {
+	const split = (line) => {
+		const [head, ...rest] = line.split(' | ')
+		return { head: head.trim(), sub: rest.join(' | ').trim() }
+	}
+	if (display === 'rows') {
+		out.rows = lines.map(split)
+	} else if (display === 'terms') {
+		out.terms = lines.filter((line) => line.includes(' | ')).map(split)
+			.map(({ head, sub }) => ({ term: head, value: sub }))
+		const sentences = lines.filter((line) => !line.includes(' | '))
+		out.text = sentences.join('\n')
 	} else if (lines.length > 1) {
 		out.lines = lines
 	}

@@ -3,7 +3,7 @@
     "info": {
         "title": "Portaliq Register",
         "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry, traffic record, form and landing-page submission the app reads and writes.",
-        "version": "0.157.0"
+        "version": "0.158.0"
     },
     "x-openregister": {
         "type": "application",
@@ -20,7 +20,7 @@
                 "slug": "portaliq",
                 "title": "Portaliq Register",
                 "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry and traffic record the app reads and writes.",
-                "version": "0.157.0",
+                "version": "0.158.0",
                 "schemas": [
                     "exampleDocument",
                     "glossaryTerm",
@@ -2914,7 +2914,7 @@
             "portal": {
                 "slug": "portal",
                 "icon": "Web",
-                "version": "0.53.0",
+                "version": "0.54.0",
                 "title": "Portal",
                 "authorization": {
                     "read": [
@@ -3829,9 +3829,10 @@
                                     "type": "string",
                                     "enum": [
                                         "text",
-                                        "rows"
+                                        "rows",
+                                        "terms"
                                     ],
-                                    "description": "How a note filled from the record draws its lines: as text (the default) or as `rows`, each line a row whose words before ` | ` are its head and the words after it the line under it, such as who sees a case.",
+                                    "description": "How a note draws its lines: as text (the default); as `rows`, each line a row whose words before ` | ` are its head and the words after it the line under it, such as who sees a case; or as `terms`, each line with ` | ` a small term over its value (Naam, then the name), the lines without one a sentence after them. `{viewer}` in a line is the signed-in person's name, with or without a record; a line whose value is empty is left out.",
                                     "example": "rows"
                                 }
                             },
@@ -3942,7 +3943,7 @@
                         "title": "Layout of contributed blocks",
                         "type": "array",
                         "maxItems": 24,
-                        "description": "How the portal draws a block an app contributes to the own area, so the app's page reads like the portal's own boards. `type` and `collection` name the block (`app` optionally the app that contributes it, `page` the page it stands on). `display` changes how a block draws where its type knows another display (steps: list, bars or highlight). `label` gives the block's heading, `labels` the heading in another language of the site by language code. `place` puts the block across the width at the `top`, in the `main` column, or in a side column (`aside`) beside it; a page that places a block aside draws two columns on a wide screen and one on a narrow screen, the side column after the main one. A block no entry names stays as the app wrote it. Empty changes nothing.",
+                        "description": "How the portal draws a block an app contributes to the own area, so the app's page reads like the portal's own boards. `type` and `collection` name the block (`collection` empty for a block without one, such as a start tile; `app` optionally the app that contributes it, `page` the page it stands on, `blockDisplay` the display the app gave it, to tell two blocks on one collection apart). `display` changes how a block draws where its type knows another display (steps: list, bars or highlight; cases: folder, compact or row). `label` gives the block's heading, `labels` the heading in another language of the site by language code. `place` puts the block across the width at the `top`, in the `main` column, or in a side column (`aside`) beside it; a page that places a block aside draws two columns on a wide screen and one on a narrow screen, the side column after the main one. `order` puts the blocks that carry one in that order among themselves; `hidden` leaves the block out. A block no entry names stays as the app wrote it. Empty changes nothing.",
                         "items": {
                             "type": "object",
                             "required": [
@@ -3971,12 +3972,21 @@
                                     "description": "The id of the page the block stands on, when the same block type stands on several pages (a tasks list on the overview and on the case page). Empty: every page.",
                                     "example": "mijnZaken"
                                 },
+                                "blockDisplay": {
+                                    "type": "string",
+                                    "maxLength": 80,
+                                    "description": "The display the app gave the block, when two blocks of one type stand on one collection (the messages as a list and as recent changes). Empty: any display.",
+                                    "example": "recent"
+                                },
                                 "display": {
                                     "type": "string",
                                     "enum": [
                                         "list",
                                         "bars",
-                                        "highlight"
+                                        "highlight",
+                                        "folder",
+                                        "compact",
+                                        "row"
                                     ],
                                     "example": "bars"
                                 },
@@ -4003,6 +4013,18 @@
                                         "aside"
                                     ],
                                     "example": "top"
+                                },
+                                "order": {
+                                    "type": "integer",
+                                    "minimum": 0,
+                                    "maximum": 99,
+                                    "description": "Where the block stands among the blocks whose entry gives an order; a block without one keeps its place.",
+                                    "example": 1
+                                },
+                                "hidden": {
+                                    "type": "boolean",
+                                    "description": "Leave the block out of the page.",
+                                    "example": false
                                 }
                             }
                         },

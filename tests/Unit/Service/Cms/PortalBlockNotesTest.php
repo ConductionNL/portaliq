@@ -74,7 +74,8 @@ class PortalBlockNotesTest extends TestCase {
 
 	/**
 	 * A side-column note filled from the record keeps its figure, its rows
-	 * and a well formed term; a note not filled from the record keeps none.
+	 * and a well formed term; a note not filled from the record keeps its
+	 * display (rows or terms) but no term.
 	 *
 	 * @return void
 	 */
@@ -104,7 +105,18 @@ class PortalBlockNotesTest extends TestCase {
 					'collection' => 'mijnZaken',
 					'display'    => 'rows',
 					'term'       => ['from' => 'startDate', 'until' => 'deadline'],
-					'text'       => 'Not filled from the record: no rows, no term.',
+					'text'       => 'Not filled from the record: rows, but no term.',
+				],
+				[
+					'collection' => 'mijnZaken',
+					'place'      => 'aside',
+					'display'    => 'terms',
+					'text'       => "Naam | {viewer}\nUit de Basisregistratie Personen.",
+				],
+				[
+					'collection' => 'mijnZaken',
+					'display'    => 'zigzag',
+					'text'       => 'An unknown display is dropped.',
 				],
 			],
 		);
@@ -124,9 +136,13 @@ class PortalBlockNotesTest extends TestCase {
 			actual: $notes[0]
 		);
 		$filling = array_intersect_key($notes[1], array_flip(['fromRecord', 'display', 'term']));
-		$this->assertSame(expected: ['fromRecord' => true, 'display' => 'rows'], actual: $filling);
-		$this->assertArrayNotHasKey(key: 'display', array: $notes[2]);
+		$this->assertSame(expected: ['display' => 'rows', 'fromRecord' => true], actual: $filling);
+		// How the lines draw holds with or without a record; the term does not.
+		$this->assertSame(expected: 'rows', actual: $notes[2]['display']);
 		$this->assertArrayNotHasKey(key: 'term', array: $notes[2]);
+		$this->assertArrayNotHasKey(key: 'fromRecord', array: $notes[3]);
+		$this->assertSame(expected: 'terms', actual: $notes[3]['display']);
+		$this->assertArrayNotHasKey(key: 'display', array: $notes[4]);
 	}//end testANoteFilledFromTheRecordKeepsItsTermFigureAndRows()
 
 	/**

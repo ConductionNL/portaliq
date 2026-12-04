@@ -188,7 +188,12 @@ test('the page fills its side-column notes from the open record', () => {
 test('the ministry portal draws Termijn and Wie ziet deze zaak beside the case, nl and en', () => {
 	const site = JSON.parse(read('lib/Settings/sites/mijnoverheid-voorbeeld.json'))
 	const titles = site.portal.blockNotes.filter((note) => note.place === 'aside').map((note) => note.title)
-	assert.deepEqual(titles, ['Termijn', 'Wie ziet deze zaak', 'Uw rechten'])
+	assert.deepEqual(titles, ['Termijn', 'Wie ziet deze zaak', 'Uw rechten', 'Uw gegevens', 'Machtigingen', 'Instellingen'])
+	// The case page draws its three; the overview's three stand beside its cases block.
+	assert.deepEqual(asideNotesFor(site.portal.blockNotes, where, 'nl').map((note) => note.title), ['Termijn', 'Wie ziet deze zaak', 'Uw rechten'])
+	const overview = asideNotesFor(site.portal.blockNotes, { app: 'dossiq', blocks: [{ type: 'cases', collection: 'mijnZaken' }] }, 'en')
+	assert.deepEqual(overview.map((note) => note.title), ['Your details', 'Authorisations', 'Settings'])
+	assert.deepEqual(noteForRecord(overview[0], null, { locale: 'en', viewer: 'Esther van Dam' }).terms, [{ term: 'Name', value: 'Esther van Dam' }])
 	const [term, who] = asideNotesFor(site.portal.blockNotes, where, 'en')
 	const today = new Date(2026, 11, 2)
 	const record = { ...CASE, isFinalStatus: false }
@@ -198,4 +203,40 @@ test('the ministry portal draws Termijn and Wie ziet deze zaak beside the case, 
 	for (const note of site.portal.blockNotes) {
 		assert.ok(!JSON.stringify(note).includes('—'), 'no em-dash')
 	}
+})
+
+test('a side-column note without a record names the viewer and draws its lines as terms (board rijkshuisstijl/PtOverview)', () => {
+	const [details] = asideNotesFor(
+		[
+			{
+				collection: 'mijnZaken',
+				type: 'cases',
+				place: 'aside',
+				display: 'terms',
+				title: 'Uw gegevens',
+				text: 'Naam | {viewer}\nUit de Basisregistratie Personen.',
+				link: { label: 'Alle gegevens', route: '/mijn/details' },
+				label: 'Alle gegevens',
+				route: '/mijn/details',
+			},
+		],
+		{ app: 'dossiq', blocks: [{ type: 'cases', collection: 'mijnZaken' }] },
+		'nl',
+	)
+	assert.equal(details.display, 'terms')
+	const filled = noteForRecord(details, null, { locale: 'nl', viewer: 'Esther van Dam' })
+	assert.deepEqual(filled.terms, [{ term: 'Naam', value: 'Esther van Dam' }])
+	assert.equal(filled.text, 'Uit de Basisregistratie Personen.')
+	assert.equal(filled.route, '/mijn/details')
+	assert.equal(filled.lines, undefined)
+
+	// Without a name the term is left out; the sentence stays.
+	const anonymous = noteForRecord(details, null, { locale: 'nl', viewer: '' })
+	assert.deepEqual(anonymous.terms, [])
+	assert.equal(anonymous.text, 'Uit de Basisregistratie Personen.')
+})
+
+test('a plain note without a placeholder or display comes back as it is', () => {
+	const note = { title: 'Machtigingen', text: 'Bepaal wie uw zaken mag inzien.', label: '', route: '' }
+	assert.equal(noteForRecord(note, null, { viewer: 'Esther van Dam' }), note)
 })

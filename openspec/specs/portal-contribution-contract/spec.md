@@ -3495,6 +3495,14 @@ draw every block an entry names with that display and that heading in the page l
 SHALL leave a block no entry names as the app wrote it. An unknown display or place SHALL be
 dropped; an entry that names no block or changes nothing SHALL be left out.
 
+An entry MAY name a block without a collection (a greeting, a start tile) by an empty `collection`,
+and MAY name `blockDisplay`, the display the app gave the block, so two blocks of one type on one
+collection (the messages as a list and as recent changes) are told apart. A `cases` block MAY take
+the display `folder`, `compact` or `row` (one line per case). An entry MAY say `hidden: true`: the
+site SHALL then leave that block out of the page. An entry MAY give an `order` from 0 to 99: the
+blocks whose entry gives one SHALL stand in that order among themselves, in the places those blocks
+held, and every other block SHALL keep its place.
+
 A page on which a block or a note is placed `aside` SHALL draw the blocks placed `top` across the
 width, then the `main` blocks beside a side column with the `aside` blocks, on a wide screen, and
 one column with the side column after the main one on a narrow screen. A page that places nothing
@@ -3515,6 +3523,13 @@ text of several lines there reads as a short list. The steps as bars SHALL read 
 - **WHEN** the page is in English
 - **THEN** the headings read "Steps", "Your request", "Documents", "History" and "Your rights"
 
+#### Scenario: The ministry's overview as board rijkshuisstijl/PtOverview
+- **GIVEN** portal `mijnoverheid-voorbeeld` lays out dossiq's overview `overzicht`: the greeting and the tasks at the top, the start tiles and the recent changes hidden, the messages first under "Berichtenbox", then the cases as rows under "Lopende zaken", and three notes aside beside the cases block: "Uw gegevens", "Machtigingen" and "Instellingen"
+- **WHEN** Esther van Dam opens the overview on a wide screen
+- **THEN** the greeting and "Wat u nog moet doen" run across the width
+- **AND** "Berichtenbox" and "Lopende zaken", one line per case, stand in the main column, the three notes in the side column, each with its link
+- **AND** no start tiles and no "Recent" list are drawn
+
 ### Requirement: A portal note in the side column may be filled from the open record
 
 A `blockNotes` entry placed `aside` MAY say `fromRecord: true`. On a record page the site SHALL then
@@ -3528,7 +3543,20 @@ SHALL not be drawn, and without an open record no such note SHALL be drawn. A no
 starts, or a record whose `endedField` is filled or true SHALL give no term values. The `figure`
 SHALL be drawn large with its `figureNote` beside it. With `display: rows` each line SHALL be a row
 whose words before ` | ` are its head and the words after it the line under it. `translations` MAY
-carry `figure` and `figureNote` per language. A note without `fromRecord` SHALL draw as before.
+carry `figure` and `figureNote` per language. A note without `fromRecord` SHALL draw as before,
+apart from `{viewer}` and its display below.
+
+A note's `display` SHALL hold with or without a record: `rows` draws each line as a head and the
+words after ` | ` under it; `terms` draws each line with ` | ` as a small term over its value (Naam,
+then the name) and the lines without one as a sentence after them. A note that is not filled from
+the record SHALL still fill `{viewer}` with the signed-in person's name, and a line whose
+`{viewer}` is empty SHALL be left out, so a note on a page without a record (the overview's "Uw
+gegevens") names the person.
+
+#### Scenario: Uw gegevens on the overview
+- **GIVEN** an aside note with `display: terms` and the text `Naam | {viewer}` and a sentence under it
+- **WHEN** Esther van Dam reads the overview, where no record is open
+- **THEN** the note reads the term "Naam" over "Esther van Dam", then the sentence, then its link
 
 #### Scenario: The term and who sees the case, as board rijkshuisstijl/PtCase
 - **GIVEN** portal `mijnoverheid-voorbeeld` places two notes filled from the record beside dossiq's case page: "Termijn" with figure `Dag {termDay} van {termDays}`, figure note `uiterlijk {termUntil}` and a term from `termStartsAt` (else `startDate`) to `deadline`, ended by `isFinalStatus`; and "Wie ziet deze zaak" as rows `{viewer} | verzoeker (u)` and `{assignedGroupPublicName} | behandelaar`

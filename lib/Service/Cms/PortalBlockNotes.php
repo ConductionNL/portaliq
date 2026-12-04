@@ -39,6 +39,11 @@ namespace OCA\Portaliq\Service\Cms;
 class PortalBlockNotes {
 
 	/**
+	 * The ways a note's lines may draw besides plain lines.
+	 */
+	public const DISPLAYS = ['rows', 'terms'];
+
+	/**
 	 * At most this many notes per portal.
 	 */
 	public const MAX = 12;
@@ -149,12 +154,19 @@ class PortalBlockNotes {
 			$out['place'] = 'aside';
 		}
 
+		// How the lines draw, with or without a record: `rows` (a head and a
+		// line under it) or `terms` (a small term over its value).
+		$display = ($note['display'] ?? null);
+		if (in_array($display, self::DISPLAYS, true) === true) {
+			$out['display'] = $display;
+		}
+
 		return $out;
 	}//end placing()
 
 	/**
-	 * How a side-column note is filled from the open record: `fromRecord`,
-	 * `display: rows` and the `term` it counts (`from`, one field or a list
+	 * How a side-column note is filled from the open record: `fromRecord`
+	 * and the `term` it counts (`from`, one field or a list
 	 * tried in order, `until`, and `endedField`, filled once the record has
 	 * ended). Each only when well formed, and none
 	 * unless the note is filled from the record.
@@ -171,9 +183,6 @@ class PortalBlockNotes {
 		}
 
 		$out = ['fromRecord' => true];
-		if (($note['display'] ?? null) === 'rows') {
-			$out['display'] = 'rows';
-		}
 
 		$term = ($note['term'] ?? null);
 		if (is_array($term) === false) {

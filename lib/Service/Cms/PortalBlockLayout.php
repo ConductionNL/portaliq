@@ -6,9 +6,11 @@
  * How a portal draws the blocks an app contributes to the own area: a
  * display the block type knows (the steps as bars), its own heading,
  * optionally per language, and where the block stands on the page (`top`
- * across the width, `main`, or `aside` in a side column). The block is named
- * by its type and collection id, and optionally by the app that contributes
- * it and the page it stands on. The app's page stays generic; the portal lays it out the way its own
+ * across the width, `main`, or `aside` in a side column), in which order it
+ * stands (`order`) and whether it stands at all (`hidden`). The block is named
+ * by its type and collection id (empty for a block without a collection, a
+ * start tile), and optionally by the app that contributes it, the page it
+ * stands on and the display the app gave it (`blockDisplay`). The app's page stays generic; the portal lays it out the way its own
  * boards do. An entry without a type or collection, or with nothing to
  * change, is left out; an unknown display or place is dropped.
  *
@@ -51,7 +53,15 @@ class PortalBlockLayout {
 	/**
 	 * The displays a portal may give a block, per block type.
 	 */
-	public const DISPLAYS = ['steps' => ['list', 'bars', 'highlight']];
+	public const DISPLAYS = [
+		'steps' => ['list', 'bars', 'highlight'],
+		'cases' => ['folder', 'compact', 'row'],
+	];
+
+	/**
+	 * The highest `order` an entry may give.
+	 */
+	public const MAX_ORDER = 99;
 
 	private const LABEL_LENGTH = 80;
 
@@ -113,8 +123,9 @@ class PortalBlockLayout {
 	}//end entry()
 
 	/**
-	 * The names of the block an entry lays out: its type and collection, and
-	 * the app and page when the entry names them; null without a type or a
+	 * The names of the block an entry lays out: its type and collection (empty
+	 * for a block without one), and the app, the page and the app's display
+	 * when the entry names them; null without a type or with a malformed
 	 * collection.
 	 *
 	 * @param array<string, mixed> $entry The entry as stored.
@@ -125,7 +136,7 @@ class PortalBlockLayout {
 		$name       = '/^[A-Za-z][A-Za-z0-9_-]*$/';
 		$type       = $this->text(value: ($entry['type'] ?? ''));
 		$collection = $this->text(value: ($entry['collection'] ?? ''));
-		if (preg_match($name, $type) !== 1 || preg_match($name, $collection) !== 1) {
+		if (preg_match($name, $type) !== 1 || ($collection !== '' && preg_match($name, $collection) !== 1)) {
 			return null;
 		}
 
@@ -138,6 +149,11 @@ class PortalBlockLayout {
 		$page = $this->text(value: ($entry['page'] ?? ''));
 		if (preg_match($name, $page) === 1) {
 			$out['page'] = $page;
+		}
+
+		$blockDisplay = $this->text(value: ($entry['blockDisplay'] ?? ''));
+		if (preg_match($name, $blockDisplay) === 1) {
+			$out['blockDisplay'] = $blockDisplay;
 		}
 
 		return $out;
@@ -161,6 +177,15 @@ class PortalBlockLayout {
 		$place = ($entry['place'] ?? null);
 		if (in_array($place, self::PLACES, true) === true) {
 			$out['place'] = $place;
+		}
+
+		$order = ($entry['order'] ?? null);
+		if (is_int($order) === true && $order >= 0 && $order <= self::MAX_ORDER) {
+			$out['order'] = $order;
+		}
+
+		if (($entry['hidden'] ?? false) === true) {
+			$out['hidden'] = true;
 		}
 
 		return $out;
