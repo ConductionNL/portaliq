@@ -3523,8 +3523,8 @@ date in words, in the page language) and `{viewer}` with the signed-in person's 
 A line of the text whose value is empty SHALL be left out; a note with no line and no figure left
 SHALL not be drawn, and without an open record no such note SHALL be drawn. A note MAY count a
 `term`: from the first filled date of `from` (at most four fields, tried in order) to the date in
-`until`, giving `{termDay}` (day 1 is the day the term starts, held between 1 and the last day),
-`{termDays}` and `{termUntil}` (the last day in words); a missing date, a term that ends before it
+`until`, giving `{termDays}` (the days from the start to `until`, so six weeks read 42), `{termDay}`
+(day 1 is the day the term starts, held between 1 and `{termDays}`) and `{termUntil}` (the last day in words); a missing date, a term that ends before it
 starts, or a record whose `endedField` is filled or true SHALL give no term values. The `figure`
 SHALL be drawn large with its `figureNote` beside it. With `display: rows` each line SHALL be a row
 whose words before ` | ` are its head and the words after it the line under it. `translations` MAY
@@ -3532,8 +3532,8 @@ carry `figure` and `figureNote` per language. A note without `fromRecord` SHALL 
 
 #### Scenario: The term and who sees the case, as board rijkshuisstijl/PtCase
 - **GIVEN** portal `mijnoverheid-voorbeeld` places two notes filled from the record beside dossiq's case page: "Termijn" with figure `Dag {termDay} van {termDays}`, figure note `uiterlijk {termUntil}` and a term from `termStartsAt` (else `startDate`) to `deadline`, ended by `isFinalStatus`; and "Wie ziet deze zaak" as rows `{viewer} | verzoeker (u)` and `{assignedGroupPublicName} | behandelaar`
-- **WHEN** Esther van Dam opens a running case whose term started 5 November and ends 16 December, on 2 December
-- **THEN** the side column shows "Termijn" with "Dag 28 van 42" and "uiterlijk 16 december"
+- **WHEN** Esther van Dam opens a running case whose term started 5 November and ends 17 December, on 2 December
+- **THEN** the side column shows "Termijn" with "Dag 28 van 42" and "uiterlijk 17 december"
 - **AND** "Wie ziet deze zaak" with "Esther van Dam", "verzoeker (u)" and the case's team, "behandelaar"
 - **AND** a case without a public team name shows Esther's row only
 
@@ -3543,7 +3543,7 @@ carry `figure` and `figureNote` per language. A note without `fromRecord` SHALL 
 
 #### Scenario: In English
 - **WHEN** the page is in English
-- **THEN** the notes read "Term", "Day 28 of 42", "by 16 December", "Who sees this case" and "requester (you)"
+- **THEN** the notes read "Term", "Day 28 of 42", "by 17 December", "Who sees this case" and "requester (you)"
 
 ### Requirement: A portal may word the head of an open record
 
