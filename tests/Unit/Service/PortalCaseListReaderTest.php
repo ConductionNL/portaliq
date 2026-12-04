@@ -357,6 +357,71 @@ class PortalCaseListReaderTest extends TestCase {
 
 	}//end testTheMandateReadsByThePartyFieldNotBySubject()
 
+	/**
+	 * session-party-reaches-the-case-app: an eHerkenning session with its
+	 * company's number also reads the collection by the party field, as the
+	 * company in both stored forms, whoever of the company filed the case.
+	 *
+	 * @spec openspec/specs/portal-my-cases/spec.md#requirement-a-company-session-lists-the-cases-filed-for-its-company
+	 */
+	public function testACompanySessionListsTheCasesFiledForItsCompany(): void {
+		$seen   = [];
+		$reader = $this->getMockBuilder(PortalObjectReader::class)
+			->disableOriginalConstructor()
+			->onlyMethods(['readCollection'])
+			->getMock();
+		$reader->method('readCollection')->willReturnCallback(
+			function (string $register, string $schema, string $scopeField, string $subjectRef, string $organisation = '', int $limit = 200, string $scopeClaim = '', string $contributingApp = '', mixed $via = null, string $audience = '', mixed $fields = null, array $filter = []) use (&$seen): array {
+				$seen[] = $scopeField . '=' . $subjectRef;
+				$rows   = [
+					'requester=subject-1' => [['id' => 'own', 'reference' => 'OWN', 'created' => '2026-12-01T10:00:00+00:00']],
+					'requesterOrganisation=kvk:12345678' => [
+						['id' => 'own', 'reference' => 'OWN', 'created' => '2026-12-01T10:00:00+00:00'],
+						['id' => 'colleague', 'reference' => 'COLLEAGUE', 'created' => '2026-12-02T10:00:00+00:00'],
+					],
+					'requesterOrganisation=12345678' => [['id' => 'old', 'reference' => 'OLD', 'created' => '2026-11-01T10:00:00+00:00']],
+				];
+				return ($rows[$scopeField . '=' . $subjectRef] ?? []);
+			}
+		);
+
+		$subject = $this->subject() + ['provider' => 'eherkenning', 'kvk' => '12345678', 'audience' => 'business'];
+		$rows    = (new PortalCaseListReader($reader))->listCases(subject: $subject, aggregate: $this->aggregate(collection: $this->mandatedCollection()));
+
+		$this->assertSame(['COLLEAGUE', 'OWN', 'OLD'], array_column($rows, 'reference'));
+		$this->assertSame(['requester=subject-1', 'requesterOrganisation=kvk:12345678', 'requesterOrganisation=12345678'], $seen);
+	}//end testACompanySessionListsTheCasesFiledForItsCompany()
+
+	/**
+	 * Only a company session reads by the party: a person, an eHerkenning
+	 * session without a KVK number and a collection without a party field
+	 * read their own cases only.
+	 *
+	 * @spec openspec/specs/portal-my-cases/spec.md#requirement-a-company-session-lists-the-cases-filed-for-its-company
+	 */
+	public function testNoOtherSessionReadsByTheParty(): void {
+		foreach ([
+			[$this->subject(), $this->mandatedCollection()],
+			[$this->subject() + ['provider' => 'eherkenning'], $this->mandatedCollection()],
+			[$this->subject() + ['provider' => 'eherkenning', 'kvk' => '12345678'], $this->casesCollection()],
+		] as [$subject, $collection]) {
+			$seen   = [];
+			$reader = $this->getMockBuilder(PortalObjectReader::class)
+				->disableOriginalConstructor()
+				->onlyMethods(['readCollection'])
+				->getMock();
+			$reader->method('readCollection')->willReturnCallback(
+				function (string $register, string $schema, string $scopeField, string $subjectRef) use (&$seen): array {
+					$seen[] = $scopeField;
+					return [];
+				}
+			);
+
+			(new PortalCaseListReader($reader))->listCases(subject: $subject, aggregate: $this->aggregate(collection: $collection));
+			$this->assertNotContains('requesterOrganisation', $seen);
+		}
+	}//end testNoOtherSessionReadsByTheParty()
+
 	public function testACaseTypeThatDeclaresNothingIsNotReachableThroughAParent(): void {
 		$reader = $this->readerReturning([['reference' => 'SUB-1', 'caseType' => 'vergunning']]);
 		$cases = new PortalCaseListReader($reader, $this->mandateService());
