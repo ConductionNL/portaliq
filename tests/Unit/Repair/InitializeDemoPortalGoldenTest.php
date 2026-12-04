@@ -67,8 +67,14 @@ class InitializeDemoPortalGoldenTest extends TestCase {
 		$log = [];
 
 		$config = $this->createMock(originalClassName: IAppConfig::class);
+		// The step is opt-in; every scenario but the fresh install switches it on.
+		$values = ($scenario['config'] ?? []);
+		if (($scenario['unset'] ?? false) !== true) {
+			$values = array_merge(['demo_portal' => 'yes'], $values);
+		}
+
 		$config->method('getValueString')->willReturnCallback(
-			static fn (string $app, string $key, string $default = ''): string => (string)($scenario['config'][$key] ?? $default)
+			static fn (string $app, string $key, string $default = ''): string => (string)($values[$key] ?? $default)
 		);
 		$config->method('setValueString')->willReturnCallback(
 			static function (string $app, string $key, string $value) use (&$log): bool {
@@ -121,6 +127,7 @@ class InitializeDemoPortalGoldenTest extends TestCase {
 	 */
 	private function scenarios(): array {
 		return [
+			'fresh install, switch unset' => ['unset' => true],
 			'switched off'                => ['config' => ['demo_portal' => 'no']],
 			'switched off and marked'     => ['config' => ['demo_portal' => 'no', 'demo_portal_provisioned' => 'p-1']],
 			'other switch value'          => ['config' => ['demo_portal' => 'No']],
