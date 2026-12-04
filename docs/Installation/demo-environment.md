@@ -65,6 +65,8 @@ curl -s http://localhost:8613/status.php
 
 An instance can host several portals, and Portaliq resolves which one to serve in exactly two ways: an explicit `?portal=<slug>` parameter, or a request hostname matching a portal's **verified** domain.
 
+This `demo` portal exists only because the compose file sets `demo_portal=yes` before it enables Portaliq. A plain install (App Store, `occ app:enable portaliq`) creates no portal at all; to get the same one there, run `occ config:app:set portaliq demo_portal --value=yes` and then `occ maintenance:repair`. An instance that already has portals is never given one, and a portal seeded earlier is kept.
+
 There is deliberately no third mode and no "default portal" fallback, because a default is how a multi-tenant host ends up serving one tenant's content under another tenant's domain. The seeded demo portal ships with no domains — an install hook has no business claiming a hostname on your behalf — so the slug parameter is how you reach it.
 
 To drop the parameter on a throwaway box, bind `localhost` to the portal yourself under **Portaliq → Portals → demo → Domains** and mark it verified.

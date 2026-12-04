@@ -238,6 +238,10 @@ configs:
       # other apps declare against, and a leaf app enabled before it finds no
       # register to attach to. Enabling them in dependency order is what makes
       # a first boot produce a working instance instead of an empty one.
+      # The demo portal is opt-in since 4 Dec 2026: a plain install creates no
+      # portal. This evaluation stack wants one, so it asks before enabling.
+      php /var/www/html/occ config:app:set portaliq demo_portal --value=yes
+
       for app in openregister thematiq integriq portaliq; do
         echo "==> enabling $$app"
         php /var/www/html/occ app:enable "$$app" || echo "!! failed to enable $$app"

@@ -70,13 +70,14 @@ class InitializeDemoPortalTest extends TestCase {
 
 
 	/**
-	 * A config double answering a fixed map of keys.
+	 * A config double answering a fixed map of keys; the step is switched on unless the map says otherwise.
 	 *
 	 * @param array<string, string> $values Key → value.
 	 *
 	 * @return IAppConfig The double.
 	 */
 	private function config(array $values = []): IAppConfig {
+		$values = array_merge(['demo_portal' => 'yes'], $values);
 		$config = $this->createMock(IAppConfig::class);
 		$config->method('getValueString')
 			->willReturnCallback(
@@ -128,7 +129,9 @@ class InitializeDemoPortalTest extends TestCase {
 	public function testSeedsThePortalAndItsPagesOnAFreshInstance(): void {
 		$writes = [];
 		$config = $this->createMock(IAppConfig::class);
-		$config->method('getValueString')->willReturn('');
+		$config->method('getValueString')->willReturnCallback(
+			static fn (string $app, string $key): string => (string)(['demo_portal' => 'yes'][$key] ?? '')
+		);
 		$config->expects($this->once())->method('setValueString');
 
 		$this->step($this->writer(0, $writes), $config)->run($this->silentOutput());
@@ -196,6 +199,30 @@ class InitializeDemoPortalTest extends TestCase {
 		$this->assertSame([], $writes[0]['data']['domains']);
 
 	}//end testSeedsNoVerifiedDomain()
+
+
+	/**
+	 * A fresh install, where nobody set `demo_portal`, creates no portal.
+	 *
+	 * @return void
+	 */
+	public function testAFreshInstallCreatesNoPortal(): void {
+		$writes = [];
+		$writer = $this->writer(0, $writes);
+		$writer->expects($this->never())->method('countObjects');
+		$writer->expects($this->never())->method('createAnonymousObject');
+
+		$config = $this->createMock(IAppConfig::class);
+		$config->method('getValueString')->willReturnCallback(
+			static fn (string $app, string $key, string $default = ''): string => $default
+		);
+		$config->expects($this->never())->method('setValueString');
+
+		$this->step($writer, $config)->run($this->silentOutput());
+
+		$this->assertSame([], $writes);
+
+	}//end testAFreshInstallCreatesNoPortal()
 
 
 	/**
@@ -270,7 +297,9 @@ class InitializeDemoPortalTest extends TestCase {
 		$writer->method('createAnonymousObject')->willReturn(null);
 
 		$config = $this->createMock(IAppConfig::class);
-		$config->method('getValueString')->willReturn('');
+		$config->method('getValueString')->willReturnCallback(
+			static fn (string $app, string $key): string => (string)(['demo_portal' => 'yes'][$key] ?? '')
+		);
 		// The marker must NOT be stamped: a half-provisioned instance has to
 		// stay eligible for the re-run that would complete it.
 		$config->expects($this->never())->method('setValueString');
@@ -396,7 +425,9 @@ class InitializeDemoPortalTest extends TestCase {
 			);
 
 		$config = $this->createMock(IAppConfig::class);
-		$config->method('getValueString')->willReturn('');
+		$config->method('getValueString')->willReturnCallback(
+			static fn (string $app, string $key): string => (string)(['demo_portal' => 'yes'][$key] ?? '')
+		);
 		$config->expects($this->never())->method('setValueString');
 
 		$output = $this->createMock(IOutput::class);
@@ -423,7 +454,9 @@ class InitializeDemoPortalTest extends TestCase {
 	public function testAFailedHomePageLeavesTheMarkerUnstamped(): void {
 		$writes = [];
 		$config = $this->createMock(IAppConfig::class);
-		$config->method('getValueString')->willReturn('');
+		$config->method('getValueString')->willReturnCallback(
+			static fn (string $app, string $key): string => (string)(['demo_portal' => 'yes'][$key] ?? '')
+		);
 		$config->expects($this->never())->method('setValueString');
 
 		$output = $this->createMock(IOutput::class);
@@ -451,7 +484,9 @@ class InitializeDemoPortalTest extends TestCase {
 	public function testAFailedSearchPageLeavesTheMarkerUnstamped(): void {
 		$writes = [];
 		$config = $this->createMock(IAppConfig::class);
-		$config->method('getValueString')->willReturn('');
+		$config->method('getValueString')->willReturnCallback(
+			static fn (string $app, string $key): string => (string)(['demo_portal' => 'yes'][$key] ?? '')
+		);
 		$config->expects($this->never())->method('setValueString');
 
 		$output = $this->createMock(IOutput::class);
@@ -479,7 +514,9 @@ class InitializeDemoPortalTest extends TestCase {
 
 		$stamped = [];
 		$config = $this->createMock(IAppConfig::class);
-		$config->method('getValueString')->willReturn('');
+		$config->method('getValueString')->willReturnCallback(
+			static fn (string $app, string $key): string => (string)(['demo_portal' => 'yes'][$key] ?? '')
+		);
 		$config->method('setValueString')
 			->willReturnCallback(
 				static function (string $app, string $key, string $value) use (&$stamped): bool {
