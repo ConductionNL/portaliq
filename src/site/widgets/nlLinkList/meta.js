@@ -19,6 +19,7 @@ export const metaOf = {
 	fields: [
 		{ name: 'heading', kind: 'string', label: 'Kop boven de lijst' },
 		{ name: 'intro', kind: 'text', label: 'Regel onder de kop' },
+		{ name: 'items', kind: 'json', label: 'Regels zonder link, voor de links' },
 		{ name: 'links', kind: 'json', label: 'Links (tekst, adres, uitleg)' },
 		{
 			name: 'display',
