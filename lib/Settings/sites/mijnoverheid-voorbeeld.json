@@ -605,79 +605,65 @@
 				"type": "grid",
 				"widgets": [
 					{
-						"id": "mo-start-01-notice",
-						"widgetKey": "nlBanner",
+						"id": "mo-start-01-hero",
+						"widgetKey": "hero",
 						"gridX": 0,
 						"gridY": 0,
 						"gridWidth": 12,
-						"gridHeight": 1,
+						"gridHeight": 4,
 						"props": {
-							"kind": "notice",
-							"band": true,
-							"closable": false,
-							"lead": "Nieuw: lopende zaken van de gemeente",
-							"text": "U ziet nu ook de zaken die u bij een aangesloten gemeente heeft lopen, met de stappen en de termijn.",
-							"linkLabel": "Lees meer",
-							"linkHref": "/over-deze-site"
-						}
-					},
-					{
-						"id": "mo-start-02-heading",
-						"widgetKey": "nlHeading",
-						"gridX": 0,
-						"gridY": 1,
-						"gridWidth": 7,
-						"gridHeight": 1,
-						"props": {
-							"text": "MijnOverheid (voorbeeld)",
-							"level": 1
-						}
-					},
-					{
-						"id": "mo-start-03-promises",
-						"widgetKey": "nlList",
-						"gridX": 0,
-						"gridY": 2,
-						"gridWidth": 7,
-						"gridHeight": 1,
-						"props": {
-							"items": [
-								"Post van de overheid digitaal ontvangen.",
-								"Uw zaken en gegevens op één plek."
-							]
-						}
-					},
-					{
-						"id": "mo-start-04-signin",
-						"widgetKey": "nlSignIn",
-						"gridX": 7,
-						"gridY": 1,
-						"gridWidth": 5,
-						"gridHeight": 3,
-						"props": {
-							"heading": "Inloggen",
-							"display": "card",
-							"tone": "light",
-							"buttonLabel": "Inloggen met DigiD",
-							"note": "Dit is een demo. Er wordt geen echte DigiD gebruikt. Alle personen zijn verzonnen."
-						}
-					},
-					{
-						"id": "mo-start-05-ways-in",
-						"widgetKey": "nlLinkList",
-						"gridX": 0,
-						"gridY": 3,
-						"gridWidth": 7,
-						"gridHeight": 1,
-						"props": {
-							"links": [
+							"align": "center",
+							"title": "MijnOverheid",
+							"subtitle": "voorbeeld",
+							"headingLevel": 1,
+							"notice": {
+								"lead": "Nieuw: lopende zaken van de gemeente",
+								"text": "U ziet nu ook de zaken die u bij een aangesloten gemeente heeft lopen, met de stappen en de termijn.",
+								"linkLabel": "Lees meer",
+								"linkHref": "/over-deze-site"
+							},
+							"blocks": [
 								{
-									"label": "Bekijk alle inlogmogelijkheden",
-									"href": "/mijn"
+									"widgetKey": "nlParagraph",
+									"props": {
+										"lead": true,
+										"text": "Post van de overheid digitaal ontvangen. Uw zaken en gegevens op één plek."
+									}
 								},
 								{
-									"label": "Ik ben nieuw",
-									"href": "/over-deze-site"
+									"widgetKey": "nlSignIn",
+									"props": {
+										"display": "button",
+										"buttonLabel": "Inloggen met DigiD",
+										"listWays": [
+											"example-resident"
+										]
+									}
+								},
+								{
+									"widgetKey": "nlLinkList",
+									"props": {
+										"links": [
+											{
+												"label": "Bekijk alle inlogmogelijkheden",
+												"href": "/mijn"
+											}
+										]
+									}
+								},
+								{
+									"widgetKey": "nlButtonLink",
+									"props": {
+										"label": "Ik ben nieuw",
+										"href": "/over-deze-site",
+										"kind": "secondary"
+									}
+								},
+								{
+									"widgetKey": "nlParagraph",
+									"props": {
+										"text": "Dit is een demo. De knop logt u in als Esther van Dam, een verzonnen inwoner. Er wordt geen echte DigiD gebruikt."
+									}
 								}
 							]
 						}
@@ -1700,79 +1686,65 @@
 				"type": "grid",
 				"widgets": [
 					{
-						"id": "mo-start-01-notice-en",
-						"widgetKey": "nlBanner",
+						"id": "mo-start-01-hero-en",
+						"widgetKey": "hero",
 						"gridX": 0,
 						"gridY": 0,
 						"gridWidth": 12,
-						"gridHeight": 1,
+						"gridHeight": 4,
 						"props": {
-							"kind": "notice",
-							"band": true,
-							"closable": false,
-							"lead": "New: open cases from your municipality",
-							"text": "You now also see your open cases at a connected municipality, with their steps and deadline.",
-							"linkLabel": "Read more",
-							"linkHref": "/over-deze-site"
-						}
-					},
-					{
-						"id": "mo-start-02-heading-en",
-						"widgetKey": "nlHeading",
-						"gridX": 0,
-						"gridY": 1,
-						"gridWidth": 7,
-						"gridHeight": 1,
-						"props": {
-							"text": "MijnOverheid (example)",
-							"level": 1
-						}
-					},
-					{
-						"id": "mo-start-03-promises-en",
-						"widgetKey": "nlList",
-						"gridX": 0,
-						"gridY": 2,
-						"gridWidth": 7,
-						"gridHeight": 1,
-						"props": {
-							"items": [
-								"Receive government mail digitally.",
-								"Your cases and details in one place."
-							]
-						}
-					},
-					{
-						"id": "mo-start-04-signin-en",
-						"widgetKey": "nlSignIn",
-						"gridX": 7,
-						"gridY": 1,
-						"gridWidth": 5,
-						"gridHeight": 3,
-						"props": {
-							"heading": "Log in",
-							"display": "card",
-							"tone": "light",
-							"buttonLabel": "Log in with DigiD",
-							"note": "This is a demo. No real DigiD is used. Everyone shown here is made up."
-						}
-					},
-					{
-						"id": "mo-start-05-ways-in-en",
-						"widgetKey": "nlLinkList",
-						"gridX": 0,
-						"gridY": 3,
-						"gridWidth": 7,
-						"gridHeight": 1,
-						"props": {
-							"links": [
+							"align": "center",
+							"title": "MijnOverheid",
+							"subtitle": "example",
+							"headingLevel": 1,
+							"notice": {
+								"lead": "New: open cases from your municipality",
+								"text": "You now also see your open cases at a connected municipality, with their steps and deadline.",
+								"linkLabel": "Read more",
+								"linkHref": "/over-deze-site"
+							},
+							"blocks": [
 								{
-									"label": "See all ways to log in",
-									"href": "/mijn"
+									"widgetKey": "nlParagraph",
+									"props": {
+										"lead": true,
+										"text": "Receive government mail digitally. Your cases and details in one place."
+									}
 								},
 								{
-									"label": "I am new here",
-									"href": "/over-deze-site"
+									"widgetKey": "nlSignIn",
+									"props": {
+										"display": "button",
+										"buttonLabel": "Log in with DigiD",
+										"listWays": [
+											"example-resident"
+										]
+									}
+								},
+								{
+									"widgetKey": "nlLinkList",
+									"props": {
+										"links": [
+											{
+												"label": "See all ways to log in",
+												"href": "/mijn"
+											}
+										]
+									}
+								},
+								{
+									"widgetKey": "nlButtonLink",
+									"props": {
+										"label": "I am new here",
+										"href": "/over-deze-site",
+										"kind": "secondary"
+									}
+								},
+								{
+									"widgetKey": "nlParagraph",
+									"props": {
+										"text": "This is a demo. The button logs you in as Esther van Dam, a made-up resident. No real DigiD is used."
+									}
 								}
 							]
 						}

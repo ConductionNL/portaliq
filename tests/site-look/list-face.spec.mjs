@@ -36,6 +36,13 @@ test('the vendored sheet forces its face on a bulleted list', () => {
 test('a designed site puts the list back in the set face, with the same weight', () => {
 	assert.match(
 		read('css/site-theme.css'),
-		/\.pq-site:has\(\.pq-site__header--designed\) \.utrecht-unordered-list \{ font-family: var\(--utrecht-document-font-family, inherit\) !important; \}/,
+		/\.pq-site:has\(\.pq-site__header--designed\) \.utrecht-unordered-list, \.pq-site:has\(\.pq-site__header--emblem\) \.utrecht-unordered-list \{ font-family: var\(--utrecht-document-font-family, inherit\) !important; \}/,
+	)
+})
+
+test('the emblem header (board rijkshuisstijl/PtHeader) puts the list in the set face too', () => {
+	assert.match(
+		read('css/site-theme.css'),
+		/\.pq-site:has\(\.pq-site__header--emblem\) \.utrecht-unordered-list \{/,
 	)
 })

@@ -268,3 +268,29 @@ An `nlTable` with `rowHeaders` MUST render the first cell of each row as a bold 
 - GIVEN the table with `rowHeaders: true`
 - WHEN it renders
 - THEN "Ziek", "Dokter of tandarts", "Te laat" are bold row headers
+
+### Requirement: A hero may stand centred with a notice and the sign-in
+
+A hero with `align: "center"` MUST stand its heading, lead and blocks in one centred column. A
+hero `notice` (`lead`, `text`, `linkLabel`, `linkHref`) MUST render as a boxed note above the
+heading when it has a lead or a text, with its link only when the link has a label and a
+followable address. A hero's `blocks` MUST render under the lead in the authored order, only for
+the keys `nlSignIn`, `nlParagraph`, `nlLinkList` and `nlButtonLink`, six at most, and each MUST get
+the props the host gives the same block on a page (the sign-in its portal's ways in). The sign-in
+with `display: "button"` MUST draw one button: the first way its `listWays` names, with a DEMO mark
+for a demo way and the placement's `buttonLabel`, else the card's button. The emblem header
+(board rijkshuisstijl/PtHeader) MUST put bulleted lists in the set's face, as a designed header
+does.
+
+#### Scenario: MijnOverheid (voorbeeld)'s start page
+@e2e exclude Config and helpers checked in node: tests/hero-centred.spec.mjs; live NC34+PG16 screenshot nl+en in the PR
+- GIVEN the ministry example site and the voorbeeldzaken set with example-resident sign-in on
+- WHEN a visitor opens the start page
+- THEN board rijkshuisstijl/PtStart's band shows: the notice "Nieuw: lopende zaken van de gemeente", "MijnOverheid", "voorbeeld", the lead, "DEMO Inloggen met DigiD", "Bekijk alle inlogmogelijkheden", "Ik ben nieuw" and the demo line
+- AND the DigiD button signs Esther van Dam in and opens her overview
+
+#### Scenario: A block a hero may not hold
+@e2e exclude Unit-tested in node: tests/hero-centred.spec.mjs
+- GIVEN a hero whose blocks name `hero` and `nlCases`
+- WHEN it renders
+- THEN neither renders inside it

@@ -88,6 +88,7 @@ import HeroBlock from './HeroBlock.vue'
 import MarkdownBlock from './MarkdownBlock.vue'
 import { assistantAvailable } from '../lib/assistantAvailable.js'
 import {
+	heroInnerBlocks,
 	heroWithPortalImage,
 	languageNavProps,
 	withoutStyling,
@@ -351,8 +352,20 @@ const HOST_PROPS = {
 	// The hero hands the portal on to the list beside it
 	// (hero-on-the-school-boards); a hero without its own image shows the
 	// portal's (portal-identity-from-the-admin REQ-PIA-002).
+	// The blocks it stacks under its lead (board rijkshuisstijl/PtStart) get
+	// what the host gives the same block on the page: the sign-in its ways in.
 	hero: (vm, props) => ({
 		...heroWithPortalImage(props, vm.heroImage),
+		...(Array.isArray(props.blocks)
+			? {
+					blocks: heroInnerBlocks(props.blocks).map((block) => ({
+						widgetKey: block.widgetKey,
+						props: Object.hasOwn(HOST_PROPS, block.widgetKey)
+							? HOST_PROPS[block.widgetKey](vm, withoutStyling(block.props))
+							: withoutStyling(block.props),
+					})),
+				}
+			: {}),
 		portal: vm.portal,
 	}),
 
