@@ -69,6 +69,35 @@ class DestinationMappingTest extends TestCase {
 	}//end testTheServerSetsTheTypeTheSubjectAndOnlyTheValuesTheDestinationDeclares()
 
 	/**
+	 * binding-stamps-the-sessions-party: a binding that names `partyField`
+	 * gets the session's party there; without it, or without a party, the
+	 * server value is written nowhere, not even on a property of its own name.
+	 *
+	 * @spec openspec/specs/portal-intake-form/spec.md#requirement-a-binding-may-name-the-field-that-holds-the-sessions-party
+	 *
+	 * @return void
+	 */
+	public function testABindingMayNameTheFieldThatHoldsTheSessionsParty(): void {
+		$schema = $this->caseSchema();
+		$schema['properties']['portalParty']  = ['type' => 'string'];
+		$schema['properties']['sessionParty'] = ['type' => 'string'];
+		$build  = fn (array $destination, array $server): array => (new DestinationMapping())->mappingFor(
+			binding: ['destination' => ['register' => 'dossiq', 'schema' => 'case'] + $destination],
+			fields: [['name' => 'title', 'type' => 'text']],
+			schema: $schema,
+			subjectRef: 'sub-123',
+			server: $server
+		)['fixed'];
+
+		$named = $build(['partyField' => 'portalParty'], ['sessionParty' => 'kvk:12345678']);
+		$this->assertSame('kvk:12345678', $named['portalParty']);
+		$this->assertArrayNotHasKey('sessionParty', $named);
+
+		$this->assertSame([], $build([], ['sessionParty' => 'kvk:12345678']));
+		$this->assertSame([], $build(['partyField' => 'portalParty'], []));
+	}//end testABindingMayNameTheFieldThatHoldsTheSessionsParty()
+
+	/**
 	 * A landing-page form's campaign fields reach only a destination that declares
 	 * them, and the fixed values stay the server's (site-organisation-registration-form).
 	 *

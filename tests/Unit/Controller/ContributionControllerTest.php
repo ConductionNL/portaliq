@@ -1161,6 +1161,57 @@ class ContributionControllerTest extends TestCase {
 
 	}//end testFailedDomainWriteNeverTriggersAuditOrReceiptRecord()
 
+	/**
+	 * A create action that declares `receipt: false` writes no receipt and no
+	 * proof-log record after a successful create; the audit entry stays.
+	 *
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-create-action-may-write-no-receipt
+	 */
+	public function testCreateThatDeclaresNoReceiptWritesNone(): void {
+		$aggregate = $this->aggregate(
+			actions: [
+				['id' => 'c1', 'type' => 'create', 'receipt' => false, 'register' => 'r1', 'schema' => 'a', 'fields' => ['title']],
+			]
+		);
+
+		$writer = $this->createMock(PortalObjectWriter::class);
+		$writer->method('createObject')->willReturn(['id' => 'new']);
+
+		$auditor = $this->createMock(AuditTrailService::class);
+		$auditor->expects($this->once())->method('record');
+
+		$receiptService = $this->createMock(SubmissionReceiptService::class);
+		$receiptService->expects($this->never())->method('record');
+
+		$controller = $this->controller(aggregate: $aggregate, writer: $writer, auditor: $auditor, receiptService: $receiptService);
+		$response   = $controller->create('r1', 'a');
+
+		$this->assertSame(Http::STATUS_OK, $response->getStatus());
+	}//end testCreateThatDeclaresNoReceiptWritesNone()
+
+	/**
+	 * Only the boolean false turns the receipt off: a string "false" keeps it.
+	 *
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-create-action-may-write-no-receipt
+	 */
+	public function testReceiptStaysUnlessTheDeclarationIsFalse(): void {
+		$aggregate = $this->aggregate(
+			actions: [
+				['id' => 'c1', 'type' => 'create', 'receipt' => 'false', 'register' => 'r1', 'schema' => 'a', 'fields' => ['title']],
+			]
+		);
+
+		$writer = $this->createMock(PortalObjectWriter::class);
+		$writer->method('createObject')->willReturn(['id' => 'new']);
+
+		$receiptService = $this->createMock(SubmissionReceiptService::class);
+		$receiptService->expects($this->once())->method('record');
+
+		$response = $this->controller(aggregate: $aggregate, writer: $writer, receiptService: $receiptService)->create('r1', 'a');
+
+		$this->assertSame(Http::STATUS_OK, $response->getStatus());
+	}//end testReceiptStaysUnlessTheDeclarationIsFalse()
+
 	public function testActionOutsideManifestIs403WithoutOutboundCall(): void {
 		$aggregate = $this->aggregate(
 			actions: [

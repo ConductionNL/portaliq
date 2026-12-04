@@ -3615,6 +3615,49 @@ A collection block with `display: rows` MAY declare `headLink` with `label`, `pa
 - **THEN** the heading stands alone, without a link
 - @e2e exclude covered by node tests/open-record.spec.mjs
 
+### Requirement: A create action may name the field that holds the session's party
+
+A create action MAY declare `partyField`, a plain property name. When it does, the portal SHALL write the party the session files for into that field, over any value the client sent: `kvk:<8 digits>` for an eHerkenning session that carries its company's KVK number, else `subject:<subjectRef>`. A create without a session SHALL NOT write the field, and a value that is not a plain property name SHALL stamp nothing.
+
+#### Scenario: A company files as its company
+@e2e exclude covered by SessionPartyFieldTest
+- **GIVEN** dossiq's case create declares `partyField: portalParty`
+- **WHEN** an employee of KVK 12345678 signed in with eHerkenning files a case
+- **THEN** the case's `portalParty` is "kvk:12345678"
+
+#### Scenario: A resident files as themselves
+@e2e exclude covered by SessionPartyFieldTest
+- **GIVEN** the same action
+- **WHEN** a resident signed in with DigiD files a case
+- **THEN** the case's `portalParty` is "subject:" followed by their subject reference
+
+#### Scenario: The client cannot choose the party
+@e2e exclude covered by SessionPartyFieldTest
+- **GIVEN** the same action
+- **WHEN** the client sends its own `portalParty` "kvk:99999999"
+- **THEN** the stored value is the session's party
+
+### Requirement: A create action may write no receipt
+
+A `type: create` action MAY declare `receipt: false`. A successful create of such an action SHALL
+write no receipt message in the subject's inbox and no `portalSubmission` proof-log record; the
+audit entry and every other follow-on SHALL stay. Any value other than the boolean `false`, and an
+absent key, SHALL keep the receipt (wmebv-submission-receipts). The key is for a create that is no
+submission to a government body, such as a pupil booking a mentor-talk time or handing in work: its
+own record is the proof, and a formal "Bevestiging van ontvangst" would sit in the pupil's messages
+where the board draws none.
+
+#### Scenario: Fenna books her mentor-talk time
+- **GIVEN** learniq's `bookConferenceSlotAsPupil` declares `receipt: false`
+- **WHEN** Fenna books Dinsdag 8 december 15:30 uur from the mentor message
+- **THEN** the booking is written and her Berichten shows no "Bevestiging van ontvangst"
+- @e2e exclude server follow-on, covered by PHPUnit ContributionControllerTest::testCreateThatDeclaresNoReceiptWritesNone
+
+#### Scenario: A declaration that is not the boolean false
+- **WHEN** a create action declares `receipt: "false"`
+- **THEN** the receipt and its proof-log record are written as for any create
+- @e2e exclude covered by PHPUnit ContributionControllerTest::testReceiptStaysUnlessTheDeclarationIsFalse
+
 ## Non-Functional Requirements
 
 - **Performance:** trust filtering adds no OpenRegister queries; `scopeClaim`

@@ -50,6 +50,7 @@ use OCA\Portaliq\Auth\PortalProtected;
 use OCA\Portaliq\Contribution\ActionChoice;
 use OCA\Portaliq\Contribution\ActionScopeResolver;
 use OCA\Portaliq\Contribution\FieldMap;
+use OCA\Portaliq\Contribution\SessionPartyField;
 use OCA\Portaliq\Contribution\RowActionFiles;
 use OCA\Portaliq\Http\PdfDownloadResponse;
 use OCA\Portaliq\Kernel\AppIdentity;
@@ -2228,6 +2229,10 @@ class ContributionController extends Controller implements PortalProtected {
 		// checks that read it by its own name (create-action-field-map).
 		$data = (new FieldMap())->apply(action: $action, body: $data);
 
+		// The party the session files for lands in the field the action names,
+		// over the client's body (session-party-reaches-the-case-app).
+		$data = (new SessionPartyField())->stamp(action: $action, subject: $subject, data: $data);
+
 		// The scope field carries the declared `scopeClaim` resolved server
 		// side, else the subjectRef; an absent claim refuses the write
 		// (claim-scoped-create-stamps-the-claim).
@@ -2329,16 +2334,19 @@ class ContributionController extends Controller implements PortalProtected {
 		// WMEBV (wmebv-submission-receipts): the domain create is already
 		// authoritative and has already succeeded above — this is a fail-safe
 		// follow-on, never a gate. $data is the exact whitelisted+defaults map
-		// just persisted (never the raw request body).
-		$this->receiptService->record(
-			subjectRef: (string)($subject['subjectRef'] ?? ''),
-			organisation: (string)($subject['organisation'] ?? ''),
-			appId: $match['app'],
-			actionId: (string)($action['id'] ?? ''),
-			whitelistedData: $data,
-			audience: (string)($subject['audience'] ?? ''),
-			actionTitle: ($action['label'] ?? '')
-		);
+		// just persisted (never the raw request body). An action that declares
+		// `receipt: false` writes none (create-action-may-write-no-receipt).
+		if ($this->writesReceipt(action: $action) === true) {
+			$this->receiptService->record(
+				subjectRef: (string)($subject['subjectRef'] ?? ''),
+				organisation: (string)($subject['organisation'] ?? ''),
+				appId: $match['app'],
+				actionId: (string)($action['id'] ?? ''),
+				whitelistedData: $data,
+				audience: (string)($subject['audience'] ?? ''),
+				actionTitle: ($action['label'] ?? '')
+			);
+		}
 
 		// The question is stored; the confirmation mail is a follow-on that
 		// never changes the answer (contact-page-question-form-and-not-found).
@@ -2562,6 +2570,9 @@ class ContributionController extends Controller implements PortalProtected {
 		}
 
 		$data = (new FieldMap())->apply(action: $action, body: $data);
+
+		// No session, no party: a client never names whose it is.
+		$data = (new SessionPartyField())->stamp(action: $action, subject: [], data: $data);
 
 		// A form that posts to an app endpoint on this instance is forwarded
 		// there; nothing is written here (REQ-LFE-001).
@@ -3331,7 +3342,9 @@ class ContributionController extends Controller implements PortalProtected {
 		// WMEBV (wmebv-submission-receipts) — the create branch of action():
 		// the domain endpoint is authoritative and has already succeeded (2xx)
 		// by the time this fires; fail-safe follow-on only, never a gate.
-		if (($action['type'] ?? '') === 'create' && $status >= 200 && $status < 300) {
+		if (($action['type'] ?? '') === 'create' && $status >= 200 && $status < 300
+			&& $this->writesReceipt(action: $action) === true
+		) {
 			$this->recordReceipt(subject: $subject, action: $action, target: $target);
 		}
 
@@ -3382,6 +3395,23 @@ class ContributionController extends Controller implements PortalProtected {
 			return;
 		}
 	}//end discardForwardedDraft()
+
+	/**
+	 * Whether a successful create of this action writes the receipt message
+	 * and its proof-log record. Every create does, unless its declaration
+	 * says `receipt: false`: a booking or a pupil's hand-in is no submission
+	 * to a government body, and its own record is the proof. Anything but
+	 * the boolean false keeps the receipt.
+	 *
+	 * @param array<string, mixed> $action The matched create action.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-create-action-may-write-no-receipt
+	 */
+	private function writesReceipt(array $action): bool {
+		return ($action['receipt'] ?? true) !== false;
+	}//end writesReceipt()
 
 	/**
 	 * Record the submission receipt of a create forward that succeeded.
