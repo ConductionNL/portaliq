@@ -61,7 +61,7 @@ import '@utrecht/radio-button-css/dist/index.css'
  * carry their moment (`startsAt`, from the provider's `startsField`) get a
  * day, the rest follow without one.
  *
- * @spec openspec/changes/a-message-carries-its-answer-form/tasks.md#t3
+ * @spec openspec/changes/archive/2026-12-04-a-message-carries-its-answer-form/tasks.md#t3
  */
 export default {
 	name: 'TimeChoices',

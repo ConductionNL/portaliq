@@ -257,7 +257,7 @@ class FieldWidgetNormaliserTest extends TestCase {
 	/**
 	 * `timeChoices` stays only over a collection provider that names `startsField`.
 	 *
-	 * @spec openspec/changes/a-message-carries-its-answer-form/tasks.md#t2
+	 * @spec openspec/changes/archive/2026-12-04-a-message-carries-its-answer-form/tasks.md#t2
 	 *
 	 * @return void
 	 */

@@ -114,7 +114,7 @@ class ActionOptionsNormaliserProvidersTest extends TestCase {
 	/**
 	 * A collection provider keeps a plain `startsField`, the moment a time picker groups by.
 	 *
-	 * @spec openspec/changes/a-message-carries-its-answer-form/tasks.md#t2
+	 * @spec openspec/changes/archive/2026-12-04-a-message-carries-its-answer-form/tasks.md#t2
 	 */
 	public function testACollectionProviderKeepsAPlainStartsField(): void {
 		$complete = ['type' => 'collection', 'register' => 'r', 'schema' => 's', 'labelField' => 'slotLabel', 'valueField' => 'id'];

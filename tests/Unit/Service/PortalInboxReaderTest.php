@@ -768,7 +768,7 @@ class PortalInboxReaderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/a-message-carries-its-answer-form/tasks.md#t1
+	 * @spec openspec/changes/archive/2026-12-04-a-message-carries-its-answer-form/tasks.md#t1
 	 */
 	public function testAMessageCarriesItsFormAction(): void {
 		$row = ['id' => 'b1', 'subject' => 'Kies een tijd', 'sentAt' => '2026-10-02T10:00:00Z'];
