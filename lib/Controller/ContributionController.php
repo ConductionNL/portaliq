@@ -51,6 +51,7 @@ use OCA\Portaliq\Contribution\ActionChoice;
 use OCA\Portaliq\Contribution\ActionScopeResolver;
 use OCA\Portaliq\Contribution\FieldMap;
 use OCA\Portaliq\Contribution\SessionPartyField;
+use OCA\Portaliq\Service\Identity\MandatedFiling;
 use OCA\Portaliq\Contribution\RowActionFiles;
 use OCA\Portaliq\Http\PdfDownloadResponse;
 use OCA\Portaliq\Kernel\AppIdentity;
@@ -230,6 +231,9 @@ class ContributionController extends Controller implements PortalProtected {
 	 * @param OnCaseCreate|null $onCase The case a create filed from a case page is about (REQ-COC-004).
 	 * @param FormUploadGrantsInterface|null $uploadGrants Mints the one-time upload token of a landing-page
 	 *                                                   form with file fields. Absent, such a form sends no files.
+	 * @param MandatedFiling|null $mandatedFiling The party a create sent under a mandate files for
+	 *                                           (a-new-case-filed-under-a-mandate). Absent, a create that
+	 *                                           names a mandate is refused.
 	 */
 	public function __construct(
 		IRequest $request,
@@ -273,6 +277,7 @@ class ContributionController extends Controller implements PortalProtected {
 		private readonly ?DestinationIntakeInterface $intake = null,
 		private readonly ?OnCaseCreate $onCase = null,
 		private readonly ?FormUploadGrantsInterface $uploadGrants = null,
+		private readonly ?MandatedFiling $mandatedFiling = null,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
@@ -2155,8 +2160,45 @@ class ContributionController extends Controller implements PortalProtected {
 			return $carried;
 		}
 
-		return $this->createFrom(subject: $subject, match: $match, register: $register, schema: $schema, carried: $carried);
+		// Sent under a mandate: the case is filed for the mandate's party
+		// (a-new-case-filed-under-a-mandate), or refused.
+		$party = $this->mandatedParty(subject: $subject, action: $action);
+		if ($party instanceof JSONResponse) {
+			return $party;
+		}
+
+		return $this->createFrom(subject: $subject, match: $match, register: $register, schema: $schema, carried: $carried, party: $party);
 	}//end create()
+
+	/**
+	 * The party a create sent under a mandate files for: null without a
+	 * mandate (the session's own party), else the mandate's party, or the
+	 * refusal.
+	 *
+	 * @param array<string, mixed> $subject The resolved subject.
+	 * @param array<string, mixed> $action  The matched create action.
+	 *
+	 * @return string|JSONResponse|null
+	 *
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-create-sent-under-a-mandate-files-for-the-mandates-party
+	 */
+	private function mandatedParty(array $subject, array $action): string|JSONResponse|null {
+		$mandate = trim((string)$this->request->getParam('mandate', ''));
+		if ($mandate === '' || $mandate === MandatedFiling::SELF) {
+			return null;
+		}
+
+		if ($this->mandatedFiling === null) {
+			return new JSONResponse(['error' => 'mandate_refused'], Http::STATUS_FORBIDDEN);
+		}
+
+		return $this->mandatedFiling->partyFor(
+			action: $action,
+			subject: $subject,
+			mandateId: $mandate,
+			actingFor: (string)$this->request->getParam('actingFor', '')
+		);
+	}//end mandatedParty()
 
 	/**
 	 * The fields a create filed from a case page sets on the server: none
@@ -2194,6 +2236,7 @@ class ContributionController extends Controller implements PortalProtected {
 	 * @param string $register The action's register.
 	 * @param string $schema The action's schema.
 	 * @param array<string, mixed> $carried Fields set on the server over the client's body (a reply's carried fields).
+	 * @param string|null $party The party a create under a mandate files for; null files for the session.
 	 *
 	 * @return JSONResponse The created object, or the refusal.
 	 *
@@ -2201,7 +2244,7 @@ class ContributionController extends Controller implements PortalProtected {
 	 * @spec openspec/specs/supplier-portal/spec.md#requirement-a-proof-log-record-names-the-submitted-action-as-the-resident-read-it
 	 * @spec openspec/specs/site-forms/spec.md#requirement-a-refusal-by-the-records-own-app-must-read-as-no-longer-possible-req-orr-001
 	 */
-	private function createFrom(array $subject, array $match, string $register, string $schema, array $carried=[]): JSONResponse {
+	private function createFrom(array $subject, array $match, string $register, string $schema, array $carried=[], ?string $party=null): JSONResponse {
 		$action = $match['action'];
 		$data   = $this->createBodyOf(action: $action, carried: $carried);
 
@@ -2232,6 +2275,9 @@ class ContributionController extends Controller implements PortalProtected {
 		// The party the session files for lands in the field the action names,
 		// over the client's body (session-party-reaches-the-case-app).
 		$data = (new SessionPartyField())->stamp(action: $action, subject: $subject, data: $data);
+		if ($party !== null && $this->mandatedFiling !== null) {
+			$data = $this->mandatedFiling->stamp(action: $action, data: $data, party: $party);
+		}
 
 		// The scope field carries the declared `scopeClaim` resolved server
 		// side, else the subjectRef; an absent claim refuses the write

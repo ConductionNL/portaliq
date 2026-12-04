@@ -25,6 +25,26 @@
 const TOKEN_KEY = 'portaliq_token'
 
 /**
+ * The mandate the resident acts under, as a query part of a create, or none.
+ * The same key and `self` value as `myCases.js` (ACTING_FOR_KEY,
+ * ACTING_FOR_SELF), kept here because this module imports nothing. The
+ * server checks the mandate is held and covers the case type, and files the
+ * case for its party (a-new-case-filed-under-a-mandate).
+ *
+ * @return {string} `&mandate=<id>`, or ''.
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-create-sent-under-a-mandate-files-for-the-mandates-party
+ */
+function actingForQuery() {
+	let id
+	try {
+		id = globalThis.window?.sessionStorage?.getItem('portaliq.actingFor') || ''
+	} catch {
+		id = ''
+	}
+	return id !== '' && id !== 'self' ? `&mandate=${encodeURIComponent(id)}` : ''
+}
+
+/**
  * The header that carries a send's submission key, or none. The same rule as
  * `submissionKey.js`, kept here because this module imports nothing
  * (action-forward-survives-a-slow-answer REQ-AFS-001).
@@ -1610,7 +1630,8 @@ export function createPortalApi(config, store = {}) {
 		 * The action's id travels as `?actionId=`, so the server writes through
 		 * the action whose form was filled in. Two create actions on one schema
 		 * (a request and a complaint both writing `ticket`) otherwise fell to
-		 * whichever was declared first.
+		 * whichever was declared first. A resident acting under a mandate sends
+		 * it as `&mandate=`, so the case is filed for the mandate's party.
 		 *
 		 * @param {object} action Manifest action: `{ id, register, schema }`.
 		 * @param {object} data The whitelisted field values.
@@ -1620,7 +1641,7 @@ export function createPortalApi(config, store = {}) {
 		 */
 		async createObject(action, data) {
 			const id = action && typeof action.id === 'string' ? action.id : ''
-			const query = id !== '' ? `?actionId=${encodeURIComponent(id)}` : ''
+			const query = `${id !== '' ? `&actionId=${encodeURIComponent(id)}` : ''}${actingForQuery()}`.replace(/^&/, '?')
 			return send(
 				'POST',
 				`${col(action.register, action.schema)}${query}`,

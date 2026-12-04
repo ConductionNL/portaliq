@@ -91,6 +91,28 @@ test('the action id is encoded, and an action without an id sends none', async (
 	assert.equal(calls[1].url, '/apps/portaliq/portal/api/collections/r/s')
 })
 
+// a-new-case-filed-under-a-mandate: a resident acting under a mandate (the
+// acting-for switch keeps it in sessionStorage) sends it with the create, so
+// the server files the case for the mandate's party; yourself sends none.
+test('a create sent while acting under a mandate names the mandate', async () => {
+	const calls = stubBrowser()
+	const kept = { 'portaliq.actingFor': 'mandate 1' }
+	globalThis.window.sessionStorage = { getItem: (key) => kept[key] ?? null }
+	const api = createPortalApi({ apiBase: '/apps/portaliq/portal/api' })
+
+	await api.createObject({ id: 'createBezwaar', register: 'dossiq', schema: 'case' }, {})
+	await api.createObject({ register: 'dossiq', schema: 'case' }, {})
+	kept['portaliq.actingFor'] = 'self'
+	await api.createObject({ id: 'createBezwaar', register: 'dossiq', schema: 'case' }, {})
+	globalThis.window.sessionStorage = { getItem: () => { throw new Error('blocked') } }
+	await api.createObject({ id: 'createBezwaar', register: 'dossiq', schema: 'case' }, {})
+
+	assert.equal(calls[0].url, '/apps/portaliq/portal/api/collections/dossiq/case?actionId=createBezwaar&mandate=mandate%201')
+	assert.equal(calls[1].url, '/apps/portaliq/portal/api/collections/dossiq/case?mandate=mandate%201')
+	assert.equal(calls[2].url, '/apps/portaliq/portal/api/collections/dossiq/case?actionId=createBezwaar')
+	assert.equal(calls[3].url, '/apps/portaliq/portal/api/collections/dossiq/case?actionId=createBezwaar')
+})
+
 // The Vue site (/apps/portaliq/site). Its signed-in forms write through the
 // same shared adapter as the portal (src/shared/portalApi.js, tested above).
 // Its one create of its own is the landing-page form (FormBlock.vue): every
