@@ -645,6 +645,7 @@ import {
 import {
 	consumeOpenTarget,
 	forgetOpenTarget,
+	headLinkEntry,
 	navKeyFor,
 	recordPageForRow,
 } from '../../../shared/openRecord.js'
@@ -1855,6 +1856,22 @@ export default {
 				return {}
 			}
 			const props = {}
+			// A link beside the heading to another page ("Facturen" above a
+			// project's money), when the resident is offered that page.
+			const head = headLinkEntry(
+				this.nav,
+				item.block,
+				this.currentContribution?.app || '',
+			)
+			if (head) {
+				const route = routeForNav(head.entry)
+				props.headLink = {
+					label: head.label,
+					route,
+					href: this.hrefOf(route),
+				}
+				props.onNavigate = (target) => this.$emit('navigate', target)
+			}
 			if ((item.tableActions || []).length) {
 				props.rowActions = item.tableActions
 				props.offers = this.offers

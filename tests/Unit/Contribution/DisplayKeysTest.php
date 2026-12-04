@@ -116,6 +116,34 @@ class DisplayKeysTest extends TestCase {
 	}//end testTextKeysAreTrimmedAndBounded()
 
 	/**
+	 * A rows block keeps a well-formed link beside its heading; anything
+	 * else, or the link on another display, is dropped.
+	 *
+	 * @return void
+	 */
+	public function testARowsBlockKeepsItsHeadLink(): void {
+		$link = ['label' => ' Facturen ', 'app' => 'shillinq', 'page' => 'salesInvoices', 'extra' => 'x'];
+		$this->assertSame(
+			expected: ['label' => 'Facturen', 'page' => 'salesInvoices', 'app' => 'shillinq'],
+			actual: $this->keys(block: ['display' => 'rows', 'headLink' => $link])['headLink']
+		);
+		$own = $this->keys(block: ['display' => 'rows', 'headLink' => ['label' => 'Alles', 'page' => 'clientProjects']]);
+		$this->assertSame(expected: ['label' => 'Alles', 'page' => 'clientProjects'], actual: $own['headLink']);
+		foreach ([
+			['label' => '', 'page' => 'salesInvoices'],
+			['label' => 'Facturen'],
+			['label' => 'Facturen', 'page' => '../admin'],
+			['label' => 'Facturen', 'page' => 'salesInvoices', 'app' => 'shil linq'],
+			['label' => str_repeat('x', 81), 'page' => 'salesInvoices'],
+			'salesInvoices',
+		] as $bad) {
+			$this->assertArrayNotHasKey(key: 'headLink', array: $this->keys(block: ['display' => 'rows', 'headLink' => $bad]));
+		}
+
+		$this->assertArrayNotHasKey(key: 'headLink', array: $this->keys(block: ['display' => 'cards', 'headLink' => $link]));
+	}//end testARowsBlockKeepsItsHeadLink()
+
+	/**
 	 * Rows keep title fields, cards keep subtitle fields and an avatar.
 	 *
 	 * @return void

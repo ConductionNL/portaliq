@@ -247,3 +247,34 @@ function showsRowItself(page, collection) {
 			&& ['detail', 'citizenCase'].includes(block.type),
 	)
 }
+
+/**
+ * The link a block draws beside its heading (`headLink`): the words and the
+ * nav entry of the page it opens. The page is named by its id and, when it
+ * belongs to another app than the block's, by that app ("Facturen" above a
+ * project's money opens the invoice app's page). A link without words, or to
+ * a page the resident is not offered, is no link at all.
+ *
+ * @param {Array<object>} nav The resident's navigation entries.
+ * @param {object} block The block.
+ * @param {string} app The app that contributes the block.
+ * @return {{label: string, entry: object}|null} The link, or null.
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-block-may-link-to-another-page-beside-its-heading
+ */
+export function headLinkEntry(nav, block, app) {
+	const link = block?.headLink
+	if (!link || typeof link !== 'object') {
+		return null
+	}
+	const label = String(link.label || '').trim()
+	const page = String(link.page || '')
+	const owner = String(link.app || app || '')
+	if (label === '' || page === '' || owner === '') {
+		return null
+	}
+	const entry = (nav || []).find(
+		(candidate) =>
+			candidate.contribution?.app === owner && candidate.page?.id === page,
+	)
+	return entry ? { label, entry } : null
+}
