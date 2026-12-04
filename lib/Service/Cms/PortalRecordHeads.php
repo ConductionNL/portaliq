@@ -5,7 +5,8 @@
  *
  * The portal's own head over an open record of a contributed page: the
  * record field shown as a status badge, a meta line and an intro, both
- * filled from the record by the site, optionally in other languages. The
+ * filled from the record by the site, optionally in other languages, and
+ * buttons that open a call to action of the page from the head. The
  * page is named by its record collection, and optionally by the app that
  * contributes it, so the app's page stays generic and the portal draws it
  * the way its own board does. An entry without a collection, or with
@@ -53,7 +54,7 @@ class PortalRecordHeads {
 	private const INTRO_LENGTH = 400;
 
 	/**
-	 * The heads, well formed: `[{collection, app?, badgeField?, meta?, intro?, translations?}]`.
+	 * The heads, well formed: `[{collection, app?, badgeField?, meta?, intro?, buttons?, translations?}]`.
 	 *
 	 * @param mixed $heads The portal's `recordHeads`.
 	 *
@@ -109,13 +110,19 @@ class PortalRecordHeads {
 			$one['badgeField'] = $badge;
 		}
 
-		$one = array_merge($one, $this->words(words: $head));
+		$one     = array_merge($one, $this->words(words: $head));
+		$buttons = (new PortalRecordHeadButtons())->project(buttons: ($head['buttons'] ?? null));
+		if ($buttons !== []) {
+			$one['buttons'] = $buttons;
+		}
+
 		$translations = $this->translations(translations: ($head['translations'] ?? null));
 		if ($translations !== []) {
 			$one['translations'] = $translations;
 		}
 
-		if (isset($one['badgeField']) === false && isset($one['meta']) === false && isset($one['intro']) === false) {
+		$shown = array_intersect_key($one, array_flip(['badgeField', 'meta', 'intro', 'buttons']));
+		if ($shown === []) {
 			return null;
 		}
 

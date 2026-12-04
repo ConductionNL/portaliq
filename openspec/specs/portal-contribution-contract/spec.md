@@ -3576,6 +3576,33 @@ collection, and a page no entry names SHALL draw the eyebrow as before.
 - **GIVEN** a portal without `blockLayout` and without notes placed aside
 - **THEN** every page draws as before
 
+### Requirement: A record head may carry buttons that open a call to action of the page
+
+An entry of `recordHeads` MAY carry `buttons`, at most three, each with an `action`, a `label`, an
+optional `preset` (field name to text, at most five) and `translations` with `label` and `preset` per
+language code. On a page whose record is its heading, with a record open, the site SHALL draw the
+buttons beside the title, the first as the primary button, the others as secondary buttons, each
+only when a `cta` block of the page runs its `action`. Pressing one SHALL open that call to action's
+form in its place on the page, under the button's label, with the preset fields filled in and not
+asked, the open record still in the action's record field; the call to action SHALL then draw no
+button of its own. Closing the form SHALL give the focus back to the head button. A page that offers
+no such call to action (a record read under a mandate) SHALL draw no head buttons.
+
+#### Scenario: Board rijkshuisstijl/PtCase's head buttons
+- **GIVEN** portal `mijnoverheid-voorbeeld`'s `mijnZaken` head carries "Vraag stellen" and "Verzoek aanvullen", both on dossiq's `replyToMessage`, with subjects "Vraag over mijn zaak" and "Aanvulling op mijn verzoek"
+- **WHEN** Esther van Dam opens MVZ-2026-1187
+- **THEN** "Vraag stellen" (primary) and "Verzoek aanvullen" (secondary) stand beside the case's title, and the page draws no separate "Bericht sturen" button
+- **WHEN** she presses "Verzoek aanvullen"
+- **THEN** the message form opens under the heading "Verzoek aanvullen", asks for her message and attachments, and sends it about MVZ-2026-1187 with the subject "Aanvulling op mijn verzoek"
+
+#### Scenario: In English
+- **WHEN** the page is in English
+- **THEN** the buttons read "Ask a question" and "Add to your request"
+
+#### Scenario: Under a mandate
+- **GIVEN** a case read under a mandate, whose page offers no write
+- **THEN** the head draws no buttons
+
 ### Requirement: A collection block may show only the rows whose field holds one of its values
 
 A collection block MAY declare `rowsWhen: {field, in}`. It SHALL be kept only when `field` is a

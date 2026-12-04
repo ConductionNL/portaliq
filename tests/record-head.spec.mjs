@@ -9,7 +9,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
-import { filledHead, recordHeadFor } from '../src/site/lib/recordHead.js'
+import { filledHead, headButtons, recordHeadFor } from '../src/site/lib/recordHead.js'
 
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8')
 
@@ -69,4 +69,38 @@ test('the ministry portal words its case head, nl and en, and the page draws it'
 	assert.match(page, /data-testid="record-head-badge"/)
 	assert.match(page, /data-testid="record-head-intro"/)
 	assert.match(page, /recordHeadFor\(this\.portal\?\.recordHeads/)
+})
+
+test('head buttons: only for an action a call to action of the page runs, the first primary, in the page language', () => {
+	const head = {
+		collection: 'mijnZaken',
+		buttons: [
+			{ action: 'replyToMessage', label: 'Vraag stellen', preset: { subject: 'Vraag' }, translations: { en: { label: 'Ask a question', preset: { subject: 'Question' } } } },
+			{ action: 'createKlacht', label: 'Klacht indienen' },
+			{ action: 'replyToMessage', label: 'Verzoek aanvullen' },
+		],
+	}
+	const nl = headButtons(head, 'nl', ['replyToMessage'])
+	assert.deepEqual(nl.map((b) => [b.label, b.primary, b.preset]), [['Vraag stellen', true, { subject: 'Vraag' }], ['Verzoek aanvullen', false, {}]])
+	assert.notEqual(nl[0].key, nl[1].key)
+	assert.deepEqual(headButtons(head, 'en-GB', ['replyToMessage'])[0].preset, { subject: 'Question' })
+	assert.equal(headButtons(head, 'en', ['replyToMessage'])[0].label, 'Ask a question')
+	// A case read under a mandate offers no call to action: no buttons.
+	assert.deepEqual(headButtons(head, 'nl', []), [])
+	assert.deepEqual(headButtons(null, 'nl', ['replyToMessage']), [])
+})
+
+test('the ministry case head carries board PtCase\'s two buttons, and a head button opens the call to action in place', () => {
+	const site = JSON.parse(read('lib/Settings/sites/mijnoverheid-voorbeeld.json'))
+	const head = recordHeadFor(site.portal.recordHeads, { app: 'dossiq', collection: 'mijnZaken' })
+	assert.deepEqual(headButtons(head, 'nl', ['replyToMessage']).map((b) => b.label), ['Vraag stellen', 'Verzoek aanvullen'])
+	assert.deepEqual(headButtons(head, 'en', ['replyToMessage']).map((b) => b.label), ['Ask a question', 'Add to your request'])
+	const page = read('src/site/pages/collections/ContributionPage.vue')
+	assert.match(page, /data-testid="record-head-actions"/)
+	assert.match(page, /:opening="item\.kind === 'cta' \? openingFor\(item\) : null"/)
+	assert.match(page, /headOpens: true/)
+	const block = read('src/site/components/c/ActionBlock.vue')
+	assert.match(block, /v-if="!block\.headOpens"/)
+	assert.match(block, /:preset="formPreset"/)
+	assert.match(block, /\$emit\('closed'\)/)
 })

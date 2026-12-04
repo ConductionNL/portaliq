@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\Portaliq\Tests\Unit\Service\Cms;
 
+use OCA\Portaliq\Service\Cms\PortalRecordHeadButtons;
 use OCA\Portaliq\Service\Cms\PortalRecordHeads;
 use OCA\Portaliq\Service\Cms\PortalShell;
 use PHPUnit\Framework\TestCase;
@@ -84,6 +85,47 @@ class PortalRecordHeadsTest extends TestCase {
 		$many = array_fill(start_index: 0, count: 20, value: ['collection' => 'x', 'meta' => 'y']);
 		$this->assertCount(expectedCount: PortalRecordHeads::MAX, haystack: $heads->project(heads: $many));
 	}//end testIllFormedHeadsAreLeftOut()
+
+	/**
+	 * Buttons keep an action, a label, a preset and their translations; one without an action or label is dropped, at most three.
+	 *
+	 * @return void
+	 */
+	public function testButtonsAreHeldToTheirShape(): void {
+		$heads = new PortalRecordHeads();
+		$out   = $heads->project(
+			heads: [
+				[
+					'collection' => 'mijnZaken',
+					'buttons'    => [
+						[
+							'action'       => 'replyToMessage',
+							'label'        => ' Vraag stellen ',
+							'preset'       => ['subject' => 'Vraag', '../x' => 'y', 'empty' => ''],
+							'translations' => ['en' => ['label' => 'Ask a question'], 'bad lang' => ['label' => 'x']],
+						],
+						['action' => 'replyToMessage'],
+						['label' => 'No action'],
+						['action' => '../x', 'label' => 'Bad action'],
+						['action' => 'a', 'label' => 'A'],
+						['action' => 'b', 'label' => 'B'],
+						['action' => 'c', 'label' => 'C'],
+					],
+				],
+			]
+		);
+		$this->assertSame(
+			expected: [
+				'action'       => 'replyToMessage',
+				'label'        => 'Vraag stellen',
+				'preset'       => ['subject' => 'Vraag'],
+				'translations' => ['en' => ['label' => 'Ask a question']],
+			],
+			actual: $out[0]['buttons'][0]
+		);
+		$this->assertSame(expected: ['replyToMessage', 'a', 'b'], actual: array_column($out[0]['buttons'], 'action'));
+		$this->assertCount(expectedCount: PortalRecordHeadButtons::MAX_BUTTONS, haystack: $out[0]['buttons']);
+	}//end testButtonsAreHeldToTheirShape()
 
 	/**
 	 * The shell serves the portal's heads to the site.
