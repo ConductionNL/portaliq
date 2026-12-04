@@ -14,6 +14,7 @@ const WORDS = {
 		typedLabel: 'Uw naam als handtekening',
 		boxLabel: 'Tekenvak voor uw handtekening',
 		signatureSet: 'Handtekening geplaatst',
+		ticked: 'Ja',
 		emailSend: 'Stuur een code',
 		emailSent:
 			'Wij hebben een code gestuurd naar {email}. Vul de code hieronder in. De code is 15 minuten geldig.',
@@ -63,6 +64,7 @@ const WORDS = {
 		typedLabel: 'Your name as signature',
 		boxLabel: 'Box to draw your signature in',
 		signatureSet: 'Signature added',
+		ticked: 'Yes',
 		emailSend: 'Send a code',
 		emailSent:
 			'We sent a code to {email}. Enter the code below. The code works for 15 minutes.',

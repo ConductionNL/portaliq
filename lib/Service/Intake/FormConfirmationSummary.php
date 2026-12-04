@@ -102,6 +102,15 @@ class FormConfirmationSummary {
 			return '';
 		}
 
+		if ($value === true) {
+			// A ticked box reads as a mark; an unticked one (false) is left out below.
+			return '✓';
+		}
+
+		if ($value === false) {
+			return '';
+		}
+
 		return $this->optionText(field: $field, text: trim((string)$value));
 	}//end text()
 

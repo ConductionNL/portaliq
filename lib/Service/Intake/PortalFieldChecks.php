@@ -69,6 +69,7 @@ class PortalFieldChecks {
 		$this->shapedAnswers = [
 			FileAnswer::TYPE     => new FileAnswer(l10n: $l10n),
 			LocationAnswer::TYPE => new LocationAnswer(l10n: $l10n),
+			TickAnswer::TYPE     => new TickAnswer(),
 		];
 	}//end __construct()
 

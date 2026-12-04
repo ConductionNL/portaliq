@@ -1233,7 +1233,7 @@
 		{
 			"route": "/offerte-aanvragen",
 			"title": "Offerte aanvragen",
-			"summary": "Een adviseur komt langs en rekent het voor je uit, zonder kosten.",
+			"summary": "Vertel ons wat je wilt en waar je woont. Een adviseur belt je binnen een werkdag, komt langs en rekent het voor je uit. Het adviesgesprek is gratis en je zit nergens aan vast.",
 			"status": "published",
 			"locale": "nl",
 			"body": {
@@ -1241,95 +1241,128 @@
 				"widgets": [
 					{
 						"id": "mz-offerte-01",
-						"widgetKey": "nlHeading",
+						"widgetKey": "intakeForm",
 						"gridX": 0,
 						"gridY": 0,
 						"gridWidth": 8,
-						"gridHeight": 1,
+						"gridHeight": 9,
 						"props": {
-							"text": "Offerte aanvragen",
-							"level": 1
+							"route": "/offerte-aanvragen",
+							"hideFormName": true
 						}
 					},
 					{
 						"id": "mz-offerte-02",
-						"widgetKey": "nlParagraph",
-						"gridX": 0,
-						"gridY": 1,
-						"gridWidth": 8,
-						"gridHeight": 1,
-						"props": {
-							"text": "Een warmtepomp, zonnepanelen of een thuisbatterij. Een adviseur komt bij je thuis, bekijkt het huis en de meterkast en rekent het voor je uit. Dat kost niets."
-						}
-					},
-					{
-						"id": "mz-offerte-03",
 						"widgetKey": "nlHeading",
-						"gridX": 0,
-						"gridY": 2,
-						"gridWidth": 8,
+						"gridX": 8,
+						"gridY": 0,
+						"gridWidth": 4,
 						"gridHeight": 1,
 						"props": {
-							"text": "Zo vraag je een offerte aan",
+							"text": "Dit heb je nodig",
 							"level": 2
 						}
 					},
 					{
-						"id": "mz-offerte-04",
+						"id": "mz-offerte-03",
 						"widgetKey": "nlList",
-						"gridX": 0,
-						"gridY": 3,
-						"gridWidth": 8,
+						"gridX": 8,
+						"gridY": 1,
+						"gridWidth": 4,
 						"gridHeight": 1,
 						"props": {
 							"items": [
-								"Bel ons of mail naar info@zuidwaard.example",
-								"We plannen een adviesgesprek bij je thuis",
-								"Binnen een week heb je de offerte in Mijn Zuidwaard"
+								"Je postcode en huisnummer",
+								"Het bouwjaar van je woning, of het energielabel als je dat weet",
+								"Je jaarverbruik gas en stroom, van je laatste jaarnota"
 							]
 						}
 					},
 					{
-						"id": "mz-offerte-05",
-						"widgetKey": "nlParagraph",
-						"gridX": 0,
-						"gridY": 4,
-						"gridWidth": 8,
+						"id": "mz-offerte-04",
+						"widgetKey": "nlHeading",
+						"gridX": 8,
+						"gridY": 2,
+						"gridWidth": 4,
 						"gridHeight": 1,
 						"props": {
-							"text": "Teken je de offerte, dan volg je daarna je project stap voor stap in Mijn Zuidwaard."
+							"text": "En dan?",
+							"level": 2
+						}
+					},
+					{
+						"id": "mz-offerte-05",
+						"widgetKey": "nlList",
+						"gridX": 8,
+						"gridY": 3,
+						"gridWidth": 4,
+						"gridHeight": 1,
+						"props": {
+							"items": [
+								"Een adviseur belt je binnen een werkdag en plant een bezoek.",
+								"Het bezoek duurt ongeveer een uur. De adviseur bekijkt je ketel, meterkast en dak.",
+								"Je offerte staat binnen vijf werkdagen in Mijn Zuidwaard, met de subsidie erbij."
+							],
+							"ordered": true
 						}
 					},
 					{
 						"id": "mz-offerte-06",
 						"widgetKey": "nlHeading",
 						"gridX": 8,
-						"gridY": 1,
+						"gridY": 4,
 						"gridWidth": 4,
 						"gridHeight": 1,
 						"props": {
-							"text": "Storing of vraag?",
+							"text": "Al klant bij Zuidwaard?",
 							"level": 2
 						}
 					},
 					{
 						"id": "mz-offerte-07",
-						"widgetKey": "nlDescriptionList",
+						"widgetKey": "nlParagraph",
 						"gridX": 8,
-						"gridY": 2,
+						"gridY": 5,
 						"gridWidth": 4,
-						"gridHeight": 2,
+						"gridHeight": 1,
 						"props": {
-							"items": [
-								{
-									"term": "Telefoon",
-									"description": "0800 000 0000 (voorbeeldnummer)"
-								},
-								{
-									"term": "Storingsdienst",
-									"description": "7 dagen per week, 7.00 tot 22.00 uur"
-								}
-							]
+							"text": "Log in, dan zie je de offerte straks bij je project."
+						}
+					},
+					{
+						"id": "mz-offerte-08",
+						"widgetKey": "nlButtonLink",
+						"gridX": 8,
+						"gridY": 6,
+						"gridWidth": 4,
+						"gridHeight": 1,
+						"props": {
+							"label": "Inloggen op Mijn Zuidwaard",
+							"href": "/",
+							"kind": "secondary"
+						}
+					},
+					{
+						"id": "mz-offerte-09",
+						"widgetKey": "nlHeading",
+						"gridX": 8,
+						"gridY": 7,
+						"gridWidth": 4,
+						"gridHeight": 1,
+						"props": {
+							"text": "Liever bellen?",
+							"level": 2
+						}
+					},
+					{
+						"id": "mz-offerte-10",
+						"widgetKey": "nlParagraph",
+						"gridX": 8,
+						"gridY": 8,
+						"gridWidth": 4,
+						"gridHeight": 1,
+						"props": {
+							"text": "Bel 0800 000 0000 (voorbeeldnummer) op werkdagen van 8.00 tot 17.30 uur. Dan vult een adviseur de aanvraag samen met je in."
 						}
 					}
 				]
@@ -2842,103 +2875,136 @@
 		{
 			"route": "/offerte-aanvragen",
 			"title": "Request a quote",
-			"summary": "An adviser visits and works out the numbers for you, free of charge.",
+			"summary": "Tell us what you want and where you live. An adviser calls you within one working day, visits and works out the numbers for you. The advice visit is free and you are not committed to anything.",
 			"status": "published",
 			"locale": "en",
 			"body": {
 				"type": "grid",
 				"widgets": [
 					{
-						"id": "mz-offerte-01-en",
-						"widgetKey": "nlHeading",
+						"id": "mz-quote-01",
+						"widgetKey": "intakeForm",
 						"gridX": 0,
 						"gridY": 0,
 						"gridWidth": 8,
-						"gridHeight": 1,
+						"gridHeight": 9,
 						"props": {
-							"text": "Request a quote",
-							"level": 1
+							"route": "/offerte-aanvragen",
+							"hideFormName": true
 						}
 					},
 					{
-						"id": "mz-offerte-02-en",
-						"widgetKey": "nlParagraph",
-						"gridX": 0,
-						"gridY": 1,
-						"gridWidth": 8,
-						"gridHeight": 1,
-						"props": {
-							"text": "A heat pump, solar panels or a home battery. An adviser comes to your home, looks at the house and the meter cupboard and works out the numbers for you. It costs nothing."
-						}
-					},
-					{
-						"id": "mz-offerte-03-en",
+						"id": "mz-quote-02",
 						"widgetKey": "nlHeading",
-						"gridX": 0,
-						"gridY": 2,
-						"gridWidth": 8,
+						"gridX": 8,
+						"gridY": 0,
+						"gridWidth": 4,
 						"gridHeight": 1,
 						"props": {
-							"text": "How to request a quote",
+							"text": "What you need",
 							"level": 2
 						}
 					},
 					{
-						"id": "mz-offerte-04-en",
+						"id": "mz-quote-03",
 						"widgetKey": "nlList",
-						"gridX": 0,
-						"gridY": 3,
-						"gridWidth": 8,
-						"gridHeight": 1,
-						"props": {
-							"items": [
-								"Call us or email info@zuidwaard.example",
-								"We schedule an advice visit at your home",
-								"Within a week the quote is in Mijn Zuidwaard"
-							]
-						}
-					},
-					{
-						"id": "mz-offerte-05-en",
-						"widgetKey": "nlParagraph",
-						"gridX": 0,
-						"gridY": 4,
-						"gridWidth": 8,
-						"gridHeight": 1,
-						"props": {
-							"text": "Once you sign the quote, you follow your project step by step in Mijn Zuidwaard."
-						}
-					},
-					{
-						"id": "mz-offerte-06-en",
-						"widgetKey": "nlHeading",
 						"gridX": 8,
 						"gridY": 1,
 						"gridWidth": 4,
 						"gridHeight": 1,
 						"props": {
-							"text": "A fault or a question?",
+							"items": [
+								"Your postcode and house number",
+								"The year your home was built, or its energy label if you know it",
+								"Your yearly gas and electricity use, from your last annual bill"
+							]
+						}
+					},
+					{
+						"id": "mz-quote-04",
+						"widgetKey": "nlHeading",
+						"gridX": 8,
+						"gridY": 2,
+						"gridWidth": 4,
+						"gridHeight": 1,
+						"props": {
+							"text": "What happens next?",
 							"level": 2
 						}
 					},
 					{
-						"id": "mz-offerte-07-en",
-						"widgetKey": "nlDescriptionList",
+						"id": "mz-quote-05",
+						"widgetKey": "nlList",
 						"gridX": 8,
-						"gridY": 2,
+						"gridY": 3,
 						"gridWidth": 4,
-						"gridHeight": 2,
+						"gridHeight": 1,
 						"props": {
 							"items": [
-								{
-									"term": "Phone",
-									"description": "0800 000 0000 (example number)"
-								},
-								{
-									"term": "Fault service",
-									"description": "7 days a week, 7.00 to 22.00"
-								}
-							]
+								"An adviser calls you within one working day and plans a visit.",
+								"The visit takes about an hour. The adviser looks at your boiler, meter cupboard and roof.",
+								"Your quote is in Mijn Zuidwaard within five working days, with the grant included."
+							],
+							"ordered": true
+						}
+					},
+					{
+						"id": "mz-quote-06",
+						"widgetKey": "nlHeading",
+						"gridX": 8,
+						"gridY": 4,
+						"gridWidth": 4,
+						"gridHeight": 1,
+						"props": {
+							"text": "Already a Zuidwaard client?",
+							"level": 2
+						}
+					},
+					{
+						"id": "mz-quote-07",
+						"widgetKey": "nlParagraph",
+						"gridX": 8,
+						"gridY": 5,
+						"gridWidth": 4,
+						"gridHeight": 1,
+						"props": {
+							"text": "Log in, and you will see the quote with your project later."
+						}
+					},
+					{
+						"id": "mz-quote-08",
+						"widgetKey": "nlButtonLink",
+						"gridX": 8,
+						"gridY": 6,
+						"gridWidth": 4,
+						"gridHeight": 1,
+						"props": {
+							"label": "Log in to Mijn Zuidwaard",
+							"href": "/",
+							"kind": "secondary"
+						}
+					},
+					{
+						"id": "mz-quote-09",
+						"widgetKey": "nlHeading",
+						"gridX": 8,
+						"gridY": 7,
+						"gridWidth": 4,
+						"gridHeight": 1,
+						"props": {
+							"text": "Rather call?",
+							"level": 2
+						}
+					},
+					{
+						"id": "mz-quote-10",
+						"widgetKey": "nlParagraph",
+						"gridX": 8,
+						"gridY": 8,
+						"gridWidth": 4,
+						"gridHeight": 1,
+						"props": {
+							"text": "Call 0800 000 0000 (example number) on working days from 8.00 to 17.30. An adviser then fills in the request with you."
 						}
 					}
 				]
