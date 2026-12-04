@@ -931,7 +931,8 @@ test('the Zuiddrecht site lays out its own area as the MyMenu and MyCases boards
 	// 0.155.0: portal 0.51.0, a side-column note filled from the open record (term card, who sees the case).
 	// 0.156.0: portal 0.52.0, recordHeads (board rijkshuisstijl/PtCase's head card).
 	// 0.157.0: portal 0.53.0, recordHeads buttons (PtCase's 'Vraag stellen', 'Verzoek aanvullen').
-	assert.equal(register.info.version, '0.157.0')
+	// 0.158.0: portalFormBinding 0.10.0, translations (a form's words per language).
+	assert.equal(register.info.version, '0.158.0')
 })
 
 // zuiddrecht-site-details: the portal names the organisation of the example
