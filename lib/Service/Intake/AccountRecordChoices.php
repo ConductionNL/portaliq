@@ -1,0 +1,325 @@
+<?php
+
+/**
+ * Portaliq Account Record Choices (choices-from-the-accounts-own-records)
+ *
+ * A choice field may offer the signed-in account's own records: a field whose
+ * `options.collection` names a collection an app contributes to the portal
+ * gets the rows that collection shows this account as its options, read on
+ * the server through the same scoped read as the collection's own page. The
+ * value is the row's id; the label, the second line and a small status badge
+ * come from the field's templates. Without a session, or when the collection
+ * shows the account nothing, the field offers nothing and so takes nothing.
+ *
+ * @category Intake
+ * @package  OCA\Portaliq\Service\Intake
+ *
+ * @author    Conduction Development Team <info@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ *
+ * @link https://conduction.nl
+ *
+ * @spec openspec/specs/portal-form-data/spec.md#requirement-a-choice-field-may-offer-the-accounts-own-records-req-dif-007
+ */
+
+declare(strict_types=1);
+
+namespace OCA\Portaliq\Service\Intake;
+
+use DateTimeImmutable;
+use OCA\Portaliq\Kernel\Contracts\PortalContributionRegistryInterface;
+use OCA\Portaliq\Kernel\Support\SessionTrust;
+use OCA\Portaliq\Service\ScopedCollectionReaderInterface;
+use OCP\IL10N;
+use Throwable;
+
+/**
+ * Fills the options of a field that names a contributed collection.
+ *
+ * Nothing here names an app or a procedure: the collection, the templates and
+ * the badge words are the published form's configuration.
+ *
+ * @spec openspec/specs/portal-form-data/spec.md#requirement-a-choice-field-may-offer-the-accounts-own-records-req-dif-007
+ */
+class AccountRecordChoices {
+	/**
+	 * The most rows one field offers.
+	 */
+	private const LIMIT = 50;
+
+	/**
+	 * Constructor.
+	 *
+	 * @param PortalContributionRegistryInterface $registry The contributions the subject may see.
+	 * @param ScopedCollectionReaderInterface     $reader   Reads a collection scoped to the subject.
+	 * @param IL10N                               $l10n     Writes a date in the visitor's language.
+	 */
+	public function __construct(
+		private readonly PortalContributionRegistryInterface $registry,
+		private readonly ScopedCollectionReaderInterface $reader,
+		private readonly IL10N $l10n,
+	) {
+	}//end __construct()
+
+	/**
+	 * The rendered form with every account-record field's options filled.
+	 *
+	 * @param array<string, mixed>      $render  The rendered form, with its `fields`.
+	 * @param array<string, mixed>|null $subject The signed-in subject, or null.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/specs/portal-form-data/spec.md#requirement-a-choice-field-may-offer-the-accounts-own-records-req-dif-007
+	 */
+	public function filled(array $render, ?array $subject): array {
+		$fields = ($render['fields'] ?? null);
+		if (is_array($fields) === false) {
+			return $render;
+		}
+
+		foreach ($fields as $index => $field) {
+			if (is_array($field) === true && self::sourceOf(field: $field) !== null) {
+				$fields[$index] = $this->withOptions(field: $field, subject: $subject);
+			}
+		}
+
+		$render['fields'] = $fields;
+
+		return $render;
+	}//end filled()
+
+	/**
+	 * The field's `options` when it names a collection, else null.
+	 *
+	 * @param array<string, mixed> $field The field.
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	public static function sourceOf(array $field): ?array {
+		$options = ($field['options'] ?? null);
+		if (is_array($options) === false || is_string($options['collection'] ?? null) === false || trim($options['collection']) === '') {
+			return null;
+		}
+
+		return $options;
+	}//end sourceOf()
+
+	/**
+	 * One field with the account's rows as its options; none closes it.
+	 *
+	 * @param array<string, mixed>      $field   The field.
+	 * @param array<string, mixed>|null $subject The signed-in subject, or null.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function withOptions(array $field, ?array $subject): array {
+		$source  = (array)self::sourceOf(field: $field);
+		$options = [];
+		foreach ($this->rows(source: $source, subject: $subject) as $row) {
+			$option = $this->option(row: $row, source: $source);
+			if ($option !== null) {
+				$options[] = $option;
+			}
+		}
+
+		$field['options'] = $options;
+		if ($options === []) {
+			// Offers nothing, so the validator takes nothing (as an empty reference list).
+			$field['referenceListEmpty'] = true;
+		}
+
+		return $field;
+	}//end withOptions()
+
+	/**
+	 * The rows the named collection shows this subject, or none.
+	 *
+	 * @param array<string, mixed>      $source  The field's options declaration.
+	 * @param array<string, mixed>|null $subject The signed-in subject, or null.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 */
+	private function rows(array $source, ?array $subject): array {
+		if ($subject === null || trim((string)($subject['subjectRef'] ?? '')) === '') {
+			return [];
+		}
+
+		$match = $this->collection(subject: $subject, app: trim((string)($source['app'] ?? '')), id: trim((string)$source['collection']));
+		if ($match === null) {
+			return [];
+		}
+
+		$collection = $match['collection'];
+		try {
+			return $this->reader->readCollection(
+				register: (string)($collection['register'] ?? ''),
+				schema: (string)($collection['schema'] ?? ''),
+				scopeField: (string)($collection['scopeField'] ?? 'subjectRef'),
+				subjectRef: (string)$subject['subjectRef'],
+				organisation: (string)($subject['organisation'] ?? ''),
+				limit: self::LIMIT,
+				scopeClaim: (string)($collection['scopeClaim'] ?? ''),
+				contributingApp: $match['app'],
+				via: ($collection['via'] ?? null),
+				audience: (string)($subject['audience'] ?? ''),
+				fields: ($collection['fields'] ?? null),
+				filter: (array)($collection['filter'] ?? [])
+			);
+		} catch (Throwable) {
+			return [];
+		}
+	}//end rows()
+
+	/**
+	 * The subject's own collection with this id, from this app when one is named.
+	 *
+	 * A collection that is anonymous, or asks a higher trust than the session
+	 * has, offers nothing: the field shows only the account's own rows.
+	 *
+	 * @param array<string, mixed> $subject The subject.
+	 * @param string               $app     The contributing app, or '' for any.
+	 * @param string               $id      The collection id.
+	 *
+	 * @return array{collection: array<string, mixed>, app: string}|null
+	 */
+	private function collection(array $subject, string $app, string $id): ?array {
+		foreach (($this->registry->aggregateFor($subject)['contributions'] ?? []) as $contribution) {
+			$from = (string)($contribution['app'] ?? '');
+			if ($app !== '' && $from !== $app) {
+				continue;
+			}
+
+			foreach ((array)($contribution['collections'] ?? []) as $collection) {
+				if (is_array($collection) === false || ($collection['id'] ?? '') !== $id || ($collection['anonymous'] ?? false) === true) {
+					continue;
+				}
+
+				if ((new SessionTrust())->trustSatisfies(($subject['trust'] ?? ''), ($collection['minTrust'] ?? null)) === false) {
+					return null;
+				}
+
+				return ['collection' => $collection, 'app' => $from];
+			}
+		}
+
+		return null;
+	}//end collection()
+
+	/**
+	 * One row as an option, or null when it has no id.
+	 *
+	 * @param array<string, mixed> $row    The row.
+	 * @param array<string, mixed> $source The field's options declaration.
+	 *
+	 * @return array{value: string, label: string, description: string, badge?: string, badgeTone?: string}|null
+	 */
+	private function option(array $row, array $source): ?array {
+		$id = (string)($row['id'] ?? $row['uuid'] ?? ($row['@self']['id'] ?? ''));
+		if ($id === '') {
+			return null;
+		}
+
+		$badgeField = trim((string)($source['badge'] ?? ''));
+		$state      = '';
+		if ($badgeField !== '' && is_scalar($row[$badgeField] ?? null) === true) {
+			$state = (string)$row[$badgeField];
+		}
+
+		$label = $this->filledIn(template: (string)($source['label'] ?? '{title}'), row: $row);
+		$option = [
+			'value' => $id,
+			'label' => $label !== '' ? $label : $id,
+			'description' => $this->filledIn(template: $this->descriptionTemplate(source: $source, state: $state), row: $row),
+		];
+
+		$badge = trim((string)(((array)($source['badgeLabels'] ?? []))[$state] ?? ''));
+		if ($badge !== '') {
+			$option['badge'] = $badge;
+			$tone = trim((string)(((array)($source['badgeTones'] ?? []))[$state] ?? ''));
+			if ($tone !== '') {
+				$option['badgeTone'] = $tone;
+			}
+		}
+
+		return $option;
+	}//end option()
+
+	/**
+	 * The second line's template: the one for the row's badge state, else the field's own.
+	 *
+	 * @param array<string, mixed> $source The field's options declaration.
+	 * @param string               $state  The row's value in the badge field.
+	 *
+	 * @return string
+	 */
+	private function descriptionTemplate(array $source, string $state): string {
+		$byState = (array)($source['descriptions'] ?? []);
+		if ($state !== '' && is_string($byState[$state] ?? null) === true) {
+			return $byState[$state];
+		}
+
+		return (string)($source['description'] ?? '');
+	}//end descriptionTemplate()
+
+	/**
+	 * A template with each `{field}` replaced by the row's value; a date is
+	 * written out in the visitor's language. A part between ` · ` separators
+	 * whose fields are all empty is left out, so a missing note leaves no
+	 * trailing separator.
+	 *
+	 * @param string               $template The template.
+	 * @param array<string, mixed> $row      The row.
+	 *
+	 * @return string
+	 */
+	public function filledIn(string $template, array $row): string {
+		$parts = [];
+		foreach (explode(' · ', $template) as $part) {
+			$empty  = false;
+			$filled = (string)preg_replace_callback(
+				'/\{([A-Za-z0-9_]+)\}/',
+				function (array $found) use ($row, &$empty): string {
+					$value = $this->valueText(value: ($row[$found[1]] ?? null));
+					if ($value === '') {
+						$empty = true;
+					}
+
+					return $value;
+				},
+				$part
+			);
+			if ($empty === false && trim($filled) !== '') {
+				$parts[] = trim($filled);
+			}
+		}
+
+		return implode(' · ', $parts);
+	}//end filledIn()
+
+	/**
+	 * A row value as text: a date in the visitor's language, any other scalar as is.
+	 *
+	 * @param mixed $value The value.
+	 *
+	 * @return string
+	 */
+	private function valueText(mixed $value): string {
+		if (is_scalar($value) === false) {
+			return '';
+		}
+
+		$text = trim((string)$value);
+		if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $text) === 1) {
+			$date = DateTimeImmutable::createFromFormat('!Y-m-d', $text);
+			if ($date !== false) {
+				return (string)$this->l10n->l('date', $date, ['width' => 'long']);
+			}
+		}
+
+		return $text;
+	}//end valueText()
+}//end class

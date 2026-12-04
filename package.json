@@ -44,7 +44,7 @@
     "check:block-notes": "node --test tests/block-notes.spec.mjs",
     "check:markdown-chunk": "node --test tests/markdown-block-chunk.spec.mjs tests/markdown-block-classes.spec.mjs",
     "check:record-conversations": "node --test tests/record-conversations.spec.mjs tests/record-conversations-page.spec.mjs",
-    "check:choice-card-field": "node --test tests/choice-card-field.spec.mjs",
+    "check:choice-card-field": "node --test tests/choice-card-field.spec.mjs tests/choice-card-badge.spec.mjs",
     "check:intake-send-failed": "node --test tests/intake-send-failed.spec.mjs",
     "check:account-pages-language": "node --test tests/account-pages-language.spec.mjs",
     "check:profile-prefill": "node --test tests/profile-prefill.spec.mjs",
