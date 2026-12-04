@@ -306,6 +306,26 @@ class PortalIntakeControllerTest extends TestCase {
 
 	}//end testASessionAtTheFormsLevelIsAccepted()
 
+	/**
+	 * binding-stamps-the-sessions-party: a binding that names `partyField`
+	 * gets the party the session files for; a company signed in with
+	 * eHerkenning files as its company, anyone else as themselves.
+	 *
+	 * @spec openspec/specs/portal-intake-form/spec.md#requirement-a-binding-may-name-the-field-that-holds-the-sessions-party
+	 */
+	public function testABindingNamingAPartyFieldGetsTheSessionsParty(): void {
+		$binding = ['portal' => 'gemeente-x', 'route' => 'aanvragen/verhuizing', 'destination' => ['register' => 'dossiq', 'schema' => 'case', 'subjectField' => 'portalSubject', 'partyField' => 'portalParty']];
+		foreach ([
+			'kvk:12345678' => ['subjectRef' => 'eh-1', 'trust' => 'substantial', 'provider' => 'eherkenning', 'kvk' => '12345678'],
+			'subject:bsn:999993653' => ['subjectRef' => 'bsn:999993653', 'trust' => 'substantial', 'provider' => 'digid'],
+		] as $party => $subject) {
+			$controller = $this->controller(render: $this->hostedForm(), binding: $binding, subject: $subject);
+			$controller->submit(route: 'aanvragen/verhuizing', answers: ['postcode' => '1234 AB']);
+
+			$this->assertSame($party, $this->submit->calls[0]['mapping']['fixed']['portalParty']);
+		}
+	}//end testABindingNamingAPartyFieldGetsTheSessionsParty()
+
 	public function testAPortalRequiringIdentifiedIntakeAcceptsNothingAnonymous(): void {
 		$controller = $this->controller(
 			render: $this->hostedForm(),
@@ -444,7 +464,7 @@ class PortalIntakeControllerTest extends TestCase {
 			'objects' => [],
 		]);
 		$schemas = $this->createMock(PortalSchemaReader::class);
-		$schemas->method('readSchema')->willReturn(['properties' => array_fill_keys(['postcode', 'mail', 'startdatum', 'einddatum', 'soortVergunning', 'statements', 'decisions', 'verifiedEmails', 'fieldMeta', 'portalSubject', 'externalReference', 'filledBy', 'applicant', 'intakeObligations'], ['type' => 'string'])]);
+		$schemas->method('readSchema')->willReturn(['properties' => array_fill_keys(['postcode', 'mail', 'startdatum', 'einddatum', 'soortVergunning', 'statements', 'decisions', 'verifiedEmails', 'fieldMeta', 'portalSubject', 'externalReference', 'filledBy', 'applicant', 'intakeObligations', 'portalParty'], ['type' => 'string'])]);
 		$intake = new DestinationIntake(
 			submitter: new DestinationSubmit($this->submit->container(), $this->createMock(LoggerInterface::class)),
 			mapping: new DestinationMapping(),
@@ -517,7 +537,7 @@ class PortalIntakeControllerTest extends TestCase {
 	 */
 	private static function deskSetting(): array {
 		return [
-			'binding' => ['portal' => 'gemeente-x', 'route' => 'aanvragen/verhuizing', 'staffMayFill' => true, 'destination' => ['register' => 'dossiq', 'schema' => 'case', 'subjectField' => 'portalSubject']],
+			'binding' => ['portal' => 'gemeente-x', 'route' => 'aanvragen/verhuizing', 'staffMayFill' => true, 'destination' => ['register' => 'dossiq', 'schema' => 'case', 'subjectField' => 'portalSubject', 'partyField' => 'portalParty']],
 			'site' => ['slug' => 'gemeente-x', 'organisation' => 'gemeente-x', 'authentication' => ['deskGroup' => 'balie']],
 			'subject' => ['subjectRef' => 'balie1', 'trust' => 'low', 'provider' => 'desk'],
 		];
@@ -546,8 +566,9 @@ class PortalIntakeControllerTest extends TestCase {
 		$fixed = $this->submit->calls[0]['mapping']['fixed'];
 		$this->assertSame(['uid' => 'balie1', 'displayName' => 'Bart Balie'], $fixed['filledBy']);
 		$this->assertSame(['kind' => 'bsn', 'value' => '999993653'], $fixed['applicant']);
-		// The employee is not the subject of the case.
+		// The employee is not the subject of the case, nor its party.
 		$this->assertArrayNotHasKey('portalSubject', $fixed);
+		$this->assertArrayNotHasKey('portalParty', $fixed);
 	}//end testAnEmployeeSendsTheFormForAResidentAndBothAreRecorded()
 
 	/**
