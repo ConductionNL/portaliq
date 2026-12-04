@@ -51,7 +51,17 @@
 			<!-- The record's name as the page's h1, the page label and the
 			     record's reference as its eyebrow. -->
 			<div v-if="recordHeads" class="pq-record__titles">
-				<p class="pq-record__eyebrow" data-testid="record-eyebrow">
+				<!-- The portal's own head over the record (recordHeads): the
+				     status as a badge and a meta line in place of the eyebrow,
+				     an intro under the title (board rijkshuisstijl/PtCase). -->
+				<p
+					v-if="ownHead && (ownHead.badge || ownHead.meta)"
+					class="pq-record__meta"
+					data-testid="record-head-meta">
+					<span v-if="ownHead.badge" class="pq-record__badge" data-testid="record-head-badge">{{ ownHead.badge }}</span>
+					<span v-if="ownHead.meta">{{ ownHead.meta }}</span>
+				</p>
+				<p v-else class="pq-record__eyebrow" data-testid="record-eyebrow">
 					{{ eyebrow }}
 				</p>
 				<h1
@@ -62,6 +72,12 @@
 					data-testid="site-account-title">
 					{{ recordName }}
 				</h1>
+				<p
+					v-if="ownHead && ownHead.intro.length"
+					class="utrecht-paragraph pq-record__intro"
+					data-testid="record-head-intro">
+					{{ ownHead.intro.join(' ') }}
+				</p>
 			</div>
 			<h2
 				v-else
@@ -675,6 +691,7 @@ import { mijnTranslator, siteHref } from '../../components/mijn/rows.js'
 import { fillTemplate, recordLabel } from '../../components/mijn/template.js'
 import { pageParts, withBlockLayout } from '../../lib/blockLayout.js'
 import { withOwnBlockWords } from '../../lib/portalTexts.js'
+import { filledHead, recordHeadFor } from '../../lib/recordHead.js'
 import { accountPageTranslator } from '../e/translate.js'
 import { keepMessageTo } from '../inbox/conversations.js'
 import { keepRecordToOpen, sessionStore as tabStore } from '../inbox/inbox.js'
@@ -1098,6 +1115,21 @@ export default {
 			return [this.entry?.label || this.currentPage?.label, reference]
 				.filter(Boolean)
 				.join(' · ')
+		},
+
+		/**
+		 * The portal's own head over the open record (`recordHeads`), filled
+		 * from it: badge, meta line and intro; null when the portal words none.
+		 *
+		 * @return {{badge: string, meta: string, intro: Array<string>}|null}
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-word-the-head-of-an-open-record
+		 */
+		ownHead() {
+			const head = recordHeadFor(this.portal?.recordHeads, {
+				app: this.currentContribution?.app || '',
+				collection: this.recordPage?.collection || '',
+			})
+			return filledHead(head, this.activeRecord, this.lang)
 		},
 
 		backLabel() {
@@ -2109,6 +2141,40 @@ export default {
 
 .pq-record__title--h1 {
 	line-height: 1.15;
+}
+
+/* The portal's own head (recordHeads): the status badge and the meta line
+   over the title, the intro under it (board rijkshuisstijl/PtCase). */
+.pq-record__meta {
+	margin: 0;
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.375rem 0.75rem;
+	font-size: 0.875rem;
+	color: var(
+		--thematiq-website-text-muted,
+		var(--nldesign-color-text-muted, inherit)
+	);
+}
+
+.pq-record__badge {
+	display: inline-flex;
+	align-items: center;
+	padding: 0.1875rem 0.625rem;
+	border-radius: var(--nldesign-border-radius-small, 2px);
+	background: var(
+		--nldesign-color-background-subtle,
+		color-mix(in srgb, currentColor 8%, transparent)
+	);
+	color: var(--nldesign-color-primary, var(--utrecht-document-color, CanvasText));
+	font-weight: 600;
+	white-space: nowrap;
+}
+
+.pq-record__intro {
+	margin: 0;
+	max-inline-size: 46rem;
 }
 
 /* The parts of a page (a-portal-lays-out-contributed-blocks). One part

@@ -196,6 +196,21 @@
 				"version": "2026-12-03"
 			}
 		},
+		"recordHeads": [
+			{
+				"collection": "mijnZaken",
+				"app": "dossiq",
+				"badgeField": "statusPublicLabel",
+				"meta": "Ministerie van Voorbeeldzaken · zaaknummer {identifier}",
+				"intro": "Ingediend op {startDate}. U krijgt uiterlijk {deadline} een besluit.",
+				"translations": {
+					"en": {
+						"meta": "Ministry of Example Affairs · case number {identifier}",
+						"intro": "Submitted on {startDate}. You will get a decision by {deadline}."
+					}
+				}
+			}
+		],
 		"blockLayout": [
 			{
 				"type": "steps",

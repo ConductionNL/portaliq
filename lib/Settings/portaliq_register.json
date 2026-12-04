@@ -3,7 +3,7 @@
     "info": {
         "title": "Portaliq Register",
         "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry, traffic record, form and landing-page submission the app reads and writes.",
-        "version": "0.155.0"
+        "version": "0.156.0"
     },
     "x-openregister": {
         "type": "application",
@@ -20,7 +20,7 @@
                 "slug": "portaliq",
                 "title": "Portaliq Register",
                 "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry and traffic record the app reads and writes.",
-                "version": "0.155.0",
+                "version": "0.156.0",
                 "schemas": [
                     "exampleDocument",
                     "glossaryTerm",
@@ -2914,7 +2914,7 @@
             "portal": {
                 "slug": "portal",
                 "icon": "Web",
-                "version": "0.51.0",
+                "version": "0.52.0",
                 "title": "Portal",
                 "authorization": {
                     "read": [
@@ -3839,6 +3839,57 @@
                                 "collection",
                                 "text"
                             ]
+                        }
+                    },
+                    "recordHeads": {
+                        "title": "Heads over an open record",
+                        "type": "array",
+                        "maxItems": 12,
+                        "description": "The portal's own head over an open record of a contributed page, so a case page reads like the portal's board. `collection` names the page by its record collection, `app` optionally the app that contributes it. `badgeField` is the record field shown as a status badge; `meta` a short line over the title whose parts, separated by ` · `, may name `{field}`s of the record (a part whose field is empty is left out); `intro` sentences under the title, filled the same way (a sentence whose field is empty is left out). `translations` gives `meta` and `intro` in another language of the site, by language code. Without a head the page keeps its eyebrow.",
+                        "items": {
+                            "type": "object",
+                            "required": [
+                                "collection"
+                            ],
+                            "properties": {
+                                "collection": {
+                                    "type": "string",
+                                    "maxLength": 80,
+                                    "example": "mijnZaken"
+                                },
+                                "app": {
+                                    "type": "string",
+                                    "maxLength": 80,
+                                    "example": "dossiq"
+                                },
+                                "badgeField": {
+                                    "type": "string",
+                                    "maxLength": 80,
+                                    "example": "statusPublicLabel"
+                                },
+                                "meta": {
+                                    "type": "string",
+                                    "maxLength": 200,
+                                    "example": "Ministerie van Voorbeeldzaken · zaaknummer {identifier}"
+                                },
+                                "intro": {
+                                    "type": "string",
+                                    "maxLength": 400,
+                                    "example": "Ingediend op {startDate}. U krijgt uiterlijk {deadline} een besluit."
+                                },
+                                "translations": {
+                                    "type": "object",
+                                    "additionalProperties": {
+                                        "type": "object"
+                                    },
+                                    "example": {
+                                        "en": {
+                                            "meta": "Ministry of Example Affairs · case number {identifier}",
+                                            "intro": "Submitted on {startDate}. You will get a decision by {deadline}."
+                                        }
+                                    }
+                                }
+                            }
                         }
                     },
                     "blockLayout": {
