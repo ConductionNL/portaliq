@@ -721,8 +721,10 @@ body:has(.pq-site) {
 }
 
 /* The vendored sheet names its own face on a bulleted list with !important,
-   so only an !important rule puts the list in the set's face. */
-.pq-site:has(.pq-site__header--designed) .utrecht-unordered-list {
+   so only an !important rule puts the list in the set's face. The emblem
+   header (board rijkshuisstijl/PtHeader) is a designed header too. */
+.pq-site:has(.pq-site__header--designed) .utrecht-unordered-list,
+.pq-site:has(.pq-site__header--emblem) .utrecht-unordered-list {
 	font-family: var(--utrecht-document-font-family, inherit) !important;
 }
 
@@ -1872,6 +1874,136 @@ body:has(.pq-site) {
 	.pq-site .ac-hero .pq-hero__photo {
 		min-block-size: 12rem;
 	}
+}
+
+/*
+ * THE CENTRED HERO (board rijkshuisstijl/PtStart): one column in the middle
+ * of the band, a boxed notice on top, then the heading, the lead, the
+ * sign-in button, links and a second button, the small print last. Only for
+ * `align: center`; every other hero is as before. Tokens only.
+ */
+.pq-site .ac-hero.pq-hero--center {
+	padding-block: 1.5rem 2.5rem;
+}
+
+.pq-site .ac-hero.pq-hero--center > .container {
+	display: flex;
+	justify-content: center;
+}
+
+.pq-site .ac-hero.pq-hero--center .pq-hero__main {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	max-inline-size: 40rem;
+	text-align: center;
+}
+
+.pq-site .ac-hero.pq-hero--center .ac-hero__title {
+	margin-block-end: 0;
+	font-size: clamp(2.25rem, 4vw, 3.25rem);
+	line-height: 1.15;
+}
+
+.pq-site .ac-hero.pq-hero--center .ac-hero__subtitle {
+	margin-block-start: 0.25rem;
+	font-size: 1.625rem;
+}
+
+.pq-site .ac-hero .pq-hero__notice {
+	display: flex;
+	gap: 0.75rem;
+	align-items: flex-start;
+	max-inline-size: 32rem;
+	margin-block-end: 2rem;
+	padding: 1rem 1.25rem;
+	border-radius: var(--nldesign-website-border-radius, 0);
+	background: var(
+		--nldesign-color-primary-light,
+		var(--utrecht-document-background-color, Canvas)
+	);
+	color: var(--utrecht-document-color, CanvasText);
+	text-align: start;
+}
+
+.pq-site .ac-hero .pq-hero__notice-icon {
+	flex: none;
+	inline-size: 1.25rem;
+	block-size: 1.25rem;
+	margin-block-start: 0.125rem;
+	color: var(--nldesign-color-primary, currentcolor);
+}
+
+.pq-site .ac-hero .pq-hero__notice-text {
+	margin: 0;
+	font-size: 0.9375rem;
+	line-height: 1.5;
+}
+
+.pq-site .ac-hero .pq-hero__notice-lead {
+	display: block;
+}
+
+.pq-site .ac-hero .pq-hero__notice-link {
+	margin-inline-start: 0.25rem;
+}
+
+.pq-site .ac-hero .pq-hero__notice .utrecht-link {
+	color: var(--utrecht-link-color, LinkText);
+}
+
+.pq-site .ac-hero .pq-hero__blocks {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 1.25rem;
+	margin-block-start: 1.25rem;
+	color: var(--nldesign-hero-body-color, var(--utrecht-document-inverse-color));
+}
+
+.pq-site .ac-hero .pq-hero__blocks .utrecht-paragraph {
+	margin: 0;
+	color: inherit;
+}
+
+/* The lead is the band's own line; a plain line after it is the small print. */
+.pq-site .ac-hero .pq-hero__blocks .utrecht-paragraph--lead {
+	font-size: 1.125rem;
+	line-height: 1.6;
+}
+
+.pq-site .ac-hero .pq-hero__blocks .utrecht-paragraph:not(.utrecht-paragraph--lead) {
+	max-inline-size: 36rem;
+	font-size: 0.8125rem;
+}
+
+.pq-site .ac-hero .pq-hero__blocks .utrecht-link-list {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.pq-site .ac-hero .pq-hero__blocks .utrecht-link {
+	color: inherit;
+	font-weight: 700;
+}
+
+/* The outlined button in the band's ink: the site's outlined-button rule
+   forces the private colour variables, so the band sets those. */
+.pq-site .ac-hero .pq-hero__blocks .utrecht-button--secondary-action {
+	--_utrecht-button-color: var(
+		--nldesign-hero-title-color,
+		var(--utrecht-document-inverse-color, Canvas)
+	);
+	--_utrecht-button-border-color: var(
+		--nldesign-hero-title-color,
+		var(--utrecht-document-inverse-color, Canvas)
+	);
+	border-width: 2px;
+	border-style: solid;
+	border-radius: var(--nldesign-website-border-radius, 0);
+	background: transparent;
+	font-weight: 700;
 }
 
 /*

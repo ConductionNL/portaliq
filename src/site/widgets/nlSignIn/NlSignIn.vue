@@ -94,6 +94,29 @@
 		<p v-if="note" class="nl-signin-card__note">{{ note }}</p>
 	</div>
 
+	<!-- ONE BUTTON ON A BAND (board rijkshuisstijl/PtStart, inside the hero):
+	     the first way the placement lists, with its DEMO mark, or the one
+	     button the card would draw; a small line under it. -->
+	<div
+		v-else-if="display === 'button'"
+		class="nl-signin-band"
+		data-testid="nl-sign-in">
+		<a
+			class="nl-signin-band__button"
+			:href="bandButton.href"
+			:data-testid="`nl-sign-in-${bandButton.id}`"
+			@click="openBand">
+			<span
+				v-if="bandButton.demo"
+				class="nl-signin-card__mark"
+				aria-hidden="true"
+				>{{ say('demoMark') }}</span
+			>
+			<span>{{ bandButton.label }}</span>
+		</a>
+		<p v-if="note" class="nl-signin-band__note">{{ note }}</p>
+	</div>
+
 	<div v-else class="nl-signin" data-testid="nl-sign-in">
 		<h2 v-if="heading" class="utrecht-heading-3">{{ heading }}</h2>
 		<ul class="nl-signin__list">
@@ -144,7 +167,7 @@ export default {
 		ways: { type: Array, default: () => [] },
 		/** What is said when the portal declares none. */
 		noneLabel: { type: String, default: '' },
-		/** `buttons` or `card`. */
+		/** `buttons`, `card`, or `button` (one button on a band). */
 		display: { type: String, default: 'buttons' },
 		/** The card's text under the heading. */
 		intro: { type: String, default: '' },
@@ -177,6 +200,27 @@ export default {
 	emits: ['navigate'],
 
 	computed: {
+		/**
+		 * The one button on a band: the first listed way (its words may be
+		 * the placement's), else the card's button.
+		 *
+		 * @return {object} `{id, label, href, route, demo}`.
+		 * @spec openspec/specs/site-look/spec.md#requirement-a-hero-may-stand-centred-with-a-notice-and-the-sign-in
+		 */
+		bandButton() {
+			const way = this.listed.find((listed) => listed.form === '')
+			if (way) {
+				return {
+					id: way.id,
+					label: this.buttonLabel.trim() || way.label,
+					href: way.href,
+					route: '',
+					demo: way.demo,
+				}
+			}
+			return { ...this.button, demo: false }
+		},
+
 		/**
 		 * @return {Array<object>} The ways in that name a route inside this site.
 		 *
@@ -237,6 +281,21 @@ export default {
 
 	methods: {
 		/**
+		 * A plain click on the band's button: a route in the site stays in
+		 * the site, a way in is a real navigation.
+		 *
+		 * @param {MouseEvent} event The click.
+		 * @return {void}
+		 * @spec openspec/specs/site-look/spec.md#requirement-a-hero-may-stand-centred-with-a-notice-and-the-sign-in
+		 */
+		openBand(event) {
+			if (staysInSite(event, this.bandButton)) {
+				event.preventDefault()
+				this.$emit('navigate', this.bandButton.route)
+			}
+		},
+
+		/**
 		 * @param {string} key A string key.
 		 * @param {object} [vars] Placeholders.
 		 * @return {string} The words in the page language.
@@ -265,6 +324,52 @@ export default {
 </script>
 
 <style scoped>
+/* ONE BUTTON ON A BAND (board rijkshuisstijl/PtStart): the page's own ground
+   and the primary colour as ink, so it reads on the hero; the note in the
+   band's ink. Tokens only. */
+.nl-signin-band {
+	display: flex;
+	flex-direction: column;
+	align-items: inherit;
+	gap: 0.75rem;
+}
+
+.nl-signin-band__button {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 0.75rem;
+	min-block-size: 3.25rem;
+	padding-block: 0.5rem;
+	padding-inline: 1.75rem;
+	border-radius: var(--nldesign-website-border-radius, 0);
+	background: var(--utrecht-document-background-color, Canvas);
+	color: var(--nldesign-color-primary, CanvasText);
+	font-size: 1.125rem;
+	font-weight: 700;
+	text-decoration: none;
+}
+
+.nl-signin-band__button:hover {
+	text-decoration: underline;
+}
+
+.nl-signin-band__button:focus-visible {
+	outline: 3px solid currentcolor;
+	outline-offset: 3px;
+}
+
+.nl-signin-band__button .nl-signin-card__mark {
+	background: var(--utrecht-document-color, CanvasText);
+	color: var(--utrecht-document-background-color, Canvas);
+}
+
+.nl-signin-band__note {
+	margin: 0;
+	max-inline-size: 36rem;
+	font-size: 0.875rem;
+}
+
 /* Layout only for the row; the buttons bring their own colours. The card
    takes its ground from the theme's deep main colour and its marks from the
    accent, both tokens. */

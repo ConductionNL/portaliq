@@ -105,6 +105,71 @@ export function heroPopularLinks(links) {
 }
 
 /**
+ * The blocks a hero may stack under its lead (board rijkshuisstijl/PtStart):
+ * the sign-in, a line of text, a link list and a button link. Never a band,
+ * never a block that reads data of its own.
+ */
+export const HERO_INNER_BLOCKS = Object.freeze([
+	'nlSignIn',
+	'nlParagraph',
+	'nlLinkList',
+	'nlButtonLink',
+])
+
+/**
+ * The blocks a hero stacks under its lead that render: an allowed key with
+ * props that are an object, six at most, in the authored order.
+ *
+ * @param {Array} blocks The authored `{widgetKey, props}` entries.
+ * @return {Array<{widgetKey: string, props: object}>} The blocks.
+ *
+ * @spec openspec/specs/site-look/spec.md#requirement-a-hero-may-stand-centred-with-a-notice-and-the-sign-in
+ */
+export function heroInnerBlocks(blocks) {
+	return (Array.isArray(blocks) ? blocks : [])
+		.filter((block) => block && HERO_INNER_BLOCKS.includes(block.widgetKey))
+		.map((block) => ({
+			widgetKey: block.widgetKey,
+			props:
+				block.props
+				&& typeof block.props === 'object'
+				&& !Array.isArray(block.props)
+					? block.props
+					: {},
+		}))
+		.slice(0, 6)
+}
+
+/**
+ * The notice a hero draws above its heading: a lead or a text, with a link
+ * only when it has a label and a followable destination; else null.
+ *
+ * @param {object} notice The authored `{lead, text, linkLabel, linkHref}`.
+ * @return {{lead: string, text: string, linkLabel: string, linkHref: string}|null} The notice.
+ *
+ * @spec openspec/specs/site-look/spec.md#requirement-a-hero-may-stand-centred-with-a-notice-and-the-sign-in
+ */
+export function heroNotice(notice) {
+	if (!notice || typeof notice !== 'object' || Array.isArray(notice)) {
+		return null
+	}
+	const lead = String(notice.lead ?? '').trim()
+	const text = String(notice.text ?? '').trim()
+	if (lead === '' && text === '') {
+		return null
+	}
+	const linkLabel = String(notice.linkLabel ?? '').trim()
+	const linkHref = String(notice.linkHref ?? '').trim()
+	const linked = linkLabel !== '' && followable(linkHref)
+	return {
+		lead,
+		text,
+		linkLabel: linked ? linkLabel : '',
+		linkHref: linked ? linkHref : '',
+	}
+}
+
+/**
  * A hero's props with the portal's hero image when the block sets none of
  * its own (portal-identity-from-the-admin REQ-PIA-002). The block's own
  * image always wins.
