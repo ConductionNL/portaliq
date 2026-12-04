@@ -79,6 +79,26 @@
 					{{ ownHead.intro.join(' ') }}
 				</p>
 			</div>
+			<!-- The head's buttons (recordHeads `buttons`, board
+			     rijkshuisstijl/PtCase): each opens the page's call to action
+			     for its action in place, under its own label. -->
+			<div
+				v-if="ownHeadButtons.length"
+				class="pq-record__actions"
+				data-testid="record-head-actions">
+				<button
+					v-for="button in ownHeadButtons"
+					:key="button.key"
+					:ref="`headButton-${button.key}`"
+					type="button"
+					class="utrecht-button"
+					:class="button.primary ? 'utrecht-button--primary-action' : 'utrecht-button--secondary-action'"
+					:aria-expanded="String(Boolean(headPick && headPick.key === button.key))"
+					:data-testid="`record-head-button-${button.action}`"
+					@click="openFromHead(button)">
+					{{ button.label }}
+				</button>
+			</div>
 			<h2
 				v-else
 				:id="recordHeadingId"
@@ -608,6 +628,8 @@
 				:t="tr"
 				:locale="lang"
 				:portalHelp="(portal && portal.help) || null"
+				:opening="item.kind === 'cta' ? openingFor(item) : null"
+				@closed="headFormClosed"
 				@created="(object, written) => afterWrite(written || item.action)" />
 
 			<!-- The portal's own note under a contributed block ("Onderhoudscontract"
@@ -691,7 +713,7 @@ import { mijnTranslator, siteHref } from '../../components/mijn/rows.js'
 import { fillTemplate, recordLabel } from '../../components/mijn/template.js'
 import { pageParts, withBlockLayout } from '../../lib/blockLayout.js'
 import { withOwnBlockWords } from '../../lib/portalTexts.js'
-import { filledHead, recordHeadFor } from '../../lib/recordHead.js'
+import { filledHead, headButtons, recordHeadFor } from '../../lib/recordHead.js'
 import { accountPageTranslator } from '../e/translate.js'
 import { keepMessageTo } from '../inbox/conversations.js'
 import { keepRecordToOpen, sessionStore as tabStore } from '../inbox/inbox.js'
@@ -839,6 +861,9 @@ export default {
 			// The case's button at the current step, handed from the case
 			// block to the steps block (case-page-tasks-decision-dates-and-next-step T08).
 			stepAction: null,
+			// The head button that opened its call to action's form, with a
+			// count so pressing it again reopens and refocuses the form.
+			headPick: null,
 		}
 	},
 
@@ -1132,6 +1157,28 @@ export default {
 			return filledHead(head, this.activeRecord, this.lang)
 		},
 
+		/**
+		 * The head's buttons whose action a call to action of this page runs,
+		 * in the page language; none without a portal head or an open record.
+		 *
+		 * @return {Array<object>}
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-record-head-may-carry-buttons-that-open-a-call-to-action-of-the-page
+		 */
+		ownHeadButtons() {
+			if (!this.recordHeads || !this.activeRecord) {
+				return []
+			}
+			const head = recordHeadFor(this.portal?.recordHeads, {
+				app: this.currentContribution?.app || '',
+				collection: this.recordPage?.collection || '',
+			})
+			const actions = this.parts
+				.flatMap((part) => part.items)
+				.filter((item) => item.kind === 'cta' && item.action && item.block?.action)
+				.map((item) => String(item.block.action))
+			return headButtons(head, this.lang, actions)
+		},
+
 		backLabel() {
 			const list = this.currentContribution?.collections?.find(
 				(c) => c && c.id === this.recordPage?.collection,
@@ -1262,7 +1309,12 @@ export default {
 		currentPage() {
 			this.selected = {}
 			this.pending = null
+			this.headPick = null
 			this.loadPage()
+		},
+
+		recordId() {
+			this.headPick = null
 		},
 	},
 
@@ -1479,14 +1531,73 @@ export default {
 			// A cta with `withRecord` on a record page carries the open record,
 			// for an action that creates something about it
 			// (case-actions-on-the-case-page).
-			const withRecord =
+			const recordBlock =
 				block.withRecord === true && this.recordId
 					? { ...block, record: String(this.recordId) }
 					: block
+			// A head button opens this call to action, so it draws no button
+			// of its own (board rijkshuisstijl/PtCase).
+			const withRecord = this.ownHeadButtons.some(
+				(button) => button.action === String(block.action || ''),
+			)
+				? { ...recordBlock, headOpens: true }
+				: recordBlock
 			if (!/\{\w+\}/.test(String(block.label || ''))) {
 				return withRecord
 			}
 			return { ...withRecord, label: recordLabel(block, this.labelRecord) }
+		},
+
+		/**
+		 * Open the call to action a head button names, in its place on the
+		 * page, under the button's label and with its preset.
+		 *
+		 * @param {object} button The head button.
+		 * @return {void}
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-record-head-may-carry-buttons-that-open-a-call-to-action-of-the-page
+		 */
+		openFromHead(button) {
+			this.headPick = {
+				key: button.key,
+				action: button.action,
+				label: button.label,
+				preset: button.preset,
+				n: (this.headPick?.n || 0) + 1,
+			}
+		},
+
+		/**
+		 * What a call to action opens with: the head button that named its
+		 * action, or null.
+		 *
+		 * @param {object} item The cta item.
+		 * @return {object|null}
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-record-head-may-carry-buttons-that-open-a-call-to-action-of-the-page
+		 */
+		openingFor(item) {
+			return this.headPick && this.headPick.action === String(item.block?.action || '')
+				? this.headPick
+				: null
+		},
+
+		/**
+		 * A form a head button opened is closed: the focus goes back to that
+		 * button.
+		 *
+		 * @return {void}
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-record-head-may-carry-buttons-that-open-a-call-to-action-of-the-page
+		 */
+		headFormClosed() {
+			const key = this.headPick?.key
+			this.headPick = null
+			if (!key) {
+				return
+			}
+			this.$nextTick(() => {
+				const ref = this.$refs[`headButton-${key}`]
+				const button = Array.isArray(ref) ? ref[0] : ref
+				button?.focus?.()
+			})
 		},
 
 		/**
@@ -2175,6 +2286,14 @@ export default {
 .pq-record__intro {
 	margin: 0;
 	max-inline-size: 46rem;
+}
+
+/* The head's buttons beside the titles, wrapping under them when narrow
+   (board rijkshuisstijl/PtCase). */
+.pq-record__actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.625rem;
 }
 
 /* The parts of a page (a-portal-lays-out-contributed-blocks). One part

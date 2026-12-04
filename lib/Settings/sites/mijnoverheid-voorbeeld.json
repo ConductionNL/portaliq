@@ -203,6 +203,20 @@
 				"badgeField": "statusPublicLabel",
 				"meta": "Ministerie van Voorbeeldzaken · zaaknummer {identifier}",
 				"intro": "Ingediend op {startDate}. U krijgt uiterlijk {deadline} een besluit.",
+				"buttons": [
+					{
+						"action": "replyToMessage",
+						"label": "Vraag stellen",
+						"preset": { "subject": "Vraag over mijn zaak" },
+						"translations": { "en": { "label": "Ask a question", "preset": { "subject": "Question about my case" } } }
+					},
+					{
+						"action": "replyToMessage",
+						"label": "Verzoek aanvullen",
+						"preset": { "subject": "Aanvulling op mijn verzoek" },
+						"translations": { "en": { "label": "Add to your request", "preset": { "subject": "Addition to my request" } } }
+					}
+				],
 				"translations": {
 					"en": {
 						"meta": "Ministry of Example Affairs · case number {identifier}",

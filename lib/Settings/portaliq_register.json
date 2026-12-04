@@ -3,7 +3,7 @@
     "info": {
         "title": "Portaliq Register",
         "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry, traffic record, form and landing-page submission the app reads and writes.",
-        "version": "0.156.0"
+        "version": "0.157.0"
     },
     "x-openregister": {
         "type": "application",
@@ -20,7 +20,7 @@
                 "slug": "portaliq",
                 "title": "Portaliq Register",
                 "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry and traffic record the app reads and writes.",
-                "version": "0.156.0",
+                "version": "0.157.0",
                 "schemas": [
                     "exampleDocument",
                     "glossaryTerm",
@@ -2914,7 +2914,7 @@
             "portal": {
                 "slug": "portal",
                 "icon": "Web",
-                "version": "0.52.0",
+                "version": "0.53.0",
                 "title": "Portal",
                 "authorization": {
                     "read": [
@@ -3876,6 +3876,52 @@
                                     "type": "string",
                                     "maxLength": 400,
                                     "example": "Ingediend op {startDate}. U krijgt uiterlijk {deadline} een besluit."
+                                },
+                                "buttons": {
+                                    "type": "array",
+                                    "maxItems": 3,
+                                    "description": "Buttons in the head, the first one primary. Each names the `action` of a call to action (`cta`) on the page; pressing it opens that call to action's form in its place, under the button's `label`, with its `preset` fields filled in and not asked. The call to action then draws no button of its own. A button whose action no call to action of the page runs is not drawn. `translations` gives `label` and `preset` per language code.",
+                                    "items": {
+                                        "type": "object",
+                                        "required": [
+                                            "action",
+                                            "label"
+                                        ],
+                                        "properties": {
+                                            "action": {
+                                                "type": "string",
+                                                "maxLength": 80,
+                                                "example": "replyToMessage"
+                                            },
+                                            "label": {
+                                                "type": "string",
+                                                "maxLength": 80,
+                                                "example": "Vraag stellen"
+                                            },
+                                            "preset": {
+                                                "type": "object",
+                                                "maxProperties": 5,
+                                                "additionalProperties": {
+                                                    "type": "string",
+                                                    "maxLength": 200
+                                                },
+                                                "example": {
+                                                    "subject": "Vraag over mijn zaak"
+                                                }
+                                            },
+                                            "translations": {
+                                                "type": "object",
+                                                "additionalProperties": {
+                                                    "type": "object"
+                                                },
+                                                "example": {
+                                                    "en": {
+                                                        "label": "Ask a question"
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
                                 },
                                 "translations": {
                                     "type": "object",
