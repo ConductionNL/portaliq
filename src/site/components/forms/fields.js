@@ -692,3 +692,32 @@ export function choiceCardOptions(field) {
 		}
 	})
 }
+
+/**
+ * Whether a choice field draws its options as a plain list of radio buttons
+ * under its question: it says `display: 'radios'` and offers options (board
+ * zuidwaard/PtQuote, "Hoe verwarm je nu?"). The options read as
+ * `choiceCardOptions` gives them; a description is not drawn.
+ *
+ * @param {object} field One declared form field.
+ * @return {boolean} True when the field shows radio buttons.
+ * @spec openspec/specs/landing-page-provisioning/spec.md#requirement-a-choice-field-may-show-its-options-as-a-radio-list
+ */
+export function showsRadios(field) {
+	return Boolean(field)
+		&& field.display === 'radios'
+		&& Array.isArray(field.options)
+		&& field.options.length > 0
+}
+
+/**
+ * Whether a field is one tick: `type: 'checkbox'`, its label the sentence
+ * beside the box, its answer true or false (board zuidwaard/PtQuote).
+ *
+ * @param {object} field One declared form field.
+ * @return {boolean} True for a tick.
+ * @spec openspec/specs/landing-page-provisioning/spec.md#requirement-a-field-may-be-one-tick
+ */
+export function isTick(field) {
+	return Boolean(field) && field.type === 'checkbox'
+}

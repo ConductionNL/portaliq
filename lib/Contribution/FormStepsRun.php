@@ -172,6 +172,12 @@ final class FormStepsRun {
 			return $clean;
 		}
 
+		// "Goed om te weten" under the step's questions (board zuidwaard/PtQuote).
+		$note = $this->note(note: ($step['note'] ?? null));
+		if ($note !== []) {
+			$clean['note'] = $note;
+		}
+
 		$decision = (new FormStepDecision())->normalise(decision: ($step['decision'] ?? null), known: $this->known);
 		if ($decision !== null) {
 			$clean['decision'] = $decision;
@@ -185,6 +191,48 @@ final class FormStepsRun {
 
 		return $clean;
 	}//end withDetails()
+
+	/**
+	 * A step's note as text: its title, text and items that have words.
+	 *
+	 * @param mixed $note The declared note.
+	 *
+	 * @return array<string, mixed> The note, or [] when it has no words.
+	 *
+	 * @spec openspec/specs/landing-page-provisioning/spec.md#requirement-a-step-may-close-with-a-note
+	 */
+	private function note(mixed $note): array {
+		if (is_array($note) === false) {
+			return [];
+		}
+
+		$out = [];
+		foreach (['title', 'text'] as $key) {
+			$value = $this->text->clean(value: ($note[$key] ?? null));
+			if ($value !== '') {
+				$out[$key] = $value;
+			}
+		}
+
+		$items    = [];
+		$declared = ($note['items'] ?? []);
+		if (is_array($declared) === false) {
+			$declared = [];
+		}
+
+		foreach ($declared as $item) {
+			$value = $this->text->clean(value: $item);
+			if ($value !== '') {
+				$items[] = $value;
+			}
+		}
+
+		if ($items !== []) {
+			$out['items'] = $items;
+		}
+
+		return $out;
+	}//end note()
 
 	/**
 	 * Whether a step's fields can be kept: a review names none, any other
