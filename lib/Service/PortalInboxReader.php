@@ -206,7 +206,7 @@ class PortalInboxReader implements PortalInboxReaderInterface {
 	 * @return array<string, mixed> The projected row.
 	 *
 	 * @spec openspec/changes/archive/2026-12-02-a-resident-opens-one-message/tasks.md#T03
-	 * @spec openspec/changes/a-message-carries-its-answer-form/tasks.md#t1
+	 * @spec openspec/changes/archive/2026-12-04-a-message-carries-its-answer-form/tasks.md#t1
 	 */
 	private function projectRow(array $row, array $collection, array $contribution): array {
 		$appId = (string)($contribution['app'] ?? '');

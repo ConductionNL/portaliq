@@ -216,7 +216,7 @@ class ActionOptionsNormaliser {
 	 *
 	 * @return array<string, string>
 	 *
-	 * @spec openspec/changes/a-message-carries-its-answer-form/tasks.md#t2
+	 * @spec openspec/changes/archive/2026-12-04-a-message-carries-its-answer-form/tasks.md#t2
 	 */
 	private function startsFieldOf(array $provider): array {
 		$field = ($provider['startsField'] ?? null);

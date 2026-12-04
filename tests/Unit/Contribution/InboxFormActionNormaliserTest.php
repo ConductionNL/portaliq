@@ -12,7 +12,7 @@ use PHPUnit\Framework\TestCase;
  * An inbox collection's `formAction` names a create action of the same
  * contribution, or it goes.
  *
- * @spec openspec/changes/a-message-carries-its-answer-form/tasks.md#t1
+ * @spec openspec/changes/archive/2026-12-04-a-message-carries-its-answer-form/tasks.md#t1
  */
 class InboxFormActionNormaliserTest extends TestCase {
 

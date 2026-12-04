@@ -588,7 +588,7 @@ export default {
 		 *
 		 * @param {object} message The message.
 		 * @return {{action: object, app: string}|null} The create action and its app.
-		 * @spec openspec/changes/a-message-carries-its-answer-form/tasks.md#t4
+		 * @spec openspec/changes/archive/2026-12-04-a-message-carries-its-answer-form/tasks.md#t4
 		 */
 		formOf(message) {
 			return formActionOf(message, this.contributions)
@@ -600,7 +600,7 @@ export default {
 		 *
 		 * @param {object} message The message answered.
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/a-message-carries-its-answer-form/tasks.md#t4
+		 * @spec openspec/changes/archive/2026-12-04-a-message-carries-its-answer-form/tasks.md#t4
 		 */
 		async onFormSent(message) {
 			const action = this.formOf(message)?.action

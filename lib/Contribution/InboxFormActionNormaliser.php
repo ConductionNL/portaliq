@@ -18,7 +18,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/a-message-carries-its-answer-form/tasks.md#t1
+ * @spec openspec/changes/archive/2026-12-04-a-message-carries-its-answer-form/tasks.md#t1
  */
 
 declare(strict_types=1);
@@ -32,7 +32,7 @@ namespace OCA\Portaliq\Contribution;
  * `type: create` action of the same contribution, so the form sends through
  * the same scoped create as anywhere else; anything else is dropped.
  *
- * @spec openspec/changes/a-message-carries-its-answer-form/tasks.md#t1
+ * @spec openspec/changes/archive/2026-12-04-a-message-carries-its-answer-form/tasks.md#t1
  */
 class InboxFormActionNormaliser {
 
@@ -44,7 +44,7 @@ class InboxFormActionNormaliser {
 	 *
 	 * @return array<int, array<string, mixed>> The collections.
 	 *
-	 * @spec openspec/changes/a-message-carries-its-answer-form/tasks.md#t1
+	 * @spec openspec/changes/archive/2026-12-04-a-message-carries-its-answer-form/tasks.md#t1
 	 */
 	public function resolve(array $collections, array $actions): array {
 		$creates = $this->createActionIds(actions: $actions);

@@ -454,7 +454,7 @@ function dayWords(ask) {
  * @param {Array<{value: unknown, label: string, startsAt?: string, description?: string}>} options The field's options.
  * @param {string} [locale] The site's language.
  * @return {Array<{key: string, label: string, times: Array<{value: string, label: string, description: string}>}>}
- * @spec openspec/changes/a-message-carries-its-answer-form/tasks.md#t3
+ * @spec openspec/changes/archive/2026-12-04-a-message-carries-its-answer-form/tasks.md#t3
  */
 export function timeDays(options, locale) {
 	const lang = locale || 'nl'
