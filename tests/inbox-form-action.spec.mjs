@@ -12,7 +12,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { optionOf } from '../src/shared/portalApi.js'
-import { timeDays } from '../src/site/components/forms/fields.js'
+import { chosenTimeWords, timeDays } from '../src/site/components/forms/fields.js'
 import { formActionOf } from '../src/site/pages/inbox/inbox.js'
 import { mountSfc } from './support/mount-sfc.mjs'
 
@@ -86,4 +86,53 @@ test('TimeChoices: a fieldset per day, a radio per time, the chosen one sends it
 
 	const empty = await mountSfc(TIMES, { id: 'slotId', options: [], noneLabel: 'Geen tijden' })
 	assert.ok(empty.findAll((n) => n.tag === 'p').some((n) => empty.textOf(n).includes('Geen tijden')))
+})
+
+test('chosenTimeWords: the weekday and the clock time of the chosen option', () => {
+	assert.equal(chosenTimeWords(SLOTS, 's2', 'nl'), 'Dinsdag 16:30 uur')
+	assert.equal(chosenTimeWords(SLOTS, 's4', 'nl'), 'Donderdag 18:30 uur')
+	assert.ok(chosenTimeWords(SLOTS, 's2', 'en').startsWith('Tuesday '))
+	assert.equal(chosenTimeWords(SLOTS, 's9', 'nl'), '', 'no moment, no words')
+	assert.equal(chosenTimeWords(SLOTS, '', 'nl'), '')
+})
+
+test('formActionOf: formFields hides the other optional fields, never a required one', () => {
+	const book = {
+		id: 'book',
+		type: 'create',
+		fields: ['slotId', 'notes', 'phone'],
+		requiredFields: ['slotId'],
+		fieldConfigs: { notes: { label: 'Notes' }, phone: { required: true } },
+	}
+	const aggregate = { contributions: [{ app: 'learniq', actions: [book] }] }
+	const { action } = formActionOf({ _source: { appId: 'learniq', formAction: 'book', formFields: ['slotId'] } }, aggregate)
+	assert.equal(action.fieldConfigs.notes.visible, false)
+	assert.equal(action.fieldConfigs.notes.label, 'Notes')
+	assert.equal(action.fieldConfigs.phone.visible, undefined, 'required stays')
+	assert.equal(action.fieldConfigs.slotId?.visible, undefined)
+	assert.equal(book.fieldConfigs.notes.visible, undefined, 'the contribution itself is untouched')
+	assert.ok(formActionOf({ _source: { appId: 'learniq', formAction: 'book' } }, aggregate).action === book, 'no list: the action as is')
+})
+
+test('SchemaForm: the button names the chosen time when the action gives it words for it', async () => {
+	const action = {
+		id: 'book',
+		type: 'create',
+		fields: ['slotId'],
+		requiredFields: ['slotId'],
+		fieldConfigs: { slotId: { label: 'Tijd', required: true, widget: 'timeChoices' } },
+		optionsProviders: { slotId: { type: 'collection', register: 'r', schema: 's', labelField: 'slotLabel', valueField: 'id', startsField: 'startsAt' } },
+		submitLabel: 'Deze tijd boeken',
+		choiceSubmitLabel: '{choice} vastleggen',
+	}
+	const api = { async fetchOptions() { return SLOTS } }
+	const buttonText = (m) => m.findAll((n) => n.tag === 'button' && n.props.type === 'submit').map((n) => m.textOf(n).trim())[0]
+
+	const open = await mountSfc('src/site/components/c/SchemaForm.vue', { action, api })
+	await new Promise((r) => setTimeout(r, 0))
+	assert.equal(buttonText(open), 'Deze tijd boeken', 'nothing chosen: the plain label')
+
+	const chosen = await mountSfc('src/site/components/c/SchemaForm.vue', { action, api, initial: { slotId: 's2' } })
+	await new Promise((r) => setTimeout(r, 0))
+	assert.equal(buttonText(chosen), 'Dinsdag 16:30 uur vastleggen')
 })

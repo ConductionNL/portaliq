@@ -365,7 +365,11 @@ import {
 } from '../../../shared/submissionKey.js'
 import { myCasesAddress } from '../../lib/myCasesAddress.js'
 import { isRangeEnd, rangeAnswer } from '../forms/dateRange.js'
-import { explainsOptional, summaryEntries } from '../forms/fields.js'
+import {
+	chosenTimeWords,
+	explainsOptional,
+	summaryEntries,
+} from '../forms/fields.js'
 import { filledFields, prefillFields, withProfile } from '../forms/profilePrefill.js'
 import stepFlow from '../forms/stepFlow.js'
 import {
@@ -820,11 +824,35 @@ export default {
 		},
 
 		submitLabel() {
+			const chosen = this.chosenTime
+			if (chosen !== '' && typeof this.action.choiceSubmitLabel === 'string') {
+				return this.action.choiceSubmitLabel.split('{choice}').join(chosen)
+			}
 			return (
 				this.action.submitLabel
 				|| this.action.label
 				|| this.translate('Save')
 			)
+		},
+
+		/**
+		 * The time chosen in the form's time question, in words ("Dinsdag
+		 * 16:30 uur"); '' while none is chosen.
+		 *
+		 * @return {string}
+		 * @spec openspec/changes/archive/2026-12-04-the-chosen-time-names-the-button/tasks.md#t1
+		 */
+		chosenTime() {
+			const field = this.fields.find(
+				(f) => this.configOf(f).widget === 'timeChoices',
+			)
+			if (!field || !this.values[field]) {
+				return ''
+			}
+			const locale =
+				(typeof document !== 'undefined' && document.documentElement?.lang)
+				|| 'nl'
+			return chosenTimeWords(this.options[field], this.values[field], locale)
 		},
 	},
 

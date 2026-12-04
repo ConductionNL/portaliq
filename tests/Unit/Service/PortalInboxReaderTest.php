@@ -777,6 +777,10 @@ class PortalInboxReaderTest extends TestCase {
 		$byId = array_column((new PortalInboxReader($reader))->aggregateInbox(self::SUBJECT, $aggregate), null, 'id');
 
 		$this->assertSame('bookTime', $byId['b1']['_source']['formAction']);
+		$this->assertArrayNotHasKey('formFields', $byId['b1']['_source'], 'no subset declared');
+
+		[$subset, $subsetReader] = $this->dossiqInbox([$row], ['formAction' => 'bookTime', 'formFields' => ['slotId']]);
+		$this->assertSame(['slotId'], array_column((new PortalInboxReader($subsetReader))->aggregateInbox(self::SUBJECT, $subset), null, 'id')['b1']['_source']['formFields']);
 		$this->assertArrayNotHasKey('formAction', $byId['own']['_source'], 'portaliq notices carry no form');
 
 		[$plain, $plainReader] = $this->dossiqInbox([$row]);

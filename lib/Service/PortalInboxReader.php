@@ -244,6 +244,11 @@ class PortalInboxReader implements PortalInboxReaderInterface {
 		// kept it only when it names one of the contribution's create actions).
 		if (is_string($collection['formAction'] ?? null) === true) {
 			$row['_source']['formAction'] = $collection['formAction'];
+			// Only these of its fields are drawn in the message (the rest
+			// stay on the action's own page).
+			if (is_array($collection['formFields'] ?? null) === true) {
+				$row['_source']['formFields'] = $collection['formFields'];
+			}
 		}
 
 		return $row;
