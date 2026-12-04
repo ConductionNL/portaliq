@@ -32,6 +32,17 @@
 		<p v-if="intro" class="utrecht-paragraph nl-link-list__intro">
 			{{ intro }}
 		</p>
+		<ul
+			v-if="safeItems.length > 0"
+			class="nl-link-list__items"
+			data-testid="nl-link-list-items">
+			<li
+				v-for="(item, index) in safeItems"
+				:key="index"
+				class="nl-link-list__line">
+				{{ item.title }}
+			</li>
+		</ul>
 		<ul class="utrecht-link-list">
 			<li
 				v-for="(link, index) in safeLinks"
@@ -60,6 +71,7 @@
 
 <script>
 import { authoredLink, staysInSite } from '../../components/mijn/links.js'
+import { listLines } from '../nlList/lines.js'
 
 import '@utrecht/link-list-css/dist/index.css'
 import '@utrecht/link-css/dist/index.css'
@@ -85,6 +97,12 @@ export default {
 		display: { type: String, default: 'plain' },
 		/** A line under the heading, before the links. */
 		intro: { type: String, default: '' },
+		/**
+		 * Lines that are no links, between the intro and the links, each
+		 * marked by a small square in the primary colour (board
+		 * rijkshuisstijl/PtStart, "Aangesloten organisaties").
+		 */
+		items: { type: Array, default: () => [] },
 	},
 
 	emits: ['navigate'],
@@ -105,6 +123,14 @@ export default {
 	},
 
 	computed: {
+		/**
+		 * @return {Array<{title: string, text: string}>} The lines with text.
+		 * @spec openspec/specs/site-look/spec.md#requirement-a-link-list-may-hold-lines-that-are-no-links
+		 */
+		safeItems() {
+			return listLines(this.items)
+		},
+
 		/**
 		 * @return {string} `plain`, `card`, `tinted`, `inverse` or `accent`.
 		 * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-link-list-may-draw-as-a-card-or-under-an-accent-line
@@ -186,6 +212,30 @@ export default {
    Tokens only; `plain` adds nothing. */
 .nl-link-list__intro {
 	margin: 0 0 0.75rem;
+}
+
+/* Lines that are no links (board rijkshuisstijl/PtStart): a square in the
+   primary colour before each. */
+.nl-link-list__items {
+	display: grid;
+	gap: 0.5rem;
+	margin: 0 0 0.875rem;
+	padding: 0;
+	list-style: none;
+}
+
+.nl-link-list__line {
+	display: flex;
+	align-items: center;
+	gap: 0.625rem;
+}
+
+.nl-link-list__line::before {
+	content: '';
+	flex: none;
+	inline-size: 0.625rem;
+	block-size: 0.625rem;
+	background: var(--nldesign-color-primary, currentcolor);
 }
 
 .nl-link-list--card {

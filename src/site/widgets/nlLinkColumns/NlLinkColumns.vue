@@ -15,7 +15,7 @@
 <template>
 	<section
 		class="nl-link-columns"
-		:class="`nl-link-columns--${safeTone}`"
+		:class="[`nl-link-columns--${safeTone}`, `nl-link-columns--${safeLook}`]"
 		:aria-labelledby="heading ? headingId : null"
 		data-testid="nl-link-columns">
 		<div class="container nl-link-columns__inner">
@@ -26,7 +26,8 @@
 				{{ heading }}
 			</h2>
 			<div class="nl-link-columns__columns">
-				<nav
+				<component
+					:is="safeLook === 'ruled' ? 'section' : 'nav'"
 					v-for="(column, index) in safeColumns"
 					:key="index"
 					class="nl-link-columns__column"
@@ -37,7 +38,24 @@
 						class="utrecht-heading-3 nl-link-columns__title">
 						{{ column.title }}
 					</h3>
-					<ul class="utrecht-link-list nl-link-columns__list">
+					<p
+						v-if="column.text"
+						class="utrecht-paragraph nl-link-columns__text">
+						{{ column.text }}
+					</p>
+					<ul
+						v-if="column.items.length > 0"
+						class="utrecht-unordered-list nl-link-columns__items">
+						<li
+							v-for="(item, itemIndex) in column.items"
+							:key="itemIndex"
+							class="utrecht-unordered-list__item">
+							{{ item.title }}
+						</li>
+					</ul>
+					<ul
+						v-if="column.links.length > 0"
+						class="utrecht-link-list nl-link-columns__list">
 						<li
 							v-for="(link, linkIndex) in column.links"
 							:key="linkIndex"
@@ -50,22 +68,37 @@
 							>
 						</li>
 					</ul>
-				</nav>
+					<a
+						v-if="column.more"
+						class="utrecht-link nl-link-columns__more"
+						:href="column.more.href"
+						data-testid="nl-link-column-more"
+						@click="open($event, column.more)"
+						>{{ column.more.label
+						}}<svg
+							class="nl-link-columns__chevron"
+							viewBox="0 0 24 24"
+							aria-hidden="true"
+							focusable="false">
+							<path
+								d="M8.59,16.58L13.17,12L8.59,7.41L10,6L16,12L10,18L8.59,16.58Z" /></svg
+					></a>
+				</component>
 			</div>
 		</div>
 	</section>
 </template>
 
 <script>
-import { authoredLink, staysInSite } from '../../components/mijn/links.js'
+import { staysInSite } from '../../components/mijn/links.js'
+import { columnLook, linkColumns } from './columns.js'
 
 import '@utrecht/heading-2-css/dist/index.css'
 import '@utrecht/heading-3-css/dist/index.css'
 import '@utrecht/link-list-css/dist/index.css'
 import '@utrecht/link-css/dist/index.css'
-
-/** The most columns one band shows. */
-const MAX_COLUMNS = 4
+import '@utrecht/paragraph-css/dist/index.css'
+import '@utrecht/unordered-list-css/dist/index.css'
 
 /**
  * @spec openspec/specs/portaliq-cms/spec.md#requirement-link-columns-draw-a-heading-over-columns-of-links-on-a-band
@@ -76,10 +109,19 @@ export default {
 	props: {
 		/** The heading over the columns. */
 		heading: { type: String, default: '' },
-		/** The columns: `{title, links: [{label, href}]}`, four at most. */
+		/**
+		 * The columns, four at most: `{title, text, items, links: [{label,
+		 * href}], more: {label, href}}`; every part but the title is optional.
+		 */
 		columns: { type: Array, default: () => [] },
 		/** `surface` (the set's light grey ground) or `plain` (the page's own). */
 		tone: { type: String, default: 'surface' },
+		/**
+		 * `links` (lists of links) or `ruled`: each column between a rule
+		 * above and below, its more-link underlined with a chevron (board
+		 * rijkshuisstijl/PtStart, "Wat kunt u met MijnOverheid?").
+		 */
+		look: { type: String, default: 'links' },
 	},
 
 	emits: ['navigate'],
@@ -94,32 +136,22 @@ export default {
 		},
 
 		/**
-		 * The columns with at least one usable link, four at most; a link
-		 * without words or an address this site can follow is left out.
+		 * The columns with something to show, four at most; a link without
+		 * words or an address this site can follow is left out.
 		 *
-		 * @return {Array<{title: string, links: Array<object>}>} The columns.
+		 * @return {Array<object>} The columns.
 		 * @spec openspec/specs/portaliq-cms/spec.md#requirement-link-columns-draw-a-heading-over-columns-of-links-on-a-band
 		 */
 		safeColumns() {
-			return (Array.isArray(this.columns) ? this.columns : [])
-				.map((column) => ({
-					title: String(column?.title ?? '').trim(),
-					links: (Array.isArray(column?.links) ? column.links : [])
-						.map((link) => ({
-							label: String(link?.label ?? '').trim(),
-							authored: authoredLink(link?.href),
-						}))
-						.filter(
-							(link) => link.label !== '' && link.authored !== null,
-						)
-						.map((link) => ({
-							label: link.label,
-							href: link.authored.href,
-							route: link.authored.route,
-						})),
-				}))
-				.filter((column) => column.links.length > 0)
-				.slice(0, MAX_COLUMNS)
+			return linkColumns(this.columns)
+		},
+
+		/**
+		 * @return {string} `links` or `ruled`.
+		 * @spec openspec/specs/site-look/spec.md#requirement-link-columns-may-be-ruled-with-a-text-a-list-and-a-more-link
+		 */
+		safeLook() {
+			return columnLook(this.look)
 		},
 
 		/**
@@ -190,6 +222,43 @@ export default {
 	margin: 0;
 	padding: 0;
 	list-style: none;
+}
+
+.nl-link-columns__text,
+.nl-link-columns__items {
+	margin: 0;
+}
+
+/* RULED (board rijkshuisstijl/PtStart): a light hairline above and below
+   each column, the more-link bold and underlined with a chevron. Tokens only. */
+.nl-link-columns--ruled .nl-link-columns__column {
+	gap: 0.875rem;
+	padding-block: 1.75rem;
+	border-block: 1px solid
+		var(
+			--nldesign-color-border-light,
+			var(--nldesign-color-border-dark, currentcolor)
+		);
+}
+
+.nl-link-columns__items {
+	display: grid;
+	gap: 0.375rem;
+}
+
+.nl-link-columns__more {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.375rem;
+	align-self: flex-start;
+	font-weight: 600;
+	text-decoration: underline;
+}
+
+.nl-link-columns__chevron {
+	inline-size: 1rem;
+	block-size: 1rem;
+	fill: currentcolor;
 }
 
 @media (max-width: 600px) {

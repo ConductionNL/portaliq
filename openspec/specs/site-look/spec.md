@@ -294,3 +294,50 @@ does.
 - GIVEN a hero whose blocks name `hero` and `nlCases`
 - WHEN it renders
 - THEN neither renders inside it
+
+### Requirement: Link columns may be ruled with a text, a list and a more-link
+
+A link-columns band (`nlLinkColumns`) column MAY carry, beside its `title` and `links`, a `text`,
+bulleted `items` and one `more` link (`label`, `href`); a column MUST show when it has any of
+these, and a link without words or a followable address MUST be left out. With `look: "ruled"`
+each column MUST stand between a rule above and below, and its more-link MUST be bold and
+underlined with a chevron after it (board rijkshuisstijl/PtStart, "Wat kunt u met
+MijnOverheid?"). Any other look MUST draw as before.
+
+#### Scenario: MijnOverheid (voorbeeld)'s three columns
+@e2e exclude Unit-tested in node: tests/start-page-lower-half.spec.mjs; live NC34+PG16 screenshot nl+en in the PR
+- GIVEN the ministry example site's start page
+- WHEN a visitor opens it
+- THEN "Berichtenbox", "Lopende zaken" and "Uw gegevens" stand side by side, each between two rules, with its text, three bullets and "Lees meer over ..." with a chevron
+
+#### Scenario: A column with an unfollowable more-link
+@e2e exclude Unit-tested in node: tests/start-page-lower-half.spec.mjs
+- GIVEN a column with only a title and `more.href` `javascript:alert(1)`
+- WHEN the band renders
+- THEN the column is left out
+
+### Requirement: A link list may hold lines that are no links
+
+A link list (`nlLinkList`) MAY carry `items`: lines of text between its intro and its links, each
+marked by a small square in the primary colour (board rijkshuisstijl/PtStart, "Aangesloten
+organisaties", on the `tinted` display). Lines without text MUST be left out.
+
+#### Scenario: The connected organisations
+@e2e exclude Unit-tested in node: tests/start-page-lower-half.spec.mjs; live NC34+PG16 screenshot nl+en in the PR
+- GIVEN the ministry example site's start page
+- WHEN a visitor opens it
+- THEN a tinted panel "Aangesloten organisaties" lists the three organisations as plain lines and "Alle aangesloten organisaties" as the one link
+
+### Requirement: A description list may stand in columns with a note and a link
+
+A description list (`nlDescriptionList`) with `display: "columns"` MUST stand its rows side by side,
+the term bold. A row MAY carry a `note`, a smaller line under its description, and a `link`
+(`label`, `href`) that stands where the description says `{link}`, else after it; a link without
+words or a followable address MUST be left out together with its `{link}`. Any other display MUST
+draw as before.
+
+#### Scenario: Neem contact met ons op
+@e2e exclude Unit-tested in node: tests/start-page-lower-half.spec.mjs; live NC34+PG16 screenshot nl+en in the PR
+- GIVEN the ministry example site's start page
+- WHEN a visitor opens it
+- THEN "Telefoon" and "Contactformulier" stand side by side, the phone number with "werkdagen van 8.00 tot 18.00 uur" under it, "contactformulier" a link inside its sentence, and an outlined "Veelgestelde vragen" button under them

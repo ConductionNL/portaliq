@@ -16,7 +16,14 @@ export const metaOf = {
 	label: 'Gegevens op een rij',
 	nlds: 'Description List',
 	synonyms: ['gegevens', 'kenmerken', 'overzicht', 'in het kort', 'feiten'],
-	fields: [{ name: 'items', kind: 'json', label: 'Regels (term, uitleg)' }],
+	fields: [
+		{
+			name: 'items',
+			kind: 'json',
+			label: 'Regels (term, uitleg, noot, link)',
+		},
+		{ name: 'display', kind: 'string', label: 'Weergave: list of columns' },
+	],
 	defaultSize: { gridWidth: 6, gridHeight: 3 },
 	scope: 'public',
 }
