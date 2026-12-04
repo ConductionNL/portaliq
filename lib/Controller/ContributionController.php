@@ -50,6 +50,7 @@ use OCA\Portaliq\Auth\PortalProtected;
 use OCA\Portaliq\Contribution\ActionChoice;
 use OCA\Portaliq\Contribution\ActionScopeResolver;
 use OCA\Portaliq\Contribution\FieldMap;
+use OCA\Portaliq\Contribution\SessionPartyField;
 use OCA\Portaliq\Contribution\RowActionFiles;
 use OCA\Portaliq\Http\PdfDownloadResponse;
 use OCA\Portaliq\Kernel\AppIdentity;
@@ -2228,6 +2229,10 @@ class ContributionController extends Controller implements PortalProtected {
 		// checks that read it by its own name (create-action-field-map).
 		$data = (new FieldMap())->apply(action: $action, body: $data);
 
+		// The party the session files for lands in the field the action names,
+		// over the client's body (session-party-reaches-the-case-app).
+		$data = (new SessionPartyField())->stamp(action: $action, subject: $subject, data: $data);
+
 		// The scope field carries the declared `scopeClaim` resolved server
 		// side, else the subjectRef; an absent claim refuses the write
 		// (claim-scoped-create-stamps-the-claim).
@@ -2562,6 +2567,9 @@ class ContributionController extends Controller implements PortalProtected {
 		}
 
 		$data = (new FieldMap())->apply(action: $action, body: $data);
+
+		// No session, no party: a client never names whose it is.
+		$data = (new SessionPartyField())->stamp(action: $action, subject: [], data: $data);
 
 		// A form that posts to an app endpoint on this instance is forwarded
 		// there; nothing is written here (REQ-LFE-001).

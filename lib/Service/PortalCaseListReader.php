@@ -159,8 +159,15 @@ class PortalCaseListReader implements PortalCaseListReaderInterface {
 	 * @return array<int, array<string, mixed>>
 	 */
 	private function ownRowsOfCollection(CaseListRun $run, CaseListSource $source): array {
+		$read = (new UniqueCaseRows())->merged(
+			lists: [
+				$this->readCases(subject: $run->subject, collection: $source->collection, contributingApp: $source->appId),
+				$this->companyCases(subject: $run->subject, source: $source),
+			]
+		);
+
 		$rows = [];
-		foreach ($this->readCases(subject: $run->subject, collection: $source->collection, contributingApp: $source->appId) as $row) {
+		foreach ($read as $row) {
 			if (in_array($source->typeOf(row: $row), $run->hidden, true) === true) {
 				continue;
 			}
@@ -170,6 +177,43 @@ class PortalCaseListReader implements PortalCaseListReaderInterface {
 
 		return $rows;
 	}//end ownRowsOfCollection()
+
+	/**
+	 * The cases filed for the company an eHerkenning session signs in for.
+	 *
+	 * Such a session files as its company (`kvk:<8 digits>` in the party
+	 * field, SessionPartyField), so the company's own cases are read by the
+	 * party field the collection declares (`mandateField`), whoever of the
+	 * company filed them. Any other session, an eHerkenning session without
+	 * its company's number, or a collection without a party field, reads
+	 * nothing here. A branch session still sees its branch only.
+	 *
+	 * @param array<string, mixed> $subject The resolved subject.
+	 * @param CaseListSource       $source  The case collection and its app.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 *
+	 * @spec openspec/specs/portal-my-cases/spec.md#requirement-a-company-session-lists-the-cases-filed-for-its-company
+	 */
+	private function companyCases(array $subject, CaseListSource $source): array {
+		$collection   = $source->collection;
+		$mandateField = (string)($collection['mandateField'] ?? '');
+		$party        = (new MandateParties())->partyOf(subject: $subject);
+		if ($mandateField === '' || $party === null || str_starts_with($party, 'kvk:') === false) {
+			return [];
+		}
+
+		$rows = $this->readParty(
+			collection: $collection,
+			contributingApp: $source->appId,
+			mandateField: $mandateField,
+			party: substr($party, 4),
+			organisation: (string)($subject['organisation'] ?? ''),
+			audience: (string)($subject['audience'] ?? '')
+		);
+
+		return $this->branches->rows(subject: $subject, collection: $collection, rows: $rows);
+	}//end companyCases()
 
 	/**
 	 * A case row stamped with its source, whether it is closed, its status
