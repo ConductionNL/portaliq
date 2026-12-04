@@ -119,3 +119,20 @@ test('a je-portal words every u-string of the own area', async () => {
 	assert.equal(t('You have nothing to do right now.'), 'Je hoeft nu niets te doen.')
 	assert.equal(t('You have no messages yet.'), 'Je hebt nog geen berichten.')
 })
+
+test('a page with its own words for a text lets the portal\'s words win: the messages page of a je-portal', async () => {
+	const { conversationTranslator } = await import('../src/site/pages/inbox/conversations.js')
+	const { withStrings } = await import('../src/site/pages/inbox/translate.js')
+	const { withAreaName } = await import('../src/site/lib/residentMenu.js')
+	const texts = { nl: { 'Your message': 'Je bericht', 'Choose who you write to': 'Kies aan wie je schrijft' } }
+	// The shell's translator as App.vue builds it, then the page's two layers.
+	const shell = withAreaName(withPortalTexts(createTranslator('nl'), texts, 'nl'), 'Mijn Zuiddrecht')
+	const tr = conversationTranslator(withStrings(shell, 'nl'), 'nl')
+	assert.equal(tr('Your message'), 'Je bericht')
+	assert.equal(tr('Choose who you write to'), 'Kies aan wie je schrijft')
+	// A text the portal does not word keeps the page's own words, not the shell's.
+	assert.equal(tr('Reply'), 'Antwoorden')
+	// A portal without texts keeps the page's u.
+	const plain = conversationTranslator(withStrings(createTranslator('nl'), 'nl'), 'nl')
+	assert.equal(plain('Your message'), 'Uw bericht')
+})

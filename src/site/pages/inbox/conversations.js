@@ -10,6 +10,7 @@
 //
 // @spec openspec/changes/archive/2026-12-02-site-messages-per-record/specs/portal-contribution-contract/spec.md#requirement-the-messages-page-groups-conversations-per-record-and-lets-a-resident-write-and-reply
 
+import { portalWords } from '../../lib/portalTexts.js'
 import { formatMessageMoment } from './inbox.js'
 
 /** The words of the messages page per record, in Dutch and English. */
@@ -70,6 +71,8 @@ export const conversationStrings = {
 
 /**
  * A translator over these words, falling back to the page's own translator.
+ * A text the portal words itself (a je-portal's "Je bericht") keeps the
+ * portal's words.
  *
  * @param {(key: string, vars?: object) => string} fallback The page translator.
  * @param {string} lang `nl` or `en`.
@@ -79,7 +82,7 @@ export const conversationStrings = {
 export function conversationTranslator(fallback, lang) {
 	const own = conversationStrings[lang === 'en' ? 'en' : 'nl']
 	return function translate(key, vars = {}) {
-		if (!Object.hasOwn(own, key)) {
+		if (!Object.hasOwn(own, key) || portalWords(fallback, key)) {
 			return typeof fallback === 'function' ? fallback(key, vars) : key
 		}
 		let text = own[key]
