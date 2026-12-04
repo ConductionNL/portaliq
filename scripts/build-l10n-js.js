@@ -141,8 +141,7 @@ function renderJs(id, doc) {
  * @return {string[]} the sorted locale names
  */
 function localeNames() {
-	const locales = fs
-		.readdirSync(SOURCE_DIR)
+	const locales = (fs.existsSync(SOURCE_DIR) ? fs.readdirSync(SOURCE_DIR) : [])
 		// Dotfiles are never locale catalogues. `l10n/.schema-l10n-baseline.json`
 		// sits here so prettier ignores it, and without this guard it was read as
 		// a locale named `.schema-l10n-baseline` and failed for having no
@@ -230,13 +229,19 @@ function backendEntries(translations, backendKeys) {
  * app's languages from the *.json files directly in l10n/, so l10n/source/ is
  * never read as one.
  *
- * @param {{check: boolean, id: string, stale: string[], backendKeys: Set<string>}} run - the mode and what was found so far
+ * THE KEYS ARE THAT LOCALE'S OWN. A catalogue can carry a key the English
+ * one lacks (nl had 159 on 4 Dec 2026, 6 of them server literals such as
+ * 'Example data'), and PHP translates it all the same, so the slice is taken
+ * from the locale's own keys, not from the English key list.
+ *
+ * @param {{check: boolean, id: string, stale: string[], literals: Set<string>, backendKeys: (keys: string[], literals: Set<string>) => string[]}} run - the mode and what was found so far
  * @param {string} locale - the locale name
  */
 function buildBackend(run, locale) {
 	const backendFile = path.join(L10N_DIR, `${locale}.json`)
 	const doc = readCatalogue(locale)
-	const entries = backendEntries(doc.translations, run.backendKeys)
+	const keys = new Set(run.backendKeys(Object.keys(doc.translations), run.literals))
+	const entries = backendEntries(doc.translations, keys)
 	const rendered = JSON.stringify({ ...doc, translations: entries }, null, 4) + '\n'
 	const current = fs.existsSync(backendFile) ? fs.readFileSync(backendFile, 'utf8') : null
 	if (current === rendered) {
@@ -288,12 +293,13 @@ function buildLocale(run, locale) {
  * Regenerate (or, with --check, verify) every locale's browser catalogue.
  */
 function main() {
-	const { scan } = require('./backend-l10n-keys.js')
+	const { backendKeys, scan } = require('./backend-l10n-keys.js')
 	const run = {
 		check: process.argv.includes('--check'),
 		id: appId(),
 		stale: [],
-		backendKeys: new Set(scan(REPO_ROOT).keys),
+		literals: scan(REPO_ROOT).literals,
+		backendKeys,
 	}
 
 	for (const locale of localeNames()) {
