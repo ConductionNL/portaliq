@@ -30,6 +30,7 @@ declare(strict_types=1);
 namespace OCA\Portaliq\Contribution;
 
 use OCA\Portaliq\Service\Identity\MandateParties;
+use OCA\Portaliq\Service\Intake\DestinationMapping;
 
 /**
  * Stamps the session's party into the field a create action names.
@@ -83,6 +84,27 @@ final class SessionPartyField {
 
 		return $data;
 	}//end stamp()
+
+	/**
+	 * The session's party as the server value a form binding's
+	 * `destination.partyField` reads (DestinationMapping::SESSION_PARTY);
+	 * nothing without a session. A desk employee filling in for an applicant
+	 * reaches here without one: the employee is not the party.
+	 *
+	 * @param array<string, mixed>|null $subject The signed-in subject, if any.
+	 *
+	 * @return array<string, string>
+	 *
+	 * @spec openspec/specs/portal-intake-form/spec.md#requirement-a-binding-may-name-the-field-that-holds-the-sessions-party
+	 */
+	public function serverValue(?array $subject): array {
+		$party = $this->partyOf(subject: ($subject ?? []));
+		if ($party === '') {
+			return [];
+		}
+
+		return [DestinationMapping::SESSION_PARTY => $party];
+	}//end serverValue()
 
 	/**
 	 * The party a session files for, or '' without one.
