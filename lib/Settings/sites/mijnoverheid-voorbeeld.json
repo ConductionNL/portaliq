@@ -274,6 +274,59 @@
 				"app": "dossiq",
 				"page": "mijnZaken",
 				"place": "aside"
+			},
+			{
+				"type": "greeting",
+				"collection": "",
+				"app": "dossiq",
+				"page": "overzicht",
+				"place": "top"
+			},
+			{
+				"type": "tasks",
+				"collection": "vragenAanU",
+				"app": "dossiq",
+				"page": "overzicht",
+				"place": "top"
+			},
+			{
+				"type": "cta",
+				"collection": "",
+				"app": "dossiq",
+				"page": "overzicht",
+				"hidden": true
+			},
+			{
+				"type": "inbox",
+				"collection": "berichten",
+				"app": "dossiq",
+				"page": "overzicht",
+				"blockDisplay": "list",
+				"order": 1,
+				"label": "Berichtenbox",
+				"labels": {
+					"en": "Message box"
+				}
+			},
+			{
+				"type": "cases",
+				"collection": "mijnZaken",
+				"app": "dossiq",
+				"page": "overzicht",
+				"display": "row",
+				"order": 2,
+				"label": "Lopende zaken",
+				"labels": {
+					"en": "Open cases"
+				}
+			},
+			{
+				"type": "inbox",
+				"collection": "berichten",
+				"app": "dossiq",
+				"page": "overzicht",
+				"blockDisplay": "recent",
+				"hidden": true
 			}
 		],
 		"blockNotes": [
@@ -331,6 +384,65 @@
 					"en": {
 						"title": "Your rights",
 						"text": "No decision after the term? Then you can give the organisation notice of default.\nYou can object to a decision within six weeks.\nYou can withdraw your request as long as there is no decision."
+					}
+				}
+			},
+			{
+				"collection": "mijnZaken",
+				"app": "dossiq",
+				"type": "cases",
+				"place": "aside",
+				"display": "terms",
+				"title": "Uw gegevens",
+				"text": "Naam | {viewer}\nUit de Basisregistratie Personen. Klopt er iets niet? Meld het bij uw gemeente.",
+				"link": {
+					"label": "Alle gegevens",
+					"route": "/mijn/details"
+				},
+				"translations": {
+					"en": {
+						"title": "Your details",
+						"text": "Name | {viewer}\nFrom the Personal Records Database. Something wrong? Report it to your municipality.",
+						"label": "All details"
+					}
+				}
+			},
+			{
+				"collection": "mijnZaken",
+				"app": "dossiq",
+				"type": "cases",
+				"place": "aside",
+				"title": "Machtigingen",
+				"text": "Bepaal wie uw zaken mag inzien of namens u mag regelen.",
+				"link": {
+					"label": "Machtigingen beheren",
+					"route": "/mijn/access"
+				},
+				"translations": {
+					"en": {
+						"title": "Authorisations",
+						"text": "Decide who may see your cases or arrange them on your behalf.",
+						"label": "Manage authorisations"
+					}
+				}
+			},
+			{
+				"collection": "mijnZaken",
+				"app": "dossiq",
+				"type": "cases",
+				"place": "aside",
+				"display": "terms",
+				"title": "Instellingen",
+				"text": "Taal | Nederlands\nKies hoe u bericht krijgt over nieuwe post.",
+				"link": {
+					"label": "Instellingen wijzigen",
+					"route": "/mijn/account"
+				},
+				"translations": {
+					"en": {
+						"title": "Settings",
+						"text": "Language | English\nChoose how you hear about new mail.",
+						"label": "Change settings"
 					}
 				}
 			}

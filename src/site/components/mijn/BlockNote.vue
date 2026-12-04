@@ -29,8 +29,16 @@
 			<strong>{{ note.figure }}</strong>
 			<span v-if="note.figureNote">{{ note.figureNote }}</span>
 		</p>
+		<!-- Terms, each small over its value ("Naam", "Esther van Dam"),
+		     then the note's own sentence. -->
+		<dl v-if="note.terms && note.terms.length" class="pq-block-note__terms" data-testid="mijn-block-note-terms">
+			<div v-for="(row, i) in note.terms" :key="i" class="pq-block-note__term">
+				<dt>{{ row.term }}</dt>
+				<dd>{{ row.value }}</dd>
+			</div>
+		</dl>
 		<!-- Rows of a head and a line under it ("Esther van Dam", "verzoeker (u)"). -->
-		<ul v-if="note.rows && note.rows.length" class="pq-block-note__rows" data-testid="mijn-block-note-rows">
+		<ul v-if="!note.terms && note.rows && note.rows.length" class="pq-block-note__rows" data-testid="mijn-block-note-rows">
 			<li v-for="(row, i) in note.rows" :key="i">
 				<strong>{{ row.head }}</strong>
 				<span v-if="row.sub">{{ row.sub }}</span>
@@ -41,7 +49,10 @@
 				{{ line }}
 			</li>
 		</ul>
-		<p v-else-if="note.text" class="pq-block-note__text">
+		<p
+			v-else-if="note.text"
+			class="pq-block-note__text"
+			:class="{ 'pq-block-note__text--after-terms': note.terms && note.terms.length }">
 			{{ note.text }}
 		</p>
 		<p v-if="note.route" class="pq-block-note__link">
@@ -131,6 +142,31 @@ export default {
 
 .pq-block-note__link {
 	font-weight: 600;
+}
+
+.pq-block-note__terms {
+	display: grid;
+	gap: 0.75rem;
+	margin: 0;
+}
+
+.pq-block-note__term dt {
+	font-size: 0.875rem;
+	color: var(
+		--thematiq-website-text-muted,
+		var(--nldesign-color-text-muted, var(--utrecht-document-color, CanvasText))
+	);
+}
+
+.pq-block-note__term dd {
+	margin: 0;
+	font-weight: 600;
+}
+
+.pq-block-note__text--after-terms {
+	padding-block-start: 0.625rem;
+	border-block-start: 1px solid
+		var(--thematiq-website-border-subtle, var(--nldesign-color-border-subtle, color-mix(in srgb, currentColor 12%, transparent)));
 }
 
 .pq-block-note__lines {

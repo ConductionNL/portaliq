@@ -96,6 +96,36 @@ class PortalBlockLayoutTest extends TestCase {
 	}//end testUnknownValuesAndEmptyEntriesAreLeftOut()
 
 	/**
+	 * The ministry's overview: a start tile named without a collection is
+	 * hidden, two message blocks on one collection are told apart by the
+	 * app's display, cases draw as rows and blocks take an order.
+	 *
+	 * @return void
+	 */
+	public function testAnEntryMayHideOrderAndTellBlocksApartByDisplay(): void {
+		$layout = (new PortalBlockLayout())->project(
+			layout: [
+				['type' => 'cta', 'collection' => '', 'page' => 'overzicht', 'hidden' => true],
+				['type' => 'inbox', 'collection' => 'berichten', 'blockDisplay' => 'recent', 'hidden' => true],
+				['type' => 'inbox', 'collection' => 'berichten', 'blockDisplay' => 'list', 'order' => 1],
+				['type' => 'cases', 'collection' => 'mijnZaken', 'display' => 'row', 'order' => 2],
+				['type' => 'cases', 'collection' => 'mijnZaken', 'order' => 100, 'hidden' => 'yes'],
+				['type' => 'cases', 'collection' => 'mijnZaken', 'blockDisplay' => '../x', 'order' => -1],
+			],
+		);
+
+		$this->assertSame(
+			expected: [
+				['type' => 'cta', 'collection' => '', 'page' => 'overzicht', 'hidden' => true],
+				['type' => 'inbox', 'collection' => 'berichten', 'blockDisplay' => 'recent', 'hidden' => true],
+				['type' => 'inbox', 'collection' => 'berichten', 'blockDisplay' => 'list', 'order' => 1],
+				['type' => 'cases', 'collection' => 'mijnZaken', 'display' => 'row', 'order' => 2],
+			],
+			actual: $layout,
+		);
+	}//end testAnEntryMayHideOrderAndTellBlocksApartByDisplay()
+
+	/**
 	 * A note may stand in the side column; any other place is dropped.
 	 *
 	 * @return void

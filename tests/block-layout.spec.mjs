@@ -135,3 +135,50 @@ test('the page draws its parts and the side column', () => {
 	assert.match(page, /pq-contribution-page--columns/)
 	assert.match(page, /withBlockLayout\(/)
 })
+
+test('an entry may hide a block, order blocks and tell two blocks on one collection apart by display (board rijkshuisstijl/PtOverview)', () => {
+	const overview = {
+		id: 'overzicht',
+		blocks: [
+			{ type: 'greeting' },
+			{ type: 'tasks', collection: 'vragenAanU' },
+			{ type: 'cta', page: 'startWoo' },
+			{ type: 'cta', page: 'startMelding' },
+			{ type: 'cases', collection: 'mijnZaken', display: 'compact' },
+			{ type: 'inbox', collection: 'berichten', display: 'list' },
+			{ type: 'inbox', collection: 'berichten', display: 'recent' },
+		],
+	}
+	const ov = { app: 'dossiq', page: 'overzicht' }
+	const page = withBlockLayout(
+		overview,
+		[
+			{ type: 'greeting', collection: '', ...ov, place: 'top' },
+			{ type: 'cta', collection: '', ...ov, hidden: true },
+			{ type: 'inbox', collection: 'berichten', ...ov, blockDisplay: 'list', order: 1, label: 'Berichtenbox' },
+			{ type: 'cases', collection: 'mijnZaken', ...ov, display: 'row', order: 2 },
+			{ type: 'inbox', collection: 'berichten', ...ov, blockDisplay: 'recent', hidden: true },
+		],
+		'dossiq',
+		'nl',
+	)
+	assert.deepEqual(
+		page.blocks.map((block) => `${block.type}:${block.display || ''}`),
+		['greeting:', 'tasks:', 'inbox:list', 'cases:row'],
+	)
+	assert.equal(page.blocks[0].place, 'top')
+	assert.equal(page.blocks[2].label, 'Berichtenbox')
+	// Another page keeps its blocks: the entries name the overview.
+	const other = withBlockLayout({ ...overview, id: 'elders' }, [{ type: 'cta', collection: '', ...ov, hidden: true }], 'dossiq', 'nl')
+	assert.equal(other.blocks.length, 7)
+})
+
+test('an unknown cases display is ignored', () => {
+	const page = withBlockLayout(
+		{ id: 'p', blocks: [{ type: 'cases', collection: 'mijnZaken' }] },
+		[{ type: 'cases', collection: 'mijnZaken', display: 'zigzag', place: 'aside' }],
+		'dossiq',
+		'nl',
+	)
+	assert.equal(page.blocks[0].display, undefined)
+})

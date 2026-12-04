@@ -59,13 +59,16 @@
 		<template v-else>
 			<ul
 				class="pq-cases-block__list"
-				:class="{ 'pq-cases-block__list--compact': compact }">
+				:class="{
+					'pq-cases-block__list--compact': compact,
+					'pq-cases-block__list--row': cardDisplay === 'row',
+				}">
 				<CaseCard
 					v-for="entry in entries"
 					:key="entry.id"
 					:card="entry.card"
 					:route="entry.route"
-					:display="compact ? 'compact' : ''"
+					:display="cardDisplay"
 					@open="open(entry)" />
 			</ul>
 			<p
@@ -185,6 +188,18 @@ export default {
 		 */
 		compact() {
 			return this.block?.display === 'compact'
+		},
+
+		/**
+		 * How each card draws: `compact` (the board card), `row` (one line per
+		 * case, as a portal's blockLayout may ask) or '' (the folder card).
+		 *
+		 * @return {string}
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-lay-out-the-blocks-an-app-contributes
+		 */
+		cardDisplay() {
+			const display = this.block?.display
+			return display === 'compact' || display === 'row' ? display : ''
 		},
 
 		/**
@@ -364,6 +379,12 @@ export default {
 .pq-cases-block__list--compact {
 	grid-template-columns: repeat(auto-fit, minmax(min(100%, 18.75rem), 1fr));
 	gap: 1.25rem;
+}
+
+/* Rows: one case under the other, full width (a portal's blockLayout). */
+.pq-cases-block__list--row {
+	grid-template-columns: minmax(0, 1fr);
+	gap: 0;
 }
 
 .pq-cases-block__head {
