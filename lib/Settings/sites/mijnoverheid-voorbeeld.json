@@ -253,6 +253,49 @@
 				"app": "dossiq",
 				"type": "steps",
 				"place": "aside",
+				"fromRecord": true,
+				"title": "Termijn",
+				"figure": "Dag {termDay} van {termDays}",
+				"figureNote": "uiterlijk {termUntil}",
+				"text": "{termNote}",
+				"term": {
+					"from": [
+						"termStartsAt",
+						"startDate"
+					],
+					"until": "deadline",
+					"endedField": "isFinalStatus"
+				},
+				"translations": {
+					"en": {
+						"title": "Term",
+						"figure": "Day {termDay} of {termDays}",
+						"figureNote": "by {termUntil}",
+						"text": "{termNote}"
+					}
+				}
+			},
+			{
+				"collection": "mijnZaken",
+				"app": "dossiq",
+				"type": "steps",
+				"place": "aside",
+				"fromRecord": true,
+				"display": "rows",
+				"title": "Wie ziet deze zaak",
+				"text": "{viewer} | verzoeker (u)\n{assignedGroupPublicName} | behandelaar",
+				"translations": {
+					"en": {
+						"title": "Who sees this case",
+						"text": "{viewer} | requester (you)\n{assignedGroupPublicName} | handler"
+					}
+				}
+			},
+			{
+				"collection": "mijnZaken",
+				"app": "dossiq",
+				"type": "steps",
+				"place": "aside",
 				"title": "Uw rechten",
 				"text": "Blijft een besluit uit na de termijn? Dan kunt u de organisatie in gebreke stellen.\nTegen een besluit kunt u binnen zes weken bezwaar maken.\nU kunt uw verzoek intrekken zolang er geen besluit is.",
 				"translations": {

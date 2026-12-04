@@ -665,6 +665,7 @@ import { rowIdOf } from '../../components/collections/cells.js'
 import {
 	asideNotesFor,
 	blockNoteFor,
+	noteForRecord,
 } from '../../components/mijn/blockNotes.js'
 import { askBlockOf } from '../../components/mijn/caseMessages.js'
 import { eachRecordBlock } from '../../components/mijn/documents.js'
@@ -920,6 +921,7 @@ export default {
 		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-lay-out-the-blocks-an-app-contributes
 		 */
 		asideNotes() {
+			const viewer = String(this.session?.displayName || this.session?.name || '').trim()
 			return asideNotesFor(
 				this.portal?.blockNotes,
 				{
@@ -931,6 +933,9 @@ export default {
 				},
 				this.lang,
 			)
+				// A note filled from the open record: the term, who sees the case.
+				.map((note) => noteForRecord(note, this.activeRecord, { locale: this.lang, viewer }))
+				.filter((note) => note !== null)
 		},
 
 		/**

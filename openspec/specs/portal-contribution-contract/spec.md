@@ -3515,6 +3515,36 @@ text of several lines there reads as a short list. The steps as bars SHALL read 
 - **WHEN** the page is in English
 - **THEN** the headings read "Steps", "Your request", "Documents", "History" and "Your rights"
 
+### Requirement: A portal note in the side column may be filled from the open record
+
+A `blockNotes` entry placed `aside` MAY say `fromRecord: true`. On a record page the site SHALL then
+fill every `{field}` in its text, its `figure` and its `figureNote` with the open record's value (a
+date in words, in the page language) and `{viewer}` with the signed-in person's name, all as text.
+A line of the text whose value is empty SHALL be left out; a note with no line and no figure left
+SHALL not be drawn, and without an open record no such note SHALL be drawn. A note MAY count a
+`term`: from the first filled date of `from` (at most four fields, tried in order) to the date in
+`until`, giving `{termDays}` (the days from the start to `until`, so six weeks read 42), `{termDay}`
+(day 1 is the day the term starts, held between 1 and `{termDays}`) and `{termUntil}` (the last day in words); a missing date, a term that ends before it
+starts, or a record whose `endedField` is filled or true SHALL give no term values. The `figure`
+SHALL be drawn large with its `figureNote` beside it. With `display: rows` each line SHALL be a row
+whose words before ` | ` are its head and the words after it the line under it. `translations` MAY
+carry `figure` and `figureNote` per language. A note without `fromRecord` SHALL draw as before.
+
+#### Scenario: The term and who sees the case, as board rijkshuisstijl/PtCase
+- **GIVEN** portal `mijnoverheid-voorbeeld` places two notes filled from the record beside dossiq's case page: "Termijn" with figure `Dag {termDay} van {termDays}`, figure note `uiterlijk {termUntil}` and a term from `termStartsAt` (else `startDate`) to `deadline`, ended by `isFinalStatus`; and "Wie ziet deze zaak" as rows `{viewer} | verzoeker (u)` and `{assignedGroupPublicName} | behandelaar`
+- **WHEN** Esther van Dam opens a running case whose term started 5 November and ends 17 December, on 2 December
+- **THEN** the side column shows "Termijn" with "Dag 28 van 42" and "uiterlijk 17 december"
+- **AND** "Wie ziet deze zaak" with "Esther van Dam", "verzoeker (u)" and the case's team, "behandelaar"
+- **AND** a case without a public team name shows Esther's row only
+
+#### Scenario: A case that has ended
+- **WHEN** Esther opens a case whose status is final
+- **THEN** "Termijn" shows no day count
+
+#### Scenario: In English
+- **WHEN** the page is in English
+- **THEN** the notes read "Term", "Day 28 of 42", "by 17 December", "Who sees this case" and "requester (you)"
+
 #### Scenario: The overview keeps one column
 - **GIVEN** the tasks entry names page `mijnZaken`
 - **WHEN** Esther opens the overview, whose tasks list is a block of the same type and collection

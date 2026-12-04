@@ -26,7 +26,13 @@ function wordsIn(note, locale) {
 	const lang = String(locale || '')
 	const own = all[lang] || all[lang.split('-')[0]] || {}
 	const pick = (key) => String(own[key] || note[key] || '').trim()
-	return { title: pick('title'), text: pick('text'), label: pick('label') }
+	return {
+		title: pick('title'),
+		text: pick('text'),
+		label: pick('label'),
+		figure: pick('figure'),
+		figureNote: pick('figureNote'),
+	}
 }
 
 /**
@@ -125,5 +131,191 @@ function noteIn(note, locale) {
 		label: linked ? words.label : '',
 		route: linked ? route : '',
 	}
+	// A note filled from the open record keeps what it needs to be filled:
+	// its figure, how its lines draw and the term it counts.
+	if (note.fromRecord === true) {
+		shaped.fromRecord = true
+		if (words.figure !== '') {
+			shaped.figure = words.figure
+		}
+		if (words.figureNote !== '') {
+			shaped.figureNote = words.figureNote
+		}
+		if (note.display === 'rows') {
+			shaped.display = 'rows'
+		}
+		if (note.term && typeof note.term === 'object') {
+			shaped.term = note.term
+		}
+	}
 	return lines.length > 1 ? { ...shaped, lines } : shaped
+}
+
+const PLACEHOLDER = /\{([A-Za-z_][A-Za-z0-9_]*)\}/g
+const DAY = 24 * 60 * 60 * 1000
+
+/**
+ * The Intl locale of a page language: English or Dutch.
+ *
+ * @param {string} locale The page language.
+ * @return {string}
+ */
+function intlLocale(locale) {
+	return String(locale || 'nl').toLowerCase().startsWith('en') ? 'en-GB' : 'nl-NL'
+}
+
+/**
+ * A calendar day as a UTC midnight, or null: `2026-12-03` and
+ * `2026-12-03T09:00:00+01:00` are both 3 December.
+ *
+ * @param {unknown} value A date or date-time, as text or a Date.
+ * @return {number|null} The day's UTC midnight in milliseconds.
+ */
+function dayOf(value) {
+	if (value instanceof Date) {
+		return Date.UTC(value.getFullYear(), value.getMonth(), value.getDate())
+	}
+	const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(value ?? ''))
+	if (!match) {
+		return null
+	}
+	return Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3]))
+}
+
+/**
+ * A record's term in days, counted from its first filled `from` field to
+ * its `until` field: `{termDay, termDays, termUntil}`, where `termDays` is the
+ * number of days from the start to `until` (six weeks read 42), day 1 is the
+ * day the term starts and the day is held between 1 and `termDays`. Empty
+ * when a date is missing, the term ends before it starts, or the record has
+ * ended.
+ *
+ * @param {object|null} record The open record.
+ * @param {{from?: string|Array<string>, until?: string, endedField?: string}} term The fields the term runs between, and the field that says the record has ended.
+ * @param {Date} today Today.
+ * @param {string} locale The page language, for the end date in words.
+ * @return {Record<string, string>} The values, or {}.
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-note-in-the-side-column-may-be-filled-from-the-open-record
+ */
+export function termValues(record, term, today, locale) {
+	if (!record || !term || typeof term !== 'object') {
+		return {}
+	}
+	// A record that has ended (its `endedField` is filled) has no running term.
+	const ended = term.endedField ? record[String(term.endedField)] : undefined
+	if (ended === true || (typeof ended === 'string' && ended.trim() !== '' && ended !== 'false')) {
+		return {}
+	}
+	const from = (Array.isArray(term.from) ? term.from : [term.from])
+		.map((field) => dayOf(record[String(field || '')]))
+		.find((day) => day !== null)
+	const until = dayOf(record[String(term.until || '')])
+	const now = dayOf(today)
+	if (from === undefined || until === null || now === null || until < from) {
+		return {}
+	}
+	// A term of six weeks reads 42 days: the days from its start to its last day.
+	const days = Math.max(1, Math.round((until - from) / DAY))
+	const day = Math.min(days, Math.max(1, Math.round((now - from) / DAY) + 1))
+	const number = new Intl.NumberFormat(intlLocale(locale))
+	return {
+		termDay: number.format(day),
+		termDays: number.format(days),
+		termUntil: new Date(until).toLocaleDateString(intlLocale(locale), {
+			day: 'numeric',
+			month: 'long',
+			timeZone: 'UTC',
+		}),
+	}
+}
+
+/**
+ * A line with every `{field}` filled from the values, as text; null when
+ * one of them is empty, so the line is left out.
+ *
+ * @param {string} line The line.
+ * @param {Record<string, unknown>} values The values by name.
+ * @param {string} locale The page language, for a date in words.
+ * @return {string|null} The filled line.
+ */
+function filledLine(line, values, locale) {
+	let empty = false
+	const filled = String(line || '').replace(PLACEHOLDER, (_, name) => {
+		const value = values[name]
+		if (value === undefined || value === null || typeof value === 'object' || String(value).trim() === '') {
+			empty = true
+			return ''
+		}
+		const text = String(value).trim()
+		if (/^\d{4}-\d{2}-\d{2}(T|$)/.test(text) && dayOf(text) !== null) {
+			return new Date(dayOf(text)).toLocaleDateString(intlLocale(locale), {
+				day: 'numeric',
+				month: 'long',
+				year: 'numeric',
+				timeZone: 'UTC',
+			})
+		}
+		return text
+	})
+	return empty ? null : filled.trim()
+}
+
+/**
+ * A side-column note filled from the open record (`fromRecord`): each line,
+ * its figure and the figure's note with `{field}` replaced by the record's
+ * value, `{viewer}` by the signed-in person's name and, when the note counts
+ * a `term`, `{termDay}`, `{termDays}` and `{termUntil}`. A line whose value
+ * is empty is left out; a note with nothing left to show is null. A note
+ * that is not filled from the record comes back as it is. With `display:
+ * rows` each line is a row: the words before ` | ` as its head, the words
+ * after it under the head.
+ *
+ * @param {object} note The note in the page language.
+ * @param {object|null} record The open record.
+ * @param {{locale?: string, viewer?: string, today?: Date}} [context] The page language, the person's name and today.
+ * @return {object|null} The note to draw.
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-note-in-the-side-column-may-be-filled-from-the-open-record
+ */
+export function noteForRecord(note, record, { locale = 'nl', viewer = '', today = new Date() } = {}) {
+	if (!note || note.fromRecord !== true) {
+		return note || null
+	}
+	if (!record) {
+		return null
+	}
+	const values = {
+		viewer: String(viewer || '').trim(),
+		...record,
+		...termValues(record, note.term, today, locale),
+	}
+	const lines = String(note.text || '')
+		.split('\n')
+		.map((line) => filledLine(line.trim(), values, locale))
+		.filter((line) => line !== null && line !== '')
+	const figure = note.figure ? filledLine(note.figure, values, locale) : null
+	if (lines.length === 0 && !figure) {
+		return null
+	}
+	const out = {
+		title: note.title || '',
+		text: lines.join('\n'),
+		label: note.label || '',
+		route: note.route || '',
+	}
+	if (figure) {
+		out.figure = figure
+		const figureNote = note.figureNote ? filledLine(note.figureNote, values, locale) : null
+		if (figureNote) {
+			out.figureNote = figureNote
+		}
+	}
+	if (note.display === 'rows') {
+		out.rows = lines.map((line) => {
+			const [head, ...rest] = line.split(' | ')
+			return { head: head.trim(), sub: rest.join(' | ').trim() }
+		})
+	} else if (lines.length > 1) {
+		out.lines = lines
+	}
+	return out
 }

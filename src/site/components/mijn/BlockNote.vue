@@ -23,12 +23,25 @@
 			:class="{ 'utrecht-heading-3': aside }">
 			{{ note.title }}
 		</component>
-		<ul v-if="note.lines && note.lines.length > 1" class="pq-block-note__lines">
+		<!-- A figure filled from the open record ("Dag 28 van 42"), large,
+		     with its own short line under it ("uiterlijk 30 december"). -->
+		<p v-if="note.figure" class="pq-block-note__figure" data-testid="mijn-block-note-figure">
+			<strong>{{ note.figure }}</strong>
+			<span v-if="note.figureNote">{{ note.figureNote }}</span>
+		</p>
+		<!-- Rows of a head and a line under it ("Esther van Dam", "verzoeker (u)"). -->
+		<ul v-if="note.rows && note.rows.length" class="pq-block-note__rows" data-testid="mijn-block-note-rows">
+			<li v-for="(row, i) in note.rows" :key="i">
+				<strong>{{ row.head }}</strong>
+				<span v-if="row.sub">{{ row.sub }}</span>
+			</li>
+		</ul>
+		<ul v-else-if="note.lines && note.lines.length > 1" class="pq-block-note__lines">
 			<li v-for="(line, i) in note.lines" :key="i">
 				{{ line }}
 			</li>
 		</ul>
-		<p v-else class="pq-block-note__text">
+		<p v-else-if="note.text" class="pq-block-note__text">
 			{{ note.text }}
 		</p>
 		<p v-if="note.route" class="pq-block-note__link">
@@ -127,6 +140,41 @@ export default {
 	display: grid;
 	gap: 0.5rem;
 	line-height: 1.5;
+}
+
+.pq-block-note__figure {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	gap: 0.25rem 0.75rem;
+}
+
+.pq-block-note__figure strong {
+	font-size: 1.75rem;
+	font-weight: 700;
+	line-height: 1.2;
+}
+
+.pq-block-note__figure span,
+.pq-block-note__rows span {
+	font-size: 0.875rem;
+	color: var(
+		--thematiq-website-text-muted,
+		var(--nldesign-color-text-muted, var(--utrecht-document-color, CanvasText))
+	);
+}
+
+.pq-block-note__rows {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+	display: grid;
+	gap: 0.75rem;
+}
+
+.pq-block-note__rows li {
+	display: grid;
+	gap: 0.125rem;
 }
 
 /* In the side column: a section on the subtle ground, as the boards draw "Uw rechten". */

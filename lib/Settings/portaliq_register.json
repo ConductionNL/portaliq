@@ -3,7 +3,7 @@
     "info": {
         "title": "Portaliq Register",
         "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry, traffic record, form and landing-page submission the app reads and writes.",
-        "version": "0.154.0"
+        "version": "0.155.0"
     },
     "x-openregister": {
         "type": "application",
@@ -20,7 +20,7 @@
                 "slug": "portaliq",
                 "title": "Portaliq Register",
                 "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry and traffic record the app reads and writes.",
-                "version": "0.154.0",
+                "version": "0.155.0",
                 "schemas": [
                     "exampleDocument",
                     "glossaryTerm",
@@ -2914,7 +2914,7 @@
             "portal": {
                 "slug": "portal",
                 "icon": "Web",
-                "version": "0.50.0",
+                "version": "0.51.0",
                 "title": "Portal",
                 "authorization": {
                     "read": [
@@ -3778,6 +3778,61 @@
                                     ],
                                     "description": "Where the note stands: `below` its block (the default) or `aside`, in the page's side column, as a section of its own under the title. A text of several lines in the side column reads as a short list.",
                                     "example": "aside"
+                                },
+                                "fromRecord": {
+                                    "type": "boolean",
+                                    "description": "A side-column note on a record page filled from the open record: every `{field}` in its text, figure and figure note is the record's value (a date in words), `{viewer}` the signed-in person's name. A line whose value is empty is left out; a note with nothing left shows nothing.",
+                                    "example": true
+                                },
+                                "figure": {
+                                    "type": "string",
+                                    "maxLength": 80,
+                                    "description": "A short figure drawn large above the text of a note filled from the record, such as the day of the term.",
+                                    "example": "Dag {termDay} van {termDays}"
+                                },
+                                "figureNote": {
+                                    "type": "string",
+                                    "maxLength": 80,
+                                    "description": "A short line beside the figure.",
+                                    "example": "uiterlijk {termUntil}"
+                                },
+                                "term": {
+                                    "type": "object",
+                                    "description": "The term a note filled from the record counts: from the first filled field of `from` to the field `until`, both dates. It gives `{termDay}` (day 1 is the day the term starts, never past the last day), `{termDays}` and `{termUntil}`, the last day in words.",
+                                    "properties": {
+                                        "from": {
+                                            "type": "array",
+                                            "maxItems": 4,
+                                            "items": {
+                                                "type": "string",
+                                                "maxLength": 80
+                                            },
+                                            "example": [
+                                                "termStartsAt",
+                                                "startDate"
+                                            ]
+                                        },
+                                        "until": {
+                                            "type": "string",
+                                            "maxLength": 80,
+                                            "example": "deadline"
+                                        },
+                                        "endedField": {
+                                            "type": "string",
+                                            "maxLength": 80,
+                                            "description": "A field that is filled (or true) once the record has ended; the term then counts nothing.",
+                                            "example": "isFinalStatus"
+                                        }
+                                    }
+                                },
+                                "display": {
+                                    "type": "string",
+                                    "enum": [
+                                        "text",
+                                        "rows"
+                                    ],
+                                    "description": "How a note filled from the record draws its lines: as text (the default) or as `rows`, each line a row whose words before ` | ` are its head and the words after it the line under it, such as who sees a case.",
+                                    "example": "rows"
                                 }
                             },
                             "required": [

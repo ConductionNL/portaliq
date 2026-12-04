@@ -117,7 +117,7 @@ class PortalBlockNotes {
 			unset($one['label']);
 		}
 
-		$one = array_merge($one, $this->placing(note: $note));
+		$one = array_merge($one, $this->placing(note: $note), $this->filling(note: $note));
 
 		$translations = $this->translations(translations: ($note['translations'] ?? null));
 		if ($translations !== []) {
@@ -153,6 +153,63 @@ class PortalBlockNotes {
 	}//end placing()
 
 	/**
+	 * How a side-column note is filled from the open record: `fromRecord`,
+	 * `display: rows` and the `term` it counts (`from`, one field or a list
+	 * tried in order, `until`, and `endedField`, filled once the record has
+	 * ended). Each only when well formed, and none
+	 * unless the note is filled from the record.
+	 *
+	 * @param array<string, mixed> $note The note as stored.
+	 *
+	 * @return array<string, mixed> The settings that are set.
+	 *
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-note-in-the-side-column-may-be-filled-from-the-open-record
+	 */
+	private function filling(array $note): array {
+		if (($note['fromRecord'] ?? null) !== true) {
+			return [];
+		}
+
+		$out = ['fromRecord' => true];
+		if (($note['display'] ?? null) === 'rows') {
+			$out['display'] = 'rows';
+		}
+
+		$term = ($note['term'] ?? null);
+		if (is_array($term) === false) {
+			return $out;
+		}
+
+		$from  = array_values(
+			array_filter(
+				(array) ($term['from'] ?? []),
+				fn (mixed $field): bool => is_string($field) === true && $this->isField(name: $field) === true
+			)
+		);
+		$until = ($term['until'] ?? null);
+		if ($from !== [] && is_string($until) === true && $this->isField(name: $until) === true) {
+			$out['term'] = ['from' => array_slice($from, 0, 4), 'until' => $until];
+			$ended       = ($term['endedField'] ?? null);
+			if (is_string($ended) === true && $this->isField(name: $ended) === true) {
+				$out['term']['endedField'] = $ended;
+			}
+		}
+
+		return $out;
+	}//end filling()
+
+	/**
+	 * Whether a name is a field name a record may carry.
+	 *
+	 * @param string $name The name.
+	 *
+	 * @return bool True for a field name.
+	 */
+	private function isField(string $name): bool {
+		return preg_match('/^[A-Za-z_][A-Za-z0-9_]{0,79}$/', $name) === 1;
+	}//end isField()
+
+	/**
 	 * The words of a note or of one of its languages: `{title?, text?, label?}`.
 	 *
 	 * @param array<string, mixed> $words The entry, or one language of it.
@@ -174,6 +231,15 @@ class PortalBlockNotes {
 
 		if ($label !== '') {
 			$out['label'] = $label;
+		}
+
+		// A figure filled from the record and its short line ("Dag {termDay}
+		// van {termDays}", "uiterlijk {termUntil}").
+		foreach (['figure', 'figureNote'] as $key) {
+			$value = $this->text(value: ($words[$key] ?? ''), length: self::LABEL_LENGTH);
+			if ($value !== '') {
+				$out[$key] = $value;
+			}
 		}
 
 		return $out;
