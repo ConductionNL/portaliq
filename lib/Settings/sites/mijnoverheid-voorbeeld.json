@@ -452,7 +452,8 @@
 			"--nldesign-component-step-bar-current-color": "#154273",
 			"--nldesign-component-step-bar-todo-color": "#cbd5e1",
 			"--utrecht-unordered-list-font-size": "var(--utrecht-paragraph-font-size, var(--utrecht-document-font-size))",
-			"--utrecht-ordered-list-font-size": "var(--utrecht-paragraph-font-size, var(--utrecht-document-font-size))"
+			"--utrecht-ordered-list-font-size": "var(--utrecht-paragraph-font-size, var(--utrecht-document-font-size))",
+			"--nldesign-site-page-end-space": "3.5rem"
 		}
 	},
 	"forms": [],

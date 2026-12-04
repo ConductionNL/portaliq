@@ -411,8 +411,12 @@
 							</p>
 							<div ref="editorHost" />
 						</div>
+						<!-- The space after the page's last block is the theme's
+						     (`--nldesign-site-page-end-space`, none by default):
+						     board rijkshuisstijl/PtStart leaves 56px above the footer. -->
 						<article
 							v-else-if="page"
+							class="pq-site__page"
 							:class="bodyIsGrid ? null : 'utrecht-article'"
 							:lang="contentLocale"
 							data-testid="site-page">
@@ -3355,6 +3359,12 @@ body.layout-base #content.app-public {
 body.layout-base .pq-site {
 	width: 100%;
 	min-height: 100vh;
+}
+
+/* The space between a page's last block and the footer: the theme's, none
+   unless a portal's tokens set it (board rijkshuisstijl/PtStart: 56px). */
+.pq-site__page {
+	padding-block-end: var(--nldesign-site-page-end-space, 0);
 }
 /*
  * THE SIDE MENU LAYOUT (site-navigation-block). The layout row is the
