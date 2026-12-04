@@ -327,6 +327,7 @@
 	"Saving did not work.": "Saving did not work.",
 	"{field} is required.": "{field} is required.",
 	"Choose an option": "Choose an option",
+	"There are no free times left.": "There are no free times left.",
 	"Not everything is filled in yet. Check the fields below.": "Not everything is filled in yet. Check the fields below.",
 	"(optional)": "(optional)",
 	"A field without \"optional\" must be filled in.": "A field without \"optional\" must be filled in.",

@@ -206,6 +206,7 @@ class PortalInboxReader implements PortalInboxReaderInterface {
 	 * @return array<string, mixed> The projected row.
 	 *
 	 * @spec openspec/changes/archive/2026-12-02-a-resident-opens-one-message/tasks.md#T03
+	 * @spec openspec/changes/a-message-carries-its-answer-form/tasks.md#t1
 	 */
 	private function projectRow(array $row, array $collection, array $contribution): array {
 		$appId = (string)($contribution['app'] ?? '');
@@ -237,6 +238,12 @@ class PortalInboxReader implements PortalInboxReaderInterface {
 		$reply = $this->replyOf(collection: $collection, contribution: $contribution);
 		if ($reply !== null) {
 			$row['_source']['reply'] = $reply;
+		}
+
+		// The app's form that answers this message in place (the normaliser
+		// kept it only when it names one of the contribution's create actions).
+		if (is_string($collection['formAction'] ?? null) === true) {
+			$row['_source']['formAction'] = $collection['formAction'];
 		}
 
 		return $row;

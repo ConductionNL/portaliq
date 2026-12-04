@@ -849,3 +849,27 @@ export function messagesOnTab(messages, key) {
 	}
 	return list
 }
+
+/**
+ * The app's form that answers a message in place: the create action its
+ * collection names (`_source.formAction`), looked up in the app's own
+ * contribution, or null.
+ *
+ * @param {object} message An inbox row with its `_source`.
+ * @param {object|null} aggregate The contributions aggregate (`contributions[]`).
+ * @return {{action: object, app: string}|null}
+ * @spec openspec/changes/a-message-carries-its-answer-form/tasks.md#t4
+ */
+export function formActionOf(message, aggregate) {
+	const id = message?._source?.formAction
+	const app = message?._source?.appId
+	if (typeof id !== 'string' || id === '' || typeof app !== 'string' || app === '') {
+		return null
+	}
+	const list = Array.isArray(aggregate?.contributions) ? aggregate.contributions : []
+	const contribution = list.find((c) => c && c.app === app)
+	const action = (contribution?.actions || []).find(
+		(a) => a && a.id === id && a.type === 'create',
+	)
+	return action ? { action, app } : null
+}

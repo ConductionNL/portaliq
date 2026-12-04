@@ -87,6 +87,17 @@
 			:fewerLabel="translate('One less')"
 			:moreLabel="translate('One more')"
 			@update:modelValue="(value) => $emit('update:modelValue', value)" />
+		<TimeChoices
+			v-else-if="input === 'select' && config.widget === 'timeChoices'"
+			:id="id"
+			:options="options"
+			:modelValue="modelValue"
+			:locale="dayLocale"
+			:noneLabel="translate('There are no free times left.')"
+			:required="required"
+			:invalid="error !== ''"
+			:disabled="config.disabled === true"
+			@update:modelValue="(value) => $emit('update:modelValue', value)" />
 		<ChoiceCards
 			v-else-if="input === 'select' && config.widget === 'choices'"
 			:id="id"
@@ -159,6 +170,7 @@ import DateChoices from '../forms/DateChoices.vue'
 import DateInputGroup from '../forms/DateInputGroup.vue'
 import FieldShell from '../forms/FieldShell.vue'
 import FileUpload from '../forms/FileUpload.vue'
+import TimeChoices from '../forms/TimeChoices.vue'
 import { DEFAULT_MAX_SIZE_MB } from '../../../shared/fileFieldSubmit.js'
 import { translatorOr } from './forms.js'
 
@@ -186,6 +198,7 @@ export default {
 		DateInputGroup,
 		FieldShell,
 		FileUpload,
+		TimeChoices,
 	},
 
 	props: {
@@ -342,7 +355,8 @@ export default {
 		group() {
 			return (
 				this.input === 'date'
-				|| (this.input === 'select' && this.config.widget === 'choices')
+				|| (this.input === 'select'
+					&& ['choices', 'timeChoices'].includes(this.config.widget))
 			)
 		},
 
