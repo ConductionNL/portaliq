@@ -338,7 +338,9 @@
 		"tokens": {
 			"--nldesign-component-step-bar-done-color": "#39870c",
 			"--nldesign-component-step-bar-current-color": "#154273",
-			"--nldesign-component-step-bar-todo-color": "#cbd5e1"
+			"--nldesign-component-step-bar-todo-color": "#cbd5e1",
+			"--utrecht-unordered-list-font-size": "var(--utrecht-paragraph-font-size, var(--utrecht-document-font-size))",
+			"--utrecht-ordered-list-font-size": "var(--utrecht-paragraph-font-size, var(--utrecht-document-font-size))"
 		}
 	},
 	"forms": [],
