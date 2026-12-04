@@ -36,7 +36,9 @@ class ZuidwaardFaultFormTest extends TestCase {
 		$this->assertSame('planninq', $fields['installation']['options']['app']);
 		$this->assertSame('cards', $fields['installation']['display']);
 		$this->assertSame('In gebruik', $fields['installation']['options']['badgeLabels']['in_use']);
+		$this->assertSame('uuid', $fields['installation']['format']);
 		$this->assertSame('file', $fields['photos']['type']);
+		$this->assertSame(5, $fields['photos']['maxItems']);
 		$this->assertFalse($fields['photos']['required']);
 	}
 
