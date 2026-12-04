@@ -312,6 +312,9 @@ export function dateRows(rows, block, collection = null, locale = '', now = new 
 		quote: textOf(row, block?.quoteField, collection),
 		// What the row lists under its text ("wat je kunt voorbereiden").
 		items: listItemsOf(row, block?.listField),
+		// A text the row hands to the foot of the block as a callout
+		// ("De subsidie wordt op jouw rekening gestort ...").
+		callout: localText(row, block?.calloutField, collection, locale),
 		amount: amountOf(row, block, locale),
 		// A grade as its value reads "6,9" on a Dutch page, not "6.9"; a
 		// status the block names words for reads those (`statusLabels`).

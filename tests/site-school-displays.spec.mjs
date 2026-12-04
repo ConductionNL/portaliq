@@ -680,3 +680,18 @@ test('a dated row lists the entries of its list field', async () => {
 	const [plain] = dateRows([{ id: 't2', title: 'Montage' }], { titleFields: ['title'] })
 	assert.deepEqual(plain.items, [])
 })
+
+test('a row hands its callout to the foot of the block, in the page language', async () => {
+	const { dateRows } = await import('../src/site/components/mijn/displays.js')
+	const block = { titleFields: ['title'], subtitleField: 'note', calloutField: 'callout' }
+	const rows = [
+		{ id: 'a', title: 'Subsidie ISDE 2026', note: '', callout: 'De subsidie wordt op jouw rekening gestort.' },
+		{ id: 'b', title: 'Aanbetaling 40%' },
+	]
+	const [subsidy, deposit] = dateRows(rows, block, null, 'nl')
+	assert.equal(subsidy.callout, 'De subsidie wordt op jouw rekening gestort.')
+	assert.equal(subsidy.subtitle, '')
+	assert.equal(deposit.callout, '')
+	const [none] = dateRows(rows, { titleFields: ['title'] }, null, 'nl')
+	assert.equal(none.callout, '')
+})

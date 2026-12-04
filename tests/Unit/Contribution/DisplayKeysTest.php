@@ -186,6 +186,19 @@ class DisplayKeysTest extends TestCase {
 	}//end testRowsKeepAProjectedListField()
 
 	/**
+	 * A dated row may hand a projected field to the foot of its block as a
+	 * callout; a field the collection does not project, or another display,
+	 * keeps no callout field.
+	 *
+	 * @return void
+	 */
+	public function testRowsKeepAProjectedCalloutField(): void {
+		$this->assertSame(expected: 'who', actual: $this->keys(block: ['display' => 'rows', 'calloutField' => 'who'])['calloutField']);
+		$this->assertArrayNotHasKey(key: 'calloutField', array: $this->keys(block: ['display' => 'rows', 'calloutField' => 'bsn']));
+		$this->assertArrayNotHasKey(key: 'calloutField', array: $this->keys(block: ['display' => 'chips', 'calloutField' => 'who']));
+	}//end testRowsKeepAProjectedCalloutField()
+
+	/**
 	 * Numbers and whether they are kept.
 	 *
 	 * @return array<string, array{0: mixed, 1: bool}>

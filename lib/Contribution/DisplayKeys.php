@@ -56,6 +56,8 @@ class DisplayKeys {
 			'avatarField',
 			// A field holding a list, its entries shown under the row's text.
 			'listField',
+			// A text that stands as a callout at the foot of the rows.
+			'calloutField',
 		],
 		'bars'  => ['labelField', 'valueField', 'noteField', 'captionField'],
 		'chips' => ['labelField', 'valuesField', 'averageField'],
