@@ -1834,6 +1834,18 @@ In the reverse mode (`match: 'scopeField'`) the outer read MUST ask OpenRegister
 - THEN the answer is 404
 - @e2e exclude covered by PHPUnit `PortalObjectReaderViaQueryTest::testTheDeclaredFilterAlsoHoldsForAReadById`
 
+
+### Requirement: A declared filter value may be a list of the values a row may hold
+
+A collection's declared `filter` MAY give a field a list of values: a row MUST then hold one of them, on the list read (OpenRegister reads a list filter as one of its values) and on the read by id alike. A scalar value MUST keep matching exactly.
+
+#### Scenario: A draft quote never reaches the client
+- GIVEN pipelinq's `myQuotes` declares `filter: {status: [sent, accepted, rejected, expired, ordered]}`
+- AND Ahmed Benali has a sent quote and a draft quote
+- WHEN he opens Offertes, or asks for the draft by its id
+- THEN he sees the sent quote only, and the draft reads as not found
+- @e2e exclude pinned by `PortalFilteredRowsListTest`; checked live on Nextcloud 34 + PostgreSQL 16
+
 ### Requirement: An endpoint action MUST be able to attach to another app's collection (REQ-WJE-004)
 
 An endpoint action that declares `attachTo: { app, schema }` and a valid

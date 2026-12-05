@@ -285,4 +285,15 @@ class FieldWidgetNormaliserTest extends TestCase {
 		$this->assertSame(expected: [], actual: $configs['fixed']);
 		$this->assertSame(expected: [], actual: $configs['free']);
 	}//end testTimeChoicesNeedsACollectionWithItsMoment()
+	/**
+	 * A tick is kept and fits any field.
+	 *
+	 * @return void
+	 */
+	public function testATickIsKeptOnAnyField(): void {
+		$normaliser = new FieldWidgetNormaliser();
+		$this->assertSame(expected: ['key' => 'statementRead', 'widget' => 'tick'], actual: $normaliser->apply(entry: ['key' => 'statementRead'], source: ['widget' => 'tick']));
+		$action = $normaliser->reconcile(action: ['fieldConfigs' => ['statementRead' => ['widget' => 'tick', 'label' => 'Read']]]);
+		$this->assertSame(expected: 'tick', actual: $action['fieldConfigs']['statementRead']['widget']);
+	}//end testATickIsKeptOnAnyField()
 }//end class

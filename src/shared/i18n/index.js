@@ -36,7 +36,7 @@ const LOADERS = {
  * @param {string} locale The resolved locale.
  * @return {boolean} True for a fr or de page whose bundle is not loaded yet.
  *
- * @spec openspec/changes/site-french-and-german/specs/site-chrome/spec.md#requirement-the-sites-own-words-may-read-french-and-german-req-sfg-002
+ * @spec openspec/specs/site-chrome/spec.md#requirement-the-sites-own-words-may-read-french-and-german-req-sfg-002
  */
 export function needsBundle(locale) {
 	return !BUNDLES[locale] && typeof LOADERS[locale] === 'function'
@@ -48,7 +48,7 @@ export function needsBundle(locale) {
  * @param {string} locale The resolved locale.
  * @return {Promise<boolean>} True when a bundle was loaded by this call.
  *
- * @spec openspec/changes/site-french-and-german/specs/site-chrome/spec.md#requirement-the-sites-own-words-may-read-french-and-german-req-sfg-002
+ * @spec openspec/specs/site-chrome/spec.md#requirement-the-sites-own-words-may-read-french-and-german-req-sfg-002
  */
 export async function loadBundle(locale) {
 	if (!needsBundle(locale)) {
