@@ -58,3 +58,21 @@ export function addressLine(details) {
 	}
 	return addressLines(details.person?.address).filter((line) => line !== '').join(', ')
 }
+
+/**
+ * A resident's BSN as the server masks it ("****3021"), '' for any answer
+ * that holds no person or no masked BSN. The whole BSN never reaches the
+ * browser.
+ *
+ * @param {object|null} details The answer of `fetchRegisteredDetails`.
+ * @return {string} The masked BSN.
+ *
+ * @spec openspec/specs/registered-details/spec.md#requirement-a-resident-sees-their-own-brp-record-req-ird-001
+ */
+export function maskedBsn(details) {
+	if (!details || details.available !== true || details.kind !== 'person') {
+		return ''
+	}
+	const masked = String(details.person?.bsnMasked || '')
+	return /^\*{4}\d{4}$/.test(masked) ? masked : ''
+}

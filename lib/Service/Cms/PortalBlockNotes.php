@@ -45,11 +45,11 @@ class PortalBlockNotes {
 
 	/**
 	 * The placeholders a note fills without a record: the signed-in person,
-	 * whom they act for and their registered address.
+	 * whom they act for, their registered address and their masked BSN.
 	 *
 	 * @var array<int, string>
 	 */
-	public const VIEWER_VALUES = ['viewer', 'mandates', 'address'];
+	public const VIEWER_VALUES = ['viewer', 'mandates', 'address', 'bsn'];
 
 	/**
 	 * At most this many notes per portal.
