@@ -194,6 +194,15 @@ test('a cases row takes the line the layout gives it, in the page language (boar
 	const record = { identifier: 'MVZ-2026-1187', startDate: '2026-11-04' }
 	assert.equal(filledLine(nl.line, record, 'nl'), 'MVZ-2026-1187 · ingediend 4 november 2026')
 	assert.equal(filledLine(en.line, record, 'en'), 'MVZ-2026-1187 · submitted 4 November 2026')
+	// The organisation that handles the case leads the line, as the board draws it (dossiq organisationPublicName).
+	const atAgency = { ...record, organisationPublicName: 'Dienst Voorbeeldregelingen', identifier: 'DVR-2026-33019' }
+	assert.equal(filledLine(nl.line, atAgency, 'nl'), 'Dienst Voorbeeldregelingen · DVR-2026-33019 · ingediend 4 november 2026')
+	assert.equal(filledLine(en.line, atAgency, 'en'), 'Dienst Voorbeeldregelingen · DVR-2026-33019 · submitted 4 November 2026')
+	// The head over the open case names the same organisation, not the ministry for every case.
+	const { filledHead } = await import('../src/site/lib/recordHead.js')
+	const head = site.portal.recordHeads.find((h) => h.collection === 'mijnZaken')
+	assert.equal(filledHead(head, atAgency, 'nl').meta, 'Dienst Voorbeeldregelingen · zaaknummer DVR-2026-33019')
+	assert.equal(filledHead(head, atAgency, 'en').meta, 'Dienst Voorbeeldregelingen · case number DVR-2026-33019')
 	// A part whose field is empty is left out whole; no line without a record or a template.
 	assert.equal(filledLine(nl.line, { identifier: 'Z-2026-04412' }, 'nl'), 'Z-2026-04412')
 	assert.equal(filledLine('', record, 'nl'), '')

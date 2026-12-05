@@ -201,7 +201,7 @@
 				"collection": "mijnZaken",
 				"app": "dossiq",
 				"badgeField": "statusPublicLabel",
-				"meta": "Ministerie van Voorbeeldzaken · zaaknummer {identifier}",
+				"meta": "{organisationPublicName} · zaaknummer {identifier}",
 				"intro": "Ingediend op {startDate}. U krijgt uiterlijk {deadline} een besluit.",
 				"buttons": [
 					{
@@ -219,7 +219,7 @@
 				],
 				"translations": {
 					"en": {
-						"meta": "Ministry of Example Affairs · case number {identifier}",
+						"meta": "{organisationPublicName} · case number {identifier}",
 						"intro": "Submitted on {startDate}. You will get a decision by {deadline}."
 					}
 				}
@@ -320,9 +320,9 @@
 				"labels": {
 					"en": "Open cases"
 				},
-				"line": "{identifier} · ingediend {startDate}",
+				"line": "{organisationPublicName} · {identifier} · ingediend {startDate}",
 				"lines": {
-					"en": "{identifier} · submitted {startDate}"
+					"en": "{organisationPublicName} · {identifier} · submitted {startDate}"
 				}
 			},
 			{
