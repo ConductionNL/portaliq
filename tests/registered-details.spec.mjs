@@ -299,3 +299,44 @@ test('My details leaves the no-identifier line out when other apps fill the page
 	assert.equal(showsUnavailable({ available: true, kind: 'person' }, 0), false)
 	assert.equal(showsUnavailable(null, 0), false)
 })
+
+// Board zuidwaard/PtAccount: the portal's own "Je gegevens en privacy" card
+// ends My details, in the page language, its rows opening pages of the site.
+// @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-word-its-own-cards-at-the-end-of-my-details
+test('site: a portal words its own cards at the end of My details', async () => {
+	const { detailsCardsIn } = await import(
+		pathToFileURL(join(ROOT, 'src', 'site', 'pages', 'e', 'registeredDetails.js')).href
+	)
+	const site = JSON.parse(readFileSync(join(ROOT, 'lib', 'Settings', 'sites', 'mijn-zuidwaard.json'), 'utf8'))
+	const cards = site.portal.detailsCards
+	const [nl] = detailsCardsIn(cards, 'nl')
+	assert.equal(nl.title, 'Je gegevens en privacy')
+	assert.deepEqual(nl.rows.map((row) => [row.title, row.route]), [
+		['Vraag om verwijdering', '/contact'],
+		['Wie wat ziet', '/privacy'],
+	])
+	assert.equal(nl.before, 'Wat we bewaren en hoelang staat in de ')
+	assert.deepEqual(nl.link, { label: 'privacyverklaring', route: '/privacy' })
+	assert.equal(nl.after, '. Vragen? Mail privacy@zuidwaard.example.')
+	const [en] = detailsCardsIn(cards, 'en-GB')
+	assert.equal(en.title, 'Your data and privacy')
+	assert.equal(en.rows[1].title, 'Who sees what')
+	assert.equal(en.rows[1].route, '/privacy', 'a translated row keeps its route')
+	assert.equal(en.link.label, 'privacy statement')
+	// No link: the placeholder goes, the line stays; a link without one follows the line.
+	const [bare] = detailsCardsIn([{ title: 'X', text: 'See the {link}.' }], 'nl')
+	assert.equal(bare.before, 'See the.')
+	assert.equal(bare.link, null)
+	const [tail] = detailsCardsIn([{ title: 'X', text: 'Read more:', link: { label: 'here', route: '/p' } }], 'nl')
+	assert.equal(tail.before, 'Read more: ')
+	assert.deepEqual(detailsCardsIn([{ text: 'no heading' }], 'nl'), [])
+	assert.deepEqual(detailsCardsIn(null, 'nl'), [])
+
+	const html = await renderSfc(SITE_PAGE, { api: {}, t, locale: 'nl', portal: site.portal, initialDetails: PERSON })
+	assert.match(html, /data-testid="details-card"/)
+	assert.match(html, /Je gegevens en privacy/)
+	assert.equal((html.match(/data-testid="details-card-row"/g) || []).length, 2)
+	assert.match(html, /Wat we bewaren en hoelang staat in de <a[^>]*>privacyverklaring<\/a>\. Vragen\?/)
+	const none = await renderSfc(SITE_PAGE, { api: {}, t, locale: 'nl', initialDetails: PERSON })
+	assert.doesNotMatch(none, /details-card/)
+})

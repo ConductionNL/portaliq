@@ -176,6 +176,57 @@
 			:t="t"
 			:locale="locale"
 			@removed="$emit('removed')" />
+
+		<!-- The portal's own cards at the end (detailsCards, board
+		     zuidwaard/PtAccount: "Je gegevens en privacy"). -->
+		<section
+			v-for="(card, index) in cards"
+			:key="'card-' + index"
+			class="pq-details__section pq-details-card"
+			:aria-labelledby="'pq-details-card-' + index"
+			data-testid="details-card">
+			<h2 :id="'pq-details-card-' + index" class="utrecht-heading-3">
+				{{ card.title }}
+			</h2>
+			<ul v-if="card.rows.length" class="pq-details-card__rows">
+				<li v-for="(row, at) in card.rows" :key="at" data-testid="details-card-row">
+					<a
+						v-if="row.route"
+						class="pq-details-card__row"
+						:href="hrefOf(row.route)"
+						@click.prevent="navigate(row.route)">
+						<span class="pq-details-card__text">
+							<strong>{{ row.title }}</strong>
+							<span v-if="row.meta" class="pq-details-card__meta">{{ row.meta }}</span>
+						</span>
+						<svg
+							class="pq-details-card__chevron"
+							width="18"
+							height="18"
+							viewBox="0 0 24 24"
+							aria-hidden="true">
+							<path d="M8.59,16.58L13.17,12L8.59,7.41L10,6L16,12L10,18L8.59,16.58Z" />
+						</svg>
+					</a>
+					<span v-else class="pq-details-card__row">
+						<span class="pq-details-card__text">
+							<strong>{{ row.title }}</strong>
+							<span v-if="row.meta" class="pq-details-card__meta">{{ row.meta }}</span>
+						</span>
+					</span>
+				</li>
+			</ul>
+			<p
+				v-if="card.before || card.link || card.after"
+				class="utrecht-paragraph pq-details-card__meta"
+				data-testid="details-card-text">
+				{{ card.before }}<a
+					v-if="card.link"
+					class="utrecht-link"
+					:href="hrefOf(card.link.route)"
+					@click.prevent="navigate(card.link.route)">{{ card.link.label }}</a>{{ card.after }}
+			</p>
+		</section>
 	</section>
 </template>
 
@@ -183,8 +234,9 @@
 import { defineAsyncComponent } from 'vue'
 import { portalTextIn } from '../../components/mijn/greeting.js'
 import { detailsLeadsAndRest, detailsSectionsOf } from '../../components/mijn/home.js'
+import { siteHref } from '../../components/mijn/rows.js'
 import { calendarDate, readerLocale } from './format.js'
-import { addressLines, reasonText, showsUnavailable } from './registeredDetails.js'
+import { addressLines, detailsCardsIn, reasonText, showsUnavailable } from './registeredDetails.js'
 
 export default {
 	name: 'RegisteredDetailsPage',
@@ -247,6 +299,16 @@ export default {
 				this.portal?.detailsIntros,
 				readerLocale(this.locale),
 			)
+		},
+
+		/**
+		 * The portal's own cards at the end of the page, in the page's language.
+		 *
+		 * @return {Array<object>}
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-word-its-own-cards-at-the-end-of-my-details
+		 */
+		cards() {
+			return detailsCardsIn(this.portal?.detailsCards, readerLocale(this.locale))
 		},
 
 		links() {
@@ -334,6 +396,16 @@ export default {
 	beforeUnmount() {
 		this.live = false
 	},
+
+	methods: {
+		/**
+		 * @param {string} route An in-site route.
+		 * @return {string} Its real address.
+		 */
+		hrefOf(route) {
+			return siteHref(route)
+		},
+	},
 }
 </script>
 
@@ -369,5 +441,49 @@ export default {
 
 .pq-details__row dd {
 	margin: 0;
+}
+
+.pq-details-card__rows {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+}
+
+.pq-details-card__rows > li + li {
+	border-block-start: 1px solid var(--thematiq-website-border, var(--nldesign-color-border, #d8dbe0));
+}
+
+.pq-details-card__row {
+	display: flex;
+	align-items: flex-start;
+	gap: 0.75rem;
+	padding-block: 0.75rem;
+	color: inherit;
+	text-decoration: none;
+}
+
+a.pq-details-card__row:hover strong,
+a.pq-details-card__row:focus-visible strong {
+	text-decoration: underline;
+}
+
+.pq-details-card__text {
+	display: flex;
+	flex: 1;
+	flex-direction: column;
+	gap: 2px;
+}
+
+.pq-details-card__meta {
+	color: var(
+		--thematiq-website-text-muted,
+		var(--nldesign-color-text-muted, inherit)
+	);
+	font-size: 0.875rem;
+}
+
+.pq-details-card__chevron {
+	flex: none;
+	fill: currentColor;
 }
 </style>
