@@ -589,7 +589,7 @@ import BrandHeader from './components/BrandHeader.vue'
 import FooterColumns from './components/FooterColumns.vue'
 import MarkdownBlock from './components/MarkdownBlock.vue'
 import WidgetGrid from './components/WidgetGrid.vue'
-import { createTranslator } from '../shared/i18n/index.js'
+import { createTranslator, loadBundle, needsBundle } from '../shared/i18n/index.js'
 import { logoutTarget, silentSignInUrl } from '../shared/idleSession.js'
 import { noticesFor } from '../shared/notices.js'
 import { consumeOpenTarget, OPEN_STORAGE_KEY } from '../shared/openRecord.js'
@@ -876,6 +876,9 @@ export default {
 
 	data() {
 		return {
+			// Bumped when a French or German bundle arrives, so `t` reads it
+			// (site-french-and-german REQ-SFG-002).
+			bundleLoads: 0,
 			// A failed sign-in the edge sent back (REQ-BEL-006), read once.
 			signinFailed: takeSigninFailed(),
 			// A bearer in the fragment means the resident just signed in;
@@ -1573,6 +1576,8 @@ export default {
 		 * @spec openspec/specs/site-chrome/spec.md#requirement-a-portal-may-word-the-sites-own-strings
 		 */
 		t() {
+			// Read so a bundle that arrives later re-translates the page.
+			void this.bundleLoads
 			return withAreaName(
 				withPortalTexts(
 					createTranslator(this.locale),
@@ -1950,6 +1955,29 @@ export default {
 	 *
 	 * @spec openspec/specs/portaliq-cms/spec.md#requirement-the-portal-renderer-must-not-depend-on-nextcloud-globals
 	 */
+	watch: {
+		locale: {
+			immediate: true,
+			/**
+			 * Fetch the French or German words when the page is in that
+			 * language; the translator reads English until they arrive.
+			 *
+			 * @param {string} locale The site's language.
+			 * @spec openspec/changes/site-french-and-german/specs/site-chrome/spec.md#requirement-the-sites-own-words-may-read-french-and-german-req-sfg-002
+			 */
+			handler(locale) {
+				if (!needsBundle(locale)) {
+					return
+				}
+				loadBundle(locale).then((loaded) => {
+					if (loaded) {
+						this.bundleLoads += 1
+					}
+				})
+			},
+		},
+	},
+
 	async mounted() {
 		// The landing's campaign parameters are captured HERE, on every page
 		// of the site, not only where a form block mounts: the form block
