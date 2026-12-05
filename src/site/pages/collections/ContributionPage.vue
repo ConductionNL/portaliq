@@ -483,6 +483,7 @@
 				:t="tr"
 				:locale="lang"
 				:today="today || undefined"
+				:api="api"
 				@navigate="$emit('navigate', $event)"
 				@retry="reload(item.collection)" />
 

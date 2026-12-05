@@ -612,3 +612,50 @@ test('no type reads van de organisatie', () => {
 	assert.equal(organisationKind('', 'en'), 'the organisation')
 	assert.equal(organisationKind('waterschap', 'en'), 'the organisation')
 })
+
+// Board frankendesk/PtOverview: a tasks block whose portal layout says
+// `drafts: true` also lists the resident's unfinished forms, with the day
+// saved and how many parts hold an answer, tagged Concept.
+// @spec openspec/specs/site-forms/spec.md#requirement-an-unfinished-form-says-how-far-it-got-req-fsr-006
+test('a tasks block with drafts lists the unfinished forms after its own rows', async () => {
+	const drafts = [
+		{
+			app: 'dossiq',
+			action: 'startUittrekselBevolkingsregister',
+			label: 'Uittreksel bevolkingsregister',
+			updatedAt: '2026-11-30T10:12:00+01:00',
+			expiresAt: '2026-12-30T10:12:00+01:00',
+			parts: 4,
+			partsDone: 2,
+		},
+	]
+	const rows = [{ id: 'v1', onderwerp: 'Stuur een bewijs van uw nieuwe adres', antwoordVoor: '2026-10-12' }]
+	const props = {
+		block: { type: 'tasks', collection: 'vragenAanU', label: 'Vraagt uw actie', titleFields: ['onderwerp'], dueField: 'antwoordVoor', drafts: true },
+		collection: { id: 'vragenAanU' },
+		rows,
+		app: 'dossiq',
+		nav: NAV,
+		locale: 'nl',
+		today: TODAY,
+		initialDrafts: drafts,
+	}
+	const html = await renderComponent(TasksBlock, props)
+	assert.match(html, /Maak uw aanvraag Uittreksel bevolkingsregister af/)
+	assert.match(html, /Concept, opgeslagen op 30 november · 2 van 4 onderdelen ingevuld/)
+	assert.match(html, /href="[^"]*\/dossiq\/startUittrekselBevolkingsregister"/)
+	assert.ok(html.indexOf('Stuur een bewijs') < html.indexOf('Maak uw aanvraag'), 'the block’s own rows come first')
+	const en = await renderComponent(TasksBlock, { ...props, locale: 'en' })
+	assert.match(en, /Finish your application Uittreksel bevolkingsregister/)
+	assert.match(en, /Draft, saved on 30 November · 2 of 4 parts filled in/)
+	const without = await renderComponent(TasksBlock, { ...props, block: { ...props.block, drafts: undefined } })
+	assert.doesNotMatch(without, /Maak uw aanvraag/, 'without drafts: true the block lists its own rows only')
+	const alone = await renderComponent(TasksBlock, { ...props, rows: [] })
+	assert.match(alone, /Maak uw aanvraag Uittreksel bevolkingsregister af/, 'a draft alone is not "nothing to do"')
+	assert.doesNotMatch(alone, /U hoeft nu niets te doen|nothing to do/)
+	// The board's highlight cards: the draft's own line and 'Verder', not the block's button words.
+	const cards = await renderComponent(TasksBlock, { ...props, block: { ...props.block, display: 'highlight', buttonLabel: 'Document toevoegen' } })
+	assert.match(cards, /Concept, opgeslagen op 30 november · 2 van 4 onderdelen ingevuld/)
+	assert.match(cards, />\s*Verder\s*<\/a>/)
+	assert.equal((cards.match(/Document toevoegen/g) || []).length, 1, 'the block button stays on its own row only')
+})

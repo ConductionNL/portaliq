@@ -122,7 +122,7 @@ class ActionDraft implements ActionDraftInterface {
 	 *
 	 * @param array<string, mixed> $subject The resolved portal subject.
 	 *
-	 * @return array<int, array{app: string, action: string, label: string, updatedAt: string, expiresAt: string}>
+	 * @return array<int, array{app: string, action: string, label: string, updatedAt: string, expiresAt: string, parts?: int, partsDone?: int}>
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-form-save-and-resume-dialogs/specs/site-forms/spec.md#requirement-the-own-area-lists-unfinished-forms-req-fsr-003
 	 */
@@ -147,7 +147,7 @@ class ActionDraft implements ActionDraftInterface {
 	 * @param array<string, mixed> $subject      The resolved portal subject.
 	 * @param string               $subjectRef   The subject's reference.
 	 *
-	 * @return array<int, array{app: string, action: string, label: string, updatedAt: string, expiresAt: string}>
+	 * @return array<int, array{app: string, action: string, label: string, updatedAt: string, expiresAt: string, parts?: int, partsDone?: int}>
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-form-save-and-resume-dialogs/specs/site-forms/spec.md#requirement-the-own-area-lists-unfinished-forms-req-fsr-003
 	 */
@@ -193,7 +193,7 @@ class ActionDraft implements ActionDraftInterface {
 	 * @param array<string, mixed> $action The action.
 	 * @param array<string, mixed> $draft  The live draft.
 	 *
-	 * @return array{app: string, action: string, label: string, updatedAt: string, expiresAt: string}
+	 * @return array{app: string, action: string, label: string, updatedAt: string, expiresAt: string, parts?: int, partsDone?: int}
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-form-save-and-resume-dialogs/specs/site-forms/spec.md#requirement-the-own-area-lists-unfinished-forms-req-fsr-003
 	 */
@@ -204,8 +204,67 @@ class ActionDraft implements ActionDraftInterface {
 			'label'     => (string)($action['label'] ?? ''),
 			'updatedAt' => (string)($draft['updatedAt'] ?? ''),
 			'expiresAt' => (string)$draft['expiresAt'],
-		];
+		] + $this->partsOf(action: $action, draft: $draft);
 	}//end draftEntry()
+
+	/**
+	 * How far a draft of a form in parts got: `parts`, the steps that ask
+	 * something, and `partsDone`, those holding at least one answer ("2 van 4
+	 * onderdelen ingevuld", board frankendesk/PtOverview). Nothing for a form
+	 * without steps.
+	 *
+	 * @param array<string, mixed> $action The create action.
+	 * @param array<string, mixed> $draft  The draft.
+	 *
+	 * @return array{parts?: int, partsDone?: int}
+	 *
+	 * @spec openspec/specs/site-forms/spec.md#requirement-an-unfinished-form-says-how-far-it-got-req-fsr-006
+	 */
+	private function partsOf(array $action, array $draft): array {
+		$answers = $this->answersOf(action: $action, draft: $draft);
+		$parts   = 0;
+		$done    = 0;
+		foreach ((array)($action['steps'] ?? []) as $step) {
+			if (is_array($step) === false || (array)($step['fields'] ?? []) === []) {
+				continue;
+			}
+
+			$fields = (array)$step['fields'];
+
+			$parts++;
+			foreach ($fields as $field) {
+				if (self::isAnswered(value: ($answers[(string)$field] ?? null)) === true) {
+					$done++;
+					break;
+				}
+			}
+		}
+
+		if ($parts === 0) {
+			return [];
+		}
+
+		return ['parts' => $parts, 'partsDone' => $done];
+	}//end partsOf()
+
+	/**
+	 * Whether an answer holds something: not null, not blank, not an empty list.
+	 *
+	 * @param mixed $value The answer.
+	 *
+	 * @return bool
+	 */
+	private static function isAnswered(mixed $value): bool {
+		if (is_string($value) === true) {
+			return trim($value) !== '';
+		}
+
+		if (is_array($value) === true) {
+			return $value !== [];
+		}
+
+		return $value !== null;
+	}//end isAnswered()
 
 	/**
 	 * Where the action's draft lives: the register and schema it creates in.
