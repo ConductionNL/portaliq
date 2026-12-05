@@ -672,7 +672,7 @@ for (const { file, site } of sites) {
 		// Sentence case: a heading or label has one capital to start with,
 		// and after that only names carry one.
 		const names =
-			/Zuiddrecht|DigiD|eHerkenning|Woo|ID-kaart|Lindelaan|Havenpark|Nextcloud|TenderNed|WCAG|AA|A tot Z|Mijn|PDF|KVK|UBO|Berichtenbox|Voorbeeldzaken|Voorbeeldregelingen|Zuidwaard|ISDE|Basis|Zeker/g
+			/Zuiddrecht|DigiD|eHerkenning|Woo|ID-kaart|Lindelaan|Havenpark|Nextcloud|TenderNed|WCAG|AA|A tot Z|Mijn|PDF|KVK|UBO|Berichtenbox|Voorbeeldzaken|Voorbeeldregelingen|Zuidwaard|ISDE|Basis|Zeker|Lindenmark|Lindenstad|Burgerplein|Burgerzaken|Binnenland|Europese|EU ID|Frankendesk|Nederlands|English|Ministry of Civil Affairs|Interior|Republic|WCAG/g
 		const titled = []
 		for (const page of site.pages) {
 			titled.push(page.title)

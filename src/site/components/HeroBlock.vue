@@ -196,9 +196,10 @@ import { loaders } from '../widgets/loaders.js'
 
 /**
  * The blocks a hero may hold beside its text (hero-aside): lists that fit a
- * card, never another band.
+ * card, never another band, and the sign-in card beside the search (board
+ * frankendesk/PtStart).
  */
-const ASIDE_WIDGETS = ['nlEventList', 'nlLinkList', 'nlNewsList']
+export const ASIDE_WIDGETS = ['nlEventList', 'nlLinkList', 'nlNewsList', 'nlSignIn']
 
 /**
  * The hero band (`hero`), registered over the library's `CnSiteHero` under
