@@ -3662,11 +3662,11 @@ text of several lines there reads as a short list. The steps as bars SHALL read 
 - **AND** no start tiles and no "Recent" list are drawn
 
 #### Scenario: Mijn Zuidwaard's invoices in two columns as board zuidwaard/PtInvoices
-- **GIVEN** portal `mijn-zuidwaard` lays out shillinq's page `salesInvoices`: the invoice list aside under "Al je facturen", the documents block with `blockTogether: true` aside under "Betaalbewijzen", and a note "Vragen over een factuur?" aside
-- **WHEN** Wilma Brands opens Facturen on a wide screen
-- **THEN** the open invoice with its pay card and its own papers stands in the main column
-- **AND** "Al je facturen", "Betaalbewijzen" and "Vragen over een factuur?" stand in the side column
-- **AND** in English they read "All your invoices", "Proofs of payment" and "Questions about an invoice?"
+- **GIVEN** portal `mijn-zuidwaard` lays out shillinq's page `salesInvoices`: the documents block with `blockTogether: true` aside under "Betaalbewijzen", and a note "Vragen over een factuur?" aside
+- **WHEN** Wilma Brands opens Facturen on a wide screen and chooses VF-2026-0318
+- **THEN** the invoice list, the open invoice with its pay card and its own papers ("Documenten") stand in the main column
+- **AND** "Betaalbewijzen" and "Vragen over een factuur?" stand in the side column
+- **AND** in English they read "Proofs of payment" and "Questions about an invoice?"
 - @e2e exclude pinned by `tests/block-layout.spec.mjs` ("a portal tells the papers of the shown row from those gathered in one card") and `tests/Unit/Service/Cms/PortalBlockLayoutTest.php`; checked live on Nextcloud 34 + PostgreSQL 16
 
 #### Scenario: A case row carries its number and the day it came in

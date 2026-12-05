@@ -226,25 +226,12 @@
 		],
 		"blockLayout": [
 			{
-				"type": "collection",
-				"collection": "salesInvoices",
-				"app": "shillinq",
-				"page": "salesInvoices",
-				"place": "aside",
-				"order": 1,
-				"label": "Al je facturen",
-				"labels": {
-					"en": "All your invoices"
-				}
-			},
-			{
 				"type": "documents",
 				"collection": "salesInvoices",
 				"app": "shillinq",
 				"page": "salesInvoices",
 				"blockTogether": true,
 				"place": "aside",
-				"order": 2,
 				"label": "Betaalbewijzen",
 				"labels": {
 					"en": "Proofs of payment"
