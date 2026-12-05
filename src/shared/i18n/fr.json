@@ -656,5 +656,13 @@
 	"Your data could not be requested. Try again later.": "Vos données n’ont pas pu être demandées. Réessayez plus tard.",
 	"Your data is being downloaded…": "Vos données sont en cours de téléchargement…",
 	"Your data has been downloaded.": "Vos données ont été téléchargées.",
-	"This download link no longer works. Ask for your data again.": "Ce lien de téléchargement ne fonctionne plus. Demandez à nouveau vos données."
+	"This download link no longer works. Ask for your data again.": "Ce lien de téléchargement ne fonctionne plus. Demandez à nouveau vos données.",
+	"Messages and notifications": "Messages et notifications",
+	"E-mail about a new message is on.": "L'e-mail pour un nouveau message est activé.",
+	"E-mail about a new message is off.": "L'e-mail pour un nouveau message est désactivé.",
+	"E-mail about a change on a case is on.": "L'e-mail pour une modification d'un dossier est activé.",
+	"E-mail about a change on a case is off.": "L'e-mail pour une modification d'un dossier est désactivé.",
+	"News is on.": "Les actualités sont activées.",
+	"News is off.": "Les actualités sont désactivées.",
+	"You change this under Messages.": "Vous le modifiez dans Messages."
 }

@@ -894,7 +894,7 @@ test('the Zuiddrecht site lays out its own area as the MyMenu and MyCases boards
 		'rows',
 		'folders',
 	])
-	assert.equal(portal.version, '0.66.0')
+	assert.equal(portal.version, '0.67.0')
 	// 0.111.0: a form binding's `availability` (form-governance-availability-retention-and-routing).
 	// 0.112.0: a portal's `adminGroups` (operate-portals-per-organisation).
 	// 0.113.0 and 0.114.0: the Yivi identity type and the portal's desk group (resident-identity-in-forms).
@@ -956,7 +956,8 @@ test('the Zuiddrecht site lays out its own area as the MyMenu and MyCases boards
 	// 0.171.0: portal 0.64.0, a block note's `place: action` (the closing line of a detailAction card, board zuidwaard/PtInvoices).
 	// 0.172.0: portal 0.65.0, a detailsCards row's action exportAll (download everything as one zip, board zuidwaard/PtAccount).
 	// 0.173.0: portal 0.66.0, blockLayout blockTogether (the paid invoices' papers aside, board zuidwaard/PtInvoices).
-	assert.equal(register.info.version, '0.173.0')
+	// 0.174.0: portal 0.67.0, detailsNotices (the notice choices summed up on My details, board zuidwaard/PtAccount).
+	assert.equal(register.info.version, '0.174.0')
 })
 
 // zuiddrecht-site-details: the portal names the organisation of the example

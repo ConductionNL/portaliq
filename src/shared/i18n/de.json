@@ -656,5 +656,13 @@
 	"Your data could not be requested. Try again later.": "Ihre Daten konnten nicht angefordert werden. Versuchen Sie es später erneut.",
 	"Your data is being downloaded…": "Ihre Daten werden heruntergeladen…",
 	"Your data has been downloaded.": "Ihre Daten wurden heruntergeladen.",
-	"This download link no longer works. Ask for your data again.": "Dieser Download-Link funktioniert nicht mehr. Fordern Sie Ihre Daten erneut an."
+	"This download link no longer works. Ask for your data again.": "Dieser Download-Link funktioniert nicht mehr. Fordern Sie Ihre Daten erneut an.",
+	"Messages and notifications": "Nachrichten und Benachrichtigungen",
+	"E-mail about a new message is on.": "E-Mail bei einer neuen Nachricht ist an.",
+	"E-mail about a new message is off.": "E-Mail bei einer neuen Nachricht ist aus.",
+	"E-mail about a change on a case is on.": "E-Mail bei einer Änderung in einem Vorgang ist an.",
+	"E-mail about a change on a case is off.": "E-Mail bei einer Änderung in einem Vorgang ist aus.",
+	"News is on.": "Neuigkeiten sind an.",
+	"News is off.": "Neuigkeiten sind aus.",
+	"You change this under Messages.": "Ändern können Sie das unter Nachrichten."
 }

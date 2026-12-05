@@ -288,6 +288,24 @@ class PortalShellTest extends TestCase {
 	}//end testTheDetailsIntroIsTextPerLanguage()
 
 	/**
+	 * The kinds My details sums up are known kinds only, each once, in the portal's order.
+	 *
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-sum-up-the-residents-notice-choices-on-my-details
+	 *
+	 * @return void
+	 */
+	public function testTheDetailsNoticesAreKnownKindsOnce(): void {
+		$shell = new PortalShell();
+
+		$out   = $shell->project(portal: ['detailsNotices' => ['message.created', 'sms', 'news', 'message.created', 3]]);
+
+		$this->assertSame(expected: ['message.created', 'news'], actual: $out['detailsNotices']);
+		$this->assertSame(expected: [], actual: $shell->project(portal: ['detailsNotices' => ['a' => 'news']])['detailsNotices']);
+		$this->assertSame(expected: [], actual: $shell->project(portal: ['detailsNotices' => 'news'])['detailsNotices']);
+		$this->assertSame(expected: [], actual: $shell->project(portal: [])['detailsNotices']);
+	}//end testTheDetailsNoticesAreKnownKindsOnce()
+
+	/**
 	 * @spec openspec/changes/archive/2026-11-29-site-breadcrumb-follows-the-school-boards/specs/site-look/spec.md#requirement-a-portal-chooses-the-words-of-the-last-crumb
 	 */
 	public function testTheBreadcrumbWordsAreThePortalsChoiceElseTheMenus(): void {

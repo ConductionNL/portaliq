@@ -212,6 +212,28 @@
 			:locale="locale"
 			@removed="$emit('removed')" />
 
+		<!-- The resident's notice choices in one line (detailsNotices, board
+		     zuidwaard/PtAccount: "Berichten en meldingen"). -->
+		<section
+			v-if="noticeLines.length"
+			class="pq-details__section pq-details-card"
+			aria-labelledby="pq-details-notices"
+			data-testid="details-notices">
+			<div class="pq-details-card__head">
+				<h2 id="pq-details-notices" class="utrecht-heading-3">
+					{{ t('Messages and notifications') }}
+				</h2>
+				<a
+					class="utrecht-link"
+					:href="hrefOf(inboxRoute)"
+					data-testid="details-notices-link"
+					@click.prevent="navigate(inboxRoute)">{{ t('Messages') }}</a>
+			</div>
+			<p class="utrecht-paragraph pq-details-notices__text" data-testid="details-notices-text">
+				{{ noticeLines.join(' ') }}
+			</p>
+		</section>
+
 		<!-- The portal's own cards at the end (detailsCards, board
 		     zuidwaard/PtAccount: "Je gegevens en privacy"). -->
 		<section
@@ -288,13 +310,19 @@
 <script>
 import { defineAsyncComponent } from 'vue'
 import { tabStorage, takeDownloadToken } from '../../../shared/downloadLink.js'
+import { offersNews } from '../../../shared/newsChoice.js'
+import { routeForNav } from '../../../shared/portalNav.js'
 import { portalTextIn } from '../../components/mijn/greeting.js'
 import { detailsLeadsAndRest, detailsSectionsOf } from '../../components/mijn/home.js'
 import { siteHref } from '../../components/mijn/rows.js'
 import { createDetailsEdits, firstEdit } from './detailsEdits.js'
 import { EXPORT_LINES, exportStateOf } from './detailsExport.js'
 import { calendarDate, readerLocale } from './format.js'
+import { noticeSentences } from './noticeSummary.js'
 import { addressLines, detailsCardsIn, reasonText, showsUnavailable } from './registeredDetails.js'
+
+/** Where the resident changes their notice choices. */
+const INBOX_ROUTE = routeForNav({ special: 'inbox' })
 
 export default {
 	name: 'RegisteredDetailsPage',
@@ -329,12 +357,21 @@ export default {
 		nav: { type: Array, default: () => [] },
 		/** The resident's contributions, for those pages' blocks. */
 		contributions: { type: Object, default: null },
+		/** Notice choices to show without fetching (test seam). */
+		initialNotices: { type: Object, default: null },
 	},
 
 	emits: ['removed'],
 
 	data() {
-		return { details: this.initialDetails, live: true, edits: createDetailsEdits(), exportState: '' }
+		return {
+			details: this.initialDetails,
+			notices: this.initialNotices,
+			live: true,
+			edits: createDetailsEdits(),
+			exportState: '',
+			inboxRoute: INBOX_ROUTE,
+		}
 	},
 
 	computed: {
@@ -372,6 +409,28 @@ export default {
 		 */
 		cards() {
 			return detailsCardsIn(this.portal?.detailsCards, readerLocale(this.locale))
+		},
+
+		/**
+		 * The kinds the portal sums up on this page.
+		 *
+		 * @return {Array<string>}
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-sum-up-the-residents-notice-choices-on-my-details
+		 */
+		noticeKinds() {
+			return Array.isArray(this.portal?.detailsNotices) ? this.portal.detailsNotices : []
+		},
+
+		/**
+		 * The resident's notice choices said in the page's language, closed by
+		 * where they change them; empty shows no card.
+		 *
+		 * @return {Array<string>}
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-sum-up-the-residents-notice-choices-on-my-details
+		 */
+		noticeLines() {
+			const keys = noticeSentences(this.noticeKinds, this.notices, offersNews(this.contributions))
+			return keys.length ? [...keys, 'You change this under Messages.'].map((key) => this.t(key)) : []
 		},
 
 		links() {
@@ -459,6 +518,17 @@ export default {
 		},
 	},
 
+	watch: {
+		// The portal may arrive after the page; read the choices once it names kinds.
+		noticeKinds: {
+			handler() {
+				this.readNotices()
+			},
+
+			immediate: true,
+		},
+	},
+
 	/**
 	 * Read the details when the screen opens.
 	 *
@@ -482,6 +552,22 @@ export default {
 	},
 
 	methods: {
+		/**
+		 * Read the resident's notice choices when the portal sums them up here.
+		 *
+		 * @return {Promise<void>} Resolves when read.
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-sum-up-the-residents-notice-choices-on-my-details
+		 */
+		async readNotices() {
+			if (this.notices !== null || this.noticeKinds.length === 0 || !this.api.fetchNotificationPreferences) {
+				return
+			}
+			const answer = await this.api.fetchNotificationPreferences()
+			if (this.live) {
+				this.notices = answer
+			}
+		},
+
 		/**
 		 * Open the first card's edit form on the page.
 		 *
@@ -617,6 +703,22 @@ export default {
 
 .pq-details__row dd {
 	margin: 0;
+}
+
+.pq-details-card__head {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: 0.5rem 1rem;
+}
+
+.pq-details-card__head .utrecht-heading-3 {
+	margin: 0;
+}
+
+.pq-details-notices__text {
+	margin-block: 0.5rem 0;
 }
 
 .pq-details-card__rows {

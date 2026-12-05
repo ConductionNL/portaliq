@@ -656,5 +656,13 @@
 	"Your data could not be requested. Try again later.": "Je gegevens konden niet worden aangevraagd. Probeer het later opnieuw.",
 	"Your data is being downloaded…": "Je gegevens worden gedownload…",
 	"Your data has been downloaded.": "Je gegevens zijn gedownload.",
-	"This download link no longer works. Ask for your data again.": "Deze downloadlink werkt niet meer. Vraag je gegevens opnieuw aan."
+	"This download link no longer works. Ask for your data again.": "Deze downloadlink werkt niet meer. Vraag je gegevens opnieuw aan.",
+	"Messages and notifications": "Berichten en meldingen",
+	"E-mail about a new message is on.": "E-mail bij een nieuw bericht staat aan.",
+	"E-mail about a new message is off.": "E-mail bij een nieuw bericht staat uit.",
+	"E-mail about a change on a case is on.": "E-mail bij een wijziging in een zaak staat aan.",
+	"E-mail about a change on a case is off.": "E-mail bij een wijziging in een zaak staat uit.",
+	"News is on.": "Nieuws staat aan.",
+	"News is off.": "Nieuws staat uit.",
+	"You change this under Messages.": "Aanpassen kan bij Berichten."
 }

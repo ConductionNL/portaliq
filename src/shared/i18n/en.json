@@ -656,5 +656,13 @@
 	"Your data could not be requested. Try again later.": "Your data could not be requested. Try again later.",
 	"Your data is being downloaded…": "Your data is being downloaded…",
 	"Your data has been downloaded.": "Your data has been downloaded.",
-	"This download link no longer works. Ask for your data again.": "This download link no longer works. Ask for your data again."
+	"This download link no longer works. Ask for your data again.": "This download link no longer works. Ask for your data again.",
+	"Messages and notifications": "Messages and notifications",
+	"E-mail about a new message is on.": "E-mail about a new message is on.",
+	"E-mail about a new message is off.": "E-mail about a new message is off.",
+	"E-mail about a change on a case is on.": "E-mail about a change on a case is on.",
+	"E-mail about a change on a case is off.": "E-mail about a change on a case is off.",
+	"News is on.": "News is on.",
+	"News is off.": "News is off.",
+	"You change this under Messages.": "You change this under Messages."
 }
