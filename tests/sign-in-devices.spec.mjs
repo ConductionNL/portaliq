@@ -89,5 +89,5 @@ test('every string of the card is in Dutch and English, the Dutch differs, no em
 test('Mijn Zuidwaard says it with je', () => {
 	const site = JSON.parse(readFileSync(join(ROOT, 'lib', 'Settings', 'sites', 'mijn-zuidwaard.json'), 'utf8'))
 	const texts = site.portal.texts.nl
-	assert.equal(texts["Don't recognise a device? Sign out everywhere and call us."], 'Herken je een apparaat niet? Log overal uit en bel ons.')
+	assert.equal(texts["Is there a device you do not recognise? Sign out everywhere and call us."], 'Herken je een apparaat niet? Log overal uit en bel ons.')
 })

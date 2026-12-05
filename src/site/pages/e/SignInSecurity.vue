@@ -74,7 +74,7 @@
 					@click="signOutEverywhere">
 					{{ t('Sign out everywhere') }}
 				</button>
-				<span class="pq-signin-security__meta">{{ t('Don\'t recognise a device? Sign out everywhere and call us.') }}</span>
+				<span class="pq-signin-security__meta">{{ t('Is there a device you do not recognise? Sign out everywhere and call us.') }}</span>
 			</p>
 		</template>
 	</section>
@@ -83,6 +83,9 @@
 <script>
 import { readerLocale } from './format.js'
 import { deviceMeta, deviceTitle } from './signInDevices.js'
+
+// Without it the buttons' classes name nothing (as in InboxBlock).
+import '@utrecht/button-css/dist/index.css'
 
 export default {
 	name: 'SignInSecurity',
