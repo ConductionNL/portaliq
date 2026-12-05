@@ -1,0 +1,104 @@
+<?php
+
+/**
+ * CollectionDetailActionKey: one row action as a card under a record's card,
+ * kept fail-closed.
+ *
+ * @category Tests
+ * @package  OCA\Portaliq\Tests\Unit\Contribution
+ *
+ * @author    Conduction Development Team <info@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ *
+ * @link https://conduction.nl
+ */
+
+declare(strict_types=1);
+
+namespace OCA\Portaliq\Tests\Unit\Contribution;
+
+use OCA\Portaliq\Contribution\CollectionConfigNormaliser;
+use OCA\Portaliq\Contribution\CollectionDetailActionKey;
+use PHPUnit\Framework\TestCase;
+
+/**
+ * The detail action card.
+ */
+class CollectionDetailActionKeyTest extends TestCase {
+	/**
+	 * The pay card of board zuidwaard/PtInvoices.
+	 */
+	private const PAY = [
+		'action'         => 'pay',
+		'label'          => ' Pay ',
+		'textTemplate'   => 'safely through iDEAL, you see the payment in this portal straight away',
+		'buttonTemplate' => ' Pay {grossAmount:currency} with iDEAL ',
+	];
+
+	/**
+	 * A well-formed card stays, trimmed.
+	 *
+	 * @return void
+	 */
+	public function testAWellFormedCardStays(): void {
+		$normalised = (new CollectionDetailActionKey())->normalise(
+			collection: ['fields' => ['grossAmount'], 'detailAction' => self::PAY]
+		);
+		$this->assertSame(
+			expected: [
+				'action'         => 'pay',
+				'label'          => 'Pay',
+				'textTemplate'   => 'safely through iDEAL, you see the payment in this portal straight away',
+				'buttonTemplate' => 'Pay {grossAmount:currency} with iDEAL',
+			],
+			actual: $normalised['detailAction']
+		);
+	}//end testAWellFormedCardStays()
+
+	/**
+	 * A card without a valid action or button text goes whole; a heading or
+	 * line with a place, or too long, goes alone.
+	 *
+	 * @return void
+	 */
+	public function testAMalformedCardGoes(): void {
+		$key = new CollectionDetailActionKey();
+		foreach ([
+			['action' => 'pay now'] + self::PAY,
+			['action' => 4] + self::PAY,
+			['buttonTemplate' => 'Pay {bsn}'] + self::PAY,
+			['buttonTemplate' => 'Pay {grossAmount:html}'] + self::PAY,
+			['buttonTemplate' => ' '] + self::PAY,
+			'pay',
+		] as $declared) {
+			$this->assertArrayNotHasKey(
+				key: 'detailAction',
+				array: $key->normalise(collection: ['fields' => ['grossAmount'], 'detailAction' => $declared])
+			);
+		}
+
+		$card = $key->normalise(
+			collection: [
+				'fields'       => ['grossAmount'],
+				'detailAction' => ['label' => 'Pay {grossAmount}', 'textTemplate' => str_repeat('a', 201)] + self::PAY,
+			]
+		)['detailAction'];
+		$this->assertSame(expected: ['action', 'buttonTemplate'], actual: array_keys($card));
+	}//end testAMalformedCardGoes()
+
+	/**
+	 * A collection without the key is left as it is.
+	 *
+	 * @return void
+	 */
+	public function testNoKeyNoChange(): void {
+		$this->assertSame(
+			expected: ['id' => 'salesInvoices'],
+			actual: (new CollectionDetailActionKey())->normalise(collection: ['id' => 'salesInvoices'])
+		);
+	}//end testNoKeyNoChange()
+}//end class

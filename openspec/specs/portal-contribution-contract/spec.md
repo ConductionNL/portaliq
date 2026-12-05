@@ -1587,6 +1587,18 @@ A collection MAY declare `detailNotes`: at most four entries, each a `textTempla
 - THEN under its card she reads "Liever zelf overmaken?" and "Maak € 185,00 over naar NL12 BANK 0123 4567 89 op naam van Zuidwaard Installatietechniek B.V., onder vermelding van ...", as board zuidwaard/PtInvoices draws it; her paid down payment shows no such note
 - @e2e exclude pinned by `tests/detail-notes.spec.mjs` and `CollectionDetailNotesKeyTest`; checked live on Nextcloud 34 + PostgreSQL 16
 
+### Requirement: A collection may offer a row action as a card under a record's card
+
+A collection MAY declare `detailAction`: an `action` (the id of one of its row actions), a `buttonTemplate` that holds as a note's text does (places `{field}` or `{field:render}` on projected fields in a known render), an optional `label` (heading) and an optional `textTemplate` (a line beside the heading), each of at most 200 characters and without places. The normaliser MUST drop the key when the action id or the button text does not hold, and MUST drop a heading or line that does not. On a detail block the site MUST draw the card under the record's facts and lines only when the named action is one of the collection's resolved endpoint row actions and is offered on that record (its `rowWhen`), with the button's places filled from the record, and MUST leave it out when a place has no value or when the record is read under a mandate. The button MUST run the row action the way a table row's button does, and its dialog MUST open under the block it was pressed in only. A portal MAY add the card's closing line as a `blockNotes` entry with `place: action` for the collection (and its app); such a note MUST NOT also stand under the block. The card offers no bank list: since iDEAL 2.0 the payer chooses the bank on the iDEAL page (Ruben, 5 Dec 2026).
+
+#### Scenario: an open invoice in Mijn Zuidwaard offers to pay it through iDEAL
+- GIVEN shillinq's salesInvoices declares `detailAction: {action: pay, label: Pay, textTemplate: 'safely through iDEAL, ...', buttonTemplate: 'Pay {grossAmount:currency} with iDEAL'}` and Mijn Zuidwaard a note "Zuidwaard rekent geen kosten voor iDEAL." with `place: action`
+- WHEN Wilma Brands opens her open invoice of € 185 in Facturen
+- THEN under its lines she reads "Betalen", "veilig via iDEAL, je ziet de betaling meteen terug in dit portaal", a button "Betaal € 185,00 met iDEAL" and "Zuidwaard rekent geen kosten voor iDEAL.", as board zuidwaard/PtInvoices draws the card
+- AND the button opens the same "Nu betalen" confirmation as the table row's, once
+- AND her paid down payment shows no such card
+- @e2e exclude pinned by `tests/detail-card-action.spec.mjs`, `CollectionDetailActionKeyTest` and `PortalBlockNotesTest::testANoteForTheActionCardKeepsItsPlace`; checked live on Nextcloud 34 + PostgreSQL 16
+
 ### Requirement: A detail field may read as a table of lines with totals
 
 A collection's `fieldConfigs.<field>` MAY declare `format: lines` with `columns`, a list of `{field, label?, render?}` naming the parts of each line, and `totals`, a list of `{field, label?, render?, emphasis?}` naming fields of the record itself. `render` is one of `text`, `number`, `currency` or `date`. The normaliser MUST keep at most eight columns and eight totals, each with a field name, a string label of at most 200 characters and a known render, and `emphasis` only on a total; it MUST drop a malformed entry, and MUST drop the `lines` format when no column is left. On the detail card the site MUST draw such a field as a table, one row per line in the declared columns, with the totals that have a value under it (an emphasised total drawn as the closing total), and MUST NOT list the field among the facts.
