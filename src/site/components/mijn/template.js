@@ -29,10 +29,12 @@ function intlLocale(locale) {
  * @param {unknown} value The field's value.
  * @param {string} locale The page language.
  * @param {boolean} [mark] Whether the field is written as a mark.
+ * @param {boolean} [month] Whether a date is written as its month and year ("juni 2024").
  * @return {string} The words, or '' for no value.
  * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-text-block-may-write-a-field-as-a-mark
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-text-block-may-write-a-date-as-its-month-and-year
  */
-function words(value, locale, mark = false) {
+function words(value, locale, mark = false, month = false) {
 	if (
 		value === undefined
 		|| value === null
@@ -52,7 +54,7 @@ function words(value, locale, mark = false) {
 	const text = String(value)
 	if (/^\d{4}-\d{2}-\d{2}(T|$)/.test(text) && !Number.isNaN(Date.parse(text))) {
 		return new Date(text).toLocaleDateString(intlLocale(locale), {
-			day: 'numeric',
+			...(month ? {} : { day: 'numeric' }),
 			month: 'long',
 			year: 'numeric',
 		})
@@ -73,6 +75,7 @@ function words(value, locale, mark = false) {
  * @param {Array<string>|null} [options.fields] The projected fields; null for any.
  * @param {string} [options.locale] The page language.
  * @param {Array<string>} [options.marks] The fields written as a mark, one decimal.
+ * @param {Array<string>} [options.months] The date fields written as month and year.
  * @return {Array<string>} The sentences to show.
  * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-text-block-on-a-record-page-may-be-filled-from-the-record-req-smo-027
  * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-text-block-may-write-a-field-as-a-mark
@@ -80,14 +83,14 @@ function words(value, locale, mark = false) {
 export function fillTemplate(
 	template,
 	record,
-	{ whenEmpty = {}, fields = null, locale = 'nl', marks = [] } = {},
+	{ whenEmpty = {}, fields = null, locale = 'nl', marks = [], months = [] } = {},
 ) {
 	return String(template || '')
 		.split(/(?<=[.!?])\s+/)
 		.map((sentence) => sentence.trim())
 		.filter(Boolean)
 		.map((sentence) =>
-			filledSentence(sentence, { record, whenEmpty, fields, locale, marks }),
+			filledSentence(sentence, { record, whenEmpty, fields, locale, marks, months }),
 		)
 		.filter((sentence) => sentence !== null)
 }
@@ -97,15 +100,16 @@ export function fillTemplate(
  * placeholder has no value; null when it is left out.
  *
  * @param {string} sentence The sentence.
- * @param {{record: object|null, whenEmpty: Record<string, string>, fields: Array<string>|null, locale: string, marks: Array<string>}} context The record, the words per empty field, the projected fields, the page language and the fields written as a mark.
+ * @param {{record: object|null, whenEmpty: Record<string, string>, fields: Array<string>|null, locale: string, marks: Array<string>, months: Array<string>}} context The record, the words per empty field, the projected fields, the page language, the fields written as a mark and the dates written as month and year.
  * @return {string|null} The sentence to show, or null.
  */
-function filledSentence(sentence, { record, whenEmpty, fields, locale, marks }) {
+function filledSentence(sentence, { record, whenEmpty, fields, locale, marks, months }) {
 	const names = [...sentence.matchAll(PLACEHOLDER)].map((match) => match[1])
 	if (Array.isArray(fields) && names.some((name) => !fields.includes(name))) {
 		return null
 	}
 	const asMark = (name) => Array.isArray(marks) && marks.includes(name)
+	const asMonth = (name) => Array.isArray(months) && months.includes(name)
 	const empty = names.find((name) => words(record?.[name], locale) === '')
 	if (empty !== undefined) {
 		return typeof whenEmpty?.[empty] === 'string' && whenEmpty[empty] !== ''
@@ -113,7 +117,7 @@ function filledSentence(sentence, { record, whenEmpty, fields, locale, marks }) 
 			: null
 	}
 	return sentence.replace(PLACEHOLDER, (_, name) =>
-		words(record?.[name], locale, asMark(name)),
+		words(record?.[name], locale, asMark(name), asMonth(name)),
 	)
 }
 

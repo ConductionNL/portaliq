@@ -384,30 +384,37 @@ class RecordBlockNormaliser {
 			$entry['whenEmpty'] = $whenEmpty;
 		}
 
-		$marks = $this->marksOf(block: $block);
+		$marks = $this->fieldNamesOf(value: ($block['marks'] ?? null));
 		if ($marks !== []) {
 			$entry['marks'] = $marks;
+		}
+
+		$months = $this->fieldNamesOf(value: ($block['months'] ?? null));
+		if ($months !== []) {
+			$entry['months'] = $months;
 		}
 
 		return $entry;
 	}//end templateBlock()
 
 	/**
-	 * The block's `marks`: the fields a template writes as a mark, one
-	 * decimal in the page's language (6,0); names only.
+	 * Field names from a block key: `marks`, the fields a template writes as a
+	 * mark (6,0), or `months`, the dates it writes as month and year (juni
+	 * 2024); names only.
 	 *
-	 * @param array<string, mixed> $block The block.
+	 * @param mixed $value The declared list.
 	 *
 	 * @return array<int, string>
 	 *
 	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-text-block-may-write-a-field-as-a-mark
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-text-block-may-write-a-date-as-its-month-and-year
 	 */
-	private function marksOf(array $block): array {
+	private function fieldNamesOf(mixed $value): array {
 		return array_values(array_filter(
-			$this->listOf(value: ($block['marks'] ?? null)),
+			$this->listOf(value: $value),
 			static fn (mixed $field): bool => is_string($field) === true && preg_match('/^[A-Za-z_][A-Za-z0-9_]*$/', $field) === 1
 		));
-	}//end marksOf()
+	}//end fieldNamesOf()
 
 	/**
 	 * The block's non-empty `whenEmpty` texts, by field.

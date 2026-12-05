@@ -128,3 +128,20 @@ export function detailsSectionsOf(nav) {
 			&& entry.page?.home !== true,
 	)
 }
+
+/**
+ * The details sections split into those that lead the page (`detailsLead:
+ * true`, under its heading: "Klant sinds juni 2024 · klantnummer ...") and
+ * the rest, each in contribution order.
+ *
+ * @param {Array<object>} sections The entries of `detailsSectionsOf`.
+ * @return {{lead: Array<object>, rest: Array<object>}}
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-details-section-may-lead-the-details-page
+ */
+export function detailsLeadsAndRest(sections) {
+	const list = Array.isArray(sections) ? sections : []
+	return {
+		lead: list.filter((entry) => entry.page?.detailsLead === true),
+		rest: list.filter((entry) => entry.page?.detailsLead !== true),
+	}
+}
