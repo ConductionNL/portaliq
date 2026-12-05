@@ -166,7 +166,15 @@ class PortalBlockResolver {
 			return (new SchoolBlockKeys())->greetingBlock(block: $block, actionIds: $run->actionIds, pageIds: $run->pageIds);
 		}
 
-		return (new RecordBlockNormaliser())->richTextBlock(block: $block);
+		$entry = (new RecordBlockNormaliser())->richTextBlock(block: $block);
+		if ($entry === null || isset($entry['template']) === false) {
+			return $entry;
+		}
+
+		// Where the record stands today and what comes next, as `{today}`,
+		// `{nextTime}` and `{nextTitle}` (board wilgenboom/Detail).
+		return $entry + (new CardStatusKeys())->keys(block: $block, collectionIds: $run->collectionIds, collections: $run->collections)
+			+ (new TemplateNextKeys())->keys(block: $block, collectionIds: $run->collectionIds, collections: $run->collections);
 	}//end linkBlock()
 
 	/**

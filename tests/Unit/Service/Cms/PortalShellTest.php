@@ -257,6 +257,21 @@ class PortalShellTest extends TestCase {
 	}//end testTheInboxTabsAreOnOnlyWhenThePortalSaysTrue()
 
 	/**
+	 * A portal draws sender and record on one line only with a real true.
+	 *
+	 * @spec openspec/specs/portal-notifications-and-preferences/spec.md#requirement-a-portal-may-draw-a-messages-sender-and-record-on-one-line
+	 *
+	 * @return void
+	 */
+	public function testTheInboxFromLineIsOnOnlyWhenThePortalSaysTrue(): void {
+		$shell = new PortalShell();
+
+		$this->assertFalse(condition: $shell->project(portal: [])['inboxFromLine']);
+		$this->assertFalse(condition: $shell->project(portal: ['inboxFromLine' => 1])['inboxFromLine']);
+		$this->assertTrue(condition: $shell->project(portal: ['inboxFromLine' => true])['inboxFromLine']);
+	}//end testTheInboxFromLineIsOnOnlyWhenThePortalSaysTrue()
+
+	/**
 	 * @spec openspec/changes/archive/2026-11-29-site-breadcrumb-follows-the-school-boards/specs/site-look/spec.md#requirement-a-portal-chooses-the-words-of-the-last-crumb
 	 */
 	public function testTheBreadcrumbWordsAreThePortalsChoiceElseTheMenus(): void {

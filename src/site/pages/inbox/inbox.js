@@ -800,6 +800,34 @@ function isOnOrigin(href, origin) {
 }
 
 /**
+ * A message's sender and the record it is about as one line, cut around the
+ * record so the page can link it: "Rob Maas, administratie · bij inschrijving
+ * I-2026-0412" (board warmtepompacademie/Berichten). With only a sender the
+ * line is the sender; with only a record it reads as the "About" line.
+ *
+ * @param {object} message A message with `senderRole` and `about`.
+ * @param {(key: string, vars?: object) => string} tr The page's translator.
+ * @return {{before: string, record: string, after: string}|null} The line, or null with neither.
+ * @spec openspec/specs/portal-notifications-and-preferences/spec.md#requirement-a-portal-may-draw-a-messages-sender-and-record-on-one-line
+ */
+export function senderRecordLine(message, tr) {
+	const sender = typeof message?.senderRole === 'string' ? message.senderRole.trim() : ''
+	const record = typeof message?.about === 'string' ? message.about.trim() : ''
+	if (record === '') {
+		return sender === '' ? null : { before: sender, record: '', after: '' }
+	}
+	const mark = '\u0000'
+	const line = sender === ''
+		? tr('About: {value}', { value: mark })
+		: tr('{sender} · regarding {record}', { sender, record: mark })
+	const at = line.indexOf(mark)
+	if (at < 0) {
+		return { before: line, record: '', after: '' }
+	}
+	return { before: line.slice(0, at), record, after: line.slice(at + mark.length) }
+}
+
+/**
  * The tabs of the inbox: all, unread with its count, and one per distinct
  * `tab` value the rows carry, in the order first seen.
  *
@@ -898,4 +926,78 @@ function withOnlyFields(action, only) {
 		}
 	}
 	return { ...action, fieldConfigs: configs }
+}
+
+/**
+ * The conversation a message belongs to: its collection plus the id of the
+ * message that opened it (`thread`), or its own id when it opened one or its
+ * collection names no thread field.
+ *
+ * @param {object|null} message An inbox row with its `_source`.
+ * @return {string} The conversation key, '' without an id.
+ * @spec openspec/changes/an-inbox-shows-a-conversation-once/tasks.md#task-2
+ */
+export function conversationKeyOf(message) {
+	const source = message?._source || {}
+	const thread = typeof message?.thread === 'string' ? message.thread.trim() : ''
+	const id = thread !== '' ? thread : String(rowId(message) || '')
+	if (id === '') {
+		return ''
+	}
+	return `${source.appId || ''}/${source.collection || ''}:${id}`
+}
+
+/**
+ * The receive moment of a message as a number, 0 when it has none.
+ *
+ * @param {object|null} message An inbox row.
+ * @return {number} Milliseconds since the epoch.
+ */
+function receivedMs(message) {
+	const ms = Date.parse(message?.receivedAt || '')
+	return Number.isNaN(ms) ? 0 : ms
+}
+
+/**
+ * Each conversation once, by its newest message, in the order of the list.
+ * A list in which no message names a thread comes back as it is.
+ *
+ * @param {Array<object>} messages The loaded messages.
+ * @return {Array<object>} One message per conversation.
+ * @spec openspec/changes/an-inbox-shows-a-conversation-once/tasks.md#task-2
+ */
+export function conversationsOf(messages) {
+	const list = Array.isArray(messages) ? messages : []
+	if (!list.some((m) => typeof m?.thread === 'string' && m.thread.trim() !== '')) {
+		return list
+	}
+	const newest = new Map()
+	for (const message of list) {
+		const key = conversationKeyOf(message)
+		const held = newest.get(key)
+		if (key === '' || held === undefined || receivedMs(message) > receivedMs(held)) {
+			newest.set(key === '' ? Symbol('alone') : key, message)
+		}
+	}
+	const kept = new Set(newest.values())
+	return list.filter((m) => kept.has(m))
+}
+
+/**
+ * The other messages of a message's conversation, newest first.
+ *
+ * @param {Array<object>} messages The loaded messages.
+ * @param {object|null} message The opened message.
+ * @return {Array<object>} The earlier (and any later) messages of its conversation.
+ * @spec openspec/changes/an-inbox-shows-a-conversation-once/tasks.md#task-3
+ */
+export function earlierInConversation(messages, message) {
+	const key = conversationKeyOf(message)
+	const id = String(rowId(message) || '')
+	if (key === '' || !Array.isArray(messages)) {
+		return []
+	}
+	return messages
+		.filter((m) => String(rowId(m) || '') !== id && conversationKeyOf(m) === key)
+		.sort((a, b) => receivedMs(b) - receivedMs(a))
 }

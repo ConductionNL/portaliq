@@ -24,6 +24,26 @@
 		class="pq-details"
 		aria-labelledby="pq-details-title"
 		data-testid="registered-details">
+		<!-- A page that leads the details (detailsLead): a muted line right
+		     above the heading, "Klant sinds juni 2024 · klantnummer ..."
+		     (board zuidwaard/PtAccount). -->
+		<div
+			v-for="entry in detailsSections.lead"
+			:key="entry.key"
+			class="pq-details__lead"
+			:data-page="entry.page.id"
+			data-testid="details-lead">
+			<ContributionPage
+				:entry="entry"
+				:session="session"
+				:portal="portal"
+				:api="api"
+				:contributions="contributions"
+				:nav="nav"
+				:t="t"
+				:locale="locale"
+				@navigate="navigate" />
+		</div>
 		<!-- The page title: the shell leaves its own h1 out for this page
 		     (OWNS_HEADING in pages/registry.js). -->
 		<h1 id="pq-details-title" class="utrecht-heading-2">
@@ -123,7 +143,7 @@
 		<!-- Another app's part of the details page (detailsSection): its
 		     blocks, no app heading (board zuidwaard/PtAccount). -->
 		<section
-			v-for="entry in detailsSections"
+			v-for="entry in detailsSections.rest"
 			:key="entry.key"
 			class="pq-details__section"
 			:data-page="entry.page.id"
@@ -153,7 +173,7 @@
 
 <script>
 import { defineAsyncComponent } from 'vue'
-import { detailsSectionsOf } from '../../components/mijn/home.js'
+import { detailsLeadsAndRest, detailsSectionsOf } from '../../components/mijn/home.js'
 import { calendarDate, readerLocale } from './format.js'
 import { addressLines, reasonText } from './registeredDetails.js'
 
@@ -195,13 +215,15 @@ export default {
 
 	computed: {
 		/**
-		 * The pages another app adds to the details page.
+		 * The pages another app adds to the details page: those that lead it,
+		 * and the rest.
 		 *
-		 * @return {Array<object>}
+		 * @return {{lead: Array<object>, rest: Array<object>}}
 		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-contributed-page-may-add-its-blocks-to-the-details-page
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-details-section-may-lead-the-details-page
 		 */
 		detailsSections() {
-			return detailsSectionsOf(this.nav)
+			return detailsLeadsAndRest(detailsSectionsOf(this.nav))
 		},
 
 		links() {
@@ -283,6 +305,21 @@ export default {
 <style scoped>
 .pq-details > * + * {
 	margin-block-start: var(--utrecht-space-block-md, 1rem);
+}
+
+/* The lead reads as the board's eyebrow over the title. */
+.pq-details__lead :deep(.utrecht-paragraph) {
+	margin: 0;
+	color: var(
+		--thematiq-website-text-muted,
+		var(--nldesign-color-text-muted, inherit)
+	);
+	font-size: 0.875rem;
+}
+
+.pq-details > .pq-details__lead + .pq-details__lead,
+.pq-details > .pq-details__lead + h1 {
+	margin-block-start: 0.375rem;
 }
 
 .pq-details__row {

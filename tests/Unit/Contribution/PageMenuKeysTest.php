@@ -184,4 +184,15 @@ class PageMenuKeysTest extends TestCase {
 		$this->assertArrayNotHasKey('detailsSection', $this->pages([$this->page(['detailsSection' => 1])])[0]);
 		$this->assertArrayNotHasKey('detailsSection', $this->pages([$this->page(['home' => true, 'detailsSection' => true])])[0]);
 	}//end testADetailsSectionIsKeptOnlyWhenTrueAndNeverBesideHome()
+
+	/**
+	 * A details lead is kept only when true and only on a details section.
+	 *
+	 * @return void
+	 */
+	public function testADetailsLeadIsKeptOnlyWhenTrueOnADetailsSection(): void {
+		$this->assertTrue($this->pages([$this->page(['detailsSection' => true, 'detailsLead' => true])])[0]['detailsLead']);
+		$this->assertArrayNotHasKey('detailsLead', $this->pages([$this->page(['detailsSection' => true, 'detailsLead' => 'yes'])])[0]);
+		$this->assertArrayNotHasKey('detailsLead', $this->pages([$this->page(['detailsLead' => true])])[0]);
+	}//end testADetailsLeadIsKeptOnlyWhenTrueOnADetailsSection()
 }

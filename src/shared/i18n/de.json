@@ -430,6 +430,7 @@
 	"Log in as the example resident": "Als Beispielbewohner anmelden",
 	"Example resident": "Beispielbewohner",
 	"About: {value}": "Betrifft: {value}",
+	"{sender} · regarding {record}": "{sender} · zu {record}",
 	"All": "Alle",
 	"Unread ({count})": "Ungelesen ({count})",
 	"Mark all as read": "Alle als gelesen markieren",
@@ -631,5 +632,18 @@
 	"Retention note": "Aufbewahrungshinweis",
 	"Message": "Nachricht",
 	"Log in to read this publication": "Melden Sie sich an, um diese Veröffentlichung zu lesen",
-	"This publication is for readers who log in with DigiD or eHerkenning.": "Diese Veröffentlichung ist für Leser, die sich mit DigiD oder eHerkenning anmelden."
+	"This publication is for readers who log in with DigiD or eHerkenning.": "Diese Veröffentlichung ist für Leser, die sich mit DigiD oder eHerkenning anmelden.",
+	"Answer the question: {question}": "Beantworten Sie die Frage: {question}",
+	"Answer these questions, then send again.": "Beantworten Sie diese Fragen und senden Sie erneut.",
+	"Send answers": "Antworten senden",
+	"Survey": "Umfrage",
+	"Thank you for your answers": "Vielen Dank für Ihre Antworten",
+	"This invitation has expired, so the survey can no longer be answered.": "Diese Einladung ist abgelaufen. Die Umfrage kann nicht mehr beantwortet werden.",
+	"This link does not open a survey. Check that you copied the whole link.": "Dieser Link öffnet keine Umfrage. Prüfen Sie, ob Sie den ganzen Link kopiert haben.",
+	"This survey can no longer be answered from this link.": "Diese Umfrage kann über diesen Link nicht mehr beantwortet werden.",
+	"This survey has already been answered from this link. Thank you.": "Diese Umfrage wurde über diesen Link bereits beantwortet. Vielen Dank.",
+	"We cannot show this survey right now. Try again later.": "Wir können diese Umfrage gerade nicht anzeigen. Versuchen Sie es später erneut.",
+	"We have received your answers. You can close this page.": "Wir haben Ihre Antworten erhalten. Sie können diese Seite schließen.",
+	"Your answers are anonymous: they do not carry your name.": "Ihre Antworten sind anonym: Ihr Name wird nicht gespeichert.",
+	"Your answers are kept with your name.": "Ihre Antworten werden mit Ihrem Namen gespeichert."
 }

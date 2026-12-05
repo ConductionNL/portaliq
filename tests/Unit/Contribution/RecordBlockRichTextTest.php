@@ -74,6 +74,21 @@ final class RecordBlockRichTextTest extends TestCase {
 	}//end testATemplateKeepsItsMarks()
 
 	/**
+	 * A template keeps the names in `months` and drops anything else.
+	 *
+	 * @return void
+	 */
+	public function testATemplateKeepsItsMonths(): void {
+		$entry = (new RecordBlockNormaliser())->richTextBlock(block: [
+			'template' => 'Klant sinds {customerSince}',
+			'months'   => ['customerSince', 'not a name', 7],
+		]);
+
+		$this->assertSame(expected: ['type' => 'richText', 'template' => 'Klant sinds {customerSince}', 'months' => ['customerSince']], actual: $entry);
+		$this->assertArrayNotHasKey(key: 'months', array: (new RecordBlockNormaliser())->richTextBlock(block: ['template' => '{x}', 'months' => 'x']));
+	}//end testATemplateKeepsItsMonths()
+
+	/**
 	 * A template without whenEmpty texts carries none; no markdown and no template is nothing.
 	 *
 	 * @return void

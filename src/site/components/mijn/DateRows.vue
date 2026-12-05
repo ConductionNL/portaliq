@@ -103,7 +103,7 @@
 					<!-- The block's row actions on this row ("Inschrijven voor
 					     dinsdag 6 oktober"), and why one is not offered. -->
 					<p
-						v-if="actionsFor(entry.row).length > 0"
+						v-if="!switchOf(entry.row) && actionsFor(entry.row).length > 0"
 						class="pq-date-rows__actions">
 						<button
 							v-for="action in actionsFor(entry.row)"
@@ -124,8 +124,26 @@
 						{{ reason.text }}
 					</p>
 				</div>
+				<!-- A two-state status as a switch (`switchValues`): it runs the
+				     one row action this row offers, so the server still decides. -->
 				<div
-					v-if="entry.status || entry.amount || noteOf(entry)"
+					v-if="switchOf(entry.row)"
+					class="pq-date-rows__status pq-date-rows__switch-wrap">
+					<button
+						type="button"
+						role="switch"
+						class="pq-date-rows__switch"
+						:aria-checked="switchOf(entry.row) === 'on' ? 'true' : 'false'"
+						:aria-label="entry.title"
+						:disabled="isBusy(entry.row) || actionsFor(entry.row).length === 0"
+						data-testid="mijn-date-row-switch"
+						@click="$emit('rowAction', actionsFor(entry.row)[0], entry.row)">
+						<span class="pq-date-rows__switch-knob" aria-hidden="true" />
+					</button>
+					<span class="pq-date-rows__switch-text" aria-hidden="true">{{ entry.status }}</span>
+				</div>
+				<div
+					v-else-if="entry.status || entry.amount || noteOf(entry)"
 					class="pq-date-rows__status">
 					<p
 						v-if="entry.amount"
@@ -172,7 +190,7 @@ import EmptyState from './EmptyState.vue'
 import Skeleton from './Skeleton.vue'
 import { unavailableReason } from '../../../shared/rowAction.js'
 import { rowIdOf } from '../collections/cells.js'
-import { dateRows, overlineOf, rowActionLabel } from './displays.js'
+import { dateRows, overlineOf, rowActionLabel, switchOf } from './displays.js'
 import { mijnTranslator, statusNoteInWords } from './rows.js'
 
 let counter = 0
@@ -337,7 +355,16 @@ export default {
 		 * @return {boolean} Whether this row's action is running.
 		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-dated-row-may-be-titled-by-its-day-and-offer-its-row-actions
 		 */
-		isBusy(row) {
+		/**
+		 * @param {object} row The row.
+		 * @return {''|'on'|'off'} Its switch's position, or '' for no switch.
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-rows-block-may-draw-a-two-state-status-as-a-switch
+		 */
+		switchOf(row) {
+			return switchOf(row, this.block)
+		},
+
+				isBusy(row) {
 			return this.busyRow !== null && this.busyRow !== undefined && this.busyRow === rowIdOf(row)
 		},
 
@@ -356,6 +383,62 @@ export default {
 </script>
 
 <style scoped>
+/* A two-state status as a switch: a track with a knob, its words beside it. */
+.pq-date-rows__status.pq-date-rows__switch-wrap {
+	display: flex;
+	flex-direction: row;
+	align-items: center;
+	gap: 0.5rem;
+}
+
+.pq-date-rows__switch {
+	position: relative;
+	flex: none;
+	inline-size: 2.75rem;
+	block-size: 1.5rem;
+	padding: 0;
+	border: 2px solid var(--nldesign-color-primary, currentColor);
+	border-radius: 999px;
+	background: var(--utrecht-document-background-color, Canvas);
+	cursor: pointer;
+}
+
+.pq-date-rows__switch[aria-checked='true'] {
+	background: var(--nldesign-color-primary, currentColor);
+}
+
+.pq-date-rows__switch:focus-visible {
+	outline: 2px solid var(--utrecht-focus-outline-color, Highlight);
+	outline-offset: 2px;
+}
+
+.pq-date-rows__switch:disabled {
+	cursor: not-allowed;
+	opacity: 0.6;
+}
+
+.pq-date-rows__switch-knob {
+	position: absolute;
+	inset-block-start: 2px;
+	inset-inline-start: 2px;
+	inline-size: 1rem;
+	block-size: 1rem;
+	border-radius: 50%;
+	background: var(--nldesign-color-primary, currentColor);
+	transition: inset-inline-start 0.15s ease;
+}
+
+.pq-date-rows__switch[aria-checked='true'] .pq-date-rows__switch-knob {
+	inset-inline-start: calc(100% - 1rem - 2px);
+	background: var(--utrecht-document-background-color, Canvas);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.pq-date-rows__switch-knob {
+		transition: none;
+	}
+}
+
 .pq-date-rows {
 	margin-block-end: var(--utrecht-space-block-lg, 1.5rem);
 }

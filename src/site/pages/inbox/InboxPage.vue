@@ -17,6 +17,7 @@
 		<MessagePage
 			v-if="opened"
 			:opened="opened"
+			:inboxMessages="messages"
 			:api="api"
 			:t="t"
 			:locale="locale"
@@ -153,13 +154,13 @@
 						</span>
 					</div>
 					<p
-						v-if="message.senderRole"
+						v-if="message.senderRole && !fromLine"
 						class="utrecht-paragraph pq-inbox-row__role"
 						data-testid="inbox-row-role">
 						{{ message.senderRole }}
 					</p>
 					<p
-						v-if="message.about"
+						v-if="message.about && !fromLine"
 						class="utrecht-paragraph pq-inbox-row__about"
 						data-testid="inbox-row-about">
 						<a
@@ -183,6 +184,21 @@
 						:locale="lang"
 						bodyClass="utrecht-paragraph pq-inbox-row__body"
 						@navigate="go" />
+					<!-- The portal draws sender and record as one line under the
+					     text (inboxFromLine, board warmtepompacademie/Berichten). -->
+					<p
+						v-if="fromLine && fromLineOf(message)"
+						class="utrecht-paragraph pq-inbox-row__from"
+						data-testid="inbox-row-from">
+						{{ fromLineOf(message).before
+						}}<a
+							v-if="fromLineOf(message).record && aboutHref(message)"
+							:href="aboutHref(message)"
+							@click="onAboutClick($event, message)"
+							>{{ fromLineOf(message).record }}</a
+						><template v-else>{{ fromLineOf(message).record }}</template
+						>{{ fromLineOf(message).after }}
+					</p>
 
 					<dl v-if="readiness(message)" class="pq-inbox-row__meta">
 						<div v-if="message.nature">
@@ -359,6 +375,7 @@ import {
 	bodyParts,
 	bodyWithoutOpenLink,
 	canDelete,
+	conversationsOf,
 	downloadCollection,
 	formActionOf,
 	formatDateTime,
@@ -372,6 +389,7 @@ import {
 	receiptPdfOf,
 	recordRoute,
 	rowId,
+	senderRecordLine,
 	sessionStore,
 	TASKS_ROUTE,
 	withoutMessages,
@@ -475,6 +493,14 @@ export default {
 		},
 
 		/**
+		 * @return {boolean} Whether the portal draws sender and record as one line under the text (`inboxFromLine`).
+		 * @spec openspec/specs/portal-notifications-and-preferences/spec.md#requirement-a-portal-may-draw-a-messages-sender-and-record-on-one-line
+		 */
+		fromLine() {
+			return this.portal?.inboxFromLine === true
+		},
+
+		/**
 		 * The unread count, always from the rows on screen. The page used to
 		 * start from the sign-in count (`contributions.unreadCount`) and count
 		 * down from it; a page that mounted again after a read, before the
@@ -501,7 +527,15 @@ export default {
 		 * @spec openspec/changes/archive/2026-12-02-a-message-names-its-record-and-links-its-action/tasks.md#task-2
 		 */
 		tabs() {
-			return inboxTabs(this.messages)
+			return inboxTabs(this.conversations)
+		},
+
+		/**
+		 * @return {Array<object>} Each conversation once, by its newest message.
+		 * @spec openspec/changes/an-inbox-shows-a-conversation-once/tasks.md#task-2
+		 */
+		conversations() {
+			return conversationsOf(this.messages)
 		},
 
 		/**
@@ -510,8 +544,8 @@ export default {
 		 */
 		shownMessages() {
 			return this.tabsOn
-				? messagesOnTab(this.messages, this.activeTab)
-				: this.messages
+				? messagesOnTab(this.conversations, this.activeTab)
+				: this.conversations
 		},
 
 		/**
@@ -1074,17 +1108,19 @@ export default {
 
 		/**
 		 * @param {{key: string, kind: string, value?: string}} tab A tab.
-		 * @return {string} Its label: "All", "Unread (2)" or the tab value.
+		 * @return {string} Its label: "All (6)", "Unread (2)" or the tab value with its count, "Facturen (1)".
 		 * @spec openspec/changes/archive/2026-12-02-a-message-names-its-record-and-links-its-action/tasks.md#task-2
+		 * @spec openspec/changes/an-inbox-shows-a-conversation-once/tasks.md#task-5
 		 */
 		tabLabel(tab) {
-			if (tab.kind === 'all') {
-				return this.tr('All')
-			}
 			if (tab.kind === 'unread') {
 				return this.tr('Unread ({count})', { count: this.unread })
 			}
-			return tab.value
+			// Board zuidwaard/PtMessages: every chip names how many
+			// conversations it holds, as the unread one does.
+			const name = tab.kind === 'all' ? this.tr('All') : tab.value
+			const count = messagesOnTab(this.conversations, tab.key).length
+			return `${name} (${count})`
 		},
 
 		/**
@@ -1128,6 +1164,15 @@ export default {
 		 */
 		actionHref(message) {
 			return this.portalHref(actionOf(message, this.origin)?.href)
+		},
+
+		/**
+		 * @param {object} message A message.
+		 * @return {{before: string, record: string, after: string}|null} The one line of sender and record, cut around the record.
+		 * @spec openspec/specs/portal-notifications-and-preferences/spec.md#requirement-a-portal-may-draw-a-messages-sender-and-record-on-one-line
+		 */
+		fromLineOf(message) {
+			return senderRecordLine(message, this.tr)
 		},
 
 		/**
@@ -1238,6 +1283,12 @@ export default {
 .pq-inbox-row__role,
 .pq-inbox-row__about {
 	margin-block: 0.25rem;
+}
+
+.pq-inbox-row__from {
+	margin-block: 0.25rem;
+	color: var(--utrecht-paragraph-small-color, var(--color-text-maxcontrast, currentcolor));
+	font-size: var(--utrecht-paragraph-small-font-size, 0.9375rem);
 }
 
 .pq-inbox {

@@ -254,6 +254,10 @@ test('every widget with its own stylesheet is one design D5 names', () => {
 		// side by side with a smaller note, which Utrecht's data list does not
 		// draw. Layout and theme tokens only.
 		'nlDescriptionList',
+		// portal-start-page-blocks (board kvk/PtStart): a note as a block on a
+		// ground with buttons under its text, which Utrecht's note does not
+		// draw; the plain note keeps the Utrecht CSS. Layout and theme tokens only.
+		'nlNote',
 	]
 
 	for (const { key, source } of components()) {
