@@ -53,7 +53,15 @@
 			v-else-if="note.text"
 			class="pq-block-note__text"
 			:class="{ 'pq-block-note__text--after-terms': note.terms && note.terms.length }">
-			{{ note.text }}
+			<!-- A sentence with a bold value ("U handelt ook namens
+			     <strong>J. van Dam</strong>"), else the plain text. -->
+			<template v-if="note.parts && note.parts.length">
+				<template v-for="(part, i) in note.parts" :key="i">
+					<strong v-if="part.strong" data-testid="mijn-block-note-strong">{{ part.text }}</strong>
+					<template v-else>{{ part.text }}</template>
+				</template>
+			</template>
+			<template v-else>{{ note.text }}</template>
 		</p>
 		<p v-if="note.route" class="pq-block-note__link">
 			<a

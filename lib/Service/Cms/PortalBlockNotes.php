@@ -44,6 +44,14 @@ class PortalBlockNotes {
 	public const DISPLAYS = ['rows', 'terms'];
 
 	/**
+	 * The placeholders a note fills without a record: the signed-in person
+	 * and whom they act for.
+	 *
+	 * @var array<int, string>
+	 */
+	public const VIEWER_VALUES = ['viewer', 'mandates'];
+
+	/**
 	 * At most this many notes per portal.
 	 */
 	public const MAX = 12;
@@ -139,7 +147,7 @@ class PortalBlockNotes {
 	 *
 	 * @param array<string, mixed> $note The note as stored.
 	 *
-	 * @return array<string, string> The type and place, each only when set.
+	 * @return array<string, mixed> The type, place, display and emphasis, each only when set.
 	 *
 	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-lay-out-the-blocks-an-app-contributes
 	 */
@@ -159,6 +167,20 @@ class PortalBlockNotes {
 		$display = ($note['display'] ?? null);
 		if (in_array($display, self::DISPLAYS, true) === true) {
 			$out['display'] = $display;
+		}
+
+		// The placeholders whose values read in bold ("U handelt ook namens
+		// **J. van Dam**").
+		$emphasis = array_values(
+			array_unique(
+				array_filter(
+					(array) ($note['emphasis'] ?? []),
+					fn (mixed $name): bool => in_array($name, self::VIEWER_VALUES, true) === true
+				)
+			)
+		);
+		if ($emphasis !== []) {
+			$out['emphasis'] = $emphasis;
 		}
 
 		return $out;
@@ -240,6 +262,13 @@ class PortalBlockNotes {
 
 		if ($label !== '') {
 			$out['label'] = $label;
+		}
+
+		// The sentence for a person a placeholder has nothing for: no
+		// mandate to name in "U handelt ook namens {mandates}".
+		$emptyText = $this->text(value: ($words['emptyText'] ?? ''), length: self::TEXT_LENGTH);
+		if ($emptyText !== '') {
+			$out['emptyText'] = $emptyText;
 		}
 
 		// A figure filled from the record and its short line ("Dag {termDay}

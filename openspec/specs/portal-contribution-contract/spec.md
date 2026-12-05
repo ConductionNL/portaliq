@@ -3594,6 +3594,30 @@ gegevens") names the person.
 - **WHEN** the page is in English
 - **THEN** the notes read "Term", "Day 28 of 42", "by 17 December", "Who sees this case" and "requester (you)"
 
+
+### Requirement: A side-column note may name whom the person acts for
+
+A `blockNotes` entry that is not filled from the record SHALL fill `{mandates}` with the labels of
+the mandates the signed-in person holds (`portalMandate`, the ones the site learns for its acting-for
+choice), each label once, as one list in the page language ("J. van Dam en Bakkerij Lindelaan B.V.",
+"J. van Dam and Bakkerij Lindelaan B.V."). A line whose `{mandates}` is empty SHALL be left out, like
+a line with an empty `{viewer}`. When every line of the text is left out, the note SHALL read its
+`emptyText` (translated in `translations` like the text) and keep its link; without an `emptyText` it
+SHALL not be drawn. A note MAY list in `emphasis` the placeholders (`viewer`, `mandates`) whose
+values read in bold in a one-sentence note; any other name SHALL be ignored. No mandate label is
+written by the portal: it is the mandate's own `label`.
+
+#### Scenario: Machtigingen on the overview, as board rijkshuisstijl/PtOverview
+- **GIVEN** portal `mijnoverheid-voorbeeld` places the aside note "Machtigingen" with the text `U handelt ook namens {mandates}. Kies boven in het menu voor wie u kijkt.`, `emphasis: ["mandates"]`, an `emptyText` and the link "Machtigingen beheren"
+- **AND** Esther van Dam holds one active mandate, labelled "J. van Dam"
+- **WHEN** she reads the overview in Dutch
+- **THEN** the note reads "U handelt ook namens **J. van Dam**. Kies boven in het menu voor wie u kijkt." with "J. van Dam" in bold, then the link
+
+#### Scenario: Nobody to act for
+- **GIVEN** the same note
+- **WHEN** a person who holds no mandate reads the overview
+- **THEN** the note reads its `emptyText` ("Bepaal wie uw zaken mag inzien of namens u mag regelen.") and its link
+
 ### Requirement: A portal may word the head of an open record
 
 A portal MAY name `recordHeads`, at most twelve entries. An entry names a record page by its record

@@ -3,7 +3,7 @@
     "info": {
         "title": "Portaliq Register",
         "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry, traffic record, form and landing-page submission the app reads and writes.",
-        "version": "0.160.0"
+        "version": "0.161.0"
     },
     "x-openregister": {
         "type": "application",
@@ -20,7 +20,7 @@
                 "slug": "portaliq",
                 "title": "Portaliq Register",
                 "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry and traffic record the app reads and writes.",
-                "version": "0.160.0",
+                "version": "0.161.0",
                 "schemas": [
                     "exampleDocument",
                     "glossaryTerm",
@@ -2914,7 +2914,7 @@
             "portal": {
                 "slug": "portal",
                 "icon": "Web",
-                "version": "0.55.0",
+                "version": "0.56.0",
                 "title": "Portal",
                 "authorization": {
                     "read": [
@@ -3769,6 +3769,27 @@
                                             "label": "Compare the contracts"
                                         }
                                     }
+                                },
+                                "emptyText": {
+                                    "type": "string",
+                                    "maxLength": 400,
+                                    "description": "The sentence a note reads when every line of its text is left out because its placeholder has nothing for this person, such as no mandate for `{mandates}`. Empty: the note is not drawn then. Translated in `translations` like the text.",
+                                    "example": "Bepaal wie uw zaken mag inzien of namens u mag regelen."
+                                },
+                                "emphasis": {
+                                    "type": "array",
+                                    "maxItems": 2,
+                                    "description": "The placeholders whose values read in bold in a one-sentence note without a record: `viewer` (the signed-in person) or `mandates` (whom they act for, board rijkshuisstijl/PtOverview's Machtigingen).",
+                                    "items": {
+                                        "type": "string",
+                                        "enum": [
+                                            "viewer",
+                                            "mandates"
+                                        ]
+                                    },
+                                    "example": [
+                                        "mandates"
+                                    ]
                                 },
                                 "place": {
                                     "type": "string",

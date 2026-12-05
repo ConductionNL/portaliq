@@ -418,7 +418,11 @@
 				"type": "cases",
 				"place": "aside",
 				"title": "Machtigingen",
-				"text": "Bepaal wie uw zaken mag inzien of namens u mag regelen.",
+				"text": "U handelt ook namens {mandates}. Kies boven in het menu voor wie u kijkt.",
+				"emptyText": "Bepaal wie uw zaken mag inzien of namens u mag regelen.",
+				"emphasis": [
+					"mandates"
+				],
 				"link": {
 					"label": "Machtigingen beheren",
 					"route": "/mijn/access"
@@ -426,7 +430,8 @@
 				"translations": {
 					"en": {
 						"title": "Authorisations",
-						"text": "Decide who may see your cases or arrange them on your behalf.",
+						"text": "You also act on behalf of {mandates}. Choose at the top of the menu whose view you see.",
+						"emptyText": "Decide who may see your cases or arrange them on your behalf.",
 						"label": "Manage authorisations"
 					}
 				}
