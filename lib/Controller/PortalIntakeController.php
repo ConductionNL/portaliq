@@ -151,6 +151,7 @@ class PortalIntakeController extends Controller implements PortalProtected {
 	 * @param PortalCosignFlow|null $cosign Holds a submission for its co-signer (resident-identity-in-forms T04).
 	 * @param PortalFormFetchInterface|null $fetches Runs the fetches a form step declares through integriq (data-lookups-and-checks-in-forms T05).
 	 * @param CaseCosign|null $caseCosign Writes the co-signer onto the case the submit creates (cosign-waits-on-the-case).
+	 * @param AccountRecordChoices|null $accountRecords Offers the resident's own records as choices in a form.
 	 */
 	public function __construct(
 		IRequest $request,

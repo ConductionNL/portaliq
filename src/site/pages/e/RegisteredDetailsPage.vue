@@ -166,8 +166,6 @@ export default {
 		SignInSecurity: defineAsyncComponent(() => import('./SignInSecurity.vue')),
 	},
 
-	emits: ['removed'],
-
 	props: {
 		/** The session as `/portal/api/session` returns it. */
 		session: { type: Object, default: null },
@@ -188,6 +186,8 @@ export default {
 		/** The resident's contributions, for those pages' blocks. */
 		contributions: { type: Object, default: null },
 	},
+
+	emits: ['removed'],
 
 	data() {
 		return { details: this.initialDetails, live: true }

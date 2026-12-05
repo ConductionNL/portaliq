@@ -55,6 +55,7 @@ class DestinationIntake implements DestinationIntakeInterface {
 	 * @param DestinationMapping $mapping   Builds the binding's mapping.
 	 * @param PortalSchemaReader $schemas   Reads the destination schema.
 	 * @param SubmitFailureLog|null $failures Gives a failed submit its error code and log line.
+	 * @param PortalAccountLookup|null $accounts Finds the resident's account.
 	 */
 	public function __construct(
 		private readonly DestinationSubmit $submitter,

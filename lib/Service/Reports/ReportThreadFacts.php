@@ -202,11 +202,15 @@ class ReportThreadFacts implements ReportThreadFactsInterface {
 
 		$kind = $this->text(value: ($row['kind'] ?? null), max: 16);
 
+		if (in_array($kind, self::KINDS, true) === false) {
+			$kind = 'text';
+		}
+
 		return [
 			'key' => $key,
 			'label' => $this->text(value: ($row['label'] ?? null), max: 80),
 			'value' => $value,
-			'kind' => in_array($kind, self::KINDS, true) === true ? $kind : 'text',
+			'kind' => $kind,
 		];
 	}//end fact()
 

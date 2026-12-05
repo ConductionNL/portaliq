@@ -258,9 +258,13 @@ class AccountRecordChoices {
 		}
 
 		$label = $this->filledIn(template: (string)($source['label'] ?? '{title}'), row: $row);
+		if ($label === '') {
+			$label = $id;
+		}
+
 		$option = [
 			'value' => $id,
-			'label' => $label !== '' ? $label : $id,
+			'label' => $label,
 			'description' => $this->filledIn(template: $this->descriptionTemplate(source: $source, state: $state), row: $row),
 		];
 
