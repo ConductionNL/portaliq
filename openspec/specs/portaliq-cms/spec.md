@@ -32,3 +32,4 @@ draws. A portal without a logo SHALL render exactly as before.
 - **WHEN** a visitor opens a page
 - **THEN** the head carries no portal logo style and the header shows the set's logo
 
+

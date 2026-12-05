@@ -176,7 +176,8 @@
 						"utilityTools": true,
 						"lockup": true,
 						"stripePlacement": "top",
-						"otherLanguagesOnly": true
+						"otherLanguagesOnly": true,
+						"languageIcon": true
 					}
 				}
 			]
