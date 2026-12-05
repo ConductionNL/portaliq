@@ -951,6 +951,8 @@
         "Writable/forwardable actions this contribution exposes. Each entry mirrors IPortalContributionProvider's action shape (contract v2/v3), plus the new `anonymous` field.": "Writable/forwardable actions this contribution exposes. Each entry mirrors IPortalContributionProvider's action shape (contract v2/v3), plus the new `anonymous` field.",
         "You have a new message in the portal of %1$s": "You have a new message in the portal of %1$s",
         "You have a new message in the portal of %1$s. Log in to view it: %2$s": "You have a new message in the portal of %1$s. Log in to view it: %2$s",
+        "News from %1$s": "News from %1$s",
+        "%1$s has news for you in the portal. Read it: %2$s": "%1$s has news for you in the portal. Read it: %2$s",
         "You have an open task in the portal of %1$s. Log in to finish it: %2$s": "You have an open task in the portal of %1$s. Log in to finish it: %2$s",
         "You have a new task in the portal of %1$s": "You have a new task in the portal of %1$s",
         "You have a new task in the portal of %1$s. Log in to view it: %2$s": "You have a new task in the portal of %1$s. Log in to view it: %2$s",

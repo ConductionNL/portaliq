@@ -165,6 +165,21 @@ values are all set by the action MUST still run at once.
 - THEN a form asks for his estimate and nothing is sent yet
 - AND when he picks "Goed" and sends, the PATCH holds only `selfAssessment: "goed"`
 
+### Requirement: A detail card offers its update action in its heading
+
+A `detail` block whose collection declares a `type: update` row action that needs input MUST
+show one "Wijzigen" link beside the card's heading, only when the shown row offers that action
+(its `rowWhen` holds). The link MUST open the same form a table row's update action opens,
+starting from the row's own values, and MUST send only the answers in its PATCH. Its accessible
+name MUST name the card ("Wijzigen Contactgegevens"). A record read under a mandate MUST show no
+link. An update action whose values are all set by the action MUST NOT show the link.
+
+#### Scenario: Wilma changes when she is best reached
+@e2e exclude Node: tests/detail-card-edit.spec.mjs; checked live on the proof instance (board zuidwaard/PtAccount)
+- GIVEN shillinq's `myContact` detail on Mijn gegevens with the update action `contactEdit` on `telephone` and `contactPreference`
+- WHEN Wilma presses "Wijzigen" beside Contactgegevens and sends a new "Liefst bereikbaar"
+- THEN the PATCH holds only `telephone` and `contactPreference` and the card shows the new value
+
 ### Requirement: A refused answer must say in plain words which field to change
 
 When OpenRegister refuses a value the portal wrote on a create or an update, the portal MUST

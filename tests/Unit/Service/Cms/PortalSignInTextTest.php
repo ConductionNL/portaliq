@@ -236,4 +236,50 @@ class PortalSignInTextTest extends TestCase {
 			array: $this->text->project(['signInPage' => ['title' => 't', 'ground' => 'red']])['signInPage']
 		);
 	}//end testGroundUnavailableAndBlocksReachThePage()
+
+
+	/**
+	 * The account card keeps the fields of the in-page password form, a card
+	 * may say it has no mark, and a page may stand without a trail; nothing
+	 * else on the card is passed on (portal-sign-in-in-page).
+	 *
+	 * @return void
+	 */
+	public function testPasswordFormFieldsIconNoneAndNoBreadcrumbReachThePage(): void {
+		$public = $this->text->project(
+			[
+				'modeLabels' => [
+					'nextcloud' => [
+						'title'             => 'Met je account',
+						'form'              => 'password',
+						'userLabel'         => ' E-mailadres ',
+						'userPlaceholder'   => 'naam@voorbeeld.nl',
+						'passwordLabel'     => 'Wachtwoord',
+						'lostPasswordLabel' => 'Wachtwoord vergeten?',
+						'icon'              => 'none',
+						'password'          => 'never',
+					],
+				],
+				'signInPage' => ['title' => 'Inloggen', 'breadcrumb' => false],
+			]
+		);
+
+		$this->assertSame(
+			expected: [
+				'title'             => 'Met je account',
+				'icon'              => 'none',
+				'form'              => 'password',
+				'userLabel'         => 'E-mailadres',
+				'userPlaceholder'   => 'naam@voorbeeld.nl',
+				'passwordLabel'     => 'Wachtwoord',
+				'lostPasswordLabel' => 'Wachtwoord vergeten?',
+			],
+			actual: $public['modeLabels']['nextcloud']
+		);
+		$this->assertFalse(condition: $public['signInPage']['breadcrumb']);
+		$this->assertArrayNotHasKey(
+			key: 'breadcrumb',
+			array: $this->text->project(['signInPage' => ['title' => 't', 'breadcrumb' => 'no']])['signInPage']
+		);
+	}//end testPasswordFormFieldsIconNoneAndNoBreadcrumbReachThePage()
 }//end class
