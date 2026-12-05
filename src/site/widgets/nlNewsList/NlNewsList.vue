@@ -248,7 +248,7 @@ export default {
 		 * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-news-list-shows-the-news-staff-put-on-the-website
 		 */
 		say(key) {
-			return (strings[pageLocale()] || strings.nl)[key]
+			return (strings[pageLocale()] || strings.en)[key]
 		},
 
 		/**

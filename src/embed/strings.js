@@ -73,7 +73,7 @@ export function createEmbedTranslator(locale) {
 	const lang = String(locale || 'nl')
 		.slice(0, 2)
 		.toLowerCase()
-	const bundle = STRINGS[lang] || STRINGS.nl
+	const bundle = STRINGS[lang] || STRINGS.en
 
 	return (key, vars = {}) =>
 		String(bundle[key] ?? key).replace(/\{(\w+)\}/g, (match, name) =>

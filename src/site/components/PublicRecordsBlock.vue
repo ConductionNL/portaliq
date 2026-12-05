@@ -323,7 +323,7 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-29-site-member-voting-record-and-confidential-papers/tasks.md#t3
 		 */
 		words() {
-			return STRINGS[this.language] || STRINGS.nl
+			return STRINGS[this.language] || STRINGS.en
 		},
 
 		/**

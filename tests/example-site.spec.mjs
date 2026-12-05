@@ -672,9 +672,11 @@ for (const { file, site } of sites) {
 		// Sentence case: a heading or label has one capital to start with,
 		// and after that only names carry one.
 		const names =
-			/Zuiddrecht|DigiD|eHerkenning|Woo|ID-kaart|Lindelaan|Havenpark|Nextcloud|TenderNed|WCAG|AA|A tot Z|Mijn|PDF|KVK|UBO|Berichtenbox|Voorbeeldzaken|Voorbeeldregelingen|Zuidwaard|ISDE|Basis|Zeker|Lindenmark|Lindenstad|Burgerplein|Burgerzaken|Binnenland|Europese|EU ID|Frankendesk|Nederlands|English|Ministry of Civil Affairs|Interior|Republic|WCAG/g
+			/Zuiddrecht|DigiD|eHerkenning|Woo|ID-kaart|Lindelaan|Havenpark|Nextcloud|TenderNed|WCAG|AA|A tot Z|Mijn|PDF|KVK|UBO|Berichtenbox|Voorbeeldzaken|Voorbeeldregelingen|Zuidwaard|ISDE|Basis|Zeker|Lindenmark|Lindenstad|Burgerplein|Burgerzaken|Binnenland|Europese|EU ID|Frankendesk|Nederlands|English|Français|Deutsch|Ministry of Civil Affairs|Interior|Republic|WCAG/g
+		// German writes every noun with a capital, so its rows are left out.
+		const sentenceCase = (row) => row.locale !== 'de'
 		const titled = []
-		for (const page of site.pages) {
+		for (const page of site.pages.filter(sentenceCase)) {
 			titled.push(page.title)
 			for (const widget of page.body.widgets) {
 				titled.push(
@@ -687,7 +689,7 @@ for (const { file, site } of sites) {
 				}
 			}
 		}
-		for (const menu of site.menus) {
+		for (const menu of site.menus.filter(sentenceCase)) {
 			titled.push(menu.title, ...menu.items.map((item) => item.name))
 		}
 		const titleCase = titled

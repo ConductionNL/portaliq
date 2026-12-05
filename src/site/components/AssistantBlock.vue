@@ -180,7 +180,7 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-29-search-assistant-from-public-content/tasks.md#t05
 		 */
 		words() {
-			return STRINGS[pageLocale(this.locale)] || STRINGS.nl
+			return STRINGS[pageLocale(this.locale)] || STRINGS.en
 		},
 	},
 

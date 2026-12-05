@@ -302,7 +302,7 @@ export default {
 		 * @spec openspec/specs/portaliq-cms/spec.md#requirement-the-sign-in-card-offers-the-portals-own-ways-in
 		 */
 		say(key, vars) {
-			return interpolate((strings[pageLocale()] || strings.nl)[key], vars)
+			return interpolate((strings[pageLocale()] || strings.en)[key], vars)
 		},
 
 		/**

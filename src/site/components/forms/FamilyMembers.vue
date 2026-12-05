@@ -163,7 +163,7 @@ export default {
 		 * @spec openspec/changes/archive/2026-12-02-data-lookups-and-checks-in-forms/tasks.md#t04
 		 */
 		words() {
-			return WORDS[pageLocale(this.locale)] || WORDS.nl
+			return WORDS[pageLocale(this.locale)] || WORDS.en
 		},
 
 		/**
