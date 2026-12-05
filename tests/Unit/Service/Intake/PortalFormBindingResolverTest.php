@@ -62,6 +62,19 @@ class PortalFormBindingResolverTest extends TestCase {
 		$this->assertStringNotContainsString(needle: 'journey-1', haystack: (string)json_encode(value: $keeps));
 	}//end testTheRenderSaysWhetherTheFormKeepsDrafts()
 
+	public function testTheRenderSaysHowAFormInPartsShowsItsProgress(): void {
+		$this->seedForm(audience: 'client', fields: [['name' => 'postcode', 'order' => 1]]);
+		$resolver = $this->resolver();
+
+		$tasks = $resolver->render(binding: $this->binding(extra: ['progress' => 'tasks']));
+		$plain = $resolver->render(binding: $this->binding());
+		$odd   = $resolver->render(binding: $this->binding(extra: ['progress' => 'sidebar']));
+
+		$this->assertSame(expected: 'tasks', actual: $tasks['settings']['progress']);
+		$this->assertSame(expected: 'steps', actual: $plain['settings']['progress']);
+		$this->assertSame(expected: 'steps', actual: $odd['settings']['progress']);
+	}//end testTheRenderSaysHowAFormInPartsShowsItsProgress()
+
 	public function testTheFieldsComeInTheFormsOwnOrder(): void {
 		$this->seedForm(audience: 'client', fields: [
 			['name' => 'toelichting', 'order' => 3],

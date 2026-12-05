@@ -175,6 +175,7 @@
 			"data": {
 				"portal": "mijn-lindenmark",
 				"route": "/verhuizing-doorgeven/aanvragen",
+				"progress": "tasks",
 				"typeRegister": "dossiq",
 				"typeSchema": "caseType",
 				"typeId": "{{lookup:zaaktype}}",
