@@ -8,8 +8,9 @@
  * token the platform does not know used to do, portal-signin-session-token).
  *
  * Needs `occ portaliq:example-site:install mijn-kvk`. The test makes its own
- * Nextcloud account for Fenna, as admin, and signs in with her e-mail address,
- * as the page asks. Skips when the site is not installed.
+ * Mijn KVK account for Fenna through the clerk's 'Create account' route, as
+ * admin, and signs in with her e-mail address and initial password, as the
+ * page asks. Skips when the site is not installed.
  *
  *     PLAYWRIGHT_BASE_URL=http://localhost:8095 npx playwright test mijn-kvk-password-sign-in
  *
@@ -31,15 +32,32 @@ test('Fenna signs in on the Mijn KVK sign-in page and lands in Mijn KVK', async 
 	const start = await request.get(SITE)
 	test.skip(!(await start.text()).includes('Mijn KVK'), 'The mijn-kvk example site is not installed.')
 
-	const stamp = Date.now()
-	const login = `e2e-fenna-${stamp}`
-	const email = `fenna.roelofs.${stamp}@example.test`
-	const password = `Kvk-demo-${stamp}!`
-	const created = await request.post('/ocs/v2.php/cloud/users', {
-		headers: adminHeaders,
-		form: { userid: login, password, email, displayName: 'Fenna Roelofs' },
+	// Her Mijn KVK account, made the way a KVK clerk makes one: on the
+	// organisation record, so the platform account and the portal account
+	// exist together, with her e-mail address as the login name.
+	const organisations = await request.get(
+		'/index.php/apps/openregister/api/objects/directory/nc-organisation?_limit=1',
+		{ headers: adminHeaders },
+	)
+	expect(organisations.ok(), await organisations.text()).toBe(true)
+	const organisation = ((await organisations.json()).results || [])[0]
+	test.skip(!organisation, 'No organisation record to make the account on.')
+	const email = `fenna.roelofs.${Date.now()}@example.test`
+	const created = await request.post('/index.php/apps/portaliq/api/accounts/for-object', {
+		headers: { ...adminHeaders, 'Content-Type': 'application/json' },
+		data: {
+			register: 'directory',
+			schema: 'nc-organisation',
+			objectId: organisation.id ?? organisation['@self']?.id,
+			portal: 'mijn-kvk',
+			email,
+			displayName: 'Fenna Roelofs',
+			audience: 'business',
+		},
 	})
 	expect(created.ok(), await created.text()).toBe(true)
+	const account = await created.json()
+	const password = account.initialPassword
 
 	// A visitor without any session yet, as in the movie.
 	const context = await browser.newContext()
@@ -55,18 +73,26 @@ test('Fenna signs in on the Mijn KVK sign-in page and lands in Mijn KVK', async 
 
 	const posted = page.waitForRequest((sent) => sent.method() === 'POST' && /\/login(\?|$)/.test(sent.url()))
 	await form.getByRole('button', { name: 'Inloggen' }).click()
-	const post = (await posted).postData() || ''
+	const request0 = await posted
+	const post = request0.postData() || ''
 	expect(post).toContain('requesttoken=')
 	expect(post).not.toMatch(/requesttoken=(&|$)/)
 	expect(post).toContain('timezone_offset=')
+	// The platform accepts the post: it sends her on to the account route,
+	// not back to its own sign-in page.
+	const answer = await request0.response()
+	const location = answer?.headers().location || ''
+	expect(location).not.toMatch(/\/login\?/)
+	expect(location).toContain('/apps/portaliq/portal/api/session/nextcloud')
 
 	// Back in Mijn KVK through the account route, signed in.
-	await page.waitForURL(/\/apps\/portaliq\/site\?portal=mijn-kvk/)
-	await expect(page.locator('#password')).toHaveCount(0)
+	await page.waitForURL((url) => url.pathname.endsWith('/apps/portaliq/site') && url.searchParams.get('portal') === 'mijn-kvk')
+	await expect(page.locator('input[type=password]')).toHaveCount(0)
 	await expect(page.getByTestId('site-signin-password-form')).toHaveCount(0)
+	await expect(page.getByTestId('site-account-signin')).toHaveCount(0)
 	await expect(page.getByText('Fenna Roelofs').first()).toBeVisible()
 	expect(pageErrors).toEqual([])
 
 	await context.close()
-	await request.delete(`/ocs/v2.php/cloud/users/${login}`, { headers: adminHeaders })
+	await request.delete(`/ocs/v2.php/cloud/users/${encodeURIComponent(account.loginName)}`, { headers: adminHeaders })
 })

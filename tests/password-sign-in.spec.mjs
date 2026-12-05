@@ -53,3 +53,10 @@ test('the request token is read from the platform sign-in page, which stores it 
 	assert.ok(source.indexOf('this.addresses.login, {') < source.indexOf('this.addresses.token, {'), 'the sign-in page first, /csrftoken as fallback')
 	assert.ok(source.includes('name="timezone_offset"'))
 })
+
+test('the site page lets the browser name its origin on the sign-in post, as the platform sign-in page does', () => {
+	// Under the platform's `Referrer-Policy: no-referrer` a form post carries
+	// `Origin: null`, and the platform refuses a sign-in from an untrusted origin.
+	const shell = readFileSync(new URL('../templates/site.php', import.meta.url), 'utf8')
+	assert.ok(shell.includes('<meta name="referrer" content="same-origin">'))
+})
