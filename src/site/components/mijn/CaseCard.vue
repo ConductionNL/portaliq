@@ -336,12 +336,17 @@ export default {
 
 		/**
 		 * The one line under a compact card's bar: the step position and the
-		 * day the case is due by, joined by a middle dot.
+		 * day the case is due by, joined by a middle dot; for a closed case
+		 * how it ended ("Verleend op 21 november").
 		 *
 		 * @return {string}
 		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-contribution-may-declare-the-board-displays
 		 */
 		stepLine() {
+			// A closed case has no step left: how it ended stands there.
+			if (this.card.closed && this.card.outcome) {
+				return this.card.outcome
+			}
 			return [this.card.position?.text, this.card.readyBy]
 				.filter(Boolean)
 				.join(' · ')

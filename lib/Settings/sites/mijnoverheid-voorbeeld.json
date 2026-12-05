@@ -320,6 +320,7 @@
 				"labels": {
 					"en": "Open cases"
 				},
+				"open": false,
 				"line": "{organisationPublicName} · {identifier} · ingediend {startDate}",
 				"lines": {
 					"en": "{organisationPublicName} · {identifier} · submitted {startDate}"
