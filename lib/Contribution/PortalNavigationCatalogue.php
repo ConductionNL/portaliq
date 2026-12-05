@@ -171,7 +171,7 @@ class PortalNavigationCatalogue implements PortalNavigationCatalogueInterface {
 	 *
 	 * @return list<array<string, mixed>>
 	 *
-	 * @spec openspec/changes/portal-restates-page-blocks/specs/portal-page-choice/spec.md
+	 * @spec openspec/specs/portal-page-choice/spec.md#requirement-a-portal-may-restate-the-blocks-of-a-page-it-shows-req-pgc-005
 	 */
 	private function withStoredBlocks(array $sent, array $stored): array {
 		$blocks = [];

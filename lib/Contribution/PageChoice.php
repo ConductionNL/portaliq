@@ -252,7 +252,7 @@ class PageChoice implements PageChoiceInterface {
 	 *
 	 * @return array<string, array<int, mixed>>
 	 *
-	 * @spec openspec/changes/portal-restates-page-blocks/specs/portal-page-choice/spec.md
+	 * @spec openspec/specs/portal-page-choice/spec.md#requirement-a-portal-may-restate-the-blocks-of-a-page-it-shows-req-pgc-005
 	 */
 	private function restated(mixed $navigation): array {
 		$out  = [];

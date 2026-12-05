@@ -4,4 +4,4 @@
 - [x] PortalNavigationCatalogue keeps `blocks` on normalise and on save
 - [x] portal schema: `navigation.*[].blocks`
 - [x] Unit tests in PageChoiceTest
-- [ ] Mijn KVK declares its overview blocks (configuration, separate PR)
+- [x] Mijn KVK declares its overview blocks (configuration, #3780; pinned by PageChoiceTest::testMijnKvkRestatesTheDossiqOverview)

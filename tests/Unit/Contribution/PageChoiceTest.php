@@ -96,6 +96,53 @@ class PageChoiceTest extends TestCase {
 		$this->assertSame('quotes', $out['contributions'][0]['pages'][0]['blocks'][0]['collection'], 'a block naming no collection of the app drops, so the page keeps its own');
 	}
 
+	/**
+	 * Mijn KVK restates dossiq's overview with the blocks board kvk/PtHome
+	 * draws; the same page on a portal without those blocks keeps dossiq's.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/portal-page-choice/spec.md#requirement-a-portal-may-restate-the-blocks-of-a-page-it-shows-req-pgc-005
+	 */
+	public function testMijnKvkRestatesTheDossiqOverview(): void {
+		$site = json_decode((string)file_get_contents(__DIR__ . '/../../../lib/Settings/sites/mijn-kvk.json'), true);
+		$aggregate = [
+			'audience' => 'business',
+			'organisation' => 'kvk',
+			'contributions' => [
+				[
+					'app' => 'dossiq',
+					'label' => 'Dossiq',
+					'collections' => [['id' => 'vragenAanU'], ['id' => 'mijnZaken', 'kind' => 'cases']],
+					'pages' => [
+						['id' => 'overzicht', 'blocks' => [['type' => 'greeting'], ['type' => 'collection', 'collection' => 'mijnZaken']]],
+					],
+				],
+			],
+		];
+
+		$entry = $site['portal']['navigation']['business'][0];
+		$this->assertSame(expected: 'dossiq:overzicht', actual: $entry['page'], message: 'Mijn KVK names the dossiq overview');
+
+		$out    = (new PageChoice())->arrange(aggregate: $aggregate, navigation: $site['portal']['navigation']['business']);
+		$blocks = $out['contributions'][0]['pages'][0]['blocks'];
+		$this->assertSame(
+			expected: array_column($entry['blocks'], 'type'),
+			actual: array_column($blocks, 'type'),
+			message: 'every block Mijn KVK declares resolves against the dossiq contribution'
+		);
+		$this->assertTrue(condition: ($blocks[0]['showDate'] ?? false), message: 'the greeting carries the date');
+		$this->assertSame(expected: 'vragenAanU', actual: $blocks[1]['collection'], message: 'tasks read the questions for the company');
+		$this->assertSame(expected: 'mijnZaken', actual: $blocks[2]['collection'], message: 'cases read the own cases');
+
+		$elsewhere = (new PageChoice())->arrange(aggregate: $aggregate, navigation: [['page' => 'dossiq:overzicht']]);
+		$this->assertSame(
+			expected: $aggregate['contributions'][0]['pages'][0]['blocks'],
+			actual: $elsewhere['contributions'][0]['pages'][0]['blocks'],
+			message: 'a portal without blocks shows the page as dossiq declares it'
+		);
+	}
+
 	public function testNoChoiceAnswersAsToday(): void {
 		$choice = new PageChoice();
 		$this->assertSame(self::aggregate(), $choice->arrange(self::aggregate(), null));
