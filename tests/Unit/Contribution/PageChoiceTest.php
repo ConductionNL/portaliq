@@ -77,6 +77,25 @@ class PageChoiceTest extends TestCase {
 		$this->assertSame('docs', $out['contributions'][1]['app']);
 	}
 
+	public function testAPortalRestatesThePageBlocks(): void {
+		$out = (new PageChoice())->arrange(self::aggregate(), [
+			['page' => 'pipelinq:cases', 'blocks' => [['type' => 'collection', 'collection' => 'invoices', 'label' => 'Facturen']]],
+		]);
+
+		$cases = $out['contributions'][0]['pages'][0];
+		$this->assertSame('cases', $cases['id']);
+		$this->assertSame('invoices', $cases['blocks'][0]['collection'], 'the portal blocks replace the app blocks');
+		$this->assertSame('quotes', $out['contributions'][0]['pages'][1]['blocks'][0]['collection'], 'a page the choice restates nothing for keeps its blocks');
+	}
+
+	public function testRestatedBlocksThatDoNotResolveLeaveThePageAsItWas(): void {
+		$out = (new PageChoice())->arrange(self::aggregate(), [
+			['page' => 'pipelinq:cases', 'blocks' => [['type' => 'collection', 'collection' => 'nowhere']]],
+		]);
+
+		$this->assertSame('quotes', $out['contributions'][0]['pages'][0]['blocks'][0]['collection'], 'a block naming no collection of the app drops, so the page keeps its own');
+	}
+
 	public function testNoChoiceAnswersAsToday(): void {
 		$choice = new PageChoice();
 		$this->assertSame(self::aggregate(), $choice->arrange(self::aggregate(), null));
