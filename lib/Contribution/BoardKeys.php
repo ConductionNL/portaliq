@@ -284,51 +284,8 @@ class BoardKeys {
 			$out['timeline'] = false;
 		}
 
-		$switches = $this->switches(declared: ($block['switches'] ?? null));
-		if ($switches !== []) {
-			$out['switches'] = $switches;
-		}
-
 		return $out;
 	}//end detailKeys()
-
-	/**
-	 * A detail block's `switches`: at most eight `{field, on, off}`, each a
-	 * name; the site resolves `on` and `off` against the collection's row
-	 * actions.
-	 *
-	 * @param mixed $declared The declared switches.
-	 *
-	 * @return array<int, array{field: string, on: string, off: string}>
-	 *
-	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-detail-card-may-draw-a-yes-no-field-as-a-switch
-	 */
-	private function switches(mixed $declared): array {
-		if (is_array($declared) === false || array_is_list($declared) === false) {
-			return [];
-		}
-
-		$out = [];
-		foreach ($declared as $entry) {
-			if (is_array($entry) === false) {
-				continue;
-			}
-
-			$names = [];
-			foreach (['field', 'on', 'off'] as $key) {
-				$name = ($entry[$key] ?? null);
-				if (is_string($name) === true && preg_match('/^[A-Za-z_][A-Za-z0-9_-]*$/', $name) === 1) {
-					$names[$key] = $name;
-				}
-			}
-
-			if (count($names) === 3) {
-				$out[] = $names;
-			}
-		}
-
-		return array_slice($out, 0, 8);
-	}//end switches()
 
 
 	/**

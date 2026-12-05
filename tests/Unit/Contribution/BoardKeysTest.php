@@ -122,22 +122,6 @@ class BoardKeysTest extends TestCase {
 
 
 	/**
-	 * A detail block keeps its well-formed switches, at most eight.
-	 *
-	 * @return void
-	 */
-	public function testADetailBlockKeepsItsSwitches(): void {
-		$keys  = new BoardKeys();
-		$good  = ['field' => 'photoConsent', 'on' => 'photoOn', 'off' => 'photoOff'];
-		$bad   = [['field' => 'x', 'on' => 'a'], ['field' => 'bad name', 'on' => 'a', 'off' => 'b'], 'nope'];
-		$kept  = $keys->detailKeys(block: ['switches' => [$good, ...$bad]]);
-		$this->assertSame(expected: ['switches' => [$good]], actual: $kept);
-		$this->assertSame(expected: [], actual: $keys->detailKeys(block: ['switches' => ['field' => 'x', 'on' => 'a', 'off' => 'b']]));
-		$this->assertCount(expectedCount: 8, haystack: $keys->detailKeys(block: ['switches' => array_fill(0, 10, $good)])['switches']);
-	}//end testADetailBlockKeepsItsSwitches()
-
-
-	/**
 	 * A page record keeps its heading and breadcrumb keys.
 	 *
 	 * @return void

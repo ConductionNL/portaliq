@@ -124,31 +124,6 @@ class CollectionFieldConfigNormaliserTest extends TestCase {
 	}//end testALabelAtTheLimitIsKeptAsDeclared()
 
 	/**
-	 * A hint under a field's label is kept trimmed, only as text within the limit.
-	 *
-	 * @return void
-	 */
-	public function testAHintIsKeptTrimmedAndOnlyWhenItIsText(): void {
-		$normalised = (new CollectionFieldConfigNormaliser())->normalise(
-			collection: [
-				'fieldConfigs' => [
-					'photoConsent' => ['label' => 'Foto', 'hint' => ' alleen de techniek '],
-					'other'        => ['label' => 'X', 'hint' => ['no']],
-					'long'         => ['label' => 'Y', 'hint' => str_repeat(string: 'x', times: 201)],
-				],
-			]
-		);
-		$this->assertSame(
-			expected: [
-				'photoConsent' => ['label' => 'Foto', 'hint' => 'alleen de techniek'],
-				'other'        => ['label' => 'X'],
-				'long'         => ['label' => 'Y'],
-			],
-			actual: $normalised['fieldConfigs']
-		);
-	}//end testAHintIsKeptTrimmedAndOnlyWhenItIsText()
-
-	/**
 	 * A known display format and a template with `{value}` are kept; an
 	 * unknown format and a template without the value are dropped.
 	 *

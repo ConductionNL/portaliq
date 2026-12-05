@@ -40,26 +40,6 @@
 					:column="field"
 					:locale="locale" />
 			</template>
-			<!-- A consent the resident turns on or off here: a switch that
-			     runs the block's update action for that state (board
-			     zuidwaard/PtAccount, Machtigingen en toestemmingen). -->
-			<template
-				v-for="entry in switchesHere"
-				:key="`switch-${entry.field}`"
-				#[`value-${entry.field}`]>
-				<button
-					type="button"
-					role="switch"
-					class="pq-detail__switch"
-					:class="{ 'pq-detail__switch--on': isOn(entry.field) }"
-					:aria-checked="isOn(entry.field) ? 'true' : 'false'"
-					:aria-label="labelOf(entry.field)"
-					:disabled="switching === entry.field"
-					data-testid="detail-card-switch"
-					@click="flip(entry)">
-					<span class="pq-detail__switch-track" aria-hidden="true" />
-				</button>
-			</template>
 		</DescriptionList>
 
 		<!-- A field of lines reads as a table with its totals under it
@@ -312,11 +292,7 @@ export default {
 		level: { type: Number, default: 2 },
 		/** Whether the card draws the collection's history (the block's `timeline`). */
 		showTimeline: { type: Boolean, default: true },
-		/** Fields drawn as an on/off switch: `{field, on, off}`, `on`/`off` the update actions that set it. */
-		switches: { type: Array, default: () => [] },
 	},
-
-	emits: ['switch'],
 
 	data() {
 		uploadCounter++
@@ -326,7 +302,6 @@ export default {
 			upload: { busy: false, message: '' },
 			download: { busyId: null, message: '' },
 			uploadId: `pq-detail-upload-${uploadCounter}`,
-			switching: '',
 		}
 	},
 
@@ -369,27 +344,7 @@ export default {
 						valueLabels: field.valueLabels,
 					}), field.template),
 				}))
-				.filter((field) => field.text !== '' || this.switchFields.includes(field.field))
-		},
-
-		/**
-		 * The names of the fields drawn as a switch.
-		 *
-		 * @return {Array<string>}
-		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-detail-card-may-draw-a-yes-no-field-as-a-switch
-		 */
-		switchFields() {
-			return (Array.isArray(this.switches) ? this.switches : []).map((entry) => entry.field)
-		},
-
-		/**
-		 * The switches whose field the card shows.
-		 *
-		 * @return {Array<object>}
-		 */
-		switchesHere() {
-			const shown = this.fields.map((field) => field.field)
-			return (Array.isArray(this.switches) ? this.switches : []).filter((entry) => shown.includes(entry.field))
+				.filter((field) => field.text !== '')
 		},
 
 		/**
@@ -399,13 +354,11 @@ export default {
 		 * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-a-cases-documents-and-history-must-render-as-file-items-and-a-contact-timeline-req-smo-005
 		 */
 		facts() {
-			const configs = this.collection.fieldConfigs || {}
 			return this.fields.map((field) => ({
 				key: field.field,
 				label: field.label,
 				value: field.text,
-				hint: typeof configs[field.field]?.hint === 'string' ? configs[field.field].hint : '',
-				slot: field.render === 'qr' || this.switchFields.includes(field.field),
+				slot: field.render === 'qr',
 			}))
 		},
 
@@ -465,49 +418,6 @@ export default {
 	},
 
 	methods: {
-		/**
-		 * Whether a switch field is on: only a true value is.
-		 *
-		 * @param {string} field The field.
-		 * @return {boolean}
-		 */
-		isOn(field) {
-			return (this.detailRow || {})[field] === true
-		},
-
-		/**
-		 * The label of a field, for its switch's name.
-		 *
-		 * @param {string} field The field.
-		 * @return {string}
-		 */
-		labelOf(field) {
-			return this.fields.find((entry) => entry.field === field)?.label || field
-		},
-
-		/**
-		 * Turn a switch: ask the page to run the action for the other state,
-		 * then show the state the server wrote.
-		 *
-		 * @param {{field: string, on: object, off: object}} entry The switch.
-		 * @return {void}
-		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-detail-card-may-draw-a-yes-no-field-as-a-switch
-		 */
-		flip(entry) {
-			const action = this.isOn(entry.field) ? entry.off : entry.on
-			this.switching = entry.field
-			/**
-			 * A switch was turned: run this update action on the row.
-			 *
-			 * @event switch
-			 */
-			this.$emit('switch', action, this.detailRow, () => {
-				this.switching = ''
-				this.full = null
-				this.readFull()
-			})
-		},
-
 		/**
 		 * Read the full record, for its file listing.
 		 *
@@ -614,56 +524,6 @@ export default {
 </script>
 
 <style scoped>
-.pq-detail__switch {
-	display: inline-flex;
-	align-items: center;
-	gap: 0.5rem;
-	padding: 0;
-	border: 0;
-	background: none;
-	color: inherit;
-	font: inherit;
-	cursor: pointer;
-}
-
-.pq-detail__switch:disabled {
-	cursor: progress;
-}
-
-.pq-detail__switch-track {
-	position: relative;
-	inline-size: 2.5rem;
-	block-size: 1.375rem;
-	border-radius: 999px;
-	background: var(--utrecht-color-grey-80, #c7c9cd);
-	transition: background-color 0.15s;
-}
-
-.pq-detail__switch-track::after {
-	position: absolute;
-	inset-block-start: 0.1875rem;
-	inset-inline-start: 0.1875rem;
-	inline-size: 1rem;
-	block-size: 1rem;
-	border-radius: 50%;
-	background: var(--utrecht-color-white, #fff);
-	content: '';
-	transition: transform 0.15s;
-}
-
-.pq-detail__switch--on .pq-detail__switch-track {
-	background: var(--utrecht-button-primary-action-background-color, #182a4f);
-}
-
-.pq-detail__switch--on .pq-detail__switch-track::after {
-	transform: translateX(1.125rem);
-}
-
-.pq-detail__switch:focus-visible {
-	outline: 2px solid var(--utrecht-focus-outline-color, currentColor);
-	outline-offset: 2px;
-}
-
 .pq-detail__fields {
 	display: grid;
 	grid-template-columns: minmax(8rem, max-content) 1fr;

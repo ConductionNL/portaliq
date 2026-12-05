@@ -171,13 +171,6 @@ class CollectionFieldConfigNormaliser {
 			$entry['template'] = $template;
 		}
 
-		// A short line under the field's label, what the fact means
-		// ("alleen de techniek, zonder adres of naam", board zuidwaard/PtAccount).
-		$hint = ($config['hint'] ?? null);
-		if (is_string($hint) === true && trim($hint) !== '' && mb_strlen($hint) <= self::MAX_LABEL_LENGTH) {
-			$entry['hint'] = trim($hint);
-		}
-
 		if (($entry['format'] ?? null) === 'lines') {
 			$entry = $this->withLines(entry: $entry, config: $config);
 		}

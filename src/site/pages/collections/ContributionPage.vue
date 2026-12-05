@@ -397,13 +397,8 @@
 				:label="item.block.label || ''"
 				:level="sectionLevel"
 				:showTimeline="item.block.timeline !== false"
-				:switches="item.switches || []"
 				:t="tr"
-				:locale="lang"
-				@switch="
-					(action, row, done) =>
-						onRowAction(item, action, row).finally(done)
-				" />
+				:locale="lang" />
 
 			<!-- One figure as a segmented bar (site-school-blocks). -->
 			<SegmentedFigure
