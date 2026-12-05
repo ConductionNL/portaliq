@@ -49,7 +49,9 @@ function labelIn(entry, locale, one = 'label', many = 'labels') {
  * on the case page) is laid out on one of them only, and whose `blockDisplay`
  * (when it names one) is the display the app gave the block, so two blocks
  * on one collection (the messages as a list and as recent changes) are told
- * apart.
+ * apart, and whose `blockTogether` (when it is a boolean) says whether the
+ * block gathers the papers of several rows in one card (`together`), so the
+ * papers of the shown row and those of the paid ones are told apart too.
  *
  * @param {Array<object>|null} layout The portal's `blockLayout`.
  * @param {object} block The page block.
@@ -72,7 +74,9 @@ function entryFor(layout, block, app, page) {
 				&& (!entry.app || entry.app === app)
 				&& (!entry.page || entry.page === page)
 				&& (!entry.blockDisplay
-					|| entry.blockDisplay === String(block.display || '')),
+					|| entry.blockDisplay === String(block.display || ''))
+				&& (typeof entry.blockTogether !== 'boolean'
+					|| entry.blockTogether === (block.together === true)),
 		) || null
 	)
 }

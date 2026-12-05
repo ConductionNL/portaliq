@@ -173,6 +173,56 @@ test('an entry may hide a block, order blocks and tell two blocks on one collect
 	assert.equal(other.blocks.length, 7)
 })
 
+test('a portal tells the papers of the shown row from those gathered in one card', () => {
+	// Board zuidwaard/PtInvoices: the shown invoice's papers stay under it,
+	// the proofs of payment of the paid ones stand in the side column.
+	const invoices = {
+		id: 'salesInvoices',
+		blocks: [
+			{ type: 'collection', collection: 'salesInvoices' },
+			{ type: 'detail', collection: 'salesInvoices' },
+			{ type: 'documents', collection: 'salesInvoices', label: 'Documents' },
+			{ type: 'documents', collection: 'salesInvoices', eachRecord: true, together: true, label: 'Proofs of payment' },
+		],
+	}
+	const sq = { app: 'shillinq', page: 'salesInvoices' }
+	const page = withBlockLayout(
+		invoices,
+		[
+			{ type: 'collection', collection: 'salesInvoices', ...sq, place: 'aside', label: 'Al je facturen' },
+			{ type: 'documents', collection: 'salesInvoices', ...sq, blockTogether: true, place: 'aside', label: 'Betaalbewijzen' },
+		],
+		'shillinq',
+		'nl',
+	)
+	assert.deepEqual(
+		page.blocks.map((block) => `${block.type}:${block.place || 'main'}:${block.label || ''}`),
+		[
+			'collection:aside:Al je facturen',
+			'detail:main:',
+			'documents:main:Documents',
+			'documents:aside:Betaalbewijzen',
+		],
+	)
+	// blockTogether: false names the shown row's papers only.
+	const own = withBlockLayout(
+		invoices,
+		[{ type: 'documents', collection: 'salesInvoices', ...sq, blockTogether: false, hidden: true }],
+		'shillinq',
+		'nl',
+	)
+	assert.deepEqual(own.blocks.map((block) => block.label || block.type), ['collection', 'detail', 'Proofs of payment'])
+	// Without blockTogether the entry names both, as before.
+	const first = withBlockLayout(
+		invoices,
+		[{ type: 'documents', collection: 'salesInvoices', ...sq, place: 'aside' }],
+		'shillinq',
+		'nl',
+	)
+	assert.equal(first.blocks[2].place, 'aside')
+	assert.equal(first.blocks[3].place, 'aside')
+})
+
 test('a portal may let an open-only cases block list the closed cases too', () => {
 	const page = withBlockLayout(
 		{
