@@ -631,5 +631,18 @@
 	"Retention note": "Note de conservation",
 	"Message": "Message",
 	"Log in to read this publication": "Connectez-vous pour lire cette publication",
-	"This publication is for readers who log in with DigiD or eHerkenning.": "Cette publication est destinée aux lecteurs qui se connectent avec DigiD ou eHerkenning."
+	"This publication is for readers who log in with DigiD or eHerkenning.": "Cette publication est destinée aux lecteurs qui se connectent avec DigiD ou eHerkenning.",
+	"Answer the question: {question}": "Répondez à la question : {question}",
+	"Answer these questions, then send again.": "Répondez à ces questions, puis envoyez à nouveau.",
+	"Send answers": "Envoyer les réponses",
+	"Survey": "Enquête",
+	"Thank you for your answers": "Merci pour vos réponses",
+	"This invitation has expired, so the survey can no longer be answered.": "Cette invitation a expiré. Il n’est plus possible de répondre à l’enquête.",
+	"This link does not open a survey. Check that you copied the whole link.": "Ce lien n’ouvre aucune enquête. Vérifiez que vous avez copié le lien entier.",
+	"This survey can no longer be answered from this link.": "Il n’est plus possible de répondre à cette enquête avec ce lien.",
+	"This survey has already been answered from this link. Thank you.": "Il a déjà été répondu à cette enquête avec ce lien. Merci.",
+	"We cannot show this survey right now. Try again later.": "Nous ne pouvons pas afficher cette enquête pour le moment. Réessayez plus tard.",
+	"We have received your answers. You can close this page.": "Nous avons bien reçu vos réponses. Vous pouvez fermer cette page.",
+	"Your answers are anonymous: they do not carry your name.": "Vos réponses sont anonymes : votre nom n’y figure pas.",
+	"Your answers are kept with your name.": "Vos réponses sont conservées avec votre nom."
 }

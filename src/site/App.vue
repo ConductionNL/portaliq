@@ -306,6 +306,15 @@
 							:t="t"
 							@loaded="onSharedDossierLoaded" />
 
+						<!-- A survey invitation link is answered without an account
+				     (openregister survey-object, decision D5). -->
+						<SurveyAnswerPage
+							v-else-if="surveyRoute"
+							:anchor="surveyAnchor"
+							:instanceRoot="instanceRoot"
+							:t="t"
+							@loaded="onSurveyLoaded" />
+
 						<!-- The co-signer's page of a form that needs a second signature
 				     (resident-identity-in-forms REQ-RIF-003). -->
 						<CosignPage
@@ -702,6 +711,7 @@ import {
 	showsGeneratedSearch,
 } from './lib/siteSearch.js'
 import { menuRouteOf, subjectCrumbs, subjectOf } from './lib/subjectTrail.js'
+import { isSurveyRoute, surveyAnchor } from './lib/surveyAnswer.js'
 import { hasWayInLink, waysInFrom, waysInTranslator } from './lib/waysIn.js'
 import { openRecordEntry } from './pages/collections/index.js'
 import { confirmEmailFromLink, contactPromptWanted } from './pages/e/index.js'
@@ -785,6 +795,9 @@ const FederatedSearchBlock = defineAsyncComponent(
 	() => import('./components/FederatedSearchBlock.vue'),
 )
 const CosignPage = defineAsyncComponent(() => import('./components/CosignPage.vue'))
+const SurveyAnswerPage = defineAsyncComponent(
+	() => import('./components/SurveyAnswerPage.vue'),
+)
 const SharedDossierPage = defineAsyncComponent(
 	() => import('./components/SharedDossierPage.vue'),
 )
@@ -828,6 +841,7 @@ export default {
 		NotFoundPage,
 		ContributionPage,
 		SharedDossierPage,
+		SurveyAnswerPage,
 		CosignPage,
 		DocumentPage,
 		AccessibilityStatementPage,
@@ -952,6 +966,7 @@ export default {
 			routeParam: '',
 			// The title of the shared dossier on screen, once it is read.
 			sharedDossierTitle: '',
+			surveyTitle: '',
 			// Whether the portal authored its own page at the statement's route.
 			statementAuthored: false,
 			// What a block on the page shows, told by it (site-article-page-follows-the-board).
@@ -1385,6 +1400,7 @@ export default {
 				this.guestLink
 				|| this.wayInLink
 				|| this.sharedDossierRoute
+				|| this.surveyRoute
 				|| this.cosignRoute
 				|| this.statementRoute,
 			)
@@ -1676,6 +1692,24 @@ export default {
 		 */
 		sharedDossierRoute() {
 			return isSharedDossierRoute(this.route)
+		},
+
+		/**
+		 * @return {boolean} Whether a survey answered by link is on screen.
+		 *
+		 * @spec openspec/specs/site-survey-answer/spec.md#requirement-a-survey-link-must-open-a-public-form-req-ssa-001
+		 */
+		surveyRoute() {
+			return isSurveyRoute(this.route)
+		},
+
+		/**
+		 * @return {string} The survey link's anchor on screen, or ''.
+		 *
+		 * @spec openspec/specs/site-survey-answer/spec.md#requirement-a-survey-link-must-open-a-public-form-req-ssa-001
+		 */
+		surveyAnchor() {
+			return surveyAnchor(this.route)
 		},
 
 		/**
@@ -2660,6 +2694,9 @@ export default {
 			if (this.sharedDossierRoute) {
 				return this.sharedDossierTitle || this.t('Shared dossier')
 			}
+			if (this.surveyRoute) {
+				return this.surveyTitle || this.t('Survey')
+			}
 			return this.routePageName()
 		},
 
@@ -2822,6 +2859,19 @@ export default {
 		},
 
 		/**
+		 * Take the survey's title for the tab and the breadcrumb.
+		 *
+		 * @param {string} title The survey's title, or ''.
+		 * @return {void}
+		 *
+		 * @spec openspec/specs/site-survey-answer/spec.md#requirement-a-survey-link-must-open-a-public-form-req-ssa-001
+		 */
+		onSurveyLoaded(title) {
+			this.surveyTitle = title || ''
+			this.applyDocumentTitle()
+		},
+
+		/**
 		 * The last crumb's label on a route whose trail is only home and itself,
 		 * or null on any other route.
 		 *
@@ -2842,6 +2892,10 @@ export default {
 				{
 					on: this.sharedDossierRoute,
 					label: () => this.sharedDossierTitle || this.t('Shared dossier'),
+				},
+				{
+					on: this.surveyRoute,
+					label: () => this.surveyTitle || this.t('Survey'),
 				},
 			].find((row) => Boolean(row.on))
 			return own === undefined ? null : own.label()
@@ -2935,6 +2989,14 @@ export default {
 			// from a CMS page, so it opens on every portal without one.
 			if (isSharedDossierRoute(route)) {
 				this.openSharedDossierRoute()
+				return true
+			}
+
+			// A survey link renders from OpenRegister's public survey door,
+			// not from a CMS page, so it opens on every portal without one.
+			if (isSurveyRoute(route)) {
+				this.openSharedDossierRoute()
+				this.surveyTitle = ''
 				return true
 			}
 

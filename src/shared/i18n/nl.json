@@ -631,5 +631,18 @@
 	"Retention note": "Toelichting bewaren",
 	"Message": "Bericht",
 	"Log in to read this publication": "Log in om deze publicatie te lezen",
-	"This publication is for readers who log in with DigiD or eHerkenning.": "Deze publicatie is voor lezers die inloggen met DigiD of eHerkenning."
+	"This publication is for readers who log in with DigiD or eHerkenning.": "Deze publicatie is voor lezers die inloggen met DigiD of eHerkenning.",
+	"Answer the question: {question}": "Beantwoord de vraag: {question}",
+	"Answer these questions, then send again.": "Beantwoord deze vragen en verstuur opnieuw.",
+	"Send answers": "Antwoorden versturen",
+	"Survey": "Enquête",
+	"Thank you for your answers": "Bedankt voor je antwoorden",
+	"This invitation has expired, so the survey can no longer be answered.": "Deze uitnodiging is verlopen. Je kunt de enquête niet meer invullen.",
+	"This link does not open a survey. Check that you copied the whole link.": "Deze link opent geen enquête. Controleer of je de hele link hebt gekopieerd.",
+	"This survey can no longer be answered from this link.": "Je kunt deze enquête niet meer via deze link invullen.",
+	"This survey has already been answered from this link. Thank you.": "Deze enquête is al ingevuld via deze link. Bedankt.",
+	"We cannot show this survey right now. Try again later.": "We kunnen deze enquête nu niet tonen. Probeer het later opnieuw.",
+	"We have received your answers. You can close this page.": "We hebben je antwoorden ontvangen. Je kunt deze pagina sluiten.",
+	"Your answers are anonymous: they do not carry your name.": "Je antwoorden zijn anoniem: je naam staat er niet bij.",
+	"Your answers are kept with your name.": "Je antwoorden worden bewaard met je naam."
 }

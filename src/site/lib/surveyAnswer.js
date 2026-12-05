@@ -59,7 +59,9 @@ export function surveyAnchor(route) {
 	if (!isSurveyRoute(route)) {
 		return ''
 	}
-	const anchor = String(route).slice(SURVEY_ROUTE.length + 1).replace(/\/$/, '')
+	const anchor = String(route)
+		.slice(SURVEY_ROUTE.length + 1)
+		.replace(/\/$/, '')
 	return ANCHOR.test(anchor) ? anchor : ''
 }
 
@@ -83,7 +85,8 @@ export function questionKey(question) {
  */
 export function surveyFormView(body) {
 	const source = body && typeof body === 'object' ? body : {}
-	const survey = source.survey && typeof source.survey === 'object' ? source.survey : {}
+	const survey =
+		source.survey && typeof source.survey === 'object' ? source.survey : {}
 	const questions = Array.isArray(source.questions) ? source.questions : []
 	return {
 		survey: {
@@ -98,15 +101,21 @@ export function surveyFormView(body) {
 				const kind = KINDS.includes(question.kind) ? question.kind : 'text'
 				const named = Array.isArray(question.options)
 					? question.options
-						.filter((option) => typeof option === 'string' || typeof option === 'number')
-						.map(String)
+							.filter(
+								(option) =>
+									typeof option === 'string'
+									|| typeof option === 'number',
+							)
+							.map(String)
 					: []
 				return {
 					key: questionKey(question),
 					text: typeof question.text === 'string' ? question.text : '',
 					kind,
 					options:
-						kind === 'scale' && named.length === 0 ? SCALE_POINTS : named,
+						kind === 'scale' && named.length === 0
+							? SCALE_POINTS
+							: named,
 					required: question.required === true,
 				}
 			})
@@ -277,7 +286,10 @@ export async function submitSurvey(anchor, answers, fetchImpl, root = '/index.ph
 			return { status: 'gone', reason: goneReason(await errorOf(response)) }
 		}
 		if (response.status === 400) {
-			return { status: 'incomplete', question: namedQuestion(await errorOf(response)) }
+			return {
+				status: 'incomplete',
+				question: namedQuestion(await errorOf(response)),
+			}
 		}
 		return { status: 'error' }
 	} catch {
