@@ -39,6 +39,7 @@ declare(strict_types=1);
 namespace OCA\Portaliq\AppInfo;
 
 use OCA\Portaliq\Kernel\AppIdentity;
+use OCA\Portaliq\Mcp\McpProviderListener;
 use OCA\Portaliq\Mcp\PortaliqToolProvider;
 use OCA\Portaliq\Middleware\ApiContractMiddleware;
 use OCA\Portaliq\Middleware\PortalAuthMiddleware;
@@ -114,12 +115,8 @@ class Application extends App implements IBootstrap {
 		// AI Chat Companion (hydra ADR-034/035): reads are derived from the
 		// `x-openregister-mcp` dialect declared on the schemas in
 		// lib/Settings/portaliq_register.json. The staff write actions are the
-		// one governed hand-written provider (hermiq-ai-tooling), registered
-		// under the per-app key OpenRegister's tool discovery enumerates.
-		$context->registerServiceAlias(
-			'OCA\\OpenRegister\\Mcp\\IMcpToolProvider::' . self::APP_ID,
-			PortaliqToolProvider::class
-		);
+		// one governed hand-written provider (hermiq-ai-tooling).
+		$this->announceMcpProvider(context: $context);
 
 		// Fail-closed bearer guard for PortalProtected controllers (e.g.
 		// ContributionController). Public auth-edge routes are untouched.
@@ -184,4 +181,31 @@ class Application extends App implements IBootstrap {
 		$container = $context->getAppContainer();
 		$container->get(HostRootRedirect::class)->handle(request: $container->get(IRequest::class));
 	}//end boot()
+
+	/**
+	 * Announce the governed MCP tool provider to OpenRegister.
+	 *
+	 * An OpenRegister that dispatches RegisterMcpToolProvidersEvent collects the
+	 * provider from the listener (or-mcp-registration-event); an older one only
+	 * scans the per-app container alias. The event is named by string, so an
+	 * instance without OpenRegister registers the alias and boots as before.
+	 *
+	 * @param IRegistrationContext $context The registration context.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/portaliq-mcp-surface/spec.md#requirement-every-staff-write-action-is-a-curated-tool-governed-by-scope-and-reach
+	 */
+	private function announceMcpProvider(IRegistrationContext $context): void {
+		$mcpEvent = 'OCA\\OpenRegister\\Mcp\\RegisterMcpToolProvidersEvent';
+		if (class_exists($mcpEvent) === true) {
+			$context->registerEventListener($mcpEvent, McpProviderListener::class);
+			return;
+		}
+
+		$context->registerServiceAlias(
+			'OCA\\OpenRegister\\Mcp\\IMcpToolProvider::' . self::APP_ID,
+			PortaliqToolProvider::class
+		);
+	}//end announceMcpProvider()
 }//end class

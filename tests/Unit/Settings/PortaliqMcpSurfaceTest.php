@@ -304,5 +304,6 @@ class PortaliqMcpSurfaceTest extends TestCase {
 		$application = (string)file_get_contents(self::ROOT . '/lib/AppInfo/Application.php');
 		$this->assertSame(1, preg_match_all('/registerServiceAlias\([^;]*IMcpToolProvider/s', $application));
 		$this->assertMatchesRegularExpression('/IMcpToolProvider::\'\s*\.\s*self::APP_ID,\s*PortaliqToolProvider::class/s', $application);
+		$this->assertMatchesRegularExpression('/registerEventListener\(\$mcpEvent,\s*McpProviderListener::class\)/', $application);
 	}//end testOnlyTheGovernedProviderIsRegistered()
 }//end class
