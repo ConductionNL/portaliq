@@ -22,7 +22,7 @@ export const metaOf = {
 		{
 			name: 'display',
 			kind: 'string',
-			label: 'Weergave: list, steps of numbered',
+			label: 'Weergave: list, steps, numbered of checks',
 		},
 	],
 	defaultSize: { gridWidth: 6, gridHeight: 2 },

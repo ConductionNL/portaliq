@@ -800,6 +800,34 @@ function isOnOrigin(href, origin) {
 }
 
 /**
+ * A message's sender and the record it is about as one line, cut around the
+ * record so the page can link it: "Rob Maas, administratie · bij inschrijving
+ * I-2026-0412" (board warmtepompacademie/Berichten). With only a sender the
+ * line is the sender; with only a record it reads as the "About" line.
+ *
+ * @param {object} message A message with `senderRole` and `about`.
+ * @param {(key: string, vars?: object) => string} tr The page's translator.
+ * @return {{before: string, record: string, after: string}|null} The line, or null with neither.
+ * @spec openspec/specs/portal-notifications-and-preferences/spec.md#requirement-a-portal-may-draw-a-messages-sender-and-record-on-one-line
+ */
+export function senderRecordLine(message, tr) {
+	const sender = typeof message?.senderRole === 'string' ? message.senderRole.trim() : ''
+	const record = typeof message?.about === 'string' ? message.about.trim() : ''
+	if (record === '') {
+		return sender === '' ? null : { before: sender, record: '', after: '' }
+	}
+	const mark = '\u0000'
+	const line = sender === ''
+		? tr('About: {value}', { value: mark })
+		: tr('{sender} · regarding {record}', { sender, record: mark })
+	const at = line.indexOf(mark)
+	if (at < 0) {
+		return { before: line, record: '', after: '' }
+	}
+	return { before: line.slice(0, at), record, after: line.slice(at + mark.length) }
+}
+
+/**
  * The tabs of the inbox: all, unread with its count, and one per distinct
  * `tab` value the rows carry, in the order first seen.
  *

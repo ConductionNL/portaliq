@@ -153,13 +153,13 @@
 						</span>
 					</div>
 					<p
-						v-if="message.senderRole"
+						v-if="message.senderRole && !fromLine"
 						class="utrecht-paragraph pq-inbox-row__role"
 						data-testid="inbox-row-role">
 						{{ message.senderRole }}
 					</p>
 					<p
-						v-if="message.about"
+						v-if="message.about && !fromLine"
 						class="utrecht-paragraph pq-inbox-row__about"
 						data-testid="inbox-row-about">
 						<a
@@ -183,6 +183,21 @@
 						:locale="lang"
 						bodyClass="utrecht-paragraph pq-inbox-row__body"
 						@navigate="go" />
+					<!-- The portal draws sender and record as one line under the
+					     text (inboxFromLine, board warmtepompacademie/Berichten). -->
+					<p
+						v-if="fromLine && fromLineOf(message)"
+						class="utrecht-paragraph pq-inbox-row__from"
+						data-testid="inbox-row-from">
+						{{ fromLineOf(message).before
+						}}<a
+							v-if="fromLineOf(message).record && aboutHref(message)"
+							:href="aboutHref(message)"
+							@click="onAboutClick($event, message)"
+							>{{ fromLineOf(message).record }}</a
+						><template v-else>{{ fromLineOf(message).record }}</template
+						>{{ fromLineOf(message).after }}
+					</p>
 
 					<dl v-if="readiness(message)" class="pq-inbox-row__meta">
 						<div v-if="message.nature">
@@ -372,6 +387,7 @@ import {
 	receiptPdfOf,
 	recordRoute,
 	rowId,
+	senderRecordLine,
 	sessionStore,
 	TASKS_ROUTE,
 	withoutMessages,
@@ -472,6 +488,14 @@ export default {
 		 */
 		tr() {
 			return withStrings(this.t, this.lang)
+		},
+
+		/**
+		 * @return {boolean} Whether the portal draws sender and record as one line under the text (`inboxFromLine`).
+		 * @spec openspec/specs/portal-notifications-and-preferences/spec.md#requirement-a-portal-may-draw-a-messages-sender-and-record-on-one-line
+		 */
+		fromLine() {
+			return this.portal?.inboxFromLine === true
 		},
 
 		/**
@@ -1132,6 +1156,15 @@ export default {
 
 		/**
 		 * @param {object} message A message.
+		 * @return {{before: string, record: string, after: string}|null} The one line of sender and record, cut around the record.
+		 * @spec openspec/specs/portal-notifications-and-preferences/spec.md#requirement-a-portal-may-draw-a-messages-sender-and-record-on-one-line
+		 */
+		fromLineOf(message) {
+			return senderRecordLine(message, this.tr)
+		},
+
+		/**
+		 * @param {object} message A message.
 		 * @return {string|null} The record page its "About" line links to, if any.
 		 * @spec openspec/changes/archive/2026-12-02-a-message-names-its-record-and-links-its-action/tasks.md#task-2
 		 */
@@ -1238,6 +1271,12 @@ export default {
 .pq-inbox-row__role,
 .pq-inbox-row__about {
 	margin-block: 0.25rem;
+}
+
+.pq-inbox-row__from {
+	margin-block: 0.25rem;
+	color: var(--utrecht-paragraph-small-color, var(--color-text-maxcontrast, currentcolor));
+	font-size: var(--utrecht-paragraph-small-font-size, 0.9375rem);
 }
 
 .pq-inbox {

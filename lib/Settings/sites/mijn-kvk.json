@@ -282,6 +282,17 @@
 			"locale": "nl",
 			"body": {
 				"type": "grid",
+				"bands": [
+					{
+						"from": 0,
+						"to": 4,
+						"tone": "primary-light"
+					}
+				],
+				"aside": {
+					"width": 440,
+					"gap": 48
+				},
 				"widgets": [
 					{
 						"id": "kvk-start-01-heading",
@@ -315,6 +326,7 @@
 						"gridWidth": 8,
 						"gridHeight": 1,
 						"props": {
+							"display": "checks",
 							"items": [
 								"De stand van je zaak, stap voor stap",
 								"Berichten en documenten van KVK op één plek",
@@ -323,89 +335,122 @@
 						}
 					},
 					{
-						"id": "kvk-start-04-signin",
+						"id": "kvk-start-04-more",
+						"widgetKey": "nlLink",
+						"gridX": 0,
+						"gridY": 3,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"label": "Lees meer over Mijn KVK",
+							"href": "/mijn"
+						}
+					},
+					{
+						"id": "kvk-start-05-signin",
 						"widgetKey": "nlSignIn",
 						"gridX": 8,
 						"gridY": 0,
 						"gridWidth": 4,
-						"gridHeight": 3,
+						"gridHeight": 4,
 						"props": {
 							"heading": "Mijn KVK",
 							"display": "card",
-							"tone": "inverse",
-							"points": [
-								"Volg de stand van je zaak",
-								"Lees berichten van KVK",
-								"Geef een wijziging door"
-							],
-							"buttonLabel": "Inloggen"
+							"tone": "outline",
+							"intro": "Log in met het account dat je van KVK kreeg bij je inschrijving. Je ziet dan de zaken, berichten en gegevens van je organisatie.",
+							"buttonLabel": "Inloggen",
+							"note": "Nog geen account? Bij je inschrijving maakt KVK er een aan voor je organisatie.",
+							"noteLink": {
+								"label": "Lees hoe dat werkt",
+								"href": "/mijn"
+							}
 						}
 					},
 					{
-						"id": "kvk-start-05-tasks",
+						"id": "kvk-start-06-tasks",
 						"widgetKey": "nlQuickTasks",
 						"gridX": 0,
-						"gridY": 3,
+						"gridY": 4,
 						"gridWidth": 12,
 						"gridHeight": 3,
 						"props": {
 							"heading": "Wil je iets regelen zonder in te loggen?",
 							"columns": 3,
+							"look": "tiles",
 							"items": [
 								{
 									"label": "Bedrijf inschrijven",
 									"href": "/mijn",
-									"icon": "plusBox"
+									"text": "Begin de inschrijving van een eenmanszaak, vof of bv. Je rondt de inschrijving af op een KVK-kantoor."
 								},
 								{
 									"label": "Wijziging doorgeven",
 									"href": "/verhuizing-doorgeven",
-									"icon": "pencil"
+									"text": "Een nieuw adres, een extra vestiging, een andere handelsnaam of een nieuwe functionaris."
 								},
 								{
 									"label": "Uittreksel bestellen",
 									"href": "/mijn",
-									"icon": "document"
+									"text": "Een digitaal gewaarmerkt uittreksel van een onderneming uit het Handelsregister."
 								},
 								{
 									"label": "Jaarrekening deponeren",
 									"href": "/mijn",
-									"icon": "documentGrade"
+									"text": "Deponeer de jaarrekening van je bv, nv of stichting binnen de wettelijke termijn."
 								},
 								{
 									"label": "UBO-opgave doen",
 									"href": "/mijn",
-									"icon": "personPlus"
+									"text": "Geef de uiteindelijk belanghebbenden van je organisatie op of wijzig ze."
 								},
 								{
 									"label": "Bedrijf uitschrijven",
 									"href": "/mijn",
-									"icon": "building"
+									"text": "Stop je onderneming of een vestiging. Je regelt de uitschrijving in een paar stappen."
 								}
 							]
 						}
 					},
 					{
-						"id": "kvk-start-06-help-heading",
-						"widgetKey": "nlHeading",
+						"id": "kvk-start-07-account",
+						"widgetKey": "nlNote",
 						"gridX": 0,
-						"gridY": 6,
-						"gridWidth": 8,
-						"gridHeight": 1,
+						"gridY": 7,
+						"gridWidth": 6,
+						"gridHeight": 2,
 						"props": {
-							"text": "Hulp nodig?",
-							"level": 2
+							"tone": "subtle",
+							"heading": "Nog geen account?",
+							"text": "Bij je inschrijving maakt KVK een account aan voor je organisatie. Je krijgt de inloggegevens per e-mail. Heb je al een inschrijving, maar nog geen account? Bel het KVK Adviesteam.",
+							"buttons": [
+								{
+									"label": "Bedrijf inschrijven",
+									"href": "/mijn"
+								}
+							]
 						}
 					},
 					{
-						"id": "kvk-start-07-help",
-						"widgetKey": "nlParagraph",
-						"gridX": 0,
+						"id": "kvk-start-08-help",
+						"widgetKey": "nlNote",
+						"gridX": 6,
 						"gridY": 7,
-						"gridWidth": 8,
-						"gridHeight": 1,
+						"gridWidth": 6,
+						"gridHeight": 2,
 						"props": {
-							"text": "Bel het KVK Adviesteam op werkdagen van 8.30 tot 17.00 uur, of stel je vraag via de chat. Vragen over inloggen staan bij de veelgestelde vragen."
+							"tone": "inverse",
+							"heading": "Hulp nodig?",
+							"text": "Bel het KVK Adviesteam op werkdagen van 8.30 tot 17.00 uur, of stel je vraag via de chat. Vragen over inloggen staan bij de veelgestelde vragen.",
+							"buttons": [
+								{
+									"label": "Veelgestelde vragen",
+									"href": "/mijn"
+								},
+								{
+									"label": "Bel of chat",
+									"href": "/mijn"
+								}
+							]
 						}
 					}
 				]

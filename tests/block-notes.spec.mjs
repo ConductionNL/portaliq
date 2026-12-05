@@ -76,9 +76,9 @@ test('Mijn Zuidwaard places the maintenance contract under the installations, nl
 	}
 })
 
-test('the page draws the note under a collection block', () => {
+test('the page draws the note under a collection block or a detail card', () => {
 	const page = read('src/site/pages/collections/ContributionPage.vue')
-	assert.match(page, /<BlockNote\s+v-if="item.kind === 'table' && blockNoteOf\(item\)"/)
+	assert.match(page, /<BlockNote\s+v-if="\(item.kind === 'table' \|\| item.kind === 'detail'\) && blockNoteOf\(item\)"/)
 	assert.match(page, /this\.portal\?\.blockNotes/)
 	const shell = read('lib/Service/Cms/PortalShell.php')
 	assert.match(shell, /'blockNotes'\s+=> \$this->blockNotes->project/)
@@ -366,4 +366,18 @@ test('an overview note fills {bsn} with the masked BSN and drops the line withou
 	assert.equal(maskedBsn({ available: false, reason: 'not_found' }), '')
 	assert.equal(maskedBsn({ available: true, kind: 'company', company: {} }), '')
 	assert.equal(maskedBsn(null), '')
+})
+
+// Board zuidwaard/PtAccount: under "Betalen en facturen" the direct-debit line,
+// a note on shillinq's myBilling detail card, in both languages.
+test('Mijn Zuidwaard notes the direct debit under the payment card', () => {
+	const site = JSON.parse(read('lib/Settings/sites/mijn-zuidwaard.json'))
+	const served = site.portal.blockNotes.find((note) => note.collection === 'myBilling')
+	assert.ok(served, 'a note on myBilling')
+	const nl = blockNoteFor([served], { app: 'shillinq', collection: 'myBilling', type: 'detail' }, 'nl')
+	assert.equal(nl.text, 'Een automatische incasso hoort bij een onderhoudscontract. Kies je na de oplevering voor Basis of Zeker, dan regel je hem daar.')
+	assert.equal(nl.title, '')
+	const en = blockNoteFor([served], { app: 'shillinq', collection: 'myBilling', type: 'detail' }, 'en')
+	assert.match(en.text, /^A direct debit comes with a maintenance contract/)
+	assert.equal(blockNoteFor([served], { app: 'shillinq', collection: 'myBilling', type: 'collection' }, 'nl'), null, 'only under the detail card')
 })

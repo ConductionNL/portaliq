@@ -2,12 +2,12 @@
 
 ### Requirement: A details section may lead the details page
 
-A page with `detailsSection: true` MAY declare `detailsLead: true`. The page resolver MUST keep it only when it is `true` and the page is a details section. The site MUST draw the blocks of such a page right under the details page's heading, before the registered details, in contribution order; the other details sections stay after the registered details.
+A page with `detailsSection: true` MAY declare `detailsLead: true`. The page resolver MUST keep it only when it is `true` and the page is a details section. The site MUST draw the blocks of such a page right above the details page's heading, as a small muted line (the board's eyebrow), in contribution order; the other details sections stay after the registered details.
 
 #### Scenario: Wilma's customer line opens Mijn gegevens
 - GIVEN shillinq's `customerLineOnDetails` page declares `detailsSection: true` and `detailsLead: true` with a text block "Customer since {customerSince} · customer number {customerNumber}"
 - WHEN Wilma Brands opens Mijn gegevens in Mijn Zuidwaard
-- THEN she reads "Klant sinds juni 2024 · klantnummer K-2024-0388" right under the heading, as board zuidwaard/PtAccount
+- THEN she reads "Klant sinds juni 2024 · klantnummer K-2024-0388" as a muted line right above the heading, as board zuidwaard/PtAccount
 - @e2e exclude pinned by `tests/details-sections.spec.mjs` and `PageMenuKeysTest::testADetailsLeadIsKeptOnlyWhenTrueOnADetailsSection`; checked live on Nextcloud 34 + PostgreSQL 16
 
 ### Requirement: A text block may write a date as its month and year

@@ -21,13 +21,14 @@ export const metaOf = {
 		{
 			name: 'items',
 			kind: 'json',
-			label: 'Taken (label, href, icon of iconPath)',
+			label: 'Taken (label, href, text, icon of iconPath)',
 		},
 		{ name: 'columns', kind: 'number', label: 'Kolommen (2, 3 of 4)' },
 		{ name: 'moreLabel', kind: 'string', label: 'Tekst van de link eronder' },
 		{ name: 'moreHref', kind: 'string', label: 'Adres van de link eronder' },
 		{ name: 'overlap', kind: 'boolean', label: 'Over de band erboven schuiven' },
 		{ name: 'iconStyle', kind: 'string', label: 'Icoon: circle of plain' },
+		{ name: 'look', kind: 'string', label: 'Weergave: list of tiles' },
 		{ name: 'narrow', kind: 'string', label: 'Op een telefoon: card of list' },
 		{
 			name: 'narrowHeading',
