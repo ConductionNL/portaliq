@@ -110,6 +110,16 @@
 						"label": "Compare Basis and Zeker"
 					}
 				}
+			},
+			{
+				"app": "planninq",
+				"collection": "clientAccess",
+				"text": "Zo hoeft de monteur niet te bellen voor de weg naar binnen.",
+				"translations": {
+					"en": {
+						"text": "So the technician does not have to call to find the way in."
+					}
+				}
 			}
 		],
 		"headerVariant": "single",
