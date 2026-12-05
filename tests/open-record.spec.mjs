@@ -20,6 +20,7 @@ import {
 	headLinkEntry,
 	navKeyFor,
 	OPEN_STORAGE_KEY,
+	opensAsRecordPage,
 	parseOpenFragment,
 	recordPageForRow,
 	rowFor,
@@ -282,6 +283,29 @@ test('a list row opens its collection\'s record page when that is another page o
 	const listing = { ...SHARE, page: { ...SHARE.page, blocks: [{ type: 'collection', collection: 'eaSharedPortfolios' }] } }
 	assert.equal(recordPageForRow([OVERVIEW, listing], OVERVIEW, null, target), null, 'a page that also lists the collection is no record page to open')
 	assert.equal(recordPageForRow(nav, null, OVERVIEW.page, target), SHARE, 'a page handed in without its entry')
+})
+
+// board zuidwaard/PtQuoteAccept: the quote's record page draws its facts with
+// a detail block on the quote and lists its lines; the detail lists nothing.
+test('a record page that draws its record with a detail block is still the record page', () => {
+	const list = { key: 'pipelinq:quotes', contribution: { app: 'pipelinq' }, page: { id: 'quotes', blocks: [{ type: 'collection', collection: 'myQuotes' }] } }
+	const quote = {
+		key: 'pipelinq:quote',
+		contribution: { app: 'pipelinq' },
+		page: {
+			id: 'quote',
+			menu: false,
+			record: { collection: 'myQuotes' },
+			blocks: [
+				{ type: 'detail', collection: 'myQuotes' },
+				{ type: 'collection', collection: 'myQuoteLines', recordField: 'quote' },
+			],
+		},
+	}
+	assert.equal(opensAsRecordPage(quote, 'myQuotes'), true)
+	assert.equal(recordPageForRow([list, quote], list, null, { app: 'pipelinq', collection: 'myQuotes' }), quote)
+	const listing = { ...quote, page: { ...quote.page, blocks: [{ type: 'collection', collection: 'myQuotes' }] } }
+	assert.equal(opensAsRecordPage(listing, 'myQuotes'), false, 'a list block on the collection still wins')
 })
 
 test('the page opens a chosen row on the other page\'s record route', () => {

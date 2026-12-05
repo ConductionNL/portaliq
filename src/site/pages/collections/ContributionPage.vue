@@ -99,8 +99,10 @@
 					{{ button.label }}
 				</button>
 			</div>
+			<!-- The record's name as an h2 only when the record is not the
+			     page's heading already: with no head buttons it read twice. -->
 			<h2
-				v-else
+				v-else-if="!recordHeads"
 				:id="recordHeadingId"
 				ref="recordHeading"
 				class="utrecht-heading-2 pq-record__title"

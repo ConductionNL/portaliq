@@ -108,3 +108,12 @@ test('the ministry case head carries board PtCase\'s two buttons, and a head but
 	assert.match(block, /:preset="formPreset"/)
 	assert.match(block, /\$emit\('closed'\)/)
 })
+
+// board zuidwaard/PtQuoteAccept: a record page whose record is its heading
+// and that has no head buttons read the record's name twice (h1, then an h2
+// as the v-else of the buttons).
+test('the record name is not repeated as an h2 when it is the page heading', () => {
+	const page = read('src/site/pages/collections/ContributionPage.vue')
+	const h2 = page.slice(page.indexOf('class="utrecht-heading-2 pq-record__title"\n') - 200, page.indexOf('class="utrecht-heading-2 pq-record__title"\n'))
+	assert.match(h2, /v-else-if="!recordHeads"/)
+})
