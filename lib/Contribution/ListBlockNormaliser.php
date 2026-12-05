@@ -306,8 +306,46 @@ class ListBlockNormaliser {
 			}
 		}
 
+		// One card with the papers of every row instead of a group per row,
+		// optionally of the rows whose field holds one of the listed values
+		// (the proofs of the paid invoices, board zuidwaard/PtInvoices).
+		if (($block['together'] ?? null) === true) {
+			$out['together'] = true;
+		}
+
+		$rowWhen = $this->documentsRowWhen(value: ($block['rowWhen'] ?? null), collection: $collection);
+		if ($rowWhen !== null) {
+			$out['rowWhen'] = $rowWhen;
+		}
+
 		return $out;
 	}//end documentsKeys()
+
+	/**
+	 * An each-record documents block's `rowWhen`: a projected field and a
+	 * non-empty list of scalar values; null for anything else, so a block
+	 * with a malformed one reads every row as before.
+	 *
+	 * @param mixed                $value      The declared `rowWhen`.
+	 * @param array<string, mixed> $collection The block's collection.
+	 *
+	 * @return array{field: string, in: array<int, string|int|float|bool>}|null
+	 *
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-an-each-record-documents-block-may-gather-the-papers-of-some-records-in-one-card
+	 */
+	private function documentsRowWhen(mixed $value, array $collection): ?array {
+		if (is_array($value) === false || is_string($value['field'] ?? null) === false || is_array($value['in'] ?? null) === false) {
+			return null;
+		}
+
+		$field = (new CollectionProjection())->projectedNames(value: [$value['field']], collection: $collection);
+		$in    = array_values(array_filter($value['in'], static fn (mixed $one): bool => is_scalar($one) === true));
+		if ($field === [] || $in === []) {
+			return null;
+		}
+
+		return ['field' => $field[0], 'in' => $in];
+	}//end documentsRowWhen()
 
 	/**
 	 * The blocks without a `steps`, `documents` or `timeline` block that does

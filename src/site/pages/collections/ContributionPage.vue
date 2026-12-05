@@ -542,6 +542,18 @@
 				:today="today || undefined"
 				@navigate="$emit('navigate', $event)" />
 
+			<!-- One card with the papers of every record (or of those its
+			     rowWhen names), board zuidwaard/PtInvoices 'Betaalbewijzen'. -->
+			<DocumentsBlock
+				v-else-if="item.kind === 'documents' && item.block.eachRecord && item.block.together"
+				:block="item.block"
+				:collection="item.collection"
+				:records="togetherRowsOf(item)"
+				:api="api"
+				:level="sectionLevel"
+				:t="tr"
+				:locale="lang" />
+
 			<!-- One group per record the subject may read (documents-for-each-record). -->
 			<template v-else-if="item.kind === 'documents' && item.block.eachRecord">
 				<DocumentsBlock
@@ -736,7 +748,7 @@ import {
 	notesAsk,
 } from '../../components/mijn/blockNotes.js'
 import { askBlockOf } from '../../components/mijn/caseMessages.js'
-import { eachRecordBlock } from '../../components/mijn/documents.js'
+import { eachRecordBlock, togetherRows } from '../../components/mijn/documents.js'
 import { greetingLineFor, portalTextIn } from '../../components/mijn/greeting.js'
 import { blocks as mijnBlocks } from '../../components/mijn/index.js'
 import { mijnTranslator, siteHref } from '../../components/mijn/rows.js'
@@ -2017,6 +2029,17 @@ export default {
 		 */
 		eachRecordBlockOf(block, row) {
 			return eachRecordBlock(block, row)
+		},
+
+		/**
+		 * The rows a `together` documents block lists the papers of.
+		 *
+		 * @param {object} item The page item.
+		 * @return {Array<object>}
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-an-each-record-documents-block-may-gather-the-papers-of-some-records-in-one-card
+		 */
+		togetherRowsOf(item) {
+			return togetherRows(item.block, this.loadedOf(item.collection).objects)
 		},
 
 		/**

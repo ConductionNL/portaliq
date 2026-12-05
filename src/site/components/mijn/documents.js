@@ -9,6 +9,7 @@
 // @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-a-cases-documents-and-history-must-render-as-file-items-and-a-contact-timeline-req-smo-005
 
 import { formatTag, textLanguage } from '../../../shared/readingLanguage.js'
+import { meetsRowWhen } from '../../../shared/rowAction.js'
 import { MIJN_LANGUAGES as CARRIED } from './languages.js'
 import { organisationKind } from './organisationKind.js'
 
@@ -230,4 +231,51 @@ export function eachRecordBlock(block, row) {
 		label: words(block?.titleFields) || block?.label || '',
 		subtitle: words(block?.subtitleFields) || block?.subtitle || '',
 	}
+}
+
+/**
+ * The rows a `together` documents block reads: every row of its collection,
+ * or with `rowWhen` only those whose field holds one of the listed values
+ * (the proofs of the paid invoices, board zuidwaard/PtInvoices).
+ *
+ * @param {object} block The normalised documents block.
+ * @param {Array<object>} rows The collection's rows.
+ * @return {Array<object>} The rows whose papers the card lists.
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-an-each-record-documents-block-may-gather-the-papers-of-some-records-in-one-card
+ */
+export function togetherRows(block, rows) {
+	const list = Array.isArray(rows) ? rows : []
+	return block?.rowWhen ? list.filter((row) => meetsRowWhen(block.rowWhen, row)) : list
+}
+
+/**
+ * A row's id: `id`, else `uuid`, else `@self.id`, else ''.
+ *
+ * @param {object} row A row.
+ * @return {string}
+ */
+export function idOfRow(row) {
+	return String(row?.id || row?.uuid || row?.['@self']?.id || '')
+}
+
+/**
+ * The papers of several records as one list, in the records' order, each
+ * marked with its record (`_record`) so it opens through that record's
+ * route; null when any read failed.
+ *
+ * @param {Array<string>} ids The records' ids.
+ * @param {Array<object|null>|null} answers Each record's answer (`documents`).
+ * @return {Array<object>|null}
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-an-each-record-documents-block-may-gather-the-papers-of-some-records-in-one-card
+ */
+export function mergeRecordDocuments(ids, answers) {
+	if (!Array.isArray(answers) || answers.length !== ids.length) {
+		return null
+	}
+	if (answers.some((answer) => !answer || !Array.isArray(answer.documents))) {
+		return null
+	}
+	return answers.flatMap((answer, i) =>
+		answer.documents.map((entry) => ({ ...entry, _record: ids[i] })),
+	)
 }

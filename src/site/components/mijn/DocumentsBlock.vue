@@ -12,7 +12,7 @@
 -->
 <template>
 	<section
-		v-if="recordId"
+		v-if="shown"
 		class="pq-documents-block"
 		:aria-labelledby="headingId"
 		data-testid="mijn-documents-block">
@@ -91,10 +91,10 @@
 				<ul class="pq-documents-block__list">
 					<FileItem
 						v-for="entry in group.entries"
-						:key="entry.id"
+						:key="keyOf(entry)"
 						:name="entry.title || entry.id"
 						:line="lineOf(entry)"
-						:busy="busyId === entry.id"
+						:busy="busyId === keyOf(entry)"
 						:isNew="entry.isNew === true"
 						:newLabel="tr('New')"
 						:status="
@@ -168,7 +168,14 @@ import FileItem from './FileItem.vue'
 import LoadError from './LoadError.vue'
 import Skeleton from './Skeleton.vue'
 import { documentTermsApi } from '../../../shared/documentTermsApi.js'
-import { fileLine, groupDocuments, paperLine, statusState } from './documents.js'
+import {
+	fileLine,
+	groupDocuments,
+	idOfRow,
+	mergeRecordDocuments,
+	paperLine,
+	statusState,
+} from './documents.js'
 import { mijnTranslator } from './rows.js'
 
 /**
@@ -196,6 +203,11 @@ export default {
 		collection: { type: Object, default: null },
 		/** The open record (the case). */
 		record: { type: Object, default: null },
+		/**
+		 * With a `together` block: the records whose papers the one card
+		 * lists, read one by one through the collection's own route.
+		 */
+		records: { type: Array, default: null },
 		/** The shared portal api (`fetchCitizenCase`, `downloadCitizenDocument`). */
 		api: { type: Object, default: null },
 		/** The heading level. */
@@ -246,8 +258,34 @@ export default {
 		 * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-a-cases-documents-and-history-must-render-as-file-items-and-a-contact-timeline-req-smo-005
 		 */
 		recordId() {
-			const row = this.record
-			return String(row?.id || row?.uuid || row?.['@self']?.id || '')
+			return idOfRow(this.record)
+		},
+
+		/**
+		 * @return {Array<string>} The ids of the records a `together` block reads.
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-an-each-record-documents-block-may-gather-the-papers-of-some-records-in-one-card
+		 */
+		recordIds() {
+			return Array.isArray(this.records)
+				? this.records.map(idOfRow).filter(Boolean)
+				: []
+		},
+
+		/**
+		 * @return {boolean} Whether the block reads several records at once.
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-an-each-record-documents-block-may-gather-the-papers-of-some-records-in-one-card
+		 */
+		together() {
+			return Array.isArray(this.records) && !this.isCase
+		},
+
+		/**
+		 * @return {boolean} Whether there is anything to read: the open
+		 *     record, or with `together` at least one record.
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-an-each-record-documents-block-may-gather-the-papers-of-some-records-in-one-card
+		 */
+		shown() {
+			return this.together ? this.recordIds.length > 0 : this.recordId !== ''
 		},
 
 		/**
@@ -270,7 +308,11 @@ export default {
 		 */
 		headingId() {
 			// One block per record draws several headings: each its own id.
-			const own = this.block?.eachRecord === true ? `-${this.recordId}` : ''
+			const own = this.together
+				? '-together'
+				: this.block?.eachRecord === true
+					? `-${this.recordId}`
+					: ''
 			return `pq-documents-${`${this.block?.collection || ''}${own}`.replace(/[^A-Za-z0-9_-]/g, '')}`
 		},
 
@@ -295,7 +337,23 @@ export default {
 		 * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-a-cases-documents-and-history-must-render-as-file-items-and-a-contact-timeline-req-smo-005
 		 */
 		recordId() {
-			this.load()
+			if (!this.together) {
+				this.load()
+			}
+		},
+
+		/**
+		 * Another set of records: read their papers again.
+		 *
+		 * @param {Array<string>} now The ids now.
+		 * @param {Array<string>} before The ids before.
+		 * @return {void}
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-an-each-record-documents-block-may-gather-the-papers-of-some-records-in-one-card
+		 */
+		recordIds(now, before) {
+			if (this.together && now.join('|') !== (before || []).join('|')) {
+				this.load()
+			}
 		},
 	},
 
@@ -318,6 +376,9 @@ export default {
 		 * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-a-cases-documents-and-history-must-render-as-file-items-and-a-contact-timeline-req-smo-005
 		 */
 		async load() {
+			if (this.together) {
+				return this.loadTogether()
+			}
 			const id = this.recordId
 			if (!id || !this.collection) {
 				return
@@ -344,6 +405,58 @@ export default {
 			}
 			this.failed = !answer || !Array.isArray(answer.documents)
 			this.answer = this.failed ? null : answer
+		},
+
+		/**
+		 * Read the papers of every record of a `together` block, in the
+		 * records' order, each paper marked with its record; one failed read
+		 * fails the card, as one record's read does.
+		 *
+		 * @return {Promise<void>}
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-an-each-record-documents-block-may-gather-the-papers-of-some-records-in-one-card
+		 */
+		async loadTogether() {
+			const ids = this.recordIds
+			if (ids.length === 0 || !this.collection) {
+				return
+			}
+			const key = ids.join('|')
+			this.answer = null
+			this.failed = false
+			let answers
+			try {
+				answers = await Promise.all(
+					ids.map((id) =>
+						this.api?.fetchCollectionDocuments?.(this.collection, id),
+					),
+				)
+			} catch {
+				answers = null
+			}
+			if (key !== this.recordIds.join('|')) {
+				return
+			}
+			const merged = mergeRecordDocuments(ids, answers)
+			this.failed = merged === null
+			this.answer = merged === null ? null : { documents: merged }
+		},
+
+		/**
+		 * @param {object} entry A document.
+		 * @return {string} Its key: with `together` its record's id before its own.
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-an-each-record-documents-block-may-gather-the-papers-of-some-records-in-one-card
+		 */
+		keyOf(entry) {
+			return entry?._record ? `${entry._record}/${entry.id}` : entry?.id
+		},
+
+		/**
+		 * @param {object} entry A document.
+		 * @return {string} The record it belongs to.
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-an-each-record-documents-block-may-gather-the-papers-of-some-records-in-one-card
+		 */
+		recordOf(entry) {
+			return entry?._record || this.recordId
 		},
 
 		/**
@@ -390,12 +503,12 @@ export default {
 				&& this.collection?.documents?.terms
 				&& this.api?.request
 			) {
-				this.busyId = entry.id
+				this.busyId = this.keyOf(entry)
 				let terms
 				try {
 					terms = await documentTermsApi(this.api).fetchTerms(
 						this.collection,
-						this.recordId,
+						this.recordOf(entry),
 						entry,
 					)
 				} catch {
@@ -435,12 +548,12 @@ export default {
 			if (!pending) {
 				return
 			}
-			this.busyId = pending.entry.id
+			this.busyId = this.keyOf(pending.entry)
 			let result
 			try {
 				result = await documentTermsApi(this.api).acceptTerms(
 					this.collection,
-					this.recordId,
+					this.recordOf(pending.entry),
 					pending.entry,
 					pending.version,
 				)
@@ -466,13 +579,13 @@ export default {
 		 * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-a-cases-documents-and-history-must-render-as-file-items-and-a-contact-timeline-req-smo-005
 		 */
 		async download(entry) {
-			this.busyId = entry.id
+			this.busyId = this.keyOf(entry)
 			let result
 			try {
 				const download = this.isCase
 					? this.api?.downloadCitizenDocument
 					: this.api?.downloadCollectionDocument
-				result = await download?.(this.collection, this.recordId, entry)
+				result = await download?.(this.collection, this.recordOf(entry), entry)
 			} catch {
 				result = null
 			}
