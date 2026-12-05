@@ -6,8 +6,8 @@
 // each conversation by its newest message, its tabs count conversations, and
 // the opened message shows the earlier ones under "Eerder in dit gesprek".
 //
-// @spec openspec/changes/an-inbox-shows-a-conversation-once/tasks.md#task-2
-// @spec openspec/changes/an-inbox-shows-a-conversation-once/tasks.md#task-3
+// @spec openspec/changes/archive/2026-12-05-an-inbox-shows-a-conversation-once/tasks.md#task-2
+// @spec openspec/changes/archive/2026-12-05-an-inbox-shows-a-conversation-once/tasks.md#task-3
 
 import assert from 'node:assert/strict'
 import { test } from 'node:test'

@@ -935,7 +935,7 @@ function withOnlyFields(action, only) {
  *
  * @param {object|null} message An inbox row with its `_source`.
  * @return {string} The conversation key, '' without an id.
- * @spec openspec/changes/an-inbox-shows-a-conversation-once/tasks.md#task-2
+ * @spec openspec/changes/archive/2026-12-05-an-inbox-shows-a-conversation-once/tasks.md#task-2
  */
 export function conversationKeyOf(message) {
 	const source = message?._source || {}
@@ -964,7 +964,7 @@ function receivedMs(message) {
  *
  * @param {Array<object>} messages The loaded messages.
  * @return {Array<object>} One message per conversation.
- * @spec openspec/changes/an-inbox-shows-a-conversation-once/tasks.md#task-2
+ * @spec openspec/changes/archive/2026-12-05-an-inbox-shows-a-conversation-once/tasks.md#task-2
  */
 export function conversationsOf(messages) {
 	const list = Array.isArray(messages) ? messages : []
@@ -989,7 +989,7 @@ export function conversationsOf(messages) {
  * @param {Array<object>} messages The loaded messages.
  * @param {object|null} message The opened message.
  * @return {Array<object>} The earlier (and any later) messages of its conversation.
- * @spec openspec/changes/an-inbox-shows-a-conversation-once/tasks.md#task-3
+ * @spec openspec/changes/archive/2026-12-05-an-inbox-shows-a-conversation-once/tasks.md#task-3
  */
 export function earlierInConversation(messages, message) {
 	const key = conversationKeyOf(message)

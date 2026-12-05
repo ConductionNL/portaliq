@@ -319,7 +319,7 @@ export function detailFields(collection, row) {
  * @param {object|null} [row] The record, for the `{field}` places.
  * @return {string} The text to show.
  * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-may-say-how-the-values-of-any-of-its-fields-read
- * @spec openspec/changes/a-detail-field-names-an-account-and-its-holder/tasks.md#task-2
+ * @spec openspec/changes/archive/2026-12-05-a-detail-field-names-an-account-and-its-holder/tasks.md#task-2
  */
 export function templated(text, template, row = null) {
 	if (text === '' || typeof template !== 'string' || !template.includes('{value}')) {
@@ -348,7 +348,7 @@ const TEMPLATE_PLACE = /\{([A-Za-z_][A-Za-z0-9_]{0,99})\}/g
  * @param {string} words Template words around `{value}`.
  * @param {object|null} row The record.
  * @return {string|null} The words, or null.
- * @spec openspec/changes/a-detail-field-names-an-account-and-its-holder/tasks.md#task-2
+ * @spec openspec/changes/archive/2026-12-05-a-detail-field-names-an-account-and-its-holder/tasks.md#task-2
  */
 function placesFilled(words, row) {
 	let missing = false
@@ -656,7 +656,7 @@ function labelled(value, valueLabels, context) {
  *
  * @param {unknown} value The account number.
  * @return {string} The grouped number.
- * @spec openspec/changes/a-detail-field-names-an-account-and-its-holder/tasks.md#task-2
+ * @spec openspec/changes/archive/2026-12-05-a-detail-field-names-an-account-and-its-holder/tasks.md#task-2
  */
 export function ibanGroups(value) {
 	const compact = String(value).replace(/\s+/g, '').toUpperCase()

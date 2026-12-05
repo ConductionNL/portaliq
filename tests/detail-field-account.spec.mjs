@@ -6,7 +6,7 @@
 // `format: iban` writes the account in groups of four, and a template may name
 // another field of the record ("{value} · {ibanHolder}").
 //
-// @spec openspec/changes/a-detail-field-names-an-account-and-its-holder/tasks.md#task-2
+// @spec openspec/changes/archive/2026-12-05-a-detail-field-names-an-account-and-its-holder/tasks.md#task-2
 
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
