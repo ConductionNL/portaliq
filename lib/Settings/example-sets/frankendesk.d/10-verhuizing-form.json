@@ -1,5 +1,5 @@
 {
-	"$comment": "Mijn Lindenmark's 'Verhuizing doorgeven' as boards frankendesk/PtForm and PtCheck draw it: a signed-in form in four parts (Wie verhuist, Verhuisdatum, Nieuw adres, Bewijs van het adres), then 'Controleer uw antwoorden' with the statement of truth, then the confirmation with the case number and what happens now. A buildiq registrationForm bound on the portal by a portalFormBinding (page /verhuizing-doorgeven/aanvragen of site mijn-lindenmark). The submit files a dossiq case of case type verhuizing-doorgeven (dossiq package burgerzaken), found by its identifier, the answers gathered into the case's intakeAnswers. Form and binding are optional, so the set installs without dossiq or before that case type exists. Dutch, with English in translations.en. Everything is fictional.",
+	"$comment": "Mijn Lindenmark's 'Verhuizing doorgeven' as boards frankendesk/PtForm and PtCheck draw it: a signed-in form in four parts (Wie verhuist, Verhuisdatum, Nieuw adres, Bewijs van het adres), then 'Controleer uw antwoorden' with the statement of truth, then the confirmation with the case number and what happens now. A buildiq registrationForm bound on the portal by a portalFormBinding (page /verhuizing-doorgeven/aanvragen of site mijn-lindenmark). The submit files a dossiq case of case type verhuizing-doorgeven (dossiq package burgerzaken), found by its identifier, the answers gathered into the case's intakeAnswers. Form and binding are optional, so the set installs without dossiq or before that case type exists. Dutch, with English, French and German in translations. Everything is fictional.",
 	"objects": [
 		{
 			"key": "formulier-verhuizing-lindenmark",
@@ -309,6 +309,190 @@
 							"bewijsBestand": {
 								"label": "Proof of address",
 								"description": "Only when you send it yourself. PDF, JPG or PNG, 2 MB at most."
+							}
+						}
+					},
+					"fr": {
+						"formName": "Déclarer un déménagement",
+						"confirmationText": "Votre demande a été envoyée. Vous la trouvez dans votre aperçu.",
+						"confirmation": {
+							"title": "Votre demande a été envoyée",
+							"body": "Votre numéro de dossier est {reference}. Vous trouvez votre demande dans votre aperçu.",
+							"next": [
+								{
+									"title": "Nous vérifions votre demande",
+									"text": "L'équipe du registre de la population vérifie votre demande, en général en un jour ouvrable."
+								},
+								{
+									"title": "Il manque quelque chose ?",
+									"text": "Vous le voyez d'abord dans votre aperçu, et vous recevez un message."
+								},
+								{
+									"title": "La décision",
+									"text": "La décision et la confirmation de votre inscription arrivent dans vos documents. Vous recevez un message dès qu'elles y sont."
+								}
+							]
+						},
+						"steps": {
+							"wie-verhuist": {
+								"title": "Qui déménage",
+								"note": {
+									"title": "Ce que nous savons déjà est rempli",
+									"items": [
+										"Votre nom et votre adresse actuelle viennent du registre de la population. Une erreur ? Signalez-la dans Mes données, pas ici."
+									]
+								}
+							},
+							"verhuisdatum": {
+								"title": "Date du déménagement"
+							},
+							"nieuw-adres": {
+								"title": "Nouvelle adresse"
+							},
+							"bewijs": {
+								"title": "Preuve d'adresse",
+								"description": "Le ministère vous inscrit dès qu'il a une preuve de la nouvelle adresse : un contrat de location, un acte d'achat ou une déclaration de l'occupant principal.",
+								"note": {
+									"title": "Nous pouvons récupérer le contrat de location pour vous",
+									"items": [
+										"Si votre bailleur est raccordé, nous récupérons le contrat de location chez lui si vous êtes d'accord.",
+										"Nous ne récupérons pas : le loyer et vos coordonnées bancaires.",
+										"Vous le retrouvez dans Mes données, sous Qui a utilisé vos données."
+									]
+								}
+							},
+							"controleren": {
+								"title": "Vérifiez vos réponses"
+							}
+						},
+						"fields": {
+							"wieVerhuist": {
+								"label": "Qui déménage ?",
+								"optionLabels": {
+									"alleen-ik": "Moi seul",
+									"met-gezin": "Moi et des membres de ma famille"
+								},
+								"optionDescriptions": {
+									"alleen-ik": "Vous déménagez seul.",
+									"met-gezin": "Des enfants ou un partenaire qui vivent à votre adresse déménagent avec vous."
+								}
+							},
+							"meeverhuizers": {
+								"label": "Qui déménage avec vous ?",
+								"description": "Seulement si des membres de votre famille déménagent avec vous. Par exemple : Ava Lindqvist, ma fille."
+							},
+							"verhuisdatum": {
+								"label": "Quel jour déménagez-vous ?",
+								"description": "À partir de ce jour, vous habitez à la nouvelle adresse. Déclarez le déménagement au plus tard cinq jours après."
+							},
+							"nieuwAdres": {
+								"label": "Nouvelle adresse"
+							},
+							"postDoorsturen": {
+								"label": "Mon courrier peut aller à la nouvelle adresse à partir de la date du déménagement"
+							},
+							"bewijsKeuze": {
+								"label": "Comment recevons-nous la preuve d'adresse ?",
+								"optionLabels": {
+									"ophalen": "Oui, récupérez-la pour moi chez le bailleur",
+									"zelf-meesturen": "Non, je l'envoie moi-même"
+								}
+							},
+							"bewijsBestand": {
+								"label": "Preuve d'adresse",
+								"description": "Seulement si vous l'envoyez vous-même. PDF, JPG ou PNG, 2 Mo au maximum."
+							}
+						}
+					},
+					"de": {
+						"formName": "Umzug melden",
+						"confirmationText": "Ihr Antrag wurde gesendet. Sie finden ihn in Ihrer Übersicht.",
+						"confirmation": {
+							"title": "Ihr Antrag wurde gesendet",
+							"body": "Ihre Vorgangsnummer ist {reference}. Sie finden Ihren Antrag in Ihrer Übersicht.",
+							"next": [
+								{
+									"title": "Wir prüfen Ihren Antrag",
+									"text": "Das Team Melderegister prüft Ihren Antrag, meist innerhalb eines Werktags."
+								},
+								{
+									"title": "Fehlt etwas?",
+									"text": "Dann sehen Sie es zuerst in Ihrer Übersicht und bekommen eine Nachricht."
+								},
+								{
+									"title": "Die Entscheidung",
+									"text": "Die Entscheidung und die Bestätigung Ihrer Anmeldung kommen zu Ihren Dokumenten. Sie bekommen eine Nachricht, sobald sie da sind."
+								}
+							]
+						},
+						"steps": {
+							"wie-verhuist": {
+								"title": "Wer zieht um",
+								"note": {
+									"title": "Was wir schon wissen, ist ausgefüllt",
+									"items": [
+										"Ihr Name und Ihre jetzige Adresse kommen aus dem Melderegister. Stimmt etwas nicht? Melden Sie es unter Meine Daten, nicht hier."
+									]
+								}
+							},
+							"verhuisdatum": {
+								"title": "Umzugsdatum"
+							},
+							"nieuw-adres": {
+								"title": "Neue Adresse"
+							},
+							"bewijs": {
+								"title": "Nachweis der Adresse",
+								"description": "Das Ministerium meldet Sie an, sobald ein Nachweis der neuen Adresse vorliegt: ein Mietvertrag, ein Kaufvertrag oder eine Erklärung des Hauptbewohners.",
+								"note": {
+									"title": "Wir können den Mietvertrag für Sie abrufen",
+									"items": [
+										"Ist Ihr Vermieter angeschlossen, rufen wir den Mietvertrag bei ihm ab, wenn Sie einverstanden sind.",
+										"Wir rufen nicht ab: die Miete und Ihre Bankdaten.",
+										"Sie sehen es unter Meine Daten, bei Wer Ihre Daten verwendet hat."
+									]
+								}
+							},
+							"controleren": {
+								"title": "Prüfen Sie Ihre Antworten"
+							}
+						},
+						"fields": {
+							"wieVerhuist": {
+								"label": "Wer zieht um?",
+								"optionLabels": {
+									"alleen-ik": "Nur ich",
+									"met-gezin": "Ich und Familienmitglieder"
+								},
+								"optionDescriptions": {
+									"alleen-ik": "Sie ziehen allein um.",
+									"met-gezin": "Kinder oder ein Partner, die an Ihrer Adresse wohnen, ziehen mit um."
+								}
+							},
+							"meeverhuizers": {
+								"label": "Wer zieht mit Ihnen um?",
+								"description": "Nur wenn Familienmitglieder mit umziehen. Zum Beispiel: Ava Lindqvist, meine Tochter."
+							},
+							"verhuisdatum": {
+								"label": "An welchem Tag ziehen Sie um?",
+								"description": "Ab diesem Tag wohnen Sie an der neuen Adresse. Melden Sie den Umzug spätestens fünf Tage danach."
+							},
+							"nieuwAdres": {
+								"label": "Neue Adresse"
+							},
+							"postDoorsturen": {
+								"label": "Meine Post darf ab dem Umzugsdatum an die neue Adresse gehen"
+							},
+							"bewijsKeuze": {
+								"label": "Wie bekommen wir den Nachweis der Adresse?",
+								"optionLabels": {
+									"ophalen": "Ja, rufen Sie ihn für mich beim Vermieter ab",
+									"zelf-meesturen": "Nein, ich schicke ihn selbst mit"
+								}
+							},
+							"bewijsBestand": {
+								"label": "Nachweis der Adresse",
+								"description": "Nur wenn Sie ihn selbst mitschicken. PDF, JPG oder PNG, höchstens 2 MB."
 							}
 						}
 					}
