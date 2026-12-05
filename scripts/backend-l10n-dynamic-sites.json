@@ -7,11 +7,11 @@
 	"sites": {
 		"lib/BackgroundJob/NotificationDispatchJob.php::subjectLine::$key": {
 			"source": "tree",
-			"from": "the class constants SUBJECT_KEY and CHANGE_SUBJECT_KEY"
+			"from": "the class constants SUBJECT_KEY, CHANGE_SUBJECT_KEY and NEWS_SUBJECT_KEY"
 		},
 		"lib/BackgroundJob/NotificationDispatchJob.php::bodyText::$key": {
 			"source": "tree",
-			"from": "the class constants BODY_KEY and CHANGE_BODY_KEY"
+			"from": "the class constants BODY_KEY, CHANGE_BODY_KEY and NEWS_BODY_KEY"
 		},
 		"lib/BackgroundJob/PortalTaskDeliveryJob.php::writeInboxMessage::self::SUBJECT_KEYS[$delivery->kind]": {
 			"source": "tree",
