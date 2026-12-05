@@ -1,0 +1,45 @@
+// SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+// SPDX-License-Identifier: EUPL-1.2
+//
+// The account's fields in the page post to the instance's own sign-in and
+// return through the account route (portal-sign-in-in-page).
+
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import { platformAddresses } from '../src/site/lib/passwordSignIn.js'
+
+test('the sign-in, its token and the way back follow the account route', () => {
+	assert.deepEqual(
+		platformAddresses('/index.php/apps/portaliq/portal/api/session/nextcloud?portal=mijn-kvk'),
+		{
+			login: '/index.php/login',
+			token: '/index.php/csrftoken',
+			redirect: '/index.php/apps/portaliq/portal/api/session/nextcloud?portal=mijn-kvk',
+		},
+	)
+	assert.equal(platformAddresses('/apps/portaliq/portal/api/session/nextcloud').login, '/login')
+	assert.equal(platformAddresses('/cloud/index.php/apps/portaliq/x').token, '/cloud/index.php/csrftoken')
+})
+
+test('the way back is never another host', () => {
+	assert.equal(platformAddresses('https://evil.example/apps/portaliq/x').redirect, '')
+	assert.equal(platformAddresses('//evil.example/apps/portaliq/x').redirect, '')
+})
+
+test('the form never posts to this app and names the fields the platform reads', () => {
+	const source = readFileSync(new URL('../src/site/components/chrome/PasswordSignIn.vue', import.meta.url), 'utf8')
+	for (const name of ['user', 'password', 'requesttoken', 'redirect_url']) {
+		assert.ok(source.includes(`name="${name}"`), name)
+	}
+	assert.ok(!source.includes('/apps/portaliq/portal/api/session/password'))
+})
+
+test('the Mijn KVK sign-in page asks for the account in the page and shows DigiD and eHerkenning as not offered', () => {
+	const site = JSON.parse(readFileSync(new URL('../lib/Settings/sites/mijn-kvk.json', import.meta.url), 'utf8'))
+	const auth = site.portal.authentication
+	assert.equal(auth.modeLabels.nextcloud.form, 'password')
+	assert.equal(auth.modeLabels.nextcloud.button, 'Inloggen')
+	assert.deepEqual(auth.signInPage.unavailable.buttons.map((b) => b.label), ['Inloggen met DigiD', 'Inloggen met eHerkenning'])
+	assert.ok(!auth.modes.includes('digid'))
+})

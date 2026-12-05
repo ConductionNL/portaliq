@@ -4308,3 +4308,243 @@ body:has(.pq-plain__header) .pq-site__skip {
 .pq-site .pq-site__header--emblem .ac-header__navigation-secondary .pq-menu {
 	background-color: transparent;
 }
+
+/*
+ * ============================================================================
+ * THE SIGN-IN PAGE IN THE PORTAL (portal-sign-in-in-page, board kvk/PtSignIn).
+ *
+ * A page that writes `blocks` puts them in a column beside the cards; a page
+ * with `ground: primary-light` lies on the set's light primary band, edge to
+ * edge; the account card may carry its fields; a card of ways not offered
+ * here shows buttons that do nothing. The measures are set tokens, each
+ * falling back to the sign-in page's own values.
+ * ============================================================================
+ */
+.pq-signin--with-blocks {
+	grid-template-columns: minmax(0, 1fr) minmax(0, var(--nldesign-website-signin-aside-width, 440px));
+	column-gap: var(--nldesign-website-signin-aside-gap, 48px);
+	align-items: start;
+}
+
+.pq-signin--ground {
+	padding-block: var(--nldesign-website-band-padding-block-start, 40px)
+		var(--nldesign-website-band-padding-block-end, 64px);
+	background-color: var(--nldesign-color-primary-light, Canvas);
+	box-shadow: 0 0 0 100vmax var(--nldesign-color-primary-light, Canvas);
+	clip-path: inset(0 -100vmax);
+}
+
+.pq-signin--with-blocks .pq-signin__cards {
+	grid-template-columns: minmax(0, 1fr);
+	gap: var(--nldesign-website-grid-gap, 24px);
+	margin-block-end: var(--nldesign-website-grid-gap, 32px);
+}
+
+.pq-signin--with-blocks .pq-signin__intro.utrecht-paragraph {
+	margin-block-end: var(--nldesign-website-signin-intro-gap, 32px);
+	font-size: var(--nldesign-website-lead-font-size, 1.25rem);
+	font-weight: 300;
+}
+
+.pq-signin__card .pq-signin__card-head:not(:has(.pq-signin__mark)) {
+	display: block;
+}
+
+/* The account's fields in the page. */
+.pq-password-signin {
+	display: grid;
+	gap: 16px;
+	max-inline-size: 420px;
+}
+
+.pq-password-signin__field {
+	display: grid;
+	gap: 8px;
+}
+
+.pq-password-signin__label {
+	font-size: 14px;
+	font-weight: 500;
+	line-height: 20px;
+}
+
+.pq-password-signin__input {
+	box-sizing: border-box;
+	inline-size: 100%;
+	block-size: var(--nldesign-website-control-min-block-size, 48px);
+	padding: 0 12px;
+	border: 1px solid var(--nldesign-color-text-muted, currentcolor);
+	border-radius: var(--nldesign-website-border-radius, 4px);
+	background-color: var(--utrecht-document-background-color, Canvas);
+	color: var(--utrecht-document-color, CanvasText);
+	font: inherit;
+	font-size: 16px;
+}
+
+.pq-password-signin__input:focus-visible {
+	outline: var(--utrecht-focus-outline-width, 2px)
+		var(--utrecht-focus-outline-style, solid)
+		var(--utrecht-focus-outline-color, currentcolor);
+	outline-offset: 2px;
+}
+
+.pq-password-signin__row {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 20px;
+	margin-block-start: 4px;
+}
+
+.pq-password-signin__button {
+	min-inline-size: 160px;
+	block-size: 48px;
+	padding: 0 20px;
+	border: 1px solid var(--nldesign-color-action, var(--nldesign-color-primary, CanvasText));
+	border-radius: var(--nldesign-website-border-radius, 4px);
+	background-color: var(--nldesign-color-action, var(--nldesign-color-primary, CanvasText));
+	color: var(--nldesign-color-action-text, var(--nldesign-color-primary-text, Canvas));
+	font: inherit;
+	font-weight: 500;
+	cursor: pointer;
+}
+
+.pq-password-signin__lost {
+	font-size: 15px;
+}
+
+.pq-password-signin__error {
+	margin: 0;
+	color: var(--nldesign-color-error, CanvasText);
+}
+
+/* Ways in shown but not offered here. */
+.pq-signin__unavailable {
+	margin-block-end: var(--nldesign-website-grid-gap, 32px);
+}
+
+.pq-signin__unavailable-buttons {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 12px;
+}
+
+.pq-signin__unavailable-button {
+	display: inline-flex;
+	align-items: center;
+	gap: 10px;
+	block-size: 48px;
+	padding: 0 20px;
+	border: 1px solid var(--nldesign-color-action, var(--nldesign-color-primary, currentcolor));
+	border-radius: var(--nldesign-website-border-radius, 4px);
+	background-color: var(--utrecht-document-background-color, Canvas);
+	color: var(--nldesign-color-action, var(--nldesign-color-primary, currentcolor));
+	font: inherit;
+	font-weight: 500;
+	line-height: 1;
+	cursor: not-allowed;
+}
+
+.pq-signin__unavailable-mark {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	inline-size: 24px;
+	block-size: 24px;
+	background-color: var(--nldesign-color-primary-light, transparent);
+	color: var(--nldesign-color-primary, currentcolor);
+}
+
+.pq-signin__unavailable-mark svg {
+	inline-size: 16px;
+	block-size: 16px;
+}
+
+.pq-signin__unavailable-note.pq-signin__hint {
+	font-size: 14px;
+	font-weight: 300;
+	line-height: 1.5;
+}
+
+/* The blocks beside the cards. */
+.pq-signin__aside {
+	display: grid;
+	gap: var(--nldesign-website-grid-gap, 20px);
+	align-content: start;
+}
+
+.pq-signin__block {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+	padding: var(--nldesign-website-block-padding, 28px);
+	border-radius: var(--nldesign-website-border-radius-large, 8px);
+}
+
+.pq-signin__block--inverse {
+	background-color: var(--nldesign-color-primary, CanvasText);
+	color: var(--nldesign-color-primary-text, Canvas);
+	--utrecht-heading-3-color: var(--nldesign-color-primary-text, Canvas);
+	--utrecht-paragraph-color: var(--nldesign-color-primary-text, Canvas);
+}
+
+.pq-signin__block--card {
+	border: 1px solid
+		var(--nldesign-website-card-border-color, var(--nldesign-color-border, currentcolor));
+	background-color: var(--utrecht-document-background-color, Canvas);
+}
+
+.pq-signin__block-title.utrecht-heading-3 {
+	margin: 0;
+	font-size: 22px;
+	line-height: 28px;
+}
+
+.pq-signin__block--inverse .pq-signin__block-title.utrecht-heading-3 {
+	color: inherit;
+}
+
+.pq-signin__block-text.utrecht-paragraph {
+	margin: 0;
+	color: inherit;
+	font-size: 15px;
+	font-weight: 300;
+	line-height: 1.5;
+}
+
+.pq-signin__block-buttons {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 10px;
+	margin-block-start: 8px;
+}
+
+.pq-signin__block-button {
+	display: inline-flex;
+	align-items: center;
+	block-size: 44px;
+	padding: 0 18px;
+	border: 2px solid currentcolor;
+	border-radius: var(--nldesign-website-border-radius, 4px);
+	color: inherit;
+	font-weight: 500;
+	text-decoration: none;
+}
+
+.pq-signin__block-link {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	margin-block-start: 8px;
+	font-size: 16px;
+}
+
+.pq-signin__block-link svg {
+	inline-size: 16px;
+	block-size: 16px;
+}
+
+.pq-signin__aside .pq-signin__staff.utrecht-paragraph {
+	margin: 0;
+	font-size: 14px;
+}
