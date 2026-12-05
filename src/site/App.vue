@@ -1049,6 +1049,10 @@ export default {
 			if (this.accountRoute) {
 				// Signed out, the own area is the sign-in page.
 				if (!this.session) {
+					// A sign-in page that says `breadcrumb: false` stands without a trail (board kvk/PtSignIn).
+					if (authenticationIn(this.site?.authentication, this.site?.locale).signInPage?.breadcrumb === false) {
+						return []
+					}
 					return signInCrumbs(this.route, this.t, this.hrefForRoute)
 				}
 				return accountCrumbs(this.accountEntry, this.t, this.hrefForRoute, {
