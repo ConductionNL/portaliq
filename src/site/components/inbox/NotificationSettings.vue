@@ -11,6 +11,9 @@
 	really deliver a push (`pushAvailable`). When the
 	organisation offers the government message box, one more choice lets the
 	resident switch letters to it off (inbox-berichtenbox-channel, REQ-MBC-005).
+	News is a row only when an app on the portal sends news (declares a
+	`<app>.news` rule), and is off until the resident switches it on
+	(a-resident-opts-in-to-news, REQ-NAP-014).
 -->
 <template>
 	<details v-if="loaded" class="pq-notification-settings">
@@ -99,12 +102,15 @@ import {
 	messageBoxChoice,
 	withMessageBoxChoice,
 } from '../../../shared/messageBox.js'
+import { isOnByDefault, offersNews } from '../../../shared/newsChoice.js'
 
 /** The kinds a resident can choose for, with their English source labels. */
 export const KINDS = [
 	{ key: 'case.updated', label: 'Changes on your cases' },
 	{ key: 'message.created', label: 'New messages' },
+	{ key: 'news', label: 'News' },
 ]
+
 
 /**
  * @spec openspec/specs/site-portal-parity/spec.md#requirement-notification-choices-must-be-settable-per-kind-req-srp-031
@@ -119,6 +125,8 @@ export default {
 		t: { type: Function, required: true },
 		/** The settings answer, when the caller already has it (tests). */
 		initial: { type: Object, default: null },
+		/** The portal's contributions: news is offered only when one sends it. */
+		contributions: { type: Object, default: null },
 	},
 
 	data() {
@@ -136,7 +144,8 @@ export default {
 		 * @spec openspec/specs/site-portal-parity/spec.md#requirement-notification-choices-must-be-settable-per-kind-req-srp-031
 		 */
 		kinds() {
-			return KINDS
+			const news = offersNews(this.contributions)
+			return KINDS.filter((kind) => kind.key !== 'news' || news)
 		},
 
 		/**
@@ -190,11 +199,12 @@ export default {
 		/**
 		 * @param {string} kind The kind.
 		 * @param {string} channel The channel.
-		 * @return {boolean} Whether it is on; a missing choice means on.
+		 * @return {boolean} Whether it is on; a missing choice means on, except for news.
 		 * @spec openspec/specs/site-portal-parity/spec.md#requirement-notification-choices-must-be-settable-per-kind-req-srp-031
 		 */
 		isOn(kind, channel) {
-			return this.choices[kind]?.[channel] !== false
+			const choice = this.choices[kind]?.[channel]
+			return isOnByDefault(kind) ? choice !== false : choice === true
 		},
 
 		/**

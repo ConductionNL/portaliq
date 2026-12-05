@@ -58,6 +58,20 @@ class NotificationChannels implements NotificationChannelsInterface {
 	public const KIND_MESSAGE_CREATED = 'message.created';
 
 	/**
+	 * The kind news counts as: off until the resident switches it on.
+	 *
+	 * @var string
+	 */
+	public const KIND_NEWS = 'news';
+
+	/**
+	 * A rule key of the news kind: an app's key whose last part is `news`.
+	 *
+	 * @var string
+	 */
+	private const NEWS_RULE_PATTERN = '/^[a-z][a-z0-9_-]*\.(?:[A-Za-z0-9_-]+\.)*news$/';
+
+	/**
 	 * Wire the channels. Without a push service or a reader, no push is sent.
 	 *
 	 * @param PushDeliveryService|null $push   Sends the web push.
@@ -110,8 +124,54 @@ class NotificationChannels implements NotificationChannelsInterface {
 	}//end kindOf()
 
 	/**
+	 * The kind of a notice from its rule key and record: a news rule is news
+	 * whatever record it points at, else as {@see kindOf()}.
+	 *
+	 * @param string                $ruleKey The rule key.
+	 * @param array<string, string> $record  The record, or [].
+	 *
+	 * @return string
+	 *
+	 * @spec openspec/changes/a-resident-opts-in-to-news/specs/portal-notifications-and-preferences/spec.md#requirement-news-reaches-a-resident-only-after-they-opt-in-req-nap-014
+	 */
+	public function kindOfRule(string $ruleKey, array $record): string {
+		if (self::isNewsRule(ruleKey: $ruleKey) === true) {
+			return self::KIND_NEWS;
+		}
+
+		return $this->kindOf(record: $record);
+	}//end kindOfRule()
+
+	/**
+	 * Whether a rule key is of the news kind (`<app>.news`, `<app>.<x>.news`).
+	 *
+	 * @param string $ruleKey The rule key.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/changes/a-resident-opts-in-to-news/specs/portal-notifications-and-preferences/spec.md#requirement-news-reaches-a-resident-only-after-they-opt-in-req-nap-014
+	 */
+	public static function isNewsRule(string $ruleKey): bool {
+		return preg_match(self::NEWS_RULE_PATTERN, $ruleKey) === 1;
+	}//end isNewsRule()
+
+	/**
+	 * Whether a kind is on when the resident made no choice: every kind but
+	 * news, which a resident opts in to.
+	 *
+	 * @param string $kind The kind.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/changes/a-resident-opts-in-to-news/specs/portal-notifications-and-preferences/spec.md#requirement-news-reaches-a-resident-only-after-they-opt-in-req-nap-014
+	 */
+	public static function onByDefault(string $kind): bool {
+		return $kind !== self::KIND_NEWS;
+	}//end onByDefault()
+
+	/**
 	 * Whether the account wants this kind on this channel. A missing choice
-	 * means on. Push is never wanted while the bound transport cannot put a
+	 * means on, except for news. Push is never wanted while the bound transport cannot put a
 	 * push on a device: the attempt would be logged as sent for nothing.
 	 *
 	 * @param array<string, mixed> $account The account.
@@ -136,12 +196,35 @@ class NotificationChannels implements NotificationChannelsInterface {
 		}
 
 		$preferences = ($account['notificationPreferences'] ?? null);
-		if (is_array($preferences) === false || is_array(($preferences[$kind] ?? null)) === false) {
-			return true;
+		if (is_array($preferences) === false) {
+			$preferences = [];
 		}
 
-		return ($preferences[$kind][$channel] ?? true) !== false;
+		return $this->chosen(choices: ($preferences[$kind] ?? null), kind: $kind, channel: $channel);
 	}//end wants()
+
+	/**
+	 * One stored choice: a missing one is the kind's default, and only a
+	 * stored `true` switches news on.
+	 *
+	 * @param mixed  $choices The stored choices for the kind.
+	 * @param string $kind    The kind.
+	 * @param string $channel The channel.
+	 *
+	 * @return bool
+	 */
+	private function chosen(mixed $choices, string $kind, string $channel): bool {
+		$default = self::onByDefault(kind: $kind);
+		if (is_array($choices) === false || array_key_exists($channel, $choices) === false) {
+			return $default;
+		}
+
+		if ($default === false) {
+			return $choices[$channel] === true;
+		}
+
+		return $choices[$channel] !== false;
+	}//end chosen()
 
 	/**
 	 * Whether a push can reach a device at all: a push service and a reader
@@ -190,7 +273,7 @@ class NotificationChannels implements NotificationChannelsInterface {
 
 	/**
 	 * Every kind and channel the resident chooses, with a stored `false` kept
-	 * and anything else on.
+	 * and anything else on; news is on only when stored `true`.
 	 *
 	 * @param mixed $stored The stored `notificationPreferences`.
 	 *
@@ -204,10 +287,9 @@ class NotificationChannels implements NotificationChannelsInterface {
 		}
 
 		$complete = [];
-		foreach ([self::KIND_CASE_UPDATED, self::KIND_MESSAGE_CREATED] as $kind) {
+		foreach ([self::KIND_CASE_UPDATED, self::KIND_MESSAGE_CREATED, self::KIND_NEWS] as $kind) {
 			foreach ([self::CHANNEL_EMAIL, self::CHANNEL_PUSH] as $channel) {
-				$choices = ($stored[$kind] ?? null);
-				$complete[$kind][$channel] = (is_array($choices) === false || ($choices[$channel] ?? true) !== false);
+				$complete[$kind][$channel] = $this->chosen(choices: ($stored[$kind] ?? null), kind: $kind, channel: $channel);
 			}
 		}
 

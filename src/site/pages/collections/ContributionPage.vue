@@ -387,18 +387,35 @@
 					@close="pending = null" />
 			</div>
 
-			<DetailCard
-				v-else-if="item.kind === 'detail'"
-				:collection="item.collection"
-				:row="detailRow(item)"
-				:quietWhenEmpty="item.quietWhenEmpty === true"
-				:api="api"
-				:proposeAction="item.proposeAction"
-				:label="item.block.label || ''"
-				:level="sectionLevel"
-				:showTimeline="item.block.timeline !== false"
-				:t="tr"
-				:locale="lang" />
+			<template v-else-if="item.kind === 'detail'">
+				<DetailCard
+					:collection="item.collection"
+					:row="detailRow(item)"
+					:quietWhenEmpty="item.quietWhenEmpty === true"
+					:api="api"
+					:proposeAction="item.proposeAction"
+					:editAction="item.editAction || null"
+					:label="item.block.label || ''"
+					:level="sectionLevel"
+					:showTimeline="item.block.timeline !== false"
+					:t="tr"
+					:locale="lang"
+					@edit="(action, row) => onRowAction(item, action, row)" />
+				<!-- The card's edit link opens the same form a table row's does. -->
+				<SlotHost
+					v-if="pending && pending.collectionId === item.collection.id"
+					:key="pendingKey"
+					name="rowAction"
+					:dialog="pending.dialog"
+					:action="pending.action"
+					:collection="item.collection"
+					:row="pending.row"
+					:api="api"
+					:t="tr"
+					:locale="lang"
+					@done="afterWrite(item.collection)"
+					@close="pending = null" />
+			</template>
 
 			<!-- One figure as a segmented bar (site-school-blocks). -->
 			<SegmentedFigure

@@ -795,4 +795,33 @@ class NotificationDispatchJobTest extends TestCase {
 			$this->assertNotSame('push', $row['data']['channel'] ?? null);
 		}
 	}//end testNoPushIsRecordedWhileTheTransportCannotDeliver()
+	/**
+	 * News (an app's `<app>.news` rule) is off until the resident switches
+	 * it on: no e-mail and no log row without the choice, and once chosen the
+	 * e-mail says it is news, whatever record the notice points at.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/a-resident-opts-in-to-news/specs/portal-notifications-and-preferences/spec.md#requirement-news-reaches-a-resident-only-after-they-opt-in-req-nap-014
+	 */
+	public function testNewsIsSentOnlyAfterTheResidentOptsIn(): void {
+		$created  = [];
+		$captured = [];
+		$pushes   = [];
+		$news     = ['ruleKey' => 'pipelinq.news', 'record' => ['app' => 'pipelinq', 'collection' => 'myMessages', 'id' => 'm-1']] + self::ARGUMENT;
+
+		$job = $this->jobWithPush(account: ['@self' => ['id' => 'account-1'], 'email' => 'r@example.org'], created: $created, captured: $captured, pushes: $pushes);
+		$this->invokeRun($job, $news);
+		$this->assertArrayNotHasKey('to', $captured);
+		$this->assertSame([], $created);
+
+		$optedIn = ['@self' => ['id' => 'account-1'], 'email' => 'r@example.org', 'notificationPreferences' => ['news' => ['email' => true]]];
+		$job     = $this->jobWithPush(account: $optedIn, created: $created, captured: $captured, pushes: $pushes);
+		$this->invokeRun($job, $news);
+		$this->assertSame(['r@example.org'], $captured['to']);
+		$this->assertStringContainsString('News from Test Org', $captured['subject']);
+		$this->assertStringContainsString('Test Org has news for you in the portal. Read it:', $captured['body']);
+		$this->assertStringNotContainsString('Something changed', $captured['subject'].$captured['body']);
+	}//end testNewsIsSentOnlyAfterTheResidentOptsIn()
+
 }//end class
