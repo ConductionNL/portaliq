@@ -5,7 +5,7 @@
 // frankendesk/PtForm): every part with its state as a tag (Klaar, Bezig,
 // Nog doen) and the review step last as "Daarna". Pure, so a node test pins it.
 //
-// @spec openspec/changes/form-task-list/specs/portal-intake-form/spec.md#requirement-a-form-in-parts-may-show-its-parts-as-a-task-list-beside-the-form
+// @spec openspec/changes/archive/2026-12-05-form-task-list/specs/portal-intake-form/spec.md#requirement-a-form-in-parts-may-show-its-parts-as-a-task-list-beside-the-form
 
 /**
  * The parts of a flow with their state.

@@ -1709,7 +1709,7 @@ export default {
 		 *
 		 * @return {boolean} Whether it does.
 		 *
-		 * @spec openspec/changes/form-task-list/specs/portal-intake-form/spec.md#requirement-a-form-in-parts-may-show-its-parts-as-a-task-list-beside-the-form
+		 * @spec openspec/changes/archive/2026-12-05-form-task-list/specs/portal-intake-form/spec.md#requirement-a-form-in-parts-may-show-its-parts-as-a-task-list-beside-the-form
 		 */
 		tasksLayout() {
 			return this.hasSteps && this.render?.settings?.progress === 'tasks'
@@ -1720,7 +1720,7 @@ export default {
 		 *
 		 * @return {string} The line, or ''.
 		 *
-		 * @spec openspec/changes/form-task-list/specs/portal-intake-form/spec.md#requirement-a-form-in-parts-may-show-its-parts-as-a-task-list-beside-the-form
+		 * @spec openspec/changes/archive/2026-12-05-form-task-list/specs/portal-intake-form/spec.md#requirement-a-form-in-parts-may-show-its-parts-as-a-task-list-beside-the-form
 		 */
 		partLine() {
 			const list = taskList(this.flow, this.stepIndex, this.furthestStep)

@@ -224,7 +224,7 @@ export default {
 		 * next "Volgende stap" goes on from there, not to the review.
 		 *
 		 * @param {number} index The part's index, before the current one.
-		 * @spec openspec/changes/form-task-list/specs/portal-intake-form/spec.md#requirement-a-form-in-parts-may-show-its-parts-as-a-task-list-beside-the-form
+		 * @spec openspec/changes/archive/2026-12-05-form-task-list/specs/portal-intake-form/spec.md#requirement-a-form-in-parts-may-show-its-parts-as-a-task-list-beside-the-form
 		 */
 		revisitStep(index) {
 			if (index >= this.stepIndex) {
