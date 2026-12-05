@@ -3615,7 +3615,10 @@ dropped; an entry that names no block or changes nothing SHALL be left out.
 
 An entry MAY name a block without a collection (a greeting, a start tile) by an empty `collection`,
 and MAY name `blockDisplay`, the display the app gave the block, so two blocks of one type on one
-collection (the messages as a list and as recent changes) are told apart. A `cases` block MAY take
+collection (the messages as a list and as recent changes) are told apart, and MAY name
+`blockTogether` (a boolean): the entry then names only the `documents` block that gathers several
+rows' papers in one card (`together`) when true, or only one that does not when false, so the papers
+of the shown row and those of the paid ones are told apart; an entry without it names either. A `cases` block MAY take
 the display `folder`, `compact` or `row` (one line per case). An entry MAY say `hidden: true`: the
 site SHALL then leave that block out of the page. An entry MAY give an `order` from 0 to 99: the
 blocks whose entry gives one SHALL stand in that order among themselves, in the places those blocks
@@ -3657,6 +3660,14 @@ text of several lines there reads as a short list. The steps as bars SHALL read 
 - **THEN** the greeting and "Wat u nog moet doen" run across the width
 - **AND** "Berichtenbox" and "Lopende zaken", one line per case, stand in the main column, the three notes in the side column, each with its link
 - **AND** no start tiles and no "Recent" list are drawn
+
+#### Scenario: Mijn Zuidwaard's invoices in two columns as board zuidwaard/PtInvoices
+- **GIVEN** portal `mijn-zuidwaard` lays out shillinq's page `salesInvoices`: the documents block with `blockTogether: true` aside under "Betaalbewijzen", and a note "Vragen over een factuur?" aside
+- **WHEN** Wilma Brands opens Facturen on a wide screen and chooses VF-2026-0318
+- **THEN** the invoice list, the open invoice with its pay card and its own papers ("Documenten") stand in the main column
+- **AND** "Betaalbewijzen" and "Vragen over een factuur?" stand in the side column
+- **AND** in English they read "Proofs of payment" and "Questions about an invoice?"
+- @e2e exclude pinned by `tests/block-layout.spec.mjs` ("a portal tells the papers of the shown row from those gathered in one card") and `tests/Unit/Service/Cms/PortalBlockLayoutTest.php`; checked live on Nextcloud 34 + PostgreSQL 16
 
 #### Scenario: A case row carries its number and the day it came in
 - **GIVEN** portal `mijnoverheid-voorbeeld` gives the cases rows the line "{identifier} · ingediend {startDate}" ("{identifier} · submitted {startDate}" in English)

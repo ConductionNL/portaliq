@@ -10,7 +10,8 @@
  * stands (`order`) and whether it stands at all (`hidden`). The block is named
  * by its type and collection id (empty for a block without a collection, a
  * start tile), and optionally by the app that contributes it, the page it
- * stands on and the display the app gave it (`blockDisplay`). The app's page stays generic; the portal lays it out the way its own
+ * stands on, the display the app gave it (`blockDisplay`) and whether it gathers several rows' papers in one card
+ * (`blockTogether`). The app's page stays generic; the portal lays it out the way its own
  * boards do. An entry without a type or collection, or with nothing to
  * change, is left out; an unknown display or place is dropped.
  *
@@ -112,7 +113,7 @@ class PortalBlockLayout {
 		}
 
 		$changes = array_merge(
-			$this->drawing(entry: $entry, type: $names['type']),
+			$this->drawing(entry: $entry, type: (string) $names['type']),
 			$this->headings(entry: $entry),
 		);
 		if ($changes === []) {
@@ -124,13 +125,14 @@ class PortalBlockLayout {
 
 	/**
 	 * The names of the block an entry lays out: its type and collection (empty
-	 * for a block without one), and the app, the page and the app's display
-	 * when the entry names them; null without a type or with a malformed
-	 * collection.
+	 * for a block without one), and the app, the page, the app's display and
+	 * whether the block gathers several rows in one card (`blockTogether`, a
+	 * real boolean only) when the entry names them; null without a type or
+	 * with a malformed collection.
 	 *
 	 * @param array<string, mixed> $entry The entry as stored.
 	 *
-	 * @return array<string, string>|null The names.
+	 * @return array<string, string|bool>|null The names.
 	 */
 	private function names(array $entry): ?array {
 		$name       = '/^[A-Za-z][A-Za-z0-9_-]*$/';
@@ -154,6 +156,10 @@ class PortalBlockLayout {
 		$blockDisplay = $this->text(value: ($entry['blockDisplay'] ?? ''));
 		if (preg_match($name, $blockDisplay) === 1) {
 			$out['blockDisplay'] = $blockDisplay;
+		}
+
+		if (is_bool($entry['blockTogether'] ?? null) === true) {
+			$out['blockTogether'] = $entry['blockTogether'];
 		}
 
 		return $out;

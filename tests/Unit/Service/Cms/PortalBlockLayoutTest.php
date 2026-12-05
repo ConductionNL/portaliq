@@ -159,6 +159,31 @@ class PortalBlockLayoutTest extends TestCase {
 	}//end testAnEntryMayHideOrderAndTellBlocksApartByDisplay()
 
 	/**
+	 * Two documents blocks on one collection are told apart by whether they
+	 * gather several rows in one card; only a real boolean is kept.
+	 *
+	 * @return void
+	 */
+	public function testAnEntryMayTellDocumentsApartByTogether(): void {
+		$layout = (new PortalBlockLayout())->project(
+			layout: [
+				['type' => 'documents', 'collection' => 'salesInvoices', 'blockTogether' => true, 'place' => 'aside'],
+				['type' => 'documents', 'collection' => 'salesInvoices', 'blockTogether' => false, 'order' => 1],
+				['type' => 'documents', 'collection' => 'salesInvoices', 'blockTogether' => 'yes', 'place' => 'main'],
+			],
+		);
+
+		$this->assertSame(
+			expected: [
+				['type' => 'documents', 'collection' => 'salesInvoices', 'blockTogether' => true, 'place' => 'aside'],
+				['type' => 'documents', 'collection' => 'salesInvoices', 'blockTogether' => false, 'order' => 1],
+				['type' => 'documents', 'collection' => 'salesInvoices', 'place' => 'main'],
+			],
+			actual: $layout,
+		);
+	}//end testAnEntryMayTellDocumentsApartByTogether()
+
+	/**
 	 * A cases block's open-only filter is kept as a boolean, on cases only.
 	 *
 	 * @return void
