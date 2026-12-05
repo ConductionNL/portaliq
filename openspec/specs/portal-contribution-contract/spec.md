@@ -4240,6 +4240,26 @@ Without the list, or without the resident's choices, the page MUST show no card.
 - **AND** the board's SMS sentence is not drawn, since no SMS transport exists
 - @e2e exclude pinned by `tests/details-notice-summary.spec.mjs` and `PortalShellTest`; live check in the pull request
 
+### Requirement: A portal may draw a collection table as a list
+
+A `blockLayout` entry for a `collection` block MAY give `display: list` with `rows`: a `titleTemplate`
+and a `subtitleTemplate` with `{field}` places, `subtitleTemplates` per stored status, an
+`amountField`, a `statusField` and `statusTones` per stored status (neutral, success, warning, error),
+and per language code under `translations` the three sentences. The shell MUST keep only well-formed
+field names, sentences of at most 200 characters, at most 20 statuses and known tones; `rows` on any
+other block type is left out. The site MUST then draw the block's rows as a list: per row the title
+(else the first column's text), the line under it, and on the right the amount as currency over a
+pill with the status in the collection's words and its tone. A row MUST open its record as the
+table's does and the open row MUST be marked; the collection's lead and sums stay; row actions stay on
+the record's card. Without `display: list` the block stays a table.
+
+#### Scenario: board zuidwaard/PtInvoices, Al je facturen
+- **GIVEN** Mijn Zuidwaard lays out shillinq's `salesInvoices` collection block as `display: list`, `place: aside`, labelled "Al je facturen", with `titleTemplate` `{invoiceLines.0.itemName}`, `subtitleTemplate` "factuur {invoiceNumber} · {invoiceDate} · betalen voor {dueDate}" and for a paid invoice "factuur {invoiceNumber} · {invoiceDate}", `amountField` `grossAmount` and `statusField` `lifecycleState`
+- **WHEN** Wilma opens Facturen
+- **THEN** the side column lists each invoice by what it is for with its number and dates under it, and its amount over its status pill ("Open", "Betaald")
+- **AND** "Betaald tot nu toe" still closes the list, and picking an invoice opens it in the main column
+- @e2e exclude pinned by `tests/collection-list.spec.mjs` and `PortalBlockLayoutTest`; live check in the pull request
+
 ### Requirement: A detail field may read as an account number and name other fields of its record
 
 A `fieldConfigs` entry MAY carry `format: iban`; the normaliser MUST keep it, and the site MUST write

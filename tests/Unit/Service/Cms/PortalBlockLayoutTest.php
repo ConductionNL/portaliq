@@ -290,4 +290,50 @@ class PortalBlockLayoutTest extends TestCase {
 			actual: $shell['blockLayout'],
 		);
 	}//end testTheShellServesTheLayout()
+
+	/**
+	 * A collection table drawn as a list keeps its row keys to a fixed shape.
+	 *
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-draw-a-collection-table-as-a-list
+	 *
+	 * @return void
+	 */
+	public function testACollectionTableMayBeDrawnAsAList(): void {
+		$layout = (new PortalBlockLayout())->project(
+			layout: [
+				[
+					'type'       => 'collection',
+					'collection' => 'salesInvoices',
+					'display'    => 'list',
+					'rows'       => [
+						'titleTemplate'     => ' {invoiceLines.0.itemName} ',
+						'subtitleTemplate'  => 'factuur {invoiceNumber}',
+						'subtitleTemplates' => ['paid' => 'betaald', 'bad key!' => 'x', 'issued' => ['x']],
+						'amountField'       => 'grossAmount',
+						'statusField'       => 'lifecycle state',
+						'statusTones'       => ['paid' => 'success', 'issued' => 'loud'],
+						'translations'      => ['en' => ['subtitleTemplate' => 'invoice {invoiceNumber}'], 'x y' => ['titleTemplate' => 'no']],
+						'onClick'           => 'alert(1)',
+					],
+				],
+				['type' => 'collection', 'collection' => 'other', 'display' => 'cards'],
+				['type' => 'steps', 'collection' => 'mijnZaken', 'display' => 'list', 'rows' => ['amountField' => 'x']],
+			],
+		);
+
+		$this->assertSame(
+			expected: [
+				'titleTemplate'     => '{invoiceLines.0.itemName}',
+				'subtitleTemplate'  => 'factuur {invoiceNumber}',
+				'subtitleTemplates' => ['paid' => 'betaald'],
+				'amountField'       => 'grossAmount',
+				'statusTones'       => ['paid' => 'success'],
+				'translations'      => ['en' => ['subtitleTemplate' => 'invoice {invoiceNumber}']],
+			],
+			actual: $layout[0]['rows'],
+		);
+		$this->assertSame(expected: 'list', actual: $layout[0]['display']);
+		$this->assertCount(expectedCount: 2, haystack: $layout, message: 'an unknown display alone changes nothing');
+		$this->assertArrayNotHasKey(key: 'rows', array: $layout[1], message: 'rows belong to a collection block only');
+	}//end testACollectionTableMayBeDrawnAsAList()
 }//end class

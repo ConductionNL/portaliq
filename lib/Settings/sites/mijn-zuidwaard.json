@@ -233,6 +233,48 @@
 		],
 		"blockLayout": [
 			{
+				"type": "collection",
+				"collection": "salesInvoices",
+				"app": "shillinq",
+				"page": "salesInvoices",
+				"display": "list",
+				"place": "aside",
+				"order": 0,
+				"label": "Al je facturen",
+				"labels": {
+					"en": "All your invoices"
+				},
+				"rows": {
+					"titleTemplate": "{invoiceLines.0.itemName}",
+					"subtitleTemplate": "factuur {invoiceNumber} · {invoiceDate} · betalen voor {dueDate}",
+					"subtitleTemplates": {
+						"paid": "factuur {invoiceNumber} · {invoiceDate}",
+						"written-off": "factuur {invoiceNumber} · {invoiceDate}",
+						"cancelled": "factuur {invoiceNumber} · {invoiceDate}",
+						"declined": "factuur {invoiceNumber} · {invoiceDate}"
+					},
+					"amountField": "grossAmount",
+					"statusField": "lifecycleState",
+					"statusTones": {
+						"issued": "warning",
+						"overdue": "error",
+						"disputed": "warning",
+						"paid": "success"
+					},
+					"translations": {
+						"en": {
+							"subtitleTemplate": "invoice {invoiceNumber} · {invoiceDate} · pay before {dueDate}",
+							"subtitleTemplates": {
+								"paid": "invoice {invoiceNumber} · {invoiceDate}",
+								"written-off": "invoice {invoiceNumber} · {invoiceDate}",
+								"cancelled": "invoice {invoiceNumber} · {invoiceDate}",
+								"declined": "invoice {invoiceNumber} · {invoiceDate}"
+							}
+						}
+					}
+				}
+			},
+			{
 				"type": "detail",
 				"collection": "salesInvoices",
 				"app": "shillinq",
@@ -244,17 +286,6 @@
 						"issued",
 						"disputed"
 					]
-				}
-			},
-			{
-				"type": "collection",
-				"collection": "salesInvoices",
-				"app": "shillinq",
-				"page": "salesInvoices",
-				"place": "aside",
-				"label": "Al je facturen",
-				"labels": {
-					"en": "All your invoices"
 				}
 			},
 			{

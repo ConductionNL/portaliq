@@ -27,9 +27,46 @@
 			data-testid="collection-table-lead">
 			{{ lead }}
 		</p>
+		<!-- The table drawn as a list (a portal's `display: list`, board
+		     zuidwaard/PtInvoices "Al je facturen"): a title and a line, on
+		     the right an amount over a status pill. A row opens its record;
+		     its actions stay on the record's card. -->
+		<ul
+			v-if="rowsLayout"
+			class="pq-collection-table__list"
+			:aria-labelledby="labelledby || undefined"
+			data-testid="collection-list">
+			<li
+				v-for="(entry, rowIndex) in listEntries"
+				:key="keyOf(entry.row, rowIndex)"
+				class="pq-collection-table__item"
+				:class="{ 'pq-collection-table__item--current': isCurrent(entry.row) }"
+				:aria-current="isCurrent(entry.row) ? 'true' : undefined"
+				data-testid="collection-list-row">
+				<span class="pq-collection-table__item-text">
+					<button
+						v-if="selectable"
+						type="button"
+						class="pq-collection-table__item-title pq-collection-table__item-open"
+						data-testid="collection-list-open"
+						@click="select(entry.row)">
+						{{ entry.title || t('Open') }}
+					</button>
+					<strong v-else class="pq-collection-table__item-title">{{ entry.title }}</strong>
+					<span v-if="entry.subtitle" class="pq-collection-table__item-meta">{{ entry.subtitle }}</span>
+				</span>
+				<span
+					v-if="entry.amount || entry.status"
+					class="pq-collection-table__item-end">
+					<strong v-if="entry.amount" class="pq-collection-table__item-amount">{{ entry.amount }}</strong>
+					<DataBadge v-if="entry.status" :text="entry.status" :state="entry.tone" />
+				</span>
+			</li>
+		</ul>
 		<!-- The table roles are named because a narrow box draws the rows as
 		     blocks, and a display change can drop a table's semantics. -->
 		<table
+			v-else
 			class="utrecht-table pq-collection-table"
 			role="table"
 			:aria-labelledby="labelledby || undefined"
@@ -160,8 +197,10 @@
 </template>
 
 <script>
+import DataBadge from '../mijn/DataBadge.vue'
 import QrValue from './QrValue.vue'
 import { unavailableReason } from '../../../shared/rowAction.js'
+import { amountOf, statusText, subtitleOf, titled, toneOf } from '../mijn/displays.js'
 import {
 	badgeModifier,
 	deriveColumns,
@@ -191,7 +230,7 @@ import { collectionSums } from './sums.js'
 export default {
 	name: 'CollectionTable',
 
-	components: { QrValue },
+	components: { DataBadge, QrValue },
 
 	props: {
 		/** The collection: `id`, `kind`, `columns`. */
@@ -216,6 +255,12 @@ export default {
 		t: { type: Function, required: true },
 		/** The language. */
 		locale: { type: String, default: 'nl' },
+		/**
+		 * How the rows read as a list (a portal's `display: list`):
+		 * `{titleTemplate, subtitleTemplate, subtitleTemplates, amountField,
+		 * statusField, statusTones}`. Null draws the table.
+		 */
+		rowsLayout: { type: Object, default: null },
 	},
 
 	emits: ['select', 'rowAction'],
@@ -225,6 +270,27 @@ export default {
 	},
 
 	computed: {
+		/**
+		 * The rows as list entries: title (else the first column's text), the
+		 * line under it, the amount and the status in words with its tone.
+		 *
+		 * @return {Array<object>}
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-draw-a-collection-table-as-a-list
+		 */
+		listEntries() {
+			const layout = this.rowsLayout || {}
+			const first = this.columns[0]
+			return this.objects.map((row) => ({
+				row,
+				title: titled(row, layout, this.collection, this.locale)
+					|| (first ? this.cellText(row, first) : ''),
+				subtitle: subtitleOf(row, layout, this.collection, this.locale),
+				amount: amountOf(row, layout, this.locale),
+				status: layout.statusField ? statusText(row, layout, this.collection, this.locale) : '',
+				tone: toneOf(row, layout),
+			}))
+		},
+
 		/**
 		 * The collection's sums over the rows on screen.
 		 *
@@ -381,6 +447,78 @@ export default {
 </script>
 
 <style scoped>
+.pq-collection-table__list {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+}
+
+.pq-collection-table__item {
+	display: flex;
+	align-items: flex-start;
+	gap: 0.75rem;
+	padding-block: 0.75rem;
+}
+
+.pq-collection-table__item + .pq-collection-table__item {
+	border-block-start: 1px solid var(--color-border, #e4e6ea);
+}
+
+.pq-collection-table__item--current {
+	padding-inline: 0.75rem;
+	background-color: var(
+		--utrecht-table-row-selected-background-color,
+		var(--nldesign-color-primary-light, Highlight)
+	);
+	color: var(--utrecht-table-row-selected-color, inherit);
+}
+
+.pq-collection-table__item-text {
+	display: flex;
+	flex: 1;
+	flex-direction: column;
+	gap: 2px;
+	min-inline-size: 0;
+}
+
+.pq-collection-table__item-title {
+	font-weight: var(--utrecht-typography-weight-scale-bold-font-weight, bold);
+}
+
+.pq-collection-table__item-open {
+	padding: 0;
+	border: 0;
+	background: none;
+	color: inherit;
+	font: inherit;
+	font-weight: var(--utrecht-typography-weight-scale-bold-font-weight, bold);
+	text-align: start;
+	cursor: pointer;
+}
+
+.pq-collection-table__item-open:hover,
+.pq-collection-table__item-open:focus-visible {
+	text-decoration: underline;
+}
+
+.pq-collection-table__item-meta {
+	color: var(--thematiq-website-text-muted, var(--nldesign-color-text-muted, inherit));
+	font-size: 0.875rem;
+}
+
+.pq-collection-table__item-end {
+	display: flex;
+	flex: none;
+	flex-direction: column;
+	align-items: flex-end;
+	gap: 4px;
+}
+
+.pq-collection-table__item-amount {
+	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
+}
+
 .pq-collection-table__lead {
 	margin: 0 0 var(--utrecht-space-block-md, 1rem);
 }
