@@ -143,8 +143,8 @@ class MijnLindenmarkSiteTest extends TestCase {
 	}//end testTheCasePageAndSideColumnFollowTheBoards()
 
 	/**
-	 * Signed in, the menu stands in the header in board PtHeader's order, without the reports
-	 * section no Lindenmark board draws.
+	 * Signed in, the menu and the acting-for chooser stand in the header in board PtHeader's
+	 * order, without the reports section no Lindenmark board draws.
 	 *
 	 * @return void
 	 */
@@ -153,8 +153,8 @@ class MijnLindenmarkSiteTest extends TestCase {
 		$this->assertTrue(condition: $menu['inHeader']);
 		$this->assertSame(expected: ['Overzicht', 'Mijn zaken', 'Berichten', 'Mijn gegevens'], actual: array_column($menu['groups'], 'title'));
 		$this->assertContains(needle: 'portaliq:meldingen', haystack: $menu['leaveOut']);
-		// The header variant has no slot for the chooser, so it stays above the content.
-		$this->assertArrayNotHasKey(key: 'actingForInHeader', array: $menu);
+		// Board PtHeader's 'Handelend voor': the chooser beside the resident's name.
+		$this->assertTrue(condition: $menu['actingForInHeader']);
 	}//end testTheMenuStandsInTheHeaderAsPtHeaderDraws()
 
 	/**

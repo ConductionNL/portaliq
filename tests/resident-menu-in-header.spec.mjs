@@ -103,6 +103,12 @@ test('the shell puts the bar menu in the header and empties the side column', ()
 	)
 })
 
+test('Mijn Lindenmark draws its resident menu and the chooser in the bar', () => {
+	const portal = JSON.parse(read('lib/Settings/sites/mijn-lindenmark.json')).portal
+	assert.equal(portal.residentMenu.inHeader, true)
+	assert.equal(portal.residentMenu.actingForInHeader, true)
+})
+
 test('MijnOverheid (voorbeeld) draws its resident menu in the bar', () => {
 	const site = JSON.parse(read('lib/Settings/sites/mijnoverheid-voorbeeld.json'))
 	const portal = site.portal || site
@@ -115,6 +121,10 @@ test('the shell puts the acting-for chooser in the header and the overview leave
 	const app = read('src/site/App.vue')
 	assert.match(app, /site\?\.residentMenu\?\.actingForInHeader === true\n\t+&& Boolean\(this\.session\)/)
 	assert.match(app, /<template v-if="actingForInHeader" #account>\n\t+<ActingForBar\n\t+compact/)
+	// A designed header draws the chooser too, with or without a utility line
+	// (board frankendesk/PtHeader), not only the plain one.
+	const header = read('src/site/components/BrandHeader.vue')
+	assert.equal(header.match(/<slot v-if="session" name="account" \/>\n\t+<HeaderTools/g)?.length, 2)
 	const area = read('src/site/components/AccountArea.vue')
 	assert.match(area, /<ActingForBar\n\t+v-if="isHome && !actingForInHeader"/)
 	assert.match(area, /this\.portal\?\.residentMenu\?\.actingForInHeader === true/)
