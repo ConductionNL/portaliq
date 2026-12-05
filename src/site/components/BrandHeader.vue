@@ -18,17 +18,19 @@
 		:class="{
 			'pq-site__header--designed': designed && !emblem,
 			'pq-site__header--emblem': emblem,
+			'pq-site__header--stripe-top': stripePlacement === 'top',
+			'pq-site__header--lockup': lockup && !emblem,
 		}"
 		data-testid="site-header">
 		<!-- THE UTILITY BAR (header-utility-bar), only when the block names a
 		     line: the line at the left, the languages and the way in at the
 		     right, as a company start board draws them above the masthead. -->
 		<div
-			v-if="utilityText"
+			v-if="utilityBar"
 			class="pq-site__utility"
 			data-testid="site-header-utility">
 			<div class="container pq-site__utility-row">
-				<p class="pq-site__utility-line">
+				<p v-if="utilityText" class="pq-site__utility-line">
 					<strong
 						v-if="utilityLabelText"
 						class="pq-site__utility-label"
@@ -45,7 +47,7 @@
 					<NlLanguageNav
 						v-if="languageEntries.length > 1"
 						class="pq-site__header-languages"
-						:locales="headerLanguageEntries"
+						:locales="otherLanguagesOnly ? otherHeaderLanguages : headerLanguageEntries"
 						:current="languages.current || ''"
 						:label="languageLabel" />
 					<!-- What the shell adds beside the signed-in name, such as
@@ -145,6 +147,13 @@
 				<div>
 					<div class="con-logo-container header" />
 					<span class="sr-only">{{ logoLabel }}</span>
+					<!-- A product lockup (board kvk/PtHeader): a thin rule between
+					     the logo and the portal's name, the name set as a label. -->
+					<span
+						v-if="lockup"
+						class="pq-site__lockup-rule"
+						aria-hidden="true"
+						data-testid="site-header-lockup-rule" />
 					<!-- With a subtitle the name stands over it, such as the
 					     ministry under the portal's name (board frankendesk/PtHeader). -->
 					<span v-if="subtitleText" class="pq-site__title-stack">
@@ -197,7 +206,7 @@
 					@click.prevent="$emit('navigate', actionLink.route)">
 					{{ actionLink.label }}
 				</a>
-				<template v-if="designed && !utilityText">
+				<template v-if="designed && !utilityBar">
 					<!-- The portal's languages before the search, as board
 					     zuiddrecht/Header draws them; only with two or more. -->
 					<NlLanguageNav
@@ -468,6 +477,21 @@ export default {
 		subtitle: { type: [String, Object], default: '' },
 		/** Whether the masthead shows the logo alone, the name for screen readers only. */
 		logoOnly: { type: Boolean, default: false },
+		/**
+		 * The utility bar with the languages and the way in even without a
+		 * line (board kvk/PtHeader); false keeps the bar to a block that names
+		 * a line.
+		 */
+		utilityTools: { type: Boolean, default: false },
+		/**
+		 * Where the set's brand stripe runs: `top` above the whole header
+		 * (board kvk/PtHeader), anything else under the menu bar as before.
+		 */
+		stripePlacement: { type: String, default: '' },
+		/** The logo, a thin rule and the portal's name as a label (board kvk/PtHeader). */
+		lockup: { type: Boolean, default: false },
+		/** The utility bar names only the languages the page is not in ("English" on a Dutch page). */
+		otherLanguagesOnly: { type: Boolean, default: false },
 		/** Turns a route into its address on this host; the shell passes its own. */
 		hrefFor: { type: Function, default: (route) => route },
 	},
@@ -602,6 +626,21 @@ export default {
 		 * @return {Array<object>} `{locale, label, href, name?}` entries.
 		 * @spec openspec/specs/site-chrome/spec.md#requirement-mijn-lindenmark-offers-french-and-german-req-sfg-004
 		 */
+		/**
+		 * The header's entries without the page's own language.
+		 *
+		 * @return {Array<object>} `{locale, label, href, name?}` entries.
+		 * @spec openspec/changes/portal-header-lockup/specs/portaliq-cms/spec.md#requirement-the-utility-bar-may-carry-the-tools-without-a-line
+		 */
+		otherHeaderLanguages() {
+			const current = String(this.languages?.current || '')
+				.toLowerCase()
+				.split(/[-_]/)[0]
+			return this.headerLanguageEntries.filter(
+				(entry) => String(entry.locale || '').toLowerCase().split(/[-_]/)[0] !== current,
+			)
+		},
+
 		headerLanguageEntries() {
 			if (this.languages?.codes !== true) {
 				return this.languageEntries
@@ -650,6 +689,18 @@ export default {
 		 */
 		utilityText() {
 			return inLanguage(this.utilityLine, this.languages?.current)
+		},
+
+		/**
+		 * Whether the utility bar shows: for a line, or for the tools alone
+		 * when the block asks for them.
+		 *
+		 * @return {boolean}
+		 *
+		 * @spec openspec/changes/portal-header-lockup/specs/portaliq-cms/spec.md#requirement-the-utility-bar-may-carry-the-tools-without-a-line
+		 */
+		utilityBar() {
+			return this.utilityText !== '' || (this.utilityTools && this.designed && !this.emblem)
 		},
 
 		/**

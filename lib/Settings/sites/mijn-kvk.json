@@ -164,7 +164,21 @@
 				}
 			}
 		},
-		"accountLabel": "Mijn KVK",
+		"accountLabel": "Inloggen",
+		"regions": {
+			"header": [
+				{
+					"id": "header",
+					"widgetKey": "brandHeader",
+					"props": {
+						"utilityTools": true,
+						"lockup": true,
+						"stripePlacement": "top",
+						"otherLanguagesOnly": true
+					}
+				}
+			]
+		},
 		"texts": {
 			"nl": {
 				"Add an e-mail address so we can tell you when something changes.": "Voeg een e-mailadres toe. Dan laten we je weten als er iets verandert.",
