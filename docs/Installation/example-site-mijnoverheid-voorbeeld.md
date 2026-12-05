@@ -25,7 +25,7 @@ The command only writes what is missing, like the [Zuiddrecht example site](exam
 
 ## The Woo request form
 
-`/woo-verzoek-indienen` holds the Woo request form of board rijkshuisstijl/PtForm: an introduction ("Voordat u begint"), then the organisation the request goes to as cards, what the request is about, an e-mail address, and a check of the answers with the truth and privacy statements. The form and its binding come with the ministry example set (`occ openregister:example-set:install voorbeeldzaken`), after the site; they need Buildiq for the form and Dossiq's case type `woo-verzoek`. A sent request becomes a case under Lopende zaken. The connected organisations page links to it. The English page places the same Dutch form, with a note that a Woo request is made in Dutch.
+`/woo-verzoek-indienen` holds the Woo request form of board rijkshuisstijl/PtForm: an introduction ("Voordat u begint"), then the organisation the request goes to as cards, what the request is about, an e-mail address, and a check of the answers with the truth and privacy statements. The form and its binding come with the ministry example set (`occ openregister:example-set:install voorbeeldzaken`), after the site; they need Buildiq for the form and Dossiq's case type `woo-verzoek`. A sent request becomes a case under Lopende zaken. The connected organisations page links to it. The English page places the same form in English (the binding's `translations.en`), with a help line.
 
 ## Signing in
 

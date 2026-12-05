@@ -181,6 +181,83 @@
 					}
 				},
 				"confirmationText": "Wij hebben uw Woo-verzoek ontvangen. U vindt het bij Lopende zaken. Het besluit komt binnen vier weken in uw Berichtenbox.",
+				"translations": {
+					"en": {
+						"formName": "Submit a Woo request",
+						"confirmationText": "We have received your Woo request. You can find it under Open cases. The decision comes to your Message box within four weeks.",
+						"intro": {
+							"lead": "With a request under the Open Government Act (Woo) you ask an organisation to make documents public. You choose which organisation you send the request to. Then you fill in what it is about.",
+							"blocks": [
+								{
+									"title": "Good to know",
+									"items": [
+										"Filling this in takes about 10 minutes.",
+										"The organisation decides within four weeks. That period can be extended once by two weeks.",
+										"You do not have to say why you want the documents. A request is free of charge.",
+										"Your name and address go with the request. They are not made public.",
+										"You then follow the request under Open cases and receive post in your Message box."
+									]
+								},
+								{
+									"title": "What you need",
+									"items": [
+										"A description of the documents you are looking for, as precise as possible",
+										"The period it is about",
+										"An e-mail address for the acknowledgement of receipt"
+									]
+								},
+								{
+									"title": "And then?",
+									"items": [
+										"You immediately receive an acknowledgement of receipt with a case number.",
+										"The organisation collects and assesses the documents.",
+										"You receive the decision in your Message box, with the documents."
+									]
+								},
+								{
+									"title": "Already public?",
+									"text": "Many documents have already been published. Search open.overheid.nl first, then you may not need to make a request."
+								}
+							]
+						},
+						"steps": {
+							"uw-verzoek": {
+								"title": "Your request"
+							},
+							"uw-gegevens": {
+								"title": "Your details"
+							},
+							"controleren": {
+								"title": "Check and send"
+							}
+						},
+						"fields": {
+							"organisatie": {
+								"label": "Which organisation do you send the request to?",
+								"optionLabels": {
+									"ministerie-van-voorbeeldzaken": "Ministry of Example Affairs",
+									"dienst-voorbeeldregelingen": "Dienst Voorbeeldregelingen"
+								},
+								"optionDescriptions": {
+									"ministerie-van-voorbeeldzaken": "policy, legislation and parliamentary questions",
+									"dienst-voorbeeldregelingen": "grants and schemes for residents"
+								}
+							},
+							"onderwerp": {
+								"label": "Which documents are you looking for?",
+								"description": "Describe as precisely as possible what it is about. You do not have to say why you want the documents."
+							},
+							"periode": {
+								"label": "Which period?",
+								"description": "For example 2025 or January to March 2026."
+							},
+							"email": {
+								"label": "Your e-mail address",
+								"description": "For the acknowledgement of receipt. The decision comes to your Message box."
+							}
+						}
+					}
+				},
 				"status": "published"
 			}
 		}
