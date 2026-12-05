@@ -111,6 +111,7 @@ class DisplayKeys {
 			+ $this->statusNotes(display: $display, block: $block, collection: $collection)
 			+ (new RowTitleTemplate())->keys(display: $display, block: $block, collection: $collection)
 			+ (new RowSubtitleTemplate())->keys(display: $display, block: $block, collection: $collection)
+			+ (new RowSwitchValues())->keys(display: $display, block: $block)
 			+ $this->headLink(display: $display, block: $block);
 	}//end keys()
 

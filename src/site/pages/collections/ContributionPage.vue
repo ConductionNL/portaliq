@@ -641,9 +641,10 @@
 				@created="(object, written) => afterWrite(written || item.action)" />
 
 			<!-- The portal's own note under a contributed block ("Onderhoudscontract"
-			     under "Je installaties"); it shows only where its block shows. -->
+			     under "Je installaties", the direct-debit line under a detail
+			     card); it shows only where its block shows. -->
 			<BlockNote
-				v-if="item.kind === 'table' && blockNoteOf(item)"
+				v-if="(item.kind === 'table' || item.kind === 'detail') && blockNoteOf(item)"
 				:note="blockNoteOf(item)"
 				@navigate="$emit('navigate', $event)" />
 		</template>

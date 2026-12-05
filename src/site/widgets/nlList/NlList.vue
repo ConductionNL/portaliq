@@ -50,6 +50,29 @@
 			>
 		</li>
 	</ol>
+	<!-- LINES WITH A CHECK (board kvk/PtStart): a tick in the primary colour
+	     before each line, no bullet, as a start page lists what waits. -->
+	<ul
+		v-else-if="checks"
+		class="utrecht-unordered-list nl-list-checks"
+		data-testid="nl-list">
+		<li
+			v-for="(item, index) in safeItems"
+			:key="`${index}-${item.title}`"
+			class="utrecht-unordered-list__item nl-list-checks__item">
+			<svg
+				class="nl-list-checks__mark"
+				viewBox="0 0 24 24"
+				aria-hidden="true"
+				focusable="false">
+				<path d="M21,7L9,19L3.5,13.5L4.91,12.09L9,16.17L19.59,5.59L21,7Z" />
+			</svg>
+			<span v-if="item.text"
+				><strong>{{ item.title }}</strong> {{ item.text }}</span
+			>
+			<span v-else>{{ item.title }}</span>
+		</li>
+	</ul>
 	<component
 		:is="ordered ? 'ol' : 'ul'"
 		v-else
@@ -114,6 +137,14 @@ export default {
 		 */
 		numbered() {
 			return this.display === 'numbered'
+		},
+
+		/**
+		 * @return {boolean} Whether each line carries a tick instead of a bullet.
+		 * @spec openspec/changes/portal-start-page-blocks/specs/portaliq-cms/spec.md#requirement-a-list-may-mark-each-line-with-a-tick
+		 */
+		checks() {
+			return this.display === 'checks'
 		},
 	},
 
@@ -212,5 +243,36 @@ export default {
 	font-size: 0.875rem;
 	font-weight: 700;
 	line-height: 1;
+}
+
+.nl-list-checks {
+	display: grid;
+	gap: 10px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+	font-size: var(--utrecht-paragraph-font-size, 1rem);
+	line-height: 24px;
+}
+
+.nl-list-checks__item {
+	display: flex;
+	gap: 10px;
+	align-items: flex-start;
+	margin: 0;
+	padding: 0;
+}
+
+.nl-list-checks__item::before,
+.nl-list-checks__item::marker {
+	content: none;
+}
+
+.nl-list-checks__mark {
+	flex: none;
+	inline-size: 20px;
+	block-size: 20px;
+	margin-block-start: 2px;
+	fill: var(--nldesign-color-primary, currentcolor);
 }
 </style>
