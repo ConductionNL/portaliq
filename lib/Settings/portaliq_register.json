@@ -3,7 +3,7 @@
     "info": {
         "title": "Portaliq Register",
         "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry, traffic record, form and landing-page submission the app reads and writes.",
-        "version": "0.174.0"
+        "version": "0.175.0"
     },
     "x-openregister": {
         "type": "application",
@@ -20,7 +20,7 @@
                 "slug": "portaliq",
                 "title": "Portaliq Register",
                 "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry and traffic record the app reads and writes.",
-                "version": "0.174.0",
+                "version": "0.175.0",
                 "schemas": [
                     "exampleDocument",
                     "glossaryTerm",
@@ -2931,7 +2931,7 @@
             "portal": {
                 "slug": "portal",
                 "icon": "Web",
-                "version": "0.67.0",
+                "version": "0.68.0",
                 "title": "Portal",
                 "authorization": {
                     "read": [
@@ -4133,7 +4133,7 @@
                         "title": "Layout of contributed blocks",
                         "type": "array",
                         "maxItems": 24,
-                        "description": "How the portal draws a block an app contributes to the own area, so the app's page reads like the portal's own boards. `type` and `collection` name the block (`collection` empty for a block without one, such as a start tile; `app` optionally the app that contributes it, `page` the page it stands on, `blockDisplay` the display the app gave it and `blockTogether` whether it gathers several rows' papers in one card, to tell two blocks on one collection apart). `display` changes how a block draws where its type knows another display (steps: list, bars or highlight; cases: folder, compact or row). `label` gives the block's heading, `labels` the heading in another language of the site by language code. `line` gives each item of the block one line under its title, filled from the item's record: `{field}` names a field, and a part between ` · ` whose field is empty is left out whole (\"{identifier} · ingediend {startDate}\"; cases in the row display); `lines` gives that line in another language of the site by language code. `place` puts the block across the width at the `top`, in the `main` column, or in a side column (`aside`) beside it; a page that places a block aside draws two columns on a wide screen and one on a narrow screen, the side column after the main one. `order` puts the blocks that carry one in that order among themselves; `hidden` leaves the block out; `open` on a cases block says whether it lists open cases only (false: the closed ones too, after the open ones); `drafts` on a tasks block also lists the resident's unfinished forms. A block no entry names stays as the app wrote it. Empty changes nothing.",
+                        "description": "How the portal draws a block an app contributes to the own area, so the app's page reads like the portal's own boards. `type` and `collection` name the block (`collection` empty for a block without one, such as a start tile; `app` optionally the app that contributes it, `page` the page it stands on, `blockDisplay` the display the app gave it and `blockTogether` whether it gathers several rows' papers in one card, to tell two blocks on one collection apart). `display` changes how a block draws where its type knows another display (steps: list, bars or highlight; cases: folder, compact or row). `label` gives the block's heading, `labels` the heading in another language of the site by language code. `line` gives each item of the block one line under its title, filled from the item's record: `{field}` names a field, and a part between ` · ` whose field is empty is left out whole (\"{identifier} · ingediend {startDate}\"; cases in the row display); `lines` gives that line in another language of the site by language code. `place` puts the block across the width at the `top`, in the `main` column, or in a side column (`aside`) beside it; a page that places a block aside draws two columns on a wide screen and one on a narrow screen, the side column after the main one. `order` puts the blocks that carry one in that order among themselves; `hidden` leaves the block out; `open` on a cases block says whether it lists open cases only (false: the closed ones too, after the open ones); `drafts` on a tasks block also lists the resident's unfinished forms; `opensRow` on a detail block names the row it shows before the resident picks one. A block no entry names stays as the app wrote it. Empty changes nothing.",
                         "items": {
                             "type": "object",
                             "required": [
@@ -4167,6 +4167,32 @@
                                     "maxLength": 80,
                                     "description": "The display the app gave the block, when two blocks of one type stand on one collection (the messages as a list and as recent changes). Empty: any display.",
                                     "example": "recent"
+                                },
+                                "opensRow": {
+                                    "type": "object",
+                                    "description": "On a `detail` block: the row it shows before the resident picks one in the list, the first whose `field` holds one of `in` (the open invoice, board zuidwaard/PtInvoices). Left out: the detail waits for a pick.",
+                                    "required": [
+                                        "field",
+                                        "in"
+                                    ],
+                                    "properties": {
+                                        "field": {
+                                            "type": "string",
+                                            "maxLength": 80
+                                        },
+                                        "in": {
+                                            "type": "array",
+                                            "minItems": 1,
+                                            "maxItems": 20
+                                        }
+                                    },
+                                    "example": {
+                                        "field": "lifecycleState",
+                                        "in": [
+                                            "issued",
+                                            "overdue"
+                                        ]
+                                    }
                                 },
                                 "blockTogether": {
                                     "type": "boolean",

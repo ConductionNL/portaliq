@@ -320,7 +320,7 @@
 						:objects="group.rows"
 						:loading="loadedOf(item.collection).loading"
 						:selectable="true"
-						:selectedRow="selected[item.collection.id] || null"
+						:selectedRow="selectedOf(item.collection)"
 						:rowActions="item.tableActions"
 						:offers="offers"
 						:busyRow="busyRow"
@@ -338,7 +338,7 @@
 					:objects="tableWindow(item).rows"
 					:loading="loadedOf(item.collection).loading"
 					:selectable="true"
-					:selectedRow="selected[item.collection.id] || null"
+					:selectedRow="selectedOf(item.collection)"
 					:rowActions="item.tableActions"
 					:offers="offers"
 					:busyRow="busyRow"
@@ -758,7 +758,11 @@ import { blocks as mijnBlocks } from '../../components/mijn/index.js'
 import { mijnTranslator, siteHref } from '../../components/mijn/rows.js'
 import { fillTemplate, recordLabel } from '../../components/mijn/template.js'
 import { TODAY_FIELDS, todayValues } from '../../components/mijn/todayLine.js'
-import { pageParts, withBlockLayout } from '../../lib/blockLayout.js'
+import {
+	openingRow,
+	pageParts,
+	withBlockLayout,
+} from '../../lib/blockLayout.js'
 import { withOwnBlockWords } from '../../lib/portalTexts.js'
 import { filledHead, headButtons, recordHeadFor } from '../../lib/recordHead.js'
 import { addressLine, maskedBsn } from '../e/registeredDetails.js'
@@ -1943,7 +1947,34 @@ export default {
 			) {
 				return this.activeRecord
 			}
-			return this.selected[item.collection.id] || null
+			return this.selectedOf(item.collection)
+		},
+
+		/**
+		 * The row picked in a collection's table, else the row a detail block
+		 * on this page opens on (`opensRow`, blockLayout), else null.
+		 *
+		 * @param {object} collection The collection.
+		 * @return {object|null}
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-lay-out-the-blocks-an-app-contributes
+		 */
+		selectedOf(collection) {
+			const id = collection?.id
+			if (this.selected[id]) {
+				return this.selected[id]
+			}
+			if (this.recordPage && this.recordPage.collection === id) {
+				return null
+			}
+			const detail = this.blocks.find(
+				(item) =>
+					item.kind === 'detail'
+					&& item.collection?.id === id
+					&& item.block?.opensRow,
+			)
+			return detail
+				? openingRow(detail.block, this.loadedOf(detail.collection).objects)
+				: null
 		},
 
 		/**

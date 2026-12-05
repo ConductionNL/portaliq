@@ -67,6 +67,11 @@ class PortalBlockLayout {
 	private const LABEL_LENGTH = 80;
 
 	/**
+	 * At most this many values in a detail block's `opensRow`.
+	 */
+	private const MAX_OPENS_ROW_VALUES = 20;
+
+	/**
 	 * The entries in a fixed shape, in the portal's order.
 	 *
 	 * @param mixed $layout The portal's `blockLayout`.
@@ -199,13 +204,14 @@ class PortalBlockLayout {
 
 	/**
 	 * What only one block type takes: a cases block's open-only filter, kept
-	 * only as a real boolean, and a tasks block's `drafts` (it also lists the
-	 * resident's unfinished forms), kept only as true.
+	 * only as a real boolean, a tasks block's `drafts` (it also lists the
+	 * resident's unfinished forms), kept only as true, and a detail block's
+	 * `opensRow` (the row it shows before the resident picks one).
 	 *
 	 * @param array<string, mixed> $entry The entry as stored.
 	 * @param string               $type  The block type.
 	 *
-	 * @return array<string, bool> The open and drafts, each only when kept.
+	 * @return array<string, mixed> The open, drafts or opensRow, each only when kept.
 	 */
 	private function typed(array $entry, string $type): array {
 		if ($type === 'cases' && is_bool($entry['open'] ?? null) === true) {
@@ -216,8 +222,44 @@ class PortalBlockLayout {
 			return ['drafts' => true];
 		}
 
+		if ($type === 'detail') {
+			return $this->opensRow(when: ($entry['opensRow'] ?? null));
+		}
+
 		return [];
 	}//end typed()
+
+	/**
+	 * A detail block's `opensRow`: the field and the values of the row it
+	 * shows before the resident picks one, kept only as a field name and a
+	 * non-empty list of at most twenty strings, numbers or booleans.
+	 *
+	 * @param mixed $when The condition as stored.
+	 *
+	 * @return array<string, array<string, mixed>> The opensRow, or empty.
+	 */
+	private function opensRow(mixed $when): array {
+		if (is_array($when) === false || is_array($when['in'] ?? null) === false) {
+			return [];
+		}
+
+		$field = $this->text(value: ($when['field'] ?? ''));
+		if (preg_match('/^[A-Za-z][A-Za-z0-9_]*$/', $field) !== 1) {
+			return [];
+		}
+
+		$values = array_values(
+			array_filter(
+				$when['in'],
+				static fn (mixed $value): bool => is_string($value) === true || is_int($value) === true || is_bool($value) === true
+			)
+		);
+		if ($values === [] || count($values) > self::MAX_OPENS_ROW_VALUES) {
+			return [];
+		}
+
+		return ['opensRow' => ['field' => $field, 'in' => $values]];
+	}//end opensRow()
 
 	/**
 	 * The block's heading and its item line, each also per language.

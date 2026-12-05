@@ -233,6 +233,20 @@
 		],
 		"blockLayout": [
 			{
+				"type": "detail",
+				"collection": "salesInvoices",
+				"app": "shillinq",
+				"page": "salesInvoices",
+				"opensRow": {
+					"field": "lifecycleState",
+					"in": [
+						"overdue",
+						"issued",
+						"disputed"
+					]
+				}
+			},
+			{
 				"type": "documents",
 				"collection": "salesInvoices",
 				"app": "shillinq",

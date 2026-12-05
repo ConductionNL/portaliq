@@ -3618,7 +3618,11 @@ and MAY name `blockDisplay`, the display the app gave the block, so two blocks o
 collection (the messages as a list and as recent changes) are told apart, and MAY name
 `blockTogether` (a boolean): the entry then names only the `documents` block that gathers several
 rows' papers in one card (`together`) when true, or only one that does not when false, so the papers
-of the shown row and those of the paid ones are told apart; an entry without it names either. A `cases` block MAY take
+of the shown row and those of the paid ones are told apart; an entry without it names either. An
+entry on a `detail` block MAY give `opensRow` (`field` and a list `in`): until the resident picks a
+row, the detail, and every block that follows the row it shows, SHALL show the first row of the
+collection whose field holds one of those values, and the list SHALL mark that row as picked; a
+page without one waits for a pick, as before. A `cases` block MAY take
 the display `folder`, `compact` or `row` (one line per case). An entry MAY say `hidden: true`: the
 site SHALL then leave that block out of the page. An entry MAY give an `order` from 0 to 99: the
 blocks whose entry gives one SHALL stand in that order among themselves, in the places those blocks
@@ -3668,6 +3672,13 @@ text of several lines there reads as a short list. The steps as bars SHALL read 
 - **AND** "Betaalbewijzen" and "Vragen over een factuur?" stand in the side column
 - **AND** in English they read "Proofs of payment" and "Questions about an invoice?"
 - @e2e exclude pinned by `tests/block-layout.spec.mjs` ("a portal tells the papers of the shown row from those gathered in one card") and `tests/Unit/Service/Cms/PortalBlockLayoutTest.php`; checked live on Nextcloud 34 + PostgreSQL 16
+
+#### Scenario: Mijn Zuidwaard's invoices open on the open invoice
+- **GIVEN** portal `mijn-zuidwaard` gives shillinq's detail block on `salesInvoices` `opensRow` with `lifecycleState` in `overdue`, `issued` and `disputed`
+- **WHEN** Wilma Brands opens Facturen
+- **THEN** without a click the page shows VF-2026-0318 with "Betaal € 185,00 met iDEAL" and its own papers, the row marked in the list, as board zuidwaard/PtInvoices
+- **AND** when she picks VF-2026-0288 the page shows the paid invoice, without a pay card
+- @e2e exclude pinned by `tests/block-layout.spec.mjs` ("a detail block may open on the first row meeting a condition") and `tests/Unit/Service/Cms/PortalBlockLayoutTest.php`; checked live on Nextcloud 34 + PostgreSQL 16
 
 #### Scenario: A case row carries its number and the day it came in
 - **GIVEN** portal `mijnoverheid-voorbeeld` gives the cases rows the line "{identifier} · ingediend {startDate}" ("{identifier} · submitted {startDate}" in English)
