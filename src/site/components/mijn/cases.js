@@ -11,6 +11,7 @@ import { dueValueOf } from '../../../shared/casePage.js'
 import { caseStatus, caseTitle } from '../../../shared/myCases.js'
 import { formatTag } from '../../../shared/readingLanguage.js'
 import { isClosedCase } from './closedCase.js'
+import { MIJN_LANGUAGES as CARRIED } from './languages.js'
 
 export { isClosedCase }
 
@@ -83,7 +84,7 @@ export function dayInWords(value, today, locale, withYear = false) {
 		options.year = 'numeric'
 	}
 	return date.toLocaleDateString(
-		formatTag(locale),
+		formatTag(locale, CARRIED),
 		options,
 	)
 }

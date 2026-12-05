@@ -115,6 +115,9 @@ class PortalShell {
 			'greetingLine'   => mb_substr($this->text(value: ($portal['greetingLine'] ?? '')), 0, 300),
 			// That line in the site's other languages (greeting-line-in-the-page-language).
 			'greetingLines'  => $this->greetingLines(lines: ($portal['greetingLines'] ?? null)),
+			// The sentence under the heading of My details, per language (board zuidwaard/PtAccount).
+			'detailsIntro'   => mb_substr($this->text(value: ($portal['detailsIntro'] ?? '')), 0, 300),
+			'detailsIntros'  => $this->greetingLines(lines: ($portal['detailsIntros'] ?? null)),
 			// The buttons beside that greeting (greeting-actions-from-the-portal).
 			'greetingActions' => $this->greetingActions->project(actions: ($portal['greetingActions'] ?? null)),
 			// The company's facts on the overview, filled from the session (example-site-mijn-kvk T03).

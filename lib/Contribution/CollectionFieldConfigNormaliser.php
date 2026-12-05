@@ -45,9 +45,12 @@ class CollectionFieldConfigNormaliser {
 	private const MAX_LABEL_LENGTH = 200;
 
 	/**
-	 * The display formats a field may ask for.
+	 * The display formats a field may ask for; `iban` writes an account
+	 * number in groups of four (board zuidwaard/PtAccount).
+	 *
+	 * @spec openspec/changes/archive/2026-12-05-a-detail-field-names-an-account-and-its-holder/tasks.md#task-1
 	 */
-	private const FORMATS = ['nl-licence-plate', 'eur', 'lines', 'address'];
+	private const FORMATS = ['nl-licence-plate', 'eur', 'lines', 'address', 'iban'];
 
 	/**
 	 * The render kinds a line column or a total may ask for.

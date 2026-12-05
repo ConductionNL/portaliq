@@ -100,10 +100,15 @@ class CardStatusKeys {
 	 * @return array<string, mixed>|null
 	 *
 	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-card-may-say-where-its-record-stands-today
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-text-block-on-a-record-page-may-say-where-the-record-stands-today-and-what-comes-next
 	 */
 	private function declaredStatus(array $block, array $collectionIds): array|null {
 		$status = ($block['status'] ?? null);
-		if (($block['display'] ?? null) !== 'cards' || is_array($status) === false) {
+		// A cards block wears it as a chip; a text block filled from the record
+		// says it as `{today}` (board wilgenboom/Detail).
+		$cards = (($block['display'] ?? null) === 'cards');
+		$text  = (($block['type'] ?? null) === 'richText' && is_string($block['template'] ?? null) === true);
+		if (($cards === false && $text === false) || is_array($status) === false) {
 			return null;
 		}
 

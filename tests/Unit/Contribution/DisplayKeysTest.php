@@ -271,6 +271,30 @@ class DisplayKeysTest extends TestCase {
 	}//end testStatusLabelsKeepAWordPerValue()
 
 	/**
+	 * A rows block's switch keeps two different stored values of its status
+	 * field, on rows with a status field only (rows-switch).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-rows-block-may-draw-a-two-state-status-as-a-switch
+	 */
+	public function testSwitchValuesKeepTwoDifferentValues(): void {
+		$rows = ['display' => 'rows', 'statusField' => 'state'];
+		$this->assertSame(
+			expected: ['on' => 'on', 'off' => 'off'],
+			actual: $this->keys(block: $rows + ['switchValues' => ['on' => 'on', 'off' => 'off', 'x' => 'y']])['switchValues']
+		);
+		foreach ([['on' => 'on'], ['on' => 'on', 'off' => 'on'], ['on' => '', 'off' => 'off'], ['on' => 1, 'off' => 0], 'on'] as $values) {
+			$this->assertArrayNotHasKey(key: 'switchValues', array: $this->keys(block: $rows + ['switchValues' => $values]));
+		}
+
+		$pair = ['on' => 'on', 'off' => 'off'];
+		$this->assertArrayNotHasKey(key: 'switchValues', array: $this->keys(block: ['display' => 'rows', 'switchValues' => $pair]));
+		$cards = ['display' => 'cards', 'statusField' => 'state', 'switchValues' => $pair];
+		$this->assertArrayNotHasKey(key: 'switchValues', array: $this->keys(block: $cards));
+	}//end testSwitchValuesKeepTwoDifferentValues()
+
+	/**
 	 * A row's line above its title keeps a projected date field and its
 	 * projected fields, on rows only.
 	 *
