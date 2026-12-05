@@ -96,6 +96,21 @@
 			</dl>
 		</div>
 
+		<!-- Notes the collection declares under the record, filled from it
+		     (board zuidwaard/PtInvoices: how to transfer an open invoice). -->
+		<section
+			v-for="(note, i) in notes"
+			:key="`note-${i}`"
+			class="pq-detail__note"
+			data-testid="detail-card-note">
+			<h3 v-if="note.label" class="utrecht-heading-4">
+				{{ note.label }}
+			</h3>
+			<p class="utrecht-paragraph">
+				{{ note.text }}
+			</p>
+		</section>
+
 		<!-- The record as a PDF, when its collection opted in (cases-export-own-data-pdf). -->
 		<PdfDownloadButton
 			v-if="collection.exportPdf === true"
@@ -195,6 +210,7 @@ import SlotHost from './SlotHost.vue'
 import TimelineList from './TimelineList.vue'
 import { rowNotice } from '../../../shared/rowAction.js'
 import { detailFields, formatCell, rowIdOf } from './cells.js'
+import { detailNotes } from './detailNotes.js'
 import { isLineFieldOf, lineTable } from './lineTable.js'
 
 let uploadCounter = 0
@@ -368,6 +384,19 @@ export default {
 				.filter((table) => table !== null)
 		},
 
+		/**
+		 * The notes under the record whose condition holds and whose places it fills.
+		 *
+		 * @return {Array<{label: string, text: string}>}
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-may-close-a-records-card-with-notes
+		 */
+		notes() {
+			return detailNotes(this.collection, this.detailRow, {
+				locale: this.locale,
+				t: this.t,
+			})
+		},
+
 		files() {
 			return Array.isArray(this.detailRow?._files) ? this.detailRow._files : []
 		},
@@ -513,6 +542,17 @@ export default {
 .pq-detail__value {
 	margin: 0;
 	overflow-wrap: anywhere;
+}
+
+.pq-detail__note {
+	margin: 0 0 var(--utrecht-space-block-md, 1rem);
+	padding-block-start: var(--utrecht-space-block-sm, 0.5rem);
+	border-block-start: 1px solid var(--color-border, #e4e6ea);
+}
+
+.pq-detail__note h3,
+.pq-detail__note p {
+	margin: 0 0 0.25rem;
 }
 
 .pq-detail__lines {
