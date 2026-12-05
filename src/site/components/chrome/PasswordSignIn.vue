@@ -84,7 +84,7 @@ let counter = 0
 /**
  * The `nextcloud` way in as fields in the page.
  *
- * @spec openspec/changes/portal-sign-in-in-page/specs/portaliq-cms/spec.md#requirement-the-account-way-in-may-ask-for-its-fields-in-the-page
+ * @spec openspec/specs/portaliq-cms/spec.md#requirement-the-account-way-in-may-ask-for-its-fields-in-the-page
  */
 export default {
 	name: 'PasswordSignIn',

@@ -340,7 +340,7 @@ export default {
 	computed: {
 		/**
 		 * @return {Array<object>} The blocks beside the cards.
-		 * @spec openspec/changes/portal-sign-in-in-page/specs/portaliq-cms/spec.md#requirement-the-sign-in-page-may-carry-blocks-beside-its-cards
+		 * @spec openspec/specs/portaliq-cms/spec.md#requirement-the-sign-in-page-may-carry-blocks-beside-its-cards
 		 */
 		blocks() {
 			return Array.isArray(this.page.blocks) ? this.page.blocks : []
@@ -348,7 +348,7 @@ export default {
 
 		/**
 		 * @return {object|null} The card of ways in this instance does not offer.
-		 * @spec openspec/changes/portal-sign-in-in-page/specs/portaliq-cms/spec.md#requirement-the-sign-in-page-may-show-ways-in-this-instance-does-not-offer
+		 * @spec openspec/specs/portaliq-cms/spec.md#requirement-the-sign-in-page-may-show-ways-in-this-instance-does-not-offer
 		 */
 		unavailable() {
 			const card = this.page.unavailable
@@ -377,7 +377,7 @@ export default {
 		 *
 		 * @param {object} way The route.
 		 * @return {boolean}
-		 * @spec openspec/changes/portal-sign-in-in-page/specs/portaliq-cms/spec.md#requirement-the-account-way-in-may-ask-for-its-fields-in-the-page
+		 * @spec openspec/specs/portaliq-cms/spec.md#requirement-the-account-way-in-may-ask-for-its-fields-in-the-page
 		 */
 		passwordForm(way) {
 			return way.mode === 'nextcloud' && way.card?.form === 'password' && Boolean(way.href)
