@@ -43,7 +43,17 @@
 							<path :d="iconOf(tile).d" />
 						</svg>
 					</span>
-					<span class="pq-quick-tiles__label">{{ tile.label }}</span>
+					<!-- With `text` the tile says in a line what it does under
+					     its label (board kvk/PtHome, "Wat wil je regelen"). -->
+					<span
+						v-if="textOf(tile)"
+						class="pq-quick-tiles__body">
+						<span class="pq-quick-tiles__label">{{ tile.label }}</span>
+						<span
+							class="pq-quick-tiles__text"
+							data-testid="mijn-quick-tile-text">{{ textOf(tile) }}</span>
+					</span>
+					<span v-else class="pq-quick-tiles__label">{{ tile.label }}</span>
 					<svg
 						class="pq-quick-tiles__icon"
 						viewBox="0 0 24 24"
@@ -141,6 +151,18 @@ export default {
 		},
 
 		/**
+		 * The line a tile says under its label, from its declared block.
+		 *
+		 * @param {object} tile The tile, with its declared block.
+		 * @return {string} The line, or '' without one.
+		 * @spec openspec/changes/cta-tile-text/specs/portal-contribution-contract/spec.md
+		 */
+		textOf(tile) {
+			const text = tile?.block?.text
+			return typeof text === 'string' ? text.trim() : ''
+		},
+
+		/**
 		 * A plain click stays in the site; a click for a new tab is the browser's.
 		 *
 		 * @param {MouseEvent} event The click.
@@ -188,26 +210,52 @@ export default {
 /* Under a heading the tiles are wide rows, two to a line, the label as a link
    and the chevron at the end (board MyOverview, "Wat kan ik regelen"). */
 .pq-quick-tiles-section .pq-quick-tiles {
-	grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr));
-	gap: 0.75rem;
+	grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--nldesign-website-quick-tile-column-min, 22rem)), 1fr));
+	gap: var(--nldesign-website-quick-tile-gap, 0.75rem);
 }
 
 .pq-quick-tiles-section .pq-quick-tiles__link {
-	gap: 0.875rem;
-	min-block-size: 4rem;
+	align-items: var(--nldesign-website-quick-tile-align, center);
+	gap: var(--nldesign-website-quick-tile-inner-gap, 0.875rem);
+	min-block-size: var(--nldesign-website-quick-tile-min-height, 4rem);
 	box-sizing: border-box;
-	padding: 0.875rem 1.125rem;
+	padding: var(--nldesign-website-quick-tile-padding, 0.875rem 1.125rem);
+	border-color: var(--nldesign-website-quick-tile-border-color, var(--utrecht-color-grey-80, #ccc));
 	border-radius: var(--nldesign-website-border-radius, 0.25rem);
 }
 
 .pq-quick-tiles-section .pq-quick-tiles__label {
 	flex: 1 1 auto;
-	text-decoration: underline;
+	text-decoration: var(--nldesign-website-quick-tile-label-decoration, underline);
+	color: var(--nldesign-website-quick-tile-label-color, inherit);
+	font-size: var(--nldesign-website-quick-tile-label-font-size, inherit);
+	line-height: var(--nldesign-website-quick-tile-label-line-height, inherit);
+}
+
+/* The label over its line, as one column between icon and chevron. */
+.pq-quick-tiles__body {
+	display: flex;
+	flex: 1 1 auto;
+	flex-direction: column;
+	gap: var(--nldesign-website-quick-tile-text-gap, 0.25rem);
+	min-inline-size: 0;
+}
+
+.pq-quick-tiles__body .pq-quick-tiles__label {
+	flex: none;
+}
+
+.pq-quick-tiles__text {
+	color: var(--nldesign-website-quick-tile-text-color, var(--nldesign-website-color-text, inherit));
+	font-size: var(--nldesign-website-quick-tile-text-font-size, 0.9375rem);
+	font-weight: var(--nldesign-website-quick-tile-text-font-weight, normal);
+	line-height: 1.5;
 }
 
 .pq-quick-tiles-section .pq-quick-tiles__icon {
-	inline-size: 1.5rem;
-	block-size: 1.5rem;
+	inline-size: var(--nldesign-website-quick-tile-chevron-size, 1.5rem);
+	block-size: var(--nldesign-website-quick-tile-chevron-size, 1.5rem);
+	color: var(--nldesign-website-quick-tile-chevron-color, currentcolor);
 }
 
 /* The tile's icon: 22px in a 40px round ground of the light primary, in the
@@ -217,9 +265,9 @@ export default {
 	display: flex;
 	align-items: center;
 	justify-content: center;
-	inline-size: 2.5rem;
-	block-size: 2.5rem;
-	border-radius: 50%;
+	inline-size: var(--nldesign-website-quick-tile-badge-size, 2.5rem);
+	block-size: var(--nldesign-website-quick-tile-badge-size, 2.5rem);
+	border-radius: var(--nldesign-website-quick-tile-badge-radius, 50%);
 	background: var(--nldesign-color-primary-light, transparent);
 	color: var(
 		--nldesign-color-primary-light-text,
@@ -228,8 +276,8 @@ export default {
 }
 
 .pq-quick-tiles__badge svg {
-	inline-size: 1.375rem;
-	block-size: 1.375rem;
+	inline-size: var(--nldesign-website-quick-tile-badge-icon-size, 1.375rem);
+	block-size: var(--nldesign-website-quick-tile-badge-icon-size, 1.375rem);
 	fill: none;
 	stroke: currentcolor;
 	stroke-width: 1.9;

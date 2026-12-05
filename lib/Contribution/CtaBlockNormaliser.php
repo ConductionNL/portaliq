@@ -94,8 +94,28 @@ class CtaBlockNormaliser {
 		}
 
 		return $entry + $this->labelWhenEmptyOf(block: $block) + $this->messageToOf(block: $block)
-			+ $this->groupOf(block: $block) + $this->iconOf(block: $block);
+			+ $this->groupOf(block: $block) + $this->iconOf(block: $block) + $this->textOf(block: $block);
 	}//end withOptions()
+
+	/**
+	 * `text`, the line a tile says under its label ("Een digitaal gewaarmerkt
+	 * uittreksel ..."), when it is a usable line: a string of at most four
+	 * labels long (cta-tile-text).
+	 *
+	 * @param array<string, mixed> $block The declared block.
+	 *
+	 * @return array<string, string>
+	 *
+	 * @spec openspec/changes/cta-tile-text/specs/portal-contribution-contract/spec.md
+	 */
+	private function textOf(array $block): array {
+		$text = ($block['text'] ?? null);
+		if (is_string($text) === false || trim($text) === '' || mb_strlen($text) > (4 * self::MAX_LABEL_LENGTH)) {
+			return [];
+		}
+
+		return ['text' => trim($text)];
+	}//end textOf()
 
 	/**
 	 * `labelWhenEmpty`, the label shown when a field the label names is empty
