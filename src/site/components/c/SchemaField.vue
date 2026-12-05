@@ -14,10 +14,23 @@
 		:help="help"
 		:error="error"
 		:group="group"
+		:checkbox="tick"
 		:errorTestid="`schema-field-error-${field}`"
 		:data-testid="`schema-field-${field}`">
+		<!-- One tick, its label the sentence beside the box (board zuidwaard/PtQuoteAccept). -->
+		<input
+			v-if="tick"
+			:id="id"
+			type="checkbox"
+			class="utrecht-checkbox utrecht-checkbox--html-input"
+			:checked="modelValue === 'true'"
+			:disabled="config.disabled === true"
+			:aria-required="ariaRequired"
+			:aria-invalid="error !== '' ? 'true' : undefined"
+			:aria-describedby="describedBy"
+			@change="$emit('update:modelValue', $event.target.checked ? 'true' : '')" />
 		<FileUpload
-			v-if="input === 'file'"
+			v-else-if="input === 'file'"
 			:id="id"
 			:files="files"
 			:fileKey="fileKey"
@@ -233,6 +246,17 @@ export default {
 	emits: ['update:modelValue', 'update:endValue', 'pick'],
 
 	computed: {
+		/**
+		 * Whether the field is one tick: `widget: 'tick'`, answered true when
+		 * ticked and left empty otherwise, so a required tick must be ticked.
+		 *
+		 * @return {boolean}
+		 * @spec openspec/specs/site-forms/spec.md#requirement-an-action-field-may-be-one-tick
+		 */
+		tick() {
+			return this.config.widget === 'tick'
+		},
+
 		translate() {
 			return translatorOr(this.t)
 		},

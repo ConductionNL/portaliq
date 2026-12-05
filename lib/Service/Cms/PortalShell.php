@@ -42,6 +42,13 @@ class PortalShell {
 	public const HEADER_VARIANTS = ['double', 'single', 'emblem'];
 
 	/**
+	 * How the header names the portal's languages; the first is the default.
+	 *
+	 * @var list<string>
+	 */
+	public const LANGUAGE_SWITCHES = ['names', 'codes'];
+
+	/**
 	 * The words a breadcrumb may name the page on screen by. The first is the default.
 	 */
 	public const BREADCRUMB_WORDS = ['menu', 'page'];
@@ -95,6 +102,8 @@ class PortalShell {
 		return [
 			'authentication' => $this->authentication(portal: $portal),
 			'headerVariant'  => $this->headerVariant(portal: $portal),
+			// Names or short codes in the header's language switch (site-french-and-german T05).
+			'languageSwitch' => $this->languageSwitch(portal: $portal),
 			'headerSearch'   => $this->headerSearch(portal: $portal),
 			'accountLabel'   => $this->text(value: ($portal['accountLabel'] ?? '')),
 			// The line under the overview's greeting, with the company's claims as {placeholders}
@@ -221,6 +230,24 @@ class PortalShell {
 
 		return self::HEADER_VARIANTS[0];
 	}//end headerVariant()
+
+	/**
+	 * How the header names the portal's languages: the portal's choice when it is known, else `names`.
+	 *
+	 * @param array<string, mixed> $portal The portal record.
+	 *
+	 * @return string `names` or `codes`.
+	 *
+	 * @spec openspec/specs/site-chrome/spec.md#requirement-mijn-lindenmark-offers-french-and-german-req-sfg-004
+	 */
+	public function languageSwitch(array $portal): string {
+		$chosen = $portal['languageSwitch'] ?? null;
+		if (is_string($chosen) === true && in_array($chosen, self::LANGUAGE_SWITCHES, true) === true) {
+			return $chosen;
+		}
+
+		return self::LANGUAGE_SWITCHES[0];
+	}//end languageSwitch()
 
 	/**
 	 * The public part of the portal's authentication block.

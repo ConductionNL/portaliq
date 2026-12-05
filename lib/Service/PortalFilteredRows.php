@@ -156,7 +156,18 @@ class PortalFilteredRows {
 				continue;
 			}
 
-			if ($this->valueAt(row: $row, path: $key) !== $expected) {
+			// A list is one of its values, as OpenRegister reads a list
+			// filter (`status: [sent, accepted]`: never a draft quote).
+			$actual = $this->valueAt(row: $row, path: $key);
+			if (is_array($expected) === true && array_is_list($expected) === true) {
+				if (in_array($actual, $expected, true) === false) {
+					return false;
+				}
+
+				continue;
+			}
+
+			if ($actual !== $expected) {
 				return false;
 			}
 		}

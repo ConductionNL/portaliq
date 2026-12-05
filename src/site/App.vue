@@ -1224,7 +1224,7 @@ export default {
 		 * both on `/site` (ContentController::site), so nothing here invents
 		 * a language.
 		 *
-		 * @return {{locales: Array<object>, current: string}} The switch's props.
+		 * @return {{locales: Array<object>, current: string, codes: boolean}} The switch's props.
 		 *
 		 * @spec openspec/specs/portaliq-cms/spec.md#requirement-the-language-switch-offers-the-portals-locales-and-the-choice-reaches-the-content
 		 */
@@ -1236,6 +1236,8 @@ export default {
 				),
 
 				current: this.site.locale || '',
+				// The header names them by code (NL, EN) when the portal asks (site-french-and-german T05).
+				codes: this.site.languageSwitch === 'codes',
 			}
 		},
 
@@ -1969,7 +1971,7 @@ export default {
 			 * language; the translator reads English until they arrive.
 			 *
 			 * @param {string} locale The site's language.
-			 * @spec openspec/changes/site-french-and-german/specs/site-chrome/spec.md#requirement-the-sites-own-words-may-read-french-and-german-req-sfg-002
+			 * @spec openspec/specs/site-chrome/spec.md#requirement-the-sites-own-words-may-read-french-and-german-req-sfg-002
 			 */
 			handler(locale) {
 				if (!needsBundle(locale)) {

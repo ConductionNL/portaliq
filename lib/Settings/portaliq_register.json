@@ -3601,6 +3601,16 @@
                         ],
                         "example": "double"
                     },
+                    "languageSwitch": {
+                        "title": "Language switch in the header",
+                        "type": "string",
+                        "description": "How the header names the portal's languages. `names` shows each language's own name, such as Nederlands and Français. `codes` shows the short codes NL, EN, FR and DE, as the La Frankendesk header board draws them; a screen reader still hears the name. The footer always shows the names. Empty or unknown means `names`.",
+                        "enum": [
+                            "names",
+                            "codes"
+                        ],
+                        "example": "codes"
+                    },
                     "headerSearch": {
                         "title": "Search in the header",
                         "type": "object",

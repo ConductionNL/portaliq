@@ -68,6 +68,7 @@ class MijnLindenmarkSiteTest extends TestCase {
 		$this->assertTrue(condition: $portal['bindsDefaultOrganisation']);
 		// Board frankendesk/PtHeader: NL, EN, FR and DE (site-french-and-german REQ-SFG-004).
 		$this->assertSame(expected: ['nl', 'en', 'fr', 'de'], actual: $portal['locales']);
+		$this->assertSame(expected: 'codes', actual: $portal['languageSwitch']);
 		$this->assertContains(needle: 'public', haystack: $portal['authentication']['modes']);
 		// Board PtStart: the European digital identity and the account at the ministry.
 		$this->assertContains(needle: 'eidas', haystack: $portal['authentication']['modes']);
@@ -111,6 +112,15 @@ class MijnLindenmarkSiteTest extends TestCase {
 				&& ($widget['props']['display'] ?? '') === 'card');
 			$this->assertCount(expectedCount: 6, haystack: $cards);
 		}
+
+		// The search's quick links read in each page's language, none left in another (T05).
+		$popular = [];
+		foreach (array_keys($questions) as $locale) {
+			$popular[$locale] = array_column($this->home(locale: $locale)['body']['widgets'][0]['props']['popularLinks'], 'label');
+		}
+
+		$this->assertSame(expected: ['déclarer un déménagement', 'passeport', 'extrait', 'déclarer une naissance'], actual: $popular['fr']);
+		$this->assertSame(expected: ['Umzug melden', 'Reisepass', 'Auszug', 'Geburt anzeigen'], actual: $popular['de']);
 	}//end testTheStartPageFollowsTheBoard()
 
 	/**
