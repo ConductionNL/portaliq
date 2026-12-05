@@ -236,6 +236,8 @@ export const DUTCH = Object.freeze({
 	statusNote: 'Deze regels ziet u alleen als ze voor uw aanvraag gelden.',
 	print: 'Deze pagina printen',
 	myCases: 'Naar mijn zaken',
+	yourCase: 'Naar uw zaak',
+	overview: 'Naar het overzicht',
 	doneHelp:
 		'Een vraag over uw verzoek? Noem uw kenmerk als u ons belt op {phone}, of stuur een bericht via Mijn zaken.',
 	doneHelpCall:
@@ -312,6 +314,8 @@ export const ENGLISH = Object.freeze({
 	statusNote: 'You only see these lines when they apply to your request.',
 	print: 'Print this page',
 	myCases: 'To my cases',
+	yourCase: 'Go to your case',
+	overview: 'Go to the overview',
 	doneHelp:
 		'A question about your request? Mention your reference when you call us on {phone}, or send a message from My cases.',
 	doneHelpCall:

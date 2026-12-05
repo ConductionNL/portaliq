@@ -90,3 +90,54 @@ test('the line for staff keeps its link in the sentence', () => {
 		/\.pq-site \.pq-signin__staff \.utrecht-link \{ display: inline; \}/,
 	)
 })
+
+test('a crumb above the page no menu names reads its page title, not the slug', async () => {
+	const { pageTitlesByRoute, unnamedParentRoutes } = await import(
+		'../../src/site/lib/crumbWords.js'
+	)
+	const above = {
+		fromRoute: 'Verhuizing-doorgeven',
+		fromMenu: '',
+		isLast: false,
+		pageTitle: 'Aanvragen',
+		choice: 'page',
+	}
+	assert.equal(
+		crumbLabel({ ...above, fromPage: 'Verhuizing doorgeven' }),
+		'Verhuizing doorgeven',
+	)
+	// No page published there: the segment stays.
+	assert.equal(crumbLabel(above), 'Verhuizing-doorgeven')
+	// The menu's words still win over the page title.
+	assert.equal(
+		crumbLabel({ ...above, fromMenu: 'Verhuizen', fromPage: 'Verhuizing doorgeven' }),
+		'Verhuizen',
+	)
+	// The last crumb never reads a parent title.
+	assert.equal(
+		crumbLabel({ ...above, isLast: true, fromPage: 'Iets anders' }),
+		'Aanvragen',
+	)
+
+	const menu = { '/diensten': 'Alle diensten' }
+	assert.deepEqual(
+		unnamedParentRoutes('/diensten/verhuizing-doorgeven/aanvragen', (r) => menu[r] || ''),
+		['/diensten/verhuizing-doorgeven'],
+	)
+	assert.deepEqual(unnamedParentRoutes('/verhuizing-doorgeven', () => ''), [])
+	assert.deepEqual(
+		pageTitlesByRoute([
+			{ route: '/verhuizing-doorgeven', title: ' Verhuizing doorgeven ' },
+			{ route: '/leeg', title: '' },
+			null,
+		]),
+		{ '/verhuizing-doorgeven': 'Verhuizing doorgeven' },
+	)
+})
+
+test('the site reads parent page titles only for a route that needs them', () => {
+	const app = read('src/site/App.vue')
+	assert.match(app, /this\.readParentTitles\(route\)/)
+	assert.match(app, /fromPage: isLast \? '' : this\.parentTitles\[route\]/)
+	assert.match(app, /unnamedParentRoutes\(route/)
+})

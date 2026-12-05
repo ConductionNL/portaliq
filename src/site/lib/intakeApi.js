@@ -454,10 +454,29 @@ function applicantOf(onBehalf) {
 }
 
 /**
+ * The case a submission became, `{app, collection, id}`, or null when the
+ * answer names none in full.
+ *
+ * @param {object|null} link The answer's `caseLink`.
+ * @return {{app: string, collection: string, id: string}|null}
+ * @spec openspec/specs/portal-form-statements/spec.md#requirement-the-confirmation-page-opens-the-case-the-submission-became-req-fci-004
+ */
+export function caseLinkOf(link) {
+	const parts = ['app', 'collection', 'id'].map((key) =>
+		typeof link?.[key] === 'string' ? link[key].trim() : '',
+	)
+	if (parts.includes('')) {
+		return null
+	}
+	const [app, collection, id] = parts
+	return { app, collection, id }
+}
+
+/**
  * The outcome of an accepted submission.
  *
  * @param {object} parsed The answer's body.
- * @return {{reference: string, confirmationText: string, confirmation: object|null, mailedTo: string, waiting: string, moments: object, errors: object}} The outcome.
+ * @return {{reference: string, confirmationText: string, confirmation: object|null, mailedTo: string, caseLink: object|null, waiting: string, moments: object, errors: object}} The outcome.
  */
 function submittedOutcome(parsed) {
 	return {
@@ -465,6 +484,8 @@ function submittedOutcome(parsed) {
 		confirmationText: String(parsed.confirmationText || ''),
 		confirmation: parsed.confirmation || null,
 		mailedTo: String(parsed.mailedTo || ''),
+		// The case it became, in the resident's own collections (REQ-FCI-006).
+		caseLink: caseLinkOf(parsed.caseLink),
 		// A request that waits for its co-signer (resident-identity-in-forms REQ-RIF-003).
 		waiting: cosignWaiting(parsed),
 		moments: {
