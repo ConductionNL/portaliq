@@ -62,6 +62,25 @@
 			</dl>
 		</div>
 
+		<!-- A link the page marks as sign-in, opened without a session
+		     (opencatalogi publications-for-signed-in-readers REQ-PSR-003):
+		     ask the visitor to log in instead of saying it does not exist. -->
+		<div
+			v-else-if="signInNeeded"
+			class="pq-detail__sign-in"
+			data-testid="publication-sign-in">
+			<h1 class="utrecht-heading-1">{{ t('Log in to read this publication') }}</h1>
+			<p class="utrecht-paragraph">
+				{{ t('This publication is for readers who log in with DigiD or eHerkenning.') }}
+			</p>
+			<a
+				class="utrecht-button-link utrecht-button-link--html-a utrecht-button-link--primary-action"
+				:href="signInHref"
+				data-testid="publication-sign-in-link">
+				{{ t('Log in') }}
+			</a>
+		</div>
+
 		<div v-else-if="error" role="alert" data-testid="publication-detail-error">
 			<h1 class="utrecht-heading-1">{{ t('Publication not found') }}</h1>
 			<p class="utrecht-paragraph">
@@ -460,7 +479,8 @@ import { defineAsyncComponent } from 'vue'
 import PublicationAllDetails from './PublicationAllDetails.vue'
 import { createTranslator } from '../../shared/i18n/index.js'
 import { readsEnglish } from '../../shared/readingLanguage.js'
-import { runtimeConfig } from '../lib/contentApi.js'
+import { adoptSessionToken } from '../lib/authApi.js'
+import { resolveApiBase, runtimeConfig } from '../lib/contentApi.js'
 import { documentPageRoute } from '../lib/documentRoute.js'
 import { pageLocale } from '../lib/facetLabels.js'
 import {
@@ -475,6 +495,7 @@ import {
 	withdrawalLines,
 	withheldDocumentsOf,
 } from '../lib/publicationDetail.js'
+import { asksToSignIn, readForSignedInReader } from '../lib/signedInPublication.js'
 import { addressOfRoute } from '../lib/siteAddress.js'
 
 /**
@@ -620,6 +641,23 @@ export default {
 			type: Object,
 			default: () => ({}),
 		},
+
+		/**
+		 * The page marks this link as one for signed-in readers: a visitor
+		 * without a session who gets "not found" is asked to log in instead.
+		 *
+		 * @spec openspec/specs/portal-federated-search/spec.md#requirement-a-signed-in-reader-opens-a-publication-for-signed-in-readers-req-psr-003
+		 */
+		signIn: {
+			type: Boolean,
+			default: false,
+		},
+
+		/** Where the login prompt sends the visitor. */
+		signInHref: {
+			type: String,
+			default: '/mijn',
+		},
 	},
 
 	emits: ['navigate', 'subject'],
@@ -632,6 +670,7 @@ export default {
 			loading: true,
 			error: false,
 			withdrawal: null,
+			signInNeeded: false,
 		}
 	},
 
@@ -843,6 +882,7 @@ export default {
 			this.loading = true
 			this.error = false
 			this.withdrawal = null
+			this.signInNeeded = false
 
 			try {
 				// THE BY-ID ROUTE, not `?_id=`.
@@ -880,11 +920,25 @@ export default {
 					}
 				}
 
+				let body
 				if (response.ok === false) {
-					throw new Error(`HTTP ${response.status}`)
+					// A sign-in publication answers 404 anonymously; a resident
+					// with a session is read for through portaliq's own route.
+					const token = adoptSessionToken()
+					const trusted = response.status === 404
+						? await readForSignedInReader(this.subjectId, { apiBase: resolveApiBase(), token })
+						: null
+					if (trusted === null) {
+						this.signInNeeded = asksToSignIn(response.status, {
+							signIn: this.signIn,
+							hasSession: token !== '',
+						})
+						throw new Error(`HTTP ${response.status}`)
+					}
+					body = trusted
+				} else {
+					body = await response.json()
 				}
-
-				const body = await response.json()
 				// The by-id route answers with the object itself; a list shape
 				// would mean the route fell through to the collection, which is
 				// exactly the confusion `matchesId` exists to refuse.

@@ -796,3 +796,20 @@ Portaliq SHALL NOT create a portal when it is installed. Its demo portal step SH
 - **GIVEN** `demo_portal=yes` and no portals
 - **WHEN** Portaliq is enabled
 - **THEN** the 'Open Catalogi' portal with slug `demo` is provisioned once
+
+### Requirement: A signed-in reader opens a publication for signed-in readers (REQ-PSR-003)
+
+OpenCatalogi answers a publication with `audience: signedIn` with 404 to an anonymous read (opencatalogi `publications-for-signed-in-readers`). When a resident signed in on the portal opens such a publication, the publication block SHALL read it through portaliq's route `GET /api/site/publications/{id}/signed-in` with the resident's bearer. That route SHALL send the portal's consumer key (app setting `opencatalogi_reader_key`, sensitive) to the catalogue in `opencatalogi_reader_catalog`, with the session's level in `X-Reader-Assurance`, and SHALL answer the publication with `Cache-Control: private, no-store`. A session at level `low`, a portal without a key, or any refusal SHALL answer 404; a request without a valid bearer SHALL answer 401. When the page marks the link as sign-in (`signIn` on the block) and the visitor has no session, the 404 SHALL become a prompt to log in.
+
+#### Scenario: A signed-in resident reads a sign-in publication
+- **GIVEN** a portal with a consumer key that may act for signed-in readers
+- **AND** a resident signed in at level substantial
+- **WHEN** the resident opens a publication for readers at level substantial
+- **THEN** the publication is shown, read with the portal's key and `X-Reader-Assurance: substantial`
+@e2e exclude needs an opencatalogi consumer key with actForSignedInReaders; unit: tests/Unit/Service/Publication/SignedInPublicationReadTest.php, tests/Unit/Controller/SignedInPublicationControllerTest.php
+
+#### Scenario: A visitor without a session is asked to log in
+- **GIVEN** a page whose publication block is marked `signIn`
+- **WHEN** a visitor without a session opens a link to a sign-in publication
+- **THEN** the page says "Log in to read this publication" with a link to log in, not "Publication not found"
+@e2e exclude node: tests/signed-in-publication.spec.mjs

@@ -483,6 +483,9 @@ return \OCA\Portaliq\Middleware\Support\ApiPathAliases::withVersionedAliases([
         // An error report on a publication, and its owner closing it
         // (publication-error-reports-and-withheld-notices REQ-PER-002).
         ['name' => 'publicationReport#create', 'url' => '/api/site/publication-reports', 'verb' => 'POST'],
+        // A publication for signed-in readers, read with the portal's key for the signed-in resident
+        // (opencatalogi publications-for-signed-in-readers REQ-PSR-003).
+        ['name' => 'signedInPublication#show', 'url' => '/api/site/publications/{id}/signed-in', 'verb' => 'GET'],
         ['name' => 'publicationReport#close', 'url' => '/api/publication-reports/{id}/close', 'verb' => 'POST'],
         ['name' => 'guestAction#act', 'url' => '/portal/api/guest/{appId}/{actionId}', 'verb' => 'POST'],
         ['name' => 'portalAccountSelf#updateDetails', 'url' => '/portal/api/identity/details', 'verb' => 'PATCH'],
