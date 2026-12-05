@@ -6,6 +6,8 @@
 // names their due day, the two decision dates, and the button on the current
 // status step. Pure functions; CitizenCase.vue renders what they return.
 
+import { formatTag } from './readingLanguage.js'
+
 /** The fields a task's title is read from when its collection names none. */
 const TASK_TITLE_FIELDS = ['title', 'name', 'subject', 'onderwerp', 'summary']
 
@@ -195,7 +197,7 @@ export function dayWords(value, locale, withYear = false) {
  * @return {string} The date locale: English for an English page, else Dutch.
  */
 function dateLocale(locale) {
-	return String(locale || 'nl').startsWith('en') ? 'en-GB' : 'nl-NL'
+	return formatTag(locale)
 }
 
 /**

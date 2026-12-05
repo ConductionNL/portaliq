@@ -1,0 +1,3648 @@
+{
+	"$comment": "The citizen portal of La Frankendesk's example (workspace-demo type `ministry` with `--style frankendesk`): Mijn Lindenmark, the portal of the fictitious Ministerie van Burgerzaken en Binnenland of the fictitious Republic of Lindenmark, after the boards frankendesk/PtHeader, PtStart and PtFooter (design-system screens-src/frankendesk). Public pages only in this slice: the start page, the service pages and the information pages, nl and en. The signed-in pages (PtOverview, PtCase, PtMessages, PtDocuments, PtMyData) and the example resident follow in their own changes. The colours are the boards' v1 violet, set as tokens, because the frankendesk set's own palette is the v2 tricolore.",
+	"id": "mijn-lindenmark",
+	"name": "Mijn Lindenmark",
+	"description": "The citizen portal of La Frankendesk's example: services, sign-in and help of the fictitious Ministerie van Burgerzaken en Binnenland of the Republic of Lindenmark, in nl and en.",
+	"portal": {
+		"slug": "mijn-lindenmark",
+		"title": "Mijn Lindenmark",
+		"organisation": "ministerie-van-burgerzaken-en-binnenland",
+		"bindsDefaultOrganisation": true,
+		"status": "published",
+		"kind": "site",
+		"theme": "frankendesk",
+		"headerVariant": "single",
+		"regions": {
+			"header": [
+				{
+					"id": "header",
+					"widgetKey": "brandHeader",
+					"props": {
+						"subtitle": {
+							"nl": "Ministerie van Burgerzaken en Binnenland",
+							"en": "Ministry of Civil Affairs and the Interior"
+						}
+					}
+				}
+			]
+		},
+		"logoAsset": "example-sites/mijn-lindenmark-emblem.svg",
+		"domains": [],
+		"locales": [
+			"nl",
+			"en"
+		],
+		"authentication": {
+			"modes": [
+				"public",
+				"eidas",
+				"oidc"
+			],
+			"minTrust": "low",
+			"modeLabels": {
+				"eidas": {
+					"title": "EU ID",
+					"text": "Met uw Europese digitale identiteit, de wallet op uw telefoon. Dit is een demo: er is geen echte wallet gekoppeld.",
+					"button": "Inloggen met uw Europese digitale identiteit"
+				},
+				"oidc": {
+					"title": "Uw account",
+					"text": "Met uw account bij het ministerie.",
+					"button": "Inloggen met uw account"
+				}
+			},
+			"signInPage": {
+				"title": "Inloggen op Mijn Lindenmark",
+				"intro": "Log in met uw Europese digitale identiteit of met uw account bij het ministerie. Dit is een demo: er is geen echte wallet of identiteitsdienst gekoppeld.",
+				"notice": {
+					"text": "Vragen over inloggen? Bel 0800 000 00 (voorbeeldnummer) op werkdagen van 8.00 tot 18.00 uur."
+				}
+			},
+			"translations": {
+				"en": {
+					"modeLabels": {
+						"eidas": {
+							"title": "EU ID",
+							"text": "With your European digital identity, the wallet on your phone. This is a demo: no real wallet is connected.",
+							"button": "Log in with your European digital identity"
+						},
+						"oidc": {
+							"title": "Your account",
+							"text": "With your account at the ministry.",
+							"button": "Log in with your account"
+						}
+					},
+					"signInPage": {
+						"title": "Log in to Mijn Lindenmark",
+						"intro": "Log in with your European digital identity or with your account at the ministry. This is a demo: no real wallet or identity service is connected.",
+						"notice": {
+							"text": "Questions about logging in? Call 0800 000 00 (example number) on working days from 8.00 to 18.00."
+						}
+					}
+				}
+			}
+		},
+		"accountLabel": "Mijn Lindenmark",
+		"help": {
+			"intro": "Hulp nodig?",
+			"phone": "0800 000 00 (voorbeeldnummer)",
+			"phoneNote": "Noem dat u hulp nodig heeft bij {formulier}.",
+			"hours": "Werkdagen van 8.00 tot 18.00 uur",
+			"desk": "Of kom langs op Burgerplein 1 in Lindenstad. De bibliotheken van Lindenmark helpen u ook gratis op weg.",
+			"email": "contact@mijn-lindenmark.example"
+		},
+		"footer": {
+			"ground": "light",
+			"brandColumn": false,
+			"description": "Mijn Lindenmark is het portaal van het Ministerie van Burgerzaken en Binnenland van de Republiek Lindenmark. Eén loket voor uw verhuizing, uw paspoort, het bevolkingsregister en de documenten van het ministerie.",
+			"colophon": "De Republiek Lindenmark en haar ministerie bestaan niet. Dit portaal is een voorbeeld van Conduction in de vormgeving van La Frankendesk, gebouwd met PortalIQ. Alle personen, zaken en nummers zijn fictief.",
+			"translations": {
+				"en": {
+					"description": "Mijn Lindenmark is the portal of the Ministry of Civil Affairs and the Interior of the Republic of Lindenmark. One desk for your move, your passport, the population register and the ministry's documents.",
+					"colophon": "The Republic of Lindenmark and its ministry do not exist. This portal is an example by Conduction in the design of La Frankendesk, built with PortalIQ. All people, cases and numbers are fictitious."
+				}
+			}
+		},
+		"tokens": {
+			"--nldesign-color-primary": "#4844ad",
+			"--nldesign-color-primary-hover": "#36347d",
+			"--nldesign-color-primary-text": "#ffffff",
+			"--utrecht-link-color": "#4844ad",
+			"--utrecht-link-hover-color": "#36347d",
+			"--utrecht-document-color": "#1b1b23",
+			"--nldesign-color-text-muted": "#6b6b80",
+			"--nldesign-site-page-end-space": "3.5rem",
+			"--thematiq-hero-background-color": "#ffffff",
+			"--nldesign-hero-title-color": "#1b1b23",
+			"--nldesign-hero-body-color": "#303040",
+			"--nldesign-hero-padding-block-start": "40px",
+			"--nldesign-hero-padding-block-end": "40px",
+			"--utrecht-document-background-color": "#f4f4f8"
+		}
+	},
+	"forms": [],
+	"menus": [
+		{
+			"title": "Over het portaal",
+			"position": 1,
+			"locale": "nl",
+			"items": [
+				{
+					"order": 1,
+					"name": "Over het portaal",
+					"link": "/over-het-portaal"
+				},
+				{
+					"order": 2,
+					"name": "Over het ministerie",
+					"link": "/over-het-ministerie"
+				},
+				{
+					"order": 3,
+					"name": "Toegankelijkheidsverklaring",
+					"link": "/toegankelijkheid"
+				},
+				{
+					"order": 4,
+					"name": "Privacy en uw gegevens",
+					"link": "/privacy"
+				},
+				{
+					"order": 5,
+					"name": "Uw rechten online",
+					"link": "/uw-rechten-online"
+				}
+			]
+		},
+		{
+			"title": "Hulp",
+			"position": 1,
+			"locale": "nl",
+			"items": [
+				{
+					"order": 1,
+					"name": "Contactformulier",
+					"link": "/contact"
+				},
+				{
+					"order": 2,
+					"name": "Loketten en openingstijden",
+					"link": "/loketten-en-openingstijden"
+				},
+				{
+					"order": 3,
+					"name": "Veelgestelde vragen",
+					"link": "/veelgestelde-vragen"
+				},
+				{
+					"order": 4,
+					"name": "Alle diensten",
+					"link": "/diensten"
+				}
+			]
+		},
+		{
+			"title": "Taal",
+			"position": 1,
+			"locale": "nl",
+			"items": [
+				{
+					"order": 1,
+					"name": "Nederlands",
+					"link": "?lang=nl"
+				},
+				{
+					"order": 2,
+					"name": "English",
+					"link": "?lang=en"
+				}
+			]
+		},
+		{
+			"title": "About the portal",
+			"position": 1,
+			"locale": "en",
+			"items": [
+				{
+					"order": 1,
+					"name": "About the portal",
+					"link": "/over-het-portaal"
+				},
+				{
+					"order": 2,
+					"name": "About the ministry",
+					"link": "/over-het-ministerie"
+				},
+				{
+					"order": 3,
+					"name": "Accessibility statement",
+					"link": "/toegankelijkheid"
+				},
+				{
+					"order": 4,
+					"name": "Privacy and your details",
+					"link": "/privacy"
+				},
+				{
+					"order": 5,
+					"name": "Your rights online",
+					"link": "/uw-rechten-online"
+				}
+			]
+		},
+		{
+			"title": "Help",
+			"position": 1,
+			"locale": "en",
+			"items": [
+				{
+					"order": 1,
+					"name": "Contact form",
+					"link": "/contact"
+				},
+				{
+					"order": 2,
+					"name": "Desks and opening hours",
+					"link": "/loketten-en-openingstijden"
+				},
+				{
+					"order": 3,
+					"name": "Frequently asked questions",
+					"link": "/veelgestelde-vragen"
+				},
+				{
+					"order": 4,
+					"name": "All services",
+					"link": "/diensten"
+				}
+			]
+		},
+		{
+			"title": "Language",
+			"position": 1,
+			"locale": "en",
+			"items": [
+				{
+					"order": 1,
+					"name": "Nederlands",
+					"link": "?lang=nl"
+				},
+				{
+					"order": 2,
+					"name": "English",
+					"link": "?lang=en"
+				}
+			]
+		}
+	],
+	"pages": [
+		{
+			"route": "/",
+			"title": "Mijn Lindenmark",
+			"summary": "Het portaal van het Ministerie van Burgerzaken en Binnenland van de Republiek Lindenmark. Een voorbeeld.",
+			"status": "published",
+			"locale": "nl",
+			"body": {
+				"type": "grid",
+				"widgets": [
+					{
+						"id": "ml-start-01",
+						"widgetKey": "hero",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 12,
+						"gridHeight": 4,
+						"props": {
+							"title": "Wat heeft u nodig?",
+							"headingVisible": true,
+							"variant": "plain",
+							"search": true,
+							"searchLabel": "Zoek een dienst",
+							"searchSubmitLabel": "Zoeken",
+							"popularLabel": "Veel gezocht:",
+							"popularLinks": [
+								{
+									"label": "verhuizing doorgeven",
+									"href": "/verhuizing-doorgeven"
+								},
+								{
+									"label": "paspoort",
+									"href": "/paspoort-aanvragen"
+								},
+								{
+									"label": "uittreksel",
+									"href": "/uittreksel-bevolkingsregister"
+								},
+								{
+									"label": "geboorte aangeven",
+									"href": "/geboorte-aangeven"
+								}
+							],
+							"aside": {
+								"widgetKey": "nlSignIn",
+								"props": {
+									"heading": "Inloggen",
+									"display": "card",
+									"tone": "light",
+									"intro": "Met uw Europese digitale identiteit (de wallet op uw telefoon) of met uw account bij het ministerie.",
+									"buttonLabel": "Inloggen met uw account",
+									"listWays": [
+										"eidas",
+										"oidc",
+										"example-resident"
+									],
+									"note": "Dit is een demo. Er is geen echte wallet of identiteitsdienst gekoppeld."
+								}
+							}
+						}
+					},
+					{
+						"id": "ml-start-02",
+						"widgetKey": "nlHeading",
+						"gridX": 0,
+						"gridY": 4,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Meest gebruikte diensten",
+							"level": 2
+						}
+					},
+					{
+						"id": "ml-start-03",
+						"widgetKey": "nlLink",
+						"gridX": 8,
+						"gridY": 4,
+						"gridWidth": 4,
+						"gridHeight": 1,
+						"props": {
+							"label": "Alle diensten",
+							"href": "/diensten"
+						}
+					},
+					{
+						"id": "ml-start-04",
+						"widgetKey": "nlLinkList",
+						"gridX": 0,
+						"gridY": 5,
+						"gridWidth": 4,
+						"gridHeight": 2,
+						"props": {
+							"display": "card",
+							"links": [
+								{
+									"label": "Verhuizing doorgeven",
+									"href": "/verhuizing-doorgeven",
+									"description": "Nieuw adres binnen Lindenmark, voor uzelf en wie met u meeverhuist.",
+									"facts": [
+										"Gratis",
+										"5 minuten",
+										"Verwerkt in 1 werkdag"
+									]
+								}
+							]
+						}
+					},
+					{
+						"id": "ml-start-05",
+						"widgetKey": "nlLinkList",
+						"gridX": 4,
+						"gridY": 5,
+						"gridWidth": 4,
+						"gridHeight": 2,
+						"props": {
+							"display": "card",
+							"links": [
+								{
+									"label": "Paspoort aanvragen",
+									"href": "/paspoort-aanvragen",
+									"description": "Een nieuw of verlengd paspoort. U haalt het op aan het loket.",
+									"facts": [
+										"78 euro",
+										"10 minuten",
+										"Klaar in 5 werkdagen"
+									]
+								}
+							]
+						}
+					},
+					{
+						"id": "ml-start-06",
+						"widgetKey": "nlLinkList",
+						"gridX": 8,
+						"gridY": 5,
+						"gridWidth": 4,
+						"gridHeight": 2,
+						"props": {
+							"display": "card",
+							"links": [
+								{
+									"label": "Identiteitskaart aanvragen",
+									"href": "/identiteitskaart-aanvragen",
+									"description": "Een nieuwe of verlengde identiteitskaart, ook voor kinderen.",
+									"facts": [
+										"42 euro",
+										"10 minuten",
+										"Klaar in 5 werkdagen"
+									]
+								}
+							]
+						}
+					},
+					{
+						"id": "ml-start-07",
+						"widgetKey": "nlLinkList",
+						"gridX": 0,
+						"gridY": 7,
+						"gridWidth": 4,
+						"gridHeight": 2,
+						"props": {
+							"display": "card",
+							"links": [
+								{
+									"label": "Geboorte aangeven",
+									"href": "/geboorte-aangeven",
+									"description": "Binnen drie dagen na de geboorte, door een ouder.",
+									"facts": [
+										"Gratis",
+										"10 minuten",
+										"Akte in 1 werkdag"
+									]
+								}
+							]
+						}
+					},
+					{
+						"id": "ml-start-08",
+						"widgetKey": "nlLinkList",
+						"gridX": 4,
+						"gridY": 7,
+						"gridWidth": 4,
+						"gridHeight": 2,
+						"props": {
+							"display": "card",
+							"links": [
+								{
+									"label": "Uittreksel bevolkingsregister",
+									"href": "/uittreksel-bevolkingsregister",
+									"description": "Een gewaarmerkt uittreksel van uw inschrijving, digitaal of op papier.",
+									"facts": [
+										"14 euro",
+										"3 minuten",
+										"Digitaal dezelfde dag"
+									]
+								}
+							]
+						}
+					},
+					{
+						"id": "ml-start-09",
+						"widgetKey": "nlLinkList",
+						"gridX": 8,
+						"gridY": 7,
+						"gridWidth": 4,
+						"gridHeight": 2,
+						"props": {
+							"display": "card",
+							"links": [
+								{
+									"label": "Inzage in documenten van het ministerie",
+									"href": "/inzage-in-documenten",
+									"description": "Vraag documenten op die het ministerie nog niet openbaar heeft gemaakt.",
+									"facts": [
+										"Gratis",
+										"10 minuten",
+										"Besluit in 4 weken"
+									]
+								}
+							]
+						}
+					},
+					{
+						"id": "ml-start-10",
+						"widgetKey": "nlLinkColumns",
+						"gridX": 0,
+						"gridY": 9,
+						"gridWidth": 12,
+						"gridHeight": 3,
+						"props": {
+							"heading": "Uw rechten online",
+							"tone": "plain",
+							"look": "ruled",
+							"columns": [
+								{
+									"title": "U krijgt direct een ontvangstbewijs",
+									"text": "Met een zaaknummer en de datum. Dat bewijs kunt u downloaden."
+								},
+								{
+									"title": "U volgt uw zaak stap voor stap",
+									"text": "Concept, ingediend, in behandeling, besloten. Als we iets van u nodig hebben, ziet u dat als eerste."
+								},
+								{
+									"title": "U krijgt het besluit online",
+									"text": "Het besluit en het document komen in uw portaal, met een bericht zodra ze er zijn."
+								}
+							]
+						}
+					},
+					{
+						"id": "ml-start-11",
+						"widgetKey": "nlHeading",
+						"gridX": 0,
+						"gridY": 12,
+						"gridWidth": 12,
+						"gridHeight": 1,
+						"props": {
+							"text": "Liever een mens?",
+							"level": 2
+						}
+					},
+					{
+						"id": "ml-start-12",
+						"widgetKey": "nlDescriptionList",
+						"gridX": 0,
+						"gridY": 13,
+						"gridWidth": 12,
+						"gridHeight": 2,
+						"props": {
+							"display": "columns",
+							"items": [
+								{
+									"term": "Telefoon",
+									"description": "0800 000 00 (voorbeeldnummer)",
+									"note": "werkdagen 8.00 tot 18.00 uur"
+								},
+								{
+									"term": "Loket",
+									"description": "Burgerplein 1, Lindenstad",
+									"note": "maandag tot vrijdag 9.00 tot 17.00 uur, donderdag tot 20.00 uur"
+								},
+								{
+									"term": "Contactformulier",
+									"description": "Antwoord binnen twee werkdagen. Gebruik het {link}.",
+									"link": {
+										"label": "contactformulier",
+										"href": "/contact"
+									}
+								}
+							]
+						}
+					},
+					{
+						"id": "ml-start-13",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 15,
+						"gridWidth": 12,
+						"gridHeight": 1,
+						"props": {
+							"text": "Hulp bij digitaal? De bibliotheken van Lindenmark helpen u gratis op weg."
+						}
+					}
+				]
+			}
+		},
+		{
+			"route": "/diensten",
+			"title": "Alle diensten",
+			"summary": "Alle diensten van het ministerie, per onderwerp. Elke dienst zegt voor wie hij is, wat hij kost en hoe lang het duurt.",
+			"status": "published",
+			"locale": "nl",
+			"body": {
+				"type": "grid",
+				"widgets": [
+					{
+						"id": "ml-diensten-01",
+						"widgetKey": "nlHeading",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 12,
+						"gridHeight": 1,
+						"props": {
+							"text": "Alle diensten",
+							"level": 1
+						}
+					},
+					{
+						"id": "ml-diensten-02",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 1,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Alle diensten van het ministerie, per onderwerp. Elke dienst zegt voor wie hij is, wat hij kost en hoe lang het duurt.",
+							"lead": true
+						}
+					},
+					{
+						"id": "ml-diensten-03",
+						"widgetKey": "nlLinkList",
+						"gridX": 0,
+						"gridY": 2,
+						"gridWidth": 8,
+						"gridHeight": 2,
+						"props": {
+							"heading": "Wonen en verhuizen",
+							"links": [
+								{
+									"label": "Verhuizing doorgeven",
+									"href": "/verhuizing-doorgeven",
+									"description": "Nieuw adres binnen Lindenmark, voor uzelf en wie met u meeverhuist.",
+									"facts": [
+										"Gratis",
+										"5 minuten",
+										"Verwerkt in 1 werkdag"
+									]
+								}
+							]
+						}
+					},
+					{
+						"id": "ml-diensten-04",
+						"widgetKey": "nlLinkList",
+						"gridX": 0,
+						"gridY": 4,
+						"gridWidth": 8,
+						"gridHeight": 2,
+						"props": {
+							"heading": "Reisdocumenten",
+							"links": [
+								{
+									"label": "Paspoort aanvragen",
+									"href": "/paspoort-aanvragen",
+									"description": "Een nieuw of verlengd paspoort. U haalt het op aan het loket.",
+									"facts": [
+										"78 euro",
+										"10 minuten",
+										"Klaar in 5 werkdagen"
+									]
+								},
+								{
+									"label": "Identiteitskaart aanvragen",
+									"href": "/identiteitskaart-aanvragen",
+									"description": "Een nieuwe of verlengde identiteitskaart, ook voor kinderen.",
+									"facts": [
+										"42 euro",
+										"10 minuten",
+										"Klaar in 5 werkdagen"
+									]
+								}
+							]
+						}
+					},
+					{
+						"id": "ml-diensten-05",
+						"widgetKey": "nlLinkList",
+						"gridX": 0,
+						"gridY": 6,
+						"gridWidth": 8,
+						"gridHeight": 2,
+						"props": {
+							"heading": "Burgerlijke stand en bevolkingsregister",
+							"links": [
+								{
+									"label": "Geboorte aangeven",
+									"href": "/geboorte-aangeven",
+									"description": "Binnen drie dagen na de geboorte, door een ouder.",
+									"facts": [
+										"Gratis",
+										"10 minuten",
+										"Akte in 1 werkdag"
+									]
+								},
+								{
+									"label": "Uittreksel bevolkingsregister",
+									"href": "/uittreksel-bevolkingsregister",
+									"description": "Een gewaarmerkt uittreksel van uw inschrijving, digitaal of op papier.",
+									"facts": [
+										"14 euro",
+										"3 minuten",
+										"Digitaal dezelfde dag"
+									]
+								}
+							]
+						}
+					},
+					{
+						"id": "ml-diensten-06",
+						"widgetKey": "nlLinkList",
+						"gridX": 0,
+						"gridY": 8,
+						"gridWidth": 8,
+						"gridHeight": 2,
+						"props": {
+							"heading": "Documenten van het ministerie",
+							"links": [
+								{
+									"label": "Inzage in documenten van het ministerie",
+									"href": "/inzage-in-documenten",
+									"description": "Vraag documenten op die het ministerie nog niet openbaar heeft gemaakt.",
+									"facts": [
+										"Gratis",
+										"10 minuten",
+										"Besluit in 4 weken"
+									]
+								}
+							]
+						}
+					}
+				]
+			}
+		},
+		{
+			"route": "/verhuizing-doorgeven",
+			"title": "Verhuizing doorgeven",
+			"summary": "Nieuw adres binnen Lindenmark, voor uzelf en wie met u meeverhuist.",
+			"status": "published",
+			"locale": "nl",
+			"body": {
+				"type": "grid",
+				"widgets": [
+					{
+						"id": "ml-verhuizing-doorgeven-01",
+						"widgetKey": "nlHeading",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Verhuizing doorgeven",
+							"level": 1
+						}
+					},
+					{
+						"id": "ml-verhuizing-doorgeven-02",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 1,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Nieuw adres binnen Lindenmark, voor uzelf en wie met u meeverhuist.",
+							"lead": true
+						}
+					},
+					{
+						"id": "ml-verhuizing-doorgeven-03",
+						"widgetKey": "nlDescriptionList",
+						"gridX": 0,
+						"gridY": 2,
+						"gridWidth": 8,
+						"gridHeight": 2,
+						"props": {
+							"items": [
+								{
+									"term": "Voor wie",
+									"description": "Iedereen die binnen Lindenmark verhuist, ook voor gezinsleden die meeverhuizen."
+								},
+								{
+									"term": "Kosten",
+									"description": "Gratis"
+								},
+								{
+									"term": "Invullen",
+									"description": "5 minuten"
+								},
+								{
+									"term": "Verwerking",
+									"description": "Verwerkt in 1 werkdag"
+								}
+							]
+						}
+					},
+					{
+						"id": "ml-verhuizing-doorgeven-04",
+						"widgetKey": "nlHeading",
+						"gridX": 0,
+						"gridY": 4,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Voordat u begint",
+							"level": 2
+						}
+					},
+					{
+						"id": "ml-verhuizing-doorgeven-05",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 5,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Houd uw persoonsnummer bij de hand. Gegevens die het ministerie al heeft, vullen wij voor u in."
+						}
+					},
+					{
+						"id": "ml-verhuizing-doorgeven-06",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 6,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Om de aanvraag te starten logt u in. Wat u invult wordt bewaard, u kunt later verdergaan."
+						}
+					},
+					{
+						"id": "ml-verhuizing-doorgeven-07",
+						"widgetKey": "nlButtonLink",
+						"gridX": 0,
+						"gridY": 7,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"label": "Inloggen en de aanvraag starten",
+							"href": "/mijn"
+						}
+					},
+					{
+						"id": "ml-verhuizing-doorgeven-08",
+						"widgetKey": "nlLink",
+						"gridX": 0,
+						"gridY": 8,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"label": "Alle diensten",
+							"href": "/diensten"
+						}
+					}
+				]
+			}
+		},
+		{
+			"route": "/paspoort-aanvragen",
+			"title": "Paspoort aanvragen",
+			"summary": "Een nieuw of verlengd paspoort. U haalt het op aan het loket.",
+			"status": "published",
+			"locale": "nl",
+			"body": {
+				"type": "grid",
+				"widgets": [
+					{
+						"id": "ml-paspoort-aanvragen-01",
+						"widgetKey": "nlHeading",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Paspoort aanvragen",
+							"level": 1
+						}
+					},
+					{
+						"id": "ml-paspoort-aanvragen-02",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 1,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Een nieuw of verlengd paspoort. U haalt het op aan het loket.",
+							"lead": true
+						}
+					},
+					{
+						"id": "ml-paspoort-aanvragen-03",
+						"widgetKey": "nlDescriptionList",
+						"gridX": 0,
+						"gridY": 2,
+						"gridWidth": 8,
+						"gridHeight": 2,
+						"props": {
+							"items": [
+								{
+									"term": "Voor wie",
+									"description": "Inwoners van Lindenmark, ook voor kinderen onder de 18 met toestemming van beide ouders."
+								},
+								{
+									"term": "Kosten",
+									"description": "78 euro"
+								},
+								{
+									"term": "Invullen",
+									"description": "10 minuten"
+								},
+								{
+									"term": "Verwerking",
+									"description": "Klaar in 5 werkdagen"
+								}
+							]
+						}
+					},
+					{
+						"id": "ml-paspoort-aanvragen-04",
+						"widgetKey": "nlHeading",
+						"gridX": 0,
+						"gridY": 4,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Voordat u begint",
+							"level": 2
+						}
+					},
+					{
+						"id": "ml-paspoort-aanvragen-05",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 5,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Houd uw persoonsnummer bij de hand. Gegevens die het ministerie al heeft, vullen wij voor u in."
+						}
+					},
+					{
+						"id": "ml-paspoort-aanvragen-06",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 6,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Om de aanvraag te starten logt u in. Wat u invult wordt bewaard, u kunt later verdergaan."
+						}
+					},
+					{
+						"id": "ml-paspoort-aanvragen-07",
+						"widgetKey": "nlButtonLink",
+						"gridX": 0,
+						"gridY": 7,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"label": "Inloggen en de aanvraag starten",
+							"href": "/mijn"
+						}
+					},
+					{
+						"id": "ml-paspoort-aanvragen-08",
+						"widgetKey": "nlLink",
+						"gridX": 0,
+						"gridY": 8,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"label": "Alle diensten",
+							"href": "/diensten"
+						}
+					}
+				]
+			}
+		},
+		{
+			"route": "/identiteitskaart-aanvragen",
+			"title": "Identiteitskaart aanvragen",
+			"summary": "Een nieuwe of verlengde identiteitskaart, ook voor kinderen.",
+			"status": "published",
+			"locale": "nl",
+			"body": {
+				"type": "grid",
+				"widgets": [
+					{
+						"id": "ml-identiteitskaart-aanvrag-01",
+						"widgetKey": "nlHeading",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Identiteitskaart aanvragen",
+							"level": 1
+						}
+					},
+					{
+						"id": "ml-identiteitskaart-aanvrag-02",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 1,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Een nieuwe of verlengde identiteitskaart, ook voor kinderen.",
+							"lead": true
+						}
+					},
+					{
+						"id": "ml-identiteitskaart-aanvrag-03",
+						"widgetKey": "nlDescriptionList",
+						"gridX": 0,
+						"gridY": 2,
+						"gridWidth": 8,
+						"gridHeight": 2,
+						"props": {
+							"items": [
+								{
+									"term": "Voor wie",
+									"description": "Inwoners van Lindenmark van elke leeftijd."
+								},
+								{
+									"term": "Kosten",
+									"description": "42 euro"
+								},
+								{
+									"term": "Invullen",
+									"description": "10 minuten"
+								},
+								{
+									"term": "Verwerking",
+									"description": "Klaar in 5 werkdagen"
+								}
+							]
+						}
+					},
+					{
+						"id": "ml-identiteitskaart-aanvrag-04",
+						"widgetKey": "nlHeading",
+						"gridX": 0,
+						"gridY": 4,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Voordat u begint",
+							"level": 2
+						}
+					},
+					{
+						"id": "ml-identiteitskaart-aanvrag-05",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 5,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Houd uw persoonsnummer bij de hand. Gegevens die het ministerie al heeft, vullen wij voor u in."
+						}
+					},
+					{
+						"id": "ml-identiteitskaart-aanvrag-06",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 6,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Om de aanvraag te starten logt u in. Wat u invult wordt bewaard, u kunt later verdergaan."
+						}
+					},
+					{
+						"id": "ml-identiteitskaart-aanvrag-07",
+						"widgetKey": "nlButtonLink",
+						"gridX": 0,
+						"gridY": 7,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"label": "Inloggen en de aanvraag starten",
+							"href": "/mijn"
+						}
+					},
+					{
+						"id": "ml-identiteitskaart-aanvrag-08",
+						"widgetKey": "nlLink",
+						"gridX": 0,
+						"gridY": 8,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"label": "Alle diensten",
+							"href": "/diensten"
+						}
+					}
+				]
+			}
+		},
+		{
+			"route": "/geboorte-aangeven",
+			"title": "Geboorte aangeven",
+			"summary": "Binnen drie dagen na de geboorte, door een ouder.",
+			"status": "published",
+			"locale": "nl",
+			"body": {
+				"type": "grid",
+				"widgets": [
+					{
+						"id": "ml-geboorte-aangeven-01",
+						"widgetKey": "nlHeading",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Geboorte aangeven",
+							"level": 1
+						}
+					},
+					{
+						"id": "ml-geboorte-aangeven-02",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 1,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Binnen drie dagen na de geboorte, door een ouder.",
+							"lead": true
+						}
+					},
+					{
+						"id": "ml-geboorte-aangeven-03",
+						"widgetKey": "nlDescriptionList",
+						"gridX": 0,
+						"gridY": 2,
+						"gridWidth": 8,
+						"gridHeight": 2,
+						"props": {
+							"items": [
+								{
+									"term": "Voor wie",
+									"description": "Een ouder, of iemand die bij de geboorte was als geen ouder het kan doen."
+								},
+								{
+									"term": "Kosten",
+									"description": "Gratis"
+								},
+								{
+									"term": "Invullen",
+									"description": "10 minuten"
+								},
+								{
+									"term": "Verwerking",
+									"description": "Akte in 1 werkdag"
+								}
+							]
+						}
+					},
+					{
+						"id": "ml-geboorte-aangeven-04",
+						"widgetKey": "nlHeading",
+						"gridX": 0,
+						"gridY": 4,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Voordat u begint",
+							"level": 2
+						}
+					},
+					{
+						"id": "ml-geboorte-aangeven-05",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 5,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Houd uw persoonsnummer bij de hand. Gegevens die het ministerie al heeft, vullen wij voor u in."
+						}
+					},
+					{
+						"id": "ml-geboorte-aangeven-06",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 6,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Om de aanvraag te starten logt u in. Wat u invult wordt bewaard, u kunt later verdergaan."
+						}
+					},
+					{
+						"id": "ml-geboorte-aangeven-07",
+						"widgetKey": "nlButtonLink",
+						"gridX": 0,
+						"gridY": 7,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"label": "Inloggen en de aanvraag starten",
+							"href": "/mijn"
+						}
+					},
+					{
+						"id": "ml-geboorte-aangeven-08",
+						"widgetKey": "nlLink",
+						"gridX": 0,
+						"gridY": 8,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"label": "Alle diensten",
+							"href": "/diensten"
+						}
+					}
+				]
+			}
+		},
+		{
+			"route": "/uittreksel-bevolkingsregister",
+			"title": "Uittreksel bevolkingsregister",
+			"summary": "Een gewaarmerkt uittreksel van uw inschrijving, digitaal of op papier.",
+			"status": "published",
+			"locale": "nl",
+			"body": {
+				"type": "grid",
+				"widgets": [
+					{
+						"id": "ml-uittreksel-bevolkingsreg-01",
+						"widgetKey": "nlHeading",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Uittreksel bevolkingsregister",
+							"level": 1
+						}
+					},
+					{
+						"id": "ml-uittreksel-bevolkingsreg-02",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 1,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Een gewaarmerkt uittreksel van uw inschrijving, digitaal of op papier.",
+							"lead": true
+						}
+					},
+					{
+						"id": "ml-uittreksel-bevolkingsreg-03",
+						"widgetKey": "nlDescriptionList",
+						"gridX": 0,
+						"gridY": 2,
+						"gridWidth": 8,
+						"gridHeight": 2,
+						"props": {
+							"items": [
+								{
+									"term": "Voor wie",
+									"description": "Iedereen die in Lindenmark staat ingeschreven, voor zichzelf of een kind onder de 16."
+								},
+								{
+									"term": "Kosten",
+									"description": "14 euro"
+								},
+								{
+									"term": "Invullen",
+									"description": "3 minuten"
+								},
+								{
+									"term": "Verwerking",
+									"description": "Digitaal dezelfde dag"
+								}
+							]
+						}
+					},
+					{
+						"id": "ml-uittreksel-bevolkingsreg-04",
+						"widgetKey": "nlHeading",
+						"gridX": 0,
+						"gridY": 4,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Voordat u begint",
+							"level": 2
+						}
+					},
+					{
+						"id": "ml-uittreksel-bevolkingsreg-05",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 5,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Houd uw persoonsnummer bij de hand. Gegevens die het ministerie al heeft, vullen wij voor u in."
+						}
+					},
+					{
+						"id": "ml-uittreksel-bevolkingsreg-06",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 6,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Om de aanvraag te starten logt u in. Wat u invult wordt bewaard, u kunt later verdergaan."
+						}
+					},
+					{
+						"id": "ml-uittreksel-bevolkingsreg-07",
+						"widgetKey": "nlButtonLink",
+						"gridX": 0,
+						"gridY": 7,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"label": "Inloggen en de aanvraag starten",
+							"href": "/mijn"
+						}
+					},
+					{
+						"id": "ml-uittreksel-bevolkingsreg-08",
+						"widgetKey": "nlLink",
+						"gridX": 0,
+						"gridY": 8,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"label": "Alle diensten",
+							"href": "/diensten"
+						}
+					}
+				]
+			}
+		},
+		{
+			"route": "/inzage-in-documenten",
+			"title": "Inzage in documenten van het ministerie",
+			"summary": "Vraag documenten op die het ministerie nog niet openbaar heeft gemaakt.",
+			"status": "published",
+			"locale": "nl",
+			"body": {
+				"type": "grid",
+				"widgets": [
+					{
+						"id": "ml-inzage-in-documenten-01",
+						"widgetKey": "nlHeading",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Inzage in documenten van het ministerie",
+							"level": 1
+						}
+					},
+					{
+						"id": "ml-inzage-in-documenten-02",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 1,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Vraag documenten op die het ministerie nog niet openbaar heeft gemaakt.",
+							"lead": true
+						}
+					},
+					{
+						"id": "ml-inzage-in-documenten-03",
+						"widgetKey": "nlDescriptionList",
+						"gridX": 0,
+						"gridY": 2,
+						"gridWidth": 8,
+						"gridHeight": 2,
+						"props": {
+							"items": [
+								{
+									"term": "Voor wie",
+									"description": "Iedereen, ook wie niet in Lindenmark woont. U hoeft niet te zeggen waarom u de documenten wilt."
+								},
+								{
+									"term": "Kosten",
+									"description": "Gratis"
+								},
+								{
+									"term": "Invullen",
+									"description": "10 minuten"
+								},
+								{
+									"term": "Verwerking",
+									"description": "Besluit in 4 weken"
+								}
+							]
+						}
+					},
+					{
+						"id": "ml-inzage-in-documenten-04",
+						"widgetKey": "nlHeading",
+						"gridX": 0,
+						"gridY": 4,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Voordat u begint",
+							"level": 2
+						}
+					},
+					{
+						"id": "ml-inzage-in-documenten-05",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 5,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Houd uw persoonsnummer bij de hand. Gegevens die het ministerie al heeft, vullen wij voor u in."
+						}
+					},
+					{
+						"id": "ml-inzage-in-documenten-06",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 6,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Om de aanvraag te starten logt u in. Wat u invult wordt bewaard, u kunt later verdergaan."
+						}
+					},
+					{
+						"id": "ml-inzage-in-documenten-07",
+						"widgetKey": "nlButtonLink",
+						"gridX": 0,
+						"gridY": 7,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"label": "Inloggen en de aanvraag starten",
+							"href": "/mijn"
+						}
+					},
+					{
+						"id": "ml-inzage-in-documenten-08",
+						"widgetKey": "nlLink",
+						"gridX": 0,
+						"gridY": 8,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"label": "Alle diensten",
+							"href": "/diensten"
+						}
+					}
+				]
+			}
+		},
+		{
+			"route": "/over-het-portaal",
+			"title": "Over het portaal",
+			"summary": "Mijn Lindenmark is het portaal van het Ministerie van Burgerzaken en Binnenland. Hier regelt u uw verhuizing, uw paspoort en uw inschrijving in het bevolkingsregister.",
+			"status": "published",
+			"locale": "nl",
+			"body": {
+				"type": "grid",
+				"widgets": [
+					{
+						"id": "ml-over-het-portaal-01",
+						"widgetKey": "nlHeading",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Over het portaal",
+							"level": 1
+						}
+					},
+					{
+						"id": "ml-over-het-portaal-02",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 1,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Mijn Lindenmark is het portaal van het Ministerie van Burgerzaken en Binnenland. Hier regelt u uw verhuizing, uw paspoort en uw inschrijving in het bevolkingsregister.",
+							"lead": true
+						}
+					},
+					{
+						"id": "ml-over-het-portaal-03",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 2,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Na het inloggen ziet u uw zaken, uw berichten, uw documenten en wat het ministerie van u weet."
+						}
+					},
+					{
+						"id": "ml-over-het-portaal-04",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 3,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "De Republiek Lindenmark en haar ministerie bestaan niet. Dit portaal is een voorbeeld van Conduction in de vormgeving van La Frankendesk, gebouwd met PortalIQ. Alle personen, zaken en nummers zijn fictief."
+						}
+					}
+				]
+			}
+		},
+		{
+			"route": "/over-het-ministerie",
+			"title": "Over het ministerie",
+			"summary": "Het Ministerie van Burgerzaken en Binnenland houdt het bevolkingsregister bij en geeft reisdocumenten uit.",
+			"status": "published",
+			"locale": "nl",
+			"body": {
+				"type": "grid",
+				"widgets": [
+					{
+						"id": "ml-over-het-ministerie-01",
+						"widgetKey": "nlHeading",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Over het ministerie",
+							"level": 1
+						}
+					},
+					{
+						"id": "ml-over-het-ministerie-02",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 1,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Het Ministerie van Burgerzaken en Binnenland houdt het bevolkingsregister bij en geeft reisdocumenten uit.",
+							"lead": true
+						}
+					},
+					{
+						"id": "ml-over-het-ministerie-03",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 2,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Het ministerie werkt vanuit Lindenstad, met een loket aan het Burgerplein."
+						}
+					},
+					{
+						"id": "ml-over-het-ministerie-04",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 3,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Het ministerie is verzonnen. Het bestaat alleen in dit voorbeeld."
+						}
+					}
+				]
+			}
+		},
+		{
+			"route": "/toegankelijkheid",
+			"title": "Toegankelijkheidsverklaring",
+			"summary": "Wij willen dat iedereen dit portaal kan gebruiken, ook met een schermlezer, alleen met het toetsenbord of met grote letters.",
+			"status": "published",
+			"locale": "nl",
+			"body": {
+				"type": "grid",
+				"widgets": [
+					{
+						"id": "ml-toegankelijkheid-01",
+						"widgetKey": "nlHeading",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Toegankelijkheidsverklaring",
+							"level": 1
+						}
+					},
+					{
+						"id": "ml-toegankelijkheid-02",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 1,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Wij willen dat iedereen dit portaal kan gebruiken, ook met een schermlezer, alleen met het toetsenbord of met grote letters.",
+							"lead": true
+						}
+					},
+					{
+						"id": "ml-toegankelijkheid-03",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 2,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Het portaal is gebouwd volgens de WCAG 2.2 op niveau AA."
+						}
+					},
+					{
+						"id": "ml-toegankelijkheid-04",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 3,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Loopt u ergens tegenaan? Laat het ons weten via het contactformulier. Wij antwoorden binnen twee werkdagen."
+						}
+					}
+				]
+			}
+		},
+		{
+			"route": "/privacy",
+			"title": "Privacy en uw gegevens",
+			"summary": "Wij gebruiken uw gegevens alleen voor de dienst die u aanvraagt.",
+			"status": "published",
+			"locale": "nl",
+			"body": {
+				"type": "grid",
+				"widgets": [
+					{
+						"id": "ml-privacy-01",
+						"widgetKey": "nlHeading",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Privacy en uw gegevens",
+							"level": 1
+						}
+					},
+					{
+						"id": "ml-privacy-02",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 1,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Wij gebruiken uw gegevens alleen voor de dienst die u aanvraagt.",
+							"lead": true
+						}
+					},
+					{
+						"id": "ml-privacy-03",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 2,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Na het inloggen ziet u onder Mijn gegevens welke gegevens wij van u hebben, waar ze vandaan komen en wie ze heeft gebruikt."
+						}
+					},
+					{
+						"id": "ml-privacy-04",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 3,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "U kunt een verbetering of verwijdering vragen. Dat wordt een zaak bij het register dat de gegevens bijhoudt."
+						}
+					}
+				]
+			}
+		},
+		{
+			"route": "/uw-rechten-online",
+			"title": "Uw rechten online",
+			"summary": "Wat u online regelt, krijgt dezelfde zekerheid als aan het loket.",
+			"status": "published",
+			"locale": "nl",
+			"body": {
+				"type": "grid",
+				"widgets": [
+					{
+						"id": "ml-uw-rechten-online-01",
+						"widgetKey": "nlHeading",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Uw rechten online",
+							"level": 1
+						}
+					},
+					{
+						"id": "ml-uw-rechten-online-02",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 1,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Wat u online regelt, krijgt dezelfde zekerheid als aan het loket.",
+							"lead": true
+						}
+					},
+					{
+						"id": "ml-uw-rechten-online-03",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 2,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "U krijgt direct een ontvangstbewijs, met een zaaknummer en de datum."
+						}
+					},
+					{
+						"id": "ml-uw-rechten-online-04",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 3,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "U volgt uw zaak stap voor stap: concept, ingediend, in behandeling, besloten."
+						}
+					},
+					{
+						"id": "ml-uw-rechten-online-05",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 4,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Het besluit en het document komen in uw portaal, met een bericht zodra ze er zijn."
+						}
+					}
+				]
+			}
+		},
+		{
+			"route": "/contact",
+			"title": "Contact",
+			"summary": "Heeft u een vraag over een dienst of over uw zaak? Bel, kom langs of schrijf ons.",
+			"status": "published",
+			"locale": "nl",
+			"body": {
+				"type": "grid",
+				"widgets": [
+					{
+						"id": "ml-contact-01",
+						"widgetKey": "nlHeading",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Contact",
+							"level": 1
+						}
+					},
+					{
+						"id": "ml-contact-02",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 1,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Heeft u een vraag over een dienst of over uw zaak? Bel, kom langs of schrijf ons.",
+							"lead": true
+						}
+					},
+					{
+						"id": "ml-contact-03",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 2,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Telefoon: 0800 000 00 (voorbeeldnummer), werkdagen 8.00 tot 18.00 uur."
+						}
+					},
+					{
+						"id": "ml-contact-04",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 3,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Schrijft u ons over een zaak? Noem dan uw zaaknummer. Wij antwoorden binnen twee werkdagen."
+						}
+					},
+					{
+						"id": "ml-contact-05",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 4,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Dit is een voorbeeld: berichten komen nergens aan."
+						}
+					}
+				]
+			}
+		},
+		{
+			"route": "/loketten-en-openingstijden",
+			"title": "Loketten en openingstijden",
+			"summary": "Het loket van het ministerie is aan het Burgerplein 1 in Lindenstad.",
+			"status": "published",
+			"locale": "nl",
+			"body": {
+				"type": "grid",
+				"widgets": [
+					{
+						"id": "ml-loketten-en-openingstijd-01",
+						"widgetKey": "nlHeading",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Loketten en openingstijden",
+							"level": 1
+						}
+					},
+					{
+						"id": "ml-loketten-en-openingstijd-02",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 1,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Het loket van het ministerie is aan het Burgerplein 1 in Lindenstad.",
+							"lead": true
+						}
+					},
+					{
+						"id": "ml-loketten-en-openingstijd-03",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 2,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Maandag tot vrijdag 9.00 tot 17.00 uur, donderdag tot 20.00 uur."
+						}
+					},
+					{
+						"id": "ml-loketten-en-openingstijd-04",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 3,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Voor een paspoort of identiteitskaart ophalen hoeft u geen afspraak te maken. Neem uw zaaknummer mee."
+						}
+					}
+				]
+			}
+		},
+		{
+			"route": "/veelgestelde-vragen",
+			"title": "Veelgestelde vragen",
+			"summary": "Antwoorden op de vragen die wij het vaakst krijgen.",
+			"status": "published",
+			"locale": "nl",
+			"body": {
+				"type": "grid",
+				"widgets": [
+					{
+						"id": "ml-veelgestelde-vragen-01",
+						"widgetKey": "nlHeading",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Veelgestelde vragen",
+							"level": 1
+						}
+					},
+					{
+						"id": "ml-veelgestelde-vragen-02",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 1,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Antwoorden op de vragen die wij het vaakst krijgen.",
+							"lead": true
+						}
+					},
+					{
+						"id": "ml-veelgestelde-vragen-03",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 2,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Kan ik voor een ander inloggen? Ja, als die persoon u heeft gemachtigd. U kiest dan na het inloggen voor wie u handelt."
+						}
+					},
+					{
+						"id": "ml-veelgestelde-vragen-04",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 3,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Hoe lang bewaart u mijn aanvraag? Een concept bewaren wij 30 dagen. Daarna vervalt het."
+						}
+					},
+					{
+						"id": "ml-veelgestelde-vragen-05",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 4,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Waar vind ik het besluit? In uw portaal onder Documenten, en bij de zaak zelf."
+						}
+					}
+				]
+			}
+		},
+		{
+			"route": "/",
+			"title": "Mijn Lindenmark",
+			"summary": "The portal of the Ministry of Civil Affairs and the Interior of the Republic of Lindenmark. An example.",
+			"status": "published",
+			"locale": "en",
+			"body": {
+				"type": "grid",
+				"widgets": [
+					{
+						"id": "ml-start-en-01",
+						"widgetKey": "hero",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 12,
+						"gridHeight": 4,
+						"props": {
+							"title": "What do you need?",
+							"headingVisible": true,
+							"variant": "plain",
+							"search": true,
+							"searchLabel": "Search for a service",
+							"searchSubmitLabel": "Search",
+							"popularLabel": "Often searched:",
+							"popularLinks": [
+								{
+									"label": "report a move",
+									"href": "/verhuizing-doorgeven"
+								},
+								{
+									"label": "passport",
+									"href": "/paspoort-aanvragen"
+								},
+								{
+									"label": "extract",
+									"href": "/uittreksel-bevolkingsregister"
+								},
+								{
+									"label": "register a birth",
+									"href": "/geboorte-aangeven"
+								}
+							],
+							"aside": {
+								"widgetKey": "nlSignIn",
+								"props": {
+									"heading": "Log in",
+									"display": "card",
+									"tone": "light",
+									"intro": "With your European digital identity (the wallet on your phone) or with your account at the ministry.",
+									"buttonLabel": "Log in with your account",
+									"listWays": [
+										"eidas",
+										"oidc",
+										"example-resident"
+									],
+									"note": "This is a demo. No real wallet or identity service is connected."
+								}
+							}
+						}
+					},
+					{
+						"id": "ml-start-en-02",
+						"widgetKey": "nlHeading",
+						"gridX": 0,
+						"gridY": 4,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Most used services",
+							"level": 2
+						}
+					},
+					{
+						"id": "ml-start-en-03",
+						"widgetKey": "nlLink",
+						"gridX": 8,
+						"gridY": 4,
+						"gridWidth": 4,
+						"gridHeight": 1,
+						"props": {
+							"label": "All services",
+							"href": "/diensten"
+						}
+					},
+					{
+						"id": "ml-start-en-04",
+						"widgetKey": "nlLinkList",
+						"gridX": 0,
+						"gridY": 5,
+						"gridWidth": 4,
+						"gridHeight": 2,
+						"props": {
+							"display": "card",
+							"links": [
+								{
+									"label": "Report a move",
+									"href": "/verhuizing-doorgeven",
+									"description": "A new address within Lindenmark, for yourself and whoever moves with you.",
+									"facts": [
+										"Free",
+										"5 minutes",
+										"Processed in 1 working day"
+									]
+								}
+							]
+						}
+					},
+					{
+						"id": "ml-start-en-05",
+						"widgetKey": "nlLinkList",
+						"gridX": 4,
+						"gridY": 5,
+						"gridWidth": 4,
+						"gridHeight": 2,
+						"props": {
+							"display": "card",
+							"links": [
+								{
+									"label": "Apply for a passport",
+									"href": "/paspoort-aanvragen",
+									"description": "A new or renewed passport. You collect it at the desk.",
+									"facts": [
+										"78 euros",
+										"10 minutes",
+										"Ready in 5 working days"
+									]
+								}
+							]
+						}
+					},
+					{
+						"id": "ml-start-en-06",
+						"widgetKey": "nlLinkList",
+						"gridX": 8,
+						"gridY": 5,
+						"gridWidth": 4,
+						"gridHeight": 2,
+						"props": {
+							"display": "card",
+							"links": [
+								{
+									"label": "Apply for an identity card",
+									"href": "/identiteitskaart-aanvragen",
+									"description": "A new or renewed identity card, also for children.",
+									"facts": [
+										"42 euros",
+										"10 minutes",
+										"Ready in 5 working days"
+									]
+								}
+							]
+						}
+					},
+					{
+						"id": "ml-start-en-07",
+						"widgetKey": "nlLinkList",
+						"gridX": 0,
+						"gridY": 7,
+						"gridWidth": 4,
+						"gridHeight": 2,
+						"props": {
+							"display": "card",
+							"links": [
+								{
+									"label": "Register a birth",
+									"href": "/geboorte-aangeven",
+									"description": "Within three days of the birth, by a parent.",
+									"facts": [
+										"Free",
+										"10 minutes",
+										"Certificate in 1 working day"
+									]
+								}
+							]
+						}
+					},
+					{
+						"id": "ml-start-en-08",
+						"widgetKey": "nlLinkList",
+						"gridX": 4,
+						"gridY": 7,
+						"gridWidth": 4,
+						"gridHeight": 2,
+						"props": {
+							"display": "card",
+							"links": [
+								{
+									"label": "Extract from the population register",
+									"href": "/uittreksel-bevolkingsregister",
+									"description": "A certified extract of your registration, digital or on paper.",
+									"facts": [
+										"14 euros",
+										"3 minutes",
+										"Digital the same day"
+									]
+								}
+							]
+						}
+					},
+					{
+						"id": "ml-start-en-09",
+						"widgetKey": "nlLinkList",
+						"gridX": 8,
+						"gridY": 7,
+						"gridWidth": 4,
+						"gridHeight": 2,
+						"props": {
+							"display": "card",
+							"links": [
+								{
+									"label": "Access to the ministry's documents",
+									"href": "/inzage-in-documenten",
+									"description": "Request documents the ministry has not yet made public.",
+									"facts": [
+										"Free",
+										"10 minutes",
+										"Decision in 4 weeks"
+									]
+								}
+							]
+						}
+					},
+					{
+						"id": "ml-start-en-10",
+						"widgetKey": "nlLinkColumns",
+						"gridX": 0,
+						"gridY": 9,
+						"gridWidth": 12,
+						"gridHeight": 3,
+						"props": {
+							"heading": "Your rights online",
+							"tone": "plain",
+							"look": "ruled",
+							"columns": [
+								{
+									"title": "You get a receipt straight away",
+									"text": "With a case number and the date. You can download that receipt."
+								},
+								{
+									"title": "You follow your case step by step",
+									"text": "Draft, submitted, in progress, decided. When we need something from you, you see that first."
+								},
+								{
+									"title": "You get the decision online",
+									"text": "The decision and the document arrive in your portal, with a message as soon as they are there."
+								}
+							]
+						}
+					},
+					{
+						"id": "ml-start-en-11",
+						"widgetKey": "nlHeading",
+						"gridX": 0,
+						"gridY": 12,
+						"gridWidth": 12,
+						"gridHeight": 1,
+						"props": {
+							"text": "Rather talk to a person?",
+							"level": 2
+						}
+					},
+					{
+						"id": "ml-start-en-12",
+						"widgetKey": "nlDescriptionList",
+						"gridX": 0,
+						"gridY": 13,
+						"gridWidth": 12,
+						"gridHeight": 2,
+						"props": {
+							"display": "columns",
+							"items": [
+								{
+									"term": "Phone",
+									"description": "0800 000 00 (example number)",
+									"note": "working days 8.00 to 18.00"
+								},
+								{
+									"term": "Desk",
+									"description": "Burgerplein 1, Lindenstad",
+									"note": "Monday to Friday 9.00 to 17.00, Thursday until 20.00"
+								},
+								{
+									"term": "Contact form",
+									"description": "Answer within two working days. Use the {link}.",
+									"link": {
+										"label": "contact form",
+										"href": "/contact"
+									}
+								}
+							]
+						}
+					},
+					{
+						"id": "ml-start-en-13",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 15,
+						"gridWidth": 12,
+						"gridHeight": 1,
+						"props": {
+							"text": "Help with digital? The libraries of Lindenmark help you get started, free of charge."
+						}
+					}
+				]
+			}
+		},
+		{
+			"route": "/diensten",
+			"title": "All services",
+			"summary": "All services of the ministry, by subject. Each service says who it is for, what it costs and how long it takes.",
+			"status": "published",
+			"locale": "en",
+			"body": {
+				"type": "grid",
+				"widgets": [
+					{
+						"id": "ml-diensten-en-01",
+						"widgetKey": "nlHeading",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 12,
+						"gridHeight": 1,
+						"props": {
+							"text": "All services",
+							"level": 1
+						}
+					},
+					{
+						"id": "ml-diensten-en-02",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 1,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "All services of the ministry, by subject. Each service says who it is for, what it costs and how long it takes.",
+							"lead": true
+						}
+					},
+					{
+						"id": "ml-diensten-en-03",
+						"widgetKey": "nlLinkList",
+						"gridX": 0,
+						"gridY": 2,
+						"gridWidth": 8,
+						"gridHeight": 2,
+						"props": {
+							"heading": "Housing and moving",
+							"links": [
+								{
+									"label": "Report a move",
+									"href": "/verhuizing-doorgeven",
+									"description": "A new address within Lindenmark, for yourself and whoever moves with you.",
+									"facts": [
+										"Free",
+										"5 minutes",
+										"Processed in 1 working day"
+									]
+								}
+							]
+						}
+					},
+					{
+						"id": "ml-diensten-en-04",
+						"widgetKey": "nlLinkList",
+						"gridX": 0,
+						"gridY": 4,
+						"gridWidth": 8,
+						"gridHeight": 2,
+						"props": {
+							"heading": "Travel documents",
+							"links": [
+								{
+									"label": "Apply for a passport",
+									"href": "/paspoort-aanvragen",
+									"description": "A new or renewed passport. You collect it at the desk.",
+									"facts": [
+										"78 euros",
+										"10 minutes",
+										"Ready in 5 working days"
+									]
+								},
+								{
+									"label": "Apply for an identity card",
+									"href": "/identiteitskaart-aanvragen",
+									"description": "A new or renewed identity card, also for children.",
+									"facts": [
+										"42 euros",
+										"10 minutes",
+										"Ready in 5 working days"
+									]
+								}
+							]
+						}
+					},
+					{
+						"id": "ml-diensten-en-05",
+						"widgetKey": "nlLinkList",
+						"gridX": 0,
+						"gridY": 6,
+						"gridWidth": 8,
+						"gridHeight": 2,
+						"props": {
+							"heading": "Civil status and population register",
+							"links": [
+								{
+									"label": "Register a birth",
+									"href": "/geboorte-aangeven",
+									"description": "Within three days of the birth, by a parent.",
+									"facts": [
+										"Free",
+										"10 minutes",
+										"Certificate in 1 working day"
+									]
+								},
+								{
+									"label": "Extract from the population register",
+									"href": "/uittreksel-bevolkingsregister",
+									"description": "A certified extract of your registration, digital or on paper.",
+									"facts": [
+										"14 euros",
+										"3 minutes",
+										"Digital the same day"
+									]
+								}
+							]
+						}
+					},
+					{
+						"id": "ml-diensten-en-06",
+						"widgetKey": "nlLinkList",
+						"gridX": 0,
+						"gridY": 8,
+						"gridWidth": 8,
+						"gridHeight": 2,
+						"props": {
+							"heading": "Documents of the ministry",
+							"links": [
+								{
+									"label": "Access to the ministry's documents",
+									"href": "/inzage-in-documenten",
+									"description": "Request documents the ministry has not yet made public.",
+									"facts": [
+										"Free",
+										"10 minutes",
+										"Decision in 4 weeks"
+									]
+								}
+							]
+						}
+					}
+				]
+			}
+		},
+		{
+			"route": "/verhuizing-doorgeven",
+			"title": "Report a move",
+			"summary": "A new address within Lindenmark, for yourself and whoever moves with you.",
+			"status": "published",
+			"locale": "en",
+			"body": {
+				"type": "grid",
+				"widgets": [
+					{
+						"id": "ml-verhuizing-doorgeven-en-01",
+						"widgetKey": "nlHeading",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Report a move",
+							"level": 1
+						}
+					},
+					{
+						"id": "ml-verhuizing-doorgeven-en-02",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 1,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "A new address within Lindenmark, for yourself and whoever moves with you.",
+							"lead": true
+						}
+					},
+					{
+						"id": "ml-verhuizing-doorgeven-en-03",
+						"widgetKey": "nlDescriptionList",
+						"gridX": 0,
+						"gridY": 2,
+						"gridWidth": 8,
+						"gridHeight": 2,
+						"props": {
+							"items": [
+								{
+									"term": "For whom",
+									"description": "Anyone moving within Lindenmark, also for family members who move along."
+								},
+								{
+									"term": "Cost",
+									"description": "Free"
+								},
+								{
+									"term": "Filling in",
+									"description": "5 minutes"
+								},
+								{
+									"term": "Processing",
+									"description": "Processed in 1 working day"
+								}
+							]
+						}
+					},
+					{
+						"id": "ml-verhuizing-doorgeven-en-04",
+						"widgetKey": "nlHeading",
+						"gridX": 0,
+						"gridY": 4,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Before you start",
+							"level": 2
+						}
+					},
+					{
+						"id": "ml-verhuizing-doorgeven-en-05",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 5,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Keep your personal number at hand. Details the ministry already has, we fill in for you."
+						}
+					},
+					{
+						"id": "ml-verhuizing-doorgeven-en-06",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 6,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "To start the application, log in. What you fill in is saved, so you can continue later."
+						}
+					},
+					{
+						"id": "ml-verhuizing-doorgeven-en-07",
+						"widgetKey": "nlButtonLink",
+						"gridX": 0,
+						"gridY": 7,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"label": "Log in and start the application",
+							"href": "/mijn"
+						}
+					},
+					{
+						"id": "ml-verhuizing-doorgeven-en-08",
+						"widgetKey": "nlLink",
+						"gridX": 0,
+						"gridY": 8,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"label": "All services",
+							"href": "/diensten"
+						}
+					}
+				]
+			}
+		},
+		{
+			"route": "/paspoort-aanvragen",
+			"title": "Apply for a passport",
+			"summary": "A new or renewed passport. You collect it at the desk.",
+			"status": "published",
+			"locale": "en",
+			"body": {
+				"type": "grid",
+				"widgets": [
+					{
+						"id": "ml-paspoort-aanvragen-en-01",
+						"widgetKey": "nlHeading",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Apply for a passport",
+							"level": 1
+						}
+					},
+					{
+						"id": "ml-paspoort-aanvragen-en-02",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 1,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "A new or renewed passport. You collect it at the desk.",
+							"lead": true
+						}
+					},
+					{
+						"id": "ml-paspoort-aanvragen-en-03",
+						"widgetKey": "nlDescriptionList",
+						"gridX": 0,
+						"gridY": 2,
+						"gridWidth": 8,
+						"gridHeight": 2,
+						"props": {
+							"items": [
+								{
+									"term": "For whom",
+									"description": "Residents of Lindenmark, also for children under 18 with the consent of both parents."
+								},
+								{
+									"term": "Cost",
+									"description": "78 euros"
+								},
+								{
+									"term": "Filling in",
+									"description": "10 minutes"
+								},
+								{
+									"term": "Processing",
+									"description": "Ready in 5 working days"
+								}
+							]
+						}
+					},
+					{
+						"id": "ml-paspoort-aanvragen-en-04",
+						"widgetKey": "nlHeading",
+						"gridX": 0,
+						"gridY": 4,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Before you start",
+							"level": 2
+						}
+					},
+					{
+						"id": "ml-paspoort-aanvragen-en-05",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 5,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Keep your personal number at hand. Details the ministry already has, we fill in for you."
+						}
+					},
+					{
+						"id": "ml-paspoort-aanvragen-en-06",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 6,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "To start the application, log in. What you fill in is saved, so you can continue later."
+						}
+					},
+					{
+						"id": "ml-paspoort-aanvragen-en-07",
+						"widgetKey": "nlButtonLink",
+						"gridX": 0,
+						"gridY": 7,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"label": "Log in and start the application",
+							"href": "/mijn"
+						}
+					},
+					{
+						"id": "ml-paspoort-aanvragen-en-08",
+						"widgetKey": "nlLink",
+						"gridX": 0,
+						"gridY": 8,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"label": "All services",
+							"href": "/diensten"
+						}
+					}
+				]
+			}
+		},
+		{
+			"route": "/identiteitskaart-aanvragen",
+			"title": "Apply for an identity card",
+			"summary": "A new or renewed identity card, also for children.",
+			"status": "published",
+			"locale": "en",
+			"body": {
+				"type": "grid",
+				"widgets": [
+					{
+						"id": "ml-identiteitskaart-aanvrag-en-01",
+						"widgetKey": "nlHeading",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Apply for an identity card",
+							"level": 1
+						}
+					},
+					{
+						"id": "ml-identiteitskaart-aanvrag-en-02",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 1,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "A new or renewed identity card, also for children.",
+							"lead": true
+						}
+					},
+					{
+						"id": "ml-identiteitskaart-aanvrag-en-03",
+						"widgetKey": "nlDescriptionList",
+						"gridX": 0,
+						"gridY": 2,
+						"gridWidth": 8,
+						"gridHeight": 2,
+						"props": {
+							"items": [
+								{
+									"term": "For whom",
+									"description": "Residents of Lindenmark of any age."
+								},
+								{
+									"term": "Cost",
+									"description": "42 euros"
+								},
+								{
+									"term": "Filling in",
+									"description": "10 minutes"
+								},
+								{
+									"term": "Processing",
+									"description": "Ready in 5 working days"
+								}
+							]
+						}
+					},
+					{
+						"id": "ml-identiteitskaart-aanvrag-en-04",
+						"widgetKey": "nlHeading",
+						"gridX": 0,
+						"gridY": 4,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Before you start",
+							"level": 2
+						}
+					},
+					{
+						"id": "ml-identiteitskaart-aanvrag-en-05",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 5,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Keep your personal number at hand. Details the ministry already has, we fill in for you."
+						}
+					},
+					{
+						"id": "ml-identiteitskaart-aanvrag-en-06",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 6,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "To start the application, log in. What you fill in is saved, so you can continue later."
+						}
+					},
+					{
+						"id": "ml-identiteitskaart-aanvrag-en-07",
+						"widgetKey": "nlButtonLink",
+						"gridX": 0,
+						"gridY": 7,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"label": "Log in and start the application",
+							"href": "/mijn"
+						}
+					},
+					{
+						"id": "ml-identiteitskaart-aanvrag-en-08",
+						"widgetKey": "nlLink",
+						"gridX": 0,
+						"gridY": 8,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"label": "All services",
+							"href": "/diensten"
+						}
+					}
+				]
+			}
+		},
+		{
+			"route": "/geboorte-aangeven",
+			"title": "Register a birth",
+			"summary": "Within three days of the birth, by a parent.",
+			"status": "published",
+			"locale": "en",
+			"body": {
+				"type": "grid",
+				"widgets": [
+					{
+						"id": "ml-geboorte-aangeven-en-01",
+						"widgetKey": "nlHeading",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Register a birth",
+							"level": 1
+						}
+					},
+					{
+						"id": "ml-geboorte-aangeven-en-02",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 1,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Within three days of the birth, by a parent.",
+							"lead": true
+						}
+					},
+					{
+						"id": "ml-geboorte-aangeven-en-03",
+						"widgetKey": "nlDescriptionList",
+						"gridX": 0,
+						"gridY": 2,
+						"gridWidth": 8,
+						"gridHeight": 2,
+						"props": {
+							"items": [
+								{
+									"term": "For whom",
+									"description": "A parent, or someone who was present at the birth when no parent can."
+								},
+								{
+									"term": "Cost",
+									"description": "Free"
+								},
+								{
+									"term": "Filling in",
+									"description": "10 minutes"
+								},
+								{
+									"term": "Processing",
+									"description": "Certificate in 1 working day"
+								}
+							]
+						}
+					},
+					{
+						"id": "ml-geboorte-aangeven-en-04",
+						"widgetKey": "nlHeading",
+						"gridX": 0,
+						"gridY": 4,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Before you start",
+							"level": 2
+						}
+					},
+					{
+						"id": "ml-geboorte-aangeven-en-05",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 5,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Keep your personal number at hand. Details the ministry already has, we fill in for you."
+						}
+					},
+					{
+						"id": "ml-geboorte-aangeven-en-06",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 6,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "To start the application, log in. What you fill in is saved, so you can continue later."
+						}
+					},
+					{
+						"id": "ml-geboorte-aangeven-en-07",
+						"widgetKey": "nlButtonLink",
+						"gridX": 0,
+						"gridY": 7,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"label": "Log in and start the application",
+							"href": "/mijn"
+						}
+					},
+					{
+						"id": "ml-geboorte-aangeven-en-08",
+						"widgetKey": "nlLink",
+						"gridX": 0,
+						"gridY": 8,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"label": "All services",
+							"href": "/diensten"
+						}
+					}
+				]
+			}
+		},
+		{
+			"route": "/uittreksel-bevolkingsregister",
+			"title": "Extract from the population register",
+			"summary": "A certified extract of your registration, digital or on paper.",
+			"status": "published",
+			"locale": "en",
+			"body": {
+				"type": "grid",
+				"widgets": [
+					{
+						"id": "ml-uittreksel-bevolkingsreg-en-01",
+						"widgetKey": "nlHeading",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Extract from the population register",
+							"level": 1
+						}
+					},
+					{
+						"id": "ml-uittreksel-bevolkingsreg-en-02",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 1,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "A certified extract of your registration, digital or on paper.",
+							"lead": true
+						}
+					},
+					{
+						"id": "ml-uittreksel-bevolkingsreg-en-03",
+						"widgetKey": "nlDescriptionList",
+						"gridX": 0,
+						"gridY": 2,
+						"gridWidth": 8,
+						"gridHeight": 2,
+						"props": {
+							"items": [
+								{
+									"term": "For whom",
+									"description": "Anyone registered in Lindenmark, for themselves or a child under 16."
+								},
+								{
+									"term": "Cost",
+									"description": "14 euros"
+								},
+								{
+									"term": "Filling in",
+									"description": "3 minutes"
+								},
+								{
+									"term": "Processing",
+									"description": "Digital the same day"
+								}
+							]
+						}
+					},
+					{
+						"id": "ml-uittreksel-bevolkingsreg-en-04",
+						"widgetKey": "nlHeading",
+						"gridX": 0,
+						"gridY": 4,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Before you start",
+							"level": 2
+						}
+					},
+					{
+						"id": "ml-uittreksel-bevolkingsreg-en-05",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 5,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Keep your personal number at hand. Details the ministry already has, we fill in for you."
+						}
+					},
+					{
+						"id": "ml-uittreksel-bevolkingsreg-en-06",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 6,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "To start the application, log in. What you fill in is saved, so you can continue later."
+						}
+					},
+					{
+						"id": "ml-uittreksel-bevolkingsreg-en-07",
+						"widgetKey": "nlButtonLink",
+						"gridX": 0,
+						"gridY": 7,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"label": "Log in and start the application",
+							"href": "/mijn"
+						}
+					},
+					{
+						"id": "ml-uittreksel-bevolkingsreg-en-08",
+						"widgetKey": "nlLink",
+						"gridX": 0,
+						"gridY": 8,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"label": "All services",
+							"href": "/diensten"
+						}
+					}
+				]
+			}
+		},
+		{
+			"route": "/inzage-in-documenten",
+			"title": "Access to the ministry's documents",
+			"summary": "Request documents the ministry has not yet made public.",
+			"status": "published",
+			"locale": "en",
+			"body": {
+				"type": "grid",
+				"widgets": [
+					{
+						"id": "ml-inzage-in-documenten-en-01",
+						"widgetKey": "nlHeading",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Access to the ministry's documents",
+							"level": 1
+						}
+					},
+					{
+						"id": "ml-inzage-in-documenten-en-02",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 1,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Request documents the ministry has not yet made public.",
+							"lead": true
+						}
+					},
+					{
+						"id": "ml-inzage-in-documenten-en-03",
+						"widgetKey": "nlDescriptionList",
+						"gridX": 0,
+						"gridY": 2,
+						"gridWidth": 8,
+						"gridHeight": 2,
+						"props": {
+							"items": [
+								{
+									"term": "For whom",
+									"description": "Anyone, also people who do not live in Lindenmark. You do not have to say why you want the documents."
+								},
+								{
+									"term": "Cost",
+									"description": "Free"
+								},
+								{
+									"term": "Filling in",
+									"description": "10 minutes"
+								},
+								{
+									"term": "Processing",
+									"description": "Decision in 4 weeks"
+								}
+							]
+						}
+					},
+					{
+						"id": "ml-inzage-in-documenten-en-04",
+						"widgetKey": "nlHeading",
+						"gridX": 0,
+						"gridY": 4,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Before you start",
+							"level": 2
+						}
+					},
+					{
+						"id": "ml-inzage-in-documenten-en-05",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 5,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Keep your personal number at hand. Details the ministry already has, we fill in for you."
+						}
+					},
+					{
+						"id": "ml-inzage-in-documenten-en-06",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 6,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "To start the application, log in. What you fill in is saved, so you can continue later."
+						}
+					},
+					{
+						"id": "ml-inzage-in-documenten-en-07",
+						"widgetKey": "nlButtonLink",
+						"gridX": 0,
+						"gridY": 7,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"label": "Log in and start the application",
+							"href": "/mijn"
+						}
+					},
+					{
+						"id": "ml-inzage-in-documenten-en-08",
+						"widgetKey": "nlLink",
+						"gridX": 0,
+						"gridY": 8,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"label": "All services",
+							"href": "/diensten"
+						}
+					}
+				]
+			}
+		},
+		{
+			"route": "/over-het-portaal",
+			"title": "About the portal",
+			"summary": "Mijn Lindenmark is the portal of the Ministry of Civil Affairs and the Interior. Here you arrange your move, your passport and your registration in the population register.",
+			"status": "published",
+			"locale": "en",
+			"body": {
+				"type": "grid",
+				"widgets": [
+					{
+						"id": "ml-over-het-portaal-en-01",
+						"widgetKey": "nlHeading",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "About the portal",
+							"level": 1
+						}
+					},
+					{
+						"id": "ml-over-het-portaal-en-02",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 1,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Mijn Lindenmark is the portal of the Ministry of Civil Affairs and the Interior. Here you arrange your move, your passport and your registration in the population register.",
+							"lead": true
+						}
+					},
+					{
+						"id": "ml-over-het-portaal-en-03",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 2,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "After logging in you see your cases, your messages, your documents and what the ministry knows about you."
+						}
+					},
+					{
+						"id": "ml-over-het-portaal-en-04",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 3,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "The Republic of Lindenmark and its ministry do not exist. This portal is an example by Conduction in the design of La Frankendesk, built with PortalIQ. All people, cases and numbers are fictitious."
+						}
+					}
+				]
+			}
+		},
+		{
+			"route": "/over-het-ministerie",
+			"title": "About the ministry",
+			"summary": "The Ministry of Civil Affairs and the Interior keeps the population register and issues travel documents.",
+			"status": "published",
+			"locale": "en",
+			"body": {
+				"type": "grid",
+				"widgets": [
+					{
+						"id": "ml-over-het-ministerie-en-01",
+						"widgetKey": "nlHeading",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "About the ministry",
+							"level": 1
+						}
+					},
+					{
+						"id": "ml-over-het-ministerie-en-02",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 1,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "The Ministry of Civil Affairs and the Interior keeps the population register and issues travel documents.",
+							"lead": true
+						}
+					},
+					{
+						"id": "ml-over-het-ministerie-en-03",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 2,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "The ministry works from Lindenstad, with a desk on the Burgerplein."
+						}
+					},
+					{
+						"id": "ml-over-het-ministerie-en-04",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 3,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "The ministry is made up. It only exists in this example."
+						}
+					}
+				]
+			}
+		},
+		{
+			"route": "/toegankelijkheid",
+			"title": "Accessibility statement",
+			"summary": "We want everyone to be able to use this portal, also with a screen reader, with the keyboard only or with large text.",
+			"status": "published",
+			"locale": "en",
+			"body": {
+				"type": "grid",
+				"widgets": [
+					{
+						"id": "ml-toegankelijkheid-en-01",
+						"widgetKey": "nlHeading",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Accessibility statement",
+							"level": 1
+						}
+					},
+					{
+						"id": "ml-toegankelijkheid-en-02",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 1,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "We want everyone to be able to use this portal, also with a screen reader, with the keyboard only or with large text.",
+							"lead": true
+						}
+					},
+					{
+						"id": "ml-toegankelijkheid-en-03",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 2,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "The portal is built to WCAG 2.2 at level AA."
+						}
+					},
+					{
+						"id": "ml-toegankelijkheid-en-04",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 3,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Something not working for you? Let us know through the contact form. We answer within two working days."
+						}
+					}
+				]
+			}
+		},
+		{
+			"route": "/privacy",
+			"title": "Privacy and your details",
+			"summary": "We use your details only for the service you apply for.",
+			"status": "published",
+			"locale": "en",
+			"body": {
+				"type": "grid",
+				"widgets": [
+					{
+						"id": "ml-privacy-en-01",
+						"widgetKey": "nlHeading",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Privacy and your details",
+							"level": 1
+						}
+					},
+					{
+						"id": "ml-privacy-en-02",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 1,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "We use your details only for the service you apply for.",
+							"lead": true
+						}
+					},
+					{
+						"id": "ml-privacy-en-03",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 2,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "After logging in you see under My details which details we hold about you, where they come from and who used them."
+						}
+					},
+					{
+						"id": "ml-privacy-en-04",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 3,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "You can ask for a correction or a deletion. That becomes a case at the register that keeps the details."
+						}
+					}
+				]
+			}
+		},
+		{
+			"route": "/uw-rechten-online",
+			"title": "Your rights online",
+			"summary": "What you arrange online gets the same certainty as at the desk.",
+			"status": "published",
+			"locale": "en",
+			"body": {
+				"type": "grid",
+				"widgets": [
+					{
+						"id": "ml-uw-rechten-online-en-01",
+						"widgetKey": "nlHeading",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Your rights online",
+							"level": 1
+						}
+					},
+					{
+						"id": "ml-uw-rechten-online-en-02",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 1,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "What you arrange online gets the same certainty as at the desk.",
+							"lead": true
+						}
+					},
+					{
+						"id": "ml-uw-rechten-online-en-03",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 2,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "You get a receipt straight away, with a case number and the date."
+						}
+					},
+					{
+						"id": "ml-uw-rechten-online-en-04",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 3,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "You follow your case step by step: draft, submitted, in progress, decided."
+						}
+					},
+					{
+						"id": "ml-uw-rechten-online-en-05",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 4,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "The decision and the document arrive in your portal, with a message as soon as they are there."
+						}
+					}
+				]
+			}
+		},
+		{
+			"route": "/contact",
+			"title": "Contact",
+			"summary": "Do you have a question about a service or your case? Call, visit or write to us.",
+			"status": "published",
+			"locale": "en",
+			"body": {
+				"type": "grid",
+				"widgets": [
+					{
+						"id": "ml-contact-en-01",
+						"widgetKey": "nlHeading",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Contact",
+							"level": 1
+						}
+					},
+					{
+						"id": "ml-contact-en-02",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 1,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Do you have a question about a service or your case? Call, visit or write to us.",
+							"lead": true
+						}
+					},
+					{
+						"id": "ml-contact-en-03",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 2,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Phone: 0800 000 00 (example number), working days 8.00 to 18.00."
+						}
+					},
+					{
+						"id": "ml-contact-en-04",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 3,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Writing about a case? Mention your case number. We answer within two working days."
+						}
+					},
+					{
+						"id": "ml-contact-en-05",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 4,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "This is an example: messages do not reach anyone."
+						}
+					}
+				]
+			}
+		},
+		{
+			"route": "/loketten-en-openingstijden",
+			"title": "Desks and opening hours",
+			"summary": "The ministry's desk is at Burgerplein 1 in Lindenstad.",
+			"status": "published",
+			"locale": "en",
+			"body": {
+				"type": "grid",
+				"widgets": [
+					{
+						"id": "ml-loketten-en-openingstijd-en-01",
+						"widgetKey": "nlHeading",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Desks and opening hours",
+							"level": 1
+						}
+					},
+					{
+						"id": "ml-loketten-en-openingstijd-en-02",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 1,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "The ministry's desk is at Burgerplein 1 in Lindenstad.",
+							"lead": true
+						}
+					},
+					{
+						"id": "ml-loketten-en-openingstijd-en-03",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 2,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Monday to Friday 9.00 to 17.00, Thursday until 20.00."
+						}
+					},
+					{
+						"id": "ml-loketten-en-openingstijd-en-04",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 3,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "To collect a passport or identity card you do not need an appointment. Bring your case number."
+						}
+					}
+				]
+			}
+		},
+		{
+			"route": "/veelgestelde-vragen",
+			"title": "Frequently asked questions",
+			"summary": "Answers to the questions we get most often.",
+			"status": "published",
+			"locale": "en",
+			"body": {
+				"type": "grid",
+				"widgets": [
+					{
+						"id": "ml-veelgestelde-vragen-en-01",
+						"widgetKey": "nlHeading",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Frequently asked questions",
+							"level": 1
+						}
+					},
+					{
+						"id": "ml-veelgestelde-vragen-en-02",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 1,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Answers to the questions we get most often.",
+							"lead": true
+						}
+					},
+					{
+						"id": "ml-veelgestelde-vragen-en-03",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 2,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Can I log in for someone else? Yes, if that person has authorised you. After logging in you choose whom you act for."
+						}
+					},
+					{
+						"id": "ml-veelgestelde-vragen-en-04",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 3,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "How long do you keep my application? We keep a draft for 30 days. After that it lapses."
+						}
+					},
+					{
+						"id": "ml-veelgestelde-vragen-en-05",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 4,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Where do I find the decision? In your portal under Documents, and with the case itself."
+						}
+					}
+				]
+			}
+		}
+	],
+	"news": [],
+	"glossary": []
+}

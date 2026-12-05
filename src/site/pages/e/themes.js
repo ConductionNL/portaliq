@@ -9,6 +9,7 @@
 // @spec openspec/changes/archive/2026-12-03-life-domain-theme-pages/specs/life-domain-themes/spec.md
 
 import { routeForNav } from '../../../shared/portalNav.js'
+import { formatTag } from '../../../shared/readingLanguage.js'
 import { isEndpointRowAction } from '../../../shared/rowAction.js'
 import { caseCard } from '../../components/mijn/cases.js'
 import { plateWithDashes } from '../../lib/licencePlate.js'
@@ -156,7 +157,7 @@ export function shownValue(value, config, locale = 'nl') {
 		return plateWithDashes(text)
 	}
 	if (config?.format === 'eur' && text !== '' && Number.isFinite(Number(text))) {
-		return new Intl.NumberFormat(String(locale || 'nl').startsWith('en') ? 'en-GB' : 'nl-NL', {
+		return new Intl.NumberFormat(formatTag(locale), {
 			style: 'currency',
 			currency: 'EUR',
 		}).format(Number(text))

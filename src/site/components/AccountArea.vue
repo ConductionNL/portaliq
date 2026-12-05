@@ -35,9 +35,10 @@
 			<!-- For whom the resident acts, on Mijn overzicht; Mijn zaken
 			     shows its own (site-mijn-omgeving REQ-SMO-008). First in the
 			     column, above the e-mail prompt, as board MyOverview draws it
-			     (zuiddrecht-resident-pages-match-the-boards 5.1). -->
+			     (zuiddrecht-resident-pages-match-the-boards 5.1); left out when
+			     the portal puts the chooser in the header (App.vue). -->
 			<ActingForBar
-				v-if="isHome"
+				v-if="isHome && !actingForInHeader"
 				:t="t"
 				:locale="locale"
 				:name="residentName"
@@ -430,6 +431,14 @@ export default {
 		 */
 		residentName() {
 			return personOf(this.session)?.name || ''
+		},
+
+		/**
+		 * @return {boolean} Whether the portal puts the acting-for chooser in the header instead.
+		 * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-the-resident-must-see-and-switch-for-whom-they-act-req-smo-008
+		 */
+		actingForInHeader() {
+			return this.portal?.residentMenu?.actingForInHeader === true
 		},
 
 		/**

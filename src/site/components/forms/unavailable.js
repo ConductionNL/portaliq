@@ -5,6 +5,8 @@
 // right now (board FormNotAvailable): maintenance, replaced, full, not
 // yet open or closed. The server decides the situation; this only words it.
 
+import { formatTag, textLanguage } from '../../../shared/readingLanguage.js'
+
 const ZONE = 'Europe/Amsterdam'
 
 const WORDS = {
@@ -94,7 +96,7 @@ function fill(text, vars) {
  * @return {string}
  */
 function intlLocale(locale) {
-	return locale === 'en' ? 'en-GB' : 'nl-NL'
+	return formatTag(locale)
 }
 
 /**
@@ -422,7 +424,7 @@ export function unavailableView(unavailable, locale = 'nl', site = {}) {
 	if (!unavailable || typeof unavailable !== 'object') {
 		return null
 	}
-	const lang = locale === 'en' ? 'en' : 'nl'
+	const lang = textLanguage(locale)
 	const build = VIEWS[String(unavailable.situation || '')] || closedView
 	return build(unavailable, WORDS[lang], lang, site)
 }

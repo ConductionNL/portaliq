@@ -90,7 +90,20 @@
 				:languageLabel="t('Language')"
 				@navigate="go"
 				@search="goSearch"
-				@signout="signOut" />
+				@signout="signOut">
+				<!-- For whom the resident acts, beside the name when the portal
+				     puts the chooser there (residentMenu.actingForInHeader,
+				     board rijkshuisstijl/PtOverview: 'Kies boven in het menu
+				     voor wie u kijkt'). -->
+				<template v-if="actingForInHeader" #account>
+					<ActingForBar
+						compact
+						:t="t"
+						:locale="locale"
+						:name="residentName"
+						selectId="pq-acting-for-header" />
+				</template>
+			</BrandHeader>
 			<WidgetGrid
 				v-else
 				:widgets="[block]"
@@ -714,6 +727,12 @@ const AccountArea = defineAsyncComponent(
 	() => import(/* webpackChunkName: "account" */ './components/AccountArea.vue'),
 )
 
+// The acting-for chooser in the header, only for a portal that puts it there
+// and a signed-in resident (residentMenu.actingForInHeader).
+const ActingForBar = defineAsyncComponent(
+	() => import(/* webpackChunkName: "account" */ './components/mijn/ActingForBar.vue'),
+)
+
 // A page names an article only on campaign pages; its block loads then.
 const PageArticleBlock = defineAsyncComponent(
 	() =>
@@ -790,6 +809,7 @@ export default {
 		PageHelp,
 		AccountArea,
 		ContactPrompt,
+		ActingForBar,
 		BrandHeader,
 		FooterColumns,
 		GuestActionPage,
@@ -1414,6 +1434,35 @@ export default {
 				return []
 			}
 			return residentMenuGroups(this.nav, this.residentMenuSource)
+		},
+
+		/**
+		 * Whether the chooser of for whom the resident acts stands in the
+		 * header beside their name instead of above Mijn overzicht: the
+		 * portal asks for it and a resident is signed in. It shows nothing
+		 * for a resident who holds no mandate.
+		 *
+		 * @return {boolean}
+		 *
+		 * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-the-resident-must-see-and-switch-for-whom-they-act-req-smo-008
+		 */
+		actingForInHeader() {
+			return (
+				this.site?.residentMenu?.actingForInHeader === true
+				&& Boolean(this.session)
+			)
+		},
+
+		/**
+		 * @return {string} The resident's name, for "Uzelf, {name}" in the header chooser.
+		 * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-the-resident-must-see-and-switch-for-whom-they-act-req-smo-008
+		 */
+		residentName() {
+			// The name the header shows (BrandHeader's personName); person.js
+			// stays out of the site entry (public-bundle-budget).
+			return String(
+				this.session?.displayName || this.session?.name || '',
+			).trim()
 		},
 
 		/**

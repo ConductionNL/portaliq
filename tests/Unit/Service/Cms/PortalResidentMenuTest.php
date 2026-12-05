@@ -119,6 +119,20 @@ class PortalResidentMenuTest extends TestCase {
 	}//end testTheMenuInTheHeaderBarIsProjectedOnlyWhenTrue()
 
 	/**
+	 * `actingForInHeader` reaches the site only as `true`; anything else is left out.
+	 *
+	 * @return void
+	 */
+	public function testTheActingForChooserInTheHeaderIsProjectedOnlyWhenTrue(): void {
+		$menu = new PortalResidentMenu();
+
+		$both = ['inHeader' => true, 'actingForInHeader' => true];
+		$this->assertSame(expected: $both, actual: $menu->project(portal: ['residentMenu' => $both]));
+		$this->assertSame(expected: [], actual: $menu->project(portal: ['residentMenu' => ['actingForInHeader' => false]]));
+		$this->assertSame(expected: [], actual: $menu->project(portal: ['residentMenu' => ['actingForInHeader' => 'yes']]));
+	}//end testTheActingForChooserInTheHeaderIsProjectedOnlyWhenTrue()
+
+	/**
 	 * The card label per language (greeting-line-in-the-page-language): language tags only.
 	 *
 	 * @return void

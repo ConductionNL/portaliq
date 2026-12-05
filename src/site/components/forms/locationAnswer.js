@@ -10,6 +10,8 @@
 // service. So the marker's point is a place on that sketch, as fractions of
 // its width and height, never a coordinate; the address is the place.
 
+import { readsEnglish } from '../../../shared/readingLanguage.js'
+
 /** The longest address kept; the server refuses more. */
 export const MAX_ADDRESS = 300
 
@@ -50,9 +52,7 @@ const WORDS = {
  * @spec openspec/specs/portal-form-identity/spec.md#requirement-a-request-form-may-ask-for-a-place
  */
 export function locationWords(locale) {
-	return String(locale || '')
-		.toLowerCase()
-		.startsWith('en')
+	return readsEnglish(locale)
 		? WORDS.en
 		: WORDS.nl
 }

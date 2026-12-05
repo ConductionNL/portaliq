@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
 // SPDX-License-Identifier: EUPL-1.2
 
+import { formatTag } from '../../../shared/readingLanguage.js'
+
 /**
  * The fee line and the payment states of a form, without Vue, so `node --test`
  * asserts them (tests/intake-pay.spec.mjs). The amount shown is the one the
@@ -51,7 +53,7 @@ function isUsableFee(fee, value) {
  * @return {string} The locale a fee is written in.
  */
 function feeLocale(locale) {
-	return String(locale || 'nl').startsWith('en') ? 'en-GB' : 'nl-NL'
+	return formatTag(locale)
 }
 
 /** What the return page says for each payment state it knows. */

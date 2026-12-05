@@ -8,6 +8,8 @@
 //
 // @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-the-steps-may-draw-the-step-that-matters-now-as-a-highlight
 
+import { readsEnglish } from '../../../shared/readingLanguage.js'
+
 /**
  * A step's moment in words, or '' without a readable date.
  *
@@ -24,7 +26,7 @@ export function stepMoment(value, locale = 'nl') {
 	if (text === '' || Number.isNaN(date.getTime())) {
 		return ''
 	}
-	const english = String(locale).toLowerCase().startsWith('en')
+	const english = readsEnglish(locale)
 	const words = new Intl.DateTimeFormat(english ? 'en-GB' : 'nl-NL', {
 		weekday: 'long',
 		day: 'numeric',

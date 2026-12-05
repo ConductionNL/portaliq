@@ -119,7 +119,8 @@ test('English and Dutch carry the same strings, without em-dashes', () => {
 	assert.deepEqual(Object.keys(en).sort(), Object.keys(nl).sort())
 	assert.equal(en.unusable, 'This link cannot be used.')
 	assert.equal(en.redirecting, 'Taking you to the payment page')
-	assert.deepEqual(lib.guestStrings('fr'), nl)
+	// A language the module does not carry reads English (site-french-and-german REQ-SFG-001).
+	assert.deepEqual(lib.guestStrings('fr'), en)
 	for (const value of [...Object.values(en), ...Object.values(nl)]) {
 		assert.equal(value.includes('—'), false, value)
 	}
