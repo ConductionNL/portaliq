@@ -271,7 +271,8 @@ class PortaliqMcpSurfaceTest extends TestCase {
 	 * The scaffold provider stays gone and exactly one governed provider
 	 * replaces it: lib/Mcp/PortaliqToolProvider.php is the only file under
 	 * lib/ that implements IMcpToolProvider, nothing carries #[McpTool], and
-	 * Application registers that one provider under the per-app key.
+	 * Application announces that one provider on OpenRegister's
+	 * RegisterMcpToolProvidersEvent through McpToolProvidersListener.
 	 *
 	 * @return void
 	 *
@@ -302,7 +303,11 @@ class PortaliqMcpSurfaceTest extends TestCase {
 		$this->assertSame(['lib/Mcp/PortaliqToolProvider.php'], $providers);
 
 		$application = (string)file_get_contents(self::ROOT . '/lib/AppInfo/Application.php');
-		$this->assertSame(1, preg_match_all('/registerServiceAlias\([^;]*IMcpToolProvider/s', $application));
-		$this->assertMatchesRegularExpression('/IMcpToolProvider::\'\s*\.\s*self::APP_ID,\s*PortaliqToolProvider::class/s', $application);
+		$this->assertSame(0, preg_match_all('/registerServiceAlias\([^;]*IMcpToolProvider/s', $application));
+		$this->assertMatchesRegularExpression('/registerEventListener\(\s*RegisterMcpToolProvidersEvent::class,\s*McpToolProvidersListener::class\s*\)/s', $application);
+
+		$listener = (string)file_get_contents(self::ROOT . '/lib/Listener/McpToolProvidersListener.php');
+		$this->assertMatchesRegularExpression('/private readonly PortaliqToolProvider \$provider/', $listener);
+		$this->assertStringContainsString('$event->registerProvider($this->provider);', $listener);
 	}//end testOnlyTheGovernedProviderIsRegistered()
 }//end class
