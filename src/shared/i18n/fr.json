@@ -430,6 +430,7 @@
 	"Log in as the example resident": "Se connecter en tant que résident d'exemple",
 	"Example resident": "Résident d'exemple",
 	"About: {value}": "Concerne : {value}",
+	"{sender} · regarding {record}": "{sender} · concernant {record}",
 	"All": "Tous",
 	"Unread ({count})": "Non lus ({count})",
 	"Mark all as read": "Tout marquer comme lu",

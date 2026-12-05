@@ -106,6 +106,8 @@ class PortalShell {
 			'languageSwitch' => $this->languageSwitch(portal: $portal),
 			// Filter chips above the messages (board zuidwaard/PtMessages).
 			'inboxTabs'      => (($portal['inboxTabs'] ?? false) === true),
+			// Sender and record on one line under the text (board warmtepompacademie/Berichten).
+			'inboxFromLine'  => (($portal['inboxFromLine'] ?? false) === true),
 			'headerSearch'   => $this->headerSearch(portal: $portal),
 			'accountLabel'   => $this->text(value: ($portal['accountLabel'] ?? '')),
 			// The line under the overview's greeting, with the company's claims as {placeholders}
