@@ -47,7 +47,7 @@ class CollectionFieldConfigNormaliser {
 	/**
 	 * The display formats a field may ask for.
 	 */
-	private const FORMATS = ['nl-licence-plate', 'eur', 'lines'];
+	private const FORMATS = ['nl-licence-plate', 'eur', 'lines', 'address'];
 
 	/**
 	 * The render kinds a line column or a total may ask for.
