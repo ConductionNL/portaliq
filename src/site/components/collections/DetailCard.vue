@@ -223,6 +223,7 @@ import QrValue from './QrValue.vue'
 import SlotHost from './SlotHost.vue'
 import TimelineList from './TimelineList.vue'
 import { offersRowAction, rowNotice } from '../../../shared/rowAction.js'
+import { addEdit, removeEdit } from '../../pages/e/detailsEdits.js'
 import { detailFields, formatCell, rowIdOf, templated } from './cells.js'
 import { detailNotes } from './detailNotes.js'
 import { isLineFieldOf, lineTable } from './lineTable.js'
@@ -284,6 +285,10 @@ export default {
 		SlotHost,
 		TimelineList,
 	},
+
+	// My details' 'Change details' button opens this card's edit (board
+	// zuidwaard/PtAccount); absent on every other page.
+	inject: { pqDetailsEdits: { default: null } },
 
 	props: {
 		/** The collection: `detail`, `columns`, `filesUpload`, `filesDownload`, `itemList`, `timeline`. */
@@ -443,6 +448,17 @@ export default {
 	},
 
 	watch: {
+		offeredEdit: {
+			immediate: true,
+			handler(action) {
+				if (action) {
+					addEdit(this.pqDetailsEdits, { el: this.$el || null, open: this.openEdit })
+				} else {
+					removeEdit(this.pqDetailsEdits, this.openEdit)
+				}
+			},
+		},
+
 		rowId: {
 			handler() {
 				this.full = null
@@ -455,9 +471,32 @@ export default {
 	mounted() {
 		this.readFull()
 		this.readTimeline()
+		// The offer registered before the card had an element: give it its place.
+		const offer = this.pqDetailsEdits?.offers.find((o) => o.open === this.openEdit)
+		if (offer) {
+			offer.el = this.$el
+		}
+	},
+
+	beforeUnmount() {
+		removeEdit(this.pqDetailsEdits, this.openEdit)
 	},
 
 	methods: {
+		/**
+		 * Open the card's edit form, as its own 'Change' does.
+		 *
+		 * @return {void}
+		 */
+		openEdit() {
+			if (!this.offeredEdit) {
+				return
+			}
+			this.$el?.scrollIntoView?.({ block: 'nearest' })
+			this.$emit('edit', this.offeredEdit, this.detailRow)
+		},
+
+
 		/**
 		 * Read the full record, for its file listing.
 		 *

@@ -180,6 +180,25 @@ link. An update action whose values are all set by the action MUST NOT show the 
 - WHEN Wilma presses "Wijzigen" beside Contactgegevens and sends a new "Liefst bereikbaar"
 - THEN the PATCH holds only `telephone` and `contactPreference` and the card shows the new value
 
+### Requirement: My details offers one change details button
+
+My details MUST show one "Gegevens wijzigen" ("Change details") button beside its heading while
+at least one card on the page offers its "Wijzigen" (see the requirement above), and none
+otherwise. Pressing it MUST open the edit form of the first card in reading order that offers
+one, the same form that card's own "Wijzigen" opens. A card that stops offering its change, or
+leaves the page, MUST no longer count.
+
+#### Scenario: Wilma changes her details from the page heading
+@e2e exclude Node: tests/details-change-button.spec.mjs; checked live on the proof instance (board zuidwaard/PtAccount)
+- GIVEN Mijn gegevens with shillinq's Contact card offering `contactEdit`
+- WHEN Wilma presses "Gegevens wijzigen" beside the heading
+- THEN the Contact card's edit form opens with her telephone and "Liefst bereikbaar"
+
+#### Scenario: No card offers a change
+@e2e exclude Node: tests/details-change-button.spec.mjs
+- GIVEN My details whose cards offer no update action, or a record read under a mandate
+- THEN no "Gegevens wijzigen" button shows
+
 ### Requirement: A refused answer must say in plain words which field to change
 
 When OpenRegister refuses a value the portal wrote on a create or an update, the portal MUST
