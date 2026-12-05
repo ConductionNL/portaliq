@@ -151,7 +151,9 @@ class MijnLindenmarkSiteTest extends TestCase {
 	public function testTheMenuStandsInTheHeaderAsPtHeaderDraws(): void {
 		$menu = $this->site()['portal']['residentMenu'];
 		$this->assertTrue(condition: $menu['inHeader']);
-		$this->assertSame(expected: ['Overzicht', 'Mijn zaken', 'Berichten', 'Mijn gegevens'], actual: array_column($menu['groups'], 'title'));
+		$this->assertSame(expected: ['Overzicht', 'Mijn zaken', 'Berichten', 'Documenten', 'Mijn gegevens'], actual: array_column($menu['groups'], 'title'));
+		// Board PtHeader's Documenten: dossiq's page of every document across the cases, kept out of the menu until named.
+		$this->assertSame(expected: ['dossiq:documenten'], actual: $menu['groups'][3]['items']);
 		$this->assertContains(needle: 'portaliq:meldingen', haystack: $menu['leaveOut']);
 		// Board PtHeader's 'Handelend voor': the chooser beside the resident's name.
 		$this->assertTrue(condition: $menu['actingForInHeader']);

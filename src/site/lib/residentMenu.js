@@ -321,7 +321,29 @@ export function residentMenuGroups(nav, menu) {
 		t,
 		hrefFor,
 		locale,
+		hidden: outOfMenuItems(ctx),
 	})
+}
+
+/**
+ * The items of the contributed pages that keep out of the menu (`menu:
+ * false`), by name: a portal's own layout may still place one where it names
+ * it (board frankendesk/PtHeader's Documenten); nothing else shows them.
+ *
+ * @param {MenuContext} ctx What the items are built from.
+ * @return {Map<string, Array<object>>} The items by name.
+ * @spec openspec/specs/site-resident-menu/spec.md#requirement-a-portals-layout-may-place-a-page-the-app-keeps-out-of-the-menu
+ */
+function outOfMenuItems(ctx) {
+	const hidden = new Map()
+	for (const entry of ctx.entries) {
+		if (entry.special || !entry.page || entry.page.menu !== false) {
+			continue
+		}
+		const name = `${ownerOf(entry).app}:${entry.page.id || ''}`
+		hidden.set(name, [named(itemFor(entry, ctx), name)])
+	}
+	return hidden
 }
 
 /**
@@ -760,14 +782,21 @@ export function withoutLeftOut(groups, leaveOut) {
  * @param {(key: string, vars?: object) => string} portal.t The translator.
  * @param {string} [portal.locale] The page language, for a group's `titles`.
  * @param {(route: string) => string} portal.hrefFor A real address for a route.
+ * @param {Map<string, Array<object>>|null} [portal.hidden] Items of pages kept out of the menu, placed only where the layout names them.
  * @return {Array<{key: string, title: string, items: Array<object>}>}
  * @spec openspec/specs/site-resident-menu/spec.md#requirement-a-portal-may-lay-out-the-resident-menu-and-its-cases-page
  */
-export function laidOut(groups, { layout, t, hrefFor, locale = '' }) {
+export function laidOut(groups, { layout, t, hrefFor, locale = '', hidden = null }) {
 	if (!Array.isArray(layout) || layout.length === 0) {
 		return groups
 	}
 	const byName = itemsByName(groups)
+	// A page kept out of the menu, only where the layout names it.
+	for (const [name, items] of hidden instanceof Map ? hidden : []) {
+		if (!byName.has(name)) {
+			byName.set(name, items)
+		}
+	}
 	const placed = new Set()
 	const out = []
 	layout.forEach((group, index) => {
