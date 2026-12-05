@@ -3566,6 +3566,12 @@ page stays generic.
 - **THEN** that line stands under "Betalen en facturen", as board zuidwaard/PtAccount
 - @e2e exclude pinned by `tests/block-notes.spec.mjs`; checked live on Nextcloud 34 + PostgreSQL 16
 
+#### Scenario: What withdrawing does, under the consents
+- **GIVEN** portal `mijn-zuidwaard` with a note for shillinq's `myConsents` (its rows block), without a title: "Een machtiging die je intrekt, stopt vanaf dat moment. Wat al is aangevraagd, loopt door."
+- **WHEN** Wilma Brands opens Mijn gegevens
+- **THEN** that line stands under "Machtigingen en toestemmingen", as board zuidwaard/PtAccount, and reads "An authorisation you withdraw stops from that moment. What has already been applied for continues." in English
+- @e2e exclude pinned by `tests/block-notes.spec.mjs`
+
 ### Requirement: A portal may lay out the blocks an app contributes
 
 A portal MAY name `blockLayout`, at most twenty-four entries. An entry names its block by `type` and
