@@ -700,6 +700,7 @@ import {
 import { isEndpointRowAction, offersRowAction } from '../../../shared/rowAction.js'
 import { dialogFor } from '../../../shared/signing.js'
 import { rowIdOf } from '../../components/collections/cells.js'
+import { actingFor } from '../../components/e/actingFor.js'
 import {
 	asideNotesFor,
 	blockNoteFor,
@@ -964,6 +965,9 @@ export default {
 		 */
 		asideNotes() {
 			const viewer = String(this.session?.displayName || this.session?.name || '').trim()
+			// Whom the person acts for ("Machtigingen"), from the mandates the
+			// site learned at sign-in.
+			const mandates = (actingFor.mandates || []).map((mandate) => mandate?.label || '')
 			return asideNotesFor(
 				this.portal?.blockNotes,
 				{
@@ -976,7 +980,7 @@ export default {
 				this.lang,
 			)
 				// A note filled from the open record: the term, who sees the case.
-				.map((note) => noteForRecord(note, this.activeRecord, { locale: this.lang, viewer }))
+				.map((note) => noteForRecord(note, this.activeRecord, { locale: this.lang, viewer, mandates }))
 				.filter((note) => note !== null)
 		},
 

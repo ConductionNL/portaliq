@@ -88,7 +88,7 @@ test('the page draws the note under a collection block', () => {
 // the case, as board rijkshuisstijl/PtCase draws them.
 // @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-note-in-the-side-column-may-be-filled-from-the-open-record
 
-const { asideNotesFor, noteForRecord, termValues } = await import('../src/site/components/mijn/blockNotes.js')
+const { asideNotesFor, noteForRecord, termValues, viewerValues } = await import('../src/site/components/mijn/blockNotes.js')
 
 const CASE = {
 	identifier: 'MVZ-2026-1187',
@@ -239,4 +239,56 @@ test('a side-column note without a record names the viewer and draws its lines a
 test('a plain note without a placeholder or display comes back as it is', () => {
 	const note = { title: 'Machtigingen', text: 'Bepaal wie uw zaken mag inzien.', label: '', route: '' }
 	assert.equal(noteForRecord(note, null, { viewer: 'Esther van Dam' }), note)
+})
+
+// Board rijkshuisstijl/PtOverview's Machtigingen: "U handelt ook namens
+// **uw vader, J. van Dam**", from the mandates the person holds.
+test('a side-column note names whom the person acts for, in bold, and reads its emptyText without a mandate', () => {
+	const site = JSON.parse(read('lib/Settings/sites/mijnoverheid-voorbeeld.json'))
+	const where = { app: 'dossiq', blocks: [{ type: 'cases', collection: 'mijnZaken' }] }
+	// As the shell serves them: the link's label and route on the note.
+	const served = site.portal.blockNotes.map((note) => ({ ...note, label: note.link?.label, route: note.link?.route }))
+	const pick = (locale) =>
+		asideNotesFor(served, where, locale).find((note) => note.route === '/mijn/access')
+
+	const nl = pick('nl')
+	assert.deepEqual(nl.emphasis, ['mandates'])
+	const held = noteForRecord(nl, null, { locale: 'nl', viewer: 'Esther van Dam', mandates: ['J. van Dam'] })
+	assert.equal(held.text, 'U handelt ook namens J. van Dam. Kies boven in het menu voor wie u kijkt.')
+	assert.deepEqual(held.parts, [
+		{ text: 'U handelt ook namens ' },
+		{ text: 'J. van Dam', strong: true },
+		{ text: '. Kies boven in het menu voor wie u kijkt.' },
+	])
+	assert.equal(held.label, 'Machtigingen beheren')
+	assert.equal(held.emptyText, undefined)
+
+	const none = noteForRecord(nl, null, { locale: 'nl', viewer: 'Esther van Dam', mandates: [] })
+	assert.equal(none.text, 'Bepaal wie uw zaken mag inzien of namens u mag regelen.')
+	assert.equal(none.parts, undefined)
+	assert.equal(none.route, '/mijn/access')
+
+	const en = noteForRecord(pick('en'), null, { locale: 'en', viewer: 'Esther van Dam', mandates: ['J. van Dam', 'Bakkerij Lindelaan B.V.'] })
+	assert.equal(en.text, 'You also act on behalf of J. van Dam and Bakkerij Lindelaan B.V.. Choose at the top of the menu whose view you see.')
+	assert.equal(en.parts[1].text, 'J. van Dam and Bakkerij Lindelaan B.V.')
+})
+
+test('the mandates read as one list in the page language, each label once', () => {
+	assert.deepEqual(viewerValues(' Esther ', ['J. van Dam', ' ', 'J. van Dam', 'Bakkerij Lindelaan B.V.'], 'nl'), {
+		viewer: 'Esther',
+		mandates: 'J. van Dam en Bakkerij Lindelaan B.V.',
+	})
+	assert.equal(viewerValues('', null, 'en').mandates, '')
+})
+
+test('a note without emptyText whose every line is left out draws nothing', () => {
+	const note = { title: 'Machtigingen', text: 'U handelt ook namens {mandates}.', label: '', route: '' }
+	assert.equal(noteForRecord(note, null, { viewer: 'Esther van Dam', mandates: [] }), null)
+})
+
+test('the page passes the mandates held to its side-column notes, and the note draws the bold parts', () => {
+	const page = read('src/site/pages/collections/ContributionPage.vue')
+	assert.match(page, /actingFor\.mandates/)
+	assert.match(page, /noteForRecord\(note, this\.activeRecord, \{ locale: this\.lang, viewer, mandates \}\)/)
+	assert.match(read('src/site/components/mijn/BlockNote.vue'), /<strong v-if="part\.strong"/)
 })

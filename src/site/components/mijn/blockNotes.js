@@ -13,6 +13,9 @@ const IN_SITE = /^\/(?!\/)\S*$/
 /** The ways a note's lines may draw besides plain lines. */
 const DISPLAYS = ['rows', 'terms']
 
+/** The placeholders a note fills without a record: the person and whom they act for. */
+const VIEWER_VALUES = ['viewer', 'mandates']
+
 /**
  * The words of a note in the page language: `translations[locale]` (or its
  * language, `en` for `en-GB`) wins per word over the note's own.
@@ -35,6 +38,7 @@ function wordsIn(note, locale) {
 		label: pick('label'),
 		figure: pick('figure'),
 		figureNote: pick('figureNote'),
+		emptyText: pick('emptyText'),
 	}
 }
 
@@ -151,6 +155,17 @@ function noteIn(note, locale) {
 	// How the lines draw (`rows`, `terms`) holds with or without a record.
 	if (DISPLAYS.includes(note.display)) {
 		shaped.display = note.display
+	}
+	// The sentence for a person a placeholder has nothing for ("no
+	// mandates"), and the placeholders whose values read in bold.
+	if (words.emptyText !== '') {
+		shaped.emptyText = words.emptyText
+	}
+	const emphasis = Array.isArray(note.emphasis)
+		? note.emphasis.filter((name) => VIEWER_VALUES.includes(name))
+		: []
+	if (emphasis.length > 0) {
+		shaped.emphasis = emphasis
 	}
 	return lines.length > 1 ? { ...shaped, lines } : shaped
 }
@@ -276,16 +291,16 @@ function filledLine(line, values, locale) {
  *
  * @param {object} note The note in the page language.
  * @param {object|null} record The open record.
- * @param {{locale?: string, viewer?: string, today?: Date}} [context] The page language, the person's name and today.
+ * @param {{locale?: string, viewer?: string, mandates?: Array<string>, today?: Date}} [context] The page language, the person's name, the labels of the mandates they hold and today.
  * @return {object|null} The note to draw.
  * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-note-in-the-side-column-may-be-filled-from-the-open-record
  */
-export function noteForRecord(note, record, { locale = 'nl', viewer = '', today = new Date() } = {}) {
+export function noteForRecord(note, record, { locale = 'nl', viewer = '', mandates = [], today = new Date() } = {}) {
 	if (!note) {
 		return null
 	}
 	if (note.fromRecord !== true) {
-		return noteForViewer(note, viewer, locale)
+		return noteForViewer(note, viewerValues(viewer, mandates, locale), locale)
 	}
 	if (!record) {
 		return null
@@ -320,33 +335,101 @@ export function noteForRecord(note, record, { locale = 'nl', viewer = '', today 
 }
 
 /**
+ * The values a note fills without a record: `viewer`, the signed-in
+ * person's name, and `mandates`, the labels of the mandates they hold as
+ * one list in the page language ("J. van Dam en Bakkerij Lindelaan B.V.").
+ *
+ * @param {string} viewer The signed-in person's name.
+ * @param {Array<string>} mandates The labels of the mandates held.
+ * @param {string} locale The page language.
+ * @return {{viewer: string, mandates: string}}
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-name-whom-the-person-acts-for
+ */
+export function viewerValues(viewer, mandates, locale) {
+	const labels = (Array.isArray(mandates) ? mandates : [])
+		.map((label) => String(label || '').trim())
+		.filter((label, i, all) => label !== '' && all.indexOf(label) === i)
+	let list = labels.join(', ')
+	if (labels.length > 1 && typeof Intl.ListFormat === 'function') {
+		list = new Intl.ListFormat(intlLocale(locale), { type: 'conjunction' }).format(labels)
+	}
+	return { viewer: String(viewer || '').trim(), mandates: list }
+}
+
+/**
  * A note that is not filled from a record, with `{viewer}` replaced by the
- * signed-in person's name and its lines in their display: a note on the
- * overview ("Uw gegevens") names the person without a case being open. A
- * line whose `{viewer}` is empty is left out; a note without a placeholder
- * or a display comes back as it is.
+ * signed-in person's name, `{mandates}` by whom they act for, and its lines
+ * in their display: a note on the overview ("Uw gegevens") names the person
+ * without a case being open. A line whose placeholder is empty is left out;
+ * when no line is left the note reads its `emptyText`, or is not drawn
+ * without one. A note without a placeholder or a display comes back as it
+ * is. The values of the placeholders named in `emphasis` come as bold
+ * `parts` of a one-sentence text.
  *
  * @param {object} note The note in the page language.
- * @param {string} viewer The signed-in person's name.
+ * @param {{viewer: string, mandates: string}} values The person's name and whom they act for.
  * @param {string} locale The page language.
  * @return {object|null} The note to draw.
  * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-lay-out-the-blocks-an-app-contributes
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-name-whom-the-person-acts-for
  */
-function noteForViewer(note, viewer, locale) {
+function noteForViewer(note, values, locale) {
 	const text = String(note.text || '')
-	if (!DISPLAYS.includes(note.display) && !/\{viewer\}/.test(text)) {
+	const fills = /\{(viewer|mandates)\}/.test(text)
+	if (!DISPLAYS.includes(note.display) && !fills) {
 		return note
 	}
-	const lines = text
+	const kept = text
 		.split('\n')
-		.map((line) => filledLine(line.trim(), { viewer: String(viewer || '').trim() }, locale))
-		.filter((line) => line !== null && line !== '')
-	if (lines.length === 0) {
-		return null
-	}
-	const out = { ...note, text: lines.join('\n') }
+		.map((line) => line.trim())
+		.filter((line) => line !== '' && filledLine(line, values, locale) !== null)
+	const out = { ...note }
 	delete out.lines
-	return withLineShape(out, note.display, lines)
+	delete out.emptyText
+	delete out.emphasis
+	if (kept.length === 0) {
+		const fallback = String(note.emptyText || '').trim()
+		if (fallback === '') {
+			return null
+		}
+		out.text = fallback
+		return out
+	}
+	const lines = kept.map((line) => filledLine(line, values, locale))
+	out.text = lines.join('\n')
+	const shaped = withLineShape(out, note.display, lines)
+	const emphasis = Array.isArray(note.emphasis) ? note.emphasis : []
+	if (emphasis.length > 0 && !shaped.rows && !shaped.terms && !shaped.lines) {
+		shaped.parts = partsOf(kept[0], values, emphasis)
+	}
+	return shaped
+}
+
+/**
+ * A line as parts of text, the values of the emphasised placeholders bold:
+ * "U handelt ook namens {mandates}." reads `[{text: 'U handelt ook namens '},
+ * {text: 'J. van Dam', strong: true}, {text: '.'}]`.
+ *
+ * @param {string} line The line with its placeholders.
+ * @param {Record<string, string>} values The values by name.
+ * @param {Array<string>} emphasis The placeholders whose values are bold.
+ * @return {Array<{text: string, strong?: boolean}>}
+ */
+function partsOf(line, values, emphasis) {
+	const parts = []
+	let at = 0
+	for (const match of line.matchAll(PLACEHOLDER)) {
+		if (match.index > at) {
+			parts.push({ text: line.slice(at, match.index) })
+		}
+		const value = String(values[match[1]] ?? '')
+		parts.push(emphasis.includes(match[1]) ? { text: value, strong: true } : { text: value })
+		at = match.index + match[0].length
+	}
+	if (at < line.length) {
+		parts.push({ text: line.slice(at) })
+	}
+	return parts
 }
 
 /**

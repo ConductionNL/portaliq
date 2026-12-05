@@ -176,6 +176,36 @@ class PortalBlockNotesTest extends TestCase {
 	}//end testIllFormedNotesAndLinksAreLeftOut()
 
 	/**
+	 * A note that names whom the person acts for keeps its sentence for
+	 * nobody, in each language, and only the placeholders it may bolden.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-name-whom-the-person-acts-for
+	 */
+	public function testANoteNamingMandatesKeepsItsEmptyTextAndEmphasis(): void {
+		$notes = (new PortalBlockNotes())->project(
+			notes: [
+				[
+					'collection' => 'mijnZaken',
+					'place' => 'aside',
+					'title' => 'Machtigingen',
+					'text' => 'U handelt ook namens {mandates}.',
+					'emptyText' => 'Bepaal wie uw zaken mag inzien.',
+					'emphasis' => ['mandates', 'secret', 'mandates', 7],
+					'translations' => ['en' => ['text' => 'You also act on behalf of {mandates}.', 'emptyText' => 'Decide who may see your cases.']],
+				],
+				['collection' => 'mijnZaken', 'text' => 'Plain.', 'emphasis' => ['nothing'], 'emptyText' => ['not text']],
+			],
+		);
+
+		$this->assertSame(expected: 'Bepaal wie uw zaken mag inzien.', actual: $notes[0]['emptyText']);
+		$this->assertSame(expected: ['mandates'], actual: $notes[0]['emphasis']);
+		$this->assertSame(expected: 'Decide who may see your cases.', actual: $notes[0]['translations']['en']['emptyText']);
+		$this->assertSame(expected: ['collection' => 'mijnZaken', 'text' => 'Plain.'], actual: $notes[1]);
+	}//end testANoteNamingMandatesKeepsItsEmptyTextAndEmphasis()
+
+	/**
 	 * No notes, or something else than a list, gives none; at most twelve are kept.
 	 *
 	 * @return void
