@@ -430,6 +430,7 @@
 	"Log in as the example resident": "Log in as the example resident",
 	"Example resident": "Example resident",
 	"About: {value}": "About: {value}",
+	"{sender} · regarding {record}": "{sender} · regarding {record}",
 	"All": "All",
 	"Unread ({count})": "Unread ({count})",
 	"Mark all as read": "Mark all as read",

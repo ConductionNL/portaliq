@@ -3,7 +3,7 @@
     "info": {
         "title": "Portaliq Register",
         "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry, traffic record, form and landing-page submission the app reads and writes.",
-        "version": "0.167.0"
+        "version": "0.168.0"
     },
     "x-openregister": {
         "type": "application",
@@ -20,7 +20,7 @@
                 "slug": "portaliq",
                 "title": "Portaliq Register",
                 "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry and traffic record the app reads and writes.",
-                "version": "0.167.0",
+                "version": "0.168.0",
                 "schemas": [
                     "exampleDocument",
                     "glossaryTerm",
@@ -2931,7 +2931,7 @@
             "portal": {
                 "slug": "portal",
                 "icon": "Web",
-                "version": "0.60.0",
+                "version": "0.61.0",
                 "title": "Portal",
                 "authorization": {
                     "read": [
@@ -3622,6 +3622,12 @@
                         "title": "Filter chips on the messages page",
                         "type": "boolean",
                         "description": "True shows chips above the messages: All, Unread with its count, and one per filter value the apps give their messages (such as Over mijn project and Facturen, board zuidwaard/PtMessages). Empty or false shows the plain list.",
+                        "example": true
+                    },
+                    "inboxFromLine": {
+                        "title": "Sender and record on one line",
+                        "type": "boolean",
+                        "description": "True writes who sent a message and the record it is about as one line under the message text, such as Rob Maas, administratie · bij inschrijving I-2026-0412, the record a link to its page (board warmtepompacademie/Berichten). Empty or false shows the sender and an Over: line above the text.",
                         "example": true
                     },
                     "languageSwitch": {

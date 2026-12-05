@@ -430,6 +430,7 @@
 	"Log in as the example resident": "Inloggen als voorbeeldinwoner",
 	"Example resident": "Voorbeeldinwoner",
 	"About: {value}": "Over: {value}",
+	"{sender} · regarding {record}": "{sender} · bij {record}",
 	"All": "Alles",
 	"Unread ({count})": "Ongelezen ({count})",
 	"Mark all as read": "Alles als gelezen markeren",
