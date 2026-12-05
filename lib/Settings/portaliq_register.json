@@ -3,7 +3,7 @@
     "info": {
         "title": "Portaliq Register",
         "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry, traffic record, form and landing-page submission the app reads and writes.",
-        "version": "0.172.0"
+        "version": "0.173.0"
     },
     "x-openregister": {
         "type": "application",
@@ -20,7 +20,7 @@
                 "slug": "portaliq",
                 "title": "Portaliq Register",
                 "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry and traffic record the app reads and writes.",
-                "version": "0.172.0",
+                "version": "0.173.0",
                 "schemas": [
                     "exampleDocument",
                     "glossaryTerm",
@@ -2931,7 +2931,7 @@
             "portal": {
                 "slug": "portal",
                 "icon": "Web",
-                "version": "0.65.0",
+                "version": "0.66.0",
                 "title": "Portal",
                 "authorization": {
                     "read": [
@@ -3761,6 +3761,11 @@
                                                 "maxLength": 200,
                                                 "description": "A path in the site, starting with one slash. Empty: the row opens nothing.",
                                                 "example": "/privacy"
+                                            },
+                                            "action": {
+                                                "type": "string",
+                                                "enum": ["exportAll"],
+                                                "description": "exportAll: the row asks for everything the portal shows the resident as one zip, mailed as a one-time link (download-everything-we-hold); My details then also offers Alles downloaden beside its heading. Any other value is left out."
                                             }
                                         }
                                     }

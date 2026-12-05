@@ -78,6 +78,7 @@ use OCA\Portaliq\Kernel\Contracts\PortalInboxReaderInterface;
 use OCA\Portaliq\Kernel\Contracts\PortalObjectReaderInterface;
 use OCA\Portaliq\Kernel\Contracts\PortalObjectWriterInterface;
 use OCA\Portaliq\Kernel\Contracts\PortalPdfExportInterface;
+use OCA\Portaliq\Kernel\Contracts\AccountExportInterface;
 use OCA\Portaliq\Kernel\Contracts\PortalRateLimitInterface;
 use OCA\Portaliq\Kernel\Contracts\PortalResolverInterface;
 use OCA\Portaliq\Kernel\Contracts\PortalSchemaReaderInterface;
@@ -98,6 +99,7 @@ use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\AnonRateLimit;
 use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
 use OCP\AppFramework\Http\Attribute\PublicPage;
+use OCP\AppFramework\Http\DataDownloadResponse;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\AppFramework\Http\Response;
 use OCP\IRequest;
@@ -235,6 +237,8 @@ class ContributionController extends Controller implements PortalProtected {
 	 * @param MandatedFiling|null $mandatedFiling The party a create sent under a mandate files for
 	 *                                           (a-new-case-filed-under-a-mandate). Absent, a create that
 	 *                                           names a mandate is refused.
+	 * @param AccountExportInterface|null $accountExport Packs everything the resident's screens read as one zip
+	 *                                                   behind a mailed one-time link. Absent answers 404.
 	 */
 	public function __construct(
 		IRequest $request,
@@ -279,6 +283,7 @@ class ContributionController extends Controller implements PortalProtected {
 		private readonly ?OnCaseCreate $onCase = null,
 		private readonly ?FormUploadGrantsInterface $uploadGrants = null,
 		private readonly ?MandatedFiling $mandatedFiling = null,
+		private readonly ?AccountExportInterface $accountExport = null,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
@@ -3790,4 +3795,126 @@ class ContributionController extends Controller implements PortalProtected {
 
 		return new PdfDownloadResponse(bytes: $bytes, name: (string)($collection['label'] ?? 'export'));
 	}//end pdfResponse()
+	/**
+	 * Ask for everything the portal shows this resident, as one zip behind a
+	 * link mailed to the account (board zuidwaard/PtAccount, "Alles
+	 * downloaden"). Every collection of the subject's own aggregate, except
+	 * the public `anonymous` ones, is read through the same screen passes as
+	 * its list, so the zip holds nothing the screens do not. The answer never
+	 * carries the token: only the mail does.
+	 *
+	 * @return JSONResponse 202 `{sent: true}`, or 401 / 404 / 409 / 429 / 503.
+	 *
+	 * @spec openspec/changes/archive/2026-12-05-download-everything-we-hold/tasks.md#1
+	 */
+	#[PublicPage]
+	#[NoCSRFRequired]
+	#[AnonRateLimit(limit: 10, period: 600)]
+	public function exportAll(): JSONResponse {
+		$subject = $this->subject();
+		if ($subject === null) {
+			return new JSONResponse(['authenticated' => false], Http::STATUS_UNAUTHORIZED);
+		}
+
+		if ($this->accountExport === null) {
+			return new JSONResponse(['error' => 'not_found'], Http::STATUS_NOT_FOUND);
+		}
+
+		// Asked within the hour: refused before anything is read.
+		if ($this->accountExport->tooSoon(subject: $subject) === true) {
+			return new JSONResponse(['error' => 'too_soon'], Http::STATUS_TOO_MANY_REQUESTS);
+		}
+
+		$status = $this->accountExport->request(subject: $subject, parts: $this->exportParts(subject: $subject));
+
+		return match ($status) {
+			AccountExportInterface::SENT => new JSONResponse(['sent' => true], Http::STATUS_ACCEPTED),
+			AccountExportInterface::TOO_SOON => new JSONResponse(['error' => 'too_soon'], Http::STATUS_TOO_MANY_REQUESTS),
+			AccountExportInterface::NO_ADDRESS => new JSONResponse(['error' => 'no_address'], Http::STATUS_CONFLICT),
+			default => new JSONResponse(['error' => 'unavailable'], Http::STATUS_SERVICE_UNAVAILABLE),
+		};
+	}//end exportAll()
+
+	/**
+	 * Every collection of the subject's own aggregate with the rows its screen
+	 * shows; a collection the session's trust does not reach, or one the app
+	 * declares `anonymous` (what the public reads), is left out.
+	 *
+	 * @param array<string, mixed> $subject The resolved subject.
+	 *
+	 * @return array<int, array{app: string, collection: string, title: string, rows: array}>
+	 *
+	 * @spec openspec/changes/archive/2026-12-05-download-everything-we-hold/tasks.md#1
+	 */
+	private function exportParts(array $subject): array {
+		$parts = [];
+		foreach (($this->registry->aggregateFor($subject)['contributions'] ?? []) as $contribution) {
+			$app = (string)($contribution['app'] ?? '');
+			foreach (($contribution['collections'] ?? []) as $collection) {
+				$part = $this->exportPart(subject: $subject, app: $app, collection: $collection);
+				if ($part !== null) {
+					$parts[] = $part;
+				}
+			}
+		}
+
+		return $parts;
+	}//end exportParts()
+
+	/**
+	 * One collection of the export, or null when it is not the subject's to take.
+	 *
+	 * @param array<string, mixed> $subject    The resolved subject.
+	 * @param string               $app        The contributing app.
+	 * @param mixed                $collection The declared collection.
+	 *
+	 * @return array{app: string, collection: string, title: string, rows: array}|null
+	 */
+	private function exportPart(array $subject, string $app, mixed $collection): ?array {
+		if (is_array($collection) === false || ($collection['anonymous'] ?? false) === true) {
+			return null;
+		}
+
+		$register = (string)($collection['register'] ?? '');
+		$schema   = (string)($collection['schema'] ?? '');
+		if ($register === '' || $schema === ''
+			|| (new SessionTrust())->trustSatisfies(($subject['trust'] ?? ''), ($collection['minTrust'] ?? null)) === false
+		) {
+			return null;
+		}
+
+		return [
+			'app'        => $app,
+			'collection' => (string)($collection['id'] ?? $schema),
+			'title'      => (string)($collection['label'] ?? $collection['title'] ?? ''),
+			'rows'       => $this->screenRows(subject: $subject, match: ['collection' => $collection, 'app' => $app], register: $register, schema: $schema),
+		];
+	}//end exportPart()
+
+	/**
+	 * The zip behind a mailed link, once, to a session of the resident who
+	 * asked. An unknown, expired, used or foreign token is one 404.
+	 *
+	 * @param string $token The token from the link.
+	 *
+	 * @return Response The zip, or 401 / 404.
+	 *
+	 * @spec openspec/changes/archive/2026-12-05-download-everything-we-hold/tasks.md#1
+	 */
+	#[PublicPage]
+	#[NoCSRFRequired]
+	#[AnonRateLimit(limit: 20, period: 600)]
+	public function downloadExport(string $token): Response {
+		$subject = $this->subject();
+		if ($subject === null) {
+			return new JSONResponse(['authenticated' => false], Http::STATUS_UNAUTHORIZED);
+		}
+
+		$bytes = $this->accountExport?->take(subject: $subject, token: $token);
+		if ($bytes === null) {
+			return new JSONResponse(['error' => 'not_found'], Http::STATUS_NOT_FOUND);
+		}
+
+		return new DataDownloadResponse($bytes, 'export-' . gmdate('Y-m-d') . '.zip', 'application/zip');
+	}//end downloadExport()
 }//end class

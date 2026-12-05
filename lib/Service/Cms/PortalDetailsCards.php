@@ -48,6 +48,15 @@ class PortalDetailsCards {
 	public const MAX_ROWS = 6;
 
 	/**
+	 * The row action that asks for everything the portal holds as one zip.
+	 *
+	 * @var string
+	 *
+	 * @spec openspec/changes/archive/2026-12-05-download-everything-we-hold/tasks.md#2
+	 */
+	public const ACTION_EXPORT_ALL = 'exportAll';
+
+	/**
 	 * The cards, well formed: `[{title, rows, text, link?, translations?}]`.
 	 *
 	 * @param mixed $cards The portal's `detailsCards`.
@@ -165,6 +174,12 @@ class PortalDetailsCards {
 			$route = $this->route(value: ($row['route'] ?? ''));
 			if ($route !== '') {
 				$one['route'] = $route;
+			}
+
+			// The portal's GDPR action on the row (download-everything-we-hold):
+			// the one action a row may carry, kept only by its exact name.
+			if (($row['action'] ?? null) === self::ACTION_EXPORT_ALL) {
+				$one['action'] = self::ACTION_EXPORT_ALL;
 			}
 		}
 

@@ -560,6 +560,9 @@ return \OCA\Portaliq\Middleware\Support\ApiPathAliases::withVersionedAliases([
         // makes these distinct from the collection-level routes above.
         // cases-export-own-data-pdf: a list or one record the resident can see, as a PDF.
         // The list route is registered first: its `export.pdf` would otherwise read as an {id}.
+        // download-everything-we-hold: one zip of everything the resident's screens read, by a mailed one-time link.
+        ['name' => 'contribution#exportAll', 'url' => '/portal/api/account/export', 'verb' => 'POST'],
+        ['name' => 'contribution#downloadExport', 'url' => '/portal/api/account/export/{token}', 'verb' => 'GET'],
         ['name' => 'contribution#exportCollectionPdf', 'url' => '/portal/api/collections/{register}/{schema}/export.pdf', 'verb' => 'GET'],
         ['name' => 'contribution#exportObjectPdf', 'url' => '/portal/api/collections/{register}/{schema}/{id}/export.pdf', 'verb' => 'GET'],
         ['name' => 'contribution#object', 'url' => '/portal/api/collections/{register}/{schema}/{id}', 'verb' => 'GET'],

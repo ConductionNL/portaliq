@@ -2112,6 +2112,24 @@ A `documents` block MUST also stay on a page that holds a `detail` block of the 
 - AND a documents block on another collection on the same page is dropped
 - @e2e exclude normaliser output, covered by PHPUnit `ListBlockNormaliserTest::testADocumentsBlockFollowsADetailOfItsCollection`
 
+### Requirement: An each-record documents block may gather the papers of some records in one card
+
+A `documents` block with `eachRecord: true` MAY declare `together: true`; any other value MUST be left out. Such a block MUST draw one card that lists the papers of every row it reads, in the rows' order, and MUST open each paper through the per-object route of its own row. The block MAY declare `rowWhen` as `{field, in}`; it MUST be kept only when `field` is a field the collection projects and `in` holds at least one scalar value (other values dropped), and the block then reads only the rows whose field holds one of those values. A block without `eachRecord: true` MUST keep neither key. When no row matches, the card MUST be left out; when any row's read fails, the card MUST say the documents could not be loaded and offer to try again.
+
+#### Scenario: Wilma's proofs of payment beside her invoices
+- GIVEN shillinq's page salesInvoices with a block `{type: documents, collection: salesInvoices, eachRecord: true, together: true, rowWhen: {field: lifecycleState, in: [paid]}, label: Betaalbewijzen}`
+- AND Wilma has the open invoice 2026-0944 and the paid down payment 2026-0917
+- WHEN she opens Facturen
+- THEN one card "Betaalbewijzen" lists "Betaalbewijs aanbetaling" and the invoice pdf of 2026-0917, and nothing of 2026-0944
+- AND opening the proof streams it through 2026-0917's own documents route
+- @e2e exclude covered by PHPUnit `ListBlockNormaliserTest::testDocumentsOfSomeRecordsInOneCard`, node `tests/site-documents-together.spec.mjs`, and the live check in the pull request
+
+#### Scenario: A malformed condition
+- GIVEN the same block with `rowWhen: {field: secret, in: [paid]}` where the collection does not project `secret`
+- WHEN the manifest is normalised
+- THEN the block keeps `eachRecord` without `rowWhen`
+- @e2e exclude normaliser output, covered by PHPUnit `ListBlockNormaliserTest::testDocumentsOfSomeRecordsInOneCard`
+
 ### Requirement: A documents entry may carry its own line, a new mark, a status and its group
 
 The entry reader MUST keep an entry's `meta`, `status`, `statusTone` and `group` when each is a non-empty text of at most 200 characters, and `isNew` when it is a boolean. Any other key or value MUST be left out. The `file` reference MUST still never reach the browser. A documents block that declares `groupBy: 'group'` heads its rows with that `group`.
@@ -4203,3 +4221,31 @@ without the template's words.
 - **WHEN** the card is drawn
 - **THEN** it reads "NL98 BANK 0000 1234 56"
 - @e2e exclude pinned by `tests/detail-field-account.spec.mjs`
+
+### Requirement: A resident downloads everything the portal shows them as one zip, by a link in their e-mail
+
+The portal SHALL offer a signed-in resident one export of every collection in their own aggregate,
+except collections the app declares `anonymous`, each read through the same passes as the screen
+that lists it, so the file holds nothing the screens do not. The export MUST be a zip with one JSON
+file per collection and an `index.json` naming each file's app, collection, title and row count. It
+MUST be stored under a random token for at most 7 days and mailed as a link to the site carrying
+`#download=<token>` to the account's e-mail address; the request answers without the token. A
+second request by the same resident within an hour MUST be refused with 429. The download MUST
+answer the zip once, and only to a session of the resident who asked; an unknown, expired, used or
+foreign token MUST be one 404.
+
+A `detailsCards` row MAY carry `action: "exportAll"`; such a row asks for the export and then says
+the link is on its way, and while one is shown My details SHALL offer "Alles downloaden" beside its
+heading that does the same. The site MUST keep `#download=<token>` through a sign-in, open My
+details and save the zip.
+
+#### Scenario: board zuidwaard/PtAccount, Download alles wat we over je hebben
+- **GIVEN** Mijn Zuidwaard declares the row "Download alles wat we over je hebben" with `action: "exportAll"`
+- **WHEN** Wilma presses it, or "Alles downloaden"
+- **THEN** the row says the link is on its way and she gets a mail with a link to Mijn Zuidwaard
+- **AND** opening that link signed in saves one zip with a JSON file for each of her collections and `index.json`
+
+#### Scenario: the link works once and only for her
+- **GIVEN** Wilma's export link
+- **WHEN** she opens it a second time, or another resident opens it
+- **THEN** nothing is downloaded and the page says the link no longer works
