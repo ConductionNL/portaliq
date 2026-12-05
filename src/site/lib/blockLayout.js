@@ -7,7 +7,8 @@
 // width, `main`, or `aside` in a side column), in which order it stands
 // (`order`), whether it stands at all (`hidden`), one line under each of
 // its items (`line`, per language in `lines`) and, for a `cases` block,
-// whether it lists open cases only (`open`). The app's page stays generic;
+// whether it lists open cases only (`open`) and, for a `detail` block, which
+// row it shows before the resident picks one (`opensRow`). The app's page stays generic;
 // the portal draws it the way its own boards do. Plain functions without
 // Vue, so node tests them.
 //
@@ -125,7 +126,47 @@ function laidOut(block, entry, locale) {
 	if (block.type === 'tasks' && entry.drafts === true) {
 		changed.drafts = true
 	}
+	// A detail block that opens on the first row meeting a condition until
+	// the resident picks one (zuidwaard/PtInvoices opens on the open invoice).
+	if (block.type === 'detail' && validRowWhen(entry.opensRow)) {
+		changed.opensRow = { field: entry.opensRow.field, in: [...entry.opensRow.in] }
+	}
 	return changed
+}
+
+/**
+ * Whether a condition is `{field, in}` with a field name and a list.
+ *
+ * @param {object|null|undefined} when The condition.
+ * @return {boolean}
+ */
+function validRowWhen(when) {
+	return (
+		!!when
+		&& typeof when === 'object'
+		&& typeof when.field === 'string'
+		&& when.field !== ''
+		&& Array.isArray(when.in)
+		&& when.in.length > 0
+	)
+}
+
+/**
+ * The row a detail block shows before the resident picks one: the first of
+ * the rows whose `opensRow.field` holds one of `opensRow.in`, else null (a
+ * block without `opensRow` waits for a pick, as before).
+ *
+ * @param {object|null} block The laid-out detail block.
+ * @param {Array<object>|null} rows The collection's rows, in list order.
+ * @return {object|null} The row.
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-lay-out-the-blocks-an-app-contributes
+ */
+export function openingRow(block, rows) {
+	const when = block?.opensRow
+	if (!validRowWhen(when) || !Array.isArray(rows)) {
+		return null
+	}
+	return rows.find((row) => row && when.in.includes(row[when.field])) || null
 }
 
 /**

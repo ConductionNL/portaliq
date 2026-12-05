@@ -184,6 +184,32 @@ class PortalBlockLayoutTest extends TestCase {
 	}//end testAnEntryMayTellDocumentsApartByTogether()
 
 	/**
+	 * A detail block's opensRow is kept as a field name and a short list, on
+	 * detail blocks only.
+	 *
+	 * @return void
+	 */
+	public function testADetailEntryMayOpenOnARow(): void {
+		$layout = (new PortalBlockLayout())->project(
+			layout: [
+				['type' => 'detail', 'collection' => 'salesInvoices', 'opensRow' => ['field' => 'lifecycleState', 'in' => ['issued', ['x'], 'overdue']]],
+				['type' => 'detail', 'collection' => 'salesInvoices', 'opensRow' => ['field' => '../x', 'in' => ['issued']], 'order' => 1],
+				['type' => 'detail', 'collection' => 'salesInvoices', 'opensRow' => ['field' => 'state', 'in' => []], 'order' => 2],
+				['type' => 'collection', 'collection' => 'salesInvoices', 'opensRow' => ['field' => 'state', 'in' => ['open']]],
+			],
+		);
+
+		$this->assertSame(
+			expected: [
+				['type' => 'detail', 'collection' => 'salesInvoices', 'opensRow' => ['field' => 'lifecycleState', 'in' => ['issued', 'overdue']]],
+				['type' => 'detail', 'collection' => 'salesInvoices', 'order' => 1],
+				['type' => 'detail', 'collection' => 'salesInvoices', 'order' => 2],
+			],
+			actual: $layout,
+		);
+	}//end testADetailEntryMayOpenOnARow()
+
+	/**
 	 * A cases block's open-only filter is kept as a boolean, on cases only.
 	 *
 	 * @return void

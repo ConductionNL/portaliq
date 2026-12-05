@@ -12,7 +12,12 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { asideNotesFor, blockNoteFor } from '../src/site/components/mijn/blockNotes.js'
-import { pageParts, placeOf, withBlockLayout } from '../src/site/lib/blockLayout.js'
+import {
+	openingRow,
+	pageParts,
+	placeOf,
+	withBlockLayout,
+} from '../src/site/lib/blockLayout.js'
 
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8')
 
@@ -221,6 +226,38 @@ test('a portal tells the papers of the shown row from those gathered in one card
 	)
 	assert.equal(first.blocks[2].place, 'aside')
 	assert.equal(first.blocks[3].place, 'aside')
+})
+
+test('a detail block may open on the first row meeting a condition', () => {
+	const page = withBlockLayout(
+		{
+			id: 'salesInvoices',
+			blocks: [
+				{ type: 'collection', collection: 'salesInvoices' },
+				{ type: 'detail', collection: 'salesInvoices' },
+			],
+		},
+		[
+			{ type: 'detail', collection: 'salesInvoices', opensRow: { field: 'lifecycleState', in: ['issued', 'overdue'] } },
+			{ type: 'collection', collection: 'salesInvoices', opensRow: { field: 'x', in: ['y'] }, place: 'main' },
+		],
+		'shillinq',
+		'nl',
+	)
+	const detail = page.blocks[1]
+	assert.deepEqual(detail.opensRow, { field: 'lifecycleState', in: ['issued', 'overdue'] })
+	assert.equal(page.blocks[0].opensRow, undefined)
+	const rows = [
+		{ id: 'a', lifecycleState: 'paid' },
+		{ id: 'b', lifecycleState: 'overdue' },
+		{ id: 'c', lifecycleState: 'issued' },
+	]
+	assert.equal(openingRow(detail, rows).id, 'b')
+	assert.equal(openingRow(detail, [{ id: 'a', lifecycleState: 'paid' }]), null)
+	// No opensRow, or a malformed one: the detail waits for a pick, as before.
+	assert.equal(openingRow({ type: 'detail' }, rows), null)
+	assert.equal(openingRow({ type: 'detail', opensRow: { field: 'lifecycleState', in: [] } }, rows), null)
+	assert.equal(openingRow(detail, null), null)
 })
 
 test('a portal may let an open-only cases block list the closed cases too', () => {
