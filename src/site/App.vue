@@ -1971,7 +1971,7 @@ export default {
 			 * language; the translator reads English until they arrive.
 			 *
 			 * @param {string} locale The site's language.
-			 * @spec openspec/changes/site-french-and-german/specs/site-chrome/spec.md#requirement-the-sites-own-words-may-read-french-and-german-req-sfg-002
+			 * @spec openspec/specs/site-chrome/spec.md#requirement-the-sites-own-words-may-read-french-and-german-req-sfg-002
 			 */
 			handler(locale) {
 				if (!needsBundle(locale)) {

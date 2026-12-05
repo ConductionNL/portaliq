@@ -352,7 +352,7 @@ export const ENGLISH = Object.freeze({
  * @param {string|undefined} lang The page's language, such as `en`, `nl` or `fr`.
  * @return {object} DUTCH or ENGLISH.
  * @spec openspec/specs/landing-page-provisioning/spec.md#requirement-a-published-form-reads-in-the-pages-language
- * @spec openspec/changes/site-french-and-german/specs/site-chrome/spec.md#requirement-a-language-a-site-module-does-not-carry-reads-english-req-sfg-001
+ * @spec openspec/specs/site-chrome/spec.md#requirement-a-language-a-site-module-does-not-carry-reads-english-req-sfg-001
  */
 export function formWords(lang) {
 	return readsEnglish(lang) ? ENGLISH : DUTCH

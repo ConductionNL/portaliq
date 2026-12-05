@@ -13,7 +13,7 @@
  * (remove it first on an instance that has an older copy). Without it the
  * spec skips. Nothing is stubbed.
  *
- * @spec openspec/changes/site-french-and-german/tasks.md#t05
+ * @spec openspec/changes/archive/2026-12-05-site-french-and-german/tasks.md#t05
  */
 
 import { expect, test } from '@playwright/test'

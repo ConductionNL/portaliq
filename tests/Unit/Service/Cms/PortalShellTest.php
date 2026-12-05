@@ -227,7 +227,7 @@ class PortalShellTest extends TestCase {
 	}//end testAnUnknownOrMissingHeaderVariantIsDouble()
 
 	/**
-	 * @spec openspec/changes/site-french-and-german/specs/site-chrome/spec.md#requirement-mijn-lindenmark-offers-french-and-german-req-sfg-004
+	 * @spec openspec/specs/site-chrome/spec.md#requirement-mijn-lindenmark-offers-french-and-german-req-sfg-004
 	 *
 	 * @return void
 	 */
