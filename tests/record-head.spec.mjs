@@ -62,7 +62,11 @@ test('the ministry portal words its case head, nl and en, and the page draws it'
 	const site = JSON.parse(read('lib/Settings/sites/mijnoverheid-voorbeeld.json'))
 	const head = recordHeadFor(site.portal.recordHeads, { app: 'dossiq', collection: 'mijnZaken' })
 	assert.equal(head.badgeField, 'statusPublicLabel')
-	assert.equal(filledHead(head, CASE, 'nl').meta, 'Ministerie van Voorbeeldzaken · zaaknummer MVZ-2026-1187')
+	// The organisation is the case's own (dossiq organisationPublicName), so a case at another organisation names that one.
+	assert.equal(filledHead(head, { ...CASE, organisationPublicName: 'Ministerie van Voorbeeldzaken' }, 'nl').meta, 'Ministerie van Voorbeeldzaken · zaaknummer MVZ-2026-1187')
+	assert.equal(filledHead(head, { ...CASE, organisationPublicName: 'Gemeente Zuiddrecht' }, 'en').meta, 'Gemeente Zuiddrecht · case number MVZ-2026-1187')
+	// A case that names none reads its number alone.
+	assert.equal(filledHead(head, CASE, 'nl').meta, 'zaaknummer MVZ-2026-1187')
 	assert.equal(filledHead(head, CASE, 'en').intro.join(' '), 'Submitted on 4 November 2026. You will get a decision by 30 December 2026.')
 	assert.ok(!JSON.stringify(site.portal.recordHeads).includes('—'), 'no em-dash')
 	const page = read('src/site/pages/collections/ContributionPage.vue')
