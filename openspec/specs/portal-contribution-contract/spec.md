@@ -4051,3 +4051,14 @@ A text block filled from the record MAY declare `months`, a list of field names.
 - WHEN the page is read in Dutch
 - THEN it reads "Klant sinds juni 2024"
 - @e2e exclude pinned by `tests/details-sections.spec.mjs` and `RecordBlockRichTextTest::testATemplateKeepsItsMonths`
+
+### Requirement: A rows block may draw a two-state status as a switch
+
+A `display: rows` block with a `statusField` MAY declare `switchValues`: `{on, off}`, two different non-empty stored values of that field (at most 80 characters each). A row whose status holds one of them SHALL draw a switch (`role="switch"`, `aria-checked` true for `on`, named by the row's title) with the status in words beside it, instead of the status pill and the row action buttons. Activating the switch SHALL run the one row action the row offers (its `rowWhen`), so the write and its refusal stay the server's and the leaf app's; a row that offers none draws the switch disabled. A row holding any other value keeps its pill and its buttons. A malformed `switchValues`, or one on another display or without a status field, SHALL be dropped.
+
+#### Scenario: Wilma turns on the photo of her installation with a switch
+- **GIVEN** shillinq's `consentsOnDetails` rows block with `statusField: state` and `switchValues: {on: on, off: off}`, and the update row actions `consentOn` (`rowWhen` off) and `consentOff` (`rowWhen` on)
+- **WHEN** Wilma opens Mijn gegevens with a signed ISDE mandate, looking along switched on and the photo switched off
+- **THEN** the mandate reads its pill "Ondertekend", looking along a checked switch with "Aan", the photo an unchecked switch with "Uit", as board zuidwaard/PtAccount
+- **AND** activating the photo's switch runs `consentOn`, after which it reads checked with "Aan"
+- test: PHPUnit `tests/Unit/Contribution/DisplayKeysTest.php` ("switch values keep two different values"), node `tests/site-school-displays.spec.mjs` ("a consent row draws its status as a switch"); live-checked on Nextcloud 34 + PostgreSQL 16 as Wilma
