@@ -5,7 +5,9 @@
 
 <template>
 	<nav class="pq-form-tasks" :aria-label="label" data-testid="form-tasks">
-		<p class="utrecht-paragraph pq-form-tasks__count" data-testid="form-tasks-count">
+		<p
+			class="utrecht-paragraph pq-form-tasks__count"
+			data-testid="form-tasks-count">
 			{{ count }}
 		</p>
 		<ol class="pq-form-tasks__list">
@@ -17,17 +19,23 @@
 				:aria-current="task.state === 'now' ? 'step' : undefined"
 				:data-testid="`form-task-${task.index}`">
 				<button
-					v-if="task.state === 'done'"
+					v-if="task.state === 'done' && task.index < current"
 					type="button"
 					class="pq-form-tasks__open"
 					:data-testid="`form-task-open-${task.index}`"
 					@click="$emit('open', task.index)">
 					<span class="pq-form-tasks__title">{{ titleOf(task) }}</span>
-					<span class="pq-form-tasks__tag pq-form-tasks__tag--done">{{ tagOf(task) }}</span>
+					<span class="pq-form-tasks__tag pq-form-tasks__tag--done">{{
+						tagOf(task)
+					}}</span>
 				</button>
 				<span v-else class="pq-form-tasks__row">
 					<span class="pq-form-tasks__title">{{ titleOf(task) }}</span>
-					<span class="pq-form-tasks__tag" :class="`pq-form-tasks__tag--${task.state}`">{{ tagOf(task) }}</span>
+					<span
+						class="pq-form-tasks__tag"
+						:class="`pq-form-tasks__tag--${task.state}`"
+						>{{ tagOf(task) }}</span
+					>
 				</span>
 			</li>
 		</ol>
@@ -41,7 +49,7 @@ import { numbersLine, taskList } from './taskList.js'
  * A form's parts as a task list beside the form (board frankendesk/PtForm):
  * "2 van 4 onderdelen klaar", then every part with its state as a tag in
  * words (Klaar, Bezig, Nog doen) and the review step last as "Daarna". A
- * finished part opens again with a click; the current one carries
+ * finished part before the current one opens again with a click; the current one carries
  * `aria-current="step"`.
  *
  * @spec openspec/changes/form-task-list/specs/portal-intake-form/spec.md#requirement-a-form-in-parts-may-show-its-parts-as-a-task-list-beside-the-form
@@ -54,6 +62,8 @@ export default {
 		steps: { type: Array, required: true },
 		/** The current step's index. */
 		current: { type: Number, required: true },
+		/** The furthest step reached; parts before it stay done. */
+		furthest: { type: Number, default: 0 },
 		/** The landmark's name. */
 		label: { type: String, default: 'Onderdelen van de aanvraag' },
 		/** "{n} van {m} onderdelen klaar". */
@@ -69,7 +79,7 @@ export default {
 
 	computed: {
 		list() {
-			return taskList(this.steps, this.current)
+			return taskList(this.steps, this.current, this.furthest)
 		},
 
 		count() {
@@ -79,7 +89,9 @@ export default {
 
 	methods: {
 		titleOf(task) {
-			return task.number === null ? task.title : `${task.number}. ${task.title}`
+			return task.number === null
+				? task.title
+				: `${task.number}. ${task.title}`
 		},
 
 		tagOf(task) {
@@ -104,7 +116,10 @@ export default {
 }
 
 .pq-form-tasks__count {
-	color: var(--thematiq-website-text-muted, var(--nldesign-color-text-muted, inherit));
+	color: var(
+		--thematiq-website-text-muted,
+		var(--nldesign-color-text-muted, inherit)
+	);
 	font-size: 0.8125rem;
 	margin: 0;
 	padding-block-end: 8px;
@@ -148,12 +163,18 @@ export default {
 }
 
 .pq-form-tasks__item--now .pq-form-tasks__row {
-	color: var(--nldesign-website-step-current-color, var(--utrecht-link-hover-color, inherit));
+	color: var(
+		--nldesign-website-step-current-color,
+		var(--utrecht-link-hover-color, inherit)
+	);
 	font-weight: var(--utrecht-typography-weight-scale-bold, 700);
 }
 
 .pq-form-tasks__item--after .pq-form-tasks__row {
-	color: var(--thematiq-website-text-muted, var(--nldesign-color-text-muted, inherit));
+	color: var(
+		--thematiq-website-text-muted,
+		var(--nldesign-color-text-muted, inherit)
+	);
 }
 
 .pq-form-tasks__tag {

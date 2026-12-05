@@ -14,7 +14,8 @@ Bezig/Nog doen tags' left open).
 
 - A portal form binding may declare `progress: tasks` (default `steps`). The render carries it
   as `settings.progress`.
-- With `tasks`, a form with steps shows an aside with the form's name and the task list, and the
+- With `tasks`, a form with steps shows an aside with the task list (the page above already
+  carries the form's name as its heading), and the
   part in a card beside it, headed 'Onderdeel n van m' and the part's title. Below 64rem the
   aside stands above the card. A finished part opens again from the list; 'Volgende stap' goes
   on from there.

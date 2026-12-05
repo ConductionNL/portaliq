@@ -123,6 +123,7 @@ export default {
 	data() {
 		return {
 			stepIndex: 0,
+			furthestStep: 0,
 			backToReview: false,
 			deciding: false,
 			decisionDown: false,
@@ -166,6 +167,12 @@ export default {
 		 */
 		onReview() {
 			return this.currentStep !== null && this.currentStep.review === true
+		},
+	},
+
+	watch: {
+		stepIndex(index) {
+			this.furthestStep = Math.max(this.furthestStep, index)
 		},
 	},
 

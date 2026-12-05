@@ -377,7 +377,7 @@ class PortalFormBindingResolver implements PortalFormBindingResolverInterface {
 		return [
 			'addressLookup' => (($binding['addressLookup'] ?? false) === true),
 			// A form in parts shows them as a task list beside it (board frankendesk/PtForm).
-			'progress' => ((($binding['progress'] ?? '') === 'tasks') ? 'tasks' : 'steps'),
+			'progress' => $this->progressOf(binding: $binding),
 			'prefillFromEarlierCases' => (($binding['prefillFromEarlierCases'] ?? false) === true),
 			'challenge' => (($binding['challenge'] ?? false) === true),
 			// The form shows "Voor medewerkers" (resident-identity-in-forms T06).
@@ -395,6 +395,23 @@ class PortalFormBindingResolver implements PortalFormBindingResolverInterface {
 			'savesDrafts' => (trim((string)($binding['journeyRef'] ?? '')) !== ''),
 		];
 	}//end renderSettings()
+
+	/**
+	 * How a form in parts shows its progress: `tasks` when the binding asks for it, else `steps`.
+	 *
+	 * @param array<string, mixed> $binding The binding.
+	 *
+	 * @return string
+	 *
+	 * @spec openspec/changes/form-task-list/specs/portal-intake-form/spec.md#requirement-a-form-in-parts-may-show-its-parts-as-a-task-list-beside-the-form
+	 */
+	private function progressOf(array $binding): string {
+		if (($binding['progress'] ?? '') === 'tasks') {
+			return 'tasks';
+		}
+
+		return 'steps';
+	}//end progressOf()
 
 	/**
 	 * The render of a binding whose form lives elsewhere.

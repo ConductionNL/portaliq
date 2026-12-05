@@ -12,11 +12,13 @@
  *
  * @param {Array<{id?: string, title?: string, review?: boolean}>} flow The steps.
  * @param {number} current The current step's index.
+ * @param {number} [furthest] The furthest step reached; a part before it stays done when the resident goes back.
  * @return {{tasks: Array<{index: number, number: number|null, title: string, state: string}>, done: number, total: number}}
  *   `state` is done, now, todo or after (the review step while not on it);
  *   `number` counts the parts only, the review step has none.
  */
-export function taskList(flow, current) {
+export function taskList(flow, current, furthest = current) {
+	const reached = Math.max(Number(furthest) || 0, current)
 	const steps = Array.isArray(flow) ? flow : []
 	let number = 0
 	const tasks = steps.map((step, index) => {
@@ -28,7 +30,7 @@ export function taskList(flow, current) {
 			index,
 			number: review ? null : number,
 			title: String((step && step.title) || ''),
-			state: stateOf(index, current, review),
+			state: stateOf(index, current, reached, review),
 		}
 	})
 	const parts = tasks.filter((task) => task.number !== null)
@@ -44,17 +46,18 @@ export function taskList(flow, current) {
  *
  * @param {number} index The step's index.
  * @param {number} current The current step's index.
+ * @param {number} reached The furthest step reached.
  * @param {boolean} review Whether it is the review step.
  * @return {string} done, now, todo or after.
  */
-function stateOf(index, current, review) {
+function stateOf(index, current, reached, review) {
 	if (index === current) {
 		return 'now'
 	}
 	if (review) {
 		return 'after'
 	}
-	return index < current ? 'done' : 'todo'
+	return index < reached ? 'done' : 'todo'
 }
 
 /**

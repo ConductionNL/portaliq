@@ -322,14 +322,10 @@
 				v-if="tasksLayout"
 				class="pq-intake-form__aside"
 				data-testid="intake-form-aside">
-				<h2
-					v-if="render.formName"
-					class="utrecht-heading-2 pq-intake-form__aside-title">
-					{{ render.formName }}
-				</h2>
 				<FormTaskList
 					:steps="flow"
 					:current="stepIndex"
+					:furthest="furthestStep"
 					:label="text.tasksLabel"
 					:countPattern="text.tasksDone"
 					:doneLabel="text.stepDone"
@@ -815,7 +811,6 @@ import FieldShell from './forms/FieldShell.vue'
 import FormIntro from './forms/FormIntro.vue'
 import FormProgress from './forms/FormProgress.vue'
 import FormTaskList from './forms/FormTaskList.vue'
-import { numbersLine, taskList } from './forms/taskList.js'
 import FormUnavailable from './forms/FormUnavailable.vue'
 import IntakeFileField from './forms/IntakeFileField.vue'
 import IntakeLocationField from './forms/IntakeLocationField.vue'
@@ -881,6 +876,7 @@ import { locationAnswer } from './forms/locationAnswer.js'
 import { feeAmount, paymentView, returnedReference } from './forms/payment.js'
 import stepFlow from './forms/stepFlow.js'
 import { landingStep, stepHeading } from './forms/steps.js'
+import { numbersLine, taskList } from './forms/taskList.js'
 
 // The start link of an external form is a button link.
 import '@utrecht/button-link-css/dist/index.css'
@@ -1727,7 +1723,7 @@ export default {
 		 * @spec openspec/changes/form-task-list/specs/portal-intake-form/spec.md#requirement-a-form-in-parts-may-show-its-parts-as-a-task-list-beside-the-form
 		 */
 		partLine() {
-			const list = taskList(this.flow, this.stepIndex)
+			const list = taskList(this.flow, this.stepIndex, this.furthestStep)
 			const task = list.tasks[this.stepIndex]
 			if (!task || task.number === null) {
 				return ''
@@ -2921,10 +2917,6 @@ export default {
 	display: flex;
 	flex-direction: column;
 	gap: 16px;
-}
-
-.pq-intake-form__aside-title {
-	margin: 0;
 }
 
 .pq-intake-form__form--tasks .pq-intake-form__main {

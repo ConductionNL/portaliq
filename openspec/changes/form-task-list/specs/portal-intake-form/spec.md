@@ -6,7 +6,7 @@
 
 A portal form binding MAY declare `progress: tasks`. The render MUST carry `settings.progress`
 as `tasks` for that value and `steps` for any other or none. A form with steps rendered with
-`tasks` MUST show, beside the current part, the form's name and every part numbered with its
+`tasks` MUST show, beside the current part, every part numbered with its
 state as a tag in words: done parts 'Klaar', the current part 'Bezig' with
 `aria-current="step"`, later parts 'Nog doen', and the review step last as 'Daarna' (unnumbered).
 Above the list it MUST say how many parts are done ('2 van 4 onderdelen klaar'), and above the
