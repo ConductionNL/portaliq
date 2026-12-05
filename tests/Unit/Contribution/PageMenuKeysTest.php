@@ -173,4 +173,15 @@ class PageMenuKeysTest extends TestCase {
 		$this->assertTrue($both['home']);
 		$this->assertArrayNotHasKey('homeSection', $both);
 	}//end testAHomeSectionIsKeptOnlyWhenTrueAndNeverBesideHome()
+
+	/**
+	 * A details section (board zuidwaard/PtAccount) is kept only when true, never beside home.
+	 *
+	 * @return void
+	 */
+	public function testADetailsSectionIsKeptOnlyWhenTrueAndNeverBesideHome(): void {
+		$this->assertTrue($this->pages([$this->page(['detailsSection' => true, 'menu' => false])])[0]['detailsSection']);
+		$this->assertArrayNotHasKey('detailsSection', $this->pages([$this->page(['detailsSection' => 1])])[0]);
+		$this->assertArrayNotHasKey('detailsSection', $this->pages([$this->page(['home' => true, 'detailsSection' => true])])[0]);
+	}//end testADetailsSectionIsKeptOnlyWhenTrueAndNeverBesideHome()
 }

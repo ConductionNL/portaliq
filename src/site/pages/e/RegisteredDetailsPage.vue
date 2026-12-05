@@ -119,15 +119,42 @@
 				t('Report an error in these details')
 			}}</a>
 		</p>
+
+		<!-- Another app's part of the details page (detailsSection): its
+		     blocks, no app heading (board zuidwaard/PtAccount). -->
+		<section
+			v-for="entry in detailsSections"
+			:key="entry.key"
+			class="pq-details__section"
+			:data-page="entry.page.id"
+			data-testid="details-section">
+			<ContributionPage
+				:entry="entry"
+				:session="session"
+				:portal="portal"
+				:api="api"
+				:contributions="contributions"
+				:nav="nav"
+				:t="t"
+				:locale="locale"
+				@navigate="navigate" />
+		</section>
 	</section>
 </template>
 
 <script>
+import { defineAsyncComponent } from 'vue'
+import { detailsSectionsOf } from '../../components/mijn/home.js'
 import { calendarDate, readerLocale } from './format.js'
 import { addressLines, reasonText } from './registeredDetails.js'
 
 export default {
 	name: 'RegisteredDetailsPage',
+
+	components: {
+		// On demand: only a page another app adds loads it.
+		ContributionPage: defineAsyncComponent(() => import('../collections/ContributionPage.vue')),
+	},
 
 	props: {
 		/** The session as `/portal/api/session` returns it. */
@@ -144,6 +171,10 @@ export default {
 		locale: { type: String, default: '' },
 		/** An answer to show without fetching (test seam). */
 		initialDetails: { type: Object, default: null },
+		/** The signed-in navigation: the pages another app adds here (`detailsSection`). */
+		nav: { type: Array, default: () => [] },
+		/** The resident's contributions, for those pages' blocks. */
+		contributions: { type: Object, default: null },
 	},
 
 	data() {
@@ -151,6 +182,16 @@ export default {
 	},
 
 	computed: {
+		/**
+		 * The pages another app adds to the details page.
+		 *
+		 * @return {Array<object>}
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-contributed-page-may-add-its-blocks-to-the-details-page
+		 */
+		detailsSections() {
+			return detailsSectionsOf(this.nav)
+		},
+
 		links() {
 			return this.details?.links || {}
 		},

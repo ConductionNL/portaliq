@@ -110,3 +110,21 @@ export function homeListsTasks(entries) {
 		&& (entries[0]?.page?.blocks || []).some((block) => block?.type === 'tasks')
 	)
 }
+
+/**
+ * The pages a contribution marks `detailsSection: true`, in contribution
+ * order: another app's part of the resident's details page (an installer's
+ * address and installations under "Mijn gegevens", board zuidwaard/PtAccount).
+ *
+ * @param {Array<object>} nav The signed-in navigation.
+ * @return {Array<object>} Their entries.
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-contributed-page-may-add-its-blocks-to-the-details-page
+ */
+export function detailsSectionsOf(nav) {
+	return (Array.isArray(nav) ? nav : []).filter(
+		(entry) =>
+			!entry.special
+			&& entry.page?.detailsSection === true
+			&& entry.page?.home !== true,
+	)
+}
