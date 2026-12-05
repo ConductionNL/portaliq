@@ -35,7 +35,7 @@ test('the details page draws each section as a contribution page, with the nav a
 	assert.match(page, /contributions: \{ type: Object/)
 })
 
-test('a section marked detailsLead opens the page under its heading; the rest follow the registered details', () => {
+test('a section marked detailsLead stands above the heading, as the board eyebrow; the rest follow the registered details', () => {
 	const sections = [
 		{ key: 'planninq:clientAddress', page: { id: 'clientAddress', detailsSection: true } },
 		{ key: 'shillinq:customerLineOnDetails', page: { id: 'customerLineOnDetails', detailsSection: true, detailsLead: true } },
@@ -50,9 +50,9 @@ test('a section marked detailsLead opens the page under its heading; the rest fo
 	const heading = page.indexOf('id="pq-details-title"')
 	const leadAt = page.indexOf('v-for="entry in detailsSections.lead"')
 	const restAt = page.indexOf('v-for="entry in detailsSections.rest"')
-	assert.ok(heading > 0 && leadAt > heading, 'the lead follows the heading')
-	assert.ok(restAt > leadAt, 'the rest comes after it')
-	assert.ok(page.indexOf('details.kind === \'person\'') > leadAt, 'the lead comes before the registered details')
+	assert.ok(leadAt > 0 && heading > leadAt, 'the lead stands above the heading')
+	assert.ok(restAt > heading, 'the rest follows the registered details')
+	assert.match(page, /\.pq-details__lead :deep\(\.utrecht-paragraph\) \{[^}]*font-size: 0\.875rem/, 'a small muted line')
 })
 
 test('a template writes a date named in months as its month and year', () => {

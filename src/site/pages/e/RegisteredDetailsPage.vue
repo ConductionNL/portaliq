@@ -24,14 +24,10 @@
 		class="pq-details"
 		aria-labelledby="pq-details-title"
 		data-testid="registered-details">
-		<!-- The page title: the shell leaves its own h1 out for this page
-		     (OWNS_HEADING in pages/registry.js). -->
-		<h1 id="pq-details-title" class="utrecht-heading-2">
-			{{ t('My details') }}
-		</h1>
-		<!-- A page that leads the details (detailsLead): right under the
-		     heading, e.g. "Klant sinds juni 2024 · klantnummer ..." -->
-		<section
+		<!-- A page that leads the details (detailsLead): a muted line right
+		     above the heading, "Klant sinds juni 2024 · klantnummer ..."
+		     (board zuidwaard/PtAccount). -->
+		<div
 			v-for="entry in detailsSections.lead"
 			:key="entry.key"
 			class="pq-details__lead"
@@ -47,7 +43,12 @@
 				:t="t"
 				:locale="locale"
 				@navigate="navigate" />
-		</section>
+		</div>
+		<!-- The page title: the shell leaves its own h1 out for this page
+		     (OWNS_HEADING in pages/registry.js). -->
+		<h1 id="pq-details-title" class="utrecht-heading-2">
+			{{ t('My details') }}
+		</h1>
 		<p
 			v-if="details.available !== true"
 			class="utrecht-paragraph"
@@ -304,6 +305,21 @@ export default {
 <style scoped>
 .pq-details > * + * {
 	margin-block-start: var(--utrecht-space-block-md, 1rem);
+}
+
+/* The lead reads as the board's eyebrow over the title. */
+.pq-details__lead :deep(.utrecht-paragraph) {
+	margin: 0;
+	color: var(
+		--thematiq-website-text-muted,
+		var(--nldesign-color-text-muted, inherit)
+	);
+	font-size: 0.875rem;
+}
+
+.pq-details > .pq-details__lead + .pq-details__lead,
+.pq-details > .pq-details__lead + h1 {
+	margin-block-start: 0.375rem;
 }
 
 .pq-details__row {
