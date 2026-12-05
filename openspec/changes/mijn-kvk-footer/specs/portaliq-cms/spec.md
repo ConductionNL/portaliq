@@ -9,3 +9,15 @@ and the button "Contact en openingstijden", the contact column with three lines,
 #### Scenario: A visitor reads the footer
 - **WHEN** a visitor opens any page of `mijn-kvk`
 - **THEN** the footer shows "Contact", "Snel naar" and "Over deze website" beside the brand column
+
+### Requirement: A portal may name its own light logo for the footer
+
+A portal MAY name `logoInverse` (a media item or an address); the site SHALL draw it as the footer's
+logo on the dark band, after the set's light logo. An example site MAY name it as `logoInverseAsset`, a
+path under the app's `img/`, which the installer turns into the address. Without it the footer SHALL keep
+the set's light logo.
+
+#### Scenario: The white KVK mark on the petrol footer
+- **GIVEN** `mijn-kvk` names `logoInverseAsset: example-sites/kvk-logo-light.svg`
+- **WHEN** a visitor opens any page
+- **THEN** the footer's brand column shows the white KVK mark

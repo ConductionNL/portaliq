@@ -94,6 +94,23 @@ class SiteIcon {
 	}//end logoForPortal()
 
 	/**
+	 * The address of the portal's own light logo, for a dark footer band, or ''.
+	 *
+	 * @param array<string, mixed>|null $portal The serving portal, or null.
+	 *
+	 * @return string
+	 *
+	 * @spec openspec/changes/mijn-kvk-footer/specs/portaliq-cms/spec.md#requirement-a-portal-may-name-its-own-light-logo-for-the-footer
+	 */
+	public function lightLogoForPortal(?array $portal): string {
+		if ($portal === null) {
+			return '';
+		}
+
+		return $this->address(portal: (string) ($portal['slug'] ?? ''), value: ($portal['logoInverse'] ?? null));
+	}//end lightLogoForPortal()
+
+	/**
 	 * The first candidate that is set: the portal's icon, the theme's icon, the own mark.
 	 *
 	 * @param string ...$candidates The addresses in order of preference.
