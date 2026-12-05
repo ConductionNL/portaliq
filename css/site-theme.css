@@ -4308,3 +4308,176 @@ body:has(.pq-plain__header) .pq-site__skip {
 .pq-site .pq-site__header--emblem .ac-header__navigation-secondary .pq-menu {
 	background-color: transparent;
 }
+
+/*
+ * ============================================================================
+ * THE HEADER'S OWN OPTIONS (portal-header-lockup, board kvk/PtHeader).
+ *
+ * Three block props, each off by default, and the measures as set tokens
+ * with today's values as their fallbacks:
+ *
+ *   stripePlacement: top   the set's brand stripe runs above the whole header
+ *                          instead of under the menu bar; the menu bar closes
+ *                          with a hairline in the border colour
+ *   lockup                 the logo, a thin rule and the portal's name as a
+ *                          label, not a second logo
+ *   utilityTools           the utility bar with the languages and the way in,
+ *                          also without a line
+ *
+ *   --nldesign-website-masthead-height          the logo row (92px)
+ *   --nldesign-website-lockup-gap               logo to rule to name (20px)
+ *   --nldesign-website-lockup-rule-height       the rule (28px)
+ *   --nldesign-website-lockup-rule-color        the rule's colour
+ *   --nldesign-website-lockup-font-size         the name (18px)
+ *   --nldesign-website-utility-background-color the utility bar's ground
+ *   --nldesign-website-utility-gap              between its tools (8px)
+ *   --nldesign-website-nav-font-size            a menu item (1.0625rem)
+ *   --nldesign-website-nav-font-weight          a menu item (500)
+ *   --nldesign-website-nav-padding-block        a menu item (16px 15px)
+ *   --nldesign-website-nav-current-text-color   the item on screen
+ *   --nldesign-website-utility-height           the utility bar, with a lockup (auto)
+ *   --nldesign-website-nav-line-height          a menu item's line, with a lockup
+ * ============================================================================
+ */
+.pq-site .pq-site__header--stripe-top {
+	position: relative;
+	padding-block-start: var(--cn-brand-stripe-height, 0);
+}
+
+.pq-site .pq-site__header--stripe-top::before {
+	content: '';
+	position: absolute;
+	inset-inline: 0;
+	inset-block-start: 0;
+	block-size: var(--cn-brand-stripe-height, 0);
+	pointer-events: none;
+	background-image: var(
+		--cn-brand-stripe-image,
+		linear-gradient(
+			var(--cn-brand-stripe-color-1),
+			var(--cn-brand-stripe-color-1)
+		)
+	);
+	background-repeat: repeat-x;
+	background-size: auto 100%;
+}
+
+.pq-site .pq-site__header--stripe-top .ac-header__navigation-secondary::after,
+.pq-site
+	.pq-site__header--stripe-top:not(:has(.ac-header__navigation-secondary))
+	.ac-header__navigation-main::after {
+	content: none;
+}
+
+.pq-site .pq-site__header--stripe-top .ac-header__navigation-secondary {
+	border-block-end: 1px solid
+		var(--nldesign-color-border, var(--tilburg-line-border-color));
+}
+
+.pq-site .pq-site__header--stripe-top .ac-header__navigation-breadcrumb {
+	padding-block-start: 0;
+}
+
+.pq-site
+	.pq-site__header--stripe-top
+	.ac-header__navigation-breadcrumb:not(:has(.container:empty)) {
+	padding-block-start: var(
+		--utrecht-breadcrumb-nav-padding-block-start,
+		var(--tilburg-space-block-mouse, 0px)
+	);
+}
+
+.pq-site .pq-site__header--designed .ac-header__navigation-main {
+	--navigation-bar-height: var(--nldesign-website-masthead-height, 92px);
+}
+
+/* The lockup: logo, rule and name on one centre line. */
+.pq-site .pq-site__header--lockup .ac-header__logo > div {
+	display: flex;
+	align-items: center;
+	gap: var(--nldesign-website-lockup-gap, 20px);
+}
+
+.pq-site .pq-site__header--lockup .pq-site__lockup-rule {
+	flex: none;
+	inline-size: 1px;
+	block-size: var(--nldesign-website-lockup-rule-height, 28px);
+	background-color: var(
+		--nldesign-website-lockup-rule-color,
+		var(--nldesign-color-border-dark, currentcolor)
+	);
+}
+
+.pq-site .pq-site__header--lockup .ac-header__logo .logo-text,
+.pq-site .pq-site__header--designed.pq-site__header--lockup .ac-header__logo .logo-text {
+	margin: 0;
+	color: var(--nldesign-website-color-text, var(--utrecht-document-color, inherit));
+	font-size: var(--nldesign-website-lockup-font-size, 18px);
+	font-weight: 500;
+	line-height: 24px;
+	letter-spacing: 0;
+	text-transform: none;
+}
+
+/* The utility bar's ground and the room between its tools. */
+.pq-site .pq-site__header .pq-site__utility {
+	background-color: var(
+		--nldesign-website-utility-background-color,
+		var(--nldesign-color-background-subtle, var(--utrecht-color-grey-95, Canvas))
+	);
+}
+
+.pq-site .pq-site__header .pq-site__utility-tools {
+	gap: var(--nldesign-website-utility-gap, 8px);
+}
+
+.pq-site .pq-site__header .pq-site__utility-row {
+	justify-content: var(--nldesign-website-utility-justify, space-between);
+}
+
+/* A header with the lockup (only a set that asks for it) may fix the utility
+   bar's and the menu bar's lines: the bar keeps its height whatever its tools
+   measure, the menu item its line. Without the tokens nothing changes. */
+.pq-site .pq-site__header--lockup .pq-site__utility-row {
+	block-size: var(--nldesign-website-utility-height, auto);
+	min-block-size: var(--nldesign-website-utility-height, 36px);
+}
+
+.pq-site .pq-site__header--lockup .ac-c-navigation__label {
+	line-height: var(--nldesign-website-nav-line-height, inherit);
+}
+
+/* The menu items' type and room, and the item on screen. */
+.pq-site .pq-site__header--designed .ac-c-navigation__link-container {
+	padding-block: var(--nldesign-website-nav-padding-block, 16px 15px);
+}
+
+.pq-site .pq-site__header--designed .ac-c-navigation__label {
+	font-size: var(--nldesign-website-nav-font-size, 1.0625rem);
+	font-weight: var(--nldesign-website-nav-font-weight, 500);
+}
+
+.pq-site
+	.pq-site__header--designed
+	.ac-c-navigation__link-container[aria-current='true']
+	.ac-c-navigation__label,
+.pq-site
+	.pq-site__header--designed
+	.ac-c-navigation__link-container[aria-current='page']
+	.ac-c-navigation__label {
+	color: var(
+		--nldesign-website-nav-current-text-color,
+		var(--nldesign-color-text, var(--tilburg-document-color))
+	);
+}
+
+/* The first menu item's label on the content edge (board kvk/PtHeader:
+ * "Home" at the logo's x); a set without the token keeps the item's room. */
+.pq-site
+	.pq-site__header--designed
+	.ac-header__navigation-secondary
+	.pq-menu__list
+	> .pq-menu__item:first-child
+	> .ac-c-navigation__link-container {
+	padding-inline-start: var(--nldesign-website-nav-first-padding-inline-start, 14px);
+}
