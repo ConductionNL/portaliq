@@ -306,7 +306,8 @@
 				"label": "Berichtenbox",
 				"labels": {
 					"en": "Message box"
-				}
+				},
+				"line": "{senderRole} · {day}"
 			},
 			{
 				"type": "cases",
