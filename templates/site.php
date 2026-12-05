@@ -54,6 +54,15 @@ $appId = 'portaliq';
 
 $portalConfig = ($_['portalConfig'] ?? []);
 $locale = (string)($_['locale'] ?? 'nl');
+// The skip link reads in the page's language; a language it does not carry
+// reads English, never Dutch (site-french-and-german REQ-SFG-001).
+$skipLinkWords = [
+    'nl' => 'Direct naar de inhoud',
+    'en' => 'Skip to the content',
+    'fr' => 'Aller au contenu',
+    'de' => 'Direkt zum Inhalt',
+];
+$skipLinkText = ($skipLinkWords[strtolower(substr($locale, 0, 2))] ?? $skipLinkWords['en']);
 
 ?><!DOCTYPE html>
 <html lang="<?php p($locale); ?>">
@@ -136,7 +145,7 @@ $locale = (string)($_['locale'] ?? 'nl');
     <p>
         <a id="skip-link"
            class="utrecht-skip-link utrecht-skip-link--visible-on-focus pq-site__skip"
-           href="#pq-main">Direct naar de inhoud</a>
+           href="#pq-main"><?php p($skipLinkText); ?></a>
     </p>
 
     <!--

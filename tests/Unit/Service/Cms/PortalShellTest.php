@@ -227,6 +227,21 @@ class PortalShellTest extends TestCase {
 	}//end testAnUnknownOrMissingHeaderVariantIsDouble()
 
 	/**
+	 * @spec openspec/changes/site-french-and-german/specs/site-chrome/spec.md#requirement-mijn-lindenmark-offers-french-and-german-req-sfg-004
+	 *
+	 * @return void
+	 */
+	public function testAnUnknownOrMissingLanguageSwitchShowsTheNames(): void {
+		$shell = new PortalShell();
+
+		$this->assertSame(expected: 'names', actual: $shell->languageSwitch(portal: []));
+		$this->assertSame(expected: 'names', actual: $shell->languageSwitch(portal: ['languageSwitch' => 'flags']));
+		$this->assertSame(expected: 'names', actual: $shell->languageSwitch(portal: ['languageSwitch' => ['codes']]));
+		$this->assertSame(expected: 'codes', actual: $shell->languageSwitch(portal: ['languageSwitch' => 'codes']));
+		$this->assertSame(expected: 'codes', actual: $shell->project(portal: ['languageSwitch' => 'codes'])['languageSwitch']);
+	}//end testAnUnknownOrMissingLanguageSwitchShowsTheNames()
+
+	/**
 	 * @spec openspec/changes/archive/2026-11-29-site-breadcrumb-follows-the-school-boards/specs/site-look/spec.md#requirement-a-portal-chooses-the-words-of-the-last-crumb
 	 */
 	public function testTheBreadcrumbWordsAreThePortalsChoiceElseTheMenus(): void {
