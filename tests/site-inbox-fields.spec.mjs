@@ -8,6 +8,7 @@
 // @spec openspec/changes/archive/2026-12-02-a-message-names-its-record-and-links-its-action/specs/portal-notifications-and-preferences/spec.md
 
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { actionOf, inboxTabs, messagesOnTab } from '../src/site/pages/inbox/inbox.js'
 import { instance, inState, t } from './support/page-instance.mjs'
@@ -26,12 +27,13 @@ const PETRA = {
 	action: { label: 'Uren aanpassen', href: '/mijn/bpv-uren/2026-09-29' },
 }
 
-function render (messages, entry = null) {
+function render (messages, entry = null, portal = null) {
   return renderComponent(inState(InboxPage, { loading: false, messages }), {
 		api: {},
 		t,
 		locale: 'nl',
 		entry,
+		portal,
 	})
 }
 
@@ -80,6 +82,17 @@ test('the tab strip shows only where the page declares tabs', async () => {
 	const html = await render(messages, { tabs: true })
 	assert.match(html, /data-testid="inbox-tab-unread"[^>]*>\s*Ongelezen \(2\)/)
 	assert.match(html, /data-testid="inbox-tab-tab:BPV"[^>]*>\s*BPV/)
+})
+
+// Board zuidwaard/PtMessages: a portal switches the chips on for its messages page.
+// @spec openspec/specs/portal-notifications-and-preferences/spec.md#requirement-the-inbox-may-be-filtered-by-tabs-and-marked-read-at-once
+test('a portal that asks for inboxTabs shows the tab strip on its messages page', async () => {
+	const messages = [PETRA, { id: 'm2', read: false }]
+	assert.doesNotMatch(await render(messages, null, { inboxTabs: false }), /inbox-tab-/)
+	assert.match(await render(messages, null, { inboxTabs: true }), /data-testid="inbox-tab-unread"/)
+	const site = JSON.parse(readFileSync(new URL('../lib/Settings/sites/mijn-zuidwaard.json', import.meta.url), 'utf8'))
+	assert.equal(site.portal.inboxTabs, true)
+	assert.equal(site.portal.texts.nl['Unread ({count})'], 'Nieuw ({count})')
 })
 
 test('"mark all read" marks only the shown messages, through their own endpoint', async () => {

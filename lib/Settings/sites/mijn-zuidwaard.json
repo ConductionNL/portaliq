@@ -47,6 +47,8 @@
 		"accountLabel": "Mijn Zuidwaard",
 		"texts": {
 			"nl": {
+				"All": "Alle",
+				"Unread ({count})": "Nieuw ({count})",
 				"Add an e-mail address so we can tell you when something changes.": "Voeg een e-mailadres toe. Dan laten we je weten als er iets verandert.",
 				"What you still have to do": "Wat je nog moet doen",
 				"Your tasks could not be loaded.": "Je taken konden niet worden geladen.",
@@ -111,6 +113,7 @@
 			}
 		],
 		"headerVariant": "single",
+		"inboxTabs": true,
 		"regions": {
 			"header": [
 				{
