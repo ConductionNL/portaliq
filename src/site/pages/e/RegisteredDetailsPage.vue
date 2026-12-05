@@ -49,8 +49,16 @@
 		<h1 id="pq-details-title" class="utrecht-heading-2">
 			{{ t('My details') }}
 		</h1>
+		<!-- The portal's own sentence under the heading (detailsIntro, board
+		     zuidwaard/PtAccount: "Zo kennen wij je. ..."). -->
 		<p
-			v-if="details.available !== true"
+			v-if="intro"
+			class="utrecht-paragraph pq-details__intro"
+			data-testid="details-intro">
+			{{ intro }}
+		</p>
+		<p
+			v-if="showsReason"
 			class="utrecht-paragraph"
 			role="status"
 			data-testid="details-unavailable">
@@ -173,9 +181,10 @@
 
 <script>
 import { defineAsyncComponent } from 'vue'
+import { portalTextIn } from '../../components/mijn/greeting.js'
 import { detailsLeadsAndRest, detailsSectionsOf } from '../../components/mijn/home.js'
 import { calendarDate, readerLocale } from './format.js'
-import { addressLines, reasonText } from './registeredDetails.js'
+import { addressLines, reasonText, showsUnavailable } from './registeredDetails.js'
 
 export default {
 	name: 'RegisteredDetailsPage',
@@ -226,12 +235,38 @@ export default {
 			return detailsLeadsAndRest(detailsSectionsOf(this.nav))
 		},
 
+		/**
+		 * The portal's sentence under the heading, in the page's language, or ''.
+		 *
+		 * @return {string}
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-word-a-sentence-under-my-details
+		 */
+		intro() {
+			return portalTextIn(
+				this.portal?.detailsIntro,
+				this.portal?.detailsIntros,
+				readerLocale(this.locale),
+			)
+		},
+
 		links() {
 			return this.details?.links || {}
 		},
 
 		reason() {
 			return reasonText(this.details?.reason)
+		},
+
+		/**
+		 * Whether the page says why it shows no registered record: not when
+		 * the way in carries no identifier and other apps fill the page.
+		 *
+		 * @return {boolean}
+		 * @spec openspec/specs/registered-details/spec.md#requirement-an-unavailable-source-says-so-req-ird-003
+		 */
+		showsReason() {
+			const sections = this.detailsSections.lead.length + this.detailsSections.rest.length
+			return showsUnavailable(this.details, sections)
 		},
 
 		person() {

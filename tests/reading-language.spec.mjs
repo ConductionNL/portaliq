@@ -52,12 +52,16 @@ test('a module that carries French and German reads them', () => {
 	assert.equal(formatTag('it', carried), 'en-GB')
 })
 
-test('a French page gets an English date and English words, not Dutch', () => {
+// The mijn components carry French and German since #3641: a French page
+// gets a French date and French words, an unknown language English, never Dutch.
+test('a French page gets a French date and French words, not Dutch', () => {
+	assert.equal(stepMoment('2026-10-13T10:00:00', 'fr'), 'mardi 13 octobre, 10:00')
 	assert.equal(
-		stepMoment('2026-10-13T10:00:00', 'fr'),
+		stepMoment('2026-10-13T10:00:00', 'es'),
 		stepMoment('2026-10-13T10:00:00', 'en'),
 	)
-	assert.equal(listInWords(['a', 'b'], 'de'), 'a and b')
+	assert.equal(listInWords(['a', 'b'], 'de'), 'a und b')
+	assert.equal(listInWords(['a', 'b'], 'es'), 'a and b')
 	assert.equal(listInWords(['a', 'b'], 'nl'), 'a en b')
 })
 

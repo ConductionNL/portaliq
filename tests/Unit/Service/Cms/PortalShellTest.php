@@ -272,6 +272,22 @@ class PortalShellTest extends TestCase {
 	}//end testTheInboxFromLineIsOnOnlyWhenThePortalSaysTrue()
 
 	/**
+	 * The sentence under My details is trimmed text, per language only with a language code.
+	 *
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-word-a-sentence-under-my-details
+	 *
+	 * @return void
+	 */
+	public function testTheDetailsIntroIsTextPerLanguage(): void {
+		$shell = new PortalShell();
+		$out   = $shell->project(portal: ['detailsIntro' => '  Zo kennen wij je. ', 'detailsIntros' => ['en' => 'This is how we know you.', 'x y' => 'no', 'de' => ['x']]]);
+
+		$this->assertSame(expected: 'Zo kennen wij je.', actual: $out['detailsIntro']);
+		$this->assertSame(expected: ['en' => 'This is how we know you.'], actual: $out['detailsIntros']);
+		$this->assertSame(expected: '', actual: $shell->project(portal: [])['detailsIntro']);
+	}//end testTheDetailsIntroIsTextPerLanguage()
+
+	/**
 	 * @spec openspec/changes/archive/2026-11-29-site-breadcrumb-follows-the-school-boards/specs/site-look/spec.md#requirement-a-portal-chooses-the-words-of-the-last-crumb
 	 */
 	public function testTheBreadcrumbWordsAreThePortalsChoiceElseTheMenus(): void {

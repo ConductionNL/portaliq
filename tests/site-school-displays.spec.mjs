@@ -695,3 +695,20 @@ test('a row hands its callout to the foot of the block, in the page language', a
 	const [none] = dateRows(rows, { titleFields: ['title'] }, null, 'nl')
 	assert.equal(none.callout, '')
 })
+
+test('a consent row draws its status as a switch, a signed mandate keeps its pill (rows-switch)', async () => {
+	const { switchOf } = await import('../src/site/components/mijn/displays.js')
+	const block = { statusField: 'state', switchValues: { on: 'on', off: 'off' } }
+	assert.equal(switchOf({ state: 'on' }, block), 'on')
+	assert.equal(switchOf({ state: 'off' }, block), 'off')
+	assert.equal(switchOf({ state: 'signed' }, block), '')
+	assert.equal(switchOf({}, block), '')
+	assert.equal(switchOf({ state: 'on' }, { statusField: 'state' }), '')
+	assert.equal(switchOf({ state: 'on' }, { switchValues: { on: 'on', off: 'off' } }), '')
+	// The template draws a real switch that runs the row's one offered action.
+	const source = readFileSync(new URL('../src/site/components/mijn/DateRows.vue', import.meta.url), 'utf8')
+	assert.match(source, /role="switch"/)
+	assert.match(source, /:aria-checked="switchOf\(entry\.row\) === 'on'/)
+	assert.match(source, /\$emit\('rowAction', actionsFor\(entry\.row\)\[0\], entry\.row\)/)
+	assert.match(source, /v-if="!switchOf\(entry\.row\) && actionsFor\(entry\.row\)\.length > 0"/)
+})

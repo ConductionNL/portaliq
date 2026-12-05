@@ -76,3 +76,23 @@ export function maskedBsn(details) {
 	const masked = String(details.person?.bsnMasked || '')
 	return /^\*{4}\d{4}$/.test(masked) ? masked : ''
 }
+
+/**
+ * Whether My details says why it shows no registered record. It always does
+ * when the source fails or the record is missing; when the way in carries no
+ * registration identifier at all (an e-mail link on a business's customer
+ * portal) and other apps' sections fill the page, it says nothing, since
+ * there is no record to miss (board zuidwaard/PtAccount).
+ *
+ * @param {object|null} details The answer of `/portal/api/registered-details`.
+ * @param {number} sections How many other apps' sections the page shows.
+ * @return {boolean} Whether to show the reason.
+ *
+ * @spec openspec/specs/registered-details/spec.md#requirement-an-unavailable-source-says-so-req-ird-003
+ */
+export function showsUnavailable(details, sections) {
+	if (!details || details.available === true) {
+		return false
+	}
+	return !(details.reason === 'no_registration_identifier' && sections > 0)
+}
