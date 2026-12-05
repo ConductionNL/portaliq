@@ -4,10 +4,10 @@
 // The account's fields in the page post to the instance's own sign-in and
 // return through the account route (portal-sign-in-in-page).
 
-import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { platformAddresses } from '../src/site/lib/passwordSignIn.js'
+import { test } from 'node:test'
+import { platformAddresses, requestTokenFromPage } from '../src/site/lib/passwordSignIn.js'
 
 test('the sign-in, its token and the way back follow the account route', () => {
 	assert.deepEqual(
@@ -42,4 +42,14 @@ test('the Mijn KVK sign-in page asks for the account in the page and shows DigiD
 	assert.equal(auth.modeLabels.nextcloud.button, 'Inloggen')
 	assert.deepEqual(auth.signInPage.unavailable.buttons.map((b) => b.label), ['Inloggen met DigiD', 'Inloggen met eHerkenning'])
 	assert.ok(!auth.modes.includes('digid'))
+})
+
+test('the request token is read from the platform sign-in page, which stores it in the session', () => {
+	const page = '<html><head data-requesttoken="aB+c/d=:eF&#43;g=" data-user="">'
+	assert.equal(requestTokenFromPage(page), 'aB+c/d=:eF+g=')
+	assert.equal(requestTokenFromPage('<html><head>'), '')
+	assert.equal(requestTokenFromPage(undefined), '')
+	const source = readFileSync(new URL('../src/site/components/chrome/PasswordSignIn.vue', import.meta.url), 'utf8')
+	assert.ok(source.indexOf('this.addresses.login, {') < source.indexOf('this.addresses.token, {'), 'the sign-in page first, /csrftoken as fallback')
+	assert.ok(source.includes('name="timezone_offset"'))
 })

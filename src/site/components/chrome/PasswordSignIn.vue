@@ -15,7 +15,11 @@
 		the platform's own sign-in page with its own message.
 
 		The platform refuses a post without its request token, so the token is
-		fetched from its own `/csrftoken` the moment the visitor sends.
+		read the moment the visitor sends from the platform's own sign-in page,
+		which stores it in the visitor's session as it renders (a token from
+		`/csrftoken` alone was not stored for a visitor without a session, and
+		the platform then sent them to its own sign-in page). `/csrftoken` is
+		the fallback when that page carries none.
 	-->
 	<form
 		ref="form"
@@ -53,6 +57,7 @@
 		<input type="hidden" name="requesttoken" :value="token">
 		<input type="hidden" name="redirect_url" :value="redirectUrl">
 		<input type="hidden" name="timezone" :value="timezone">
+		<input type="hidden" name="timezone_offset" :value="timezoneOffset">
 		<div class="pq-password-signin__row">
 			<button
 				type="submit"
@@ -77,7 +82,7 @@
 </template>
 
 <script>
-import { platformAddresses } from '../../lib/passwordSignIn.js'
+import { platformAddresses, requestTokenFromPage } from '../../lib/passwordSignIn.js'
 
 let counter = 0
 
@@ -141,9 +146,44 @@ export default {
 				return ''
 			}
 		},
+
+		/** @return {string} The visitor's offset from UTC in hours, as the platform's own form sends it. */
+		timezoneOffset() {
+			return String(-new Date().getTimezoneOffset() / 60)
+		},
 	},
 
 	methods: {
+		/**
+		 * The request token from the platform's sign-in page, else from `/csrftoken`.
+		 *
+		 * @return {Promise<string>} The token, '' when neither gives one.
+		 */
+		async fetchToken() {
+			try {
+				const page = await fetch(this.addresses.login, {
+					credentials: 'same-origin',
+					headers: { Accept: 'text/html' },
+				})
+				const token = page.ok ? requestTokenFromPage(await page.text()) : ''
+				if (token !== '') {
+					return token
+				}
+			} catch {
+				// Fall through to the platform's token route.
+			}
+			try {
+				const response = await fetch(this.addresses.token, {
+					credentials: 'same-origin',
+					headers: { Accept: 'application/json' },
+				})
+				const body = response.ok ? await response.json() : null
+				return String(body?.token || '')
+			} catch {
+				return ''
+			}
+		},
+
 		/**
 		 * Fetch the platform's request token, then send the form.
 		 *
@@ -157,16 +197,7 @@ export default {
 			event.preventDefault()
 			this.sending = true
 			this.failed = false
-			try {
-				const response = await fetch(this.addresses.token, {
-					credentials: 'same-origin',
-					headers: { Accept: 'application/json' },
-				})
-				const body = response.ok ? await response.json() : null
-				this.token = String(body?.token || '')
-			} catch {
-				this.token = ''
-			}
+			this.token = await this.fetchToken()
 			if (this.token === '') {
 				this.sending = false
 				this.failed = true
