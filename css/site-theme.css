@@ -513,7 +513,7 @@
 .pq-site .pq-site__header--designed .ac-header__navigation-main {
 	--navigation-bar-height: 92px;
 	/* The bar's height is its least: a name over two lines with a line under
-	 * it (board frankendesk/PtHeader at 768-1279px) grows the bar instead of
+	 * it (board frankendesk/PtHeader at 768px) grows the bar instead of
 	 * standing out over its top. */
 	block-size: auto;
 	min-block-size: var(--navigation-bar-height);
@@ -3060,7 +3060,6 @@ body:has(.pq-site) {
 	.pq-site .pq-site__header--designed .ac-header__logo .con-logo-container {
 		block-size: 36px;
 	}
-
 
 	.pq-site .pq-site__header--designed .ac-header__right-section,
 	.pq-site .pq-site__header--designed .pq-header-tools {
