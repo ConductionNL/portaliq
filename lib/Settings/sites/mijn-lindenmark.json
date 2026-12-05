@@ -157,6 +157,12 @@
 				}
 			}
 		},
+		"statementTexts": {
+			"truth": {
+				"text": "Ik heb de antwoorden naar waarheid ingevuld. Ik weet dat het ministerie wat ik doorgeef deelt met organisaties die het mogen weten.",
+				"version": "2026-12-05"
+			}
+		},
 		"tokens": {
 			"--nldesign-color-primary": "#4844ad",
 			"--nldesign-color-primary-hover": "#36347d",
