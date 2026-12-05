@@ -290,6 +290,87 @@
 				"en": "Details from the Business Register."
 			}
 		},
+		"navigation": {
+			"business": [
+				{
+					"page": "dossiq:overzicht",
+					"blocks": [
+						{
+							"type": "greeting",
+							"showDate": true
+						},
+						{
+							"type": "tasks",
+							"collection": "vragenAanU",
+							"dueField": "hersteltermijn",
+							"titleFields": [
+								"summary"
+							],
+							"subtitleFields": [
+								"caseTitle"
+							],
+							"label": "Wat moet je regelen",
+							"buttonLabel": "Document toevoegen",
+							"buttonLabelField": "actionLabel"
+						},
+						{
+							"type": "cases",
+							"collection": "mijnZaken",
+							"limit": 3,
+							"label": "Waar staan je zaken",
+							"display": "compact",
+							"showAll": true,
+							"yourTurn": [
+								"applicant"
+							]
+						},
+						{
+							"type": "cta",
+							"route": "/verhuizing-doorgeven",
+							"label": "Wijziging doorgeven",
+							"text": "Een nieuw adres, een extra vestiging, een andere handelsnaam, andere activiteiten of meer medewerkers. In een paar stappen, gratis.",
+							"iconPath": "M20.71,7.04C21.1,6.65 21.1,6 20.71,5.63L18.37,3.29C18,2.9 17.35,2.9 16.96,3.29L15.12,5.12L18.87,8.87M3,17.25V21H6.75L17.81,9.93L14.06,6.18L3,17.25Z",
+							"groupHeading": "Wat wil je regelen"
+						},
+						{
+							"type": "cta",
+							"route": "/uittreksel-bestellen",
+							"label": "Uittreksel bestellen",
+							"text": "Een digitaal gewaarmerkt uittreksel van je eigen onderneming. Als pdf binnen tien minuten, ook in het Engels.",
+							"iconPath": "M14,2H6A2,2 0 0,0 4,4V20A2,2 0 0,0 6,22H18A2,2 0 0,0 20,20V8L14,2M18,20H6V4H13V9H18V20Z"
+						},
+						{
+							"type": "cta",
+							"route": "/",
+							"label": "Jaarrekening deponeren",
+							"text": "Verplicht voor een bv, nv, coöperatie of stichting met een onderneming. Voor een eenmanszaak hoeft het niet.",
+							"iconPath": "M14,2H6A2,2 0 0,0 4,4V20A2,2 0 0,0 6,22H18A2,2 0 0,0 20,20V8L14,2M18,20H6V4H13V9H18V20M11,19H8V13H11V19M13,19V10H16V19H13Z"
+						},
+						{
+							"type": "cta",
+							"route": "/mijn/details",
+							"label": "UBO-opgave doen",
+							"text": "Geef op wie de uiteindelijk belanghebbenden van je organisatie zijn, of bekijk wat er staat. Niet nodig voor een eenmanszaak.",
+							"iconPath": "M12,4A4,4 0 0,1 16,8A4,4 0 0,1 12,12A4,4 0 0,1 8,8A4,4 0 0,1 12,4M12,14C16.42,14 20,15.79 20,18V20H4V18C4,15.79 7.58,14 12,14Z"
+						},
+						{
+							"type": "cta",
+							"route": "/mijn/details",
+							"label": "Machtigingen",
+							"text": "Geef je boekhouder of een medewerker toegang tot Mijn KVK voor jouw organisatie, en trek een machtiging weer in.",
+							"iconPath": "M7,14A2,2 0 0,1 5,12A2,2 0 0,1 7,10A2,2 0 0,1 9,12A2,2 0 0,1 7,14M12.65,10C11.83,7.67 9.61,6 7,6A6,6 0 0,0 1,12A6,6 0 0,0 7,18C9.61,18 11.83,16.33 12.65,14H17V18H21V14H23V10H12.65Z"
+						},
+						{
+							"type": "cta",
+							"route": "/mijn/inbox",
+							"label": "Berichten",
+							"text": "Brieven en berichten van KVK op één plek. De bevestiging van je inschrijving staat erbij, met de brief als pdf.",
+							"iconPath": "M20,8L12,13L4,8V6L12,11L20,6M20,4H4C2.89,4 2,4.89 2,6V18A2,2 0 0,0 4,20H20A2,2 0 0,0 22,18V6C22,4.89 21.1,4 20,4Z"
+						}
+					]
+				}
+			]
+		},
 		"help": {
 			"intro": "Hulp nodig?",
 			"phone": "088 585 22 22 (voorbeeldnummer)",
