@@ -1,5 +1,5 @@
 {
-	"$comment": "The citizen portal of La Frankendesk's example (workspace-demo type `ministry` with `--style frankendesk`): Mijn Lindenmark, the portal of the fictitious Ministerie van Burgerzaken en Binnenland of the fictitious Republic of Lindenmark, after the boards frankendesk/PtHeader, PtStart and PtFooter (design-system screens-src/frankendesk). Public pages only in this slice: the start page, the service pages and the information pages, nl and en. The signed-in pages (PtOverview, PtCase, PtMessages, PtDocuments, PtMyData) and the example resident follow in their own changes. The colours are the boards' v1 violet, set as tokens, because the frankendesk set's own palette is the v2 tricolore.",
+	"$comment": "The citizen portal of La Frankendesk's example (workspace-demo type `ministry` with `--style frankendesk`): Mijn Lindenmark, the portal of the fictitious Ministerie van Burgerzaken en Binnenland of the fictitious Republic of Lindenmark, after the boards frankendesk/PtHeader, PtStart and PtFooter (design-system screens-src/frankendesk). Public pages only in this slice: the start page, the service pages and the information pages, nl and en. The signed-in pages (PtOverview, PtCase, PtMessages, PtDocuments, PtMyData) and the example resident follow in their own changes. The colours are the boards' v1 violet, set as tokens, because the frankendesk set's own palette is the v2 tricolore. The signed-in overview follows board frankendesk/PtOverview: the greeting with 'Nieuwe aanvraag', then Vraagt uw actie, Mijn zaken and Nieuwe berichten, without the start tiles or the recent-changes list (portal.blockLayout, portal.greetingActions).",
 	"id": "mijn-lindenmark",
 	"name": "Mijn Lindenmark",
 	"description": "The citizen portal of La Frankendesk's example: services, sign-in and help of the fictitious Ministerie van Burgerzaken en Binnenland of the Republic of Lindenmark, in nl and en.",
@@ -118,7 +118,81 @@
 			"--nldesign-hero-padding-block-start": "40px",
 			"--nldesign-hero-padding-block-end": "40px",
 			"--utrecht-document-background-color": "#f4f4f8"
-		}
+		},
+		"greetingActions": [
+			{
+				"label": "Nieuwe aanvraag",
+				"route": "/diensten",
+				"labels": {
+					"en": "New application"
+				}
+			}
+		],
+		"blockLayout": [
+			{
+				"type": "greeting",
+				"collection": "",
+				"app": "dossiq",
+				"page": "overzicht",
+				"place": "top"
+			},
+			{
+				"type": "tasks",
+				"collection": "vragenAanU",
+				"app": "dossiq",
+				"page": "overzicht",
+				"place": "top",
+				"order": 1,
+				"label": "Vraagt uw actie",
+				"labels": {
+					"en": "Needs your action"
+				}
+			},
+			{
+				"type": "cta",
+				"collection": "",
+				"app": "dossiq",
+				"page": "overzicht",
+				"hidden": true
+			},
+			{
+				"type": "cases",
+				"collection": "mijnZaken",
+				"app": "dossiq",
+				"page": "overzicht",
+				"display": "row",
+				"order": 2,
+				"label": "Mijn zaken",
+				"labels": {
+					"en": "My cases"
+				},
+				"line": "{identifier} · ingediend {startDate}",
+				"lines": {
+					"en": "{identifier} · submitted {startDate}"
+				}
+			},
+			{
+				"type": "inbox",
+				"collection": "berichten",
+				"app": "dossiq",
+				"page": "overzicht",
+				"blockDisplay": "list",
+				"order": 3,
+				"label": "Nieuwe berichten",
+				"labels": {
+					"en": "New messages"
+				},
+				"line": "{senderName} · {caseReference} · {day}"
+			},
+			{
+				"type": "inbox",
+				"collection": "berichten",
+				"app": "dossiq",
+				"page": "overzicht",
+				"blockDisplay": "recent",
+				"hidden": true
+			}
+		]
 	},
 	"forms": [],
 	"menus": [
