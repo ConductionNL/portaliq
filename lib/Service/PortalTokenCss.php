@@ -35,9 +35,11 @@ namespace OCA\Portaliq\Service;
 class PortalTokenCss {
 
 	/**
-	 * The token families a portal may override.
+	 * The token families a portal may override. `thematiq` is the theme
+	 * layer's own knobs, such as the hero band's colour (board
+	 * frankendesk/PtStart draws a white hero on a set whose band is violet).
 	 */
-	private const FAMILIES = ['nldesign', 'utrecht', 'tilburg', 'conduction', 'ams', 'c'];
+	private const FAMILIES = ['nldesign', 'utrecht', 'tilburg', 'conduction', 'ams', 'c', 'thematiq'];
 
 	/**
 	 * Strings a value may never contain, whatever its characters.

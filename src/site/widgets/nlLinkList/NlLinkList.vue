@@ -64,6 +64,16 @@
 				<span v-if="link.description" class="utrecht-link-list__description">
 					{{ link.description }}
 				</span>
+				<!-- The link's facts, such as a service's cost, time to fill in
+				     and how long the answer takes (board frankendesk/PtStart). -->
+				<ul
+					v-if="link.facts.length > 0"
+					class="nl-link-list__facts"
+					data-testid="nl-link-list-facts">
+					<li v-for="(fact, factIndex) in link.facts" :key="factIndex">
+						{{ fact }}
+					</li>
+				</ul>
 			</li>
 		</ul>
 	</component>
@@ -72,6 +82,7 @@
 <script>
 import { authoredLink, staysInSite } from '../../components/mijn/links.js'
 import { listLines } from '../nlList/lines.js'
+import { linkFacts } from './facts.js'
 
 import '@utrecht/link-list-css/dist/index.css'
 import '@utrecht/link-css/dist/index.css'
@@ -87,7 +98,10 @@ export default {
 	props: {
 		/** The heading above the list. */
 		heading: { type: String, default: '' },
-		/** The links: `{label, href, description}`. */
+		/**
+		 * The links: `{label, href, description, facts}`. `facts` are short
+		 * lines under the description, such as a service's cost and duration.
+		 */
 		links: { type: Array, default: () => [] },
 		/**
 		 * `plain`, `card` (a bordered card), `tinted` (a light ground of the
@@ -176,6 +190,7 @@ export default {
 					authored: authoredLink(link.href),
 					label: String(link.label || link.href).trim(),
 					description: String(link.description || '').trim(),
+					facts: linkFacts(link.facts),
 				}))
 				.filter((link) => link.authored !== null)
 				.map((link) => ({
@@ -183,6 +198,7 @@ export default {
 					route: link.authored.route,
 					label: link.label,
 					description: link.description,
+					facts: link.facts,
 				}))
 		},
 	},
@@ -295,6 +311,26 @@ export default {
 .nl-link-list--inverse .utrecht-link-list__link {
 	font-weight: 600;
 	color: var(--nldesign-color-primary-text, Canvas);
+}
+
+.nl-link-list__facts {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.25rem 0.75rem;
+	margin: 0.25rem 0 0;
+	padding: 0;
+	list-style: none;
+	font-size: 0.8125rem;
+	color: var(--nldesign-color-text-muted, var(--utrecht-document-color, inherit));
+}
+
+.nl-link-list__facts li {
+	margin: 0;
+	padding: 0;
+}
+
+.nl-link-list__facts li::before {
+	content: none;
 }
 
 .nl-link-list--inverse .utrecht-link-list__description {

@@ -33,6 +33,18 @@ class PortalTokenCssTest extends TestCase {
 		$this->assertSame(':root{--nldesign-good:#222}', $css);
 	}//end testAValueThatClosesTheRuleIsDropped()
 
+	/**
+	 * The theme layer's own knobs may be set (board frankendesk/PtStart: a
+	 * white hero band on a set whose band is violet).
+	 *
+	 * @return void
+	 */
+	public function testTheThemeLayersOwnKnobsMayBeSet(): void {
+		$css = (new PortalTokenCss())->css(tokens: ['--thematiq-hero-background-color' => '#ffffff']);
+
+		$this->assertSame(expected: ':root{--thematiq-hero-background-color:#ffffff}', actual: $css);
+	}//end testTheThemeLayersOwnKnobsMayBeSet()
+
 	public function testAnUnknownFamilyIsDropped(): void {
 		$this->assertSame('', (new PortalTokenCss())->css(['--evil-background' => 'red', 'color' => 'red', '--nldesign' => 'red']));
 	}//end testAnUnknownFamilyIsDropped()

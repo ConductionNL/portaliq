@@ -352,8 +352,9 @@ const HOST_PROPS = {
 	// The hero hands the portal on to the list beside it
 	// (hero-on-the-school-boards); a hero without its own image shows the
 	// portal's (portal-identity-from-the-admin REQ-PIA-002).
-	// The blocks it stacks under its lead (board rijkshuisstijl/PtStart) get
-	// what the host gives the same block on the page: the sign-in its ways in.
+	// The blocks it stacks under its lead (board rijkshuisstijl/PtStart) and
+	// the block beside it get what the host gives the same block on the page:
+	// the sign-in its ways in.
 	hero: (vm, props) => ({
 		...heroWithPortalImage(props, vm.heroImage),
 		...(Array.isArray(props.blocks)
@@ -364,6 +365,19 @@ const HOST_PROPS = {
 							? HOST_PROPS[block.widgetKey](vm, withoutStyling(block.props))
 							: withoutStyling(block.props),
 					})),
+				}
+			: {}),
+		// The block beside the text gets the same: a sign-in card there
+		// (board frankendesk/PtStart) lists the portal's ways in.
+		...(props.aside && Object.hasOwn(HOST_PROPS, props.aside.widgetKey)
+			? {
+					aside: {
+						widgetKey: props.aside.widgetKey,
+						props: HOST_PROPS[props.aside.widgetKey](
+							vm,
+							withoutStyling(props.aside.props || {}),
+						),
+					},
 				}
 			: {}),
 		portal: vm.portal,
