@@ -4318,7 +4318,8 @@ body:has(.pq-plain__header) .pq-site__skip {
  * edge; the account card may carry its fields; a card of ways not offered
  * here shows buttons that do nothing. The measures are set tokens, each
  * falling back to the sign-in page's own values.
- * ===================================================================== */
+ * ============================================================================
+ */
 .pq-signin--with-blocks {
 	grid-template-columns: minmax(0, 1fr) minmax(0, var(--nldesign-website-signin-aside-width, 440px));
 	column-gap: var(--nldesign-website-signin-aside-gap, 48px);
@@ -4547,6 +4548,9 @@ body:has(.pq-plain__header) .pq-site__skip {
 	margin: 0;
 	font-size: 14px;
 }
+
+/*
+ * ============================================================================
  * THE HEADER'S OWN OPTIONS (portal-header-lockup, board kvk/PtHeader).
  *
  * Three block props, each off by default, and the measures as set tokens
