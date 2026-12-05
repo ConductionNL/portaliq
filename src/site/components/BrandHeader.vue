@@ -142,7 +142,18 @@
 				<div>
 					<div class="con-logo-container header" />
 					<span class="sr-only">{{ logoLabel }}</span>
+					<!-- With a subtitle the name stands over it, such as the
+					     ministry under the portal's name (board frankendesk/PtHeader). -->
+					<span v-if="subtitleText" class="pq-site__title-stack">
+						<span class="logo-text" data-testid="site-title">
+							{{ title || '…' }}
+						</span>
+						<span class="pq-site__subtitle" data-testid="site-header-subtitle">{{
+							subtitleText
+						}}</span>
+					</span>
 					<span
+						v-else
 						class="logo-text"
 						:class="{ 'sr-only': logoOnly }"
 						data-testid="site-title">
@@ -443,6 +454,12 @@ export default {
 		 * per language (`{nl, en}`); empty shows none.
 		 */
 		utilityLabel: { type: [String, Object], default: '' },
+		/**
+		 * A line under the portal's name in the masthead, such as the
+		 * organisation that runs it, per language ({nl, en}) or one text;
+		 * none with a wordmark logo (logoOnly). Board frankendesk/PtHeader.
+		 */
+		subtitle: { type: [String, Object], default: '' },
 		/** Whether the masthead shows the logo alone, the name for screen readers only. */
 		logoOnly: { type: Boolean, default: false },
 		/** Turns a route into its address on this host; the shell passes its own. */
@@ -582,6 +599,20 @@ export default {
 		 */
 		designed() {
 			return Boolean(this.accountLabel) || this.searchBox.enabled === true
+		},
+
+		/**
+		 * The line under the portal's name in the page's language, '' with a
+		 * wordmark logo or without one.
+		 *
+		 * @return {string}
+		 *
+		 * @spec openspec/specs/portaliq-cms/spec.md#requirement-the-header-may-carry-a-utility-bar-and-one-action-req-hub-001
+		 */
+		subtitleText() {
+			return this.logoOnly
+				? ''
+				: inLanguage(this.subtitle, this.languages?.current)
 		},
 
 		/**

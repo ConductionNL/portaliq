@@ -5,6 +5,8 @@
 // (personal-action-list, board EditAction), in Dutch and English. Imports
 // nothing, so the node specs run it as a plain script.
 
+import { formatTag, readsEnglish } from '../../shared/readingLanguage.js'
+
 const WORDS = {
 	nl: {
 		title: 'Mijn acties',
@@ -153,9 +155,7 @@ const FILE_TYPES = ['pdf', 'jpg', 'jpeg', 'png']
  * @spec openspec/changes/archive/2026-11-25-personal-action-list/tasks.md#t03
  */
 export function actionWords(locale) {
-	return String(locale || '')
-		.toLowerCase()
-		.startsWith('en')
+	return readsEnglish(locale)
 		? WORDS.en
 		: WORDS.nl
 }
@@ -227,11 +227,7 @@ export function dayText(day, locale, withYear = true) {
  * @return {string} `en-GB` or `nl-NL`.
  */
 function dateLocale(locale) {
-	return String(locale || '')
-		.toLowerCase()
-		.startsWith('en')
-		? 'en-GB'
-		: 'nl-NL'
+	return formatTag(locale)
 }
 
 /**

@@ -1545,6 +1545,17 @@ A collection MAY declare `fieldConfigs`: per field, a `label` and a `valueLabels
 - THEN both read "GZ-482-K"
 - @e2e exclude pinned by `tests/collection-cells-columns-and-values.spec.mjs` ("a field config format writes a plate with its dashes and an amount in euros") and `tests/life-domain-themes.spec.mjs`; checked live 3 Dec 2026
 
+### Requirement: A detail field may read as a table of lines with totals
+
+A collection's `fieldConfigs.<field>` MAY declare `format: lines` with `columns`, a list of `{field, label?, render?}` naming the parts of each line, and `totals`, a list of `{field, label?, render?, emphasis?}` naming fields of the record itself. `render` is one of `text`, `number`, `currency` or `date`. The normaliser MUST keep at most eight columns and eight totals, each with a field name, a string label of at most 200 characters and a known render, and `emphasis` only on a total; it MUST drop a malformed entry, and MUST drop the `lines` format when no column is left. On the detail card the site MUST draw such a field as a table, one row per line in the declared columns, with the totals that have a value under it (an emphasised total drawn as the closing total), and MUST NOT list the field among the facts.
+
+#### Scenario: An invoice's lines read as a table with subtotal, VAT and total
+- GIVEN shillinq's salesInvoices declares `fieldConfigs.invoiceLines: {format: lines, columns: [itemName, quantity, netPrice, netAmount], totals: [netAmount, vatAmount, grossAmount (emphasis)]}`
+- WHEN Wilma Brands opens her open invoice for the thermostat in Mijn Zuidwaard
+- THEN the card shows Omschrijving, Aantal, Prijs and Bedrag over the thermostat line, then Subtotaal € 152,89, BTW € 32,11 and Totaal € 185,00, as on board zuidwaard/PtInvoices
+- AND the lines no longer read as one run of their raw parts among the facts
+- @e2e exclude pinned by `tests/line-table.spec.mjs` and `CollectionFieldConfigNormaliserTest::testALineFieldKeepsItsColumnsAndTotals`; checked live on Nextcloud 34 + PostgreSQL 16
+
 ### Requirement: A contributed page MAY place itself in the menu, per record, or as home (REQ-SMO-020)
 
 The page resolver MUST keep these page keys and drop malformed ones: `group` (a string of 1 to 80 characters), `menu` (only the value `false`), `perRecord` (a collection id of the contribution), `records` (`{ collection, titleFields?, subtitleFields? }`, or a bare collection id read as `{ collection }`) and `home` (only `true`). `perRecord` MUST be dropped unless the page is a record page on the same collection. A page with `menu: false` MUST keep its route and MUST NOT appear in the menu. A page with `perRecord` MUST appear in the menu once per row of that collection the resident may read, under a group titled by the row.

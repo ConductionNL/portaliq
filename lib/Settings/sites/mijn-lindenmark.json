@@ -12,6 +12,20 @@
 		"kind": "site",
 		"theme": "frankendesk",
 		"headerVariant": "single",
+		"regions": {
+			"header": [
+				{
+					"id": "header",
+					"widgetKey": "brandHeader",
+					"props": {
+						"subtitle": {
+							"nl": "Ministerie van Burgerzaken en Binnenland",
+							"en": "Ministry of Civil Affairs and the Interior"
+						}
+					}
+				}
+			]
+		},
 		"logoAsset": "example-sites/mijn-lindenmark-emblem.svg",
 		"domains": [],
 		"locales": [

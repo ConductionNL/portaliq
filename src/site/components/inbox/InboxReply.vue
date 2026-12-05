@@ -139,6 +139,7 @@
 
 <script>
 import FileUpload from '../forms/FileUpload.vue'
+import { readsEnglish } from '../../../shared/readingLanguage.js'
 import {
 	replyFileFields,
 	replyQuestions,
@@ -242,7 +243,7 @@ export default {
 		 */
 		words() {
 			return STRINGS[
-				String(this.locale).toLowerCase().startsWith('en') ? 'en' : 'nl'
+				readsEnglish(this.locale) ? 'en' : 'nl'
 			]
 		},
 

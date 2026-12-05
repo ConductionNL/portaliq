@@ -6,6 +6,8 @@
 // strings.js so only a form that keeps drafts downloads them, with the draft
 // block itself.
 
+import { readsEnglish } from '../shared/readingLanguage.js'
+
 const STRINGS = {
 	nl: {
 		'Save and continue later': 'Opslaan en later verdergaan',
@@ -51,9 +53,7 @@ const STRINGS = {
  */
 export function draftTranslator(locale) {
 	const bundle =
-		String(locale || 'nl')
-			.slice(0, 2)
-			.toLowerCase() === 'en'
+		readsEnglish(locale)
 			? STRINGS.en
 			: STRINGS.nl
 	return (key, vars = {}) =>

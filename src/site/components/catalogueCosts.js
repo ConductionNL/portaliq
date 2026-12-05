@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: EUPL-1.2
 // Copyright (C) 2026 Conduction B.V.
 
+import { readsEnglish } from '../../shared/readingLanguage.js'
 /**
  * What a catalogue entry says about its costs and conditions
  * (catalogue-entry-shows-costs-and-conditions, REQ-CSC-001).
@@ -24,9 +25,7 @@ const WORDS = {
  * @spec openspec/changes/archive/2026-11-30-catalogue-entry-shows-costs-and-conditions/specs/portal-intake-form/spec.md#requirement-a-catalogue-entry-shows-what-it-costs-and-what-it-asks-of-you-req-csc-001
  */
 export function catalogueWords(locale) {
-	return String(locale || '')
-		.toLowerCase()
-		.startsWith('en')
+	return readsEnglish(locale)
 		? WORDS.en
 		: WORDS.nl
 }

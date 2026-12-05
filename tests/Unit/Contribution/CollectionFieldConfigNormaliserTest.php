@@ -150,4 +150,50 @@ class CollectionFieldConfigNormaliserTest extends TestCase {
 			actual: $normalised['fieldConfigs']
 		);
 	}//end testAFormatAndATemplateAreKeptWhenTheyHold()
+	/**
+	 * A line field keeps its well-formed columns and totals; a malformed
+	 * entry goes, and without a column the field is no table.
+	 *
+	 * @return void
+	 */
+	public function testALineFieldKeepsItsColumnsAndTotals(): void {
+		$normalised = (new CollectionFieldConfigNormaliser())->normalise(
+			collection: [
+				'fields'       => ['invoiceLines', 'other'],
+				'fieldConfigs' => [
+					'invoiceLines' => [
+						'format'  => 'lines',
+						'columns' => [
+							['field' => 'itemName', 'label' => 'Description'],
+							['field' => 'netPrice', 'label' => 'Price', 'render' => 'currency', 'emphasis' => true],
+							['field' => 'x y', 'label' => 'Bad'],
+							'itemName',
+							['field' => 'quantity', 'render' => 'script'],
+						],
+						'totals'  => [
+							['field' => 'grossAmount', 'label' => 'Total', 'emphasis' => true],
+						],
+					],
+					'other'        => ['format' => 'lines', 'columns' => 'itemName', 'label' => 'Other'],
+				],
+			]
+		);
+		$this->assertSame(
+			expected: [
+				'invoiceLines' => [
+					'format'  => 'lines',
+					'columns' => [
+						['field' => 'itemName', 'label' => 'Description'],
+						['field' => 'netPrice', 'label' => 'Price', 'render' => 'currency'],
+						['field' => 'quantity'],
+					],
+					'totals'  => [
+						['field' => 'grossAmount', 'label' => 'Total', 'emphasis' => true],
+					],
+				],
+				'other'        => ['label' => 'Other'],
+			],
+			actual: $normalised['fieldConfigs']
+		);
+	}//end testALineFieldKeepsItsColumnsAndTotals()
 }//end class

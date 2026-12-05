@@ -471,6 +471,23 @@
 	);
 }
 
+/* A line under the name, such as the ministry under the portal's name
+ * (board frankendesk/PtHeader): the name over it, the line small and muted. */
+.pq-site .ac-header__logo .pq-site__title-stack {
+	display: inline-flex;
+	flex-direction: column;
+	line-height: 1.2;
+}
+
+.pq-site .ac-header__logo .pq-site__subtitle {
+	color: var(--nldesign-color-text-muted, inherit);
+	font-size: var(--utrecht-typography-scale-sm-font-size, 0.75rem);
+	font-weight: normal;
+	letter-spacing: normal;
+	/* A set that sets the name in capitals leaves the line as written. */
+	text-transform: none;
+}
+
 .pq-site .ac-footer__logo > .con-logo-container + span,
 .pq-site .ac-footer__logo > .con-logo-container + span > span {
 	font-size: var(--thematiq-logo-text-font-size, inherit);

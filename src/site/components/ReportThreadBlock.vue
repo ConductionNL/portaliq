@@ -176,6 +176,7 @@
 </template>
 
 <script>
+import { formatTag } from '../../shared/readingLanguage.js'
 import { authBaseFrom } from '../lib/authApi.js'
 import { resolveApiBase } from '../lib/contentApi.js'
 import { fillReport, reportApi, reportWords, termLines } from '../lib/reportApi.js'
@@ -389,7 +390,7 @@ export default {
 		 * @return {string} The locale dates are written in.
 		 */
 		intlLocale() {
-			return pageLocale(this.locale) === 'en' ? 'en-GB' : 'nl-NL'
+			return formatTag(pageLocale(this.locale))
 		},
 	},
 }

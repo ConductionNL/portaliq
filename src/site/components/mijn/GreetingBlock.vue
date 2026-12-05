@@ -82,6 +82,7 @@
 
 <script>
 import NoTranslate from '../NoTranslate.vue'
+import { formatTag } from '../../../shared/readingLanguage.js'
 import { markAround } from '../../lib/markAround.js'
 import { firstNameOf, greetingActionsFor, greetingFor } from './greeting.js'
 import { mijnTranslator, siteHref } from './rows.js'
@@ -148,7 +149,7 @@ export default {
 		 */
 		today() {
 			const text = new Intl.DateTimeFormat(
-				String(this.locale).startsWith('en') ? 'en-GB' : 'nl-NL',
+				formatTag(this.locale),
 				{ weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' },
 			).format(this.now || new Date())
 			return text.charAt(0).toUpperCase() + text.slice(1)
