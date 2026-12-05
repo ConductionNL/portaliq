@@ -106,3 +106,61 @@ test('the MijnOverheid (voorbeeld) Woo form reads in English on the English page
 	assert.equal(english.fields.find((field) => field.name === 'organisatie').optionLabels['ministerie-van-voorbeeldzaken'], 'Ministry of Example Affairs')
 	assert.deepEqual(inLanguage(render, 'nl'), render)
 })
+
+test('a form\'s confirmation page reads in the page\'s language: title, body and next steps', () => {
+	const render = {
+		formName: 'Verhuizing doorgeven',
+		fields: [],
+		steps: [],
+		settings: {
+			confirmationText: 'Ingediend.',
+			confirmation: { title: 'Uw aanvraag is ingediend', body: 'Zaaknummer {reference}.', next: [{ title: 'Wij controleren', text: 'Binnen een werkdag.' }] },
+		},
+		translations: { en: { confirmation: { title: 'Your application has been submitted', next: [{ title: 'We check', text: 'Within a working day.' }, null] } } },
+	}
+
+	const english = inLanguage(render, 'en')
+	assert.equal(english.settings.confirmation.title, 'Your application has been submitted')
+	assert.equal(english.settings.confirmation.body, 'Zaaknummer {reference}.', 'a word not translated stays as written')
+	assert.deepEqual(english.settings.confirmation.next, [{ title: 'We check', text: 'Within a working day.' }])
+	assert.deepEqual(render.settings.confirmation.next[0].title, 'Wij controleren', 'the render itself is not changed')
+	assert.deepEqual(inLanguage(render, 'nl'), render)
+})
+
+test('Mijn Lindenmark\'s Verhuizing doorgeven reads in English on the English page: no Dutch word left', async () => {
+	const { readFile } = await import('node:fs/promises')
+	const part = JSON.parse(await readFile(new URL('../lib/Settings/example-sets/frankendesk.d/10-verhuizing-form.json', import.meta.url), 'utf8'))
+	const byKey = Object.fromEntries(part.objects.map((object) => [object.key, object.data]))
+	const form = byKey['formulier-verhuizing-lindenmark']
+	const binding = byKey['koppeling-verhuizing-lindenmark']
+	const render = {
+		formName: binding.formName,
+		fields: form.fields,
+		steps: form.steps,
+		settings: { confirmationText: binding.confirmationText, confirmation: binding.confirmation },
+		translations: binding.translations,
+	}
+
+	const english = inLanguage(render, 'en')
+	const confirmation = english.settings.confirmation
+	const shown = [
+		english.formName,
+		english.settings.confirmationText,
+		confirmation.title,
+		confirmation.body,
+		...confirmation.next.flatMap((step) => [step.title, step.text]),
+		...english.steps.flatMap((step) => [step.title, step.description || '', ...((step.note && step.note.items) || []), (step.note && step.note.title) || '']),
+		...english.fields.flatMap((field) => [field.label, field.description || '', ...Object.values(field.optionLabels || {}), ...Object.values(field.optionDescriptions || {})]),
+	].join(' ')
+	for (const dutch of ['Verhuizing', 'Uw ', 'Wie ', 'Wij ', 'adres', 'bewijs', 'Ikzelf', 'Controleer']) {
+		assert.equal(shown.includes(dutch), false, dutch)
+	}
+	assert.equal(confirmation.body.includes('{reference}'), true)
+	assert.equal(form.steps.filter((step) => step.review).length, 1, 'one review step: Controleer uw antwoorden')
+	assert.deepEqual(binding.statements, { truth: { required: true } })
+	for (const step of form.steps) {
+		for (const name of step.fields || []) {
+			assert.ok(form.fields.some((field) => field.name === name), name)
+		}
+	}
+})

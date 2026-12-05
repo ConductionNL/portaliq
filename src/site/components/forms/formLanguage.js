@@ -102,6 +102,25 @@ function stepIn(step, words) {
 }
 
 /**
+ * The confirmation page in the language: title and body, and the next steps
+ * when the translation lists them (each step's title and text).
+ *
+ * @param {object|null|undefined} confirmation The binding's confirmation.
+ * @param {object} words The confirmation's translated words.
+ * @return {object} The confirmation.
+ */
+function confirmationIn(confirmation, words) {
+	const base = confirmation && typeof confirmation === 'object' ? confirmation : {}
+	const out = withText(base, words, ['title', 'body'])
+	if (Array.isArray(words.next)) {
+		out.next = words.next
+			.filter((step) => step && typeof step === 'object')
+			.map((step) => withText({}, step, ['title', 'text']))
+	}
+	return out
+}
+
+/**
  * The form's render in the page's language. Without a translation for that
  * language the render comes back as it is.
  *
@@ -128,6 +147,9 @@ export function inLanguage(render, lang) {
 	const settings = withText(render.settings || {}, words, ['confirmationText'])
 	if (words.intro && typeof words.intro === 'object' && render.settings && render.settings.intro) {
 		settings.intro = { ...render.settings.intro, ...words.intro }
+	}
+	if (words.confirmation && typeof words.confirmation === 'object') {
+		settings.confirmation = confirmationIn(settings.confirmation, words.confirmation)
 	}
 	out.settings = settings
 	return out
