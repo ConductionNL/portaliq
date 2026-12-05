@@ -282,3 +282,20 @@ test('site: a portal words the sentence under My details, in the page language',
 	const site = JSON.parse(readFileSync(join(ROOT, 'lib', 'Settings', 'sites', 'mijn-zuidwaard.json'), 'utf8'))
 	assert.match(site.portal.detailsIntro, /^Zo kennen wij je\. Klopt er iets niet\?/)
 })
+
+// board zuidwaard/PtAccount: a way in without a registration identifier on a
+// page other apps fill says nothing about registered details; a source that
+// fails still says so (REQ-IRD-003).
+test('My details leaves the no-identifier line out when other apps fill the page', async () => {
+	const { showsUnavailable } = await import(
+		pathToFileURL(join(ROOT, 'src', 'site', 'pages', 'e', 'registeredDetails.js')).href
+	)
+	const noId = { available: false, reason: 'no_registration_identifier' }
+	assert.equal(showsUnavailable(noId, 0), true)
+	assert.equal(showsUnavailable(noId, 3), false)
+	assert.equal(showsUnavailable({ available: false, reason: 'unavailable' }, 3), true)
+	assert.equal(showsUnavailable({ available: false, reason: 'not_found' }, 3), true)
+	assert.equal(showsUnavailable({ available: false, reason: 'no_account' }, 3), true)
+	assert.equal(showsUnavailable({ available: true, kind: 'person' }, 0), false)
+	assert.equal(showsUnavailable(null, 0), false)
+})
