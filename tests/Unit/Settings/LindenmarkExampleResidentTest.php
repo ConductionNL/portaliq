@@ -100,7 +100,8 @@ class LindenmarkExampleResidentTest extends TestCase {
 		$messages = $this->objects(schema: 'portaalBericht');
 		$this->assertCount(expectedCount: 5, haystack: $messages);
 		foreach ($messages as $message) {
-			$this->assertSame(expected: $message['data']['caseReference'], actual: $message['lookups']['zaak']['where']['identifier'], message: $message['key']);
+			$lookedUp = $message['lookups']['zaak']['where']['identifier'];
+			$this->assertSame(expected: $message['data']['caseReference'], actual: $lookedUp, message: $message['key']);
 			$this->assertSame(expected: '{{cast:noor.uid}}', actual: $message['data']['recipientRef'], message: $message['key']);
 		}
 
