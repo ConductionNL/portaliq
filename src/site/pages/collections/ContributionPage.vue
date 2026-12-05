@@ -1965,7 +1965,12 @@ export default {
 		 */
 		showsHeading(item) {
 			const label = this.headingOf(item)
-			return label !== '' && label !== (this.entry && this.entry.label)
+			// Nor when it repeats the app's own name of a page the portal renamed.
+			return (
+				label !== ''
+				&& label !== (this.entry && this.entry.label)
+				&& label !== (this.entry && this.entry.appLabel)
+			)
 		},
 
 		/**
