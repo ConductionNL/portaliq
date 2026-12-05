@@ -1,5 +1,5 @@
 {
-	"$comment": "The citizen portal of La Frankendesk's example (workspace-demo type `ministry` with `--style frankendesk`): Mijn Lindenmark, the portal of the fictitious Ministerie van Burgerzaken en Binnenland of the fictitious Republic of Lindenmark, after the boards frankendesk/PtHeader, PtStart and PtFooter (design-system screens-src/frankendesk). Public pages only in this slice: the start page, the service pages and the information pages, nl and en. The signed-in pages (PtOverview, PtCase, PtMessages, PtDocuments, PtMyData) and the example resident follow in their own changes. The colours are the boards' v1 violet, set as tokens, because the frankendesk set's own palette is the v2 tricolore. The signed-in overview follows board frankendesk/PtOverview: the greeting with 'Nieuwe aanvraag', then Vraagt uw actie, Mijn zaken and Nieuwe berichten, without the start tiles or the recent-changes list (portal.blockLayout, portal.greetingActions).",
+	"$comment": "The citizen portal of La Frankendesk's example (workspace-demo type `ministry` with `--style frankendesk`): Mijn Lindenmark, the portal of the fictitious Ministerie van Burgerzaken en Binnenland of the fictitious Republic of Lindenmark, after the boards frankendesk/PtHeader, PtStart and PtFooter (design-system screens-src/frankendesk). Public pages only in this slice: the start page, the service pages and the information pages, nl and en. The signed-in pages (PtOverview, PtCase, PtMessages, PtDocuments, PtMyData) and the example resident follow in their own changes. The colours are the boards' v1 violet, set as tokens, because the frankendesk set's own palette is the v2 tricolore. The signed-in overview follows board frankendesk/PtOverview: the greeting with 'Nieuwe aanvraag', then Vraagt uw actie, Mijn zaken and Nieuwe berichten, without the start tiles or the recent-changes list (portal.blockLayout, portal.greetingActions). A case page follows board frankendesk/PtCase: the head reads 'Zaaknummer ... · ingediend op ...' with 'Bericht sturen', and the side column says what the resident may expect and which team handles the case; the overview's side column names for whom she acts and how to reach a person (portal.recordHeads, portal.blockNotes).",
 	"id": "mijn-lindenmark",
 	"name": "Mijn Lindenmark",
 	"description": "The citizen portal of La Frankendesk's example: services, sign-in and help of the fictitious Ministerie van Burgerzaken en Binnenland of the Republic of Lindenmark, in nl and en.",
@@ -191,6 +191,106 @@
 				"page": "overzicht",
 				"blockDisplay": "recent",
 				"hidden": true
+			}
+		],
+		"recordHeads": [
+			{
+				"collection": "mijnZaken",
+				"app": "dossiq",
+				"badgeField": "statusPublicLabel",
+				"meta": "Zaaknummer {identifier} · ingediend op {startDate}",
+				"buttons": [
+					{
+						"action": "replyToMessage",
+						"label": "Bericht sturen",
+						"preset": {
+							"subject": "Vraag over mijn zaak"
+						},
+						"translations": {
+							"en": {
+								"label": "Send a message",
+								"preset": {
+									"subject": "Question about my case"
+								}
+							}
+						}
+					}
+				],
+				"translations": {
+					"en": {
+						"meta": "Case number {identifier} · submitted on {startDate}"
+					}
+				}
+			}
+		],
+		"blockNotes": [
+			{
+				"collection": "mijnZaken",
+				"app": "dossiq",
+				"type": "steps",
+				"place": "aside",
+				"display": "rows",
+				"title": "Wat u van ons mag verwachten",
+				"text": "Een ontvangstbewijs | direct na het indienen\nDe stand van uw zaak | op elk moment, op deze pagina\nHet besluit | als document in dit portaal\nEen bericht | zodra uw zaak is afgerond",
+				"translations": {
+					"en": {
+						"title": "What you may expect from us",
+						"text": "A receipt | right after you submit\nWhere your case stands | at any moment, on this page\nThe decision | as a document in this portal\nA message | as soon as your case is completed"
+					}
+				}
+			},
+			{
+				"collection": "mijnZaken",
+				"app": "dossiq",
+				"type": "steps",
+				"place": "aside",
+				"fromRecord": true,
+				"title": "Wie behandelt uw zaak",
+				"text": "{assignedGroupPublicName} van het ministerie. U hoeft niet te weten welke afdeling wat doet: dit portaal is uw ene loket.",
+				"translations": {
+					"en": {
+						"title": "Who handles your case",
+						"text": "{assignedGroupPublicName} of the ministry. You do not need to know which department does what: this portal is your one desk."
+					}
+				}
+			},
+			{
+				"collection": "mijnZaken",
+				"app": "dossiq",
+				"type": "cases",
+				"place": "aside",
+				"title": "Handelend voor",
+				"text": "U handelt ook voor {mandates}. Kies boven de pagina voor wie u kijkt.",
+				"emptyText": "Bepaal wie uw zaken mag inzien of namens u mag regelen.",
+				"emphasis": [
+					"mandates"
+				],
+				"link": {
+					"label": "Machtigingen beheren",
+					"route": "/mijn/access"
+				},
+				"translations": {
+					"en": {
+						"title": "Acting for",
+						"text": "You also act for {mandates}. Choose above the page whose cases you see.",
+						"emptyText": "Decide who may see your cases or arrange them on your behalf.",
+						"label": "Manage authorisations"
+					}
+				}
+			},
+			{
+				"collection": "mijnZaken",
+				"app": "dossiq",
+				"type": "cases",
+				"place": "aside",
+				"title": "Liever een mens?",
+				"text": "Bel 0800 000 00 (voorbeeldnummer) of kom langs op Burgerplein 1. Neem uw zaaknummer mee.",
+				"translations": {
+					"en": {
+						"title": "Rather talk to a person?",
+						"text": "Call 0800 000 00 (example number) or visit us at Burgerplein 1. Bring your case number."
+					}
+				}
 			}
 		]
 	},
