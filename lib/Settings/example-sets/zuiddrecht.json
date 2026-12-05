@@ -77,6 +77,7 @@
 				"identityRef": "{{cast:sanne.bsn}}",
 				"status": "active",
 				"contactChannel": "portal",
+				"email": "sanne.devries@example.nl",
 				"contactAddresses": [
 					{
 						"kind": "email",

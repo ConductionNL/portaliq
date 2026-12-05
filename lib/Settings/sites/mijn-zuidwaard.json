@@ -197,6 +197,12 @@
 					]
 				}
 			],
+			"labels": {
+				"shillinq:salesInvoices": {
+					"nl": "Facturen",
+					"en": "Invoices"
+				}
+			},
 			"leaveOut": [
 				"decidiq:citizenReactions",
 				"decidiq:citizenVotes",

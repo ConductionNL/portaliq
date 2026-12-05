@@ -135,6 +135,42 @@ class MijnLindenmarkSiteTest extends TestCase {
 	}//end testTheOverviewFollowsTheBoard()
 
 	/**
+	 * A case page heads with its number and day submitted and offers a message; the side
+	 * column says what to expect and who handles the case, and on the overview for whom the
+	 * resident acts and how to reach a person.
+	 *
+	 * @return void
+	 */
+	public function testTheCasePageAndSideColumnFollowTheBoards(): void {
+		$portal = $this->site()['portal'];
+		$head   = $portal['recordHeads'][0];
+		$this->assertSame(expected: 'Zaaknummer {identifier} · ingediend op {startDate}', actual: $head['meta']);
+		$this->assertSame(expected: 'replyToMessage', actual: $head['buttons'][0]['action']);
+
+		$titles = array_column($portal['blockNotes'], 'title');
+		$this->assertSame(expected: ['Wat u van ons mag verwachten', 'Wie behandelt uw zaak', 'Handelend voor', 'Liever een mens?'], actual: $titles);
+		foreach ($portal['blockNotes'] as $note) {
+			$this->assertSame(expected: 'aside', actual: $note['place'], message: $note['title']);
+			$this->assertNotEmpty(actual: $note['translations']['en']['title'], message: $note['title']);
+		}
+	}//end testTheCasePageAndSideColumnFollowTheBoards()
+
+	/**
+	 * Signed in, the menu and the acting-for chooser stand in the header in board PtHeader's
+	 * order, without the reports section no Lindenmark board draws.
+	 *
+	 * @return void
+	 */
+	public function testTheMenuStandsInTheHeaderAsPtHeaderDraws(): void {
+		$menu = $this->site()['portal']['residentMenu'];
+		$this->assertTrue(condition: $menu['inHeader']);
+		$this->assertSame(expected: ['Overzicht', 'Mijn zaken', 'Berichten', 'Mijn gegevens'], actual: array_column($menu['groups'], 'title'));
+		$this->assertContains(needle: 'portaliq:meldingen', haystack: $menu['leaveOut']);
+		// Board PtHeader's 'Handelend voor': the chooser beside the resident's name.
+		$this->assertTrue(condition: $menu['actingForInHeader']);
+	}//end testTheMenuStandsInTheHeaderAsPtHeaderDraws()
+
+	/**
 	 * Every page ships in nl, en, fr and de, under the same route, and every
 	 * language's menus offer the four languages.
 	 *

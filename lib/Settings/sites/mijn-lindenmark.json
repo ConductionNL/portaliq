@@ -1,5 +1,5 @@
 {
-	"$comment": "The citizen portal of La Frankendesk's example (workspace-demo type `ministry` with `--style frankendesk`): Mijn Lindenmark, the portal of the fictitious Ministerie van Burgerzaken en Binnenland of the fictitious Republic of Lindenmark, after the boards frankendesk/PtHeader, PtStart and PtFooter (design-system screens-src/frankendesk). Public pages only in this slice: the start page, the service pages and the information pages, nl and en. The signed-in pages (PtOverview, PtCase, PtMessages, PtDocuments, PtMyData) and the example resident follow in their own changes. The colours are the boards' v1 violet, set as tokens, because the frankendesk set's own palette is the v2 tricolore. The signed-in overview follows board frankendesk/PtOverview: the greeting with 'Nieuwe aanvraag', then Vraagt uw actie, Mijn zaken and Nieuwe berichten, without the start tiles or the recent-changes list (portal.blockLayout, portal.greetingActions).",
+	"$comment": "The citizen portal of La Frankendesk's example (workspace-demo type `ministry` with `--style frankendesk`): Mijn Lindenmark, the portal of the fictitious Ministerie van Burgerzaken en Binnenland of the fictitious Republic of Lindenmark, after the boards frankendesk/PtHeader, PtStart and PtFooter (design-system screens-src/frankendesk). Public pages only in this slice: the start page, the service pages and the information pages, nl and en. The signed-in pages (PtOverview, PtCase, PtMessages, PtDocuments, PtMyData) and the example resident follow in their own changes. The colours are the boards' v1 violet, set as tokens, because the frankendesk set's own palette is the v2 tricolore. The signed-in overview follows board frankendesk/PtOverview: the greeting with 'Nieuwe aanvraag', then Vraagt uw actie, Mijn zaken and Nieuwe berichten, without the start tiles or the recent-changes list (portal.blockLayout, portal.greetingActions). A case page follows board frankendesk/PtCase: the head reads 'Zaaknummer ... · ingediend op ...' with 'Bericht sturen', and the side column says what the resident may expect and which team handles the case; the overview's side column names for whom she acts and how to reach a person (portal.recordHeads, portal.blockNotes). Signed in, the menu and the acting-for chooser stand in the header as board frankendesk/PtHeader draws them: Overzicht, Mijn zaken, Berichten, Mijn gegevens (portal.residentMenu); the board's Documenten and Diensten have no section of the own area yet.",
 	"id": "mijn-lindenmark",
 	"name": "Mijn Lindenmark",
 	"description": "The citizen portal of La Frankendesk's example: services, sign-in and help of the fictitious Ministerie van Burgerzaken en Binnenland of the Republic of Lindenmark, in nl, en, fr and de.",
@@ -178,7 +178,9 @@
 				"label": "Nieuwe aanvraag",
 				"route": "/diensten",
 				"labels": {
-					"en": "New application"
+					"en": "New application",
+					"fr": "Nouvelle demande",
+					"de": "Neuer Antrag"
 				}
 			}
 		],
@@ -199,7 +201,9 @@
 				"order": 1,
 				"label": "Vraagt uw actie",
 				"labels": {
-					"en": "Needs your action"
+					"en": "Needs your action",
+					"fr": "Demande votre action",
+					"de": "Braucht Ihre Aktion"
 				}
 			},
 			{
@@ -218,11 +222,15 @@
 				"order": 2,
 				"label": "Mijn zaken",
 				"labels": {
-					"en": "My cases"
+					"en": "My cases",
+					"fr": "Mes dossiers",
+					"de": "Meine Vorgänge"
 				},
 				"line": "{identifier} · ingediend {startDate}",
 				"lines": {
-					"en": "{identifier} · submitted {startDate}"
+					"en": "{identifier} · submitted {startDate}",
+					"fr": "{identifier} · envoyé le {startDate}",
+					"de": "{identifier} · eingereicht am {startDate}"
 				}
 			},
 			{
@@ -234,7 +242,9 @@
 				"order": 3,
 				"label": "Nieuwe berichten",
 				"labels": {
-					"en": "New messages"
+					"en": "New messages",
+					"fr": "Nouveaux messages",
+					"de": "Neue Nachrichten"
 				},
 				"line": "{senderName} · {caseReference} · {day}"
 			},
@@ -246,7 +256,217 @@
 				"blockDisplay": "recent",
 				"hidden": true
 			}
-		]
+		],
+		"recordHeads": [
+			{
+				"collection": "mijnZaken",
+				"app": "dossiq",
+				"badgeField": "statusPublicLabel",
+				"meta": "Zaaknummer {identifier} · ingediend op {startDate}",
+				"buttons": [
+					{
+						"action": "replyToMessage",
+						"label": "Bericht sturen",
+						"preset": {
+							"subject": "Vraag over mijn zaak"
+						},
+						"translations": {
+							"en": {
+								"label": "Send a message",
+								"preset": {
+									"subject": "Question about my case"
+								}
+							},
+							"fr": {
+								"label": "Envoyer un message",
+								"preset": {
+									"subject": "Question sur mon dossier"
+								}
+							},
+							"de": {
+								"label": "Nachricht senden",
+								"preset": {
+									"subject": "Frage zu meinem Vorgang"
+								}
+							}
+						}
+					}
+				],
+				"translations": {
+					"en": {
+						"meta": "Case number {identifier} · submitted on {startDate}"
+					},
+					"fr": {
+						"meta": "Numéro de dossier {identifier} · envoyé le {startDate}"
+					},
+					"de": {
+						"meta": "Vorgangsnummer {identifier} · eingereicht am {startDate}"
+					}
+				}
+			}
+		],
+		"blockNotes": [
+			{
+				"collection": "mijnZaken",
+				"app": "dossiq",
+				"type": "steps",
+				"place": "aside",
+				"display": "rows",
+				"title": "Wat u van ons mag verwachten",
+				"text": "Een ontvangstbewijs | direct na het indienen\nDe stand van uw zaak | op elk moment, op deze pagina\nHet besluit | als document in dit portaal\nEen bericht | zodra uw zaak is afgerond",
+				"translations": {
+					"en": {
+						"title": "What you may expect from us",
+						"text": "A receipt | right after you submit\nWhere your case stands | at any moment, on this page\nThe decision | as a document in this portal\nA message | as soon as your case is completed"
+					},
+					"fr": {
+						"title": "Ce que vous pouvez attendre de nous",
+						"text": "Un accusé de réception | juste après l'envoi\nOù en est votre dossier | à tout moment, sur cette page\nLa décision | sous forme de document dans ce portail\nUn message | dès que votre dossier est terminé"
+					},
+					"de": {
+						"title": "Was Sie von uns erwarten dürfen",
+						"text": "Eine Eingangsbestätigung | direkt nach dem Einreichen\nDer Stand Ihres Vorgangs | jederzeit, auf dieser Seite\nDie Entscheidung | als Dokument in diesem Portal\nEine Nachricht | sobald Ihr Vorgang abgeschlossen ist"
+					}
+				}
+			},
+			{
+				"collection": "mijnZaken",
+				"app": "dossiq",
+				"type": "steps",
+				"place": "aside",
+				"fromRecord": true,
+				"title": "Wie behandelt uw zaak",
+				"text": "{assignedGroupPublicName} van het ministerie. U hoeft niet te weten welke afdeling wat doet: dit portaal is uw ene loket.",
+				"translations": {
+					"en": {
+						"title": "Who handles your case",
+						"text": "{assignedGroupPublicName} of the ministry. You do not need to know which department does what: this portal is your one desk."
+					},
+					"fr": {
+						"title": "Qui traite votre dossier",
+						"text": "{assignedGroupPublicName} du ministère. Vous n'avez pas à savoir quel service fait quoi : ce portail est votre guichet unique."
+					},
+					"de": {
+						"title": "Wer Ihren Vorgang bearbeitet",
+						"text": "{assignedGroupPublicName} des Ministeriums. Sie müssen nicht wissen, welche Abteilung was tut: Dieses Portal ist Ihr einziger Schalter."
+					}
+				}
+			},
+			{
+				"collection": "mijnZaken",
+				"app": "dossiq",
+				"type": "cases",
+				"place": "aside",
+				"title": "Handelend voor",
+				"text": "U handelt ook voor {mandates}. Kies boven de pagina voor wie u kijkt.",
+				"emptyText": "Bepaal wie uw zaken mag inzien of namens u mag regelen.",
+				"emphasis": [
+					"mandates"
+				],
+				"link": {
+					"label": "Machtigingen beheren",
+					"route": "/mijn/access"
+				},
+				"translations": {
+					"en": {
+						"title": "Acting for",
+						"text": "You also act for {mandates}. Choose above the page whose cases you see.",
+						"emptyText": "Decide who may see your cases or arrange them on your behalf.",
+						"label": "Manage authorisations"
+					},
+					"fr": {
+						"title": "Agit pour",
+						"text": "Vous agissez aussi pour {mandates}. Choisissez en haut de la page de qui vous consultez les dossiers.",
+						"emptyText": "Décidez qui peut voir vos dossiers ou les régler en votre nom.",
+						"label": "Gérer les procurations"
+					},
+					"de": {
+						"title": "Handelnd für",
+						"text": "Sie handeln auch für {mandates}. Wählen Sie oben auf der Seite, wessen Vorgänge Sie sehen.",
+						"emptyText": "Legen Sie fest, wer Ihre Vorgänge einsehen oder für Sie erledigen darf.",
+						"label": "Vollmachten verwalten"
+					}
+				}
+			},
+			{
+				"collection": "mijnZaken",
+				"app": "dossiq",
+				"type": "cases",
+				"place": "aside",
+				"title": "Liever een mens?",
+				"text": "Bel 0800 000 00 (voorbeeldnummer) of kom langs op Burgerplein 1. Neem uw zaaknummer mee.",
+				"translations": {
+					"en": {
+						"title": "Rather talk to a person?",
+						"text": "Call 0800 000 00 (example number) or visit us at Burgerplein 1. Bring your case number."
+					},
+					"fr": {
+						"title": "Vous préférez parler à quelqu'un ?",
+						"text": "Appelez le 0800 000 00 (numéro d'exemple) ou passez nous voir au Burgerplein 1. Apportez votre numéro de dossier."
+					},
+					"de": {
+						"title": "Lieber mit einem Menschen sprechen?",
+						"text": "Rufen Sie 0800 000 00 (Beispielnummer) an oder kommen Sie zum Burgerplein 1. Bringen Sie Ihre Vorgangsnummer mit."
+					}
+				}
+			}
+		],
+		"residentMenu": {
+			"inHeader": true,
+			"actingForInHeader": true,
+			"groups": [
+				{
+					"title": "Overzicht",
+					"titles": {
+						"en": "Overview",
+						"fr": "Aperçu",
+						"de": "Übersicht"
+					},
+					"items": [
+						"overview"
+					]
+				},
+				{
+					"title": "Mijn zaken",
+					"titles": {
+						"en": "My cases",
+						"fr": "Mes dossiers",
+						"de": "Meine Vorgänge"
+					},
+					"items": [
+						"cases"
+					]
+				},
+				{
+					"title": "Berichten",
+					"titles": {
+						"en": "Messages",
+						"fr": "Messages",
+						"de": "Nachrichten"
+					},
+					"items": [
+						"inbox"
+					]
+				},
+				{
+					"title": "Mijn gegevens",
+					"titles": {
+						"en": "My details",
+						"fr": "Mes données",
+						"de": "Meine Daten"
+					},
+					"items": [
+						"details",
+						"access",
+						"account"
+					]
+				}
+			],
+			"leaveOut": [
+				"tasks",
+				"portaliq:meldingen"
+			]
+		}
 	},
 	"forms": [],
 	"menus": [
