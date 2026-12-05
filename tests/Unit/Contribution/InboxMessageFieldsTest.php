@@ -347,14 +347,14 @@ class InboxMessageFieldsTest extends TestCase {
 		$fields = new InboxMessageFields();
 
 		$inbox = $fields->normalise(collection: ['kind' => 'inbox', 'threadField' => 'parentTicket']);
-		$this->assertSame('parentTicket', $inbox['threadField']);
-		$this->assertSame(['kind' => 'inbox'], $fields->normalise(collection: ['kind' => 'inbox', 'threadField' => 'parent ticket']));
-		$this->assertSame(['kind' => 'tasks'], $fields->normalise(collection: ['kind' => 'tasks', 'threadField' => 'parentTicket']));
+		$this->assertSame(expected: 'parentTicket', actual: $inbox['threadField']);
+		$this->assertSame(expected: ['kind' => 'inbox'], actual: $fields->normalise(collection: ['kind' => 'inbox', 'threadField' => 'parent ticket']));
+		$this->assertSame(expected: ['kind' => 'tasks'], actual: $fields->normalise(collection: ['kind' => 'tasks', 'threadField' => 'parentTicket']));
 
 		$reply = $fields->apply(row: ['id' => 'm2', 'parentTicket' => 'm1'], collection: $inbox);
-		$this->assertSame('m1', $reply['thread']);
+		$this->assertSame(expected: 'm1', actual: $reply['thread']);
 
 		$opener = $fields->apply(row: ['id' => 'm1'], collection: $inbox);
-		$this->assertArrayNotHasKey('thread', $opener);
+		$this->assertArrayNotHasKey(key: 'thread', array: $opener);
 	}//end testAThreadFieldServesTheConversation()
 }//end class

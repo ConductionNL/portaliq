@@ -589,6 +589,7 @@ export default {
 		 * @param {object} line An earlier message.
 		 * @param {number} i Its place in the list.
 		 * @return {string} A key for the list.
+		 * @spec openspec/changes/an-inbox-shows-a-conversation-once/tasks.md#task-3
 		 */
 		earlierId(line, i) {
 			return String(rowId(line) || i)
@@ -597,6 +598,7 @@ export default {
 		/**
 		 * @param {object} line An earlier message.
 		 * @return {string} Who sent it.
+		 * @spec openspec/changes/an-inbox-shows-a-conversation-once/tasks.md#task-3
 		 */
 		earlierSender(line) {
 			return senderOf(line)
@@ -605,6 +607,7 @@ export default {
 		/**
 		 * @param {object} line An earlier message.
 		 * @return {string} When it came in, in the page language.
+		 * @spec openspec/changes/an-inbox-shows-a-conversation-once/tasks.md#task-3
 		 */
 		earlierDate(line) {
 			return formatDateTime(line?.receivedAt, this.lang)
