@@ -9,15 +9,22 @@
 	"Wissel naar" to switch to themselves, a party or everyone, and the link to
 	arrange access. It shows nothing for a resident who holds no mandate.
 	Without `value` it reads and keeps the shared acting-for store; with
-	`value` the host keeps the choice and only hears `change`.
+	`value` the host keeps the choice and only hears `change`. `compact` is the
+	chooser in the header beside the resident's name (board
+	rijkshuisstijl/PtOverview: 'Kies boven in het menu voor wie u kijkt'): the
+	sentence only for screen readers, no link, no band.
 -->
 <template>
 	<section
 		v-if="options.length > 2"
 		class="pq-acting-for-bar"
+		:class="{ 'pq-acting-for-bar--compact': compact }"
 		:aria-label="tr('On whose behalf you act')"
 		data-testid="mijn-acting-for-bar">
-		<p class="utrecht-paragraph pq-acting-for-bar__text">
+		<p
+			class="utrecht-paragraph pq-acting-for-bar__text"
+			:class="{ 'sr-only': compact }"
+			:aria-live="compact ? 'polite' : null">
 			<template v-if="marked"
 				>{{ marked.before }}<NoTranslate :value="marked.value" />{{
 					marked.after
@@ -45,7 +52,7 @@
 				</option>
 			</select>
 			<a
-				v-if="href"
+				v-if="href && !compact"
 				class="utrecht-link pq-acting-for-bar__manage"
 				:href="href"
 				data-testid="mijn-acting-for-bar-manage">
@@ -85,6 +92,8 @@ export default {
 		href: { type: String, default: '' },
 		/** The select's id, unique on the page. */
 		selectId: { type: String, default: 'pq-acting-for-bar' },
+		/** The chooser in the header: the sentence for screen readers only, no link, no band. */
+		compact: { type: Boolean, default: false },
 	},
 
 	emits: ['change'],
@@ -187,6 +196,32 @@ export default {
 	flex-wrap: wrap;
 	align-items: center;
 	gap: var(--utrecht-space-inline-sm, 0.5rem);
+}
+
+.pq-acting-for-bar--compact {
+	margin: 0;
+	padding: 0;
+	border: 0;
+	background-color: transparent;
+	color: inherit;
+}
+
+.pq-acting-for-bar--compact .pq-acting-for-bar__switch {
+	flex-wrap: nowrap;
+}
+
+/* In the header the chooser reads at the size of the name beside it. */
+.pq-acting-for-bar--compact .utrecht-form-label {
+	font-size: inherit;
+	font-weight: normal;
+	white-space: nowrap;
+}
+
+.pq-acting-for-bar--compact .pq-acting-for-bar__select {
+	max-inline-size: 16rem;
+	min-block-size: 0;
+	padding-block: var(--utrecht-space-block-3xs, 0.25rem);
+	font-size: inherit;
 }
 
 .pq-acting-for-bar__select {

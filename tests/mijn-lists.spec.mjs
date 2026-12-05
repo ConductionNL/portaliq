@@ -296,6 +296,30 @@ test("a table reads in its collection's default order, and a block's own sort wi
 	)
 })
 
+test('in the header the chooser keeps the sentence for screen readers and drops the link', async () => {
+	// board rijkshuisstijl/PtOverview: 'Kies boven in het menu voor wie u kijkt'.
+	const mandates = [{ id: 'm1', label: 'J. van Dam' }]
+	const html = await renderComponent(ActingForBar, {
+		mandates,
+		value: 'everyone',
+		name: 'Esther van Dam',
+		locale: 'nl',
+		href: '/mijn/machtigingen',
+		compact: true,
+		selectId: 'pq-acting-for-header',
+	})
+	assert.match(html, /class="pq-acting-for-bar pq-acting-for-bar--compact"/)
+	assert.match(html, /<p class="sr-only utrecht-paragraph pq-acting-for-bar__text" aria-live="polite">/)
+	assert.match(html, /<label for="pq-acting-for-header"[^>]*>Wissel naar<\/label>/)
+	assert.match(html, /Uzelf, Esther van Dam/)
+	assert.doesNotMatch(html, /pq-acting-for-bar__manage/, 'the Machtigingen card carries the link')
+	assert.doesNotMatch(
+		await renderComponent(ActingForBar, { mandates, value: 'self', href: '/x' }),
+		/sr-only|--compact/,
+		'the bar is unchanged',
+	)
+})
+
 test('Linda acts for her father: one bar with "Wissel naar" inside it', async () => {
 	// REQ-SMO-008 scenario "Linda acts for her father, huisstijl/NamensBalk".
 	const mandates = [{ id: 'm1', label: 'uw vader, H. Bakker' }]

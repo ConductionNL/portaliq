@@ -107,6 +107,17 @@ test('MijnOverheid (voorbeeld) draws its resident menu in the bar', () => {
 	const site = JSON.parse(read('lib/Settings/sites/mijnoverheid-voorbeeld.json'))
 	const portal = site.portal || site
 	assert.equal(portal.residentMenu.inHeader, true)
+	// The acting-for chooser too, beside Esther's name (board rijkshuisstijl/PtOverview).
+	assert.equal(portal.residentMenu.actingForInHeader, true)
+})
+
+test('the shell puts the acting-for chooser in the header and the overview leaves its bar out', () => {
+	const app = read('src/site/App.vue')
+	assert.match(app, /site\?\.residentMenu\?\.actingForInHeader === true\n\t+&& Boolean\(this\.session\)/)
+	assert.match(app, /<template v-if="actingForInHeader" #account>\n\t+<ActingForBar\n\t+compact/)
+	const area = read('src/site/components/AccountArea.vue')
+	assert.match(area, /<ActingForBar\n\t+v-if="isHome && !actingForInHeader"/)
+	assert.match(area, /this\.portal\?\.residentMenu\?\.actingForInHeader === true/)
 })
 
 test('the overview marks only its own page, not the pages below it', () => {

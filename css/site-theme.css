@@ -4147,7 +4147,10 @@ body:has(.pq-plain__header) .pq-site__skip {
 .pq-site .pq-site__emblem-person {
 	align-items: center;
 	display: inline-flex;
+	flex: none;
 	gap: 8px;
+	/* One line, also with the acting-for chooser beside it (residentMenu.actingForInHeader). */
+	white-space: nowrap;
 }
 
 .pq-site .pq-site__emblem-initials {
