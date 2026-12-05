@@ -488,11 +488,12 @@ export default {
 		},
 
 		/**
-		 * @return {boolean} Whether the inbox page declares tabs (`entry.tabs`).
+		 * @return {boolean} Whether the inbox page declares tabs (`entry.tabs`) or the portal asks for them (`inboxTabs`).
 		 * @spec openspec/changes/archive/2026-12-02-a-message-names-its-record-and-links-its-action/tasks.md#task-2
+		 * @spec openspec/specs/portal-notifications-and-preferences/spec.md#requirement-the-inbox-may-be-filtered-by-tabs-and-marked-read-at-once
 		 */
 		tabsOn() {
-			return Boolean(this.entry?.tabs)
+			return Boolean(this.entry?.tabs) || this.portal?.inboxTabs === true
 		},
 
 		/**

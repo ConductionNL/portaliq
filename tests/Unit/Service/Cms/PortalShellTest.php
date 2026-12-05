@@ -242,6 +242,21 @@ class PortalShellTest extends TestCase {
 	}//end testAnUnknownOrMissingLanguageSwitchShowsTheNames()
 
 	/**
+	 * A portal switches the messages page's filter chips on only with a real true.
+	 *
+	 * @spec openspec/specs/portal-notifications-and-preferences/spec.md#requirement-the-inbox-may-be-filtered-by-tabs-and-marked-read-at-once
+	 *
+	 * @return void
+	 */
+	public function testTheInboxTabsAreOnOnlyWhenThePortalSaysTrue(): void {
+		$shell = new PortalShell();
+
+		$this->assertFalse(condition: $shell->project(portal: [])['inboxTabs']);
+		$this->assertFalse(condition: $shell->project(portal: ['inboxTabs' => 'yes'])['inboxTabs']);
+		$this->assertTrue(condition: $shell->project(portal: ['inboxTabs' => true])['inboxTabs']);
+	}//end testTheInboxTabsAreOnOnlyWhenThePortalSaysTrue()
+
+	/**
 	 * @spec openspec/changes/archive/2026-11-29-site-breadcrumb-follows-the-school-boards/specs/site-look/spec.md#requirement-a-portal-chooses-the-words-of-the-last-crumb
 	 */
 	public function testTheBreadcrumbWordsAreThePortalsChoiceElseTheMenus(): void {

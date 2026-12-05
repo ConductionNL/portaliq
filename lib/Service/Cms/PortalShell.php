@@ -104,6 +104,8 @@ class PortalShell {
 			'headerVariant'  => $this->headerVariant(portal: $portal),
 			// Names or short codes in the header's language switch (site-french-and-german T05).
 			'languageSwitch' => $this->languageSwitch(portal: $portal),
+			// Filter chips above the messages (board zuidwaard/PtMessages).
+			'inboxTabs'      => (($portal['inboxTabs'] ?? false) === true),
 			'headerSearch'   => $this->headerSearch(portal: $portal),
 			'accountLabel'   => $this->text(value: ($portal['accountLabel'] ?? '')),
 			// The line under the overview's greeting, with the company's claims as {placeholders}

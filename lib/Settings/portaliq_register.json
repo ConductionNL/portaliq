@@ -3601,6 +3601,12 @@
                         ],
                         "example": "double"
                     },
+                    "inboxTabs": {
+                        "title": "Filter chips on the messages page",
+                        "type": "boolean",
+                        "description": "True shows chips above the messages: All, Unread with its count, and one per filter value the apps give their messages (such as Over mijn project and Facturen, board zuidwaard/PtMessages). Empty or false shows the plain list.",
+                        "example": true
+                    },
                     "languageSwitch": {
                         "title": "Language switch in the header",
                         "type": "string",
