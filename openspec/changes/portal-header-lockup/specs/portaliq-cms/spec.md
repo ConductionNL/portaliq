@@ -33,3 +33,8 @@ render as before.
 - **GIVEN** the `mijn-kvk` portal with `lockup`
 - **WHEN** a visitor opens the start page
 - **THEN** "Mijn KVK" stands after a thin rule beside the logo, in sentence case and smaller than the logo
+
+#### Scenario: Only the other language, still shown
+- **GIVEN** a portal with the locales `nl` and `en` and `otherLanguagesOnly`
+- **WHEN** a visitor opens a Dutch page
+- **THEN** the utility bar shows one link, "English", and no "Nederlands"

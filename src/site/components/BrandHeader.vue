@@ -47,7 +47,8 @@
 					<NlLanguageNav
 						v-if="languageEntries.length > 1"
 						class="pq-site__header-languages"
-						:locales="otherLanguagesOnly ? otherHeaderLanguages : headerLanguageEntries"
+						:locales="headerLanguageEntries"
+						:otherOnly="otherLanguagesOnly"
 						:current="languages.current || ''"
 						:label="languageLabel" />
 					<!-- What the shell adds beside the signed-in name, such as
@@ -626,21 +627,6 @@ export default {
 		 * @return {Array<object>} `{locale, label, href, name?}` entries.
 		 * @spec openspec/specs/site-chrome/spec.md#requirement-mijn-lindenmark-offers-french-and-german-req-sfg-004
 		 */
-		/**
-		 * The header's entries without the page's own language.
-		 *
-		 * @return {Array<object>} `{locale, label, href, name?}` entries.
-		 * @spec openspec/changes/portal-header-lockup/specs/portaliq-cms/spec.md#requirement-the-utility-bar-may-carry-the-tools-without-a-line
-		 */
-		otherHeaderLanguages() {
-			const current = String(this.languages?.current || '')
-				.toLowerCase()
-				.split(/[-_]/)[0]
-			return this.headerLanguageEntries.filter(
-				(entry) => String(entry.locale || '').toLowerCase().split(/[-_]/)[0] !== current,
-			)
-		},
-
 		headerLanguageEntries() {
 			if (this.languages?.codes !== true) {
 				return this.languageEntries
