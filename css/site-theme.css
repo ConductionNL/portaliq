@@ -4721,3 +4721,29 @@ body:has(.pq-plain__header) .pq-site__skip {
 	margin: 0;
 	font-size: 14px;
 }
+
+/*
+ * THE FOOTER UNDER A LOCKUP HEADER (mijn-kvk-footer, board kvk/PtFooter).
+ * A portal that sets its name as a lockup may name its footer's measures:
+ *
+ *   --nldesign-website-footer-padding-block-start   above the columns (56px)
+ *   --nldesign-website-footer-heading-font-family   a column title's face
+ *   --nldesign-website-footer-heading-font-size     a column title (1.125rem)
+ *
+ * Without the lockup or the tokens nothing changes.
+ */
+.pq-site:has(.pq-site__header--lockup)
+	.ac-footer
+	section.pq-footer__band--designed.pq-footer__band--content {
+	padding-block-start: calc(
+		var(--nldesign-website-footer-padding-block-start, 56px) + var(--cn-brand-stripe-height, 0px)
+	);
+}
+
+.pq-site:has(.pq-site__header--lockup)
+	.ac-footer
+	section.pq-footer__band--designed.pq-footer__band--content
+	h3.ac-footer__menu-title {
+	font-family: var(--nldesign-website-footer-heading-font-family, inherit);
+	font-size: var(--nldesign-website-footer-heading-font-size, 1.125rem);
+}

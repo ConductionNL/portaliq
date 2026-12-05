@@ -52,8 +52,8 @@ function withApps(value) {
 	return value
 }
 /**
- * The portal as ExampleSitePortalBinding installs it: `bindsDefaultOrganisation`
- * and `logoAsset` are install directives, never stored; the logo becomes the
+ * The portal as ExampleSitePortalBinding installs it: `bindsDefaultOrganisation`,
+ * `logoAsset` and `logoInverseAsset` are install directives, never stored; the logo becomes the
  * image's address under the app's `img/` when the portal names no logo.
  *
  * @param {object} site The declaration.
@@ -63,9 +63,13 @@ function bound(site) {
 	if (!site.portal || typeof site.portal !== 'object') {
 		return site
 	}
-	const { bindsDefaultOrganisation, logoAsset, ...portal } = site.portal
+	const { bindsDefaultOrganisation, logoAsset, logoInverseAsset, ...portal } = site.portal
 	if (typeof logoAsset === 'string' && logoAsset.trim() !== '' && !String(portal.logo || '').trim()) {
 		portal.logo = `/apps/portaliq/img/${logoAsset.trim()}`
+	}
+	// The light logo for the dark footer band, the same way (mijn-kvk-footer).
+	if (typeof logoInverseAsset === 'string' && logoInverseAsset.trim() !== '' && !String(portal.logoInverse || '').trim()) {
+		portal.logoInverse = `/apps/portaliq/img/${logoInverseAsset.trim()}`
 	}
 	return { ...site, portal }
 }
@@ -607,7 +611,10 @@ for (const { file, site } of sites) {
 				({ href }) =>
 					!routes.has(href)
 					&& href !== '/mijn'
-					&& !href.startsWith('/mijn/'),
+					&& !href.startsWith('/mijn/')
+					// Every portal serves its accessibility statement there
+					// (site-accessibility-statement REQ-SAS-002).
+					&& href !== '/toegankelijkheid',
 			)
 			.map(({ href, where }) => `${where} -> ${href}`)
 		assert.deepEqual(dead, [])

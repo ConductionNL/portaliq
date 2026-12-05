@@ -176,6 +176,8 @@ class SiteShell implements SiteShellInterface {
 			// The portal's own logo, which the header draws over its set's
 			// (example-site-binds-its-organisation-and-logo); '' leaves the set's.
 			'portalLogoUrl'   => $this->sitePortalLogo(),
+			// Its light logo for the dark footer band (mijn-kvk-footer); '' leaves the set's.
+			'portalLightLogoUrl' => $this->sitePortalLogo(light: true),
 			// Who made the pages, with the organisation's kind (REQ-PIA-003).
 			'creator'         => $this->siteCreator(),
 		];
@@ -472,11 +474,13 @@ class SiteShell implements SiteShellInterface {
 	/**
 	 * The serving portal's own logo, or '' when it sets none that resolves.
 	 *
+	 * @param bool $light True for its light logo on the dark footer band.
+	 *
 	 * @return string
 	 *
 	 * @spec openspec/specs/portaliq-cms/spec.md#requirement-the-site-header-draws-the-portals-own-logo
 	 */
-	private function sitePortalLogo(): string {
+	private function sitePortalLogo(bool $light=false): string {
 		if ($this->siteIcon === null) {
 			return '';
 		}
@@ -485,6 +489,10 @@ class SiteShell implements SiteShellInterface {
 			$portal = $this->portalResolver->resolve(request: $this->request, portalSlug: $this->requestedPortalSlug());
 			// A portal wearing the house style shows that set's icon and logo.
 			$portal = ($this->houseStyle?->applyTo(portal: $portal) ?? $portal);
+			if ($light === true) {
+				return $this->siteIcon->lightLogoForPortal(portal: $portal);
+			}
+
 			return $this->siteIcon->logoForPortal(portal: $portal);
 		} catch (\Throwable) {
 			return '';

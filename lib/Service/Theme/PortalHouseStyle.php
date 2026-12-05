@@ -68,7 +68,7 @@ class PortalHouseStyle {
 	 *
 	 * @var string[]
 	 */
-	private const OWN_BRAND_FIELDS = ['tokens', 'logo', 'favicon'];
+	private const OWN_BRAND_FIELDS = ['tokens', 'logo', 'logoInverse', 'favicon'];
 
 	/**
 	 * Constructor.
