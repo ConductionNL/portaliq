@@ -41,7 +41,7 @@ class PortalResidentMenu {
 	 *
 	 * @param array<string, mixed> $portal The portal record.
 	 *
-	 * @return array<string, mixed> `{cardLabel?, cardLabels?, groups?, leaveOut?, inHeader?}`.
+	 * @return array<string, mixed> `{cardLabel?, cardLabels?, groups?, leaveOut?, inHeader?, actingForInHeader?}`.
 	 *
 	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-the-greeting-line-and-the-menu-card-follow-the-page-language-req-gl-003
 	 *
@@ -70,6 +70,11 @@ class PortalResidentMenu {
 		// The menu in the header bar instead of beside the content, only when asked for.
 		if (($menu['inHeader'] ?? false) === true) {
 			$projected['inHeader'] = true;
+		}
+
+		// The acting-for chooser beside the name in the header, only when asked for.
+		if (($menu['actingForInHeader'] ?? false) === true) {
+			$projected['actingForInHeader'] = true;
 		}
 
 		return $projected;
