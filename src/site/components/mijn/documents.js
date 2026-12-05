@@ -8,6 +8,7 @@
 //
 // @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-a-cases-documents-and-history-must-render-as-file-items-and-a-contact-timeline-req-smo-005
 
+import { formatTag, readsEnglish } from '../../../shared/readingLanguage.js'
 import { organisationKind } from './organisationKind.js'
 
 /** File types a resident recognises by name, by media type. */
@@ -31,9 +32,7 @@ const TYPES = {
  * @return {string}
  */
 function language(locale) {
-	return String(locale || 'nl')
-		.toLowerCase()
-		.startsWith('en')
+	return readsEnglish(locale)
 		? 'en'
 		: 'nl'
 }
@@ -89,7 +88,7 @@ export function fullDay(value, locale = 'nl') {
 	if (!date || Number.isNaN(date.getTime())) {
 		return ''
 	}
-	return date.toLocaleDateString(language(locale) === 'en' ? 'en-GB' : 'nl-NL', {
+	return date.toLocaleDateString(formatTag(language(locale)), {
 		day: 'numeric',
 		month: 'long',
 		year: 'numeric',

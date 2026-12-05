@@ -12,6 +12,7 @@
  * @spec openspec/specs/portal-federated-search/spec.md#requirement-an-anonymous-visitor-must-be-able-to-search-federated-publications
  */
 
+import { formatTag, readsEnglish } from '../../shared/readingLanguage.js'
 import { valueLabel } from './facetLabels.js'
 import { formatDutchDate } from './federatedSearch.js'
 
@@ -67,7 +68,7 @@ function readableDate(value, locale) {
 	}
 
 	try {
-		return date.toLocaleDateString(locale === 'en' ? 'en-GB' : 'nl-NL', {
+		return date.toLocaleDateString(formatTag(locale), {
 			day: 'numeric',
 			month: 'long',
 			year: 'numeric',
@@ -708,7 +709,7 @@ export function withdrawalFrom(status, body, publications) {
  * @spec openspec/changes/archive/2026-11-29-publication-error-reports-and-withheld-notices/specs/portal-federated-search/spec.md#requirement-a-withdrawn-link-says-it-was-withdrawn-and-why-req-per-004
  */
 export function withdrawalLines(withdrawal, locale) {
-	const english = locale === 'en'
+	const english = readsEnglish(locale)
 	const date = withdrawal?.withdrawnAt
 		? readableDate(withdrawal.withdrawnAt, locale)
 		: ''

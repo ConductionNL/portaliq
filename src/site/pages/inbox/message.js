@@ -9,6 +9,7 @@
  */
 
 import { routeForNav } from '../../../shared/portalNav.js'
+import { formatTag } from '../../../shared/readingLanguage.js'
 import { formatDateTime, rowId } from './inbox.js'
 
 /** The inbox page's route, as the shell builds it. */
@@ -189,7 +190,7 @@ export function receivedParts(value, locale) {
 	if (!at || Number.isNaN(at.getTime())) {
 		return null
 	}
-	const tag = locale === 'en' ? 'en-GB' : 'nl-NL'
+	const tag = formatTag(locale)
 	return {
 		date: at.toLocaleDateString(tag, {
 			day: 'numeric',

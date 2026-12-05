@@ -33,6 +33,8 @@
 </template>
 
 <script>
+import { readsEnglish } from '../../../shared/readingLanguage.js'
+
 // This component loads on demand, so its words are its own rather than part of the
 // site's shared bundle, which has a size budget.
 const STRINGS = {
@@ -75,7 +77,7 @@ export default {
 		 */
 		words() {
 			return STRINGS[
-				String(this.locale).toLowerCase().startsWith('en') ? 'en' : 'nl'
+				readsEnglish(this.locale) ? 'en' : 'nl'
 			]
 		},
 	},

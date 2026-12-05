@@ -8,6 +8,8 @@
 //
 // @spec openspec/changes/archive/2026-12-03-a-visitor-follows-a-job-by-reference-and-postcode/tasks.md#task-3
 
+import { textLanguage } from '../../../shared/readingLanguage.js'
+
 /** A field name an author may choose. */
 const PARAM = /^[a-zA-Z0-9_-]{1,40}$/
 
@@ -48,6 +50,6 @@ export function lookupQuery(search, block, locale) {
 		app,
 		reference: reference.slice(0, 40),
 		postcode: postcode.slice(0, 10),
-		locale: locale === 'en' ? 'en' : 'nl',
+		locale: textLanguage(locale),
 	}
 }

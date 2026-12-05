@@ -12,6 +12,7 @@
  * @spec openspec/specs/portal-federated-search/spec.md#requirement-the-publication-page-must-show-what-a-visitor-needs-in-words
  */
 
+import { readsEnglish } from '../../shared/readingLanguage.js'
 import { VALUE_LISTS } from '../config/valueLists.js'
 
 /**
@@ -109,7 +110,7 @@ export function kindLabel(kind, locale) {
 	if (!Object.hasOwn(KINDS, key)) {
 		return String(kind ?? '')
 	}
-	return KINDS[key][locale === 'en' ? 1 : 0]
+	return KINDS[key][readsEnglish(locale) ? 1 : 0]
 }
 
 /**

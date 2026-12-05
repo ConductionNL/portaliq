@@ -43,6 +43,7 @@
 
 <script>
 import { defineAsyncComponent } from 'vue'
+import { readsEnglish } from '../../../shared/readingLanguage.js'
 import { qrHref, qrLabel } from './cells.js'
 
 // Loaded on demand with the code itself: the site entry has a size budget.
@@ -127,7 +128,7 @@ export default {
 				|| globalThis.document?.documentElement?.lang
 				|| 'nl'
 			).toLowerCase()
-			return lang.startsWith('en') ? STRINGS.en : STRINGS.nl
+			return readsEnglish(lang) ? STRINGS.en : STRINGS.nl
 		},
 	},
 }

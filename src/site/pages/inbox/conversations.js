@@ -10,6 +10,7 @@
 //
 // @spec openspec/changes/archive/2026-12-02-site-messages-per-record/specs/portal-contribution-contract/spec.md#requirement-the-messages-page-groups-conversations-per-record-and-lets-a-resident-write-and-reply
 
+import { textLanguage } from '../../../shared/readingLanguage.js'
 import { portalWords } from '../../lib/portalTexts.js'
 import { formatMessageMoment } from './inbox.js'
 
@@ -80,7 +81,7 @@ export const conversationStrings = {
  * @spec openspec/changes/archive/2026-12-02-site-messages-per-record/specs/portal-contribution-contract/spec.md#requirement-the-messages-page-groups-conversations-per-record-and-lets-a-resident-write-and-reply
  */
 export function conversationTranslator(fallback, lang) {
-	const own = conversationStrings[lang === 'en' ? 'en' : 'nl']
+	const own = conversationStrings[textLanguage(lang)]
 	return function translate(key, vars = {}) {
 		if (!Object.hasOwn(own, key) || portalWords(fallback, key)) {
 			return typeof fallback === 'function' ? fallback(key, vars) : key
