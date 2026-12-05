@@ -2089,6 +2089,17 @@ A `documents` block MAY declare `eachRecord: true`. Such a block MUST stay on an
 - AND a block with `eachRecord: "yes"` on the same page is dropped
 - @e2e exclude normaliser output, covered by PHPUnit `PortalBlockResolverTest::testADocumentsBlockForEachRecordStaysOnAnyPage` and `BoardKeysTest::testADocumentsBlockKeepsItsSubtitleAndEmptyWords`
 
+### Requirement: A documents block may follow the row a detail block shows
+
+A `documents` block MUST also stay on a page that holds a `detail` block of the same collection, when that page is not the collection's record page. It MUST list the documents of the row the detail block shows, through the per-object route, and MUST show nothing while no row is open. On a record page the block MUST keep reading the open record. A documents block beside a detail block of another collection MUST still be dropped.
+
+#### Scenario: Wilma opens her paid down payment
+- GIVEN shillinq's page salesInvoices with the blocks collection, detail and documents on salesInvoices, and no record collection
+- WHEN the manifest is normalised
+- THEN the documents block stays
+- AND a documents block on another collection on the same page is dropped
+- @e2e exclude normaliser output, covered by PHPUnit `ListBlockNormaliserTest::testADocumentsBlockFollowsADetailOfItsCollection`
+
 ### Requirement: A documents entry may carry its own line, a new mark, a status and its group
 
 The entry reader MUST keep an entry's `meta`, `status`, `statusTone` and `group` when each is a non-empty text of at most 200 characters, and `isNew` when it is a boolean. Any other key or value MUST be left out. The `file` reference MUST still never reach the browser. A documents block that declares `groupBy: 'group'` heads its rows with that `group`.

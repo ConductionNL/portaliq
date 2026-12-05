@@ -539,11 +539,13 @@
 					:locale="lang" />
 			</template>
 
+			<!-- The open record's papers, or on a page with a detail block
+			     the papers of the row that detail shows. -->
 			<DocumentsBlock
 				v-else-if="item.kind === 'documents'"
 				:block="item.block"
 				:collection="item.collection"
-				:record="activeRecord"
+				:record="detailRow(item)"
 				:api="api"
 				:level="sectionLevel"
 				:t="tr"

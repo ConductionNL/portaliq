@@ -312,7 +312,10 @@ class ListBlockNormaliser {
 	/**
 	 * The blocks without a `steps`, `documents` or `timeline` block that does
 	 * not read the page's own record collection: each belongs to one open
-	 * record. A documents block with `eachRecord` reads every record itself.
+	 * record. A documents block with `eachRecord` reads every record itself,
+	 * and one beside a `detail` block of its collection reads the row that
+	 * detail shows (an invoice's papers under the invoice, board
+	 * zuidwaard/PtInvoices).
 	 *
 	 * @param array<int, array<string, mixed>> $blocks            The page's normalised blocks.
 	 * @param array<int, string>               $recordCollections The page's `record` and `records` collections.
@@ -323,15 +326,38 @@ class ListBlockNormaliser {
 	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-documents-block-may-show-the-documents-of-every-record-it-can-read
 	 */
 	public function recordPageOnly(array $blocks, array $recordCollections): array {
+		$detailed = $this->detailCollections(blocks: $blocks);
+
 		return array_values(
 			array_filter(
 				$blocks,
 				static fn (array $block): bool => in_array(($block['type'] ?? null), self::RECORD_BLOCKS, true) === false
 					|| in_array(($block['collection'] ?? null), $recordCollections, true) === true
 					|| ($block['eachRecord'] ?? null) === true
+					|| (($block['type'] ?? null) === 'documents' && in_array(($block['collection'] ?? null), $detailed, true) === true)
 			)
 		);
 	}//end recordPageOnly()
+
+	/**
+	 * The collections the page's `detail` blocks show a row of.
+	 *
+	 * @param array<int, array<string, mixed>> $blocks The page's normalised blocks.
+	 *
+	 * @return array<int, string>
+	 *
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-documents-block-may-follow-the-row-a-detail-block-shows
+	 */
+	private function detailCollections(array $blocks): array {
+		$collections = [];
+		foreach ($blocks as $block) {
+			if (($block['type'] ?? null) === 'detail' && is_string(($block['collection'] ?? null)) === true) {
+				$collections[] = $block['collection'];
+			}
+		}
+
+		return $collections;
+	}//end detailCollections()
 
 	/**
 	 * The keys every list block shares: `limit` and `label`.
