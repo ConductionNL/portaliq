@@ -512,6 +512,11 @@
  */
 .pq-site .pq-site__header--designed .ac-header__navigation-main {
 	--navigation-bar-height: 92px;
+	/* The bar's height is its least: a name over two lines with a line under
+	 * it (board frankendesk/PtHeader at 768px) grows the bar instead of
+	 * standing out over its top. */
+	block-size: auto;
+	min-block-size: var(--navigation-bar-height);
 	border-block-end: 1px solid
 		var(--nldesign-color-border, var(--tilburg-line-border-color));
 	padding-inline: max(
@@ -522,6 +527,21 @@
 
 .pq-site .pq-site__header--designed .ac-header__right-section {
 	margin-inline-end: 0;
+}
+
+/* A portal name in text (no wordmark) below a desktop's width: in 3xl
+ * capitals 'MIJN LINDENMARK' took two lines over its ministry line at 768px
+ * and broke into 'LINDENMA RK' on a phone (board frankendesk/PtHeader). At
+ * the xl size each word keeps its line. A wordmark set's 0 stays 0. */
+@media (max-width: 1023px) {
+	.pq-site .pq-site__header--designed .ac-header__logo .logo-text {
+		/* The token is 0 or unset (thematiq public bridge), so it multiplies:
+		 * min(0, 1.5rem) would mix a number and a length and fall through. */
+		font-size: calc(
+			var(--tilburg-typography-font-size-xl, 1.5rem) *
+				min(1, var(--thematiq-logo-text-font-size, 1))
+		);
+	}
 }
 
 .pq-site .pq-site__header--designed .ac-header__navigation-secondary .container {
@@ -3024,7 +3044,8 @@ body:has(.pq-site) {
 			'form form';
 		grid-template-columns: minmax(0, 1fr) auto;
 		align-items: center;
-		grid-template-rows: 72px auto auto;
+		/* The logo row grows with a name over two lines (frankendesk). */
+		grid-template-rows: minmax(72px, auto) auto auto;
 		row-gap: 0;
 		block-size: auto;
 		min-block-size: 0;
