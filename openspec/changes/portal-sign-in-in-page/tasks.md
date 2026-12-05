@@ -5,5 +5,5 @@
 - [x] 3. The card of ways not offered here, the blocks column, the ground
 - [x] 4. `mijn-kvk` sign-in page after board kvk/PtSignIn, in Dutch and English
 - [x] 5. Node spec `tests/password-sign-in.spec.mjs`
-- [ ] 6. PHP unit test for the new projection (composer could not install in the cloud box)
+- [x] 6. PHP unit test for the new projection (`PortalSignInTextTest` 8/8, run 5 Dec in the cloud box; full PHPUnit 7321 OK)
 - [ ] 7. Measure kvk-PtSignIn and fix the flags
