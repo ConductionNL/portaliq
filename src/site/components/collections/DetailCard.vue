@@ -342,7 +342,7 @@ export default {
 						locale: this.locale,
 						t: this.t,
 						valueLabels: field.valueLabels,
-					}), field.template),
+					}), field.template, row),
 				}))
 				.filter((field) => field.text !== '')
 		},
