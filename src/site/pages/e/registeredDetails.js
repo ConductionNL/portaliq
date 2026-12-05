@@ -41,3 +41,20 @@ export function addressLines(address) {
 		[a.postcode, a.city].filter(Boolean).join(' '),
 	]
 }
+
+/**
+ * A resident's registered address on one line ("Populierenlaan 22, 2595 AB
+ * Den Haag") from a registered-details answer, '' for any answer that holds
+ * no person or no address.
+ *
+ * @param {object|null} details The answer of `fetchRegisteredDetails`.
+ * @return {string} The address.
+ *
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-name-whom-the-person-acts-for
+ */
+export function addressLine(details) {
+	if (!details || details.available !== true || details.kind !== 'person') {
+		return ''
+	}
+	return addressLines(details.person?.address).filter((line) => line !== '').join(', ')
+}

@@ -194,6 +194,10 @@ test('the ministry portal draws Termijn and Wie ziet deze zaak beside the case, 
 	const overview = asideNotesFor(site.portal.blockNotes, { app: 'dossiq', blocks: [{ type: 'cases', collection: 'mijnZaken' }] }, 'en')
 	assert.deepEqual(overview.map((note) => note.title), ['Your details', 'Authorisations', 'Settings'])
 	assert.deepEqual(noteForRecord(overview[0], null, { locale: 'en', viewer: 'Esther van Dam' }).terms, [{ term: 'Name', value: 'Esther van Dam' }])
+	assert.deepEqual(noteForRecord(overview[0], null, { locale: 'en', viewer: 'Esther van Dam', address: 'Populierenlaan 22, 2595 AB Den Haag' }).terms, [
+		{ term: 'Name', value: 'Esther van Dam' },
+		{ term: 'Address', value: 'Populierenlaan 22, 2595 AB Den Haag' },
+	])
 	const [term, who] = asideNotesFor(site.portal.blockNotes, where, 'en')
 	const today = new Date(2026, 11, 2)
 	const record = { ...CASE, isFinalStatus: false }
@@ -277,6 +281,7 @@ test('the mandates read as one list in the page language, each label once', () =
 	assert.deepEqual(viewerValues(' Esther ', ['J. van Dam', ' ', 'J. van Dam', 'Bakkerij Lindelaan B.V.'], 'nl'), {
 		viewer: 'Esther',
 		mandates: 'J. van Dam en Bakkerij Lindelaan B.V.',
+		address: '',
 	})
 	assert.equal(viewerValues('', null, 'en').mandates, '')
 })
@@ -289,6 +294,48 @@ test('a note without emptyText whose every line is left out draws nothing', () =
 test('the page passes the mandates held to its side-column notes, and the note draws the bold parts', () => {
 	const page = read('src/site/pages/collections/ContributionPage.vue')
 	assert.match(page, /actingFor\.mandates/)
-	assert.match(page, /noteForRecord\(note, this\.activeRecord, \{ locale: this\.lang, viewer, mandates \}\)/)
+	assert.match(page, /noteForRecord\(note, this\.activeRecord, \{\s*locale: this\.lang,\s*viewer,\s*mandates,/)
 	assert.match(read('src/site/components/mijn/BlockNote.vue'), /<strong v-if="part\.strong"/)
+})
+
+// Uw gegevens names the registered address (board rijkshuisstijl/PtOverview).
+// @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-name-whom-the-person-acts-for
+
+const { notesAsk } = await import('../src/site/components/mijn/blockNotes.js')
+const { addressLine } = await import('../src/site/pages/e/registeredDetails.js')
+
+test('an overview note fills {address} from the registered details and drops the line without one', () => {
+	const note = { place: 'aside', display: 'terms', title: 'Uw gegevens', text: 'Naam | {viewer}\nAdres | {address}\nUit de BRP.' }
+	const answer = {
+		available: true,
+		kind: 'person',
+		person: { name: 'Esther van Dam', address: { street: 'Populierenlaan', number: '22', postcode: '2595 AB', city: 'Den Haag' } },
+	}
+	const address = addressLine(answer)
+	assert.equal(address, 'Populierenlaan 22, 2595 AB Den Haag')
+	assert.deepEqual(noteForRecord(note, null, { locale: 'nl', viewer: 'Esther van Dam', address }).terms, [
+		{ term: 'Naam', value: 'Esther van Dam' },
+		{ term: 'Adres', value: 'Populierenlaan 22, 2595 AB Den Haag' },
+	])
+	const unavailable = addressLine({ available: false, reason: 'source_unavailable' })
+	assert.equal(unavailable, '')
+	assert.deepEqual(noteForRecord(note, null, { locale: 'nl', viewer: 'Esther van Dam', address: unavailable }).terms, [
+		{ term: 'Naam', value: 'Esther van Dam' },
+	])
+	assert.equal(addressLine({ available: true, kind: 'company', company: {} }), '')
+	assert.equal(addressLine(null), '')
+	assert.equal(viewerValues('Esther', [], 'nl', ' Populierenlaan 22 ').address, 'Populierenlaan 22')
+})
+
+test('the page asks for the registered details only when a note shows {address}', () => {
+	assert.equal(notesAsk([{ text: 'Naam | {viewer}' }], 'address'), false)
+	assert.equal(notesAsk([{ text: 'Naam', translations: { en: { text: 'Address | {address}' } } }], 'address'), true)
+	assert.equal(notesAsk(null, 'address'), false)
+	const site = JSON.parse(read('lib/Settings/sites/mijnoverheid-voorbeeld.json'))
+	assert.equal(notesAsk(site.portal.blockNotes, 'address'), true)
+	const page = read('src/site/pages/collections/ContributionPage.vue')
+	assert.match(page, /notesAsk\(this\.portal\?\.blockNotes, 'address'\)/)
+	assert.match(page, /address: this\.registeredAddress/)
+	// The BSN never reaches the browser (registered-details), so no note names it.
+	assert.ok(!JSON.stringify(site.portal.blockNotes).includes('{bsn}'))
 })
