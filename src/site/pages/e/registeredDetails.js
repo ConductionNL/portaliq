@@ -107,7 +107,7 @@ export function showsUnavailable(details, sections) {
  *
  * @param {Array<object>|null} cards The portal's `detailsCards`.
  * @param {string} locale The page language.
- * @return {Array<{title: string, rows: Array<{title: string, meta: string, route: string}>, before: string, link: {label: string, route: string}|null, after: string}>}
+ * @return {Array<{title: string, rows: Array<{title: string, meta: string, route: string, action: string}>, before: string, link: {label: string, route: string}|null, after: string}>}
  * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-word-its-own-cards-at-the-end-of-my-details
  */
 export function detailsCardsIn(cards, locale) {
@@ -127,6 +127,7 @@ export function detailsCardsIn(cards, locale) {
 					title: String(words.title || row.title || ''),
 					meta: String(words.meta || row.meta || ''),
 					route: String(row.route || ''),
+					action: row.action === 'exportAll' ? 'exportAll' : '',
 				}
 			})
 			const raw = String(own.text || card.text || '')

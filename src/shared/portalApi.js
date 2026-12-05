@@ -1238,6 +1238,33 @@ export function createPortalApi(config, store = {}) {
 		},
 
 		/**
+		 * Ask for everything the portal shows the caller as one zip; the link
+		 * goes by e-mail, never in this answer.
+		 *
+		 * @return {Promise<object>} `{ok, status, error}`: 202 sent, 429 asked within the hour, 409 no address.
+		 *
+		 * @spec openspec/changes/archive/2026-12-05-download-everything-we-hold/tasks.md#3
+		 */
+		async requestExport() {
+			return answer('POST', '/account/export')
+		},
+
+		/**
+		 * Save the zip behind a mailed link, through a Blob URL.
+		 *
+		 * @param {string} token The token from the link.
+		 * @return {Promise<object>} `{ ok }`, or `{ ok: false, status }` (404: used, expired or not yours).
+		 *
+		 * @spec openspec/changes/archive/2026-12-05-download-everything-we-hold/tasks.md#3
+		 */
+		async saveExport(token) {
+			return saveDownload(
+				`${base}/account/export/${encodeURIComponent(token)}`,
+				`export-${new Date().toISOString().slice(0, 10)}.zip`,
+			)
+		},
+
+		/**
 		 * The access requests this user made, with the answers they were
 		 * given (identity-access-requests, REQ-IAR-001). A refused answer
 		 * reads as none, never as an error.
