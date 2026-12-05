@@ -629,5 +629,7 @@
 	"Retention action": "Aufbewahrungsmaßnahme",
 	"Retention expires at": "Aufbewahrung endet am",
 	"Retention note": "Aufbewahrungshinweis",
-	"Message": "Nachricht"
+	"Message": "Nachricht",
+	"Log in to read this publication": "Melden Sie sich an, um diese Veröffentlichung zu lesen",
+	"This publication is for readers who log in with DigiD or eHerkenning.": "Diese Veröffentlichung ist für Leser, die sich mit DigiD oder eHerkenning anmelden."
 }

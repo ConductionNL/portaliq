@@ -8536,6 +8536,50 @@
                 }
             }
         },
+        "/site/publications/{id}/signed-in": {
+            "get": {
+                "operationId": "signed-in-publication-show",
+                "summary": "Read a publication for signed-in readers",
+                "description": "Read a publication OpenCatalogi only serves to signed-in readers, for the resident whose portal bearer this is. Portaliq asks OpenCatalogi with the portal's consumer key and the session's level in X-Reader-Assurance. Answers with Cache-Control: private, no-store. A session at level low, a portal without a key, or any refusal answers 404, the same as a publication that does not exist.",
+                "tags": [
+                    "publication-report"
+                ],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "description": "The publication id.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The publication.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "404": {
+                        "description": "Not found, or not readable for this session."
+                    }
+                }
+            }
+        },
         "/publication-reports/{id}/close": {
             "post": {
                 "operationId": "publication-report-close",

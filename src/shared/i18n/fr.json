@@ -629,5 +629,7 @@
 	"Retention action": "Action de conservation",
 	"Retention expires at": "Fin de conservation le",
 	"Retention note": "Note de conservation",
-	"Message": "Message"
+	"Message": "Message",
+	"Log in to read this publication": "Connectez-vous pour lire cette publication",
+	"This publication is for readers who log in with DigiD or eHerkenning.": "Cette publication est destinée aux lecteurs qui se connectent avec DigiD ou eHerkenning."
 }
