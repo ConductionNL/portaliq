@@ -42,6 +42,60 @@
 			</template>
 		</DescriptionList>
 
+		<!-- A field of lines reads as a table with its totals under it
+		     (board zuidwaard/PtInvoices). -->
+		<div
+			v-for="table in lineTables"
+			:key="table.field"
+			class="pq-detail__lines"
+			data-testid="detail-card-lines">
+			<h3 v-if="table.label" class="utrecht-heading-4">
+				{{ table.label }}
+			</h3>
+			<table class="utrecht-table pq-detail__lines-table">
+				<thead class="utrecht-table__header">
+					<tr class="utrecht-table__row">
+						<th
+							v-for="(column, c) in table.columns"
+							:key="column.field"
+							scope="col"
+							class="utrecht-table__header-cell"
+							:class="{ 'pq-detail__num': c > 0 && column.render !== 'text' }">
+							{{ column.label }}
+						</th>
+					</tr>
+				</thead>
+				<tbody class="utrecht-table__body">
+					<tr
+						v-for="(cells, r) in table.rows"
+						:key="r"
+						class="utrecht-table__row"
+						data-testid="detail-card-line">
+						<td
+							v-for="(cell, c) in cells"
+							:key="c"
+							class="utrecht-table__cell"
+							:class="{ 'pq-detail__num': c > 0 && table.columns[c].render !== 'text' }">
+							{{ cell }}
+						</td>
+					</tr>
+				</tbody>
+			</table>
+			<dl v-if="table.totals.length > 0" class="pq-detail__totals">
+				<div
+					v-for="(total, i) in table.totals"
+					:key="i"
+					class="pq-detail__total"
+					:class="{ 'pq-detail__total--emphasis': total.emphasis }"
+					data-testid="detail-card-total">
+					<dt>{{ total.label }}</dt>
+					<dd class="pq-detail__num">
+						{{ total.text }}
+					</dd>
+				</div>
+			</dl>
+		</div>
+
 		<!-- The record as a PDF, when its collection opted in (cases-export-own-data-pdf). -->
 		<PdfDownloadButton
 			v-if="collection.exportPdf === true"
@@ -141,6 +195,7 @@ import SlotHost from './SlotHost.vue'
 import TimelineList from './TimelineList.vue'
 import { rowNotice } from '../../../shared/rowAction.js'
 import { detailFields, formatCell, rowIdOf } from './cells.js'
+import { isLineFieldOf, lineTable } from './lineTable.js'
 
 let uploadCounter = 0
 
@@ -264,6 +319,7 @@ export default {
 			// `false` reads "No" and 0 reads "0", so only a value that is
 			// really absent is left out.
 			return detailFields(this.collection, row)
+				.filter((field) => !isLineFieldOf(this.collection, field.field))
 				.map((field) => ({
 					...field,
 					text: formatCell(row[field.field], field.render, {
@@ -296,6 +352,20 @@ export default {
 		 */
 		qrFields() {
 			return this.fields.filter((field) => field.render === 'qr')
+		},
+
+		/**
+		 * The detail fields that read as a table of lines, with a line each.
+		 *
+		 * @return {Array<object>}
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-detail-field-may-read-as-a-table-of-lines-with-totals
+		 */
+		lineTables() {
+			const row = this.detailRow || {}
+			const context = { locale: this.locale, t: this.t }
+			return detailFields(this.collection, row)
+				.map((field) => lineTable(this.collection, field.field, row, context))
+				.filter((table) => table !== null)
 		},
 
 		files() {
@@ -443,6 +513,53 @@ export default {
 .pq-detail__value {
 	margin: 0;
 	overflow-wrap: anywhere;
+}
+
+.pq-detail__lines {
+	margin: 0 0 var(--utrecht-space-block-md, 1rem);
+}
+
+.pq-detail__lines-table {
+	width: 100%;
+	border-collapse: collapse;
+}
+
+.pq-detail__lines-table th,
+.pq-detail__lines-table td {
+	padding-block: var(--utrecht-space-block-sm, 0.5rem);
+	text-align: start;
+	vertical-align: top;
+	border-block-end: 1px solid var(--color-border, #e4e6ea);
+}
+
+.pq-detail__lines-table .pq-detail__num,
+.pq-detail__total .pq-detail__num {
+	text-align: end;
+	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
+}
+
+.pq-detail__totals {
+	margin: var(--utrecht-space-block-sm, 0.5rem) 0 0 auto;
+	max-width: 22rem;
+}
+
+.pq-detail__total {
+	display: flex;
+	justify-content: space-between;
+	gap: var(--utrecht-space-inline-md, 1rem);
+	padding-block: 0.25rem;
+}
+
+.pq-detail__total dd {
+	margin: 0;
+}
+
+.pq-detail__total--emphasis {
+	font-weight: var(--utrecht-typography-weight-scale-bold-font-weight, bold);
+	border-block-start: 2px solid currentColor;
+	margin-block-start: 0.25rem;
+	padding-block-start: 0.5rem;
 }
 
 .pq-detail__upload,
