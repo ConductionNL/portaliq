@@ -1198,6 +1198,46 @@ export function createPortalApi(config, store = {}) {
 		},
 
 		/**
+		 * The devices the caller is signed in on, this one first (board
+		 * zuidwaard/PtAccount). Null when they cannot be read.
+		 *
+		 * @return {Promise<Array<object>|null>} `[{id, device, lastActive, signedIn, current}]`, or null.
+		 *
+		 * @spec openspec/changes/archive/2026-12-05-sign-out-on-a-device/specs/portal-ways-in/spec.md#requirement-a-resident-sees-where-they-are-signed-in-and-signs-a-device-out-req-iwi-015
+		 */
+		async fetchSignInDevices() {
+			try {
+				const json = await get('/session/devices')
+				return Array.isArray(json?.devices) ? json.devices : null
+			} catch {
+				return null
+			}
+		},
+
+		/**
+		 * Sign one of the caller's own devices out.
+		 *
+		 * @param {string} id The device's id from `fetchSignInDevices`.
+		 * @return {Promise<object>} `{ok, status, error, data}`.
+		 *
+		 * @spec openspec/changes/archive/2026-12-05-sign-out-on-a-device/specs/portal-ways-in/spec.md#requirement-a-resident-sees-where-they-are-signed-in-and-signs-a-device-out-req-iwi-015
+		 */
+		async signOutDevice(id) {
+			return answer('DELETE', `/session/devices/${encodeURIComponent(id)}`)
+		},
+
+		/**
+		 * Sign the caller out on every device, this one included.
+		 *
+		 * @return {Promise<object>} `{ok, status, error, data: {revoked, complete}}`.
+		 *
+		 * @spec openspec/changes/archive/2026-12-05-sign-out-on-a-device/specs/portal-ways-in/spec.md#requirement-a-resident-sees-where-they-are-signed-in-and-signs-a-device-out-req-iwi-015
+		 */
+		async signOutEverywhere() {
+			return answer('DELETE', '/session/devices')
+		},
+
+		/**
 		 * The access requests this user made, with the answers they were
 		 * given (identity-access-requests, REQ-IAR-001). A refused answer
 		 * reads as none, never as an error.

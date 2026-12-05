@@ -368,6 +368,10 @@ return \OCA\Portaliq\Middleware\Support\ApiPathAliases::withVersionedAliases([
         // The branch choice of a whole-company business session (signin-eherkenning-branch T05).
         ['name' => 'sessionBranch#branches', 'url' => '/portal/api/session/branches', 'verb' => 'GET'],
         ['name' => 'sessionBranch#choose', 'url' => '/portal/api/session/branch', 'verb' => 'POST'],
+        // Where the resident is signed in, one device out, out everywhere (board zuidwaard/PtAccount).
+        ['name' => 'sessionDevices#index', 'url' => '/portal/api/session/devices', 'verb' => 'GET'],
+        ['name' => 'sessionDevices#destroyAll', 'url' => '/portal/api/session/devices', 'verb' => 'DELETE'],
+        ['name' => 'sessionDevices#destroy', 'url' => '/portal/api/session/devices/{id}', 'verb' => 'DELETE'],
         // Generic, broker-agnostic OIDC Relying Party (portal-oidc-broker-login,
         // T06/T07): start builds a state+nonce+PKCE authorization request and
         // 302s to the broker; callback validates the ID token and mints the
