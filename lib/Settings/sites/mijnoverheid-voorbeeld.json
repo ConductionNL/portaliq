@@ -318,6 +318,10 @@
 				"label": "Lopende zaken",
 				"labels": {
 					"en": "Open cases"
+				},
+				"line": "{identifier} · ingediend {startDate}",
+				"lines": {
+					"en": "{identifier} · submitted {startDate}"
 				}
 			},
 			{

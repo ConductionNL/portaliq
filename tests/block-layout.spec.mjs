@@ -182,3 +182,33 @@ test('an unknown cases display is ignored', () => {
 	)
 	assert.equal(page.blocks[0].display, undefined)
 })
+
+test('a cases row takes the line the layout gives it, in the page language (board rijkshuisstijl/PtOverview)', async () => {
+	const { filledLine } = await import('../src/site/lib/recordHead.js')
+	const overview = { id: 'overzicht', blocks: [{ type: 'cases', collection: 'mijnZaken' }] }
+	const site = JSON.parse(read('lib/Settings/sites/mijnoverheid-voorbeeld.json'))
+	const layout = site.portal.blockLayout
+	const nl = withBlockLayout(overview, layout, 'dossiq', 'nl').blocks[0]
+	const en = withBlockLayout(overview, layout, 'dossiq', 'en').blocks[0]
+	assert.equal(nl.display, 'row')
+	const record = { identifier: 'MVZ-2026-1187', startDate: '2026-11-04' }
+	assert.equal(filledLine(nl.line, record, 'nl'), 'MVZ-2026-1187 · ingediend 4 november 2026')
+	assert.equal(filledLine(en.line, record, 'en'), 'MVZ-2026-1187 · submitted 4 November 2026')
+	// A part whose field is empty is left out whole; no line without a record or a template.
+	assert.equal(filledLine(nl.line, { identifier: 'Z-2026-04412' }, 'nl'), 'Z-2026-04412')
+	assert.equal(filledLine('', record, 'nl'), '')
+	assert.equal(filledLine(nl.line, null, 'nl'), '')
+	// Without a line the block carries none, so the row draws as before.
+	assert.equal(withBlockLayout(overview, [{ type: 'cases', collection: 'mijnZaken', display: 'row' }], 'dossiq', 'nl').blocks[0].line, undefined)
+})
+
+test('the case card draws the line and the step line only on a lined row, the number without one', () => {
+	const card = read('src/site/components/mijn/CaseCard.vue')
+	const block = read('src/site/components/mijn/CasesBlock.vue')
+	assert.match(card, /v-if="card\.number && line === ''"/)
+	assert.match(card, /data-testid="mijn-case-card-line"/)
+	assert.match(card, /v-if="line !== '' && stepLine"/)
+	assert.match(card, /v-if="card\.dueDay && line === ''"/)
+	assert.match(block, /line: filledLine\(this\.block\?\.line, row, this\.locale\)/)
+	assert.match(block, /:line="entry\.line"/)
+})

@@ -3503,6 +3503,13 @@ site SHALL then leave that block out of the page. An entry MAY give an `order` f
 blocks whose entry gives one SHALL stand in that order among themselves, in the places those blocks
 held, and every other block SHALL keep its place.
 
+An entry MAY give `line`, and `lines` per language code: one line under each item of the block,
+filled from the item's record, where `{field}` names a field. The line is parts between ` · `; a
+part SHALL be filled whole or, when a field it names is empty, left out whole. A `cases` block in
+the `row` display with a line SHALL draw each case as the title over that line, beside the tag over
+the step line (step position and the day it is due by), rows parted by a hairline; without a line
+it SHALL draw the number over the title, the tag and the due day, as before.
+
 A page on which a block or a note is placed `aside` SHALL draw the blocks placed `top` across the
 width, then the `main` blocks beside a side column with the `aside` blocks, on a wide screen, and
 one column with the side column after the main one on a narrow screen. A page that places nothing
@@ -3529,6 +3536,12 @@ text of several lines there reads as a short list. The steps as bars SHALL read 
 - **THEN** the greeting and "Wat u nog moet doen" run across the width
 - **AND** "Berichtenbox" and "Lopende zaken", one line per case, stand in the main column, the three notes in the side column, each with its link
 - **AND** no start tiles and no "Recent" list are drawn
+
+#### Scenario: A case row carries its number and the day it came in
+- **GIVEN** portal `mijnoverheid-voorbeeld` gives the cases rows the line "{identifier} · ingediend {startDate}" ("{identifier} · submitted {startDate}" in English)
+- **WHEN** Esther van Dam opens the overview
+- **THEN** her Woo request reads "Woo-verzoek …" over "MVZ-2026-1187 · ingediend 4 november 2026", with "In behandeling" over "Stap 2 van 4 · klaar uiterlijk 30 december" on the right
+- **AND** a case without a start date reads its number alone under its title
 
 ### Requirement: A portal note in the side column may be filled from the open record
 
