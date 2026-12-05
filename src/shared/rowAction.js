@@ -65,7 +65,7 @@ export function offersRowAction(action, row) {
  * @param {object} row The row.
  * @return {boolean}
  */
-function meetsRowWhen(rowWhen, row) {
+export function meetsRowWhen(rowWhen, row) {
 	if (!rowWhen) {
 		return true
 	}

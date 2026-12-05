@@ -149,6 +149,58 @@ class ListBlockNormaliserTest extends TestCase {
 
 
 	/**
+	 * A documents block for each record may gather every row's papers in one
+	 * card and keep only the rows whose projected field holds a listed value.
+	 *
+	 * @return void
+	 */
+	public function testDocumentsOfSomeRecordsInOneCard(): void {
+		$this->assertSame(
+			[
+				'type' => 'documents',
+				'collection' => 'aanvraag',
+				'eachRecord' => true,
+				'together' => true,
+				'rowWhen' => ['field' => 'number', 'in' => ['paid', 3]],
+			],
+			$this->blocks->recordBlock(
+				'documents',
+				[
+					'collection' => 'aanvraag',
+					'eachRecord' => true,
+					'together' => true,
+					'rowWhen' => ['field' => 'number', 'in' => ['paid', ['x'], 3]],
+				],
+				$this->collections
+			)
+		);
+		$this->assertSame(
+			['type' => 'documents', 'collection' => 'aanvraag', 'eachRecord' => true],
+			$this->blocks->recordBlock(
+				'documents',
+				[
+					'collection' => 'aanvraag',
+					'eachRecord' => true,
+					'together' => 'yes',
+					'rowWhen' => ['field' => 'secret', 'in' => ['paid']],
+				],
+				$this->collections
+			),
+			'only together: true, and only a projected field'
+		);
+		$this->assertSame(
+			['type' => 'documents', 'collection' => 'aanvraag'],
+			$this->blocks->recordBlock(
+				'documents',
+				['collection' => 'aanvraag', 'together' => true, 'rowWhen' => ['field' => 'number', 'in' => ['paid']]],
+				$this->collections
+			),
+			'without eachRecord neither key stays'
+		);
+	}//end testDocumentsOfSomeRecordsInOneCard()
+
+
+	/**
 	 * Off the record page, record blocks stay only for the page's own collections or when they span every record.
 	 *
 	 * @return void
