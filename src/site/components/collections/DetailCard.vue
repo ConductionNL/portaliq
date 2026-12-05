@@ -496,7 +496,6 @@ export default {
 			this.$emit('edit', this.offeredEdit, this.detailRow)
 		},
 
-
 		/**
 		 * Read the full record, for its file listing.
 		 *
