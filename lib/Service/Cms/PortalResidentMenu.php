@@ -88,7 +88,7 @@ class PortalResidentMenu {
 	 *
 	 * @param mixed $groups The authored groups.
 	 *
-	 * @return array<int, array{title: string, items: array<int, string>, titles?: array<string, string>}>
+	 * @return array<int, array{title: string, items: array<int, string|array<string, mixed>>, titles?: array<string, string>}>
 	 *
 	 * @spec openspec/specs/site-resident-menu/spec.md#requirement-a-portal-may-lay-out-the-resident-menu-and-its-cases-page
 	 */
@@ -144,13 +144,13 @@ class PortalResidentMenu {
 	}//end titles()
 
 	/**
-	 * The item names of one group, at most 20; anything that is not a name
-	 * is left out. A theme's item is named by its navigation key,
+	 * The item names of one group, at most 20, and its plain links
+	 * (`linkItem`); anything else is left out. A theme's item is named by its navigation key,
 	 * `__theme__:<slug>` (board MyMenu draws "Thema’s" as its own group).
 	 *
 	 * @param mixed $items The authored items.
 	 *
-	 * @return array<int, string>
+	 * @return array<int, string|array<string, mixed>>
 	 *
 	 * @spec openspec/specs/site-resident-menu/spec.md#requirement-a-portal-may-lay-out-the-resident-menu-and-its-cases-page
 	 * @spec openspec/changes/archive/2026-12-03-life-domain-theme-pages/tasks.md#t09
@@ -160,11 +160,48 @@ class PortalResidentMenu {
 		foreach (array_slice((array)$items, 0, 20) as $item) {
 			if ($this->isName(item: $item) === true) {
 				$out[] = $item;
+				continue;
+			}
+
+			$link = $this->linkItem(item: $item);
+			if ($link !== null) {
+				$out[] = $link;
 			}
 		}
 
 		return $out;
 	}//end items()
+
+	/**
+	 * A plain link in a group (`{name, names?, link}`): a name, its names in
+	 * the site's other languages and an in-site route. A route that does not
+	 * start with one slash, or a link without a name, is no link item.
+	 *
+	 * @param mixed $item The authored item.
+	 *
+	 * @return array{name: string, link: string, names?: array<string, string>}|null
+	 *
+	 * @spec openspec/changes/resident-menu-link-items/specs/site-resident-menu/spec.md#requirement-a-portals-layout-may-place-a-plain-link
+	 */
+	private function linkItem(mixed $item): ?array {
+		if (is_array($item) === false) {
+			return null;
+		}
+
+		$name = $this->text(value: ($item['name'] ?? ''));
+		$link = $this->text(value: ($item['link'] ?? ''));
+		if ($name === '' || preg_match('#^/(?!/)[A-Za-z0-9/_.~%-]*$#', $link) !== 1) {
+			return null;
+		}
+
+		$out   = ['name' => $name, 'link' => $link];
+		$names = $this->titles(titles: ($item['names'] ?? null));
+		if ($names !== []) {
+			$out['names'] = $names;
+		}
+
+		return $out;
+	}//end linkItem()
 
 	/**
 	 * The items a portal leaves out of the menu: well-formed names, at most

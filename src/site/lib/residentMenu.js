@@ -495,7 +495,9 @@ function namesIn(layout) {
 	const names = new Set()
 	for (const group of Array.isArray(layout) ? layout : []) {
 		for (const name of Array.isArray(group?.items) ? group.items : []) {
-			names.add(String(name))
+			if (typeof name === 'string') {
+				names.add(name)
+			}
 		}
 	}
 	return names
@@ -807,7 +809,7 @@ export function laidOut(groups, { layout, t, hrefFor, locale = '' }) {
 	const placed = new Set()
 	const out = []
 	layout.forEach((group, index) => {
-		const items = declaredItems(group, { byName, placed, t, hrefFor })
+		const items = declaredItems(group, { byName, placed, t, hrefFor, locale })
 		if (items.length > 0) {
 			out.push({
 				key: `layout:${index}`,
@@ -873,7 +875,7 @@ function plainItem(item) {
  * The items a declared group names, each placed once.
  *
  * @param {{items?: Array<string>}} group The declared group.
- * @param {{byName: Map<string, Array<object>>, placed: Set<object>, t: (key: string, vars?: object) => string, hrefFor: (route: string) => string}} found The items by name, the items placed so far (changed in place), the translator and the address of a route.
+ * @param {{byName: Map<string, Array<object>>, placed: Set<object>, t: (key: string, vars?: object) => string, hrefFor: (route: string) => string, locale?: string}} found The items by name, the items placed so far (changed in place), the translator, the address of a route and the page language.
  * @return {Array<object>} The items.
  * @spec openspec/specs/site-resident-menu/spec.md#requirement-a-portal-may-lay-out-the-resident-menu-and-its-cases-page
  * @spec openspec/specs/site-resident-menu/spec.md#requirement-a-portals-layout-may-place-a-per-record-page-with-all-its-rows
@@ -891,6 +893,11 @@ function declaredItems(group, found) {
 			})
 			continue
 		}
+		const link = linkItem(name, found)
+		if (link) {
+			items.push(link)
+			continue
+		}
 		const fresh = (byName.get(String(name)) || []).filter(
 			(item) => !placed.has(item),
 		)
@@ -898,6 +905,36 @@ function declaredItems(group, found) {
 		items.push(...fresh.map(plainItem))
 	}
 	return items
+}
+
+/**
+ * A layout item that is a plain link instead of a section's name:
+ * `{name, names?, link}`, where `link` is an in-site route ("/uittreksels")
+ * and `names` holds the name per language. Anything else is no link item.
+ *
+ * @param {unknown} declared The declared item.
+ * @param {{hrefFor: (route: string) => string, locale?: string}} found The address of a route and the page language.
+ * @return {object|null} The item, or null.
+ * @spec openspec/changes/resident-menu-link-items/specs/site-resident-menu/spec.md#requirement-a-portals-layout-may-place-a-plain-link
+ */
+export function linkItem(declared, { hrefFor, locale = '' }) {
+	if (!declared || typeof declared !== 'object') {
+		return null
+	}
+	const route = String(declared.link ?? '').trim()
+	if (!route.startsWith('/') || route.startsWith('//')) {
+		return null
+	}
+	const name = groupTitleIn({ title: declared.name, titles: declared.names }, locale)
+	if (name === '') {
+		return null
+	}
+	return {
+		key: `link:${route}`,
+		name,
+		link: route,
+		href: hrefFor(route),
+	}
 }
 
 /**
