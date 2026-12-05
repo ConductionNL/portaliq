@@ -4546,7 +4546,7 @@ body:has(.pq-plain__header) .pq-site__skip {
 .pq-signin__aside .pq-signin__staff.utrecht-paragraph {
 	margin: 0;
 	font-size: 14px;
-=======
+}
  * THE HEADER'S OWN OPTIONS (portal-header-lockup, board kvk/PtHeader).
  *
  * Three block props, each off by default, and the measures as set tokens
