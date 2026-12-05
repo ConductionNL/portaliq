@@ -42,22 +42,19 @@ class ZuidwaardWilmaCustomerAccountTest extends TestCase {
 	}//end testWilmaIsACustomerWithHerOwnRecords()
 
 	/**
-	 * Her inbox holds the three messages of board zuidwaard/PtOverview, each in her own inbox and naming who sent it.
+	 * Her messages are pipelinq's portal interactions (board zuidwaard/PtMessages), read
+	 * through her pipelinq client claim; this fragment seeds none of its own, so no
+	 * conversation shows twice.
 	 *
 	 * @return void
 	 */
-	public function testWilmasInboxNamesWhoWroteEachMessage(): void {
+	public function testWilmasMessagesComeFromPipelinqNotFromThisFragment(): void {
 		$set      = json_decode((string)file_get_contents(__DIR__.'/../../../lib/Settings/example-sets/zuidwaard.json'), true);
-		$messages = array_values(array_filter($set['objects'], static fn (array $object): bool => $object['schema'] === 'portalMessage'));
+		$messages = array_filter($set['objects'], static fn (array $object): bool => $object['schema'] === 'portalMessage');
+		$this->assertSame([], $messages);
 
-		$this->assertSame(['Zuidwaard planning', 'Joost Hermans', 'Kees Rozendaal'], array_column(array_column($messages, 'data'), 'senderRole'));
-		foreach ($messages as $message) {
-			$this->assertSame('portaliq', $message['register']);
-			$this->assertSame('{{cast:wilma.uid}}', $message['data']['subjectRef']);
-			$this->assertSame('zuidwaard', $message['data']['organisation']);
-			$this->assertStringNotContainsString('—', $message['data']['body']);
-		}
-
-		$this->assertSame([true, false, false], array_column(array_column($messages, 'data'), 'read'));
-	}//end testWilmasInboxNamesWhoWroteEachMessage()
+		$accounts = array_values(array_filter($set['objects'], static fn (array $object): bool => $object['key'] === 'portaalaccount-wilma'));
+		$this->assertSame('{{lookup:klant}}', $accounts[0]['data']['claims']['pipelinq']['clientRef']);
+		$this->assertContains('pipelinq', $set['after']);
+	}//end testWilmasMessagesComeFromPipelinqNotFromThisFragment()
 }//end class
