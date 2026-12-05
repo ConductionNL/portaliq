@@ -659,3 +659,21 @@ test('a tasks block with drafts lists the unfinished forms after its own rows', 
 	assert.match(cards, />\s*Verder\s*<\/a>/)
 	assert.equal((cards.match(/Document toevoegen/g) || []).length, 1, 'the block button stays on its own row only')
 })
+
+// site-french-and-german: Mijn Lindenmark reads fr and de, so the mijn
+// words do too; any other language reads English, never Dutch.
+test('the mijn words read French and German with the same keys', () => {
+	for (const lang of ['fr', 'de']) {
+		assert.deepEqual(Object.keys(strings[lang]).sort(), Object.keys(strings.en).sort(), lang)
+		for (const [key, text] of Object.entries(strings[lang])) {
+			assert.doesNotMatch(text, /—/)
+			for (const name of key.match(/\{[a-z]+\}/gi) || []) {
+				assert.ok(text.includes(name), `${lang} '${key}' keeps ${name}`)
+			}
+		}
+	}
+	assert.equal(mijnTranslator(null, 'fr')('Switch to'), 'Passer à')
+	assert.equal(mijnTranslator(null, 'de-DE')('Everyone you act for'), 'Alle, für die Sie handeln')
+	assert.equal(mijnTranslator(null, 'es')('Switch to'), 'Switch to')
+	assert.equal(mijnTranslator((key) => (key === 'Sign in' ? 'Se connecter (site)' : key), 'fr')('Sign in'), 'Se connecter (site)')
+})

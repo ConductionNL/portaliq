@@ -52,6 +52,12 @@ A task or message row MUST be a list item with one link that names the row. A de
 - WHEN the inbox block renders
 - THEN the row carries "Nieuw" and a screen reader hears it with the link name
 
+#### Scenario: The words on a French or German page
+- GIVEN Mijn Lindenmark, which reads nl, en, fr and de, and Noor acting for two parties
+- WHEN she opens her overview in French (or German)
+- THEN the mijn components read French (German): the chooser says "Passer à" and "Tous ceux pour qui vous agissez" ("Wechseln zu", "Alle, für die Sie handeln"), and their dates and times are written in that language; a language the components do not carry reads English, never Dutch
+- @e2e exclude pinned by `tests/mijn-components.spec.mjs`
+
 ### Requirement: A case's documents and history MUST render as file items and a contact timeline (REQ-SMO-005)
 
 The documents block MUST list each document as a link that downloads it, with its name, its type and size in words ("PDF, 84 kB"), and who added it and when. The timeline block MUST list events newest first, each with its date and time and one sentence. Both MUST read the collection's existing `documents` and `timeline` providers.
