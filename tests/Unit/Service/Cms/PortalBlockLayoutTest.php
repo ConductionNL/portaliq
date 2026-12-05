@@ -71,6 +71,39 @@ class PortalBlockLayoutTest extends TestCase {
 	}//end testAnEntryKeepsItsDisplayPlaceAndHeadings()
 
 	/**
+	 * An entry may give each item a line under its title, also per language (board rijkshuisstijl/PtOverview).
+	 *
+	 * @return void
+	 */
+	public function testAnEntryMayGiveEachItemALine(): void {
+		$layout = (new PortalBlockLayout())->project(
+			layout: [
+				[
+					'type'       => 'cases',
+					'collection' => 'mijnZaken',
+					'display'    => 'row',
+					'line'       => ' {identifier} · ingediend {startDate} ',
+					'lines'      => ['en' => '{identifier} · submitted {startDate}', 'x y' => 'dropped', 'de' => ['dropped']],
+				],
+				['type' => 'cases', 'collection' => 'other', 'line' => ['not text']],
+			],
+		);
+
+		$this->assertSame(
+			expected: [
+				[
+					'type'       => 'cases',
+					'collection' => 'mijnZaken',
+					'display'    => 'row',
+					'line'       => '{identifier} · ingediend {startDate}',
+					'lines'      => ['en' => '{identifier} · submitted {startDate}'],
+				],
+			],
+			actual: $layout,
+		);
+	}//end testAnEntryMayGiveEachItemALine()
+
+	/**
 	 * An unknown display or place is dropped; an entry that names no block or changes nothing is left out.
 	 *
 	 * @return void

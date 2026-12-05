@@ -306,7 +306,8 @@
 				"label": "Berichtenbox",
 				"labels": {
 					"en": "Message box"
-				}
+				},
+				"line": "{senderRole} · {day}"
 			},
 			{
 				"type": "cases",
@@ -318,6 +319,10 @@
 				"label": "Lopende zaken",
 				"labels": {
 					"en": "Open cases"
+				},
+				"line": "{identifier} · ingediend {startDate}",
+				"lines": {
+					"en": "{identifier} · submitted {startDate}"
 				}
 			},
 			{

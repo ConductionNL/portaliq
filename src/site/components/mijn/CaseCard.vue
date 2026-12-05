@@ -16,8 +16,10 @@
 	`compact` is a white card with the number left and a tag right, the title
 	as a link, a bar and one line under it ("Stap 1 van 5 · klaar uiterlijk 1
 	november"); `row` is one line per case with its number and title, the tag
-	and the day it is due by. The tag reads the turn's words in the warning
-	tone when the resident must act, else the status in the info tone.
+	and the day it is due by, or, with a `line` from the portal, the title over
+	that line and the tag over the step line (rijkshuisstijl/PtOverview). The
+	tag reads the turn's words in the warning tone when the resident must act,
+	else the status in the info tone.
 
 	The title is the card's ONE control, so the control's name is the case
 	title. It stretches over the whole card (as Den Haag's own action link
@@ -91,15 +93,18 @@
 			</span>
 		</div>
 
-		<!-- The board row. -->
+		<!-- The board row. With a line: the title over the line, the tag over the step line (rijkshuisstijl/PtOverview). -->
 		<div
 			v-else-if="display === 'row'"
 			class="pq-case-card pq-case-card--board pq-case-card--row"
-			:class="{ 'pq-case-card--closed': card.closed }"
+			:class="{
+				'pq-case-card--closed': card.closed,
+				'pq-case-card--lined': line !== '',
+			}"
 			:data-display="display">
 			<span class="pq-case-card__ident">
 				<span
-					v-if="card.number"
+					v-if="card.number && line === ''"
 					class="pq-case-card__number"
 					translate="no"
 					>{{ card.number }}</span
@@ -119,15 +124,27 @@
 						{{ card.title }}</button
 					><span v-else>{{ card.title }}</span>
 				</p>
+				<span
+					v-if="line !== ''"
+					class="pq-case-card__row-line"
+					data-testid="mijn-case-card-line"
+					>{{ line }}</span
+				>
 			</span>
 			<span class="pq-case-card__tag">
 				<DataBadge
 					v-if="boardTag"
 					:text="boardTag.text"
 					:state="boardTag.state" />
+				<span
+					v-if="line !== '' && stepLine"
+					class="pq-case-card__row-line"
+					data-testid="mijn-case-card-step-line"
+					>{{ stepLine }}</span
+				>
 			</span>
 			<span
-				v-if="card.dueDay"
+				v-if="card.dueDay && line === ''"
 				class="pq-case-card__due"
 				data-testid="mijn-case-card-due">
 				<span class="pq-case-card__due-label">{{ dueLabel }}</span>
@@ -243,6 +260,8 @@ export default {
 			validator: (value) => DISPLAYS.includes(value),
 		},
 
+		/** The line under a row's title, filled from the case by the portal's blockLayout ("MVZ-2026-1187 · ingediend 4 november 2026"); or ''. With it the row draws the tag over the step line. */
+		line: { type: String, default: '' },
 		/** The words before the due day on a row or folder ("Uiterlijk klaar op"). */
 		dueLabel: { type: String, default: '' },
 	},
@@ -745,5 +764,61 @@ export default {
 	flex-direction: column;
 	gap: 0.125rem;
 	font-size: 1rem;
+}
+/* The lined row (board rijkshuisstijl/PtOverview's Lopende zaken): no card of
+   its own, a hairline above, the title over its line on the left, the tag
+   over the step line on the right; stacked on a phone. */
+.pq-case-card--lined {
+	display: flex;
+	flex-direction: row;
+	flex-wrap: wrap;
+	justify-content: space-between;
+	align-items: flex-start;
+	gap: 0.375rem 1rem;
+	padding: 0.875rem 0;
+	border: 0;
+	border-block-start: 1px solid
+		var(
+			--nldesign-website-card-border-color,
+			var(--nldesign-color-border, var(--denhaag-case-card-border-color, #ccc))
+		);
+	border-radius: 0;
+	background-color: transparent;
+}
+
+.pq-case-card--lined .pq-case-card__ident {
+	flex: 1 1 18rem;
+	gap: 0.25rem;
+}
+
+.pq-case-card--lined .pq-case-card__title--board {
+	font-size: 1rem;
+}
+
+.pq-case-card--lined .pq-case-card__title--board .pq-case-card__link {
+	color: inherit;
+}
+
+.pq-case-card--lined .pq-case-card__tag {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-end;
+	gap: 0.375rem;
+	text-align: end;
+}
+
+.pq-case-card__row-line {
+	font-size: 0.875rem;
+	color: var(
+		--thematiq-website-text-muted,
+		var(--nldesign-color-text-muted, inherit)
+	);
+}
+
+@media (max-width: 30rem) {
+	.pq-case-card--lined .pq-case-card__tag {
+		align-items: flex-start;
+		text-align: start;
+	}
 }
 </style>

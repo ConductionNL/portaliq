@@ -192,11 +192,11 @@ class PortalBlockLayout {
 	}//end drawing()
 
 	/**
-	 * The block's heading, and its heading per language.
+	 * The block's heading and its item line, each also per language.
 	 *
 	 * @param array<string, mixed> $entry The entry as stored.
 	 *
-	 * @return array<string, mixed> The label and labels, each only when set.
+	 * @return array<string, mixed> The label, labels, line and lines, each only when set.
 	 */
 	private function headings(array $entry): array {
 		$out   = [];
@@ -208,6 +208,17 @@ class PortalBlockLayout {
 		$labels = $this->labels(labels: ($entry['labels'] ?? null));
 		if ($labels !== []) {
 			$out['labels'] = $labels;
+		}
+
+		// A line under each item's title, filled from its record ("{identifier} · ingediend {startDate}").
+		$line = $this->text(value: ($entry['line'] ?? ''));
+		if ($line !== '') {
+			$out['line'] = $line;
+		}
+
+		$lines = $this->labels(labels: ($entry['lines'] ?? null));
+		if ($lines !== []) {
+			$out['lines'] = $lines;
 		}
 
 		return $out;
