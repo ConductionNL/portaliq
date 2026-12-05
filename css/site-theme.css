@@ -2551,6 +2551,13 @@ body:has(.pq-site) {
 	line-height: 1.2;
 }
 
+/* A set may give the outline card's title its own line (board kvk/PtStart: 28px). */
+.pq-site:has(.pq-site__header--designed)
+	.nl-signin-card--outline
+	.nl-signin-card__heading {
+	line-height: var(--nldesign-website-signin-heading-line-height, 1.2);
+}
+
 /* Bestuur en organisatie: a 32px band heading, 20px column titles. */
 .pq-site:has(.pq-site__header--designed) .nl-link-columns__heading {
 	font-size: 2rem;
