@@ -3580,6 +3580,14 @@ body.layout-base .pq-site {
 .pq-site__page {
 	padding-block-end: var(--nldesign-site-page-end-space, 0);
 }
+
+/* A link inside running text stays in its sentence. The vendored nlds-app.css
+   makes every .utrecht-link a flex box (for links with an icon), which puts a
+   link in a paragraph or an inline span on a line of its own: notices, the
+   hero notice, markdown, inbox message text. Links that carry an icon keep it. */
+.pq-site :is(p, span) .utrecht-link:not(:has(svg, img)) {
+	display: inline;
+}
 /*
  * THE SIDE MENU LAYOUT (site-navigation-block). The layout row is the
  * reading column the header and footer use, split into a menu column and
