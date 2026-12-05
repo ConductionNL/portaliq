@@ -24,3 +24,28 @@ export function platformAddresses(href) {
 		redirect: address.startsWith('/') && !address.startsWith('//') ? address : '',
 	}
 }
+
+/**
+ * The request token a platform page carries in its `<head data-requesttoken>`.
+ *
+ * The platform's own sign-in page stores the token in the visitor's session
+ * while it renders, so a token read from it is one the sign-in accepts. A
+ * token from `/csrftoken` is not always stored for a visitor without a
+ * session yet, and the sign-in then sends them to its own page.
+ *
+ * @param {string} html The page.
+ * @return {string} The token, '' when the page carries none.
+ * @spec openspec/specs/portaliq-cms/spec.md#requirement-the-account-way-in-may-ask-for-its-fields-in-the-page
+ */
+export function requestTokenFromPage(html) {
+	const match = /data-requesttoken="([^"]*)"/.exec(String(html || ''))
+	if (!match) {
+		return ''
+	}
+	return match[1]
+		.replace(/&#0?43;/g, '+')
+		.replace(/&#0?61;/g, '=')
+		.replace(/&#0?47;/g, '/')
+		.replace(/&quot;/g, '"')
+		.replace(/&amp;/g, '&')
+}
