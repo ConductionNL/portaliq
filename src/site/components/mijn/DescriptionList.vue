@@ -17,7 +17,17 @@
 			:key="item.key"
 			class="utrecht-data-list__item pq-description-list__item"
 			:data-testid="itemTestid || undefined">
-			<dt class="utrecht-data-list__item-key pq-description-list__key">
+			<!-- A short line under the key, what the fact means ("alleen de
+			     techniek, zonder adres of naam"). -->
+			<dt
+				v-if="item.hint"
+				class="utrecht-data-list__item-key pq-description-list__key">
+				{{ item.label }}
+				<span class="pq-description-list__hint">{{ item.hint }}</span>
+			</dt>
+			<dt
+				v-else
+				class="utrecht-data-list__item-key pq-description-list__key">
 				{{ item.label }}
 			</dt>
 			<dd
@@ -42,7 +52,7 @@ export default {
 	name: 'DescriptionList',
 
 	props: {
-		/** The facts: `{key, label, value}`. */
+		/** The facts: `{key, label, value, hint?}`. */
 		items: { type: Array, required: true },
 		/** A test id for each fact, or ''. */
 		itemTestid: { type: String, default: '' },
@@ -70,6 +80,17 @@ export default {
 		grid-template-columns: minmax(0, 1fr);
 		gap: 0.125rem;
 	}
+}
+
+.pq-description-list__hint {
+	display: block;
+	margin-block-start: 0.125rem;
+	font-weight: normal;
+	font-size: 0.875rem;
+	color: var(
+		--thematiq-website-text-muted,
+		var(--nldesign-color-text-muted, inherit)
+	);
 }
 
 .pq-description-list__key {
