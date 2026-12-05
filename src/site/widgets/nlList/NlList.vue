@@ -141,7 +141,7 @@ export default {
 
 		/**
 		 * @return {boolean} Whether each line carries a tick instead of a bullet.
-		 * @spec openspec/changes/portal-start-page-blocks/specs/portaliq-cms/spec.md#requirement-a-list-may-mark-each-line-with-a-tick
+		 * @spec openspec/changes/archive/2026-12-05-portal-start-page-blocks/specs/portaliq-cms/spec.md#requirement-a-list-may-mark-each-line-with-a-tick
 		 */
 		checks() {
 			return this.display === 'checks'
