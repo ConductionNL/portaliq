@@ -48,6 +48,9 @@
 						:locales="languageEntries"
 						:current="languages.current || ''"
 						:label="languageLabel" />
+					<!-- What the shell adds beside the signed-in name, such as
+					     whom the resident acts for (board frankendesk/PtHeader). -->
+					<slot v-if="session" name="account" />
 					<HeaderTools
 						:searchBox="searchBox"
 						:searchLabel="searchLabel"
@@ -209,6 +212,9 @@
 						data-testid="site-signin-failed">
 						{{ signinFailedMessage }}
 					</p>
+					<!-- The same beside the tools of a designed header without a
+					     utility line (board frankendesk/PtHeader: 'Handelend voor'). -->
+					<slot v-if="session" name="account" />
 					<HeaderTools
 						:searchBox="searchBox"
 						:searchLabel="searchLabel"
