@@ -224,3 +224,23 @@ per-portal choices (case types), and its route names the portal. The earlier
 
 The catalogue includes admin-uploaded custom sets. thematiq's own
 `CatalogController` is deliberately not public for that reason (09e6ffe).
+
+### Requirement: A link in a sentence MUST stay inline
+
+A link inside running text on the public site (a paragraph or an inline
+span: the hero notice, a site notice, markdown, an inbox message) MUST be
+drawn inline in its sentence. The vendored design-system sheet makes every
+`.utrecht-link` a flex box, for links that carry an icon; a link with an
+icon MAY keep that box.
+
+#### Scenario: The hero notice's link reads on in its sentence
+
+- **GIVEN** the Mijn Overheid example start page, whose hero notice ends in "Lees meer"
+- **WHEN** a visitor opens it at 1440 or 390 pixels wide
+- **THEN** "Lees meer" follows "met de stappen en de termijn." on the same line, not on a line of its own
+- @e2e exclude pinned by tests/site-look/inline-links.spec.mjs, measured live
+
+Measured on 5 Dec 2026 (Nextcloud 34, PostgreSQL 16): before, the link was a
+flex box on its own line and the notice was 90 px high; after, it is inline
+and the notice is 68 px. Every other page of Mijn Overheid, Mijn KVK, Mijn
+Zuidwaard and Zuiddrecht rendered pixel-identical.
