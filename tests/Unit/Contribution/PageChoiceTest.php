@@ -122,17 +122,25 @@ class PageChoiceTest extends TestCase {
 		];
 
 		$entry = $site['portal']['navigation']['business'][0];
-		$this->assertSame('dossiq:overzicht', $entry['page'], 'Mijn KVK names the dossiq overview');
+		$this->assertSame(expected: 'dossiq:overzicht', actual: $entry['page'], message: 'Mijn KVK names the dossiq overview');
 
-		$out    = (new PageChoice())->arrange($aggregate, $site['portal']['navigation']['business']);
+		$out    = (new PageChoice())->arrange(aggregate: $aggregate, navigation: $site['portal']['navigation']['business']);
 		$blocks = $out['contributions'][0]['pages'][0]['blocks'];
-		$this->assertSame(array_column($entry['blocks'], 'type'), array_column($blocks, 'type'), 'every block Mijn KVK declares resolves against the dossiq contribution');
-		$this->assertTrue($blocks[0]['showDate'] ?? false, 'the greeting carries the date');
-		$this->assertSame('vragenAanU', $blocks[1]['collection'], 'tasks read the questions for the company');
-		$this->assertSame('mijnZaken', $blocks[2]['collection'], 'cases read the own cases');
+		$this->assertSame(
+			expected: array_column($entry['blocks'], 'type'),
+			actual: array_column($blocks, 'type'),
+			message: 'every block Mijn KVK declares resolves against the dossiq contribution'
+		);
+		$this->assertTrue(condition: ($blocks[0]['showDate'] ?? false), message: 'the greeting carries the date');
+		$this->assertSame(expected: 'vragenAanU', actual: $blocks[1]['collection'], message: 'tasks read the questions for the company');
+		$this->assertSame(expected: 'mijnZaken', actual: $blocks[2]['collection'], message: 'cases read the own cases');
 
-		$elsewhere = (new PageChoice())->arrange($aggregate, [['page' => 'dossiq:overzicht']]);
-		$this->assertSame($aggregate['contributions'][0]['pages'][0]['blocks'], $elsewhere['contributions'][0]['pages'][0]['blocks'], 'a portal without blocks shows the page as dossiq declares it');
+		$elsewhere = (new PageChoice())->arrange(aggregate: $aggregate, navigation: [['page' => 'dossiq:overzicht']]);
+		$this->assertSame(
+			expected: $aggregate['contributions'][0]['pages'][0]['blocks'],
+			actual: $elsewhere['contributions'][0]['pages'][0]['blocks'],
+			message: 'a portal without blocks shows the page as dossiq declares it'
+		);
 	}
 
 	public function testNoChoiceAnswersAsToday(): void {
