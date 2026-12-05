@@ -4583,6 +4583,31 @@
                                             "title": "Icon",
                                             "type": "string",
                                             "description": "The name of an icon for the card. DigiD and eHerkenning show their own mark."
+                                        },
+                                        "form": {
+                                            "title": "Form in the page",
+                                            "type": "string",
+                                            "description": "password draws the account fields (e-mail address and password) on the card for the nextcloud way in; they go to the instance's own sign-in. Empty keeps one button."
+                                        },
+                                        "userLabel": {
+                                            "title": "Label of the user field",
+                                            "type": "string",
+                                            "description": "The label of the first field, such as E-mailadres."
+                                        },
+                                        "userPlaceholder": {
+                                            "title": "Example in the user field",
+                                            "type": "string",
+                                            "description": "The example in that field, such as naam@bedrijf.nl."
+                                        },
+                                        "passwordLabel": {
+                                            "title": "Label of the password field",
+                                            "type": "string",
+                                            "description": "The label of the password field, such as Wachtwoord."
+                                        },
+                                        "lostPasswordLabel": {
+                                            "title": "Text of the reset link",
+                                            "type": "string",
+                                            "description": "The link beside the button, such as Wachtwoord vergeten?"
                                         }
                                     }
                                 }
@@ -4616,6 +4641,51 @@
                                                 "title": "Text",
                                                 "type": "string",
                                                 "description": "The text of the box."
+                                            }
+                                        }
+                                    },
+                                    "breadcrumb": {
+                                        "title": "Breadcrumb",
+                                        "type": "boolean",
+                                        "description": "false: the sign-in page stands without a breadcrumb trail. Empty keeps the trail."
+                                    },
+                                    "ground": {
+                                        "title": "Ground",
+                                        "type": "string",
+                                        "description": "primary-light lays the page on the set's light primary band, edge to edge. Empty keeps the page ground."
+                                    },
+                                    "unavailable": {
+                                        "title": "Ways in not offered here",
+                                        "type": "object",
+                                        "description": "A card with ways in the page shows but this instance does not offer, such as DigiD on a demo: a title, a text, a note and buttons that do nothing.",
+                                        "properties": {
+                                            "title": {"type": "string"},
+                                            "text": {"type": "string"},
+                                            "note": {"type": "string"},
+                                            "buttons": {
+                                                "type": "array",
+                                                "items": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "label": {"type": "string"},
+                                                        "icon": {"type": "string"}
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    },
+                                    "blocks": {
+                                        "title": "Blocks beside the cards",
+                                        "type": "array",
+                                        "description": "Blocks in the column beside the cards, such as help with signing in: each a tone (inverse or card), a title, a text, buttons and one link.",
+                                        "items": {
+                                            "type": "object",
+                                            "properties": {
+                                                "tone": {"type": "string"},
+                                                "title": {"type": "string"},
+                                                "text": {"type": "string"},
+                                                "buttons": {"type": "array", "items": {"type": "object", "properties": {"label": {"type": "string"}, "href": {"type": "string"}}}},
+                                                "link": {"type": "object", "properties": {"label": {"type": "string"}, "href": {"type": "string"}}}
                                             }
                                         }
                                     },
