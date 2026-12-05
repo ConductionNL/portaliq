@@ -29,6 +29,7 @@ export const metaOf = {
 		{ name: 'points', kind: 'json', label: 'Punten op de kaart' },
 		{ name: 'buttonLabel', kind: 'string', label: 'Tekst op de knop' },
 		{ name: 'note', kind: 'string', label: 'Regel onder de knop' },
+		{ name: 'noteLink', kind: 'json', label: 'Link achter die regel (label, href)' },
 		{
 			name: 'listWays',
 			kind: 'json',

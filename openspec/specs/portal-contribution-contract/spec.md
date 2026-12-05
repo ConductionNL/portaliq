@@ -1567,6 +1567,16 @@ A collection MAY declare `sums`: at most four entries, each a `label`, a `field`
 - THEN under the list she reads "Betaald tot nu toe € 6.560,00" and "Nog te betalen € 185,00", as board zuidwaard/PtInvoices closes "Al je facturen"
 - @e2e exclude pinned by `tests/collection-sums.spec.mjs` and `CollectionSumsKeyTest`; checked live on Nextcloud 34 + PostgreSQL 16
 
+### Requirement: A collection may lead its table with a sentence
+
+A collection MAY declare `lead`: an object with a `one` text, a `many` text, or both, and optionally a `where` of a `field` and a list of string `values`. The normaliser MUST keep `one` only when it is a note's text (at most 1000 characters, every `{field}` or `{field:render}` place naming a field the collection projects in a known render), MUST keep `many` only when it is at most 1000 characters and `{count}` is its only place, MUST drop the key when neither is left or when its `where` holds no field or no value. Above its table the site MUST show `one` with its places filled from the row, when exactly one row the table shows matches the `where` (every row without a `where`), and `many` with `{count}` as the number of matching rows when more than one does; it MUST show nothing when no row matches, when the text for that number is not declared, or when a place of `one` has no value.
+
+#### Scenario: Mijn Zuidwaard's invoice list says what is open
+- GIVEN shillinq's salesInvoices declares a lead over the invoices whose `lifecycleState` is issued, overdue or disputed, "One invoice is open: {grossAmount:currency}, invoice {invoiceNumber}, to pay before {dueDate:date}."
+- WHEN Wilma Brands opens Facturen with her paid down payment and her one open thermostat invoice of € 185
+- THEN above the list she reads "Eén factuur staat open: € 185,00, factuur VF-2026-0318, te betalen voor <its due date>.", as board zuidwaard/PtInvoices opens the page
+- @e2e exclude pinned by `tests/collection-lead.spec.mjs` and `CollectionLeadKeyTest`; checked live on Nextcloud 34 + PostgreSQL 16
+
 ### Requirement: A collection may close a record's card with notes
 
 A collection MAY declare `detailNotes`: at most four entries, each a `textTemplate` of at most 1000 characters, an optional `label` (heading) of at most 200 characters and optionally a `where` of a `field` and a list of string `values`. A place in the text is `{field}` or `{field:render}`, with render one of `text`, `currency`, `date` or `iban`. The normaliser MUST keep a note only when every place names a field the collection projects (any field, when it projects none) in a known render, MUST drop a note whose `where` holds no field or no value, and MUST drop the key when none is left. Under the record's card the site MUST show each note whose `where.field` holds one of `where.values` (every note without a `where`) as its heading and its text with the places filled from the record (an amount in euros, a date in the reader's notation, an account number in groups of four), and MUST leave a note out when one of its places has no value.
@@ -4051,3 +4061,44 @@ A text block filled from the record MAY declare `months`, a list of field names.
 - WHEN the page is read in Dutch
 - THEN it reads "Klant sinds juni 2024"
 - @e2e exclude pinned by `tests/details-sections.spec.mjs` and `RecordBlockRichTextTest::testATemplateKeepsItsMonths`
+
+### Requirement: A rows block may draw a two-state status as a switch
+
+A `display: rows` block with a `statusField` MAY declare `switchValues`: `{on, off}`, two different non-empty stored values of that field (at most 80 characters each). A row whose status holds one of them SHALL draw a switch (`role="switch"`, `aria-checked` true for `on`, named by the row's title) with the status in words beside it, instead of the status pill and the row action buttons. Activating the switch SHALL run the one row action the row offers (its `rowWhen`), so the write and its refusal stay the server's and the leaf app's; a row that offers none draws the switch disabled. A row holding any other value keeps its pill and its buttons. A malformed `switchValues`, or one on another display or without a status field, SHALL be dropped.
+
+#### Scenario: Wilma turns on the photo of her installation with a switch
+- **GIVEN** shillinq's `consentsOnDetails` rows block with `statusField: state` and `switchValues: {on: on, off: off}`, and the update row actions `consentOn` (`rowWhen` off) and `consentOff` (`rowWhen` on)
+- **WHEN** Wilma opens Mijn gegevens with a signed ISDE mandate, looking along switched on and the photo switched off
+- **THEN** the mandate reads its pill "Ondertekend", looking along a checked switch with "Aan", the photo an unchecked switch with "Uit", as board zuidwaard/PtAccount
+- **AND** activating the photo's switch runs `consentOn`, after which it reads checked with "Aan"
+- test: PHPUnit `tests/Unit/Contribution/DisplayKeysTest.php` ("switch values keep two different values"), node `tests/site-school-displays.spec.mjs` ("a consent row draws its status as a switch"); live-checked on Nextcloud 34 + PostgreSQL 16 as Wilma
+
+### Requirement: A text block on a record page may say where the record stands today and what comes next
+
+A text block filled from the open record MAY declare `status`, the same lookup a cards block declares
+(card-status-today), and `next`: a collection of the same contribution with `startField`, `titleField`
+and a `recordField` or `recordGroupsField` that narrows it to the record. The normaliser MUST keep each
+only whole and well formed, and only on a template block. The site MUST write the status of today as
+`{today}` and the first item of `next` that starts later today as `{nextTime}` (hours and minutes in
+the page's language) and `{nextTitle}`; a sentence whose value is missing (a weekend, rows still
+loading, nothing left today) MUST be left out, never guessed. The block MUST wear the status's tone.
+Nothing is stored.
+
+#### Scenario: board wilgenboom/Detail
+- GIVEN Vera's page with the template "{givenName} {today}. Om {nextTime} uur heeft {givenName} {nextTitle}."
+- AND no absence report covers today, and groep 7 has gym at 13:15 today
+- WHEN Fatima opens Vera's page at 10:00 on a school day
+- THEN it reads "Vera is vandaag op school. Om 13:15 uur heeft Vera gym." in the success tone
+- @e2e exclude pinned by `tests/site-today-line.spec.mjs` and `TemplateTodayKeysTest`; live check in the change's tasks
+
+#### Scenario: Reported sick
+- GIVEN an absence report for Vera that covers today
+- WHEN Fatima opens Vera's page
+- THEN the first sentence reads the status's label in its tone
+- @e2e exclude pinned by `tests/site-today-line.spec.mjs`
+
+#### Scenario: Half a declaration
+- GIVEN a `next` on a field its collection does not project, or with no way to the record
+- WHEN the contribution is normalised
+- THEN `next` is dropped and the sentence that names it is left out
+- @e2e exclude pinned by `TemplateTodayKeysTest::testAHalfNextIsDropped`

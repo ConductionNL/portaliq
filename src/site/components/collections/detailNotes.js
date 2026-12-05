@@ -71,7 +71,7 @@ function holds(row, where) {
  * @param {{locale: string, t: (key: string) => string}} context How to write it.
  * @return {string}
  */
-function filled(text, row, context) {
+export function filled(text, row, context) {
 	let missing = false
 	const out = text.replace(PLACE, (_, field, render) => {
 		const value = placeText(row?.[field], render, context)
