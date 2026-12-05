@@ -380,6 +380,7 @@ import {
 } from '../forms/steps.js'
 import { summarySentence } from '../forms/summary.js'
 import { momentInWords } from '../mijn/documents.js'
+import { mijnTranslator } from '../mijn/rows.js'
 import {
 	collectionProviders,
 	endpointFileSlot,
@@ -624,7 +625,12 @@ export default {
 		 */
 		pendingDraftMoment() {
 			const at = this.pendingDraft && this.pendingDraft.updatedAt
-			return at ? momentInWords(at, this.translate, this.pageLocale()) : ''
+			// The mijn words fill what the site catalogue lacks ("{date} at
+			// {time}"), so the Dutch dialog reads "om 06.57 uur", not "at".
+			const locale = this.pageLocale()
+			return at
+				? momentInWords(at, mijnTranslator(this.translate, locale), locale)
+				: ''
 		},
 
 		/**
