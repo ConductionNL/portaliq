@@ -224,7 +224,7 @@ export default {
 		 * The link after the note, when it has a label and a usable address.
 		 *
 		 * @return {object|null}
-		 * @spec openspec/changes/portal-start-page-blocks/specs/portaliq-cms/spec.md#requirement-the-sign-in-cards-note-may-end-in-a-link
+		 * @spec openspec/changes/archive/2026-12-05-portal-start-page-blocks/specs/portaliq-cms/spec.md#requirement-the-sign-in-cards-note-may-end-in-a-link
 		 */
 		noteAnchor() {
 			const label = String(this.noteLink?.label ?? '').trim()
