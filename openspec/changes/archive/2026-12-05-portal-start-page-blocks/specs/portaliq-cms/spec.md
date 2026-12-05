@@ -54,3 +54,25 @@ gap in a stack of cells from set tokens, with 40px, 8px and 1rem as the defaults
 - **GIVEN** a portal whose set names none of these tokens
 - **WHEN** a visitor opens a page with rows on a band
 - **THEN** the band keeps 40px above and under its rows and the cells keep their gaps
+
+### Requirement: A link may carry a chevron before its text
+
+An `nlLink` with `chevron: true` SHALL draw a small chevron in the link's colour before its text.
+Without it the link SHALL render as before.
+
+#### Scenario: A start page's "read more" link
+- **GIVEN** a page with an `nlLink` "Lees meer over Mijn KVK" and `chevron: true`
+- **WHEN** a visitor opens the page
+- **THEN** a chevron shows before the link's text, in the link's colour
+
+### Requirement: A page's title and lead take the set's website sizes
+
+A heading block's level-1 title and a paragraph block's lead SHALL read the set's website title and
+lead tokens before its Utrecht heading and lead tokens, so a set that names both shows its website
+sizes on the site. A set that names no website token SHALL keep the Utrecht sizes.
+
+#### Scenario: Mijn KVK's start page title
+- **GIVEN** the kvk set, which names a 44px website title and a 36px Utrecht heading 1
+- **WHEN** a visitor opens the Mijn KVK start page
+- **THEN** the page title is 44px
+

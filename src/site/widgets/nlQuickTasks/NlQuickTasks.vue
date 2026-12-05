@@ -414,7 +414,7 @@ export default {
  * THE TILES LOOK (board kvk/PtStart): no card around the list; each task is
  * a tile of its own with its name and a chevron on one line and its line of
  * text under it. The ground, line and corners are the set's card tokens.
- * @spec openspec/changes/portal-start-page-blocks/specs/portaliq-cms/spec.md#requirement-a-task-list-may-draw-each-task-as-a-tile-with-a-line-of-text
+ * @spec openspec/changes/archive/2026-12-05-portal-start-page-blocks/specs/portaliq-cms/spec.md#requirement-a-task-list-may-draw-each-task-as-a-tile-with-a-line-of-text
  */
 .nl-quick-tasks--tiles .nl-quick-tasks__card {
 	padding: 0;
@@ -426,6 +426,14 @@ export default {
 
 .nl-quick-tasks--tiles .nl-quick-tasks__heading {
 	margin: 0 0 24px;
+	font-size: var(
+		--nldesign-website-heading-2-font-size,
+		var(--utrecht-heading-2-font-size, revert)
+	);
+	line-height: var(
+		--nldesign-website-heading-2-line-height,
+		var(--utrecht-heading-2-line-height, revert)
+	);
 }
 
 .nl-quick-tasks--tiles .nl-quick-tasks__list {
