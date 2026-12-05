@@ -29,6 +29,25 @@
 		<h1 id="pq-details-title" class="utrecht-heading-2">
 			{{ t('My details') }}
 		</h1>
+		<!-- A page that leads the details (detailsLead): right under the
+		     heading, e.g. "Klant sinds juni 2024 · klantnummer ..." -->
+		<section
+			v-for="entry in detailsSections.lead"
+			:key="entry.key"
+			class="pq-details__lead"
+			:data-page="entry.page.id"
+			data-testid="details-lead">
+			<ContributionPage
+				:entry="entry"
+				:session="session"
+				:portal="portal"
+				:api="api"
+				:contributions="contributions"
+				:nav="nav"
+				:t="t"
+				:locale="locale"
+				@navigate="navigate" />
+		</section>
 		<p
 			v-if="details.available !== true"
 			class="utrecht-paragraph"
@@ -123,7 +142,7 @@
 		<!-- Another app's part of the details page (detailsSection): its
 		     blocks, no app heading (board zuidwaard/PtAccount). -->
 		<section
-			v-for="entry in detailsSections"
+			v-for="entry in detailsSections.rest"
 			:key="entry.key"
 			class="pq-details__section"
 			:data-page="entry.page.id"
@@ -153,7 +172,7 @@
 
 <script>
 import { defineAsyncComponent } from 'vue'
-import { detailsSectionsOf } from '../../components/mijn/home.js'
+import { detailsLeadsAndRest, detailsSectionsOf } from '../../components/mijn/home.js'
 import { calendarDate, readerLocale } from './format.js'
 import { addressLines, reasonText } from './registeredDetails.js'
 
@@ -195,13 +214,15 @@ export default {
 
 	computed: {
 		/**
-		 * The pages another app adds to the details page.
+		 * The pages another app adds to the details page: those that lead it,
+		 * and the rest.
 		 *
-		 * @return {Array<object>}
+		 * @return {{lead: Array<object>, rest: Array<object>}}
 		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-contributed-page-may-add-its-blocks-to-the-details-page
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-details-section-may-lead-the-details-page
 		 */
 		detailsSections() {
-			return detailsSectionsOf(this.nav)
+			return detailsLeadsAndRest(detailsSectionsOf(this.nav))
 		},
 
 		links() {
