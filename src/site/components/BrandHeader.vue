@@ -49,6 +49,7 @@
 						class="pq-site__header-languages"
 						:locales="headerLanguageEntries"
 						:otherOnly="otherLanguagesOnly"
+						:icon="languageIcon"
 						:current="languages.current || ''"
 						:label="languageLabel" />
 					<!-- What the shell adds beside the signed-in name, such as
@@ -493,6 +494,8 @@ export default {
 		lockup: { type: Boolean, default: false },
 		/** The utility bar names only the languages the page is not in ("English" on a Dutch page). */
 		otherLanguagesOnly: { type: Boolean, default: false },
+		/** A small globe before each language in the utility bar (board kvk/PtHeader). */
+		languageIcon: { type: Boolean, default: false },
 		/** Turns a route into its address on this host; the shell passes its own. */
 		hrefFor: { type: Function, default: (route) => route },
 	},
@@ -683,7 +686,7 @@ export default {
 		 *
 		 * @return {boolean}
 		 *
-		 * @spec openspec/changes/portal-header-lockup/specs/portaliq-cms/spec.md#requirement-the-utility-bar-may-carry-the-tools-without-a-line
+		 * @spec openspec/specs/portaliq-cms/spec.md#requirement-the-utility-bar-may-carry-the-tools-without-a-line
 		 */
 		utilityBar() {
 			return this.utilityText !== '' || (this.utilityTools && this.designed && !this.emblem)

@@ -29,7 +29,17 @@
 					:lang="entry.locale"
 					:aria-current="entry.locale === current ? 'true' : null"
 					:aria-label="entry.name ? `${entry.label}, ${entry.name}` : null"
+					:class="{ 'pq-language-nav__link--icon': icon }"
 					:data-testid="`nl-language-nav-${entry.locale}`">
+					<svg
+						v-if="icon"
+						class="pq-language-nav__icon"
+						viewBox="0 0 24 24"
+						aria-hidden="true"
+						focusable="false"
+						data-testid="nl-language-nav-icon">
+						<path :d="GLOBE" fill="currentColor" />
+					</svg>
 					{{ entry.label }}
 				</a>
 			</li>
@@ -39,6 +49,10 @@
 
 <script>
 import '@utrecht/alternate-lang-nav-css/dist/index.css'
+
+// The globe before a language (board kvk/PtHeader draws it).
+const GLOBE =
+	'M17.9,17.39C17.64,16.59 16.89,16 16,16H15V13A1,1 0 0,0 14,12H8V10H10A1,1 0 0,0 11,9V7H13A2,2 0 0,0 15,5V4.59C17.93,5.77 20,8.64 20,12C20,14.08 19.2,15.97 17.9,17.39M11,19.93C7.05,19.44 4,16.08 4,12C4,11.38 4.08,10.78 4.21,10.21L9,15V16A2,2 0 0,0 11,18M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2Z'
 
 export default {
 	name: 'NlLanguageNav',
@@ -55,6 +69,12 @@ export default {
 		 * page). The switch still shows only when the portal has two or more.
 		 */
 		otherOnly: { type: Boolean, default: false },
+		/** Whether each language carries a small globe before its name (portal-header-lockup). */
+		icon: { type: Boolean, default: false },
+	},
+
+	data() {
+		return { GLOBE }
 	},
 
 	computed: {

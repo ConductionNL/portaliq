@@ -241,3 +241,26 @@ test('languageNavProps keeps the authored label and takes the languages from the
 	assert.deepEqual(languageNavProps({}, null), { locales: [], current: '' })
 	assert.deepEqual(languageNavProps({}, { locales: 'nl' }), { locales: [], current: '' }, 'a locales value that is not a list offers none')
 })
+
+// @spec openspec/specs/portaliq-cms/spec.md#requirement-the-utility-bar-may-carry-the-tools-without-a-line
+test('with icon the switch puts a hidden globe before each language, without it none', async () => {
+	const locales = languageEntries(['nl', 'en'], PAGE)
+	const withIcon = await renderSfc('src/site/widgets/nlLanguageNav/NlLanguageNav.vue', {
+		locales,
+		current: 'nl',
+		otherOnly: true,
+		icon: true,
+	})
+	assert.match(withIcon, /<svg[^>]*class="pq-language-nav__icon"[^>]*aria-hidden="true"/)
+	assert.match(withIcon, /pq-language-nav__link--icon/)
+	const plain = await renderSfc('src/site/widgets/nlLanguageNav/NlLanguageNav.vue', {
+		locales,
+		current: 'nl',
+		otherOnly: true,
+	})
+	assert.doesNotMatch(plain, /pq-language-nav__icon/)
+	const header = readFileSync(join(ROOT, 'src/site/components/BrandHeader.vue'), 'utf8')
+	assert.match(header, /:icon="languageIcon"/)
+	const kvk = JSON.parse(readFileSync(join(ROOT, 'lib/Settings/sites/mijn-kvk.json'), 'utf8'))
+	assert.equal(kvk.portal.regions.header[0].props.languageIcon, true)
+})

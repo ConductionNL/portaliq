@@ -4478,6 +4478,20 @@ body:has(.pq-plain__header) .pq-site__skip {
 	text-decoration: none;
 }
 
+/* A language with its globe: the icon in the primary colour before the name. */
+.pq-site .pq-language-nav__link--icon.utrecht-alternate-lang-nav__link {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+}
+
+.pq-site .pq-language-nav__icon {
+	flex: none;
+	inline-size: 16px;
+	block-size: 16px;
+	color: var(--nldesign-color-primary, currentcolor);
+}
+
 .pq-site
 	.pq-site__header--lockup
 	.pq-site__utility-tools
