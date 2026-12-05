@@ -17,6 +17,7 @@
 		<MessagePage
 			v-if="opened"
 			:opened="opened"
+			:inboxMessages="messages"
 			:api="api"
 			:t="t"
 			:locale="locale"
@@ -374,6 +375,7 @@ import {
 	bodyParts,
 	bodyWithoutOpenLink,
 	canDelete,
+	conversationsOf,
 	downloadCollection,
 	formActionOf,
 	formatDateTime,
@@ -525,7 +527,15 @@ export default {
 		 * @spec openspec/changes/archive/2026-12-02-a-message-names-its-record-and-links-its-action/tasks.md#task-2
 		 */
 		tabs() {
-			return inboxTabs(this.messages)
+			return inboxTabs(this.conversations)
+		},
+
+		/**
+		 * @return {Array<object>} Each conversation once, by its newest message.
+		 * @spec openspec/changes/an-inbox-shows-a-conversation-once/tasks.md#task-2
+		 */
+		conversations() {
+			return conversationsOf(this.messages)
 		},
 
 		/**
@@ -534,8 +544,8 @@ export default {
 		 */
 		shownMessages() {
 			return this.tabsOn
-				? messagesOnTab(this.messages, this.activeTab)
-				: this.messages
+				? messagesOnTab(this.conversations, this.activeTab)
+				: this.conversations
 		},
 
 		/**

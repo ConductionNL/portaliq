@@ -334,4 +334,27 @@ class InboxMessageFieldsTest extends TestCase {
 		$this->assertSame(['kind' => 'inbox'], $fields->normalise(collection: ['kind' => 'inbox', 'recordField' => 'case id', 'recordCollection' => 'a/b']));
 		$this->assertSame(['kind' => 'tasks'], $fields->normalise(collection: ['kind' => 'tasks', 'recordField' => 'caseId', 'recordCollection' => 'zaken']));
 	}//end testAMessageLinksTheRecordItNames()
+	/**
+	 * A collection may name the field that holds the id of the message that
+	 * opened the conversation; the row serves it as `thread`. A malformed name
+	 * and a collection that is not an inbox drop it.
+	 *
+	 * @spec openspec/changes/an-inbox-shows-a-conversation-once/tasks.md#task-1
+	 *
+	 * @return void
+	 */
+	public function testAThreadFieldServesTheConversation(): void {
+		$fields = new InboxMessageFields();
+
+		$inbox = $fields->normalise(collection: ['kind' => 'inbox', 'threadField' => 'parentTicket']);
+		$this->assertSame('parentTicket', $inbox['threadField']);
+		$this->assertSame(['kind' => 'inbox'], $fields->normalise(collection: ['kind' => 'inbox', 'threadField' => 'parent ticket']));
+		$this->assertSame(['kind' => 'tasks'], $fields->normalise(collection: ['kind' => 'tasks', 'threadField' => 'parentTicket']));
+
+		$reply = $fields->apply(row: ['id' => 'm2', 'parentTicket' => 'm1'], collection: $inbox);
+		$this->assertSame('m1', $reply['thread']);
+
+		$opener = $fields->apply(row: ['id' => 'm1'], collection: $inbox);
+		$this->assertArrayNotHasKey('thread', $opener);
+	}//end testAThreadFieldServesTheConversation()
 }//end class

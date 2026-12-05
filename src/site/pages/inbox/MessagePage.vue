@@ -187,6 +187,37 @@
 				inline
 				idBase="pq-message-reply" />
 
+			<!-- Board zuidwaard/PtMessages: "Eerder in dit gesprek", the other
+			     messages of the conversation, newest first. -->
+			<section
+				v-if="earlier.length > 0"
+				class="pq-message-page__earlier"
+				aria-labelledby="pq-message-earlier"
+				data-testid="message-earlier">
+				<h2 id="pq-message-earlier" class="utrecht-heading-2">
+					{{ tr('Earlier in this conversation') }}
+				</h2>
+				<ol class="pq-message-page__earlier-list">
+					<li
+						v-for="(line, i) in earlier"
+						:key="earlierId(line, i)"
+						class="pq-message-page__earlier-item"
+						data-testid="message-earlier-item">
+						<p class="utrecht-paragraph pq-message-page__earlier-head">
+							<strong>{{ earlierSender(line) }}</strong>
+							<span v-if="earlierDate(line)">
+								· {{ earlierDate(line) }}</span
+							>
+						</p>
+						<p
+							v-if="line.body"
+							class="utrecht-paragraph pq-message-page__earlier-body">
+							{{ line.body }}
+						</p>
+					</li>
+				</ol>
+			</section>
+
 			<div v-if="action || caseRoute" class="pq-message-page__actions">
 				<a
 					v-if="action"
@@ -237,6 +268,8 @@ import {
 	bodyParts,
 	bodyWithoutOpenLink,
 	downloadCollection,
+	earlierInConversation,
+	formatDateTime,
 	keepRecordToOpen,
 	recordRoute,
 	rowId,
@@ -298,6 +331,8 @@ export default {
 		locale: { type: String, default: '' },
 		/** The contributions aggregate: the inbox collections the source names. */
 		contributions: { type: Object, default: null },
+		/** The inbox's loaded messages, for the conversation's earlier ones. */
+		inboxMessages: { type: Array, default: () => [] },
 		/** Every navigation entry, to open the record a message is about. */
 		nav: { type: Array, default: () => [] },
 		/** The inbox page's route. */
@@ -314,6 +349,7 @@ export default {
 			downloadFailed: false,
 			recordTitle: '',
 			origin: pageOrigin(),
+			threadMessages: [],
 		}
 	},
 
@@ -334,6 +370,21 @@ export default {
 		 */
 		received() {
 			return receivedParts(this.message?.receivedAt, this.lang)
+		},
+
+		/**
+		 * The other messages of this message's conversation, newest first,
+		 * from the inbox the page came from or read for a cold open.
+		 *
+		 * @return {Array<object>} The earlier messages.
+		 * @spec openspec/changes/an-inbox-shows-a-conversation-once/tasks.md#task-3
+		 */
+		earlier() {
+			const list =
+				this.inboxMessages.length > 0
+					? this.inboxMessages
+					: this.threadMessages
+			return this.message ? earlierInConversation(list, this.message) : []
 		},
 
 		/** @return {string} Who sent it. */
@@ -504,11 +555,59 @@ export default {
 			this.$emit('titled', true)
 			this.$nextTick(() => this.$refs.title?.focus?.())
 			this.loadRecordTitle()
+			this.loadConversation()
 			const marked = await markOnOpen(this.api, this.message)
 			if (marked.marked) {
 				this.message = { ...this.message, read: true }
 				this.$emit('read', rowId(this.message))
 			}
+		},
+
+		/**
+		 * On a cold open of a message that belongs to a conversation, read
+		 * the inbox once for its earlier messages.
+		 *
+		 * @return {Promise<void>}
+		 * @spec openspec/changes/an-inbox-shows-a-conversation-once/tasks.md#task-3
+		 */
+		async loadConversation() {
+			this.threadMessages = []
+			const thread = this.message?.thread
+			if (
+				this.inboxMessages.length > 0
+				|| typeof thread !== 'string'
+				|| thread.trim() === ''
+				|| typeof this.api?.fetchInbox !== 'function'
+			) {
+				return
+			}
+			const rows = await this.api.fetchInbox().catch(() => null)
+			this.threadMessages = Array.isArray(rows) ? rows : []
+		},
+
+		/**
+		 * @param {object} line An earlier message.
+		 * @param {number} i Its place in the list.
+		 * @return {string} A key for the list.
+		 */
+		earlierId(line, i) {
+			return String(rowId(line) || i)
+		},
+
+		/**
+		 * @param {object} line An earlier message.
+		 * @return {string} Who sent it.
+		 */
+		earlierSender(line) {
+			return senderOf(line)
+		},
+
+		/**
+		 * @param {object} line An earlier message.
+		 * @return {string} When it came in, in the page language.
+		 */
+		earlierDate(line) {
+			return formatDateTime(line?.receivedAt, this.lang)
 		},
 
 		/**
@@ -801,6 +900,25 @@ export default {
 .pq-message-page :deep(.pq-inbox-reply--page h2) {
 	font-size: 1.5rem;
 	margin-block-end: 0.5rem;
+}
+
+.pq-message-page__earlier-list {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+}
+
+.pq-message-page__earlier-item {
+	border-block-start: 1px solid var(--utrecht-color-grey-90, var(--color-border));
+	padding-block: 0.75rem;
+}
+
+.pq-message-page__earlier-head span {
+	color: var(--utrecht-document-muted-color, var(--color-text-maxcontrast));
+}
+
+.pq-message-page__earlier-body {
+	white-space: pre-line;
 }
 
 .pq-message-page__actions {
