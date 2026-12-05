@@ -314,7 +314,39 @@ function detailOf(spot, found) {
 		collection: found.collection,
 		proposeAction:
 			found.rowActions.find((a) => a.type === 'propose-change') || null,
+		switches: switchesOf(spot.block, found),
 	}
+}
+
+/**
+ * A detail block's switches (`switches: [{field, on, off}]`): each whose field
+ * the collection shows and whose `on` and `off` name an update action among
+ * its row actions that sets that field, resolved to those actions.
+ *
+ * @param {object} block The detail block.
+ * @param {{collection: object, rowActions: Array<object>}} found The collection and its row actions.
+ * @return {Array<{field: string, on: object, off: object}>}
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-detail-card-may-draw-a-yes-no-field-as-a-switch
+ */
+export function switchesOf(block, found) {
+	const fields = Array.isArray(found?.collection?.fields) ? found.collection.fields : []
+	const setting = (id, field, value) =>
+		(found?.rowActions || []).find(
+			(a) =>
+				a
+				&& a.id === id
+				&& a.type === 'update'
+				&& a.set
+				&& a.set[field] === value,
+		) || null
+	return (Array.isArray(block?.switches) ? block.switches : [])
+		.filter((entry) => entry && fields.includes(entry.field))
+		.map((entry) => ({
+			field: entry.field,
+			on: setting(entry.on, entry.field, true),
+			off: setting(entry.off, entry.field, false),
+		}))
+		.filter((entry) => entry.on && entry.off)
 }
 
 /**
