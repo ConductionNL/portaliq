@@ -63,15 +63,35 @@
 			<!-- One button beside the heading that opens the first card's
 			     'Change' (board zuidwaard/PtAccount, 'Gegevens wijzigen'); only
 			     while a card on the page offers one. -->
-			<button
-				v-if="edits.offers.length > 0"
-				type="button"
-				class="utrecht-button utrecht-button--primary-action pq-details__change"
-				data-testid="details-change"
-				@click="openFirstEdit">
-				{{ t('Change details') }}
-			</button>
+			<div v-if="offersExport || edits.offers.length > 0" class="pq-details__actions">
+				<!-- 'Alles downloaden' (board zuidwaard/PtAccount): while a card's
+				     row offers the export (download-everything-we-hold). -->
+				<button
+					v-if="offersExport"
+					type="button"
+					class="utrecht-button utrecht-button--secondary-action pq-details__change"
+					data-testid="details-export"
+					:disabled="exportState === 'asking'"
+					@click="askExport">
+					{{ t('Download everything') }}
+				</button>
+				<button
+					v-if="edits.offers.length > 0"
+					type="button"
+					class="utrecht-button utrecht-button--primary-action pq-details__change"
+					data-testid="details-change"
+					@click="openFirstEdit">
+					{{ t('Change details') }}
+				</button>
+			</div>
 		</div>
+		<p
+			v-if="exportLine"
+			class="utrecht-paragraph pq-details__export-status"
+			role="status"
+			data-testid="details-export-status">
+			{{ exportLine }}
+		</p>
 		<p
 			v-if="showsReason"
 			class="utrecht-paragraph"
@@ -223,6 +243,26 @@
 							<path d="M8.59,16.58L13.17,12L8.59,7.41L10,6L16,12L10,18L8.59,16.58Z" />
 						</svg>
 					</a>
+					<button
+						v-else-if="row.action === 'exportAll'"
+						type="button"
+						class="pq-details-card__row pq-details-card__row--action"
+						data-testid="details-export-row"
+						:disabled="exportState === 'asking'"
+						@click="askExport">
+						<span class="pq-details-card__text">
+							<strong>{{ row.title }}</strong>
+							<span class="pq-details-card__meta">{{ exportLine || row.meta }}</span>
+						</span>
+						<svg
+							class="pq-details-card__chevron"
+							width="18"
+							height="18"
+							viewBox="0 0 24 24"
+							aria-hidden="true">
+							<path d="M8.59,16.58L13.17,12L8.59,7.41L10,6L16,12L10,18L8.59,16.58Z" />
+						</svg>
+					</button>
 					<span v-else class="pq-details-card__row">
 						<span class="pq-details-card__text">
 							<strong>{{ row.title }}</strong>
@@ -247,10 +287,12 @@
 
 <script>
 import { defineAsyncComponent } from 'vue'
+import { tabStorage, takeDownloadToken } from '../../../shared/downloadLink.js'
 import { portalTextIn } from '../../components/mijn/greeting.js'
 import { detailsLeadsAndRest, detailsSectionsOf } from '../../components/mijn/home.js'
 import { siteHref } from '../../components/mijn/rows.js'
 import { createDetailsEdits, firstEdit } from './detailsEdits.js'
+import { EXPORT_LINES, exportStateOf } from './detailsExport.js'
 import { calendarDate, readerLocale } from './format.js'
 import { addressLines, detailsCardsIn, reasonText, showsUnavailable } from './registeredDetails.js'
 
@@ -292,7 +334,7 @@ export default {
 	emits: ['removed'],
 
 	data() {
-		return { details: this.initialDetails, live: true, edits: createDetailsEdits() }
+		return { details: this.initialDetails, live: true, edits: createDetailsEdits(), exportState: '' }
 	},
 
 	computed: {
@@ -395,6 +437,26 @@ export default {
 		branches() {
 			return Array.isArray(this.company.branches) ? this.company.branches : []
 		},
+
+		/**
+		 * Whether a card's row offers the export (download-everything-we-hold).
+		 *
+		 * @return {boolean}
+		 * @spec openspec/changes/archive/2026-12-05-download-everything-we-hold/tasks.md#3
+		 */
+		offersExport() {
+			return this.cards.some((card) => card.rows.some((row) => row.action === 'exportAll'))
+		},
+
+		/**
+		 * What the export did, in the page language; '' before anything.
+		 *
+		 * @return {string}
+		 */
+		exportLine() {
+			const key = EXPORT_LINES[this.exportState]
+			return key ? this.t(key) : ''
+		},
 	},
 
 	/**
@@ -405,6 +467,7 @@ export default {
 	 * @spec openspec/specs/site-portal-parity/spec.md#requirement-a-resident-must-see-their-registered-details-req-srp-038
 	 */
 	async mounted() {
+		this.saveMailedExport()
 		if (this.initialDetails !== null) {
 			return
 		}
@@ -427,6 +490,42 @@ export default {
 		 */
 		openFirstEdit() {
 			firstEdit(this.edits)?.open()
+		},
+
+		/**
+		 * Ask for everything as one zip; the link comes by e-mail.
+		 *
+		 * @return {Promise<void>}
+		 * @spec openspec/changes/archive/2026-12-05-download-everything-we-hold/tasks.md#3
+		 */
+		async askExport() {
+			if (this.exportState === 'asking') {
+				return
+			}
+			this.exportState = 'asking'
+			const answer = await this.api.requestExport()
+			if (this.live) {
+				this.exportState = exportStateOf(answer)
+			}
+		},
+
+		/**
+		 * Save the zip a mailed link named, once (`#download=`, kept through
+		 * the sign-in by the shell).
+		 *
+		 * @return {Promise<void>}
+		 * @spec openspec/changes/archive/2026-12-05-download-everything-we-hold/tasks.md#3
+		 */
+		async saveMailedExport() {
+			const token = takeDownloadToken(tabStorage(globalThis))
+			if (!token || typeof this.api.saveExport !== 'function') {
+				return
+			}
+			this.exportState = 'saving'
+			const saved = await this.api.saveExport(token)
+			if (this.live) {
+				this.exportState = saved?.ok ? 'saved' : 'gone'
+			}
 		},
 
 		/**
@@ -466,6 +565,29 @@ export default {
 
 .pq-details__change {
 	flex: none;
+}
+
+.pq-details__actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--utrecht-space-inline-sm, 0.5rem);
+}
+
+/* The export row reads as the rows beside it, as a button. */
+.pq-details-card__row--action {
+	width: 100%;
+	padding-inline: 0;
+	border: 0;
+	background: none;
+	color: inherit;
+	font: inherit;
+	text-align: start;
+	cursor: pointer;
+}
+
+.pq-details-card__row--action:hover strong,
+.pq-details-card__row--action:focus-visible strong {
+	text-decoration: underline;
 }
 
 /* The lead reads as the board's eyebrow over the title. */

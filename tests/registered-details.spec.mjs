@@ -261,6 +261,7 @@ test('site: each empty state says why, and the screen reads the details when it 
 		live: true,
 		details: null,
 		api: { fetchRegisteredDetails: async () => PERSON },
+		saveMailedExport() {},
 	}
 	await page.mounted.call(vm)
 	assert.deepEqual(vm.details, PERSON)
@@ -311,17 +312,20 @@ test('site: a portal words its own cards at the end of My details', async () => 
 	const cards = site.portal.detailsCards
 	const [nl] = detailsCardsIn(cards, 'nl')
 	assert.equal(nl.title, 'Je gegevens en privacy')
-	assert.deepEqual(nl.rows.map((row) => [row.title, row.route]), [
-		['Vraag om verwijdering', '/contact'],
-		['Wie wat ziet', '/privacy'],
+	assert.deepEqual(nl.rows.map((row) => [row.title, row.route, row.action]), [
+		['Download alles wat we over je hebben', '', 'exportAll'],
+		['Vraag om verwijdering', '/contact', ''],
+		['Wie wat ziet', '/privacy', ''],
 	])
 	assert.equal(nl.before, 'Wat we bewaren en hoelang staat in de ')
 	assert.deepEqual(nl.link, { label: 'privacyverklaring', route: '/privacy' })
 	assert.equal(nl.after, '. Vragen? Mail privacy@zuidwaard.example.')
 	const [en] = detailsCardsIn(cards, 'en-GB')
 	assert.equal(en.title, 'Your data and privacy')
-	assert.equal(en.rows[1].title, 'Who sees what')
-	assert.equal(en.rows[1].route, '/privacy', 'a translated row keeps its route')
+	assert.equal(en.rows[0].title, 'Download everything we have about you')
+	assert.equal(en.rows[0].action, 'exportAll', 'a translated row keeps its action')
+	assert.equal(en.rows[2].title, 'Who sees what')
+	assert.equal(en.rows[2].route, '/privacy', 'a translated row keeps its route')
 	assert.equal(en.link.label, 'privacy statement')
 	// No link: the placeholder goes, the line stays; a link without one follows the line.
 	const [bare] = detailsCardsIn([{ title: 'X', text: 'See the {link}.' }], 'nl')
@@ -335,7 +339,10 @@ test('site: a portal words its own cards at the end of My details', async () => 
 	const html = await renderSfc(SITE_PAGE, { api: {}, t, locale: 'nl', portal: site.portal, initialDetails: PERSON })
 	assert.match(html, /data-testid="details-card"/)
 	assert.match(html, /Je gegevens en privacy/)
-	assert.equal((html.match(/data-testid="details-card-row"/g) || []).length, 2)
+	assert.equal((html.match(/data-testid="details-card-row"/g) || []).length, 3)
+	// download-everything-we-hold: the row is a button, and 'Alles downloaden' stands beside the heading.
+	assert.match(html, /<button[^>]*data-testid="details-export-row"/)
+	assert.match(html, /data-testid="details-export"[^>]*>\s*Download everything/)
 	assert.match(html, /Wat we bewaren en hoelang staat in de <a[^>]*>privacyverklaring<\/a>\. Vragen\?/)
 	const none = await renderSfc(SITE_PAGE, { api: {}, t, locale: 'nl', initialDetails: PERSON })
 	assert.doesNotMatch(none, /details-card/)

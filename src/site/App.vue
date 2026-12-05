@@ -598,6 +598,7 @@ import BrandHeader from './components/BrandHeader.vue'
 import FooterColumns from './components/FooterColumns.vue'
 import MarkdownBlock from './components/MarkdownBlock.vue'
 import WidgetGrid from './components/WidgetGrid.vue'
+import { hasDownloadToken, keepDownloadToken } from '../shared/downloadLink.js'
 import { createTranslator, loadBundle, needsBundle } from '../shared/i18n/index.js'
 import { logoutTarget, silentSignInUrl } from '../shared/idleSession.js'
 import { noticesFor } from '../shared/notices.js'
@@ -2502,6 +2503,15 @@ export default {
 				return
 			}
 			// A kept record link opens the page that shows its collection.
+			// A kept export link opens My details, which saves the zip.
+			const details = this.nav.find((entry) => entry.special === 'details')
+			if (details && hasDownloadToken(this.sessionStore())) {
+				this.freshSignIn = false
+				if (this.route !== routeForNav(details)) {
+					this.replaceRoute(routeForNav(details))
+				}
+				return
+			}
 			const opened = openRecordEntry(this.nav)
 			if (opened) {
 				this.freshSignIn = false
@@ -2543,6 +2553,19 @@ export default {
 		},
 
 		/**
+		 * This tab's sessionStorage, or null where it cannot be read.
+		 *
+		 * @return {Storage|null}
+		 */
+		sessionStore() {
+			try {
+				return window.sessionStorage
+			} catch {
+				return null
+			}
+		},
+
+		/**
 		 * Keep a record link from the address for after the sign-in.
 		 *
 		 * @return {void}
@@ -2556,7 +2579,10 @@ export default {
 			} catch {
 				// Without storage the link lives as long as this page view.
 			}
-			consumeOpenTarget(window.location, window.history, storage)
+			// A mailed export link (download-everything-we-hold) waits the same way.
+			if (!keepDownloadToken(window.location, window.history, storage)) {
+				consumeOpenTarget(window.location, window.history, storage)
+			}
 		},
 
 		/**

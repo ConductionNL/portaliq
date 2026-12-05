@@ -54,6 +54,11 @@
 				"title": "Je gegevens en privacy",
 				"rows": [
 					{
+						"title": "Download alles wat we over je hebben",
+						"meta": "één zip met je gegevens, klussen, facturen en berichten · klaar binnen een uur, link per e-mail",
+						"action": "exportAll"
+					},
+					{
 						"title": "Vraag om verwijdering",
 						"meta": "kan na het einde van de garantie; facturen bewaren we 7 jaar omdat dat moet",
 						"route": "/contact"
@@ -73,6 +78,10 @@
 					"en": {
 						"title": "Your data and privacy",
 						"rows": [
+							{
+								"title": "Download everything we have about you",
+								"meta": "one zip with your details, jobs, invoices and messages · ready within an hour, link by e-mail"
+							},
 							{
 								"title": "Ask us to delete your data",
 								"meta": "possible after the warranty ends; we keep invoices for 7 years because the law says so"

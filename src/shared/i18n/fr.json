@@ -178,7 +178,6 @@
 	"Notification settings": "Paramètres de notification",
 	"Changes on your cases": "Changements dans vos dossiers",
 	"New messages": "Nouveaux messages",
-	"News": "Actualités",
 	"E-mail": "E-mail",
 	"Push": "Notification push",
 	"Save": "Enregistrer",
@@ -648,5 +647,14 @@
 	"We cannot show this survey right now. Try again later.": "Nous ne pouvons pas afficher cette enquête pour le moment. Réessayez plus tard.",
 	"We have received your answers. You can close this page.": "Nous avons bien reçu vos réponses. Vous pouvez fermer cette page.",
 	"Your answers are anonymous: they do not carry your name.": "Vos réponses sont anonymes : votre nom n’y figure pas.",
-	"Your answers are kept with your name.": "Vos réponses sont conservées avec votre nom."
+	"Your answers are kept with your name.": "Vos réponses sont conservées avec votre nom.",
+	"Download everything": "Tout télécharger",
+	"Asking for your data…": "Demande de vos données…",
+	"We are making one zip of your data. Within the hour you get an e-mail with a link to download it.": "Nous préparons un fichier zip de vos données. Dans l’heure, vous recevez un e-mail avec un lien pour le télécharger.",
+	"You asked for your data less than an hour ago. The link is in your e-mail.": "Vous avez demandé vos données il y a moins d’une heure. Le lien se trouve dans votre e-mail.",
+	"We have no e-mail address to send the link to. Add one first.": "Nous n’avons pas d’adresse e-mail pour vous envoyer le lien. Ajoutez-en une d’abord.",
+	"Your data could not be requested. Try again later.": "Vos données n’ont pas pu être demandées. Réessayez plus tard.",
+	"Your data is being downloaded…": "Vos données sont en cours de téléchargement…",
+	"Your data has been downloaded.": "Vos données ont été téléchargées.",
+	"This download link no longer works. Ask for your data again.": "Ce lien de téléchargement ne fonctionne plus. Demandez à nouveau vos données."
 }

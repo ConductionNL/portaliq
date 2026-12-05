@@ -3931,7 +3931,12 @@
         "The account could not be created.": "Het account kon niet worden aangemaakt.",
         "Request": "Aanvraag",
         "What is asked of you": "Wat er van u wordt gevraagd",
-        "The form's words in other languages, by language code: formName, confirmationText, intro, fields by name (label, description, placeholder, optionLabels, optionDescriptions) and steps by id (title, description, note). A page in that language shows them; absent words stay as written.": "De woorden van het formulier in andere talen, per taalcode: formName, confirmationText, intro, velden per naam (label, description, placeholder, optionLabels, optionDescriptions) en stappen per id (title, description, note). Een pagina in die taal toont ze; ontbrekende woorden blijven zoals ze zijn geschreven."
+        "The form's words in other languages, by language code: formName, confirmationText, intro, fields by name (label, description, placeholder, optionLabels, optionDescriptions) and steps by id (title, description, note). A page in that language shows them; absent words stay as written.": "De woorden van het formulier in andere talen, per taalcode: formName, confirmationText, intro, velden per naam (label, description, placeholder, optionLabels, optionDescriptions) en stappen per id (title, description, note). Een pagina in die taal toont ze; ontbrekende woorden blijven zoals ze zijn geschreven.",
+        "Your data from %1$s": "Je gegevens bij %1$s",
+        "Your data is ready": "Je gegevens staan klaar",
+        "You asked %1$s for everything it holds about you. Open the link and sign in: your browser saves one zip file.": "Je hebt %1$s gevraagd om alles wat we over je hebben. Open de link en log in: je browser bewaart één zip-bestand.",
+        "The link works once, for 7 days, and only when you are signed in.": "De link werkt één keer, 7 dagen lang, en alleen als je bent ingelogd.",
+        "Download your data": "Download je gegevens"
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"

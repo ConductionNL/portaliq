@@ -110,4 +110,33 @@ class PortalDetailsCardsTest extends TestCase {
 		$out = $shell->project(portal: ['detailsCards' => [['title' => 'Je gegevens en privacy']]]);
 		$this->assertSame(expected: 'Je gegevens en privacy', actual: $out['detailsCards'][0]['title']);
 	}//end testTheShellServesTheCards()
+	/**
+	 * A row keeps `action: exportAll` and nothing else as its action
+	 * (download-everything-we-hold).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-12-05-download-everything-we-hold/tasks.md#2
+	 */
+	public function testARowKeepsOnlyTheExportAction(): void {
+		$cards = (new PortalDetailsCards())->project(
+			cards: [
+				[
+					'title' => 'Je gegevens en privacy',
+					'rows'  => [
+						['title' => 'Download alles', 'action' => 'exportAll'],
+						['title' => 'Verwijder alles', 'action' => 'eraseAll'],
+					],
+				],
+			]
+		);
+
+		$this->assertSame(
+			expected: [
+				['title' => 'Download alles', 'meta' => '', 'action' => 'exportAll'],
+				['title' => 'Verwijder alles', 'meta' => ''],
+			],
+			actual: $cards[0]['rows']
+		);
+	}//end testARowKeepsOnlyTheExportAction()
 }//end class

@@ -197,6 +197,8 @@ use OCA\Portaliq\Kernel\Contracts\PortalOrganisationRestampInterface;
 use OCA\Portaliq\Kernel\Contracts\PortalOverviewInterface;
 use OCA\Portaliq\Kernel\Contracts\PortalPartyTreeResolverInterface;
 use OCA\Portaliq\Kernel\Contracts\PortalPdfExportInterface;
+use OCA\Portaliq\Kernel\Contracts\AccountExportInterface;
+use OCA\Portaliq\Service\Export\AccountExport;
 use OCA\Portaliq\Kernel\Contracts\PortalPlanServiceInterface;
 use OCA\Portaliq\Kernel\Contracts\PortalProvisioningServiceInterface;
 use OCA\Portaliq\Kernel\Contracts\PortalRateLimitInterface;
@@ -873,6 +875,7 @@ final class ContractRegistrar {
 	private function aliasPortalPartyTreeResolverToPortalRuntimeConfigResolver(IRegistrationContext $context): void {
 		$context->registerServiceAlias(PortalPartyTreeResolverInterface::class, PortalPartyTreeResolver::class);
 		$context->registerServiceAlias(PortalPdfExportInterface::class, PortalPdfExport::class);
+		$context->registerServiceAlias(AccountExportInterface::class, AccountExport::class);
 		$context->registerServiceAlias(PortalPlanServiceInterface::class, PortalPlanService::class);
 		$context->registerServiceAlias(PortalProvisioningServiceInterface::class, PortalProvisioningService::class);
 		$context->registerServiceAlias(PortalRateLimitInterface::class, PortalRateLimit::class);
