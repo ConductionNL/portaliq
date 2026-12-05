@@ -122,6 +122,27 @@ class MijnLindenmarkSiteTest extends TestCase {
 	}//end testTheOverviewFollowsTheBoard()
 
 	/**
+	 * A case page heads with its number and day submitted and offers a message; the side
+	 * column says what to expect and who handles the case, and on the overview for whom the
+	 * resident acts and how to reach a person.
+	 *
+	 * @return void
+	 */
+	public function testTheCasePageAndSideColumnFollowTheBoards(): void {
+		$portal = $this->site()['portal'];
+		$head   = $portal['recordHeads'][0];
+		$this->assertSame(expected: 'Zaaknummer {identifier} · ingediend op {startDate}', actual: $head['meta']);
+		$this->assertSame(expected: 'replyToMessage', actual: $head['buttons'][0]['action']);
+
+		$titles = array_column($portal['blockNotes'], 'title');
+		$this->assertSame(expected: ['Wat u van ons mag verwachten', 'Wie behandelt uw zaak', 'Handelend voor', 'Liever een mens?'], actual: $titles);
+		foreach ($portal['blockNotes'] as $note) {
+			$this->assertSame(expected: 'aside', actual: $note['place'], message: $note['title']);
+			$this->assertNotEmpty(actual: $note['translations']['en']['title'], message: $note['title']);
+		}
+	}//end testTheCasePageAndSideColumnFollowTheBoards()
+
+	/**
 	 * Every page ships in nl and in en, under the same route.
 	 *
 	 * @return void
