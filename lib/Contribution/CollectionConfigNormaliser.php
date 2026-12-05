@@ -170,6 +170,8 @@ class CollectionConfigNormaliser {
 		$collection = (new PortalBranchScope())->normalise(collection: $collection);
 		$collection = (new MessageBoxConfigNormaliser())->normalise(collection: $collection);
 		$collection = (new InboxMessageFields())->normalise(collection: $collection);
+		// The date field a record's first open by its owner writes (FirstOpenMark).
+		$collection = $this->keepProjectedField(collection: $collection, key: 'openedAtField');
 
 		return (new RowActionResolver())->normaliseNoticeField(collection: $collection);
 	}//end normaliseInboxKeys()

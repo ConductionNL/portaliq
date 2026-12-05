@@ -51,6 +51,7 @@ use OCA\Portaliq\Contribution\ActionChoice;
 use OCA\Portaliq\Contribution\ActionScopeResolver;
 use OCA\Portaliq\Contribution\FieldMap;
 use OCA\Portaliq\Contribution\SessionPartyField;
+use OCA\Portaliq\Service\FirstOpenMark;
 use OCA\Portaliq\Service\Identity\MandatedFiling;
 use OCA\Portaliq\Contribution\RowActionFiles;
 use OCA\Portaliq\Http\PdfDownloadResponse;
@@ -1556,7 +1557,12 @@ class ContributionController extends Controller implements PortalProtected {
 			return new JSONResponse(['error' => 'not_found'], Http::STATUS_NOT_FOUND);
 		}
 
-		return $this->objectAnswer(collection: $match['collection'], object: $object, target: ['register' => $register, 'schema' => $schema, 'id' => $id]);
+		$target = ['register' => $register, 'schema' => $schema, 'id' => $id];
+		// The first open of a collection that records it (openedAtField).
+		$object = (new FirstOpenMark(writer: $this->writer, reader: $this->reader, logger: $this->logger))
+			->stamp(subject: $subject, match: $match, target: $target, object: $object);
+
+		return $this->objectAnswer(collection: $match['collection'], object: $object, target: $target);
 	}//end object()
 
 	/**
