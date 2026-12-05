@@ -159,6 +159,29 @@ class PortalBlockLayoutTest extends TestCase {
 	}//end testAnEntryMayHideOrderAndTellBlocksApartByDisplay()
 
 	/**
+	 * A cases block's open-only filter is kept as a boolean, on cases only.
+	 *
+	 * @return void
+	 */
+	public function testACasesEntryMayListTheClosedCasesToo(): void {
+		$layout = (new PortalBlockLayout())->project(
+			layout: [
+				['type' => 'cases', 'collection' => 'mijnZaken', 'open' => false],
+				['type' => 'cases', 'collection' => 'mijnZaken', 'open' => 'no', 'order' => 1],
+				['type' => 'tasks', 'collection' => 'mijnZaken', 'open' => false],
+			],
+		);
+
+		$this->assertSame(
+			expected: [
+				['type' => 'cases', 'collection' => 'mijnZaken', 'open' => false],
+				['type' => 'cases', 'collection' => 'mijnZaken', 'order' => 1],
+			],
+			actual: $layout,
+		);
+	}//end testACasesEntryMayListTheClosedCasesToo()
+
+	/**
 	 * A note may stand in the side column; any other place is dropped.
 	 *
 	 * @return void

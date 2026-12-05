@@ -173,6 +173,33 @@ test('an entry may hide a block, order blocks and tell two blocks on one collect
 	assert.equal(other.blocks.length, 7)
 })
 
+test('a portal may let an open-only cases block list the closed cases too', () => {
+	const page = withBlockLayout(
+		{
+			id: 'overzicht',
+			blocks: [
+				{ type: 'cases', collection: 'mijnZaken', open: true },
+				{ type: 'tasks', collection: 'mijnZaken', open: true },
+			],
+		},
+		[
+			{ type: 'cases', collection: 'mijnZaken', open: false },
+			{ type: 'tasks', collection: 'mijnZaken', open: false },
+		],
+		'dossiq',
+		'nl',
+	)
+	assert.equal(page.blocks[0].open, false)
+	assert.equal(page.blocks[1].open, true, 'open is a cases block setting only')
+	const kept = withBlockLayout(
+		{ id: 'overzicht', blocks: [{ type: 'cases', collection: 'mijnZaken', open: true }] },
+		[{ type: 'cases', collection: 'mijnZaken', open: 'no', display: 'row' }],
+		'dossiq',
+		'nl',
+	)
+	assert.equal(kept.blocks[0].open, true, 'a value that is not a boolean changes nothing')
+})
+
 test('an unknown cases display is ignored', () => {
 	const page = withBlockLayout(
 		{ id: 'p', blocks: [{ type: 'cases', collection: 'mijnZaken' }] },
