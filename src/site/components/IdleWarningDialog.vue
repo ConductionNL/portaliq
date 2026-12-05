@@ -176,7 +176,7 @@ export default {
 		 * @spec openspec/changes/archive/2026-09-30-signin-session-idle-warning-and-sso/tasks.md#T06
 		 */
 		t(key, vars = {}) {
-			const strings = STRINGS[this.locale] || STRINGS.nl
+			const strings = STRINGS[this.locale] || STRINGS.en
 			return (strings[key] || key).replace(/\{(\w+)\}/g, (_, name) =>
 				String(vars[name] ?? ''),
 			)

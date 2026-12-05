@@ -66,7 +66,8 @@ class MijnLindenmarkSiteTest extends TestCase {
 		$this->assertSame(expected: 'Mijn Lindenmark', actual: $portal['title']);
 		$this->assertSame(expected: 'frankendesk', actual: $portal['theme']);
 		$this->assertTrue(condition: $portal['bindsDefaultOrganisation']);
-		$this->assertSame(expected: ['nl', 'en'], actual: $portal['locales']);
+		// Board frankendesk/PtHeader: NL, EN, FR and DE (site-french-and-german REQ-SFG-004).
+		$this->assertSame(expected: ['nl', 'en', 'fr', 'de'], actual: $portal['locales']);
 		$this->assertContains(needle: 'public', haystack: $portal['authentication']['modes']);
 		// Board PtStart: the European digital identity and the account at the ministry.
 		$this->assertContains(needle: 'eidas', haystack: $portal['authentication']['modes']);
@@ -74,6 +75,12 @@ class MijnLindenmarkSiteTest extends TestCase {
 		$this->assertFileExists(filename: __DIR__.'/../../../img/'.$portal['logoAsset']);
 		$this->assertStringContainsString(needle: 'bestaan niet', haystack: $portal['footer']['colophon']);
 		$this->assertStringContainsString(needle: 'do not exist', haystack: $portal['footer']['translations']['en']['colophon']);
+		$this->assertStringContainsString(needle: "n'existent pas", haystack: $portal['footer']['translations']['fr']['colophon']);
+		$this->assertStringContainsString(needle: 'gibt es nicht', haystack: $portal['footer']['translations']['de']['colophon']);
+		$this->assertSame(expected: 'Se connecter avec votre compte', actual: $portal['authentication']['translations']['fr']['modeLabels']['oidc']['button']);
+		$this->assertSame(expected: 'Mit Ihrem Konto anmelden', actual: $portal['authentication']['translations']['de']['modeLabels']['oidc']['button']);
+		$subtitle = $portal['regions']['header'][0]['props']['subtitle'];
+		$this->assertSame(expected: ['nl', 'en', 'fr', 'de'], actual: array_keys($subtitle));
 	}//end testThePortalIsLaFrankendesksCitizenPortal()
 
 	/**
@@ -83,7 +90,13 @@ class MijnLindenmarkSiteTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheStartPageFollowsTheBoard(): void {
-		foreach (['nl' => 'Wat heeft u nodig?', 'en' => 'What do you need?'] as $locale => $question) {
+		$questions = [
+			'nl' => 'Wat heeft u nodig?',
+			'en' => 'What do you need?',
+			'fr' => 'De quoi avez-vous besoin ?',
+			'de' => 'Was brauchen Sie?',
+		];
+		foreach ($questions as $locale => $question) {
 			$widgets = $this->home(locale: $locale)['body']['widgets'];
 			$keys    = array_column($widgets, 'widgetKey');
 
@@ -122,19 +135,36 @@ class MijnLindenmarkSiteTest extends TestCase {
 	}//end testTheOverviewFollowsTheBoard()
 
 	/**
-	 * Every page ships in nl and in en, under the same route.
+	 * Every page ships in nl, en, fr and de, under the same route, and every
+	 * language's menus offer the four languages.
 	 *
 	 * @return void
 	 */
-	public function testEveryPageShipsInBothLanguages(): void {
-		$routes = ['nl' => [], 'en' => []];
+	public function testEveryPageShipsInEveryLanguage(): void {
+		$routes = ['nl' => [], 'en' => [], 'fr' => [], 'de' => []];
 		foreach ($this->site()['pages'] as $page) {
 			$routes[$page['locale']][] = $page['route'];
 		}
 
-		sort($routes['nl']);
-		sort($routes['en']);
-		$this->assertSame(expected: $routes['nl'], actual: $routes['en']);
+		foreach (array_keys($routes) as $locale) {
+			sort($routes[$locale]);
+			$this->assertSame(expected: $routes['nl'], actual: $routes[$locale], message: $locale);
+		}
+
 		$this->assertCount(expectedCount: 16, haystack: $routes['nl']);
-	}//end testEveryPageShipsInBothLanguages()
+
+		$menus = [];
+		foreach ($this->site()['menus'] as $menu) {
+			$menus[$menu['locale']][] = $menu;
+			$links = array_column($menu['items'], 'link');
+			if (in_array(needle: '?lang=nl', haystack: $links, strict: true) === true) {
+				$this->assertSame(expected: ['?lang=nl', '?lang=en', '?lang=fr', '?lang=de'], actual: $links);
+			}
+		}
+
+		$this->assertSame(expected: ['nl', 'en', 'fr', 'de'], actual: array_keys($menus));
+		foreach ($menus as $locale => $list) {
+			$this->assertCount(expectedCount: 3, haystack: $list, message: $locale);
+		}
+	}//end testEveryPageShipsInEveryLanguage()
 }//end class

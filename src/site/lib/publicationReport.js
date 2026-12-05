@@ -72,7 +72,7 @@ const WORDS = {
  * @spec openspec/changes/archive/2026-11-29-publication-error-reports-and-withheld-notices/specs/portal-federated-search/spec.md#requirement-a-report-reaches-the-named-owner-req-per-002
  */
 export function reportWords(locale) {
-	return WORDS[locale] || WORDS.nl
+	return WORDS[locale] || WORDS.en
 }
 
 /**

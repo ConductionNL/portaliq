@@ -76,7 +76,7 @@ export const strings = {
  * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-catalogue-block-searches-and-filters-the-portals-public-catalogue
  */
 export function word(lang, key, vars = {}) {
-	let text = (strings[textLanguage(lang)] || strings.nl)[key] || key
+	let text = (strings[textLanguage(lang)] || strings.en)[key] || key
 	for (const [name, value] of Object.entries(vars)) {
 		text = text.split(`{${name}}`).join(String(value))
 	}

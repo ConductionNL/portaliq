@@ -74,6 +74,9 @@ test('no site module picks Dutch for every language but English', () => {
 					/startsWith\('en'\)|===\s*'en'\s*\?\s*'en(-GB)?'\s*:\s*'nl(-NL)?'/.test(
 						source,
 					)
+					|| /\[[^\]]*\]\s*\|\|\s*(strings|STRINGS|WORDS|LABELS|bundles)\.nl\b/.test(
+						source,
+					)
 				) {
 					offenders.push(path.slice(ROOT.length + 1))
 				}

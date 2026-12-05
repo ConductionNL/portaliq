@@ -67,7 +67,7 @@ export function withStrings(t, locale) {
  * @spec openspec/specs/site-portal-parity/spec.md#requirement-the-account-pages-speak-the-pages-language
  */
 export function withBundles(bundles, t, locale) {
-	const bundle = bundles[pageLocale(locale)] || bundles.nl
+	const bundle = bundles[pageLocale(locale)] || bundles.en || bundles.nl
 	const translate = (key, vars) => {
 		const own = interpolate(bundle[key] || key, vars)
 		if (typeof t !== 'function') {

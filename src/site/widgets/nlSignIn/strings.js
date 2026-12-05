@@ -20,4 +20,20 @@ export default {
 		or: 'or',
 		demoMark: 'DEMO',
 	},
+	fr: {
+		signIn: 'Se connecter',
+		goTo: 'Aller à {name}',
+		ownArea: 'Aller à votre espace personnel',
+		none: "Ce portail ne propose pas encore de moyen de connexion.",
+		or: 'ou',
+		demoMark: 'DÉMO',
+	},
+	de: {
+		signIn: 'Anmelden',
+		goTo: 'Zu {name}',
+		ownArea: 'Zu Ihrem eigenen Bereich',
+		none: 'Dieses Portal bietet noch keine Möglichkeit zur Anmeldung.',
+		or: 'oder',
+		demoMark: 'DEMO',
+	},
 }

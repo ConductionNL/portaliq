@@ -566,7 +566,7 @@ export default {
 		 * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-news-article-page-shows-one-public-item-chosen-by-the-route
 		 */
 		say(key, vars) {
-			return interpolate((strings[pageLocale()] || strings.nl)[key], vars)
+			return interpolate((strings[pageLocale()] || strings.en)[key], vars)
 		},
 
 		/**

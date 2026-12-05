@@ -75,7 +75,7 @@ export default {
 		 * @spec openspec/changes/archive/2026-12-01-form-statements-intro-and-confirmation-mail/tasks.md#t03
 		 */
 		words() {
-			return WORDS[pageLocale(this.locale)] || WORDS.nl
+			return WORDS[pageLocale(this.locale)] || WORDS.en
 		},
 	},
 

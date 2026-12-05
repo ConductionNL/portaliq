@@ -39,7 +39,7 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-25-help-texts-and-form-help/specs/site-help-texts/spec.md#requirement-a-page-and-each-part-of-mijn-omgeving-can-carry-a-help-text-req-htf-002
 		 */
 		label() {
-			return (strings[pageLocale()] || strings.nl).page
+			return (strings[pageLocale()] || strings.en).page
 		},
 	},
 }

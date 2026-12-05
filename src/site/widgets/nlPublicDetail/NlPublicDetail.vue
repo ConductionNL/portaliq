@@ -408,7 +408,7 @@ export default {
 		 * @spec openspec/changes/archive/2026-12-02-public-detail-page-for-a-provider-item/tasks.md#task-3
 		 */
 		say(key, vars) {
-			return interpolate((strings[pageLocale()] || strings.nl)[key], vars)
+			return interpolate((strings[pageLocale()] || strings.en)[key], vars)
 		},
 
 		/**

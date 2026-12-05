@@ -176,7 +176,7 @@ export default {
 		 * @spec openspec/specs/portal-federated-search/spec.md
 		 */
 		say(key) {
-			return (strings[pageLocale()] || strings.nl)[key]
+			return (strings[pageLocale()] || strings.en)[key]
 		},
 	},
 }

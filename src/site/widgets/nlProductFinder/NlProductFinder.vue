@@ -438,7 +438,7 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-25-public-faq-and-product-finder/tasks.md#t04
 		 */
 		say(key) {
-			return (strings[pageLocale()] || strings.nl)[key]
+			return (strings[pageLocale()] || strings.en)[key]
 		},
 
 		/**

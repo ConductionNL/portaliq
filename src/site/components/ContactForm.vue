@@ -144,7 +144,7 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-25-contact-page-question-form-and-not-found/tasks.md#t01
 		 */
 		words() {
-			return STRINGS[pageLocale(this.locale)] || STRINGS.nl
+			return STRINGS[pageLocale(this.locale)] || STRINGS.en
 		},
 
 		/**
