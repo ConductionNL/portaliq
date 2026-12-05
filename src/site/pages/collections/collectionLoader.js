@@ -54,6 +54,8 @@ function blockCollectionIds(block) {
 		readsRows(block) ? block.collection : undefined,
 		...[...(block?.lookups || [])].map((lookup) => lookup?.collection),
 		block?.status?.collection,
+		// What comes next today, on a text block (board wilgenboom/Detail).
+		block?.next?.collection,
 		...calendarSourceIds(block),
 	]
 }
