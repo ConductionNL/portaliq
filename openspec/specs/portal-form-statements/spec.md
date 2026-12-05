@@ -44,3 +44,15 @@ After a submission the confirmation page SHALL show the binding's title, its bod
 #### Scenario: No decision date
 - **WHEN** the case type gives no decision date
 - **THEN** the sentence about the decision date is left out
+
+### Requirement: The confirmation page opens the case the submission became (REQ-FCI-004)
+
+When a signed-in resident's submission becomes a record in one of that resident's own case collections (the form's destination register and schema), the submit answer SHALL name it as `caseLink` (`app`, `collection`, `id`) and the confirmation page SHALL show "Naar uw zaak" as its primary button, opening Mijn zaken on that case, and "Naar het overzicht" beside it (board frankendesk/PtCheck). Without a signed-in subject or such a collection the page SHALL keep "Naar mijn zaken". The link opens the case through the resident's own scoped read, so it opens nothing they may not see.
+
+#### Scenario: A move filed as a case
+- **WHEN** Noor sends "Verhuizing doorgeven" on Mijn Lindenmark and dossiq files case LM-2026-00872
+- **THEN** the confirmation shows "Naar uw zaak", which opens LM-2026-00872 under Mijn zaken, and "Naar het overzicht"
+
+#### Scenario: An anonymous request
+- **WHEN** a visitor who is not signed in sends a form
+- **THEN** the answer carries no `caseLink` and the page shows neither button

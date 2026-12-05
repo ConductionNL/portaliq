@@ -114,6 +114,13 @@ class PortalIntakeController extends Controller implements PortalProtected {
 	private readonly PortalIntakeConfirmationInterface $confirmation;
 
 	/**
+	 * Names the case a signed-in resident's submission became, or null without a registry.
+	 *
+	 * @var SubmittedCaseLink|null
+	 */
+	private readonly ?SubmittedCaseLink $caseLinks;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param IRequest $request The request.
@@ -196,6 +203,7 @@ class PortalIntakeController extends Controller implements PortalProtected {
 			deepLinks: $deepLinks
 		);
 		$this->confirmation = new PortalIntakeConfirmation(confirmationMail: $confirmationMail);
+		$this->caseLinks    = SubmittedCaseLink::over(registry: $registry);
 	}//end __construct()
 
 	/**
@@ -706,7 +714,17 @@ class PortalIntakeController extends Controller implements PortalProtected {
 			return new JSONResponse($refusal['body'], $refusal['status']);
 		}
 
-		return $this->acknowledged(submitted: $submitted, site: $site, render: $render, prepared: $prepared, waiting: $waiting);
+		$answer   = (array)($submitted['answer'] ?? []);
+		$caseLink = $this->caseLinks?->forSubmission(subject: $subject, binding: $binding, answer: $answer);
+
+		return $this->acknowledged(
+			submitted: $submitted,
+			site: $site,
+			render: $render,
+			prepared: $prepared,
+			waiting: $waiting,
+			caseLink: $caseLink
+		);
 	}//end deliver()
 
 	/**
@@ -794,12 +812,21 @@ class PortalIntakeController extends Controller implements PortalProtected {
 	 * @param array<string, mixed> $render    The rendered form.
 	 * @param array<string, mixed> $prepared  The checked answers and their server-side companions.
 	 * @param array<string, mixed>|null $waiting The co-signer the case waits on (CaseCosign::prepare()), or null.
+	 * @param array<string, string>|null $caseLink The case the submission became, in the resident's own collections, or null.
 	 *
 	 * @return JSONResponse
 	 *
 	 * @spec openspec/specs/portal-intake-form/spec.md
+	 * @spec openspec/specs/portal-form-statements/spec.md#requirement-the-confirmation-page-opens-the-case-the-submission-became-req-fci-004
 	 */
-	private function acknowledged(array $submitted, array $site, array $render, array $prepared, ?array $waiting = null): JSONResponse {
+	private function acknowledged(
+		array $submitted,
+		array $site,
+		array $render,
+		array $prepared,
+		?array $waiting=null,
+		?array $caseLink=null
+	): JSONResponse {
 		$invited = $this->caseCosign?->invited(site: $site, render: $render, prepared: $waiting, submitted: $submitted, answers: $prepared['answers']);
 		[$prepared['answers'], $more] = ($invited ?? [$prepared['answers'], []]);
 		$answer    = $submitted['answer'];
@@ -811,7 +838,8 @@ class PortalIntakeController extends Controller implements PortalProtected {
 			array_merge(
 				$moments,
 				$this->acknowledgement(answer: $answer, reference: $reference, render: $render, mailedTo: $mailedTo),
-				$more
+				$more,
+				['caseLink' => $caseLink]
 			)
 		);
 	}//end acknowledged()

@@ -193,7 +193,7 @@ test('the confirmation offers "Naar mijn zaken" to a signed-in resident only', a
 	globalThis.window = saved
 	const source = (await import('node:fs')).readFileSync('src/site/components/IntakeFormBlock.vue', 'utf8')
 	assert.match(source, /data-testid="intake-form-my-cases"/)
-	assert.match(source, /v-if="myCasesHref"/)
+	assert.match(source, /v-(?:else-)?if="myCasesHref"/)
 })
 
 test('the confirmation names when the request arrived, its term starts and a decision is due (decision 179)', () => {

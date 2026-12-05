@@ -19,14 +19,59 @@
  * @param {boolean} words.isLast Whether this is the page on screen.
  * @param {string} words.pageTitle The page's own title, or ''.
  * @param {string} words.choice The portal's `breadcrumb`: `menu` or `page`.
+ * @param {string} [words.fromPage] The title of the published page at a crumb above the page on screen, or ''.
  * @return {string}
  * @spec openspec/changes/archive/2026-11-29-site-breadcrumb-follows-the-school-boards/specs/site-look/spec.md#requirement-a-portal-chooses-the-words-of-the-last-crumb
  */
-export function crumbLabel({ fromRoute, fromMenu, isLast, pageTitle, choice }) {
+export function crumbLabel({ fromRoute, fromMenu, isLast, pageTitle, choice, fromPage = '' }) {
 	if (isLast && choice === 'page' && String(pageTitle || '').trim() !== '') {
 		return String(pageTitle).trim()
 	}
-	return fromMenu || fromRoute
+	if (fromMenu) {
+		return fromMenu
+	}
+	// A crumb above the page no menu names reads its own page's title
+	// ("Home › Verhuizing doorgeven › Aanvragen"), never the bare slug.
+	const titled = String(fromPage || '').trim()
+	return titled !== '' ? titled : fromRoute
+}
+
+/**
+ * The routes above the page on screen that no menu names: their crumbs
+ * need the title of the page published there.
+ *
+ * @param {string} route The route on screen.
+ * @param {function(string): string} labelFor The header menu's words for a route, or ''.
+ * @return {Array<string>} The routes, outermost first.
+ */
+export function unnamedParentRoutes(route, labelFor) {
+	const segments = String(route || '/').split('/').filter(Boolean)
+	const routes = []
+	for (let index = 1; index < segments.length; index++) {
+		const parent = `/${segments.slice(0, index).join('/')}`
+		if (!labelFor(parent)) {
+			routes.push(parent)
+		}
+	}
+	return routes
+}
+
+/**
+ * The titles of the portal's published pages by route.
+ *
+ * @param {Array<{route: string, title: string}>} pages The page summaries.
+ * @return {Object<string, string>}
+ */
+export function pageTitlesByRoute(pages) {
+	const titles = {}
+	for (const page of Array.isArray(pages) ? pages : []) {
+		const route = String(page?.route || '')
+		const title = String(page?.title || '').trim()
+		if (route !== '' && title !== '') {
+			titles[route] = title
+		}
+	}
+	return titles
 }
 
 /**

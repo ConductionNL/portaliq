@@ -229,6 +229,7 @@ test('a valid submission answers with a reference, an invalid one with the field
 		confirmationText: 'Bedankt.',
 		confirmation: null,
 		mailedTo: '',
+		caseLink: null,
 		waiting: '',
 		moments: { receivedAt: '', termStartsAt: '', deadline: '', receivedOutsideWorkingHours: false },
 		errors: {},
