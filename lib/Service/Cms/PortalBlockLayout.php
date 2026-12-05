@@ -57,6 +57,7 @@ class PortalBlockLayout {
 	public const DISPLAYS = [
 		'steps' => ['list', 'bars', 'highlight'],
 		'cases' => ['folder', 'compact', 'row'],
+		'collection' => ['list'],
 	];
 
 	/**
@@ -224,6 +225,11 @@ class PortalBlockLayout {
 
 		if ($type === 'detail') {
 			return $this->opensRow(when: ($entry['opensRow'] ?? null));
+		}
+
+		// A collection table drawn as a list: how its rows read (board zuidwaard/PtInvoices).
+		if ($type === 'collection') {
+			return (new PortalBlockLayoutRows())->forEntry(entry: $entry);
 		}
 
 		return [];

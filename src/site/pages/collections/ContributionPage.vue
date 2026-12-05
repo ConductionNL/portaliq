@@ -327,6 +327,7 @@
 						:labelledby="groupHeadingId(item, group)"
 						:t="tr"
 						:locale="lang"
+						:rowsLayout="listLayoutOf(item)"
 						@select="select(item.collection, $event)"
 						@rowAction="
 							(action, row) => onRowAction(item, action, row)
@@ -345,6 +346,7 @@
 					:labelledby="labelOf(item)"
 					:t="tr"
 					:locale="lang"
+					:rowsLayout="listLayoutOf(item)"
 					@select="select(item.collection, $event)"
 					@rowAction="(action, row) => onRowAction(item, action, row)" />
 				<!-- A block that shows its first rows (`limit`) leads to all of
@@ -2194,6 +2196,19 @@ export default {
 				},
 				this.lang,
 			)
+		},
+
+		/**
+		 * How a table's rows read when the portal draws it as a list, or null
+		 * for the table (zuidwaard/PtInvoices: Al je facturen aside).
+		 *
+		 * @param {object} item The resolved block.
+		 * @return {object|null}
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-draw-a-collection-table-as-a-list
+		 */
+		listLayoutOf(item) {
+			const rows = item.block?.rows
+			return item.block?.display === 'list' && rows && typeof rows === 'object' ? rows : null
 		},
 
 		rowsProps(item) {

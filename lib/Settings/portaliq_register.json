@@ -3,7 +3,7 @@
     "info": {
         "title": "Portaliq Register",
         "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry, traffic record, form and landing-page submission the app reads and writes.",
-        "version": "0.175.0"
+        "version": "0.176.0"
     },
     "x-openregister": {
         "type": "application",
@@ -20,7 +20,7 @@
                 "slug": "portaliq",
                 "title": "Portaliq Register",
                 "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry and traffic record the app reads and writes.",
-                "version": "0.175.0",
+                "version": "0.176.0",
                 "schemas": [
                     "exampleDocument",
                     "glossaryTerm",
@@ -2931,7 +2931,7 @@
             "portal": {
                 "slug": "portal",
                 "icon": "Web",
-                "version": "0.68.0",
+                "version": "0.69.0",
                 "title": "Portal",
                 "authorization": {
                     "read": [
@@ -4167,6 +4167,83 @@
                                     "maxLength": 80,
                                     "description": "The display the app gave the block, when two blocks of one type stand on one collection (the messages as a list and as recent changes). Empty: any display.",
                                     "example": "recent"
+                                },
+                                "rows": {
+                                    "title": "How the rows of a table drawn as a list read",
+                                    "type": "object",
+                                    "description": "On a `collection` block with `display: list`: each row reads a title (`titleTemplate`, `{field}` places; else the first column), a line under it (`subtitleTemplate`, or `subtitleTemplates` per stored status), and on the right the amount of `amountField` over a pill with the status of `statusField` in the collection's words, its tone per status in `statusTones` (neutral, success, warning, error). `translations` gives the sentences per language code. Board zuidwaard/PtInvoices: Al je facturen in the side column. A row opens its record; its actions stay on the record's card.",
+                                    "properties": {
+                                        "titleTemplate": {
+                                            "type": "string",
+                                            "maxLength": 200
+                                        },
+                                        "subtitleTemplate": {
+                                            "type": "string",
+                                            "maxLength": 200
+                                        },
+                                        "subtitleTemplates": {
+                                            "type": "object",
+                                            "maxProperties": 20,
+                                            "additionalProperties": {
+                                                "type": "string",
+                                                "maxLength": 200
+                                            }
+                                        },
+                                        "amountField": {
+                                            "type": "string",
+                                            "maxLength": 80
+                                        },
+                                        "statusField": {
+                                            "type": "string",
+                                            "maxLength": 80
+                                        },
+                                        "statusTones": {
+                                            "type": "object",
+                                            "maxProperties": 20,
+                                            "additionalProperties": {
+                                                "type": "string",
+                                                "enum": [
+                                                    "neutral",
+                                                    "success",
+                                                    "warning",
+                                                    "error"
+                                                ]
+                                            }
+                                        },
+                                        "translations": {
+                                            "type": "object",
+                                            "additionalProperties": {
+                                                "type": "object",
+                                                "properties": {
+                                                    "titleTemplate": {
+                                                        "type": "string",
+                                                        "maxLength": 200
+                                                    },
+                                                    "subtitleTemplate": {
+                                                        "type": "string",
+                                                        "maxLength": 200
+                                                    },
+                                                    "subtitleTemplates": {
+                                                        "type": "object",
+                                                        "maxProperties": 20,
+                                                        "additionalProperties": {
+                                                            "type": "string",
+                                                            "maxLength": 200
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    },
+                                    "example": {
+                                        "titleTemplate": "{invoiceLines.0.itemName}",
+                                        "subtitleTemplate": "factuur {invoiceNumber} · {invoiceDate} · betalen voor {dueDate}",
+                                        "amountField": "grossAmount",
+                                        "statusField": "lifecycleState",
+                                        "statusTones": {
+                                            "paid": "success"
+                                        }
+                                    }
                                 },
                                 "opensRow": {
                                     "type": "object",

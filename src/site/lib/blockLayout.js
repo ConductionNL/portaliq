@@ -8,7 +8,8 @@
 // (`order`), whether it stands at all (`hidden`), one line under each of
 // its items (`line`, per language in `lines`) and, for a `cases` block,
 // whether it lists open cases only (`open`) and, for a `detail` block, which
-// row it shows before the resident picks one (`opensRow`). The app's page stays generic;
+// row it shows before the resident picks one (`opensRow`), and for a
+// `collection` table drawn as a `list`, how its rows read (`rows`). The app's page stays generic;
 // the portal draws it the way its own boards do. Plain functions without
 // Vue, so node tests them.
 //
@@ -21,6 +22,29 @@ export const PLACES = ['top', 'main', 'aside']
 const DISPLAYS = {
 	steps: ['list', 'bars', 'highlight'],
 	cases: ['folder', 'compact', 'row'],
+	collection: ['list'],
+}
+
+/**
+ * How a collection table's rows read as a list, in the page language: the
+ * entry's `rows` with the sentences of `rows.translations[locale]` (or its
+ * language) over them. Null without keys.
+ *
+ * @param {object} rows The entry's `rows`.
+ * @param {string} locale The page language.
+ * @return {object|null} `{titleTemplate, subtitleTemplate, subtitleTemplates, amountField, statusField, statusTones}`.
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-draw-a-collection-table-as-a-list
+ */
+export function rowsIn(rows, locale) {
+	if (!rows || typeof rows !== 'object' || Array.isArray(rows)) {
+		return null
+	}
+	const { translations, ...base } = rows
+	const lang = String(locale || '')
+	const all = translations && typeof translations === 'object' ? translations : {}
+	const own = all[lang] || all[lang.split('-')[0]]
+	const merged = { ...base, ...(own && typeof own === 'object' ? own : {}) }
+	return Object.keys(merged).length > 0 ? merged : null
 }
 
 /**
@@ -128,6 +152,11 @@ function laidOut(block, entry, locale) {
 	}
 	// A detail block that opens on the first row meeting a condition until
 	// the resident picks one (zuidwaard/PtInvoices opens on the open invoice).
+	// A collection table drawn as a list reads its rows this way
+	// (zuidwaard/PtInvoices: Al je facturen in the side column).
+	if (block.type === 'collection' && changed.display === 'list') {
+		changed.rows = rowsIn(entry.rows, locale) || {}
+	}
 	if (block.type === 'detail' && validRowWhen(entry.opensRow)) {
 		changed.opensRow = { field: entry.opensRow.field, in: [...entry.opensRow.in] }
 	}
