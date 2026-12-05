@@ -14,7 +14,7 @@
  *
  *     PLAYWRIGHT_BASE_URL=http://localhost:8095 npx playwright test mijn-kvk-password-sign-in
  *
- * @spec openspec/changes/portal-signin-session-token/specs/portaliq-cms/spec.md
+ * @spec openspec/specs/portaliq-cms/spec.md#requirement-the-account-way-in-may-ask-for-its-fields-in-the-page
  */
 import { expect, test } from '@playwright/test'
 
