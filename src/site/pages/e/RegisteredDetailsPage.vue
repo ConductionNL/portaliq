@@ -58,7 +58,7 @@
 			{{ intro }}
 		</p>
 		<p
-			v-if="details.available !== true"
+			v-if="showsReason"
 			class="utrecht-paragraph"
 			role="status"
 			data-testid="details-unavailable">
@@ -184,7 +184,7 @@ import { defineAsyncComponent } from 'vue'
 import { portalTextIn } from '../../components/mijn/greeting.js'
 import { detailsLeadsAndRest, detailsSectionsOf } from '../../components/mijn/home.js'
 import { calendarDate, readerLocale } from './format.js'
-import { addressLines, reasonText } from './registeredDetails.js'
+import { addressLines, reasonText, showsUnavailable } from './registeredDetails.js'
 
 export default {
 	name: 'RegisteredDetailsPage',
@@ -255,6 +255,18 @@ export default {
 
 		reason() {
 			return reasonText(this.details?.reason)
+		},
+
+		/**
+		 * Whether the page says why it shows no registered record: not when
+		 * the way in carries no identifier and other apps fill the page.
+		 *
+		 * @return {boolean}
+		 * @spec openspec/specs/registered-details/spec.md#requirement-an-unavailable-source-says-so-req-ird-003
+		 */
+		showsReason() {
+			const sections = this.detailsSections.lead.length + this.detailsSections.rest.length
+			return showsUnavailable(this.details, sections)
 		},
 
 		person() {
