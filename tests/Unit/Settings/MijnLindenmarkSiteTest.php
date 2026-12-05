@@ -143,6 +143,21 @@ class MijnLindenmarkSiteTest extends TestCase {
 	}//end testTheCasePageAndSideColumnFollowTheBoards()
 
 	/**
+	 * Signed in, the menu stands in the header in board PtHeader's order, without the reports
+	 * section no Lindenmark board draws.
+	 *
+	 * @return void
+	 */
+	public function testTheMenuStandsInTheHeaderAsPtHeaderDraws(): void {
+		$menu = $this->site()['portal']['residentMenu'];
+		$this->assertTrue(condition: $menu['inHeader']);
+		$this->assertSame(expected: ['Overzicht', 'Mijn zaken', 'Berichten', 'Mijn gegevens'], actual: array_column($menu['groups'], 'title'));
+		$this->assertContains(needle: 'portaliq:meldingen', haystack: $menu['leaveOut']);
+		// The header variant has no slot for the chooser, so it stays above the content.
+		$this->assertArrayNotHasKey(key: 'actingForInHeader', array: $menu);
+	}//end testTheMenuStandsInTheHeaderAsPtHeaderDraws()
+
+	/**
 	 * Every page ships in nl and in en, under the same route.
 	 *
 	 * @return void

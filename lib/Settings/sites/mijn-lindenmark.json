@@ -1,5 +1,5 @@
 {
-	"$comment": "The citizen portal of La Frankendesk's example (workspace-demo type `ministry` with `--style frankendesk`): Mijn Lindenmark, the portal of the fictitious Ministerie van Burgerzaken en Binnenland of the fictitious Republic of Lindenmark, after the boards frankendesk/PtHeader, PtStart and PtFooter (design-system screens-src/frankendesk). Public pages only in this slice: the start page, the service pages and the information pages, nl and en. The signed-in pages (PtOverview, PtCase, PtMessages, PtDocuments, PtMyData) and the example resident follow in their own changes. The colours are the boards' v1 violet, set as tokens, because the frankendesk set's own palette is the v2 tricolore. The signed-in overview follows board frankendesk/PtOverview: the greeting with 'Nieuwe aanvraag', then Vraagt uw actie, Mijn zaken and Nieuwe berichten, without the start tiles or the recent-changes list (portal.blockLayout, portal.greetingActions). A case page follows board frankendesk/PtCase: the head reads 'Zaaknummer ... · ingediend op ...' with 'Bericht sturen', and the side column says what the resident may expect and which team handles the case; the overview's side column names for whom she acts and how to reach a person (portal.recordHeads, portal.blockNotes).",
+	"$comment": "The citizen portal of La Frankendesk's example (workspace-demo type `ministry` with `--style frankendesk`): Mijn Lindenmark, the portal of the fictitious Ministerie van Burgerzaken en Binnenland of the fictitious Republic of Lindenmark, after the boards frankendesk/PtHeader, PtStart and PtFooter (design-system screens-src/frankendesk). Public pages only in this slice: the start page, the service pages and the information pages, nl and en. The signed-in pages (PtOverview, PtCase, PtMessages, PtDocuments, PtMyData) and the example resident follow in their own changes. The colours are the boards' v1 violet, set as tokens, because the frankendesk set's own palette is the v2 tricolore. The signed-in overview follows board frankendesk/PtOverview: the greeting with 'Nieuwe aanvraag', then Vraagt uw actie, Mijn zaken and Nieuwe berichten, without the start tiles or the recent-changes list (portal.blockLayout, portal.greetingActions). A case page follows board frankendesk/PtCase: the head reads 'Zaaknummer ... · ingediend op ...' with 'Bericht sturen', and the side column says what the resident may expect and which team handles the case; the overview's side column names for whom she acts and how to reach a person (portal.recordHeads, portal.blockNotes). Signed in, the menu stands in the header as board frankendesk/PtHeader draws it: Overzicht, Mijn zaken, Berichten, Mijn gegevens (portal.residentMenu); the board's Documenten and Diensten have no section of the own area yet.",
 	"id": "mijn-lindenmark",
 	"name": "Mijn Lindenmark",
 	"description": "The citizen portal of La Frankendesk's example: services, sign-in and help of the fictitious Ministerie van Burgerzaken en Binnenland of the Republic of Lindenmark, in nl and en.",
@@ -292,7 +292,54 @@
 					}
 				}
 			}
-		]
+		],
+		"residentMenu": {
+			"inHeader": true,
+			"groups": [
+				{
+					"title": "Overzicht",
+					"titles": {
+						"en": "Overview"
+					},
+					"items": [
+						"overview"
+					]
+				},
+				{
+					"title": "Mijn zaken",
+					"titles": {
+						"en": "My cases"
+					},
+					"items": [
+						"cases"
+					]
+				},
+				{
+					"title": "Berichten",
+					"titles": {
+						"en": "Messages"
+					},
+					"items": [
+						"inbox"
+					]
+				},
+				{
+					"title": "Mijn gegevens",
+					"titles": {
+						"en": "My details"
+					},
+					"items": [
+						"details",
+						"access",
+						"account"
+					]
+				}
+			],
+			"leaveOut": [
+				"tasks",
+				"portaliq:meldingen"
+			]
+		}
 	},
 	"forms": [],
 	"menus": [
