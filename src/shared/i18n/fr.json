@@ -366,6 +366,7 @@
 	"Check and send": "Vérifier et envoyer",
 	"Other questions": "Autres questions",
 	"Change": "Modifier",
+	"Change {label}": "Modifier {label}",
 	"Change step {n}": "Modifier l'étape {n}",
 	"Not answered": "Sans réponse",
 	"Propose a change": "Proposer une modification",

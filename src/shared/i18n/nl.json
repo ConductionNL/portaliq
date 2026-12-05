@@ -366,6 +366,7 @@
 	"Check and send": "Controleren en versturen",
 	"Other questions": "Overige vragen",
 	"Change": "Wijzigen",
+	"Change {label}": "{label} wijzigen",
 	"Change step {n}": "Stap {n} wijzigen",
 	"Not answered": "Niet ingevuld",
 	"Propose a change": "Wijziging voorstellen",
