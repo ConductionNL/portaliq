@@ -185,7 +185,15 @@ for (const { file, fragment } of fragments) {
 			}
 			assert.equal(account.data.subjectRef, `{{cast:${resident.cast}.uid}}`)
 			assert.equal(account.data.identityRef, oneClickRef(account.data, resident.cast))
-			assert.ok(!('email' in account.data), 'no e-mail address, so the resident meets the prompt for one')
+			// REQ-IPP-005 (#3575): a confirmed e-mail address keeps the add-an-e-mail prompt away. The address
+			// in use, when the account carries one, is that confirmed, preferred address of the list.
+			if ('email' in account.data) {
+				const preferred = (account.data.contactAddresses || []).find(
+					(entry) => entry.kind === 'email' && entry.confirmed && entry.preferred,
+				)
+				assert.ok(preferred, 'an account with an e-mail address in use lists it as confirmed and preferred')
+				assert.equal(account.data.email, preferred.value, 'the address in use is the preferred one')
+			}
 		}
 	})
 
@@ -297,7 +305,7 @@ test('zuiddrecht.json: every portal account and mandate fits its schema, and the
 	)
 })
 
-test('zuiddrecht.json gives Sanne the addresses of the MyAccount board, and still the prompt for a confirmed e-mail address', () => {
+test('zuiddrecht.json gives Sanne the addresses of the MyAccount board, with her confirmed address in use', () => {
 	const zuiddrecht = fragments.find(({ file }) => file === 'zuiddrecht.json').fragment
 	const sanne = zuiddrecht.objects.find((object) => object.key === 'portaalaccount-sanne').data
 	assert.deepEqual(
@@ -309,7 +317,9 @@ test('zuiddrecht.json gives Sanne the addresses of the MyAccount board, and stil
 		],
 		'MyAccount: a preferred address, one waiting for confirmation, one phone number',
 	)
-	assert.ok(!('email' in sanne), 'the account keeps no notification address, so the MyOverview prompt stays')
+	// Her confirmed address keeps the add-an-e-mail prompt away (REQ-IPP-005, #3575). Board MyOverview's prompt is
+	// the state of a first sign-in without one (REQ-IPP-005's scenario), not Sanne's account as MyAccount draws it.
+	assert.equal(sanne.email, 'sanne.devries@example.nl', 'the account sends to her confirmed, preferred address')
 	assert.match(
 		sanne.contactAddresses.find((entry) => entry.kind === 'phone').value,
 		/^\+31\d{9}$/,
