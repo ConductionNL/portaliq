@@ -19,7 +19,7 @@
 		data-testid="nl-language-nav">
 		<ul class="utrecht-alternate-lang-nav__list">
 			<li
-				v-for="entry in locales"
+				v-for="entry in shown"
 				:key="entry.locale"
 				class="utrecht-alternate-lang-nav__item">
 				<a
@@ -50,6 +50,26 @@ export default {
 		current: { type: String, default: '' },
 		/** The name of the navigation, for a screen reader. */
 		label: { type: String, default: 'Taal' },
+		/**
+		 * Names only the languages the page is not in ("English" on a Dutch
+		 * page). The switch still shows only when the portal has two or more.
+		 */
+		otherOnly: { type: Boolean, default: false },
+	},
+
+	computed: {
+		/**
+		 * The entries the switch lists.
+		 *
+		 * @return {Array<object>} All locales, or those other than the current one.
+		 */
+		shown() {
+			if (!this.otherOnly) {
+				return this.locales
+			}
+			const base = (code) => String(code || '').toLowerCase().split(/[-_]/)[0]
+			return this.locales.filter((entry) => base(entry.locale) !== base(this.current))
+		},
 	},
 }
 </script>
