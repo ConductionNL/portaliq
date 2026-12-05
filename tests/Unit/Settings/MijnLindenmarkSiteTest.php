@@ -101,6 +101,27 @@ class MijnLindenmarkSiteTest extends TestCase {
 	}//end testTheStartPageFollowsTheBoard()
 
 	/**
+	 * The signed-in overview greets with a new application, then lists what needs the
+	 * resident's action, her cases and her new messages, as board PtOverview draws it.
+	 *
+	 * @return void
+	 */
+	public function testTheOverviewFollowsTheBoard(): void {
+		$portal = $this->site()['portal'];
+		$this->assertSame(expected: '/diensten', actual: $portal['greetingActions'][0]['route']);
+
+		$isShown = static fn (array $b): bool => ($b['hidden'] ?? false) === false && isset($b['order']) === true;
+		$shown   = array_values(array_filter($portal['blockLayout'], $isShown));
+		usort($shown, static fn (array $a, array $b): int => $a['order'] <=> $b['order']);
+		$this->assertSame(expected: ['Vraagt uw actie', 'Mijn zaken', 'Nieuwe berichten'], actual: array_column($shown, 'label'));
+		$english = array_map(static fn (array $b): string => $b['labels']['en'], $shown);
+		$this->assertSame(expected: ['Needs your action', 'My cases', 'New messages'], actual: $english);
+
+		$hidden = array_filter($portal['blockLayout'], static fn (array $b): bool => ($b['hidden'] ?? false) === true);
+		$this->assertSame(expected: ['cta', 'inbox'], actual: array_values(array_column($hidden, 'type')));
+	}//end testTheOverviewFollowsTheBoard()
+
+	/**
 	 * Every page ships in nl and in en, under the same route.
 	 *
 	 * @return void
