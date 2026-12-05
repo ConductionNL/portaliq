@@ -258,6 +258,10 @@ test('every widget with its own stylesheet is one design D5 names', () => {
 		// ground with buttons under its text, which Utrecht's note does not
 		// draw; the plain note keeps the Utrecht CSS. Layout and theme tokens only.
 		'nlNote',
+		// portal-start-page-blocks 7 (board kvk/PtStart): a chevron before a
+		// link's text, which Utrecht's link does not draw; the plain link keeps
+		// the Utrecht CSS. Layout and currentcolor only.
+		'nlLink',
 	]
 
 	for (const { key, source } of components()) {
