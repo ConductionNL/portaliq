@@ -1,0 +1,221 @@
+{
+	"set": "frankendesk",
+	"$comment": "portaliq's part of the La Frankendesk example set: the citizen portal Mijn Lindenmark of the Ministerie van Burgerzaken en Binnenland (site mijn-lindenmark, `occ portaliq:example-site:install mijn-lindenmark`; install the site before the set). The portal account of the example resident Noor Lindqvist, her example-resident card on the sign-in page and the `nextcloud` way in that the one-click demo sign-in needs (a change on the installed portal, labelled as the example-resident sign-in), her two mandates as board frankendesk/PtMyData lists them (her daughter Ava, parental authority; Stichting Buurthuis Lindelaan) and five messages in her inbox as board PtMessages lists them, two unread (the proof of address Team Bevolkingsregister asks for today, and Ava's passport that is ready). Her cases (LM-2026-00871, 00794, 00652, 00512) are dossiq's fragment of the same set, which installs first, so the messages find them by a lookup on their identifier; Noor, Ava and the organisation slug come from OpenRegister's cast. Dates are offsets from the install day; the boards' today is 5 December 2026. Everything is fictional: the persoonsnummer is a test number, Ava and the foundation are references without an account.",
+	"after": [
+		"dossiq"
+	],
+	"exampleResident": [
+		{
+			"portal": "mijn-lindenmark",
+			"cast": "noor",
+			"account": "portaalaccount-noor",
+			"card": {
+				"title": "Noor Lindqvist",
+				"text": "Voorbeeldinwoner van Lindenstad, met een verhuizing, het paspoort van haar dochter en een verzoek om inzage."
+			}
+		}
+	],
+	"objects": [
+		{
+			"key": "portaalaccount-noor",
+			"register": "portaliq",
+			"schema": "portalAccount",
+			"data": {
+				"subjectRef": "{{cast:noor.uid}}",
+				"audience": "citizen",
+				"organisation": "ministerie-van-burgerzaken-en-binnenland",
+				"displayName": "{{cast:noor.displayName}}",
+				"identityType": "digid",
+				"identityRef": "{{cast:noor.bsn}}",
+				"status": "active",
+				"contactChannel": "portal",
+				"contactAddresses": [
+					{
+						"kind": "email",
+						"value": "{{cast:noor.email}}",
+						"confirmed": true,
+						"preferred": true
+					}
+				]
+			}
+		},
+		{
+			"key": "machtiging-noor-ava",
+			"register": "portaliq",
+			"schema": "portalMandate",
+			"data": {
+				"subjectRef": "{{cast:noor.uid}}",
+				"organisation": "ministerie-van-burgerzaken-en-binnenland",
+				"onBehalfOf": "subject:ava.lindqvist",
+				"label": "{{cast:ava.displayName}}, uw dochter",
+				"reach": "organisation",
+				"status": "active",
+				"grantedBy": "example-set",
+				"grantedAt": "{{datetime:-400 09:00}}"
+			}
+		},
+		{
+			"key": "machtiging-noor-buurthuis",
+			"register": "portaliq",
+			"schema": "portalMandate",
+			"data": {
+				"subjectRef": "{{cast:noor.uid}}",
+				"organisation": "ministerie-van-burgerzaken-en-binnenland",
+				"onBehalfOf": "subject:stichting-buurthuis-lindelaan",
+				"label": "Stichting Buurthuis Lindelaan",
+				"reach": "organisation",
+				"status": "active",
+				"grantedBy": "example-set",
+				"grantedAt": "{{datetime:-120 11:00}}"
+			}
+		},
+		{
+			"key": "bericht-noor-verhuizing-bewijs",
+			"register": "dossiq",
+			"schema": "portaalBericht",
+			"lookups": {
+				"zaak": {
+					"schema": "case",
+					"where": {
+						"identifier": "LM-2026-00871"
+					}
+				}
+			},
+			"data": {
+				"caseId": "{{lookup:zaak}}",
+				"caseReference": "LM-2026-00871",
+				"senderRef": "ministerie-van-burgerzaken-en-binnenland",
+				"senderName": "Team Bevolkingsregister",
+				"recipientRef": "{{cast:noor.uid}}",
+				"direction": "handler_to_citizen",
+				"subject": "We hebben een bewijs van uw nieuwe adres nodig",
+				"content": "Beste mevrouw Lindqvist,\n\nDank voor uw verhuisbericht naar Lindelaan 12. Om uw inschrijving te kunnen bijwerken hebben we een bewijs nodig dat u daar mag wonen: een huurovereenkomst, een koopakte of een toestemming van de hoofdbewoner. Stuur het uiterlijk 9 december mee. U kunt het ook door ons laten ophalen bij uw verhuurder, als die is aangesloten.\n\nMet vriendelijke groet,\nTeam Bevolkingsregister",
+				"sentAt": "{{datetime:0 10:12}}"
+			}
+		},
+		{
+			"key": "bericht-noor-paspoort-klaar",
+			"register": "dossiq",
+			"schema": "portaalBericht",
+			"lookups": {
+				"zaak": {
+					"schema": "case",
+					"where": {
+						"identifier": "LM-2026-00794"
+					}
+				}
+			},
+			"data": {
+				"caseId": "{{lookup:zaak}}",
+				"caseReference": "LM-2026-00794",
+				"senderRef": "ministerie-van-burgerzaken-en-binnenland",
+				"senderName": "Team Reisdocumenten",
+				"recipientRef": "{{cast:noor.uid}}",
+				"direction": "handler_to_citizen",
+				"subject": "Het paspoort van Ava ligt klaar",
+				"content": "Beste mevrouw Lindqvist,\n\nHet paspoort van Ava Lindqvist ligt klaar aan het loket op Burgerplein 1. Haal het binnen drie maanden op en neem Ava mee; zij is jonger dan 18. Maak een afspraak in dit portaal. Het besluit staat bij uw documenten.\n\nMet vriendelijke groet,\nTeam Reisdocumenten",
+				"sentAt": "{{datetime:-4 15:40}}"
+			}
+		},
+		{
+			"key": "bericht-noor-inzage-in-behandeling",
+			"register": "dossiq",
+			"schema": "portaalBericht",
+			"lookups": {
+				"zaak": {
+					"schema": "case",
+					"where": {
+						"identifier": "LM-2026-00652"
+					}
+				}
+			},
+			"data": {
+				"caseId": "{{lookup:zaak}}",
+				"caseReference": "LM-2026-00652",
+				"senderRef": "ministerie-van-burgerzaken-en-binnenland",
+				"senderName": "Team Openbaarheid",
+				"recipientRef": "{{cast:noor.uid}}",
+				"direction": "handler_to_citizen",
+				"subject": "Uw verzoek om inzage is in behandeling",
+				"content": "Beste mevrouw Lindqvist,\n\nWe verzamelen de nota's en adviezen over het nieuwe loketbeleid en beoordelen per document wat openbaar kan. U hoort van ons zodra het besluit er is.\n\nMet vriendelijke groet,\nTeam Openbaarheid",
+				"sentAt": "{{datetime:-7 10:05}}",
+				"readByRecipientAt": "{{datetime:-7 18:30}}"
+			}
+		},
+		{
+			"key": "bericht-noor-paspoort-ontvangen",
+			"register": "dossiq",
+			"schema": "portaalBericht",
+			"lookups": {
+				"zaak": {
+					"schema": "case",
+					"where": {
+						"identifier": "LM-2026-00794"
+					}
+				}
+			},
+			"data": {
+				"caseId": "{{lookup:zaak}}",
+				"caseReference": "LM-2026-00794",
+				"senderRef": "ministerie-van-burgerzaken-en-binnenland",
+				"senderName": "Team Reisdocumenten",
+				"recipientRef": "{{cast:noor.uid}}",
+				"direction": "handler_to_citizen",
+				"subject": "Ontvangstbewijs paspoortaanvraag",
+				"content": "Beste mevrouw Lindqvist,\n\nWe hebben uw aanvraag voor een paspoort voor Ava Lindqvist ontvangen. Het zaaknummer is LM-2026-00794. U hoort binnen zes werkdagen of het paspoort klaarligt.\n\nMet vriendelijke groet,\nTeam Reisdocumenten",
+				"sentAt": "{{datetime:-11 14:21}}",
+				"readByRecipientAt": "{{datetime:-11 19:02}}"
+			}
+		},
+		{
+			"key": "bericht-noor-uittreksel-klaar",
+			"register": "dossiq",
+			"schema": "portaalBericht",
+			"lookups": {
+				"zaak": {
+					"schema": "case",
+					"where": {
+						"identifier": "LM-2026-00512"
+					}
+				}
+			},
+			"data": {
+				"caseId": "{{lookup:zaak}}",
+				"caseReference": "LM-2026-00512",
+				"senderRef": "ministerie-van-burgerzaken-en-binnenland",
+				"senderName": "Team Bevolkingsregister",
+				"recipientRef": "{{cast:noor.uid}}",
+				"direction": "handler_to_citizen",
+				"subject": "Uw uittreksel staat klaar",
+				"content": "Beste mevrouw Lindqvist,\n\nUw gewaarmerkte uittreksel uit het bevolkingsregister staat bij uw documenten. Het is geldig tot 14 april 2027.\n\nMet vriendelijke groet,\nTeam Bevolkingsregister",
+				"sentAt": "{{datetime:-52 09:02}}",
+				"readByRecipientAt": "{{datetime:-52 09:30}}"
+			}
+		}
+	],
+	"changes": [
+		{
+			"key": "inloggen-als-voorbeeldinwoner",
+			"register": "portaliq",
+			"schema": "portal",
+			"where": {
+				"slug": "mijn-lindenmark"
+			},
+			"append": {
+				"authentication.modes": "nextcloud"
+			},
+			"set": {
+				"authentication.modeLabels.nextcloud": {
+					"title": "Als voorbeeldinwoner",
+					"text": "Bekijk de demo als voorbeeldinwoner. U heeft geen wallet of account nodig.",
+					"button": "Inloggen als voorbeeldinwoner"
+				},
+				"authentication.translations.en.modeLabels.nextcloud": {
+					"title": "As the example resident",
+					"text": "See the demo as the example resident. You need no wallet or account.",
+					"button": "Log in as the example resident"
+				}
+			}
+		}
+	]
+}
