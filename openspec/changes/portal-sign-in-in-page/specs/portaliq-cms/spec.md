@@ -39,3 +39,8 @@ lie on the set's light primary band.
 - **GIVEN** `mijn-kvk` writes the blocks "Hulp bij inloggen" and "Nog geen account?"
 - **WHEN** a visitor opens the sign-in page
 - **THEN** both blocks stand beside the cards, and "Werk je bij KVK? Ga naar de werkplek" under them
+
+#### Scenario: The page's own parts reach the page
+- **GIVEN** a portal whose `signInPage` names `ground`, `unavailable`, `blocks` and `breadcrumb: false`
+- **WHEN** a visitor opens its sign-in page
+- **THEN** the page lies on the light band without a breadcrumb trail, with the card of ways not offered under the account card and the blocks beside the cards
