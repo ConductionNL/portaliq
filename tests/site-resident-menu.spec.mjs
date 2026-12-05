@@ -482,3 +482,35 @@ test('a locked page sits under its app and never reads "()" beside a same-named 
 	const locked = groups.find((group) => group.items.some((item) => item.name === 'Mijn afspraken (shillinq)'))
 	assert.equal(locked.title, 'shillinq')
 })
+
+test('a page that keeps out of the menu joins it only where the portal names it', () => {
+	const contributions = [
+		{
+			app: 'dossiq',
+			label: 'Dossiq',
+			pages: [
+				{ id: 'mijnZaken', label: 'Mijn zaken' },
+				{ id: 'mijnDocumenten', label: 'Documenten', menu: false },
+			],
+		},
+	]
+	const nav = buildNav(contributions, nl, {
+		...shellSections({ session: SESSION, contributions: { ...CONTRIBUTIONS, contributions }, threads: [], news: [] }),
+	})
+	const all = (groups) => groups.flatMap((group) => group.items.map((item) => item.name))
+
+	// Without a layout, or with one that does not name it, the page stays out.
+	assert.equal(all(residentMenuGroups(nav, { t: nl, unread: 0, hrefFor: href })).includes('Documenten'), false)
+	const other = residentMenuGroups(nav, { t: nl, unread: 0, hrefFor: href, layout: [{ title: 'Overzicht', items: ['overview'] }] })
+	assert.equal(all(other).includes('Documenten'), false)
+
+	// A portal that names it gets it, in the group it names (board frankendesk/PtHeader).
+	const named = residentMenuGroups(nav, {
+		t: nl,
+		unread: 0,
+		hrefFor: href,
+		layout: [{ title: 'Overzicht', items: ['overview'] }, { title: 'Documenten', items: ['dossiq:mijnDocumenten'] }],
+	})
+	const group = named.find((candidate) => candidate.title === 'Documenten')
+	assert.deepEqual(group.items.map((item) => item.name), ['Documenten'])
+})
