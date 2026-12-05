@@ -308,6 +308,7 @@ export function residentMenuGroups(nav, menu) {
 		openTasks,
 		area: menu.area,
 		themeCases: menu.themeCases || {},
+		named: namesIn(layout),
 	}
 	// Left-out items go first: a name is only made distinct ("Mijn afspraken
 	// (Mijn project)") against an item that is still in the menu.
@@ -443,7 +444,7 @@ function withRunningCases(item, entry, ctx) {
 /**
  * The groups of the contributed pages: a page in its declared or its app's
  * group, a `perRecord` page once per known row. A page with `menu: false`
- * is left out.
+ * is left out, unless the portal's own groups name it.
  *
  * @param {MenuContext} ctx What the items are built from.
  * @return {{appGroups: Array<object>, recordGroups: Array<object>}} The groups.
@@ -454,7 +455,7 @@ function contributedGroups(ctx) {
 	const appGroups = []
 	const recordGroups = []
 	for (const entry of ctx.entries) {
-		if (entry.special || entry.page?.menu === false) {
+		if (entry.special || hiddenFromMenu(entry, ctx)) {
 			continue
 		}
 		const rows = perRecordRows(entry, ctx.recordRows)
@@ -481,6 +482,41 @@ function contributedGroups(ctx) {
 		)
 	}
 	return { appGroups, recordGroups }
+}
+
+/**
+ * Every item name a portal's own groups list (`residentMenu.groups`).
+ *
+ * @param {Array<{items?: Array<string>}>|null} layout The portal's groups, or none.
+ * @return {Set<string>} The names.
+ * @spec openspec/specs/site-resident-menu/spec.md#requirement-a-portal-may-name-a-page-that-keeps-out-of-the-menu
+ */
+function namesIn(layout) {
+	const names = new Set()
+	for (const group of Array.isArray(layout) ? layout : []) {
+		for (const name of Array.isArray(group?.items) ? group.items : []) {
+			names.add(String(name))
+		}
+	}
+	return names
+}
+
+/**
+ * Whether a page stays out of the menu: it declares `menu: false` and the
+ * portal's own groups do not name it as `app:page`. A portal that names such
+ * a page opts in to it, as Mijn Lindenmark does for dossiq's documents page
+ * (board frankendesk/PtHeader); every other portal keeps it out.
+ *
+ * @param {object} entry A navigation entry.
+ * @param {{named: Set<string>}} ctx The names the portal's groups list.
+ * @return {boolean} True when the page is left out.
+ * @spec openspec/specs/site-resident-menu/spec.md#requirement-a-portal-may-name-a-page-that-keeps-out-of-the-menu
+ */
+function hiddenFromMenu(entry, ctx) {
+	if (entry.page?.menu !== false) {
+		return false
+	}
+	return !ctx.named?.has(`${ownerOf(entry).app}:${entry.page.id || ''}`)
 }
 
 /**

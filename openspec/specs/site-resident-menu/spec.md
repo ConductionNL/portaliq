@@ -252,3 +252,14 @@ A portal's `residentMenu` MAY declare `labels`: per item name of a contributed p
 - WHEN Wilma Brands opens her invoices
 - THEN the menu item, the page heading and the breadcrumb read "Facturen" (English: "Invoices"), as on board zuidwaard/PtInvoices
 - @e2e exclude pinned by `tests/portal-page-names.spec.mjs` and `PortalResidentMenuTest::testAPortalNamesAContributedPageItsOwnWay`; checked live on Nextcloud 34 + PostgreSQL 16
+
+### Requirement: A portal may name a page that keeps out of the menu
+
+A contributed page that declares `menu: false` MUST stay out of the resident menu, except on a portal whose `residentMenu.groups` names it as `app:page`: there it MUST stand in the group that names it, like any other named item. Every other portal MUST keep it out, so an app can offer a page that only the portals designed with it show.
+
+#### Scenario: Mijn Lindenmark shows dossiq's documents page
+- GIVEN dossiq contributes `mijnDocumenten` with `menu: false`, and mijn-lindenmark's `residentMenu.groups` has a group "Documenten" naming `dossiq:mijnDocumenten`
+- WHEN Noor Lindqvist is signed in on Mijn Lindenmark
+- THEN the menu has "Documenten", as board frankendesk/PtHeader draws it
+- AND on a portal whose groups do not name it, no "Documenten" item appears
+- @e2e exclude pinned by `tests/site-resident-menu.spec.mjs`; checked live on Nextcloud 34 + PostgreSQL 16
