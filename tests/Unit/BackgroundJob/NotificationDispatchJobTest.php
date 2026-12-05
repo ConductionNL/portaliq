@@ -802,7 +802,7 @@ class NotificationDispatchJobTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/a-resident-opts-in-to-news/specs/portal-notifications-and-preferences/spec.md#requirement-news-reaches-a-resident-only-after-they-opt-in-req-nap-014
+	 * @spec openspec/specs/portal-notifications-and-preferences/spec.md#requirement-news-reaches-a-resident-only-after-they-opt-in-req-nap-014
 	 */
 	public function testNewsIsSentOnlyAfterTheResidentOptsIn(): void {
 		$created  = [];

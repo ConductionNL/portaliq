@@ -132,7 +132,7 @@ class NotificationChannels implements NotificationChannelsInterface {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/a-resident-opts-in-to-news/specs/portal-notifications-and-preferences/spec.md#requirement-news-reaches-a-resident-only-after-they-opt-in-req-nap-014
+	 * @spec openspec/specs/portal-notifications-and-preferences/spec.md#requirement-news-reaches-a-resident-only-after-they-opt-in-req-nap-014
 	 */
 	public function kindOfRule(string $ruleKey, array $record): string {
 		if (self::isNewsRule(ruleKey: $ruleKey) === true) {
@@ -149,7 +149,7 @@ class NotificationChannels implements NotificationChannelsInterface {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/a-resident-opts-in-to-news/specs/portal-notifications-and-preferences/spec.md#requirement-news-reaches-a-resident-only-after-they-opt-in-req-nap-014
+	 * @spec openspec/specs/portal-notifications-and-preferences/spec.md#requirement-news-reaches-a-resident-only-after-they-opt-in-req-nap-014
 	 */
 	public static function isNewsRule(string $ruleKey): bool {
 		return preg_match(self::NEWS_RULE_PATTERN, $ruleKey) === 1;
@@ -163,7 +163,7 @@ class NotificationChannels implements NotificationChannelsInterface {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/a-resident-opts-in-to-news/specs/portal-notifications-and-preferences/spec.md#requirement-news-reaches-a-resident-only-after-they-opt-in-req-nap-014
+	 * @spec openspec/specs/portal-notifications-and-preferences/spec.md#requirement-news-reaches-a-resident-only-after-they-opt-in-req-nap-014
 	 */
 	public static function onByDefault(string $kind): bool {
 		return $kind !== self::KIND_NEWS;
