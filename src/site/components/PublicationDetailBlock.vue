@@ -498,6 +498,8 @@ import {
 import { asksToSignIn, readForSignedInReader } from '../lib/signedInPublication.js'
 import { addressOfRoute } from '../lib/siteAddress.js'
 
+import '@utrecht/button-link-css/dist/index.css'
+
 /**
  * Whether the pinned `@conduction/nextcloud-vue` offers a public file preview
  * for data files (its `files-preview-in-place` change). 2.180.0 does not: its

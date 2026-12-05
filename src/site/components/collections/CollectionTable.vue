@@ -20,6 +20,13 @@
 		}}</em>
 	</p>
 	<div v-else class="pq-collection-table__scroll">
+		<!-- The sentence the collection declares above its rows (board zuidwaard/PtInvoices). -->
+		<p
+			v-if="lead !== ''"
+			class="utrecht-paragraph pq-collection-table__lead"
+			data-testid="collection-table-lead">
+			{{ lead }}
+		</p>
 		<table
 			class="utrecht-table pq-collection-table"
 			:aria-labelledby="labelledby || undefined"
@@ -153,6 +160,7 @@ import {
 	rowIdOf,
 	safeHref,
 } from './cells.js'
+import { collectionLead } from './lead.js'
 import { collectionSums } from './sums.js'
 
 /**
@@ -215,6 +223,19 @@ export default {
 		 */
 		sums() {
 			return collectionSums(this.collection, this.objects, {
+				locale: this.locale,
+				t: this.t,
+			})
+		},
+
+		/**
+		 * The collection's sentence above the rows on screen, or ''.
+		 *
+		 * @return {string}
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-may-lead-its-table-with-a-sentence
+		 */
+		lead() {
+			return collectionLead(this.collection, this.objects, {
 				locale: this.locale,
 				t: this.t,
 			})
@@ -350,6 +371,10 @@ export default {
 </script>
 
 <style scoped>
+.pq-collection-table__lead {
+	margin: 0 0 var(--utrecht-space-block-md, 1rem);
+}
+
 .pq-collection-table__sums {
 	margin: var(--utrecht-space-block-sm, 0.5rem) 0 0;
 }

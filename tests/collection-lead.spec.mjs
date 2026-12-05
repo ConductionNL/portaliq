@@ -1,0 +1,67 @@
+#!/usr/bin/env node
+// SPDX-License-Identifier: EUPL-1.2
+// Copyright (C) 2026 Conduction B.V.
+//
+// collection-lead.spec.mjs: a collection may lead its table with a sentence,
+// board zuidwaard/PtInvoices ("Eén factuur staat open: € 185 ..." above Facturen).
+//
+// Usage:
+//   node --test tests/collection-lead.spec.mjs
+
+import assert from 'node:assert/strict'
+import { test } from 'node:test'
+import { collectionLead } from '../src/site/components/collections/lead.js'
+import { renderSfc } from './support/render-sfc.mjs'
+
+const collection = {
+	id: 'salesInvoices',
+	columns: [
+		{ field: 'invoiceNumber', label: 'Factuur', render: 'text' },
+		{ field: 'grossAmount', label: 'Bedrag', render: 'currency' },
+	],
+	lead: {
+		where: { field: 'lifecycleState', values: ['issued', 'overdue'] },
+		one: 'Eén factuur staat open: {grossAmount:currency}, factuur {invoiceNumber}.',
+		many: '{count} facturen staan open.',
+	},
+}
+const open = { id: 'a', invoiceNumber: 'VF-2026-0318', grossAmount: 185, lifecycleState: 'issued' }
+const paid = { id: 'b', invoiceNumber: 'VF-2026-0288', grossAmount: 6560, lifecycleState: 'paid' }
+const late = { id: 'c', invoiceNumber: 'VF-2026-0301', grossAmount: 40, lifecycleState: 'overdue' }
+const nl = { locale: 'nl-NL', t: (key) => key }
+const euro = (n) => new Intl.NumberFormat('nl-NL', { style: 'currency', currency: 'EUR' }).format(n)
+
+test('one matching row fills the one sentence from that row', () => {
+	assert.equal(collectionLead(collection, [open, paid], nl), `Eén factuur staat open: ${euro(185)}, factuur VF-2026-0318.`)
+})
+
+test('more matching rows read their count', () => {
+	assert.equal(collectionLead(collection, [open, paid, late], nl), '2 facturen staan open.')
+})
+
+test('no matching row, no lead, a missing text or an empty place say nothing', () => {
+	assert.equal(collectionLead(collection, [paid], nl), '')
+	assert.equal(collectionLead({ ...collection, lead: undefined }, [open], nl), '')
+	assert.equal(collectionLead({ ...collection, lead: { ...collection.lead, many: undefined } }, [open, late], nl), '')
+	assert.equal(collectionLead(collection, [{ ...open, grossAmount: null }], nl), '')
+})
+
+test('the site table opens with the lead', async () => {
+	const html = await renderSfc('src/site/components/collections/CollectionTable.vue', {
+		collection,
+		objects: [open, paid],
+		loading: false,
+		t: (key) => key,
+		locale: 'nl-NL',
+	})
+	assert.equal((html.match(/data-testid="collection-table-lead"/g) || []).length, 1)
+	assert.match(html, /factuur VF-2026-0318/)
+	const none = await renderSfc('src/site/components/collections/CollectionTable.vue', {
+		collection,
+		objects: [paid],
+		loading: false,
+		t: (key) => key,
+		locale: 'nl-NL',
+	})
+	assert.doesNotMatch(none, /collection-table-lead/)
+})

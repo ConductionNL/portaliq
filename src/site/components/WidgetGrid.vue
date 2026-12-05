@@ -1017,7 +1017,9 @@ export default {
    ground is drawn out to the viewport edge by a spread shadow clipped to the
    run's own height. */
 .pq-row-band {
-	padding-block: 40px;
+	/* A set may name the band's room above and under its rows (board kvk/PtStart: 48 and 56). */
+	padding-block: var(--nldesign-website-band-padding-block-start, 40px)
+		var(--nldesign-website-band-padding-block-end, 40px);
 }
 
 .pq-row-band--primary-light {
@@ -1032,13 +1034,14 @@ export default {
 	/* Matches the shared dashboard grid's row unit so a page authored against
 	   that geometry is the same height here. */
 	grid-auto-rows: minmax(20px, auto);
-	gap: 8px;
+	/* A set may name the gap between cells (board kvk/PtStart: 20 between two blocks). */
+	gap: var(--nldesign-website-grid-gap, 8px);
 }
 
 .pq-grid__stack {
 	display: flex;
 	flex-direction: column;
-	gap: 1rem;
+	gap: var(--nldesign-website-stack-gap, 1rem);
 	min-width: 0;
 }
 

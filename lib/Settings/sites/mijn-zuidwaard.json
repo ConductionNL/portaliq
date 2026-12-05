@@ -124,6 +124,17 @@
 						"text": "So the technician does not have to call to find the way in."
 					}
 				}
+			},
+			{
+				"app": "shillinq",
+				"collection": "myBilling",
+				"type": "detail",
+				"text": "Een automatische incasso hoort bij een onderhoudscontract. Kies je na de oplevering voor Basis of Zeker, dan regel je hem daar.",
+				"translations": {
+					"en": {
+						"text": "A direct debit comes with a maintenance contract. If you choose Basis or Zeker after the handover, you set it up there."
+					}
+				}
 			}
 		],
 		"headerVariant": "single",

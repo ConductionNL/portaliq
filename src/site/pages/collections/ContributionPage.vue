@@ -145,6 +145,11 @@
 			<div
 				v-else-if="item.kind === 'template'"
 				class="pq-contribution-page__template"
+				:class="
+					toneOfTemplate(item)
+						? `pq-contribution-page__template--${toneOfTemplate(item)}`
+						: ''
+				"
 				data-testid="contribution-page-template">
 				<p
 					v-for="(sentence, s) in templateOf(item)"
@@ -636,9 +641,10 @@
 				@created="(object, written) => afterWrite(written || item.action)" />
 
 			<!-- The portal's own note under a contributed block ("Onderhoudscontract"
-			     under "Je installaties"); it shows only where its block shows. -->
+			     under "Je installaties", the direct-debit line under a detail
+			     card); it shows only where its block shows. -->
 			<BlockNote
-				v-if="item.kind === 'table' && blockNoteOf(item)"
+				v-if="(item.kind === 'table' || item.kind === 'detail') && blockNoteOf(item)"
 				:note="blockNoteOf(item)"
 				@navigate="$emit('navigate', $event)" />
 		</template>
@@ -716,6 +722,7 @@ import { greetingLineFor, portalTextIn } from '../../components/mijn/greeting.js
 import { blocks as mijnBlocks } from '../../components/mijn/index.js'
 import { mijnTranslator, siteHref } from '../../components/mijn/rows.js'
 import { fillTemplate, recordLabel } from '../../components/mijn/template.js'
+import { TODAY_FIELDS, todayValues } from '../../components/mijn/todayLine.js'
 import { pageParts, withBlockLayout } from '../../lib/blockLayout.js'
 import { withOwnBlockWords } from '../../lib/portalTexts.js'
 import { filledHead, headButtons, recordHeadFor } from '../../lib/recordHead.js'
@@ -1466,6 +1473,7 @@ export default {
 				|| this.blocks.some(
 					(item) =>
 						groupBound(item.block)
+						|| groupBound(item.block?.next)
 						|| (item.block?.sources || []).some(groupBound),
 				)
 			if (source && wanted && !this.store[source.id]) {
@@ -1529,6 +1537,50 @@ export default {
 		},
 
 		/**
+		 * `{today}`, `{nextTime}` and `{nextTitle}` of a text block on the open record.
+		 *
+		 * @param {object} block The text block.
+		 * @return {Record<string, string>}
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-text-block-on-a-record-page-may-say-where-the-record-stands-today-and-what-comes-next
+		 */
+		todayOf(block) {
+			if (!block?.status && !block?.next) {
+				return {}
+			}
+			return todayValues(
+				this.activeRecord,
+				block,
+				{
+					statusRows: block.status
+						? this.loadedOf({ id: block.status.collection })
+						: null,
+					nextRows: block.next
+						? narrowToRecord(
+							this.loadedOf({ id: block.next.collection }).objects,
+							block.next,
+							this.activeRecord,
+							this.scopeGroups,
+						)
+						: [],
+				},
+				this.today || new Date(),
+				this.lang,
+			)
+		},
+
+		/**
+		 * The tone a text block with a `status` wears today (board
+		 * wilgenboom/Detail: the green line), or ''.
+		 *
+		 * @param {object} item The template block.
+		 * @return {string}
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-text-block-on-a-record-page-may-say-where-the-record-stands-today-and-what-comes-next
+		 */
+		toneOfTemplate(item) {
+			return item.block?.status ? this.todayOf(item.block).todayTone || '' : ''
+		},
+
+		/**
 		 * The sentences of a template block, filled from the open record.
 		 *
 		 * @param {object} item The template block.
@@ -1539,9 +1591,14 @@ export default {
 			const collection = (this.currentContribution?.collections || []).find(
 				(c) => c && c.id === this.recordPage?.collection,
 			)
-			return fillTemplate(item.block.template, this.activeRecord, {
+			const record = this.activeRecord
+				? { ...this.activeRecord, ...this.todayOf(item.block) }
+				: this.activeRecord
+			return fillTemplate(item.block.template, record, {
 				whenEmpty: item.block.whenEmpty || {},
-				fields: Array.isArray(collection?.fields) ? collection.fields : null,
+				fields: Array.isArray(collection?.fields)
+					? [...collection.fields, ...TODAY_FIELDS]
+					: null,
 				locale: this.lang,
 				marks: Array.isArray(item.block.marks) ? item.block.marks : [],
 				months: Array.isArray(item.block.months) ? item.block.months : [],
@@ -2256,6 +2313,42 @@ export default {
 </script>
 
 <style scoped>
+/* A text block that says where the record stands today wears that day's tone
+   (board wilgenboom/Detail: the green line), in the set's status colours. */
+.pq-contribution-page__template--success,
+.pq-contribution-page__template--warning,
+.pq-contribution-page__template--error {
+	/* A line of its own, also in the record head's row of buttons. */
+	flex: 0 0 100%;
+	box-sizing: border-box;
+	margin-block-end: var(--utrecht-space-block-md, 1rem);
+	padding: 0.75rem 1.25rem;
+	border: 1px solid currentcolor;
+	border-radius: 0.625rem;
+}
+
+.pq-contribution-page__template--success {
+	border-color: var(--nldesign-component-status-badge-success-color, var(--nl-data-badge-success-color, currentcolor));
+	background-color: var(--nldesign-component-status-badge-success-background-color, var(--nl-data-badge-success-background-color, transparent));
+}
+
+.pq-contribution-page__template--warning {
+	border-color: var(--nldesign-component-status-badge-warning-color, var(--nl-data-badge-warning-color, currentcolor));
+	background-color: var(--nldesign-component-status-badge-warning-background-color, var(--nl-data-badge-warning-background-color, transparent));
+}
+
+.pq-contribution-page__template--error {
+	border-color: var(--nldesign-component-status-badge-error-color, var(--nl-data-badge-error-color, currentcolor));
+	background-color: var(--nldesign-component-status-badge-error-background-color, var(--nl-data-badge-error-background-color, transparent));
+}
+
+.pq-contribution-page__template--success .utrecht-paragraph,
+.pq-contribution-page__template--warning .utrecht-paragraph,
+.pq-contribution-page__template--error .utrecht-paragraph {
+	display: inline;
+	margin: 0 0.3em 0 0;
+}
+
 .pq-contribution-page__collection {
 	margin-block-end: var(--utrecht-space-block-lg, 1.5rem);
 }

@@ -632,5 +632,18 @@
 	"Retention note": "Retention note",
 	"Message": "Message",
 	"Log in to read this publication": "Log in to read this publication",
-	"This publication is for readers who log in with DigiD or eHerkenning.": "This publication is for readers who log in with DigiD or eHerkenning."
+	"This publication is for readers who log in with DigiD or eHerkenning.": "This publication is for readers who log in with DigiD or eHerkenning.",
+	"Answer the question: {question}": "Answer the question: {question}",
+	"Answer these questions, then send again.": "Answer these questions, then send again.",
+	"Send answers": "Send answers",
+	"Survey": "Survey",
+	"Thank you for your answers": "Thank you for your answers",
+	"This invitation has expired, so the survey can no longer be answered.": "This invitation has expired, so the survey can no longer be answered.",
+	"This link does not open a survey. Check that you copied the whole link.": "This link does not open a survey. Check that you copied the whole link.",
+	"This survey can no longer be answered from this link.": "This survey can no longer be answered from this link.",
+	"This survey has already been answered from this link. Thank you.": "This survey has already been answered from this link. Thank you.",
+	"We cannot show this survey right now. Try again later.": "We cannot show this survey right now. Try again later.",
+	"We have received your answers. You can close this page.": "We have received your answers. You can close this page.",
+	"Your answers are anonymous: they do not carry your name.": "Your answers are anonymous: they do not carry your name.",
+	"Your answers are kept with your name.": "Your answers are kept with your name."
 }
