@@ -5,8 +5,9 @@
 // how a block draws (`display`), what it is called (`label`, per language in
 // `labels`) and where it stands on the page (`place`: `top` across the
 // width, `main`, or `aside` in a side column), in which order it stands
-// (`order`), whether it stands at all (`hidden`) and one line under each of
-// its items (`line`, per language in `lines`). The app's page stays generic;
+// (`order`), whether it stands at all (`hidden`), one line under each of
+// its items (`line`, per language in `lines`) and, for a `cases` block,
+// whether it lists open cases only (`open`). The app's page stays generic;
 // the portal draws it the way its own boards do. Plain functions without
 // Vue, so node tests them.
 //
@@ -108,6 +109,12 @@ function laidOut(block, entry, locale) {
 	}
 	if (Number.isFinite(entry.order)) {
 		changed.order = entry.order
+	}
+	// A cases block's open-only filter: `false` lists the closed cases too,
+	// after the open ones (rijkshuisstijl/PtOverview lists the granted parking
+	// permit under Lopende zaken as Afgerond).
+	if (block.type === 'cases' && typeof entry.open === 'boolean') {
+		changed.open = entry.open
 	}
 	return changed
 }

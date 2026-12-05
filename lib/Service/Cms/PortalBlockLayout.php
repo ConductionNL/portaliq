@@ -165,7 +165,7 @@ class PortalBlockLayout {
 	 * @param array<string, mixed> $entry The entry as stored.
 	 * @param string               $type  The block type.
 	 *
-	 * @return array<string, string> The display and place, each only when known.
+	 * @return array<string, mixed> The display, place, order, hidden and a cases block's open, each only when known.
 	 */
 	private function drawing(array $entry, string $type): array {
 		$out     = [];
@@ -186,6 +186,11 @@ class PortalBlockLayout {
 
 		if (($entry['hidden'] ?? false) === true) {
 			$out['hidden'] = true;
+		}
+
+		// A cases block's open-only filter, kept only as a real boolean.
+		if ($type === 'cases' && is_bool($entry['open'] ?? null) === true) {
+			$out['open'] = $entry['open'];
 		}
 
 		return $out;

@@ -13,8 +13,8 @@ const IN_SITE = /^\/(?!\/)\S*$/
 /** The ways a note's lines may draw besides plain lines. */
 const DISPLAYS = ['rows', 'terms']
 
-/** The placeholders a note fills without a record: the person and whom they act for. */
-const VIEWER_VALUES = ['viewer', 'mandates']
+/** The placeholders a note fills without a record: the person, whom they act for and where they live. */
+const VIEWER_VALUES = ['viewer', 'mandates', 'address']
 
 /**
  * The words of a note in the page language: `translations[locale]` (or its
@@ -291,16 +291,16 @@ function filledLine(line, values, locale) {
  *
  * @param {object} note The note in the page language.
  * @param {object|null} record The open record.
- * @param {{locale?: string, viewer?: string, mandates?: Array<string>, today?: Date}} [context] The page language, the person's name, the labels of the mandates they hold and today.
+ * @param {{locale?: string, viewer?: string, mandates?: Array<string>, address?: string, today?: Date}} [context] The page language, the person's name, the labels of the mandates they hold, their registered address on one line and today.
  * @return {object|null} The note to draw.
  * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-note-in-the-side-column-may-be-filled-from-the-open-record
  */
-export function noteForRecord(note, record, { locale = 'nl', viewer = '', mandates = [], today = new Date() } = {}) {
+export function noteForRecord(note, record, { locale = 'nl', viewer = '', mandates = [], address = '', today = new Date() } = {}) {
 	if (!note) {
 		return null
 	}
 	if (note.fromRecord !== true) {
-		return noteForViewer(note, viewerValues(viewer, mandates, locale), locale)
+		return noteForViewer(note, viewerValues(viewer, mandates, locale, address), locale)
 	}
 	if (!record) {
 		return null
@@ -337,15 +337,18 @@ export function noteForRecord(note, record, { locale = 'nl', viewer = '', mandat
 /**
  * The values a note fills without a record: `viewer`, the signed-in
  * person's name, and `mandates`, the labels of the mandates they hold as
- * one list in the page language ("J. van Dam en Bakkerij Lindelaan B.V.").
+ * one list in the page language ("J. van Dam en Bakkerij Lindelaan B.V."),
+ * and `address`, their registered address on one line ('' while the
+ * registration answers nothing, so its line is left out).
  *
  * @param {string} viewer The signed-in person's name.
  * @param {Array<string>} mandates The labels of the mandates held.
  * @param {string} locale The page language.
- * @return {{viewer: string, mandates: string}}
+ * @param {string} [address] The registered address on one line.
+ * @return {{viewer: string, mandates: string, address: string}}
  * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-name-whom-the-person-acts-for
  */
-export function viewerValues(viewer, mandates, locale) {
+export function viewerValues(viewer, mandates, locale, address = '') {
 	const labels = (Array.isArray(mandates) ? mandates : [])
 		.map((label) => String(label || '').trim())
 		.filter((label, i, all) => label !== '' && all.indexOf(label) === i)
@@ -353,12 +356,30 @@ export function viewerValues(viewer, mandates, locale) {
 	if (labels.length > 1 && typeof Intl.ListFormat === 'function') {
 		list = new Intl.ListFormat(intlLocale(locale), { type: 'conjunction' }).format(labels)
 	}
-	return { viewer: String(viewer || '').trim(), mandates: list }
+	return { viewer: String(viewer || '').trim(), mandates: list, address: String(address || '').trim() }
+}
+
+/**
+ * Whether any of the portal's notes asks for a placeholder in its own words
+ * or a translation, so the page fetches that value only when a note shows it.
+ *
+ * @param {Array<object>|null} notes The portal's `blockNotes`.
+ * @param {string} name The placeholder, such as `address`.
+ * @return {boolean}
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-name-whom-the-person-acts-for
+ */
+export function notesAsk(notes, name) {
+	if (!Array.isArray(notes)) {
+		return false
+	}
+	const wanted = `{${name}}`
+	return notes.some((note) => note && typeof note === 'object' && JSON.stringify(note).includes(wanted))
 }
 
 /**
  * A note that is not filled from a record, with `{viewer}` replaced by the
- * signed-in person's name, `{mandates}` by whom they act for, and its lines
+ * signed-in person's name, `{mandates}` by whom they act for, `{address}`
+ * by their registered address, and its lines
  * in their display: a note on the overview ("Uw gegevens") names the person
  * without a case being open. A line whose placeholder is empty is left out;
  * when no line is left the note reads its `emptyText`, or is not drawn
@@ -367,7 +388,7 @@ export function viewerValues(viewer, mandates, locale) {
  * `parts` of a one-sentence text.
  *
  * @param {object} note The note in the page language.
- * @param {{viewer: string, mandates: string}} values The person's name and whom they act for.
+ * @param {{viewer: string, mandates: string, address: string}} values The person's name, whom they act for and their address.
  * @param {string} locale The page language.
  * @return {object|null} The note to draw.
  * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-lay-out-the-blocks-an-app-contributes
@@ -375,7 +396,7 @@ export function viewerValues(viewer, mandates, locale) {
  */
 function noteForViewer(note, values, locale) {
 	const text = String(note.text || '')
-	const fills = /\{(viewer|mandates)\}/.test(text)
+	const fills = /\{(viewer|mandates|address)\}/.test(text)
 	if (!DISPLAYS.includes(note.display) && !fills) {
 		return note
 	}
