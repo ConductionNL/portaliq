@@ -20,6 +20,9 @@ Generic options, each with today's behaviour as its default:
 - `nlSignIn` `noteLink`: a link after the card's note; set tokens for the card's padding, the gap
   between its parts and a rule above the note.
 - Set tokens for the band's room above and under its rows, the grid gap and the stack gap.
+- `nlLink` `chevron`: a small chevron before the link's text, in the link's colour.
+- The heading and paragraph blocks read the set's website sizes for a title and a lead before
+  the Utrecht tokens, so a set that names both (kvk) gets its website sizes on the site.
 
 Configuration: the `mijn-kvk` example site's start page uses them (band rows 0-3, aside 440/48).
 The KVK measures are tokens of the kvk set in thematiq, not literals here.

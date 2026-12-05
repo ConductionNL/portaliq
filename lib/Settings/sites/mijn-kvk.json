@@ -343,7 +343,8 @@
 						"gridHeight": 1,
 						"props": {
 							"label": "Lees meer over Mijn KVK",
-							"href": "/mijn"
+							"href": "/mijn",
+							"chevron": true
 						}
 					},
 					{
