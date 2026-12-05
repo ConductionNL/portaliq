@@ -66,11 +66,15 @@ test('a regional tag reads its primary language; Dutch or an unknown language ke
 	assert.deepEqual(inLanguage({ fields: [] }, 'en'), { fields: [] })
 })
 
-test('the form layer speaks English on an English page and Dutch otherwise, with the same keys', () => {
+test('the form layer speaks Dutch on a Dutch page and English on any other, with the same keys', () => {
 	assert.equal(formWords('en'), ENGLISH)
 	assert.equal(formWords('en-GB'), ENGLISH)
+	assert.equal(formWords('fr'), ENGLISH)
+	assert.equal(formWords('de-DE'), ENGLISH)
 	assert.equal(formWords('nl'), DUTCH)
+	assert.equal(formWords('nl-NL'), DUTCH)
 	assert.equal(formWords(undefined), DUTCH)
+	assert.equal(formWords(''), DUTCH)
 	assert.deepEqual(Object.keys(ENGLISH).sort(), Object.keys(DUTCH).sort())
 	assert.equal(ENGLISH.nextStep, 'Next step')
 	assert.equal(ENGLISH.stepHeading, 'Step {n} of {m}: {title}')
