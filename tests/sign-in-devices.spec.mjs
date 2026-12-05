@@ -11,7 +11,7 @@ import { dirname, join } from 'node:path'
 import { test } from 'node:test'
 import { fileURLToPath } from 'node:url'
 import { createPortalApi } from '../src/shared/portalApi.js'
-import { deviceMeta, deviceTitle } from '../src/site/pages/e/signInDevices.js'
+import { deviceMeta, deviceTitle, signedInByEmailLink } from '../src/site/pages/e/signInDevices.js'
 import strings from '../src/site/pages/e/strings.js'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
@@ -90,4 +90,17 @@ test('Mijn Zuidwaard says it with je', () => {
 	const site = JSON.parse(readFileSync(join(ROOT, 'lib', 'Settings', 'sites', 'mijn-zuidwaard.json'), 'utf8'))
 	const texts = site.portal.texts.nl
 	assert.equal(texts["Is there a device you do not recognise? Sign out everywhere and call us."], 'Herken je een apparaat niet? Log overal uit en bel ons.')
+})
+
+test('a device that came in by an e-mail link says so, and the card explains the link', () => {
+	const today = new Date(2026, 11, 2, 12, 0)
+	const row = {
+		lastActive: new Date(2026, 11, 2, 7, 58).toISOString(),
+		signedIn: new Date(2026, 10, 24, 9, 0).toISOString(),
+		way: 'email-link',
+	}
+	assert.equal(deviceMeta(row, nl, 'nl', today), 'Laatst actief vandaag 07:58 · ingelogd via de link van 24 november')
+	assert.equal(signedInByEmailLink([{ current: true, way: 'email-link' }]), true)
+	assert.equal(signedInByEmailLink([{ current: false, way: 'email-link' }, { current: true, way: '' }]), false)
+	assert.equal(signedInByEmailLink(null), false)
 })

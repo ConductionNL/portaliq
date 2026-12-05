@@ -9,6 +9,22 @@
 
 import { dayInYear } from './format.js'
 
+/** The way in of an e-mail link sign-in (EmailLinkSettingInterface::MODE). */
+export const EMAIL_LINK = 'email-link'
+
+/**
+ * Whether this device signed in with an e-mail link, so the card says how
+ * that works (board zuidwaard/PtAccount).
+ *
+ * @param {Array<object>|null} devices The devices list.
+ * @return {boolean} True when the current one came in by an e-mail link.
+ *
+ * @spec openspec/changes/archive/2026-12-05-sign-out-on-a-device/specs/portal-ways-in/spec.md#requirement-a-resident-sees-where-they-are-signed-in-and-signs-a-device-out-req-iwi-015
+ */
+export function signedInByEmailLink(devices) {
+	return Array.isArray(devices) && devices.some((row) => row.current && row.way === EMAIL_LINK)
+}
+
 /** The English source string of each device kind. */
 const KINDS = {
 	phone: 'Phone',
@@ -78,6 +94,9 @@ function moment(value, locale, t, today) {
 export function deviceMeta(row, t, locale, today = new Date()) {
 	const when = moment(row?.lastActive, locale, t, today)
 	const date = dayInYear(row?.signedIn, locale, today)
+	if (when && date && row?.way === EMAIL_LINK) {
+		return t('Last active {when} · signed in with the link of {date}', { when, date })
+	}
 	if (when && date) {
 		return t('Last active {when} · signed in on {date}', { when, date })
 	}

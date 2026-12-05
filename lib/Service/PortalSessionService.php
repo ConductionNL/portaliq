@@ -395,6 +395,8 @@ class PortalSessionService implements PortalSessionServiceInterface {
 				// The device it runs on, so the resident can tell her sessions
 				// apart on Mijn gegevens (sign-out-on-a-device).
 				'device' => (new DeviceLabel())->of(userAgent: (string)($this->request?->getHeader('User-Agent') ?? '')),
+				// The way in (an OIDC provider, `email-link`, `nextcloud`, or '').
+				'way' => (string)($context['provider'] ?? ''),
 			]
 		);
 

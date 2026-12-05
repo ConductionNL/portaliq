@@ -9,6 +9,8 @@
 
 export default {
 	nl: {
+		'Last active {when} · signed in with the link of {date}': 'Laatst actief {when} · ingelogd via de link van {date}',
+		'You sign in with a link we send to your e-mail address. There is no password to forget or to steal. A link works for 15 minutes and once.': 'U logt in met een link die wij naar uw e-mailadres sturen. Er is geen wachtwoord dat u kunt vergeten of dat gestolen kan worden. Een link werkt 15 minuten en één keer.',
 		'Signing in and security': 'Inloggen en veiligheid',
 		'These are the devices you are signed in on. Sign out on a device you no longer use.': 'Op deze apparaten bent u ingelogd. Log uit op een apparaat dat u niet meer gebruikt.',
 		'Your devices could not be loaded.': 'Uw apparaten konden niet worden geladen.',
@@ -365,6 +367,8 @@ export default {
 		'{name} has been added to your case.': '{name} is aan uw zaak toegevoegd.',
 	},
 	en: {
+		'Last active {when} · signed in with the link of {date}': 'Last active {when} · signed in with the link of {date}',
+		'You sign in with a link we send to your e-mail address. There is no password to forget or to steal. A link works for 15 minutes and once.': 'You sign in with a link we send to your e-mail address. There is no password to forget or to steal. A link works for 15 minutes and once.',
 		'Signing in and security': 'Signing in and security',
 		'These are the devices you are signed in on. Sign out on a device you no longer use.': 'These are the devices you are signed in on. Sign out on a device you no longer use.',
 		'Your devices could not be loaded.': 'Your devices could not be loaded.',
