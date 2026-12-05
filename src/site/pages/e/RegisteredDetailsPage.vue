@@ -650,6 +650,13 @@ a.pq-details-card__row:focus-visible strong {
 	gap: 2px;
 }
 
+/* The card's closing line reads as one sentence with its link inline: the
+   vendored Utrecht link draws itself as a flex box, which puts a link in a
+   sentence on a line of its own (board zuidwaard/PtAccount). */
+p.pq-details-card__meta .utrecht-link {
+	display: inline;
+}
+
 .pq-details-card__meta {
 	color: var(
 		--thematiq-website-text-muted,
