@@ -55,6 +55,7 @@
 				"identityRef": "example-resident",
 				"status": "active",
 				"contactChannel": "portal",
+				"email": "{{cast:wilma.email}}",
 				"contactAddresses": [
 					{
 						"kind": "email",

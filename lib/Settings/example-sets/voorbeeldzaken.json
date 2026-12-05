@@ -29,6 +29,7 @@
 				"identityRef": "{{cast:esther.bsn}}",
 				"status": "active",
 				"contactChannel": "portal",
+				"email": "{{cast:esther.email}}",
 				"contactAddresses": [
 					{
 						"kind": "email",

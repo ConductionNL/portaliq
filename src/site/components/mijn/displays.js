@@ -9,6 +9,7 @@
 //
 // @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-block-may-draw-its-rows-as-dated-rows-bars-chips-or-richer-cards
 
+import { formatTag, readsEnglish } from '../../../shared/readingLanguage.js'
 import { fieldConfigOf, formatCell, valueLabel } from '../collections/cells.js'
 import { fullDay, isToday, weekdayDay } from './dates.js'
 
@@ -145,7 +146,7 @@ export function listInWords(values, locale = '') {
 	if (texts.length < 2) {
 		return texts[0] || ''
 	}
-	const english = String(locale || 'nl').toLowerCase().startsWith('en')
+	const english = readsEnglish(locale)
 	return `${texts.slice(0, -1).join(', ')} ${english ? 'and' : 'en'} ${texts[texts.length - 1]}`
 }
 
@@ -449,7 +450,7 @@ function sentenceValue(row, field, collection, locale, now) {
 				options.year = 'numeric'
 			}
 			return day.toLocaleDateString(
-				String(locale || 'nl').toLowerCase().startsWith('en') ? 'en-GB' : 'nl-NL',
+				formatTag(locale),
 				options,
 			)
 		}
@@ -477,7 +478,7 @@ export function amountOf(row, block, locale = '') {
 	if (value === null) {
 		return ''
 	}
-	const lang = String(locale || 'nl').toLowerCase().startsWith('en') ? 'en-GB' : 'nl-NL'
+	const lang = formatTag(locale)
 	return formatCell(value, 'currency', { locale: lang, t: (key) => key })
 }
 
@@ -592,9 +593,7 @@ export function numberOf(value) {
  * @return {string} The mark.
  */
 export function markText(value, locale) {
-	const english = String(locale || 'nl')
-		.toLowerCase()
-		.startsWith('en')
+	const english = readsEnglish(locale)
 	return new Intl.NumberFormat(english ? 'en-GB' : 'nl-NL', {
 		minimumFractionDigits: 1,
 		maximumFractionDigits: 1,

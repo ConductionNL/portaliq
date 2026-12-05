@@ -15,6 +15,7 @@ import {
 	parseOpenFragment,
 } from '../../../shared/openRecord.js'
 import { routeForNav } from '../../../shared/portalNav.js'
+import { formatTag } from '../../../shared/readingLanguage.js'
 import { DAY_AND_MINUTE } from '../../lib/dayAndMinute.js'
 import { TASK_STORAGE_KEY } from './taskStorage.js'
 
@@ -51,7 +52,7 @@ export function formatDateTime(value, locale) {
 	if (Number.isNaN(date.getTime())) {
 		return String(value)
 	}
-	return date.toLocaleString(locale === 'en' ? 'en-GB' : 'nl-NL', DAY_AND_MINUTE)
+	return date.toLocaleString(formatTag(locale), DAY_AND_MINUTE)
 }
 
 /**
@@ -72,7 +73,7 @@ export function formatMessageMoment(value, locale) {
 	if (Number.isNaN(date.getTime())) {
 		return String(value)
 	}
-	const tag = locale === 'en' ? 'en-GB' : 'nl-NL'
+	const tag = formatTag(locale)
 	const day = date.toLocaleDateString(tag, {
 		day: 'numeric',
 		month: 'long',
@@ -101,7 +102,7 @@ export function formatDate(value, locale) {
 	if (Number.isNaN(date.getTime())) {
 		return String(value)
 	}
-	return date.toLocaleDateString(locale === 'en' ? 'en-GB' : 'nl-NL')
+	return date.toLocaleDateString(formatTag(locale))
 }
 
 /**

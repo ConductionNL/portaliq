@@ -9,6 +9,7 @@
 
 import { dueValueOf } from '../../../shared/casePage.js'
 import { caseStatus, caseTitle } from '../../../shared/myCases.js'
+import { formatTag } from '../../../shared/readingLanguage.js'
 import { isClosedCase } from './closedCase.js'
 
 export { isClosedCase }
@@ -82,7 +83,7 @@ export function dayInWords(value, today, locale, withYear = false) {
 		options.year = 'numeric'
 	}
 	return date.toLocaleDateString(
-		String(locale || 'nl').startsWith('en') ? 'en-GB' : 'nl-NL',
+		formatTag(locale),
 		options,
 	)
 }

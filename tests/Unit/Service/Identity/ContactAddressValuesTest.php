@@ -81,6 +81,19 @@ class ContactAddressValuesTest extends TestCase {
 
 	}//end testNeedsContactPromptWhenTheAccountHasNoEmailOrAsksForOne()
 
+	public function testNoContactPromptWhenTheAddressListHoldsAConfirmedEmail(): void {
+		$confirmed = ['kind' => 'email', 'value' => 'esther@example.nl', 'confirmed' => true, 'preferred' => true];
+		$pending   = ['kind' => 'email', 'value' => 'werk@example.nl', 'confirmed' => false, 'preferred' => false];
+		$phone     = ['kind' => 'phone', 'value' => '+31612345678', 'confirmed' => true, 'preferred' => true];
+
+		$this->assertFalse($this->values->needsContactPrompt(['contactAddresses' => [$confirmed]]));
+		$this->assertFalse($this->values->needsContactPrompt(['email' => '', 'contactAddresses' => [$pending, $confirmed]]));
+		$this->assertTrue($this->values->needsContactPrompt(['contactAddresses' => [$pending, $phone]]));
+		$this->assertTrue($this->values->needsContactPrompt(['contactAddresses' => [['kind' => 'email', 'value' => '', 'confirmed' => true]]]));
+		$this->assertTrue($this->values->needsContactPrompt(['contactAddresses' => [$confirmed], 'needsAlternativeContact' => true]));
+
+	}//end testNoContactPromptWhenTheAddressListHoldsAConfirmedEmail()
+
 	public function testMaskKeepsOnlyTheFirstLetterAndTheDomain(): void {
 		$this->assertSame('a***@example.org', $this->values->mask('ann@example.org'));
 		// Nothing to mask: an address with no local part, or no @, masks to ''.

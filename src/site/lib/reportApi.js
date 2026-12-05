@@ -8,6 +8,7 @@
 // travels in a request body and lives in a component's state, never in the
 // address, browser storage, the page title or a traffic event.
 
+import { readsEnglish } from '../../shared/readingLanguage.js'
 import { solveChallenge } from './waysIn.js'
 
 const WORDS = {
@@ -135,9 +136,7 @@ const WORDS = {
  * @spec openspec/changes/intake-report-pages/tasks.md#t10
  */
 export function reportWords(locale) {
-	return String(locale || '')
-		.toLowerCase()
-		.startsWith('en')
+	return readsEnglish(locale)
 		? WORDS.en
 		: WORDS.nl
 }

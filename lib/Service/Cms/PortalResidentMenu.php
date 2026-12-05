@@ -41,7 +41,7 @@ class PortalResidentMenu {
 	 *
 	 * @param array<string, mixed> $portal The portal record.
 	 *
-	 * @return array<string, mixed> `{cardLabel?, cardLabels?, groups?, leaveOut?, inHeader?, actingForInHeader?}`.
+	 * @return array<string, mixed> `{cardLabel?, cardLabels?, groups?, leaveOut?, labels?, inHeader?, actingForInHeader?}`.
 	 *
 	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-the-greeting-line-and-the-menu-card-follow-the-page-language-req-gl-003
 	 *
@@ -63,6 +63,8 @@ class PortalResidentMenu {
 				'cardLabels' => $this->titles(titles: ($menu['cardLabels'] ?? null)),
 				'groups'    => $this->groups(groups: ($menu['groups'] ?? [])),
 				'leaveOut'  => $this->leaveOut(declared: ($menu['leaveOut'] ?? [])),
+				// A contributed page under the portal's own name, per language.
+				'labels'    => $this->labels(declared: ($menu['labels'] ?? null)),
 			],
 			static fn ($part): bool => $part !== '' && $part !== []
 		);
@@ -190,6 +192,37 @@ class PortalResidentMenu {
 
 		return array_values(array_unique($names));
 	}//end leaveOut()
+
+	/**
+	 * The portal's own names of contributed pages: per `app:page` name, a
+	 * name per language code; at most 40 pages, a page without a usable
+	 * name is left out.
+	 *
+	 * @param mixed $declared The declared map.
+	 *
+	 * @return array<string, array<string, string>>
+	 *
+	 * @spec openspec/specs/site-resident-menu/spec.md#requirement-a-portal-may-name-a-contributed-page-its-own-way
+	 */
+	private function labels(mixed $declared): array {
+		if (is_array($declared) === false) {
+			return [];
+		}
+
+		$out = [];
+		foreach (array_slice($declared, 0, 40, true) as $name => $titles) {
+			if (is_string($name) === false || str_contains($name, ':') === false || $this->isName(item: $name) === false) {
+				continue;
+			}
+
+			$names = $this->titles(titles: $titles);
+			if ($names !== []) {
+				$out[$name] = $names;
+			}
+		}
+
+		return $out;
+	}//end labels()
 
 	/**
 	 * Whether a value is an item name: a section, `app:page`, or a theme's

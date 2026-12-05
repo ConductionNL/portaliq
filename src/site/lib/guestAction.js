@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
 // SPDX-License-Identifier: EUPL-1.2
 
+import { readsEnglish } from '../../shared/readingLanguage.js'
+
 /**
  * The guest page for signed links (identity-guest-page-for-signed-links).
  *
@@ -59,9 +61,7 @@ const STRINGS = Object.freeze({
  * @spec openspec/changes/archive/2026-10-01-identity-guest-page-for-signed-links/tasks.md#T06
  */
 export function guestStrings(lang) {
-	return String(lang || '')
-		.toLowerCase()
-		.startsWith('en')
+	return readsEnglish(lang)
 		? STRINGS.en
 		: STRINGS.nl
 }

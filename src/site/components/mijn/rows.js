@@ -8,6 +8,7 @@
 //
 // @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-tasks-and-messages-must-render-as-action-rows-with-text-badges-req-smo-004
 
+import { formatTag, readsEnglish } from '../../../shared/readingLanguage.js'
 import strings from './strings.js'
 
 /** From this many days out a deadline counts down in days. */
@@ -45,9 +46,7 @@ export function mijnTranslator(t, locale) {
  * @return {string}
  */
 function pageLanguage(locale) {
-	return String(locale || 'nl')
-		.toLowerCase()
-		.startsWith('en')
+	return readsEnglish(locale)
 		? 'en'
 		: 'nl'
 }
@@ -80,7 +79,7 @@ function dayInWords(day, today, locale) {
 		options.year = 'numeric'
 	}
 	return day.toLocaleDateString(
-		pageLanguage(locale) === 'en' ? 'en-GB' : 'nl-NL',
+		formatTag(pageLanguage(locale)),
 		options,
 	)
 }
@@ -535,7 +534,7 @@ function momentInWords(value, { today, tr, locale }) {
 		return ''
 	}
 	const time = new Date(value).toLocaleTimeString(
-		pageLanguage(locale) === 'en' ? 'en-GB' : 'nl-NL',
+		formatTag(pageLanguage(locale)),
 		{ hour: 'numeric', minute: '2-digit' },
 	)
 	const now = localDay(today || new Date())

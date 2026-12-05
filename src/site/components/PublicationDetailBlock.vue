@@ -459,6 +459,7 @@
 import { defineAsyncComponent } from 'vue'
 import PublicationAllDetails from './PublicationAllDetails.vue'
 import { createTranslator } from '../../shared/i18n/index.js'
+import { readsEnglish } from '../../shared/readingLanguage.js'
 import { runtimeConfig } from '../lib/contentApi.js'
 import { documentPageRoute } from '../lib/documentRoute.js'
 import { pageLocale } from '../lib/facetLabels.js'
@@ -760,7 +761,7 @@ export default {
 		withdrawnWords() {
 			return {
 				withheldHeading:
-					this.locale === 'en'
+					readsEnglish(this.locale)
 						? 'Not made public'
 						: 'Niet openbaar gemaakt',
 			}

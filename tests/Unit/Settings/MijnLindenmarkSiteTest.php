@@ -101,6 +101,63 @@ class MijnLindenmarkSiteTest extends TestCase {
 	}//end testTheStartPageFollowsTheBoard()
 
 	/**
+	 * The signed-in overview greets with a new application, then lists what needs the
+	 * resident's action, her cases and her new messages, as board PtOverview draws it.
+	 *
+	 * @return void
+	 */
+	public function testTheOverviewFollowsTheBoard(): void {
+		$portal = $this->site()['portal'];
+		$this->assertSame(expected: '/diensten', actual: $portal['greetingActions'][0]['route']);
+
+		$isShown = static fn (array $b): bool => ($b['hidden'] ?? false) === false && isset($b['order']) === true;
+		$shown   = array_values(array_filter($portal['blockLayout'], $isShown));
+		usort($shown, static fn (array $a, array $b): int => $a['order'] <=> $b['order']);
+		$this->assertSame(expected: ['Vraagt uw actie', 'Mijn zaken', 'Nieuwe berichten'], actual: array_column($shown, 'label'));
+		$english = array_map(static fn (array $b): string => $b['labels']['en'], $shown);
+		$this->assertSame(expected: ['Needs your action', 'My cases', 'New messages'], actual: $english);
+
+		$hidden = array_filter($portal['blockLayout'], static fn (array $b): bool => ($b['hidden'] ?? false) === true);
+		$this->assertSame(expected: ['cta', 'inbox'], actual: array_values(array_column($hidden, 'type')));
+	}//end testTheOverviewFollowsTheBoard()
+
+	/**
+	 * A case page heads with its number and day submitted and offers a message; the side
+	 * column says what to expect and who handles the case, and on the overview for whom the
+	 * resident acts and how to reach a person.
+	 *
+	 * @return void
+	 */
+	public function testTheCasePageAndSideColumnFollowTheBoards(): void {
+		$portal = $this->site()['portal'];
+		$head   = $portal['recordHeads'][0];
+		$this->assertSame(expected: 'Zaaknummer {identifier} · ingediend op {startDate}', actual: $head['meta']);
+		$this->assertSame(expected: 'replyToMessage', actual: $head['buttons'][0]['action']);
+
+		$titles = array_column($portal['blockNotes'], 'title');
+		$this->assertSame(expected: ['Wat u van ons mag verwachten', 'Wie behandelt uw zaak', 'Handelend voor', 'Liever een mens?'], actual: $titles);
+		foreach ($portal['blockNotes'] as $note) {
+			$this->assertSame(expected: 'aside', actual: $note['place'], message: $note['title']);
+			$this->assertNotEmpty(actual: $note['translations']['en']['title'], message: $note['title']);
+		}
+	}//end testTheCasePageAndSideColumnFollowTheBoards()
+
+	/**
+	 * Signed in, the menu stands in the header in board PtHeader's order, without the reports
+	 * section no Lindenmark board draws.
+	 *
+	 * @return void
+	 */
+	public function testTheMenuStandsInTheHeaderAsPtHeaderDraws(): void {
+		$menu = $this->site()['portal']['residentMenu'];
+		$this->assertTrue(condition: $menu['inHeader']);
+		$this->assertSame(expected: ['Overzicht', 'Mijn zaken', 'Berichten', 'Mijn gegevens'], actual: array_column($menu['groups'], 'title'));
+		$this->assertContains(needle: 'portaliq:meldingen', haystack: $menu['leaveOut']);
+		// The header variant has no slot for the chooser, so it stays above the content.
+		$this->assertArrayNotHasKey(key: 'actingForInHeader', array: $menu);
+	}//end testTheMenuStandsInTheHeaderAsPtHeaderDraws()
+
+	/**
 	 * Every page ships in nl and in en, under the same route.
 	 *
 	 * @return void
