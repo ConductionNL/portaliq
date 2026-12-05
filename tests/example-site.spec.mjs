@@ -607,7 +607,10 @@ for (const { file, site } of sites) {
 				({ href }) =>
 					!routes.has(href)
 					&& href !== '/mijn'
-					&& !href.startsWith('/mijn/'),
+					&& !href.startsWith('/mijn/')
+					// Every portal serves its accessibility statement there
+					// (site-accessibility-statement REQ-SAS-002).
+					&& href !== '/toegankelijkheid',
 			)
 			.map(({ href, where }) => `${where} -> ${href}`)
 		assert.deepEqual(dead, [])

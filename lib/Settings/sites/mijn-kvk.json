@@ -222,31 +222,45 @@
 			]
 		},
 		"footer": {
-			"description": "Vragen over je inschrijving? Bel of chat met het KVK Adviesteam.",
-			"colophon": "Dit is een demo. Alle bedrijven, personen en nummers zijn verzonnen.",
+			"description": "Vraag over je inschrijving, een wijziging of het Handelsregister? Bel of mail ons, we helpen je graag.",
+			"colophon": "Deze schermen zijn een demo in de huisstijl van KVK, met toestemming van KVK voor een hackathon. Alle bedrijven, personen en nummers zijn fictief.",
+			"cta": {
+				"label": "Contact en openingstijden",
+				"href": "/"
+			},
 			"contact": {
 				"title": "Contact",
 				"lines": [
 					{
-						"text": "Telefoon: 088 585 22 22 (voorbeeldnummer)"
+						"text": "Telefoon: 088 000 0000 (voorbeeldnummer)"
 					},
 					{
-						"text": "E-mail: adviesteam@kvk.example"
+						"text": "E-mail: info@kvk.example"
+					},
+					{
+						"text": "Kantoren: Amsterdam, Rotterdam, Utrecht en elf andere steden"
 					}
 				]
 			},
 			"translations": {
 				"en": {
-					"description": "Questions about your registration? Call or chat with the KVK Advice Team.",
-					"colophon": "This is a demo. All businesses, people and numbers are made up.",
+					"description": "A question about your registration, a change or the Business Register? Call or e-mail us, we are happy to help.",
+					"colophon": "These screens are a demo in the KVK house style, with KVK's permission for a hackathon. All businesses, people and numbers are fictitious.",
+					"cta": {
+						"label": "Contact and opening hours",
+						"href": "/"
+					},
 					"contact": {
 						"title": "Contact",
 						"lines": [
 							{
-								"text": "Phone: 088 585 22 22 (example number)"
+								"text": "Phone: 088 000 0000 (example number)"
 							},
 							{
-								"text": "E-mail: adviesteam@kvk.example"
+								"text": "E-mail: info@kvk.example"
+							},
+							{
+								"text": "Offices: Amsterdam, Rotterdam, Utrecht and eleven other cities"
 							}
 						]
 					}
@@ -269,6 +283,68 @@
 					"order": 2,
 					"name": "Mijn KVK",
 					"link": "/mijn"
+				}
+			]
+		},
+		{
+			"title": "Snel naar",
+			"position": 1,
+			"items": [
+				{
+					"order": 1,
+					"name": "Inschrijven",
+					"link": "/"
+				},
+				{
+					"order": 2,
+					"name": "Wijzigen",
+					"link": "/verhuizing-doorgeven"
+				},
+				{
+					"order": 3,
+					"name": "Uittreksel bestellen",
+					"link": "/"
+				},
+				{
+					"order": 4,
+					"name": "UBO-opgave",
+					"link": "/"
+				},
+				{
+					"order": 5,
+					"name": "Jaarrekening deponeren",
+					"link": "/"
+				}
+			]
+		},
+		{
+			"title": "Over deze website",
+			"position": 1,
+			"items": [
+				{
+					"order": 1,
+					"name": "Toegankelijkheid",
+					"link": "/toegankelijkheid"
+				},
+				{
+					"order": 2,
+					"name": "Privacy",
+					"link": "/"
+				},
+				{
+					"order": 3,
+					"name": "Cookies",
+					"link": "/"
+				},
+				{
+					"order": 4,
+					"name": "Kwetsbaarheid melden",
+					"link": "/"
+				},
+				{
+					"order": 5,
+					"name": "Status van de dienstverlening",
+					"link": "/"
 				}
 			]
 		}
