@@ -69,7 +69,7 @@ test('site: the button is named by the row it opens, the header by the declared 
 	assert.match(html, /data-testid="collection-table-select">Z-001<\/button>/)
 	assert.match(
 		html,
-		/<th scope="col" class="utrecht-table__header-cell">Zaaknummer<\/th>/,
+		/<th scope="col" role="columnheader" class="utrecht-table__header-cell">Zaaknummer<\/th>/,
 	)
 })
 
@@ -107,6 +107,6 @@ test('site: row buttons follow offers, and the busy row cannot fire twice', asyn
 	assert.match(html, /<tr[^>]*aria-busy="true"[^>]*>.*Z-002/)
 	assert.match(
 		html,
-		/<th scope="col" class="utrecht-table__header-cell">Actions<\/th>/,
+		/<th scope="col" role="columnheader" class="utrecht-table__header-cell">Actions<\/th>/,
 	)
 })

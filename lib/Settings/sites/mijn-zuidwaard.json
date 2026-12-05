@@ -247,6 +247,17 @@
 				}
 			},
 			{
+				"type": "collection",
+				"collection": "salesInvoices",
+				"app": "shillinq",
+				"page": "salesInvoices",
+				"place": "aside",
+				"label": "Al je facturen",
+				"labels": {
+					"en": "All your invoices"
+				}
+			},
+			{
 				"type": "documents",
 				"collection": "salesInvoices",
 				"app": "shillinq",
