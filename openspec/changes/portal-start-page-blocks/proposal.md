@@ -21,8 +21,9 @@ Generic options, each with today's behaviour as its default:
   between its parts and a rule above the note.
 - Set tokens for the band's room above and under its rows, the grid gap and the stack gap.
 - `nlLink` `chevron`: a small chevron before the link's text, in the link's colour.
-- The heading and paragraph blocks read the set's website sizes for a title and a lead before
-  the Utrecht tokens, so a set that names both (kvk) gets its website sizes on the site.
+- The paragraph block reads the set's website measures for a lead before the Utrecht tokens, so a
+  set that names both (kvk) gets its website lead on the site (the title: portal-start-measures).
+- The sign-in card's intro text and button radius as set tokens; its note link stays on the note's line.
 
 Configuration: the `mijn-kvk` example site's start page uses them (band rows 0-3, aside 440/48).
 The KVK measures are tokens of the kvk set in thematiq, not literals here.

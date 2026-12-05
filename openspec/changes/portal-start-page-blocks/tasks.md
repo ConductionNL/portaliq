@@ -11,11 +11,13 @@
     thematiq and portaliq development, `occ portaliq:example-site:install mijn-kvk`, design-system main 2dd8079
     (board fresh), `compdiff --board kvk-PtStart --url '/index.php/apps/portaliq/site?portal=mijn-kvk' --login none`:
     10 flagged components before, 4 after; the six tiles and both note blocks measure clean (0 flags, 0% crop).
-  - Fixed: the title and lead now take the kvk set's website sizes (44px; 18px light on 1.6 lines, at most 600px),
-    which the set's own Utrecht values had overridden; the task heading 32px and tile names 20px (the designed-header
-    26px/18px rule now skips the tile look); the sign-in card's text light 15px, its button magenta and square, the
-    note's link on the note's line; `nlLink` `chevron` draws the board's chevron before "Lees meer over Mijn KVK".
-    Tokens in thematiq's kvk set (thematiq PR of the same name).
+  - Fixed here: the lead takes the kvk set's website measures (18px light, at most 600px), which the set's own
+    Utrecht values had overridden; the sign-in card's text light 15px and its button square; the note's link on
+    the note's line; `nlLink` `chevron` draws the board's chevron before "Lees meer over Mijn KVK". Tokens in
+    thematiq's kvk set (thematiq#2997). The title, the tile heading and names and the button colour were fixed in
+    parallel by portal-start-measures (#3647); this change keeps only what that one does not do, and the
+    measurement above is on both together. The lead's line stays 27px, not 28.8px: the shared paragraph style holds
+    1.5 with `!important` (not flagged).
   - Left, not this board's: the 4 remaining flags are the header (PtHeader: 19px taller on the board, so every top
     edge sits 19px lower) and the footer (PtFooter: font and columns), plus the band read as a 1640px border (how
     the band paints full width, no visible difference).

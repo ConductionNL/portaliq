@@ -426,14 +426,6 @@ export default {
 
 .nl-quick-tasks--tiles .nl-quick-tasks__heading {
 	margin: 0 0 24px;
-	font-size: var(
-		--nldesign-website-heading-2-font-size,
-		var(--utrecht-heading-2-font-size, revert)
-	);
-	line-height: var(
-		--nldesign-website-heading-2-line-height,
-		var(--utrecht-heading-2-line-height, revert)
-	);
 }
 
 .nl-quick-tasks--tiles .nl-quick-tasks__list {
