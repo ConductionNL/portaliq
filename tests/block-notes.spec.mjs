@@ -381,3 +381,17 @@ test('Mijn Zuidwaard notes the direct debit under the payment card', () => {
 	assert.match(en.text, /^A direct debit comes with a maintenance contract/)
 	assert.equal(blockNoteFor([served], { app: 'shillinq', collection: 'myBilling', type: 'collection' }, 'nl'), null, 'only under the detail card')
 })
+
+// Board zuidwaard/PtAccount closes 'Machtigingen en toestemmingen' with what
+// withdrawing means: a note on shillinq's myConsents rows, in both languages.
+test('Mijn Zuidwaard notes what withdrawing does under the consents', () => {
+	const site = JSON.parse(read('lib/Settings/sites/mijn-zuidwaard.json'))
+	const served = site.portal.blockNotes.find((note) => note.collection === 'myConsents')
+	assert.ok(served, 'a note on myConsents')
+	const nl = blockNoteFor([served], { app: 'shillinq', collection: 'myConsents', type: 'collection' }, 'nl')
+	assert.equal(nl.text, 'Een machtiging die je intrekt, stopt vanaf dat moment. Wat al is aangevraagd, loopt door.')
+	assert.equal(nl.title, '')
+	const en = blockNoteFor([served], { app: 'shillinq', collection: 'myConsents', type: 'collection' }, 'en')
+	assert.equal(en.text, 'An authorisation you withdraw stops from that moment. What has already been applied for continues.')
+	assert.equal(blockNoteFor([served], { app: 'planninq', collection: 'myConsents' }, 'nl'), null, 'only under shillinq\'s block')
+})

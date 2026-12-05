@@ -131,6 +131,16 @@
 			},
 			{
 				"app": "shillinq",
+				"collection": "myConsents",
+				"text": "Een machtiging die je intrekt, stopt vanaf dat moment. Wat al is aangevraagd, loopt door.",
+				"translations": {
+					"en": {
+						"text": "An authorisation you withdraw stops from that moment. What has already been applied for continues."
+					}
+				}
+			},
+			{
+				"app": "shillinq",
 				"collection": "myBilling",
 				"type": "detail",
 				"text": "Een automatische incasso hoort bij een onderhoudscontract. Kies je na de oplevering voor Basis of Zeker, dan regel je hem daar.",
