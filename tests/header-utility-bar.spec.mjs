@@ -99,3 +99,23 @@ test('Mijn Zuidwaard configures the board header in both languages, the quote ou
 	const app = readFileSync(join(ROOT, 'src/site/App.vue'), 'utf8')
 	assert.match(app, /:hrefFor="hrefForRoute"/)
 })
+
+test('a subtitle stands under the portal name in the page language, never with a wordmark', async () => {
+	// board frankendesk/PtHeader: 'Ministerie van Burgerzaken en Binnenland' under 'Mijn Lindenmark'.
+	const props = {
+		title: 'Mijn Lindenmark',
+		variant: 'single',
+		subtitle: { nl: 'Ministerie van Burgerzaken en Binnenland', en: 'Ministry of Civil Affairs and the Interior' },
+		languages: LANGUAGES,
+	}
+	const html = await renderSfc('src/site/components/BrandHeader.vue', props, STUBS)
+	assert.match(
+		html,
+		/<span class="pq-site__title-stack"><span class="logo-text" data-testid="site-title">\s*Mijn Lindenmark\s*<\/span><span class="pq-site__subtitle" data-testid="site-header-subtitle">Ministry of Civil Affairs and the Interior<\/span>/,
+	)
+	const nl = await renderSfc('src/site/components/BrandHeader.vue', { ...props, languages: { ...LANGUAGES, current: 'nl' } }, STUBS)
+	assert.match(nl, /site-header-subtitle">Ministerie van Burgerzaken en Binnenland</)
+	const wordmark = await renderSfc('src/site/components/BrandHeader.vue', { ...props, logoOnly: true }, STUBS)
+	assert.doesNotMatch(wordmark, /site-header-subtitle/)
+	assert.match(wordmark, /class="sr-only logo-text" data-testid="site-title"/)
+})
