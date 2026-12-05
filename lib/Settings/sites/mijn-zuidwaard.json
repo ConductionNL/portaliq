@@ -56,6 +56,7 @@
 				"A field without \"optional\" must be filled in.": "Een veld zonder \"niet verplicht\" moet je invullen.",
 				"You wrote": "Je schreef",
 				"You have nothing to do right now.": "Je hoeft nu niets te doen.",
+				"Finish your application {name}": "Maak je aanvraag {name} af",
 				"You have no messages yet.": "Je hebt nog geen berichten.",
 				"Nothing has changed on your records lately.": "Er is de laatste tijd niets veranderd aan je zaken.",
 				"Your conversations could not be loaded.": "Je gesprekken konden niet worden geladen.",
@@ -175,6 +176,15 @@
 					},
 					"items": [
 						"shillinq:salesInvoices"
+					]
+				},
+				{
+					"title": "Offertes",
+					"titles": {
+						"en": "Quotes"
+					},
+					"items": [
+						"pipelinq:quotes"
 					]
 				},
 				{

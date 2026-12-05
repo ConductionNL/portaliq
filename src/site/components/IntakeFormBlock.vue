@@ -278,8 +278,22 @@
 				</ol>
 			</section>
 			<p class="pq-intake-form__done-actions">
+				<template v-if="caseHref">
+					<a
+						:href="caseHref"
+						class="utrecht-button-link utrecht-button-link--html-a utrecht-button-link--primary-action"
+						data-testid="intake-form-your-case">
+						{{ text.yourCase }}
+					</a>
+					<a
+						:href="overviewHref"
+						class="utrecht-button-link utrecht-button-link--html-a utrecht-button-link--secondary-action"
+						data-testid="intake-form-overview">
+						{{ text.overview }}
+					</a>
+				</template>
 				<a
-					v-if="myCasesHref"
+					v-else-if="myCasesHref"
 					:href="myCasesHref"
 					class="utrecht-button-link utrecht-button-link--html-a utrecht-button-link--primary-action"
 					data-testid="intake-form-my-cases">
@@ -837,7 +851,11 @@ import {
 	payIntake,
 	submitIntake,
 } from '../lib/intakeApi.js'
-import { myCasesAddress } from '../lib/myCasesAddress.js'
+import {
+	caseAddress,
+	myCasesAddress,
+	overviewAddress,
+} from '../lib/myCasesAddress.js'
 import { routeOfLocation } from '../lib/siteAddress.js'
 import { addressLine, addressProblem } from './forms/address.js'
 import { calculatedValues } from './forms/calculate.js'
@@ -1307,6 +1325,8 @@ export default {
 			onBehalf: null,
 			statementErrors: {},
 			confirmation: null,
+			/** The case the submission became, `{app, collection, id}`, as the server named it; else null. */
+			caseLink: null,
 			mailedTo: '',
 			/** "Wacht op mede-ondertekening door …" for a request that waits for its co-signer, else ''. */
 			waiting: '',
@@ -1797,6 +1817,29 @@ export default {
 		},
 
 		/**
+		 * "Naar uw zaak": Mijn zaken opening the case the submission became,
+		 * for a signed-in resident whose own collections hold it; else ''.
+		 *
+		 * @return {string} The address.
+		 *
+		 * @spec openspec/specs/portal-form-statements/spec.md#requirement-the-confirmation-page-opens-the-case-the-submission-became-req-fci-004
+		 */
+		caseHref() {
+			return this.myCasesHref ? caseAddress(this.myCasesHref, this.caseLink) : ''
+		},
+
+		/**
+		 * "Naar het overzicht": the resident's own area.
+		 *
+		 * @return {string} The address.
+		 *
+		 * @spec openspec/specs/portal-form-statements/spec.md#requirement-the-confirmation-page-opens-the-case-the-submission-became-req-fci-004
+		 */
+		overviewHref() {
+			return overviewAddress()
+		},
+
+		/**
 		 * The lines under the case number: received, term start, deadline.
 		 *
 		 * @return {string[]} The lines.
@@ -2081,6 +2124,7 @@ export default {
 						? this.render.settings.confirmation
 						: outcome.confirmation
 				this.mailedTo = outcome.mailedTo
+				this.caseLink = outcome.caseLink || null
 				this.waiting = outcome.waiting || ''
 				this.moments = outcome.moments || {}
 				this.state = 'done'

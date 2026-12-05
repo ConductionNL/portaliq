@@ -1555,6 +1555,16 @@ A collection MAY declare `sums`: at most four entries, each a `label`, a `field`
 - THEN under the list she reads "Betaald tot nu toe € 6.560,00" and "Nog te betalen € 185,00", as board zuidwaard/PtInvoices closes "Al je facturen"
 - @e2e exclude pinned by `tests/collection-sums.spec.mjs` and `CollectionSumsKeyTest`; checked live on Nextcloud 34 + PostgreSQL 16
 
+### Requirement: A collection may close a record's card with notes
+
+A collection MAY declare `detailNotes`: at most four entries, each a `textTemplate` of at most 1000 characters, an optional `label` (heading) of at most 200 characters and optionally a `where` of a `field` and a list of string `values`. A place in the text is `{field}` or `{field:render}`, with render one of `text`, `currency`, `date` or `iban`. The normaliser MUST keep a note only when every place names a field the collection projects (any field, when it projects none) in a known render, MUST drop a note whose `where` holds no field or no value, and MUST drop the key when none is left. Under the record's card the site MUST show each note whose `where.field` holds one of `where.values` (every note without a `where`) as its heading and its text with the places filled from the record (an amount in euros, a date in the reader's notation, an account number in groups of four), and MUST leave a note out when one of its places has no value.
+
+#### Scenario: an open invoice in Mijn Zuidwaard says how to transfer it
+- GIVEN shillinq's salesInvoices declares the note "Rather transfer it yourself?" with "Transfer {grossAmount:currency} to {paymentAccountId:iban} in the name of {paymentAccountName}, quoting {invoiceNumber}. ..." where `lifecycleState` is issued or overdue
+- WHEN Wilma Brands opens her open thermostat invoice of € 185 in Facturen
+- THEN under its card she reads "Liever zelf overmaken?" and "Maak € 185,00 over naar NL12 BANK 0123 4567 89 op naam van Zuidwaard Installatietechniek B.V., onder vermelding van ...", as board zuidwaard/PtInvoices draws it; her paid down payment shows no such note
+- @e2e exclude pinned by `tests/detail-notes.spec.mjs` and `CollectionDetailNotesKeyTest`; checked live on Nextcloud 34 + PostgreSQL 16
+
 ### Requirement: A detail field may read as a table of lines with totals
 
 A collection's `fieldConfigs.<field>` MAY declare `format: lines` with `columns`, a list of `{field, label?, render?}` naming the parts of each line, and `totals`, a list of `{field, label?, render?, emphasis?}` naming fields of the record itself. `render` is one of `text`, `number`, `currency` or `date`. The normaliser MUST keep at most eight columns and eight totals, each with a field name, a string label of at most 200 characters and a known render, and `emphasis` only on a total; it MUST drop a malformed entry, and MUST drop the `lines` format when no column is left. On the detail card the site MUST draw such a field as a table, one row per line in the declared columns, with the totals that have a value under it (an emphasised total drawn as the closing total), and MUST NOT list the field among the facts.
@@ -1823,6 +1833,18 @@ In the reverse mode (`match: 'scopeField'`) the outer read MUST ask OpenRegister
 - WHEN the guardian reads that report card by id
 - THEN the answer is 404
 - @e2e exclude covered by PHPUnit `PortalObjectReaderViaQueryTest::testTheDeclaredFilterAlsoHoldsForAReadById`
+
+
+### Requirement: A declared filter value may be a list of the values a row may hold
+
+A collection's declared `filter` MAY give a field a list of values: a row MUST then hold one of them, on the list read (OpenRegister reads a list filter as one of its values) and on the read by id alike. A scalar value MUST keep matching exactly.
+
+#### Scenario: A draft quote never reaches the client
+- GIVEN pipelinq's `myQuotes` declares `filter: {status: [sent, accepted, rejected, expired, ordered]}`
+- AND Ahmed Benali has a sent quote and a draft quote
+- WHEN he opens Offertes, or asks for the draft by its id
+- THEN he sees the sent quote only, and the draft reads as not found
+- @e2e exclude pinned by `PortalFilteredRowsListTest`; checked live on Nextcloud 34 + PostgreSQL 16
 
 ### Requirement: An endpoint action MUST be able to attach to another app's collection (REQ-WJE-004)
 
@@ -3969,3 +3991,25 @@ A contributing app MAY hand, on a row, the words of its own fields in other lang
 - **THEN** the record head's badge reads "In progress"
 - **AND** in Dutch it reads "In behandeling", and neither page receives `portalTranslations`
 - @e2e exclude a projection rule over another app's field; covered by PHPUnit `PortalFieldProjectorReaderLanguageTest`
+
+### Requirement: A collection may record when its owner first opened a record
+
+A collection MAY declare `openedAtField`, the name of a date-time field the collection projects; the normaliser MUST drop the key when it names a field the collection does not project. When the subject opens one of the collection's records (the single-object read), portaliq MUST write the server's current moment into that field when the stored record holds none, through the scoped writer that re-proves the record the subject's own, and MUST NOT change a moment already stored. The value MUST NOT come from the request. A collection read through `via` MUST NOT be written. A failed write MUST NOT fail the read.
+
+#### Scenario: The sales team sees that Ahmed opened his quote
+- GIVEN pipelinq's myQuotes declares `openedAtField: openedAt` and quote OFF-2026-0141 has no `openedAt`
+- WHEN Ahmed Benali opens the quote in Mijn Zuidwaard
+- THEN the quote's `openedAt` holds that moment, and the lead page in Pipelinq reads "door de klant geopend op ...", as boards zuidwaard/PqLead and PtQuoteAccept
+- AND a second open leaves the first moment
+- @e2e exclude pinned by `FirstOpenMarkTest`; checked live on Nextcloud 34 + PostgreSQL 16
+
+### Requirement: A contributed page may add its blocks to the details page
+
+A contributed page MAY declare `detailsSection: true`. The page resolver MUST keep it only when it is `true` and the page is not `home`. The site MUST draw the blocks of every such page on the resident's details page ("Mijn gegevens"), after the registered details, in contribution order and without an app heading, and the page itself MUST stay reachable by its route; a page that also declares `menu: false` MUST NOT appear in the menu.
+
+#### Scenario: Wilma's installations on Mijn gegevens
+- GIVEN planninq's `clientAddress` page declares `detailsSection: true` and `menu: false` with her installations as rows and a link to "Mijn project"
+- WHEN Wilma Brands opens Mijn gegevens in Mijn Zuidwaard
+- THEN she reads "Je installaties" with her heat pump (In aanbouw, garantie 5 jaar) and her solar panels (In gebruik), as board zuidwaard/PtAccount's "Je adres en installaties"
+- AND the menu has no item for that page
+- @e2e exclude pinned by `tests/details-sections.spec.mjs` and `PageMenuKeysTest::testADetailsSectionIsKeptOnlyWhenTrueAndNeverBesideHome`; checked live on Nextcloud 34 + PostgreSQL 16

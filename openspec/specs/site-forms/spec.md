@@ -476,3 +476,31 @@ under the buttons. On a form with steps both SHALL show on the review only.
 #### Scenario: Fenna keeps a concept
 - **WHEN** Fenna presses "Bewaren als concept"
 - **THEN** the submission is created as a draft and nothing is handed in
+
+### Requirement: An action field may be one tick
+
+An action's field config MAY declare `widget: tick`: the field MUST render as one checkbox with its label as the sentence beside the box, answered `true` when ticked and nothing otherwise, so a required tick MUST be ticked before the form sends. The normaliser MUST keep the widget on any field.
+
+#### Scenario: Ahmed ticks the three statements of his quote
+- GIVEN pipelinq's `acceptQuote` declares `statementRead`, `statementTerms` and `statementPayment` as required ticks
+- WHEN Ahmed Benali opens quote OFF-2026-0141 in Mijn Zuidwaard and chooses "Akkoord geven"
+- THEN the form shows three checkboxes with their sentences and his name as a signature, as board zuidwaard/PtQuoteAccept
+- @e2e exclude pinned by `tests/action-field-tick.spec.mjs` and `FieldWidgetNormaliserTest::testATickIsKeptOnAnyField`; checked live on Nextcloud 34 + PostgreSQL 16
+
+### Requirement: An unfinished form says how far it got (REQ-FSR-006)
+
+A live draft of a form in parts SHALL say how many of its parts ask something
+(`parts`, the steps with fields; a review step is no part) and how many of
+those hold at least one answer (`partsDone`). A form without steps SHALL say
+neither. A portal MAY lay out a `tasks` block with `drafts: true`; that block
+SHALL then list each of the resident's unfinished forms after its own rows, as
+"Maak uw aanvraag {name} af", with the day it was saved and how far it got
+("Concept, opgeslagen op 30 november · 2 van 4 onderdelen ingevuld"), tagged
+Concept, opening the form where the resident left it. A draft row SHALL count
+as something to do.
+
+#### Scenario: Noor's unsent Uittreksel under Vraagt uw actie
+- GIVEN Noor Lindqvist on Mijn Lindenmark, with a saved Uittreksel bevolkingsregister of which two of four parts are answered
+- WHEN she opens her overview
+- THEN Vraagt uw actie lists "Maak uw aanvraag Uittreksel bevolkingsregister af", "Concept, opgeslagen op ... · 2 van 4 onderdelen ingevuld" and the tag Concept, after the questions the ministry asks her (board frankendesk/PtOverview)
+- test: `tests/mijn-components.spec.mjs` ('a tasks block with drafts lists the unfinished forms after its own rows'), PHPUnit `ActionDraftLiveDraftsTest::testADraftOfAFormInPartsSaysHowFarItGot`, `PortalBlockLayoutTest::testATasksEntryMayListTheUnfinishedForms`

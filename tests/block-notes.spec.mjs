@@ -282,6 +282,7 @@ test('the mandates read as one list in the page language, each label once', () =
 		viewer: 'Esther',
 		mandates: 'J. van Dam en Bakkerij Lindelaan B.V.',
 		address: '',
+		bsn: '',
 	})
 	assert.equal(viewerValues('', null, 'en').mandates, '')
 })
@@ -334,8 +335,35 @@ test('the page asks for the registered details only when a note shows {address}'
 	const site = JSON.parse(read('lib/Settings/sites/mijnoverheid-voorbeeld.json'))
 	assert.equal(notesAsk(site.portal.blockNotes, 'address'), true)
 	const page = read('src/site/pages/collections/ContributionPage.vue')
-	assert.match(page, /notesAsk\(this\.portal\?\.blockNotes, 'address'\)/)
+	assert.match(page, /notesAsk\(notes, 'address'\) \|\| notesAsk\(notes, 'bsn'\)/)
 	assert.match(page, /address: this\.registeredAddress/)
-	// The BSN never reaches the browser (registered-details), so no note names it.
-	assert.ok(!JSON.stringify(site.portal.blockNotes).includes('{bsn}'))
+	assert.match(page, /bsn: this\.registeredBsn/)
+	assert.equal(notesAsk(site.portal.blockNotes, 'bsn'), true)
+})
+
+// Uw gegevens shows the BSN masked to its last four digits (Ruben, 5 Dec 2026:
+// board rijkshuisstijl/PtOverview); the whole BSN never reaches the browser.
+// @spec openspec/specs/registered-details/spec.md#requirement-a-resident-sees-their-own-brp-record-req-ird-001
+
+const { maskedBsn } = await import('../src/site/pages/e/registeredDetails.js')
+
+test('an overview note fills {bsn} with the masked BSN and drops the line without one', () => {
+	const site = JSON.parse(read('lib/Settings/sites/mijnoverheid-voorbeeld.json'))
+	const [details] = asideNotesFor(site.portal.blockNotes, { app: 'dossiq', blocks: [{ type: 'cases', collection: 'mijnZaken' }] }, 'nl')
+	const answer = { available: true, kind: 'person', person: { name: 'Esther van Dam', bsnMasked: '****3021', address: {} } }
+	const bsn = maskedBsn(answer)
+	assert.equal(bsn, '****3021')
+	assert.deepEqual(noteForRecord(details, null, { locale: 'nl', viewer: 'Esther van Dam', bsn, address: 'Populierenlaan 22, 2595 AB Den Haag' }).terms, [
+		{ term: 'Naam', value: 'Esther van Dam' },
+		{ term: 'BSN', value: '****3021' },
+		{ term: 'Adres', value: 'Populierenlaan 22, 2595 AB Den Haag' },
+	])
+	assert.deepEqual(noteForRecord(details, null, { locale: 'nl', viewer: 'Esther van Dam' }).terms, [
+		{ term: 'Naam', value: 'Esther van Dam' },
+	])
+	// Anything but four stars and four digits is never shown: a whole BSN that slipped through stays out.
+	assert.equal(maskedBsn({ ...answer, person: { bsnMasked: '999993653' } }), '')
+	assert.equal(maskedBsn({ available: false, reason: 'not_found' }), '')
+	assert.equal(maskedBsn({ available: true, kind: 'company', company: {} }), '')
+	assert.equal(maskedBsn(null), '')
 })

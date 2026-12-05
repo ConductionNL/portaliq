@@ -99,8 +99,10 @@
 					{{ button.label }}
 				</button>
 			</div>
+			<!-- The record's name as an h2 only when the record is not the
+			     page's heading already: with no head buttons it read twice. -->
 			<h2
-				v-else
+				v-else-if="!recordHeads"
 				:id="recordHeadingId"
 				ref="recordHeading"
 				class="utrecht-heading-2 pq-record__title"
@@ -483,6 +485,7 @@
 				:t="tr"
 				:locale="lang"
 				:today="today || undefined"
+				:api="api"
 				@navigate="$emit('navigate', $event)"
 				@retry="reload(item.collection)" />
 
@@ -716,7 +719,7 @@ import { fillTemplate, recordLabel } from '../../components/mijn/template.js'
 import { pageParts, withBlockLayout } from '../../lib/blockLayout.js'
 import { withOwnBlockWords } from '../../lib/portalTexts.js'
 import { filledHead, headButtons, recordHeadFor } from '../../lib/recordHead.js'
-import { addressLine } from '../e/registeredDetails.js'
+import { addressLine, maskedBsn } from '../e/registeredDetails.js'
 import { accountPageTranslator } from '../e/translate.js'
 import { keepMessageTo } from '../inbox/conversations.js'
 import { keepRecordToOpen, sessionStore as tabStore } from '../inbox/inbox.js'
@@ -869,6 +872,8 @@ export default {
 			headPick: null,
 			// The registered address on one line, for a note that shows it.
 			registeredAddress: '',
+			// The BSN as the server masks it ("****3021"), for a note that shows it.
+			registeredBsn: '',
 		}
 	},
 
@@ -989,6 +994,7 @@ export default {
 					viewer,
 					mandates,
 					address: this.registeredAddress,
+					bsn: this.registeredBsn,
 				}))
 				.filter((note) => note !== null)
 		},
@@ -1373,18 +1379,22 @@ export default {
 
 	methods: {
 		/**
-		 * The person's registered address, asked only when one of the
-		 * portal's notes shows `{address}`; an answer without one leaves
-		 * the note's address line out.
+		 * The person's registered address and masked BSN, asked only when one
+		 * of the portal's notes shows `{address}` or `{bsn}`; an answer
+		 * without one leaves that line of the note out.
 		 *
 		 * @return {Promise<void>}
 		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-name-whom-the-person-acts-for
+		 * @spec openspec/specs/registered-details/spec.md#requirement-a-resident-sees-their-own-brp-record-req-ird-001
 		 */
 		async loadRegisteredAddress() {
-			if (!notesAsk(this.portal?.blockNotes, 'address') || typeof this.api?.fetchRegisteredDetails !== 'function') {
+			const notes = this.portal?.blockNotes
+			if (!(notesAsk(notes, 'address') || notesAsk(notes, 'bsn')) || typeof this.api?.fetchRegisteredDetails !== 'function') {
 				return
 			}
-			this.registeredAddress = addressLine(await this.api.fetchRegisteredDetails())
+			const details = await this.api.fetchRegisteredDetails()
+			this.registeredAddress = addressLine(details)
+			this.registeredBsn = maskedBsn(details)
 		},
 
 		/**

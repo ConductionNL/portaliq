@@ -1,6 +1,6 @@
 {
 	"set": "zuidwaard",
-	"$comment": "portaliq's part of the Zuidwaard example set (Zuidwaard Installatietechniek, the fictitious installer of the workspace-demo type `business`): the portal account of the customer Wilma Brands (Dijkweg 14, Zuiddrecht; audience `customer`, a household) on the customer portal Mijn Zuidwaard (site mijn-zuidwaard, `occ portaliq:example-site:install mijn-zuidwaard`, boards zuidwaard/PtStart and PtOverview), her example-resident card on its sign-in page, and the `nextcloud` way in that the one-click demo sign-in needs (a change on the installed portal, labelled as the account sign-in, with the one-click card below it; install the site before the set). Her account carries two claims so the signed-in pages show her own records: `planninq.clientRef`, her client in pipelinq (planninq shows the projects whose client it is, with their steps and visits), and `shillinq.customerMasterId`, her debtor in shillinq (her invoices, payable). Both are found by her e-mail address, so this fragment installs after pipelinq and shillinq. Her inbox holds three messages after board zuidwaard/PtOverview: the planning confirming the two installation days, her adviser Joost Hermans on the ISDE amounts and technician Kees Rozendaal on today's visit; each names its sender in `senderRole`. Wilma, her account id and the organisation slug `zuidwaard` come from OpenRegister's cast. Everything is fictional: Wilma has no BSN and her e-mail address ends in .example.",
+	"$comment": "portaliq's part of the Zuidwaard example set (Zuidwaard Installatietechniek, the fictitious installer of the workspace-demo type `business`): the portal account of the customer Wilma Brands (Dijkweg 14, Zuiddrecht; audience `customer`, a household) on the customer portal Mijn Zuidwaard (site mijn-zuidwaard, `occ portaliq:example-site:install mijn-zuidwaard`, boards zuidwaard/PtStart and PtOverview), her example-resident card on its sign-in page, and the `nextcloud` way in that the one-click demo sign-in needs (a change on the installed portal, labelled as the account sign-in, with the one-click card below it; install the site before the set). Her account carries two claims so the signed-in pages show her own records: `planninq.clientRef`, her client in pipelinq (planninq shows the projects whose client it is, with their steps and visits), and `shillinq.customerMasterId`, her debtor in shillinq (her invoices, payable). She also carries `pipelinq.clientRef`, so she reads her quotes. Ahmed Benali (Molenstraat 3), a new client, has an account and a card too: his only claim is `pipelinq.clientRef`, so he reads quote OFF-2026-0141 and accepts it there (board zuidwaard/PtQuoteAccept). All are found by e-mail address, so this fragment installs after pipelinq and shillinq. Her messages are pipelinq's: portal interactions on her client record, which pipelinq's `myMessages` inbox serves through her `pipelinq.clientRef` claim (board zuidwaard/PtMessages, client-messages-in-the-customer-portal); the three PtOverview draws (the planning, Joost Hermans on the ISDE amounts, Kees Rozendaal on today's visit) moved there from this fragment. Wilma, her account id and the organisation slug `zuidwaard` come from OpenRegister's cast. Everything is fictional: Wilma has no BSN and her e-mail address ends in .example.",
 	"after": [
 		"pipelinq",
 		"shillinq",
@@ -14,6 +14,15 @@
 			"card": {
 				"title": "Wilma Brands",
 				"text": "de voorbeeldklant, Dijkweg 14 in Zuiddrecht"
+			}
+		},
+		{
+			"portal": "mijn-zuidwaard",
+			"cast": "ahmed",
+			"account": "portaalaccount-ahmed",
+			"card": {
+				"title": "Ahmed Benali",
+				"text": "nieuwe klant, offerte voor zonnepanelen aan de Molenstraat 3"
 			}
 		}
 	],
@@ -48,6 +57,9 @@
 					},
 					"shillinq": {
 						"customerMasterId": "{{lookup:debiteur}}"
+					},
+					"pipelinq": {
+						"clientRef": "{{lookup:klant}}"
 					}
 				},
 				"displayName": "{{cast:wilma.displayName}}",
@@ -67,45 +79,41 @@
 			}
 		},
 		{
-			"key": "bericht-wilma-planning",
+			"key": "portaalaccount-ahmed",
 			"register": "portaliq",
-			"schema": "portalMessage",
+			"schema": "portalAccount",
+			"lookups": {
+				"klant": {
+					"register": "pipelinq",
+					"schema": "client",
+					"where": {
+						"email": "{{cast:ahmed.email}}"
+					}
+				}
+			},
 			"data": {
-				"subjectRef": "{{cast:wilma.uid}}",
+				"subjectRef": "{{cast:ahmed.uid}}",
+				"audience": "customer",
 				"organisation": "zuidwaard",
-				"senderRole": "Zuidwaard planning",
-				"subject": "Je montage is bevestigd",
-				"body": "Beste Wilma,\n\nPloeg 1 komt twee dagen om je warmtepomp te monteren. De monteurs zijn er beide dagen vanaf 8.00 uur. Ze plaatsen de buitenunit in de achtertuin, de binnenunit en het boilervat, en ze halen de cv-ketel weg.\n\nDe dag na de montage komt Kees Rozendaal om 14.00 uur de warmtepomp in bedrijf stellen. Dan legt hij ook de thermostaat en de app uit.\n\nKan het op deze dagen niet? Verzet de afspraak in Mijn Zuidwaard of bel ons.\n\nMet vriendelijke groet,\nPlanning Zuidwaard Installatietechniek",
-				"receivedAt": "{{datetime:-8 11:30}}",
-				"read": true
-			}
-		},
-		{
-			"key": "bericht-wilma-isde",
-			"register": "portaliq",
-			"schema": "portalMessage",
-			"data": {
-				"subjectRef": "{{cast:wilma.uid}}",
-				"organisation": "zuidwaard",
-				"senderRole": "Joost Hermans",
-				"subject": "De ISDE-bedragen voor 2027 zijn bekend: jij valt nog onder 2026",
-				"body": "Hoi Wilma,\n\nDe overheid heeft de ISDE-bedragen voor 2027 bekendgemaakt. Voor jou verandert er niets: je hebt de offerte dit jaar getekend, dus de bedragen van 2026 gelden. We verwachten € 2.850.\n\nWe vragen de subsidie voor je aan zodra je de oplevering hebt getekend. Daar hoef je zelf niets voor te doen.\n\nGroet,\nJoost Hermans\nadviseur, Zuidwaard Installatietechniek",
-				"receivedAt": "{{datetime:-1 16:20}}",
-				"read": false
-			}
-		},
-		{
-			"key": "bericht-wilma-meterkast",
-			"register": "portaliq",
-			"schema": "portalMessage",
-			"data": {
-				"subjectRef": "{{cast:wilma.uid}}",
-				"organisation": "zuidwaard",
-				"senderRole": "Kees Rozendaal",
-				"subject": "Vanmiddag kom ik om 14.00 uur, is de meterkast vrij?",
-				"body": "Goedemorgen Wilma,\n\nVanmiddag om 14.00 uur stel ik je warmtepomp in bedrijf. Ik moet dan bij de groepen in de meterkast kunnen. Wil je zorgen dat er niets voor staat?\n\nIk bel je een half uur voordat ik er ben. Daarna leg ik de thermostaat en de app uit, dat duurt ongeveer twee en een half uur.\n\nGroet,\nKees Rozendaal\nmonteur, Zuidwaard Installatietechniek",
-				"receivedAt": "{{datetime:0 07:50}}",
-				"read": false
+				"claims": {
+					"pipelinq": {
+						"clientRef": "{{lookup:klant}}"
+					}
+				},
+				"displayName": "{{cast:ahmed.displayName}}",
+				"identityType": "dev",
+				"identityRef": "example-resident",
+				"status": "active",
+				"contactChannel": "portal",
+				"email": "{{cast:ahmed.email}}",
+				"contactAddresses": [
+					{
+						"kind": "email",
+						"value": "{{cast:ahmed.email}}",
+						"confirmed": true,
+						"preferred": true
+					}
+				]
 			}
 		}
 	],

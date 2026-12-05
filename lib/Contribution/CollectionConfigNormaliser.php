@@ -115,6 +115,8 @@ class CollectionConfigNormaliser {
 		$collection = (new CollectionFieldConfigNormaliser())->normalise(collection: $collection);
 		// The sums under its table (board zuidwaard/PtInvoices).
 		$collection = (new CollectionSumsKey())->normalise(collection: $collection);
+		// The notes under one record's card (board zuidwaard/PtInvoices).
+		$collection = (new CollectionDetailNotesKey())->normalise(collection: $collection);
 		$collection = (new TimelineProviderMethod())->normaliseTimeline(collection: $collection);
 		// The messages about one record, both ways (capability-rows-said-and-planned T07).
 		$collection = (new CaseMessagesProviderMethod())->normalise(collection: $collection);
@@ -168,6 +170,8 @@ class CollectionConfigNormaliser {
 		$collection = (new PortalBranchScope())->normalise(collection: $collection);
 		$collection = (new MessageBoxConfigNormaliser())->normalise(collection: $collection);
 		$collection = (new InboxMessageFields())->normalise(collection: $collection);
+		// The date field a record's first open by its owner writes (FirstOpenMark).
+		$collection = $this->keepProjectedField(collection: $collection, key: 'openedAtField');
 
 		return (new RowActionResolver())->normaliseNoticeField(collection: $collection);
 	}//end normaliseInboxKeys()

@@ -341,3 +341,12 @@ draw as before.
 - GIVEN the ministry example site's start page
 - WHEN a visitor opens it
 - THEN "Telefoon" and "Contactformulier" stand side by side, the phone number with "werkdagen van 8.00 tot 18.00 uur" under it, "contactformulier" a link inside its sentence, and an outlined "Veelgestelde vragen" button under them
+
+### Requirement: A crumb above the page reads its page's title
+
+A crumb for a route above the page on screen that no header menu names SHALL read the title of the page published at that route, in the visitor's language, and fall back to the route segment only when no page is published there. The site SHALL read the page titles only on a route that has such a crumb.
+
+@e2e exclude Unit-tested in node: tests/site-look/breadcrumb-words.spec.mjs; live NC34+PG16 check in the PR
+- GIVEN Mijn Lindenmark's page /verhuizing-doorgeven/aanvragen, under the service page "Verhuizing doorgeven" that no menu names
+- WHEN a visitor opens it
+- THEN the trail reads "Home › Verhuizing doorgeven › …", not "Verhuizing-doorgeven"

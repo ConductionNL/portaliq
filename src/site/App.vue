@@ -637,6 +637,7 @@ import {
 	fetchGlossary,
 	fetchMenus,
 	fetchPage,
+	fetchPages,
 	fetchSite,
 	resolveApiBase,
 } from './lib/contentApi.js'
@@ -645,7 +646,12 @@ import {
 	resolveContributionPage,
 } from './lib/contributionApi.js'
 import { isCosignRoute } from './lib/cosignRoute.js'
-import { crumbLabel, signInCrumbs } from './lib/crumbWords.js'
+import {
+	crumbLabel,
+	pageTitlesByRoute,
+	signInCrumbs,
+	unnamedParentRoutes,
+} from './lib/crumbWords.js'
 import { documentRouteOf } from './lib/documentRoute.js'
 import { editorBaseFrom, fetchEditingContext } from './lib/editorApi.js'
 import { asideOf, rowBandsOf } from './lib/gridPlacement.js'
@@ -926,6 +932,10 @@ export default {
 			// portal's default.
 			chosenLocale: requestedLocale(window.location.search),
 			menus: [],
+			// Titles of the published pages above the page on screen that no
+			// menu names, by route: their crumbs read them, not the slug.
+			parentTitles: {},
+			parentTitlesLocale: null,
 			glossary: [],
 			contributions: [],
 			session: null,
@@ -1064,6 +1074,7 @@ export default {
 					isLast,
 					pageTitle: this.page?.title,
 					choice: this.site.breadcrumb,
+					fromPage: isLast ? '' : this.parentTitles[route] || '',
 				})
 
 				crumbs.push({ route, label, href: this.hrefForRoute(route) })
@@ -1224,7 +1235,7 @@ export default {
 		 * both on `/site` (ContentController::site), so nothing here invents
 		 * a language.
 		 *
-		 * @return {{locales: Array<object>, current: string}} The switch's props.
+		 * @return {{locales: Array<object>, current: string, codes: boolean}} The switch's props.
 		 *
 		 * @spec openspec/specs/portaliq-cms/spec.md#requirement-the-language-switch-offers-the-portals-locales-and-the-choice-reaches-the-content
 		 */
@@ -1236,6 +1247,8 @@ export default {
 				),
 
 				current: this.site.locale || '',
+				// The header names them by code (NL, EN) when the portal asks (site-french-and-german T05).
+				codes: this.site.languageSwitch === 'codes',
 			}
 		},
 
@@ -1969,7 +1982,7 @@ export default {
 			 * language; the translator reads English until they arrive.
 			 *
 			 * @param {string} locale The site's language.
-			 * @spec openspec/changes/site-french-and-german/specs/site-chrome/spec.md#requirement-the-sites-own-words-may-read-french-and-german-req-sfg-002
+			 * @spec openspec/specs/site-chrome/spec.md#requirement-the-sites-own-words-may-read-french-and-german-req-sfg-002
 			 */
 			handler(locale) {
 				if (!needsBundle(locale)) {
@@ -3029,6 +3042,7 @@ export default {
 			this.startPageRead()
 			try {
 				this.page = await this.readPage(route, fresh)
+				this.readParentTitles(route)
 			} catch (error) {
 				if (await this.openParentPage({ route, fresh }, error)) {
 					return
@@ -3042,6 +3056,31 @@ export default {
 			// editors and must not be able to delay — or fail — the content
 			// every other visitor came for.
 			await this.refreshEditingContext()
+		},
+
+		/**
+		 * Read the titles of the published pages above a route that no menu
+		 * names, once per language, so their crumbs name them. Only a route
+		 * that has such a parent asks; a failed read leaves the slug.
+		 *
+		 * @param {string} route The in-portal route.
+		 * @return {Promise<void>} Resolves when read.
+		 */
+		async readParentTitles(route) {
+			const unnamed = unnamedParentRoutes(route, (parent) =>
+				menuLabelFor(this.menus, parent),
+			)
+			if (unnamed.length === 0 || this.parentTitlesLocale === this.chosenLocale) {
+				return
+			}
+			const locale = this.chosenLocale
+			try {
+				const titles = pageTitlesByRoute(await fetchPages(this.portalSlug, locale))
+				this.parentTitles = titles
+				this.parentTitlesLocale = locale
+			} catch {
+				// The slug stays; the page itself is already shown.
+			}
 		},
 
 		/**

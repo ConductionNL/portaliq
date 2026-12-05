@@ -11,7 +11,7 @@
  * page, so a French page never mixes Dutch from one module with English from
  * another. Dates and numbers follow the same language as the words around them.
  *
- * @spec openspec/changes/site-french-and-german/specs/site-chrome/spec.md#requirement-a-language-a-site-module-does-not-carry-reads-english-req-sfg-001
+ * @spec openspec/specs/site-chrome/spec.md#requirement-a-language-a-site-module-does-not-carry-reads-english-req-sfg-001
  */
 
 const FORMAT_TAGS = {

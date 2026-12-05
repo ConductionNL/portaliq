@@ -13,6 +13,7 @@
  * @spec openspec/changes/archive/2026-11-29-site-multi-step-forms/specs/site-forms/spec.md#requirement-a-date-field-must-be-asked-as-day-month-and-year-req-smf-003
  */
 
+import { readsEnglish } from '../../../shared/readingLanguage.js'
 import { formatProblem } from './formats.js'
 
 const ISO_DATE = /^(\d{4})-(\d{2})-(\d{2})$/
@@ -241,6 +242,8 @@ export const DUTCH = Object.freeze({
 	statusNote: 'Deze regels ziet u alleen als ze voor uw aanvraag gelden.',
 	print: 'Deze pagina printen',
 	myCases: 'Naar mijn zaken',
+	yourCase: 'Naar uw zaak',
+	overview: 'Naar het overzicht',
 	doneHelp:
 		'Een vraag over uw verzoek? Noem uw kenmerk als u ons belt op {phone}, of stuur een bericht via Mijn zaken.',
 	doneHelpCall:
@@ -323,6 +326,8 @@ export const ENGLISH = Object.freeze({
 	statusNote: 'You only see these lines when they apply to your request.',
 	print: 'Print this page',
 	myCases: 'To my cases',
+	yourCase: 'Go to your case',
+	overview: 'Go to the overview',
 	doneHelp:
 		'A question about your request? Mention your reference when you call us on {phone}, or send a message from My cases.',
 	doneHelpCall:
@@ -357,15 +362,16 @@ export const ENGLISH = Object.freeze({
 })
 
 /**
- * The form layer's words for a page language: English for `en` (and any
- * `en-*`), else Dutch.
+ * The form layer's words for a page language: Dutch for `nl` (and an empty
+ * language), else English, so a French or German page never reads Dutch.
  *
- * @param {string|undefined} lang The page's language, such as `en` or `nl`.
+ * @param {string|undefined} lang The page's language, such as `en`, `nl` or `fr`.
  * @return {object} DUTCH or ENGLISH.
  * @spec openspec/specs/landing-page-provisioning/spec.md#requirement-a-published-form-reads-in-the-pages-language
+ * @spec openspec/specs/site-chrome/spec.md#requirement-a-language-a-site-module-does-not-carry-reads-english-req-sfg-001
  */
 export function formWords(lang) {
-	return /^en(?:-|$)/i.test(String(lang || '')) ? ENGLISH : DUTCH
+	return readsEnglish(lang) ? ENGLISH : DUTCH
 }
 
 /**

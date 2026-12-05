@@ -165,7 +165,7 @@ class PortalBlockLayout {
 	 * @param array<string, mixed> $entry The entry as stored.
 	 * @param string               $type  The block type.
 	 *
-	 * @return array<string, mixed> The display, place, order, hidden and a cases block's open, each only when known.
+	 * @return array<string, mixed> The display, place, order, hidden, a cases block's open and a tasks block's drafts, each only when known.
 	 */
 	private function drawing(array $entry, string $type): array {
 		$out     = [];
@@ -188,13 +188,30 @@ class PortalBlockLayout {
 			$out['hidden'] = true;
 		}
 
-		// A cases block's open-only filter, kept only as a real boolean.
+		return array_merge($out, $this->typed(entry: $entry, type: $type));
+	}//end drawing()
+
+	/**
+	 * What only one block type takes: a cases block's open-only filter, kept
+	 * only as a real boolean, and a tasks block's `drafts` (it also lists the
+	 * resident's unfinished forms), kept only as true.
+	 *
+	 * @param array<string, mixed> $entry The entry as stored.
+	 * @param string               $type  The block type.
+	 *
+	 * @return array<string, bool> The open and drafts, each only when kept.
+	 */
+	private function typed(array $entry, string $type): array {
 		if ($type === 'cases' && is_bool($entry['open'] ?? null) === true) {
-			$out['open'] = $entry['open'];
+			return ['open' => $entry['open']];
 		}
 
-		return $out;
-	}//end drawing()
+		if ($type === 'tasks' && ($entry['drafts'] ?? null) === true) {
+			return ['drafts' => true];
+		}
+
+		return [];
+	}//end typed()
 
 	/**
 	 * The block's heading and its item line, each also per language.
