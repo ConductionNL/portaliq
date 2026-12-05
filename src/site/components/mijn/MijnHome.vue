@@ -163,8 +163,8 @@ import {
 	caseOverviewsOf,
 	homeEntriesOf,
 	homeGreets,
-	homeSectionsOf,
 	homeListsTasks,
+	homeSectionsOf,
 } from './home.js'
 import { deadlineBadge, mijnTranslator } from './rows.js'
 

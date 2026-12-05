@@ -15,8 +15,9 @@ import { deviceMeta, deviceTitle, signedInByEmailLink } from '../src/site/pages/
 import strings from '../src/site/pages/e/strings.js'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
-const nl = (key, vars = {}) =>
-	(strings.nl[key] ?? key).replace(/\{(\w+)\}/g, (_, name) => vars[name] ?? `{${name}}`)
+function nl (key, vars = {}) {
+  return (strings.nl[key] ?? key).replace(/\{(\w+)\}/g, (_, name) => vars[name] ?? `{${name}}`)
+}
 
 test('the board names: a phone by its system, a computer and a tablet by their browser', () => {
 	assert.equal(deviceTitle({ kind: 'phone', system: 'Android', browser: 'Chrome' }, nl), 'Telefoon, Android')

@@ -113,6 +113,13 @@ export default {
 		return { devices: this.initialDevices, busy: false, notice: null, live: true }
 	},
 
+	computed: {
+		/** Whether this device came in by an e-mail link. */
+		byEmailLink() {
+			return signedInByEmailLink(this.devices)
+		},
+	},
+
 	/**
 	 * Read the devices when the card opens.
 	 *
@@ -128,13 +135,6 @@ export default {
 
 	beforeUnmount() {
 		this.live = false
-	},
-
-	computed: {
-		/** Whether this device came in by an e-mail link. */
-		byEmailLink() {
-			return signedInByEmailLink(this.devices)
-		},
 	},
 
 	methods: {

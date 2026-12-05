@@ -50,7 +50,7 @@ class PortalFieldChecks {
 	 * The answers checked and stored in a shape of their own, by field type:
 	 * a file list and a place.
 	 *
-	 * @var array<string, FileAnswer|LocationAnswer>
+	 * @var array<string, FileAnswer|LocationAnswer|TickAnswer>
 	 */
 	private readonly array $shapedAnswers;
 

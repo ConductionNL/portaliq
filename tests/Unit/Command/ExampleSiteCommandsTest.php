@@ -112,16 +112,16 @@ class ExampleSiteCommandsTest extends TestCase {
 			[
 				'recorded' => true,
 				'available' => true,
-				'deleted' => ['menu' => 3, 'page' => 33, 'newsItem' => 4, 'glossaryTerm' => 5, 'form' => 1],
-				'gone' => ['menu' => 0, 'page' => 0, 'newsItem' => 0, 'glossaryTerm' => 0, 'form' => 0],
+				'deleted' => ['menu' => 3, 'page' => 33, 'newsItem' => 4, 'glossaryTerm' => 5, 'form' => 1, 'sharedBlock' => 0],
+				'gone' => ['menu' => 0, 'page' => 0, 'newsItem' => 0, 'glossaryTerm' => 0, 'form' => 0, 'sharedBlock' => 0],
 				'failed' => [],
 				'portal' => 'deleted',
 			],
 			[
 				'recorded' => true,
 				'available' => true,
-				'deleted' => ['menu' => 3, 'page' => 32, 'newsItem' => 4, 'glossaryTerm' => 4, 'form' => 1],
-				'gone' => ['menu' => 0, 'page' => 1, 'newsItem' => 0, 'glossaryTerm' => 1, 'form' => 0],
+				'deleted' => ['menu' => 3, 'page' => 32, 'newsItem' => 4, 'glossaryTerm' => 4, 'form' => 1, 'sharedBlock' => 0],
+				'gone' => ['menu' => 0, 'page' => 1, 'newsItem' => 0, 'glossaryTerm' => 1, 'form' => 0, 'sharedBlock' => 0],
 				'failed' => [],
 				'portal' => 'kept-content',
 			],
@@ -161,7 +161,7 @@ class ExampleSiteCommandsTest extends TestCase {
 	 * @return void
 	 */
 	public function testRemoveExitsTwoAndNamesWhatCouldNotBeDeleted(): void {
-		$counts  = ['menu' => 0, 'page' => 0, 'newsItem' => 0, 'glossaryTerm' => 0, 'form' => 0];
+		$counts  = ['menu' => 0, 'page' => 0, 'newsItem' => 0, 'glossaryTerm' => 0, 'form' => 0, 'sharedBlock' => 0];
 		$remover = $this->createMock(ExampleSiteRemover::class);
 		$remover->method('remove')->willReturnOnConsecutiveCalls(
 			['recorded' => true, 'available' => true, 'deleted' => $counts, 'gone' => $counts, 'failed' => ['page /home', 'menu Hoofd'], 'portal' => 'deleted'],

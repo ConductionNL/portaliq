@@ -123,7 +123,10 @@ class ExampleSitePortalBinding {
 			$organisations = $this->container->get(self::ORGANISATION_SERVICE);
 			return trim((string) $organisations->ensureDefaultOrganisation()->getSlug());
 		} catch (Throwable $e) {
-			$this->logger->warning('Portaliq: the default organisation could not be resolved, the example portal keeps its declared organisation', ['reason' => $e->getMessage()]);
+			$this->logger->warning(
+				'Portaliq: the default organisation could not be resolved, the example portal keeps its declared organisation',
+				['reason' => $e->getMessage()]
+			);
 			return '';
 		}
 	}//end defaultOrganisationSlug()

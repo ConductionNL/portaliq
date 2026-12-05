@@ -91,7 +91,8 @@ final class DeviceLabel {
 	 * @return string
 	 */
 	private function kindOf(string $userAgent, string $system): string {
-		if ($system === 'iPadOS' || ($system === 'Android' && str_contains($userAgent, 'Mobile') === false) || str_contains($userAgent, 'Tablet') === true) {
+		$androidTablet = ($system === 'Android' && str_contains($userAgent, 'Mobile') === false);
+		if ($system === 'iPadOS' || $androidTablet === true || str_contains($userAgent, 'Tablet') === true) {
 			return 'tablet';
 		}
 

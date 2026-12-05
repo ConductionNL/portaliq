@@ -67,7 +67,11 @@ final class DestinationAnswerFit {
 		$kept    = [];
 		$elsewhere = [];
 		foreach ($fields as $field) {
-			$name     = is_array($field) === true ? trim((string)($field['name'] ?? '')) : '';
+			$name = '';
+			if (is_array($field) === true) {
+				$name = trim((string)($field['name'] ?? ''));
+			}
+
 			$property = $this->propertyOf(field: (array)$field, name: $name, renames: $renames);
 			if ($at !== '' && $name !== '' && array_key_exists($property, $properties) === false) {
 				$elsewhere[] = $field;
@@ -105,7 +109,11 @@ final class DestinationAnswerFit {
 	private function propertyOf(array $field, string $name, array $renames): string {
 		$property = trim((string)($renames[$name] ?? $field['property'] ?? ''));
 
-		return $property !== '' ? $property : $name;
+		if ($property !== '') {
+			return $property;
+		}
+
+		return $name;
 	}//end propertyOf()
 
 	/**
@@ -164,7 +172,7 @@ final class DestinationAnswerFit {
 		foreach ($fields as $field) {
 			$name = (string)$field['name'];
 			if (($field['type'] ?? '') === FileAnswer::TYPE) {
-				$files = array_filter(array_map(static fn (mixed $file): string => is_array($file) === true ? trim((string)($file['name'] ?? '')) : '', (array)($answers[$name] ?? [])));
+				$files = array_filter(array_map(fn (mixed $file): string => $this->fileNameOf(file: $file), (array)($answers[$name] ?? [])));
 				if ($files !== []) {
 					$lines[] = $this->labelOf(field: $field) . ': ' . implode(', ', $files);
 				}
@@ -190,6 +198,25 @@ final class DestinationAnswerFit {
 	private function labelOf(array $field): string {
 		$label = trim((string)($field['label'] ?? ''));
 
-		return $label !== '' ? $label : (string)$field['name'];
+		if ($label !== '') {
+			return $label;
+		}
+
+		return (string)$field['name'];
 	}//end labelOf()
+
+	/**
+	 * The name of one uploaded file answer, or an empty string.
+	 *
+	 * @param mixed $file One entry of a file answer.
+	 *
+	 * @return string
+	 */
+	private function fileNameOf(mixed $file): string {
+		if (is_array($file) === false) {
+			return '';
+		}
+
+		return trim((string)($file['name'] ?? ''));
+	}//end fileNameOf()
 }//end class

@@ -391,7 +391,10 @@ class DestinationMapping implements DestinationMappingInterface {
 		$kept  = [];
 		$names = [];
 		foreach ($fields as $field) {
-			$name = is_array($field) === true ? trim((string)($field['name'] ?? '')) : '';
+			$name = '';
+			if (is_array($field) === true) {
+				$name = trim((string)($field['name'] ?? ''));
+			}
 			if ($name === '' || in_array($name, self::TRACKING_FIELDS, true) === true) {
 				$kept[] = $field;
 				continue;

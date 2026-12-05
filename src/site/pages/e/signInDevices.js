@@ -68,7 +68,7 @@ function moment(value, locale, t, today) {
 		return ''
 	}
 	const date = new Date(time)
-	let clock = ''
+	let clock
 	try {
 		clock = new Intl.DateTimeFormat(locale || 'nl', { hour: '2-digit', minute: '2-digit' }).format(date)
 	} catch {
