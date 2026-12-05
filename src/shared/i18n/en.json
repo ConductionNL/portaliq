@@ -367,6 +367,7 @@
 	"Check and send": "Check and send",
 	"Other questions": "Other questions",
 	"Change": "Change",
+	"Change {label}": "Change {label}",
 	"Change step {n}": "Change step {n}",
 	"Not answered": "Not answered",
 	"Propose a change": "Propose a change",

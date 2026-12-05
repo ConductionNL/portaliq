@@ -69,7 +69,12 @@ test('the page asks the portal choice and names the signed-out own area as sign-
 	assert.match(app, /choice: this\.site\.breadcrumb/)
 	assert.match(
 		app,
-		/if \(!this\.session\) \{\s*return signInCrumbs\(this\.route, this\.t, this\.hrefForRoute\)/,
+		/if \(!this\.session\) \{[\s\S]*?return signInCrumbs\(this\.route, this\.t, this\.hrefForRoute\)/,
+	)
+	// A sign-in page that says `breadcrumb: false` stands without a trail (board kvk/PtSignIn).
+	assert.match(
+		app,
+		/if \(!this\.session\) \{[\s\S]*?signInPage\?\.breadcrumb === false\) \{\s*return \[\]\s*\}\s*return signInCrumbs\(/,
 	)
 })
 

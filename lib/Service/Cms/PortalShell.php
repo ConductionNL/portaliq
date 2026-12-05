@@ -67,6 +67,7 @@ class PortalShell {
 	 * @param PortalOrganisationCard $organisationCard The company card on the overview.
 	 * @param PortalBlockNotes      $blockNotes      The portal's notes under contributed blocks.
 	 * @param PortalBlockLayout     $blockLayout     The portal's layout of contributed blocks.
+	 * @param PortalDetailsCards    $detailsCards    The portal's own cards at the end of My details.
 	 */
 	public function __construct(
 		private readonly PortalRegionResolver $regions=new PortalRegionResolver(),
@@ -79,6 +80,7 @@ class PortalShell {
 		private readonly PortalOrganisationCard $organisationCard=new PortalOrganisationCard(),
 		private readonly PortalBlockNotes $blockNotes=new PortalBlockNotes(),
 		private readonly PortalBlockLayout $blockLayout=new PortalBlockLayout(),
+		private readonly PortalDetailsCards $detailsCards=new PortalDetailsCards(),
 	) {
 	}//end __construct()
 
@@ -118,6 +120,8 @@ class PortalShell {
 			// The sentence under the heading of My details, per language (board zuidwaard/PtAccount).
 			'detailsIntro'   => mb_substr($this->text(value: ($portal['detailsIntro'] ?? '')), 0, 300),
 			'detailsIntros'  => $this->greetingLines(lines: ($portal['detailsIntros'] ?? null)),
+			// The portal's own cards at the end of My details, such as privacy (board zuidwaard/PtAccount).
+			'detailsCards'   => $this->detailsCards->project(cards: ($portal['detailsCards'] ?? null)),
 			// The buttons beside that greeting (greeting-actions-from-the-portal).
 			'greetingActions' => $this->greetingActions->project(actions: ($portal['greetingActions'] ?? null)),
 			// The company's facts on the overview, filled from the session (example-site-mijn-kvk T03).
