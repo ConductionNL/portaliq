@@ -373,7 +373,11 @@ class PortalAccountSelfControllerTest extends TestCase {
 		$this->assertSame('account-1', $written[0]['id'], 'only the caller\'s account is written');
 		$this->assertSame('portalAccount', $written[0]['schema']);
 		$this->assertSame(
-			['case.updated' => ['email' => false, 'push' => true], 'message.created' => ['email' => true, 'push' => false]],
+			[
+				'case.updated' => ['email' => false, 'push' => true],
+				'message.created' => ['email' => true, 'push' => false],
+				'news' => ['email' => false, 'push' => false],
+			],
 			$written[0]['data']['notificationPreferences']
 		);
 		$this->assertSame(false, $saved['preferences']['case.updated']['email']);
@@ -395,7 +399,11 @@ class PortalAccountSelfControllerTest extends TestCase {
 		);
 
 		$this->assertSame(
-			['case.updated' => ['email' => true, 'push' => true], 'message.created' => ['email' => true, 'push' => false]],
+			[
+				'case.updated' => ['email' => true, 'push' => true],
+				'message.created' => ['email' => true, 'push' => false],
+				'news' => ['email' => false, 'push' => false],
+			],
 			$written[0]['data']['notificationPreferences']
 		);
 		$this->assertSame(['notificationPreferences'], array_keys($written[0]['data']), 'nothing but the preferences is written');

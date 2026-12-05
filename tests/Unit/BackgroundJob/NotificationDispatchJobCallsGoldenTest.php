@@ -247,7 +247,7 @@ class NotificationDispatchJobCallsGoldenTest extends TestCase {
 			channels: $this->recorder(NotificationChannels::class, [
 				'label' => 'channels',
 				'record' => ($scenario['record'] ?? []),
-				'kindOf' => 'kind-x',
+				'kindOfRule' => 'kind-x',
 				'wants' => static fn (array $account, string $kind, string $channel): bool => $wants[$channel],
 				'push' => ($scenario['push'] ?? null),
 			])

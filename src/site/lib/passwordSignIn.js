@@ -11,7 +11,7 @@ const APP_ROUTE = /^(.*?)\/apps\/portaliq\//
 /**
  * @param {string} href The account route (`<root>/apps/portaliq/portal/api/session/nextcloud?…`).
  * @return {{login: string, token: string, redirect: string}} The sign-in, its token and the route to return to.
- * @spec openspec/changes/portal-sign-in-in-page/specs/portaliq-cms/spec.md#requirement-the-account-way-in-may-ask-for-its-fields-in-the-page
+ * @spec openspec/specs/portaliq-cms/spec.md#requirement-the-account-way-in-may-ask-for-its-fields-in-the-page
  */
 export function platformAddresses(href) {
 	const address = String(href || '')

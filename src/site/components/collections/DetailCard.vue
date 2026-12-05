@@ -20,13 +20,27 @@
 		</p>
 		<!-- A heading over the facts when the block names one
 		     (zuiddrecht-resident-pages-match-the-boards). -->
-		<component
-			:is="`h${level}`"
-			v-if="label"
-			class="utrecht-heading-3 pq-detail__label"
-			data-testid="detail-card-label">
-			{{ label }}
-		</component>
+		<!-- The heading carries the card's one edit link when its
+		     collection offers an update action that asks input (board
+		     zuidwaard/PtAccount, Contact 'Wijzigen'). -->
+		<div v-if="label || offeredEdit" class="pq-detail__head">
+			<component
+				:is="`h${level}`"
+				v-if="label"
+				class="utrecht-heading-3 pq-detail__label"
+				data-testid="detail-card-label">
+				{{ label }}
+			</component>
+			<button
+				v-if="offeredEdit"
+				type="button"
+				class="utrecht-button utrecht-button--subtle pq-detail__edit"
+				data-testid="detail-card-edit"
+				:aria-label="editAriaLabel"
+				@click="$emit('edit', offeredEdit, detailRow)">
+				{{ t('Change') }}
+			</button>
+		</div>
 		<!-- The fields as a description list (site-mijn-omgeving-components
 		     REQ-SMO-005, design D2). -->
 		<DescriptionList :items="facts" itemTestid="detail-card-field">
@@ -208,7 +222,7 @@ import ItemList from './ItemList.vue'
 import QrValue from './QrValue.vue'
 import SlotHost from './SlotHost.vue'
 import TimelineList from './TimelineList.vue'
-import { rowNotice } from '../../../shared/rowAction.js'
+import { offersRowAction, rowNotice } from '../../../shared/rowAction.js'
 import { detailFields, formatCell, rowIdOf, templated } from './cells.js'
 import { detailNotes } from './detailNotes.js'
 import { isLineFieldOf, lineTable } from './lineTable.js'
@@ -282,6 +296,8 @@ export default {
 		api: { type: Object, default: null },
 		/** The collection's propose-change action, or null. */
 		proposeAction: { type: Object, default: null },
+		/** The collection's update action that asks input, or null: the card's edit link. */
+		editAction: { type: Object, default: null },
 		/** The translator. */
 		t: { type: Function, required: true },
 		/** The language. */
@@ -293,6 +309,8 @@ export default {
 		/** Whether the card draws the collection's history (the block's `timeline`). */
 		showTimeline: { type: Boolean, default: true },
 	},
+
+	emits: ['edit'],
 
 	data() {
 		uploadCounter++
@@ -312,6 +330,28 @@ export default {
 
 		detailRow() {
 			return this.full || this.row
+		},
+
+		/**
+		 * The edit action when this row offers it (its rowWhen holds), else null.
+		 *
+		 * @return {object|null}
+		 * @spec openspec/specs/site-forms/spec.md#requirement-a-detail-card-offers-its-update-action-in-its-heading
+		 */
+		offeredEdit() {
+			if (!this.editAction || !this.detailRow) {
+				return null
+			}
+			return offersRowAction(this.editAction, this.detailRow) ? this.editAction : null
+		},
+
+		/**
+		 * The edit link's accessible name: which facts it changes.
+		 *
+		 * @return {string}
+		 */
+		editAriaLabel() {
+			return this.label ? this.t('Change {label}', { label: this.label }) : this.t('Change')
 		},
 
 		layout() {
@@ -533,6 +573,14 @@ export default {
 
 .pq-detail__field {
 	display: contents;
+}
+
+.pq-detail__head {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: var(--utrecht-space-inline-md, 1rem);
 }
 
 .pq-detail__label {
