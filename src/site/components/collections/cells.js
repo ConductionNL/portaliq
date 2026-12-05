@@ -19,6 +19,7 @@
 
 import { DAY_AND_MINUTE } from '../../lib/dayAndMinute.js'
 import { plateWithDashes } from '../../lib/licencePlate.js'
+import { addressLine } from '../../lib/postalAddress.js'
 
 /** Keys a row carries for the machine, never shown as a column. */
 const ENVELOPE = new Set(['@self', '_files', '_columns', 'id', 'uuid'])
@@ -325,7 +326,7 @@ export function templated(text, template) {
 }
 
 /** The render kind a field config's `format` asks for, when the column names none. */
-const FORMAT_RENDERS = Object.freeze({ 'nl-licence-plate': 'nl-licence-plate', eur: 'currency' })
+const FORMAT_RENDERS = Object.freeze({ 'nl-licence-plate': 'nl-licence-plate', eur: 'currency', address: 'address' })
 
 /**
  * The render kind of a field's `format` (`fieldConfigs.<field>.format`): a
@@ -617,6 +618,7 @@ const RENDERED = {
 	date: (value, { locale }) => formatMoment(value, false, locale),
 	datetime: (value, { locale }) => formatMoment(value, true, locale),
 	'nl-licence-plate': (value) => plateWithDashes(String(value)),
+	address: (value) => addressLine(value),
 	currency: (value, { locale }) => {
 		try {
 			return new Intl.NumberFormat(locale, {

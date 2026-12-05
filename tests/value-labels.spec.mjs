@@ -16,6 +16,7 @@ import {
 	templated,
 	valueLabel,
 } from '../src/site/components/collections/cells.js'
+import { addressLine } from '../src/site/lib/postalAddress.js'
 import { renderSfc } from './support/render-sfc.mjs'
 
 const t = (key) => key
@@ -225,4 +226,21 @@ test('a detail field reads inside its fieldConfigs template', () => {
 	assert.equal('template' in iban, false)
 	assert.equal(templated('NL00DEMO0000000388', iban.template), 'NL00DEMO0000000388')
 	assert.equal(templated('', term.template), '')
+})
+
+test('a field with format address reads as one postal line', () => {
+	const contact = {
+		id: 'myContact',
+		fields: ['address'],
+		fieldConfigs: { address: { label: 'Adres', format: 'address' } },
+	}
+	const wilma = { street: 'Dijkweg', houseNumber: '14', postcode: '2999DA', city: 'Zuiddrecht', country: 'NL' }
+	const [field] = detailFields(contact, { address: wilma })
+	assert.equal(field.render, 'address')
+	assert.equal(formatCell(wilma, field.render, nl), 'Dijkweg 14, 2999 DA Zuiddrecht')
+	assert.equal(addressLine({ streetName: 'Rue Haute', number: 3, houseNumberAddition: 'b', postalCode: '1000', locality: 'Brussel', country: 'BE' }), 'Rue Haute 3b, 1000 Brussel, BE')
+	assert.equal(addressLine('Dijkweg 14, Zuiddrecht'), 'Dijkweg 14, Zuiddrecht')
+	assert.equal(addressLine({ city: 'Zuiddrecht' }), 'Zuiddrecht')
+	assert.equal(addressLine(null), '')
+	assert.equal(addressLine(['x']), '')
 })
