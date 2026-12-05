@@ -3,7 +3,7 @@
     "info": {
         "title": "Portaliq Register",
         "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry, traffic record, form and landing-page submission the app reads and writes.",
-        "version": "0.165.0"
+        "version": "0.166.0"
     },
     "x-openregister": {
         "type": "application",
@@ -20,7 +20,7 @@
                 "slug": "portaliq",
                 "title": "Portaliq Register",
                 "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry and traffic record the app reads and writes.",
-                "version": "0.165.0",
+                "version": "0.166.0",
                 "schemas": [
                     "exampleDocument",
                     "glossaryTerm",
@@ -1232,7 +1232,7 @@
                     ]
                 },
                 "icon": "Ticket",
-                "version": "0.4.0",
+                "version": "0.5.0",
                 "title": "Portal Session",
                 "description": "A bearer session issued by Portaliq's auth edge. Records the minted token id (jti) so sessions can be revoked. Owned by Portaliq; never publicly readable.",
                 "type": "object",
@@ -1304,6 +1304,17 @@
                         "type": "boolean",
                         "description": "Whether the session has been explicitly revoked (logout / admin).",
                         "example": false
+                    },
+                    "device": {
+                        "title": "Device",
+                        "type": "object",
+                        "description": "The device the session was signed in on, read from the User-Agent when it was minted: kind (phone, tablet, computer), system and browser. Lets the resident tell her sessions apart and sign one out (sign-out-on-a-device).",
+                        "properties": {
+                            "kind": {"type": "string"},
+                            "system": {"type": "string"},
+                            "browser": {"type": "string"}
+                        },
+                        "example": {"kind": "phone", "system": "Android", "browser": "Chrome"}
                     }
                 }
             },

@@ -17,6 +17,7 @@ use OCA\Portaliq\Kernel\Support\SessionSigningKey;
 use OCA\Portaliq\Kernel\Support\SubjectAssertionIssuer;
 use OCP\IAppConfig;
 use OCP\IConfig;
+use OCP\IRequest;
 use OCP\Security\ISecureRandom;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -386,6 +387,17 @@ class PortalSessionServiceTest extends TestCase {
 		$this->assertNull($service->resolveFromBearer('Bearer ' . $token));
 
 	}//end testUnknownJtiFailsClosed()
+
+	public function testASessionRecordsTheDeviceItWasSignedInOn(): void {
+		$store = [];
+		$request = $this->createMock(IRequest::class);
+		$request->method('getHeader')->willReturnMap([['User-Agent', 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Mobile Safari/537.36']]);
+		$this->service(store: $store, request: $request)->issueSession('s1', 'client', 'org');
+
+		$row = array_values($store)[0];
+		$this->assertSame(['kind' => 'phone', 'system' => 'Android', 'browser' => 'Chrome'], $row['device']);
+
+	}//end testASessionRecordsTheDeviceItWasSignedInOn()
 
 	public function testLogoutRevokesOnlyItsOwnSession(): void {
 		$store = [];
@@ -1277,6 +1289,7 @@ class PortalSessionServiceTest extends TestCase {
 		bool $orDown = false,
 		?string $idlePreview = null,
 		?PortalSessionScope $scope = null,
+		?IRequest $request = null,
 	): PortalSessionService {
 		// The signing secret lives in IAppConfig, flagged sensitive (review S4);
 		// IConfig answers the other session settings only.
@@ -1374,7 +1387,8 @@ class PortalSessionServiceTest extends TestCase {
 			$reader,
 			$auditor,
 			$signingKey,
-			new BearerSessionResolver($signingKey, $records, $logger, $scope)
+			new BearerSessionResolver($signingKey, $records, $logger, $scope),
+			$request
 		);
 
 	}//end service()

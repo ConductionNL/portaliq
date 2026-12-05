@@ -139,6 +139,15 @@
 				:locale="locale"
 				@navigate="navigate" />
 		</section>
+
+		<!-- Where the resident is signed in (board zuidwaard/PtAccount). -->
+		<SignInSecurity
+			v-if="session"
+			class="pq-details__section"
+			:api="api"
+			:t="t"
+			:locale="locale"
+			@removed="$emit('removed')" />
 	</section>
 </template>
 
@@ -154,7 +163,10 @@ export default {
 	components: {
 		// On demand: only a page another app adds loads it.
 		ContributionPage: defineAsyncComponent(() => import('../collections/ContributionPage.vue')),
+		SignInSecurity: defineAsyncComponent(() => import('./SignInSecurity.vue')),
 	},
+
+	emits: ['removed'],
 
 	props: {
 		/** The session as `/portal/api/session` returns it. */
