@@ -196,7 +196,7 @@ class PortalSignInText {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/portal-sign-in-in-page/specs/portaliq-cms/spec.md#requirement-the-sign-in-page-may-carry-blocks-beside-its-cards
+	 * @spec openspec/specs/portaliq-cms/spec.md#requirement-the-sign-in-page-may-carry-blocks-beside-its-cards
 	 */
 	private function withGround(array $kept, array $page): array {
 		// `breadcrumb: false`: the page stands without a trail.
@@ -221,7 +221,7 @@ class PortalSignInText {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/portal-sign-in-in-page/specs/portaliq-cms/spec.md#requirement-the-sign-in-page-may-carry-blocks-beside-its-cards
+	 * @spec openspec/specs/portaliq-cms/spec.md#requirement-the-sign-in-page-may-carry-blocks-beside-its-cards
 	 */
 	private function withUnavailable(array $kept, array $page): array {
 		$source  = $page['unavailable'] ?? null;
@@ -247,7 +247,7 @@ class PortalSignInText {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/portal-sign-in-in-page/specs/portaliq-cms/spec.md#requirement-the-sign-in-page-may-carry-blocks-beside-its-cards
+	 * @spec openspec/specs/portaliq-cms/spec.md#requirement-the-sign-in-page-may-carry-blocks-beside-its-cards
 	 */
 	private function withBlocks(array $kept, array $page): array {
 		$blocks = [];

@@ -26,6 +26,7 @@
 //
 // @spec openspec/specs/site-portal-parity/spec.md#requirement-a-contribution-page-must-render-its-blocks-req-srp-014
 
+import { asksInput } from '../../../shared/actionInput.js'
 import { withoutRemoveAction } from '../../../shared/itemList.js'
 import { isEndpointRowAction } from '../../../shared/rowAction.js'
 import { tableRowActions } from '../../../shared/signing.js'
@@ -93,7 +94,7 @@ export function rowActionsOf(contribution, collection) {
  * How each block of a page renders.
  *
  * Each entry is `{index, block, kind, collection?, action?, rowActions?,
- * tableActions?, proposeAction?, viewAction?}`, where `kind` is one of
+ * tableActions?, proposeAction?, editAction?, viewAction?}`, where `kind` is one of
  * `richText`, `table`, `timedTask`, `detail`, `citizenCase`, `action`, `cta`,
  * `kpi`, `calendar`, `news`, `tasks`, `inbox`, `cases`, `steps`,
  * `documents`, `timeline`,
@@ -114,7 +115,7 @@ export function resolveBlocks(page, contribution) {
 /**
  * The blocks of a record page without the writes on the open record: the
  * forms and buttons bound to it (`withRecord`), the documents block's add
- * button and the detail card's propose-change action. Used for a record read
+ * button and the detail card's propose-change and edit actions. Used for a record read
  * under a mandate, where the server accepts no write.
  *
  * @param {Array<object>} items The resolved blocks.
@@ -134,8 +135,8 @@ export function withoutRecordWrites(items) {
 			if (item.kind === 'documents' && item.block?.upload === true) {
 				return { ...item, block: { ...item.block, upload: false } }
 			}
-			if (item.kind === 'detail' && item.proposeAction) {
-				return { ...item, proposeAction: null }
+			if (item.kind === 'detail' && (item.proposeAction || item.editAction)) {
+				return { ...item, proposeAction: null, editAction: null }
 			}
 			return item
 		})
@@ -314,6 +315,9 @@ function detailOf(spot, found) {
 		collection: found.collection,
 		proposeAction:
 			found.rowActions.find((a) => a.type === 'propose-change') || null,
+		editAction:
+			found.rowActions.find((a) => a.type === 'update' && asksInput(a))
+			|| null,
 	}
 }
 

@@ -28,7 +28,10 @@
 			@titled="$emit('titled', $event)" />
 		<BusyStatus v-else-if="loading" :t="tr" />
 		<template v-else>
-			<NotificationSettings :api="api" :t="tr" />
+			<NotificationSettings
+				:api="api"
+				:t="tr"
+				:contributions="contributions" />
 			<p v-if="messages.length === 0" class="utrecht-paragraph pq-empty">
 				<em>{{ tr('No messages.') }}</em>
 			</p>
