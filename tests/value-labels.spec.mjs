@@ -13,6 +13,7 @@ import {
 	deriveColumns,
 	detailFields,
 	formatCell,
+	templated,
 	valueLabel,
 } from '../src/site/components/collections/cells.js'
 import { renderSfc } from './support/render-sfc.mjs'
@@ -206,4 +207,22 @@ test('the detail card leaves out a declared field without a value', async () => 
 	})
 	assert.match(named, /Behandeld door/)
 	assert.match(named, /Team Woo/)
+})
+
+test('a detail field reads inside its fieldConfigs template', () => {
+	const billing = {
+		id: 'myBilling',
+		fields: ['paymentTermDays', 'iban'],
+		fieldConfigs: {
+			paymentTermDays: { label: 'Betaaltermijn', template: '{value} dagen · iDEAL of overmaken' },
+			iban: { label: 'Rekening voor terugbetalingen' },
+		},
+	}
+	const fields = detailFields(billing, { paymentTermDays: 14, iban: 'NL00DEMO0000000388' })
+	const term = fields.find((field) => field.field === 'paymentTermDays')
+	assert.equal(templated(formatCell(14, term.render, nl), term.template), '14 dagen · iDEAL of overmaken')
+	const iban = fields.find((field) => field.field === 'iban')
+	assert.equal('template' in iban, false)
+	assert.equal(templated('NL00DEMO0000000388', iban.template), 'NL00DEMO0000000388')
+	assert.equal(templated('', term.template), '')
 })

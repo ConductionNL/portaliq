@@ -209,7 +209,7 @@ import QrValue from './QrValue.vue'
 import SlotHost from './SlotHost.vue'
 import TimelineList from './TimelineList.vue'
 import { rowNotice } from '../../../shared/rowAction.js'
-import { detailFields, formatCell, rowIdOf } from './cells.js'
+import { detailFields, formatCell, rowIdOf, templated } from './cells.js'
 import { detailNotes } from './detailNotes.js'
 import { isLineFieldOf, lineTable } from './lineTable.js'
 
@@ -338,11 +338,11 @@ export default {
 				.filter((field) => !isLineFieldOf(this.collection, field.field))
 				.map((field) => ({
 					...field,
-					text: formatCell(row[field.field], field.render, {
+					text: templated(formatCell(row[field.field], field.render, {
 						locale: this.locale,
 						t: this.t,
 						valueLabels: field.valueLabels,
-					}),
+					}), field.template),
 				}))
 				.filter((field) => field.text !== '')
 		},

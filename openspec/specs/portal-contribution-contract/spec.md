@@ -1517,7 +1517,7 @@ A contribution page MAY declare `group`: a short label in the reader's language,
 
 ### Requirement: A collection may say how the values of any of its fields read
 
-A collection MAY declare `fieldConfigs`: per field, a `label` and a `valueLabels` map of the same shape a column carries. The normaliser MUST keep a string label of at most 200 characters, and MUST keep a blank label as the empty string: that field reads without a label, and the schema's title MUST NOT be filled in for it and a `valueLabels` map under the column rules, only for a field the collection projects (any field, when it projects none), and MUST drop the key when nothing usable is left. The site MUST use them for a detail field that is no column, and for a column that declares no value labels of its own. A column's own `label` and `valueLabels` MUST win. An entry MAY also carry a `format` (`nl-licence-plate` or `eur`) and a `template` holding `{value}`; the normaliser MUST keep them only when they hold. The site MUST write a field with a `format` that way (a plate with its dashes, an amount in euros) on the theme page, in a detail card and in a table column that declares no `render` of its own.
+A collection MAY declare `fieldConfigs`: per field, a `label` and a `valueLabels` map of the same shape a column carries. The normaliser MUST keep a string label of at most 200 characters, and MUST keep a blank label as the empty string: that field reads without a label, and the schema's title MUST NOT be filled in for it and a `valueLabels` map under the column rules, only for a field the collection projects (any field, when it projects none), and MUST drop the key when nothing usable is left. The site MUST use them for a detail field that is no column, and for a column that declares no value labels of its own. A column's own `label` and `valueLabels` MUST win. An entry MAY also carry a `format` (`nl-licence-plate` or `eur`) and a `template` holding `{value}`; the normaliser MUST keep them only when they hold. The site MUST write a field with a `format` that way (a plate with its dashes, an amount in euros) on the theme page, in a detail card and in a table column that declares no `render` of its own. A detail card MUST write a field with a `template` inside its words, `{value}` standing for the formatted value, and MUST leave a field without a value out as before.
 
 #### Scenario: A complaint's category reads in words on the detail card
 - GIVEN pipelinq's complaint collection declares `fieldConfigs.complaintCategory: {label: "Soort klacht", valueLabels: {"service": "Dienstverlening"}}`
@@ -1525,6 +1525,12 @@ A collection MAY declare `fieldConfigs`: per field, a `label` and a `valueLabels
 - WHEN the resident opens a complaint with `complaintCategory: service`
 - THEN the detail card reads "Soort klacht" and "Dienstverlening"
 - @e2e exclude pinned by `tests/value-labels.spec.mjs` ("the detail card shows the fieldConfigs label and value label") and `CollectionFieldConfigsTest::testAFieldKeepsItsLabelAndValueLabels`
+
+#### Scenario: A payment term reads in its own words on the detail card
+- GIVEN shillinq's `myBilling` declares `fieldConfigs.paymentTermDays: {label: "Betaaltermijn", template: "{value} dagen · iDEAL of overmaken"}`
+- WHEN Wilma reads her details with `paymentTermDays: 14`
+- THEN the detail card reads "Betaaltermijn" and "14 dagen · iDEAL of overmaken"
+- @e2e exclude pinned by `tests/value-labels.spec.mjs` ("a detail field reads inside its fieldConfigs template"); checked live on Nextcloud 34 + PostgreSQL 16
 
 #### Scenario: Malformed field configs are dropped
 - GIVEN `fieldConfigs` that is no map, an entry for a field the collection does not project, or an entry with a label that is no string and a malformed map

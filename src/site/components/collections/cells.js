@@ -302,8 +302,26 @@ export function detailFields(collection, row) {
 			linkLabel: column.linkLabel,
 			valueLabels: column.valueLabels || config.valueLabels,
 			declared: declared.length > 0,
+			...(typeof config.template === 'string' ? { template: config.template } : {}),
 		}
 	})
+}
+
+/**
+ * A detail field's text inside the words of its `fieldConfigs` template
+ * ("{value} dagen" reads "14 dagen"); the text as it is without a template,
+ * and '' stays '' so an empty field still leaves the card.
+ *
+ * @param {string} text The formatted value.
+ * @param {string} [template] The field's template, holding `{value}`.
+ * @return {string} The text to show.
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-may-say-how-the-values-of-any-of-its-fields-read
+ */
+export function templated(text, template) {
+	if (text === '' || typeof template !== 'string' || !template.includes('{value}')) {
+		return text
+	}
+	return template.split('{value}').join(text)
 }
 
 /** The render kind a field config's `format` asks for, when the column names none. */
