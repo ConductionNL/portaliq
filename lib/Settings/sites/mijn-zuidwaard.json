@@ -178,6 +178,15 @@
 					]
 				},
 				{
+					"title": "Offertes",
+					"titles": {
+						"en": "Quotes"
+					},
+					"items": [
+						"pipelinq:quotes"
+					]
+				},
+				{
 					"title": "Berichten",
 					"titles": {
 						"en": "Messages"
