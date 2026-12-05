@@ -3601,7 +3601,9 @@ A `blockNotes` entry that is not filled from the record SHALL fill `{mandates}` 
 the mandates the signed-in person holds (`portalMandate`, the ones the site learns for its acting-for
 choice), each label once, as one list in the page language ("J. van Dam en Bakkerij Lindelaan B.V.",
 "J. van Dam and Bakkerij Lindelaan B.V."). A line whose `{mandates}` is empty SHALL be left out, like
-a line with an empty `{viewer}`. When every line of the text is left out, the note SHALL read its
+a line with an empty `{viewer}`. Such a note MAY also fill `{address}` with the person's registered
+address on one line, which the site asks from the registered details only when a note names it; a
+line whose `{address}` is empty SHALL be left out the same way. When every line of the text is left out, the note SHALL read its
 `emptyText` (translated in `translations` like the text) and keep its link; without an `emptyText` it
 SHALL not be drawn. A note MAY list in `emphasis` the placeholders (`viewer`, `mandates`) whose
 values read in bold in a one-sentence note; any other name SHALL be ignored. No mandate label is
@@ -3617,6 +3619,14 @@ written by the portal: it is the mandate's own `label`.
 - **GIVEN** the same note
 - **WHEN** a person who holds no mandate reads the overview
 - **THEN** the note reads its `emptyText` ("Bepaal wie uw zaken mag inzien of namens u mag regelen.") and its link
+
+#### Scenario: Uw gegevens names the registered address, as board rijkshuisstijl/PtOverview
+- **GIVEN** portal `mijnoverheid-voorbeeld` places the aside note "Uw gegevens" with `display: terms` and the lines `Naam | {viewer}` and `Adres | {address}`
+- **AND** the registered-details answer for Esther van Dam holds her BRP address
+- **WHEN** she reads the overview in Dutch
+- **THEN** the note shows the terms Naam (her name) and Adres (street and number, postcode and city on one line)
+- **AND** the site asks for the registered details only because a note names `{address}`, and never receives the BSN (registered-details)
+- **AND** when the registration answers nothing (`available: false`), the Adres line is left out and Naam stays
 
 ### Requirement: A portal may word the head of an open record
 

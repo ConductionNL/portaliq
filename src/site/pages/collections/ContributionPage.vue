@@ -705,6 +705,7 @@ import {
 	asideNotesFor,
 	blockNoteFor,
 	noteForRecord,
+	notesAsk,
 } from '../../components/mijn/blockNotes.js'
 import { askBlockOf } from '../../components/mijn/caseMessages.js'
 import { eachRecordBlock } from '../../components/mijn/documents.js'
@@ -715,6 +716,7 @@ import { fillTemplate, recordLabel } from '../../components/mijn/template.js'
 import { pageParts, withBlockLayout } from '../../lib/blockLayout.js'
 import { withOwnBlockWords } from '../../lib/portalTexts.js'
 import { filledHead, headButtons, recordHeadFor } from '../../lib/recordHead.js'
+import { addressLine } from '../e/registeredDetails.js'
 import { accountPageTranslator } from '../e/translate.js'
 import { keepMessageTo } from '../inbox/conversations.js'
 import { keepRecordToOpen, sessionStore as tabStore } from '../inbox/inbox.js'
@@ -865,6 +867,8 @@ export default {
 			// The head button that opened its call to action's form, with a
 			// count so pressing it again reopens and refocuses the form.
 			headPick: null,
+			// The registered address on one line, for a note that shows it.
+			registeredAddress: '',
 		}
 	},
 
@@ -980,7 +984,12 @@ export default {
 				this.lang,
 			)
 				// A note filled from the open record: the term, who sees the case.
-				.map((note) => noteForRecord(note, this.activeRecord, { locale: this.lang, viewer, mandates }))
+				.map((note) => noteForRecord(note, this.activeRecord, {
+					locale: this.lang,
+					viewer,
+					mandates,
+					address: this.registeredAddress,
+				}))
 				.filter((note) => note !== null)
 		},
 
@@ -1359,9 +1368,25 @@ export default {
 			)
 		}
 		this.loadPage()
+		this.loadRegisteredAddress()
 	},
 
 	methods: {
+		/**
+		 * The person's registered address, asked only when one of the
+		 * portal's notes shows `{address}`; an answer without one leaves
+		 * the note's address line out.
+		 *
+		 * @return {Promise<void>}
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-name-whom-the-person-acts-for
+		 */
+		async loadRegisteredAddress() {
+			if (!notesAsk(this.portal?.blockNotes, 'address') || typeof this.api?.fetchRegisteredDetails !== 'function') {
+				return
+			}
+			this.registeredAddress = addressLine(await this.api.fetchRegisteredDetails())
+		},
+
 		/**
 		 * The component a collection block's display draws with, or null for
 		 * the table (site-school-blocks).
