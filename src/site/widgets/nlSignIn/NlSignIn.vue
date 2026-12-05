@@ -622,6 +622,34 @@ export default {
 	gap: var(--nldesign-website-signin-card-gap, 0.875rem);
 }
 
+/* A set may space the title, intro and note apart from the card's one gap and
+   give the title its own line (board kvk/PtStart: 10px under a 28px title line,
+   20px above the note); a set that names none keeps the card's gap. */
+.nl-signin-card--outline .nl-signin-card__heading {
+	line-height: var(
+		--nldesign-website-signin-heading-line-height,
+		var(--utrecht-heading-3-line-height)
+	);
+}
+
+.nl-signin-card--outline .nl-signin-card__intro {
+	margin-block-start: calc(
+		var(
+				--nldesign-website-signin-intro-gap,
+				var(--nldesign-website-signin-card-gap, 0.875rem)
+			) - var(--nldesign-website-signin-card-gap, 0.875rem)
+	);
+}
+
+.nl-signin-card--outline .nl-signin-card__note {
+	margin-block-start: calc(
+		var(
+				--nldesign-website-signin-note-gap,
+				var(--nldesign-website-signin-card-gap, 0.875rem)
+			) - var(--nldesign-website-signin-card-gap, 0.875rem)
+	);
+}
+
 .nl-signin-card--outline .nl-signin-card__intro {
 	font-size: var(
 		--nldesign-website-signin-intro-font-size,
@@ -634,23 +662,9 @@ export default {
 }
 
 .nl-signin-card--outline .utrecht-button.nl-signin-card__button {
-	border-color: var(
-		--nldesign-website-signin-button-color,
-		var(
-			--utrecht-button-primary-action-border-color,
-			var(--nldesign-color-primary, currentcolor)
-		)
-	);
 	border-radius: var(
 		--nldesign-website-signin-button-radius,
 		var(--utrecht-button-border-radius, 0)
-	);
-	background-color: var(
-		--nldesign-website-signin-button-color,
-		var(
-			--utrecht-button-primary-action-background-color,
-			var(--nldesign-color-primary, ButtonFace)
-		)
 	);
 }
 

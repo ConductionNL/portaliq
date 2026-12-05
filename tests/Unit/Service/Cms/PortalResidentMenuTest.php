@@ -60,6 +60,31 @@ class PortalResidentMenuTest extends TestCase {
 	}//end testTheLimitsHold()
 
 	/**
+	 * A group may hold a plain link to an in-site route, with its name per
+	 * language; a link to another site or without a name is left out.
+	 *
+	 * @return void
+	 */
+	public function testAGroupMayHoldAPlainLink(): void {
+		$project = (new PortalResidentMenu())->project(portal: ['residentMenu' => ['groups' => [
+			['title' => 'Wijziging doorgeven', 'items' => [
+				['name' => ' Wijziging doorgeven ', 'names' => ['en' => 'Report a change', 'bad tag' => 'x'], 'link' => '/verhuizing-doorgeven'],
+				['name' => 'Elders', 'link' => 'https://example.com/'],
+				['name' => 'Protocol relatief', 'link' => '//example.com/'],
+				['name' => '', 'link' => '/leeg'],
+				['link' => '/zonder-naam'],
+			]],
+		]]]);
+
+		$this->assertSame(
+			['groups' => [['title' => 'Wijziging doorgeven', 'items' => [
+				['name' => 'Wijziging doorgeven', 'link' => '/verhuizing-doorgeven', 'names' => ['en' => 'Report a change']],
+			]]]],
+			$project
+		);
+	}//end testAGroupMayHoldAPlainLink()
+
+	/**
 	 * A group names itself in the site's other languages by language tag;
 	 * an untagged key or an empty title is left out, and a group without
 	 * any keeps no `titles`.

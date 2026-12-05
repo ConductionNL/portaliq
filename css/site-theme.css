@@ -1666,22 +1666,12 @@ body:has(.pq-site) {
 }
 
 /*
- * A PAGE'S OWN TITLE AND LEAD AT THE SET'S WEBSITE SIZES (portal-start-page-blocks,
- * board kvk/PtStart). thematiq's public bridge maps the website vocabulary
- * onto the Utrecht tokens, but a set that also names those Utrecht tokens
- * itself (kvk: 36px heading 1, 20px lead for its workplace) loads after the
- * bridge and wins, so its website sizes never reached the page. The heading
- * and paragraph blocks read the website token first; a set that names none
- * keeps the Utrecht value, and a set the bridge already maps reads the same
- * value twice.
+ * A PAGE'S LEAD AT THE SET'S WEBSITE MEASURES (portal-start-page-blocks 7,
+ * board kvk/PtStart). Like the level-1 heading below (portal-start-measures),
+ * the lead reads the set's website tokens before the Utrecht ones, which a set
+ * such as kvk names itself and which win over the bridge's mapping. A set that
+ * names none keeps the Utrecht value.
  */
-.pq-site h1.utrecht-heading-1[data-testid='nl-heading'] {
-	font-size: var(
-		--nldesign-website-heading-1-font-size,
-		var(--utrecht-heading-1-font-size, revert)
-	);
-}
-
 .pq-site .utrecht-paragraph--lead[data-testid='nl-paragraph'] {
 	max-inline-size: var(--nldesign-website-lead-max-width, none);
 	font-size: var(
@@ -2518,19 +2508,14 @@ body:has(.pq-site) {
 	max-inline-size: none;
 }
 
-/* Direct regelen: a 26px heading, 18px tasks. The tile look (board kvk/PtStart)
-   keeps its own heading and 20px tile names. */
-.pq-site:has(.pq-site__header--designed)
-	.nl-quick-tasks:not(.nl-quick-tasks--tiles)
-	.nl-quick-tasks__heading {
+/* Direct regelen: a 26px heading, 18px tasks. */
+.pq-site:has(.pq-site__header--designed) .nl-quick-tasks__heading {
 	margin-block-end: 12px;
 	font-size: 1.625rem;
 	line-height: 1.2;
 }
 
-.pq-site:has(.pq-site__header--designed)
-	.nl-quick-tasks:not(.nl-quick-tasks--tiles)
-	.nl-quick-tasks__label {
+.pq-site:has(.pq-site__header--designed) .nl-quick-tasks__label {
 	font-size: 1.125rem;
 }
 
@@ -2564,6 +2549,13 @@ body:has(.pq-site) {
 .pq-site:has(.pq-site__header--designed) .nl-signin-card--outline h2 {
 	font-size: 1.375rem;
 	line-height: 1.2;
+}
+
+/* A set may give the outline card's title its own line (board kvk/PtStart: 28px). */
+.pq-site:has(.pq-site__header--designed)
+	.nl-signin-card--outline
+	.nl-signin-card__heading {
+	line-height: var(--nldesign-website-signin-heading-line-height, 1.2);
 }
 
 /* Bestuur en organisatie: a 32px band heading, 20px column titles. */

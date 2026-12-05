@@ -4362,9 +4362,37 @@
                                         "items": {
                                             "title": "Group items",
                                             "type": "array",
-                                            "description": "The items in this group, in order, each by name: a section of the own area or a contributed page as app:page.",
+                                            "description": "The items in this group, in order: each a name (a section of the own area or a contributed page as app:page) or a plain link to a page of the site as {name, names, link}.",
                                             "items": {
-                                                "type": "string"
+                                                "oneOf": [
+                                                    {
+                                                        "type": "string"
+                                                    },
+                                                    {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "name": {
+                                                                "type": "string",
+                                                                "description": "The link text in the site's language, such as Wijziging doorgeven."
+                                                            },
+                                                            "names": {
+                                                                "type": "object",
+                                                                "description": "The link text in another language of the site, by language code.",
+                                                                "additionalProperties": {
+                                                                    "type": "string"
+                                                                }
+                                                            },
+                                                            "link": {
+                                                                "type": "string",
+                                                                "description": "A route of this site that starts with one slash, such as /verhuizing-doorgeven."
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "name",
+                                                            "link"
+                                                        ]
+                                                    }
+                                                ]
                                             }
                                         }
                                     }

@@ -14,7 +14,7 @@ const NEWS_RULE = /^[a-z][a-z0-9_-]*\.(?:[A-Za-z0-9_-]+\.)*news$/
  *
  * @param {string} ruleKey The rule key.
  * @return {boolean} Whether it is news.
- * @spec openspec/changes/a-resident-opts-in-to-news/specs/portal-notifications-and-preferences/spec.md#requirement-news-reaches-a-resident-only-after-they-opt-in-req-nap-014
+ * @spec openspec/specs/portal-notifications-and-preferences/spec.md#requirement-news-reaches-a-resident-only-after-they-opt-in-req-nap-014
  */
 export function isNewsRule(ruleKey) {
 	return typeof ruleKey === 'string' && NEWS_RULE.test(ruleKey)
@@ -26,7 +26,7 @@ export function isNewsRule(ruleKey) {
  *
  * @param {object|null} aggregate The portal's contributions.
  * @return {boolean} Whether news is a choice to offer.
- * @spec openspec/changes/a-resident-opts-in-to-news/specs/portal-notifications-and-preferences/spec.md#requirement-news-reaches-a-resident-only-after-they-opt-in-req-nap-014
+ * @spec openspec/specs/portal-notifications-and-preferences/spec.md#requirement-news-reaches-a-resident-only-after-they-opt-in-req-nap-014
  */
 export function offersNews(aggregate) {
 	return (aggregate?.contributions || []).some((contribution) =>
@@ -44,7 +44,7 @@ export function offersNews(aggregate) {
  *
  * @param {string} kind The kind.
  * @return {boolean} Its default.
- * @spec openspec/changes/a-resident-opts-in-to-news/specs/portal-notifications-and-preferences/spec.md#requirement-news-reaches-a-resident-only-after-they-opt-in-req-nap-014
+ * @spec openspec/specs/portal-notifications-and-preferences/spec.md#requirement-news-reaches-a-resident-only-after-they-opt-in-req-nap-014
  */
 export function isOnByDefault(kind) {
 	return kind !== 'news'

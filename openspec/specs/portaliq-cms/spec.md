@@ -124,15 +124,30 @@ Without it the link SHALL render as before.
 - **WHEN** a visitor opens the page
 - **THEN** a chevron shows before the link's text, in the link's colour
 
-### Requirement: A page's title and lead take the set's website sizes
+### Requirement: A page's lead takes the set's website measures
 
-A heading block's level-1 title and a paragraph block's lead SHALL read the set's website title and
-lead tokens before its Utrecht heading and lead tokens, so a set that names both shows its website
-sizes on the site. A set that names no website token SHALL keep the Utrecht sizes.
+A paragraph block's lead SHALL read the set's website lead tokens (size, weight, line, width)
+before its Utrecht lead tokens, so a set that names both shows its website lead on the site. A set
+that names no website lead token SHALL keep the Utrecht lead.
 
-#### Scenario: Mijn KVK's start page title
-- **GIVEN** the kvk set, which names a 44px website title and a 36px Utrecht heading 1
+#### Scenario: Mijn KVK's start page lead
+- **GIVEN** the kvk set, which names an 18px light website lead at most 600px wide and a 20px Utrecht lead
 - **WHEN** a visitor opens the Mijn KVK start page
-- **THEN** the page title is 44px
+- **THEN** the lead is 18px, light and at most 600px wide
 
+### Requirement: A set may size the start page's headings and colour its sign-in button
 
+The site SHALL draw an `nlHeading` at level 1 at `--nldesign-website-heading-1-font-size`, the tiles
+look's heading at `--nldesign-website-heading-2-font-size`, a list of checks in
+`--nldesign-website-color-text` and the outline sign-in card's primary button in
+`--nldesign-website-signin-button-color`, each only when the set names the token.
+
+#### Scenario: KVK's start page
+- **GIVEN** the `mijn-kvk` portal on the kvk set
+- **WHEN** a visitor opens the start page
+- **THEN** "Inloggen bij Mijn KVK" is 44px, each task name 20px and the "Inloggen" button purple
+
+#### Scenario: A set without the tokens
+- **GIVEN** a portal on a set that names none of these tokens
+- **WHEN** a visitor opens its start page
+- **THEN** the headings, the list and the button look as before
