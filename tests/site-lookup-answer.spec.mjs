@@ -63,9 +63,14 @@ test('a field name outside letters, digits, dash and underscore falls back', () 
 	assert.equal(paramName('klusnummer', 'reference'), 'klusnummer')
 })
 
-test('the page language is nl or en, anything else asks in Dutch', () => {
+test('the page language is nl or en, anything else asks in English (REQ-SFG-001)', () => {
 	assert.equal(
 		lookupQuery('?reference=A1&postcode=2999DA', { app: 'planninq' }, 'de')
+			.locale,
+		'en',
+	)
+	assert.equal(
+		lookupQuery('?reference=A1&postcode=2999DA', { app: 'planninq' }, 'nl')
 			.locale,
 		'nl',
 	)

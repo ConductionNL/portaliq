@@ -8,6 +8,8 @@
 // A file travels with the answers as a data address, as a signature does, so
 // the app that receives the request receives the file with it.
 
+import { readsEnglish } from '../../../shared/readingLanguage.js'
+
 /** The most one file may weigh, in bytes; the server refuses more. */
 export const MAX_FILE_BYTES = 2 * 1024 * 1024
 
@@ -43,9 +45,7 @@ const WORDS = {
  * @spec openspec/specs/portal-form-identity/spec.md#requirement-a-request-form-may-ask-for-a-file
  */
 export function fileWords(locale) {
-	return String(locale || '')
-		.toLowerCase()
-		.startsWith('en')
+	return readsEnglish(locale)
 		? WORDS.en
 		: WORDS.nl
 }

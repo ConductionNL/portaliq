@@ -5,6 +5,8 @@
 // (resident-identity-in-forms), in Dutch and English. Imports nothing, so the
 // node specs run it as a plain script.
 
+import { readsEnglish } from '../../../shared/readingLanguage.js'
+
 const WORDS = {
 	nl: {
 		drawHint: 'Teken met uw muis, vinger of pen in het vak.',
@@ -116,9 +118,7 @@ const WORDS = {
  * @spec openspec/changes/archive/2026-12-03-resident-identity-in-forms/tasks.md#t02
  */
 export function identityWords(locale) {
-	return String(locale || '')
-		.toLowerCase()
-		.startsWith('en')
+	return readsEnglish(locale)
 		? WORDS.en
 		: WORDS.nl
 }

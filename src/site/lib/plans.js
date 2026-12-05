@@ -5,6 +5,8 @@
 // in Dutch and English. Imports nothing, so the node specs run it as a plain
 // script, and the words stay out of the site's shared catalogue.
 
+import { readsEnglish } from '../../shared/readingLanguage.js'
+
 const WORDS = {
 	nl: {
 		title: 'Samenwerken',
@@ -234,9 +236,7 @@ const WORDS = {
  * @spec openspec/changes/archive/2026-11-30-shared-plans-with-a-caseworker/tasks.md#t03
  */
 export function planWords(locale) {
-	return String(locale || '')
-		.toLowerCase()
-		.startsWith('en')
+	return readsEnglish(locale)
 		? WORDS.en
 		: WORDS.nl
 }
@@ -621,9 +621,7 @@ export function sizeText(bytes, locale) {
 	}
 	const megabytes = (size / (1024 * 1024)).toFixed(1)
 	return `${
-		String(locale || '')
-			.toLowerCase()
-			.startsWith('en')
+		readsEnglish(locale)
 			? megabytes
 			: megabytes.replace('.', ',')
 	} MB`

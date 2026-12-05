@@ -10,6 +10,8 @@
 //
 // @spec openspec/specs/portaliq-cms/spec.md#requirement-a-dated-list-shows-each-date-as-a-tile-or-a-label
 
+import { formatTag } from '../../../shared/readingLanguage.js'
+
 /**
  * A stored value as a Date, or null when it is not a date.
  *
@@ -36,7 +38,7 @@ export function dateLocale(locale) {
 		locale
 		|| (typeof document !== 'undefined' && document.documentElement?.lang)
 		|| 'nl'
-	return String(raw).toLowerCase().startsWith('en') ? 'en-GB' : 'nl-NL'
+	return formatTag(raw)
 }
 
 /**

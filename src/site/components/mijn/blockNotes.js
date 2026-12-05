@@ -7,6 +7,8 @@
 //
 // @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-place-a-note-under-a-contributed-block
 
+import { formatTag } from '../../../shared/readingLanguage.js'
+
 /** An in-site path: one leading slash, no spaces. */
 const IN_SITE = /^\/(?!\/)\S*$/
 
@@ -180,7 +182,7 @@ const DAY = 24 * 60 * 60 * 1000
  * @return {string}
  */
 function intlLocale(locale) {
-	return String(locale || 'nl').toLowerCase().startsWith('en') ? 'en-GB' : 'nl-NL'
+	return formatTag(locale)
 }
 
 /**

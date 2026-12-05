@@ -10,6 +10,7 @@
  * Imports only strings.js, so node can test it.
  */
 
+import { readsEnglish } from '../../../shared/readingLanguage.js'
 import strings from './strings.js'
 
 /**
@@ -40,7 +41,7 @@ export function pageLocale(locale) {
 		locale
 		|| (typeof document !== 'undefined' && document.documentElement?.lang)
 		|| 'nl'
-	return String(raw).toLowerCase().startsWith('en') ? 'en' : 'nl'
+	return readsEnglish(raw) ? 'en' : 'nl'
 }
 
 /**

@@ -8,6 +8,8 @@
 //
 // @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-text-block-on-a-record-page-may-be-filled-from-the-record-req-smo-027
 
+import { formatTag } from '../../../shared/readingLanguage.js'
+
 const PLACEHOLDER = /\{([A-Za-z_][A-Za-z0-9_]*)\}/g
 
 /**
@@ -17,7 +19,7 @@ const PLACEHOLDER = /\{([A-Za-z_][A-Za-z0-9_]*)\}/g
  * @return {string}
  */
 function intlLocale(locale) {
-	return String(locale || 'nl').toLowerCase().startsWith('en') ? 'en-GB' : 'nl-NL'
+	return formatTag(locale)
 }
 
 /**
