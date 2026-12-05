@@ -75,3 +75,34 @@ test('the form layer speaks English on an English page and Dutch otherwise, with
 	assert.equal(ENGLISH.nextStep, 'Next step')
 	assert.equal(ENGLISH.stepHeading, 'Step {n} of {m}: {title}')
 })
+
+test('the MijnOverheid (voorbeeld) Woo form reads in English on the English page: no Dutch word left', async () => {
+	const { readFile } = await import('node:fs/promises')
+	const part = JSON.parse(await readFile(new URL('../lib/Settings/example-sets/voorbeeldzaken.d/10-woo-form.json', import.meta.url), 'utf8'))
+	const byKey = Object.fromEntries(part.objects.map((object) => [object.key, object.data]))
+	const form = byKey['formulier-woo-verzoek-mijnoverheid']
+	const binding = byKey['koppeling-woo-verzoek-mijnoverheid']
+	const render = {
+		formName: binding.formName,
+		fields: form.fields,
+		steps: form.steps,
+		settings: { confirmationText: binding.confirmationText, intro: binding.intro },
+		translations: binding.translations,
+	}
+
+	const english = inLanguage(render, 'en')
+	const shown = [
+		english.formName,
+		english.settings.confirmationText,
+		english.settings.intro.lead,
+		...english.settings.intro.blocks.flatMap((block) => [block.title, block.text || '', ...(block.items || [])]),
+		...english.steps.map((step) => step.title),
+		...english.fields.flatMap((field) => [field.label, field.description || '', ...Object.values(field.optionDescriptions || {})]),
+	].join(' ')
+	for (const dutch of ['verzoek indienen', 'Goed om te weten', 'Uw ', 'Welke', 'Lopende zaken', 'Berichtenbox', 'beleid']) {
+		assert.equal(shown.includes(dutch), false, dutch)
+	}
+	assert.equal(english.settings.intro.enabled, true)
+	assert.equal(english.fields.find((field) => field.name === 'organisatie').optionLabels['ministerie-van-voorbeeldzaken'], 'Ministry of Example Affairs')
+	assert.deepEqual(inLanguage(render, 'nl'), render)
+})

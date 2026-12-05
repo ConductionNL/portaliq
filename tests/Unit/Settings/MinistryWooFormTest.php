@@ -136,6 +136,37 @@ class MinistryWooFormTest extends TestCase {
 	}//end testTheSitePlacesTheFormInBothLanguages()
 
 	/**
+	 * The English page reads the form in English: every step, field, option and intro block has its words.
+	 *
+	 * @return void
+	 */
+	public function testTheFormHasEnglishWordsForEverythingItShows(): void {
+		$objects = $this->objects();
+		$form    = $objects['formulier-woo-verzoek-mijnoverheid']['data'];
+		$binding = $objects['koppeling-woo-verzoek-mijnoverheid']['data'];
+		$english = $binding['translations']['en'];
+
+		$this->assertNotSame(expected: '', actual: ($english['formName'] ?? ''));
+		$this->assertNotSame(expected: '', actual: ($english['confirmationText'] ?? ''));
+		$this->assertSame(expected: array_column($form['steps'], 'id'), actual: array_keys($english['steps']));
+		$this->assertCount(expectedCount: count($binding['intro']['blocks']), haystack: $english['intro']['blocks']);
+
+		foreach ($form['fields'] as $field) {
+			$words = $english['fields'][$field['name']];
+			$this->assertNotSame(expected: '', actual: ($words['label'] ?? ''), message: $field['name']);
+			if (isset($field['description']) === true) {
+				$this->assertNotSame(expected: '', actual: ($words['description'] ?? ''), message: $field['name']);
+			}
+
+			foreach (['optionLabels', 'optionDescriptions'] as $kind) {
+				if (isset($field[$kind]) === true) {
+					$this->assertSame(expected: array_keys($field[$kind]), actual: array_keys($words[$kind]), message: $field['name'].' '.$kind);
+				}
+			}
+		}
+	}//end testTheFormHasEnglishWordsForEverythingItShows()
+
+	/**
 	 * A required statement has its wording on the portal; without it the form is blocked.
 	 *
 	 * @return void
