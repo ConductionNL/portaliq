@@ -208,6 +208,47 @@
 						"text": "Zuidwaard charges no fee for iDEAL."
 					}
 				}
+			},
+			{
+				"app": "shillinq",
+				"collection": "salesInvoices",
+				"type": "collection",
+				"place": "aside",
+				"title": "Vragen over een factuur?",
+				"text": "Femke Stam van de administratie helpt je. Bel 0800 000 0000 op werkdagen van 8.00 tot 17.30 uur.",
+				"translations": {
+					"en": {
+						"title": "Questions about an invoice?",
+						"text": "Femke Stam from our accounts team will help you. Call 0800 000 0000 on weekdays from 8.00 to 17.30."
+					}
+				}
+			}
+		],
+		"blockLayout": [
+			{
+				"type": "collection",
+				"collection": "salesInvoices",
+				"app": "shillinq",
+				"page": "salesInvoices",
+				"place": "aside",
+				"order": 1,
+				"label": "Al je facturen",
+				"labels": {
+					"en": "All your invoices"
+				}
+			},
+			{
+				"type": "documents",
+				"collection": "salesInvoices",
+				"app": "shillinq",
+				"page": "salesInvoices",
+				"blockTogether": true,
+				"place": "aside",
+				"order": 2,
+				"label": "Betaalbewijzen",
+				"labels": {
+					"en": "Proofs of payment"
+				}
 			}
 		],
 		"headerVariant": "single",
