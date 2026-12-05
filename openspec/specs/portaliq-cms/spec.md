@@ -58,3 +58,5 @@ the set's light logo.
 - **GIVEN** a portal with the lockup header on a set naming `--nldesign-website-footer-heading-font-family` and `-font-size`
 - **WHEN** a visitor opens any page
 - **THEN** the footer's column titles ("Contact", "Snel naar") take that face and size, and the columns start `--nldesign-website-footer-padding-block-start` under the stripe
+
+

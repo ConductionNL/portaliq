@@ -4,13 +4,20 @@
 
 A `brandHeader` block with `utilityTools: true` on a designed header SHALL draw the utility bar with
 the languages and the way in even when it names no line, and the masthead SHALL then not repeat
-them. With `otherLanguagesOnly: true` the bar SHALL name only the languages the page is not in.
+them. With `otherLanguagesOnly: true` the bar SHALL name only the languages the page is not in. With
+`languageIcon: true` each language SHALL carry a small globe before its name, hidden from screen
+readers.
 Without these props the bar SHALL show only for a block that names a line, as before.
 
 #### Scenario: The Mijn KVK header for a visitor
 - **GIVEN** the `mijn-kvk` portal in Dutch and English with `utilityTools` and `otherLanguagesOnly`
 - **WHEN** a visitor opens the start page
 - **THEN** the grey bar above the logo shows "English" and "Inloggen", and the logo row shows neither
+
+#### Scenario: The other language with its globe
+- **GIVEN** the `mijn-kvk` header block with `languageIcon: true`
+- **WHEN** a visitor opens a Dutch page
+- **THEN** "English" in the grey bar has a globe before it, and a screen reader reads only "English"
 
 ### Requirement: The brand stripe may run along the top of the header
 
