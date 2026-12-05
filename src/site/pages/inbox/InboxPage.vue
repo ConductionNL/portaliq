@@ -532,7 +532,7 @@ export default {
 
 		/**
 		 * @return {Array<object>} Each conversation once, by its newest message.
-		 * @spec openspec/changes/an-inbox-shows-a-conversation-once/tasks.md#task-2
+		 * @spec openspec/changes/archive/2026-12-05-an-inbox-shows-a-conversation-once/tasks.md#task-2
 		 */
 		conversations() {
 			return conversationsOf(this.messages)
@@ -1110,7 +1110,7 @@ export default {
 		 * @param {{key: string, kind: string, value?: string}} tab A tab.
 		 * @return {string} Its label: "All (6)", "Unread (2)" or the tab value with its count, "Facturen (1)".
 		 * @spec openspec/changes/archive/2026-12-02-a-message-names-its-record-and-links-its-action/tasks.md#task-2
-		 * @spec openspec/changes/an-inbox-shows-a-conversation-once/tasks.md#task-5
+		 * @spec openspec/changes/archive/2026-12-05-an-inbox-shows-a-conversation-once/tasks.md#task-5
 		 */
 		tabLabel(tab) {
 			if (tab.kind === 'unread') {

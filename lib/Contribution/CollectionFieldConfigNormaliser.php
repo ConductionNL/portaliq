@@ -48,7 +48,7 @@ class CollectionFieldConfigNormaliser {
 	 * The display formats a field may ask for; `iban` writes an account
 	 * number in groups of four (board zuidwaard/PtAccount).
 	 *
-	 * @spec openspec/changes/a-detail-field-names-an-account-and-its-holder/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-12-05-a-detail-field-names-an-account-and-its-holder/tasks.md#task-1
 	 */
 	private const FORMATS = ['nl-licence-plate', 'eur', 'lines', 'address', 'iban'];
 

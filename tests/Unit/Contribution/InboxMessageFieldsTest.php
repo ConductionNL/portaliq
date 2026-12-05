@@ -339,7 +339,7 @@ class InboxMessageFieldsTest extends TestCase {
 	 * opened the conversation; the row serves it as `thread`. A malformed name
 	 * and a collection that is not an inbox drop it.
 	 *
-	 * @spec openspec/changes/an-inbox-shows-a-conversation-once/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-12-05-an-inbox-shows-a-conversation-once/tasks.md#task-1
 	 *
 	 * @return void
 	 */

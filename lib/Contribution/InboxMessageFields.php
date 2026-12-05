@@ -62,7 +62,7 @@ class InboxMessageFields implements InboxMessageFieldsInterface {
 	 * row key each one is served under. `threadField` names the field that
 	 * holds the id of the message that opened the conversation.
 	 *
-	 * @spec openspec/changes/an-inbox-shows-a-conversation-once/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-12-05-an-inbox-shows-a-conversation-once/tasks.md#task-1
 	 */
 	public const EXTRA = [
 		'senderRoleField' => 'senderRole',
@@ -162,7 +162,7 @@ class InboxMessageFields implements InboxMessageFieldsInterface {
 	 * @return array<string, mixed>
 	 *
 	 * @spec openspec/changes/archive/2026-12-02-a-message-names-its-record-and-links-its-action/tasks.md#task-1
-	 * @spec openspec/changes/an-inbox-shows-a-conversation-once/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-12-05-an-inbox-shows-a-conversation-once/tasks.md#task-1
 	 */
 	private function normaliseExtra(array $collection): array {
 		$isInbox = (($collection['kind'] ?? null) === 'inbox');
@@ -308,7 +308,7 @@ class InboxMessageFields implements InboxMessageFieldsInterface {
 	 * @return array<string, mixed>
 	 *
 	 * @spec openspec/changes/archive/2026-12-02-a-message-names-its-record-and-links-its-action/tasks.md#task-1
-	 * @spec openspec/changes/an-inbox-shows-a-conversation-once/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-12-05-an-inbox-shows-a-conversation-once/tasks.md#task-1
 	 */
 	private function applyExtra(array $row, array $collection): array {
 		foreach (self::EXTRA as $key => $rowKey) {
