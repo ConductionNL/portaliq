@@ -2015,7 +2015,10 @@ export default {
 					= this.render.translations && this.render.settings?.confirmationText
 						? this.render.settings.confirmationText
 						: outcome.confirmationText
-				this.confirmation = outcome.confirmation
+				this.confirmation
+					= this.render.translations && this.render.settings?.confirmation
+						? this.render.settings.confirmation
+						: outcome.confirmation
 				this.mailedTo = outcome.mailedTo
 				this.waiting = outcome.waiting || ''
 				this.moments = outcome.moments || {}

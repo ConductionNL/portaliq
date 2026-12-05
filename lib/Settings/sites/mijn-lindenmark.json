@@ -157,6 +157,12 @@
 				}
 			}
 		},
+		"statementTexts": {
+			"truth": {
+				"text": "Ik heb de antwoorden naar waarheid ingevuld. Ik weet dat het ministerie wat ik doorgeef deelt met organisaties die het mogen weten.",
+				"version": "2026-12-05"
+			}
+		},
 		"tokens": {
 			"--nldesign-color-primary": "#4844ad",
 			"--nldesign-color-primary-hover": "#36347d",
@@ -1383,7 +1389,7 @@
 						"gridHeight": 1,
 						"props": {
 							"label": "Inloggen en de aanvraag starten",
-							"href": "/mijn"
+							"href": "/verhuizing-doorgeven/aanvragen"
 						}
 					},
 					{
@@ -1396,6 +1402,43 @@
 						"props": {
 							"label": "Alle diensten",
 							"href": "/diensten"
+						}
+					}
+				]
+			}
+		},
+		{
+			"route": "/verhuizing-doorgeven/aanvragen",
+			"title": "Verhuizing doorgeven",
+			"summary": "Geef uw nieuwe adres door, voor uzelf en wie met u meeverhuist.",
+			"status": "published",
+			"locale": "nl",
+			"body": {
+				"type": "grid",
+				"widgets": [
+					{
+						"id": "ml-verhuizing-aanvragen-01",
+						"widgetKey": "nlHeading",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 12,
+						"gridHeight": 1,
+						"props": {
+							"text": "Verhuizing doorgeven",
+							"level": 1
+						}
+					},
+					{
+						"id": "ml-verhuizing-aanvragen-02",
+						"widgetKey": "intakeForm",
+						"slot": "body",
+						"gridX": 0,
+						"gridY": 1,
+						"gridWidth": 12,
+						"gridHeight": 6,
+						"props": {
+							"route": "/verhuizing-doorgeven/aanvragen",
+							"hideFormName": true
 						}
 					}
 				]
@@ -3066,7 +3109,7 @@
 						"gridHeight": 1,
 						"props": {
 							"label": "Log in and start the application",
-							"href": "/mijn"
+							"href": "/verhuizing-doorgeven/aanvragen"
 						}
 					},
 					{
@@ -3079,6 +3122,43 @@
 						"props": {
 							"label": "All services",
 							"href": "/diensten"
+						}
+					}
+				]
+			}
+		},
+		{
+			"route": "/verhuizing-doorgeven/aanvragen",
+			"title": "Report a move",
+			"summary": "Report your new address, for yourself and whoever moves with you.",
+			"status": "published",
+			"locale": "en",
+			"body": {
+				"type": "grid",
+				"widgets": [
+					{
+						"id": "ml-verhuizing-aanvragen-en-01",
+						"widgetKey": "nlHeading",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 12,
+						"gridHeight": 1,
+						"props": {
+							"text": "Report a move",
+							"level": 1
+						}
+					},
+					{
+						"id": "ml-verhuizing-aanvragen-en-02",
+						"widgetKey": "intakeForm",
+						"slot": "body",
+						"gridX": 0,
+						"gridY": 1,
+						"gridWidth": 12,
+						"gridHeight": 6,
+						"props": {
+							"route": "/verhuizing-doorgeven/aanvragen",
+							"hideFormName": true
 						}
 					}
 				]
@@ -4749,7 +4829,7 @@
 						"gridHeight": 1,
 						"props": {
 							"label": "Se connecter et commencer la demande",
-							"href": "/mijn"
+							"href": "/verhuizing-doorgeven/aanvragen"
 						}
 					},
 					{
@@ -4762,6 +4842,43 @@
 						"props": {
 							"label": "Tous les services",
 							"href": "/diensten"
+						}
+					}
+				]
+			}
+		},
+		{
+			"route": "/verhuizing-doorgeven/aanvragen",
+			"title": "Déclarer un déménagement",
+			"summary": "Déclarez votre nouvelle adresse, pour vous et pour qui déménage avec vous.",
+			"status": "published",
+			"locale": "fr",
+			"body": {
+				"type": "grid",
+				"widgets": [
+					{
+						"id": "ml-verhuizing-aanvragen-fr-01",
+						"widgetKey": "nlHeading",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 12,
+						"gridHeight": 1,
+						"props": {
+							"text": "Déclarer un déménagement",
+							"level": 1
+						}
+					},
+					{
+						"id": "ml-verhuizing-aanvragen-fr-02",
+						"widgetKey": "intakeForm",
+						"slot": "body",
+						"gridX": 0,
+						"gridY": 1,
+						"gridWidth": 12,
+						"gridHeight": 6,
+						"props": {
+							"route": "/verhuizing-doorgeven/aanvragen",
+							"hideFormName": true
 						}
 					}
 				]
@@ -6432,7 +6549,7 @@
 						"gridHeight": 1,
 						"props": {
 							"label": "Anmelden und Antrag beginnen",
-							"href": "/mijn"
+							"href": "/verhuizing-doorgeven/aanvragen"
 						}
 					},
 					{
@@ -6445,6 +6562,43 @@
 						"props": {
 							"label": "Alle Leistungen",
 							"href": "/diensten"
+						}
+					}
+				]
+			}
+		},
+		{
+			"route": "/verhuizing-doorgeven/aanvragen",
+			"title": "Umzug melden",
+			"summary": "Melden Sie Ihre neue Adresse, für sich und für alle, die mit Ihnen umziehen.",
+			"status": "published",
+			"locale": "de",
+			"body": {
+				"type": "grid",
+				"widgets": [
+					{
+						"id": "ml-verhuizing-aanvragen-de-01",
+						"widgetKey": "nlHeading",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 12,
+						"gridHeight": 1,
+						"props": {
+							"text": "Umzug melden",
+							"level": 1
+						}
+					},
+					{
+						"id": "ml-verhuizing-aanvragen-de-02",
+						"widgetKey": "intakeForm",
+						"slot": "body",
+						"gridX": 0,
+						"gridY": 1,
+						"gridWidth": 12,
+						"gridHeight": 6,
+						"props": {
+							"route": "/verhuizing-doorgeven/aanvragen",
+							"hideFormName": true
 						}
 					}
 				]
