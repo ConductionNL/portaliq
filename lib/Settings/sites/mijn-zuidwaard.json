@@ -45,6 +45,10 @@
 			}
 		},
 		"accountLabel": "Mijn Zuidwaard",
+		"detailsIntro": "Zo kennen wij je. Klopt er iets niet? Pas het hier aan, dan gebruiken we het meteen voor je afspraken, facturen en berichten.",
+		"detailsIntros": {
+			"en": "This is how we know you. Is something wrong? Change it here, and we use it straight away for your appointments, invoices and messages."
+		},
 		"texts": {
 			"nl": {
 				"All": "Alle",

@@ -4747,3 +4747,49 @@ body:has(.pq-plain__header) .pq-site__skip {
 	font-family: var(--nldesign-website-footer-heading-font-family, inherit);
 	font-size: var(--nldesign-website-footer-heading-font-size, 1.125rem);
 }
+
+/*
+ * ============================================================================
+ * THE START PAGE'S MEASURES AFTER THE FIRST RUN (kvk-portal-start-measures,
+ * board kvk/PtStart, measured 5 Dec 2026).
+ *
+ * - An `nlHeading` at level 1 takes the set's website heading size. The
+ *   bridge already maps it onto --utrecht-heading-1-font-size, but a set that
+ *   names the Utrecht token itself (KVK, from its own tokens) won there. For
+ *   every other set both are the same value, so nothing changes.
+ * - The tiles look (only KVK draws it) keeps its 20px task names and gives
+ *   its heading the set's second heading size, not the designed header's
+ *   26px "Direct regelen" heading.
+ * - A list of checks writes in the website's text colour when a set names it.
+ * - The outline sign-in card's button may take its own colour.
+ * ============================================================================
+ */
+.pq-site [data-testid='nl-heading'].utrecht-heading-1 {
+	font-size: var(--nldesign-website-heading-1-font-size, var(--utrecht-heading-1-font-size, revert));
+}
+
+.pq-site .nl-quick-tasks--tiles .nl-quick-tasks__heading,
+.pq-site:has(.pq-site__header--designed) .nl-quick-tasks--tiles .nl-quick-tasks__heading {
+	font-size: var(--nldesign-website-heading-2-font-size, 1.625rem);
+	line-height: var(--nldesign-website-heading-2-line-height, 1.2);
+}
+
+.pq-site .nl-quick-tasks--tiles .nl-quick-tasks__label,
+.pq-site:has(.pq-site__header--designed) .nl-quick-tasks--tiles .nl-quick-tasks__label {
+	font-size: inherit;
+}
+
+.pq-site .nl-list-checks {
+	color: var(--nldesign-website-color-text, inherit);
+}
+
+.pq-site .nl-signin-card--outline .nl-signin-card__button.utrecht-button--primary-action {
+	--_utrecht-button-appearance-background-color: var(
+		--nldesign-website-signin-button-color,
+		var(--utrecht-button-primary-action-background-color)
+	);
+	--_utrecht-button-appearance-border-color: var(
+		--nldesign-website-signin-button-color,
+		var(--utrecht-button-primary-action-border-color)
+	);
+}

@@ -265,3 +265,20 @@ test('site: each empty state says why, and the screen reads the details when it 
 	await page.mounted.call(vm)
 	assert.deepEqual(vm.details, PERSON)
 })
+
+// Board zuidwaard/PtAccount: the portal words a sentence under the heading.
+// @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-word-a-sentence-under-my-details
+test('site: a portal words the sentence under My details, in the page language', async () => {
+	const portal = {
+		detailsIntro: 'Zo kennen wij je.',
+		detailsIntros: { en: 'This is how we know you.' },
+	}
+	const nl = await renderSfc(SITE_PAGE, { api: {}, t, locale: 'nl', portal, initialDetails: PERSON })
+	assert.match(nl, /data-testid="details-intro"[^>]*>\s*Zo kennen wij je\./)
+	const en = await renderSfc(SITE_PAGE, { api: {}, t, locale: 'en', portal, initialDetails: PERSON })
+	assert.match(en, /data-testid="details-intro"[^>]*>\s*This is how we know you\./)
+	const none = await renderSfc(SITE_PAGE, { api: {}, t, locale: 'nl', initialDetails: PERSON })
+	assert.doesNotMatch(none, /details-intro/)
+	const site = JSON.parse(readFileSync(join(ROOT, 'lib', 'Settings', 'sites', 'mijn-zuidwaard.json'), 'utf8'))
+	assert.match(site.portal.detailsIntro, /^Zo kennen wij je\. Klopt er iets niet\?/)
+})

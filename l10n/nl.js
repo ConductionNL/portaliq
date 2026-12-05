@@ -3653,6 +3653,7 @@ OC.L10N.register(
         "Hide for this client": "Verbergen voor deze klant",
         "The pages of this account could not be loaded.": "De pagina's van dit account konden niet worden geladen.",
         "Back to messages": "Terug naar berichten",
+        "Earlier in this conversation": "Eerder in dit gesprek",
         "Received on {date} at {time}": "Ontvangen op {date} om {time}",
         "From {sender}, about case {number}": "Van {sender}, over zaak {number}",
         "About this message": "Over dit bericht",

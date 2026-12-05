@@ -927,3 +927,77 @@ function withOnlyFields(action, only) {
 	}
 	return { ...action, fieldConfigs: configs }
 }
+
+/**
+ * The conversation a message belongs to: its collection plus the id of the
+ * message that opened it (`thread`), or its own id when it opened one or its
+ * collection names no thread field.
+ *
+ * @param {object|null} message An inbox row with its `_source`.
+ * @return {string} The conversation key, '' without an id.
+ * @spec openspec/changes/archive/2026-12-05-an-inbox-shows-a-conversation-once/tasks.md#task-2
+ */
+export function conversationKeyOf(message) {
+	const source = message?._source || {}
+	const thread = typeof message?.thread === 'string' ? message.thread.trim() : ''
+	const id = thread !== '' ? thread : String(rowId(message) || '')
+	if (id === '') {
+		return ''
+	}
+	return `${source.appId || ''}/${source.collection || ''}:${id}`
+}
+
+/**
+ * The receive moment of a message as a number, 0 when it has none.
+ *
+ * @param {object|null} message An inbox row.
+ * @return {number} Milliseconds since the epoch.
+ */
+function receivedMs(message) {
+	const ms = Date.parse(message?.receivedAt || '')
+	return Number.isNaN(ms) ? 0 : ms
+}
+
+/**
+ * Each conversation once, by its newest message, in the order of the list.
+ * A list in which no message names a thread comes back as it is.
+ *
+ * @param {Array<object>} messages The loaded messages.
+ * @return {Array<object>} One message per conversation.
+ * @spec openspec/changes/archive/2026-12-05-an-inbox-shows-a-conversation-once/tasks.md#task-2
+ */
+export function conversationsOf(messages) {
+	const list = Array.isArray(messages) ? messages : []
+	if (!list.some((m) => typeof m?.thread === 'string' && m.thread.trim() !== '')) {
+		return list
+	}
+	const newest = new Map()
+	for (const message of list) {
+		const key = conversationKeyOf(message)
+		const held = newest.get(key)
+		if (key === '' || held === undefined || receivedMs(message) > receivedMs(held)) {
+			newest.set(key === '' ? Symbol('alone') : key, message)
+		}
+	}
+	const kept = new Set(newest.values())
+	return list.filter((m) => kept.has(m))
+}
+
+/**
+ * The other messages of a message's conversation, newest first.
+ *
+ * @param {Array<object>} messages The loaded messages.
+ * @param {object|null} message The opened message.
+ * @return {Array<object>} The earlier (and any later) messages of its conversation.
+ * @spec openspec/changes/archive/2026-12-05-an-inbox-shows-a-conversation-once/tasks.md#task-3
+ */
+export function earlierInConversation(messages, message) {
+	const key = conversationKeyOf(message)
+	const id = String(rowId(message) || '')
+	if (key === '' || !Array.isArray(messages)) {
+		return []
+	}
+	return messages
+		.filter((m) => String(rowId(m) || '') !== id && conversationKeyOf(m) === key)
+		.sort((a, b) => receivedMs(b) - receivedMs(a))
+}

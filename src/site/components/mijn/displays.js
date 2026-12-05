@@ -703,3 +703,27 @@ export function segmentsOf(row, block) {
 		})),
 	}
 }
+
+/**
+ * Whether a dated row draws its status as a switch (`switchValues`), and
+ * which way it stands: 'on' or 'off' when the row's status field holds one
+ * of the block's two values, '' otherwise (the row keeps its pill and its
+ * buttons, a signed mandate beside two consents).
+ *
+ * @param {object} row The row.
+ * @param {object} block The block.
+ * @return {''|'on'|'off'} The switch's position, or '' for no switch.
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-rows-block-may-draw-a-two-state-status-as-a-switch
+ */
+export function switchOf(row, block) {
+	const values = block?.switchValues
+	const field = block?.statusField
+	if (!values || typeof field !== 'string' || typeof values.on !== 'string' || typeof values.off !== 'string') {
+		return ''
+	}
+	const value = row?.[field]
+	if (value === values.on) {
+		return 'on'
+	}
+	return value === values.off ? 'off' : ''
+}

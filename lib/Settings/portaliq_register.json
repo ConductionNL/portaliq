@@ -3,7 +3,7 @@
     "info": {
         "title": "Portaliq Register",
         "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry, traffic record, form and landing-page submission the app reads and writes.",
-        "version": "0.168.0"
+        "version": "0.169.0"
     },
     "x-openregister": {
         "type": "application",
@@ -20,7 +20,7 @@
                 "slug": "portaliq",
                 "title": "Portaliq Register",
                 "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry and traffic record the app reads and writes.",
-                "version": "0.168.0",
+                "version": "0.169.0",
                 "schemas": [
                     "exampleDocument",
                     "glossaryTerm",
@@ -2931,7 +2931,7 @@
             "portal": {
                 "slug": "portal",
                 "icon": "Web",
-                "version": "0.61.0",
+                "version": "0.62.0",
                 "title": "Portal",
                 "authorization": {
                     "read": [
@@ -3689,6 +3689,25 @@
                         "description": "A sentence under the greeting that opens the own area, with what the signed-in company's account says in braces: {organisationName} and any claim the account carries, such as {kvkNumber}. A line with a value missing is not shown. Empty shows no line.",
                         "maxLength": 300,
                         "example": "Je bent ingelogd voor {organisationName}, KVK-nummer {kvkNumber}."
+                    },
+                    "detailsIntro": {
+                        "title": "Line under My details",
+                        "type": "string",
+                        "description": "A sentence under the heading of My details, such as Zo kennen wij je. Klopt er iets niet? Pas het hier aan, dan gebruiken we het meteen voor je afspraken, facturen en berichten. (board zuidwaard/PtAccount). Empty shows no line.",
+                        "maxLength": 300,
+                        "example": "Zo kennen wij je. Klopt er iets niet? Pas het hier aan."
+                    },
+                    "detailsIntros": {
+                        "title": "Line under My details, per language",
+                        "type": "object",
+                        "description": "The line under My details in another language of the site, by language code (en, en-GB). A language without its own line reads detailsIntro.",
+                        "additionalProperties": {
+                            "type": "string",
+                            "maxLength": 300
+                        },
+                        "example": {
+                            "en": "This is how we know you. Is something wrong? Change it here."
+                        }
                     },
                     "greetingLines": {
                         "title": "Line under the greeting, per language",
