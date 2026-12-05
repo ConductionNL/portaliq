@@ -49,6 +49,45 @@
 		"detailsIntros": {
 			"en": "This is how we know you. Is something wrong? Change it here, and we use it straight away for your appointments, invoices and messages."
 		},
+		"detailsCards": [
+			{
+				"title": "Je gegevens en privacy",
+				"rows": [
+					{
+						"title": "Vraag om verwijdering",
+						"meta": "kan na het einde van de garantie; facturen bewaren we 7 jaar omdat dat moet",
+						"route": "/contact"
+					},
+					{
+						"title": "Wie wat ziet",
+						"meta": "je adviseur, de planner en de monteur van je klus zien je klus; de administratie je facturen; niemand anders",
+						"route": "/privacy"
+					}
+				],
+				"text": "Wat we bewaren en hoelang staat in de {link}. Vragen? Mail privacy@zuidwaard.example.",
+				"link": {
+					"label": "privacyverklaring",
+					"route": "/privacy"
+				},
+				"translations": {
+					"en": {
+						"title": "Your data and privacy",
+						"rows": [
+							{
+								"title": "Ask us to delete your data",
+								"meta": "possible after the warranty ends; we keep invoices for 7 years because the law says so"
+							},
+							{
+								"title": "Who sees what",
+								"meta": "your adviser, the planner and the fitter of your job see your job; the accounts team your invoices; nobody else"
+							}
+						],
+						"text": "What we keep and for how long is in the {link}. Questions? Mail privacy@zuidwaard.example.",
+						"label": "privacy statement"
+					}
+				}
+			}
+		],
 		"texts": {
 			"nl": {
 				"All": "Alle",

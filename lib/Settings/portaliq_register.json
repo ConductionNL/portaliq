@@ -3,7 +3,7 @@
     "info": {
         "title": "Portaliq Register",
         "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry, traffic record, form and landing-page submission the app reads and writes.",
-        "version": "0.169.0"
+        "version": "0.170.0"
     },
     "x-openregister": {
         "type": "application",
@@ -20,7 +20,7 @@
                 "slug": "portaliq",
                 "title": "Portaliq Register",
                 "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry and traffic record the app reads and writes.",
-                "version": "0.169.0",
+                "version": "0.170.0",
                 "schemas": [
                     "exampleDocument",
                     "glossaryTerm",
@@ -2931,7 +2931,7 @@
             "portal": {
                 "slug": "portal",
                 "icon": "Web",
-                "version": "0.62.0",
+                "version": "0.63.0",
                 "title": "Portal",
                 "authorization": {
                     "read": [
@@ -3707,6 +3707,87 @@
                         },
                         "example": {
                             "en": "This is how we know you. Is something wrong? Change it here."
+                        }
+                    },
+                    "detailsCards": {
+                        "title": "Cards at the end of My details",
+                        "type": "array",
+                        "description": "Cards the portal words itself at the end of My details, such as Je gegevens en privacy (board zuidwaard/PtAccount). A card has a heading, rows of a title and a muted line, each optionally opening a page of the site by `route`, and a closing line that may carry one link inline at {link} (at its end without the placeholder). `translations` gives the words in another language of the site by language code: heading, rows by position, closing line and the link's `label`. A card without a heading, a row without a title and a route that is not an in-site path are left out. Empty shows none.",
+                        "maxItems": 3,
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "title": {
+                                    "type": "string",
+                                    "maxLength": 80,
+                                    "example": "Je gegevens en privacy"
+                                },
+                                "rows": {
+                                    "type": "array",
+                                    "maxItems": 6,
+                                    "items": {
+                                        "type": "object",
+                                        "properties": {
+                                            "title": {
+                                                "type": "string",
+                                                "maxLength": 80,
+                                                "example": "Wie wat ziet"
+                                            },
+                                            "meta": {
+                                                "type": "string",
+                                                "maxLength": 200,
+                                                "example": "je adviseur, de planner en de monteur van je klus zien je klus"
+                                            },
+                                            "route": {
+                                                "type": "string",
+                                                "maxLength": 200,
+                                                "description": "A path in the site, starting with one slash. Empty: the row opens nothing.",
+                                                "example": "/privacy"
+                                            }
+                                        }
+                                    }
+                                },
+                                "text": {
+                                    "type": "string",
+                                    "maxLength": 400,
+                                    "example": "Wat we bewaren en hoelang staat in de {link}."
+                                },
+                                "link": {
+                                    "type": "object",
+                                    "properties": {
+                                        "label": {
+                                            "type": "string",
+                                            "maxLength": 80,
+                                            "example": "privacyverklaring"
+                                        },
+                                        "route": {
+                                            "type": "string",
+                                            "maxLength": 200,
+                                            "description": "A path in the site, starting with one slash.",
+                                            "example": "/privacy"
+                                        }
+                                    }
+                                },
+                                "translations": {
+                                    "type": "object",
+                                    "additionalProperties": {
+                                        "type": "object"
+                                    },
+                                    "example": {
+                                        "en": {
+                                            "title": "Your data and privacy",
+                                            "rows": [
+                                                {
+                                                    "title": "Who sees what",
+                                                    "meta": "your adviser, the planner and the fitter of your job see your job"
+                                                }
+                                            ],
+                                            "text": "What we keep and for how long is in the {link}.",
+                                            "label": "privacy statement"
+                                        }
+                                    }
+                                }
+                            }
                         }
                     },
                     "greetingLines": {
