@@ -53,3 +53,8 @@ test('the request token is read from the platform sign-in page, which stores it 
 	assert.ok(source.indexOf('this.addresses.login, {') < source.indexOf('this.addresses.token, {'), 'the sign-in page first, /csrftoken as fallback')
 	assert.ok(source.includes('name="timezone_offset"'))
 })
+
+test('the site page sends its origin to the platform sign-in (no invalidOrigin)', () => {
+	const shell = readFileSync(new URL('../templates/site.php', import.meta.url), 'utf8')
+	assert.match(shell, /<meta name="referrer" content="same-origin">/)
+})

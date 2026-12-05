@@ -70,6 +70,16 @@ $skipLinkText = ($skipLinkWords[strtolower(substr($locale, 0, 2))] ?? $skipLinkW
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <?php
+    // Same-origin referrer policy, as the platform's own sign-in page sets it
+    // (core LoginController::showLoginForm). The instance answers every page
+    // with `Referrer-Policy: no-referrer`, under which a form post carries
+    // `Origin: null`; the platform's /login refuses that as `invalidOrigin`
+    // and shows its own sign-in page. The account fields in the page post to
+    // /login, so this page must send its origin. Other hosts still get no
+    // referrer.
+    ?>
+    <meta name="referrer" content="same-origin">
+    <?php
     // The serving portal's own name, resolved server-side by
     // PortalPageController::site(). `?? ` alone was not enough: the controller
     // always passes the key and answers '' for every unresolved request, so a
