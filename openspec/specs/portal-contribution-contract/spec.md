@@ -4176,9 +4176,10 @@ Without the list, or without the resident's choices, the page MUST show no card.
 
 #### Scenario: board zuidwaard/PtAccount, Berichten en meldingen
 - **GIVEN** Mijn Zuidwaard declares `detailsNotices: [message.created, news]` and words "News is off." as "Nieuws van Zuidwaard staat uit." and "You change this under Messages." as "Je past dit aan bij je berichten."
-- **AND** Wilma has e-mail for new messages on and has not opted in to news
+- **AND** Wilma has e-mail for new messages on
 - **WHEN** Wilma opens Mijn gegevens in Dutch
-- **THEN** she reads the card "Berichten en meldingen" with the link "Berichten" to her messages and the line "E-mail bij een nieuw bericht staat aan. Nieuws van Zuidwaard staat uit. Je past dit aan bij je berichten."
+- **THEN** she reads the card "Berichten en meldingen" with the link "Berichten" to her messages and the line "E-mail bij een nieuw bericht staat aan. Je past dit aan bij je berichten."
+- **AND** once an app on Mijn Zuidwaard sends news and she has not opted in, the line also says "Nieuws van Zuidwaard staat uit."
 - **AND** the board's SMS sentence is not drawn, since no SMS transport exists
 - @e2e exclude pinned by `tests/details-notice-summary.spec.mjs` and `PortalShellTest`; live check in the pull request
 
