@@ -238,7 +238,7 @@ class PortalShell {
 	 *
 	 * @return string `names` or `codes`.
 	 *
-	 * @spec openspec/changes/site-french-and-german/specs/site-chrome/spec.md#requirement-mijn-lindenmark-offers-french-and-german-req-sfg-004
+	 * @spec openspec/specs/site-chrome/spec.md#requirement-mijn-lindenmark-offers-french-and-german-req-sfg-004
 	 */
 	public function languageSwitch(array $portal): string {
 		$chosen = $portal['languageSwitch'] ?? null;

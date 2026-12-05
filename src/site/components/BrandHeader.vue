@@ -600,7 +600,7 @@ export default {
 		 * screen reader; else as the switch lists them.
 		 *
 		 * @return {Array<object>} `{locale, label, href, name?}` entries.
-		 * @spec openspec/changes/site-french-and-german/specs/site-chrome/spec.md#requirement-mijn-lindenmark-offers-french-and-german-req-sfg-004
+		 * @spec openspec/specs/site-chrome/spec.md#requirement-mijn-lindenmark-offers-french-and-german-req-sfg-004
 		 */
 		headerLanguageEntries() {
 			if (this.languages?.codes !== true) {

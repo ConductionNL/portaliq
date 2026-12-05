@@ -301,7 +301,7 @@ export default {
 		 * @param {object} [vars] Placeholders.
 		 * @return {string} The words in the page language.
 		 * @spec openspec/specs/portaliq-cms/spec.md#requirement-the-sign-in-card-offers-the-portals-own-ways-in
-		 * @spec openspec/changes/site-french-and-german/specs/site-chrome/spec.md#requirement-a-language-a-site-module-does-not-carry-reads-english-req-sfg-001
+		 * @spec openspec/specs/site-chrome/spec.md#requirement-a-language-a-site-module-does-not-carry-reads-english-req-sfg-001
 		 */
 		say(key, vars) {
 			const page =
