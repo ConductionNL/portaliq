@@ -119,6 +119,8 @@ class CollectionConfigNormaliser {
 		$collection = (new CollectionLeadKey())->normalise(collection: $collection);
 		// The notes under one record's card (board zuidwaard/PtInvoices).
 		$collection = (new CollectionDetailNotesKey())->normalise(collection: $collection);
+		// One row action as a card under the record's card (board zuidwaard/PtInvoices).
+		$collection = (new CollectionDetailActionKey())->normalise(collection: $collection);
 		$collection = (new TimelineProviderMethod())->normaliseTimeline(collection: $collection);
 		// The messages about one record, both ways (capability-rows-said-and-planned T07).
 		$collection = (new CaseMessagesProviderMethod())->normalise(collection: $collection);

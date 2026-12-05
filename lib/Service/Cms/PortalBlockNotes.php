@@ -162,6 +162,13 @@ class PortalBlockNotes {
 			$out['place'] = 'aside';
 		}
 
+		// `place: action`: a line in the card the collection's `detailAction`
+		// draws under a record (board zuidwaard/PtInvoices: "Zuidwaard rekent
+		// geen kosten voor iDEAL.").
+		if (($note['place'] ?? null) === 'action') {
+			$out['place'] = 'action';
+		}
+
 		// How the lines draw, with or without a record: `rows` (a head and a
 		// line under it) or `terms` (a small term over its value).
 		$display = ($note['display'] ?? null);

@@ -260,7 +260,7 @@
 					v-bind="rowsProps(item)" />
 				<!-- A dated row's action takes the same step as the table's. -->
 				<SlotHost
-					v-if="pending && pending.collectionId === item.collection.id"
+					v-if="pendingHere(item)"
 					:key="pendingKey"
 					name="rowAction"
 					:dialog="pending.dialog"
@@ -372,7 +372,7 @@
 				<!-- Sign and decline get their own step, every other endpoint
 				     row action the plain confirm step: slice c fills it. -->
 				<SlotHost
-					v-if="pending && pending.collectionId === item.collection.id"
+					v-if="pendingHere(item)"
 					:key="pendingKey"
 					name="rowAction"
 					:dialog="pending.dialog"
@@ -395,15 +395,18 @@
 					:api="api"
 					:proposeAction="item.proposeAction"
 					:editAction="item.editAction || null"
+					:cardAction="item.cardAction || null"
+					:actionNote="actionNoteOf(item)"
 					:label="item.block.label || ''"
 					:level="sectionLevel"
 					:showTimeline="item.block.timeline !== false"
 					:t="tr"
 					:locale="lang"
-					@edit="(action, row) => onRowAction(item, action, row)" />
+					@edit="(action, row) => onRowAction(item, action, row)"
+					@action="(action, row) => onRowAction(item, action, row)" />
 				<!-- The card's edit link opens the same form a table row's does. -->
 				<SlotHost
-					v-if="pending && pending.collectionId === item.collection.id"
+					v-if="pendingHere(item)"
 					:key="pendingKey"
 					name="rowAction"
 					:dialog="pending.dialog"
@@ -742,6 +745,7 @@ import { dialogFor } from '../../../shared/signing.js'
 import { rowIdOf } from '../../components/collections/cells.js'
 import { actingFor } from '../../components/e/actingFor.js'
 import {
+	actionNoteFor,
 	asideNotesFor,
 	blockNoteFor,
 	noteForRecord,
@@ -2125,6 +2129,24 @@ export default {
 		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-dated-row-may-be-titled-by-its-day-and-offer-its-row-actions
 		 */
 		/**
+		 * The portal's closing line for a detail card's action card, or ''.
+		 *
+		 * @param {object} item The resolved block.
+		 * @return {string}
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-may-offer-a-row-action-as-a-card-under-a-records-card
+		 */
+		actionNoteOf(item) {
+			return actionNoteFor(
+				this.portal?.blockNotes,
+				{
+					app: this.currentContribution?.app || '',
+					collection: item.collection?.id || '',
+				},
+				this.lang,
+			)
+		},
+
+		/**
 		 * The portal's note under a collection block, in the page language, or null.
 		 *
 		 * @param {object} item The resolved block.
@@ -2262,6 +2284,20 @@ export default {
 		},
 
 		/**
+		 * Whether the pressed row action's dialog belongs under this block:
+		 * the block it was pressed in, so a table and a detail card of one
+		 * collection do not both open it.
+		 *
+		 * @param {object} item The resolved block.
+		 * @return {boolean}
+		 */
+		pendingHere(item) {
+			return Boolean(this.pending)
+				&& this.pending.collectionId === item.collection?.id
+				&& (this.pending.index === undefined || this.pending.index === item.index)
+		},
+
+		/**
 		 * A row button: an endpoint action opens its step below the table, a
 		 * `type: update` action with fields to fill in opens its form there
 		 * (site-action-forms), and a transition without fields runs at once
@@ -2277,6 +2313,7 @@ export default {
 			if (action.type === 'update' && asksInput(action)) {
 				this.pending = {
 					collectionId: item.collection.id,
+					index: item.index,
 					action,
 					row,
 					dialog: 'form',
@@ -2286,6 +2323,7 @@ export default {
 			if (isEndpointRowAction(action)) {
 				this.pending = {
 					collectionId: item.collection.id,
+					index: item.index,
 					action,
 					row,
 					dialog: dialogFor(action),

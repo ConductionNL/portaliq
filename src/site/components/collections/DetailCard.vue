@@ -110,6 +110,36 @@
 			</dl>
 		</div>
 
+		<!-- One row action as a card of its own (`detailAction`): a heading, a
+		     line, one button the record words and the portal's closing line
+		     (board zuidwaard/PtInvoices 'Betalen'). Only on a record the
+		     action is offered on. -->
+		<section
+			v-if="offeredCard"
+			class="pq-detail__action"
+			data-testid="detail-card-action">
+			<div v-if="offeredCard.label || offeredCard.text" class="pq-detail__action-head">
+				<h3 v-if="offeredCard.label" class="utrecht-heading-4 pq-detail__action-label">
+					{{ offeredCard.label }}
+				</h3>
+				<span v-if="offeredCard.text" class="pq-detail__action-text">
+					{{ offeredCard.text }}
+				</span>
+			</div>
+			<div class="pq-detail__action-row">
+				<button
+					type="button"
+					class="utrecht-button utrecht-button--primary-action"
+					data-testid="detail-card-action-button"
+					@click="$emit('action', offeredCard.action, detailRow)">
+					{{ offeredCard.button }}
+				</button>
+				<span v-if="actionNote" class="pq-detail__action-text" data-testid="detail-card-action-note">
+					{{ actionNote }}
+				</span>
+			</div>
+		</section>
+
 		<!-- Notes the collection declares under the record, filled from it
 		     (board zuidwaard/PtInvoices: how to transfer an open invoice). -->
 		<section
@@ -225,7 +255,7 @@ import TimelineList from './TimelineList.vue'
 import { offersRowAction, rowNotice } from '../../../shared/rowAction.js'
 import { addEdit, removeEdit } from '../../pages/e/detailsEdits.js'
 import { detailFields, formatCell, rowIdOf, templated } from './cells.js'
-import { detailNotes } from './detailNotes.js'
+import { detailNotes, filled } from './detailNotes.js'
 import { isLineFieldOf, lineTable } from './lineTable.js'
 
 let uploadCounter = 0
@@ -303,6 +333,10 @@ export default {
 		proposeAction: { type: Object, default: null },
 		/** The collection's update action that asks input, or null: the card's edit link. */
 		editAction: { type: Object, default: null },
+		/** The row action offered as a card under the record (`{action, label, text, buttonTemplate}`), or null. */
+		cardAction: { type: Object, default: null },
+		/** The portal's closing line in that card, or ''. */
+		actionNote: { type: String, default: '' },
 		/** The translator. */
 		t: { type: Function, required: true },
 		/** The language. */
@@ -315,7 +349,7 @@ export default {
 		showTimeline: { type: Boolean, default: true },
 	},
 
-	emits: ['edit'],
+	emits: ['edit', 'action'],
 
 	data() {
 		uploadCounter++
@@ -348,6 +382,28 @@ export default {
 				return null
 			}
 			return offersRowAction(this.editAction, this.detailRow) ? this.editAction : null
+		},
+
+		/**
+		 * The action card when this row offers its action and fills its
+		 * button's places, else null.
+		 *
+		 * @return {object|null} `{action, label, text, button}`.
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-may-offer-a-row-action-as-a-card-under-a-records-card
+		 */
+		offeredCard() {
+			const card = this.cardAction
+			if (!card || !card.action || !this.detailRow || !offersRowAction(card.action, this.detailRow)) {
+				return null
+			}
+			const button = filled(card.buttonTemplate || '', this.detailRow, {
+				locale: this.locale,
+				t: this.t,
+			})
+			if (button === '') {
+				return null
+			}
+			return { action: card.action, label: card.label || '', text: card.text || '', button }
 		},
 
 		/**
@@ -639,6 +695,40 @@ export default {
 .pq-detail__note h3,
 .pq-detail__note p {
 	margin: 0 0 0.25rem;
+}
+
+/* The action card ('Betalen'): its own bordered block under the record. */
+.pq-detail__action {
+	display: flex;
+	flex-direction: column;
+	gap: var(--utrecht-space-block-sm, 0.75rem);
+	margin: 0 0 var(--utrecht-space-block-md, 1rem);
+	padding: var(--utrecht-space-block-md, 1rem);
+	border: 1px solid var(--color-border, #e4e6ea);
+	border-radius: var(--utrecht-border-radius-md, 6px);
+}
+
+.pq-detail__action-head {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	gap: 0.25rem 0.75rem;
+}
+
+.pq-detail__action-label {
+	margin: 0;
+}
+
+.pq-detail__action-row {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.75rem;
+}
+
+.pq-detail__action-text {
+	color: var(--color-text-maxcontrast, #5e6168);
+	font-size: 0.875rem;
 }
 
 .pq-detail__lines {
