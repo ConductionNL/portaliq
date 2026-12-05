@@ -4619,6 +4619,11 @@
                                             }
                                         }
                                     },
+                                    "breadcrumb": {
+                                        "title": "Breadcrumb",
+                                        "type": "boolean",
+                                        "description": "false: the sign-in page stands without a breadcrumb trail. Empty keeps the trail."
+                                    },
                                     "ground": {
                                         "title": "Ground",
                                         "type": "string",

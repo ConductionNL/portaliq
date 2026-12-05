@@ -181,8 +181,123 @@ class PortalSignInText {
 		$kept = $this->withNotice(kept: $kept, page: $page);
 		$kept = $this->withStaffLink(kept: $kept, page: $page);
 
-		return $this->withPanel(kept: $kept, page: $page);
+		$kept = $this->withPanel(kept: $kept, page: $page);
+		$kept = $this->withGround(kept: $kept, page: $page);
+		$kept = $this->withUnavailable(kept: $kept, page: $page);
+
+		return $this->withBlocks(kept: $kept, page: $page);
 	}//end signInPage()
+
+	/**
+	 * The parts with the page's ground, when it is one the page knows.
+	 *
+	 * @param array<string, mixed>    $kept The parts so far.
+	 * @param array<array-key, mixed> $page The authored block.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/changes/portal-sign-in-in-page/specs/portaliq-cms/spec.md#requirement-the-sign-in-page-may-carry-blocks-beside-its-cards
+	 */
+	private function withGround(array $kept, array $page): array {
+		// `breadcrumb: false`: the page stands without a trail.
+		if (($page['breadcrumb'] ?? null) === false) {
+			$kept['breadcrumb'] = false;
+		}
+
+		if ($this->text(value: ($page['ground'] ?? '')) === 'primary-light') {
+			$kept['ground'] = 'primary-light';
+		}
+
+		return $kept;
+	}//end withGround()
+
+	/**
+	 * The parts with the card of ways shown but not offered here, when it
+	 * says something: a title, a text, buttons with a label and an icon
+	 * name, and a note.
+	 *
+	 * @param array<string, mixed>    $kept The parts so far.
+	 * @param array<array-key, mixed> $page The authored block.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/changes/portal-sign-in-in-page/specs/portaliq-cms/spec.md#requirement-the-sign-in-page-may-carry-blocks-beside-its-cards
+	 */
+	private function withUnavailable(array $kept, array $page): array {
+		$source  = $page['unavailable'] ?? null;
+		$card    = $this->texts(source: $source, keys: ['title', 'text', 'note']);
+		$buttons = $this->buttons(source: (is_array($source) === true ? ($source['buttons'] ?? null) : null), keys: ['label', 'icon']);
+		if ($buttons !== []) {
+			$card['buttons'] = $buttons;
+		}
+
+		if ($card !== []) {
+			$kept['unavailable'] = $card;
+		}
+
+		return $kept;
+	}//end withUnavailable()
+
+	/**
+	 * The parts with the blocks beside the cards: each a tone, a title, a
+	 * text, buttons and a link, a destination only when it can be followed.
+	 *
+	 * @param array<string, mixed>    $kept The parts so far.
+	 * @param array<array-key, mixed> $page The authored block.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/changes/portal-sign-in-in-page/specs/portaliq-cms/spec.md#requirement-the-sign-in-page-may-carry-blocks-beside-its-cards
+	 */
+	private function withBlocks(array $kept, array $page): array {
+		$blocks = [];
+		foreach ((array)($page['blocks'] ?? []) as $source) {
+			$block   = $this->texts(source: $source, keys: ['tone', 'title', 'text']);
+			$buttons = $this->buttons(source: (is_array($source) === true ? ($source['buttons'] ?? null) : null), keys: ['label', 'href']);
+			if ($buttons !== []) {
+				$block['buttons'] = $buttons;
+			}
+
+			$link = $this->texts(source: (is_array($source) === true ? ($source['link'] ?? null) : null), keys: ['label', 'href']);
+			if (($link['label'] ?? '') !== '' && $this->followable(href: ($link['href'] ?? '')) === true) {
+				$block['link'] = $link;
+			}
+
+			if (($block['title'] ?? '') !== '' || ($block['text'] ?? '') !== '') {
+				$blocks[] = $block;
+			}
+		}
+
+		if ($blocks !== []) {
+			$kept['blocks'] = $blocks;
+		}
+
+		return $kept;
+	}//end withBlocks()
+
+	/**
+	 * Buttons with a label; an `href` is kept only when it can be followed.
+	 *
+	 * @param mixed        $source The authored list.
+	 * @param list<string> $keys   The keys to keep.
+	 *
+	 * @return list<array<string, string>> The buttons that have a label.
+	 */
+	private function buttons(mixed $source, array $keys): array {
+		$kept = [];
+		foreach ((array)($source ?? []) as $button) {
+			$texts = $this->texts(source: $button, keys: $keys);
+			if (isset($texts['href']) === true && $this->followable(href: $texts['href']) === false) {
+				unset($texts['href']);
+			}
+
+			if (($texts['label'] ?? '') !== '') {
+				$kept[] = $texts;
+			}
+		}
+
+		return $kept;
+	}//end buttons()
 
 	/**
 	 * The parts with the notice under the cards, when it has a text.

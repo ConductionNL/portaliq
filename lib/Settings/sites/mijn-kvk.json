@@ -48,6 +48,7 @@
 				}
 			},
 			"signInPage": {
+				"breadcrumb": false,
 				"title": "Inloggen bij Mijn KVK",
 				"intro": "Kies hoe je inlogt. Heb je bij je inschrijving een account gekregen? Log dan in met je e-mailadres en wachtwoord.",
 				"ground": "primary-light",
