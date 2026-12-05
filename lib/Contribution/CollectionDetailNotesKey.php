@@ -150,8 +150,10 @@ class CollectionDetailNotesKey {
 	 * @param mixed $projected The collection's projected `fields`, or null.
 	 *
 	 * @return bool
+	 *
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-may-lead-its-table-with-a-sentence
 	 */
-	private function isText(mixed $text, mixed $projected): bool {
+	public function isText(mixed $text, mixed $projected): bool {
 		return is_string($text) === true && trim($text) !== '' && mb_strlen($text) <= self::MAX_TEXT_LENGTH
 			&& $this->placesHold(text: $text, projected: $projected) === true;
 	}//end isText()
@@ -185,8 +187,10 @@ class CollectionDetailNotesKey {
 	 * @param mixed $projected The collection's projected `fields`, or null.
 	 *
 	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-may-lead-its-table-with-a-sentence
 	 */
-	private function where(mixed $where, mixed $projected): array {
+	public function where(mixed $where, mixed $projected): array {
 		if (is_array($where) === false || $this->isField(field: ($where['field'] ?? null), projected: $projected) === false) {
 			return [];
 		}

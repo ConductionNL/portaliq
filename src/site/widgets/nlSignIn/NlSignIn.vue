@@ -91,7 +91,17 @@
 			@click="open">
 			{{ button.label }}
 		</a>
-		<p v-if="note" class="nl-signin-card__note">{{ note }}</p>
+		<p v-if="note" class="nl-signin-card__note">
+			{{ note
+			}}<template v-if="noteAnchor">
+				<a
+					class="utrecht-link nl-signin-card__note-link"
+					:href="noteAnchor.href"
+					data-testid="nl-sign-in-note-link"
+					@click="openNote">{{ noteAnchor.label }}</a
+				></template
+			>
+		</p>
 	</div>
 
 	<!-- ONE BUTTON ON A BAND (board rijkshuisstijl/PtStart, inside the hero):
@@ -182,6 +192,8 @@ export default {
 		signInHref: { type: String, default: '/mijn' },
 		/** A small line under the button. */
 		note: { type: String, default: '' },
+		/** A link after the card's note: `{label, href}` (board kvk/PtStart, "Lees hoe dat werkt"). */
+		noteLink: { type: Object, default: null },
 		/** `inverse` (a dark card) or `light`. */
 		tone: { type: String, default: 'inverse' },
 		/**
@@ -208,6 +220,18 @@ export default {
 		 * @return {object} `{id, label, href, route, demo}`.
 		 * @spec openspec/specs/site-look/spec.md#requirement-a-hero-may-stand-centred-with-a-notice-and-the-sign-in
 		 */
+		/**
+		 * The link after the note, when it has a label and a usable address.
+		 *
+		 * @return {object|null}
+		 * @spec openspec/changes/portal-start-page-blocks/specs/portaliq-cms/spec.md#requirement-the-sign-in-cards-note-may-end-in-a-link
+		 */
+		noteAnchor() {
+			const label = String(this.noteLink?.label ?? '').trim()
+			const link = label ? authoredLink(this.noteLink?.href) : null
+			return link ? { ...link, label } : null
+		},
+
 		bandButton() {
 			const way = this.listed.find((listed) => listed.form === '')
 			if (way) {
@@ -289,6 +313,19 @@ export default {
 		 * @return {void}
 		 * @spec openspec/specs/site-look/spec.md#requirement-a-hero-may-stand-centred-with-a-notice-and-the-sign-in
 		 */
+		/**
+		 * A plain click on the note's route stays in the site.
+		 *
+		 * @param {MouseEvent} event The click.
+		 * @return {void}
+		 */
+		openNote(event) {
+			if (staysInSite(event, this.noteAnchor)) {
+				event.preventDefault()
+				this.$emit('navigate', this.noteAnchor.route)
+			}
+		},
+
 		openBand(event) {
 			if (staysInSite(event, this.bandButton)) {
 				event.preventDefault()
@@ -560,5 +597,30 @@ export default {
 .nl-signin-card__note {
 	margin: 0;
 	font-size: 0.9375rem;
+}
+
+/* A space between the note and its link, which the template cannot carry. */
+.nl-signin-card__note-link::before {
+	content: ' ';
+}
+
+/*
+ * THE CARD'S MEASURES AS SET TOKENS (board kvk/PtStart): a set may name the
+ * card's padding, the gap between its parts and a rule above the note; a set
+ * that names none keeps the card as it was.
+ */
+.nl-signin-card--outline {
+	padding: var(--nldesign-website-signin-card-padding, 1.5rem);
+	gap: var(--nldesign-website-signin-card-gap, 0.875rem);
+}
+
+.nl-signin-card .nl-signin-card__note {
+	padding-block-start: var(--nldesign-website-signin-note-padding, 0);
+	border-block-start-width: var(--nldesign-website-signin-note-rule-width, 0);
+	border-block-start-style: solid;
+	border-block-start-color: var(--nldesign-color-border, currentcolor);
+	font-size: var(--nldesign-website-signin-note-font-size, 0.9375rem);
+	font-weight: var(--nldesign-website-signin-note-font-weight, inherit);
+	line-height: 1.5;
 }
 </style>

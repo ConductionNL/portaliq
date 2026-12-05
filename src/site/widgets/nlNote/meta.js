@@ -19,6 +19,8 @@ export const metaOf = {
 	fields: [
 		{ name: 'heading', kind: 'string', label: 'Kop' },
 		{ name: 'text', kind: 'text', label: 'Tekst' },
+		{ name: 'tone', kind: 'string', label: 'Ondergrond: geen, subtle of inverse' },
+		{ name: 'buttons', kind: 'json', label: 'Knoppen (label, href)' },
 	],
 	defaultSize: { gridWidth: 6, gridHeight: 2 },
 	scope: 'public',
