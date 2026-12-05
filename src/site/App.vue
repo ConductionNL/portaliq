@@ -664,6 +664,7 @@ import {
 	residentMenuGroups,
 	showsResidentMenu,
 	withAreaName,
+	withPortalNames,
 } from './lib/residentMenu.js'
 import { isSharedDossierRoute, sharedDossierToken } from './lib/sharedDossier.js'
 import {
@@ -1629,10 +1630,15 @@ export default {
 			if (!this.session || !this.account.contributions) {
 				return []
 			}
-			return buildNav(
-				this.account.contributions.contributions,
-				this.t,
-				shellSections({ session: this.session, ...this.account }),
+			// A portal may name a contributed page its own way (residentMenu.labels).
+			return withPortalNames(
+				buildNav(
+					this.account.contributions.contributions,
+					this.t,
+					shellSections({ session: this.session, ...this.account }),
+				),
+				this.site?.residentMenu?.labels,
+				this.locale,
 			)
 		},
 

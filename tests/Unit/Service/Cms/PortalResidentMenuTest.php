@@ -148,4 +148,29 @@ class PortalResidentMenuTest extends TestCase {
 			]])
 		);
 	}//end testTheCardLabelMayNameItselfPerLanguage()
+	/**
+	 * A portal's own names of contributed pages keep only `app:page` names
+	 * with a usable name per language code.
+	 *
+	 * @return void
+	 */
+	public function testAPortalNamesAContributedPageItsOwnWay(): void {
+		$project = (new PortalResidentMenu())->project(
+			portal: [
+				'residentMenu' => [
+					'labels' => [
+						'shillinq:salesInvoices' => ['nl' => ' Facturen ', 'en' => 'Invoices', 'english' => 'Bad', 'de' => ''],
+						'inbox'                  => ['nl' => 'Post'],
+						'bad name!'              => ['nl' => 'Iets'],
+						'planninq:clientProjects' => 'Mijn klus',
+					],
+				],
+			]
+		);
+		$this->assertSame(
+			expected: ['shillinq:salesInvoices' => ['nl' => 'Facturen', 'en' => 'Invoices']],
+			actual: $project['labels']
+		);
+		$this->assertArrayNotHasKey(key: 'labels', array: (new PortalResidentMenu())->project(portal: ['residentMenu' => ['labels' => 'x']]));
+	}//end testAPortalNamesAContributedPageItsOwnWay()
 }//end class

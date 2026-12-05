@@ -1189,3 +1189,33 @@ export function residentBarMenu(groups, title) {
 	}
 	return items.length > 0 ? { title, items } : null
 }
+
+/**
+ * The navigation with a portal's own names for contributed pages
+ * (`residentMenu.labels`): an entry the portal names in the page language,
+ * or in that language's base (`en` for `en-GB`), reads that name in the
+ * menu, the page heading and the breadcrumb; every other entry keeps the
+ * app's. Board zuidwaard/PtInvoices calls shillinq's "Mijn rekeningen"
+ * "Facturen".
+ *
+ * @param {Array<{key: string, label: string}>} nav The navigation entries.
+ * @param {Record<string, Record<string, string>>|null|undefined} labels The portal's names, by item name and language.
+ * @param {string} [locale] The page language.
+ * @return {Array<{key: string, label: string, appLabel?: string}>} The entries; a renamed one is a copy that keeps the app's own label as `appLabel`, so a block heading repeating it stays hidden.
+ * @spec openspec/specs/site-resident-menu/spec.md#requirement-a-portal-may-name-a-contributed-page-its-own-way
+ */
+export function withPortalNames(nav, labels, locale = '') {
+	if (!labels || typeof labels !== 'object' || !Array.isArray(nav)) {
+		return nav
+	}
+	const lang = String(locale || '')
+	const base = lang.split('-')[0]
+	return nav.map((entry) => {
+		const names = entry && Object.hasOwn(labels, entry.key) ? labels[entry.key] : null
+		if (!names || typeof names !== 'object') {
+			return entry
+		}
+		const name = String(names[lang] || names[base] || '').trim()
+		return name === '' ? entry : { ...entry, label: name, appLabel: entry.label }
+	})
+}
