@@ -260,7 +260,7 @@
 					v-bind="rowsProps(item)" />
 				<!-- A dated row's action takes the same step as the table's. -->
 				<SlotHost
-					v-if="pending && pending.collectionId === item.collection.id"
+					v-if="pendingHere(item)"
 					:key="pendingKey"
 					name="rowAction"
 					:dialog="pending.dialog"
@@ -372,7 +372,7 @@
 				<!-- Sign and decline get their own step, every other endpoint
 				     row action the plain confirm step: slice c fills it. -->
 				<SlotHost
-					v-if="pending && pending.collectionId === item.collection.id"
+					v-if="pendingHere(item)"
 					:key="pendingKey"
 					name="rowAction"
 					:dialog="pending.dialog"
@@ -395,15 +395,18 @@
 					:api="api"
 					:proposeAction="item.proposeAction"
 					:editAction="item.editAction || null"
+					:cardAction="item.cardAction || null"
+					:actionNote="actionNoteOf(item)"
 					:label="item.block.label || ''"
 					:level="sectionLevel"
 					:showTimeline="item.block.timeline !== false"
 					:t="tr"
 					:locale="lang"
-					@edit="(action, row) => onRowAction(item, action, row)" />
+					@edit="(action, row) => onRowAction(item, action, row)"
+					@action="(action, row) => onRowAction(item, action, row)" />
 				<!-- The card's edit link opens the same form a table row's does. -->
 				<SlotHost
-					v-if="pending && pending.collectionId === item.collection.id"
+					v-if="pendingHere(item)"
 					:key="pendingKey"
 					name="rowAction"
 					:dialog="pending.dialog"
@@ -541,6 +544,18 @@
 				:locale="lang"
 				:today="today || undefined"
 				@navigate="$emit('navigate', $event)" />
+
+			<!-- One card with the papers of every record (or of those its
+			     rowWhen names), board zuidwaard/PtInvoices 'Betaalbewijzen'. -->
+			<DocumentsBlock
+				v-else-if="item.kind === 'documents' && item.block.eachRecord && item.block.together"
+				:block="item.block"
+				:collection="item.collection"
+				:records="togetherRowsOf(item)"
+				:api="api"
+				:level="sectionLevel"
+				:t="tr"
+				:locale="lang" />
 
 			<!-- One group per record the subject may read (documents-for-each-record). -->
 			<template v-else-if="item.kind === 'documents' && item.block.eachRecord">
@@ -730,13 +745,14 @@ import { dialogFor } from '../../../shared/signing.js'
 import { rowIdOf } from '../../components/collections/cells.js'
 import { actingFor } from '../../components/e/actingFor.js'
 import {
+	actionNoteFor,
 	asideNotesFor,
 	blockNoteFor,
 	noteForRecord,
 	notesAsk,
 } from '../../components/mijn/blockNotes.js'
 import { askBlockOf } from '../../components/mijn/caseMessages.js'
-import { eachRecordBlock } from '../../components/mijn/documents.js'
+import { eachRecordBlock, togetherRows } from '../../components/mijn/documents.js'
 import { greetingLineFor, portalTextIn } from '../../components/mijn/greeting.js'
 import { blocks as mijnBlocks } from '../../components/mijn/index.js'
 import { mijnTranslator, siteHref } from '../../components/mijn/rows.js'
@@ -2020,6 +2036,17 @@ export default {
 		},
 
 		/**
+		 * The rows a `together` documents block lists the papers of.
+		 *
+		 * @param {object} item The page item.
+		 * @return {Array<object>}
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-an-each-record-documents-block-may-gather-the-papers-of-some-records-in-one-card
+		 */
+		togetherRowsOf(item) {
+			return togetherRows(item.block, this.loadedOf(item.collection).objects)
+		},
+
+		/**
 		 * @param {object} row A row.
 		 * @return {string} Its id.
 		 * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-a-documents-block-for-each-record-shows-one-group-per-record
@@ -2101,6 +2128,24 @@ export default {
 		 * @return {object} Props and the listener for the display component.
 		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-dated-row-may-be-titled-by-its-day-and-offer-its-row-actions
 		 */
+		/**
+		 * The portal's closing line for a detail card's action card, or ''.
+		 *
+		 * @param {object} item The resolved block.
+		 * @return {string}
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-may-offer-a-row-action-as-a-card-under-a-records-card
+		 */
+		actionNoteOf(item) {
+			return actionNoteFor(
+				this.portal?.blockNotes,
+				{
+					app: this.currentContribution?.app || '',
+					collection: item.collection?.id || '',
+				},
+				this.lang,
+			)
+		},
+
 		/**
 		 * The portal's note under a collection block, in the page language, or null.
 		 *
@@ -2239,6 +2284,20 @@ export default {
 		},
 
 		/**
+		 * Whether the pressed row action's dialog belongs under this block:
+		 * the block it was pressed in, so a table and a detail card of one
+		 * collection do not both open it.
+		 *
+		 * @param {object} item The resolved block.
+		 * @return {boolean}
+		 */
+		pendingHere(item) {
+			return Boolean(this.pending)
+				&& this.pending.collectionId === item.collection?.id
+				&& (this.pending.index === undefined || this.pending.index === item.index)
+		},
+
+		/**
 		 * A row button: an endpoint action opens its step below the table, a
 		 * `type: update` action with fields to fill in opens its form there
 		 * (site-action-forms), and a transition without fields runs at once
@@ -2254,6 +2313,7 @@ export default {
 			if (action.type === 'update' && asksInput(action)) {
 				this.pending = {
 					collectionId: item.collection.id,
+					index: item.index,
 					action,
 					row,
 					dialog: 'form',
@@ -2263,6 +2323,7 @@ export default {
 			if (isEndpointRowAction(action)) {
 				this.pending = {
 					collectionId: item.collection.id,
+					index: item.index,
 					action,
 					row,
 					dialog: dialogFor(action),

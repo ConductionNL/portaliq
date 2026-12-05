@@ -3,7 +3,7 @@
     "info": {
         "title": "Portaliq Register",
         "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry, traffic record, form and landing-page submission the app reads and writes.",
-        "version": "0.171.0"
+        "version": "0.172.0"
     },
     "x-openregister": {
         "type": "application",
@@ -20,7 +20,7 @@
                 "slug": "portaliq",
                 "title": "Portaliq Register",
                 "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry and traffic record the app reads and writes.",
-                "version": "0.171.0",
+                "version": "0.172.0",
                 "schemas": [
                     "exampleDocument",
                     "glossaryTerm",
@@ -2931,7 +2931,7 @@
             "portal": {
                 "slug": "portal",
                 "icon": "Web",
-                "version": "0.64.0",
+                "version": "0.65.0",
                 "title": "Portal",
                 "authorization": {
                     "read": [
@@ -3945,9 +3945,10 @@
                                     "type": "string",
                                     "enum": [
                                         "below",
-                                        "aside"
+                                        "aside",
+                                        "action"
                                     ],
-                                    "description": "Where the note stands: `below` its block (the default) or `aside`, in the page's side column, as a section of its own under the title. A text of several lines in the side column reads as a short list.",
+                                    "description": "Where the note stands: `below` its block (the default), `aside`, in the page's side column, as a section of its own under the title (a text of several lines there reads as a short list), or `action`, as the closing line of the card the collection's `detailAction` draws under a record (board zuidwaard/PtInvoices: 'Zuidwaard rekent geen kosten voor iDEAL.').",
                                     "example": "aside"
                                 },
                                 "fromRecord": {

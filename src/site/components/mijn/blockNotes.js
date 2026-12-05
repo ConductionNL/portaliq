@@ -68,11 +68,41 @@ export function blockNoteFor(notes, where, locale) {
 			candidate
 			&& typeof candidate === 'object'
 			&& candidate.place !== 'aside'
+			&& candidate.place !== 'action'
 			&& candidate.collection === collection
 			&& (!candidate.type || candidate.type === where?.type)
 			&& (!candidate.app || candidate.app === app),
 	)
 	return noteIn(note, locale)
+}
+
+/**
+ * The portal's closing line for the card a collection's `detailAction` draws
+ * under a record (`place: action`), in the page language, or '' when the
+ * portal places none there. Board zuidwaard/PtInvoices: "Zuidwaard rekent
+ * geen kosten voor iDEAL." under the pay button.
+ *
+ * @param {Array<object>|null} notes The portal's `blockNotes`.
+ * @param {{app?: string, collection?: string}} where The block's app and collection id.
+ * @param {string} locale The page language.
+ * @return {string} The line.
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-may-offer-a-row-action-as-a-card-under-a-records-card
+ */
+export function actionNoteFor(notes, where, locale) {
+	const collection = String(where?.collection || '')
+	if (!Array.isArray(notes) || collection === '') {
+		return ''
+	}
+	const app = String(where?.app || '')
+	const note = notes.find(
+		(candidate) =>
+			candidate
+			&& typeof candidate === 'object'
+			&& candidate.place === 'action'
+			&& candidate.collection === collection
+			&& (!candidate.app || candidate.app === app),
+	)
+	return note ? wordsIn(note, locale).text : ''
 }
 
 /**
