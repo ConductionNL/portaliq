@@ -46,17 +46,32 @@
 		</div>
 		<!-- The page title: the shell leaves its own h1 out for this page
 		     (OWNS_HEADING in pages/registry.js). -->
-		<h1 id="pq-details-title" class="utrecht-heading-2">
-			{{ t('My details') }}
-		</h1>
-		<!-- The portal's own sentence under the heading (detailsIntro, board
-		     zuidwaard/PtAccount: "Zo kennen wij je. ..."). -->
-		<p
-			v-if="intro"
-			class="utrecht-paragraph pq-details__intro"
-			data-testid="details-intro">
-			{{ intro }}
-		</p>
+		<div class="pq-details__head">
+			<div class="pq-details__heading">
+				<h1 id="pq-details-title" class="utrecht-heading-2">
+					{{ t('My details') }}
+				</h1>
+				<!-- The portal's own sentence under the heading (detailsIntro, board
+				     zuidwaard/PtAccount: "Zo kennen wij je. ..."). -->
+				<p
+					v-if="intro"
+					class="utrecht-paragraph pq-details__intro"
+					data-testid="details-intro">
+					{{ intro }}
+				</p>
+			</div>
+			<!-- One button beside the heading that opens the first card's
+			     'Change' (board zuidwaard/PtAccount, 'Gegevens wijzigen'); only
+			     while a card on the page offers one. -->
+			<button
+				v-if="edits.offers.length > 0"
+				type="button"
+				class="utrecht-button utrecht-button--primary-action pq-details__change"
+				data-testid="details-change"
+				@click="openFirstEdit">
+				{{ t('Change details') }}
+			</button>
+		</div>
 		<p
 			v-if="showsReason"
 			class="utrecht-paragraph"
@@ -235,6 +250,7 @@ import { defineAsyncComponent } from 'vue'
 import { portalTextIn } from '../../components/mijn/greeting.js'
 import { detailsLeadsAndRest, detailsSectionsOf } from '../../components/mijn/home.js'
 import { siteHref } from '../../components/mijn/rows.js'
+import { createDetailsEdits, firstEdit } from './detailsEdits.js'
 import { calendarDate, readerLocale } from './format.js'
 import { addressLines, detailsCardsIn, reasonText, showsUnavailable } from './registeredDetails.js'
 
@@ -245,6 +261,11 @@ export default {
 		// On demand: only a page another app adds loads it.
 		ContributionPage: defineAsyncComponent(() => import('../collections/ContributionPage.vue')),
 		SignInSecurity: defineAsyncComponent(() => import('./SignInSecurity.vue')),
+	},
+
+	provide() {
+		// The cards register their 'Change' here (DetailCard).
+		return { pqDetailsEdits: this.edits }
 	},
 
 	props: {
@@ -271,7 +292,7 @@ export default {
 	emits: ['removed'],
 
 	data() {
-		return { details: this.initialDetails, live: true }
+		return { details: this.initialDetails, live: true, edits: createDetailsEdits() }
 	},
 
 	computed: {
@@ -399,6 +420,16 @@ export default {
 
 	methods: {
 		/**
+		 * Open the first card's edit form on the page.
+		 *
+		 * @return {void}
+		 * @spec openspec/specs/site-forms/spec.md#requirement-my-details-offers-one-change-details-button
+		 */
+		openFirstEdit() {
+			firstEdit(this.edits)?.open()
+		},
+
+		/**
 		 * @param {string} route An in-site route.
 		 * @return {string} Its real address.
 		 */
@@ -414,6 +445,29 @@ export default {
 	margin-block-start: var(--utrecht-space-block-md, 1rem);
 }
 
+/* The title and its sentence at the left, the change button at the right
+   (board zuidwaard/PtAccount); the button drops under them on a phone. */
+.pq-details__head {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-end;
+	justify-content: space-between;
+	gap: var(--utrecht-space-block-md, 1rem);
+}
+
+.pq-details__heading {
+	flex: 1 1 24rem;
+	min-width: 0;
+}
+
+.pq-details__heading > * + * {
+	margin-block-start: var(--utrecht-space-block-md, 1rem);
+}
+
+.pq-details__change {
+	flex: none;
+}
+
 /* The lead reads as the board's eyebrow over the title. */
 .pq-details__lead :deep(.utrecht-paragraph) {
 	margin: 0;
@@ -425,7 +479,7 @@ export default {
 }
 
 .pq-details > .pq-details__lead + .pq-details__lead,
-.pq-details > .pq-details__lead + h1 {
+.pq-details > .pq-details__lead + .pq-details__head {
 	margin-block-start: 0.375rem;
 }
 
