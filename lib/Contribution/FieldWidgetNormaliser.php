@@ -62,6 +62,12 @@ class FieldWidgetNormaliser {
 	public const TIME_CHOICES = 'timeChoices';
 
 	/**
+	 * One tick, its label the sentence beside the box, answered true or not
+	 * at all (board zuidwaard/PtQuoteAccept's three statements).
+	 */
+	public const TICK = 'tick';
+
+	/**
 	 * The highest count a stepper may offer.
 	 */
 	private const MAX_COUNT = 999;
@@ -109,8 +115,8 @@ class FieldWidgetNormaliser {
 			return (new CountWidgetKeys())->apply(entry: $entry, source: $source, maxCount: self::MAX_COUNT);
 		}
 
-		if ($widget === self::TIME_CHOICES) {
-			$entry['widget'] = self::TIME_CHOICES;
+		if ($widget === self::TIME_CHOICES || $widget === self::TICK) {
+			$entry['widget'] = $widget;
 		}
 
 		return $entry;
@@ -181,6 +187,11 @@ class FieldWidgetNormaliser {
 
 		if ($config['widget'] === self::TIME_CHOICES) {
 			return $this->fitTimeChoices(config: $config, provider: $provider);
+		}
+
+		// A tick fits any field: it answers true or nothing.
+		if ($config['widget'] === self::TICK) {
+			return $config;
 		}
 
 		if (($config['input'] ?? null) !== 'date') {
