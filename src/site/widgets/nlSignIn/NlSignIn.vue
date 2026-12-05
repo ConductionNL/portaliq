@@ -634,23 +634,9 @@ export default {
 }
 
 .nl-signin-card--outline .utrecht-button.nl-signin-card__button {
-	border-color: var(
-		--nldesign-website-signin-button-color,
-		var(
-			--utrecht-button-primary-action-border-color,
-			var(--nldesign-color-primary, currentcolor)
-		)
-	);
 	border-radius: var(
 		--nldesign-website-signin-button-radius,
 		var(--utrecht-button-border-radius, 0)
-	);
-	background-color: var(
-		--nldesign-website-signin-button-color,
-		var(
-			--utrecht-button-primary-action-background-color,
-			var(--nldesign-color-primary, ButtonFace)
-		)
 	);
 }
 
