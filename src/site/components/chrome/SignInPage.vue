@@ -18,7 +18,11 @@
 	-->
 	<div
 		class="pq-signin"
-		:class="{ 'pq-signin--with-panel': panel }"
+		:class="{
+			'pq-signin--with-panel': panel,
+			'pq-signin--with-blocks': blocks.length > 0,
+			'pq-signin--ground': page.ground === 'primary-light',
+		}"
 		data-testid="site-signin-page">
 		<div class="pq-signin__main">
 			<h1
@@ -38,6 +42,7 @@
 					data-testid="site-signin-card">
 					<div class="pq-signin__card-head">
 						<span
+							v-if="hasMark(way)"
 							class="pq-signin__mark"
 							:class="'pq-signin__mark--' + way.mode"
 							aria-hidden="true">
@@ -62,9 +67,20 @@
 							</p>
 						</div>
 					</div>
+					<!-- The account's fields in the page (portal-sign-in-in-page). -->
+					<PasswordSignIn
+						v-if="passwordForm(way)"
+						:href="way.href"
+						:userLabel="way.card.userLabel || userLabel"
+						:userPlaceholder="way.card.userPlaceholder || ''"
+						:passwordLabel="way.card.passwordLabel || passwordLabel"
+						:buttonLabel="way.label"
+						:lostPasswordUrl="way.lostPasswordUrl || ''"
+						:lostPasswordLabel="way.card.lostPasswordLabel || lostPasswordLabel"
+						:failedLabel="failedLabel" />
 					<!-- The e-mail link is a form on its card (sign-in-with-an-email-link). -->
 					<EmailLinkForm
-						v-if="way.form === 'email-link'"
+						v-else-if="way.form === 'email-link'"
 						:authBase="way.authBase"
 						:portal="way.portal"
 						:label="way.label"
@@ -82,7 +98,7 @@
 						data-testid="site-account-signin-route">
 						{{ way.label }}
 					</a>
-					<p v-if="way.lostPasswordUrl" class="pq-signin__hint">
+					<p v-if="way.lostPasswordUrl && !passwordForm(way)" class="pq-signin__hint">
 						<a
 							class="utrecht-link"
 							:href="way.lostPasswordUrl"
@@ -115,6 +131,46 @@
 				{{ noWayLabel }}
 			</p>
 
+			<!-- Ways in shown but not offered here (portal-sign-in-in-page),
+			     such as DigiD on a demo: buttons that do nothing, and a note. -->
+			<section
+				v-if="unavailable"
+				class="pq-signin__card pq-signin__unavailable"
+				:aria-labelledby="unavailable.title ? 'pq-signin-unavailable' : undefined"
+				data-testid="site-signin-unavailable">
+				<h2
+					v-if="unavailable.title"
+					id="pq-signin-unavailable"
+					class="utrecht-heading-3 pq-signin__card-title">
+					{{ unavailable.title }}
+				</h2>
+				<p v-if="unavailable.text" class="utrecht-paragraph pq-signin__card-text">
+					{{ unavailable.text }}
+				</p>
+				<div v-if="unavailableButtons.length" class="pq-signin__unavailable-buttons">
+					<button
+						v-for="button in unavailableButtons"
+						:key="button.label"
+						type="button"
+						class="pq-signin__unavailable-button"
+						aria-disabled="true"
+						data-testid="site-signin-unavailable-button">
+						<span
+							v-if="icons[button.icon]"
+							class="pq-signin__unavailable-mark"
+							aria-hidden="true">
+							<svg viewBox="0 0 24 24" focusable="false">
+								<path :d="icons[button.icon]" fill="currentColor" />
+							</svg>
+						</span>
+						{{ button.label }}
+					</button>
+				</div>
+				<p v-if="unavailable.note" class="pq-signin__hint pq-signin__unavailable-note">
+					{{ unavailable.note }}
+				</p>
+			</section>
+
 			<div
 				v-if="page.notice"
 				class="pq-signin__notice"
@@ -131,6 +187,50 @@
 				</div>
 			</div>
 
+			<p
+				v-if="page.staffLink && blocks.length === 0"
+				class="utrecht-paragraph pq-signin__staff">
+				{{ page.staffLink.text }}
+				<a class="utrecht-link" :href="page.staffLink.href">{{
+					page.staffLink.label
+				}}</a>
+			</p>
+		</div>
+
+		<!-- Blocks beside the cards (portal-sign-in-in-page): help on the
+		     primary colour, a card with one link, the line for staff. -->
+		<div
+			v-if="blocks.length > 0"
+			class="pq-signin__aside"
+			data-testid="site-signin-blocks">
+			<section
+				v-for="(block, index) in blocks"
+				:key="`${index}-${block.title}`"
+				class="pq-signin__block"
+				:class="`pq-signin__block--${block.tone === 'inverse' ? 'inverse' : 'card'}`"
+				data-testid="site-signin-block">
+				<h2 class="utrecht-heading-3 pq-signin__block-title">
+					{{ block.title }}
+				</h2>
+				<p v-if="block.text" class="utrecht-paragraph pq-signin__block-text">
+					{{ block.text }}
+				</p>
+				<div v-if="(block.buttons || []).length" class="pq-signin__block-buttons">
+					<a
+						v-for="button in block.buttons"
+						:key="button.label"
+						class="pq-signin__block-button"
+						:href="button.href">
+						{{ button.label }}
+					</a>
+				</div>
+				<a v-if="block.link" class="utrecht-link pq-signin__block-link" :href="block.link.href">
+					<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+						<path :d="CHEVRON" fill="currentColor" />
+					</svg>
+					{{ block.link.label }}
+				</a>
+			</section>
 			<p v-if="page.staffLink" class="utrecht-paragraph pq-signin__staff">
 				{{ page.staffLink.text }}
 				<a class="utrecht-link" :href="page.staffLink.href">{{
@@ -140,7 +240,7 @@
 		</div>
 
 		<aside
-			v-if="panel"
+			v-else-if="panel"
 			class="pq-signin__panel"
 			:aria-label="panel.title || undefined"
 			data-testid="site-signin-panel">
@@ -190,6 +290,7 @@ export default {
 	// On demand: the form only shows when the instance switch is on.
 	components: {
 		EmailLinkForm: defineAsyncComponent(() => import('../EmailLinkForm.vue')),
+		PasswordSignIn: defineAsyncComponent(() => import('./PasswordSignIn.vue')),
 	},
 
 	props: {
@@ -213,6 +314,16 @@ export default {
 			type: String,
 			default: 'Er is nog geen manier van inloggen ingesteld.',
 		},
+
+		/** The user field's label when the card names none. */
+		userLabel: { type: String, default: 'E-mailadres' },
+		/** The password field's label when the card names none. */
+		passwordLabel: { type: String, default: 'Wachtwoord' },
+		/** What the form says when the platform cannot be reached. */
+		failedLabel: {
+			type: String,
+			default: 'Inloggen lukt nu niet. Probeer het later opnieuw.',
+		},
 	},
 
 	data() {
@@ -221,10 +332,34 @@ export default {
 			// Material Design Icons (Apache 2.0): information-outline, check.
 			INFO: 'M11 9h2V7h-2m1 13c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8m0-18A10 10 0 0 0 2 12a10 10 0 0 0 10 10 10 10 0 0 0 10-10A10 10 0 0 0 12 2m-1 15h2v-6h-2v6Z',
 			CHECK: 'M21 7 9 19l-5.5-5.5 1.41-1.41L9 16.17 19.59 5.59 21 7Z',
+			// chevron-right.
+			CHEVRON: 'M8.59,16.58L13.17,12L8.59,7.41L10,6L16,12L10,18L8.59,16.58Z',
 		}
 	},
 
 	computed: {
+		/**
+		 * @return {Array<object>} The blocks beside the cards.
+		 * @spec openspec/changes/portal-sign-in-in-page/specs/portaliq-cms/spec.md#requirement-the-sign-in-page-may-carry-blocks-beside-its-cards
+		 */
+		blocks() {
+			return Array.isArray(this.page.blocks) ? this.page.blocks : []
+		},
+
+		/**
+		 * @return {object|null} The card of ways in this instance does not offer.
+		 * @spec openspec/changes/portal-sign-in-in-page/specs/portaliq-cms/spec.md#requirement-the-sign-in-page-may-show-ways-in-this-instance-does-not-offer
+		 */
+		unavailable() {
+			const card = this.page.unavailable
+			return card && typeof card === 'object' ? card : null
+		},
+
+		/** @return {Array<object>} Its buttons. */
+		unavailableButtons() {
+			return Array.isArray(this.unavailable?.buttons) ? this.unavailable.buttons : []
+		},
+
 		/**
 		 * @return {object|null} The side panel, when it holds a point.
 		 */
@@ -237,6 +372,27 @@ export default {
 	},
 
 	methods: {
+		/**
+		 * Whether the account way in asks for its fields in the page.
+		 *
+		 * @param {object} way The route.
+		 * @return {boolean}
+		 * @spec openspec/changes/portal-sign-in-in-page/specs/portaliq-cms/spec.md#requirement-the-account-way-in-may-ask-for-its-fields-in-the-page
+		 */
+		passwordForm(way) {
+			return way.mode === 'nextcloud' && way.card?.form === 'password' && Boolean(way.href)
+		},
+
+		/**
+		 * Whether the card carries a mark: not when the portal names the icon `none`.
+		 *
+		 * @param {object} way The route.
+		 * @return {boolean}
+		 */
+		hasMark(way) {
+			return way.card?.icon !== 'none'
+		},
+
 		/**
 		 * The mark a government way in carries as text: DigiD and eHerkenning
 		 * are known by their name on a dark tile, as their own sites show it.

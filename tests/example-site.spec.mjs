@@ -52,8 +52,8 @@ function withApps(value) {
 	return value
 }
 /**
- * The portal as ExampleSitePortalBinding installs it: `bindsDefaultOrganisation`
- * and `logoAsset` are install directives, never stored; the logo becomes the
+ * The portal as ExampleSitePortalBinding installs it: `bindsDefaultOrganisation`,
+ * `logoAsset` and `logoInverseAsset` are install directives, never stored; the logo becomes the
  * image's address under the app's `img/` when the portal names no logo.
  *
  * @param {object} site The declaration.
@@ -63,9 +63,13 @@ function bound(site) {
 	if (!site.portal || typeof site.portal !== 'object') {
 		return site
 	}
-	const { bindsDefaultOrganisation, logoAsset, ...portal } = site.portal
+	const { bindsDefaultOrganisation, logoAsset, logoInverseAsset, ...portal } = site.portal
 	if (typeof logoAsset === 'string' && logoAsset.trim() !== '' && !String(portal.logo || '').trim()) {
 		portal.logo = `/apps/portaliq/img/${logoAsset.trim()}`
+	}
+	// The light logo for the dark footer band, the same way (mijn-kvk-footer).
+	if (typeof logoInverseAsset === 'string' && logoInverseAsset.trim() !== '' && !String(portal.logoInverse || '').trim()) {
+		portal.logoInverse = `/apps/portaliq/img/${logoInverseAsset.trim()}`
 	}
 	return { ...site, portal }
 }
@@ -607,7 +611,10 @@ for (const { file, site } of sites) {
 				({ href }) =>
 					!routes.has(href)
 					&& href !== '/mijn'
-					&& !href.startsWith('/mijn/'),
+					&& !href.startsWith('/mijn/')
+					// Every portal serves its accessibility statement there
+					// (site-accessibility-statement REQ-SAS-002).
+					&& href !== '/toegankelijkheid',
 			)
 			.map(({ href, where }) => `${where} -> ${href}`)
 		assert.deepEqual(dead, [])
@@ -887,7 +894,7 @@ test('the Zuiddrecht site lays out its own area as the MyMenu and MyCases boards
 		'rows',
 		'folders',
 	])
-	assert.equal(portal.version, '0.62.0')
+	assert.equal(portal.version, '0.63.0')
 	// 0.111.0: a form binding's `availability` (form-governance-availability-retention-and-routing).
 	// 0.112.0: a portal's `adminGroups` (operate-portals-per-organisation).
 	// 0.113.0 and 0.114.0: the Yivi identity type and the portal's desk group (resident-identity-in-forms).
@@ -945,7 +952,8 @@ test('the Zuiddrecht site lays out its own area as the MyMenu and MyCases boards
 	// 0.167.0: portalSession 0.6.0, way (how a session's login came in, board zuidwaard/PtAccount).
 	// 0.168.0: portal 0.61.0, inboxFromLine (sender and record on one line, board warmtepompacademie/Berichten).
 	// 0.169.0: portal 0.62.0, detailsIntro(s) (the sentence under My details, board zuidwaard/PtAccount).
-	assert.equal(register.info.version, '0.169.0')
+	// 0.170.0: portal 0.63.0, detailsCards (the portal's own cards at the end of My details, board zuidwaard/PtAccount).
+	assert.equal(register.info.version, '0.170.0')
 })
 
 // zuiddrecht-site-details: the portal names the organisation of the example

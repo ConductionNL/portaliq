@@ -9,6 +9,7 @@
 		"organisation": "kvk",
 		"bindsDefaultOrganisation": true,
 		"logoAsset": "example-sites/kvk-logo.svg",
+		"logoInverseAsset": "example-sites/kvk-logo-light.svg",
 		"status": "published",
 		"kind": "site",
 		"theme": "kvk",
@@ -38,14 +39,65 @@
 				"nextcloud": {
 					"title": "Met je KVK-account",
 					"text": "Voor ondernemers die van KVK een account kregen bij hun inschrijving.",
-					"button": "Inloggen met je account"
+					"button": "Inloggen",
+					"icon": "none",
+					"form": "password",
+					"userLabel": "E-mailadres",
+					"userPlaceholder": "naam@bedrijf.nl",
+					"passwordLabel": "Wachtwoord",
+					"lostPasswordLabel": "Wachtwoord vergeten?"
 				}
 			},
 			"signInPage": {
+				"breadcrumb": false,
 				"title": "Inloggen bij Mijn KVK",
 				"intro": "Kies hoe je inlogt. Heb je bij je inschrijving een account gekregen? Log dan in met je e-mailadres en wachtwoord.",
-				"notice": {
-					"text": "Vragen over inloggen? Bel het KVK Adviesteam op werkdagen van 8.30 tot 17.00 uur."
+				"ground": "primary-light",
+				"unavailable": {
+					"title": "Met DigiD of eHerkenning",
+					"text": "Een eenmanszaak, vof of maatschap logt in met DigiD. Een bv, nv, stichting of vereniging logt in met eHerkenning, niveau 2+.",
+					"buttons": [
+						{
+							"label": "Inloggen met DigiD",
+							"icon": "ShieldAccount"
+						},
+						{
+							"label": "Inloggen met eHerkenning",
+							"icon": "OfficeBuilding"
+						}
+					],
+					"note": "In deze demo werken DigiD en eHerkenning niet: er wordt geen echt inlogmiddel gebruikt. Log in met je KVK-account."
+				},
+				"blocks": [
+					{
+						"tone": "inverse",
+						"title": "Hulp bij inloggen",
+						"text": "Vragen over inloggen? Bel het KVK Adviesteam op werkdagen van 8.30 tot 17.00 uur, of stel je vraag via de chat.",
+						"buttons": [
+							{
+								"label": "Veelgestelde vragen",
+								"href": "/"
+							},
+							{
+								"label": "Bel of chat",
+								"href": "/"
+							}
+						]
+					},
+					{
+						"tone": "card",
+						"title": "Nog geen account?",
+						"text": "Bij je inschrijving maakt KVK een account aan voor je organisatie. Je krijgt de inloggegevens per e-mail.",
+						"link": {
+							"label": "Bedrijf inschrijven",
+							"href": "/"
+						}
+					}
+				],
+				"staffLink": {
+					"text": "Werk je bij KVK?",
+					"label": "Ga naar de werkplek",
+					"href": "/index.php/login"
 				}
 			},
 			"translations": {
@@ -54,20 +106,81 @@
 						"nextcloud": {
 							"title": "With your KVK account",
 							"text": "For entrepreneurs who got an account from KVK when they registered.",
-							"button": "Log in with your account"
+							"button": "Log in",
+							"userLabel": "E-mail address",
+							"userPlaceholder": "name@company.nl",
+							"passwordLabel": "Password",
+							"lostPasswordLabel": "Forgot your password?"
 						}
 					},
 					"signInPage": {
 						"title": "Log in to Mijn KVK",
 						"intro": "Choose how you log in. Did you get an account when you registered? Then log in with your e-mail address and password.",
-						"notice": {
-							"text": "Questions about logging in? Call the KVK Advice Team on working days from 8.30 to 17.00."
+						"unavailable": {
+							"title": "With DigiD or eHerkenning",
+							"text": "A sole proprietorship or partnership logs in with DigiD. A private limited company, foundation or association logs in with eHerkenning, level 2+.",
+							"buttons": [
+								{
+									"label": "Log in with DigiD",
+									"icon": "ShieldAccount"
+								},
+								{
+									"label": "Log in with eHerkenning",
+									"icon": "OfficeBuilding"
+								}
+							],
+							"note": "DigiD and eHerkenning do not work in this demo: no real means of login is used. Log in with your KVK account."
+						},
+						"blocks": [
+							{
+								"tone": "inverse",
+								"title": "Help with logging in",
+								"text": "Questions about logging in? Call the KVK Advice Team on working days from 8.30 to 17.00, or ask your question in the chat.",
+								"buttons": [
+									{
+										"label": "Frequently asked questions",
+										"href": "/"
+									},
+									{
+										"label": "Call or chat",
+										"href": "/"
+									}
+								]
+							},
+							{
+								"tone": "card",
+								"title": "No account yet?",
+								"text": "When you register, KVK creates an account for your organisation. You get the login details by e-mail.",
+								"link": {
+									"label": "Register a business",
+									"href": "/"
+								}
+							}
+						],
+						"staffLink": {
+							"text": "Do you work at KVK?",
+							"label": "Go to the workplace",
+							"href": "/index.php/login"
 						}
 					}
 				}
 			}
 		},
-		"accountLabel": "Mijn KVK",
+		"accountLabel": "Inloggen",
+		"regions": {
+			"header": [
+				{
+					"id": "header",
+					"widgetKey": "brandHeader",
+					"props": {
+						"utilityTools": true,
+						"lockup": true,
+						"stripePlacement": "top",
+						"otherLanguagesOnly": true
+					}
+				}
+			]
+		},
 		"texts": {
 			"nl": {
 				"Add an e-mail address so we can tell you when something changes.": "Voeg een e-mailadres toe. Dan laten we je weten als er iets verandert.",
@@ -222,31 +335,45 @@
 			]
 		},
 		"footer": {
-			"description": "Vragen over je inschrijving? Bel of chat met het KVK Adviesteam.",
-			"colophon": "Dit is een demo. Alle bedrijven, personen en nummers zijn verzonnen.",
+			"description": "Vraag over je inschrijving, een wijziging of het Handelsregister? Bel of mail ons, we helpen je graag.",
+			"colophon": "Deze schermen zijn een demo in de huisstijl van KVK, met toestemming van KVK voor een hackathon. Alle bedrijven, personen en nummers zijn fictief.",
+			"cta": {
+				"label": "Contact en openingstijden",
+				"href": "/"
+			},
 			"contact": {
 				"title": "Contact",
 				"lines": [
 					{
-						"text": "Telefoon: 088 585 22 22 (voorbeeldnummer)"
+						"text": "Telefoon: 088 000 0000 (voorbeeldnummer)"
 					},
 					{
-						"text": "E-mail: adviesteam@kvk.example"
+						"text": "E-mail: info@kvk.example"
+					},
+					{
+						"text": "Kantoren: Amsterdam, Rotterdam, Utrecht en elf andere steden"
 					}
 				]
 			},
 			"translations": {
 				"en": {
-					"description": "Questions about your registration? Call or chat with the KVK Advice Team.",
-					"colophon": "This is a demo. All businesses, people and numbers are made up.",
+					"description": "A question about your registration, a change or the Business Register? Call or e-mail us, we are happy to help.",
+					"colophon": "These screens are a demo in the KVK house style, with KVK's permission for a hackathon. All businesses, people and numbers are fictitious.",
+					"cta": {
+						"label": "Contact and opening hours",
+						"href": "/"
+					},
 					"contact": {
 						"title": "Contact",
 						"lines": [
 							{
-								"text": "Phone: 088 585 22 22 (example number)"
+								"text": "Phone: 088 000 0000 (example number)"
 							},
 							{
-								"text": "E-mail: adviesteam@kvk.example"
+								"text": "E-mail: info@kvk.example"
+							},
+							{
+								"text": "Offices: Amsterdam, Rotterdam, Utrecht and eleven other cities"
 							}
 						]
 					}
@@ -269,6 +396,68 @@
 					"order": 2,
 					"name": "Mijn KVK",
 					"link": "/mijn"
+				}
+			]
+		},
+		{
+			"title": "Snel naar",
+			"position": 1,
+			"items": [
+				{
+					"order": 1,
+					"name": "Inschrijven",
+					"link": "/"
+				},
+				{
+					"order": 2,
+					"name": "Wijzigen",
+					"link": "/verhuizing-doorgeven"
+				},
+				{
+					"order": 3,
+					"name": "Uittreksel bestellen",
+					"link": "/"
+				},
+				{
+					"order": 4,
+					"name": "UBO-opgave",
+					"link": "/"
+				},
+				{
+					"order": 5,
+					"name": "Jaarrekening deponeren",
+					"link": "/"
+				}
+			]
+		},
+		{
+			"title": "Over deze website",
+			"position": 1,
+			"items": [
+				{
+					"order": 1,
+					"name": "Toegankelijkheid",
+					"link": "/toegankelijkheid"
+				},
+				{
+					"order": 2,
+					"name": "Privacy",
+					"link": "/"
+				},
+				{
+					"order": 3,
+					"name": "Cookies",
+					"link": "/"
+				},
+				{
+					"order": 4,
+					"name": "Kwetsbaarheid melden",
+					"link": "/"
+				},
+				{
+					"order": 5,
+					"name": "Status van de dienstverlening",
+					"link": "/"
 				}
 			]
 		}

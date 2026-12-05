@@ -1,0 +1,180 @@
+<!--
+  - SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+  - SPDX-License-Identifier: EUPL-1.2
+  -->
+
+<template>
+	<!--
+		THE ACCOUNT'S FIELDS IN THE PAGE (portal-sign-in-in-page).
+
+		The form posts straight to the instance's own sign-in (`/login`), never
+		to this app: the password is the platform's business, as it was when
+		the button led to its login page. The platform signs the visitor in and
+		sends the browser on to the account route (`redirect_url`), which mints
+		the portal session and returns to the site. A wrong password lands on
+		the platform's own sign-in page with its own message.
+
+		The platform refuses a post without its request token, so the token is
+		fetched from its own `/csrftoken` the moment the visitor sends.
+	-->
+	<form
+		ref="form"
+		class="pq-password-signin"
+		method="post"
+		:action="loginAction"
+		data-testid="site-signin-password-form"
+		@submit="send">
+		<div class="pq-password-signin__field">
+			<label class="pq-password-signin__label" :for="`${id}-user`">{{ userLabel }}</label>
+			<input
+				:id="`${id}-user`"
+				v-model="user"
+				class="pq-password-signin__input"
+				name="user"
+				type="text"
+				autocomplete="username"
+				autocapitalize="none"
+				spellcheck="false"
+				required
+				:placeholder="userPlaceholder || undefined"
+				data-testid="site-signin-password-user">
+		</div>
+		<div class="pq-password-signin__field">
+			<label class="pq-password-signin__label" :for="`${id}-password`">{{ passwordLabel }}</label>
+			<input
+				:id="`${id}-password`"
+				class="pq-password-signin__input"
+				name="password"
+				type="password"
+				autocomplete="current-password"
+				required
+				data-testid="site-signin-password-password">
+		</div>
+		<input type="hidden" name="requesttoken" :value="token">
+		<input type="hidden" name="redirect_url" :value="redirectUrl">
+		<input type="hidden" name="timezone" :value="timezone">
+		<div class="pq-password-signin__row">
+			<button
+				type="submit"
+				class="pq-password-signin__button"
+				:disabled="sending"
+				data-testid="site-account-signin-route"
+				data-mode="nextcloud">
+				{{ buttonLabel }}
+			</button>
+			<a
+				v-if="lostPasswordUrl"
+				class="utrecht-link pq-password-signin__lost"
+				:href="lostPasswordUrl"
+				data-testid="site-signin-lost-password">
+				{{ lostPasswordLabel }}
+			</a>
+		</div>
+		<p v-if="failed" class="pq-password-signin__error" role="alert">
+			{{ failedLabel }}
+		</p>
+	</form>
+</template>
+
+<script>
+import { platformAddresses } from '../../lib/passwordSignIn.js'
+
+let counter = 0
+
+/**
+ * The `nextcloud` way in as fields in the page.
+ *
+ * @spec openspec/changes/portal-sign-in-in-page/specs/portaliq-cms/spec.md#requirement-the-account-way-in-may-ask-for-its-fields-in-the-page
+ */
+export default {
+	name: 'PasswordSignIn',
+
+	props: {
+		/** The account route's address (`/…/session/nextcloud?portal=…`), where the platform sends the browser after signing in. */
+		href: { type: String, required: true },
+		userLabel: { type: String, default: 'E-mailadres' },
+		userPlaceholder: { type: String, default: '' },
+		passwordLabel: { type: String, default: 'Wachtwoord' },
+		buttonLabel: { type: String, default: 'Inloggen' },
+		lostPasswordUrl: { type: String, default: '' },
+		lostPasswordLabel: { type: String, default: 'Wachtwoord vergeten?' },
+		failedLabel: {
+			type: String,
+			default: 'Inloggen lukt nu niet. Probeer het later opnieuw.',
+		},
+	},
+
+	data() {
+		counter += 1
+		return {
+			id: `pq-password-signin-${counter}`,
+			user: '',
+			token: '',
+			sending: false,
+			failed: false,
+		}
+	},
+
+	computed: {
+		/**
+		 * @return {{login: string, token: string, redirect: string}} The platform's addresses.
+		 */
+		addresses() {
+			return platformAddresses(this.href)
+		},
+
+		/** @return {string} Where the form posts. */
+		loginAction() {
+			return this.addresses.login
+		},
+
+		/** @return {string} Where the platform sends the browser after signing in. */
+		redirectUrl() {
+			return this.addresses.redirect
+		},
+
+		/** @return {string} The visitor's time zone, as the platform's own form sends it. */
+		timezone() {
+			try {
+				return Intl.DateTimeFormat().resolvedOptions().timeZone || ''
+			} catch {
+				return ''
+			}
+		},
+	},
+
+	methods: {
+		/**
+		 * Fetch the platform's request token, then send the form.
+		 *
+		 * @param {SubmitEvent} event The submit.
+		 * @return {Promise<void>}
+		 */
+		async send(event) {
+			if (this.token !== '') {
+				return
+			}
+			event.preventDefault()
+			this.sending = true
+			this.failed = false
+			try {
+				const response = await fetch(this.addresses.token, {
+					credentials: 'same-origin',
+					headers: { Accept: 'application/json' },
+				})
+				const body = response.ok ? await response.json() : null
+				this.token = String(body?.token || '')
+			} catch {
+				this.token = ''
+			}
+			if (this.token === '') {
+				this.sending = false
+				this.failed = true
+				return
+			}
+			await this.$nextTick()
+			this.$refs.form.submit()
+		},
+	},
+}
+</script>

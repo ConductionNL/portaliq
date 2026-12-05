@@ -193,4 +193,93 @@ class PortalSignInTextTest extends TestCase {
 		$this->assertSame(expected: ['label' => 'Staff', 'href' => '/login'], actual: $public['translations']['en']['signInPage']['staffLink']);
 		$this->assertArrayNotHasKey(key: 'translations', array: $this->text->project(auth: ['translations' => []]));
 	}//end testTranslatedStaffLineKeepsTheSitesLink()
+
+	/**
+	 * The page's ground, the card of ways not offered and the blocks beside
+	 * the cards reach the page; an unknown ground, an unlabelled button and
+	 * a link that cannot be followed do not.
+	 *
+	 * @return void
+	 */
+	public function testGroundUnavailableAndBlocksReachThePage(): void {
+		$page = $this->text->project(
+			[
+				'signInPage' => [
+					'title'       => 'Inloggen',
+					'ground'      => 'primary-light',
+					'unavailable' => [
+						'title'   => 'Met DigiD',
+						'buttons' => [['label' => 'Inloggen met DigiD', 'icon' => 'ShieldAccount'], ['icon' => 'X']],
+						'note'    => 'Werkt niet in deze demo.',
+					],
+					'blocks'      => [
+						[
+							'tone'    => 'inverse',
+							'title'   => 'Hulp',
+							'buttons' => [['label' => 'Vragen', 'href' => '/'], ['label' => 'Bel', 'href' => 'javascript:x']],
+						],
+						['tone' => 'card', 'title' => 'Nog geen account?', 'link' => ['label' => 'Inschrijven', 'href' => '//evil']],
+						['tone' => 'card'],
+					],
+				],
+			]
+		)['signInPage'];
+
+		$this->assertSame('primary-light', $page['ground']);
+		$this->assertSame([['label' => 'Inloggen met DigiD', 'icon' => 'ShieldAccount']], $page['unavailable']['buttons']);
+		$this->assertSame('Werkt niet in deze demo.', $page['unavailable']['note']);
+		$this->assertCount(2, $page['blocks']);
+		$this->assertSame([['label' => 'Vragen', 'href' => '/'], ['label' => 'Bel']], $page['blocks'][0]['buttons']);
+		$this->assertArrayNotHasKey(key: 'link', array: $page['blocks'][1]);
+		$this->assertArrayNotHasKey(
+			key: 'ground',
+			array: $this->text->project(['signInPage' => ['title' => 't', 'ground' => 'red']])['signInPage']
+		);
+	}//end testGroundUnavailableAndBlocksReachThePage()
+
+
+	/**
+	 * The account card keeps the fields of the in-page password form, a card
+	 * may say it has no mark, and a page may stand without a trail; nothing
+	 * else on the card is passed on (portal-sign-in-in-page).
+	 *
+	 * @return void
+	 */
+	public function testPasswordFormFieldsIconNoneAndNoBreadcrumbReachThePage(): void {
+		$public = $this->text->project(
+			[
+				'modeLabels' => [
+					'nextcloud' => [
+						'title'             => 'Met je account',
+						'form'              => 'password',
+						'userLabel'         => ' E-mailadres ',
+						'userPlaceholder'   => 'naam@voorbeeld.nl',
+						'passwordLabel'     => 'Wachtwoord',
+						'lostPasswordLabel' => 'Wachtwoord vergeten?',
+						'icon'              => 'none',
+						'password'          => 'never',
+					],
+				],
+				'signInPage' => ['title' => 'Inloggen', 'breadcrumb' => false],
+			]
+		);
+
+		$this->assertSame(
+			expected: [
+				'title'             => 'Met je account',
+				'icon'              => 'none',
+				'form'              => 'password',
+				'userLabel'         => 'E-mailadres',
+				'userPlaceholder'   => 'naam@voorbeeld.nl',
+				'passwordLabel'     => 'Wachtwoord',
+				'lostPasswordLabel' => 'Wachtwoord vergeten?',
+			],
+			actual: $public['modeLabels']['nextcloud']
+		);
+		$this->assertFalse(condition: $public['signInPage']['breadcrumb']);
+		$this->assertArrayNotHasKey(
+			key: 'breadcrumb',
+			array: $this->text->project(['signInPage' => ['title' => 't', 'breadcrumb' => 'no']])['signInPage']
+		);
+	}//end testPasswordFormFieldsIconNoneAndNoBreadcrumbReachThePage()
 }//end class

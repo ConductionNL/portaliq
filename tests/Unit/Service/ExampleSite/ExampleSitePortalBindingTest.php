@@ -64,6 +64,13 @@ class ExampleSitePortalBindingTest extends TestCase {
 		$this->assertArrayNotHasKey('logoAsset', $site['portal']);
 	}//end testALogoAssetBecomesTheLogoAddress()
 
+	public function testALightLogoAssetBecomesTheLightLogoAddress(): void {
+		$site = $this->binding(slug: 'default-organisation')->bound(site: $this->site(['logoInverseAsset' => 'example-sites/kvk-logo-light.svg']));
+
+		$this->assertSame('/custom_apps/portaliq/img/example-sites/kvk-logo-light.svg', $site['portal']['logoInverse']);
+		$this->assertArrayNotHasKey('logoInverseAsset', $site['portal']);
+	}//end testALightLogoAssetBecomesTheLightLogoAddress()
+
 	public function testADeclaredLogoWinsOverTheAsset(): void {
 		$site = $this->binding(slug: 'default-organisation')->bound(site: $this->site(['logo' => 'media:own', 'logoAsset' => 'example-sites/kvk-logo.svg']));
 
@@ -130,7 +137,7 @@ class ExampleSitePortalBindingTest extends TestCase {
 		$urls = $this->createMock(IURLGenerator::class);
 		$urls->method('imagePath')->willReturnCallback(
 			static function (string $app, string $image): string {
-				if ($image !== 'example-sites/kvk-logo.svg') {
+				if (in_array($image, ['example-sites/kvk-logo.svg', 'example-sites/kvk-logo-light.svg'], true) === false) {
 					throw new RuntimeException('image not found');
 				}
 
