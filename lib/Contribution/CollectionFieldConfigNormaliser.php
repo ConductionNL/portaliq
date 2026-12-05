@@ -47,7 +47,17 @@ class CollectionFieldConfigNormaliser {
 	/**
 	 * The display formats a field may ask for.
 	 */
-	private const FORMATS = ['nl-licence-plate', 'eur'];
+	private const FORMATS = ['nl-licence-plate', 'eur', 'lines'];
+
+	/**
+	 * The render kinds a line column or a total may ask for.
+	 */
+	private const LINE_RENDERS = ['text', 'number', 'currency', 'date'];
+
+	/**
+	 * The most columns, and the most totals, a line field keeps.
+	 */
+	private const MAX_LINE_ENTRIES = 8;
 
 	/**
 	 * Sanitise the collection's `fieldConfigs`: per field, a string `label`
@@ -161,6 +171,82 @@ class CollectionFieldConfigNormaliser {
 			$entry['template'] = $template;
 		}
 
+		if (($entry['format'] ?? null) === 'lines') {
+			$entry = $this->withLines(entry: $entry, config: $config);
+		}
+
 		return (new ValueLabelsNormaliser())->apply(entry: $entry, source: $config);
 	}//end entry()
+
+	/**
+	 * A line field's `columns` and `totals`: each a field name with a label
+	 * and a known render kind (a total may be `emphasis`). Without a column
+	 * the field is no table, so its `lines` format goes.
+	 *
+	 * @param array<string, mixed> $entry  The entry so far.
+	 * @param array<mixed>         $config The declared config.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-detail-field-may-read-as-a-table-of-lines-with-totals
+	 */
+	private function withLines(array $entry, array $config): array {
+		$columns = $this->lineEntries(declared: ($config['columns'] ?? null), withEmphasis: false);
+		if ($columns === []) {
+			unset($entry['format']);
+			return $entry;
+		}
+
+		$entry['columns'] = $columns;
+		$totals = $this->lineEntries(declared: ($config['totals'] ?? null), withEmphasis: true);
+		if ($totals !== []) {
+			$entry['totals'] = $totals;
+		}
+
+		return $entry;
+	}//end withLines()
+
+	/**
+	 * The well-formed entries of a line field's `columns` or `totals`.
+	 *
+	 * @param mixed $declared     The declared list.
+	 * @param bool  $withEmphasis Whether an entry may carry `emphasis`.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 */
+	private function lineEntries(mixed $declared, bool $withEmphasis): array {
+		if (is_array($declared) === false || array_is_list($declared) === false) {
+			return [];
+		}
+
+		$entries = [];
+		foreach (array_slice($declared, 0, self::MAX_LINE_ENTRIES) as $item) {
+			if (is_array($item) === false) {
+				continue;
+			}
+
+			$field = ($item['field'] ?? null);
+			if (is_string($field) === false || preg_match('/^[A-Za-z0-9_.@-]{1,100}$/', $field) !== 1) {
+				continue;
+			}
+
+			$line  = ['field' => $field];
+			$label = ($item['label'] ?? null);
+			if (is_string($label) === true && mb_strlen($label) <= self::MAX_LABEL_LENGTH) {
+				$line['label'] = $label;
+			}
+
+			if (in_array(($item['render'] ?? null), self::LINE_RENDERS, true) === true) {
+				$line['render'] = $item['render'];
+			}
+
+			if ($withEmphasis === true && ($item['emphasis'] ?? null) === true) {
+				$line['emphasis'] = true;
+			}
+
+			$entries[] = $line;
+		}
+
+		return $entries;
+	}//end lineEntries()
 }//end class
