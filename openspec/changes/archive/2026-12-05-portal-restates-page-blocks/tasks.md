@@ -4,4 +4,4 @@
 - [x] PortalNavigationCatalogue keeps `blocks` on normalise and on save
 - [x] portal schema: `navigation.*[].blocks`
 - [x] Unit tests in PageChoiceTest
-- [ ] Mijn KVK declares its overview blocks (configuration, separate PR)
+- [x] Mijn KVK declares its overview blocks (configuration, separate PR): #3780, `navigation.business[dossiq:overzicht].blocks` in lib/Settings/sites/mijn-kvk.json (greeting with date, tasks, cases compact, six `cta` tiles with `text`)
