@@ -1555,6 +1555,16 @@ A collection MAY declare `sums`: at most four entries, each a `label`, a `field`
 - THEN under the list she reads "Betaald tot nu toe € 6.560,00" and "Nog te betalen € 185,00", as board zuidwaard/PtInvoices closes "Al je facturen"
 - @e2e exclude pinned by `tests/collection-sums.spec.mjs` and `CollectionSumsKeyTest`; checked live on Nextcloud 34 + PostgreSQL 16
 
+### Requirement: A collection may close a record's card with notes
+
+A collection MAY declare `detailNotes`: at most four entries, each a `textTemplate` of at most 1000 characters, an optional `label` (heading) of at most 200 characters and optionally a `where` of a `field` and a list of string `values`. A place in the text is `{field}` or `{field:render}`, with render one of `text`, `currency`, `date` or `iban`. The normaliser MUST keep a note only when every place names a field the collection projects (any field, when it projects none) in a known render, MUST drop a note whose `where` holds no field or no value, and MUST drop the key when none is left. Under the record's card the site MUST show each note whose `where.field` holds one of `where.values` (every note without a `where`) as its heading and its text with the places filled from the record (an amount in euros, a date in the reader's notation, an account number in groups of four), and MUST leave a note out when one of its places has no value.
+
+#### Scenario: an open invoice in Mijn Zuidwaard says how to transfer it
+- GIVEN shillinq's salesInvoices declares the note "Rather transfer it yourself?" with "Transfer {grossAmount:currency} to {paymentAccountId:iban} in the name of {paymentAccountName}, quoting {invoiceNumber}. ..." where `lifecycleState` is issued or overdue
+- WHEN Wilma Brands opens her open thermostat invoice of € 185 in Facturen
+- THEN under its card she reads "Liever zelf overmaken?" and "Maak € 185,00 over naar NL12 BANK 0123 4567 89 op naam van Zuidwaard Installatietechniek B.V., onder vermelding van ...", as board zuidwaard/PtInvoices draws it; her paid down payment shows no such note
+- @e2e exclude pinned by `tests/detail-notes.spec.mjs` and `CollectionDetailNotesKeyTest`; checked live on Nextcloud 34 + PostgreSQL 16
+
 ### Requirement: A detail field may read as a table of lines with totals
 
 A collection's `fieldConfigs.<field>` MAY declare `format: lines` with `columns`, a list of `{field, label?, render?}` naming the parts of each line, and `totals`, a list of `{field, label?, render?, emphasis?}` naming fields of the record itself. `render` is one of `text`, `number`, `currency` or `date`. The normaliser MUST keep at most eight columns and eight totals, each with a field name, a string label of at most 200 characters and a known render, and `emphasis` only on a total; it MUST drop a malformed entry, and MUST drop the `lines` format when no column is left. On the detail card the site MUST draw such a field as a table, one row per line in the declared columns, with the totals that have a value under it (an emphasised total drawn as the closing total), and MUST NOT list the field among the facts.
