@@ -28,6 +28,7 @@
 					:hreflang="entry.locale"
 					:lang="entry.locale"
 					:aria-current="entry.locale === current ? 'true' : null"
+					:aria-label="entry.name ? `${entry.label}, ${entry.name}` : null"
 					:data-testid="`nl-language-nav-${entry.locale}`">
 					{{ entry.label }}
 				</a>
@@ -43,7 +44,7 @@ export default {
 	name: 'NlLanguageNav',
 
 	props: {
-		/** The portal's locales, as the shell hands them: `{locale, label, href}`. */
+		/** The portal's locales, as the shell hands them: `{locale, label, href}`, with `name` when the label is a code. */
 		locales: { type: Array, default: () => [] },
 		/** Which one is in effect. */
 		current: { type: String, default: '' },

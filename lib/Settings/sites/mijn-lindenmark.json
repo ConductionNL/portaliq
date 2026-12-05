@@ -12,6 +12,7 @@
 		"kind": "site",
 		"theme": "frankendesk",
 		"headerVariant": "single",
+		"languageSwitch": "codes",
 		"regions": {
 			"header": [
 				{
@@ -4301,11 +4302,11 @@
 									"href": "/verhuizing-doorgeven"
 								},
 								{
-									"label": "passport",
+									"label": "passeport",
 									"href": "/paspoort-aanvragen"
 								},
 								{
-									"label": "extract",
+									"label": "extrait",
 									"href": "/uittreksel-bevolkingsregister"
 								},
 								{
@@ -6021,11 +6022,11 @@
 									"href": "/verhuizing-doorgeven"
 								},
 								{
-									"label": "passport",
+									"label": "Reisepass",
 									"href": "/paspoort-aanvragen"
 								},
 								{
-									"label": "extract",
+									"label": "Auszug",
 									"href": "/uittreksel-bevolkingsregister"
 								},
 								{

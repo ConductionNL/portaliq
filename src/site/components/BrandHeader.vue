@@ -45,7 +45,7 @@
 					<NlLanguageNav
 						v-if="languageEntries.length > 1"
 						class="pq-site__header-languages"
-						:locales="languageEntries"
+						:locales="headerLanguageEntries"
 						:current="languages.current || ''"
 						:label="languageLabel" />
 					<!-- What the shell adds beside the signed-in name, such as
@@ -203,7 +203,7 @@
 					<NlLanguageNav
 						v-if="languageEntries.length > 1"
 						class="pq-site__header-languages"
-						:locales="languageEntries"
+						:locales="headerLanguageEntries"
 						:current="languages.current || ''"
 						:label="languageLabel" />
 					<p
@@ -592,6 +592,25 @@ export default {
 		languageEntries() {
 			const locales = this.languages?.locales
 			return Array.isArray(locales) ? locales : []
+		},
+
+		/**
+		 * The switch's entries as the header shows them: by code (NL, EN, FR)
+		 * when the portal asks for codes, each still named in full for a
+		 * screen reader; else as the switch lists them.
+		 *
+		 * @return {Array<object>} `{locale, label, href, name?}` entries.
+		 * @spec openspec/changes/site-french-and-german/specs/site-chrome/spec.md#requirement-mijn-lindenmark-offers-french-and-german-req-sfg-004
+		 */
+		headerLanguageEntries() {
+			if (this.languages?.codes !== true) {
+				return this.languageEntries
+			}
+			return this.languageEntries.map((entry) => ({
+				...entry,
+				label: String(entry.locale || '').split(/[-_]/)[0].toUpperCase(),
+				name: entry.label,
+			}))
 		},
 
 		/**
