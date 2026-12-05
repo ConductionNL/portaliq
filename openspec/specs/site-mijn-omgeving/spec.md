@@ -169,6 +169,13 @@ When a resident chooses a row of a collection list, and another page of the same
 - THEN the site opens `eaShare` on Sanne's share, with the entries it opens to him
 - @e2e exclude pure function, covered by `node --test tests/open-record.spec.mjs` ("a list row opens its collection's record page when that is another page of the app"); the live walk is learniq's mbo-assessor-flows spec
 
+#### Scenario: A quote's record page draws its facts with a detail block and still opens from the list
+- GIVEN pipelinq's `quote` page is the record page of `myQuotes`, with a `detail` block on `myQuotes` and the quote's lines
+- AND the page `quotes` lists `myQuotes`
+- WHEN Ahmed Benali chooses OFF-2026-0141 in the list
+- THEN `quote` opens on that quote's route, its name the page heading once, its facts, its lines and the accept form (board zuidwaard/PtQuoteAccept)
+- @e2e exclude covered by `node --test tests/open-record.spec.mjs` ("a record page that draws its record with a detail block is still the record page") and `tests/record-head.spec.mjs`; checked live on Nextcloud 34 + PostgreSQL 16
+
 #### Scenario: A list with its detail on the same page stays put
 - GIVEN a page lists a collection and shows the chosen row in a `detail` block
 - WHEN the resident chooses a row

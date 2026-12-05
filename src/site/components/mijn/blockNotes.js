@@ -293,16 +293,16 @@ function filledLine(line, values, locale) {
  *
  * @param {object} note The note in the page language.
  * @param {object|null} record The open record.
- * @param {{locale?: string, viewer?: string, mandates?: Array<string>, address?: string, today?: Date}} [context] The page language, the person's name, the labels of the mandates they hold, their registered address on one line and today.
+ * @param {{locale?: string, viewer?: string, mandates?: Array<string>, address?: string, bsn?: string, today?: Date}} [context] The page language, the person's name, the labels of the mandates they hold, their registered address on one line, their masked BSN and today.
  * @return {object|null} The note to draw.
  * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-note-in-the-side-column-may-be-filled-from-the-open-record
  */
-export function noteForRecord(note, record, { locale = 'nl', viewer = '', mandates = [], address = '', today = new Date() } = {}) {
+export function noteForRecord(note, record, { locale = 'nl', viewer = '', mandates = [], address = '', bsn = '', today = new Date() } = {}) {
 	if (!note) {
 		return null
 	}
 	if (note.fromRecord !== true) {
-		return noteForViewer(note, viewerValues(viewer, mandates, locale, address), locale)
+		return noteForViewer(note, viewerValues(viewer, mandates, locale, address, bsn), locale)
 	}
 	if (!record) {
 		return null
@@ -341,16 +341,18 @@ export function noteForRecord(note, record, { locale = 'nl', viewer = '', mandat
  * person's name, and `mandates`, the labels of the mandates they hold as
  * one list in the page language ("J. van Dam en Bakkerij Lindelaan B.V."),
  * and `address`, their registered address on one line ('' while the
- * registration answers nothing, so its line is left out).
+ * registration answers nothing, so its line is left out), and `bsn`, their
+ * BSN as the server masks it ("****3021"; '' leaves its line out).
  *
  * @param {string} viewer The signed-in person's name.
  * @param {Array<string>} mandates The labels of the mandates held.
  * @param {string} locale The page language.
  * @param {string} [address] The registered address on one line.
- * @return {{viewer: string, mandates: string, address: string}}
+ * @param {string} [bsn] The masked BSN.
+ * @return {{viewer: string, mandates: string, address: string, bsn: string}}
  * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-side-column-note-may-name-whom-the-person-acts-for
  */
-export function viewerValues(viewer, mandates, locale, address = '') {
+export function viewerValues(viewer, mandates, locale, address = '', bsn = '') {
 	const labels = (Array.isArray(mandates) ? mandates : [])
 		.map((label) => String(label || '').trim())
 		.filter((label, i, all) => label !== '' && all.indexOf(label) === i)
@@ -358,7 +360,12 @@ export function viewerValues(viewer, mandates, locale, address = '') {
 	if (labels.length > 1 && typeof Intl.ListFormat === 'function') {
 		list = new Intl.ListFormat(intlLocale(locale), { type: 'conjunction' }).format(labels)
 	}
-	return { viewer: String(viewer || '').trim(), mandates: list, address: String(address || '').trim() }
+	return {
+		viewer: String(viewer || '').trim(),
+		mandates: list,
+		address: String(address || '').trim(),
+		bsn: String(bsn || '').trim(),
+	}
 }
 
 /**
@@ -381,7 +388,7 @@ export function notesAsk(notes, name) {
 /**
  * A note that is not filled from a record, with `{viewer}` replaced by the
  * signed-in person's name, `{mandates}` by whom they act for, `{address}`
- * by their registered address, and its lines
+ * by their registered address, `{bsn}` by their masked BSN, and its lines
  * in their display: a note on the overview ("Uw gegevens") names the person
  * without a case being open. A line whose placeholder is empty is left out;
  * when no line is left the note reads its `emptyText`, or is not drawn
@@ -390,7 +397,7 @@ export function notesAsk(notes, name) {
  * `parts` of a one-sentence text.
  *
  * @param {object} note The note in the page language.
- * @param {{viewer: string, mandates: string, address: string}} values The person's name, whom they act for and their address.
+ * @param {{viewer: string, mandates: string, address: string, bsn: string}} values The person's name, whom they act for, their address and their masked BSN.
  * @param {string} locale The page language.
  * @return {object|null} The note to draw.
  * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-lay-out-the-blocks-an-app-contributes
@@ -398,7 +405,7 @@ export function notesAsk(notes, name) {
  */
 function noteForViewer(note, values, locale) {
 	const text = String(note.text || '')
-	const fills = /\{(viewer|mandates|address)\}/.test(text)
+	const fills = /\{(viewer|mandates|address|bsn)\}/.test(text)
 	if (!DISPLAYS.includes(note.display) && !fills) {
 		return note
 	}

@@ -228,8 +228,11 @@ class PortalRegisteredDetailsService implements PortalRegisteredDetailsServiceIn
 			return self::refusal(reason: 'not_found');
 		}
 
-		$person = (new RegisteredDetailsShape())->person(raw: $first);
+		$shape  = new RegisteredDetailsShape();
+		$person = $shape->person(raw: $first);
 		$person['residentsAtAddress'] = $this->residentsAt(raw: $first);
+		// Only the last four digits, for "Uw gegevens" (Ruben, 5 Dec 2026).
+		$person['bsnMasked'] = $shape->maskedBsn(bsn: $bsn);
 
 		return ['available' => true, 'kind' => 'person', 'person' => $person];
 	}//end person()

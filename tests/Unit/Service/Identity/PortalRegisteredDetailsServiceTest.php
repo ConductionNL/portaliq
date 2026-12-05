@@ -71,6 +71,8 @@ class PortalRegisteredDetailsServiceTest extends TestCase {
 		);
 		$encoded = (string)json_encode($result);
 		$this->assertStringNotContainsString(self::BSN, $encoded);
+		// Only the last four digits reach the browser (Ruben, 5 Dec 2026).
+		$this->assertSame('****3653', $result['person']['bsnMasked']);
 		$this->assertStringNotContainsString('burgerservicenummer', $encoded);
 		$this->assertStringNotContainsString('adresseerbaarObjectIdentificatie', $encoded);
 		$this->assertArrayNotHasKey('meta', $result);

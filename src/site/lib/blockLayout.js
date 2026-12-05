@@ -116,6 +116,11 @@ function laidOut(block, entry, locale) {
 	if (block.type === 'cases' && typeof entry.open === 'boolean') {
 		changed.open = entry.open
 	}
+	// A tasks block that also lists the resident's unfinished forms
+	// (frankendesk/PtOverview: the draft Uittreksel under Vraagt uw actie).
+	if (block.type === 'tasks' && entry.drafts === true) {
+		changed.drafts = true
+	}
 	return changed
 }
 

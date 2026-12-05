@@ -11,6 +11,7 @@
  *     "perRecord": "children"           one menu entry per row of that collection
  *     "home": true                      the page opens /mijn
  *     "homeSection": true               the page's blocks join the /mijn home page under it
+ *     "detailsSection": true            the page's blocks join the resident's details page
  *
  * Every key is kept only in its one valid form and dropped otherwise, so a
  * typo leaves the page as it was without the key. `records` also accepts a
@@ -95,6 +96,11 @@ class PageMenuKeys {
 
 		if (isset($out['home']) === false && ($page['homeSection'] ?? null) === true) {
 			$out['homeSection'] = true;
+		}
+
+		// The page's blocks join the resident's details page (board zuidwaard/PtAccount).
+		if (isset($out['home']) === false && ($page['detailsSection'] ?? null) === true) {
+			$out['detailsSection'] = true;
 		}
 
 		return $out;

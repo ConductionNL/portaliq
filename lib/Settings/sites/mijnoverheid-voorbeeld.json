@@ -401,7 +401,7 @@
 				"place": "aside",
 				"display": "terms",
 				"title": "Uw gegevens",
-				"text": "Naam | {viewer}\nAdres | {address}\nUit de Basisregistratie Personen. Klopt er iets niet? Meld het bij uw gemeente.",
+				"text": "Naam | {viewer}\nBSN | {bsn}\nAdres | {address}\nUit de Basisregistratie Personen. Klopt er iets niet? Meld het bij uw gemeente.",
 				"link": {
 					"label": "Alle gegevens",
 					"route": "/mijn/details"
@@ -409,7 +409,7 @@
 				"translations": {
 					"en": {
 						"title": "Your details",
-						"text": "Name | {viewer}\nAddress | {address}\nFrom the Personal Records Database. Something wrong? Report it to your municipality.",
+						"text": "Name | {viewer}\nBSN | {bsn}\nAddress | {address}\nFrom the Personal Records Database. Something wrong? Report it to your municipality.",
 						"label": "All details"
 					}
 				}

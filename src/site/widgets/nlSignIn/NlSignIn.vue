@@ -141,8 +141,9 @@
 
 <script>
 import { defineAsyncComponent } from 'vue'
+import { textLanguage } from '../../../shared/readingLanguage.js'
 import { authoredLink, staysInSite } from '../../components/mijn/links.js'
-import { interpolate, pageLocale } from '../../pages/inbox/translate.js'
+import { interpolate } from '../../pages/inbox/translate.js'
 import { cardButton, cardIntro, listedWays, safeWays } from './signIn.js'
 import strings from './strings.js'
 
@@ -300,9 +301,13 @@ export default {
 		 * @param {object} [vars] Placeholders.
 		 * @return {string} The words in the page language.
 		 * @spec openspec/specs/portaliq-cms/spec.md#requirement-the-sign-in-card-offers-the-portals-own-ways-in
+		 * @spec openspec/specs/site-chrome/spec.md#requirement-a-language-a-site-module-does-not-carry-reads-english-req-sfg-001
 		 */
 		say(key, vars) {
-			return interpolate((strings[pageLocale()] || strings.en)[key], vars)
+			const page =
+				typeof document !== 'undefined' ? document.documentElement?.lang : ''
+			const lang = textLanguage(page, Object.keys(strings))
+			return interpolate(strings[lang][key], vars)
 		},
 
 		/**

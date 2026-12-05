@@ -156,10 +156,13 @@ export function opensAsRecordPage(entry, collection) {
 	if (!entry?.page) {
 		return false
 	}
+	// A detail block shows the record itself and lists nothing, so a record
+	// page that draws its facts with one is still the record page (board
+	// zuidwaard/PtQuoteAccept: the quote's facts above its lines).
 	const listed = (entry.page.blocks || []).some(
 		(block) =>
 			block.collection === collection
-			&& ['collection', 'citizenCase', 'detail'].includes(block.type),
+			&& ['collection', 'citizenCase'].includes(block.type),
 	)
 	return (
 		!listed
