@@ -396,8 +396,19 @@ class PortalSessionServiceTest extends TestCase {
 
 		$row = array_values($store)[0];
 		$this->assertSame(['kind' => 'phone', 'system' => 'Android', 'browser' => 'Chrome'], $row['device']);
+		$this->assertSame('', $row['way']);
 
 	}//end testASessionRecordsTheDeviceItWasSignedInOn()
+
+	public function testASessionRecordsItsWayInAndARotationKeepsIt(): void {
+		$store = [];
+		$service = $this->service(store: $store);
+		$issued = $service->issueSession('s1', 'client', 'org', provider: 'email-link');
+		$service->refreshSession('Bearer ' . $issued['token']);
+
+		$this->assertSame(['email-link', 'email-link'], array_column(array_values($store), 'way'));
+
+	}//end testASessionRecordsItsWayInAndARotationKeepsIt()
 
 	public function testLogoutRevokesOnlyItsOwnSession(): void {
 		$store = [];

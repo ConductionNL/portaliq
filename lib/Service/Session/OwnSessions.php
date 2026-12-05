@@ -65,7 +65,7 @@ final class OwnSessions implements OwnSessionsInterface {
 	 *
 	 * @param array<string, mixed> $subject The resolved session.
 	 *
-	 * @return array<int, array{id: string, device: array<string, string>, lastActive: string, signedIn: string, current: bool}>|null
+	 * @return array<int, array{id: string, device: array<string, string>, lastActive: string, signedIn: string, current: bool, way: string}>|null
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-sign-out-on-a-device/specs/portal-ways-in/spec.md#requirement-a-resident-sees-where-they-are-signed-in-and-signs-a-device-out-req-iwi-015
 	 */
@@ -84,6 +84,7 @@ final class OwnSessions implements OwnSessionsInterface {
 				'lastActive' => (string)($row['row']['issuedAt'] ?? ''),
 				'signedIn'   => (string)($row['row']['authTime'] ?? ($row['row']['issuedAt'] ?? '')),
 				'current'    => ($jti !== '' && ($row['row']['jti'] ?? null) === $jti),
+				'way'        => (string)($row['row']['way'] ?? ''),
 			];
 		}
 

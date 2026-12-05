@@ -67,6 +67,8 @@ class OwnSessionsTest extends TestCase {
 		$this->assertSame(['kind' => 'computer', 'system' => 'Linux', 'browser' => 'Firefox'], $list[1]['device']);
 		$this->assertSame('2026-11-28T20:12:00+00:00', $list[1]['lastActive']);
 		$this->assertArrayNotHasKey('jti', $list[1]);
+		$this->assertSame('email-link', $list[0]['way']);
+		$this->assertSame('', $list[1]['way']);
 
 	}//end testTheListHoldsOnlyTheLiveSessionsOfThisPersonThisOneFirst()
 
@@ -120,6 +122,7 @@ class OwnSessionsTest extends TestCase {
 		return [
 			'uuid' => $uuid, 'subjectRef' => $subject, 'organisation' => $organisation, 'jti' => $jti,
 			'issuedAt' => $issued, 'authTime' => $issued, 'expiresAt' => $expires, 'revoked' => $revoked, 'device' => $device,
+			'way' => ($jti === 'jti-phone') ? 'email-link' : null,
 		];
 
 	}//end row()

@@ -942,7 +942,8 @@ test('the Zuiddrecht site lays out its own area as the MyMenu and MyCases boards
 	// 0.164.0: portal 0.59.0, residentMenu.labels (a contributed page under the portal's own name, board zuidwaard/PtInvoices).
 	// 0.165.0: portal 0.60.0, blockLayout drafts (a tasks block lists the unfinished forms, board frankendesk/PtOverview).
 	// 0.166.0: portalSession 0.5.0, device (the sessions on Mijn gegevens, board zuidwaard/PtAccount).
-	assert.equal(register.info.version, '0.166.0')
+	// 0.167.0: portalSession 0.6.0, way (how a session's login came in, board zuidwaard/PtAccount).
+	assert.equal(register.info.version, '0.167.0')
 })
 
 // zuiddrecht-site-details: the portal names the organisation of the example

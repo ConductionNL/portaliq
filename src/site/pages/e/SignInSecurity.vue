@@ -28,6 +28,12 @@
 			{{ t('Your devices could not be loaded.') }}
 		</p>
 		<template v-else>
+			<p
+				v-if="byEmailLink"
+				class="utrecht-paragraph"
+				data-testid="signin-email-link-intro">
+				{{ t('You sign in with a link we send to your e-mail address. There is no password to forget or to steal. A link works for 15 minutes and once.') }}
+			</p>
 			<p class="utrecht-paragraph">
 				{{ t('These are the devices you are signed in on. Sign out on a device you no longer use.') }}
 			</p>
@@ -82,7 +88,7 @@
 
 <script>
 import { readerLocale } from './format.js'
-import { deviceMeta, deviceTitle } from './signInDevices.js'
+import { deviceMeta, deviceTitle, signedInByEmailLink } from './signInDevices.js'
 
 // Without it the buttons' classes name nothing (as in InboxBlock).
 import '@utrecht/button-css/dist/index.css'
@@ -122,6 +128,13 @@ export default {
 
 	beforeUnmount() {
 		this.live = false
+	},
+
+	computed: {
+		/** Whether this device came in by an e-mail link. */
+		byEmailLink() {
+			return signedInByEmailLink(this.devices)
+		},
 	},
 
 	methods: {
