@@ -206,6 +206,32 @@ class PortalBlockNotesTest extends TestCase {
 	}//end testANoteNamingMandatesKeepsItsEmptyTextAndEmphasis()
 
 	/**
+	 * A note for the card a collection's detailAction draws keeps `place:
+	 * action` (board zuidwaard/PtInvoices); an unknown place is left out.
+	 *
+	 * @return void
+	 */
+	public function testANoteForTheActionCardKeepsItsPlace(): void {
+		$notes = (new PortalBlockNotes())->project(
+			notes: [
+				[
+					'app' => 'shillinq',
+					'collection' => 'salesInvoices',
+					'place' => 'action',
+					'text' => 'Zuidwaard rekent geen kosten voor iDEAL.',
+				],
+				['collection' => 'salesInvoices', 'place' => 'header', 'text' => 'Elsewhere.'],
+			],
+		);
+
+		$this->assertSame(
+			expected: ['collection' => 'salesInvoices', 'app' => 'shillinq', 'text' => 'Zuidwaard rekent geen kosten voor iDEAL.', 'place' => 'action'],
+			actual: $notes[0]
+		);
+		$this->assertArrayNotHasKey(key: 'place', array: $notes[1]);
+	}//end testANoteForTheActionCardKeepsItsPlace()
+
+	/**
 	 * No notes, or something else than a list, gives none; at most twelve are kept.
 	 *
 	 * @return void

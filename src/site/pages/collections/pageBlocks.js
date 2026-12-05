@@ -115,7 +115,7 @@ export function resolveBlocks(page, contribution) {
 /**
  * The blocks of a record page without the writes on the open record: the
  * forms and buttons bound to it (`withRecord`), the documents block's add
- * button and the detail card's propose-change and edit actions. Used for a record read
+ * button and the detail card's propose-change, edit and card actions. Used for a record read
  * under a mandate, where the server accepts no write.
  *
  * @param {Array<object>} items The resolved blocks.
@@ -135,8 +135,8 @@ export function withoutRecordWrites(items) {
 			if (item.kind === 'documents' && item.block?.upload === true) {
 				return { ...item, block: { ...item.block, upload: false } }
 			}
-			if (item.kind === 'detail' && (item.proposeAction || item.editAction)) {
-				return { ...item, proposeAction: null, editAction: null }
+			if (item.kind === 'detail' && (item.proposeAction || item.editAction || item.cardAction)) {
+				return { ...item, proposeAction: null, editAction: null, cardAction: null }
 			}
 			return item
 		})
@@ -302,6 +302,33 @@ function tableOf(spot, found) {
 }
 
 /**
+ * The endpoint row action a collection's `detailAction` names, with the
+ * card's words, or null when it names none the collection resolves.
+ *
+ * @param {{collection: object, rowActions: Array<object>}} found The collection and its row actions.
+ * @return {object|null} `{action, label, text, buttonTemplate}`.
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-may-offer-a-row-action-as-a-card-under-a-records-card
+ */
+export function cardActionOf(found) {
+	const card = found?.collection?.detailAction
+	if (!card || typeof card.action !== 'string' || typeof card.buttonTemplate !== 'string') {
+		return null
+	}
+	const action = (found.rowActions || []).find(
+		(a) => a && a.id === card.action && isEndpointRowAction(a),
+	)
+	if (!action) {
+		return null
+	}
+	return {
+		action,
+		label: typeof card.label === 'string' ? card.label : '',
+		text: typeof card.textTemplate === 'string' ? card.textTemplate : '',
+		buttonTemplate: card.buttonTemplate,
+	}
+}
+
+/**
  * A detail card, with the propose-change action of its collection.
  *
  * @param {{index: number, block: object}} spot The block and its place.
@@ -318,6 +345,9 @@ function detailOf(spot, found) {
 		editAction:
 			found.rowActions.find((a) => a.type === 'update' && asksInput(a))
 			|| null,
+		// The row action the collection offers as a card under the record
+		// (`detailAction`, board zuidwaard/PtInvoices 'Betalen').
+		cardAction: cardActionOf(found),
 	}
 }
 
