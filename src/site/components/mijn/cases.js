@@ -12,6 +12,9 @@ import { caseStatus, caseTitle } from '../../../shared/myCases.js'
 import { formatTag } from '../../../shared/readingLanguage.js'
 import { isClosedCase } from './closedCase.js'
 
+/** The languages the mijn words are written in, so a date reads in theirs. */
+const CARRIED = ['nl', 'en', 'fr', 'de']
+
 export { isClosedCase }
 
 /** How many cases a `cases` block shows when it declares no limit (design D4). */
@@ -83,7 +86,7 @@ export function dayInWords(value, today, locale, withYear = false) {
 		options.year = 'numeric'
 	}
 	return date.toLocaleDateString(
-		formatTag(locale),
+		formatTag(locale, CARRIED),
 		options,
 	)
 }
