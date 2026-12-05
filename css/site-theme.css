@@ -1666,6 +1666,48 @@ body:has(.pq-site) {
 }
 
 /*
+ * A PAGE'S OWN TITLE AND LEAD AT THE SET'S WEBSITE SIZES (portal-start-page-blocks,
+ * board kvk/PtStart). thematiq's public bridge maps the website vocabulary
+ * onto the Utrecht tokens, but a set that also names those Utrecht tokens
+ * itself (kvk: 36px heading 1, 20px lead for its workplace) loads after the
+ * bridge and wins, so its website sizes never reached the page. The heading
+ * and paragraph blocks read the website token first; a set that names none
+ * keeps the Utrecht value, and a set the bridge already maps reads the same
+ * value twice.
+ */
+.pq-site h1.utrecht-heading-1[data-testid='nl-heading'] {
+	font-size: var(
+		--nldesign-website-heading-1-font-size,
+		var(--utrecht-heading-1-font-size, revert)
+	);
+}
+
+.pq-site .utrecht-paragraph--lead[data-testid='nl-paragraph'] {
+	max-inline-size: var(--nldesign-website-lead-max-width, none);
+	font-size: var(
+		--nldesign-website-lead-font-size,
+		var(
+			--utrecht-paragraph-lead-font-size,
+			var(--utrecht-paragraph-font-size, inherit)
+		)
+	);
+	font-weight: var(
+		--nldesign-website-lead-font-weight,
+		var(
+			--utrecht-paragraph-lead-font-weight,
+			var(--utrecht-paragraph-font-weight, inherit)
+		)
+	);
+	line-height: var(
+		--nldesign-website-lead-line-height,
+		var(
+			--utrecht-paragraph-lead-line-height,
+			var(--utrecht-paragraph-line-height, inherit)
+		)
+	);
+}
+
+/*
  * THE PLAIN HERO (site-matches-the-zuiddrecht-boards, board Home): the
  * question large, the form on the band itself with input and button joined,
  * the popular links under it, the emblem faint at the end of the band. Only
@@ -2476,14 +2518,19 @@ body:has(.pq-site) {
 	max-inline-size: none;
 }
 
-/* Direct regelen: a 26px heading, 18px tasks. */
-.pq-site:has(.pq-site__header--designed) .nl-quick-tasks__heading {
+/* Direct regelen: a 26px heading, 18px tasks. The tile look (board kvk/PtStart)
+   keeps its own heading and 20px tile names. */
+.pq-site:has(.pq-site__header--designed)
+	.nl-quick-tasks:not(.nl-quick-tasks--tiles)
+	.nl-quick-tasks__heading {
 	margin-block-end: 12px;
 	font-size: 1.625rem;
 	line-height: 1.2;
 }
 
-.pq-site:has(.pq-site__header--designed) .nl-quick-tasks__label {
+.pq-site:has(.pq-site__header--designed)
+	.nl-quick-tasks:not(.nl-quick-tasks--tiles)
+	.nl-quick-tasks__label {
 	font-size: 1.125rem;
 }
 
@@ -4447,6 +4494,71 @@ body:has(.pq-plain__header) .pq-site__skip {
 	line-height: var(--nldesign-website-nav-line-height, inherit);
 }
 
+/*
+ * THE UTILITY BAR UNDER A LOCKUP (board kvk/PtHeader, measured on kvk/PtSignIn):
+ * its tools end on the column of the logo and the menu, the other language
+ * is a quiet text link, and the way in a text link with a small icon in the
+ * primary colour, not a button.
+ */
+.pq-site .pq-site__header--lockup .pq-site__utility-row.container {
+	--pq-utility-row-gutter: max(
+		var(--nldesign-website-header-gutter, 16px),
+		var(--nldesign-website-page-gutter, 16px)
+	);
+	max-inline-size: calc(
+		var(--nldesign-website-header-max-width, 1232px) -
+			2 * var(--nldesign-website-header-gutter, 16px) +
+			2 * var(--pq-utility-row-gutter)
+	);
+	margin-inline: auto;
+	padding-inline: var(--pq-utility-row-gutter);
+}
+
+.pq-site
+	.pq-site__header--lockup
+	.pq-site__utility-tools
+	.pq-site__header-languages
+	.utrecht-alternate-lang-nav__link {
+	padding-inline: 0;
+	color: var(--nldesign-website-color-text, var(--utrecht-document-color, inherit));
+	font-weight: 400;
+	text-decoration: none;
+}
+
+/* A language with its globe: the icon in the primary colour before the name. */
+.pq-site .pq-language-nav__link--icon.utrecht-alternate-lang-nav__link {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+}
+
+.pq-site .pq-language-nav__icon {
+	flex: none;
+	inline-size: 16px;
+	block-size: 16px;
+	color: var(--nldesign-color-primary, currentcolor);
+}
+
+.pq-site
+	.pq-site__header--lockup
+	.pq-site__utility-tools
+	.pq-header-tools__account.utrecht-button-link {
+	gap: 6px;
+	min-block-size: 36px;
+	padding-inline: 0;
+	border: 0;
+	background: transparent;
+	color: var(--nldesign-website-color-text, var(--utrecht-document-color, inherit));
+	font-size: inherit;
+	font-weight: 500;
+}
+
+.pq-site .pq-site__header--lockup .pq-site__utility-tools .pq-header-tools__account svg {
+	inline-size: 16px;
+	block-size: 16px;
+	color: var(--nldesign-color-primary, currentcolor);
+}
+
 /* The menu items' type and room, and the item on screen. */
 .pq-site .pq-site__header--designed .ac-c-navigation__link-container {
 	padding-block: var(--nldesign-website-nav-padding-block, 16px 15px);
@@ -4723,6 +4835,84 @@ body:has(.pq-plain__header) .pq-site__skip {
 }
 
 /*
+ * THE SIGN-IN PAGE WITH BLOCKS READS THE SET'S MEASURES (board kvk/PtSignIn,
+ * measured with compdiff). The designed-header rules above set the sign-in
+ * page's own padding, intro and card text, and outweigh the set tokens of the
+ * blocks layout; these rules weigh more, so the set's band padding, heading-1
+ * size, lead and card-text tokens reach the page. Each keeps today's value
+ * when the set names none. A page on the light ground runs on to the footer.
+ */
+.pq-site:has(.pq-site__header--designed) .pq-signin.pq-signin--with-blocks.pq-signin--ground {
+	padding-block: var(--nldesign-website-band-padding-block-start, 32px)
+		var(--nldesign-website-band-padding-block-end, 72px);
+}
+
+.pq-site__main:has(.pq-signin--ground),
+.pq-site .pq-account:has(.pq-signin--ground) {
+	padding-block-end: 0;
+}
+
+.pq-site .pq-signin--with-blocks .pq-signin__title.utrecht-heading-1 {
+	font-size: var(--nldesign-website-heading-1-font-size, var(--utrecht-heading-1-font-size));
+}
+
+.pq-site:has(.pq-site__header--designed) .pq-signin--with-blocks .pq-signin__title.utrecht-heading-1 {
+	margin-block-end: 0;
+}
+
+.pq-site:has(.pq-site__header--designed) .pq-signin--with-blocks .pq-signin__intro.utrecht-paragraph {
+	max-inline-size: var(--nldesign-website-lead-max-width, 760px);
+	margin-block: 16px var(--nldesign-website-signin-intro-gap, 32px);
+	font-size: var(--nldesign-website-lead-font-size, 1.25rem);
+	font-weight: var(--nldesign-website-lead-font-weight, 300);
+	line-height: var(--nldesign-website-lead-line-height, 1.5) !important;
+}
+
+.pq-signin--with-blocks .pq-signin__card-title.utrecht-heading-3 {
+	font-size: 22px;
+	line-height: 28px;
+}
+
+.pq-site:has(.pq-site__header--designed) .pq-signin--with-blocks .pq-signin__card-text.utrecht-paragraph,
+.pq-site:has(.pq-site__header--designed)
+	.pq-signin--with-blocks
+	.pq-signin__card:only-child
+	.pq-signin__card-text.utrecht-paragraph {
+	margin-block-start: 10px;
+	color: inherit;
+	font-size: var(--nldesign-website-signin-intro-font-size, 1.125rem);
+	font-weight: var(--nldesign-website-signin-intro-font-weight, 400);
+	line-height: 1.5 !important;
+}
+
+/* The card's parts keep the board's own distances, not the card's gap. */
+.pq-signin--with-blocks .pq-signin__card {
+	gap: 0;
+}
+
+/* Without a mark, the title and its line are the card's own rows, as drawn. */
+.pq-signin--with-blocks .pq-signin__card .pq-signin__card-head:not(:has(.pq-signin__mark)),
+.pq-signin--with-blocks
+	.pq-signin__card
+	.pq-signin__card-head:not(:has(.pq-signin__mark))
+	> div {
+	display: contents;
+}
+
+.pq-signin--with-blocks .pq-password-signin__field {
+	gap: 6px;
+}
+
+.pq-signin--with-blocks .pq-signin__unavailable-note.pq-signin__hint {
+	margin-block: 16px 0;
+}
+
+.pq-signin--with-blocks .pq-signin__card .pq-password-signin,
+.pq-signin--with-blocks .pq-signin__unavailable-buttons {
+	margin-block-start: 20px;
+}
+
+/*
  * THE FOOTER UNDER A LOCKUP HEADER (mijn-kvk-footer, board kvk/PtFooter).
  * A portal that sets its name as a lockup may name its footer's measures:
  *
@@ -4746,4 +4936,50 @@ body:has(.pq-plain__header) .pq-site__skip {
 	h3.ac-footer__menu-title {
 	font-family: var(--nldesign-website-footer-heading-font-family, inherit);
 	font-size: var(--nldesign-website-footer-heading-font-size, 1.125rem);
+}
+
+/*
+ * ============================================================================
+ * THE START PAGE'S MEASURES AFTER THE FIRST RUN (kvk-portal-start-measures,
+ * board kvk/PtStart, measured 5 Dec 2026).
+ *
+ * - An `nlHeading` at level 1 takes the set's website heading size. The
+ *   bridge already maps it onto --utrecht-heading-1-font-size, but a set that
+ *   names the Utrecht token itself (KVK, from its own tokens) won there. For
+ *   every other set both are the same value, so nothing changes.
+ * - The tiles look (only KVK draws it) keeps its 20px task names and gives
+ *   its heading the set's second heading size, not the designed header's
+ *   26px "Direct regelen" heading.
+ * - A list of checks writes in the website's text colour when a set names it.
+ * - The outline sign-in card's button may take its own colour.
+ * ============================================================================
+ */
+.pq-site [data-testid='nl-heading'].utrecht-heading-1 {
+	font-size: var(--nldesign-website-heading-1-font-size, var(--utrecht-heading-1-font-size, revert));
+}
+
+.pq-site .nl-quick-tasks--tiles .nl-quick-tasks__heading,
+.pq-site:has(.pq-site__header--designed) .nl-quick-tasks--tiles .nl-quick-tasks__heading {
+	font-size: var(--nldesign-website-heading-2-font-size, 1.625rem);
+	line-height: var(--nldesign-website-heading-2-line-height, 1.2);
+}
+
+.pq-site .nl-quick-tasks--tiles .nl-quick-tasks__label,
+.pq-site:has(.pq-site__header--designed) .nl-quick-tasks--tiles .nl-quick-tasks__label {
+	font-size: inherit;
+}
+
+.pq-site .nl-list-checks {
+	color: var(--nldesign-website-color-text, inherit);
+}
+
+.pq-site .nl-signin-card--outline .nl-signin-card__button.utrecht-button--primary-action {
+	--_utrecht-button-appearance-background-color: var(
+		--nldesign-website-signin-button-color,
+		var(--utrecht-button-primary-action-background-color)
+	);
+	--_utrecht-button-appearance-border-color: var(
+		--nldesign-website-signin-button-color,
+		var(--utrecht-button-primary-action-border-color)
+	);
 }

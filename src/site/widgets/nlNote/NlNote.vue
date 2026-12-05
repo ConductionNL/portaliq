@@ -77,7 +77,7 @@ export default {
 	computed: {
 		/**
 		 * @return {string} The ground, or '' for the plain note.
-		 * @spec openspec/changes/portal-start-page-blocks/specs/portaliq-cms/spec.md#requirement-a-note-may-stand-on-a-ground-with-buttons
+		 * @spec openspec/changes/archive/2026-12-05-portal-start-page-blocks/specs/portaliq-cms/spec.md#requirement-a-note-may-stand-on-a-ground-with-buttons
 		 */
 		blockTone() {
 			return TONES.includes(this.tone) ? this.tone : ''
@@ -85,7 +85,7 @@ export default {
 
 		/**
 		 * @return {Array<object>} The buttons with a label and a usable address.
-		 * @spec openspec/changes/portal-start-page-blocks/specs/portaliq-cms/spec.md#requirement-a-note-may-stand-on-a-ground-with-buttons
+		 * @spec openspec/changes/archive/2026-12-05-portal-start-page-blocks/specs/portaliq-cms/spec.md#requirement-a-note-may-stand-on-a-ground-with-buttons
 		 */
 		links() {
 			return (Array.isArray(this.buttons) ? this.buttons : [])

@@ -74,6 +74,16 @@ interface NotificationChannelsInterface {
 	public function kindOf(array $record): string;
 
 	/**
+	 * The kind of a notice from its rule key and record.
+	 *
+	 * @param string                $ruleKey The rule key.
+	 * @param array<string, string> $record  The record, or [].
+	 *
+	 * @return string
+	 */
+	public function kindOfRule(string $ruleKey, array $record): string;
+
+	/**
 	 * Whether the account wants this kind on this channel. A missing choice
 	 * means on. Push is never wanted while the bound transport cannot put a
 	 * push on a device: the attempt would be logged as sent for nothing.

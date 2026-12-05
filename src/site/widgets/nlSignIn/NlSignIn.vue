@@ -224,7 +224,7 @@ export default {
 		 * The link after the note, when it has a label and a usable address.
 		 *
 		 * @return {object|null}
-		 * @spec openspec/changes/portal-start-page-blocks/specs/portaliq-cms/spec.md#requirement-the-sign-in-cards-note-may-end-in-a-link
+		 * @spec openspec/changes/archive/2026-12-05-portal-start-page-blocks/specs/portaliq-cms/spec.md#requirement-the-sign-in-cards-note-may-end-in-a-link
 		 */
 		noteAnchor() {
 			const label = String(this.noteLink?.label ?? '').trim()
@@ -599,9 +599,17 @@ export default {
 	font-size: 0.9375rem;
 }
 
+/* The link runs on in the note's line (board kvk/PtStart); the shared link
+   style lays a link out as a flex box, which broke it onto a line of its own. */
+.nl-signin-card .nl-signin-card__note-link {
+	display: inline;
+}
+
 /* A space between the note and its link, which the template cannot carry. */
 .nl-signin-card__note-link::before {
 	content: ' ';
+	display: inline-block;
+	white-space: pre;
 }
 
 /*
@@ -612,6 +620,38 @@ export default {
 .nl-signin-card--outline {
 	padding: var(--nldesign-website-signin-card-padding, 1.5rem);
 	gap: var(--nldesign-website-signin-card-gap, 0.875rem);
+}
+
+.nl-signin-card--outline .nl-signin-card__intro {
+	font-size: var(
+		--nldesign-website-signin-intro-font-size,
+		var(--utrecht-paragraph-font-size, inherit)
+	);
+	font-weight: var(
+		--nldesign-website-signin-intro-font-weight,
+		var(--utrecht-paragraph-font-weight, inherit)
+	);
+}
+
+.nl-signin-card--outline .utrecht-button.nl-signin-card__button {
+	border-color: var(
+		--nldesign-website-signin-button-color,
+		var(
+			--utrecht-button-primary-action-border-color,
+			var(--nldesign-color-primary, currentcolor)
+		)
+	);
+	border-radius: var(
+		--nldesign-website-signin-button-radius,
+		var(--utrecht-button-border-radius, 0)
+	);
+	background-color: var(
+		--nldesign-website-signin-button-color,
+		var(
+			--utrecht-button-primary-action-background-color,
+			var(--nldesign-color-primary, ButtonFace)
+		)
+	);
 }
 
 .nl-signin-card .nl-signin-card__note {

@@ -84,6 +84,13 @@ final class NotificationDispatchRun {
 	public string $deepLink = '';
 
 	/**
+	 * The notice's kind, once the channels are chosen.
+	 *
+	 * @var string
+	 */
+	public string $kind = '';
+
+	/**
 	 * Constructor.
 	 *
 	 * @param array<string, mixed>  $argument     The job argument.

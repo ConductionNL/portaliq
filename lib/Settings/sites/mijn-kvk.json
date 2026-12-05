@@ -176,7 +176,8 @@
 						"utilityTools": true,
 						"lockup": true,
 						"stripePlacement": "top",
-						"otherLanguagesOnly": true
+						"otherLanguagesOnly": true,
+						"languageIcon": true
 					}
 				}
 			]
@@ -532,7 +533,8 @@
 						"gridHeight": 1,
 						"props": {
 							"label": "Lees meer over Mijn KVK",
-							"href": "/mijn"
+							"href": "/mijn",
+							"chevron": true
 						}
 					},
 					{
