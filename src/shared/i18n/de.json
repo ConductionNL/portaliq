@@ -648,5 +648,13 @@
 	"We cannot show this survey right now. Try again later.": "Wir können diese Umfrage gerade nicht anzeigen. Versuchen Sie es später erneut.",
 	"We have received your answers. You can close this page.": "Wir haben Ihre Antworten erhalten. Sie können diese Seite schließen.",
 	"Your answers are anonymous: they do not carry your name.": "Ihre Antworten sind anonym: Ihr Name wird nicht gespeichert.",
-	"Your answers are kept with your name.": "Ihre Antworten werden mit Ihrem Namen gespeichert."
+	"Your answers are kept with your name.": "Ihre Antworten werden mit Ihrem Namen gespeichert.",
+	"Messages and notifications": "Nachrichten und Benachrichtigungen",
+	"E-mail about a new message is on.": "E-Mail bei einer neuen Nachricht ist an.",
+	"E-mail about a new message is off.": "E-Mail bei einer neuen Nachricht ist aus.",
+	"E-mail about a change on a case is on.": "E-Mail bei einer Änderung in einem Vorgang ist an.",
+	"E-mail about a change on a case is off.": "E-Mail bei einer Änderung in einem Vorgang ist aus.",
+	"News is on.": "Neuigkeiten sind an.",
+	"News is off.": "Neuigkeiten sind aus.",
+	"You change this under Messages.": "Ändern können Sie das unter Nachrichten."
 }

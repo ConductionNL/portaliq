@@ -4162,6 +4162,26 @@ to the card's own words; a row with a route MUST open that page, a row without o
 - **AND** in English she reads "Your data and privacy", "Who sees what" and "privacy statement"
 - @e2e exclude pinned by `tests/registered-details.spec.mjs` and `PortalDetailsCardsTest`; live check in the change's tasks
 
+### Requirement: A portal may sum up the resident's notice choices on My details
+
+A portal MAY declare `detailsNotices`, a list of notice kinds out of `case.updated`, `message.created`
+and `news`; the shell MUST keep only those kinds, each once, in the portal's order. When the list is
+not empty, My details MUST read the resident's notice choices and draw one card "Messages and
+notifications" with a link "Messages" to the messages page, where the choices are changed, and one
+line that says per kind whether it is on: e-mail for `case.updated` and `message.created` (on while
+the resident made no choice), any channel for `news` (off until the resident opts in, REQ-NAP-014),
+closed by "You change this under Messages.". `news` MUST be said only when an app on the portal sends
+news. A channel that sends nothing (such as SMS, Ruben's answer of 5 December 2026) is never said.
+Without the list, or without the resident's choices, the page MUST show no card.
+
+#### Scenario: board zuidwaard/PtAccount, Berichten en meldingen
+- **GIVEN** Mijn Zuidwaard declares `detailsNotices: [message.created, news]` and words "News is off." as "Nieuws van Zuidwaard staat uit." and "You change this under Messages." as "Je past dit aan bij je berichten."
+- **AND** Wilma has e-mail for new messages on and has not opted in to news
+- **WHEN** Wilma opens Mijn gegevens in Dutch
+- **THEN** she reads the card "Berichten en meldingen" with the link "Berichten" to her messages and the line "E-mail bij een nieuw bericht staat aan. Nieuws van Zuidwaard staat uit. Je past dit aan bij je berichten."
+- **AND** the board's SMS sentence is not drawn, since no SMS transport exists
+- @e2e exclude pinned by `tests/details-notice-summary.spec.mjs` and `PortalShellTest`; live check in the pull request
+
 ### Requirement: A detail field may read as an account number and name other fields of its record
 
 A `fieldConfigs` entry MAY carry `format: iban`; the normaliser MUST keep it, and the site MUST write

@@ -37,6 +37,11 @@ use stdClass;
 class PortalShell {
 
 	/**
+	 * The notice kinds a resident chooses for (portal-notifications-and-preferences).
+	 */
+	private const NOTICE_KINDS = ['case.updated', 'message.created', 'news'];
+
+	/**
 	 * The header shapes a portal may choose. The first is the default.
 	 */
 	public const HEADER_VARIANTS = ['double', 'single', 'emblem'];
@@ -122,6 +127,8 @@ class PortalShell {
 			'detailsIntros'  => $this->greetingLines(lines: ($portal['detailsIntros'] ?? null)),
 			// The portal's own cards at the end of My details, such as privacy (board zuidwaard/PtAccount).
 			'detailsCards'   => $this->detailsCards->project(cards: ($portal['detailsCards'] ?? null)),
+			// The notice kinds My details sums up in one line (board zuidwaard/PtAccount: Berichten en meldingen).
+			'detailsNotices' => $this->detailsNotices(notices: ($portal['detailsNotices'] ?? null)),
 			// The buttons beside that greeting (greeting-actions-from-the-portal).
 			'greetingActions' => $this->greetingActions->project(actions: ($portal['greetingActions'] ?? null)),
 			// The company's facts on the overview, filled from the session (example-site-mijn-kvk T03).
@@ -611,6 +618,31 @@ class PortalShell {
 
 		return $out;
 	}//end greetingLines()
+
+	/**
+	 * The notice kinds My details sums up, in the portal's order: only kinds
+	 * the resident can choose for, each once.
+	 *
+	 * @param mixed $notices The portal's `detailsNotices`.
+	 *
+	 * @return array<int, string> The kinds; empty shows no summary.
+	 *
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-sum-up-the-residents-notice-choices-on-my-details
+	 */
+	private function detailsNotices(mixed $notices): array {
+		if (is_array($notices) === false || array_is_list($notices) === false) {
+			return [];
+		}
+
+		$out = [];
+		foreach ($notices as $kind) {
+			if (in_array($kind, self::NOTICE_KINDS, true) === true && in_array($kind, $out, true) === false) {
+				$out[] = $kind;
+			}
+		}
+
+		return $out;
+	}//end detailsNotices()
 
 	/**
 	 * A scalar as trimmed text; anything else as empty.

@@ -49,6 +49,10 @@
 		"detailsIntros": {
 			"en": "This is how we know you. Is something wrong? Change it here, and we use it straight away for your appointments, invoices and messages."
 		},
+		"detailsNotices": [
+			"message.created",
+			"news"
+		],
 		"detailsCards": [
 			{
 				"title": "Je gegevens en privacy",
@@ -91,6 +95,9 @@
 		"texts": {
 			"nl": {
 				"All": "Alle",
+				"News is on.": "Nieuws van Zuidwaard staat aan.",
+				"News is off.": "Nieuws van Zuidwaard staat uit.",
+				"You change this under Messages.": "Je past dit aan bij je berichten.",
 				"Unread ({count})": "Nieuw ({count})",
 				"Add an e-mail address so we can tell you when something changes.": "Voeg een e-mailadres toe. Dan laten we je weten als er iets verandert.",
 				"What you still have to do": "Wat je nog moet doen",

@@ -648,5 +648,13 @@
 	"We cannot show this survey right now. Try again later.": "We kunnen deze enquête nu niet tonen. Probeer het later opnieuw.",
 	"We have received your answers. You can close this page.": "We hebben je antwoorden ontvangen. Je kunt deze pagina sluiten.",
 	"Your answers are anonymous: they do not carry your name.": "Je antwoorden zijn anoniem: je naam staat er niet bij.",
-	"Your answers are kept with your name.": "Je antwoorden worden bewaard met je naam."
+	"Your answers are kept with your name.": "Je antwoorden worden bewaard met je naam.",
+	"Messages and notifications": "Berichten en meldingen",
+	"E-mail about a new message is on.": "E-mail bij een nieuw bericht staat aan.",
+	"E-mail about a new message is off.": "E-mail bij een nieuw bericht staat uit.",
+	"E-mail about a change on a case is on.": "E-mail bij een wijziging in een zaak staat aan.",
+	"E-mail about a change on a case is off.": "E-mail bij een wijziging in een zaak staat uit.",
+	"News is on.": "Nieuws staat aan.",
+	"News is off.": "Nieuws staat uit.",
+	"You change this under Messages.": "Aanpassen kan bij Berichten."
 }

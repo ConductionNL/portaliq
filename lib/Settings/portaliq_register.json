@@ -3,7 +3,7 @@
     "info": {
         "title": "Portaliq Register",
         "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry, traffic record, form and landing-page submission the app reads and writes.",
-        "version": "0.171.0"
+        "version": "0.172.0"
     },
     "x-openregister": {
         "type": "application",
@@ -20,7 +20,7 @@
                 "slug": "portaliq",
                 "title": "Portaliq Register",
                 "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry and traffic record the app reads and writes.",
-                "version": "0.171.0",
+                "version": "0.172.0",
                 "schemas": [
                     "exampleDocument",
                     "glossaryTerm",
@@ -2931,7 +2931,7 @@
             "portal": {
                 "slug": "portal",
                 "icon": "Web",
-                "version": "0.64.0",
+                "version": "0.65.0",
                 "title": "Portal",
                 "authorization": {
                     "read": [
@@ -3708,6 +3708,24 @@
                         "example": {
                             "en": "This is how we know you. Is something wrong? Change it here."
                         }
+                    },
+                    "detailsNotices": {
+                        "title": "Notice choices summed up on My details",
+                        "type": "array",
+                        "description": "The notice kinds My details sums up in one card, in this order, as the resident set them (board zuidwaard/PtAccount: Berichten en meldingen, 'E-mail bij een nieuw bericht staat aan. Nieuws staat uit.'), with a link to the messages page where they change them. news is said only when an app on the portal sends news. Empty shows no card.",
+                        "items": {
+                            "type": "string",
+                            "enum": [
+                                "case.updated",
+                                "message.created",
+                                "news"
+                            ]
+                        },
+                        "maxItems": 3,
+                        "example": [
+                            "message.created",
+                            "news"
+                        ]
                     },
                     "detailsCards": {
                         "title": "Cards at the end of My details",
