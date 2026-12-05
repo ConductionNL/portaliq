@@ -11,9 +11,7 @@ import { dueValueOf } from '../../../shared/casePage.js'
 import { caseStatus, caseTitle } from '../../../shared/myCases.js'
 import { formatTag } from '../../../shared/readingLanguage.js'
 import { isClosedCase } from './closedCase.js'
-
-/** The languages the mijn words are written in, so a date reads in theirs. */
-const CARRIED = ['nl', 'en', 'fr', 'de']
+import { MIJN_LANGUAGES as CARRIED } from './languages.js'
 
 export { isClosedCase }
 

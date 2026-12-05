@@ -677,3 +677,22 @@ test('the mijn words read French and German with the same keys', () => {
 	assert.equal(mijnTranslator(null, 'es')('Switch to'), 'Switch to')
 	assert.equal(mijnTranslator((key) => (key === 'Sign in' ? 'Se connecter (site)' : key), 'fr')('Sign in'), 'Se connecter (site)')
 })
+
+// The mijn dates, numbers and joining words follow a French or German page
+// too, and the list of languages matches the words in strings.js.
+test('the mijn dates and joining words read French and German', async () => {
+	const { MIJN_LANGUAGES } = await import('../src/site/components/mijn/languages.js')
+	const { stepMoment } = await import('../src/site/components/mijn/stepMoment.js')
+	const { listInWords, markText } = await import('../src/site/components/mijn/displays.js')
+	const { clockOf } = await import('../src/site/components/mijn/timetable.js')
+	assert.deepEqual([...MIJN_LANGUAGES].sort(), Object.keys(strings).sort())
+	assert.equal(stepMoment('2026-12-07T14:20:00', 'fr'), 'lundi 7 décembre, 14:20')
+	assert.equal(stepMoment('2026-12-07T14:20:00', 'nl'), 'maandag 7 december, 14.20 uur')
+	assert.match(stepMoment('2026-12-07', 'de'), /^Montag, 7\. Dezember$/)
+	assert.equal(listInWords(['A', 'B', 'C'], 'fr'), 'A, B et C')
+	assert.equal(listInWords(['A', 'B'], 'de'), 'A und B')
+	assert.equal(listInWords(['A', 'B'], 'es'), 'A and B')
+	assert.equal(markText(7.5, 'de'), '7,5')
+	assert.equal(clockOf(new Date(2026, 11, 7, 8, 5), 'fr'), '08:05')
+	assert.equal(clockOf(new Date(2026, 11, 7, 8, 5), 'nl'), '08.05')
+})

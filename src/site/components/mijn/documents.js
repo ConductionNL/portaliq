@@ -9,6 +9,7 @@
 // @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-a-cases-documents-and-history-must-render-as-file-items-and-a-contact-timeline-req-smo-005
 
 import { formatTag, textLanguage } from '../../../shared/readingLanguage.js'
+import { MIJN_LANGUAGES as CARRIED } from './languages.js'
 import { organisationKind } from './organisationKind.js'
 
 /** File types a resident recognises by name, by media type. */
@@ -24,9 +25,6 @@ const TYPES = {
 	'image/png': 'PNG',
 	'text/plain': 'TXT',
 }
-
-/** The languages the mijn words are written in. */
-const CARRIED = ['nl', 'en', 'fr', 'de']
 
 /**
  * The page language: one the mijn words carry (`nl`, `en`, `fr`, `de`),
