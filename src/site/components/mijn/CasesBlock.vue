@@ -69,6 +69,7 @@
 					:card="entry.card"
 					:route="entry.route"
 					:display="cardDisplay"
+					:line="entry.line"
 					@open="open(entry)" />
 			</ul>
 			<p
@@ -87,6 +88,7 @@ import CaseCard from './CaseCard.vue'
 import EmptyState from './EmptyState.vue'
 import LoadError from './LoadError.vue'
 import Skeleton from './Skeleton.vue'
+import { filledLine } from '../../lib/recordHead.js'
 import {
 	keepRecordToOpen,
 	listRoute,
@@ -282,7 +284,7 @@ export default {
 		 *
 		 * @param {object} row The case row.
 		 * @param {number} index Its place, the key of a row without an id.
-		 * @return {object} `{id, link, route, card}`.
+		 * @return {object} `{id, link, route, card, line}`.
 		 * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-a-case-card-must-show-what-a-resident-needs-to-decide-whether-to-open-it-req-smo-002
 		 */
 		entryOf(row, index) {
@@ -296,6 +298,8 @@ export default {
 					...this.cardContext,
 					steps: this.steps[id]?.steps || null,
 				}),
+
+				line: filledLine(this.block?.line, row, this.locale),
 			}
 		},
 

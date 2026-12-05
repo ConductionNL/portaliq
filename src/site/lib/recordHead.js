@@ -60,6 +60,35 @@ export function recordHeadFor(heads, where) {
 }
 
 /**
+ * A line of parts joined by a middle dot, filled from a record: each part is
+ * one "sentence", filled whole or left out whole when a field it names is
+ * empty ("{identifier} · ingediend {startDate}"). Also the line under a case
+ * row (blockLayout `line`).
+ *
+ * @param {string} line The line with `{field}` placeholders.
+ * @param {object} record The record.
+ * @param {string} locale The page language.
+ * @return {string} The filled line, or ''.
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-lay-out-the-blocks-an-app-contributes
+ */
+export function filledLine(line, record, locale) {
+	if (!record || typeof record !== 'object') {
+		return ''
+	}
+	return String(line || '')
+		.split(' · ')
+		.map((part) => part.trim())
+		.filter(Boolean)
+		.map((part) =>
+			NAMES_A_FIELD.test(part)
+				? fillTemplate(`${part}.`, record, { locale }).map((filled) => filled.replace(/\.$/, ''))[0]
+				: part,
+		)
+		.filter((part) => typeof part === 'string' && part !== '')
+		.join(' · ')
+}
+
+/**
  * The head over the open record, filled from it: `badge` (the value of its
  * `badgeField`), `meta` (the meta line's parts joined with ` · `, a part
  * whose field is empty left out) and `intro` (its sentences, a sentence whose
@@ -81,18 +110,7 @@ export function filledHead(head, record, locale) {
 		typeof badgeValue === 'string' || typeof badgeValue === 'number'
 			? String(badgeValue).trim()
 			: ''
-	// A meta part is one "sentence": filled whole, or left out whole.
-	const meta = words.meta
-		.split(' · ')
-		.map((part) => part.trim())
-		.filter(Boolean)
-		.map((part) =>
-			NAMES_A_FIELD.test(part)
-				? fillTemplate(`${part}.`, record, { locale }).map((filled) => filled.replace(/\.$/, ''))[0]
-				: part,
-		)
-		.filter((part) => typeof part === 'string' && part !== '')
-		.join(' · ')
+	const meta = filledLine(words.meta, record, locale)
 	const intro = fillTemplate(words.intro, record, { locale })
 	if (badge === '' && meta === '' && intro.length === 0) {
 		return null

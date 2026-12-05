@@ -5,7 +5,8 @@
 // how a block draws (`display`), what it is called (`label`, per language in
 // `labels`) and where it stands on the page (`place`: `top` across the
 // width, `main`, or `aside` in a side column), in which order it stands
-// (`order`) and whether it stands at all (`hidden`). The app's page stays generic;
+// (`order`), whether it stands at all (`hidden`) and one line under each of
+// its items (`line`, per language in `lines`). The app's page stays generic;
 // the portal draws it the way its own boards do. Plain functions without
 // Vue, so node tests them.
 //
@@ -22,18 +23,21 @@ const DISPLAYS = {
 
 /**
  * The label of an entry in the page language: `labels[locale]` (or its
- * language, `en` for `en-GB`), else `label`, else ''.
+ * language, `en` for `en-GB`), else `label`, else ''. The same for the item
+ * line with `line` and `lines`.
  *
  * @param {object} entry The layout entry.
  * @param {string} locale The page language.
- * @return {string} The label, or ''.
+ * @param {string} one The key of the text (`label`).
+ * @param {string} many The key of the text per language (`labels`).
+ * @return {string} The text, or ''.
  */
-function labelIn(entry, locale) {
+function labelIn(entry, locale, one = 'label', many = 'labels') {
 	const all =
-		entry.labels && typeof entry.labels === 'object' ? entry.labels : {}
+		entry[many] && typeof entry[many] === 'object' ? entry[many] : {}
 	const lang = String(locale || '')
 	const own = all[lang] || all[lang.split('-')[0]]
-	return String((typeof own === 'string' && own) || entry.label || '').trim()
+	return String((typeof own === 'string' && own) || entry[one] || '').trim()
 }
 
 /**
@@ -90,6 +94,11 @@ function laidOut(block, entry, locale) {
 	const label = labelIn(entry, locale)
 	if (label !== '') {
 		changed.label = label
+	}
+	// One line under each item, filled from its record by the block.
+	const line = labelIn(entry, locale, 'line', 'lines')
+	if (line !== '') {
+		changed.line = line
 	}
 	if (PLACES.includes(entry.place)) {
 		changed.place = entry.place
