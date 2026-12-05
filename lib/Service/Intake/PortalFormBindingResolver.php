@@ -376,6 +376,8 @@ class PortalFormBindingResolver implements PortalFormBindingResolverInterface {
 	private function renderSettings(array $binding): array {
 		return [
 			'addressLookup' => (($binding['addressLookup'] ?? false) === true),
+			// A form in parts shows them as a task list beside it (board frankendesk/PtForm).
+			'progress' => ((($binding['progress'] ?? '') === 'tasks') ? 'tasks' : 'steps'),
 			'prefillFromEarlierCases' => (($binding['prefillFromEarlierCases'] ?? false) === true),
 			'challenge' => (($binding['challenge'] ?? false) === true),
 			// The form shows "Voor medewerkers" (resident-identity-in-forms T06).

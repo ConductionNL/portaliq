@@ -10047,6 +10047,13 @@
                         "description": "The start form's address, when the intake is external.",
                         "example": "https://formulieren.gemeente-x.nl/verhuizing"
                     },
+                    "progress": {
+                        "title": "Progress",
+                        "type": "string",
+                        "enum": ["steps", "tasks"],
+                        "description": "How a form in parts shows its progress: 'steps' (default) the progress list above the form, 'tasks' a task list beside it with each part's state as a tag (Klaar, Bezig, Nog doen).",
+                        "example": "tasks"
+                    },
                     "addressLookup": {
                         "title": "Address lookup",
                         "type": "boolean",

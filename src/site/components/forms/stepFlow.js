@@ -212,6 +212,22 @@ export default {
 		 *
 		 * @spec openspec/changes/archive/2026-11-29-site-multi-step-forms/specs/portal-intake-form/spec.md#requirement-a-form-with-steps-must-end-with-a-review-and-a-confirmation-req-smf-011
 		 */
+		/**
+		 * Back to a finished part from the task list beside the form; the
+		 * next "Volgende stap" goes on from there, not to the review.
+		 *
+		 * @param {number} index The part's index, before the current one.
+		 * @spec openspec/changes/form-task-list/specs/portal-intake-form/spec.md#requirement-a-form-in-parts-may-show-its-parts-as-a-task-list-beside-the-form
+		 */
+		revisitStep(index) {
+			if (index >= this.stepIndex) {
+				return
+			}
+			this.errors = {}
+			this.backToReview = false
+			this.openStep(index)
+		},
+
 		editStep(index) {
 			this.errors = {}
 			this.backToReview = true
