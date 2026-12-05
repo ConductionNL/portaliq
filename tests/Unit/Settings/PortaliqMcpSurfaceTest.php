@@ -303,11 +303,17 @@ class PortaliqMcpSurfaceTest extends TestCase {
 		$this->assertSame(['lib/Mcp/PortaliqToolProvider.php'], $providers);
 
 		$application = (string)file_get_contents(self::ROOT . '/lib/AppInfo/Application.php');
-		$this->assertSame(0, preg_match_all('/registerServiceAlias\([^;]*IMcpToolProvider/s', $application));
-		$this->assertMatchesRegularExpression('/registerEventListener\(\s*RegisterMcpToolProvidersEvent::class,\s*McpToolProvidersListener::class\s*\)/s', $application);
+		$this->assertSame(
+			expected: 0,
+			actual: preg_match_all('/registerServiceAlias\([^;]*IMcpToolProvider/s', $application)
+		);
+		$this->assertMatchesRegularExpression(
+			pattern: '/registerEventListener\(\s*RegisterMcpToolProvidersEvent::class,\s*McpToolProvidersListener::class\s*\)/s',
+			string: $application
+		);
 
 		$listener = (string)file_get_contents(self::ROOT . '/lib/Listener/McpToolProvidersListener.php');
-		$this->assertMatchesRegularExpression('/private readonly PortaliqToolProvider \$provider/', $listener);
-		$this->assertStringContainsString('$event->registerProvider($this->provider);', $listener);
+		$this->assertMatchesRegularExpression(pattern: '/private readonly PortaliqToolProvider \$provider/', string: $listener);
+		$this->assertStringContainsString(needle: '$event->registerProvider($this->provider);', haystack: $listener);
 	}//end testOnlyTheGovernedProviderIsRegistered()
 }//end class

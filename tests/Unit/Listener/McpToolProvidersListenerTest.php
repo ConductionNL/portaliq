@@ -36,7 +36,7 @@ class McpToolProvidersListenerTest extends TestCase {
 	 * @return PortaliqToolProvider
 	 */
 	private function provider(): PortaliqToolProvider {
-		return $this->createMock(PortaliqToolProvider::class);
+		return $this->createMock(originalClassName: PortaliqToolProvider::class);
 	}//end provider()
 
 	/**
@@ -48,9 +48,9 @@ class McpToolProvidersListenerTest extends TestCase {
 		$provider = $this->provider();
 		$event = new RegisterMcpToolProvidersEvent();
 
-		(new McpToolProvidersListener($provider))->handle($event);
+		(new McpToolProvidersListener(provider: $provider))->handle($event);
 
-		$this->assertSame([$provider], $event->getProviders());
+		$this->assertSame(expected: [$provider], actual: $event->getProviders());
 	}//end testAnnouncesTheProviderOnTheEvent()
 
 	/**
@@ -61,8 +61,8 @@ class McpToolProvidersListenerTest extends TestCase {
 	public function testIgnoresOtherEvents(): void {
 		$event = new Event();
 
-		(new McpToolProvidersListener($this->provider()))->handle($event);
+		(new McpToolProvidersListener(provider: $this->provider()))->handle($event);
 
-		$this->addToAssertionCount(1);
+		$this->addToAssertionCount(count: 1);
 	}//end testIgnoresOtherEvents()
 }//end class
