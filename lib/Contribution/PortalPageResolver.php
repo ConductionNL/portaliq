@@ -93,6 +93,42 @@ class PortalPageResolver {
 	}//end normalisePages()
 
 	/**
+	 * The blocks a portal restates for one contributed page, resolved against
+	 * the page's own contribution exactly as the contribution's blocks were
+	 * (a-portal-restates-a-pages-blocks). Empty when none survive: the page
+	 * then keeps the blocks its app declared.
+	 *
+	 * @param array<string, mixed>             $page        The normalised page.
+	 * @param mixed                            $blocks      The blocks the portal declares for it.
+	 * @param array<int, array<string, mixed>> $collections The contribution's collections.
+	 * @param array<int, array<string, mixed>> $actions     The contribution's actions.
+	 * @param array<int, mixed>                $pages       The contribution's pages.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 *
+	 * @spec openspec/changes/portal-restates-page-blocks/specs/portal-page-choice/spec.md
+	 */
+	public function restatedBlocks(array $page, mixed $blocks, array $collections, array $actions, array $pages): array {
+		$resolved = $this->blocks->normaliseBlocks(
+			blocks: $blocks,
+			collectionIds: $this->ids(entries: $collections),
+			actionIds: $this->ids(entries: $actions),
+			collections: $collections,
+			pageIds: $this->ids(entries: array_filter($pages, 'is_array'))
+		);
+		if ($resolved === []) {
+			return [];
+		}
+
+		$records = array_filter(
+			[($page['record']['collection'] ?? null), ($page['records']['collection'] ?? null)],
+			'is_string'
+		);
+
+		return (new ListBlockNormaliser())->recordPageOnly(blocks: $resolved, recordCollections: array_values($records));
+	}//end restatedBlocks()
+
+	/**
 	 * Resolve ONE declared page, or null when it is malformed or every one of
 	 * its blocks dropped.
 	 *

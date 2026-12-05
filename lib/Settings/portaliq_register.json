@@ -6057,6 +6057,14 @@
                                         "type": "boolean",
                                         "title": "Hidden",
                                         "description": "Whether the page is left out of the navigation."
+                                    },
+                                    "blocks": {
+                                        "type": "array",
+                                        "title": "Blocks",
+                                        "description": "Blocks that replace the page's own blocks on this portal only, in the same shape an app declares them. Blocks that do not resolve against the app's collections and actions drop; when none is left the page keeps its own.",
+                                        "items": {
+                                            "type": "object"
+                                        }
                                     }
                                 }
                             }
