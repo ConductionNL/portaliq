@@ -212,3 +212,18 @@ test('the case card draws the line and the step line only on a lined row, the nu
 	assert.match(block, /line: filledLine\(this\.block\?\.line, row, this\.locale\)/)
 	assert.match(block, /:line="entry\.line"/)
 })
+
+test('the Berichtenbox rows take the line "sender · day", a square while unread (board rijkshuisstijl/PtOverview)', async () => {
+	const { filledLine } = await import('../src/site/lib/recordHead.js')
+	const overview = { id: 'overzicht', blocks: [{ type: 'inbox', collection: 'berichten', display: 'list' }] }
+	const layout = JSON.parse(read('lib/Settings/sites/mijnoverheid-voorbeeld.json')).portal.blockLayout
+	const block = withBlockLayout(overview, layout, 'dossiq', 'nl').blocks[0]
+	assert.equal(block.line, '{senderRole} · {day}')
+	assert.equal(filledLine(block.line, { senderRole: 'Ministerie van Voorbeeldzaken', day: 'vandaag' }, 'nl'), 'Ministerie van Voorbeeldzaken · vandaag')
+	// A message without a sender reads its day alone.
+	assert.equal(filledLine(block.line, { day: '4 november' }, 'nl'), '4 november')
+	const inbox = read('src/site/components/mijn/InboxBlock.vue')
+	assert.match(inbox, /v-else-if="plain && lined"/)
+	assert.match(inbox, /'pq-inbox-block__dot--unread': entry\.unread/)
+	assert.match(inbox, /<span v-if="entry\.unread" class="sr-only">/)
+})

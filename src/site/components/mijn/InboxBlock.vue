@@ -98,6 +98,38 @@
 				<span class="pq-inbox-block__plain-day">{{ entry.day }}</span>
 			</li>
 		</ul>
+		<!-- The plain list with the portal's line (board rijkshuisstijl/PtOverview):
+		     a square while unread, the title over "sender · day". -->
+		<ul
+			v-else-if="plain && lined"
+			class="pq-inbox-block__plain pq-inbox-block__plain--lined">
+			<li
+				v-for="entry in entries"
+				:key="entry.key"
+				class="pq-inbox-block__plain-row"
+				data-testid="mijn-inbox-plain-row">
+				<span
+					class="pq-inbox-block__dot"
+					:class="{ 'pq-inbox-block__dot--unread': entry.unread }"
+					aria-hidden="true" />
+				<span class="pq-inbox-block__recent-words">
+					<a
+						class="utrecht-link pq-inbox-block__plain-title"
+						:class="{ 'pq-inbox-block__plain-title--unread': entry.unread }"
+						:href="hrefOf(entry.route)"
+						@click="openRow($event, entry)"
+						><span v-if="entry.unread" class="sr-only">{{ tr('New') }}: </span
+						>{{ entry.title }}</a
+					>
+					<span
+						v-if="entry.line"
+						class="pq-inbox-block__recent-line"
+						data-testid="mijn-inbox-line"
+						>{{ entry.line }}</span
+					>
+				</span>
+			</li>
+		</ul>
 		<!-- The plain list: a title and the day, no badge, no chevron. -->
 		<ul v-else-if="plain" class="pq-inbox-block__plain">
 			<li
@@ -150,6 +182,7 @@ import EmptyState from './EmptyState.vue'
 import LoadError from './LoadError.vue'
 import Skeleton from './Skeleton.vue'
 import { routeForNav } from '../../../shared/portalNav.js'
+import { filledLine } from '../../lib/recordHead.js'
 import {
 	keepRecordToOpen,
 	recordRoute,
@@ -299,6 +332,17 @@ export default {
 		},
 
 		/**
+		 * Whether the portal gives each row a line under its title
+		 * (blockLayout `line`, "{senderRole} · {day}").
+		 *
+		 * @return {boolean}
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-lay-out-the-blocks-an-app-contributes
+		 */
+		lined() {
+			return typeof this.block?.line === 'string' && this.block.line !== ''
+		},
+
+		/**
 		 * The rows on screen, each with where it leads.
 		 *
 		 * @return {Array<object>}
@@ -336,6 +380,9 @@ export default {
 					link: !own && recordAt ? link : null,
 					route: own || recordAt || INBOX_ROUTE,
 					day: this.dayOf(message.receivedAt),
+					line: this.lined
+						? filledLine(this.block.line, { ...message, day: this.dayOf(message.receivedAt) }, this.locale)
+						: '',
 				}
 			})
 		},
@@ -587,5 +634,33 @@ export default {
 		var(--nldesign-color-text-muted, inherit)
 	);
 	font-size: 0.9375rem;
+}
+/* The lined plain list (board rijkshuisstijl/PtOverview): a small square
+   while unread, the title over the sender and the day, no mark. */
+.pq-inbox-block__plain--lined .pq-inbox-block__plain-row {
+	flex-wrap: nowrap;
+	justify-content: flex-start;
+	gap: 0.875rem;
+	padding-block: 0.875rem;
+}
+
+.pq-inbox-block__plain--lined .pq-inbox-block__plain-title {
+	font-size: 1rem;
+	color: inherit;
+}
+
+.pq-inbox-block__plain--lined .pq-inbox-block__recent-line {
+	font-size: 0.875rem;
+}
+
+.pq-inbox-block__dot {
+	flex: none;
+	inline-size: 0.625rem;
+	block-size: 0.625rem;
+	margin-block-start: 0.375rem;
+}
+
+.pq-inbox-block__dot--unread {
+	background-color: var(--nldesign-color-primary, currentcolor);
 }
 </style>
