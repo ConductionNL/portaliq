@@ -63,29 +63,34 @@
 				</span>
 			</li>
 		</ul>
+		<!-- The table roles are named because a narrow box draws the rows as
+		     blocks, and a display change can drop a table's semantics. -->
 		<table
 			v-else
 			class="utrecht-table pq-collection-table"
+			role="table"
 			:aria-labelledby="labelledby || undefined"
 			data-testid="collection-table">
-			<thead class="utrecht-table__header">
-				<tr class="utrecht-table__row">
+			<thead class="utrecht-table__header" role="rowgroup">
+				<tr class="utrecht-table__row" role="row">
 					<th
 						v-for="column in columns"
 						:key="column.field"
 						scope="col"
+						role="columnheader"
 						class="utrecht-table__header-cell">
 						{{ column.label }}
 					</th>
 					<th
 						v-if="actions.length > 0"
 						scope="col"
+						role="columnheader"
 						class="utrecht-table__header-cell">
 						{{ t('Actions') }}
 					</th>
 				</tr>
 			</thead>
-			<tbody class="utrecht-table__body">
+			<tbody class="utrecht-table__body" role="rowgroup">
 				<!-- The row click stays as a mouse convenience; the keyboard
 				     path is the button in the first cell (WCAG 2.1.1,
 				     portaliq#722). Enter and Space on a button fire its click,
@@ -94,6 +99,7 @@
 					v-for="(row, rowIndex) in rows"
 					:key="keyOf(row, rowIndex)"
 					class="utrecht-table__row"
+					role="row"
 					:class="{
 						'pq-collection-table__row--selectable': selectable,
 						'pq-collection-table__row--current': isCurrent(row),
@@ -105,6 +111,8 @@
 					<td
 						v-for="(column, columnIndex) in rowColumns(row)"
 						:key="column.field"
+						role="cell"
+						:data-label="columnIndex === 0 ? '' : column.label"
 						class="utrecht-table__cell">
 						<button
 							v-if="selectable && columnIndex === 0"
@@ -145,6 +153,8 @@
 					</td>
 					<td
 						v-if="actions.length > 0"
+						role="cell"
+						data-label=""
 						class="utrecht-table__cell pq-collection-table__actions">
 						<button
 							v-for="action in actionsFor(row)"
@@ -538,6 +548,7 @@ export default {
 
 .pq-collection-table__scroll {
 	overflow-x: auto;
+	container: pq-collection-table / inline-size;
 }
 
 .pq-collection-table {
@@ -578,5 +589,57 @@ export default {
    line break; array-cells-one-line-per-item). */
 .pq-collection-table .utrecht-table__cell {
 	white-space: pre-line;
+}
+
+/* In a narrow box (a phone, a side column) each row reads as a block: its
+   name on top, then one "label value" line per column, then its actions; the
+   column heads stay for a screen reader only. */
+@container pq-collection-table (max-width: 30rem) {
+	.pq-collection-table,
+	.pq-collection-table .utrecht-table__body,
+	.pq-collection-table .utrecht-table__row,
+	.pq-collection-table .utrecht-table__cell {
+		display: block;
+	}
+
+	.pq-collection-table .utrecht-table__header {
+		position: absolute;
+		inline-size: 1px;
+		block-size: 1px;
+		overflow: hidden;
+		clip-path: inset(50%);
+		white-space: nowrap;
+	}
+
+	.pq-collection-table .utrecht-table__body .utrecht-table__row {
+		padding-block: var(--utrecht-space-block-sm, 0.5rem);
+		border-block-end: 1px solid var(--color-border, #e4e6ea);
+	}
+
+	.pq-collection-table .utrecht-table__body .utrecht-table__cell {
+		padding-block: 0.125rem;
+		padding-inline: 0;
+		border: 0;
+	}
+
+	.pq-collection-table .utrecht-table__cell[data-label]:not([data-label='']) {
+		display: grid;
+		grid-template-columns: minmax(6rem, 40%) 1fr;
+		gap: var(--utrecht-space-inline-sm, 0.5rem);
+	}
+
+	.pq-collection-table .utrecht-table__cell[data-label]:not([data-label=''])::before {
+		content: attr(data-label);
+		color: var(--color-text-maxcontrast, #545454);
+	}
+
+	.pq-collection-table .utrecht-table__cell:empty {
+		display: none;
+	}
+
+	.pq-collection-table__actions {
+		white-space: normal;
+		padding-block-start: var(--utrecht-space-block-sm, 0.5rem);
+	}
 }
 </style>

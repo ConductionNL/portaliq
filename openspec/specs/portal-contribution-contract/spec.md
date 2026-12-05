@@ -1567,6 +1567,23 @@ A collection MAY declare `sums`: at most four entries, each a `label`, a `field`
 - THEN under the list she reads "Betaald tot nu toe € 6.560,00" and "Nog te betalen € 185,00", as board zuidwaard/PtInvoices closes "Al je facturen"
 - @e2e exclude pinned by `tests/collection-sums.spec.mjs` and `CollectionSumsKeyTest`; checked live on Nextcloud 34 + PostgreSQL 16
 
+### Requirement: A collection table in a narrow box reads one row as a block
+
+The site SHALL draw a collection's table as a table while its own box is at least 30rem wide. In a
+narrower box (a phone, a side column the portal places it in) it SHALL draw each row as a block: the
+row's first value (its name, the button that picks it) on top, then one line per further column
+with the column's label before the value, then the row's actions; the column heads SHALL stay for a
+screen reader, and the table, its rows, heads and cells SHALL keep their table roles. The width is
+the box's own, not the screen's, so the same list draws as a table in the main column and as blocks
+in the side column of one page.
+
+#### Scenario: Mijn Zuidwaard's invoices in the side column
+- **GIVEN** portal `mijn-zuidwaard` places shillinq's `salesInvoices` list aside under "Al je facturen"
+- **WHEN** Wilma Brands opens Facturen on a wide screen
+- **THEN** the side column lists VF-2026-0318 over "Datum 1-12-2026", "Vervaldatum 15-12-2026", "Bedrag € 185,00", "Status Open" and its "Nu betalen", then VF-2026-0288, then "Betaald tot nu toe" and "Nog te betalen", as board zuidwaard/PtInvoices' Al je facturen
+- **AND** on a phone the same list reads that way under the invoice
+- @e2e exclude pinned by `tests/collection-table-narrow.spec.mjs`; checked live on Nextcloud 34 + PostgreSQL 16
+
 ### Requirement: A collection may lead its table with a sentence
 
 A collection MAY declare `lead`: an object with a `one` text, a `many` text, or both, and optionally a `where` of a `field` and a list of string `values`. The normaliser MUST keep `one` only when it is a note's text (at most 1000 characters, every `{field}` or `{field:render}` place naming a field the collection projects in a known render), MUST keep `many` only when it is at most 1000 characters and `{count}` is its only place, MUST drop the key when neither is left or when its `where` holds no field or no value. Above its table the site MUST show `one` with its places filled from the row, when exactly one row the table shows matches the `where` (every row without a `where`), and `many` with `{count}` as the number of matching rows when more than one does; it MUST show nothing when no row matches, when the text for that number is not declared, or when a place of `one` has no value.
