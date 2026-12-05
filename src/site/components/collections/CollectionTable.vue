@@ -125,6 +125,20 @@
 				</tr>
 			</tbody>
 		</table>
+		<!-- The sums the collection declares, under its rows (board zuidwaard/PtInvoices). -->
+		<dl
+			v-if="sums.length > 0"
+			class="pq-collection-table__sums"
+			data-testid="collection-table-sums">
+			<div
+				v-for="(sum, i) in sums"
+				:key="i"
+				class="pq-collection-table__sum"
+				data-testid="collection-table-sum">
+				<dt>{{ sum.label }}</dt>
+				<dd>{{ sum.text }}</dd>
+			</div>
+		</dl>
 	</div>
 </template>
 
@@ -139,6 +153,7 @@ import {
 	rowIdOf,
 	safeHref,
 } from './cells.js'
+import { collectionSums } from './sums.js'
 
 /**
  * One collection's rows as a table (slice b, b2).
@@ -192,6 +207,19 @@ export default {
 	},
 
 	computed: {
+		/**
+		 * The collection's sums over the rows on screen.
+		 *
+		 * @return {Array<{label: string, text: string}>}
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-collection-may-close-its-table-with-sums
+		 */
+		sums() {
+			return collectionSums(this.collection, this.objects, {
+				locale: this.locale,
+				t: this.t,
+			})
+		},
+
 		rows() {
 			return Array.isArray(this.objects) ? this.objects : []
 		},
@@ -322,6 +350,29 @@ export default {
 </script>
 
 <style scoped>
+.pq-collection-table__sums {
+	margin: var(--utrecht-space-block-sm, 0.5rem) 0 0;
+}
+
+.pq-collection-table__sum {
+	display: flex;
+	justify-content: space-between;
+	gap: var(--utrecht-space-inline-md, 1rem);
+	padding-block: 0.25rem;
+}
+
+.pq-collection-table__sum:first-child {
+	border-block-start: 1px solid var(--color-border, #e4e6ea);
+	padding-block-start: 0.5rem;
+	font-weight: var(--utrecht-typography-weight-scale-bold-font-weight, bold);
+}
+
+.pq-collection-table__sum dd {
+	margin: 0;
+	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
+}
+
 .pq-collection-table__scroll {
 	overflow-x: auto;
 }

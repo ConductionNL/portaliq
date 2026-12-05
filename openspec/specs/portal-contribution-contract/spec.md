@@ -1545,6 +1545,16 @@ A collection MAY declare `fieldConfigs`: per field, a `label` and a `valueLabels
 - THEN both read "GZ-482-K"
 - @e2e exclude pinned by `tests/collection-cells-columns-and-values.spec.mjs` ("a field config format writes a plate with its dashes and an amount in euros") and `tests/life-domain-themes.spec.mjs`; checked live 3 Dec 2026
 
+### Requirement: A collection may close its table with sums
+
+A collection MAY declare `sums`: at most four entries, each a `label`, a `field` holding an amount and optionally a `where` of a `field` and a list of string `values`. The normaliser MUST keep a sum only with a non-empty label of at most 200 characters and fields the collection projects (any field, when it projects none), MUST drop a sum whose `where` holds no field or no value, and MUST drop the key when none is left. Under its table the site MUST show each sum as its label and the total of the field, in euros, over the rows the table shows whose `where.field` holds one of `where.values` (every row without a `where`); it MUST show no sums without rows.
+
+#### Scenario: Mijn Zuidwaard's invoice list says what is paid and what is still to pay
+- GIVEN shillinq's salesInvoices declares sums "Paid so far" over `grossAmount` where `lifecycleState` is `paid`, and "Still to pay" where it is issued, overdue or disputed
+- WHEN Wilma Brands opens Facturen with her paid down payment of € 6.560 and her open thermostat invoice of € 185
+- THEN under the list she reads "Betaald tot nu toe € 6.560,00" and "Nog te betalen € 185,00", as board zuidwaard/PtInvoices closes "Al je facturen"
+- @e2e exclude pinned by `tests/collection-sums.spec.mjs` and `CollectionSumsKeyTest`; checked live on Nextcloud 34 + PostgreSQL 16
+
 ### Requirement: A detail field may read as a table of lines with totals
 
 A collection's `fieldConfigs.<field>` MAY declare `format: lines` with `columns`, a list of `{field, label?, render?}` naming the parts of each line, and `totals`, a list of `{field, label?, render?, emphasis?}` naming fields of the record itself. `render` is one of `text`, `number`, `currency` or `date`. The normaliser MUST keep at most eight columns and eight totals, each with a field name, a string label of at most 200 characters and a known render, and `emphasis` only on a total; it MUST drop a malformed entry, and MUST drop the `lines` format when no column is left. On the detail card the site MUST draw such a field as a table, one row per line in the declared columns, with the totals that have a value under it (an emphasised total drawn as the closing total), and MUST NOT list the field among the facts.
