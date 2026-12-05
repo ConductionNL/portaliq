@@ -1108,17 +1108,19 @@ export default {
 
 		/**
 		 * @param {{key: string, kind: string, value?: string}} tab A tab.
-		 * @return {string} Its label: "All", "Unread (2)" or the tab value.
+		 * @return {string} Its label: "All (6)", "Unread (2)" or the tab value with its count, "Facturen (1)".
 		 * @spec openspec/changes/archive/2026-12-02-a-message-names-its-record-and-links-its-action/tasks.md#task-2
+		 * @spec openspec/changes/an-inbox-shows-a-conversation-once/tasks.md#task-5
 		 */
 		tabLabel(tab) {
-			if (tab.kind === 'all') {
-				return this.tr('All')
-			}
 			if (tab.kind === 'unread') {
 				return this.tr('Unread ({count})', { count: this.unread })
 			}
-			return tab.value
+			// Board zuidwaard/PtMessages: every chip names how many
+			// conversations it holds, as the unread one does.
+			const name = tab.kind === 'all' ? this.tr('All') : tab.value
+			const count = messagesOnTab(this.conversations, tab.key).length
+			return `${name} (${count})`
 		},
 
 		/**

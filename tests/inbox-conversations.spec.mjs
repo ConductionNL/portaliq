@@ -132,3 +132,14 @@ test('a message alone in its conversation shows no earlier block', async () => {
 	)
 	assert.doesNotMatch(html, /data-testid="message-earlier"/)
 })
+
+test('every tab names how many conversations it holds', async () => {
+	const html = await renderComponent(
+		inState(InboxPage, { loading: false, messages: INBOX }),
+		{ api: {}, t, locale: 'nl', entry: { tabs: true } },
+	)
+	assert.match(html, /data-testid="inbox-tab-all"[^>]*>\s*Alles \(2\)/)
+	assert.match(html, /data-testid="inbox-tab-unread"[^>]*>\s*Ongelezen \(1\)/)
+	assert.match(html, /data-testid="inbox-tab-tab:Over mijn project"[^>]*>\s*Over mijn project \(1\)/)
+	assert.match(html, /data-testid="inbox-tab-tab:Facturen"[^>]*>\s*Facturen \(1\)/)
+})

@@ -7,3 +7,5 @@
 - [x] 3. `MessagePage.vue`: "Earlier in this conversation" under the opened message
   - `node --test tests/inbox-conversations.spec.mjs`
 - [x] 4. i18n en and nl
+- [x] 5. Every tab names how many conversations it holds, as the unread one does (board zuidwaard/PtMessages: Alle 6, Nieuw 2, Over mijn project 4, Facturen 1)
+  - `node --test tests/inbox-conversations.spec.mjs`
