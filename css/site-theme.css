@@ -3040,12 +3040,16 @@ body:has(.pq-site) {
 		display: grid;
 		grid-template-areas:
 			'logo account'
+			'acting acting'
 			'menu search'
+			'nav nav'
 			'form form';
 		grid-template-columns: minmax(0, 1fr) auto;
 		align-items: center;
-		/* The logo row grows with a name over two lines (frankendesk). */
-		grid-template-rows: minmax(72px, auto) auto auto;
+		/* The logo row grows with a name over two lines (frankendesk). The
+		   acting-for and menu rows are empty, and so 0px high, without the
+		   chooser and while the menu is closed. */
+		grid-template-rows: minmax(72px, auto) auto auto auto auto;
 		row-gap: 0;
 		block-size: auto;
 		min-block-size: 0;
@@ -3093,6 +3097,37 @@ body:has(.pq-site) {
 
 	.pq-site .pq-site__header--designed .pq-header-tools__signout {
 		display: none;
+	}
+
+	/* The acting-for chooser in the header (residentMenu.actingForInHeader,
+	   board frankendesk/PtHeader) takes a row of its own under the logo row,
+	   across the width. Without an area it fell into the narrow column of
+	   the person's initials: its one unbroken line (label and a 16rem select)
+	   widened that column and left the logo column 38px, so at 390px the name
+	   broke per letters under the initials and 'Menu' stood over 'Wissel naar'.
+	   The select gives way before the label does. */
+	/* The open menu of a single bar takes the row under the Menu button,
+	   across the width; without an area it too fell into the narrow column. */
+	.pq-site .pq-site__header--designed .pq-site__header-nav.pq-site__nav--open {
+		grid-area: nav;
+		min-inline-size: 0;
+	}
+
+	.pq-site .pq-site__header--designed .pq-acting-for-bar--compact {
+		grid-area: acting;
+		min-inline-size: 0;
+		padding: 0 16px 12px;
+	}
+
+	.pq-site .pq-site__header--designed .pq-acting-for-bar--compact .pq-acting-for-bar__switch {
+		flex: 1 1 auto;
+		min-inline-size: 0;
+	}
+
+	.pq-site .pq-site__header--designed .pq-acting-for-bar--compact .pq-acting-for-bar__select {
+		flex: 1 1 auto;
+		min-inline-size: 0;
+		max-inline-size: 100%;
 	}
 
 	.pq-site:has(.pq-account--with-menu)
