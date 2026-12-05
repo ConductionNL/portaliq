@@ -143,6 +143,31 @@ test('a page that is no record page draws a group per child the guardian may rea
 	assert.equal(ctx.eachRowKey(rows[1]), 'sami')
 })
 
+// documents-follow-the-detail-row: beside a detail block the documents
+// block reads the row that detail shows (board zuidwaard/PtInvoices).
+test('a documents block beside a detail block reads the row the detail shows', () => {
+	const invoices = { id: 'salesInvoices', register: 'shillinq', schema: 'ARInvoice', documents: { label: 'Documents', provider: 'invoiceDocuments' } }
+	const page = {
+		id: 'salesInvoices',
+		blocks: [
+			{ type: 'collection', collection: 'salesInvoices' },
+			{ type: 'detail', collection: 'salesInvoices' },
+			{ type: 'documents', collection: 'salesInvoices', label: 'Documents' },
+		],
+	}
+	const rows = [{ id: 'inv-0288', invoiceNumber: 'VF-2026-0288' }, { id: 'inv-0318', invoiceNumber: 'VF-2026-0318' }]
+	const ctx = instance(ContributionPage, {
+		entry: { key: 'shillinq:salesInvoices', page, contribution: { app: 'shillinq', collections: [invoices] } },
+		t,
+		initialData: { salesInvoices: { loading: false, objects: rows } },
+	})
+	const documents = ctx.blocks.find((item) => item.kind === 'documents')
+	assert.ok(documents)
+	assert.equal(ctx.detailRow(documents), null)
+	ctx.selected = { ...ctx.selected, salesInvoices: rows[0] }
+	assert.equal(ctx.detailRow(documents).id, 'inv-0288')
+})
+
 // documents-grouped-per-record tasks 2 and 3: the media group for the
 // signed-in person and the bundle button, loaded on demand.
 

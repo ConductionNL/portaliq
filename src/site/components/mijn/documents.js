@@ -8,7 +8,8 @@
 //
 // @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-a-cases-documents-and-history-must-render-as-file-items-and-a-contact-timeline-req-smo-005
 
-import { formatTag, readsEnglish } from '../../../shared/readingLanguage.js'
+import { formatTag, textLanguage } from '../../../shared/readingLanguage.js'
+import { MIJN_LANGUAGES as CARRIED } from './languages.js'
 import { organisationKind } from './organisationKind.js'
 
 /** File types a resident recognises by name, by media type. */
@@ -26,15 +27,14 @@ const TYPES = {
 }
 
 /**
- * The page language: `en` or `nl`.
+ * The page language: one the mijn words carry (`nl`, `en`, `fr`, `de`),
+ * English for any other.
  *
  * @param {string} [locale] The locale handed in.
  * @return {string}
  */
 function language(locale) {
-	return readsEnglish(locale)
-		? 'en'
-		: 'nl'
+	return textLanguage(locale, CARRIED)
 }
 
 /**
@@ -88,7 +88,7 @@ export function fullDay(value, locale = 'nl') {
 	if (!date || Number.isNaN(date.getTime())) {
 		return ''
 	}
-	return date.toLocaleDateString(formatTag(language(locale)), {
+	return date.toLocaleDateString(formatTag(language(locale), CARRIED), {
 		day: 'numeric',
 		month: 'long',
 		year: 'numeric',
@@ -110,13 +110,13 @@ export function momentInWords(value, tr, locale = 'nl') {
 	if (!day || !/T\d{2}:\d{2}/.test(String(value))) {
 		return day
 	}
-	const english = language(locale) === 'en'
+	const lang = language(locale)
 	const time = new Date(value)
-		.toLocaleTimeString(english ? 'en-GB' : 'nl-NL', {
+		.toLocaleTimeString(formatTag(lang, CARRIED), {
 			hour: '2-digit',
 			minute: '2-digit',
 		})
-		.replace(':', english ? ':' : '.')
+		.replace(':', lang === 'nl' ? '.' : ':')
 	return tr('{date} at {time}', { date: day, time })
 }
 

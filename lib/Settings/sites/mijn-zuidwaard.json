@@ -45,6 +45,10 @@
 			}
 		},
 		"accountLabel": "Mijn Zuidwaard",
+		"detailsIntro": "Zo kennen wij je. Klopt er iets niet? Pas het hier aan, dan gebruiken we het meteen voor je afspraken, facturen en berichten.",
+		"detailsIntros": {
+			"en": "This is how we know you. Is something wrong? Change it here, and we use it straight away for your appointments, invoices and messages."
+		},
 		"texts": {
 			"nl": {
 				"All": "Alle",
@@ -122,6 +126,16 @@
 				"translations": {
 					"en": {
 						"text": "So the technician does not have to call to find the way in."
+					}
+				}
+			},
+			{
+				"app": "shillinq",
+				"collection": "myConsents",
+				"text": "Een machtiging die je intrekt, stopt vanaf dat moment. Wat al is aangevraagd, loopt door.",
+				"translations": {
+					"en": {
+						"text": "An authorisation you withdraw stops from that moment. What has already been applied for continues."
 					}
 				}
 			},

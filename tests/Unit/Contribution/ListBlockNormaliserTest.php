@@ -164,4 +164,23 @@ class ListBlockNormaliserTest extends TestCase {
 
 		$this->assertSame([$blocks[0], $blocks[1], $blocks[3]], $this->blocks->recordPageOnly($blocks, ['aanvraag']));
 	}//end testRecordPageOnly()
+
+	/**
+	 * A documents block beside a detail block of its collection stays: it
+	 * reads the row the detail shows. Beside a detail of another collection
+	 * it goes, and a steps block stays bound to the record page.
+	 *
+	 * @return void
+	 */
+	public function testADocumentsBlockFollowsADetailOfItsCollection(): void {
+		$blocks = [
+			['type' => 'collection', 'collection' => 'salesInvoices'],
+			['type' => 'detail', 'collection' => 'salesInvoices'],
+			['type' => 'documents', 'collection' => 'salesInvoices'],
+			['type' => 'documents', 'collection' => 'orders'],
+			['type' => 'steps', 'collection' => 'salesInvoices'],
+		];
+
+		$this->assertSame([$blocks[0], $blocks[1], $blocks[2]], $this->blocks->recordPageOnly($blocks, []));
+	}//end testADocumentsBlockFollowsADetailOfItsCollection()
 }//end class
