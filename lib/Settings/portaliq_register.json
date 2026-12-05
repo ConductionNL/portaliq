@@ -3575,6 +3575,12 @@
                         "description": "The site logo shown in the portal header: an item of this portal's media library as media:<id>, or an address. Also the tab icon when the portal has no favicon.",
                         "example": "media:2f6c0a4e-logo"
                     },
+                    "logoInverse": {
+                        "title": "Light logo",
+                        "type": "string",
+                        "description": "The logo in light colours for the dark footer band: an item of this portal's media library as media:<id>, or an address. Empty keeps the theme's light logo.",
+                        "example": "media:2f6c0a4e-logo-light"
+                    },
                     "favicon": {
                         "title": "Favicon",
                         "type": "string",

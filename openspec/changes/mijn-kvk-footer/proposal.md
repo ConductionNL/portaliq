@@ -9,6 +9,11 @@ contact lines only.
 
 ## What changes
 
-Configuration only: `mijn-kvk` writes the footer (`description`, `cta`, `contact`, `colophon`, Dutch and
-English) and two footer menus (position 1). `tests/example-site.spec.mjs` accepts `/toegankelijkheid`,
+Generic: a portal may name its own light logo for the dark footer band (`logoInverse`; an example site
+names it as `logoInverseAsset`, bound like `logoAsset`). The site states it after the set's light logo; a
+portal without one keeps the set's. A portal that follows the house style drops it with its other brand
+fields.
+
+Configuration: `mijn-kvk` writes the footer (`description`, `cta`, `contact`, `colophon`, Dutch and
+English) and two footer menus (position 1), and the white KVK mark `example-sites/kvk-logo-light.svg`. `tests/example-site.spec.mjs` accepts `/toegankelijkheid`,
 the statement every portal serves.

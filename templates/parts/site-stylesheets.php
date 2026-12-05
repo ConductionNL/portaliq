@@ -313,6 +313,14 @@ $favicon = SiteIcon::first((string)($_['portalIcon'] ?? ''), $themeIcon, $asset(
     <?php if ($themeLogoInverseUrl !== '') { ?>
     <style>:root{--nldesign-logo-inverse-url:url("<?php p($themeLogoInverseUrl); ?>")}</style>
     <?php } ?>
+    <?php $portalLightLogoUrl = (string)($_['portalLightLogoUrl'] ?? ''); ?>
+    <?php if ($portalLightLogoUrl !== '') { ?>
+    <!--
+        The portal's own light logo on the dark footer band (mijn-kvk-footer),
+        after the set's. A portal without one emits nothing.
+    -->
+    <style>:root{--nldesign-logo-inverse-url:url("<?php p($portalLightLogoUrl); ?>");--conduction-logo-footer-background-image:url("<?php p($portalLightLogoUrl); ?>")}</style>
+    <?php } ?>
     <?php if ($themeEmblemUrl !== '') { ?>
     <style>:root{--nldesign-emblem-url:url("<?php p($themeEmblemUrl); ?>")}</style>
     <?php } ?>

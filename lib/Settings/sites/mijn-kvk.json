@@ -9,6 +9,7 @@
 		"organisation": "kvk",
 		"bindsDefaultOrganisation": true,
 		"logoAsset": "example-sites/kvk-logo.svg",
+		"logoInverseAsset": "example-sites/kvk-logo-light.svg",
 		"status": "published",
 		"kind": "site",
 		"theme": "kvk",

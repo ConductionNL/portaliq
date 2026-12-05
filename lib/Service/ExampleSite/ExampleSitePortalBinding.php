@@ -92,7 +92,8 @@ class ExampleSitePortalBinding {
 
 		$binds = (($portal['bindsDefaultOrganisation'] ?? false) === true);
 		$asset = ($portal['logoAsset'] ?? null);
-		unset($portal['bindsDefaultOrganisation'], $portal['logoAsset']);
+		$lightAsset = ($portal['logoInverseAsset'] ?? null);
+		unset($portal['bindsDefaultOrganisation'], $portal['logoAsset'], $portal['logoInverseAsset']);
 
 		if ($binds === true) {
 			$slug = $this->defaultOrganisationSlug();
@@ -105,6 +106,14 @@ class ExampleSitePortalBinding {
 			$address = $this->imageAddress(path: trim($asset));
 			if ($address !== '') {
 				$portal['logo'] = $address;
+			}
+		}
+
+		// The light logo for a dark footer band (mijn-kvk-footer), the same way.
+		if (is_string($lightAsset) === true && trim($lightAsset) !== '' && trim((string) ($portal['logoInverse'] ?? '')) === '') {
+			$address = $this->imageAddress(path: trim($lightAsset));
+			if ($address !== '') {
+				$portal['logoInverse'] = $address;
 			}
 		}
 
