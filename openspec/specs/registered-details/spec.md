@@ -15,13 +15,22 @@ The portal SHALL show a signed-in resident the name, date of birth and address
 the BRP holds for them, read through OpenRegister's person lookup at the moment
 they open the section. The identifier SHALL come from the caller's own
 `portalAccount` and never from the request. The portal SHALL NOT store the
-record and SHALL NOT send the BSN or the raw lookup answer to the browser.
+record and SHALL NOT send the whole BSN or the raw lookup answer to the browser. It MAY send
+the BSN masked to its last four digits (`****3021`), so the resident recognises their own
+number (Ruben, 5 Dec 2026, board rijkshuisstijl/PtOverview 'Uw gegevens'); a portal note shows
+it with `{bsn}`.
 
 #### Scenario: A resident signed in with DigiD sees their details
 @e2e exclude The CI instance configures no brp-haalcentraal source; tests/Unit/Service/Identity/PortalRegisteredDetailsServiceTest.php::testADigidAccountWithAValidBsnSeesItsPersonRecordAndNeverTheBsn maps a real HaalCentraal person through OpenRegister's real BrpPersonProvider class, and tests/registered-details.spec.mjs renders it.
 - **GIVEN** a resident signed in with DigiD whose account holds a valid BSN as identity reference
 - **WHEN** they open "My details" in the portal
 - **THEN** they see their name, date of birth and address as the BRP holds them
+
+#### Scenario: Uw gegevens shows the BSN masked
+- **GIVEN** a resident signed in with DigiD whose BSN ends in 3021, on a portal whose overview note reads `BSN | {bsn}`
+- **WHEN** they open their overview
+- **THEN** the note reads "BSN ****3021"
+- **AND** no answer the browser receives holds the whole BSN
 
 #### Scenario: A request for someone else's details is not possible
 - **GIVEN** a signed-in resident

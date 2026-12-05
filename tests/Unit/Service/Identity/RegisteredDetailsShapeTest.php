@@ -113,4 +113,20 @@ class RegisteredDetailsShapeTest extends TestCase {
 
 		$this->assertSame(['tradeName' => '', 'kvkNumber' => '9', 'legalForm' => '', 'branches' => []], $shape->company(rows: [], kvkNumber: '9'));
 	}//end testWithoutAMainBranchTheNameFallsBackToTheLegalEntityThenTheFirstRow()
+
+	/**
+	 * The resident sees four stars and the last four digits of their BSN, never the whole number.
+	 *
+	 * @spec openspec/specs/registered-details/spec.md#requirement-a-resident-sees-their-own-brp-record-req-ird-001
+	 *
+	 * @return void
+	 */
+	public function testTheBsnShowsOnlyItsLastFourDigits(): void {
+		$shape = new RegisteredDetailsShape();
+
+		$this->assertSame(expected: '****3021', actual: $shape->maskedBsn(bsn: '123453021'));
+		$this->assertSame(expected: '', actual: $shape->maskedBsn(bsn: ''));
+		$this->assertSame(expected: '', actual: $shape->maskedBsn(bsn: '12345'));
+		$this->assertSame(expected: '', actual: $shape->maskedBsn(bsn: "123453021\n"));
+	}//end testTheBsnShowsOnlyItsLastFourDigits()
 }//end class

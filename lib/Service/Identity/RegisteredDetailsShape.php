@@ -73,6 +73,24 @@ class RegisteredDetailsShape {
 	}//end person()
 
 	/**
+	 * A BSN as the resident may see it: four stars and its last four digits
+	 * (`****3021`). The whole BSN never leaves the server.
+	 *
+	 * @param string $bsn The BSN.
+	 *
+	 * @return string The masked BSN, or '' for anything that is not nine digits.
+	 *
+	 * @spec openspec/specs/registered-details/spec.md#requirement-a-resident-sees-their-own-brp-record-req-ird-001
+	 */
+	public function maskedBsn(string $bsn): string {
+		if (preg_match('/^\d{9}$/D', $bsn) !== 1) {
+			return '';
+		}
+
+		return '****'.substr($bsn, -4);
+	}//end maskedBsn()
+
+	/**
 	 * KvK Zoeken rows for one KvK number as the portal shows the company.
 	 *
 	 * The trade name is the main branch's name, else the legal entity's, else

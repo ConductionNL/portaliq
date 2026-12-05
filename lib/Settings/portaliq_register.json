@@ -3863,7 +3863,7 @@
                                         "rows",
                                         "terms"
                                     ],
-                                    "description": "How a note draws its lines: as text (the default); as `rows`, each line a row whose words before ` | ` are its head and the words after it the line under it, such as who sees a case; or as `terms`, each line with ` | ` a small term over its value (Naam, then the name), the lines without one a sentence after them. `{viewer}` in a line is the signed-in person's name, with or without a record, and `{address}` (without a record) their registered address from the BRP on one line; a line whose value is empty is left out.",
+                                    "description": "How a note draws its lines: as text (the default); as `rows`, each line a row whose words before ` | ` are its head and the words after it the line under it, such as who sees a case; or as `terms`, each line with ` | ` a small term over its value (Naam, then the name), the lines without one a sentence after them. `{viewer}` in a line is the signed-in person's name, with or without a record, `{address}` (without a record) their registered address from the BRP on one line, and `{bsn}` (without a record) their BSN masked to its last four digits (****3021; the whole BSN never reaches the browser); a line whose value is empty is left out.",
                                     "example": "rows"
                                 }
                             },
