@@ -182,6 +182,30 @@ class PortalBlockLayoutTest extends TestCase {
 	}//end testACasesEntryMayListTheClosedCasesToo()
 
 	/**
+	 * A tasks block may also list the unfinished forms; only true on a tasks block is kept.
+	 *
+	 * @return void
+	 */
+	public function testATasksEntryMayListTheUnfinishedForms(): void {
+		$layout = (new PortalBlockLayout())->project(
+			layout: [
+				['type' => 'tasks', 'collection' => 'vragenAanU', 'drafts' => true],
+				['type' => 'tasks', 'collection' => 'vragenAanU', 'drafts' => 'yes', 'order' => 1],
+				['type' => 'cases', 'collection' => 'mijnZaken', 'drafts' => true, 'order' => 2],
+			],
+		);
+
+		$this->assertSame(
+			expected: [
+				['type' => 'tasks', 'collection' => 'vragenAanU', 'drafts' => true],
+				['type' => 'tasks', 'collection' => 'vragenAanU', 'order' => 1],
+				['type' => 'cases', 'collection' => 'mijnZaken', 'order' => 2],
+			],
+			actual: $layout,
+		);
+	}//end testATasksEntryMayListTheUnfinishedForms()
+
+	/**
 	 * A note may stand in the side column; any other place is dropped.
 	 *
 	 * @return void

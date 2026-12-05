@@ -91,6 +91,7 @@
 				v-for="entry in entries"
 				:key="entry.id || entry.title"
 				:title="entry.title"
+				:meta="entry.meta || ''"
 				:route="entry.route"
 				:badges="entry.badge ? [entry.badge] : []"
 				@open="open(entry)" />
@@ -111,6 +112,7 @@ import {
 } from '../../pages/inbox/inbox.js'
 import { dayInWords } from './cases.js'
 import { joined } from './displays.js'
+import { draftRows } from './draftRows.js'
 import { deadlineBadge, mijnTranslator, siteHref, taskRows } from './rows.js'
 
 /**
@@ -144,9 +146,17 @@ export default {
 		locale: { type: String, default: 'nl' },
 		/** Today; a test passes a fixed day. */
 		today: { type: Date, default: null },
+		/** The portal api; with the block's `drafts`, `listDrafts()` adds the unfinished forms. */
+		api: { type: Object, default: null },
+		/** Drafts handed in by a test; null reads them when the block asks. */
+		initialDrafts: { type: Array, default: null },
 	},
 
 	emits: ['navigate', 'retry'],
+
+	data() {
+		return { drafts: this.initialDrafts || [] }
+	},
 
 	computed: {
 		/**
@@ -198,6 +208,33 @@ export default {
 		 * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-tasks-and-messages-must-render-as-action-rows-with-text-badges-req-smo-004
 		 */
 		entries() {
+			return [...this.taskEntries, ...this.draftEntries]
+		},
+
+		/**
+		 * The resident's unfinished forms, when the portal's layout asks for
+		 * them on this block (`drafts: true`, board frankendesk/PtOverview).
+		 *
+		 * @return {Array<object>}
+		 * @spec openspec/specs/site-forms/spec.md#requirement-an-unfinished-form-says-how-far-it-got-req-fsr-006
+		 */
+		draftEntries() {
+			if (this.block?.drafts !== true) {
+				return []
+			}
+			return draftRows(this.drafts, this.tr, this.locale).map((row) => ({
+				...row,
+				link: null,
+			}))
+		},
+
+		/**
+		 * The collection's rows with their badge and route.
+		 *
+		 * @return {Array<object>}
+		 * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-tasks-and-messages-must-render-as-action-rows-with-text-badges-req-smo-004
+		 */
+		taskEntries() {
 			return taskRows(
 				this.rows,
 				this.block,
@@ -240,6 +277,17 @@ export default {
 		},
 	},
 
+	async mounted() {
+		if (
+			this.block?.drafts !== true
+			|| this.initialDrafts !== null
+			|| typeof this.api?.listDrafts !== 'function'
+		) {
+			return
+		}
+		this.drafts = await this.api.listDrafts()
+	},
+
 	methods: {
 		/**
 		 * @param {string} route An in-site route.
@@ -260,6 +308,9 @@ export default {
 		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-contribution-may-declare-the-board-displays
 		 */
 		lineOf(entry) {
+			if (entry.meta) {
+				return entry.meta
+			}
 			const parts = [entry.subtitle]
 			if (this.block?.dueInLine === true && entry.due) {
 				const day = dayInWords(
@@ -283,6 +334,9 @@ export default {
 		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-contribution-may-declare-the-board-displays
 		 */
 		buttonOf(entry) {
+			if (entry.buttonLabel) {
+				return entry.buttonLabel
+			}
 			const field = this.block?.buttonLabelField
 			const own = field ? entry.row?.[field] : null
 			if (typeof own === 'string' && own.trim() !== '') {
@@ -302,7 +356,9 @@ export default {
 			if (!entry.route) {
 				return
 			}
-			keepRecordToOpen(sessionStore(), entry.link)
+			if (entry.link) {
+				keepRecordToOpen(sessionStore(), entry.link)
+			}
 			this.$emit('navigate', entry.route)
 		},
 	},

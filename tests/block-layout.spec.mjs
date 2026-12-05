@@ -200,6 +200,33 @@ test('a portal may let an open-only cases block list the closed cases too', () =
 	assert.equal(kept.blocks[0].open, true, 'a value that is not a boolean changes nothing')
 })
 
+test('a portal may let a tasks block list the unfinished forms too', () => {
+	const page = withBlockLayout(
+		{
+			id: 'overzicht',
+			blocks: [
+				{ type: 'tasks', collection: 'vragenAanU' },
+				{ type: 'cases', collection: 'mijnZaken' },
+			],
+		},
+		[
+			{ type: 'tasks', collection: 'vragenAanU', drafts: true },
+			{ type: 'cases', collection: 'mijnZaken', drafts: true },
+		],
+		'dossiq',
+		'nl',
+	)
+	assert.equal(page.blocks[0].drafts, true)
+	assert.equal(page.blocks[1].drafts, undefined, 'drafts is a tasks block setting only')
+	const kept = withBlockLayout(
+		{ id: 'overzicht', blocks: [{ type: 'tasks', collection: 'vragenAanU' }] },
+		[{ type: 'tasks', collection: 'vragenAanU', drafts: 'yes' }],
+		'dossiq',
+		'nl',
+	)
+	assert.equal(kept.blocks[0].drafts, undefined, 'only true asks for the drafts')
+})
+
 test('an unknown cases display is ignored', () => {
 	const page = withBlockLayout(
 		{ id: 'p', blocks: [{ type: 'cases', collection: 'mijnZaken' }] },

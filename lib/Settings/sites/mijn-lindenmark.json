@@ -206,6 +206,7 @@
 				"page": "overzicht",
 				"place": "top",
 				"order": 1,
+				"drafts": true,
 				"label": "Vraagt uw actie",
 				"labels": {
 					"en": "Needs your action",

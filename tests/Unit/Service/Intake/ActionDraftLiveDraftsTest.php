@@ -107,6 +107,34 @@ class ActionDraftLiveDraftsTest extends TestCase {
 		$this->assertCount(1, $this->fake->calls, 'Only the one draftable action with a draft declaration is looked up.');
 	}//end testEachDraftableActionWithALiveDraftIsListedWithItsExpiry()
 
+	/**
+	 * REQ-FSR-006: a form in parts says how many of its parts that ask something hold an answer.
+	 */
+	public function testADraftOfAFormInPartsSaysHowFarItGot(): void {
+		$action = array_merge(self::ACTION, [
+			'fields' => ['voorWie', 'soort', 'doel', 'ontvangst'],
+			'fieldMap' => ['voorWie' => 'intakeAnswers.voorWie', 'soort' => 'intakeAnswers.soort', 'doel' => 'description', 'ontvangst' => 'intakeAnswers.ontvangst'],
+			'steps' => [
+				['id' => 'a', 'fields' => ['voorWie']],
+				['id' => 'b', 'fields' => ['soort']],
+				['id' => 'c', 'fields' => ['doel']],
+				['id' => 'd', 'fields' => ['ontvangst']],
+				['id' => 'review', 'review' => true],
+			],
+		]);
+		$drafts            = $this->drafts(['contributions' => [['app' => 'dossiq', 'actions' => [$action]]]]);
+		$this->fake->found = [
+			'id' => 'd-2',
+			'data' => ['intakeAnswers' => ['voorWie' => 'zelf', 'soort' => 'huidig', 'ontvangst' => ''], 'description' => '  '],
+			'updatedAt' => (new DateTimeImmutable('-1 day'))->format(DATE_ATOM),
+		];
+
+		$live = $drafts->liveDrafts(subject: ['subjectRef' => 'sub-1', 'trust' => 'low']);
+
+		$this->assertSame(4, $live[0]['parts'], 'The review asks nothing and is no part.');
+		$this->assertSame(2, $live[0]['partsDone'], 'A blank answer fills no part.');
+	}//end testADraftOfAFormInPartsSaysHowFarItGot()
+
 	public function testAnActionWithoutADraftOrPastItsRetentionIsNotListed(): void {
 		$aggregate = ['contributions' => [['app' => 'dossiq', 'actions' => [self::ACTION]]]];
 
