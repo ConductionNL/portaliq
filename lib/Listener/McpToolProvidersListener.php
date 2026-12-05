@@ -35,6 +35,8 @@ use OCP\EventDispatcher\IEventListener;
  * OpenRegister dispatches RegisterMcpToolProvidersEvent once, when the
  * catalogue is first read, so the provider is only built then.
  *
+ * @spec openspec/specs/portaliq-mcp-surface/spec.md#requirement-portaliq-exposes-no-hand-written-mcp-tool
+ *
  * @implements IEventListener<Event>
  */
 class McpToolProvidersListener implements IEventListener {
