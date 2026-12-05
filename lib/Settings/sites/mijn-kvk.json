@@ -304,13 +304,12 @@
 			},
 			"groups": [
 				{
-					"title": "Mijn KVK",
+					"title": "Overzicht",
 					"titles": {
-						"en": "My KVK"
+						"en": "Overview"
 					},
 					"items": [
-						"overview",
-						"inbox"
+						"overview"
 					]
 				},
 				{
@@ -319,20 +318,81 @@
 						"en": "My cases"
 					},
 					"items": [
-						"cases",
-						"tasks"
+						"cases"
 					]
 				},
 				{
-					"title": "Je gegevens",
+					"title": "Berichten",
 					"titles": {
-						"en": "Your details"
+						"en": "Messages"
+					},
+					"items": [
+						"inbox"
+					]
+				},
+				{
+					"title": "Uittreksels",
+					"titles": {
+						"en": "Extracts"
+					},
+					"items": [
+						{
+							"name": "Uittreksels",
+							"names": {
+								"en": "Extracts"
+							},
+							"link": "/uittreksel-bestellen"
+						}
+					]
+				},
+				{
+					"title": "Mijn gegevens",
+					"titles": {
+						"en": "My details"
 					},
 					"items": [
 						"details",
 						"account"
 					]
+				},
+				{
+					"title": "Wijziging doorgeven",
+					"titles": {
+						"en": "Report a change"
+					},
+					"items": [
+						{
+							"name": "Wijziging doorgeven",
+							"names": {
+								"en": "Report a change"
+							},
+							"link": "/verhuizing-doorgeven"
+						}
+					]
 				}
+			],
+			"inHeader": true,
+			"actingForInHeader": true,
+			"leaveOut": [
+				"tasks",
+				"portaliq:meldingen",
+				"decidiq:citizenReactions",
+				"decidiq:citizenVotes",
+				"decidiq:citizenBudgetProposals",
+				"decidiq:citizenNotifications",
+				"decidiq:citizenSubscriptions",
+				"decidiq:publicCalendar",
+				"decidiq:publicBroadcasts",
+				"decidiq:motionsOpenForAdvice",
+				"opencatalogi:dossiers",
+				"opencatalogi:zoekopdrachten",
+				"pipelinq:requests",
+				"pipelinq:complaints",
+				"pipelinq:questions",
+				"zaakafhandelapp:citizenZaken",
+				"zaakafhandelapp:citizenTaken",
+				"zaakafhandelapp:citizenBerichten",
+				"dossiq:mijnDocumenten"
 			]
 		},
 		"footer": {
@@ -581,7 +641,7 @@
 								},
 								{
 									"label": "Uittreksel bestellen",
-									"href": "/mijn",
+									"href": "/uittreksel-bestellen",
 									"text": "Een digitaal gewaarmerkt uittreksel van een onderneming uit het Handelsregister."
 								},
 								{
@@ -666,6 +726,55 @@
 						"gridHeight": 6,
 						"props": {
 							"route": "/verhuizing-doorgeven"
+						}
+					}
+				]
+			}
+		},
+		{
+			"route": "/uittreksel-bestellen",
+			"title": "Uittreksel bestellen",
+			"summary": "Bestel een digitaal gewaarmerkt uittreksel uit het Handelsregister.",
+			"status": "published",
+			"locale": "nl",
+			"body": {
+				"type": "grid",
+				"widgets": [
+					{
+						"id": "kvk-uittreksel-01-heading",
+						"widgetKey": "nlHeading",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Uittreksel bestellen",
+							"level": 1
+						}
+					},
+					{
+						"id": "kvk-uittreksel-02-intro",
+						"widgetKey": "nlParagraph",
+						"gridX": 0,
+						"gridY": 1,
+						"gridWidth": 8,
+						"gridHeight": 1,
+						"props": {
+							"text": "Een uittreksel laat zien wat het Handelsregister over een onderneming vastlegt. Je bestelt een digitaal gewaarmerkt uittreksel en vindt het daarna bij je berichten.",
+							"lead": true
+						}
+					},
+					{
+						"id": "kvk-uittreksel-03-note",
+						"widgetKey": "nlNote",
+						"gridX": 0,
+						"gridY": 2,
+						"gridWidth": 8,
+						"gridHeight": 2,
+						"props": {
+							"tone": "subtle",
+							"heading": "In deze demo",
+							"text": "Bestellen kan in deze demo niet. Je uittreksels staan bij Berichten."
 						}
 					}
 				]
