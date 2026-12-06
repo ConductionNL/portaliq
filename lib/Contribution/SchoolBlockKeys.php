@@ -171,7 +171,7 @@ class SchoolBlockKeys {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/tasks-undated-when/specs/portal-contribution-contract/spec.md#requirement-a-dated-rows-block-may-show-some-tasks-without-a-date
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-dated-rows-block-may-show-some-tasks-without-a-date
 	 */
 	private function undatedWhen(mixed $declared, array $collection): array {
 		if (is_array($declared) === false) {

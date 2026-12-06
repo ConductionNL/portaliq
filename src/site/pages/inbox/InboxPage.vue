@@ -801,7 +801,7 @@ export default {
 		 * (board kvk/PtMessages: a shield). '' draws the note without one.
 		 *
 		 * @return {string} The path, or ''.
-		 * @spec openspec/changes/inbox-note-icon/tasks.md#t01
+		 * @spec openspec/specs/portal-notifications-and-preferences/spec.md#requirement-a-portal-may-put-a-mark-before-the-note-in-the-open-message
 		 */
 		splitDetailNoteIcon() {
 			const path = this.splitConfig?.detailNoteIconPath
