@@ -890,6 +890,22 @@ export function createPortalApi(config, store = {}) {
 		},
 
 		/**
+		 * Mark ONE inbox message unread again (inbox-mark-unread). The server
+		 * proves it is the resident's and only ever sets `read` back to false.
+		 *
+		 * @param {object} message An inbox row, carrying its `_source` provenance tag.
+		 * @return {Promise<object>} `{ ok, status }` result envelope.
+		 * @spec openspec/changes/inbox-mark-unread/specs/portal-notifications-and-preferences/spec.md#requirement-a-resident-may-mark-a-message-unread-again
+		 */
+		async markMessageUnread(message) {
+			const path = inboxMessagePath(message, '/read')
+			if (path === null) {
+				return { ok: false, status: 0 }
+			}
+			return send('DELETE', path, {})
+		},
+
+		/**
 		 * Download a submission receipt as a PDF: its reference, moment and
 		 * answers. The server answers only for the resident's own receipt.
 		 *

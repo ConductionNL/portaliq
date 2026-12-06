@@ -166,6 +166,18 @@ export function markedRead(messages, id) {
 }
 
 /**
+ * The messages with one marked unread again.
+ *
+ * @param {Array<object>} messages The messages.
+ * @param {string} id The message's id.
+ * @return {Array<object>} The messages, that one with `read: false`.
+ * @spec openspec/changes/inbox-mark-unread/specs/portal-notifications-and-preferences/spec.md#requirement-a-resident-may-mark-a-message-unread-again
+ */
+export function markedUnread(messages, id) {
+	return (messages || []).map((m) => (rowId(m) === id ? { ...m, read: false } : m))
+}
+
+/**
  * Whether the resident may delete a message: the server marks it
  * `_source.deletable` (portaliq's own notices, or an app's inbox that allows
  * it), and it has an id to address it by.

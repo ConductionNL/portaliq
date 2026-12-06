@@ -782,6 +782,64 @@ class ContributionController extends Controller implements PortalProtected {
 	}//end markRead()
 
 	/**
+	 * Mark ONE inbox message unread again, with the same guards as markRead():
+	 * an inbox the subject may read, its trust level, and a write that is the
+	 * LITERAL `['read' => false]`, scoped on the subject's own row (another
+	 * resident's message, or none, is the same 404). A collection that keeps
+	 * its own read date (`messageFields.readAt`) refuses with 409: clearing
+	 * that date would take back a read receipt its sender already has. A read
+	 * receipt on portaliq's own message (`readAt`) stays as it is.
+	 *
+	 * @param string $register The register of the inbox collection.
+	 * @param string $schema   The schema of the inbox collection.
+	 * @param string $id       The message id (never trusted; ownership re-checked server-side).
+	 *
+	 * @return JSONResponse The updated message, or 401 / 403 / 404 / 409.
+	 *
+	 * @spec openspec/changes/inbox-mark-unread/specs/portal-notifications-and-preferences/spec.md#requirement-a-resident-may-mark-a-message-unread-again
+	 */
+	#[PublicPage]
+	#[NoCSRFRequired]
+	#[AnonRateLimit(limit: 60, period: 60)]
+	public function markUnread(string $register, string $schema, string $id): JSONResponse {
+		$subject = $this->subject();
+		if ($subject === null) {
+			return new JSONResponse(['authenticated' => false], Http::STATUS_UNAUTHORIZED);
+		}
+
+		$match = $this->trustedInboxCollection(subject: $subject, register: $register, schema: $schema);
+		if ($match instanceof JSONResponse) {
+			return $match;
+		}
+
+		$readAt = ($match['collection']['messageFields']['readAt'] ?? null);
+		if (is_string($readAt) === true && $readAt !== '') {
+			return new JSONResponse(['error' => 'unread_not_supported'], Http::STATUS_CONFLICT);
+		}
+
+		$scopeValue = $this->inboxScopeValue(subject: $subject, inbox: $match);
+		if ($scopeValue === null || $scopeValue === '') {
+			return new JSONResponse(['error' => 'not_found'], Http::STATUS_NOT_FOUND);
+		}
+
+		$updated = $this->writeScoped(
+			register: $register,
+			schema: $schema,
+			scopeField: (string)($match['collection']['scopeField'] ?? 'subjectRef'),
+			subjectRef: $scopeValue,
+			organisation: (string)($subject['organisation'] ?? ''),
+			id: $id,
+			data: ['read' => false],
+			context: 'markUnread'
+		);
+		if ($updated instanceof JSONResponse) {
+			return $updated;
+		}
+
+		return new JSONResponse(['object' => $updated]);
+	}//end markUnread()
+
+	/**
 	 * The inbox collection the subject may mark messages read in, or the 403
 	 * refusal when none is authorised or its trust level is not met.
 	 *
