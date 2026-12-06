@@ -704,9 +704,9 @@
 			"senderMark": "KVK"
 		},
 		"detailsRecord": {
-			"meta": "Handelsregister · bijgewerkt {_updated|moment}",
+			"meta": "Handelsregister · bijgewerkt {lastChangedAt|moment}",
 			"metas": {
-				"en": "Business Register · updated {_updated|moment}"
+				"en": "Business Register · updated {lastChangedAt|moment}"
 			},
 			"title": "{tradeName}",
 			"intro": "Zo staat je onderneming in het Handelsregister. Dit ziet iedereen die een uittreksel van je bestelt. Klopt er iets niet meer? Geef het binnen een week door, dat is gratis.",
