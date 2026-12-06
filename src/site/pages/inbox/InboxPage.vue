@@ -139,54 +139,64 @@
 					</h2>
 					<div
 						class="pq-inbox-split__tabs"
-						role="group"
-						:aria-label="tr('Filter messages')">
+						role="tablist"
+						:aria-label="tr('Filter messages')"
+						@keydown="onSplitTabKey">
 						<button
 							v-for="tab in splitTabList"
+							:id="`pq-inbox-split-tab-${tab.key}`"
 							:key="tab.key"
 							type="button"
+							role="tab"
 							class="pq-inbox-split__tab"
-							:aria-pressed="tab.key === activeTab ? 'true' : 'false'"
+							:aria-selected="tab.key === activeTab ? 'true' : 'false'"
+							aria-controls="pq-inbox-split-panel"
+							:tabindex="tab.key === activeTab ? 0 : -1"
 							:data-testid="`inbox-tab-${tab.key}`"
 							@click="activeTab = tab.key">
 							{{ splitTabLabel(tab) }}
 							<span class="pq-inbox-split__count">{{ tab.count }}</span>
 						</button>
 					</div>
-					<p
-						v-if="shownMessages.length === 0"
-						class="utrecht-paragraph pq-inbox-split__empty">
-						{{ tr('No messages.') }}
-					</p>
-					<ul v-else class="pq-inbox-split__items">
-						<li v-for="(message, i) in shownMessages" :key="idOf(message, i)">
-							<button
-								type="button"
-								class="pq-inbox-split__item"
-								:class="{ 'pq-inbox-split__item--unread': message.read !== true }"
-								:aria-current="chosen === message ? 'true' : 'false'"
-								data-testid="inbox-split-item"
-								@click="choose(message)">
-								<span class="pq-inbox-split__dot" aria-hidden="true" />
-								<span class="pq-inbox-split__item-text">
-									<span class="pq-inbox-split__item-title">
-										{{ message.subject || ''
-										}}<span v-if="message.read !== true" class="sr-only">
-											({{ tr('New') }})</span
-										>
+					<div
+						id="pq-inbox-split-panel"
+						role="tabpanel"
+						:aria-labelledby="`pq-inbox-split-tab-${activeTab}`">
+						<p
+							v-if="shownMessages.length === 0"
+							class="utrecht-paragraph pq-inbox-split__empty">
+							{{ tr('No messages.') }}
+						</p>
+						<ul v-else class="pq-inbox-split__items">
+							<li v-for="(message, i) in shownMessages" :key="idOf(message, i)">
+								<button
+									type="button"
+									class="pq-inbox-split__item"
+									:class="{ 'pq-inbox-split__item--unread': message.read !== true }"
+									:aria-current="chosen === message ? 'true' : 'false'"
+									data-testid="inbox-split-item"
+									@click="choose(message)">
+									<span class="pq-inbox-split__dot" aria-hidden="true" />
+									<span class="pq-inbox-split__item-text">
+										<span class="pq-inbox-split__item-title">
+											{{ message.subject || ''
+											}}<span v-if="message.read !== true" class="sr-only">
+												({{ tr('New') }})</span
+											>
+										</span>
+										<span class="pq-inbox-split__item-meta">
+											<span>{{ itemMeta(message) }}</span>
+											<span
+												v-if="attachments(message).length > 0"
+												class="pq-inbox-split__clip"
+												role="img"
+												:aria-label="tr('With attachment')" />
+										</span>
 									</span>
-									<span class="pq-inbox-split__item-meta">
-										<span>{{ itemMeta(message) }}</span>
-										<span
-											v-if="attachments(message).length > 0"
-											class="pq-inbox-split__clip"
-											role="img"
-											:aria-label="tr('With attachment')" />
-									</span>
-								</span>
-							</button>
-						</li>
-					</ul>
+								</button>
+							</li>
+						</ul>
+					</div>
 					<p
 						v-if="splitListNote"
 						class="utrecht-paragraph pq-inbox-split__note"
@@ -566,6 +576,7 @@ import {
 	downloadCollection,
 	formActionOf,
 	formatDateTime,
+	formatListMoment,
 	formatMessageMoment,
 	hasReadiness,
 	inboxTabs,
@@ -716,7 +727,7 @@ export default {
 
 		/**
 		 * @return {object|null} The portal's `inboxSplit`, or null for the list of cards.
-		 * @spec openspec/changes/inbox-split/tasks.md#t2
+		 * @spec openspec/changes/archive/2026-12-06-inbox-split/tasks.md#t2
 		 */
 		splitConfig() {
 			const split = this.portal?.inboxSplit
@@ -725,7 +736,7 @@ export default {
 
 		/**
 		 * @return {boolean} Whether the inbox is a list beside the open message (board kvk/PtMessages).
-		 * @spec openspec/changes/inbox-split/tasks.md#t2
+		 * @spec openspec/changes/archive/2026-12-06-inbox-split/tasks.md#t2
 		 */
 		split() {
 			return this.splitConfig !== null
@@ -733,7 +744,7 @@ export default {
 
 		/**
 		 * @return {Array<object>} All, new and with attachment, with their counts.
-		 * @spec openspec/changes/inbox-split/tasks.md#t2
+		 * @spec openspec/changes/archive/2026-12-06-inbox-split/tasks.md#t2
 		 */
 		splitTabList() {
 			return splitTabs(this.conversations)
@@ -741,7 +752,7 @@ export default {
 
 		/**
 		 * @return {object|null} The message open beside the list.
-		 * @spec openspec/changes/inbox-split/tasks.md#t2
+		 * @spec openspec/changes/archive/2026-12-06-inbox-split/tasks.md#t2
 		 */
 		chosen() {
 			return openBeside(this.shownMessages, this.chosenId)
@@ -749,7 +760,7 @@ export default {
 
 		/**
 		 * @return {string} The line under the heading, with the counts filled in.
-		 * @spec openspec/changes/inbox-split/tasks.md#t2
+		 * @spec openspec/changes/archive/2026-12-06-inbox-split/tasks.md#t2
 		 */
 		splitIntro() {
 			return withCounts(this.splitText('intro'), {
@@ -760,7 +771,7 @@ export default {
 
 		/**
 		 * @return {string} The line under the list.
-		 * @spec openspec/changes/inbox-split/tasks.md#t2
+		 * @spec openspec/changes/archive/2026-12-06-inbox-split/tasks.md#t2
 		 */
 		splitListNote() {
 			return this.splitText('listNote')
@@ -768,7 +779,7 @@ export default {
 
 		/**
 		 * @return {string} The note in the open message.
-		 * @spec openspec/changes/inbox-split/tasks.md#t2
+		 * @spec openspec/changes/archive/2026-12-06-inbox-split/tasks.md#t2
 		 */
 		splitDetailNote() {
 			return this.splitText('detailNote')
@@ -776,7 +787,7 @@ export default {
 
 		/**
 		 * @return {Array<{key: string, label: string, value: string}>} What the open message is about, who sent it, what came with it.
-		 * @spec openspec/changes/inbox-split/tasks.md#t2
+		 * @spec openspec/changes/archive/2026-12-06-inbox-split/tasks.md#t2
 		 */
 		aboutRows() {
 			const message = this.chosen
@@ -902,7 +913,7 @@ export default {
 		 *
 		 * @param {string} key `intro`, `listNote` or `detailNote`.
 		 * @return {string} The text, or ''.
-		 * @spec openspec/changes/inbox-split/tasks.md#t2
+		 * @spec openspec/changes/archive/2026-12-06-inbox-split/tasks.md#t2
 		 */
 		splitText(key) {
 			const config = this.splitConfig || {}
@@ -915,7 +926,7 @@ export default {
 		 *
 		 * @param {object} message The message.
 		 * @return {void}
-		 * @spec openspec/changes/inbox-split/tasks.md#t2
+		 * @spec openspec/changes/archive/2026-12-06-inbox-split/tasks.md#t2
 		 */
 		choose(message) {
 			this.chosenId = rowId(message)
@@ -927,7 +938,7 @@ export default {
 		/**
 		 * @param {{kind: string}} tab A split tab.
 		 * @return {string} Its name.
-		 * @spec openspec/changes/inbox-split/tasks.md#t2
+		 * @spec openspec/changes/archive/2026-12-06-inbox-split/tasks.md#t2
 		 */
 		splitTabLabel(tab) {
 			if (tab.kind === 'unread') {
@@ -941,10 +952,10 @@ export default {
 		 *
 		 * @param {object} message The message.
 		 * @return {string} The line.
-		 * @spec openspec/changes/inbox-split/tasks.md#t2
+		 * @spec openspec/changes/archive/2026-12-06-inbox-split/tasks.md#t2
 		 */
 		itemMeta(message) {
-			return [message.about, this.moment(message.receivedAt)]
+			return [message.about, this.listMoment(message.receivedAt)]
 				.filter((part) => typeof part === 'string' && part !== '')
 				.join(' · ')
 		},
@@ -952,7 +963,7 @@ export default {
 		/**
 		 * @param {object} message The message.
 		 * @return {Array<string>} Its shown text as paragraphs.
-		 * @spec openspec/changes/inbox-split/tasks.md#t2
+		 * @spec openspec/changes/archive/2026-12-06-inbox-split/tasks.md#t2
 		 */
 		paragraphs(message) {
 			return paragraphsOf(this.shownBody(message))
@@ -1075,6 +1086,48 @@ export default {
 		 */
 		moment(value) {
 			return formatMessageMoment(value, this.lang)
+		},
+
+		/**
+		 * A listed message's moment as board kvk/PtMessages writes it: the
+		 * time today and yesterday, the day in words before that.
+		 *
+		 * @param {string} value An ISO date-time.
+		 * @return {string} The value in the page language.
+		 * @spec openspec/changes/archive/2026-12-06-inbox-split/tasks.md#t5
+		 */
+		listMoment(value) {
+			return formatListMoment(value, this.lang, {
+				today: this.tr('today {time}'),
+				yesterday: this.tr('yesterday {time}'),
+			})
+		},
+
+		/**
+		 * Arrow keys, Home and End move between the split inbox's tabs and
+		 * choose the one they land on (the WAI-ARIA tabs pattern).
+		 *
+		 * @param {KeyboardEvent} event The key.
+		 * @return {void}
+		 * @spec openspec/changes/archive/2026-12-06-inbox-split/tasks.md#t5
+		 */
+		onSplitTabKey(event) {
+			const keys = this.splitTabList.map((tab) => tab.key)
+			const at = keys.indexOf(this.activeTab)
+			const next = {
+				ArrowRight: (at + 1) % keys.length,
+				ArrowLeft: (at - 1 + keys.length) % keys.length,
+				Home: 0,
+				End: keys.length - 1,
+			}[event.key]
+			if (next === undefined || keys.length === 0) {
+				return
+			}
+			event.preventDefault()
+			this.activeTab = keys[next]
+			this.$nextTick(() => {
+				document.getElementById(`pq-inbox-split-tab-${keys[next]}`)?.focus()
+			})
 		},
 
 		/**

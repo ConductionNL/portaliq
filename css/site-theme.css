@@ -5364,6 +5364,10 @@ body:has(.pq-plain__header) .pq-site__skip {
 	list-style: none;
 }
 
+.pq-inbox-page--split .pq-inbox-split__lead > .pq-notification-settings {
+	margin-block: 0;
+}
+
 .pq-inbox-split__lead > .pq-notification-settings[open] {
 	flex: 1 1 100%;
 }
@@ -5387,6 +5391,7 @@ body:has(.pq-plain__header) .pq-site__skip {
 	border: 1px solid var(--_pq-split-border);
 	border-radius: 0;
 	background-color: var(--nldesign-website-card-background-color, Canvas);
+	color: var(--nldesign-color-text, inherit);
 }
 
 .pq-inbox-split__tabs {
@@ -5414,7 +5419,7 @@ body:has(.pq-plain__header) .pq-site__skip {
 	cursor: pointer;
 }
 
-.pq-inbox-split__tab[aria-pressed='true'] {
+.pq-inbox-split__tab[aria-selected='true'] {
 	border-block-end-color: var(--_pq-split-action);
 	color: var(--nldesign-color-primary, inherit);
 	font-weight: 700;
@@ -5433,7 +5438,7 @@ body:has(.pq-plain__header) .pq-site__skip {
 	font-weight: 700;
 }
 
-.pq-inbox-split__tab[aria-pressed='true'] .pq-inbox-split__count {
+.pq-inbox-split__tab[aria-selected='true'] .pq-inbox-split__count {
 	background-color: var(--_pq-split-action);
 	color: var(--nldesign-color-primary-text, Canvas);
 }
@@ -5548,6 +5553,9 @@ body:has(.pq-plain__header) .pq-site__skip {
 	color: var(--_pq-split-muted);
 	font-size: 15px;
 	font-weight: 300;
+	/* The theme sets every .utrecht-paragraph to 1.5 !important; the board
+	   draws these two lines at the font's own height. */
+	line-height: normal !important;
 }
 
 .pq-inbox-split__mark {

@@ -667,7 +667,7 @@ class PortalShell {
 	 *
 	 * @return array<string, mixed>|null `intro`, `listNote`, `detailNote`, `senderMark` and their language maps.
 	 *
-	 * @spec openspec/changes/inbox-split/specs/portal-notifications-and-preferences/spec.md#requirement-a-portal-may-show-its-messages-as-a-list-beside-the-open-message
+	 * @spec openspec/changes/archive/2026-12-06-inbox-split/specs/portal-notifications-and-preferences/spec.md#requirement-a-portal-may-show-its-messages-as-a-list-beside-the-open-message
 	 */
 	private function inboxSplit(mixed $split): ?array {
 		if (is_array($split) === false) {
