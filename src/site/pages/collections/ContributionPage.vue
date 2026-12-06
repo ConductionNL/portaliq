@@ -1760,14 +1760,22 @@ export default {
 		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-cta-block-may-open-a-page-or-a-site-route-for-the-open-record-with-the-record-in-its-label-req-smo-024
 		 */
 		tilesOf(item) {
+			const inbox = routeForNav({ special: 'inbox' })
+			const unread = Array.isArray(this.contributions)
+				? 0
+				: Number(this.contributions?.unreadCount) || 0
 			return item.tiles
 				.map((block, i) => {
 					const target = this.tileTarget(block)
+					// The tile that opens the inbox carries its unread count (board kvk/PtHome).
+					const count = target.route === inbox && unread > 0 ? unread : 0
 					return {
 						key: `${item.index}:${i}`,
 						label: recordLabel(block, this.labelRecord),
 						route: target.route,
 						carriesRecord: target.carriesRecord,
+						count,
+						countLabel: count > 0 ? this.tr('{count} unread', { count }) : '',
 						block,
 					}
 				})
