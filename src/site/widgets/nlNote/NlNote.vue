@@ -165,7 +165,7 @@ export default {
 	align-items: center;
 	justify-content: center;
 	box-sizing: border-box;
-	block-size: 44px;
+	block-size: var(--nldesign-website-block-button-height, 44px);
 	padding: 0 18px;
 	border-radius: var(--nldesign-website-tile-border-radius, 0);
 	font-weight: 500;
