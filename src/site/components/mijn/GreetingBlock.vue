@@ -326,7 +326,8 @@ h1.pq-greeting__title {
 	);
 	border-radius: var(--nldesign-website-account-greeting-organisation-radius, 0);
 	background: var(--nldesign-website-account-greeting-organisation-background, Canvas);
-	color: inherit;
+	/* A set may name the label's colour (board kvk/PtHome: #343434). */
+	color: var(--nldesign-website-account-greeting-organisation-color, currentColor);
 	font: inherit;
 	font-size: var(--nldesign-website-account-greeting-organisation-font-size, 0.875rem);
 	cursor: pointer;
