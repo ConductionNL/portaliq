@@ -149,9 +149,30 @@ test.describe('leaf-integrations', () => {
 
 		await login(page)
 		await page.goto('/apps/portaliq/submissions')
-		await expect(page.getByText(`melding-${stamp}`)).toBeVisible({
+		// The list shows eight rows a page (board PtSubmissions) in the
+		// register's order, so on an instance with more submissions the new
+		// row sits on a later page: page on until it shows.
+		const row = page.getByText(`melding-${stamp}`)
+		const next = page
+			.getByRole('navigation', { name: 'Pagination' })
+			.getByRole('button', { name: 'Next' })
+		await expect(page.getByRole('heading', { name: 'Submissions', level: 1 })).toBeVisible({
 			timeout: 20000,
 		})
+		await expect
+			.poll(
+				async () => {
+					if (await row.isVisible()) {
+						return true
+					}
+					if ((await next.isVisible()) && (await next.isEnabled())) {
+						await next.click()
+					}
+					return false
+				},
+				{ message: 'the seeded submission is listed on one of the pages', timeout: 60_000 },
+			)
+			.toBe(true)
 
 		// payloadCopy is whatever a citizen typed, and a list renders many rows
 		// at once. It belongs on the detail page, where reading one record is
