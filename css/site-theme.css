@@ -3788,6 +3788,24 @@ body:has(.pq-site) {
 	font-weight: 600;
 }
 
+/* Facts drawn as pairs (blockLayout detail `display: 'pairs'`,
+   detail-facts-as-pairs): no rule over or between them, the label small over
+   its value. Only a portal that asks for pairs gets this. */
+.pq-site:has(.pq-site__header--designed) .pq-detail .pq-description-list--pairs {
+	border-block-start: 0;
+}
+
+.pq-site:has(.pq-site__header--designed) .pq-detail .pq-description-list--pairs .pq-description-list__item {
+	grid-template-columns: minmax(0, 1fr);
+	gap: 2px;
+	padding-block: 0;
+	border-block-end: 0;
+}
+
+.pq-site:has(.pq-site__header--designed) .pq-detail .pq-description-list--pairs .pq-description-list__key {
+	font-weight: var(--nldesign-website-record-pairs-key-font-weight, normal);
+}
+
 /* The case's own buttons: 44px, 600 (Terug, Document toevoegen). */
 .pq-site:has(.pq-site__header--designed) .pq-record__head .utrecht-button,
 .pq-site:has(.pq-site__header--designed) .pq-documents-block__head .utrecht-button {

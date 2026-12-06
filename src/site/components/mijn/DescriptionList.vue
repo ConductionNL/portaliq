@@ -11,6 +11,7 @@
 <template>
 	<dl
 		class="utrecht-data-list pq-description-list"
+		:class="{ 'pq-description-list--pairs': pairs }"
 		data-testid="mijn-description-list">
 		<div
 			v-for="item in items"
@@ -46,6 +47,8 @@ export default {
 		items: { type: Array, required: true },
 		/** A test id for each fact, or ''. */
 		itemTestid: { type: String, default: '' },
+		/** Whether the facts draw as label-over-value pairs in two columns, without row rules (detail-facts-as-pairs). */
+		pairs: { type: Boolean, default: false },
 	},
 }
 </script>
@@ -65,7 +68,36 @@ export default {
 	border-block-end: 1px solid var(--utrecht-color-grey-90, #e6e6e6);
 }
 
+/* Pairs: the label small over its value, two to a row, no rules between
+   (detail-facts-as-pairs, board kvk/PtStatus). */
+.pq-description-list--pairs {
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: var(--nldesign-website-record-pairs-row-gap, 20px) var(--nldesign-website-record-pairs-column-gap, 24px);
+}
+
+.pq-description-list--pairs .pq-description-list__item {
+	grid-template-columns: minmax(0, 1fr);
+	gap: 2px;
+	padding-block: 0;
+	border-block-end: 0;
+}
+
+.pq-description-list--pairs .pq-description-list__key {
+	font-size: var(--nldesign-website-record-pairs-key-font-size, 0.8125rem);
+	font-weight: var(--nldesign-website-record-pairs-key-font-weight, normal);
+	color: var(--nldesign-website-record-pairs-key-color, var(--color-text-maxcontrast, #5e6168));
+}
+
+.pq-description-list--pairs .pq-description-list__value {
+	font-weight: var(--nldesign-website-record-pairs-value-font-weight, bold);
+	white-space: pre-line;
+}
+
 @media (width < 36em) {
+	.pq-description-list--pairs {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
 	.pq-description-list__item {
 		grid-template-columns: minmax(0, 1fr);
 		gap: 0.125rem;

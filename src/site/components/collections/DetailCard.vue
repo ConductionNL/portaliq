@@ -23,7 +23,7 @@
 		<!-- The heading carries the card's one edit link when its
 		     collection offers an update action that asks input (board
 		     zuidwaard/PtAccount, Contact 'Wijzigen'). -->
-		<div v-if="label || offeredEdit" class="pq-detail__head">
+		<div v-if="label || offeredEdit || link" class="pq-detail__head">
 			<component
 				:is="`h${level}`"
 				v-if="label"
@@ -40,10 +40,21 @@
 				@click="$emit('edit', offeredEdit, detailRow)">
 				{{ t('Change') }}
 			</button>
+			<!-- The portal's one in-site link beside the heading (blockLayout
+			     `link`, board kvk/PtStatus 'Al je gegevens'). -->
+			<a
+				v-if="link && !offeredEdit"
+				class="utrecht-link pq-detail__link"
+				data-testid="detail-card-link"
+				:href="linkHref"
+				@click.prevent="$emit('navigate', link.route)">{{ link.label }}</a>
 		</div>
 		<!-- The fields as a description list (site-mijn-omgeving-components
 		     REQ-SMO-005, design D2). -->
-		<DescriptionList :items="facts" itemTestid="detail-card-field">
+		<DescriptionList
+			:items="facts"
+			:pairs="display === 'pairs'"
+			itemTestid="detail-card-field">
 			<!-- A `qr` field draws its code in full (link-field-qr-code). -->
 			<template
 				v-for="field in qrFields"
@@ -254,6 +265,7 @@ import SlotHost from './SlotHost.vue'
 import TimelineList from './TimelineList.vue'
 import { offersRowAction, rowNotice } from '../../../shared/rowAction.js'
 import { addEdit, removeEdit } from '../../pages/e/detailsEdits.js'
+import { siteHref } from '../mijn/rows.js'
 import { detailFields, formatCell, rowIdOf, templated } from './cells.js'
 import { detailNotes, filled } from './detailNotes.js'
 import { isLineFieldOf, lineTable } from './lineTable.js'
@@ -347,9 +359,13 @@ export default {
 		level: { type: Number, default: 2 },
 		/** Whether the card draws the collection's history (the block's `timeline`). */
 		showTimeline: { type: Boolean, default: true },
+		/** How the facts draw: '' as rows, 'pairs' as label-over-value pairs in two columns (blockLayout `display`). */
+		display: { type: String, default: '' },
+		/** One in-site link beside the heading, `{label, route}`, or null (blockLayout `link`). */
+		link: { type: Object, default: null },
 	},
 
-	emits: ['edit', 'action'],
+	emits: ['edit', 'action', 'navigate'],
 
 	data() {
 		uploadCounter++
@@ -413,6 +429,10 @@ export default {
 		 */
 		editAriaLabel() {
 			return this.label ? this.t('Change {label}', { label: this.label }) : this.t('Change')
+		},
+
+		linkHref() {
+			return this.link ? siteHref(this.link.route) : ''
 		},
 
 		layout() {
@@ -658,6 +678,12 @@ export default {
 </script>
 
 <style scoped>
+.pq-detail__link {
+	margin-inline-start: auto;
+	font-size: var(--nldesign-website-record-link-font-size, inherit);
+	font-weight: var(--nldesign-website-record-link-font-weight, inherit);
+}
+
 .pq-detail__fields {
 	display: grid;
 	grid-template-columns: minmax(8rem, max-content) 1fr;

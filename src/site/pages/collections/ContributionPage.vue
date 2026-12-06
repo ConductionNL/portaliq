@@ -431,8 +431,11 @@
 					:label="item.block.label || ''"
 					:level="sectionLevel"
 					:showTimeline="item.block.timeline !== false"
+					:display="item.block.display || ''"
+					:link="item.block.link || null"
 					:t="tr"
 					:locale="lang"
+					@navigate="$emit('navigate', $event)"
 					@edit="(action, row) => onRowAction(item, action, row)"
 					@action="(action, row) => onRowAction(item, action, row)" />
 				<!-- The card's edit link opens the same form a table row's does. -->

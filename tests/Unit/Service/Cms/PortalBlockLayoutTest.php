@@ -281,6 +281,42 @@ class PortalBlockLayoutTest extends TestCase {
 	}//end testADocumentsEntryMayLeaveOutItsAddButton()
 
 	/**
+	 * A detail block may draw its facts as pairs and carry one in-site
+	 * heading link; a link out of the site, or on another type, is dropped
+	 * (detail-facts-as-pairs, board kvk/PtStatus).
+	 *
+	 * @return void
+	 */
+	public function testADetailEntryMayDrawPairsWithAHeadingLink(): void {
+		$layout = (new PortalBlockLayout())->project(
+			layout: [
+				[
+					'type'       => 'detail',
+					'collection' => 'mijnZaken',
+					'display'    => 'pairs',
+					'link'       => ['label' => 'Al je gegevens', 'labels' => ['en' => 'All your details'], 'route' => '/mijn/details'],
+				],
+				['type' => 'detail', 'collection' => 'zaken', 'link' => ['label' => 'Elders', 'route' => '//example.com'], 'order' => 1],
+				['type' => 'steps', 'collection' => 'mijnZaken', 'display' => 'pairs', 'link' => ['label' => 'Mijn', 'route' => '/mijn'], 'order' => 2],
+			],
+		);
+
+		$this->assertSame(
+			expected: [
+				[
+					'type'       => 'detail',
+					'collection' => 'mijnZaken',
+					'display'    => 'pairs',
+					'link'       => ['label' => 'Al je gegevens', 'route' => '/mijn/details', 'labels' => ['en' => 'All your details']],
+				],
+				['type' => 'detail', 'collection' => 'zaken', 'order' => 1],
+				['type' => 'steps', 'collection' => 'mijnZaken', 'order' => 2],
+			],
+			actual: $layout,
+		);
+	}//end testADetailEntryMayDrawPairsWithAHeadingLink()
+
+	/**
 	 * A note may stand in the side column; any other place is dropped.
 	 *
 	 * @return void

@@ -1189,6 +1189,14 @@
 				"type": "detail",
 				"collection": "mijnZaken",
 				"place": "main",
+				"display": "pairs",
+				"link": {
+					"label": "Al je gegevens",
+					"labels": {
+						"en": "All your details"
+					},
+					"route": "/mijn/details"
+				},
 				"label": "Wat KVK heeft vastgelegd",
 				"labels": {
 					"en": "What KVK recorded"
