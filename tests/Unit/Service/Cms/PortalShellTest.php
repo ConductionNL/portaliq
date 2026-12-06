@@ -322,7 +322,7 @@ class PortalShellTest extends TestCase {
 	/**
 	 * The greeting line's bold values and the organisation button reach the site, cleaned.
 	 *
-	 * @spec openspec/changes/greeting-intro-and-organisation-chooser/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-name-the-organisation-under-the-greeting
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-name-the-organisation-under-the-greeting
 	 *
 	 * @return void
 	 */

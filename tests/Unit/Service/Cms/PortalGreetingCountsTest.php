@@ -15,7 +15,7 @@ use PHPUnit\Framework\TestCase;
  * greeting-intro-and-organisation-chooser: the counted sentence's clauses
  * reach the site well formed only (a known count, a singular, a plural).
  *
- * @spec openspec/changes/greeting-intro-and-organisation-chooser/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-add-a-counted-sentence-to-the-greeting-line
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-add-a-counted-sentence-to-the-greeting-line
  */
 class PortalGreetingCountsTest extends TestCase {
 

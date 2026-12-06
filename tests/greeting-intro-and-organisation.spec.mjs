@@ -8,7 +8,7 @@
 // Usage:
 //   node --test tests/greeting-intro-and-organisation.spec.mjs
 //
-// @spec openspec/changes/greeting-intro-and-organisation-chooser/specs/portal-contribution-contract/spec.md
+// @spec openspec/specs/portal-contribution-contract/spec.md
 
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
