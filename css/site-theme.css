@@ -5291,8 +5291,11 @@ body:has(.pq-plain__header) .pq-site__skip {
 	/* On the ground an outlined button keeps the card colour, as the boards
 	   draw it (kvk/PtHome 'Uittreksel bestellen', PtCompany 'Uittreksel
 	   downloaden'), instead of letting the grey through. */
+	/* !important as the edge and colour rules above: nlds-app.css paints the
+	   outlined button transparent and wins on order (measured on kvk/PtHome
+	   card@1112,340 and kvk/PtCompany card@1062,340, still #efefef). */
 	.pq-site .pq-site__main:has(.pq-account):not(:has(.pq-signin)) .utrecht-button--secondary-action {
-		background-color: var(--nldesign-website-card-background-color, Canvas);
+		background-color: var(--nldesign-website-card-background-color, Canvas) !important;
 	}
 }
 
@@ -6020,11 +6023,9 @@ body:has(.pq-plain__header) .pq-site__skip {
 	border-block-start: 1px solid var(--_pq-record-line);
 }
 
-.pq-record-card__head + .pq-record-card__note {
-	padding-block-start: 0;
-	border-block-start: 0;
-}
-
+/* The first note opens with its line too: board kvk/PtCompany draws a rule
+   under the heading of a card of notes ('Andere registers', 'Wat je hier
+   niet wijzigt'), 12px above and below it. */
 .pq-record-card__note strong {
 	font-weight: 500;
 }

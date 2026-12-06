@@ -66,6 +66,43 @@ class LinkedRecordTest extends TestCase {
 		$this->assertNull(actual: LinkedRecord::dataOf(entity: null));
 	}//end testAnEntitysDataLeavesItsSelfOutAndSaysWhenItChanged()
 
+	public function testWithoutItsOwnMomentTheRecordTakesTheOneItsSelfNames(): void {
+		$entity = new class {
+			public function getObject(): array {
+				return ['tradeName' => 'Bakkerij', '@self' => ['updated' => '2026-12-06T09:14:00+00:00']];
+			}
+
+			public function getUpdated(): ?DateTimeImmutable {
+				return null;
+			}
+		};
+
+		$this->assertSame(
+			expected: ['tradeName' => 'Bakkerij', '_updated' => '2026-12-06T09:14:00+00:00'],
+			actual: LinkedRecord::dataOf(entity: $entity)
+		);
+	}//end testWithoutItsOwnMomentTheRecordTakesTheOneItsSelfNames()
+
+	public function testAMomentGivenAsTextIsKeptAndNoMomentAddsNone(): void {
+		$text = new class {
+			public function getObject(): array {
+				return ['a' => 1];
+			}
+
+			public function getUpdated(): string {
+				return '2026-12-06 09:14:00';
+			}
+		};
+		$none = new class {
+			public function getObject(): array {
+				return ['a' => 1, '@self' => ['updated' => 'not a moment']];
+			}
+		};
+
+		$this->assertSame(expected: ['a' => 1, '_updated' => '2026-12-06 09:14:00'], actual: LinkedRecord::dataOf(entity: $text));
+		$this->assertSame(expected: ['a' => 1], actual: LinkedRecord::dataOf(entity: $none));
+	}//end testAMomentGivenAsTextIsKeptAndNoMomentAddsNone()
+
 	private function emptyContainer(): ContainerInterface {
 		return new class implements ContainerInterface {
 			public function get(string $id): mixed {
