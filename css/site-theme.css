@@ -5077,6 +5077,16 @@ body:has(.pq-plain__header) .pq-site__skip {
 			--nldesign-website-account-button-padding-inline,
 			var(--utrecht-button-padding-inline-end, 1.25em)
 		);
+	/* A theme may set the block padding so a button keeps its height
+	   (board kvk/PtHome: 48 with a 2px edge); default the Utrecht padding. */
+	padding-block: var(
+		--nldesign-website-account-button-padding-block,
+		var(--utrecht-button-padding-block-start)
+	)
+		var(
+			--nldesign-website-account-button-padding-block,
+			var(--utrecht-button-padding-block-end)
+		);
 }
 
 .pq-site .pq-account .utrecht-button--secondary-action:not(.utrecht-button--danger) {
@@ -5103,5 +5113,15 @@ body:has(.pq-plain__header) .pq-site__skip {
 		var(
 			--nldesign-website-account-button-padding-inline,
 			var(--utrecht-button-padding-inline-end)
+		);
+	/* A theme may set the block padding so a button keeps its height
+	   (board kvk/PtHome: 48 with a 2px edge); default the Utrecht padding. */
+	padding-block: var(
+		--nldesign-website-account-button-padding-block,
+		var(--utrecht-button-padding-block-start)
+	)
+		var(
+			--nldesign-website-account-button-padding-block,
+			var(--utrecht-button-padding-block-end)
 		);
 }

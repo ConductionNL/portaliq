@@ -42,8 +42,40 @@
 				v-if="line"
 				class="pq-greeting__line"
 				data-testid="mijn-greeting-line">
-				{{ line }}
+				<template v-for="(part, index) in lineParts"
+					><strong
+						v-if="part.strong"
+						:key="index"
+						class="pq-greeting__strong"
+						translate="no"
+						>{{ part.text }}</strong
+					><template v-else>{{ part.text }}</template></template
+				>
 			</p>
+			<!-- The organisation the account acts for, as a button that opens its
+			     page (greeting-intro-and-organisation-chooser, board kvk/PtHome). -->
+			<button
+				v-if="organisation"
+				type="button"
+				class="pq-greeting__organisation"
+				data-testid="mijn-greeting-organisation"
+				@click="go($event, organisation.route)">
+				<svg
+					class="pq-greeting__organisation-icon"
+					viewBox="0 0 24 24"
+					aria-hidden="true"
+					focusable="false">
+					<path d="M12,18H6V14H12M21,14V12L20,7H4L3,12V14H4V20H14V14H18V20H20V14M20,4H4V6H20V4Z" />
+				</svg>
+				<span translate="no">{{ organisation.label }}</span>
+				<svg
+					class="pq-greeting__organisation-chevron"
+					viewBox="0 0 24 24"
+					aria-hidden="true"
+					focusable="false">
+					<path d="M7.41,8.58L12,13.17L16.59,8.58L18,10L12,16L6,10L7.41,8.58Z" />
+				</svg>
+			</button>
 		</div>
 		<!-- An action opens where the page opens actions: the host fills this. -->
 		<div v-if="$slots.action" class="pq-greeting__action">
@@ -84,7 +116,7 @@
 import NoTranslate from '../NoTranslate.vue'
 import { formatTag } from '../../../shared/readingLanguage.js'
 import { markAround } from '../../lib/markAround.js'
-import { dateLineOf, firstNameOf, greetingActionsFor, greetingFor } from './greeting.js'
+import { dateLineOf, firstNameOf, greetingActionsFor, greetingFor, greetingLinePartsFor } from './greeting.js'
 import { mijnTranslator, siteHref } from './rows.js'
 
 /**
@@ -118,6 +150,10 @@ export default {
 		comma: { type: Boolean, default: true },
 		/** The portal's `greetingDateCapitalised`: false writes the date as the language does. */
 		dateCapitalised: { type: Boolean, default: true },
+		/** The placeholder names whose values the line sets in bold (`greetingLineStrong`). */
+		lineStrong: { type: Array, default: () => [] },
+		/** The organisation button under the line, `{label, route}`, already filled; null draws none. */
+		organisation: { type: Object, default: null },
 	},
 
 	emits: ['navigate'],
@@ -157,6 +193,14 @@ export default {
 				{ weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' },
 			).format(this.now || new Date())
 			return dateLineOf(text, this.dateCapitalised)
+		},
+
+		/**
+		 * @return {Array<{text: string, strong: boolean}>} The line, with the portal's bold values apart.
+		 * @spec openspec/changes/greeting-intro-and-organisation-chooser/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-set-values-in-the-greeting-line-in-bold
+		 */
+		lineParts() {
+			return greetingLinePartsFor(this.line, this.session, this.lineStrong)
 		},
 
 		/**
@@ -228,8 +272,14 @@ export default {
 	margin-block-end: var(--utrecht-space-block-lg, 1.5rem);
 }
 
+/* A theme may cap the text column and set the gap between its lines
+   (board kvk/PtHome: 800 wide, gap 8). Without the tokens: today's margins. */
+.pq-greeting__text {
+	max-inline-size: var(--nldesign-website-account-greeting-text-max-width, none);
+}
+
 .pq-greeting__date {
-	margin: 0 0 0.25rem;
+	margin: 0 0 var(--nldesign-website-account-greeting-gap, 0.25rem);
 	color: var(
 		--thematiq-website-text-muted,
 		var(--nldesign-color-text-muted, var(--utrecht-document-color, CanvasText))
@@ -250,8 +300,55 @@ h1.pq-greeting__title {
 }
 
 .pq-greeting__line {
-	margin: 0.375rem 0 0;
+	margin: var(--nldesign-website-account-greeting-gap, 0.375rem) 0 0;
+	font-size: var(--nldesign-website-account-greeting-line-font-size, inherit);
+	line-height: var(--nldesign-website-account-greeting-line-line-height, inherit);
 	font-weight: 300;
+}
+
+.pq-greeting__strong {
+	font-weight: var(--nldesign-website-account-greeting-strong-font-weight, 500);
+}
+
+/* The organisation button: a quiet outlined box with the shop mark and a
+   chevron (board kvk/PtHome: 36 high, 1px #bebebe, 14px, mark 18 / 16). */
+.pq-greeting__organisation {
+	display: flex;
+	inline-size: fit-content;
+	align-items: center;
+	gap: 0.5rem;
+	min-block-size: var(--nldesign-website-account-greeting-organisation-height, 36px);
+	margin-block-start: var(--nldesign-website-account-greeting-gap, 0.375rem);
+	padding: 0 0.75rem;
+	border: 1px solid var(
+		--nldesign-website-account-greeting-organisation-border-color,
+		var(--nldesign-color-border, #bebebe)
+	);
+	border-radius: var(--nldesign-website-account-greeting-organisation-radius, 0);
+	background: var(--nldesign-website-account-greeting-organisation-background, Canvas);
+	color: inherit;
+	font: inherit;
+	font-size: var(--nldesign-website-account-greeting-organisation-font-size, 0.875rem);
+	cursor: pointer;
+}
+
+.pq-greeting__organisation-icon,
+.pq-greeting__organisation-chevron {
+	flex: none;
+	fill: var(
+		--nldesign-website-account-greeting-organisation-icon-color,
+		var(--nldesign-color-primary, currentColor)
+	);
+}
+
+.pq-greeting__organisation-icon {
+	inline-size: 18px;
+	block-size: 18px;
+}
+
+.pq-greeting__organisation-chevron {
+	inline-size: 16px;
+	block-size: 16px;
 }
 
 .pq-greeting__action {

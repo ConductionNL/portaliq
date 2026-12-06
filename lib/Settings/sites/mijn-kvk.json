@@ -223,6 +223,16 @@
 		"greetingLines": {
 			"en": "You are logged in for {organisationName}, KVK number {kvkNumber}."
 		},
+		"greetingLineStrong": [
+			"organisationName"
+		],
+		"greetingOrganisation": {
+			"label": "Organisatie: {organisationName}, eigenaar",
+			"labels": {
+				"en": "Organisation: {organisationName}, owner"
+			},
+			"route": "/mijn/details"
+		},
 		"greetingActions": [
 			{
 				"label": "Wijziging doorgeven",

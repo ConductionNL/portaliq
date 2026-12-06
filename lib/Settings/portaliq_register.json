@@ -3,7 +3,7 @@
     "info": {
         "title": "Portaliq Register",
         "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry, traffic record, form and landing-page submission the app reads and writes.",
-        "version": "0.180.0"
+        "version": "0.181.0"
     },
     "x-openregister": {
         "type": "application",
@@ -20,7 +20,7 @@
                 "slug": "portaliq",
                 "title": "Portaliq Register",
                 "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry and traffic record the app reads and writes.",
-                "version": "0.180.0",
+                "version": "0.181.0",
                 "schemas": [
                     "exampleDocument",
                     "glossaryTerm",
@@ -2931,7 +2931,7 @@
             "portal": {
                 "slug": "portal",
                 "icon": "Web",
-                "version": "0.72.0",
+                "version": "0.73.0",
                 "title": "Portal",
                 "authorization": {
                     "read": [
@@ -3700,6 +3700,28 @@
                         "type": "boolean",
                         "description": "Whether the date over the greeting starts with a capital (Donderdag 3 december 2026). Off writes it as the language does (donderdag 3 december 2026).",
                         "default": true
+                    },
+                    "greetingLineStrong": {
+                        "title": "Bold values in the line under the greeting",
+                        "type": "array",
+                        "description": "The placeholders of the line under the greeting whose values are set in bold, such as organisationName. Empty sets nothing in bold.",
+                        "maxItems": 10,
+                        "items": {
+                            "type": "string",
+                            "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+                        },
+                        "example": ["organisationName"]
+                    },
+                    "greetingOrganisation": {
+                        "title": "Organisation button under the greeting",
+                        "type": "object",
+                        "description": "A button under the line of the greeting that names the organisation the account acts for and opens a page of the site. The label takes the same placeholders as the line; a label with a value missing is not shown. `labels` gives it in another language of the site, by language code. Empty shows none.",
+                        "properties": {
+                            "label": {"type": "string", "maxLength": 80},
+                            "route": {"type": "string", "pattern": "^/(?!/)\\S*$"},
+                            "labels": {"type": "object", "additionalProperties": {"type": "string", "maxLength": 80}}
+                        },
+                        "example": {"label": "Organisatie: {organisationName}, eigenaar", "route": "/mijn/organisatie"}
                     },
                     "greetingLine": {
                         "title": "Line under the greeting",

@@ -178,6 +178,8 @@
 				:actions="portal?.greetingActions || []"
 				:comma="portal?.greetingComma !== false"
 				:dateCapitalised="portal?.greetingDateCapitalised !== false"
+				:lineStrong="portal?.greetingLineStrong || []"
+				:organisation="greetingOrganisation"
 				:t="tr"
 				:locale="lang"
 				@navigate="$emit('navigate', $event)">
@@ -757,7 +759,7 @@ import {
 } from '../../components/mijn/blockNotes.js'
 import { askBlockOf } from '../../components/mijn/caseMessages.js'
 import { eachRecordBlock, togetherRows } from '../../components/mijn/documents.js'
-import { greetingLineFor, portalTextIn } from '../../components/mijn/greeting.js'
+import { greetingLineFor, greetingOrganisationFor, portalTextIn } from '../../components/mijn/greeting.js'
 import { blocks as mijnBlocks } from '../../components/mijn/index.js'
 import { mijnTranslator, siteHref } from '../../components/mijn/rows.js'
 import { fillTemplate, recordLabel } from '../../components/mijn/template.js'
@@ -961,6 +963,16 @@ export default {
 				portalTextIn(this.portal?.greetingLine, this.portal?.greetingLines, this.lang),
 				this.session,
 			)
+		},
+
+		/**
+		 * The organisation button under the greeting, filled from the session.
+		 *
+		 * @return {{label: string, route: string}|null}
+		 * @spec openspec/changes/greeting-intro-and-organisation-chooser/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-name-the-organisation-under-the-greeting
+		 */
+		greetingOrganisation() {
+			return greetingOrganisationFor(this.portal?.greetingOrganisation, this.session, this.lang)
 		},
 
 		currentPage() {

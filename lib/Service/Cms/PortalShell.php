@@ -134,6 +134,10 @@ class PortalShell {
 			// How the greeting and its date are written (greeting-punctuation-and-date-case, board kvk/PtHome).
 			'greetingComma'  => (($portal['greetingComma'] ?? true) !== false),
 			'greetingDateCapitalised' => (($portal['greetingDateCapitalised'] ?? true) !== false),
+			// The line's values in bold and the organisation button under it
+			// (greeting-intro-and-organisation-chooser, board kvk/PtHome).
+			'greetingLineStrong' => $this->placeholderNames(names: ($portal['greetingLineStrong'] ?? null)),
+			'greetingOrganisation' => ($this->greetingActions->project(actions: [($portal['greetingOrganisation'] ?? null)])[0] ?? null),
 			// The company's facts on the overview, filled from the session (example-site-mijn-kvk T03).
 			'organisationCard' => $this->organisationCard->project(card: ($portal['organisationCard'] ?? null)),
 			// The facts the company checks, each with its change link, and the side column's own blocks
@@ -600,6 +604,31 @@ class PortalShell {
 	private function followable(string $href): bool {
 		return preg_match('#^(/(?!/)|https?://|mailto:|tel:)#i', $href) === 1;
 	}//end followable()
+
+	/**
+	 * The placeholder names a portal sets in bold in the greeting line: names
+	 * as the line's braces take them, each once, at most ten.
+	 *
+	 * @param mixed $names The portal's `greetingLineStrong`.
+	 *
+	 * @return array<int, string>
+	 *
+	 * @spec openspec/changes/greeting-intro-and-organisation-chooser/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-set-values-in-the-greeting-line-in-bold
+	 */
+	private function placeholderNames(mixed $names): array {
+		if (is_array($names) === false) {
+			return [];
+		}
+
+		$out = [];
+		foreach ($names as $name) {
+			if (is_string($name) === true && preg_match('/^[A-Za-z][A-Za-z0-9_]*$/', $name) === 1 && in_array($name, $out, true) === false) {
+				$out[] = $name;
+			}
+		}
+
+		return array_slice($out, 0, 10);
+	}//end placeholderNames()
 
 	/**
 	 * The greeting line per language: keys are language tags (`en`, `en-GB`),
