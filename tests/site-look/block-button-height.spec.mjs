@@ -36,3 +36,12 @@ test('a sign-in block button takes the block button height, 44px by default', ()
 	assert.ok(rule[0].includes(HEIGHT), rule[0])
 	assert.ok(rule[0].includes('box-sizing: border-box;'), rule[0])
 })
+
+test('the outlined button on the subtle note may take a height of its own, else the block button height', () => {
+	const vue = read('src/site/widgets/nlNote/NlNote.vue')
+	const rule = vue.match(/\.nl-note-block--subtle \.nl-note-block__button \{[^}]*\}/)
+	assert.ok(rule, 'the subtle note button rule exists')
+	assert.ok(rule[0].includes('block-size: var( --nldesign-website-block-button-outlined-height, var(--nldesign-website-block-button-height, 44px) );'), rule[0])
+	const inverse = vue.match(/\.nl-note-block--inverse \.nl-note-block__button \{[^}]*\}/)
+	assert.ok(inverse && !inverse[0].includes('outlined-height'), 'the inverse note keeps the block button height')
+})

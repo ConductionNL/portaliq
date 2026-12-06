@@ -794,7 +794,10 @@
 							"labels": {
 								"en": "People working"
 							},
-							"value": "{employees}"
+							"value": "{employees} (eigenaar meegeteld)",
+							"values": {
+								"en": "{employees} (owner included)"
+							}
 						},
 						{
 							"label": "Eerste inschrijving",

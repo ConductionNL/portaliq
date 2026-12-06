@@ -173,8 +173,12 @@ export default {
 	white-space: nowrap;
 }
 
-/* On the subtle ground: outlined in the action colour. */
+/* On the subtle ground: outlined in the action colour, at a height of its own when the set gives one. */
 .nl-note-block--subtle .nl-note-block__button {
+	block-size: var(
+		--nldesign-website-block-button-outlined-height,
+		var(--nldesign-website-block-button-height, 44px)
+	);
 	padding-inline: 20px;
 	border: 1px solid var(--nldesign-color-action, var(--nldesign-color-primary, currentcolor));
 	background: var(--utrecht-document-background-color, Canvas);
