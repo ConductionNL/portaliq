@@ -702,6 +702,347 @@
 				"en": "This message is only in Mijn KVK. The e-mail you got about it has no link: always type kvk.nl yourself and sign in with DigiD."
 			},
 			"senderMark": "KVK"
+		},
+		"detailsRecord": {
+			"meta": "Handelsregister · bijgewerkt {_updated|moment}",
+			"metas": {
+				"en": "Business Register · updated {_updated|moment}"
+			},
+			"title": "{tradeName}",
+			"intro": "Zo staat je onderneming in het Handelsregister. Dit ziet iedereen die een uittreksel van je bestelt. Klopt er iets niet meer? Geef het binnen een week door, dat is gratis.",
+			"intros": {
+				"en": "This is how your business is listed in the Business Register. Anyone who orders an extract sees this. Is something no longer right? Report it within a week, free of charge."
+			},
+			"organisation": true,
+			"actions": [
+				{
+					"label": "Wijziging doorgeven",
+					"labels": {
+						"en": "Report a change"
+					},
+					"route": "/verhuizing-doorgeven"
+				},
+				{
+					"label": "Uittreksel downloaden",
+					"labels": {
+						"en": "Download an extract"
+					},
+					"route": "/uittreksel-bestellen",
+					"tone": "secondary",
+					"icon": "download"
+				}
+			],
+			"main": [
+				{
+					"title": "Onderneming",
+					"titles": {
+						"en": "Business"
+					},
+					"action": {
+						"label": "Wijzigen",
+						"labels": {
+							"en": "Change"
+						},
+						"route": "/verhuizing-doorgeven",
+						"icon": "edit"
+					},
+					"rows": [
+						{
+							"label": "KVK-nummer",
+							"labels": {
+								"en": "KVK number"
+							},
+							"value": "{kvkNumber}"
+						},
+						{
+							"label": "Rechtsvorm",
+							"labels": {
+								"en": "Legal form"
+							},
+							"value": "{legalForm}"
+						},
+						{
+							"label": "Handelsnamen",
+							"labels": {
+								"en": "Trade names"
+							},
+							"value": "{tradeNames}"
+						},
+						{
+							"label": "Startdatum onderneming",
+							"labels": {
+								"en": "Start of business"
+							},
+							"value": "{startedOn|date}"
+						},
+						{
+							"label": "Datum inschrijving",
+							"labels": {
+								"en": "Date of registration"
+							},
+							"value": "{registeredOn|date}"
+						},
+						{
+							"label": "Werkzame personen",
+							"labels": {
+								"en": "People working"
+							},
+							"value": "{workingPersons}"
+						},
+						{
+							"label": "Eerste inschrijving",
+							"labels": {
+								"en": "First registration"
+							},
+							"value": "{firstRegistration}"
+						}
+					]
+				},
+				{
+					"title": "Vestiging",
+					"titles": {
+						"en": "Branch"
+					},
+					"action": {
+						"label": "Wijzigen",
+						"labels": {
+							"en": "Change"
+						},
+						"route": "/verhuizing-doorgeven",
+						"icon": "edit"
+					},
+					"lead": "{mainBranch.kind}",
+					"leadMeta": "vestigingsnummer {mainBranch.number}",
+					"leadMetas": {
+						"en": "branch number {mainBranch.number}"
+					},
+					"rows": [
+						{
+							"label": "Bezoekadres",
+							"labels": {
+								"en": "Visiting address"
+							},
+							"value": "{mainBranch.visitingAddress}"
+						},
+						{
+							"label": "Postadres",
+							"labels": {
+								"en": "Postal address"
+							},
+							"value": "{mainBranch.postalAddress}"
+						},
+						{
+							"label": "Datum vestiging",
+							"labels": {
+								"en": "Date of establishment"
+							},
+							"value": "{mainBranch.startedOn|date}"
+						},
+						{
+							"label": "Handelsnamen vestiging",
+							"labels": {
+								"en": "Branch trade names"
+							},
+							"value": "{mainBranch.tradeNames}"
+						},
+						{
+							"label": "Werkzame personen",
+							"labels": {
+								"en": "People working"
+							},
+							"value": "{mainBranch.workingPersons}"
+						},
+						{
+							"label": "Adres afgeschermd",
+							"labels": {
+								"en": "Address shielded"
+							},
+							"value": "{mainBranch.addressShielded}"
+						}
+					],
+					"notice": {
+						"title": "{pendingBranch.title}",
+						"text": "Doorgegeven op {pendingBranch.reportedOn|date} · {pendingBranch.caseNumber} · verschijnt hier zodra KVK het bewijs van het adres heeft",
+						"texts": {
+							"en": "Reported on {pendingBranch.reportedOn|date} · {pendingBranch.caseNumber} · appears here once KVK has the proof of the address"
+						},
+						"badge": "Wacht op jou",
+						"badges": {
+							"en": "Waiting for you"
+						},
+						"link": {
+							"label": "Document toevoegen",
+							"labels": {
+								"en": "Add a document"
+							},
+							"route": "/mijn"
+						}
+					}
+				},
+				{
+					"title": "Activiteiten",
+					"titles": {
+						"en": "Activities"
+					},
+					"action": {
+						"label": "Wijzigen",
+						"labels": {
+							"en": "Change"
+						},
+						"route": "/verhuizing-doorgeven",
+						"icon": "edit"
+					},
+					"text": "Je eigen omschrijving: {ownDescription} KVK geeft elke activiteit een SBI-code; de eerste is je hoofdactiviteit.",
+					"texts": {
+						"en": "Your own description: {ownDescription} KVK gives every activity an SBI code; the first is your main activity."
+					},
+					"list": {
+						"path": "activities",
+						"code": "{code}",
+						"title": "{title}",
+						"text": "{text}",
+						"badge": "{kind}",
+						"badgeTone": "main"
+					}
+				},
+				{
+					"title": "Eigenaar en bevoegdheid",
+					"titles": {
+						"en": "Owner and authority"
+					},
+					"action": {
+						"label": "Functionaris toevoegen",
+						"labels": {
+							"en": "Add an officer"
+						},
+						"route": "/verhuizing-doorgeven",
+						"icon": "edit"
+					},
+					"people": {
+						"path": "officers",
+						"mark": "{name|initials}",
+						"title": "{name}",
+						"text": "{role} sinds {since|date} · {authority|lower} · woonadres niet openbaar",
+						"texts": {
+							"en": "{role} since {since|date} · {authority|lower} · home address not public"
+						},
+						"badge": "Dat ben jij",
+						"badges": {
+							"en": "That is you"
+						},
+						"tone": "info"
+					},
+					"note": "{proxiesNote}"
+				}
+			],
+			"aside": [
+				{
+					"title": "Contactgegevens",
+					"titles": {
+						"en": "Contact details"
+					},
+					"action": {
+						"label": "Wijzigen",
+						"labels": {
+							"en": "Change"
+						},
+						"route": "/verhuizing-doorgeven"
+					},
+					"rows": [
+						{
+							"label": "Telefoon",
+							"labels": {
+								"en": "Phone"
+							},
+							"value": "{contact.phone}"
+						},
+						{
+							"label": "E-mail",
+							"labels": {
+								"en": "E-mail"
+							},
+							"value": "{contact.email}"
+						},
+						{
+							"label": "Website",
+							"labels": {
+								"en": "Website"
+							},
+							"value": "{contact.website}"
+						},
+						{
+							"label": "Berichtenbox",
+							"labels": {
+								"en": "Message box"
+							},
+							"value": "{contact.messageBox}"
+						}
+					],
+					"note": "Telefoon, e-mail en website staan op je uittreksel. Je Berichtenboxnaam gebruikt de overheid voor digitale post."
+				},
+				{
+					"title": "Andere registers",
+					"titles": {
+						"en": "Other registers"
+					},
+					"notes": [
+						{
+							"title": "UBO-register",
+							"text": "Niet van toepassing: een eenmanszaak heeft geen UBO-opgave."
+						},
+						{
+							"title": "LEI-registratie",
+							"text": "Geen LEI. Die heb je alleen nodig als je handelt in aandelen, obligaties of derivaten.",
+							"link": {
+								"label": "LEI aanvragen",
+								"route": "/"
+							}
+						},
+						{
+							"title": "Deponeringen",
+							"text": "Geen. Een eenmanszaak deponeert geen jaarrekening."
+						}
+					]
+				},
+				{
+					"title": "Wat je hier niet wijzigt",
+					"titles": {
+						"en": "What you do not change here"
+					},
+					"notes": [
+						{
+							"title": "Een andere rechtsvorm",
+							"text": "Van eenmanszaak naar bv gaat via de notaris. Die geeft de inschrijving van de bv door; jij schrijft daarna de eenmanszaak uit."
+						},
+						{
+							"title": "Je bezoekadres afschermen",
+							"text": "Kan alleen als je een apart postadres hebt. Voeg eerst een postadres toe bij Vestiging."
+						},
+						{
+							"title": "Overdragen",
+							"text": "Een eenmanszaak kun je niet overdragen. Wie het bedrijf overneemt, schrijft zich zelf in."
+						}
+					]
+				},
+				{
+					"title": "Wie gebruikt deze gegevens",
+					"titles": {
+						"en": "Who uses these details"
+					},
+					"tone": "tint",
+					"text": "Wat in het Handelsregister staat, geldt, ook als het niet meer klopt. Klanten en leveranciers, je gemeente, de Belastingdienst, banken en verzekeraars kijken hier.",
+					"texts": {
+						"en": "What the Business Register says counts, even when it is no longer right. Customers and suppliers, your municipality, the tax authority, banks and insurers look here."
+					},
+					"link": {
+						"label": "Waarom juiste gegevens belangrijk zijn",
+						"labels": {
+							"en": "Why correct details matter"
+						},
+						"route": "/"
+					}
+				}
+			]
 		}
 	},
 	"forms": [],

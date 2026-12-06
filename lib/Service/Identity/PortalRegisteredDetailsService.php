@@ -77,7 +77,7 @@ class PortalRegisteredDetailsService implements PortalRegisteredDetailsServiceIn
 	 *
 	 * @param string $subjectRef The caller's subject, from the bearer.
 	 *
-	 * @return array<string, mixed> `{available: true, kind, person|company}` or
+	 * @return array<string, mixed> `{available: true, kind, person|company|record}` or
 	 *                              `{available: false, reason}` with reason one of
 	 *                              no_account, no_registration_identifier,
 	 *                              source_unavailable, not_found.
@@ -104,8 +104,36 @@ class PortalRegisteredDetailsService implements PortalRegisteredDetailsServiceIn
 			return $this->company(kvkNumber: $reference);
 		}
 
-		return self::refusal(reason: 'no_registration_identifier');
+		return $this->linkedRecord(account: $account);
 	}//end forSubject()
+
+	/**
+	 * The object the account is linked to, for an account without a
+	 * registration identifier (a company account a clerk created for its
+	 * register object). The portal draws it with `detailsRecord`.
+	 *
+	 * @param array<string, mixed> $account The caller's own portal account.
+	 *
+	 * @return array<string, mixed> `{available: true, kind: record, record}` or the
+	 *                              no_registration_identifier / not_found refusal.
+	 *
+	 * @spec openspec/changes/details-from-linked-record/specs/registered-details/spec.md
+	 */
+	private function linkedRecord(array $account): array {
+		$records = new LinkedRecord(container: $this->container);
+		$link    = $records->linkOf(account: $account);
+		if ($link === null) {
+			return self::refusal(reason: 'no_registration_identifier');
+		}
+
+		$record = $records->read(link: $link);
+		if ($record === null) {
+			$this->logger->info('Portaliq: the record an account is linked to cannot be read', ['schema' => $link['schema']]);
+			return self::refusal(reason: 'not_found');
+		}
+
+		return ['available' => true, 'kind' => 'record', 'record' => $record];
+	}//end linkedRecord()
 
 	/**
 	 * The person record the BRP holds for one BSN, for an employee filling a

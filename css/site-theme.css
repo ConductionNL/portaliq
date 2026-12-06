@@ -5660,3 +5660,422 @@ body:has(.pq-plain__header) .pq-site__skip {
 	font-size: 14px;
 	line-height: 1.5 !important;
 }
+
+/* My details drawn from the linked record (details-from-linked-record, board
+   kvk/PtCompany): a head with a muted line, the title, a sentence, the
+   organisation button and the buttons; then a main and a side column of
+   square cards. Only a portal with `detailsRecord` renders these classes. */
+.pq-record-details {
+	--_pq-record-border: var(
+		--nldesign-website-card-border-color,
+		var(--nldesign-color-border, color-mix(in srgb, currentcolor 20%, transparent))
+	);
+	--_pq-record-line: var(
+		--nldesign-website-account-ground-color,
+		color-mix(in srgb, currentcolor 10%, transparent)
+	);
+	--_pq-record-muted: var(--nldesign-color-text-muted, inherit);
+	--_pq-record-heading: var(--utrecht-heading-color, var(--nldesign-color-primary, currentcolor));
+	--_pq-record-tint: var(--nldesign-color-primary-light, color-mix(in srgb, var(--_pq-record-heading) 10%, Canvas));
+}
+
+.pq-site .pq-record-details > * + * {
+	margin-block-start: 24px;
+}
+
+.pq-record-details__head {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-end;
+	justify-content: space-between;
+	gap: 16px 32px;
+}
+
+.pq-record-details__heading {
+	display: flex;
+	flex: 1 1 32rem;
+	flex-direction: column;
+	gap: 8px;
+	min-inline-size: 0;
+	max-inline-size: 760px;
+}
+
+.pq-site .pq-record-details__heading > * {
+	margin: 0;
+}
+
+.pq-record-details__meta {
+	color: var(--_pq-record-muted);
+	font-size: 14px;
+	font-weight: 300;
+}
+
+.pq-record-details__heading > .pq-record-details__meta {
+	font-size: 15px;
+}
+
+.pq-site .pq-record-details__intro.utrecht-paragraph {
+	font-size: 17px;
+	font-weight: 300;
+	line-height: 1.5;
+}
+
+.pq-record-details__organisation {
+	display: inline-flex;
+	align-self: flex-start;
+	align-items: center;
+	gap: 8px;
+	box-sizing: border-box;
+	block-size: var(--nldesign-website-account-greeting-organisation-height, 36px);
+	padding: 0 12px;
+	border: 1px solid var(
+		--nldesign-website-account-greeting-organisation-border-color,
+		var(--nldesign-color-border, currentcolor)
+	);
+	border-radius: var(--nldesign-website-account-greeting-organisation-radius, 0);
+	background: var(--nldesign-website-card-background-color, Canvas);
+	color: inherit;
+	font: inherit;
+	font-size: 14px;
+	cursor: pointer;
+}
+
+.pq-record-details__organisation svg {
+	inline-size: 18px;
+	block-size: 18px;
+	fill: var(--_pq-record-heading);
+}
+
+.pq-record-details__organisation svg:last-child {
+	fill: currentcolor;
+}
+
+.pq-record-details__actions {
+	display: flex;
+	flex: none;
+	flex-wrap: wrap;
+	gap: 12px;
+}
+
+.pq-site .pq-record-details__button.utrecht-button {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 8px;
+	box-sizing: border-box;
+	block-size: var(--nldesign-website-block-button-height, 48px);
+	margin: 0;
+	padding: 0 24px;
+	text-decoration: none;
+	white-space: nowrap;
+}
+
+.pq-record-details__button svg {
+	inline-size: 20px;
+	block-size: 20px;
+	fill: currentcolor;
+}
+
+.pq-record-details__columns {
+	display: grid;
+	grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+	gap: 20px;
+	align-items: start;
+}
+
+@media (max-width: 960px) {
+	.pq-record-details__columns {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}
+
+.pq-record-details__column {
+	display: flex;
+	flex-direction: column;
+	gap: 20px;
+}
+
+.pq-record-card {
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
+	box-sizing: border-box;
+	padding: 24px;
+	border: 1px solid var(--_pq-record-border);
+	border-radius: 0;
+	background: var(--nldesign-website-card-background-color, Canvas);
+	font-size: 15px;
+}
+
+.pq-record-card--tint {
+	border-color: var(--_pq-record-tint);
+	background: var(--_pq-record-tint);
+}
+
+.pq-site .pq-record-card > * {
+	margin: 0;
+}
+
+.pq-record-card__head {
+	display: flex;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: 16px;
+}
+
+.pq-site .pq-record-card__head > h2 {
+	margin: 0;
+	font-size: 22px;
+	line-height: 1.2;
+}
+
+.pq-site .pq-record-details__column--aside .pq-record-card__head > h2 {
+	font-size: 20px;
+}
+
+.pq-record-card__action,
+.pq-record-card__link {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	font-size: 15px;
+	font-weight: 500;
+	white-space: nowrap;
+}
+
+.pq-record-card__action {
+	text-decoration: none;
+}
+
+.pq-record-card__action svg {
+	inline-size: 16px;
+	block-size: 16px;
+	fill: currentcolor;
+}
+
+.pq-record-card__lead {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+}
+
+.pq-record-card__lead strong {
+	font-size: 16px;
+	font-weight: 500;
+}
+
+.pq-record-card__text,
+.pq-record-card__note-line {
+	font-weight: 300;
+	line-height: 1.5;
+}
+
+.pq-record-card__note-line {
+	color: var(--_pq-record-muted);
+	font-size: 14px;
+}
+
+.pq-record-card__rows {
+	display: grid;
+	grid-template-columns: var(--_pq-record-label, 220px) minmax(0, 1fr);
+}
+
+.pq-record-details__column--aside .pq-record-card__rows {
+	--_pq-record-label: 110px;
+}
+
+.pq-record-card__row {
+	display: contents;
+}
+
+.pq-record-card__row > dt,
+.pq-record-card__row > dd {
+	margin: 0;
+	padding: 11px 0;
+	border-block-start: 1px solid var(--_pq-record-line);
+}
+
+.pq-record-card__row:first-child > dt,
+.pq-record-card__row:first-child > dd {
+	padding-block-start: 0;
+	border-block-start: 0;
+}
+
+.pq-record-card__row > dt {
+	color: var(--_pq-record-muted);
+	font-weight: 300;
+}
+
+.pq-record-card__row > dd {
+	font-weight: 500;
+	white-space: pre-line;
+}
+
+.pq-record-card__notice {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 16px;
+	padding: 14px 16px;
+	background: var(--nldesign-color-warning-light, color-mix(in srgb, var(--nldesign-color-warning, currentcolor) 12%, Canvas));
+}
+
+.pq-record-card__notice-text {
+	display: flex;
+	flex-direction: column;
+	gap: 3px;
+}
+
+.pq-record-card__notice-text strong {
+	font-weight: 500;
+}
+
+.pq-record-card__notice-end {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	font-weight: 500;
+}
+
+.pq-site .pq-record-card__items,
+.pq-site .pq-record-card__people {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.pq-record-card__item {
+	display: grid;
+	grid-template-columns: 72px minmax(0, 1fr) auto;
+	gap: 16px;
+	align-items: center;
+	padding: 12px 0;
+	border-block-start: 1px solid var(--_pq-record-line);
+}
+
+.pq-record-card__code {
+	color: var(--_pq-record-heading);
+	font-weight: 700;
+}
+
+.pq-record-card__item-text {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+}
+
+.pq-record-card__item-title {
+	font-weight: 500;
+}
+
+.pq-record-card__person {
+	display: grid;
+	grid-template-columns: 48px minmax(0, 1fr) auto;
+	gap: 16px;
+	align-items: center;
+}
+
+.pq-record-card__person strong {
+	font-size: 16px;
+	font-weight: 500;
+}
+
+.pq-record-card__mark {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	inline-size: 48px;
+	block-size: 48px;
+	background: var(--_pq-record-tint);
+	color: var(--_pq-record-heading);
+	font-size: 16px;
+	font-weight: 700;
+}
+
+.pq-record-card__people + .pq-record-card__note-line,
+.pq-record-card__people + .pq-record-card__text {
+	padding-block-start: 12px;
+	border-block-start: 1px solid var(--_pq-record-line);
+}
+
+/* The sentence under the people reads as text, not as a muted note. */
+.pq-record-card__people + .pq-record-card__note-line {
+	color: inherit;
+	font-size: 15px;
+}
+
+.pq-record-card__note {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	padding: 12px 0;
+	border-block-start: 1px solid var(--_pq-record-line);
+}
+
+.pq-record-card__head + .pq-record-card__note {
+	padding-block-start: 0;
+	border-block-start: 0;
+}
+
+.pq-record-card__note strong {
+	font-weight: 500;
+}
+
+.pq-record-card__note span {
+	font-weight: 300;
+	line-height: 1.5;
+}
+
+.pq-record-card__note a {
+	font-weight: 500;
+}
+
+.pq-record-badge {
+	display: inline-flex;
+	align-items: center;
+	padding: 4px 10px;
+	border-radius: 0;
+	font-size: 13px;
+	font-weight: 500;
+	line-height: 16px;
+	white-space: nowrap;
+	background: var(--_pq-record-tint);
+	color: var(--_pq-record-heading);
+}
+
+.pq-record-badge--done {
+	background: var(--nldesign-color-success-light, color-mix(in srgb, var(--nldesign-color-success, currentcolor) 10%, Canvas));
+	color: var(--nldesign-color-success, inherit);
+}
+
+.pq-record-badge--waiting {
+	background: transparent;
+	color: var(--nldesign-color-warning-dark, inherit);
+}
+
+/* The board's rhythm per kind of card: notes and lists sit closer. */
+.pq-record-card:has(> .pq-record-card__note),
+.pq-record-card:has(> .pq-record-card__items) {
+	gap: 8px;
+}
+
+.pq-site .pq-record-card:has(> .pq-record-card__note) > .pq-record-card__head {
+	margin-block-end: 4px;
+}
+
+.pq-site .pq-record-card:has(> .pq-record-card__items) > .pq-record-card__head {
+	margin-block-end: 8px;
+}
+
+.pq-site .pq-record-card:has(> .pq-record-card__items) > .pq-record-card__text {
+	margin-block-end: 4px;
+}
+
+.pq-record-details__column--aside .pq-record-card:has(> .pq-record-card__rows) {
+	gap: 12px;
+}
+
+.pq-record-card--tint {
+	gap: 10px;
+}

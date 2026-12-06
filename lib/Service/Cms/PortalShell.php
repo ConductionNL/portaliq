@@ -129,6 +129,8 @@ class PortalShell {
 			'detailsIntros'  => $this->greetingLines(lines: ($portal['detailsIntros'] ?? null)),
 			// The portal's own cards at the end of My details, such as privacy (board zuidwaard/PtAccount).
 			'detailsCards'   => $this->detailsCards->project(cards: ($portal['detailsCards'] ?? null)),
+			// My details drawn from the account's linked record (board kvk/PtCompany); null keeps the page as it is.
+			'detailsRecord'  => self::plainTree(value: ($portal['detailsRecord'] ?? null), depth: 0),
 			// The notice kinds My details sums up in one line (board zuidwaard/PtAccount: Berichten en meldingen).
 			'detailsNotices' => $this->detailsNotices(notices: ($portal['detailsNotices'] ?? null)),
 			// The buttons beside that greeting (greeting-actions-from-the-portal).
@@ -658,6 +660,47 @@ class PortalShell {
 
 		return $out;
 	}//end greetingLines()
+
+	/**
+	 * A config tree as plain data: objects and lists of at most 40 entries,
+	 * texts trimmed to 600 characters, numbers and booleans as they are,
+	 * nothing deeper than six levels; anything else is left out. Null when
+	 * the value is not an object.
+	 *
+	 * @param mixed $value The value.
+	 * @param int   $depth How deep this value sits.
+	 *
+	 * @return mixed
+	 *
+	 * @spec openspec/changes/details-from-linked-record/specs/registered-details/spec.md
+	 */
+	public static function plainTree(mixed $value, int $depth): mixed {
+		if (is_string($value) === true) {
+			return mb_substr(trim($value), 0, 600);
+		}
+
+		if (is_int($value) === true || is_bool($value) === true) {
+			return $value;
+		}
+
+		if (is_array($value) === false || $depth > 6) {
+			return null;
+		}
+
+		$out = [];
+		foreach (array_slice($value, 0, 40, true) as $key => $item) {
+			$kept = self::plainTree(value: $item, depth: $depth + 1);
+			if ($kept !== null) {
+				$out[$key] = $kept;
+			}
+		}
+
+		if ($depth === 0 && array_is_list($value) === true) {
+			return null;
+		}
+
+		return $out;
+	}//end plainTree()
 
 	/**
 	 * The inbox drawn as a list beside the open message, or null for the
