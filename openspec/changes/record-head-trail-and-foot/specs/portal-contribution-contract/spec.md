@@ -12,6 +12,7 @@ path SHALL be left out. A head without these keys SHALL draw as before.
 - WHEN Fenna opens HR-2026-0412
 - THEN the page starts "Mijn KVK > Mijn zaken > HR-2026-0412", the last crumb not a link
 - AND it ends with "Terug naar het overzicht", which opens /mijn
+- AND the head shows no "Terug naar Mijn zaken" of its own: the foot is the way back
 
 #### Scenario: A link out of the site is not drawn
 - GIVEN a trail link with route "https://example.com" or "//example.com"

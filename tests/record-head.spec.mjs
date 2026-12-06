@@ -145,4 +145,6 @@ test('a head carries a trail and a foot of in-site links, in the page language',
 	const page = read('src/site/pages/collections/ContributionPage.vue')
 	assert.match(page, /data-testid="record-trail"/)
 	assert.match(page, /data-testid="record-foot"/)
+	// The portal's foot is the way back: the head's own back button stays out.
+	assert.match(page, /v-if="recordRows\.length > 1 && !switching && ownFoot\.length === 0"/)
 })
