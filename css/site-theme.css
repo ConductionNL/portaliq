@@ -4987,6 +4987,7 @@ body:has(.pq-plain__header) .pq-site__skip {
  */
 .pq-site .pq-account__content {
 	padding-inline: var(--nldesign-website-account-content-inset, 0);
+	padding-block-start: var(--nldesign-website-account-content-padding-block-start, 0);
 }
 
 .pq-site .pq-account .utrecht-button--primary-action {

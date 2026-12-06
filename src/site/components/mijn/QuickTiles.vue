@@ -230,6 +230,7 @@ export default {
 	color: var(--nldesign-website-quick-tile-label-color, inherit);
 	font-size: var(--nldesign-website-quick-tile-label-font-size, inherit);
 	line-height: var(--nldesign-website-quick-tile-label-line-height, inherit);
+	font-family: var(--nldesign-website-quick-tile-label-font-family, inherit);
 }
 
 /* The label over its line, as one column between icon and chevron. */

@@ -236,6 +236,15 @@ export default {
 	margin: 0;
 }
 
+/* A theme may set the greeting's own line box (board kvk/PtHome: 36/43.2).
+   Without the token the heading keeps Utrecht's own line height. */
+h1.pq-greeting__title {
+	line-height: var(
+		--nldesign-website-account-greeting-line-height,
+		var(--utrecht-heading-1-line-height, inherit)
+	);
+}
+
 .pq-greeting__line {
 	margin: 0.375rem 0 0;
 	font-weight: 300;
