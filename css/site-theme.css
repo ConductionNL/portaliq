@@ -5271,6 +5271,25 @@ body:has(.pq-plain__header) .pq-site__skip {
 }
 
 /*
+ * THE SIGNED-IN PAGES MAY STAND ON A GROUND OF THEIR OWN (account-ground).
+ * Boards kvk/PtHome, PtStatus, PtMessages and PtCompany draw the own area on
+ * a light grey ground from edge to edge, the cards white on it. The ground is
+ * the main's, so it reaches the footer; the sign-in page keeps its own.
+ *
+ *   --nldesign-website-account-ground: on      opt in (a style query: a set
+ *                                              that does not opt in keeps its
+ *                                              main exactly as it was)
+ *   --nldesign-website-account-ground-color   the ground
+ */
+@container style(--nldesign-website-account-ground: on) {
+	.pq-site .pq-site__main:has(.pq-account):not(:has(.pq-signin)) {
+		background-color: var(--nldesign-website-account-ground-color, transparent);
+		box-shadow: 0 0 0 100vmax var(--nldesign-website-account-ground-color, transparent);
+		clip-path: inset(0 -100vmax);
+	}
+}
+
+/*
  * Rows on a band keep the page column and paint their ground out to the
  * viewport edge with a spread shadow. A set that opts in with
  * --nldesign-website-band-full-bleed: on (a style query, so every other set
