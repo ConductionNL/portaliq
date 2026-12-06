@@ -68,28 +68,32 @@ export default {
 	border-block-end: 1px solid var(--utrecht-color-grey-90, #e6e6e6);
 }
 
-/* Pairs: the label small over its value, two to a row, no rules between
-   (detail-facts-as-pairs, board kvk/PtStatus). */
+/* Pairs: the label small over its value, two to a row, a light rule under
+   each fact (detail-facts-as-pairs, board kvk/PtStatus: 16 under the
+   heading, rows 12 apart, 10 above each rule of #efefef, label 13 over a
+   15 value of weight 500 with 3 between). */
 .pq-description-list--pairs {
 	grid-template-columns: repeat(2, minmax(0, 1fr));
-	gap: var(--nldesign-website-record-pairs-row-gap, 20px) var(--nldesign-website-record-pairs-column-gap, 24px);
+	gap: var(--nldesign-website-record-pairs-row-gap, 12px) var(--nldesign-website-record-pairs-column-gap, 24px);
+	margin-block-start: var(--nldesign-website-record-pairs-heading-gap, 16px);
 }
 
 .pq-description-list--pairs .pq-description-list__item {
 	grid-template-columns: minmax(0, 1fr);
-	gap: 2px;
-	padding-block: 0;
-	border-block-end: 0;
+	gap: var(--nldesign-website-record-pairs-item-gap, 3px);
+	padding-block: 0 var(--nldesign-website-record-pairs-rule-padding, 10px);
+	border-block-end: 1px solid var(--nldesign-website-record-pairs-rule-color, rgb(239 239 239));
 }
 
 .pq-description-list--pairs .pq-description-list__key {
 	font-size: var(--nldesign-website-record-pairs-key-font-size, 0.8125rem);
 	font-weight: var(--nldesign-website-record-pairs-key-font-weight, normal);
-	color: var(--nldesign-website-record-pairs-key-color, var(--color-text-maxcontrast, #5e6168));
+	color: var(--nldesign-website-record-pairs-key-color, var(--color-text-maxcontrast, #757575));
 }
 
 .pq-description-list--pairs .pq-description-list__value {
-	font-weight: var(--nldesign-website-record-pairs-value-font-weight, bold);
+	font-size: var(--nldesign-website-record-pairs-value-font-size, 0.9375rem);
+	font-weight: var(--nldesign-website-record-pairs-value-font-weight, 500);
 	white-space: pre-line;
 }
 
