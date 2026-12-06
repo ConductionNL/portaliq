@@ -131,6 +131,9 @@ class PortalShell {
 			'detailsNotices' => $this->detailsNotices(notices: ($portal['detailsNotices'] ?? null)),
 			// The buttons beside that greeting (greeting-actions-from-the-portal).
 			'greetingActions' => $this->greetingActions->project(actions: ($portal['greetingActions'] ?? null)),
+			// How the greeting and its date are written (greeting-punctuation-and-date-case, board kvk/PtHome).
+			'greetingComma'  => (($portal['greetingComma'] ?? true) !== false),
+			'greetingDateCapitalised' => (($portal['greetingDateCapitalised'] ?? true) !== false),
 			// The company's facts on the overview, filled from the session (example-site-mijn-kvk T03).
 			'organisationCard' => $this->organisationCard->project(card: ($portal['organisationCard'] ?? null)),
 			// The facts the company checks, each with its change link, and the side column's own blocks
