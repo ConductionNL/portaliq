@@ -40,7 +40,8 @@
 				<NotificationSettings
 					:api="api"
 					:t="tr"
-					:contributions="contributions" />
+					:contributions="contributions"
+					:icon-path="splitConfig?.settingsIconPath || ''" />
 			</div>
 			<NotificationSettings
 				v-else
@@ -190,11 +191,17 @@
 												v-if="message.waitsForYou === true"
 												class="pq-inbox-split__badge"
 												data-testid="inbox-split-waits">{{ tr('Waiting for you') }}</span>
-											<span
+											<svg
 												v-if="attachments(message).length > 0"
 												class="pq-inbox-split__clip"
+												viewBox="0 0 24 24"
 												role="img"
-												:aria-label="tr('With attachment')" />
+												focusable="false"
+												:aria-label="tr('With attachment')">
+												<path
+													d="M16.5,6V17.5A4,4 0 0,1 12.5,21.5A4,4 0 0,1 8.5,17.5V5A2.5,2.5 0 0,1 11,2.5A2.5,2.5 0 0,1 13.5,5V15.5A1,1 0 0,1 12.5,16.5A1,1 0 0,1 11.5,15.5V6H10V15.5A2.5,2.5 0 0,0 12.5,18A2.5,2.5 0 0,0 15,15.5V5A4,4 0 0,0 11,1A4,4 0 0,0 7,5V17.5A5.5,5.5 0 0,0 12.5,23A5.5,5.5 0 0,0 18,17.5V6H16.5Z"
+													fill="currentColor" />
+											</svg>
 										</span>
 									</span>
 								</button>
@@ -244,7 +251,14 @@
 							:disabled="downloadingId === attachments(chosen)[0].id"
 							data-testid="inbox-split-download"
 							@click="download(chosen, attachments(chosen)[0])">
-							{{ tr('Download the attachment') }}
+							<svg
+								v-if="splitConfig.downloadIconPath"
+								class="pq-inbox-split__button-icon"
+								viewBox="0 0 24 24"
+								aria-hidden="true"
+								focusable="false">
+								<path :d="splitConfig.downloadIconPath" fill="currentColor" />
+							</svg>{{ tr('Download the attachment') }}
 						</button>
 						<a
 							v-if="openRouteOf(chosen)"
@@ -277,9 +291,25 @@
 							v-for="file in attachments(chosen)"
 							:key="file.id"
 							class="pq-inbox-split__file">
-							<span class="pq-inbox-split__file-mark" aria-hidden="true" />
-							<span class="pq-inbox-split__file-name">{{ file.name || file.id }}</span>
-							<span class="pq-inbox-split__file-actions">
+							<span class="pq-inbox-split__file-mark" aria-hidden="true">
+								<svg
+									v-if="splitConfig.fileIconPath"
+									viewBox="0 0 24 24"
+									focusable="false"
+									data-testid="inbox-split-file-icon">
+									<path :d="splitConfig.fileIconPath" fill="currentColor" />
+								</svg>
+							</span>
+							<span class="pq-inbox-split__file-text">
+								<span class="pq-inbox-split__file-name">{{ file.name || file.id }}</span>
+								<span
+									v-if="chosen.fileNote"
+									class="pq-inbox-split__file-note"
+									data-testid="inbox-split-file-note">{{ chosen.fileNote }}</span>
+							</span>
+							<span
+								class="pq-inbox-split__file-actions"
+								:class="{ 'pq-inbox-split__file-actions--compact': splitConfig.compactFileButtons === true }">
 								<button
 									v-if="splitConfig.openFiles === true"
 									type="button"
@@ -322,6 +352,22 @@
 						<span>{{ splitDetailNote }}</span>
 					</p>
 					<div class="pq-inbox-split__actions pq-inbox-split__actions--end">
+						<button
+							v-if="splitConfig.downloadAtEnd === true && attachments(chosen).length > 0"
+							type="button"
+							class="utrecht-button utrecht-button--primary-action"
+							:disabled="downloadingId === attachments(chosen)[0].id"
+							data-testid="inbox-split-download-end"
+							@click="download(chosen, attachments(chosen)[0])">
+							<svg
+								v-if="splitConfig.downloadIconPath"
+								class="pq-inbox-split__button-icon"
+								viewBox="0 0 24 24"
+								aria-hidden="true"
+								focusable="false">
+								<path :d="splitConfig.downloadIconPath" fill="currentColor" />
+							</svg>{{ tr('Download the attachment') }}
+						</button>
 						<button
 							v-if="splitConfig.markUnread === true && chosen.read === true"
 							type="button"
@@ -604,6 +650,7 @@ import { siteHref } from '../../components/mijn/rows.js'
 import {
 	actionOf,
 	attachmentsOf,
+	detailRowsOf,
 	bodyParts,
 	bodyWithoutOpenLink,
 	canDelete,
@@ -805,6 +852,17 @@ export default {
 		},
 
 		/**
+		 * @return {string} The open message's id while the portal says the
+		 *                  split inbox reads what it opens, '' otherwise: so
+		 *                  the portal's settings arriving after the messages
+		 *                  still mark the open one read.
+		 * @spec openspec/changes/inbox-message-details/specs/portal-notifications-and-preferences/spec.md#requirement-the-open-message-is-read-whichever-arrives-first
+		 */
+		readOnOpenId() {
+			return this.splitConfig?.readOnOpen === true ? this.openId : ''
+		},
+
+		/**
 		 * @return {string} The line under the heading, with the counts filled in.
 		 * @spec openspec/changes/archive/2026-12-06-inbox-split/tasks.md#t2
 		 */
@@ -868,7 +926,8 @@ export default {
 					value: files.map((f) => f.name || String(f.id)).join(', '),
 				})
 			}
-			return rows
+			// inbox-message-details: the sender's own facts, label and value.
+			return rows.concat(detailRowsOf(message))
 		},
 
 		/**
@@ -954,8 +1013,8 @@ export default {
 		 * @return {void}
 		 * @spec openspec/changes/inbox-mark-unread/specs/portal-notifications-and-preferences/spec.md#requirement-the-message-a-split-inbox-opens-by-itself-may-count-as-read
 		 */
-		openId(id) {
-			if (id !== '' && this.splitConfig?.readOnOpen === true && this.chosen?.read !== true) {
+		readOnOpenId(id) {
+			if (id !== '' && this.chosen?.read !== true) {
 				this.markRead(this.chosen)
 			}
 		},

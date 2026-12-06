@@ -17,7 +17,17 @@
 -->
 <template>
 	<details v-if="loaded" class="pq-notification-settings">
-		<summary>{{ t('Notification settings') }}</summary>
+		<summary :class="{ 'pq-notification-settings__toggle--icon': iconPath }">
+			<svg
+				v-if="iconPath"
+				class="pq-notification-settings__icon"
+				viewBox="0 0 24 24"
+				aria-hidden="true"
+				focusable="false"
+				data-testid="notification-settings-icon">
+				<path :d="iconPath" fill="currentColor" />
+			</svg>{{ t('Notification settings') }}
+		</summary>
 		<form @submit.prevent="save">
 			<table class="utrecht-table pq-notification-settings__table">
 				<thead class="utrecht-table__header">
@@ -127,6 +137,8 @@ export default {
 		initial: { type: Object, default: null },
 		/** The portal's contributions: news is offered only when one sends it. */
 		contributions: { type: Object, default: null },
+		/** An SVG path drawn before the toggle's label (inbox-message-details). */
+		iconPath: { type: String, default: '' },
 	},
 
 	data() {

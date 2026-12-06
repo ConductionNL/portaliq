@@ -511,6 +511,13 @@ class PortaliqRegisterConfigTest extends TestCase {
 		$this->assertSame(expected: 'boolean', actual: self::$register['components']['schemas']['portal']['properties']['inboxSplit']['properties']['openFiles']['type']);
 		// 0.189.0 (portalMessage 0.11.0): `waitsForYou`, the list marks a message the sender waits on the resident for (inbox-waits-for-you). Additive.
 		$this->assertSame(expected: 'boolean', actual: self::$register['components']['schemas']['portalMessage']['properties']['waitsForYou']['type']);
+		// 0.191.0 (portal 0.81.0, portalMessage 0.12.0): `inboxSplit` file, download and settings icons, `downloadAtEnd`, `compactFileButtons`; a message's `about`, `details` and `fileNote` (inbox-message-details, board kvk/PtMessages). Additive.
+		$this->assertSame(expected: 'boolean', actual: self::$register['components']['schemas']['portal']['properties']['inboxSplit']['properties']['downloadAtEnd']['type']);
+		$this->assertSame(expected: 'boolean', actual: self::$register['components']['schemas']['portal']['properties']['inboxSplit']['properties']['compactFileButtons']['type']);
+		$this->assertSame(expected: 2000, actual: self::$register['components']['schemas']['portal']['properties']['inboxSplit']['properties']['fileIconPath']['maxLength']);
+		$this->assertSame(expected: 'array', actual: self::$register['components']['schemas']['portalMessage']['properties']['details']['type']);
+		$this->assertSame(expected: 'string', actual: self::$register['components']['schemas']['portalMessage']['properties']['about']['type']);
+		$this->assertSame(expected: 'string', actual: self::$register['components']['schemas']['portalMessage']['properties']['fileNote']['type']);
 		// 0.190.0 (portal 0.80.0): blockLayout `upload` (a documents block without its add button) and a recordHeads button's `secondary` (record-cards, board kvk/PtStatus). Additive.
 		$this->assertSame(expected: 'boolean', actual: self::$register['components']['schemas']['portal']['properties']['blockLayout']['items']['properties']['upload']['type']);
 		$this->assertSame(expected: 'boolean', actual: self::$register['components']['schemas']['portal']['properties']['recordHeads']['items']['properties']['buttons']['items']['properties']['secondary']['type']);
@@ -679,7 +686,7 @@ class PortaliqRegisterConfigTest extends TestCase {
 		$this->assertSame('date-time', self::$register['components']['schemas']['newsItem']['properties']['publishedAt']['format']);
 		$this->assertSame('0.19.0', self::$register['components']['schemas']['portalAccount']['version']);
 		$this->assertSame('date-time', self::$register['components']['schemas']['portalAccount']['properties']['activationExpiresAt']['format']);
-		$this->assertSame('0.11.0', self::$register['components']['schemas']['portalMessage']['version']);
+		$this->assertSame('0.12.0', self::$register['components']['schemas']['portalMessage']['version']);
 		$this->assertSame('string', self::$register['components']['schemas']['portalMessage']['properties']['senderRole']['type']);
 		$this->assertSame('string', self::$register['components']['schemas']['portalMessage']['properties']['ruleKey']['type']);
 		$this->assertSame('0.4.0', self::$register['components']['schemas']['portalOidcState']['version']);

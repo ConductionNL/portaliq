@@ -726,10 +726,10 @@ class PortalShell {
 		$out['senderMark'] = mb_substr($this->text(value: ($split['senderMark'] ?? '')), 0, 8);
 
 		// A mark before the note: an SVG path only, anything else draws none.
-		$icon = substr($this->text(value: ($split['detailNoteIconPath'] ?? '')), 0, 2000);
-		$out['detailNoteIconPath'] = '';
-		if (preg_match('/^[MmLlHhVvCcSsQqTtAaZz0-9 ,.eE-]+$/', $icon) === 1) {
-			$out['detailNoteIconPath'] = $icon;
+		// inbox-message-details: marks on the file, the download buttons and
+		// the notice settings, each an SVG path only.
+		foreach (['detailNoteIconPath', 'fileIconPath', 'downloadIconPath', 'settingsIconPath'] as $key) {
+			$out[$key] = $this->svgPath(value: ($split[$key] ?? ''));
 		}
 
 		// inbox-mark-unread: opt-in, off unless the portal says true.
@@ -737,9 +737,31 @@ class PortalShell {
 		$out['markUnread'] = (($split['markUnread'] ?? false) === true);
 		// inbox-open-file: an Open button beside Download, opt-in.
 		$out['openFiles'] = (($split['openFiles'] ?? false) === true);
+		// inbox-message-details: the letter's download again at the end, and
+		// the attachment's buttons at the set's compact height; opt-in.
+		$out['downloadAtEnd']      = (($split['downloadAtEnd'] ?? false) === true);
+		$out['compactFileButtons'] = (($split['compactFileButtons'] ?? false) === true);
 
 		return $out;
 	}//end inboxSplit()
+
+	/**
+	 * An SVG path on a 24 px grid, or '' for anything else.
+	 *
+	 * @param mixed $value The configured path.
+	 *
+	 * @return string The path, capped at 2000 characters, or ''.
+	 *
+	 * @spec openspec/changes/inbox-message-details/specs/portal-notifications-and-preferences/spec.md#requirement-a-split-inbox-may-mark-its-file-download-and-settings-with-an-icon
+	 */
+	private function svgPath(mixed $value): string {
+		$icon = substr($this->text(value: $value), 0, 2000);
+		if (preg_match('/^[MmLlHhVvCcSsQqTtAaZz0-9 ,.eE-]+$/', $icon) === 1) {
+			return $icon;
+		}
+
+		return '';
+	}//end svgPath()
 
 	/**
 	 * The notice kinds My details sums up, in the portal's order: only kinds
