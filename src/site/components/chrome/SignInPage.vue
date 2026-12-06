@@ -408,7 +408,7 @@ export default {
 		 *
 		 * @param {object} way The route.
 		 * @return {boolean} True to set the line after the card's head.
-		 * @spec openspec/changes/sign-in-card-text-own-row/specs/portaliq-cms/spec.md
+		 * @spec openspec/changes/archive/2026-12-06-sign-in-card-text-own-row/specs/portaliq-cms/spec.md
 		 */
 		textOwnRow(way) {
 			return this.blocks.length > 0 && !this.hasMark(way)

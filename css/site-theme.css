@@ -4598,7 +4598,7 @@ body:has(.pq-plain__header) .pq-site__skip {
 }
 
 /*
- * THE MENU BAR MAY RUN EDGE TO EDGE (openspec/changes/header-nav-bar-full-width).
+ * THE MENU BAR MAY RUN EDGE TO EDGE (openspec/changes/archive/2026-12-06-header-nav-bar-full-width).
  * Boards kvk/PtStart and kvk/PtHome draw the menu as one bar the full width
  * of the screen, its items still on the content edge. The menu then bleeds
  * out of its column by --nldesign-website-nav-bar-bleed on both sides and
@@ -4625,7 +4625,7 @@ body:has(.pq-plain__header) .pq-site__skip {
 }
 
 /*
- * A MENU ITEM'S BOX AND ITS MARK (openspec/changes/header-nav-item-measures).
+ * A MENU ITEM'S BOX AND ITS MARK (openspec/changes/archive/2026-12-06-header-nav-item-measures).
  * Board kvk/PtHeader draws each item as a 52 px high box with its label
  * centred on its own line, 4 px between the items, and marks the page on
  * screen with a 4 px inset shadow at the item's foot instead of a separate
@@ -4917,9 +4917,15 @@ body:has(.pq-plain__header) .pq-site__skip {
 		var(--nldesign-website-band-padding-block-end, 72px);
 }
 
-.pq-site__main:has(.pq-signin--ground),
-.pq-site .pq-account:has(.pq-signin--ground) {
+/* The designed main's 64px end padding (above) outranks a plain selector here. */
+.pq-site:has(.pq-site__header--designed) .pq-site__main:has(.pq-signin--ground),
+.pq-site:has(.pq-site__header--designed) .pq-account:has(.pq-signin--ground) {
 	padding-block-end: 0;
+}
+
+/* The ground's own end padding is the room under the last card (kvk 56px), so the card grid adds none. */
+.pq-signin--ground .pq-signin__main > :last-child {
+	margin-block-end: 0;
 }
 
 .pq-site .pq-signin--with-blocks .pq-signin__title.utrecht-heading-1 {
@@ -5236,7 +5242,7 @@ body:has(.pq-plain__header) .pq-site__skip {
 
 /*
  * THE SIGN-IN PAGE MAY KEEP ITS OWN EDGE, AND A BAND MAY BE DRAWN EDGE TO
- * EDGE (openspec/changes/sign-in-edge-and-full-bleed-band, boards
+ * EDGE (openspec/changes/archive/2026-12-06-sign-in-edge-and-full-bleed-band, boards
  * kvk/PtSignIn and kvk/PtStart).
  *
  *   --nldesign-website-account-signin-inset               the sign-in page's
