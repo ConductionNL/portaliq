@@ -4975,3 +4975,73 @@ body:has(.pq-plain__header) .pq-site__skip {
 		var(--utrecht-button-primary-action-border-color)
 	);
 }
+
+/*
+ * THE OWN AREA TAKES THE WEBSITE'S CONTENT EDGE AND BUTTON MEASURES
+ * (openspec/changes/own-area-website-measures). Board kvk/PtHome sets the
+ * signed-in content 24 px inside the header container and draws its buttons
+ * square, 48 px high, in the action colour: the primary filled, the
+ * secondary outlined. Every fallback is the value the button had before
+ * (the rule above for the primary, nlds-controls.css for the secondary), so
+ * a theme that sets none of the tokens is unchanged.
+ */
+.pq-site .pq-account__content {
+	padding-inline: var(--nldesign-website-account-content-inset, 0);
+}
+
+.pq-site .pq-account .utrecht-button--primary-action {
+	--_utrecht-button-appearance-background-color: var(
+		--nldesign-website-account-button-color,
+		var(
+			--utrecht-button-primary-action-background-color,
+			var(--utrecht-button-background-color, CanvasText)
+		)
+	);
+	--_utrecht-button-appearance-border-color: var(
+		--nldesign-website-account-button-color,
+		var(--utrecht-button-primary-action-border-color)
+	);
+	border-radius: var(
+		--nldesign-website-account-button-radius,
+		var(--utrecht-button-border-radius, 0.25em)
+	);
+	min-block-size: var(
+		--nldesign-website-account-button-min-height,
+		var(--utrecht-button-min-block-size, 44px)
+	);
+	padding-inline: var(
+		--nldesign-website-account-button-padding-inline,
+		var(--utrecht-button-padding-inline-start, 1.25em)
+	)
+		var(
+			--nldesign-website-account-button-padding-inline,
+			var(--utrecht-button-padding-inline-end, 1.25em)
+		);
+}
+
+.pq-site .pq-account .utrecht-button--secondary-action:not(.utrecht-button--danger) {
+	--_utrecht-button-appearance-border-color: var(
+		--nldesign-website-account-button-color,
+		var(--utrecht-button-secondary-action-border-color)
+	);
+	--_utrecht-button-appearance-color: var(
+		--nldesign-website-account-button-color,
+		var(--utrecht-button-secondary-action-color)
+	);
+	border-radius: var(
+		--nldesign-website-account-button-radius,
+		var(--utrecht-button-border-radius)
+	);
+	min-block-size: var(
+		--nldesign-website-account-button-min-height,
+		var(--utrecht-button-min-block-size, 44px)
+	);
+	padding-inline: var(
+		--nldesign-website-account-button-padding-inline,
+		var(--utrecht-button-padding-inline-start)
+	)
+		var(
+			--nldesign-website-account-button-padding-inline,
+			var(--utrecht-button-padding-inline-end)
+		);
+}
