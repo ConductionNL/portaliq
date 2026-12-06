@@ -5287,6 +5287,13 @@ body:has(.pq-plain__header) .pq-site__skip {
 		box-shadow: 0 0 0 100vmax var(--nldesign-website-account-ground-color, transparent);
 		clip-path: inset(0 -100vmax);
 	}
+
+	/* On the ground an outlined button keeps the card colour, as the boards
+	   draw it (kvk/PtHome 'Uittreksel bestellen', PtCompany 'Uittreksel
+	   downloaden'), instead of letting the grey through. */
+	.pq-site .pq-site__main:has(.pq-account):not(:has(.pq-signin)) .utrecht-button--secondary-action {
+		background-color: var(--nldesign-website-card-background-color, Canvas);
+	}
 }
 
 /*

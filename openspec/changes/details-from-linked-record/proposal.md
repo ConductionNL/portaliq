@@ -31,3 +31,7 @@ portaliq only: LinkedRecord, PortalRegisteredDetailsService, PortalShell, the re
 RegisteredDetailsPage (a branch), recordDetails.js, site-theme.css under `.pq-record-details`.
 The kvk example site sets `detailsRecord`; the kvk demo seed writes the board's fields on Bakkerij
 De Gouden Korst's company record (workspace-demo, separate PR).
+
+Also, under the opt-in account ground (account-ground), an outlined (secondary) button in the own
+area keeps the card colour instead of the grey ground showing through, as boards kvk/PtHome and
+PtCompany draw it. Sets without the ground are untouched (style query).
