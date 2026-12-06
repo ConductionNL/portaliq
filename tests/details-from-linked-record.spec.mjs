@@ -40,6 +40,7 @@ const record = {
 	officers: [{ name: 'Fenna Roelofs', role: 'Eigenaar', authority: 'Zelfstandig bevoegd', since: '2026-12-01' }],
 	contactDetails: { phone: '033 123 45 67 (voorbeeldnummer)', email: 'info@degoudenkorst.example' },
 	_updated: '2026-12-06T09:14:00',
+	lastChangedAt: '2026-12-06T09:14:00',
 }
 
 test('placeholders read paths, lists, dates, lower case and initials', () => {
