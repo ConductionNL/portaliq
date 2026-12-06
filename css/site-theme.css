@@ -5226,3 +5226,53 @@ body:has(.pq-plain__header) .pq-site__skip {
 		)
 	);
 }
+
+/*
+ * THE SIGN-IN PAGE MAY KEEP ITS OWN EDGE, AND A BAND MAY BE DRAWN EDGE TO
+ * EDGE (openspec/changes/sign-in-edge-and-full-bleed-band, boards
+ * kvk/PtSignIn and kvk/PtStart).
+ *
+ *   --nldesign-website-account-signin-inset               the sign-in page's
+ *   --nldesign-website-account-signin-padding-block-start room inside the
+ *                                                         own area; each falls
+ *                                                         back to the signed-in
+ *                                                         content's, as before
+ *
+ * Board kvk/PtSignIn sets the sign-in page on the header column (title x 114,
+ * 48 under the header) where the signed-in pages sit 24 further in.
+ */
+.pq-site .pq-account__content:has(> [data-testid='site-account-signin']) {
+	padding-inline: var(
+		--nldesign-website-account-signin-inset,
+		var(--nldesign-website-account-content-inset, 0)
+	);
+	padding-block-start: var(
+		--nldesign-website-account-signin-padding-block-start,
+		var(--nldesign-website-account-content-padding-block-start, 0)
+	);
+}
+
+/*
+ * Rows on a band keep the page column and paint their ground out to the
+ * viewport edge with a spread shadow. A set that opts in with
+ * --nldesign-website-band-full-bleed: on (a style query, so every other set
+ * keeps the shadow) draws the band itself edge to edge instead, its rows
+ * still on the page column: the room inside it is the page gutter or half
+ * of what the column leaves, whichever is more (x 114 on a 1440px screen
+ * with a 1260px column and 24px gutters).
+ */
+@container style(--nldesign-website-band-full-bleed: on) {
+	.pq-site:has(.pq-site__header--designed) .pq-site__main .container.pq-row-band {
+		max-width: none;
+		margin-inline: 0;
+		padding-inline: max(
+			var(--nldesign-website-page-gutter, 16px),
+			calc(
+				(100% - var(--nldesign-website-page-max-width, 1200px)) / 2 +
+					var(--nldesign-website-page-gutter, 16px)
+			)
+		);
+		box-shadow: none;
+		clip-path: none;
+	}
+}
