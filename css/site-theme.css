@@ -5125,3 +5125,31 @@ body:has(.pq-plain__header) .pq-site__skip {
 			var(--utrecht-button-padding-block-end)
 		);
 }
+
+/*
+ * AN OWN-AREA BUTTON MAY TAKE A PLAIN FACE AND A TASK ROW ITS OWN HEIGHT
+ * (openspec/changes/task-rows-measures). Board kvk/PtHome draws its buttons
+ * with a 2px edge, 500 weight and no underline, and the buttons in a task row
+ * 44px high. The face applies only where a theme sets
+ * --nldesign-website-account-button-plain: on (a style query, so a theme that
+ * does not, or a browser without style queries, keeps today's button). The
+ * task row height falls back to the own-area button height above.
+ */
+@container style(--nldesign-website-account-button-plain: on) {
+	.pq-site .pq-account .utrecht-button--primary-action,
+	.pq-site .pq-account .utrecht-button--secondary-action:not(.utrecht-button--danger) {
+		border-width: var(--nldesign-website-account-button-border-width, 2px);
+		font-weight: var(--nldesign-website-account-button-font-weight, 500);
+		text-decoration-line: none;
+	}
+}
+
+.pq-site .pq-account .pq-tasks-block__row-button.utrecht-button.utrecht-button {
+	min-block-size: var(
+		--nldesign-website-account-task-button-min-height,
+		var(
+			--nldesign-website-account-button-min-height,
+			var(--utrecht-button-min-block-size, 44px)
+		)
+	);
+}

@@ -122,7 +122,10 @@ class SchoolBlockKeys {
 		$text = array_values(
 			array_filter(
 				(array)($block['textFields'] ?? []),
-				fn ($field): bool => $this->projects(collection: $collection, field: $field)
+				// A dotted path (`missingItems.item`, task-rows-measures) is
+				// kept when the collection projects its first field.
+				fn ($field): bool => is_string($field) === true
+					&& $this->projects(collection: $collection, field: explode('.', $field)[0])
 			)
 		);
 		if ($text !== []) {

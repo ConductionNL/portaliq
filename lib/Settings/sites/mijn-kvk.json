@@ -453,7 +453,7 @@
 							],
 							"display": "rows",
 							"textFields": [
-								"missingItems"
+								"missingItems.item"
 							],
 							"subtitleFields": [
 								"caseIdentifier",

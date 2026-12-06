@@ -83,3 +83,34 @@ test('the tasks block draws the rows display with the first button primary', () 
 	assert.match(vue, /block\.display === 'rows'/)
 	assert.match(vue, /index === 0 \? 'utrecht-button--primary-action' : 'utrecht-button--secondary-action'/)
 })
+
+test('a text field may name a key inside a list of rows (task-rows-measures)', () => {
+	const parts = datedTaskParts(
+		{
+			title: 'Stuur het huurcontract van Marktplein 4 mee',
+			due: '2026-12-10',
+			row: {
+				missingItems: [
+					{ item: 'Een huurcontract of een koopakte is genoeg.', received: false },
+					{ item: 'Een foto of scan mag.', received: false },
+				],
+			},
+		},
+		{ ...block, textFields: ['missingItems.item'] },
+		today,
+		tr,
+		'nl',
+	)
+	assert.equal(parts.text, 'Een huurcontract of een koopakte is genoeg. Een foto of scan mag.')
+})
+
+test('a list of rows under a plain text field still yields no text', () => {
+	const parts = datedTaskParts(
+		{ title: 'X', due: null, row: { missingItems: [{ item: 'Y' }] } },
+		block,
+		today,
+		tr,
+		'nl',
+	)
+	assert.equal(parts.text, '')
+})
