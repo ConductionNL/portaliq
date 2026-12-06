@@ -752,7 +752,7 @@ class PortalShell {
 	 *
 	 * @return string The path, capped at 2000 characters, or ''.
 	 *
-	 * @spec openspec/changes/inbox-message-details/specs/portal-notifications-and-preferences/spec.md#requirement-a-split-inbox-may-mark-its-file-download-and-settings-with-an-icon
+	 * @spec openspec/changes/archive/2026-12-06-inbox-message-details/specs/portal-notifications-and-preferences/spec.md#requirement-a-split-inbox-may-mark-its-file-download-and-settings-with-an-icon
 	 */
 	private function svgPath(mixed $value): string {
 		$icon = substr($this->text(value: $value), 0, 2000);
