@@ -444,7 +444,7 @@ class PortalInboxReader implements PortalInboxReaderInterface {
 			}
 
 			$row['_source'] = $this->ownSource();
-			$rows[] = $row;
+			$rows[] = $this->ownFiles(row: $row);
 		}
 
 		return $rows;
@@ -487,6 +487,26 @@ class PortalInboxReader implements PortalInboxReaderInterface {
 			'deletable' => true,
 		];
 	}//end ownSource()
+
+	/**
+	 * Add the files of one of portaliq's own messages, only when the sender
+	 * marked it `withFiles` (a letter, a decision): the other notices skip the
+	 * file lookup. The download goes through the same own source, scoped on
+	 * the subject's reference.
+	 *
+	 * @param array<string, mixed> $row The verified own row.
+	 *
+	 * @return array<string, mixed> The row, with `_files` when it says it has files.
+	 *
+	 * @spec openspec/changes/own-message-files/specs/portal-notifications-and-preferences/spec.md#requirement-portaliqs-own-message-may-carry-files
+	 */
+	private function ownFiles(array $row): array {
+		if (($row['withFiles'] ?? false) !== true) {
+			return $row;
+		}
+
+		return $this->withFiles(row: $row, collection: PortalInboxReaderInterface::OWN_MESSAGES + ['filesDownload' => true]);
+	}//end ownFiles()
 
 	/**
 	 * Add the message's files when its collection declares `filesDownload`,

@@ -2921,6 +2921,51 @@ class ContributionControllerTest extends TestCase {
 	}//end testDownloadRequiresTheCollectionToOptIntoFileDownloads()
 
 	/**
+	 * Portaliq's own messages are a download source of every resident without
+	 * a declaration; the message is still proven the bearer's own on its
+	 * subjectRef before the file layer runs.
+	 *
+	 * @spec openspec/changes/own-message-files/specs/portal-notifications-and-preferences/spec.md#requirement-portaliqs-own-message-may-carry-files
+	 */
+	public function testAnOwnMessageFileDownloadsAfterTheOwnershipCheck(): void {
+		$scoped = [];
+		$reader = $this->createMock(PortalObjectReader::class);
+		$reader->expects($this->once())->method('readObject')->willReturnCallback(
+			function (string $register, string $schema, string $scopeField, string $subjectRef, string $id) use (&$scoped) {
+				$scoped = [$register, $schema, $scopeField, $subjectRef, $id];
+				return ['id' => 'm-1'];
+			}
+		);
+
+		$expectedStream = $this->createMock(StreamResponse::class);
+		$fileReader = $this->createMock(PortalFileReader::class);
+		$fileReader->expects($this->once())->method('streamFile')->with('portaliq', 'portalMessage', 'm-1', 'f-1')->willReturn($expectedStream);
+
+		$controller = $this->controller(aggregate: $this->aggregate(collections: []), reader: $reader, fileReader: $fileReader);
+
+		$this->assertSame($expectedStream, $controller->downloadFile('portaliq', 'portalMessage', 'm-1', 'f-1'));
+		$this->assertSame(['portaliq', 'portalMessage', 'subjectRef', 's1', 'm-1'], $scoped);
+	}//end testAnOwnMessageFileDownloadsAfterTheOwnershipCheck()
+
+	/**
+	 * A foreign or absent own message is the same 404 as any other refusal.
+	 *
+	 * @spec openspec/changes/own-message-files/specs/portal-notifications-and-preferences/spec.md#requirement-portaliqs-own-message-may-carry-files
+	 */
+	public function testAForeignOwnMessageFileIs404(): void {
+		$reader = $this->createMock(PortalObjectReader::class);
+		$reader->method('readObject')->willReturn(null);
+		$fileReader = $this->createMock(PortalFileReader::class);
+		$fileReader->expects($this->never())->method('streamFile');
+
+		$controller = $this->controller(aggregate: $this->aggregate(collections: []), reader: $reader, fileReader: $fileReader);
+		$response = $controller->downloadFile('portaliq', 'portalMessage', 'not-mine', 'f-1');
+
+		$this->assertSame(Http::STATUS_NOT_FOUND, $response->getStatus());
+		$this->assertSame(['error' => 'not_found'], $response->getData());
+	}//end testAForeignOwnMessageFileIs404()
+
+	/**
 	 * A foreign-owned or non-existent object is refused with the IDENTICAL 404
 	 * BEFORE the file layer is ever touched.
 	 */

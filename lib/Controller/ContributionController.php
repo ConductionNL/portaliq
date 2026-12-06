@@ -1979,7 +1979,7 @@ class ContributionController extends Controller implements PortalProtected {
 	 */
 	private function downloadableCollection(array $subject, string $register, string $schema): array|JSONResponse {
 		$collectionId = (string)$this->request->getParam('collection', '');
-		$match = $this->authorisedCollection(subject: $subject, register: $register, schema: $schema, collectionId: $collectionId);
+		$match = ($this->authorisedCollection(subject: $subject, register: $register, schema: $schema, collectionId: $collectionId) ?? $this->ownMessageFiles(register: $register, schema: $schema, collectionId: $collectionId));
 		if ($match === null) {
 			return new JSONResponse(['error' => 'forbidden'], Http::STATUS_FORBIDDEN);
 		}
@@ -1998,6 +1998,30 @@ class ContributionController extends Controller implements PortalProtected {
 
 		return $match;
 	}//end downloadableCollection()
+
+	/**
+	 * Portaliq's own messages as a download source: every resident's inbox
+	 * reads them (PortalInboxReaderInterface::OWN_MESSAGES), declared or not,
+	 * and a message the sender marked `withFiles` lists its files there. The
+	 * object is still proven the bearer's own on its subjectRef before a byte
+	 * is served.
+	 *
+	 * @param string $register     The requested register.
+	 * @param string $schema       The requested schema.
+	 * @param string $collectionId The requested collection id, or ''.
+	 *
+	 * @return array{collection: array<string, mixed>, app: string}|null
+	 *
+	 * @spec openspec/changes/own-message-files/specs/portal-notifications-and-preferences/spec.md#requirement-portaliqs-own-message-may-carry-files
+	 */
+	private function ownMessageFiles(string $register, string $schema, string $collectionId): ?array {
+		$own = PortalInboxReaderInterface::OWN_MESSAGES;
+		if ($register !== $own['register'] || $schema !== $own['schema'] || in_array($collectionId, ['', $own['id']], true) === false) {
+			return null;
+		}
+
+		return ['collection' => $own + ['filesDownload' => true], 'app' => 'portaliq'];
+	}//end ownMessageFiles()
 
 	/**
 	 * Whether the object a file hangs on is the subject's, read with the
