@@ -188,7 +188,7 @@ class PortalSearchTest extends TestCase {
 		$register = json_decode(json: (string)file_get_contents(filename: __DIR__ . '/../../../lib/Settings/portaliq_register.json'), associative: true);
 		$auth     = $register['components']['schemas'][PortalSearch::SCHEMA]['authorization'];
 		$this->assertSame(
-			expected: [['group' => 'public', 'match' => ['status' => 'published']], 'portaliq-medewerkers'],
+			expected: [['group' => 'public', 'crossOrganisation' => true, 'match' => ['status' => 'published']], 'portaliq-medewerkers'],
 			actual: $auth['read']
 		);
 	}
