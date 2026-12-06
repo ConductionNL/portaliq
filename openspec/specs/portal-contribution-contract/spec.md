@@ -4383,6 +4383,89 @@ A `tasks` block MAY declare `display: rows`. Each task then reads as a row in on
 - WHEN the block is normalised
 - THEN none of those keys is kept and the block still draws as dated rows
 
+### Requirement: The organisation card's note may name the company's facts
+
+The overview's organisation card SHALL fill `{fact}` and `{fact|date}` placeholders in its note from the company's facts in the session. A note whose every placeholder has no value MUST be left out; a note without placeholders MUST read as written.
+
+#### Scenario: Fenna's registration date
+- **WHEN** Fenna's account carries the fact registeredOn 2026-12-03 and the kvk site's note reads "Ingeschreven op {registeredOn|date}"
+- **THEN** the card closes with "Ingeschreven op 3 december 2026"
+
+#### Scenario: No such fact
+- **WHEN** the account carries no registeredOn
+- **THEN** the card shows no note
+
+### Requirement: A dated rows block may show some tasks without a date
+A `tasks` block with `display: rows` MAY declare `undatedWhen` with a projected `field` and a list `in` of values. A task whose `field` value is in that list SHALL show as a task without a due day, even when the row has one. A block without `undatedWhen` is unchanged.
+
+#### Scenario: Fenna's post preference has no date
+- GIVEN mijn-kvk's tasks block with `undatedWhen` `{field: "kind", in: ["verduidelijking"]}` and `badgeLater` "Geen haast"
+- AND an open request "Kies hoe je post van KVK wilt ontvangen" of kind "verduidelijking" with a term 30 days out
+- WHEN Fenna opens /mijn
+- THEN its tile shows "–" over "Geen datum", the badge reads "Geen haast" and the meta line names no due day
+- AND the request of kind "aanvulling" keeps its date
+
+#### Scenario: An unusable undatedWhen is dropped
+- GIVEN `undatedWhen` naming a field the collection does not project, or an empty `in`
+- WHEN the block is normalised
+- THEN the key is not kept and every task keeps its date
+
+### Requirement: A set may draw a record page's head and blocks as cards
+A set that defines `--nldesign-website-record-cards: on` SHALL see, on a record page whose record is its heading,
+the record head and every non-empty block of the page's parts as cards drawn with the account panel tokens, with
+the head's titles above its buttons. A set without the token SHALL see its record pages unchanged.
+
+#### Scenario: Fenna's case page is cards
+- GIVEN the kvk set with `--nldesign-website-record-cards: on` and mijn-kvk's blockLayout and blockNotes
+- WHEN Fenna opens her case from Mijn zaken
+- THEN the head (badge, "Zaaknummer ...", title, intro, "Vraag stellen") is one white card
+- AND "Zo is het gegaan", "Dit kun je nu doen", "Wat KVK heeft vastgelegd" and "Documenten" are cards in the main
+  column, "Termijn" and "Behandeld door" cards in the aside
+
+#### Scenario: Zuiddrecht's case page is unchanged
+- GIVEN the zuiddrecht set, which does not define the token, and zuiddrecht.json without blockLayout
+- WHEN a resident opens a case
+- THEN the case page draws exactly as before
+
+### Requirement: Mijn KVK words its case page with je
+mijn-kvk's `texts` SHALL word the case page's "u" strings with "je" ("Je zaak", "Waar staat je aanvraag?",
+"We hebben nog stukken van je nodig."), and its blockLayout SHALL hide the empty outcome panel, the history and the
+case screen on the case page. Other portals SHALL keep the "u" wording.
+
+#### Scenario: The je form reaches the case page
+- GIVEN mijn-kvk's texts
+- WHEN Fenna opens a case that waits for documents
+- THEN no heading or notice on the page reads "uw" or "u"
+
+### Requirement: A head button may be outlined and a documents block may leave out its add button
+A recordHeads button with `secondary: true` SHALL draw outlined even when it is the first; the first button without
+it SHALL be the primary one. A blockLayout entry for a `documents` block with `upload: false` SHALL leave out the
+block's add button. Without these keys every head and documents block SHALL be unchanged.
+
+#### Scenario: Mijn KVK's case head and documents
+- GIVEN mijn-kvk's "Vraag stellen" with `secondary: true` and its documents entry with `upload: false`
+- WHEN Fenna opens her case
+- THEN "Vraag stellen" is outlined and "Documenten" lists the documents without "Document toevoegen"
+
+### Requirement: A record head may carry a trail and links under the record
+A portal's record head MAY declare `trail` (in-site links) with `trailCurrent` (a template filled from the open
+record) and `foot` (in-site links). The site SHALL draw the trail as a breadcrumb above the head, ending in the
+record's own crumb, and the foot's links outlined under the record's blocks. A link whose route is not an in-site
+path SHALL be left out. A head without these keys SHALL draw as before.
+
+#### Scenario: Fenna's case has a trail and a way back
+- GIVEN mijn-kvk's head for dossiq `mijnZaken` with trail "Mijn KVK" (/mijn), "Mijn zaken" (/mijn/cases),
+  `trailCurrent` "{identifier}" and foot "Terug naar het overzicht" (/mijn)
+- WHEN Fenna opens HR-2026-0412
+- THEN the page starts "Mijn KVK > Mijn zaken > HR-2026-0412", the last crumb not a link
+- AND it ends with "Terug naar het overzicht", which opens /mijn
+- AND the head shows no "Terug naar Mijn zaken" of its own: the foot is the way back
+
+#### Scenario: A link out of the site is not drawn
+- GIVEN a trail link with route "https://example.com" or "//example.com"
+- WHEN the head is normalised
+- THEN that link is left out
+
 ## Non-Functional Requirements
 
 - **Performance:** trust filtering adds no OpenRegister queries; `scopeClaim`
@@ -4452,30 +4535,3 @@ A `tasks` block MAY declare `display: rows`. Each task then reads as a row in on
   `openspec/specs/portal-contribution-contract/spec.md`,
   ADR-062 Phase 1, closing Conduction/portaliq#16); same sync discipline until
   it archives.
-
-### Requirement: The organisation card's note may name the company's facts
-
-The overview's organisation card SHALL fill `{fact}` and `{fact|date}` placeholders in its note from the company's facts in the session. A note whose every placeholder has no value MUST be left out; a note without placeholders MUST read as written.
-
-#### Scenario: Fenna's registration date
-- **WHEN** Fenna's account carries the fact registeredOn 2026-12-03 and the kvk site's note reads "Ingeschreven op {registeredOn|date}"
-- **THEN** the card closes with "Ingeschreven op 3 december 2026"
-
-#### Scenario: No such fact
-- **WHEN** the account carries no registeredOn
-- **THEN** the card shows no note
-
-### Requirement: A dated rows block may show some tasks without a date
-A `tasks` block with `display: rows` MAY declare `undatedWhen` with a projected `field` and a list `in` of values. A task whose `field` value is in that list SHALL show as a task without a due day, even when the row has one. A block without `undatedWhen` is unchanged.
-
-#### Scenario: Fenna's post preference has no date
-- GIVEN mijn-kvk's tasks block with `undatedWhen` `{field: "kind", in: ["verduidelijking"]}` and `badgeLater` "Geen haast"
-- AND an open request "Kies hoe je post van KVK wilt ontvangen" of kind "verduidelijking" with a term 30 days out
-- WHEN Fenna opens /mijn
-- THEN its tile shows "–" over "Geen datum", the badge reads "Geen haast" and the meta line names no due day
-- AND the request of kind "aanvulling" keeps its date
-
-#### Scenario: An unusable undatedWhen is dropped
-- GIVEN `undatedWhen` naming a field the collection does not project, or an empty `in`
-- WHEN the block is normalised
-- THEN the key is not kept and every task keeps its date
