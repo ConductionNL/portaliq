@@ -95,7 +95,7 @@ test('the shell puts the bar menu in the header and empties the side column', ()
 	assert.match(app, /site\?\.residentMenu\?\.inHeader === true/)
 	assert.match(
 		app,
-		/if \(this\.residentMenuInHeader\) \{\n\t+return \[\]\n\t+\}\n\t+if \(!showsResidentMenu/,
+		/if \(this\.residentMenuInHeader\) \{\n\t+return \[\]\n\t+\}\n\t+const lib = this\.residentMenuLib\n\t+if \(!lib \|\| !lib\.showsResidentMenu/,
 	)
 	assert.match(
 		app,

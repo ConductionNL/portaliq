@@ -276,7 +276,10 @@ test('the menu shows signed in on a /mijn page only; a public page and a signed-
 	assert.equal(showsResidentMenu(SESSION, '/mijn/cases', []), false)
 
 	const app = read('src', 'site', 'App.vue')
-	assert.match(app, /if \(!showsResidentMenu\(this\.session, this\.route, this\.nav\)\)/)
+	// The menu module loads once a resident is signed in (public-bundle-budget).
+	assert.match(app, /if \(!lib \|\| !lib\.showsResidentMenu\(this\.session, this\.route, this\.nav\)\)/)
+	assert.match(app, /import\(\/\* webpackChunkName: "resident-menu" \*\/ '\.\/lib\/residentMenu\.js'\)/)
+	assert.doesNotMatch(app, /from '\.\/lib\/residentMenu\.js'/, 'the menu stays out of the site entry')
 })
 
 test('the header links to the own area when signed in, and keeps the sign-in links when signed out', async () => {

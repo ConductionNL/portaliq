@@ -1531,8 +1531,11 @@ export default {
 		 * @spec openspec/specs/site-resident-menu/spec.md#requirement-a-portal-may-draw-the-resident-menu-in-the-header-bar
 		 */
 		ownBarMenu() {
+			if (!this.residentMenuInHeader) {
+				return null
+			}
 			const lib = this.residentMenuLib
-			if (!this.residentMenuInHeader || !lib) {
+			if (!lib) {
 				return null
 			}
 			return lib.residentBarMenu(
@@ -2401,9 +2404,9 @@ export default {
 			try {
 				const lib = await import(/* webpackChunkName: "resident-menu" */ './lib/residentMenu.js')
 				this.residentMenuLib = markRaw({ ...lib })
-			} catch (error) {
-				// The page still renders; only the own menu stays away.
-				console.error('[portaliq] resident menu did not load', error)
+			} catch {
+				// The page still renders; only the own menu stays away until
+				// the next account read asks for it again.
 			}
 		},
 

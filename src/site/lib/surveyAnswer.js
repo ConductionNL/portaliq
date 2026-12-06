@@ -21,7 +21,7 @@
 
 import { SURVEY_ANCHOR as ANCHOR } from './surveyRoute.js'
 
-export { SURVEY_ROUTE, isSurveyRoute, surveyAnchor } from './surveyRoute.js'
+export { isSurveyRoute, SURVEY_ROUTE, surveyAnchor } from './surveyRoute.js'
 
 /**
  * OpenRegister's public survey door, before the anchor, from the instance root
