@@ -3,7 +3,7 @@
     "info": {
         "title": "Portaliq Register",
         "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry, traffic record, form and landing-page submission the app reads and writes.",
-        "version": "0.189.0"
+        "version": "0.190.0"
     },
     "x-openregister": {
         "type": "application",
@@ -20,7 +20,7 @@
                 "slug": "portaliq",
                 "title": "Portaliq Register",
                 "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry and traffic record the app reads and writes.",
-                "version": "0.189.0",
+                "version": "0.190.0",
                 "schemas": [
                     "exampleDocument",
                     "glossaryTerm",
@@ -2945,7 +2945,7 @@
             "portal": {
                 "slug": "portal",
                 "icon": "Web",
-                "version": "0.79.0",
+                "version": "0.80.0",
                 "title": "Portal",
                 "authorization": {
                     "read": [
@@ -4189,6 +4189,11 @@
                                                         "label": "Ask a question"
                                                     }
                                                 }
+                                            },
+                                            "secondary": {
+                                                "type": "boolean",
+                                                "description": "Draw the button outlined even when it is the first of the head; the first button that does not say so is the primary one.",
+                                                "example": true
                                             }
                                         }
                                     }
@@ -4429,6 +4434,11 @@
                                     "type": "boolean",
                                     "description": "A tasks block only: true also lists the resident's unfinished forms as rows (\"Maak uw aanvraag ... af\", the day it was saved and how many of its parts hold an answer), after the block's own rows. Empty: the block lists its own rows only.",
                                     "example": true
+                                },
+                                "upload": {
+                                    "type": "boolean",
+                                    "description": "A documents block only: false leaves out its add button, so the block lists the documents only. Empty: as the app wrote the block.",
+                                    "example": false
                                 }
                             }
                         },

@@ -117,3 +117,16 @@ test('the record name is not repeated as an h2 when it is the page heading', () 
 	const h2 = page.slice(page.indexOf('class="utrecht-heading-2 pq-record__title"\n') - 200, page.indexOf('class="utrecht-heading-2 pq-record__title"\n'))
 	assert.match(h2, /v-else-if="!recordHeads"/)
 })
+
+// board kvk/PtStatus: "Vraag stellen" is outlined although it is the head's
+// only button; the first button that does not say `secondary` is primary.
+test('a head button may be outlined even when it comes first (record-cards)', () => {
+	const head = { buttons: [{ action: 'a', label: 'One', secondary: true }, { action: 'b', label: 'Two' }, { action: 'c', label: 'Three' }] }
+	assert.deepEqual(headButtons(head, 'nl', ['a', 'b', 'c']).map((b) => [b.label, b.primary]), [['One', false], ['Two', true], ['Three', false]])
+	const site = JSON.parse(read('lib/Settings/sites/mijn-kvk.json'))
+	const kvk = recordHeadFor(site.portal.recordHeads, { app: 'dossiq', collection: 'mijnZaken' })
+	assert.deepEqual(headButtons(kvk, 'nl', ['replyToMessage']).map((b) => [b.label, b.primary]), [['Vraag stellen', false]])
+	// Without `secondary` the first button stays the primary one.
+	const plain = { buttons: [{ action: 'a', label: 'One' }, { action: 'b', label: 'Two' }] }
+	assert.deepEqual(headButtons(plain, 'nl', ['a', 'b']).map((b) => b.primary), [true, false])
+})

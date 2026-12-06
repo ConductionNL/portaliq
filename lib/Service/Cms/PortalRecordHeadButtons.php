@@ -121,6 +121,11 @@ class PortalRecordHeadButtons {
 			$one['translations'] = $translations;
 		}
 
+		// An outlined button even when it is the first (board kvk/PtStatus "Vraag stellen").
+		if (($button['secondary'] ?? null) === true) {
+			$one['secondary'] = true;
+		}
+
 		return $one;
 	}//end button()
 
