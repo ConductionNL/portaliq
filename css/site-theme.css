@@ -2725,9 +2725,19 @@ body:has(.pq-site) {
 }
 
 .pq-site .ac-footer .pq-footer__band--designed .pq-footer__cta.utrecht-button-link {
-	min-block-size: 46px;
+	/* A set may name the button's height and weight (board kvk/PtFooter: 48
+	   high, 500); unset it keeps 46px, in 600. */
+	min-block-size: var(--nldesign-website-footer-cta-min-height, 46px);
+	padding-block: var(
+			--nldesign-website-footer-cta-padding-block,
+			var(--utrecht-button-padding-block-start)
+		)
+		var(
+			--nldesign-website-footer-cta-padding-block,
+			var(--utrecht-button-padding-block-end)
+		);
 	padding-inline: 18px;
-	font-weight: 600;
+	font-weight: var(--nldesign-website-footer-cta-font-weight, 600);
 }
 
 .pq-site:has(.pq-site__header--designed)
