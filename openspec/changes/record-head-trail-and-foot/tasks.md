@@ -5,3 +5,4 @@
 - [x] T4 mijn-kvk: trail Mijn KVK, Mijn zaken; trailCurrent {identifier}; foot Terug naar het overzicht
 - [x] T5 Tests: PortalRecordHeadsTest (6), record-head.spec.mjs (10), register config
 - [ ] T6 thematiq kvk: --nldesign-website-record-trail-offset -24px; measure kvk-PtStatus
+- [x] T7 With a `foot`, the head leaves out its own back button (measured 20261206-1930: "Terug naar Mijn zaken" in the head)

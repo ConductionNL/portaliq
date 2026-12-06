@@ -132,8 +132,10 @@
 				tabindex="-1">
 				{{ recordName }}
 			</h2>
+			<!-- The way back, unless the portal's own links under the record
+			     are the way back (recordHeads `foot`). -->
 			<button
-				v-if="recordRows.length > 1 && !switching"
+				v-if="recordRows.length > 1 && !switching && ownFoot.length === 0"
 				type="button"
 				class="utrecht-button utrecht-button--secondary-action"
 				data-testid="record-back"
