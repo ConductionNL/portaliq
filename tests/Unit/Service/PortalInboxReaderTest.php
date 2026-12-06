@@ -816,6 +816,34 @@ class PortalInboxReaderTest extends TestCase {
 		$this->assertArrayNotHasKey('_files', array_column($messages, null, 'id')['b1']);
 	}//end testFilesOnlyWhenDeclared()
 	/**
+	 * One of portaliq's own messages lists its files only when the sender
+	 * marked it `withFiles`; the others skip the file lookup.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/own-message-files/specs/portal-notifications-and-preferences/spec.md#requirement-portaliqs-own-message-may-carry-files
+	 */
+	public function testAnOwnMessageWithFilesListsThem(): void {
+		$listed = [['id' => 9, 'name' => 'Bevestiging inschrijving.pdf', 'size' => 120000]];
+		$reader = $this->createMock(PortalObjectReader::class);
+		$reader->method('readCollection')->willReturn([
+			['id' => 'letter', 'subject' => 'Bevestiging van je inschrijving', 'receivedAt' => '2026-10-02T09:14:00Z', 'withFiles' => true],
+			['id' => 'plain', 'subject' => 'Welkom', 'receivedAt' => '2026-10-01T09:00:00Z'],
+		]);
+
+		$files = $this->createMock(PortalFileReader::class);
+		$files->expects($this->once())->method('listFiles')
+			->with('portaliq', 'portalMessage', 'letter')
+			->willReturn($listed);
+
+		$byId = array_column((new PortalInboxReader($reader, null, null, $files))->aggregateInbox(self::SUBJECT, ['contributions' => []]), null, 'id');
+
+		$this->assertSame($listed, $byId['letter']['_files']);
+		$this->assertSame('portalMessages', $byId['letter']['_source']['collection']);
+		$this->assertArrayNotHasKey('_files', $byId['plain'], 'a notice without files is not looked up');
+	}//end testAnOwnMessageWithFilesListsThem()
+
+	/**
 	 * One message carries its provenance, its files and its reply declaration,
 	 * as the collection declares them.
 	 *
