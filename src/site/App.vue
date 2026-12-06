@@ -1116,7 +1116,7 @@ export default {
 		 * @return {string} The route.
 		 *
 		 * @spec openspec/changes/archive/2026-11-29-site-article-page-follows-the-board/specs/site-look/spec.md#requirement-a-news-article-reads-like-the-article-board
-		 * @spec openspec/changes/header-menu-marks-case-list/specs/site-resident-menu/spec.md
+		 * @spec openspec/specs/site-resident-menu/spec.md
 		 */
 		menuRoute() {
 			const route = menuRouteOf(this.route, this.subject)
