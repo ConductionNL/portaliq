@@ -64,6 +64,7 @@ export default {
 		'{from} to {to}': '{from} t/m {to}',
 		'All news': 'Al het nieuws',
 		'Back to {label}': 'Terug naar {label}',
+		Breadcrumb: 'Kruimelpad',
 		'Open a name to see everything about it.':
 			'Open een naam om alles daarover te zien.',
 	},
@@ -120,6 +121,7 @@ export default {
 		'{from} to {to}': '{from} to {to}',
 		'All news': 'All news',
 		'Back to {label}': 'Back to {label}',
+		Breadcrumb: 'Breadcrumb',
 		'Open a name to see everything about it.':
 			'Open a name to see everything about it.',
 	},

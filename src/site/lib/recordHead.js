@@ -30,7 +30,7 @@ function wordsIn(head, locale) {
 	const lang = String(locale || '')
 	const own = all[lang] || all[lang.split('-')[0]] || {}
 	const pick = (key) => String(own[key] || head[key] || '').trim()
-	return { meta: pick('meta'), intro: pick('intro') }
+	return { meta: pick('meta'), intro: pick('intro'), trailCurrent: pick('trailCurrent') }
 }
 
 /**
@@ -172,4 +172,43 @@ export function headButtons(head, locale, actions) {
 			...button,
 			primary: !button.secondary && all.findIndex((one) => !one.secondary) === i,
 		}))
+}
+
+/**
+ * A head's `trail` or `foot` links in the page language: `{label, route}`,
+ * the ones with both (record-head-trail-and-foot, board kvk/PtStatus).
+ *
+ * @param {object|null} head The head.
+ * @param {'trail'|'foot'} key Which links.
+ * @param {string} locale The page language.
+ * @return {Array<{label: string, route: string}>} The links.
+ * @spec openspec/changes/record-head-trail-and-foot/specs/portal-contribution-contract/spec.md
+ */
+export function headLinks(head, key, locale) {
+	const links = head && Array.isArray(head[key]) ? head[key] : []
+	const lang = String(locale || '')
+	return links
+		.filter((link) => link && typeof link === 'object' && typeof link.route === 'string' && link.route.startsWith('/') && !link.route.startsWith('//'))
+		.map((link) => {
+			const labels = link.labels && typeof link.labels === 'object' ? link.labels : {}
+			const label = String(labels[lang] || labels[lang.split('-')[0]] || link.label || '').trim()
+			return { label, route: link.route }
+		})
+		.filter((link) => link.label !== '')
+}
+
+/**
+ * The trail's last crumb, filled from the open record ("HR-2026-0412"), or ''.
+ *
+ * @param {object|null} head The head.
+ * @param {object|null} record The open record.
+ * @param {string} locale The page language.
+ * @return {string} The crumb.
+ * @spec openspec/changes/record-head-trail-and-foot/specs/portal-contribution-contract/spec.md
+ */
+export function trailCurrentOf(head, record, locale) {
+	if (!head || !record) {
+		return ''
+	}
+	return filledLine(wordsIn(head, locale).trailCurrent, record, locale)
 }

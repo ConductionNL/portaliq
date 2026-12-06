@@ -149,6 +149,39 @@ class PortalRecordHeadsTest extends TestCase {
 	}//end testAButtonMaySayItIsOutlined()
 
 	/**
+	 * A head may carry a trail and a foot of in-site links; a link out of the site is left out (record-head-trail-and-foot).
+	 *
+	 * @return void
+	 */
+	public function testAHeadKeepsItsTrailAndFoot(): void {
+		$out = (new PortalRecordHeads())->project(
+			heads: [
+				[
+					'collection'   => 'mijnZaken',
+					'trailCurrent' => ' {identifier} ',
+					'trail'        => [
+						['label' => 'Mijn KVK', 'route' => '/mijn'],
+						['label' => 'Mijn zaken', 'labels' => ['en' => 'My cases', 'bad lang' => 'x'], 'route' => '/mijn/cases'],
+						['label' => 'Out', 'route' => 'https://example.com'],
+						['label' => 'Out too', 'route' => '//example.com'],
+						['label' => '', 'route' => '/mijn'],
+					],
+					'foot'         => [['label' => 'Terug naar het overzicht', 'route' => '/mijn']],
+				],
+			]
+		);
+		$this->assertSame(expected: '{identifier}', actual: $out[0]['trailCurrent']);
+		$this->assertSame(
+			expected: [
+				['label' => 'Mijn KVK', 'route' => '/mijn'],
+				['label' => 'Mijn zaken', 'route' => '/mijn/cases', 'labels' => ['en' => 'My cases']],
+			],
+			actual: $out[0]['trail']
+		);
+		$this->assertSame(expected: [['label' => 'Terug naar het overzicht', 'route' => '/mijn']], actual: $out[0]['foot']);
+	}//end testAHeadKeepsItsTrailAndFoot()
+
+	/**
 	 * The shell serves the portal's heads to the site.
 	 *
 	 * @return void
