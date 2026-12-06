@@ -2746,9 +2746,11 @@ body:has(.pq-site) {
 			--nldesign-website-band-max-width,
 			var(--nldesign-website-page-max-width, 1200px)
 		);
+		/* A set may give the bottom band's line its own room (board
+		   kvk/PtFooter: 24px inside the 1212px column, so x 138). */
 		padding-inline: var(
-			--nldesign-website-page-gutter,
-			var(--tilburg-space-column-rat)
+			--nldesign-website-footer-legal-gutter,
+			var(--nldesign-website-page-gutter, var(--tilburg-space-column-rat))
 		);
 	}
 }
@@ -4987,6 +4989,67 @@ body:has(.pq-plain__header) .pq-site__skip {
 	h3.ac-footer__menu-title {
 	font-family: var(--nldesign-website-footer-heading-font-family, inherit);
 	font-size: var(--nldesign-website-footer-heading-font-size, 1.125rem);
+}
+
+/*
+ * THE FOOTER'S BRAND COLUMN AND TEXT MAY TAKE THE SET'S MEASURES
+ * (openspec/changes/footer-brand-column-measures, board kvk/PtFooter).
+ *
+ *   --nldesign-website-footer-name-size   the portal's name under the logo, in
+ *                                         em; 0 keeps it for screen readers
+ *                                         only (falls back to the logo text
+ *                                         size, so nothing changes unset)
+ *
+ * and, only where a set opts in with --nldesign-website-footer-text: on
+ * (a style query: an unset font token would otherwise reset the text of
+ * every other portal):
+ *
+ *   --nldesign-website-footer-description-font-weight  the brand column's line
+ *   --nldesign-website-footer-contact-font-size        the contact lines
+ *   --nldesign-website-footer-contact-font-weight
+ *   --nldesign-website-footer-link-font-size           a menu column's links
+ *   --nldesign-website-footer-legal-font-weight        the bottom band's line
+ */
+.pq-site .pq-footer__band--designed .ac-footer__logo > .con-logo-container + span {
+	max-block-size: calc(
+		var(
+				--nldesign-website-footer-name-size,
+				var(--thematiq-logo-text-font-size, 100)
+			) *
+			1em
+	);
+}
+
+@container style(--nldesign-website-footer-text: on) {
+	.pq-site:has(.pq-site__header--designed)
+		.ac-footer
+		section.pq-footer__band--designed.pq-footer__band--content
+		.pq-footer__description {
+		font-weight: var(--nldesign-website-footer-description-font-weight, 400);
+	}
+
+	.pq-site:has(.pq-site__header--designed)
+		.ac-footer
+		section.pq-footer__band--designed.pq-footer__band--content
+		.pq-footer__contact
+		p {
+		font-size: var(--nldesign-website-footer-contact-font-size, 1rem);
+		font-weight: var(--nldesign-website-footer-contact-font-weight, 400);
+	}
+
+	.pq-site:has(.pq-site__header--designed)
+		.ac-footer
+		section.pq-footer__band--designed.pq-footer__band--content
+		.ac-footer__link {
+		font-size: var(--nldesign-website-footer-link-font-size, 1rem);
+	}
+
+	.pq-site:has(.pq-site__header--designed)
+		.ac-footer
+		section.pq-footer__band--legal.pq-footer__band
+		p {
+		font-weight: var(--nldesign-website-footer-legal-font-weight, 400);
+	}
 }
 
 /*
