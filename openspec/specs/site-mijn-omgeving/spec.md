@@ -361,3 +361,36 @@ A token that is not set SHALL leave the own area as it was.
 - GIVEN a theme that sets none of the five tokens
 - WHEN a resident opens `/mijn`
 - THEN the content edge and the buttons are as before
+
+### Requirement: An own-area button link takes the own-area button measures
+A Utrecht button link (`utrecht-button-link--primary-action` or `--secondary-action`) inside the
+own area SHALL read the same optional tokens as an own-area button: `--nldesign-website-account-button-color`,
+`-radius`, `-min-height`, `-padding-inline`, `-padding-block`, and under
+`--nldesign-website-account-button-plain: on` its `-border-width` and `-font-weight`.
+A token that is not set SHALL leave the button link as `@utrecht/button-link-css` draws it.
+
+#### Scenario: "Naar de zaak" in Mijn KVK is drawn like the other own-area buttons
+- GIVEN the kvk token set (button colour #aa418c, radius 0, min height 48px, inline padding 24px, plain face on)
+- WHEN Fenna opens "Bevestiging van je inschrijving" in Berichten
+- THEN "Naar de zaak" is outlined 2px in #aa418c, square, weight 500, 24px inline padding
+
+#### Scenario: a theme without the tokens is unchanged
+- GIVEN a theme that sets none of the own-area button tokens
+- WHEN a resident opens a message with "Ga naar je zaak"
+- THEN the button link is drawn as before
+
+### Requirement: On the account ground a one-block header stands on that ground
+When the theme sets both `--nldesign-website-header-one-ground: on` and
+`--nldesign-website-account-ground: on`, a signed-in page SHALL paint the account ground colour
+on the site element, so the header is a block on the ground. The sign-in page and themes without
+both opt-ins SHALL be unchanged.
+
+#### Scenario: Mijn KVK's header is a white block on the grey page
+- GIVEN the kvk set (both opt-ins on, ground #efefef)
+- WHEN Fenna opens `/mijn` signed in
+- THEN the site element is #efefef and the header a white block on it
+
+#### Scenario: a set with only the account ground is unchanged
+- GIVEN a set with `--nldesign-website-account-ground: on` only
+- WHEN a resident opens `/mijn`
+- THEN the site element keeps its background and only the main is grey
