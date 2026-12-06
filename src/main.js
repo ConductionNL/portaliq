@@ -33,6 +33,7 @@ __webpack_public_path__ = generateFilePath('portaliq', '', 'js/')
 
 import {
 	CnPageRenderer,
+	createLeanWebHistory,
 	defaultPageTypes,
 	installIntegrationRegistry,
 	registerBuiltinIntegrations,
@@ -232,7 +233,8 @@ function routerBase() {
 }
 
 const router = createRouter({
-	history: createWebHistory(routerBase()),
+	// The lean history saves the scroll position without a forced layout when the page is left.
+	history: createLeanWebHistory(createWebHistory, routerBase()),
 	routes: routesFromManifest(bundledManifest),
 })
 
