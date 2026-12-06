@@ -553,7 +553,7 @@
 .pq-site .pq-site__header--designed .ac-c-navigation__link-container {
 	position: relative;
 	padding-block: 16px 15px;
-	padding-inline: 14px;
+	padding-inline: var(--nldesign-website-nav-padding-inline, 14px);
 }
 
 .pq-site .pq-site__header--designed .ac-c-navigation__label {
@@ -4373,6 +4373,9 @@ body:has(.pq-plain__header) .pq-site__skip {
  *   --nldesign-website-nav-font-size            a menu item (1.0625rem)
  *   --nldesign-website-nav-font-weight          a menu item (500)
  *   --nldesign-website-nav-padding-block        a menu item (16px 15px)
+ *   --nldesign-website-nav-padding-inline       a menu item's side room (14px)
+ *   --nldesign-website-nav-bar-bleed            the menu bar past its column (0)
+ *   --nldesign-website-nav-bar-min-width        the menu bar's least width (auto)
  *   --nldesign-website-nav-current-text-color   the item on screen
  *   --nldesign-website-utility-height           the utility bar, with a lockup (auto)
  *   --nldesign-website-nav-line-height          a menu item's line, with a lockup
@@ -4573,6 +4576,22 @@ body:has(.pq-plain__header) .pq-site__skip {
 		--nldesign-website-nav-current-text-color,
 		var(--nldesign-color-text, var(--tilburg-document-color))
 	);
+}
+
+/*
+ * THE MENU BAR MAY RUN EDGE TO EDGE (openspec/changes/header-nav-bar-full-width).
+ * Boards kvk/PtStart and kvk/PtHome draw the menu as one bar the full width
+ * of the screen, its items still on the content edge. The menu then bleeds
+ * out of its column by --nldesign-website-nav-bar-bleed on both sides and
+ * takes that room back as padding, so nothing moves; --nldesign-website-nav-
+ * bar-min-width lets it fill the column first. Unset, both are 0 / auto and
+ * the menu is as wide as its items, as before.
+ */
+.pq-site .pq-site__header--designed .ac-header__navigation-secondary .pq-menu {
+	box-sizing: border-box;
+	min-inline-size: var(--nldesign-website-nav-bar-min-width, auto);
+	margin-inline: calc(-1 * var(--nldesign-website-nav-bar-bleed, 0px));
+	padding-inline: var(--nldesign-website-nav-bar-bleed, 0px);
 }
 
 /* The first menu item's label on the content edge (board kvk/PtHeader:
