@@ -20,7 +20,18 @@
 			:is="aside ? `h${level}` : 'p'"
 			v-if="note.title"
 			class="pq-block-note__title"
-			:class="{ 'utrecht-heading-3': aside }">
+			:class="{ 'utrecht-heading-3': aside, 'pq-block-note__title--icon': iconPath !== '' }">
+			<!-- An optional icon before the title, by its Material Design
+			     Icons name; decorative, the title carries the meaning. -->
+			<svg
+				v-if="iconPath"
+				class="pq-block-note__icon"
+				viewBox="0 0 24 24"
+				aria-hidden="true"
+				focusable="false"
+				data-testid="mijn-block-note-icon">
+				<path :d="iconPath" />
+			</svg>
 			{{ note.title }}
 		</component>
 		<!-- A figure filled from the open record ("Dag 28 van 42"), large,
@@ -76,6 +87,7 @@
 </template>
 
 <script>
+import icons from '../../lib/menuIcons.js'
 import { siteHref } from './rows.js'
 
 /**
@@ -85,7 +97,7 @@ export default {
 	name: 'BlockNote',
 
 	props: {
-		/** The note in the page language: `{title, text, label, route}`. */
+		/** The note in the page language: `{title, text, label, route, icon}`. */
 		note: { type: Object, required: true },
 		/** In the page's side column: a section with a heading, not a line under a block. */
 		aside: { type: Boolean, default: false },
@@ -101,6 +113,14 @@ export default {
 		 */
 		href() {
 			return siteHref(this.note.route)
+		},
+
+		/**
+		 * @return {string} The path data of the note's icon, or '' for none or an unknown name.
+		 */
+		iconPath() {
+			const name = String(this.note?.icon || '')
+			return Object.hasOwn(icons, name) ? icons[name] : ''
 		},
 	},
 
@@ -138,6 +158,21 @@ export default {
 
 .pq-block-note__title {
 	font-weight: 700;
+}
+
+/* A title with an icon: the icon in the title's colour, before it. Size and
+   gap are tokens (aside-note-icon). */
+.pq-block-note__title--icon {
+	display: flex;
+	align-items: center;
+	gap: var(--nldesign-website-account-aside-icon-gap, 0.625rem);
+}
+
+.pq-block-note__icon {
+	flex: none;
+	inline-size: var(--nldesign-website-account-aside-icon-size, 1.375rem);
+	block-size: var(--nldesign-website-account-aside-icon-size, 1.375rem);
+	fill: var(--nldesign-website-account-aside-icon-color, currentColor);
 }
 
 .pq-block-note__text {

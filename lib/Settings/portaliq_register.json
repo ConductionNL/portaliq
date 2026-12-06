@@ -3,7 +3,7 @@
     "info": {
         "title": "Portaliq Register",
         "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry, traffic record, form and landing-page submission the app reads and writes.",
-        "version": "0.181.0"
+        "version": "0.182.0"
     },
     "x-openregister": {
         "type": "application",
@@ -20,7 +20,7 @@
                 "slug": "portaliq",
                 "title": "Portaliq Register",
                 "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry and traffic record the app reads and writes.",
-                "version": "0.181.0",
+                "version": "0.182.0",
                 "schemas": [
                     "exampleDocument",
                     "glossaryTerm",
@@ -2931,7 +2931,7 @@
             "portal": {
                 "slug": "portal",
                 "icon": "Web",
-                "version": "0.73.0",
+                "version": "0.74.0",
                 "title": "Portal",
                 "authorization": {
                     "read": [
@@ -4735,6 +4735,11 @@
                                         "",
                                         "tint"
                                     ]
+                                },
+                                "icon": {
+                                    "type": "string",
+                                    "description": "An icon before the title, by its Material Design Icons name (ShieldCheck); a name the site does not know draws none (aside-note-icon).",
+                                    "pattern": "^[A-Z][A-Za-z0-9]{1,48}$"
                                 },
                                 "link": {
                                     "type": "object",

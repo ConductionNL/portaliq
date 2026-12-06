@@ -404,9 +404,17 @@
 					"en": "How to recognise KVK"
 				},
 				"tone": "tint",
+				"icon": "ShieldCheck",
 				"text": "KVK stuurt nooit een link in een e-mail. Je berichten staan alleen hier, in Mijn KVK. Typ kvk.nl altijd zelf in en log in met DigiD.",
 				"texts": {
 					"en": "KVK never sends a link in an e-mail. Your messages are only here, in Mijn KVK. Always type kvk.nl yourself and sign in with DigiD."
+				},
+				"link": {
+					"label": "Hoe je oplichting herkent",
+					"labels": {
+						"en": "How to spot fraud"
+					},
+					"route": "/"
 				}
 			},
 			{

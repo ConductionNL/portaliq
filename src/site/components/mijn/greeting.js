@@ -240,7 +240,8 @@ function linkIn(link, inLanguage) {
 /**
  * The portal's own blocks in the overview's side column (`overviewAside`),
  * in the page language, as BlockNote takes them: `{title, text, label,
- * route, tone}`. A block without a title or a text is left out.
+ * route, tone, icon}`. `icon` is a Material Design Icons name drawn before
+ * the title, or ''. A block without a title or a text is left out.
  *
  * @param {Array<object>} blocks The portal's blocks.
  * @param {string} locale The page language.
@@ -266,6 +267,7 @@ export function overviewAsideFor(blocks, locale) {
 				label: link?.label || '',
 				route: link?.route || '',
 				tone: block?.tone === 'tint' ? 'tint' : '',
+				icon: /^[A-Z][A-Za-z0-9]{1,48}$/.test(String(block?.icon || '')) ? block.icon : '',
 			}
 		})
 		.filter(({ title, text }) => title !== '' && text !== '')
