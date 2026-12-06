@@ -391,3 +391,34 @@ test('a documents block may leave out its add button (record-cards)', () => {
 	assert.equal(kvk.blocks[0].upload, false)
 	assert.equal(kvk.blocks[0].label, 'Documenten')
 })
+
+test('a detail block may draw its facts as pairs with one in-site heading link (board kvk/PtStatus)', () => {
+	const page = withBlockLayout(
+		{ id: 'mijnZaken', blocks: [{ type: 'detail', collection: 'mijnZaken' }] },
+		[{
+			type: 'detail',
+			collection: 'mijnZaken',
+			display: 'pairs',
+			link: { label: 'Al je gegevens', labels: { en: 'All your details' }, route: '/mijn/details' },
+		}],
+		'dossiq',
+		'en',
+	)
+	assert.equal(page.blocks[0].display, 'pairs')
+	assert.deepEqual(page.blocks[0].link, { label: 'All your details', route: '/mijn/details' })
+})
+
+test('a heading link out of the site, or on another block type, is left out', () => {
+	const page = withBlockLayout(
+		{ id: 'mijnZaken', blocks: [{ type: 'detail', collection: 'mijnZaken' }, { type: 'steps', collection: 'mijnZaken' }] },
+		[
+			{ type: 'detail', collection: 'mijnZaken', link: { label: 'Elders', route: '//example.com' } },
+			{ type: 'steps', collection: 'mijnZaken', display: 'pairs', link: { label: 'Stappen', route: '/mijn' } },
+		],
+		'dossiq',
+		'nl',
+	)
+	assert.equal(page.blocks[0].link, undefined)
+	assert.equal(page.blocks[1].link, undefined)
+	assert.equal(page.blocks[1].display, undefined)
+})

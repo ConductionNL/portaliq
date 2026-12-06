@@ -58,6 +58,8 @@ class PortalBlockLayout {
 		'steps' => ['list', 'bars', 'highlight'],
 		'cases' => ['folder', 'compact', 'row'],
 		'collection' => ['list'],
+		// The facts as label-over-value pairs in two columns (detail-facts-as-pairs, board kvk/PtStatus).
+		'detail'     => ['pairs'],
 	];
 
 	/**
@@ -229,7 +231,10 @@ class PortalBlockLayout {
 		}
 
 		if ($type === 'detail') {
-			return $this->opensRow(when: ($entry['opensRow'] ?? null));
+			return array_merge(
+				$this->opensRow(when: ($entry['opensRow'] ?? null)),
+				$this->headingLink(link: ($entry['link'] ?? null))
+			);
 		}
 
 		// A collection table drawn as a list: how its rows read (board zuidwaard/PtInvoices).
@@ -271,6 +276,34 @@ class PortalBlockLayout {
 
 		return ['opensRow' => ['field' => $field, 'in' => $values]];
 	}//end opensRow()
+
+	/**
+	 * A detail block's heading link (board kvk/PtStatus 'Al je gegevens'):
+	 * kept only with a label and an in-site route ('/...', not '//...').
+	 *
+	 * @param mixed $link The link as stored.
+	 *
+	 * @return array<string, array<string, mixed>> The link, or empty.
+	 */
+	private function headingLink(mixed $link): array {
+		if (is_array($link) === false) {
+			return [];
+		}
+
+		$route = $this->text(value: ($link['route'] ?? ''));
+		$label = $this->text(value: ($link['label'] ?? ''));
+		if ($label === '' || str_starts_with($route, '/') === false || str_starts_with($route, '//') === true) {
+			return [];
+		}
+
+		$out    = ['label' => $label, 'route' => $route];
+		$labels = $this->labels(labels: ($link['labels'] ?? null));
+		if ($labels !== []) {
+			$out['labels'] = $labels;
+		}
+
+		return ['link' => $out];
+	}//end headingLink()
 
 	/**
 	 * The block's heading and its item line, each also per language.
