@@ -1,0 +1,85 @@
+#!/usr/bin/env node
+// SPDX-License-Identifier: EUPL-1.2
+// Copyright (C) 2026 Conduction B.V.
+//
+// tasks-dated-rows.spec.mjs: what one row of a tasks block with
+// `display: rows` shows (tasks-as-dated-rows), as the plain function it draws from.
+//
+// Usage:
+//   node --test tests/tasks-dated-rows.spec.mjs
+//
+// @spec openspec/changes/tasks-as-dated-rows/specs/portal-contribution-contract/spec.md
+
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import { test } from 'node:test'
+import { datedTaskParts } from '../src/site/components/mijn/datedTaskRows.js'
+
+const today = new Date('2026-12-06T09:00:00')
+const words = {
+	'No date': 'Geen datum',
+	'no later than {date}': 'uiterlijk {date}',
+}
+const tr = (key, vars = {}) => (words[key] || key).replace(/\{(\w+)\}/g, (m, k) => vars[k] ?? m)
+
+const block = {
+	display: 'rows',
+	textFields: ['missingItems'],
+	subtitleFields: ['caseIdentifier', 'caseTitle'],
+	subtitleFormats: { caseIdentifier: 'Zaak {value}' },
+	dueInLine: true,
+	badgeSoon: 'Wacht op jou',
+	badgeLater: 'Geen haast',
+}
+
+test('a due task reads as a date tile, its text, a meta line and the soon badge', () => {
+	const parts = datedTaskParts(
+		{
+			title: 'Stuur het huurcontract van Marktplein 4 mee',
+			due: '2026-12-10',
+			row: {
+				caseIdentifier: 'HR-2026-0431',
+				caseTitle: 'Nevenvestiging',
+				missingItems: ['Voor je nevenvestiging hebben we een bewijs van het adres nodig.', 'Een foto mag.'],
+			},
+		},
+		block,
+		today,
+		tr,
+		'nl',
+	)
+	assert.equal(parts.day, '10')
+	assert.equal(parts.month, 'dec')
+	assert.equal(parts.dated, true)
+	assert.equal(parts.text, 'Voor je nevenvestiging hebben we een bewijs van het adres nodig. Een foto mag.')
+	assert.equal(parts.meta, 'Zaak HR-2026-0431 · Nevenvestiging · uiterlijk 10 december')
+	assert.deepEqual(parts.badge, { label: 'Wacht op jou', tone: 'warning' })
+})
+
+test('a task without a due day reads "Geen datum" and the later badge', () => {
+	const parts = datedTaskParts(
+		{ title: 'Kies hoe je post van KVK wilt ontvangen', due: '', row: { caseTitle: 'Instelling van je account' } },
+		block,
+		today,
+		tr,
+		'nl',
+	)
+	assert.equal(parts.day, '–')
+	assert.equal(parts.month, 'Geen datum')
+	assert.equal(parts.dated, false)
+	assert.equal(parts.meta, 'Instelling van je account')
+	assert.deepEqual(parts.badge, { label: 'Geen haast', tone: 'info' })
+})
+
+test('a task due past soonDays takes the later badge; no badge texts give no badge', () => {
+	const entry = { title: 'x', due: '2027-01-05', row: {} }
+	assert.equal(datedTaskParts(entry, block, today, tr, 'nl').badge.label, 'Geen haast')
+	assert.equal(datedTaskParts(entry, { ...block, soonDays: 60 }, today, tr, 'nl').badge.label, 'Wacht op jou')
+	assert.equal(datedTaskParts(entry, { display: 'rows' }, today, tr, 'nl').badge, null)
+})
+
+test('the tasks block draws the rows display with the first button primary', () => {
+	const vue = readFileSync(new URL('../src/site/components/mijn/TasksBlock.vue', import.meta.url), 'utf8')
+	assert.match(vue, /block\.display === 'rows'/)
+	assert.match(vue, /index === 0 \? 'utrecht-button--primary-action' : 'utrecht-button--secondary-action'/)
+})

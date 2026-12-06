@@ -86,6 +86,51 @@
 				</a>
 			</li>
 		</ul>
+		<!-- Dated rows (tasks-as-dated-rows, display: rows): a date tile, the
+		     title with its badge, the row's text, a meta line and the row's
+		     button; the first row's button is the primary one. -->
+		<ul
+			v-else-if="block.display === 'rows'"
+			class="pq-tasks-block__rows"
+			data-testid="mijn-task-rows">
+			<li
+				v-for="(entry, index) in entries"
+				:key="entry.id || entry.title"
+				class="pq-tasks-block__row"
+				data-testid="mijn-task-row">
+				<div
+					class="pq-tasks-block__date"
+					:class="{ 'pq-tasks-block__date--none': !entry.dated.dated }">
+					<span class="pq-tasks-block__date-day">{{ entry.dated.day }}</span>
+					<span class="pq-tasks-block__date-month">{{ entry.dated.month }}</span>
+				</div>
+				<div class="pq-tasks-block__row-text">
+					<p class="pq-tasks-block__row-title">
+						<span>{{ entry.title }}</span>
+						<span
+							v-if="entry.dated.badge"
+							class="pq-tasks-block__badge"
+							:class="`pq-tasks-block__badge--${entry.dated.badge.tone}`">
+							{{ entry.dated.badge.label }}
+						</span>
+					</p>
+					<p v-if="entry.dated.text" class="pq-tasks-block__row-body">
+						{{ entry.dated.text }}
+					</p>
+					<p v-if="entry.dated.meta" class="pq-tasks-block__row-meta">
+						{{ entry.dated.meta }}
+					</p>
+				</div>
+				<a
+					v-if="entry.route"
+					class="utrecht-button pq-tasks-block__row-button"
+					:class="index === 0 ? 'utrecht-button--primary-action' : 'utrecht-button--secondary-action'"
+					:href="hrefOf(entry.route)"
+					@click.prevent="open(entry)">
+					{{ buttonOf(entry) }}
+				</a>
+			</li>
+		</ul>
 		<ul v-else class="pq-tasks-block__list">
 			<ActionRow
 				v-for="entry in entries"
@@ -111,6 +156,7 @@ import {
 	sessionStore,
 } from '../../pages/inbox/inbox.js'
 import { dayInWords } from './cases.js'
+import { datedTaskParts } from './datedTaskRows.js'
 import { joined } from './displays.js'
 import { draftRows } from './draftRows.js'
 import { deadlineBadge, mijnTranslator, siteHref, taskRows } from './rows.js'
@@ -272,6 +318,9 @@ export default {
 						this.tr,
 						this.locale,
 					),
+					dated: this.block.display === 'rows'
+						? datedTaskParts(entry, this.block, this.today || new Date(), this.tr, this.locale)
+						: null,
 				}
 			})
 		},
@@ -453,6 +502,115 @@ export default {
 .pq-tasks-block__list {
 	margin: 0;
 	padding: 0;
+}
+
+/* Dated rows (tasks-as-dated-rows): one panel, the rows split by a hairline. */
+.pq-tasks-block__rows {
+	margin: 0;
+	padding: 0 var(--nldesign-website-account-panel-padding, 1.5rem);
+	border: var(--nldesign-website-account-panel-border-width, 1px) solid
+		var(--nldesign-website-account-panel-border-color, var(--utrecht-color-grey-90, #e6e6e6));
+	border-radius: var(--nldesign-website-account-panel-radius, 0);
+	background: var(--nldesign-website-account-panel-background, var(--utrecht-document-background-color, Canvas));
+	list-style: none;
+}
+
+.pq-tasks-block__row {
+	display: flex;
+	align-items: center;
+	gap: var(--nldesign-website-account-task-row-gap, 1.5rem);
+	padding-block: var(--nldesign-website-account-panel-padding, 1.5rem);
+}
+
+.pq-tasks-block__row + .pq-tasks-block__row {
+	border-block-start: 1px solid
+		var(--nldesign-website-account-panel-border-color, var(--utrecht-color-grey-90, #e6e6e6));
+}
+
+.pq-tasks-block__date {
+	display: flex;
+	flex: none;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	inline-size: var(--nldesign-website-account-task-date-size, 5.5rem);
+	block-size: var(--nldesign-website-account-task-date-height, 4rem);
+	border: 1px solid
+		var(--nldesign-website-account-panel-border-color, var(--utrecht-color-grey-90, #e6e6e6));
+	border-radius: var(--nldesign-website-account-panel-radius, 0);
+}
+
+.pq-tasks-block__date--none {
+	border-style: dashed;
+}
+
+.pq-tasks-block__date-day {
+	color: var(--nldesign-color-primary, currentcolor);
+	font-size: 1.25rem;
+	font-weight: 700;
+	line-height: 1.2;
+}
+
+.pq-tasks-block__date-month {
+	font-size: 0.75rem;
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
+	opacity: 0.75;
+}
+
+.pq-tasks-block__row-text {
+	flex: 1;
+	min-inline-size: 0;
+}
+
+.pq-tasks-block__row-title {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.625rem;
+	margin: 0;
+	font-weight: 700;
+}
+
+.pq-tasks-block__badge {
+	padding: 0.125rem 0.5rem;
+	font-size: 0.8125rem;
+	font-weight: 700;
+	background: var(--nldesign-color-primary-light, transparent);
+}
+
+.pq-tasks-block__badge--warning {
+	background: var(
+		--nldesign-component-status-badge-warning-background-color,
+		rgba(var(--nldesign-color-warning-rgb, 225, 112, 0), 0.12)
+	);
+}
+
+.pq-tasks-block__badge--info {
+	background: var(
+		--nldesign-component-status-badge-info-background-color,
+		var(--nldesign-color-primary-light, transparent)
+	);
+}
+
+.pq-tasks-block__row-body {
+	margin: 0.375rem 0 0;
+}
+
+.pq-tasks-block__row-meta {
+	margin: 0.375rem 0 0;
+	font-size: 0.875rem;
+	opacity: 0.7;
+}
+
+.pq-tasks-block__row-button {
+	flex: none;
+}
+
+@media (max-width: 40rem) {
+	.pq-tasks-block__row {
+		flex-wrap: wrap;
+	}
 }
 
 /* Nothing to do, as a notice in the ok tone: a tick and one sentence. */
