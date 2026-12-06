@@ -890,6 +890,22 @@ export function createPortalApi(config, store = {}) {
 		},
 
 		/**
+		 * Mark ONE inbox message unread again (inbox-mark-unread). The server
+		 * proves it is the resident's and only ever sets `read` back to false.
+		 *
+		 * @param {object} message An inbox row, carrying its `_source` provenance tag.
+		 * @return {Promise<object>} `{ ok, status }` result envelope.
+		 * @spec openspec/changes/inbox-mark-unread/specs/portal-notifications-and-preferences/spec.md#requirement-a-resident-may-mark-a-message-unread-again
+		 */
+		async markMessageUnread(message) {
+			const path = inboxMessagePath(message, '/read')
+			if (path === null) {
+				return { ok: false, status: 0 }
+			}
+			return send('DELETE', path, {})
+		},
+
+		/**
 		 * Download a submission receipt as a PDF: its reference, moment and
 		 * answers. The server answers only for the resident's own receipt.
 		 *
@@ -2156,6 +2172,34 @@ export function createPortalApi(config, store = {}) {
 		async downloadFile(collection, id, file) {
 			const url = `${base}${col(collection.register, collection.schema)}/${encodeURIComponent(id)}/files/${encodeURIComponent(file.id)}?collection=${encodeURIComponent(collection.id)}`
 			return saveDownload(url, file.name || 'download')
+		},
+
+		/**
+		 * Show one file of a message in a tab the caller opened on the click,
+		 * through the same scoped download as downloadFile().
+		 *
+		 * @param {{id: string, register: string, schema: string}} collection The message's source.
+		 * @param {string} id The message id.
+		 * @param {{id: (string|number), name: string}} file The file.
+		 * @param {Window|null} tab The tab opened on the click.
+		 * @return {Promise<object>} `{ ok }`, or `{ ok: false, status }`.
+		 * @spec openspec/changes/inbox-open-file/specs/portal-notifications-and-preferences/spec.md#requirement-a-split-inbox-may-open-an-attachment-in-a-new-tab
+		 */
+		async openFile(collection, id, file, tab) {
+			if (!tab) {
+				return { ok: false, status: 0 }
+			}
+			const url = `${base}${col(collection.register, collection.schema)}/${encodeURIComponent(id)}/files/${encodeURIComponent(file.id)}?collection=${encodeURIComponent(collection.id)}`
+			try {
+				const res = await fetch(url, { headers: { ...authHeaders() } })
+				if (!res.ok) {
+					return { ok: false, status: res.status }
+				}
+				tab.location.href = window.URL.createObjectURL(await res.blob())
+				return { ok: true }
+			} catch {
+				return { ok: false, status: 0 }
+			}
 		},
 
 		/**

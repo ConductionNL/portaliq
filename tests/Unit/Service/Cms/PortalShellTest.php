@@ -279,6 +279,12 @@ class PortalShellTest extends TestCase {
 		$this->assertSame(expected: '', actual: $split['detailNoteIconPath']);
 		$this->assertSame(expected: 'M12,1L3,5V11Z', actual: $shell->project(portal: ['inboxSplit' => ['detailNoteIconPath' => ' M12,1L3,5V11Z ']])['inboxSplit']['detailNoteIconPath']);
 		$this->assertSame(expected: '', actual: $shell->project(portal: ['inboxSplit' => ['detailNoteIconPath' => '"/><script>']])['inboxSplit']['detailNoteIconPath']);
+		$this->assertFalse(condition: $split['readOnOpen']);
+		$this->assertFalse(condition: $split['markUnread']);
+		$this->assertFalse(condition: $split['openFiles']);
+		$this->assertTrue(condition: $shell->project(portal: ['inboxSplit' => ['openFiles' => true]])['inboxSplit']['openFiles']);
+		$this->assertTrue(condition: $shell->project(portal: ['inboxSplit' => ['readOnOpen' => true, 'markUnread' => true]])['inboxSplit']['markUnread']);
+		$this->assertFalse(condition: $shell->project(portal: ['inboxSplit' => ['readOnOpen' => 'yes']])['inboxSplit']['readOnOpen']);
 		$this->assertNull(actual: $shell->project(portal: [])['detailsRecord']);
 		$this->assertNull(actual: $shell->project(portal: ['detailsRecord' => ['a', 'b']])['detailsRecord']);
 		$record = $shell->project(portal: ['detailsRecord' => ['title' => ' {tradeName} ', 'organisation' => true, 'main' => [['title' => 'Onderneming', 'rows' => [['label' => 'KVK-nummer', 'value' => '{kvkNumber}']], 'labelWidth' => 220, 'odd' => 1.5]]]])['detailsRecord'];

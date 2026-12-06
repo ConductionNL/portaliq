@@ -187,6 +187,10 @@
 										<span class="pq-inbox-split__item-meta">
 											<span>{{ itemMeta(message) }}</span>
 											<span
+												v-if="message.waitsForYou === true"
+												class="pq-inbox-split__badge"
+												data-testid="inbox-split-waits">{{ tr('Waiting for you') }}</span>
+											<span
 												v-if="attachments(message).length > 0"
 												class="pq-inbox-split__clip"
 												role="img"
@@ -275,13 +279,24 @@
 							class="pq-inbox-split__file">
 							<span class="pq-inbox-split__file-mark" aria-hidden="true" />
 							<span class="pq-inbox-split__file-name">{{ file.name || file.id }}</span>
-							<button
-								type="button"
-								class="utrecht-button utrecht-button--primary-action"
-								:disabled="downloadingId === file.id"
-								@click="download(chosen, file)">
-								{{ tr('Download') }}
-							</button>
+							<span class="pq-inbox-split__file-actions">
+								<button
+									v-if="splitConfig.openFiles === true"
+									type="button"
+									class="utrecht-button utrecht-button--secondary-action"
+									:disabled="downloadingId === file.id"
+									data-testid="inbox-split-open-file"
+									@click="openFile(chosen, file)">
+									{{ tr('Open') }}
+								</button>
+								<button
+									type="button"
+									class="utrecht-button utrecht-button--primary-action"
+									:disabled="downloadingId === file.id"
+									@click="download(chosen, file)">
+									{{ tr('Download') }}
+								</button>
+							</span>
 						</div>
 						<p
 							v-if="downloadFailedFor === idOf(chosen)"
@@ -308,6 +323,16 @@
 					</p>
 					<div class="pq-inbox-split__actions pq-inbox-split__actions--end">
 						<button
+							v-if="splitConfig.markUnread === true && chosen.read === true"
+							type="button"
+							class="utrecht-button utrecht-button--secondary-action"
+							:disabled="busyId === idOf(chosen)"
+							data-testid="inbox-split-unread"
+							@click="markUnread(chosen)">
+							{{ tr('Mark as unread') }}
+						</button>
+						<button
+							v-else
 							type="button"
 							class="utrecht-button utrecht-button--secondary-action"
 							:disabled="chosen.read === true || busyId === idOf(chosen)"
@@ -593,6 +618,7 @@ import {
 	keepRecordToOpen,
 	keepTaskToOpen,
 	markedRead,
+	markedUnread,
 	messagesOnTab,
 	openBeside,
 	paragraphsOf,
@@ -769,6 +795,16 @@ export default {
 		},
 
 		/**
+		 * @return {string} The id of the open message, '' with none: what
+		 *                  readOnOpen watches, so a change of its read state
+		 *                  alone never counts as opening it again.
+		 * @spec openspec/changes/inbox-mark-unread/specs/portal-notifications-and-preferences/spec.md#requirement-the-message-a-split-inbox-opens-by-itself-may-count-as-read
+		 */
+		openId() {
+			return this.chosen ? String(rowId(this.chosen) || '') : ''
+		},
+
+		/**
 		 * @return {string} The line under the heading, with the counts filled in.
 		 * @spec openspec/changes/archive/2026-12-06-inbox-split/tasks.md#t2
 		 */
@@ -910,6 +946,20 @@ export default {
 	},
 
 	watch: {
+		/**
+		 * With `inboxSplit.readOnOpen`, the message the split inbox opens by
+		 * itself counts as read, as one the resident chooses does.
+		 *
+		 * @param {string} id The open message's id.
+		 * @return {void}
+		 * @spec openspec/changes/inbox-mark-unread/specs/portal-notifications-and-preferences/spec.md#requirement-the-message-a-split-inbox-opens-by-itself-may-count-as-read
+		 */
+		openId(id) {
+			if (id !== '' && this.splitConfig?.readOnOpen === true && this.chosen?.read !== true) {
+				this.markRead(this.chosen)
+			}
+		},
+
 		/**
 		 * Back on the list from a message page opened cold: read the list now.
 		 *
@@ -1269,6 +1319,33 @@ export default {
 		},
 
 		/**
+		 * Open one file of a message in a new tab (`inboxSplit.openFiles`),
+		 * through the same scoped download that proves the message is the
+		 * resident's. The tab opens on the click, so no pop-up blocker stops it.
+		 *
+		 * @param {object} message The message.
+		 * @param {object} file The file: `id`, `name`.
+		 * @return {Promise<void>}
+		 * @spec openspec/changes/inbox-open-file/specs/portal-notifications-and-preferences/spec.md#requirement-a-split-inbox-may-open-an-attachment-in-a-new-tab
+		 */
+		async openFile(message, file) {
+			const id = rowId(message)
+			const collection = downloadCollection(message)
+			if (!id || !collection) {
+				return
+			}
+			const tab = typeof window !== 'undefined' ? window.open('', '_blank') : null
+			this.downloadingId = file.id
+			this.downloadFailedFor = null
+			const result = await this.api.openFile(collection, id, file, tab)
+			this.downloadingId = null
+			if (!result?.ok) {
+				tab?.close()
+				this.downloadFailedFor = id
+			}
+		},
+
+		/**
 		 * The PDF a receipt offers, or null for any other message.
 		 *
 		 * @param {object} message The message.
@@ -1328,7 +1405,7 @@ export default {
 		 */
 		async markRead(message) {
 			const id = rowId(message)
-			if (!id || message.read === true) {
+			if (!id || message.read === true || this.busyId === id) {
 				return
 			}
 			this.busyId = id
@@ -1336,6 +1413,28 @@ export default {
 			this.busyId = null
 			if (result?.ok) {
 				this.messages = markedRead(this.messages, id)
+				this.$emit('unread', this.unread)
+			}
+		},
+
+		/**
+		 * Mark the open message unread again (`inboxSplit.markUnread`); the
+		 * server refuses an inbox that keeps its own read date.
+		 *
+		 * @param {object} message The message.
+		 * @return {Promise<void>}
+		 * @spec openspec/changes/inbox-mark-unread/specs/portal-notifications-and-preferences/spec.md#requirement-a-resident-may-mark-a-message-unread-again
+		 */
+		async markUnread(message) {
+			const id = rowId(message)
+			if (!id || message.read !== true || this.busyId === id) {
+				return
+			}
+			this.busyId = id
+			const result = await this.api.markMessageUnread(message)
+			this.busyId = null
+			if (result?.ok) {
+				this.messages = markedUnread(this.messages, id)
 				this.$emit('unread', this.unread)
 			}
 		},

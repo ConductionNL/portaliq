@@ -377,3 +377,17 @@ test('the Berichtenbox rows take the line "sender · day", a square while unread
 	assert.match(inbox, /'pq-inbox-block__dot--unread': entry\.unread/)
 	assert.match(inbox, /<span v-if="entry\.unread" class="sr-only">/)
 })
+
+// board kvk/PtStatus lists the case's documents without an add button.
+test('a documents block may leave out its add button (record-cards)', () => {
+	const page = { id: 'mijnZaken', blocks: [{ type: 'documents', collection: 'mijnZaken', upload: true }] }
+	const off = withBlockLayout(page, [{ type: 'documents', collection: 'mijnZaken', upload: false }], 'dossiq', 'nl')
+	assert.equal(off.blocks[0].upload, false)
+	// Only `false` changes it; a layout entry without `upload` keeps the app's.
+	const kept = withBlockLayout(page, [{ type: 'documents', collection: 'mijnZaken', label: 'Documenten' }], 'dossiq', 'nl')
+	assert.equal(kept.blocks[0].upload, true)
+	const site = JSON.parse(read('lib/Settings/sites/mijn-kvk.json'))
+	const kvk = withBlockLayout(page, site.portal.blockLayout, 'dossiq', 'nl')
+	assert.equal(kvk.blocks[0].upload, false)
+	assert.equal(kvk.blocks[0].label, 'Documenten')
+})

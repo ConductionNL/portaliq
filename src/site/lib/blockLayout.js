@@ -150,6 +150,11 @@ function laidOut(block, entry, locale) {
 	if (block.type === 'tasks' && entry.drafts === true) {
 		changed.drafts = true
 	}
+	// A documents block without its add button (board kvk/PtStatus lists the
+	// documents only).
+	if (block.type === 'documents' && entry.upload === false) {
+		changed.upload = false
+	}
 	// A detail block that opens on the first row meeting a condition until
 	// the resident picks one (zuidwaard/PtInvoices opens on the open invoice).
 	// A collection table drawn as a list reads its rows this way

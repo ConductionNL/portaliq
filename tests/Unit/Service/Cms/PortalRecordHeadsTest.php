@@ -128,6 +128,27 @@ class PortalRecordHeadsTest extends TestCase {
 	}//end testButtonsAreHeldToTheirShape()
 
 	/**
+	 * A button may say it is outlined; only true is kept (record-cards, board kvk/PtStatus).
+	 *
+	 * @return void
+	 */
+	public function testAButtonMaySayItIsOutlined(): void {
+		$out = (new PortalRecordHeads())->project(
+			heads: [
+				[
+					'collection' => 'mijnZaken',
+					'buttons'    => [
+						['action' => 'a', 'label' => 'A', 'secondary' => true],
+						['action' => 'b', 'label' => 'B', 'secondary' => 'yes'],
+					],
+				],
+			]
+		);
+		$this->assertSame(expected: ['action' => 'a', 'label' => 'A', 'secondary' => true], actual: $out[0]['buttons'][0]);
+		$this->assertSame(expected: ['action' => 'b', 'label' => 'B'], actual: $out[0]['buttons'][1]);
+	}//end testAButtonMaySayItIsOutlined()
+
+	/**
 	 * The shell serves the portal's heads to the site.
 	 *
 	 * @return void

@@ -11,6 +11,8 @@ import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import {
 	formatListMoment,
+	markedRead,
+	markedUnread,
 	messagesOnTab,
 	openBeside,
 	paragraphsOf,
@@ -89,4 +91,33 @@ test("the split inbox's tabs are a tablist that selects its panel", () => {
 	assert.doesNotMatch(split, /aria-pressed/)
 	const css = readFileSync(new URL('../css/site-theme.css', import.meta.url), 'utf8')
 	assert.match(css, /\.pq-inbox-split__tab\[aria-selected='true'\]/)
+})
+
+test('a message read and then marked unread again is new on the tabs again (inbox-mark-unread)', () => {
+	const read = markedRead(messages, 'b')
+	assert.equal(splitTabs(read).find((tab) => tab.key === 'unread').count, 1)
+	const unread = markedUnread(read, 'b')
+	assert.equal(unread.find((m) => m.id === 'b').read, false)
+	assert.equal(splitTabs(unread).find((tab) => tab.key === 'unread').count, 2)
+	assert.deepEqual(markedUnread(null, 'b'), [])
+})
+
+test('the split inbox offers mark unread only when the portal opts in, and readOnOpen watches the open id', () => {
+	const vue = readFileSync(new URL('../src/site/pages/inbox/InboxPage.vue', import.meta.url), 'utf8')
+	assert.match(vue, /v-if="splitConfig\.markUnread === true && chosen\.read === true"/)
+	assert.match(vue, /openId\(id\) \{\s*if \(id !== '' && this\.splitConfig\?\.readOnOpen === true/)
+})
+
+test('an attachment offers Open beside Download only when the portal opts in (inbox-open-file)', () => {
+	const vue = readFileSync(new URL('../src/site/pages/inbox/InboxPage.vue', import.meta.url), 'utf8')
+	assert.match(vue, /v-if="splitConfig\.openFiles === true"[\s\S]*?@click="openFile\(chosen, file\)"/)
+	// The tab opens on the click, before the file is fetched.
+	assert.match(vue, /window\.open\('', '_blank'\)[\s\S]*?await this\.api\.openFile/)
+})
+
+test('a message the sender waits on the resident for is marked in the list (inbox-waits-for-you)', () => {
+	const vue = readFileSync(new URL('../src/site/pages/inbox/InboxPage.vue', import.meta.url), 'utf8')
+	assert.match(vue, /v-if="message\.waitsForYou === true"[\s\S]*?tr\('Waiting for you'\)/)
+	const strings = readFileSync(new URL('../src/site/pages/inbox/strings.js', import.meta.url), 'utf8')
+	assert.match(strings, /'Waiting for you': 'Wacht op jou'/)
 })

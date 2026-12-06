@@ -3,7 +3,7 @@
     "info": {
         "title": "Portaliq Register",
         "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry, traffic record, form and landing-page submission the app reads and writes.",
-        "version": "0.185.0"
+        "version": "0.190.0"
     },
     "x-openregister": {
         "type": "application",
@@ -20,7 +20,7 @@
                 "slug": "portaliq",
                 "title": "Portaliq Register",
                 "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry and traffic record the app reads and writes.",
-                "version": "0.185.0",
+                "version": "0.190.0",
                 "schemas": [
                     "exampleDocument",
                     "glossaryTerm",
@@ -1382,7 +1382,7 @@
                     ]
                 },
                 "icon": "EmailOutline",
-                "version": "0.9.0",
+                "version": "0.11.0",
                 "configuration": {
                     "linkedTypes": [
                         "talk"
@@ -1529,6 +1529,20 @@
                         "type": "string",
                         "description": "An id the sending app chooses, shared by every copy of one sending, so the readers of one letter can be listed together.",
                         "example": "brief-groep-5b-2026-10-07"
+                    },
+                    "waitsForYou": {
+                        "title": "Waits for you",
+                        "type": "boolean",
+                        "default": false,
+                        "description": "Whether the sender waits for the resident to do something about this message, such as send a document. The list beside the open message marks it Wacht op jou.",
+                        "example": true
+                    },
+                    "withFiles": {
+                        "title": "With files",
+                        "type": "boolean",
+                        "default": false,
+                        "description": "Whether files hang on this message (a letter, a decision). Set by the sender after it adds them. Only then does the inbox list the message's files, so the resident can open and download them.",
+                        "example": true
                     },
                     "senderRole": {
                         "title": "Sender",
@@ -2931,7 +2945,7 @@
             "portal": {
                 "slug": "portal",
                 "icon": "Web",
-                "version": "0.77.0",
+                "version": "0.80.0",
                 "title": "Portal",
                 "authorization": {
                     "read": [
@@ -3642,7 +3656,10 @@
                             "detailNote": {"type": "string", "maxLength": 300},
                             "detailNotes": {"type": "object", "additionalProperties": {"type": "string", "maxLength": 300}},
                             "senderMark": {"type": "string", "maxLength": 8},
-                            "detailNoteIconPath": {"type": "string", "maxLength": 2000, "pattern": "^[MmLlHhVvCcSsQqTtAaZz0-9 ,.eE-]*$", "description": "An SVG path on a 24 px grid drawn before detailNote in the primary colour (board kvk/PtMessages: a shield). Empty draws the note without a mark."}
+                            "detailNoteIconPath": {"type": "string", "maxLength": 2000, "pattern": "^[MmLlHhVvCcSsQqTtAaZz0-9 ,.eE-]*$", "description": "An SVG path on a 24 px grid drawn before detailNote in the primary colour (board kvk/PtMessages: a shield). Empty draws the note without a mark."},
+                            "readOnOpen": {"type": "boolean", "description": "True: the message the split inbox opens by itself counts as read, as one the resident chooses does. Empty or false leaves it unread until chosen."},
+                            "markUnread": {"type": "boolean", "description": "True: a read open message offers Markeer als ongelezen, which sets it unread again (refused for an inbox that keeps its own read date). Empty or false shows the disabled Gelezen button."},
+                            "openFiles": {"type": "boolean", "description": "True: an attachment of the open message offers Openen, which shows the file in a new tab, beside Downloaden. Empty or false offers Downloaden only."}
                         },
                         "example": {"intro": "Je hebt {count} berichten, {unread} zijn nieuw.", "senderMark": "KVK"}
                     },
@@ -4172,6 +4189,11 @@
                                                         "label": "Ask a question"
                                                     }
                                                 }
+                                            },
+                                            "secondary": {
+                                                "type": "boolean",
+                                                "description": "Draw the button outlined even when it is the first of the head; the first button that does not say so is the primary one.",
+                                                "example": true
                                             }
                                         }
                                     }
@@ -4412,6 +4434,11 @@
                                     "type": "boolean",
                                     "description": "A tasks block only: true also lists the resident's unfinished forms as rows (\"Maak uw aanvraag ... af\", the day it was saved and how many of its parts hold an answer), after the block's own rows. Empty: the block lists its own rows only.",
                                     "example": true
+                                },
+                                "upload": {
+                                    "type": "boolean",
+                                    "description": "A documents block only: false leaves out its add button, so the block lists the documents only. Empty: as the app wrote the block.",
+                                    "example": false
                                 }
                             }
                         },

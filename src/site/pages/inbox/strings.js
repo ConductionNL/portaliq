@@ -12,6 +12,7 @@ export default {
 	nl: {
 		'All messages': 'Alle berichten',
 		'With attachment': 'Met bijlage',
+		'Waiting for you': 'Wacht op jou',
 		'Received {moment}': 'Ontvangen {moment}',
 		'today {time}': 'vandaag {time} uur',
 		'yesterday {time}': 'gisteren {time} uur',
@@ -64,6 +65,7 @@ export default {
 		'Legal effect': 'Rechtsgevolg',
 		'Loading…': 'Laden…',
 		'Mark as read': 'Markeren als gelezen',
+		'Mark as unread': 'Markeer als ongelezen',
 		'Read receipt requested': 'Leesbevestiging gevraagd',
 		'Maximum file size: {size} MB.': 'Maximale bestandsgrootte: {size} MB.',
 		Messages: 'Berichten',
@@ -201,6 +203,7 @@ export default {
 	en: {
 		'All messages': 'All messages',
 		'With attachment': 'With attachment',
+		'Waiting for you': 'Waiting for you',
 		'Received {moment}': 'Received {moment}',
 		'today {time}': 'today {time}',
 		'yesterday {time}': 'yesterday {time}',
@@ -252,6 +255,7 @@ export default {
 		'Legal effect': 'Legal effect',
 		'Loading…': 'Loading…',
 		'Mark as read': 'Mark as read',
+		'Mark as unread': 'Mark as unread',
 		'Read receipt requested': 'Read receipt requested',
 		'Maximum file size: {size} MB.': 'Maximum file size: {size} MB.',
 		Messages: 'Messages',

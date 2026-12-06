@@ -408,6 +408,8 @@ return \OCA\Portaliq\Middleware\Support\ApiPathAliases::withVersionedAliases([
         // the same ownership, tenant and trust checks as mark-read, before any read.
         ['name' => 'contribution#message', 'url' => '/portal/api/inbox/{register}/{schema}/{id}', 'verb' => 'GET'],
         ['name' => 'contribution#markRead', 'url' => '/portal/api/inbox/{register}/{schema}/{id}/read', 'verb' => 'PATCH'],
+        // inbox-mark-unread: the same guards, only `read` back to false.
+        ['name' => 'contribution#markUnread', 'url' => '/portal/api/inbox/{register}/{schema}/{id}/read', 'verb' => 'DELETE'],
         // Delete ONE of the resident's own inbox messages: portaliq's own notices,
         // or an app's inbox that declares `deletable: true`; ownership and tenant
         // re-verified, a shared row refused (inbox-delete-own-messages).

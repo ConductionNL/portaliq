@@ -2508,6 +2508,68 @@ class ContributionControllerTest extends TestCase {
 	}//end testMarkReadWritesTheDeclaredReadAtField()
 
 	/**
+	 * inbox-mark-unread: only `read: false` reaches the writer, on the
+	 * subject's own message; portaliq's own notices need no declaration.
+	 *
+	 * @spec openspec/changes/inbox-mark-unread/specs/portal-notifications-and-preferences/spec.md#requirement-a-resident-may-mark-a-message-unread-again
+	 */
+	public function testMarkUnreadWritesOnlyReadFalseOnTheSubjectsOwnMessage(): void {
+		$received = [];
+		$writer = $this->createMock(PortalObjectWriter::class);
+		$writer->expects($this->once())->method('updateObject')->willReturnCallback(
+			function (string $register, string $schema, string $scopeField, string $subjectRef, string $organisation, string $id, array|\Closure $data) use (&$received) {
+				$received = [$register, $schema, $scopeField, $subjectRef, $organisation, $id, $data];
+				return ['id' => $id, 'read' => false];
+			}
+		);
+
+		$response = $this->controller(aggregate: $this->aggregate(collections: []), writer: $writer)->markUnread('portaliq', 'portalMessage', 'm-1');
+
+		$this->assertSame(Http::STATUS_OK, $response->getStatus());
+		$this->assertSame(['object' => ['id' => 'm-1', 'read' => false]], $response->getData());
+		$this->assertSame(['portaliq', 'portalMessage', 'subjectRef', 's1', 'org-1', 'm-1', ['read' => false]], $received);
+	}//end testMarkUnreadWritesOnlyReadFalseOnTheSubjectsOwnMessage()
+
+	/**
+	 * A collection that keeps its own read date refuses with 409 and writes
+	 * nothing: clearing the date would take back a receipt.
+	 *
+	 * @spec openspec/changes/inbox-mark-unread/specs/portal-notifications-and-preferences/spec.md#requirement-a-resident-may-mark-a-message-unread-again
+	 */
+	public function testMarkUnreadRefusesACollectionWithItsOwnReadDate(): void {
+		$aggregate = $this->aggregate(
+			collections: [
+				['id' => 'berichten', 'kind' => 'inbox', 'register' => 'dossiq', 'schema' => 'portaalBericht', 'scopeField' => 'recipientRef', 'messageFields' => ['readAt' => 'readByRecipientAt']],
+			]
+		);
+		$writer = $this->createMock(PortalObjectWriter::class);
+		$writer->expects($this->never())->method('updateObject');
+
+		$response = $this->controller(aggregate: $aggregate, writer: $writer)->markUnread('dossiq', 'portaalBericht', 'b-1');
+
+		$this->assertSame(Http::STATUS_CONFLICT, $response->getStatus());
+		$this->assertSame(['error' => 'unread_not_supported'], $response->getData());
+	}//end testMarkUnreadRefusesACollectionWithItsOwnReadDate()
+
+	/**
+	 * Another resident's message, or none, is the same 404; outside the
+	 * manifest is 403 before any write.
+	 *
+	 * @spec openspec/changes/inbox-mark-unread/specs/portal-notifications-and-preferences/spec.md#requirement-a-resident-may-mark-a-message-unread-again
+	 */
+	public function testMarkUnreadForeignIs404AndOutsideTheManifestIs403(): void {
+		$writer = $this->createMock(PortalObjectWriter::class);
+		$writer->expects($this->once())->method('updateObject')->willReturn(null);
+		$response = $this->controller(aggregate: $this->aggregate(collections: []), writer: $writer)->markUnread('portaliq', 'portalMessage', 'not-mine');
+		$this->assertSame(Http::STATUS_NOT_FOUND, $response->getStatus());
+
+		$never = $this->createMock(PortalObjectWriter::class);
+		$never->expects($this->never())->method('updateObject');
+		$refused = $this->controller(aggregate: $this->aggregate(collections: []), writer: $never)->markUnread('dossiq', 'zaak', 'z-1');
+		$this->assertSame(Http::STATUS_FORBIDDEN, $refused->getStatus());
+	}//end testMarkUnreadForeignIs404AndOutsideTheManifestIs403()
+
+	/**
 	 * A foreign-owned or non-existent message id: the writer's own ownership
 	 * re-verification returns null (no write happened, identical to every
 	 * other scoped write), and the controller answers the SAME 404 — no
@@ -2919,6 +2981,51 @@ class ContributionControllerTest extends TestCase {
 		$this->assertSame(['error' => 'not_found'], $response->getData());
 
 	}//end testDownloadRequiresTheCollectionToOptIntoFileDownloads()
+
+	/**
+	 * Portaliq's own messages are a download source of every resident without
+	 * a declaration; the message is still proven the bearer's own on its
+	 * subjectRef before the file layer runs.
+	 *
+	 * @spec openspec/changes/own-message-files/specs/portal-notifications-and-preferences/spec.md#requirement-portaliqs-own-message-may-carry-files
+	 */
+	public function testAnOwnMessageFileDownloadsAfterTheOwnershipCheck(): void {
+		$scoped = [];
+		$reader = $this->createMock(PortalObjectReader::class);
+		$reader->expects($this->once())->method('readObject')->willReturnCallback(
+			function (string $register, string $schema, string $scopeField, string $subjectRef, string $id) use (&$scoped) {
+				$scoped = [$register, $schema, $scopeField, $subjectRef, $id];
+				return ['id' => 'm-1'];
+			}
+		);
+
+		$expectedStream = $this->createMock(StreamResponse::class);
+		$fileReader = $this->createMock(PortalFileReader::class);
+		$fileReader->expects($this->once())->method('streamFile')->with('portaliq', 'portalMessage', 'm-1', 'f-1')->willReturn($expectedStream);
+
+		$controller = $this->controller(aggregate: $this->aggregate(collections: []), reader: $reader, fileReader: $fileReader);
+
+		$this->assertSame($expectedStream, $controller->downloadFile('portaliq', 'portalMessage', 'm-1', 'f-1'));
+		$this->assertSame(['portaliq', 'portalMessage', 'subjectRef', 's1', 'm-1'], $scoped);
+	}//end testAnOwnMessageFileDownloadsAfterTheOwnershipCheck()
+
+	/**
+	 * A foreign or absent own message is the same 404 as any other refusal.
+	 *
+	 * @spec openspec/changes/own-message-files/specs/portal-notifications-and-preferences/spec.md#requirement-portaliqs-own-message-may-carry-files
+	 */
+	public function testAForeignOwnMessageFileIs404(): void {
+		$reader = $this->createMock(PortalObjectReader::class);
+		$reader->method('readObject')->willReturn(null);
+		$fileReader = $this->createMock(PortalFileReader::class);
+		$fileReader->expects($this->never())->method('streamFile');
+
+		$controller = $this->controller(aggregate: $this->aggregate(collections: []), reader: $reader, fileReader: $fileReader);
+		$response = $controller->downloadFile('portaliq', 'portalMessage', 'not-mine', 'f-1');
+
+		$this->assertSame(Http::STATUS_NOT_FOUND, $response->getStatus());
+		$this->assertSame(['error' => 'not_found'], $response->getData());
+	}//end testAForeignOwnMessageFileIs404()
 
 	/**
 	 * A foreign-owned or non-existent object is refused with the IDENTICAL 404
