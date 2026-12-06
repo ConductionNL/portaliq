@@ -2175,6 +2175,34 @@ export function createPortalApi(config, store = {}) {
 		},
 
 		/**
+		 * Show one file of a message in a tab the caller opened on the click,
+		 * through the same scoped download as downloadFile().
+		 *
+		 * @param {{id: string, register: string, schema: string}} collection The message's source.
+		 * @param {string} id The message id.
+		 * @param {{id: (string|number), name: string}} file The file.
+		 * @param {Window|null} tab The tab opened on the click.
+		 * @return {Promise<object>} `{ ok }`, or `{ ok: false, status }`.
+		 * @spec openspec/changes/inbox-open-file/specs/portal-notifications-and-preferences/spec.md#requirement-a-split-inbox-may-open-an-attachment-in-a-new-tab
+		 */
+		async openFile(collection, id, file, tab) {
+			if (!tab) {
+				return { ok: false, status: 0 }
+			}
+			const url = `${base}${col(collection.register, collection.schema)}/${encodeURIComponent(id)}/files/${encodeURIComponent(file.id)}?collection=${encodeURIComponent(collection.id)}`
+			try {
+				const res = await fetch(url, { headers: { ...authHeaders() } })
+				if (!res.ok) {
+					return { ok: false, status: res.status }
+				}
+				tab.location.href = window.URL.createObjectURL(await res.blob())
+				return { ok: true }
+			} catch {
+				return { ok: false, status: 0 }
+			}
+		},
+
+		/**
 		 * Populate a `collection` optionsProvider: fetch the referenced scoped
 		 * collection and map each row to `{ value, label }`. Because it goes
 		 * through the subject-scoped endpoint, it can only ever offer values the

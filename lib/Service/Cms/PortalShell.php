@@ -735,6 +735,8 @@ class PortalShell {
 		// inbox-mark-unread: opt-in, off unless the portal says true.
 		$out['readOnOpen'] = (($split['readOnOpen'] ?? false) === true);
 		$out['markUnread'] = (($split['markUnread'] ?? false) === true);
+		// inbox-open-file: an Open button beside Download, opt-in.
+		$out['openFiles'] = (($split['openFiles'] ?? false) === true);
 
 		return $out;
 	}//end inboxSplit()

@@ -275,13 +275,24 @@
 							class="pq-inbox-split__file">
 							<span class="pq-inbox-split__file-mark" aria-hidden="true" />
 							<span class="pq-inbox-split__file-name">{{ file.name || file.id }}</span>
-							<button
-								type="button"
-								class="utrecht-button utrecht-button--primary-action"
-								:disabled="downloadingId === file.id"
-								@click="download(chosen, file)">
-								{{ tr('Download') }}
-							</button>
+							<span class="pq-inbox-split__file-actions">
+								<button
+									v-if="splitConfig.openFiles === true"
+									type="button"
+									class="utrecht-button utrecht-button--secondary-action"
+									:disabled="downloadingId === file.id"
+									data-testid="inbox-split-open-file"
+									@click="openFile(chosen, file)">
+									{{ tr('Open') }}
+								</button>
+								<button
+									type="button"
+									class="utrecht-button utrecht-button--primary-action"
+									:disabled="downloadingId === file.id"
+									@click="download(chosen, file)">
+									{{ tr('Download') }}
+								</button>
+							</span>
 						</div>
 						<p
 							v-if="downloadFailedFor === idOf(chosen)"
@@ -1299,6 +1310,33 @@ export default {
 			const result = await this.api.downloadFile(collection, id, file)
 			this.downloadingId = null
 			if (!result?.ok) {
+				this.downloadFailedFor = id
+			}
+		},
+
+		/**
+		 * Open one file of a message in a new tab (`inboxSplit.openFiles`),
+		 * through the same scoped download that proves the message is the
+		 * resident's. The tab opens on the click, so no pop-up blocker stops it.
+		 *
+		 * @param {object} message The message.
+		 * @param {object} file The file: `id`, `name`.
+		 * @return {Promise<void>}
+		 * @spec openspec/changes/inbox-open-file/specs/portal-notifications-and-preferences/spec.md#requirement-a-split-inbox-may-open-an-attachment-in-a-new-tab
+		 */
+		async openFile(message, file) {
+			const id = rowId(message)
+			const collection = downloadCollection(message)
+			if (!id || !collection) {
+				return
+			}
+			const tab = typeof window !== 'undefined' ? window.open('', '_blank') : null
+			this.downloadingId = file.id
+			this.downloadFailedFor = null
+			const result = await this.api.openFile(collection, id, file, tab)
+			this.downloadingId = null
+			if (!result?.ok) {
+				tab?.close()
 				this.downloadFailedFor = id
 			}
 		},

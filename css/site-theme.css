@@ -5731,6 +5731,13 @@ body:has(.pq-plain__header) .pq-site__skip {
 	font-weight: 500;
 }
 
+/* Open and Download side by side (inbox-open-file). */
+.pq-inbox-split__file-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+}
+
 .pq-inbox-split__detail-note.utrecht-paragraph {
 	margin: 0;
 	padding: 14px 16px;
