@@ -5228,11 +5228,71 @@ body:has(.pq-plain__header) .pq-site__skip {
  */
 @container style(--nldesign-website-account-button-plain: on) {
 	.pq-site .pq-account .utrecht-button--primary-action,
-	.pq-site .pq-account .utrecht-button--secondary-action:not(.utrecht-button--danger) {
+	.pq-site .pq-account .utrecht-button--secondary-action:not(.utrecht-button--danger),
+	.pq-site .pq-account .utrecht-button-link--primary-action,
+	.pq-site .pq-account .utrecht-button-link--secondary-action {
 		border-width: var(--nldesign-website-account-button-border-width, 2px);
 		font-weight: var(--nldesign-website-account-button-font-weight, 500);
 		text-decoration-line: none;
 	}
+}
+
+/*
+ * AN OWN-AREA BUTTON LINK LOOKS LIKE AN OWN-AREA BUTTON
+ * (openspec/changes/own-area-button-links). Board kvk/PtMessages draws "Naar
+ * de zaak" as the same square outlined button as every own-area button, but
+ * the rules above name `.utrecht-button--*` only. The link variant reads the
+ * same tokens; each fallback is the value @utrecht/button-link-css itself
+ * uses, so a theme that sets none of them draws its button links as before.
+ */
+.pq-site .pq-account .utrecht-button-link--primary-action {
+	--_utrecht-button-appearance-background-color: var(
+		--nldesign-website-account-button-color,
+		var(--utrecht-button-primary-action-background-color)
+	);
+	--_utrecht-button-appearance-border-color: var(
+		--nldesign-website-account-button-color,
+		var(--utrecht-button-primary-action-border-color)
+	);
+}
+
+.pq-site .pq-account .utrecht-button-link--secondary-action {
+	--_utrecht-button-appearance-border-color: var(
+		--nldesign-website-account-button-color,
+		var(--utrecht-button-secondary-action-border-color)
+	);
+	--_utrecht-button-appearance-color: var(
+		--nldesign-website-account-button-color,
+		var(--utrecht-button-secondary-action-color)
+	);
+}
+
+.pq-site .pq-account .utrecht-button-link--primary-action,
+.pq-site .pq-account .utrecht-button-link--secondary-action {
+	border-radius: var(
+		--nldesign-website-account-button-radius,
+		var(--utrecht-button-border-radius)
+	);
+	min-block-size: var(
+		--nldesign-website-account-button-min-height,
+		var(--utrecht-button-min-block-size, 44px)
+	);
+	padding-inline: var(
+		--nldesign-website-account-button-padding-inline,
+		var(--utrecht-button-padding-inline-start)
+	)
+		var(
+			--nldesign-website-account-button-padding-inline,
+			var(--utrecht-button-padding-inline-end)
+		);
+	padding-block: var(
+		--nldesign-website-account-button-padding-block,
+		var(--utrecht-button-padding-block-start)
+	)
+		var(
+			--nldesign-website-account-button-padding-block,
+			var(--utrecht-button-padding-block-end)
+		);
 }
 
 .pq-site .pq-account .pq-tasks-block__row-button.utrecht-button.utrecht-button {
