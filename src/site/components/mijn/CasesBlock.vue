@@ -62,6 +62,7 @@
 				:class="{
 					'pq-cases-block__list--compact': compact,
 					'pq-cases-block__list--row': cardDisplay === 'row',
+					'pq-cases-block__list--tile': cardDisplay === 'tile',
 				}">
 				<CaseCard
 					v-for="entry in entries"
@@ -194,14 +195,15 @@ export default {
 
 		/**
 		 * How each card draws: `compact` (the board card), `row` (one line per
-		 * case, as a portal's blockLayout may ask) or '' (the folder card).
+		 * case, as a portal's blockLayout may ask), `tile` (a square card with
+		 * a segmented step bar, case-tile-display) or '' (the folder card).
 		 *
 		 * @return {string}
 		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-lay-out-the-blocks-an-app-contributes
 		 */
 		cardDisplay() {
 			const display = this.block?.display
-			return display === 'compact' || display === 'row' ? display : ''
+			return ['compact', 'row', 'tile'].includes(display) ? display : ''
 		},
 
 		/**
@@ -383,6 +385,13 @@ export default {
 .pq-cases-block__list--compact {
 	grid-template-columns: repeat(auto-fit, minmax(min(100%, 18.75rem), 1fr));
 	gap: 1.25rem;
+}
+
+/* Tiles (case-tile-display): columns from 300px that stay that wide when
+   there are fewer cases than columns. */
+.pq-cases-block__list--tile {
+	grid-template-columns: repeat(auto-fill, minmax(min(100%, 18.75rem), 1fr));
+	gap: var(--nldesign-website-account-case-tiles-gap, 1.25rem);
 }
 
 /* Rows: one case under the other, full width (a portal's blockLayout). */

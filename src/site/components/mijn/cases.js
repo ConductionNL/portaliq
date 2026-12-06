@@ -241,3 +241,33 @@ function isYourTurn(row, { collection, yourTurn }) {
 		&& yourTurn.map(String).includes(String(turnValue))
 	)
 }
+
+/**
+ * The segments of a tile's step bar (case-tile-display): one per step, the
+ * steps before the current one done; the current one `turn` when the
+ * resident must act, else `current`; a closed case all done. None without a
+ * position.
+ *
+ * @param {{position: ({current: number, total: number}|null), closed: boolean, yourTurn: boolean}} card The case card.
+ * @return {Array<string>} The segment states (`done`, `current`, `turn`, `todo`).
+ * @spec openspec/changes/case-tile-display/specs/portal-contribution-contract/spec.md#requirement-a-cases-block-may-draw-its-cases-as-tiles
+ */
+export function caseSegments(card) {
+	const total = Number(card?.position?.total) || 0
+	if (total <= 0 || total > 50) {
+		return []
+	}
+	if (card.closed) {
+		return Array.from({ length: total }, () => 'done')
+	}
+	const current = Math.min(Math.max(Number(card.position.current) || 1, 1), total)
+	return Array.from({ length: total }, (unused, index) => {
+		if (index < current - 1) {
+			return 'done'
+		}
+		if (index === current - 1) {
+			return card.yourTurn ? 'turn' : 'current'
+		}
+		return 'todo'
+	})
+}

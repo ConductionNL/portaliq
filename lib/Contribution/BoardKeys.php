@@ -80,7 +80,7 @@ class BoardKeys {
 
 
 	/**
-	 * A cases block's board keys: `display: compact`, `showAll` and `yourTurn`.
+	 * A cases block's board keys: `display` (`compact` or `tile`), `showAll` and `yourTurn`.
 	 *
 	 * @param array<string, mixed> $block The declared block.
 	 *
@@ -90,8 +90,9 @@ class BoardKeys {
 	 */
 	public function casesKeys(array $block): array {
 		$out = [];
-		if (($block['display'] ?? null) === 'compact') {
-			$out['display'] = 'compact';
+		// `tile`: a square card with a segmented step bar (case-tile-display).
+		if (in_array(($block['display'] ?? null), ['compact', 'tile'], true) === true) {
+			$out['display'] = $block['display'];
 		}
 
 		if (($block['showAll'] ?? null) === true) {
