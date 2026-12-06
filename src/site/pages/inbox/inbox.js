@@ -1118,3 +1118,26 @@ export function paragraphsOf(text) {
 		.map((p) => p.trim())
 		.filter((p) => p !== '')
 }
+
+/**
+ * A message's own facts as rows of the open message (inbox-message-details):
+ * each `details` entry with a label and a value, in the sender's order; any
+ * other entry is left out.
+ *
+ * @param {object} message The message.
+ * @return {Array<{key: string, label: string, value: string}>} The rows.
+ * @spec openspec/changes/inbox-message-details/specs/portal-notifications-and-preferences/spec.md#requirement-a-message-may-carry-what-it-is-about-its-own-facts-and-a-note-on-its-files
+ */
+export function detailRowsOf(message) {
+	const details = Array.isArray(message?.details) ? message.details : []
+	return details
+		.filter(
+			(row) =>
+				row
+				&& typeof row.label === 'string'
+				&& row.label !== ''
+				&& typeof row.value === 'string'
+				&& row.value !== '',
+		)
+		.map((row, i) => ({ key: `detail-${i}`, label: row.label, value: row.value }))
+}

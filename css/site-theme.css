@@ -5736,13 +5736,56 @@ body:has(.pq-plain__header) .pq-site__skip {
 }
 
 .pq-inbox-split__file-mark {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
 	inline-size: 44px;
 	block-size: 44px;
 	background-color: var(--nldesign-color-primary-light, transparent);
+	color: var(--nldesign-color-primary, currentcolor);
 }
 
 .pq-inbox-split__file-name {
 	font-weight: 500;
+}
+
+/* inbox-message-details: the file's glyph, its note, compact buttons, icons. */
+.pq-inbox-split__file-mark svg {
+	inline-size: 22px;
+	block-size: 22px;
+}
+
+.pq-inbox-split__file-text {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	min-inline-size: 0;
+}
+
+.pq-inbox-split__file-note {
+	color: var(--_pq-split-muted);
+	font-size: 14px;
+	font-weight: 300;
+	line-height: 1.3;
+}
+
+.pq-site .pq-account .pq-inbox-split__file-actions--compact .utrecht-button {
+	min-block-size: var(--pq-inbox-split-file-button-height, 40px);
+	block-size: var(--pq-inbox-split-file-button-height, 40px);
+}
+
+.pq-inbox-split__button-icon {
+	inline-size: 18px;
+	block-size: 18px;
+	margin-inline-end: 10px;
+	flex: none;
+}
+
+.pq-notification-settings__icon {
+	inline-size: 18px;
+	block-size: 18px;
+	margin-inline-end: 6px;
+	vertical-align: -4px;
 }
 
 /* Open and Download side by side (inbox-open-file). */

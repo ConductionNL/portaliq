@@ -282,6 +282,12 @@ class PortalShellTest extends TestCase {
 		$this->assertFalse(condition: $split['readOnOpen']);
 		$this->assertFalse(condition: $split['markUnread']);
 		$this->assertFalse(condition: $split['openFiles']);
+		$this->assertFalse(condition: $split['downloadAtEnd']);
+		$this->assertFalse(condition: $split['compactFileButtons']);
+		$this->assertSame(expected: '', actual: $split['fileIconPath']);
+		$this->assertTrue(condition: $shell->project(portal: ['inboxSplit' => ['downloadAtEnd' => true, 'compactFileButtons' => true]])['inboxSplit']['compactFileButtons']);
+		$this->assertSame(expected: 'M5,20H19V18H5', actual: $shell->project(portal: ['inboxSplit' => ['downloadIconPath' => 'M5,20H19V18H5']])['inboxSplit']['downloadIconPath']);
+		$this->assertSame(expected: '', actual: $shell->project(portal: ['inboxSplit' => ['settingsIconPath' => '<svg onload=x>']])['inboxSplit']['settingsIconPath']);
 		$this->assertTrue(condition: $shell->project(portal: ['inboxSplit' => ['openFiles' => true]])['inboxSplit']['openFiles']);
 		$this->assertTrue(condition: $shell->project(portal: ['inboxSplit' => ['readOnOpen' => true, 'markUnread' => true]])['inboxSplit']['markUnread']);
 		$this->assertFalse(condition: $shell->project(portal: ['inboxSplit' => ['readOnOpen' => 'yes']])['inboxSplit']['readOnOpen']);

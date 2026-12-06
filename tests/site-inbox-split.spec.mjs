@@ -11,6 +11,7 @@ import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import {
 	formatListMoment,
+	detailRowsOf,
 	markedRead,
 	markedUnread,
 	messagesOnTab,
@@ -105,7 +106,8 @@ test('a message read and then marked unread again is new on the tabs again (inbo
 test('the split inbox offers mark unread only when the portal opts in, and readOnOpen watches the open id', () => {
 	const vue = readFileSync(new URL('../src/site/pages/inbox/InboxPage.vue', import.meta.url), 'utf8')
 	assert.match(vue, /v-if="splitConfig\.markUnread === true && chosen\.read === true"/)
-	assert.match(vue, /openId\(id\) \{\s*if \(id !== '' && this\.splitConfig\?\.readOnOpen === true/)
+	assert.match(vue, /readOnOpenId\(\) \{\s*return this\.splitConfig\?\.readOnOpen === true \? this\.openId : ''/)
+	assert.match(vue, /readOnOpenId\(id\) \{\s*if \(id !== '' && this\.chosen\?\.read !== true\)/)
 })
 
 test('an attachment offers Open beside Download only when the portal opts in (inbox-open-file)', () => {
@@ -120,4 +122,27 @@ test('a message the sender waits on the resident for is marked in the list (inbo
 	assert.match(vue, /v-if="message\.waitsForYou === true"[\s\S]*?tr\('Waiting for you'\)/)
 	const strings = readFileSync(new URL('../src/site/pages/inbox/strings.js', import.meta.url), 'utf8')
 	assert.match(strings, /'Waiting for you': 'Wacht op jou'/)
+})
+
+test('a message lists its own facts after the sender and attachment rows (inbox-message-details)', () => {
+	assert.deepEqual(
+		detailRowsOf({ details: [{ label: 'Ook per post', value: 'Ja' }, { label: '', value: 'x' }, null, { label: 'Kenmerk' }] }),
+		[{ key: 'detail-0', label: 'Ook per post', value: 'Ja' }],
+	)
+	assert.deepEqual(detailRowsOf({}), [])
+	const vue = readFileSync(new URL('../src/site/pages/inbox/InboxPage.vue', import.meta.url), 'utf8')
+	assert.match(vue, /return rows\.concat\(detailRowsOf\(message\)\)/)
+	assert.match(vue, /v-if="chosen\.fileNote"/)
+})
+
+test('the file mark, download icons, download at the end and compact file buttons are opt-in (inbox-message-details)', () => {
+	const vue = readFileSync(new URL('../src/site/pages/inbox/InboxPage.vue', import.meta.url), 'utf8')
+	assert.match(vue, /v-if="splitConfig\.fileIconPath"/)
+	assert.match(vue, /v-if="splitConfig\.downloadAtEnd === true && attachments\(chosen\)\.length > 0"/)
+	assert.match(vue, /'pq-inbox-split__file-actions--compact': splitConfig\.compactFileButtons === true/)
+	assert.equal((vue.match(/v-if="splitConfig\.downloadIconPath"/g) || []).length, 2)
+	const settings = readFileSync(new URL('../src/site/components/inbox/NotificationSettings.vue', import.meta.url), 'utf8')
+	assert.match(settings, /v-if="iconPath"/)
+	const css = readFileSync(new URL('../css/site-theme.css', import.meta.url), 'utf8')
+	assert.match(css, /pq-inbox-split__file-actions--compact \.utrecht-button[\s\S]*?var\(--pq-inbox-split-file-button-height, 40px\)/)
 })
