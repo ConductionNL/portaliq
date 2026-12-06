@@ -6248,3 +6248,71 @@ body:has(.pq-plain__header) .pq-site__skip {
 		background-color: var(--nldesign-website-account-ground-color, transparent);
 	}
 }
+
+/*
+ * A RECORD PAGE MAY DRAW ITS HEAD AND ITS BLOCKS AS CARDS (record-cards).
+ * Board kvk/PtStatus draws the case page as cards on the account ground: a
+ * head card (status badge and meta, title, intro, buttons under it), then the
+ * blocks as cards in a main column beside an aside column (the portal's
+ * blockLayout and blockNotes place them). Without the opt-in the record head
+ * is a plain row and every block stands on the page as before.
+ *
+ *   --nldesign-website-record-cards: on        opt in (a style query: a set
+ *                                              that does not opt in keeps its
+ *                                              record pages exactly as they were)
+ *   --nldesign-website-record-card-gap         the room between cards (20px)
+ *   --nldesign-website-record-head-padding     the head card's padding (28px)
+ *
+ * The cards take the account panel tokens (background, border width and
+ * colour, radius, padding), so a set words its cards once.
+ */
+@container style(--nldesign-website-record-cards: on) {
+	.pq-site .pq-contribution-page:has(> .pq-record__head--titled) {
+		row-gap: var(--nldesign-website-record-card-gap, 20px);
+		column-gap: var(--nldesign-website-record-card-gap, 20px);
+	}
+
+	.pq-site .pq-contribution-page:has(> .pq-record__head--titled):not(.pq-contribution-page--columns) {
+		display: flex;
+		flex-direction: column;
+	}
+
+	.pq-site .pq-contribution-page > .pq-record__head--titled,
+	.pq-site .pq-contribution-page:has(> .pq-record__head--titled) > .pq-contribution-page__part--top > :not(:empty),
+	.pq-site .pq-contribution-page:has(> .pq-record__head--titled) > .pq-contribution-page__part--main > :not(:empty),
+	.pq-site .pq-contribution-page:has(> .pq-record__head--titled) > .pq-contribution-page__part--aside > :not(:empty) {
+		box-sizing: border-box;
+		margin: 0;
+		padding: var(--nldesign-website-account-panel-padding, 24px);
+		border: var(--nldesign-website-account-panel-border-width, 1px) solid var(--nldesign-website-account-panel-border-color, currentcolor);
+		border-radius: var(--nldesign-website-account-panel-radius, 0);
+		background-color: var(--nldesign-website-account-panel-background, Canvas);
+	}
+
+	/* The head card: the titles over the buttons, as the board stacks them. */
+	.pq-site .pq-contribution-page > .pq-record__head--titled {
+		flex-direction: column;
+		align-items: flex-start;
+		justify-content: flex-start;
+		gap: var(--nldesign-website-record-head-gap, 20px);
+		padding: var(--nldesign-website-record-head-padding, 28px);
+	}
+
+	.pq-site .pq-contribution-page:has(> .pq-record__head--titled) > .pq-contribution-page__part--top,
+	.pq-site .pq-contribution-page:has(> .pq-record__head--titled) > .pq-contribution-page__part--main,
+	.pq-site .pq-contribution-page:has(> .pq-record__head--titled) > .pq-contribution-page__part--aside {
+		display: flex;
+		flex-direction: column;
+		gap: var(--nldesign-website-record-card-gap, 20px);
+	}
+
+	/* An empty block takes no room between the cards, and a card's first
+	   line starts at its padding. */
+	.pq-site .pq-contribution-page:has(> .pq-record__head--titled) > .pq-contribution-page__part > :empty {
+		display: none;
+	}
+
+	.pq-site .pq-contribution-page:has(> .pq-record__head--titled) > .pq-contribution-page__part > :not(:empty) > :first-child {
+		margin-block-start: 0;
+	}
+}
