@@ -270,3 +270,82 @@ export function overviewAsideFor(blocks, locale) {
 		})
 		.filter(({ title, text }) => title !== '' && text !== '')
 }
+
+/**
+ * The greeting line cut into parts, so the values a portal names in
+ * `greetingLineStrong` (such as `organisationName`) can be set in bold. Each
+ * part is `{text, strong}`; a value that is empty or not in the line leaves
+ * the line as one plain part.
+ *
+ * @param {string} line The filled line, from {@link greetingLineFor}.
+ * @param {object|null} session The session, for the values.
+ * @param {Array<string>|null} names The placeholder names to set in bold.
+ * @return {Array<{text: string, strong: boolean}>} The parts; [] for an empty line.
+ * @spec openspec/changes/greeting-intro-and-organisation-chooser/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-set-values-in-the-greeting-line-in-bold
+ */
+export function greetingLinePartsFor(line, session, names) {
+	const text = String(line ?? '')
+	if (text === '') {
+		return []
+	}
+	const facts = {
+		...(session?.organisationName
+			? { organisationName: String(session.organisationName) }
+			: {}),
+		...(session?.organisationFacts
+		&& typeof session.organisationFacts === 'object'
+			? session.organisationFacts
+			: {}),
+	}
+	const values = (Array.isArray(names) ? names : [])
+		.map((name) => (Object.hasOwn(facts, name) ? String(facts[name] ?? '').trim() : ''))
+		.filter((value) => value !== '')
+		.sort((a, b) => b.length - a.length)
+	const parts = []
+	let rest = text
+	while (rest !== '') {
+		let at = -1
+		let hit = ''
+		for (const value of values) {
+			const index = rest.indexOf(value)
+			if (index !== -1 && (at === -1 || index < at)) {
+				at = index
+				hit = value
+			}
+		}
+		if (at === -1) {
+			parts.push({ text: rest, strong: false })
+			break
+		}
+		if (at > 0) {
+			parts.push({ text: rest.slice(0, at), strong: false })
+		}
+		parts.push({ text: hit, strong: true })
+		rest = rest.slice(at + hit.length)
+	}
+	return parts
+}
+
+/**
+ * The button under the greeting that names the organisation the account acts
+ * for (`greetingOrganisation`), in the page language and filled from the
+ * session: `{label, route}`, or null without a label, an in-site route or a
+ * value for one of its placeholders.
+ *
+ * @param {object|null} organisation The portal's `greetingOrganisation`.
+ * @param {object|null} session The session.
+ * @param {string} locale The page language.
+ * @return {{label: string, route: string}|null} The button.
+ * @spec openspec/changes/greeting-intro-and-organisation-chooser/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-name-the-organisation-under-the-greeting
+ */
+export function greetingOrganisationFor(organisation, session, locale) {
+	if (!organisation || typeof organisation !== 'object') {
+		return null
+	}
+	const [action] = greetingActionsFor([organisation], locale)
+	if (!action) {
+		return null
+	}
+	const label = greetingLineFor(action.label, session)
+	return label === '' ? null : { label, route: action.route }
+}

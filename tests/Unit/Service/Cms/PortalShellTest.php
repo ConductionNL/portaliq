@@ -292,6 +292,40 @@ class PortalShellTest extends TestCase {
 	}//end testTheOwnAreaKeepsItsTrailUnlessThePortalSaysFalse()
 
 	/**
+	 * The greeting line's bold values and the organisation button reach the site, cleaned.
+	 *
+	 * @spec openspec/changes/greeting-intro-and-organisation-chooser/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-name-the-organisation-under-the-greeting
+	 *
+	 * @return void
+	 */
+	public function testTheGreetingCarriesItsBoldValuesAndOrganisationButton(): void {
+		$shell = new PortalShell();
+		$empty = $shell->project(portal: []);
+
+		$this->assertSame(expected: [], actual: $empty['greetingLineStrong']);
+		$this->assertNull(actual: $empty['greetingOrganisation']);
+
+		$out = $shell->project(portal: [
+			'greetingLineStrong'   => ['organisationName', 'organisationName', 'not a name', 7],
+			'greetingOrganisation' => [
+				'label'  => 'Organisatie: {organisationName}, eigenaar',
+				'labels' => ['en' => 'Organisation: {organisationName}, owner'],
+				'route'  => '/mijn/details',
+			],
+		]);
+		$this->assertSame(expected: ['organisationName'], actual: $out['greetingLineStrong']);
+		$this->assertSame(
+			expected: [
+				'label'  => 'Organisatie: {organisationName}, eigenaar',
+				'route'  => '/mijn/details',
+				'labels' => ['en' => 'Organisation: {organisationName}, owner'],
+			],
+			actual: $out['greetingOrganisation']
+		);
+		$this->assertNull(actual: $shell->project(portal: ['greetingOrganisation' => ['label' => 'X', 'route' => 'https://example.org']])['greetingOrganisation']);
+	}//end testTheGreetingCarriesItsBoldValuesAndOrganisationButton()
+
+	/**
 	 * The sentence under My details is trimmed text, per language only with a language code.
 	 *
 	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-word-a-sentence-under-my-details
