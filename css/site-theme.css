@@ -6457,6 +6457,31 @@ body:has(.pq-plain__header) .pq-site__skip {
 	   buttons take the set's own-area button padding. */
 	.pq-site .pq-contribution-page > .pq-record__head--titled .pq-record__titles {
 		gap: var(--nldesign-website-record-head-titles-gap, 10px);
+		max-inline-size: var(--nldesign-website-record-head-titles-max-width, 720px);
+	}
+
+	/* The head's type (record-head-type): a 24px status badge, the title at
+	   line height 1.2 and a light 17px intro, as board kvk/PtStatus draws them. */
+	.pq-site .pq-contribution-page > .pq-record__head--titled .pq-record__meta {
+		gap: 0.375rem 12px;
+	}
+
+	.pq-site .pq-contribution-page > .pq-record__head--titled .pq-record__badge {
+		padding: var(--nldesign-website-record-head-badge-padding, 4px 10px);
+		font-size: var(--nldesign-website-record-head-badge-font-size, 13px);
+		font-weight: var(--nldesign-website-record-head-badge-font-weight, 500);
+		line-height: var(--nldesign-website-record-head-badge-line-height, 16px);
+	}
+
+	.pq-site .pq-contribution-page > .pq-record__head--titled .pq-record__title--h1 {
+		line-height: var(--nldesign-website-record-head-title-line-height, 1.2);
+	}
+
+	.pq-site .pq-contribution-page > .pq-record__head--titled .pq-record__intro {
+		max-inline-size: none;
+		font-size: var(--nldesign-website-record-head-intro-font-size, 17px);
+		font-weight: var(--nldesign-website-record-head-intro-font-weight, 300);
+		line-height: var(--nldesign-website-record-head-intro-line-height, 1.5);
 	}
 
 	.pq-site .pq-contribution-page > .pq-record__head--titled .utrecht-button {
