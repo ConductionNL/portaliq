@@ -20,7 +20,7 @@
 		{{ t('Loading…') }}
 	</p>
 	<section
-		v-else
+		v-else-if="!recordView"
 		class="pq-details"
 		aria-labelledby="pq-details-title"
 		data-testid="registered-details">
@@ -305,6 +305,155 @@
 			</p>
 		</section>
 	</section>
+	<!-- The details drawn from the record the account is linked to
+	     (details-from-linked-record, board kvk/PtCompany): the portal's
+	     `detailsRecord` names the sections, rows, lists and notes. -->
+	<section
+		v-else
+		class="pq-details pq-record-details"
+		aria-labelledby="pq-details-title"
+		data-testid="record-details">
+		<div class="pq-record-details__head">
+			<div class="pq-record-details__heading">
+				<span v-if="recordView.meta" class="pq-record-details__meta" data-testid="record-details-meta">{{ recordView.meta }}</span>
+				<!-- The same id as the person/company page, so the set's title line applies. -->
+				<h1 id="pq-details-title" class="utrecht-heading-2" translate="no">
+					{{ recordView.title || t('My details') }}
+				</h1>
+				<p v-if="recordView.intro" class="utrecht-paragraph pq-record-details__intro">
+					{{ recordView.intro }}
+				</p>
+				<button
+					v-if="recordOrganisation"
+					type="button"
+					class="pq-record-details__organisation"
+					data-testid="record-details-organisation"
+					@click="navigate(recordOrganisation.route)">
+					<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+						<path d="M12,18H6V14H12M21,14V12L20,7H4L3,12V14H4V20H14V14H18V20H20V14M20,4H4V6H20V4Z" />
+					</svg>
+					<span translate="no">{{ recordOrganisation.label }}</span>
+					<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+						<path d="M7.41,8.58L12,13.17L16.59,8.58L18,10L12,16L6,10L7.41,8.58Z" />
+					</svg>
+				</button>
+			</div>
+			<div v-if="recordView.actions.length" class="pq-record-details__actions">
+				<a
+					v-for="(action, index) in recordView.actions"
+					:key="'action-' + index"
+					class="utrecht-button pq-record-details__button" :class="[action.tone === 'secondary' ? 'utrecht-button--secondary-action' : 'utrecht-button--primary-action']"
+					:href="action.href || hrefOf(action.route)"
+					data-testid="record-details-action"
+					@click="follow($event, action)">
+					<svg
+						v-if="action.icon === 'download'"
+						viewBox="0 0 24 24"
+						aria-hidden="true"
+						focusable="false"><path d="M5,20H19V18H5M19,9H15V3H9V9H5L12,16L19,9Z" /></svg>{{ action.label }}</a>
+			</div>
+		</div>
+		<div class="pq-record-details__columns">
+			<div
+				v-for="column in ['main', 'aside']"
+				:key="column"
+				class="pq-record-details__column" :class="['pq-record-details__column--' + column]">
+				<section
+					v-for="(section, index) in recordView[column]"
+					:key="column + index"
+					class="pq-record-card" :class="[section.tone ? 'pq-record-card--' + section.tone : '']"
+					:aria-labelledby="'pq-record-' + column + index"
+					data-testid="record-details-card">
+					<div class="pq-record-card__head">
+						<h2 :id="'pq-record-' + column + index" class="utrecht-heading-3">
+							{{ section.title }}
+						</h2>
+						<a
+							v-if="section.action"
+							class="pq-record-card__action"
+							:href="section.action.href || hrefOf(section.action.route)"
+							@click="follow($event, section.action)">
+							<svg
+								v-if="section.action.icon === 'edit'"
+								viewBox="0 0 24 24"
+								aria-hidden="true"
+								focusable="false"><path d="M20.71,7.04C21.1,6.65 21.1,6 20.71,5.63L18.37,3.29C18,2.9 17.35,2.9 16.96,3.29L15.12,5.12L18.87,8.87M3,17.25V21H6.75L17.81,9.93L14.06,6.18L3,17.25Z" /></svg>{{ section.action.label }}</a>
+					</div>
+					<p v-if="section.lead" class="pq-record-card__lead">
+						<strong>{{ section.lead }}</strong>
+						<span v-if="section.leadMeta" class="pq-record-details__meta">{{ section.leadMeta }}</span>
+					</p>
+					<p v-if="section.text" class="pq-record-card__text">
+						{{ section.text }}
+					</p>
+					<dl
+						v-if="section.rows.length"
+						class="pq-record-card__rows"
+						:style="section.labelWidth ? { '--_pq-record-label': section.labelWidth + 'px' } : null">
+						<div v-for="(row, at) in section.rows" :key="at" class="pq-record-card__row">
+							<dt>{{ row.label }}</dt>
+							<dd>{{ row.value }}</dd>
+						</div>
+					</dl>
+					<div v-if="section.notice" class="pq-record-card__notice" data-testid="record-details-notice">
+						<span class="pq-record-card__notice-text">
+							<strong>{{ section.notice.title }}</strong>
+							<span v-if="section.notice.text" class="pq-record-details__meta">{{ section.notice.text }}</span>
+						</span>
+						<span class="pq-record-card__notice-end">
+							<span v-if="section.notice.badge" class="pq-record-badge pq-record-badge--waiting">{{ section.notice.badge }}</span>
+							<a
+								v-if="section.notice.link"
+								:href="section.notice.link.href || hrefOf(section.notice.link.route)"
+								@click="follow($event, section.notice.link)">{{ section.notice.link.label }}</a>
+						</span>
+					</div>
+					<ul v-if="section.items.length" class="pq-record-card__items">
+						<li v-for="(item, at) in section.items" :key="at" class="pq-record-card__item">
+							<span class="pq-record-card__code">{{ item.code }}</span>
+							<span class="pq-record-card__item-text">
+								<span class="pq-record-card__item-title">{{ item.title }}</span>
+								<span v-if="item.text" class="pq-record-details__meta">{{ item.text }}</span>
+							</span>
+							<span v-if="item.badge" class="pq-record-badge" :class="['pq-record-badge--' + item.tone]">{{ item.badge }}</span>
+						</li>
+					</ul>
+					<ul v-if="section.people.length" class="pq-record-card__people">
+						<li v-for="(entry, at) in section.people" :key="at" class="pq-record-card__person">
+							<span class="pq-record-card__mark" aria-hidden="true">{{ entry.mark }}</span>
+							<span class="pq-record-card__item-text">
+								<strong translate="no">{{ entry.title }}</strong>
+								<span v-if="entry.text" class="pq-record-details__meta">{{ entry.text }}</span>
+							</span>
+							<span v-if="entry.badge" class="pq-record-badge" :class="['pq-record-badge--' + entry.tone]">{{ entry.badge }}</span>
+						</li>
+					</ul>
+					<div v-for="(note, at) in section.notes" :key="'note-' + at" class="pq-record-card__note">
+						<strong v-if="note.title">{{ note.title }}</strong>
+						<span>{{ note.text }} <a
+							v-if="note.link"
+							:href="note.link.href || hrefOf(note.link.route)"
+							@click="follow($event, note.link)">{{ note.link.label }}</a></span>
+					</div>
+					<p v-if="section.note" class="pq-record-card__note-line">
+						{{ section.note }}
+					</p>
+					<a
+						v-if="section.link"
+						class="pq-record-card__link"
+						:href="section.link.href || hrefOf(section.link.route)"
+						@click="follow($event, section.link)">{{ section.link.label }}</a>
+				</section>
+			</div>
+		</div>
+		<SignInSecurity
+			v-if="session && recordView.signIns"
+			class="pq-details__section"
+			:api="api"
+			:t="t"
+			:locale="locale"
+			@removed="$emit('removed')" />
+	</section>
 </template>
 
 <script>
@@ -312,13 +461,14 @@ import { defineAsyncComponent } from 'vue'
 import { tabStorage, takeDownloadToken } from '../../../shared/downloadLink.js'
 import { offersNews } from '../../../shared/newsChoice.js'
 import { routeForNav } from '../../../shared/portalNav.js'
-import { portalTextIn } from '../../components/mijn/greeting.js'
+import { greetingOrganisationFor, portalTextIn } from '../../components/mijn/greeting.js'
 import { detailsLeadsAndRest, detailsSectionsOf } from '../../components/mijn/home.js'
 import { siteHref } from '../../components/mijn/rows.js'
 import { createDetailsEdits, firstEdit } from './detailsEdits.js'
 import { EXPORT_LINES, exportStateOf } from './detailsExport.js'
 import { calendarDate, readerLocale } from './format.js'
 import { noticeSentences } from './noticeSummary.js'
+import { recordPage } from './recordDetails.js'
 import { addressLines, detailsCardsIn, reasonText, showsUnavailable } from './registeredDetails.js'
 
 /** Where the resident changes their notice choices. */
@@ -375,6 +525,33 @@ export default {
 	},
 
 	computed: {
+		/**
+		 * The page drawn from the linked record, or null: only when the server
+		 * answered with the record and the portal sets `detailsRecord`.
+		 *
+		 * @return {object|null}
+		 * @spec openspec/changes/details-from-linked-record/specs/registered-details/spec.md
+		 */
+		recordView() {
+			if (this.details?.available !== true || this.details?.kind !== 'record') {
+				return null
+			}
+			return recordPage(this.portal?.detailsRecord, this.details.record, readerLocale(this.locale))
+		},
+
+		/**
+		 * The organisation button under the heading (`detailsRecord.organisation`
+		 * true): the overview's `greetingOrganisation`, filled from the session.
+		 *
+		 * @return {{label: string, route: string}|null}
+		 */
+		recordOrganisation() {
+			if (this.portal?.detailsRecord?.organisation !== true) {
+				return null
+			}
+			return greetingOrganisationFor(this.portal?.greetingOrganisation, this.session, readerLocale(this.locale))
+		},
+
 		/**
 		 * The pages another app adds to the details page: those that lead it,
 		 * and the rest.
@@ -611,6 +788,21 @@ export default {
 			const saved = await this.api.saveExport(token)
 			if (this.live) {
 				this.exportState = saved?.ok ? 'saved' : 'gone'
+			}
+		},
+
+		/**
+		 * Follow a link of the record page: an in-site route opens in the shell,
+		 * an href as a plain link.
+		 *
+		 * @param {Event} event The click.
+		 * @param {{route: string, href: string}} link The link.
+		 * @return {void}
+		 */
+		follow(event, link) {
+			if (link?.route && !link.href) {
+				event.preventDefault()
+				this.navigate(link.route)
 			}
 		},
 

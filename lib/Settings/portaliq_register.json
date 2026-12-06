@@ -3,7 +3,7 @@
     "info": {
         "title": "Portaliq Register",
         "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry, traffic record, form and landing-page submission the app reads and writes.",
-        "version": "0.183.0"
+        "version": "0.184.0"
     },
     "x-openregister": {
         "type": "application",
@@ -20,7 +20,7 @@
                 "slug": "portaliq",
                 "title": "Portaliq Register",
                 "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry and traffic record the app reads and writes.",
-                "version": "0.183.0",
+                "version": "0.184.0",
                 "schemas": [
                     "exampleDocument",
                     "glossaryTerm",
@@ -2931,7 +2931,7 @@
             "portal": {
                 "slug": "portal",
                 "icon": "Web",
-                "version": "0.75.0",
+                "version": "0.76.0",
                 "title": "Portal",
                 "authorization": {
                     "read": [
@@ -3781,6 +3781,12 @@
                             "message.created",
                             "news"
                         ]
+                    },
+                    "detailsRecord": {
+                        "title": "My details from the linked record",
+                        "type": "object",
+                        "description": "When the signed-in account has no registration identifier but is linked to a register object (the objectRegister, objectSchema and objectId claims), My details draws that object with this layout (board kvk/PtCompany). meta, title and intro sit above the cards; organisation true shows the greetingOrganisation button; actions are buttons ({label, route|href, tone primary|secondary, icon download}). main and aside are lists of sections: {title, action {label, route, icon edit}, lead, leadMeta, text, rows [{label, value}], labelWidth, list {path, code, title, text, badge, badgeTone}, people {path, mark, title, text, badge, badgeTone}, notice {title, text, badge, link}, notes [{title, text, link}], note, link, tone tint}. Every text may carry {path} placeholders read from the record, with |date or |moment, and a per-language map under the same key plus s (titles, labels). A row, list item or section whose placeholders are all empty is left out. signIns true keeps the sign-in devices under the cards. Empty keeps My details as it was.",
+                        "example": {"title": "{tradeName}", "main": [{"title": "Onderneming", "rows": [{"label": "KVK-nummer", "value": "{kvkNumber}"}]}]}
                     },
                     "detailsCards": {
                         "title": "Cards at the end of My details",

@@ -276,6 +276,12 @@ class PortalShellTest extends TestCase {
 		$this->assertSame(expected: 'KVK-ORGA', actual: $split['senderMark']);
 		$this->assertSame(expected: '7', actual: $split['listNote']);
 		$this->assertSame(expected: '', actual: $split['detailNote']);
+		$this->assertNull(actual: $shell->project(portal: [])['detailsRecord']);
+		$this->assertNull(actual: $shell->project(portal: ['detailsRecord' => ['a', 'b']])['detailsRecord']);
+		$record = $shell->project(portal: ['detailsRecord' => ['title' => ' {tradeName} ', 'organisation' => true, 'main' => [['title' => 'Onderneming', 'rows' => [['label' => 'KVK-nummer', 'value' => '{kvkNumber}']], 'labelWidth' => 220, 'odd' => 1.5]]]])['detailsRecord'];
+		$this->assertSame(expected: '{tradeName}', actual: $record['title']);
+		$this->assertTrue(condition: $record['organisation']);
+		$this->assertSame(expected: ['title' => 'Onderneming', 'rows' => [['label' => 'KVK-nummer', 'value' => '{kvkNumber}']], 'labelWidth' => 220], actual: $record['main'][0]);
 	}//end testTheInboxFromLineIsOnOnlyWhenThePortalSaysTrue()
 
 	/**
