@@ -27,6 +27,7 @@ const fenna = {
 		organisationName: 'Bakkerij De Gouden Korst',
 		kvkNumber: '90012345',
 		legalForm: 'Eenmanszaak',
+		registeredOn: '2026-12-03',
 	},
 }
 
@@ -42,7 +43,7 @@ test('mijn-kvk fills Je organisatie from the account claims, in Dutch', () => {
 			{ key: 'kvkNumber', label: 'KVK-nummer', value: '90012345' },
 			{ key: 'legalForm', label: 'Rechtsvorm', value: 'Eenmanszaak' },
 		],
-		note: 'Gegevens uit het Handelsregister.',
+		note: 'Ingeschreven op 3 december 2026',
 		aside: true,
 		link: { label: 'Bekijken', route: '/mijn/details' },
 	})
@@ -55,7 +56,9 @@ test('the card speaks the page language, en-GB through en', () => {
 		english.rows.map((row) => row.label),
 		['Name', 'KVK number', 'Legal form'],
 	)
-	assert.equal(english.note, 'Details from the Business Register.')
+	assert.equal(english.note, 'Registered on 3 December 2026')
+	// Without the fact the note is left out.
+	assert.equal(organisationCardFor(card, { ...fenna, organisationFacts: { kvkNumber: '90012345' } }, 'nl').note, '')
 })
 
 test('a person who signs in for no company sees no card', () => {

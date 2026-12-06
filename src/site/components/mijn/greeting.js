@@ -7,6 +7,7 @@
 // it.
 //
 // @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-greeting-block-opens-the-overview
+import { filledFrom } from '../../pages/e/recordDetails.js'
 
 /**
  * The first name the session gives, or ''.
@@ -212,7 +213,8 @@ export function organisationCardFor(card, session, locale) {
 	return {
 		title,
 		rows,
-		note: inLanguage(card.notes, card.note),
+		// The note may name a fact: "Ingeschreven op {registeredOn|date}" (board kvk/PtHome).
+		note: filledFrom(inLanguage(card.notes, card.note), facts, lang || 'nl'),
 		...(card.placement === 'aside' ? { aside: true } : {}),
 		...(intro !== '' ? { intro } : {}),
 		...(link ? { link } : {}),
