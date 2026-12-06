@@ -11,9 +11,8 @@
  * @e2e openspec/specs/portal-account-administration/spec.md
  */
 
-import type { Page } from '@playwright/test'
-
 import { expect, test } from '@playwright/test'
+import { openDetailTab } from './detail-tab.ts'
 
 const ADMIN = Buffer.from('admin:admin').toString('base64')
 
@@ -21,42 +20,6 @@ const STAFF_HEADERS = {
 	Authorization: `Basic ${ADMIN}`,
 	'OCS-APIRequest': 'true',
 	requesttoken: 'x',
-}
-
-/**
- * Open the portal page's Settings tab. nextcloud-vue keeps as many tabs in the
- * strip as fit and lists the rest under "More" as menu items, so Settings is
- * a tab on a wide strip and a menu item on a narrower one. Both are retried
- * until one opens.
- *
- * @param page The portal page.
- * @return nothing
- */
-async function openSettings(page: Page): Promise<void> {
-	const name = /^\s*(Instellingen|Settings)\s*$/
-	const tab = page.getByRole('tab', { name })
-	const more = page.getByRole('tab', { name: /^\s*(More|Meer)\s*$/ })
-	await expect
-		.poll(
-			async () => {
-				if (await tab.isVisible()) {
-					await tab.click()
-					return true
-				}
-				if (await more.isVisible()) {
-					await more.click()
-					const item = page.getByRole('menuitem', { name })
-					if (await item.isVisible()) {
-						await item.click()
-						return true
-					}
-					await page.keyboard.press('Escape')
-				}
-				return false
-			},
-			{ message: 'the portal page lists Settings as a tab or under More', timeout: 30_000 },
-		)
-		.toBe(true)
 }
 
 /** The seeded portal's sign-in settings as they were, to put back. */
@@ -194,7 +157,7 @@ test.describe('identity-staff-account-screens', () => {
 		await page.goto(`/apps/portaliq/portals/${portal.id}`)
 		// The Registration widget is on the portal page's settings tab
 		// (PortalDetail: portal-settings-registration), as the board draws it.
-		await openSettings(page)
+		await openDetailTab(page, /^\s*(Instellingen|Settings)\s*$/)
 		await page.getByText('Anyone, after a staff member approves').click()
 		await page.getByTestId('portal-registration-save').click()
 		await expect(page.getByText('Your choices are saved.')).toBeVisible()
@@ -211,7 +174,7 @@ test.describe('identity-staff-account-screens', () => {
 		).toBeTruthy()
 
 		await page.reload()
-		await openSettings(page)
+		await openDetailTab(page, /^\s*(Instellingen|Settings)\s*$/)
 		const row = page.getByTestId('portal-registration-waiting').getByText(email)
 		await expect(row).toBeVisible()
 		// This registration's own row: others may be waiting as well.

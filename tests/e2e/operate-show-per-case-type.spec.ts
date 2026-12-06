@@ -18,6 +18,7 @@
 import type { APIRequestContext } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
+import { openDetailTab } from './detail-tab.ts'
 import {
 	ADMIN_HEADERS,
 	APP,
@@ -128,10 +129,8 @@ test.describe('operate-show-per-case-type', () => {
 		await login(page)
 		await page.goto(`${APP}/portals/${id}`)
 		// The case types sit on the portal page's settings tab.
-		const settingsTab = page.getByRole('tab', {
-			name: /^\s*(Instellingen|Settings)\s*$/,
-		})
-		await settingsTab.click()
+		const settings = /^\s*(Instellingen|Settings)\s*$/
+		await openDetailTab(page, settings)
 		const toggle = page
 			.getByTestId('case-type-e2e-internal')
 			.getByRole('switch', { name: 'Show in this portal' })
@@ -150,7 +149,7 @@ test.describe('operate-show-per-case-type', () => {
 		await expect(page.getByText('Your choices are saved.')).toBeVisible()
 
 		await page.reload()
-		await settingsTab.click()
+		await openDetailTab(page, settings)
 		await expect(
 			page
 				.getByTestId('case-type-e2e-internal')
