@@ -895,7 +895,7 @@ export function createPortalApi(config, store = {}) {
 		 *
 		 * @param {object} message An inbox row, carrying its `_source` provenance tag.
 		 * @return {Promise<object>} `{ ok, status }` result envelope.
-		 * @spec openspec/changes/inbox-mark-unread/specs/portal-notifications-and-preferences/spec.md#requirement-a-resident-may-mark-a-message-unread-again
+		 * @spec openspec/specs/portal-notifications-and-preferences/spec.md#requirement-a-resident-may-mark-a-message-unread-again
 		 */
 		async markMessageUnread(message) {
 			const path = inboxMessagePath(message, '/read')
@@ -2183,7 +2183,7 @@ export function createPortalApi(config, store = {}) {
 		 * @param {{id: (string|number), name: string}} file The file.
 		 * @param {Window|null} tab The tab opened on the click.
 		 * @return {Promise<object>} `{ ok }`, or `{ ok: false, status }`.
-		 * @spec openspec/changes/inbox-open-file/specs/portal-notifications-and-preferences/spec.md#requirement-a-split-inbox-may-open-an-attachment-in-a-new-tab
+		 * @spec openspec/specs/portal-notifications-and-preferences/spec.md#requirement-a-split-inbox-may-open-an-attachment-in-a-new-tab
 		 */
 		async openFile(collection, id, file, tab) {
 			if (!tab) {

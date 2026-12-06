@@ -2511,7 +2511,7 @@ class ContributionControllerTest extends TestCase {
 	 * inbox-mark-unread: only `read: false` reaches the writer, on the
 	 * subject's own message; portaliq's own notices need no declaration.
 	 *
-	 * @spec openspec/changes/inbox-mark-unread/specs/portal-notifications-and-preferences/spec.md#requirement-a-resident-may-mark-a-message-unread-again
+	 * @spec openspec/specs/portal-notifications-and-preferences/spec.md#requirement-a-resident-may-mark-a-message-unread-again
 	 */
 	public function testMarkUnreadWritesOnlyReadFalseOnTheSubjectsOwnMessage(): void {
 		$received = [];
@@ -2534,7 +2534,7 @@ class ContributionControllerTest extends TestCase {
 	 * A collection that keeps its own read date refuses with 409 and writes
 	 * nothing: clearing the date would take back a receipt.
 	 *
-	 * @spec openspec/changes/inbox-mark-unread/specs/portal-notifications-and-preferences/spec.md#requirement-a-resident-may-mark-a-message-unread-again
+	 * @spec openspec/specs/portal-notifications-and-preferences/spec.md#requirement-a-resident-may-mark-a-message-unread-again
 	 */
 	public function testMarkUnreadRefusesACollectionWithItsOwnReadDate(): void {
 		$aggregate = $this->aggregate(
@@ -2555,7 +2555,7 @@ class ContributionControllerTest extends TestCase {
 	 * Another resident's message, or none, is the same 404; outside the
 	 * manifest is 403 before any write.
 	 *
-	 * @spec openspec/changes/inbox-mark-unread/specs/portal-notifications-and-preferences/spec.md#requirement-a-resident-may-mark-a-message-unread-again
+	 * @spec openspec/specs/portal-notifications-and-preferences/spec.md#requirement-a-resident-may-mark-a-message-unread-again
 	 */
 	public function testMarkUnreadForeignIs404AndOutsideTheManifestIs403(): void {
 		$writer = $this->createMock(PortalObjectWriter::class);
@@ -2987,7 +2987,7 @@ class ContributionControllerTest extends TestCase {
 	 * a declaration; the message is still proven the bearer's own on its
 	 * subjectRef before the file layer runs.
 	 *
-	 * @spec openspec/changes/own-message-files/specs/portal-notifications-and-preferences/spec.md#requirement-portaliqs-own-message-may-carry-files
+	 * @spec openspec/specs/portal-notifications-and-preferences/spec.md#requirement-portaliqs-own-message-may-carry-files
 	 */
 	public function testAnOwnMessageFileDownloadsAfterTheOwnershipCheck(): void {
 		$scoped = [];
@@ -3012,7 +3012,7 @@ class ContributionControllerTest extends TestCase {
 	/**
 	 * A foreign or absent own message is the same 404 as any other refusal.
 	 *
-	 * @spec openspec/changes/own-message-files/specs/portal-notifications-and-preferences/spec.md#requirement-portaliqs-own-message-may-carry-files
+	 * @spec openspec/specs/portal-notifications-and-preferences/spec.md#requirement-portaliqs-own-message-may-carry-files
 	 */
 	public function testAForeignOwnMessageFileIs404(): void {
 		$reader = $this->createMock(PortalObjectReader::class);

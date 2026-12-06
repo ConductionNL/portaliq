@@ -821,7 +821,7 @@ class PortalInboxReaderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/own-message-files/specs/portal-notifications-and-preferences/spec.md#requirement-portaliqs-own-message-may-carry-files
+	 * @spec openspec/specs/portal-notifications-and-preferences/spec.md#requirement-portaliqs-own-message-may-carry-files
 	 */
 	public function testAnOwnMessageWithFilesListsThem(): void {
 		$listed = [['id' => 9, 'name' => 'Bevestiging inschrijving.pdf', 'size' => 120000]];
