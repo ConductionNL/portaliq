@@ -959,7 +959,8 @@ test('the Zuiddrecht site lays out its own area as the MyMenu and MyCases boards
 	// 0.174.0: portal 0.67.0, detailsNotices (the notice choices summed up on My details, board zuidwaard/PtAccount).
 	// 0.175.0: portal 0.68.0, blockLayout opensRow (a detail opens on the open invoice, board zuidwaard/PtInvoices).
 	// 0.176.0: portal 0.69.0, blockLayout rows (a collection table drawn as a list, board zuidwaard/PtInvoices).
-	assert.equal(register.info.version, '0.176.0')
+	// 0.177.0: menu, glossaryTerm and a published page read across organisations (crossOrganisation).
+	assert.equal(register.info.version, '0.177.0')
 })
 
 // zuiddrecht-site-details: the portal names the organisation of the example
