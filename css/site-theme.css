@@ -5739,6 +5739,22 @@ body:has(.pq-plain__header) .pq-site__skip {
 	line-height: 1.5 !important;
 }
 
+/* A note with a mark (inbox-note-icon, board kvk/PtMessages): the 20 px mark
+   in the primary colour at the start of the first line, 12 px before the
+   text. Only a portal that declares inboxSplit.detailNoteIconPath gets it. */
+.pq-inbox-split__detail-note--icon.utrecht-paragraph {
+	display: flex;
+	align-items: flex-start;
+	gap: 12px;
+}
+
+.pq-inbox-split__detail-note-icon {
+	flex: none;
+	inline-size: 20px;
+	block-size: 20px;
+	color: var(--nldesign-color-primary, currentcolor);
+}
+
 /* My details drawn from the linked record (details-from-linked-record, board
    kvk/PtCompany): a head with a muted line, the title, a sentence, the
    organisation button and the buttons; then a main and a side column of

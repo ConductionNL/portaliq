@@ -3,7 +3,7 @@
     "info": {
         "title": "Portaliq Register",
         "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry, traffic record, form and landing-page submission the app reads and writes.",
-        "version": "0.184.0"
+        "version": "0.185.0"
     },
     "x-openregister": {
         "type": "application",
@@ -20,7 +20,7 @@
                 "slug": "portaliq",
                 "title": "Portaliq Register",
                 "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry and traffic record the app reads and writes.",
-                "version": "0.184.0",
+                "version": "0.185.0",
                 "schemas": [
                     "exampleDocument",
                     "glossaryTerm",
@@ -2931,7 +2931,7 @@
             "portal": {
                 "slug": "portal",
                 "icon": "Web",
-                "version": "0.76.0",
+                "version": "0.77.0",
                 "title": "Portal",
                 "authorization": {
                     "read": [
@@ -3641,7 +3641,8 @@
                             "listNotes": {"type": "object", "additionalProperties": {"type": "string", "maxLength": 300}},
                             "detailNote": {"type": "string", "maxLength": 300},
                             "detailNotes": {"type": "object", "additionalProperties": {"type": "string", "maxLength": 300}},
-                            "senderMark": {"type": "string", "maxLength": 8}
+                            "senderMark": {"type": "string", "maxLength": 8},
+                            "detailNoteIconPath": {"type": "string", "maxLength": 2000, "pattern": "^[MmLlHhVvCcSsQqTtAaZz0-9 ,.eE-]*$", "description": "An SVG path on a 24 px grid drawn before detailNote in the primary colour (board kvk/PtMessages: a shield). Empty draws the note without a mark."}
                         },
                         "example": {"intro": "Je hebt {count} berichten, {unread} zijn nieuw.", "senderMark": "KVK"}
                     },

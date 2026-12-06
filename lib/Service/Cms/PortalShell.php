@@ -708,7 +708,7 @@ class PortalShell {
 	 *
 	 * @param mixed $split The portal's `inboxSplit`.
 	 *
-	 * @return array<string, mixed>|null `intro`, `listNote`, `detailNote`, `senderMark` and their language maps.
+	 * @return array<string, mixed>|null `intro`, `listNote`, `detailNote`, `senderMark`, `detailNoteIconPath` and their language maps.
 	 *
 	 * @spec openspec/changes/archive/2026-12-06-inbox-split/specs/portal-notifications-and-preferences/spec.md#requirement-a-portal-may-show-its-messages-as-a-list-beside-the-open-message
 	 */
@@ -724,6 +724,13 @@ class PortalShell {
 		}
 
 		$out['senderMark'] = mb_substr($this->text(value: ($split['senderMark'] ?? '')), 0, 8);
+
+		// A mark before the note: an SVG path only, anything else draws none.
+		$icon = substr($this->text(value: ($split['detailNoteIconPath'] ?? '')), 0, 2000);
+		$out['detailNoteIconPath'] = '';
+		if (preg_match('/^[MmLlHhVvCcSsQqTtAaZz0-9 ,.eE-]+$/', $icon) === 1) {
+			$out['detailNoteIconPath'] = $icon;
+		}
 
 		return $out;
 	}//end inboxSplit()
