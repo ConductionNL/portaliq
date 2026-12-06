@@ -139,6 +139,8 @@ class PortalShell {
 			// The portal's own head over an open record: status badge, meta line, intro.
 			'recordHeads'    => (new PortalRecordHeads())->project(heads: ($portal['recordHeads'] ?? null)),
 			'breadcrumb'     => $this->breadcrumb(portal: $portal),
+			// The own area without a trail (boards kvk/PtHome and the other Mijn KVK pages).
+			'ownAreaBreadcrumb' => (($portal['ownAreaBreadcrumb'] ?? true) !== false),
 			'residentMenu'   => $this->residentMenu->project(portal: $portal),
 			// How Mijn zaken draws its list (zuiddrecht-resident-pages-match-the-boards).
 			'myCases'        => $this->myCases(portal: $portal),

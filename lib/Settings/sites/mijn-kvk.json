@@ -167,6 +167,7 @@
 			}
 		},
 		"accountLabel": "Inloggen",
+		"ownAreaBreadcrumb": false,
 		"regions": {
 			"header": [
 				{
