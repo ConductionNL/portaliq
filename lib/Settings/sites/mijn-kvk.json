@@ -474,7 +474,13 @@
 				"zaakafhandelapp:citizenZaken",
 				"zaakafhandelapp:citizenTaken",
 				"zaakafhandelapp:citizenBerichten",
-				"dossiq:mijnDocumenten"
+				"dossiq:mijnDocumenten",
+				"access",
+				"dossiq:mijnZaken",
+				"dossiq:verzoeken",
+				"dossiq:lopendeZaken",
+				"dossiq:sharedCases",
+				"dossiq:berichten"
 			]
 		},
 		"footer": {
