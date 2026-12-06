@@ -593,7 +593,7 @@
 </template>
 
 <script>
-import { defineAsyncComponent } from 'vue'
+import { defineAsyncComponent, markRaw } from 'vue'
 import BrandHeader from './components/BrandHeader.vue'
 import FooterColumns from './components/FooterColumns.vue'
 import MarkdownBlock from './components/MarkdownBlock.vue'
@@ -672,17 +672,10 @@ import { loadSiteEditor } from './lib/loadSiteEditor.js'
 import { blocksOwnHeading } from './lib/pageHeading.js'
 import { withPortalTexts } from './lib/portalTexts.js'
 import { pageRegionsOf, resolveRegions } from './lib/regions.js'
-import {
-	loadPerRecordRows,
-	openTaskCount,
-	ownAreaLink as ownAreaLinkFor,
-	menuCurrentRoute,
-	residentBarMenu,
-	residentMenuGroups,
-	showsResidentMenu,
-	withAreaName,
-	withPortalNames,
-} from './lib/residentMenu.js'
+// The resident menu itself (lib/residentMenu.js) loads with the account
+// reads, once a resident is signed in: a public page never shows it
+// (public-bundle-budget). Only the area's name and link stay in the entry.
+import { ownAreaLink as ownAreaLinkFor, withAreaName } from './lib/residentArea.js'
 import { isSharedDossierRoute, sharedDossierToken } from './lib/sharedDossier.js'
 import {
 	footerIn,
@@ -713,7 +706,7 @@ import {
 	showsGeneratedSearch,
 } from './lib/siteSearch.js'
 import { menuRouteOf, subjectCrumbs, subjectOf } from './lib/subjectTrail.js'
-import { isSurveyRoute, surveyAnchor } from './lib/surveyAnswer.js'
+import { isSurveyRoute, surveyAnchor } from './lib/surveyRoute.js'
 import { hasWayInLink, waysInFrom, waysInTranslator } from './lib/waysIn.js'
 import { openRecordEntry } from './pages/collections/index.js'
 import { confirmEmailFromLink, contactPromptWanted } from './pages/e/index.js'
@@ -924,6 +917,8 @@ export default {
 			// The rows a page lists itself per row of (`perRecord`), by
 			// `<app>:<collection>` (site-mijn-omgeving-components REQ-SMO-020).
 			recordRows: {},
+			// lib/residentMenu.js once loaded (loadAccount), null before.
+			residentMenuLib: null,
 			// The resident's open tasks, counted beside "My tasks" in the menu.
 			openTasks: 0,
 
@@ -1128,8 +1123,10 @@ export default {
 			if (!this.ownBarMenu) {
 				return route
 			}
-			return menuCurrentRoute(route, {
-				groups: residentMenuGroups(this.nav, this.residentMenuSource),
+			// ownBarMenu is null until lib/residentMenu.js has loaded.
+			const lib = this.residentMenuLib
+			return lib.menuCurrentRoute(route, {
+				groups: lib.residentMenuGroups(this.nav, this.residentMenuSource),
 				nav: this.nav,
 				contributions: this.account?.contributions || null,
 			})
@@ -1355,8 +1352,8 @@ export default {
 					// The resident's own items in the groups of the menu beside
 					// `/mijn` (site-resident-menu), so both menus read alike.
 					residentGroups:
-						this.session && this.nav.length > 0
-							? residentMenuGroups(this.nav, this.residentMenuSource)
+						this.session && this.nav.length > 0 && this.residentMenuLib
+							? this.residentMenuLib.residentMenuGroups(this.nav, this.residentMenuSource)
 							: [],
 					menus: menusWithAddresses(
 						headerMenusOf(this.menus),
@@ -1485,10 +1482,11 @@ export default {
 			if (this.residentMenuInHeader) {
 				return []
 			}
-			if (!showsResidentMenu(this.session, this.route, this.nav)) {
+			const lib = this.residentMenuLib
+			if (!lib || !lib.showsResidentMenu(this.session, this.route, this.nav)) {
 				return []
 			}
-			return residentMenuGroups(this.nav, this.residentMenuSource)
+			return lib.residentMenuGroups(this.nav, this.residentMenuSource)
 		},
 
 		/**
@@ -1550,8 +1548,12 @@ export default {
 			if (!this.residentMenuInHeader) {
 				return null
 			}
-			return residentBarMenu(
-				residentMenuGroups(this.nav, this.residentMenuSource),
+			const lib = this.residentMenuLib
+			if (!lib) {
+				return null
+			}
+			return lib.residentBarMenu(
+				lib.residentMenuGroups(this.nav, this.residentMenuSource),
 				this.site?.accountLabel || this.t('My area'),
 			)
 		},
@@ -1683,11 +1685,11 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-12-portal-shared-runtime/specs/portal-shared-runtime/spec.md#requirement-the-portal-must-boot-the-shared-runtime-and-ship-no-react
 		 */
 		nav() {
-			if (!this.session || !this.account.contributions) {
+			if (!this.session || !this.account.contributions || !this.residentMenuLib) {
 				return []
 			}
 			// A portal may name a contributed page its own way (residentMenu.labels).
-			return withPortalNames(
+			return this.residentMenuLib.withPortalNames(
 				buildNav(
 					this.account.contributions.contributions,
 					this.t,
@@ -2401,6 +2403,28 @@ export default {
 		},
 
 		/**
+		 * Load the resident menu (lib/residentMenu.js) once, beside the
+		 * account reads: only a signed-in resident sees it, so a public
+		 * first load does not carry it (public-bundle-budget).
+		 *
+		 * @return {Promise<void>} Resolves when it is loaded.
+		 *
+		 * @spec openspec/specs/site-resident-menu/spec.md#requirement-the-residents-own-items-must-sit-in-a-menu-beside-the-content-req-srm-002
+		 */
+		async loadResidentMenu() {
+			if (this.residentMenuLib) {
+				return
+			}
+			try {
+				const lib = await import(/* webpackChunkName: "resident-menu" */ './lib/residentMenu.js')
+				this.residentMenuLib = markRaw({ ...lib })
+			} catch {
+				// The page still renders; only the own menu stays away until
+				// the next account read asks for it again.
+			}
+		},
+
+		/**
 		 * Read what the signed-in navigation is built from, as `/portal`
 		 * does: the contributions aggregate, the message threads and the
 		 * news feed, each fail-closed. Then follow the route the navigation
@@ -2419,6 +2443,7 @@ export default {
 				this.api.getContributions(),
 				this.api.fetchThreads(),
 				this.api.fetchNewsFeed(),
+				this.loadResidentMenu(),
 			])
 			this.unreadOverride = null
 			this.contactPrompt = await contactPromptWanted(this.session)
@@ -2429,10 +2454,12 @@ export default {
 				news: news || [],
 			}
 			this.followAccountRoute()
-			this.recordRows = await loadPerRecordRows(
-				contributions?.contributions,
-				this.api,
-			)
+			this.recordRows = this.residentMenuLib
+				? await this.residentMenuLib.loadPerRecordRows(
+					contributions?.contributions,
+					this.api,
+				)
+				: {}
 			// The count beside "My tasks", from the same reads that page lists:
 			// the portal's tasks and what the apps ask in their tasks blocks.
 			this.openTasks = await this.myTasksCount(contributions)
@@ -2457,8 +2484,8 @@ export default {
 			if (shellSections({ session: this.session, ...this.account }).tasks !== true) {
 				return 0
 			}
-			const portal = typeof this.api.fetchTasks === 'function'
-				? openTaskCount(await this.api.fetchTasks().catch(() => null))
+			const portal = typeof this.api.fetchTasks === 'function' && this.residentMenuLib
+				? this.residentMenuLib.openTaskCount(await this.api.fetchTasks().catch(() => null))
 				: 0
 			// The tasks page's own chunk: the shell's entry stays as small as it was.
 			const { contributedTaskCount } = await import('./pages/inbox/contributedTasks.js')
