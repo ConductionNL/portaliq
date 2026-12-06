@@ -3,7 +3,7 @@
     "info": {
         "title": "Portaliq Register",
         "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry, traffic record, form and landing-page submission the app reads and writes.",
-        "version": "0.177.0"
+        "version": "0.178.0"
     },
     "x-openregister": {
         "type": "application",
@@ -20,7 +20,7 @@
                 "slug": "portaliq",
                 "title": "Portaliq Register",
                 "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry and traffic record the app reads and writes.",
-                "version": "0.177.0",
+                "version": "0.178.0",
                 "schemas": [
                     "exampleDocument",
                     "glossaryTerm",
@@ -6286,7 +6286,10 @@
                 "title": "Menu",
                 "authorization": {
                     "read": [
-                        "public"
+                        {
+                            "group": "public",
+                            "crossOrganisation": true
+                        }
                     ],
                     "export": [
                         "public"
@@ -6463,6 +6466,7 @@
                     "read": [
                         {
                             "group": "public",
+                            "crossOrganisation": true,
                             "match": {
                                 "status": "published"
                             }
@@ -6938,7 +6942,10 @@
                 "title": "Glossary Term",
                 "authorization": {
                     "read": [
-                        "public"
+                        {
+                            "group": "public",
+                            "crossOrganisation": true
+                        }
                     ],
                     "export": [
                         "public"

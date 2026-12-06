@@ -496,7 +496,13 @@ class PortaliqRegisterConfigTest extends TestCase {
 		$this->assertSame(expected: ['field', 'in'], actual: self::$register['components']['schemas']['portal']['properties']['blockLayout']['items']['properties']['opensRow']['required']);
 		// 0.176.0 (portal 0.69.0): a blockLayout entry's `rows`, how a collection table drawn as a list reads (board zuidwaard/PtInvoices: Al je facturen). Additive.
 		$this->assertSame(expected: 'object', actual: self::$register['components']['schemas']['portal']['properties']['blockLayout']['items']['properties']['rows']['type']);
-		// 0.177.0 (portal 0.70.0): `ownAreaBreadcrumb`, whether the own area's pages show the breadcrumb trail (board kvk/PtHome has none). Additive; default true.
+		// 0.177.0: the world-readable read rules (menu, glossaryTerm, a published page)
+		// carry crossOrganisation true (openregister rbac-cross-organisation-is-explicit).
+		foreach (['menu', 'glossaryTerm', 'page'] as $slug) {
+			$rule = self::$register['components']['schemas'][$slug]['authorization']['read'][0];
+			$this->assertTrue(condition: $rule['crossOrganisation'] ?? false, message: $slug.' reads across organisations.');
+		}
+		// 0.178.0 (portal 0.70.0): `ownAreaBreadcrumb`, whether the own area's pages show the breadcrumb trail (board kvk/PtHome has none). Additive; default true. Written as 0.177.0 on its branch, moved past development's 0.177.0 (crossOrganisation read rules) at merge time.
 		$this->assertSame(expected: 'boolean', actual: self::$register['components']['schemas']['portal']['properties']['ownAreaBreadcrumb']['type']);
 		$this->assertTrue(condition: self::$register['components']['schemas']['portal']['properties']['ownAreaBreadcrumb']['default']);
 		$this->assertSame(expected: '0.70.0', actual: self::$register['components']['schemas']['portal']['version']);
@@ -548,8 +554,8 @@ class PortaliqRegisterConfigTest extends TestCase {
 		// 0.149.0 (portalMessage 0.9.0): `senderRole`, who sent the message as the resident reads it (the inbox block's line names it). Additive.
 		$this->assertSame(expected: 120, actual: self::$register['components']['schemas']['portalPage']['properties']['pages']['items']['properties']['blocks']['items']['properties']['groupHeading']['maxLength']);
 		$this->assertSame(expected: 400, actual: self::$register['components']['schemas']['portalPage']['properties']['pages']['items']['properties']['blocks']['items']['properties']['iconPath']['maxLength']);
-		$this->assertSame(expected: '0.177.0', actual: self::$register['info']['version']);
-		$this->assertSame(expected: '0.177.0', actual: self::$register['components']['registers']['portaliq']['version']);
+		$this->assertSame(expected: '0.178.0', actual: self::$register['info']['version']);
+		$this->assertSame(expected: '0.178.0', actual: self::$register['components']['registers']['portaliq']['version']);
 		$this->assertSame(expected: '0.3.0', actual: self::$register['components']['schemas']['messageThread']['version']);
 		$this->assertSame(expected: 'string', actual: self::$register['components']['schemas']['messageThread']['properties']['recordUrl']['type']);
 		$this->assertSame(expected: '0.5.0', actual: self::$register['components']['schemas']['portalSubmission']['version']);
@@ -609,8 +615,8 @@ class PortaliqRegisterConfigTest extends TestCase {
 		// 0.147.0 (portal 0.44.0): `organisationCard`, the signed-in company's facts on the overview (example-site-mijn-kvk T03). Additive.
 		// 0.148.0 (portal 0.45.0): `greetingLines` and `residentMenu.cardLabels`, the greeting line and the menu card label per language (greeting-line-in-the-page-language). Additive.
 		// 0.149.0 (portalMessage 0.9.0): `senderRole`, who sent the message as the resident reads it (the inbox block's line names it). Additive.
-		$this->assertSame(expected: '0.177.0', actual: self::$register['info']['version']);
-		$this->assertSame(expected: '0.177.0', actual: self::$register['components']['registers']['portaliq']['version']);
+		$this->assertSame(expected: '0.178.0', actual: self::$register['info']['version']);
+		$this->assertSame(expected: '0.178.0', actual: self::$register['components']['registers']['portaliq']['version']);
 		$this->assertSame(expected: 'string', actual: self::$register['components']['schemas']['portalPage']['properties']['pages']['items']['properties']['blocks']['items']['properties']['messageTo']['type']);
 		$this->assertContains(needle: 'yivi', haystack: self::$register['components']['schemas']['portalAccount']['properties']['identityType']['enum']);
 		$this->assertSame(expected: 'date-time', actual: self::$register['components']['schemas']['guardianMessage']['properties']['readAt']['format']);
