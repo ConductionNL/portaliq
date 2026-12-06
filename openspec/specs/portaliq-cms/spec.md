@@ -1,4 +1,9 @@
+# portaliq-cms Specification
 
+## Purpose
+The portal site's content and chrome as the CMS serves them: the portal's logo, its header and footer, and the blocks an example site carries.
+
+## Requirements
 
 ### Requirement: A portal shows its set's logo or none, never another organisation's (REQ-NFL-001)
 
@@ -209,3 +214,57 @@ lie on the set's light primary band.
 - **GIVEN** a portal whose `signInPage` names `ground`, `unavailable`, `blocks` and `breadcrumb: false`
 - **WHEN** a visitor opens its sign-in page
 - **THEN** the page lies on the light band without a breadcrumb trail, with the card of ways not offered under the account card and the blocks beside the cards
+
+### Requirement: Block buttons take the set's block button height
+The buttons of a toned note and of a sign-in page block SHALL be as high as `--nldesign-website-block-button-height`, edge included, and 44px when the set does not set it.
+
+#### Scenario: Mijn KVK's help block
+- GIVEN the kvk set with `--nldesign-website-block-button-height: 48px`
+- WHEN a visitor opens Mijn KVK's start page or sign-in page
+- THEN "Veelgestelde vragen" and "Bel of chat" in the help block are 48px high
+
+#### Scenario: A set without the token
+- GIVEN a set that does not set `--nldesign-website-block-button-height`
+- WHEN a visitor opens a page with a toned note or sign-in blocks
+- THEN their buttons are 44px high, as before
+
+### Requirement: A sign-in card's line is its own row beside blocks
+On a sign-in page that carries blocks, a card without a mark SHALL render its line after the card's head, as the card's own row. Elsewhere the line SHALL stay inside the title's block.
+
+#### Scenario: Mijn KVK's account card
+- GIVEN mijn-kvk's sign-in page with blocks and the card "Met je KVK-account" without a mark
+- WHEN a visitor opens /mijn
+- THEN the line "Voor ondernemers die van KVK een account kregen bij hun inschrijving." is a sibling after the card's head
+- AND it stands 14px under the title, as before
+
+#### Scenario: A page without blocks
+- GIVEN a sign-in page without blocks
+- WHEN a visitor opens it
+- THEN each card's line stays inside the title's block, as before
+
+### Requirement: The sign-in page may keep its own edge
+The site SHALL read the sign-in page's inline room and top room inside the own area from `--nldesign-website-account-signin-inset` and `--nldesign-website-account-signin-padding-block-start`, each falling back to the signed-in content's token.
+
+#### Scenario: Mijn KVK's sign-in page on the header column
+- GIVEN the kvk set with the signed-in content inset 24 and the sign-in inset 0 and top room 0
+- WHEN a visitor opens /mijn without a session
+- THEN the title "Inloggen bij Mijn KVK" starts at x 114 on a 1440px screen
+- AND Fenna's overview, once she is signed in, still starts at x 138
+
+#### Scenario: A set without the tokens
+- GIVEN a set that names neither token
+- WHEN a visitor opens the sign-in page
+- THEN it keeps the signed-in content's room, as before
+
+### Requirement: A set may draw a band edge to edge
+Where a set declares `--nldesign-website-band-full-bleed: on`, rows on a band SHALL draw the band as wide as the page, its rows on the page column. Otherwise the band SHALL keep the page column and paint its ground to the viewport edge as before.
+
+#### Scenario: The Mijn KVK start page
+- GIVEN mijn-kvk's start page with its first rows on the primary-light band and the kvk set opting in
+- WHEN a visitor opens it on a 1440px screen
+- THEN the band is 1440 wide with no shadow and its title starts at x 114
+
+#### Scenario: Another set
+- GIVEN a set without the option
+- WHEN a visitor opens a page with rows on a band
+- THEN the band is the page column wide and its ground reaches the edge by its shadow
