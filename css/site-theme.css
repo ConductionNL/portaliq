@@ -6233,3 +6233,18 @@ body:has(.pq-plain__header) .pq-site__skip {
 		background-color: transparent;
 	}
 }
+
+/*
+ * ON THE ACCOUNT GROUND THE ONE-BLOCK HEADER STANDS ON THAT GROUND TOO
+ * (header-card-on-account-ground). account-ground paints the grey on the
+ * main only, so the header's parent stays white and a white header is no
+ * card there, while boards kvk/PtHome, PtMessages and PtCompany draw the page
+ * grey with the header a white block on it. With both opt-ins the site
+ * itself takes the ground on a signed-in page (not on the sign-in page);
+ * every band paints its own colour, so what a reader sees does not change.
+ */
+@container style(--nldesign-website-header-one-ground: on) and style(--nldesign-website-account-ground: on) {
+	.pq-site:has(.pq-site__main .pq-account):not(:has(.pq-signin)) {
+		background-color: var(--nldesign-website-account-ground-color, transparent);
+	}
+}
