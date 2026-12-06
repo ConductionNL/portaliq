@@ -78,6 +78,16 @@ test('the offer is kept instead of the browser showing its own bar', async () =>
 	assert.equal(component.computed.visible.call(self), true)
 })
 
+// The shell catches the first offer before the banner loads, and hands it over.
+test('an offer the shell caught shows the banner as soon as it mounts', async () => {
+	const component = await loadSfc(FILE)
+	const event = { preventDefault: () => {} }
+	const state = component.data.call({ offered: event, storage: memory() })
+
+	assert.equal(state.offer, event)
+	assert.equal(component.computed.visible.call({ ...instance(), ...state }), true)
+})
+
 // Scenario "Not now": the control disappears for this page view.
 test('"Not now" hides the banner for this page view', async () => {
 	const component = await loadSfc(FILE)
@@ -186,7 +196,13 @@ test('every string the banner uses is in Dutch and English, as the portal said i
 // pass every test above and still never reach a resident.
 test('the shell mounts the banner and registers the worker after mounting', () => {
 	const app = readFileSync(join(ROOT, 'src', 'site', 'App.vue'), 'utf8')
-	assert.match(app, /<InstallBanner class="container" :t="t" \/>/)
+	// Mounted once the browser offers an install, with that offer: the
+	// banner's chunk stays off a first visit that gets none (S18).
+	assert.match(
+		app,
+		/<InstallBanner\s+v-if="installOffer"\s+class="container"\s+:t="t"\s+:offered="installOffer" \/>/,
+	)
+	assert.match(app, /window\.addEventListener\('beforeinstallprompt', this\.onInstallOffer\)/)
 	assert.match(
 		app,
 		/import \{ InstallBanner \} from '\.\/components\/f\/index\.js'/,

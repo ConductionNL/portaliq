@@ -166,7 +166,13 @@
 			The install offer (REQ-SRP-046). Renders nothing until the browser
 			offers installation, so no empty box stands here otherwise.
 		-->
-		<InstallBanner class="container" :t="t" />
+		<!-- Loads only once the browser offers an install (public-bundle-budget):
+		     the shell keeps that first offer and hands it over. -->
+		<InstallBanner
+			v-if="installOffer"
+			class="container"
+			:t="t"
+			:offered="installOffer" />
 
 		<!-- Maintenance and warning notices running now (operate-maintenance-notice). -->
 		<SiteNotices
@@ -601,9 +607,9 @@ import WidgetGrid from './components/WidgetGrid.vue'
 import { hasDownloadToken, keepDownloadToken } from '../shared/downloadLink.js'
 import { createTranslator, loadBundle, needsBundle } from '../shared/i18n/index.js'
 import { logoutTarget, silentSignInUrl } from '../shared/idleSession.js'
+import { ACTING_FOR_KEY } from '../shared/myCases.js'
 import { noticesFor } from '../shared/notices.js'
 import { consumeOpenTarget, OPEN_STORAGE_KEY } from '../shared/openRecord.js'
-import { createPortalApi } from '../shared/portalApi.js'
 import {
 	ACCOUNT_ROUTE,
 	buildNav,
@@ -612,7 +618,6 @@ import {
 	routeForNav,
 	shellSections,
 } from '../shared/portalNav.js'
-import { forgetActingFor, learnMandates } from './components/e/actingFor.js'
 import { ContactPrompt } from './components/e/index.js'
 import { InstallBanner } from './components/f/index.js'
 import {
@@ -670,6 +675,7 @@ import { instanceRootFrom } from './lib/instanceRoot.js'
 import { languageEntries, requestedLocale } from './lib/languageNav.js'
 import { loadSiteEditor } from './lib/loadSiteEditor.js'
 import { blocksOwnHeading } from './lib/pageHeading.js'
+import { loadPortalApi, portalApiLib } from './lib/portalApiLoader.js'
 import { withPortalTexts } from './lib/portalTexts.js'
 import { pageRegionsOf, resolveRegions } from './lib/regions.js'
 // The resident menu itself (lib/residentMenu.js) loads with the account
@@ -707,10 +713,10 @@ import {
 } from './lib/siteSearch.js'
 import { menuRouteOf, subjectCrumbs, subjectOf } from './lib/subjectTrail.js'
 import { isSurveyRoute, surveyAnchor } from './lib/surveyRoute.js'
-import { hasWayInLink, waysInFrom, waysInTranslator } from './lib/waysIn.js'
+import { hasWayInLink, waysInFrom } from './lib/waysInBoot.js'
+import { loadWaysInTranslator, waysInTranslatorLib } from './lib/waysInTranslatorLoader.js'
 import { openRecordEntry } from './pages/collections/index.js'
 import { confirmEmailFromLink, contactPromptWanted } from './pages/e/index.js'
-import { themeCaseCounts } from './pages/e/themeCases.js'
 import { TASK_STORAGE_KEY } from './pages/inbox/taskStorage.js'
 
 /**
@@ -735,8 +741,14 @@ const CLAIM_STORAGE_KEY = 'portaliq.claimInvitation'
 // The signed-in area, the sign-in screen and the resident menu render only on
 // the `/mijn` routes or where a page needs a sign-in, never on the public
 // first paint, so they load on demand (site-content S18).
-const AccountArea = defineAsyncComponent(
-	() => import(/* webpackChunkName: "account" */ './components/AccountArea.vue'),
+// The area reads through the portal API, which loads on demand as well: the
+// component renders only once both have arrived, so it never sees a null `api`.
+const AccountArea = defineAsyncComponent(() =>
+	Promise.all([
+		import(/* webpackChunkName: "account" */ './components/AccountArea.vue'),
+		loadPortalApi(),
+		loadWaysInTranslator(),
+	]).then(([component]) => component),
 )
 
 // The acting-for chooser in the header, only for a portal that puts it there
@@ -807,7 +819,13 @@ const GuestActionPage = defineAsyncComponent(
 
 // What a mailed way-in link opens (identity-ways-in-screens), loaded only
 // when the address carries one.
-const WayInLink = defineAsyncComponent(() => import('./components/WayInLink.vue'))
+// With the ways-in translator it is handed (`waysInT`), which loads beside it.
+const WayInLink = defineAsyncComponent(() =>
+	Promise.all([
+		import('./components/WayInLink.vue'),
+		loadWaysInTranslator(),
+	]).then(([component]) => component),
+)
 
 /**
  * The built-in site renderer.
@@ -937,6 +955,8 @@ export default {
 			guestLink: String(window.location.hash).startsWith('#guest/'),
 			// A mailed way in (`#activate=`, `#invitation=`, `#reference=`).
 			wayInLink: hasWayInLink(window.location),
+			// The browser's install offer, kept until the banner is in.
+			installOffer: null,
 			site: {},
 			// The language the visitor chose with the language switch
 			// (`?lang=`), sent on every content read. '' asks for the
@@ -1197,7 +1217,7 @@ export default {
 		 *
 		 * @return {Array<{from: number, to: number, tone: string}>}
 		 *
-		 * @spec openspec/specs/portaliq-cms/spec.md#requirement-a-page-may-paint-rows-on-a-band-of-the-theme-req-rob-001
+		 * @spec openspec/changes/archive/2026-12-03-rows-on-a-band/specs/portaliq-cms/spec.md#requirement-a-page-may-paint-rows-on-a-band-of-the-theme-req-rob-001
 		 */
 		pageRowBands() {
 			return rowBandsOf(this.page && this.page.body)
@@ -1252,6 +1272,11 @@ export default {
 		 */
 		mijnContext() {
 			if (!this.session) {
+				return null
+			}
+			// The portal API is in before a session is; only a failed load
+			// leaves it out, and then no widget gets a context to read with.
+			if (!this.api) {
 				return null
 			}
 			return {
@@ -1317,6 +1342,7 @@ export default {
 		 * running cases per theme (life-domain-theme-pages T10).
 		 *
 		 * @return {object} The second argument of residentMenuGroups().
+		 * @spec openspec/specs/site-portal-parity/spec.md#requirement-parity-must-be-measured-before-the-react-portal-goes-req-srp-051
 		 */
 		residentMenuSource() {
 			return {
@@ -1328,10 +1354,13 @@ export default {
 				leaveOut: this.site?.residentMenu?.leaveOut,
 				openTasks: this.openTasks,
 				locale: this.locale,
-				themeCases: themeCaseCounts(
-					this.account?.contributions?.contributions,
-					this.recordRows,
-				),
+				// From the menu's own chunk: this source is read only with it.
+				themeCases: this.residentMenuLib
+					? this.residentMenuLib.themeCaseCounts(
+						this.account?.contributions?.contributions,
+						this.recordRows,
+					)
+					: {},
 
 				area: this.site?.accountLabel || '',
 			}
@@ -1663,7 +1692,14 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-12-portal-shared-runtime/specs/portal-shared-runtime/spec.md#requirement-the-portal-must-boot-the-shared-runtime-and-ship-no-react
 		 */
 		api() {
-			return createPortalApi(
+			// Null until lib/portalApiLoader.js has loaded the module; every
+			// reader waits for it (portalApiReady) or needs a session, which is
+			// only set once the module is in.
+			const lib = portalApiLib.value
+			if (!lib) {
+				return null
+			}
+			return lib.createPortalApi(
 				{
 					apiBase: authBaseFrom(resolveApiBase()),
 					organisationSlug: this.site.slug || this.portalSlug || '',
@@ -1940,7 +1976,10 @@ export default {
 		 * @spec openspec/changes/archive/2026-10-02-identity-ways-in-screens/tasks.md#T08
 		 */
 		waysInT() {
-			return waysInTranslator(this.t, this.locale)
+			// The site's own translator until lib/waysInTranslatorLoader.js has
+			// loaded the ways' strings; the screens that read it wait for them.
+			const lib = waysInTranslatorLib.value
+			return lib ? lib.waysInTranslator(this.t, this.locale) : this.t
 		},
 
 		/**
@@ -2055,6 +2094,16 @@ export default {
 		},
 	},
 
+	/**
+	 * Keep the browser's install offer from the start: the banner that shows
+	 * it loads only once there is one (public-bundle-budget).
+	 *
+	 * @spec openspec/specs/site-portal-parity/spec.md#requirement-the-install-offer-must-be-dismissible-req-srp-046
+	 */
+	created() {
+		window.addEventListener('beforeinstallprompt', this.onInstallOffer)
+	},
+
 	async mounted() {
 		// The landing's campaign parameters are captured HERE, on every page
 		// of the site, not only where a form block mounts: the form block
@@ -2111,10 +2160,27 @@ export default {
 	 */
 	beforeUnmount() {
 		window.removeEventListener('popstate', this.onPopState)
+		window.removeEventListener('beforeinstallprompt', this.onInstallOffer)
 		this.idleTracker?.stop()
 	},
 
 	methods: {
+		/**
+		 * Keep the first install offer instead of letting the browser show its
+		 * own bar, and so mount the banner; the banner keeps any later one.
+		 *
+		 * @param {Event} event The `beforeinstallprompt` event.
+		 * @return {void}
+		 *
+		 * @spec openspec/specs/site-portal-parity/spec.md#requirement-the-install-offer-must-be-dismissible-req-srp-046
+		 */
+		onInstallOffer(event) {
+			event.preventDefault()
+			if (this.installOffer === null) {
+				this.installOffer = markRaw(event)
+			}
+		},
+
 		/**
 		 * The in-site route this browser location represents.
 		 *
@@ -2154,8 +2220,14 @@ export default {
 			await this.readSession()
 
 			// A confirmation link needs no session; it is read once, at boot.
+			// The portal API loads only when the address carries a link to confirm.
 			this.confirmMessage = await confirmEmailFromLink({
-				api: this.api,
+				api: {
+					confirmEmail: async (secret) => {
+						const api = await this.portalApiReady()
+						return api ? api.confirmEmail(secret) : null
+					},
+				},
 				t: this.t,
 			})
 
@@ -2232,9 +2304,16 @@ export default {
 		 * resolves null rather than throwing for exactly that reason.
 		 *
 		 * @return {Promise<void>} Resolves when read.
+		 * @spec openspec/specs/site-portal-parity/spec.md#requirement-parity-must-be-measured-before-the-react-portal-goes-req-srp-051
 		 */
 		async readSession() {
-			this.session = await fetchSession(authBaseFrom(resolveApiBase()))
+			const session = await fetchSession(authBaseFrom(resolveApiBase()))
+			if (session) {
+				// Everything a session shows reads through the portal API, so it
+				// is in before the session is (portalApiLoader.js).
+				await this.portalApiReady()
+			}
+			this.session = session
 			this.sessionKnown = true
 			this.watchIdle()
 
@@ -2271,6 +2350,7 @@ export default {
 		 * so the session is read again.
 		 *
 		 * @return {Promise<void>} Resolves when redeemed.
+		 * @spec openspec/specs/site-portal-parity/spec.md#requirement-parity-must-be-measured-before-the-react-portal-goes-req-srp-051
 		 */
 		async handBackKeptClaim() {
 			if (!this.claimStorage()?.getItem(CLAIM_STORAGE_KEY)) {
@@ -2278,8 +2358,12 @@ export default {
 				return
 			}
 			const { redeemKeptClaim } = await import('../shared/claimInvitation.js')
+			const api = await this.portalApiReady()
+			if (!api) {
+				return
+			}
 			this.claimMessage = await redeemKeptClaim({
-				api: this.api,
+				api,
 				session: this.session,
 				t: this.t,
 				storage: this.claimStorage(),
@@ -2296,16 +2380,21 @@ export default {
 		 * @param {string} key The sessionStorage key the invitation is kept under.
 		 * @param {() => Promise<(kept: object) => Promise<object|null>>} redeemerOf Loads the invitation's redeemer.
 		 * @return {Promise<void>} Resolves when redeemed.
+		 * @spec openspec/specs/site-portal-parity/spec.md#requirement-parity-must-be-measured-before-the-react-portal-goes-req-srp-051
 		 */
 		async redeemKeptInvitation(key, redeemerOf) {
 			if (!this.claimStorage()?.getItem(key)) {
 				return
 			}
 			const redeem = await redeemerOf()
+			const api = await this.portalApiReady()
+			if (!api) {
+				return
+			}
 			this.claimMessage =
 				this.claimMessage
 				|| (await redeem({
-					api: this.api,
+					api,
 					session: this.session,
 					t: this.t,
 					storage: this.claimStorage(),
@@ -2358,6 +2447,7 @@ export default {
 		async reloadSession() {
 			const session = await fetchSession(authBaseFrom(resolveApiBase()))
 			if (session) {
+				await this.portalApiReady()
 				this.session = session
 				this.watchIdle()
 			}
@@ -2403,6 +2493,23 @@ export default {
 		},
 
 		/**
+		 * The portal API, once its module is in (lib/portalApiLoader.js); null
+		 * when it could not be loaded, so the caller leaves its read for the
+		 * next time.
+		 *
+		 * @return {Promise<object|null>} The bound API, or null.
+		 * @spec openspec/specs/site-portal-parity/spec.md#requirement-parity-must-be-measured-before-the-react-portal-goes-req-srp-051
+		 */
+		async portalApiReady() {
+			try {
+				await loadPortalApi()
+			} catch {
+				return null
+			}
+			return this.api
+		},
+
+		/**
 		 * Load the resident menu (lib/residentMenu.js) once, beside the
 		 * account reads: only a signed-in resident sees it, so a public
 		 * first load does not carry it (public-bundle-budget).
@@ -2435,7 +2542,7 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-12-portal-shared-runtime/specs/portal-shared-runtime/spec.md#requirement-the-portal-must-boot-the-shared-runtime-and-ship-no-react
 		 */
 		async loadAccount() {
-			if (!this.session) {
+			if (!this.session || !(await this.portalApiReady())) {
 				return
 			}
 			this.account = { ...this.account, loading: true }
@@ -2466,8 +2573,13 @@ export default {
 			// The mandates the resident holds, so the acting-for bar can name
 			// its party before Mijn zaken was opened (REQ-SMO-008). Only when
 			// the portal lists cases: that answer carries the mandates.
+			// The acting-for state loads with it, out of the public entry.
 			if (contributions?.cases?.enabled === true) {
-				learnMandates(await this.api.fetchMyCases().catch(() => null))
+				const [{ learnMandates }, answer] = await Promise.all([
+					import('./components/e/actingFor.js'),
+					this.api.fetchMyCases().catch(() => null),
+				])
+				learnMandates(answer)
 			}
 		},
 
@@ -2519,7 +2631,17 @@ export default {
 			this.recordRows = {}
 			this.openTasks = 0
 			this.contactPrompt = false
-			forgetActingFor()
+			// Whom they acted for is dropped from this tab at once; the
+			// acting-for state (components/e/actingFor.js, not in the entry)
+			// forgets it as soon as its module is in.
+			try {
+				window.sessionStorage.removeItem(ACTING_FOR_KEY)
+			} catch {
+				// Without storage nothing was kept.
+			}
+			import('./components/e/actingFor.js')
+				.then(({ forgetActingFor }) => forgetActingFor())
+				.catch(() => {})
 			try {
 				this.claimStorage()?.removeItem(CLAIM_STORAGE_KEY)
 			} catch {
@@ -2658,7 +2780,12 @@ export default {
 		 */
 		async devLogin() {
 			this.devError = ''
-			const minted = await this.api.devLogin(
+			const api = await this.portalApiReady()
+			if (!api) {
+				this.devError = this.t('Dev-login request failed.')
+				return
+			}
+			const minted = await api.devLogin(
 				this.signinConfig.audience || undefined,
 			)
 			if (!minted) {

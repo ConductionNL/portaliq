@@ -488,7 +488,10 @@ test('the shell learns the mandates where the session loads', () => {
 		app.indexOf('async loadAccount()'),
 		app.indexOf('forgetAccount()'),
 	)
-	assert.match(load, /learnMandates\(await this\.api\.fetchMyCases\(\)/)
+	// The acting-for state loads beside the read (public-bundle-budget), and
+	// learns the mandates from its answer.
+	assert.match(load, /import\('\.\/components\/e\/actingFor\.js'\),\s*this\.api\.fetchMyCases\(\)/)
+	assert.match(load, /learnMandates\(answer\)/)
 })
 
 test('a cta label names any field of the open record, or falls back when it is empty (wilgenboom/Detail)', () => {

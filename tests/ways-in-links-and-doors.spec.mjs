@@ -17,8 +17,8 @@ import {
 	captureEmailLink,
 	takeWayInLink,
 	waysInFrom,
-	waysInTranslator,
 } from '../src/site/lib/waysIn.js'
+import { waysInTranslator } from '../src/site/lib/waysInTranslator.js'
 
 /**
  * A history that notes every address it is given.

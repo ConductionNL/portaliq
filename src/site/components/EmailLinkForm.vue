@@ -48,8 +48,8 @@ import {
 	emailLinkSentText,
 	wayInRefusalText,
 	waysInApi,
-	waysInTranslator,
 } from '../lib/waysIn.js'
+import { waysInTranslator } from '../lib/waysInTranslator.js'
 import { pageLocale } from '../pages/inbox/translate.js'
 
 /**

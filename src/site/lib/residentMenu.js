@@ -21,6 +21,10 @@ import {
 } from '../../shared/portalNav.js'
 import { themeCaseCollections } from '../pages/e/themeCases.js'
 
+// The running-case counts per theme go with the menu: the shell reads them
+// only for the signed-in menu, so the site entry does not carry them.
+export { themeCaseCounts } from '../pages/e/themeCases.js'
+
 // The two helpers a signed-out page needs live in residentArea.js, so the
 // site's entry carries them without the rest of this file, which the shell
 // loads once a resident is signed in (public-bundle-budget).

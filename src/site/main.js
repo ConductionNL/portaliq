@@ -20,7 +20,7 @@ import { loadMarkdownRenderer } from './components/MarkdownBlock.vue'
 import { authBaseFrom } from './lib/authApi.js'
 import { resolveApiBase, runtimeConfig } from './lib/contentApi.js'
 import { registerSiteServiceWorker } from './lib/pwa.js'
-import { captureEmailLink } from './lib/waysIn.js'
+import { captureEmailLink } from './lib/waysInBoot.js'
 
 // A mailed e-mail link leaves the address bar before anything else reads the
 // location (sign-in-with-an-email-link M4): the link page gets it from memory.
