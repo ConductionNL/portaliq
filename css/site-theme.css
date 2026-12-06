@@ -6131,3 +6131,29 @@ body:has(.pq-plain__header) .pq-site__skip {
 		background-color: transparent;
 	}
 }
+
+/*
+ * THE HEADER MAY BE ONE BLOCK THAT HOLDS ITS BANDS (header-one-ground).
+ * Board kvk/PtHeader draws the header as one white block holding the stripe,
+ * the utility bar, the lockup and the tabs. The live header paints the colour
+ * on its lockup band and leaves the header element transparent: on a white
+ * page the same picture, but on a grey account ground the board's header is a
+ * card and the live one is not, so compdiff counts it missing.
+ *
+ *   --nldesign-website-header-one-ground: on   opt in (a style query: a set
+ *                                              that does not opt in keeps its
+ *                                              header exactly as it was)
+ *
+ * The colour moves from the lockup band to the header element; what a reader
+ * sees does not change. The utility bar and the secondary navigation keep
+ * their own colours.
+ */
+@container style(--nldesign-website-header-one-ground: on) {
+	.pq-site .ac-header.pq-site__header {
+		background-color: var(--tilburg-header-background-color, var(--nldesign-color-header-background, Canvas));
+	}
+
+	.pq-site .pq-site__header .ac-header__navigation-main {
+		background-color: transparent;
+	}
+}
