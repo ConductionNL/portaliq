@@ -110,7 +110,7 @@ class PortalRecordHeads {
 			$one['badgeField'] = $badge;
 		}
 
-		$one     = array_merge($one, $this->words(words: $head));
+		$one     = array_merge($one, $this->words(words: $head), (new PortalRecordHeadLinks())->project(head: $head));
 		$buttons = (new PortalRecordHeadButtons())->project(buttons: ($head['buttons'] ?? null));
 		if ($buttons !== []) {
 			$one['buttons'] = $buttons;
@@ -121,7 +121,7 @@ class PortalRecordHeads {
 			$one['translations'] = $translations;
 		}
 
-		$shown = array_intersect_key($one, array_flip(['badgeField', 'meta', 'intro', 'buttons']));
+		$shown = array_intersect_key($one, array_flip(['badgeField', 'meta', 'intro', 'buttons', 'trail', 'foot']));
 		if ($shown === []) {
 			return null;
 		}
@@ -146,6 +146,12 @@ class PortalRecordHeads {
 
 		if ($intro !== '') {
 			$out['intro'] = $intro;
+		}
+
+		// The trail's last crumb, filled from the record ("{identifier}").
+		$current = $this->text(value: ($words['trailCurrent'] ?? ''), length: self::META_LENGTH);
+		if ($current !== '') {
+			$out['trailCurrent'] = $current;
 		}
 
 		return $out;

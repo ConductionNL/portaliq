@@ -9,7 +9,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
-import { filledHead, headButtons, recordHeadFor } from '../src/site/lib/recordHead.js'
+import { filledHead, headButtons, headLinks, recordHeadFor, trailCurrentOf } from '../src/site/lib/recordHead.js'
 
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8')
 
@@ -129,4 +129,20 @@ test('a head button may be outlined even when it comes first (record-cards)', ()
 	// Without `secondary` the first button stays the primary one.
 	const plain = { buttons: [{ action: 'a', label: 'One' }, { action: 'b', label: 'Two' }] }
 	assert.deepEqual(headButtons(plain, 'nl', ['a', 'b']).map((b) => b.primary), [true, false])
+})
+
+// board kvk/PtStatus: "Mijn KVK > Mijn zaken > HR-2026-0412" over the case,
+// "Terug naar het overzicht" under it (record-head-trail-and-foot).
+test('a head carries a trail and a foot of in-site links, in the page language', () => {
+	const site = JSON.parse(read('lib/Settings/sites/mijn-kvk.json'))
+	const head = recordHeadFor(site.portal.recordHeads, { app: 'dossiq', collection: 'mijnZaken' })
+	assert.deepEqual(headLinks(head, 'trail', 'nl'), [{ label: 'Mijn KVK', route: '/mijn' }, { label: 'Mijn zaken', route: '/mijn/cases' }])
+	assert.equal(headLinks(head, 'trail', 'en')[1].label, 'My cases')
+	assert.equal(trailCurrentOf(head, { identifier: 'HR-2026-0412' }, 'nl'), 'HR-2026-0412')
+	assert.deepEqual(headLinks(head, 'foot', 'nl'), [{ label: 'Terug naar het overzicht', route: '/mijn' }])
+	// A link out of the site is no link here.
+	assert.deepEqual(headLinks({ trail: [{ label: 'x', route: '//example.com' }, { label: 'y', route: 'https://example.com' }] }, 'trail', 'nl'), [])
+	const page = read('src/site/pages/collections/ContributionPage.vue')
+	assert.match(page, /data-testid="record-trail"/)
+	assert.match(page, /data-testid="record-foot"/)
 })

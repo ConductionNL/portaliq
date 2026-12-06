@@ -42,6 +42,29 @@
 			data-testid="site-account-title">
 			{{ entry ? entry.label : '' }}
 		</h1>
+		<!-- The portal's trail over the open record (recordHeads `trail`,
+		     board kvk/PtStatus "Mijn KVK > Mijn zaken > HR-2026-0412"). -->
+		<nav
+			v-if="recordPage && activeRecord && ownTrail.length"
+			class="pq-record__trail"
+			:aria-label="tr('Breadcrumb')"
+			data-testid="record-trail">
+			<ol class="pq-record__trail-list">
+				<template v-for="(crumb, c) in ownTrail" :key="`${c}-${crumb.label}`">
+					<li v-if="c > 0" class="pq-record__trail-chevron" aria-hidden="true">
+						<svg width="16" height="16" viewBox="0 0 24 24" focusable="false"><path d="M8.59,16.58L13.17,12L8.59,7.41L10,6L16,12L10,18L8.59,16.58Z" fill="currentColor" /></svg>
+					</li>
+					<li class="pq-record__trail-item">
+						<a
+							v-if="crumb.route"
+							class="utrecht-link"
+							:href="hrefOf(crumb.route)"
+							@click.prevent="$emit('navigate', crumb.route)">{{ crumb.label }}</a>
+						<span v-else aria-current="page" class="pq-record__trail-current">{{ crumb.label }}</span>
+					</li>
+				</template>
+			</ol>
+		</nav>
 		<div
 			v-if="recordPage && activeRecord"
 			class="pq-record__head"
@@ -700,6 +723,19 @@
 					@navigate="$emit('navigate', $event)" />
 			</template>
 		</div>
+		<!-- The portal's links under the record (recordHeads `foot`, board
+		     kvk/PtStatus "Terug naar het overzicht"), outlined. -->
+		<p
+			v-if="recordPage && activeRecord && ownFoot.length"
+			class="pq-record__foot"
+			data-testid="record-foot">
+			<a
+				v-for="link in ownFoot"
+				:key="link.route"
+				class="utrecht-button-link utrecht-button-link--html-a utrecht-button-link--secondary-action"
+				:href="hrefOf(link.route)"
+				@click.prevent="$emit('navigate', link.route)">{{ link.label }}</a>
+		</p>
 	</section>
 </template>
 
@@ -770,7 +806,7 @@ import {
 	withBlockLayout,
 } from '../../lib/blockLayout.js'
 import { withOwnBlockWords } from '../../lib/portalTexts.js'
-import { filledHead, headButtons, recordHeadFor } from '../../lib/recordHead.js'
+import { filledHead, headButtons, headLinks, recordHeadFor, trailCurrentOf } from '../../lib/recordHead.js'
 import { addressLine, maskedBsn } from '../e/registeredDetails.js'
 import { accountPageTranslator } from '../e/translate.js'
 import { keepMessageTo } from '../inbox/conversations.js'
@@ -1245,6 +1281,49 @@ export default {
 		 * @return {Array<object>}
 		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-record-head-may-carry-buttons-that-open-a-call-to-action-of-the-page
 		 */
+		/**
+		 * The portal's trail over the open record: its links, then the
+		 * record's own crumb; none without a trail.
+		 *
+		 * @return {Array<{label: string, route: string}>} The crumbs; the last has no route.
+		 * @spec openspec/changes/record-head-trail-and-foot/specs/portal-contribution-contract/spec.md
+		 */
+		ownTrail() {
+			if (!this.activeRecord) {
+				return []
+			}
+			const head = recordHeadFor(this.portal?.recordHeads, {
+				app: this.currentContribution?.app || '',
+				collection: this.recordPage?.collection || '',
+			})
+			const links = headLinks(head, 'trail', this.lang)
+			if (links.length === 0) {
+				return []
+			}
+			const current = trailCurrentOf(head, this.activeRecord, this.lang) || this.recordName
+			return current ? [...links, { label: current, route: '' }] : links
+		},
+
+		/**
+		 * The portal's links under the open record.
+		 *
+		 * @return {Array<{label: string, route: string}>} The links.
+		 * @spec openspec/changes/record-head-trail-and-foot/specs/portal-contribution-contract/spec.md
+		 */
+		ownFoot() {
+			if (!this.activeRecord) {
+				return []
+			}
+			return headLinks(
+				recordHeadFor(this.portal?.recordHeads, {
+					app: this.currentContribution?.app || '',
+					collection: this.recordPage?.collection || '',
+				}),
+				'foot',
+				this.lang,
+			)
+		},
+
 		ownHeadButtons() {
 			if (!this.recordHeads || !this.activeRecord) {
 				return []
@@ -2572,6 +2651,42 @@ export default {
 .pq-record__intro {
 	margin: 0;
 	max-inline-size: 46rem;
+}
+
+/* The portal's trail over the record (board kvk/PtStatus): 15px links with
+   16px chevrons, the record's own crumb muted. A set may pull it up into the
+   page's top padding (--nldesign-website-record-trail-offset). */
+.pq-record__trail {
+	margin-block: var(--nldesign-website-record-trail-offset, 0) var(--utrecht-space-block-md, 1rem);
+	font-size: var(--nldesign-website-record-trail-font-size, 0.9375rem);
+}
+
+.pq-record__trail-list {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.pq-record__trail-chevron {
+	display: inline-flex;
+	color: var(--thematiq-website-text-muted, var(--nldesign-color-text-muted, currentcolor));
+}
+
+.pq-record__trail-current {
+	color: var(--thematiq-website-text-muted, var(--nldesign-color-text-muted, inherit));
+}
+
+/* The links under the record, on one line. */
+.pq-record__foot {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 12px;
+	margin: 0;
+	padding-block-start: 8px;
 }
 
 /* The head's buttons beside the titles, wrapping under them when narrow

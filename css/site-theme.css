@@ -6282,6 +6282,8 @@ body:has(.pq-plain__header) .pq-site__skip {
  *                                              that does not opt in keeps its
  *                                              record pages exactly as they were)
  *   --nldesign-website-record-card-gap         the room between cards (20px)
+ *   --nldesign-website-record-row-gap          the room between the trail, the head, the
+ *                                              columns and the foot (24px)
  *   --nldesign-website-record-head-padding     the head card's padding (28px)
  *
  * The cards take the account panel tokens (background, border width and
@@ -6289,8 +6291,13 @@ body:has(.pq-plain__header) .pq-site__skip {
  */
 @container style(--nldesign-website-record-cards: on) {
 	.pq-site .pq-contribution-page:has(> .pq-record__head--titled) {
-		row-gap: var(--nldesign-website-record-card-gap, 20px);
+		row-gap: var(--nldesign-website-record-row-gap, 24px);
 		column-gap: var(--nldesign-website-record-card-gap, 20px);
+	}
+
+	/* The trail and the foot stand in the page's rows, without margins. */
+	.pq-site .pq-contribution-page:has(> .pq-record__head--titled) > .pq-record__trail {
+		margin-block-end: 0;
 	}
 
 	.pq-site .pq-contribution-page:has(> .pq-record__head--titled):not(.pq-contribution-page--columns) {
@@ -6367,7 +6374,7 @@ body:has(.pq-plain__header) .pq-site__skip {
 	/* The head: 12px between the meta line, the title and the intro; its
 	   buttons take the set's own-area button padding. */
 	.pq-site .pq-contribution-page > .pq-record__head--titled .pq-record__titles {
-		gap: var(--nldesign-website-record-head-titles-gap, 12px);
+		gap: var(--nldesign-website-record-head-titles-gap, 10px);
 	}
 
 	.pq-site .pq-contribution-page > .pq-record__head--titled .utrecht-button {

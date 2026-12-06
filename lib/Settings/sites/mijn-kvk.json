@@ -1098,7 +1098,30 @@
 						"meta": "Case number {identifier}",
 						"intro": "Received on {receivedAt}. You will hear from us by {deadline}."
 					}
-				}
+				},
+				"trail": [
+					{
+						"label": "Mijn KVK",
+						"route": "/mijn"
+					},
+					{
+						"label": "Mijn zaken",
+						"labels": {
+							"en": "My cases"
+						},
+						"route": "/mijn/cases"
+					}
+				],
+				"trailCurrent": "{identifier}",
+				"foot": [
+					{
+						"label": "Terug naar het overzicht",
+						"labels": {
+							"en": "Back to the overview"
+						},
+						"route": "/mijn"
+					}
+				]
 			}
 		],
 		"blockLayout": [
