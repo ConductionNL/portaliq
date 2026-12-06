@@ -13,6 +13,8 @@ export default {
 		'All messages': 'Alle berichten',
 		'With attachment': 'Met bijlage',
 		'Received {moment}': 'Ontvangen {moment}',
+		'today {time}': 'vandaag {time} uur',
+		'yesterday {time}': 'gisteren {time} uur',
 		About: 'Over',
 		Sender: 'Afzender',
 		Attachment: 'Bijlage',
@@ -73,7 +75,6 @@ export default {
 		Nature: 'Aard',
 		New: 'Nieuw',
 		'New messages': 'Nieuwe berichten',
-		News: 'Nieuws',
 		'News from school is translated by AI into your language. You can always see the original text.':
 			'Nieuws van school wordt door AI naar uw taal vertaald. U kunt altijd de oorspronkelijke tekst bekijken.',
 		Newsletters: 'Nieuwsbrieven',
@@ -201,6 +202,8 @@ export default {
 		'All messages': 'All messages',
 		'With attachment': 'With attachment',
 		'Received {moment}': 'Received {moment}',
+		'today {time}': 'today {time}',
+		'yesterday {time}': 'yesterday {time}',
 		About: 'About',
 		Sender: 'Sender',
 		Attachment: 'Attachment',
@@ -260,7 +263,6 @@ export default {
 		Nature: 'Nature',
 		New: 'New',
 		'New messages': 'New messages',
-		News: 'News',
 		'News from school is translated by AI into your language. You can always see the original text.':
 			'News from school is translated by AI into your language. You can always see the original text.',
 		Newsletters: 'Newsletters',

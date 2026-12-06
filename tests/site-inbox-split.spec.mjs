@@ -10,6 +10,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import {
+	formatListMoment,
 	messagesOnTab,
 	openBeside,
 	paragraphsOf,
@@ -62,4 +63,30 @@ test('only a portal with inboxSplit draws the split, and its styles hang on that
 	const css = readFileSync(new URL('../css/site-theme.css', import.meta.url), 'utf8')
 	const block = css.slice(css.indexOf('THE INBOX AS A LIST BESIDE THE OPEN MESSAGE'))
 	assert.doesNotMatch(block, /#[0-9a-fA-F]{3,6}\b/, 'no hardcoded colour')
+})
+
+test('a listed message says today and yesterday with the time, earlier days in words (board kvk/PtMessages)', () => {
+	const now = new Date(2026, 11, 3, 12, 0)
+	const words = { today: 'vandaag {time} uur', yesterday: 'gisteren {time} uur' }
+	assert.equal(formatListMoment(new Date(2026, 11, 3, 9, 14).toISOString(), 'nl', words, now), 'vandaag 09.14 uur')
+	assert.equal(formatListMoment(new Date(2026, 11, 2, 16, 40).toISOString(), 'nl', words, now), 'gisteren 16.40 uur')
+	assert.equal(formatListMoment(new Date(2026, 10, 26, 11, 5).toISOString(), 'nl', words, now), '26 november')
+	assert.equal(formatListMoment(new Date(2025, 10, 26, 11, 5).toISOString(), 'nl', words, now), '26 november 2025')
+	assert.equal(
+		formatListMoment(new Date(2026, 11, 3, 9, 14).toISOString(), 'en', { today: 'today {time}', yesterday: 'yesterday {time}' }, now),
+		'today 09:14',
+	)
+	assert.equal(formatListMoment('', 'nl', words, now), '')
+})
+
+test("the split inbox's tabs are a tablist that selects its panel", () => {
+	const page = readFileSync(new URL('../src/site/pages/inbox/InboxPage.vue', import.meta.url), 'utf8')
+	const split = page.slice(page.indexOf('class="pq-inbox-split__tabs"'), page.indexOf('v-if="splitListNote"'))
+	assert.match(split, /role="tablist"/)
+	assert.match(split, /role="tab"/)
+	assert.match(split, /:aria-selected=/)
+	assert.match(split, /role="tabpanel"/)
+	assert.doesNotMatch(split, /aria-pressed/)
+	const css = readFileSync(new URL('../css/site-theme.css', import.meta.url), 'utf8')
+	assert.match(css, /\.pq-inbox-split__tab\[aria-selected='true'\]/)
 })

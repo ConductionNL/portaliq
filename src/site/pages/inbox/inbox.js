@@ -87,6 +87,43 @@ export function formatMessageMoment(value, locale) {
 }
 
 /**
+ * A message's moment as a short list of messages writes it (board
+ * kvk/PtMessages): the time for today and yesterday ("vandaag 09.40 uur"),
+ * the day and month for earlier this year ("26 november"), with the year
+ * before that; '' when absent.
+ *
+ * @param {string} value An ISO date-time.
+ * @param {string} locale `nl` or `en`.
+ * @param {{today: string, yesterday: string}} words Texts with `{time}`.
+ * @param {Date} [now] The present, for tests.
+ * @return {string} The formatted value.
+ * @spec openspec/changes/archive/2026-12-06-inbox-split/tasks.md#t5
+ */
+export function formatListMoment(value, locale, words, now = new Date()) {
+	if (!value) {
+		return ''
+	}
+	const date = new Date(value)
+	if (Number.isNaN(date.getTime())) {
+		return String(value)
+	}
+	const tag = formatTag(locale)
+	const dayOf = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime()
+	const days = Math.round((dayOf(now) - dayOf(date)) / 86400000)
+	if (days === 0 || days === 1) {
+		const hours = String(date.getHours()).padStart(2, '0')
+		const minutes = String(date.getMinutes()).padStart(2, '0')
+		const time = tag.startsWith('nl') ? `${hours}.${minutes}` : `${hours}:${minutes}`
+		return (days === 0 ? words.today : words.yesterday).replace('{time}', time)
+	}
+	return date.toLocaleDateString(tag, {
+		day: 'numeric',
+		month: 'long',
+		...(date.getFullYear() === now.getFullYear() ? {} : { year: 'numeric' }),
+	})
+}
+
+/**
  * A date in the page language, '' when absent.
  *
  * @param {string} value An ISO date-time.
@@ -1011,7 +1048,7 @@ export function earlierInConversation(messages, message) {
  *
  * @param {Array<object>} messages The loaded messages (each conversation once).
  * @return {Array<{key: string, kind: string, count: number}>} The tabs.
- * @spec openspec/changes/inbox-split/tasks.md#t2
+ * @spec openspec/changes/archive/2026-12-06-inbox-split/tasks.md#t2
  */
 export function splitTabs(messages) {
 	const list = messages || []
@@ -1029,7 +1066,7 @@ export function splitTabs(messages) {
  * @param {Array<object>} shown The messages on the tab, newest first.
  * @param {string|number|null} chosenId The id the resident chose, or null.
  * @return {object|null} The message, or null on an empty tab.
- * @spec openspec/changes/inbox-split/tasks.md#t2
+ * @spec openspec/changes/archive/2026-12-06-inbox-split/tasks.md#t2
  */
 export function openBeside(shown, chosenId) {
 	const list = shown || []
@@ -1048,7 +1085,7 @@ export function openBeside(shown, chosenId) {
  * @param {string} text The portal's text.
  * @param {{count: number, unread: number}} values The numbers.
  * @return {string} The text.
- * @spec openspec/changes/inbox-split/tasks.md#t2
+ * @spec openspec/changes/archive/2026-12-06-inbox-split/tasks.md#t2
  */
 export function withCounts(text, values) {
 	return String(text || '')
@@ -1061,7 +1098,7 @@ export function withCounts(text, values) {
  *
  * @param {string} text The text.
  * @return {Array<string>} The paragraphs, without empty ones.
- * @spec openspec/changes/inbox-split/tasks.md#t2
+ * @spec openspec/changes/archive/2026-12-06-inbox-split/tasks.md#t2
  */
 export function paragraphsOf(text) {
 	return String(text || '')
