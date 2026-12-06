@@ -3,7 +3,7 @@
     "info": {
         "title": "Portaliq Register",
         "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry, traffic record, form and landing-page submission the app reads and writes.",
-        "version": "0.178.0"
+        "version": "0.179.0"
     },
     "x-openregister": {
         "type": "application",
@@ -20,7 +20,7 @@
                 "slug": "portaliq",
                 "title": "Portaliq Register",
                 "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry and traffic record the app reads and writes.",
-                "version": "0.178.0",
+                "version": "0.179.0",
                 "schemas": [
                     "exampleDocument",
                     "glossaryTerm",
@@ -2931,7 +2931,7 @@
             "portal": {
                 "slug": "portal",
                 "icon": "Web",
-                "version": "0.70.0",
+                "version": "0.71.0",
                 "title": "Portal",
                 "authorization": {
                     "read": [
@@ -4392,6 +4392,59 @@
                                     "en": "Your organisation"
                                 }
                             },
+                            "placement": {
+                                "type": "string",
+                                "description": "Where the card stands on the overview. `aside` puts it in the side column beside the facts check (overview-facts-check-and-aside); empty keeps it under the overview.",
+                                "enum": [
+                                    "",
+                                    "aside"
+                                ],
+                                "example": "aside"
+                            },
+                            "intro": {
+                                "type": "string",
+                                "maxLength": 300,
+                                "example": "Wat in het Handelsregister staat, geldt."
+                            },
+                            "intros": {
+                                "type": "object",
+                                "additionalProperties": {
+                                    "type": "string"
+                                },
+                                "example": {
+                                    "en": "What the Business Register says is what counts."
+                                }
+                            },
+                            "link": {
+                                "type": "object",
+                                "description": "A link to a page of the site: a label and a route that starts with a slash.",
+                                "properties": {
+                                    "label": {
+                                        "type": "string",
+                                        "maxLength": 80,
+                                        "example": "Wijzigen"
+                                    },
+                                    "labels": {
+                                        "type": "object",
+                                        "additionalProperties": {
+                                            "type": "string"
+                                        },
+                                        "example": {
+                                            "en": "Change"
+                                        }
+                                    },
+                                    "route": {
+                                        "type": "string",
+                                        "maxLength": 200,
+                                        "pattern": "^/",
+                                        "example": "/mijn/wijzigen"
+                                    }
+                                },
+                                "required": [
+                                    "label",
+                                    "route"
+                                ]
+                            },
                             "rows": {
                                 "type": "array",
                                 "maxItems": 12,
@@ -4417,6 +4470,36 @@
                                             "example": {
                                                 "en": "KVK number"
                                             }
+                                        },
+                                        "change": {
+                                            "type": "object",
+                                            "description": "A link to a page of the site: a label and a route that starts with a slash.",
+                                            "properties": {
+                                                "label": {
+                                                    "type": "string",
+                                                    "maxLength": 80,
+                                                    "example": "Wijzigen"
+                                                },
+                                                "labels": {
+                                                    "type": "object",
+                                                    "additionalProperties": {
+                                                        "type": "string"
+                                                    },
+                                                    "example": {
+                                                        "en": "Change"
+                                                    }
+                                                },
+                                                "route": {
+                                                    "type": "string",
+                                                    "maxLength": 200,
+                                                    "pattern": "^/",
+                                                    "example": "/mijn/wijzigen"
+                                                }
+                                            },
+                                            "required": [
+                                                "label",
+                                                "route"
+                                            ]
                                         }
                                     },
                                     "required": [
@@ -4439,6 +4522,221 @@
                                     "en": "Details from the Business Register."
                                 }
                             }
+                        }
+                    },
+                    "factsCheck": {
+                        "title": "Facts the signed-in company checks",
+                        "type": "object",
+                        "description": "A card on the overview of the own area that lists account claims for the company to check, each row with an optional `change` link to the page where it is changed, under a heading, an `intro` and a `link` to all details (overview-facts-check-and-aside, board kvk/PtHome). Rows fill from the session as in organisationCard; a row without a value is not shown. Empty shows no card.",
+                        "properties": {
+                            "title": {
+                                "type": "string",
+                                "maxLength": 80,
+                                "example": "Je organisatie"
+                            },
+                            "titles": {
+                                "type": "object",
+                                "additionalProperties": {
+                                    "type": "string"
+                                },
+                                "example": {
+                                    "en": "Your organisation"
+                                }
+                            },
+                            "intro": {
+                                "type": "string",
+                                "maxLength": 300,
+                                "example": "Wat in het Handelsregister staat, geldt."
+                            },
+                            "intros": {
+                                "type": "object",
+                                "additionalProperties": {
+                                    "type": "string"
+                                },
+                                "example": {
+                                    "en": "What the Business Register says is what counts."
+                                }
+                            },
+                            "link": {
+                                "type": "object",
+                                "description": "A link to a page of the site: a label and a route that starts with a slash.",
+                                "properties": {
+                                    "label": {
+                                        "type": "string",
+                                        "maxLength": 80,
+                                        "example": "Wijzigen"
+                                    },
+                                    "labels": {
+                                        "type": "object",
+                                        "additionalProperties": {
+                                            "type": "string"
+                                        },
+                                        "example": {
+                                            "en": "Change"
+                                        }
+                                    },
+                                    "route": {
+                                        "type": "string",
+                                        "maxLength": 200,
+                                        "pattern": "^/",
+                                        "example": "/mijn/wijzigen"
+                                    }
+                                },
+                                "required": [
+                                    "label",
+                                    "route"
+                                ]
+                            },
+                            "rows": {
+                                "type": "array",
+                                "maxItems": 12,
+                                "items": {
+                                    "type": "object",
+                                    "properties": {
+                                        "label": {
+                                            "type": "string",
+                                            "maxLength": 80,
+                                            "example": "KVK-nummer"
+                                        },
+                                        "fact": {
+                                            "type": "string",
+                                            "description": "The name of the account claim this row shows.",
+                                            "pattern": "^[A-Za-z][A-Za-z0-9_]{0,63}$",
+                                            "example": "kvkNumber"
+                                        },
+                                        "labels": {
+                                            "type": "object",
+                                            "additionalProperties": {
+                                                "type": "string"
+                                            },
+                                            "example": {
+                                                "en": "KVK number"
+                                            }
+                                        },
+                                        "change": {
+                                            "type": "object",
+                                            "description": "A link to a page of the site: a label and a route that starts with a slash.",
+                                            "properties": {
+                                                "label": {
+                                                    "type": "string",
+                                                    "maxLength": 80,
+                                                    "example": "Wijzigen"
+                                                },
+                                                "labels": {
+                                                    "type": "object",
+                                                    "additionalProperties": {
+                                                        "type": "string"
+                                                    },
+                                                    "example": {
+                                                        "en": "Change"
+                                                    }
+                                                },
+                                                "route": {
+                                                    "type": "string",
+                                                    "maxLength": 200,
+                                                    "pattern": "^/",
+                                                    "example": "/mijn/wijzigen"
+                                                }
+                                            },
+                                            "required": [
+                                                "label",
+                                                "route"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "label",
+                                        "fact"
+                                    ]
+                                }
+                            },
+                            "note": {
+                                "type": "string",
+                                "maxLength": 300,
+                                "example": "Gegevens uit het Handelsregister."
+                            },
+                            "notes": {
+                                "type": "object",
+                                "additionalProperties": {
+                                    "type": "string"
+                                },
+                                "example": {
+                                    "en": "Details from the Business Register."
+                                }
+                            }
+                        }
+                    },
+                    "overviewAside": {
+                        "title": "The overview's side blocks",
+                        "type": "array",
+                        "description": "The portal's own short blocks in the side column of the overview, under the organisation card: a heading, a text and at most one link to a page of the site; `tone: tint` draws the block on the tinted surface, otherwise it is a plain card (overview-facts-check-and-aside). Empty shows none.",
+                        "maxItems": 4,
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "title": {
+                                    "type": "string",
+                                    "maxLength": 80,
+                                    "example": "Hulp nodig?"
+                                },
+                                "titles": {
+                                    "type": "object",
+                                    "additionalProperties": {
+                                        "type": "string"
+                                    }
+                                },
+                                "text": {
+                                    "type": "string",
+                                    "maxLength": 400
+                                },
+                                "texts": {
+                                    "type": "object",
+                                    "additionalProperties": {
+                                        "type": "string"
+                                    }
+                                },
+                                "tone": {
+                                    "type": "string",
+                                    "enum": [
+                                        "",
+                                        "tint"
+                                    ]
+                                },
+                                "link": {
+                                    "type": "object",
+                                    "description": "A link to a page of the site: a label and a route that starts with a slash.",
+                                    "properties": {
+                                        "label": {
+                                            "type": "string",
+                                            "maxLength": 80,
+                                            "example": "Wijzigen"
+                                        },
+                                        "labels": {
+                                            "type": "object",
+                                            "additionalProperties": {
+                                                "type": "string"
+                                            },
+                                            "example": {
+                                                "en": "Change"
+                                            }
+                                        },
+                                        "route": {
+                                            "type": "string",
+                                            "maxLength": 200,
+                                            "pattern": "^/",
+                                            "example": "/mijn/wijzigen"
+                                        }
+                                    },
+                                    "required": [
+                                        "label",
+                                        "route"
+                                    ]
+                                }
+                            },
+                            "required": [
+                                "title",
+                                "text"
+                            ]
                         }
                     },
                     "breadcrumb": {

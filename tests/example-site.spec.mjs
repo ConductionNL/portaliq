@@ -961,7 +961,8 @@ test('the Zuiddrecht site lays out its own area as the MyMenu and MyCases boards
 	// 0.176.0: portal 0.69.0, blockLayout rows (a collection table drawn as a list, board zuidwaard/PtInvoices).
 	// 0.177.0: menu, glossaryTerm and a published page read across organisations (crossOrganisation).
 	// 0.178.0: portal 0.70.0, ownAreaBreadcrumb (the own area without the trail, board kvk/PtHome).
-	assert.equal(register.info.version, '0.178.0')
+	// 0.179.0: portal 0.71.0, factsCheck, overviewAside and organisationCard placement/intro/link (overview-facts-check-and-aside, board kvk/PtHome).
+	assert.equal(register.info.version, '0.179.0')
 })
 
 // zuiddrecht-site-details: the portal names the organisation of the example

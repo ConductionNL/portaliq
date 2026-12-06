@@ -168,12 +168,14 @@ export function organisationCardFor(card, session, locale) {
 	const rows = card.rows
 		.map((row) => {
 			const fact = String(row?.fact || '')
+			const change = linkIn(row?.change, inLanguage)
 			return {
 				key: fact,
 				label: inLanguage(row?.labels, row?.label),
 				value: Object.hasOwn(facts, fact)
 					? String(facts[fact] ?? '').trim()
 					: '',
+				...(change ? { change } : {}),
 			}
 		})
 		.filter(
@@ -183,5 +185,68 @@ export function organisationCardFor(card, session, locale) {
 	if (title === '' || rows.length === 0) {
 		return null
 	}
-	return { title, rows, note: inLanguage(card.notes, card.note) }
+	// overview-facts-check-and-aside: where the card stands, its line under
+	// the heading and its link; each only when the portal sets it.
+	const intro = inLanguage(card.intros, card.intro)
+	const link = linkIn(card.link, inLanguage)
+	return {
+		title,
+		rows,
+		note: inLanguage(card.notes, card.note),
+		...(card.placement === 'aside' ? { aside: true } : {}),
+		...(intro !== '' ? { intro } : {}),
+		...(link ? { link } : {}),
+	}
+}
+
+/**
+ * A link of the portal (`{label, labels?, route}`) in the page language, or
+ * null without a label or a route.
+ *
+ * @param {object} link The link.
+ * @param {(map: object, fallback: string) => string} inLanguage The text picker of the caller.
+ * @return {{label: string, route: string}|null}
+ * @spec openspec/changes/overview-facts-check-and-aside/specs/portal-contribution-contract/spec.md
+ */
+function linkIn(link, inLanguage) {
+	if (!link || typeof link !== 'object') {
+		return null
+	}
+	const label = inLanguage(link.labels, link.label)
+	const route = String(link.route || '').trim()
+	return label !== '' && route.startsWith('/') ? { label, route } : null
+}
+
+/**
+ * The portal's own blocks in the overview's side column (`overviewAside`),
+ * in the page language, as BlockNote takes them: `{title, text, label,
+ * route, tone}`. A block without a title or a text is left out.
+ *
+ * @param {Array<object>} blocks The portal's blocks.
+ * @param {string} locale The page language.
+ * @return {Array<object>}
+ * @spec openspec/changes/overview-facts-check-and-aside/specs/portal-contribution-contract/spec.md
+ */
+export function overviewAsideFor(blocks, locale) {
+	if (!Array.isArray(blocks)) {
+		return []
+	}
+	const lang = String(locale || '')
+	const base = lang.split('-')[0]
+	const inLanguage = (map, fallback) => {
+		const texts = map && typeof map === 'object' ? map : {}
+		return String(texts[lang] || texts[base] || fallback || '').trim()
+	}
+	return blocks
+		.map((block) => {
+			const link = linkIn(block?.link, inLanguage)
+			return {
+				title: inLanguage(block?.titles, block?.title),
+				text: inLanguage(block?.texts, block?.text),
+				label: link?.label || '',
+				route: link?.route || '',
+				tone: block?.tone === 'tint' ? 'tint' : '',
+			}
+		})
+		.filter(({ title, text }) => title !== '' && text !== '')
 }

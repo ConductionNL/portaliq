@@ -133,6 +133,10 @@ class PortalShell {
 			'greetingActions' => $this->greetingActions->project(actions: ($portal['greetingActions'] ?? null)),
 			// The company's facts on the overview, filled from the session (example-site-mijn-kvk T03).
 			'organisationCard' => $this->organisationCard->project(card: ($portal['organisationCard'] ?? null)),
+			// The facts the company checks, each with its change link, and the side column's own blocks
+			// (overview-facts-check-and-aside, board kvk/PtHome).
+			'factsCheck'     => $this->organisationCard->project(card: ($portal['factsCheck'] ?? null)),
+			'overviewAside'  => (new PortalOverviewAside())->project(blocks: ($portal['overviewAside'] ?? null)),
 			// The portal's own notes under a block an app contributes (an offer, a contract).
 			'blockNotes'     => $this->blockNotes->project(notes: ($portal['blockNotes'] ?? null)),
 			'blockLayout'    => $this->blockLayout->project(layout: ($portal['blockLayout'] ?? null)),

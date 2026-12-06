@@ -123,31 +123,139 @@
 				@navigate="$emit('navigate', $event)" />
 		</section>
 
-		<!-- The signed-in company's facts, as the portal lists them (example-site-mijn-kvk T03). -->
-		<section
-			v-if="organisationCard"
-			class="pq-mijn-home__organisation"
-			aria-labelledby="pq-mijn-home-organisation"
-			data-testid="mijn-home-organisation">
-			<h2 id="pq-mijn-home-organisation" class="utrecht-heading-3">
-				{{ organisationCard.title }}
-			</h2>
-			<DescriptionList
-				:items="organisationCard.rows"
-				itemTestid="mijn-home-organisation-fact" />
-			<p
-				v-if="organisationCard.note"
-				class="pq-mijn-home__note"
-				data-testid="mijn-home-organisation-note">
-				{{ organisationCard.note }}
-			</p>
-		</section>
+		<!-- The overview's closing row (overview-facts-check-and-aside, board
+		     kvk/PtHome): the facts the company checks, each with its change
+		     link, beside a side column with the company card and the
+		     portal's own blocks. Without any of them only today's card
+		     shows, under the overview (example-site-mijn-kvk T03). -->
+		<div
+			v-if="closingMain || closingAside"
+			class="pq-mijn-home__closing"
+			:class="{ 'pq-mijn-home__closing--split': closingMain && closingAside }"
+			data-testid="mijn-home-closing">
+			<div v-if="closingMain" class="pq-mijn-home__closing-main">
+				<section
+					v-if="factsCheck"
+					class="pq-mijn-home__panel pq-mijn-home__check"
+					aria-labelledby="pq-mijn-home-check"
+					data-testid="mijn-home-facts-check">
+					<div class="pq-mijn-home__panel-head">
+						<h2 id="pq-mijn-home-check" class="utrecht-heading-3">
+							{{ factsCheck.title }}
+						</h2>
+						<a
+							v-if="factsCheck.link"
+							class="utrecht-link pq-mijn-home__panel-link"
+							:href="hrefOf(factsCheck.link.route)"
+							data-testid="mijn-home-facts-check-link"
+							@click="go($event, factsCheck.link.route)">
+							{{ factsCheck.link.label }}
+						</a>
+					</div>
+					<p v-if="factsCheck.intro" class="pq-mijn-home__intro">
+						{{ factsCheck.intro }}
+					</p>
+					<dl class="pq-mijn-home__check-rows">
+						<div
+							v-for="row in factsCheck.rows"
+							:key="row.key"
+							class="pq-mijn-home__check-row"
+							data-testid="mijn-home-facts-check-row">
+							<dt>{{ row.label }}</dt>
+							<dd class="pq-mijn-home__check-value">
+								{{ row.value }}
+							</dd>
+							<dd v-if="row.change" class="pq-mijn-home__check-change">
+								<a
+									class="utrecht-link"
+									:href="hrefOf(row.change.route)"
+									:aria-label="`${row.change.label}: ${row.label}`"
+									@click="go($event, row.change.route)">
+									{{ row.change.label }}
+								</a>
+							</dd>
+						</div>
+					</dl>
+					<p v-if="factsCheck.note" class="pq-mijn-home__note">
+						{{ factsCheck.note }}
+					</p>
+				</section>
+
+				<!-- The signed-in company's facts, as the portal lists them (example-site-mijn-kvk T03). -->
+				<section
+					v-if="organisationCard && !organisationCard.aside"
+					class="pq-mijn-home__organisation"
+					aria-labelledby="pq-mijn-home-organisation"
+					data-testid="mijn-home-organisation">
+					<h2 id="pq-mijn-home-organisation" class="utrecht-heading-3">
+						{{ organisationCard.title }}
+					</h2>
+					<DescriptionList
+						:items="organisationCard.rows"
+						itemTestid="mijn-home-organisation-fact" />
+					<p
+						v-if="organisationCard.note"
+						class="pq-mijn-home__note"
+						data-testid="mijn-home-organisation-note">
+						{{ organisationCard.note }}
+					</p>
+				</section>
+			</div>
+
+			<aside v-if="closingAside" class="pq-mijn-home__closing-aside">
+				<section
+					v-if="organisationCard && organisationCard.aside"
+					class="pq-mijn-home__panel pq-mijn-home__organisation pq-mijn-home__organisation--aside"
+					aria-labelledby="pq-mijn-home-organisation"
+					data-testid="mijn-home-organisation">
+					<div class="pq-mijn-home__panel-head">
+						<h2 id="pq-mijn-home-organisation" class="utrecht-heading-3">
+							{{ organisationCard.title }}
+						</h2>
+						<a
+							v-if="organisationCard.link"
+							class="utrecht-link pq-mijn-home__panel-link"
+							:href="hrefOf(organisationCard.link.route)"
+							@click="go($event, organisationCard.link.route)">
+							{{ organisationCard.link.label }}
+						</a>
+					</div>
+					<dl class="pq-mijn-home__terms">
+						<div
+							v-for="row in organisationCard.rows"
+							:key="row.key"
+							class="pq-mijn-home__term"
+							data-testid="mijn-home-organisation-fact">
+							<dt>{{ row.label }}</dt>
+							<dd>{{ row.value }}</dd>
+						</div>
+					</dl>
+					<p
+						v-if="organisationCard.note"
+						class="pq-mijn-home__note"
+						data-testid="mijn-home-organisation-note">
+						{{ organisationCard.note }}
+					</p>
+				</section>
+				<BlockNote
+					v-for="(block, i) in overviewAside"
+					:key="i"
+					:note="block"
+					aside
+					:level="2"
+					:class="{ 'pq-mijn-home__aside-block--plain': block.tone !== 'tint' }"
+					class="pq-mijn-home__aside-block"
+					data-testid="mijn-home-aside-block"
+					@navigate="$emit('navigate', $event)" />
+			</aside>
+		</div>
 	</section>
 </template>
 
 <script>
 import { defineAsyncComponent } from 'vue'
 import ActionRow from './ActionRow.vue'
+import BlockNote from './BlockNote.vue'
 import DescriptionList from './DescriptionList.vue'
 import EmptyState from './EmptyState.vue'
 import InboxBlock from './InboxBlock.vue'
@@ -158,7 +266,7 @@ import {
 	sessionStore,
 	TASKS_ROUTE,
 } from '../../pages/inbox/inbox.js'
-import { organisationCardFor } from './greeting.js'
+import { organisationCardFor, overviewAsideFor } from './greeting.js'
 import {
 	caseOverviewsOf,
 	homeEntriesOf,
@@ -166,7 +274,7 @@ import {
 	homeListsTasks,
 	homeSectionsOf,
 } from './home.js'
-import { deadlineBadge, mijnTranslator } from './rows.js'
+import { deadlineBadge, mijnTranslator, siteHref } from './rows.js'
 
 /**
  * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-mijn-must-open-on-what-the-resident-still-has-to-do-req-smo-007
@@ -176,6 +284,7 @@ export default {
 
 	components: {
 		ActionRow,
+		BlockNote,
 		DescriptionList,
 		ContributionPage: defineAsyncComponent(
 			() => import('../../pages/collections/ContributionPage.vue'),
@@ -256,6 +365,51 @@ export default {
 				this.session,
 				this.locale,
 			)
+		},
+
+		/**
+		 * The facts the company checks, each with its change link, or null
+		 * (overview-facts-check-and-aside).
+		 *
+		 * @return {object|null}
+		 * @spec openspec/changes/overview-facts-check-and-aside/specs/portal-contribution-contract/spec.md
+		 */
+		factsCheck() {
+			return organisationCardFor(
+				this.portal?.factsCheck,
+				this.session,
+				this.locale,
+			)
+		},
+
+		/**
+		 * The portal's own blocks in the overview's side column.
+		 *
+		 * @return {Array<object>}
+		 * @spec openspec/changes/overview-facts-check-and-aside/specs/portal-contribution-contract/spec.md
+		 */
+		overviewAside() {
+			return overviewAsideFor(this.portal?.overviewAside, this.locale)
+		},
+
+		/**
+		 * @return {boolean} Whether the closing row has a main column.
+		 * @spec openspec/changes/overview-facts-check-and-aside/specs/portal-contribution-contract/spec.md
+		 */
+		closingMain() {
+			return Boolean(
+				this.factsCheck
+				|| (this.organisationCard && !this.organisationCard.aside),
+			)
+		},
+
+		/**
+		 * @return {boolean} Whether the closing row has a side column.
+		 * @spec openspec/changes/overview-facts-check-and-aside/specs/portal-contribution-contract/spec.md
+		 */
+		closingAside() {
+			return Boolean(this.organisationCard?.aside)
+				|| this.overviewAside.length > 0
 		},
 
 		/**
@@ -390,6 +544,32 @@ export default {
 		},
 
 		/**
+		 * @param {string} route A route of the site.
+		 * @return {string} Its address.
+		 * @spec openspec/changes/overview-facts-check-and-aside/specs/portal-contribution-contract/spec.md
+		 */
+		hrefOf(route) {
+			return siteHref(route)
+		},
+
+		/**
+		 * A plain click on a link stays in the site; a modified click opens
+		 * it as the browser would.
+		 *
+		 * @param {MouseEvent} event The click.
+		 * @param {string} route The route.
+		 * @return {void}
+		 * @spec openspec/changes/overview-facts-check-and-aside/specs/portal-contribution-contract/spec.md
+		 */
+		go(event, route) {
+			if (event?.ctrlKey || event?.metaKey || event?.shiftKey) {
+				return
+			}
+			event?.preventDefault?.()
+			this.$emit('navigate', route)
+		},
+
+		/**
 		 * @param {object} entry A home page's entry.
 		 * @return {string} Its app's name.
 		 * @spec openspec/specs/site-mijn-omgeving/spec.md#requirement-mijn-must-open-on-what-the-resident-still-has-to-do-req-smo-007
@@ -402,6 +582,122 @@ export default {
 </script>
 
 <style scoped>
+/*
+ * The closing row (overview-facts-check-and-aside). Every measure is a token
+ * with a fallback, so a theme draws the panels as its boards want them; the
+ * kvk set gives board kvk/PtHome's white, square, hairline-bordered panels.
+ */
+.pq-mijn-home__closing {
+	display: grid;
+	gap: var(--nldesign-website-account-closing-gap, var(--utrecht-space-block-lg, 1.5rem));
+	align-items: start;
+}
+
+.pq-mijn-home__closing--split {
+	grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+}
+
+@media (width < 48em) {
+	.pq-mijn-home__closing--split {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}
+
+.pq-mijn-home__closing-main,
+.pq-mijn-home__closing-aside {
+	display: grid;
+	gap: var(--nldesign-website-account-closing-gap, var(--utrecht-space-block-lg, 1.5rem));
+	min-width: 0;
+}
+
+.pq-mijn-home__panel,
+.pq-mijn-home__aside-block--plain {
+	padding: var(--nldesign-website-account-panel-padding, 1.5rem);
+	border: var(--nldesign-website-account-panel-border-width, 1px) solid
+		var(--nldesign-website-account-panel-border-color, var(--utrecht-color-grey-90, #e6e6e6));
+	border-radius: var(--nldesign-website-account-panel-radius, 0);
+	background: var(--nldesign-website-account-panel-background, var(--utrecht-document-background-color, Canvas));
+}
+
+.pq-mijn-home__aside-block {
+	border-radius: var(--nldesign-website-account-panel-radius, 0);
+}
+
+.pq-mijn-home__aside-block:not(.pq-mijn-home__aside-block--plain) {
+	padding: var(--nldesign-website-account-panel-padding, 1.5rem);
+	background: var(
+		--nldesign-website-account-aside-tint,
+		var(--nldesign-color-background-subtle, color-mix(in srgb, currentColor 5%, transparent))
+	);
+}
+
+.pq-mijn-home__panel-head {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: 0.5rem 1rem;
+}
+
+.pq-mijn-home__panel-head h2 {
+	margin: 0;
+}
+
+.pq-mijn-home__panel-link {
+	font-weight: 600;
+}
+
+.pq-mijn-home__intro {
+	margin-block: var(--utrecht-space-block-sm, 0.75rem) 0;
+}
+
+.pq-mijn-home__check-rows {
+	margin-block: var(--utrecht-space-block-md, 1rem) 0;
+}
+
+.pq-mijn-home__check-row {
+	display: grid;
+	grid-template-columns: minmax(8rem, 1fr) minmax(0, 2fr) auto;
+	gap: var(--utrecht-space-inline-md, 1rem);
+	padding-block: 0.75rem;
+	border-block-start: 1px solid
+		var(--nldesign-website-account-panel-border-color, var(--utrecht-color-grey-90, #e6e6e6));
+}
+
+.pq-mijn-home__check-row dd {
+	margin: 0;
+}
+
+.pq-mijn-home__check-value {
+	font-weight: 600;
+}
+
+@media (width < 36em) {
+	.pq-mijn-home__check-row {
+		grid-template-columns: minmax(0, 1fr) auto;
+	}
+
+	.pq-mijn-home__check-row dt {
+		grid-column: 1 / -1;
+	}
+}
+
+.pq-mijn-home__terms {
+	display: grid;
+	gap: 0.75rem;
+	margin-block: var(--utrecht-space-block-sm, 0.75rem) 0;
+}
+
+.pq-mijn-home__term dt {
+	font-size: 0.875rem;
+	color: var(--utrecht-document-subtle-color, inherit);
+}
+
+.pq-mijn-home__term dd {
+	margin: 0;
+	font-weight: 600;
+}
+
 .pq-mijn-home > * + * {
 	margin-block-start: var(--utrecht-space-block-lg, 1.5rem);
 }

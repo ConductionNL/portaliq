@@ -10,7 +10,10 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
-import { organisationCardFor } from '../src/site/components/mijn/greeting.js'
+import {
+	organisationCardFor,
+	overviewAsideFor,
+} from '../src/site/components/mijn/greeting.js'
 
 const site = JSON.parse(
 	readFileSync(new URL('../lib/Settings/sites/mijn-kvk.json', import.meta.url)),
@@ -40,6 +43,8 @@ test('mijn-kvk fills Je organisatie from the account claims, in Dutch', () => {
 			{ key: 'legalForm', label: 'Rechtsvorm', value: 'Eenmanszaak' },
 		],
 		note: 'Gegevens uit het Handelsregister.',
+		aside: true,
+		link: { label: 'Bekijken', route: '/mijn/details' },
 	})
 })
 
@@ -83,4 +88,48 @@ test('mijn-kvk offers the board PtOverview buttons beside the greeting', () => {
 		site.portal.greetingActions.map((action) => action.label),
 		['Wijziging doorgeven', 'Uittreksel bestellen'],
 	)
+})
+
+// overview-facts-check-and-aside (board kvk/PtHome): the facts check carries
+// a change link per row, the side blocks come in the page language.
+test('mijn-kvk asks the company to check its facts, each with a change link', () => {
+	const withAddress = {
+		...fenna,
+		organisationFacts: { ...fenna.organisationFacts, address: 'Broodmarkt 12, 3811 KX Amersfoort' },
+	}
+	const check = organisationCardFor(site.portal.factsCheck, withAddress, 'nl')
+	assert.equal(organisationCardFor(site.portal.factsCheck, fenna, 'nl'), null)
+	assert.equal(check.title, 'Klopt je inschrijving nog?')
+	assert.equal(check.aside, undefined)
+	assert.deepEqual(check.link, { label: 'Al je gegevens', route: '/mijn/details' })
+	assert.match(check.intro, /^Wat in het Handelsregister staat, geldt\./)
+	assert.deepEqual(check.rows, [
+		{
+			key: 'address',
+			label: 'Vestiging',
+			value: 'Broodmarkt 12, 3811 KX Amersfoort',
+			change: { label: 'Wijzigen', route: '/verhuizing-doorgeven' },
+		},
+	])
+	assert.equal(
+		organisationCardFor(site.portal.factsCheck, withAddress, 'en').link.label,
+		'All your details',
+	)
+})
+
+test('the side blocks speak the page language and keep only an in-site link', () => {
+	const nl = overviewAsideFor(site.portal.overviewAside, 'nl')
+	assert.deepEqual(
+		nl.map((b) => [b.title, b.tone, b.route]),
+		[
+			['Zo herken je KVK', 'tint', ''],
+			['Hulp nodig?', '', '/mijn/cases'],
+		],
+	)
+	assert.equal(overviewAsideFor(site.portal.overviewAside, 'en-GB')[1].label, 'Ask a question on your case')
+	assert.deepEqual(
+		overviewAsideFor([{ title: 'x', text: '' }, { title: 'Y', text: 'z', link: { label: 'Go', route: 'https://elsewhere' } }], 'nl'),
+		[{ title: 'Y', text: 'z', label: '', route: '', tone: '' }],
+	)
+	assert.deepEqual(overviewAsideFor(null, 'nl'), [])
 })
