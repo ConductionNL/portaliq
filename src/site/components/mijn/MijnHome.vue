@@ -620,11 +620,14 @@ export default {
 }
 
 .pq-mijn-home__aside-block {
+	gap: var(--nldesign-website-account-aside-gap, 0.75rem);
 	border-radius: var(--nldesign-website-account-panel-radius, 0);
 }
 
 .pq-mijn-home__aside-block:not(.pq-mijn-home__aside-block--plain) {
 	padding: var(--nldesign-website-account-panel-padding, 1.5rem);
+	border: var(--nldesign-website-account-aside-tint-border-width, 0) solid
+		var(--nldesign-website-account-aside-tint, transparent);
 	background: var(
 		--nldesign-website-account-aside-tint,
 		var(--nldesign-color-background-subtle, color-mix(in srgb, currentColor 5%, transparent))
@@ -641,6 +644,28 @@ export default {
 
 .pq-mijn-home__panel-head h2 {
 	margin: 0;
+}
+
+/*
+ * The panel titles and their spacing (overview-panel-type-measures). Each
+ * token falls back to the measure the element takes today, so a theme
+ * without them draws the row as before; the kvk set gives board
+ * kvk/PtHome's 22/26.4 for the facts check and 20/24 at gap 10 for the
+ * side column.
+ */
+.pq-mijn-home__check .pq-mijn-home__panel-head h2 {
+	font-size: var(--nldesign-website-account-check-title-font-size, var(--utrecht-heading-3-font-size));
+	line-height: var(--nldesign-website-account-check-title-line-height, var(--utrecht-heading-3-line-height));
+}
+
+.pq-mijn-home__closing-aside h2,
+.pq-mijn-home__closing-aside :deep(h2) {
+	font-size: var(--nldesign-website-account-aside-title-font-size, var(--utrecht-heading-3-font-size));
+	line-height: var(--nldesign-website-account-aside-title-line-height, var(--utrecht-heading-3-line-height));
+}
+
+.pq-mijn-home__check > .pq-mijn-home__intro {
+	margin-block-start: var(--nldesign-website-account-check-intro-gap, var(--utrecht-space-block-sm, 0.75rem));
 }
 
 .pq-mijn-home__panel-link {
@@ -684,8 +709,8 @@ export default {
 
 .pq-mijn-home__terms {
 	display: grid;
-	gap: 0.75rem;
-	margin-block: var(--utrecht-space-block-sm, 0.75rem) 0;
+	gap: var(--nldesign-website-account-aside-gap, 0.75rem);
+	margin-block: var(--nldesign-website-account-aside-gap, var(--utrecht-space-block-sm, 0.75rem)) 0;
 }
 
 .pq-mijn-home__term dt {
