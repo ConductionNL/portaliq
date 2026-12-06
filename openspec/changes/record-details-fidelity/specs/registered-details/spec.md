@@ -14,3 +14,9 @@ rule under its heading, as between its notes.
 #### Scenario: A card of notes
 - **WHEN** the side column shows "Andere registers" with three notes
 - **THEN** a rule runs under the heading and between the notes, 12px above and below each
+
+#### Scenario: The set gives badges and the organisation button their own ink
+- **WHEN** the set defines `--nldesign-website-account-task-badge-success-background`/`-color` and
+  `--nldesign-website-account-greeting-organisation-color`
+- **THEN** a done badge ("Nevenactiviteit") takes that background and ink, and the organisation button under the title
+  takes that ink; a set without them keeps today's success tint and inherited ink
