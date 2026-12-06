@@ -10,6 +10,14 @@
 
 export default {
 	nl: {
+		'All messages': 'Alle berichten',
+		'With attachment': 'Met bijlage',
+		'Received {moment}': 'Ontvangen {moment}',
+		About: 'Over',
+		Sender: 'Afzender',
+		Attachment: 'Bijlage',
+		'Download the attachment': 'Bijlage downloaden',
+		Download: 'Downloaden',
 		'(optional)': '(niet verplicht)',
 		'Answer this item.': 'Beantwoord dit onderdeel.',
 		'Fill in a number.': 'Vul een getal in.',
@@ -190,6 +198,14 @@ export default {
 		'Try again': 'Opnieuw proberen',
 	},
 	en: {
+		'All messages': 'All messages',
+		'With attachment': 'With attachment',
+		'Received {moment}': 'Received {moment}',
+		About: 'About',
+		Sender: 'Sender',
+		Attachment: 'Attachment',
+		'Download the attachment': 'Download the attachment',
+		Download: 'Download',
 		'(optional)': '(optional)',
 		'Answer this item.': 'Answer this item.',
 		'Fill in a number.': 'Fill in a number.',

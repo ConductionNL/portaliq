@@ -12,7 +12,7 @@
 	sit at the top, also when the inbox is empty.
 -->
 <template>
-	<div class="pq-inbox-page">
+	<div class="pq-inbox-page" :class="{ 'pq-inbox-page--split': split }">
 		<!-- One message on its own page (a-resident-opens-one-message). -->
 		<MessagePage
 			v-if="opened"
@@ -28,14 +28,29 @@
 			@titled="$emit('titled', $event)" />
 		<BusyStatus v-else-if="loading" :t="tr" />
 		<template v-else>
+			<!-- Board kvk/PtMessages: the line under the heading, with the
+			     notice choices at its end (inbox-split). -->
+			<div v-if="split" class="pq-inbox-split__lead">
+				<p
+					v-if="splitIntro"
+					class="utrecht-paragraph pq-inbox-split__intro"
+					data-testid="inbox-intro">
+					{{ splitIntro }}
+				</p>
+				<NotificationSettings
+					:api="api"
+					:t="tr"
+					:contributions="contributions" />
+			</div>
 			<NotificationSettings
+				v-else
 				:api="api"
 				:t="tr"
 				:contributions="contributions" />
 			<p v-if="messages.length === 0" class="utrecht-paragraph pq-empty">
 				<em>{{ tr('No messages.') }}</em>
 			</p>
-			<div v-if="deletableIds.length > 0" class="pq-inbox__bulk">
+			<div v-if="deletableIds.length > 0 && !split" class="pq-inbox__bulk">
 				<label class="pq-inbox__select-all">
 					<input
 						type="checkbox"
@@ -89,7 +104,7 @@
 				{{ tr('Not every message could be deleted. Please try again.') }}
 			</p>
 			<div
-				v-if="tabsOn && messages.length > 0"
+				v-if="tabsOn && !split && messages.length > 0"
 				class="pq-inbox__tabs"
 				role="group"
 				:aria-label="tr('Filter messages')">
@@ -114,7 +129,176 @@
 					{{ tr('Mark all as read') }}
 				</button>
 			</div>
-			<ul v-if="messages.length > 0" class="pq-inbox">
+			<div
+				v-if="split && messages.length > 0"
+				class="pq-inbox-split"
+				data-testid="inbox-split">
+				<section class="pq-inbox-split__list" aria-labelledby="pq-inbox-split-list">
+					<h2 id="pq-inbox-split-list" class="sr-only">
+						{{ tr('All messages') }}
+					</h2>
+					<div
+						class="pq-inbox-split__tabs"
+						role="group"
+						:aria-label="tr('Filter messages')">
+						<button
+							v-for="tab in splitTabList"
+							:key="tab.key"
+							type="button"
+							class="pq-inbox-split__tab"
+							:aria-pressed="tab.key === activeTab ? 'true' : 'false'"
+							:data-testid="`inbox-tab-${tab.key}`"
+							@click="activeTab = tab.key">
+							{{ splitTabLabel(tab) }}
+							<span class="pq-inbox-split__count">{{ tab.count }}</span>
+						</button>
+					</div>
+					<p
+						v-if="shownMessages.length === 0"
+						class="utrecht-paragraph pq-inbox-split__empty">
+						{{ tr('No messages.') }}
+					</p>
+					<ul v-else class="pq-inbox-split__items">
+						<li v-for="(message, i) in shownMessages" :key="idOf(message, i)">
+							<button
+								type="button"
+								class="pq-inbox-split__item"
+								:class="{ 'pq-inbox-split__item--unread': message.read !== true }"
+								:aria-current="chosen === message ? 'true' : 'false'"
+								data-testid="inbox-split-item"
+								@click="choose(message)">
+								<span class="pq-inbox-split__dot" aria-hidden="true" />
+								<span class="pq-inbox-split__item-text">
+									<span class="pq-inbox-split__item-title">
+										{{ message.subject || ''
+										}}<span v-if="message.read !== true" class="sr-only">
+											({{ tr('New') }})</span
+										>
+									</span>
+									<span class="pq-inbox-split__item-meta">
+										<span>{{ itemMeta(message) }}</span>
+										<span
+											v-if="attachments(message).length > 0"
+											class="pq-inbox-split__clip"
+											role="img"
+											:aria-label="tr('With attachment')" />
+									</span>
+								</span>
+							</button>
+						</li>
+					</ul>
+					<p
+						v-if="splitListNote"
+						class="utrecht-paragraph pq-inbox-split__note"
+						data-testid="inbox-list-note">
+						{{ splitListNote }}
+					</p>
+				</section>
+
+				<article
+					v-if="chosen"
+					class="pq-inbox-split__open"
+					aria-labelledby="pq-inbox-split-title"
+					data-testid="inbox-split-open">
+					<div class="pq-inbox-split__head">
+						<p
+							v-if="chosen.senderRole || chosen._source?.label"
+							class="utrecht-paragraph pq-inbox-split__from">
+							<span
+								v-if="splitConfig.senderMark"
+								class="pq-inbox-split__mark"
+								aria-hidden="true"
+								>{{ splitConfig.senderMark }}</span
+							>{{ chosen.senderRole || chosen._source.label }}
+						</p>
+						<h2 id="pq-inbox-split-title" class="pq-inbox-split__title">
+							{{ chosen.subject || '' }}
+						</h2>
+						<p
+							v-if="chosen.receivedAt"
+							class="utrecht-paragraph pq-inbox-split__received">
+							{{ tr('Received {moment}', { moment: moment(chosen.receivedAt) }) }}
+						</p>
+					</div>
+					<div
+						v-if="attachments(chosen).length > 0 || openRouteOf(chosen)"
+						class="pq-inbox-split__actions">
+						<button
+							v-if="attachments(chosen).length > 0"
+							type="button"
+							class="utrecht-button utrecht-button--primary-action"
+							:disabled="downloadingId === attachments(chosen)[0].id"
+							data-testid="inbox-split-download"
+							@click="download(chosen, attachments(chosen)[0])">
+							{{ tr('Download the attachment') }}
+						</button>
+						<a
+							v-if="openRouteOf(chosen)"
+							class="utrecht-button-link utrecht-button-link--html-a utrecht-button-link--secondary-action"
+							:href="hrefOf(openRouteOf(chosen))"
+							data-testid="inbox-split-case"
+							@click="onOpenClick($event, chosen.recordLink)">
+							{{ tr('Go to your case') }}
+						</a>
+					</div>
+					<dl v-if="aboutRows.length > 0" class="pq-inbox-split__meta">
+						<template v-for="row in aboutRows" :key="row.key">
+							<dt>{{ row.label }}</dt>
+							<dd>{{ row.value }}</dd>
+						</template>
+					</dl>
+					<div class="pq-inbox-split__body">
+						<p
+							v-for="(paragraph, p) in paragraphs(chosen)"
+							:key="p"
+							class="utrecht-paragraph pq-inbox-split__paragraph">
+							{{ paragraph }}
+						</p>
+					</div>
+					<div
+						v-if="attachments(chosen).length > 0"
+						class="pq-inbox-split__files">
+						<h3 class="pq-inbox-split__files-title">{{ tr('Attachment') }}</h3>
+						<div
+							v-for="file in attachments(chosen)"
+							:key="file.id"
+							class="pq-inbox-split__file">
+							<span class="pq-inbox-split__file-mark" aria-hidden="true" />
+							<span class="pq-inbox-split__file-name">{{ file.name || file.id }}</span>
+							<button
+								type="button"
+								class="utrecht-button utrecht-button--primary-action"
+								:disabled="downloadingId === file.id"
+								@click="download(chosen, file)">
+								{{ tr('Download') }}
+							</button>
+						</div>
+						<p
+							v-if="downloadFailedFor === idOf(chosen)"
+							class="utrecht-paragraph"
+							role="alert">
+							{{ tr('The download did not work.') }}
+						</p>
+					</div>
+					<p
+						v-if="splitDetailNote"
+						class="utrecht-paragraph pq-inbox-split__detail-note"
+						data-testid="inbox-detail-note">
+						{{ splitDetailNote }}
+					</p>
+					<div class="pq-inbox-split__actions pq-inbox-split__actions--end">
+						<button
+							type="button"
+							class="utrecht-button utrecht-button--secondary-action"
+							:disabled="chosen.read === true || busyId === idOf(chosen)"
+							data-testid="inbox-split-read"
+							@click="markRead(chosen)">
+							{{ chosen.read === true ? tr('Read') : tr('Mark as read') }}
+						</button>
+					</div>
+				</article>
+			</div>
+			<ul v-if="messages.length > 0 && !split" class="pq-inbox">
 				<li
 					v-for="(message, i) in shownMessages"
 					:key="idOf(message, i)"
@@ -389,12 +573,16 @@ import {
 	keepTaskToOpen,
 	markedRead,
 	messagesOnTab,
+	openBeside,
+	paragraphsOf,
 	receiptPdfOf,
 	recordRoute,
 	rowId,
 	senderRecordLine,
 	sessionStore,
+	splitTabs,
 	TASKS_ROUTE,
+	withCounts,
 	withoutMessages,
 } from './inbox.js'
 import { messageOfRoute, messageRoute } from './message.js'
@@ -465,6 +653,7 @@ export default {
 			activeTab: 'all',
 			markingAll: false,
 			lastUnread: null,
+			chosenId: null,
 		}
 	},
 
@@ -522,7 +711,94 @@ export default {
 		 * @spec openspec/specs/portal-notifications-and-preferences/spec.md#requirement-the-inbox-may-be-filtered-by-tabs-and-marked-read-at-once
 		 */
 		tabsOn() {
-			return Boolean(this.entry?.tabs) || this.portal?.inboxTabs === true
+			return Boolean(this.entry?.tabs) || this.portal?.inboxTabs === true || this.split
+		},
+
+		/**
+		 * @return {object|null} The portal's `inboxSplit`, or null for the list of cards.
+		 * @spec openspec/changes/inbox-split/tasks.md#t2
+		 */
+		splitConfig() {
+			const split = this.portal?.inboxSplit
+			return split && typeof split === 'object' ? split : null
+		},
+
+		/**
+		 * @return {boolean} Whether the inbox is a list beside the open message (board kvk/PtMessages).
+		 * @spec openspec/changes/inbox-split/tasks.md#t2
+		 */
+		split() {
+			return this.splitConfig !== null
+		},
+
+		/**
+		 * @return {Array<object>} All, new and with attachment, with their counts.
+		 * @spec openspec/changes/inbox-split/tasks.md#t2
+		 */
+		splitTabList() {
+			return splitTabs(this.conversations)
+		},
+
+		/**
+		 * @return {object|null} The message open beside the list.
+		 * @spec openspec/changes/inbox-split/tasks.md#t2
+		 */
+		chosen() {
+			return openBeside(this.shownMessages, this.chosenId)
+		},
+
+		/**
+		 * @return {string} The line under the heading, with the counts filled in.
+		 * @spec openspec/changes/inbox-split/tasks.md#t2
+		 */
+		splitIntro() {
+			return withCounts(this.splitText('intro'), {
+				count: this.conversations.length,
+				unread: unreadIn(this.conversations),
+			})
+		},
+
+		/**
+		 * @return {string} The line under the list.
+		 * @spec openspec/changes/inbox-split/tasks.md#t2
+		 */
+		splitListNote() {
+			return this.splitText('listNote')
+		},
+
+		/**
+		 * @return {string} The note in the open message.
+		 * @spec openspec/changes/inbox-split/tasks.md#t2
+		 */
+		splitDetailNote() {
+			return this.splitText('detailNote')
+		},
+
+		/**
+		 * @return {Array<{key: string, label: string, value: string}>} What the open message is about, who sent it, what came with it.
+		 * @spec openspec/changes/inbox-split/tasks.md#t2
+		 */
+		aboutRows() {
+			const message = this.chosen
+			if (!message) {
+				return []
+			}
+			const rows = []
+			if (message.about) {
+				rows.push({ key: 'about', label: this.tr('About'), value: message.about })
+			}
+			if (message.senderRole) {
+				rows.push({ key: 'sender', label: this.tr('Sender'), value: message.senderRole })
+			}
+			const files = attachmentsOf(message)
+			if (files.length > 0) {
+				rows.push({
+					key: 'files',
+					label: this.tr('Attachment'),
+					value: files.map((f) => f.name || String(f.id)).join(', '),
+				})
+			}
+			return rows
 		},
 
 		/**
@@ -621,6 +897,67 @@ export default {
 	},
 
 	methods: {
+		/**
+		 * One of the portal's split texts in the page language.
+		 *
+		 * @param {string} key `intro`, `listNote` or `detailNote`.
+		 * @return {string} The text, or ''.
+		 * @spec openspec/changes/inbox-split/tasks.md#t2
+		 */
+		splitText(key) {
+			const config = this.splitConfig || {}
+			const own = config[`${key}s`]?.[this.lang]
+			return typeof own === 'string' && own !== '' ? own : String(config[key] || '')
+		},
+
+		/**
+		 * Open a message beside the list; an unread one is read from then on.
+		 *
+		 * @param {object} message The message.
+		 * @return {void}
+		 * @spec openspec/changes/inbox-split/tasks.md#t2
+		 */
+		choose(message) {
+			this.chosenId = rowId(message)
+			if (message.read !== true) {
+				this.markRead(message)
+			}
+		},
+
+		/**
+		 * @param {{kind: string}} tab A split tab.
+		 * @return {string} Its name.
+		 * @spec openspec/changes/inbox-split/tasks.md#t2
+		 */
+		splitTabLabel(tab) {
+			if (tab.kind === 'unread') {
+				return this.tr('New')
+			}
+			return tab.kind === 'files' ? this.tr('With attachment') : this.tr('All')
+		},
+
+		/**
+		 * The grey line under a listed message: its record and when it came in.
+		 *
+		 * @param {object} message The message.
+		 * @return {string} The line.
+		 * @spec openspec/changes/inbox-split/tasks.md#t2
+		 */
+		itemMeta(message) {
+			return [message.about, this.moment(message.receivedAt)]
+				.filter((part) => typeof part === 'string' && part !== '')
+				.join(' · ')
+		},
+
+		/**
+		 * @param {object} message The message.
+		 * @return {Array<string>} Its shown text as paragraphs.
+		 * @spec openspec/changes/inbox-split/tasks.md#t2
+		 */
+		paragraphs(message) {
+			return paragraphsOf(this.shownBody(message))
+		},
+
 		/**
 		 * The app's form that answers a message in place, or null.
 		 *

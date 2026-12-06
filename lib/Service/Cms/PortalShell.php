@@ -115,6 +115,8 @@ class PortalShell {
 			'inboxTabs'      => (($portal['inboxTabs'] ?? false) === true),
 			// Sender and record on one line under the text (board warmtepompacademie/Berichten).
 			'inboxFromLine'  => (($portal['inboxFromLine'] ?? false) === true),
+			// The messages as a list beside the open message (board kvk/PtMessages); null keeps the cards.
+			'inboxSplit'     => $this->inboxSplit(split: ($portal['inboxSplit'] ?? null)),
 			'headerSearch'   => $this->headerSearch(portal: $portal),
 			'accountLabel'   => $this->text(value: ($portal['accountLabel'] ?? '')),
 			// The line under the overview's greeting, with the company's claims as {placeholders}
@@ -656,6 +658,32 @@ class PortalShell {
 
 		return $out;
 	}//end greetingLines()
+
+	/**
+	 * The inbox drawn as a list beside the open message, or null for the
+	 * list of cards: its texts trimmed and capped, per language.
+	 *
+	 * @param mixed $split The portal's `inboxSplit`.
+	 *
+	 * @return array<string, mixed>|null `intro`, `listNote`, `detailNote`, `senderMark` and their language maps.
+	 *
+	 * @spec openspec/changes/inbox-split/specs/portal-notifications-and-preferences/spec.md#requirement-a-portal-may-show-its-messages-as-a-list-beside-the-open-message
+	 */
+	private function inboxSplit(mixed $split): ?array {
+		if (is_array($split) === false) {
+			return null;
+		}
+
+		$out = [];
+		foreach (['intro', 'listNote', 'detailNote'] as $key) {
+			$out[$key]       = mb_substr($this->text(value: ($split[$key] ?? '')), 0, 300);
+			$out[$key.'s']   = $this->greetingLines(lines: ($split[$key.'s'] ?? null));
+		}
+
+		$out['senderMark'] = mb_substr($this->text(value: ($split['senderMark'] ?? '')), 0, 8);
+
+		return $out;
+	}//end inboxSplit()
 
 	/**
 	 * The notice kinds My details sums up, in the portal's order: only kinds

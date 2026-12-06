@@ -214,7 +214,11 @@
 				"You are now acting for {party}.": "Je regelt nu zaken voor {party}.",
 				"You are now handling your own affairs.": "Je regelt nu je eigen zaken.",
 				"You now see the cases of everyone you act for.": "Je ziet nu de zaken van iedereen voor wie je zaken regelt.",
-				"Everyone you act for": "Iedereen voor wie je zaken regelt"
+				"Everyone you act for": "Iedereen voor wie je zaken regelt",
+				"Notification settings": "Hoe je post van KVK ontvangt",
+				"All": "Alle",
+				"Go to your case": "Naar de zaak",
+				"Download the attachment": "Brief downloaden (pdf)"
 			}
 		},
 		"greetingComma": false,
@@ -683,6 +687,21 @@
 					}
 				}
 			}
+		},
+		"inboxSplit": {
+			"intro": "Alles wat KVK je stuurt staat hier, ook de brieven. Je hebt {count} berichten, {unread} zijn nieuw.",
+			"intros": {
+				"en": "Everything KVK sends you is here, letters too. You have {count} messages, {unread} are new."
+			},
+			"listNote": "Berichten blijven 7 jaar bewaard. Oudere berichten vraag je op bij KVK.",
+			"listNotes": {
+				"en": "Messages are kept for 7 years. Ask KVK for older messages."
+			},
+			"detailNote": "Dit bericht staat alleen in Mijn KVK. De e-mail die je erover kreeg bevat geen link: typ kvk.nl altijd zelf in en log in met DigiD.",
+			"detailNotes": {
+				"en": "This message is only in Mijn KVK. The e-mail you got about it has no link: always type kvk.nl yourself and sign in with DigiD."
+			},
+			"senderMark": "KVK"
 		}
 	},
 	"forms": [],

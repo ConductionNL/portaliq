@@ -269,6 +269,13 @@ class PortalShellTest extends TestCase {
 		$this->assertFalse(condition: $shell->project(portal: [])['inboxFromLine']);
 		$this->assertFalse(condition: $shell->project(portal: ['inboxFromLine' => 1])['inboxFromLine']);
 		$this->assertTrue(condition: $shell->project(portal: ['inboxFromLine' => true])['inboxFromLine']);
+		$this->assertNull(actual: $shell->project(portal: [])['inboxSplit']);
+		$split = $shell->project(portal: ['inboxSplit' => ['intro' => ' Je hebt {count} berichten. ', 'intros' => ['en' => 'You have {count} messages.', 'x y' => 'no'], 'senderMark' => 'KVK-ORGANISATIE', 'listNote' => 7]])['inboxSplit'];
+		$this->assertSame(expected: 'Je hebt {count} berichten.', actual: $split['intro']);
+		$this->assertSame(expected: ['en' => 'You have {count} messages.'], actual: $split['intros']);
+		$this->assertSame(expected: 'KVK-ORGA', actual: $split['senderMark']);
+		$this->assertSame(expected: '7', actual: $split['listNote']);
+		$this->assertSame(expected: '', actual: $split['detailNote']);
 	}//end testTheInboxFromLineIsOnOnlyWhenThePortalSaysTrue()
 
 	/**
