@@ -707,7 +707,8 @@ import {
 } from './lib/siteSearch.js'
 import { menuRouteOf, subjectCrumbs, subjectOf } from './lib/subjectTrail.js'
 import { isSurveyRoute, surveyAnchor } from './lib/surveyRoute.js'
-import { hasWayInLink, waysInFrom, waysInTranslator } from './lib/waysIn.js'
+import { hasWayInLink, waysInFrom } from './lib/waysIn.js'
+import { loadWaysInTranslator, waysInTranslatorLib } from './lib/waysInTranslatorLoader.js'
 import { openRecordEntry } from './pages/collections/index.js'
 import { confirmEmailFromLink, contactPromptWanted } from './pages/e/index.js'
 import { themeCaseCounts } from './pages/e/themeCases.js'
@@ -741,6 +742,7 @@ const AccountArea = defineAsyncComponent(() =>
 	Promise.all([
 		import(/* webpackChunkName: "account" */ './components/AccountArea.vue'),
 		loadPortalApi(),
+		loadWaysInTranslator(),
 	]).then(([component]) => component),
 )
 
@@ -812,7 +814,13 @@ const GuestActionPage = defineAsyncComponent(
 
 // What a mailed way-in link opens (identity-ways-in-screens), loaded only
 // when the address carries one.
-const WayInLink = defineAsyncComponent(() => import('./components/WayInLink.vue'))
+// With the ways-in translator it is handed (`waysInT`), which loads beside it.
+const WayInLink = defineAsyncComponent(() =>
+	Promise.all([
+		import('./components/WayInLink.vue'),
+		loadWaysInTranslator(),
+	]).then(([component]) => component),
+)
 
 /**
  * The built-in site renderer.
@@ -1952,7 +1960,10 @@ export default {
 		 * @spec openspec/changes/archive/2026-10-02-identity-ways-in-screens/tasks.md#T08
 		 */
 		waysInT() {
-			return waysInTranslator(this.t, this.locale)
+			// The site's own translator until lib/waysInTranslatorLoader.js has
+			// loaded the ways' strings; the screens that read it wait for them.
+			const lib = waysInTranslatorLib.value
+			return lib ? lib.waysInTranslator(this.t, this.locale) : this.t
 		},
 
 		/**

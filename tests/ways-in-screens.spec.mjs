@@ -19,7 +19,10 @@ import { test } from 'node:test'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
-const lib = await import(pathToFileURL(join(ROOT, 'src/site/lib/waysIn.js')).href)
+const lib = {
+	...(await import(pathToFileURL(join(ROOT, 'src/site/lib/waysIn.js')).href)),
+	...(await import(pathToFileURL(join(ROOT, 'src/site/lib/waysInTranslator.js')).href)),
+}
 const read = (path) => readFileSync(join(ROOT, path), 'utf8')
 const own = (await import(pathToFileURL(join(ROOT, 'src/site/lib/waysInStrings.js')).href)).default
 const nl = { ...JSON.parse(read('src/shared/i18n/nl.json')), ...own.nl }
