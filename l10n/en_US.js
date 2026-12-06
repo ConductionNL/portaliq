@@ -467,7 +467,7 @@ OC.L10N.register(
         "The statement shows status {status}. Without an audit it cannot show A or B.": "The statement shows status {status}. Without an audit it cannot show A or B.",
         "This audit is older than three years. It no longer supports status A or B.": "This audit is older than three years. It no longer supports status A or B.",
         "This portal has not been measured yet.": "This portal has not been measured yet.",
-        "Not every session could be revoked. {count} session(s) were revoked; the rest may still be active. Try again, and check that OpenRegister is running.": "Not every session could be revoked. {count} session(s) were revoked; the rest may still be active. Try again, and check that OpenRegister is running.",
+        "_Not every session could be revoked. %n session was revoked; the rest may still be active. Try again, and check that OpenRegister is running._::_Not every session could be revoked. %n sessions were revoked; the rest may still be active. Try again, and check that OpenRegister is running._": ["Not every session could be revoked. %n session was revoked; the rest may still be active. Try again, and check that OpenRegister is running.","Not every session could be revoked. %n sessions were revoked; the rest may still be active. Try again, and check that OpenRegister is running."],
         "Your sign-in link for %1$s": "Your sign-in link for %1$s",
         "Sign in": "Sign in",
         "You asked for a link to sign in to %1$s. The link works for 15 minutes.": "You asked for a link to sign in to %1$s. The link works for 15 minutes.",
