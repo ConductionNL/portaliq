@@ -1176,7 +1176,7 @@ OC.L10N.register(
         "{first} and {more} more": "{first} en {more} meer",
         "{limit} or more recordings exist": "er bestaan {limit} of meer opnames",
         "{name} wins with {confidence}% confidence.": "{name} wint met {confidence}% zekerheid.",
-        "{path} ({samples} samples)": "{path} ({samples} metingen)",
+        "_{path} ({samples} sample)_::_{path} ({samples} samples)_": ["{path} ({samples} meting)","{path} ({samples} metingen)"],
         "The masked events: snapshots (`s`), stylesheets sent once and referred to by hash (`y`), pointer moves (`m`), clicks (`c`), scrolls (`r`), viewport sizes (`v`) and navigations (`n`), each with a time offset.": "De gemaskeerde gebeurtenissen: momentopnamen (`s`), stijlbladen die eenmaal worden gestuurd en per hash worden aangehaald (`y`), muisbewegingen (`m`), klikken (`c`), scrolls (`r`), schermformaten (`v`) en navigaties (`n`), elk met een tijdverschil.",
         "Heatmap": "Heatmap",
         "Session recordings": "Sessie-opnames",

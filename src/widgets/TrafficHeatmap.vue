@@ -162,7 +162,7 @@ export default {
 		pageOptions() {
 			return this.pages.map((page) => ({
 				id: page.path,
-				label: this.t('portaliq', '{path} ({samples} samples)', {
+				label: this.n('portaliq', '{path} ({samples} sample)', '{path} ({samples} samples)', page.samples, {
 					path: page.path,
 					samples: page.samples,
 				}),

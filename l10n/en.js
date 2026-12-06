@@ -6,6 +6,7 @@ OC.L10N.register(
         "app-availability.description": "This application requires OpenRegister to be installed and enabled.",
         "app-availability.title": "Required application unavailable",
         "_{count} visit scrolled to at most {percent}% of the page_::_{count} visits scrolled to at most {percent}% of the page_": ["{count} visit scrolled to at most {percent}% of the page","{count} visits scrolled to at most {percent}% of the page"],
+        "_{path} ({samples} sample)_::_{path} ({samples} samples)_": ["{path} ({samples} sample)","{path} ({samples} samples)"],
         "_Paths are built from visits of the last {days} day only. They cover {from} to {to}, not the whole period._::_Paths are built from visits of the last {days} days only. They cover {from} to {to}, not the whole period._": ["Paths are built from visits of the last {days} day only. They cover {from} to {to}, not the whole period.","Paths are built from visits of the last {days} days only. They cover {from} to {to}, not the whole period."],
         "_{visits} visit, {count} began here_::_{visits} visits, {count} began here_": ["{visits} visit, {count} began here","{visits} visits, {count} began here"],
         "_{visits} visit, {count} ended here_::_{visits} visits, {count} ended here_": ["{visits} visit, {count} ended here","{visits} visits, {count} ended here"],
