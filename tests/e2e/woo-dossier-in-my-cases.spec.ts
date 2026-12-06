@@ -155,6 +155,30 @@ async function openWooCase(
 				],
 			},
 		],
+		// The citizen case read answers only for a collection that declares
+		// the portal's update action on it (CitizenWriteActionFinder: an
+		// `update` action with a `citizenWrite` config); without one every
+		// case read is refused and the page reads "Deze zaak is niet van u."
+		// Declared the way what-the-citizen-may-write-on-their-own-case does;
+		// this case has no case type, so it offers nothing to change.
+		actions: [
+			{
+				id: 'amend-case',
+				type: 'update',
+				label: 'Mijn aanvraag wijzigen',
+				register: 'portaliq',
+				schema: 'portalCase',
+				scopeField: 'subjectRef',
+				fields: ['omschrijving'],
+				citizenWrite: {
+					typeField: 'caseType',
+					typeRegister: 'portaliq',
+					typeSchema: 'portalCaseType',
+					statusField: 'status',
+					recordField: 'portalWrites',
+				},
+			},
+		],
 		pages: [
 			{
 				id: 'mijn-zaken',
