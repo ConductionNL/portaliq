@@ -1,0 +1,9 @@
+# Tasks
+
+- [x] T1 blockLayout.js and PortalBlockLayout.php keep `display: 'pairs'` and an in-site `link` on a detail block only
+- [x] T2 DetailCard draws the link beside its heading; DescriptionList draws pairs (scoped CSS + designed-header override)
+- [x] T3 register 0.192.0, portal 0.82.0: display enum `pairs`, blockLayout `link`
+- [x] T4 mijn-kvk: case page detail block `display: 'pairs'`, link 'Al je gegevens' to /mijn/details
+- [x] T5 tests: block-layout.spec.mjs, PortalBlockLayoutTest, PortaliqRegisterConfigTest
+- [x] T6 measure kvk-PtStatus (lane KPS)
+  - Measured 6 Dec 2026 (helper-portaliq-4; NC 34 + PG 16, OpenRegister main a65ae347, portaliq development + this PR, dossiq development 7a4b6007, thematiq development ab9c12a, kvk set and mijn-kvk; HR-2026-0412 opened as Fenna at 1440, nl) against design-system efa639b preview/screens/boards/kvk-PtStatus.html, rendered at 1440 (screens-src/kvk/PtStatus.dc.html says the same). Before: the facts flush under the heading (board 16), rows 20 apart without rules (board 12, each fact 10 above a 1px #efefef rule), values 16/700 (board 15/500), the link underlined at 16 (board 15/500, none). The proposal's 'no rule between the facts' read the board wrongly: the board has no rule under the heading, but one under each fact. After: heading at card +25, facts at +67.4, items 47 high, row pitch 59, rule 1px #efefef, label 13/400 #757575, value 15/500, 'Al je gegevens' 97.6x18 at the right of the heading, all as the board. Not this change: the board lists the registration's recorded facts (KVK-nummer, Vestigingsnummer, Rechtsvorm, Handelsnamen, ...) where the case page lists the case's own fields (Zaaknummer, Onderwerp, Status, ...); that is mijn-kvk's case page content and dossiq's case data (queued NOTE). Fenna's account reaches HR-2026-0412 only after setting its portalSubject on the local stack (the kvk seed gap noted with portaliq#3900).

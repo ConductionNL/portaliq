@@ -678,10 +678,14 @@ export default {
 </script>
 
 <style scoped>
+/* Board kvk/PtStatus 'Al je gegevens': 15, weight 500, not underlined (a
+   link standing alone at the end of the heading, not inside running text).
+   Only a portal that sets blockLayout `link` draws it; a theme may override. */
 .pq-detail__link {
 	margin-inline-start: auto;
-	font-size: var(--nldesign-website-record-link-font-size, inherit);
-	font-weight: var(--nldesign-website-record-link-font-weight, inherit);
+	font-size: var(--nldesign-website-record-link-font-size, 0.9375rem);
+	font-weight: var(--nldesign-website-record-link-font-weight, 500);
+	text-decoration-line: var(--nldesign-website-record-link-text-decoration-line, none);
 }
 
 .pq-detail__fields {

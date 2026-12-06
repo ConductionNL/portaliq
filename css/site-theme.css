@@ -3789,17 +3789,19 @@ body:has(.pq-site) {
 }
 
 /* Facts drawn as pairs (blockLayout detail `display: 'pairs'`,
-   detail-facts-as-pairs): no rule over or between them, the label small over
-   its value. Only a portal that asks for pairs gets this. */
+   detail-facts-as-pairs): no rule over them, the label small over its value
+   and a light rule under each fact (board kvk/PtStatus: 3 between label and
+   value, 10 above a 1px #efefef rule). Only a portal that asks for pairs gets
+   this. */
 .pq-site:has(.pq-site__header--designed) .pq-detail .pq-description-list--pairs {
 	border-block-start: 0;
 }
 
 .pq-site:has(.pq-site__header--designed) .pq-detail .pq-description-list--pairs .pq-description-list__item {
 	grid-template-columns: minmax(0, 1fr);
-	gap: 2px;
-	padding-block: 0;
-	border-block-end: 0;
+	gap: var(--nldesign-website-record-pairs-item-gap, 3px);
+	padding-block: 0 var(--nldesign-website-record-pairs-rule-padding, 10px);
+	border-block-end: 1px solid var(--nldesign-website-record-pairs-rule-color, rgb(239 239 239));
 }
 
 .pq-site:has(.pq-site__header--designed) .pq-detail .pq-description-list--pairs .pq-description-list__key {
