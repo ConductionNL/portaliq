@@ -915,7 +915,7 @@ function declaredItems(group, found) {
  * @param {unknown} declared The declared item.
  * @param {{hrefFor: (route: string) => string, locale?: string}} found The address of a route and the page language.
  * @return {object|null} The item, or null.
- * @spec openspec/changes/resident-menu-link-items/specs/site-resident-menu/spec.md#requirement-a-portals-layout-may-place-a-plain-link
+ * @spec openspec/changes/archive/2026-12-06-resident-menu-link-items/specs/site-resident-menu/spec.md#requirement-a-portals-layout-may-place-a-plain-link
  */
 export function linkItem(declared, { hrefFor, locale = '' }) {
 	if (!declared || typeof declared !== 'object') {

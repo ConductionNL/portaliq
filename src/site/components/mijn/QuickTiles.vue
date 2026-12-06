@@ -48,7 +48,11 @@
 					<span
 						v-if="textOf(tile)"
 						class="pq-quick-tiles__body">
-						<span class="pq-quick-tiles__label">{{ tile.label }}</span>
+						<span class="pq-quick-tiles__label">{{ tile.label
+							}}<span
+								v-if="tile.count"
+								class="pq-quick-tiles__count"
+								data-testid="mijn-quick-tile-count"><span aria-hidden="true">{{ tile.count }}</span><span class="sr-only">{{ tile.countLabel }}</span></span></span>
 						<span
 							class="pq-quick-tiles__text"
 							data-testid="mijn-quick-tile-text">{{ textOf(tile) }}</span>
@@ -244,6 +248,27 @@ export default {
 
 .pq-quick-tiles__body .pq-quick-tiles__label {
 	flex: none;
+}
+
+/* A tile that opens the inbox carries its unread count beside the label
+   (board kvk/PtHome, Berichten 2), in the set's action colour. */
+.pq-quick-tiles__count {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	box-sizing: border-box;
+	min-inline-size: 22px;
+	block-size: 22px;
+	margin-inline-start: 8px;
+	padding: 0 6px;
+	background-color: var(--nldesign-color-action, var(--nldesign-color-primary, currentcolor));
+	color: var(--nldesign-color-primary-text, Canvas);
+	font-family: var(--nldesign-website-font-family, inherit);
+	font-size: 12px;
+	font-weight: 700;
+	line-height: 1;
+	text-decoration: none;
+	vertical-align: middle;
 }
 
 .pq-quick-tiles__text {

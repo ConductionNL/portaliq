@@ -181,7 +181,7 @@ class PortalResidentMenu {
 	 *
 	 * @return array{name: string, link: string, names?: array<string, string>}|null
 	 *
-	 * @spec openspec/changes/resident-menu-link-items/specs/site-resident-menu/spec.md#requirement-a-portals-layout-may-place-a-plain-link
+	 * @spec openspec/changes/archive/2026-12-06-resident-menu-link-items/specs/site-resident-menu/spec.md#requirement-a-portals-layout-may-place-a-plain-link
 	 */
 	private function linkItem(mixed $item): ?array {
 		if (is_array($item) === false) {
