@@ -93,6 +93,13 @@ class PortalOverviewAside {
 				$one['tone'] = 'tint';
 			}
 
+			// An optional icon before the title, by its Material Design Icons
+			// name ("ShieldCheck"); the site draws only names it knows.
+			$icon = $block['icon'] ?? '';
+			if (is_string($icon) === true && preg_match('/^[A-Z][A-Za-z0-9]{1,48}$/', $icon) === 1) {
+				$one['icon'] = $icon;
+			}
+
 			$link = $this->link(link: ($block['link'] ?? null));
 			if ($link !== []) {
 				$one['link'] = $link;

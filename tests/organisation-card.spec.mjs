@@ -120,16 +120,17 @@ test('mijn-kvk asks the company to check its facts, each with a change link', ()
 test('the side blocks speak the page language and keep only an in-site link', () => {
 	const nl = overviewAsideFor(site.portal.overviewAside, 'nl')
 	assert.deepEqual(
-		nl.map((b) => [b.title, b.tone, b.route]),
+		nl.map((b) => [b.title, b.tone, b.route, b.icon]),
 		[
-			['Zo herken je KVK', 'tint', ''],
-			['Hulp nodig?', '', '/mijn/cases'],
+			['Zo herken je KVK', 'tint', '/', 'ShieldCheck'],
+			['Hulp nodig?', '', '/mijn/cases', ''],
 		],
 	)
 	assert.equal(overviewAsideFor(site.portal.overviewAside, 'en-GB')[1].label, 'Ask a question on your case')
 	assert.deepEqual(
 		overviewAsideFor([{ title: 'x', text: '' }, { title: 'Y', text: 'z', link: { label: 'Go', route: 'https://elsewhere' } }], 'nl'),
-		[{ title: 'Y', text: 'z', label: '', route: '', tone: '' }],
+		[{ title: 'Y', text: 'z', label: '', route: '', tone: '', icon: '' }],
 	)
+	assert.equal(overviewAsideFor([{ title: 'T', text: 'x', icon: 'bad icon' }], 'nl')[0].icon, '')
 	assert.deepEqual(overviewAsideFor(null, 'nl'), [])
 })

@@ -87,6 +87,20 @@ class PortalOverviewAsideTest extends TestCase {
 		$this->assertSame([], (new PortalOverviewAside())->project(blocks: ['a' => ['title' => 'T', 'text' => 'x']]));
 	}//end testTheBlocksKeepTitleTextToneAndAnInSiteLinkOnly()
 
+	public function testABlockKeepsAnIconNameOnly(): void {
+		$blocks = (new PortalOverviewAside())->project(
+			blocks: [
+				['title' => 'Zo herken je KVK', 'text' => 'x', 'icon' => 'ShieldCheck'],
+				['title' => 'Hulp', 'text' => 'y', 'icon' => '<svg onload=1>'],
+				['title' => 'Meer', 'text' => 'z', 'icon' => ['ShieldCheck']],
+			]
+		);
+
+		$this->assertSame('ShieldCheck', $blocks[0]['icon']);
+		$this->assertArrayNotHasKey('icon', $blocks[1]);
+		$this->assertArrayNotHasKey('icon', $blocks[2]);
+	}//end testABlockKeepsAnIconNameOnly()
+
 	public function testAtMostFourBlocks(): void {
 		$blocks = array_fill(0, 9, ['title' => 'T', 'text' => 'x']);
 
