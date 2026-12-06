@@ -433,9 +433,20 @@
 							"titleFields": [
 								"summary"
 							],
+							"display": "rows",
+							"textFields": [
+								"missingItems"
+							],
 							"subtitleFields": [
+								"caseIdentifier",
 								"caseTitle"
 							],
+							"subtitleFormats": {
+								"caseIdentifier": "Zaak {value}"
+							},
+							"dueInLine": true,
+							"badgeSoon": "Wacht op jou",
+							"badgeLater": "Geen haast",
 							"label": "Wat moet je regelen",
 							"buttonLabel": "Document toevoegen",
 							"buttonLabelField": "actionLabel"
