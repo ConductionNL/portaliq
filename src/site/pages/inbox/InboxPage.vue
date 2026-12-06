@@ -845,7 +845,7 @@ export default {
 		 * @return {string} The id of the open message, '' with none: what
 		 *                  readOnOpen watches, so a change of its read state
 		 *                  alone never counts as opening it again.
-		 * @spec openspec/changes/inbox-mark-unread/specs/portal-notifications-and-preferences/spec.md#requirement-the-message-a-split-inbox-opens-by-itself-may-count-as-read
+		 * @spec openspec/specs/portal-notifications-and-preferences/spec.md#requirement-the-message-a-split-inbox-opens-by-itself-may-count-as-read
 		 */
 		openId() {
 			return this.chosen ? String(rowId(this.chosen) || '') : ''
@@ -1011,7 +1011,7 @@ export default {
 		 *
 		 * @param {string} id The open message's id.
 		 * @return {void}
-		 * @spec openspec/changes/inbox-mark-unread/specs/portal-notifications-and-preferences/spec.md#requirement-the-message-a-split-inbox-opens-by-itself-may-count-as-read
+		 * @spec openspec/specs/portal-notifications-and-preferences/spec.md#requirement-the-message-a-split-inbox-opens-by-itself-may-count-as-read
 		 */
 		readOnOpenId(id) {
 			if (id !== '' && this.chosen?.read !== true) {
@@ -1385,7 +1385,7 @@ export default {
 		 * @param {object} message The message.
 		 * @param {object} file The file: `id`, `name`.
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/inbox-open-file/specs/portal-notifications-and-preferences/spec.md#requirement-a-split-inbox-may-open-an-attachment-in-a-new-tab
+		 * @spec openspec/specs/portal-notifications-and-preferences/spec.md#requirement-a-split-inbox-may-open-an-attachment-in-a-new-tab
 		 */
 		async openFile(message, file) {
 			const id = rowId(message)
@@ -1482,7 +1482,7 @@ export default {
 		 *
 		 * @param {object} message The message.
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/inbox-mark-unread/specs/portal-notifications-and-preferences/spec.md#requirement-a-resident-may-mark-a-message-unread-again
+		 * @spec openspec/specs/portal-notifications-and-preferences/spec.md#requirement-a-resident-may-mark-a-message-unread-again
 		 */
 		async markUnread(message) {
 			const id = rowId(message)

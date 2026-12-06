@@ -171,7 +171,7 @@ export function markedRead(messages, id) {
  * @param {Array<object>} messages The messages.
  * @param {string} id The message's id.
  * @return {Array<object>} The messages, that one with `read: false`.
- * @spec openspec/changes/inbox-mark-unread/specs/portal-notifications-and-preferences/spec.md#requirement-a-resident-may-mark-a-message-unread-again
+ * @spec openspec/specs/portal-notifications-and-preferences/spec.md#requirement-a-resident-may-mark-a-message-unread-again
  */
 export function markedUnread(messages, id) {
 	return (messages || []).map((m) => (rowId(m) === id ? { ...m, read: false } : m))

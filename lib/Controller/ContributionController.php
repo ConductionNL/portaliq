@@ -796,7 +796,7 @@ class ContributionController extends Controller implements PortalProtected {
 	 *
 	 * @return JSONResponse The updated message, or 401 / 403 / 404 / 409.
 	 *
-	 * @spec openspec/changes/inbox-mark-unread/specs/portal-notifications-and-preferences/spec.md#requirement-a-resident-may-mark-a-message-unread-again
+	 * @spec openspec/specs/portal-notifications-and-preferences/spec.md#requirement-a-resident-may-mark-a-message-unread-again
 	 */
 	#[PublicPage]
 	#[NoCSRFRequired]
@@ -2070,7 +2070,7 @@ class ContributionController extends Controller implements PortalProtected {
 	 *
 	 * @return array{collection: array<string, mixed>, app: string}|null
 	 *
-	 * @spec openspec/changes/own-message-files/specs/portal-notifications-and-preferences/spec.md#requirement-portaliqs-own-message-may-carry-files
+	 * @spec openspec/specs/portal-notifications-and-preferences/spec.md#requirement-portaliqs-own-message-may-carry-files
 	 */
 	private function ownMessageFiles(string $register, string $schema, string $collectionId): ?array {
 		$own = PortalInboxReaderInterface::OWN_MESSAGES;

@@ -498,7 +498,7 @@ class PortalInboxReader implements PortalInboxReaderInterface {
 	 *
 	 * @return array<string, mixed> The row, with `_files` when it says it has files.
 	 *
-	 * @spec openspec/changes/own-message-files/specs/portal-notifications-and-preferences/spec.md#requirement-portaliqs-own-message-may-carry-files
+	 * @spec openspec/specs/portal-notifications-and-preferences/spec.md#requirement-portaliqs-own-message-may-carry-files
 	 */
 	private function ownFiles(array $row): array {
 		if (($row['withFiles'] ?? false) !== true) {

@@ -568,3 +568,74 @@ portal's settings or the messages arrive first.
 - GIVEN the messages load before the portal's inboxSplit
 - WHEN the portal's settings arrive with readOnOpen
 - THEN the open message is marked read
+
+### Requirement: A split inbox may open an attachment in a new tab
+A split inbox whose portal sets `inboxSplit.openFiles` SHALL offer "Openen" beside "Downloaden" on
+each attachment of the open message. "Openen" SHALL fetch the file through the same scoped download
+and show it in a new tab opened on the click. Without the option only "Downloaden" SHALL be offered.
+
+#### Scenario: Fenna opens her registration letter
+- GIVEN mijn-kvk sets `openFiles` and her confirmation carries the letter
+- WHEN she chooses "Openen" on the Bijlage card
+- THEN the letter shows in a new tab
+
+#### Scenario: the download is refused
+- GIVEN the file cannot be fetched
+- WHEN the resident chooses "Openen"
+- THEN the new tab closes and the inbox says the download did not work
+
+### Requirement: A resident may mark a message unread again
+The portal SHALL let a resident set one of their own inbox messages unread again, with the guards
+of mark-read: an inbox collection the subject may read, its trust level re-checked, and a write of
+only `read: false` on the subject's own row (another resident's message, or none, answers 404). An
+inbox collection that keeps its own read date SHALL refuse with 409 and write nothing. A split inbox
+whose portal sets `inboxSplit.markUnread` SHALL offer "Markeer als ongelezen" on a read open message.
+
+#### Scenario: Fenna marks the confirmation unread
+- GIVEN mijn-kvk sets `markUnread` and Fenna has read "Bevestiging van je inschrijving"
+- WHEN she chooses "Markeer als ongelezen"
+- THEN the message is unread again and the Nieuw tab counts it
+
+#### Scenario: an app inbox with its own read date
+- GIVEN an inbox collection that names `messageFields.readAt`
+- WHEN a resident asks to mark one of its messages unread
+- THEN the answer is 409 `unread_not_supported` and nothing is written
+
+### Requirement: The message a split inbox opens by itself may count as read
+A split inbox whose portal sets `inboxSplit.readOnOpen` SHALL mark the message it opens by itself
+read, as it does for a message the resident chooses. Without the option it SHALL stay unread until
+chosen.
+
+#### Scenario: Mijn KVK opens the newest unread message
+- GIVEN mijn-kvk sets `readOnOpen`
+- WHEN Fenna opens Berichten
+- THEN the newest unread message opens, counts as read, and offers "Markeer als ongelezen"
+
+### Requirement: The inbox list marks a message the sender waits on the resident for
+A `portalMessage` with `waitsForYou: true` SHALL carry a "Wacht op jou" badge after its line in the
+list beside the open message, drawn in the set's waiting-badge tokens. A message without the flag
+SHALL carry no badge.
+
+#### Scenario: KVK waits for Fenna's lease
+- GIVEN "We hebben nog een document nodig voor Marktplein 4" has `waitsForYou: true`
+- WHEN Fenna opens Berichten
+- THEN that message's line ends with "Wacht op jou"
+
+### Requirement: Portaliq's own message may carry files
+A `portalMessage` whose sender set `withFiles: true` SHALL be listed in the inbox with the files on
+its object (`_files`: id, name, size), and the resident SHALL be able to download each through the
+scoped download of portaliq's own message source. The download SHALL first read the message on the
+bearer's own subjectRef; a message that is not the bearer's, or does not exist, SHALL get the same
+404 as every other refused download. A message without `withFiles` SHALL be listed without a file
+lookup.
+
+#### Scenario: Fenna opens the confirmation of her registration
+- GIVEN her "Bevestiging van je inschrijving" message has the letter PDF and `withFiles: true`
+- WHEN she opens it in Berichten
+- THEN the message shows the letter as an attachment and its download button
+- AND downloading it serves the PDF
+
+#### Scenario: another resident's message
+- GIVEN a portalMessage of another resident with a file
+- WHEN Fenna asks for that file through the download route
+- THEN she gets 404 `not_found` and no byte of the file
