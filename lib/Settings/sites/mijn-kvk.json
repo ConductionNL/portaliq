@@ -1088,7 +1088,8 @@
 									"subject": "Question about my case"
 								}
 							}
-						}
+						},
+						"secondary": true
 					}
 				],
 				"translations": {
@@ -1151,7 +1152,8 @@
 					"en": "Documents"
 				},
 				"app": "dossiq",
-				"page": "mijnZaken"
+				"page": "mijnZaken",
+				"upload": false
 			},
 			{
 				"type": "timeline",

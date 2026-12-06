@@ -257,6 +257,30 @@ class PortalBlockLayoutTest extends TestCase {
 	}//end testATasksEntryMayListTheUnfinishedForms()
 
 	/**
+	 * A documents block may leave out its add button; only false on a documents block is kept (record-cards).
+	 *
+	 * @return void
+	 */
+	public function testADocumentsEntryMayLeaveOutItsAddButton(): void {
+		$layout = (new PortalBlockLayout())->project(
+			layout: [
+				['type' => 'documents', 'collection' => 'mijnZaken', 'upload' => false],
+				['type' => 'documents', 'collection' => 'mijnZaken', 'upload' => true, 'order' => 1],
+				['type' => 'tasks', 'collection' => 'vragenAanU', 'upload' => false, 'order' => 2],
+			],
+		);
+
+		$this->assertSame(
+			expected: [
+				['type' => 'documents', 'collection' => 'mijnZaken', 'upload' => false],
+				['type' => 'documents', 'collection' => 'mijnZaken', 'order' => 1],
+				['type' => 'tasks', 'collection' => 'vragenAanU', 'order' => 2],
+			],
+			actual: $layout,
+		);
+	}//end testADocumentsEntryMayLeaveOutItsAddButton()
+
+	/**
 	 * A note may stand in the side column; any other place is dropped.
 	 *
 	 * @return void

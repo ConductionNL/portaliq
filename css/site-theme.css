@@ -6336,4 +6336,42 @@ body:has(.pq-plain__header) .pq-site__skip {
 	.pq-site .pq-contribution-page:has(> .pq-record__head--titled) > .pq-contribution-page__part > :not(:empty) > :first-child {
 		margin-block-start: 0;
 	}
+
+	/* The main column beside the aside, also under a designed header, whose
+	   record page is a row of full-width blocks (THE CASE PAGE above). */
+	.pq-site .pq-contribution-page.pq-contribution-page--columns:has(> .pq-record__head--titled) {
+		display: grid;
+	}
+
+	@media (min-width: 64em) {
+		.pq-site .pq-contribution-page.pq-contribution-page--columns:has(> .pq-record__head--titled) {
+			grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+		}
+	}
+
+	/* A card's heading: 22px in the main column, 20px in the aside. */
+	.pq-site .pq-contribution-page:has(> .pq-record__head--titled) > .pq-contribution-page__part.pq-contribution-page__part--main > * > :is(h2, h3),
+	.pq-site .pq-contribution-page:has(> .pq-record__head--titled) > .pq-contribution-page__part.pq-contribution-page__part--main > * > * > :is(h2, h3) {
+		margin-block: 0;
+		font-size: var(--nldesign-website-record-card-heading-size, 22px);
+		line-height: 1.2;
+	}
+
+	.pq-site .pq-contribution-page:has(> .pq-record__head--titled) > .pq-contribution-page__part.pq-contribution-page__part--aside > * > :is(h2, h3),
+	.pq-site .pq-contribution-page:has(> .pq-record__head--titled) > .pq-contribution-page__part.pq-contribution-page__part--aside > * > * > :is(h2, h3) {
+		margin-block: 0;
+		font-size: var(--nldesign-website-record-aside-heading-size, 20px);
+		line-height: 1.2;
+	}
+
+	/* The head: 12px between the meta line, the title and the intro; its
+	   buttons take the set's own-area button padding. */
+	.pq-site .pq-contribution-page > .pq-record__head--titled .pq-record__titles {
+		gap: var(--nldesign-website-record-head-titles-gap, 12px);
+	}
+
+	.pq-site .pq-contribution-page > .pq-record__head--titled .utrecht-button {
+		padding-inline: var(--nldesign-website-account-button-padding-inline, 18px);
+		font-size: var(--nldesign-website-record-head-button-font-size, 1rem);
+	}
 }

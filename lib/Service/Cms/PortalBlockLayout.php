@@ -223,6 +223,11 @@ class PortalBlockLayout {
 			return ['drafts' => true];
 		}
 
+		// A documents block without its add button (board kvk/PtStatus).
+		if ($type === 'documents' && ($entry['upload'] ?? null) === false) {
+			return ['upload' => false];
+		}
+
 		if ($type === 'detail') {
 			return $this->opensRow(when: ($entry['opensRow'] ?? null));
 		}

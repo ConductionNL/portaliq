@@ -163,8 +163,13 @@ export function headButtons(head, locale, actions) {
 				label,
 				preset: { ...preset },
 				primary: false,
+				// An outlined button even when it is the first (`secondary`).
+				secondary: button.secondary === true,
 			}
 		})
 		.filter((button) => button.label !== '')
-		.map((button, i) => ({ ...button, primary: i === 0 }))
+		.map((button, i, all) => ({
+			...button,
+			primary: !button.secondary && all.findIndex((one) => !one.secondary) === i,
+		}))
 }

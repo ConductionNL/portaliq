@@ -26,3 +26,13 @@ case screen on the case page. Other portals SHALL keep the "u" wording.
 - GIVEN mijn-kvk's texts
 - WHEN Fenna opens a case that waits for documents
 - THEN no heading or notice on the page reads "uw" or "u"
+
+### Requirement: A head button may be outlined and a documents block may leave out its add button
+A recordHeads button with `secondary: true` SHALL draw outlined even when it is the first; the first button without
+it SHALL be the primary one. A blockLayout entry for a `documents` block with `upload: false` SHALL leave out the
+block's add button. Without these keys every head and documents block SHALL be unchanged.
+
+#### Scenario: Mijn KVK's case head and documents
+- GIVEN mijn-kvk's "Vraag stellen" with `secondary: true` and its documents entry with `upload: false`
+- WHEN Fenna opens her case
+- THEN "Vraag stellen" is outlined and "Documenten" lists the documents without "Document toevoegen"
