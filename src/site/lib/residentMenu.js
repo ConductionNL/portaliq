@@ -21,6 +21,11 @@ import {
 } from '../../shared/portalNav.js'
 import { themeCaseCollections } from '../pages/e/themeCases.js'
 
+// The two helpers a signed-out page needs live in residentArea.js, so the
+// site's entry carries them without the rest of this file, which the shell
+// loads once a resident is signed in (public-bundle-budget).
+export { ownAreaLink, withAreaName } from './residentArea.js'
+
 /** Shell sections about cases, in "Mijn zaken en verzoeken". */
 const CASE_SECTIONS = ['cases', 'tasks', 'access']
 
@@ -50,51 +55,6 @@ export function showsResidentMenu(session, route, nav) {
 		&& Array.isArray(nav)
 		&& nav.length > 0
 	)
-}
-
-/**
- * A translator that calls the resident's own area what the portal calls it.
- *
- * A portal that names its account button ("Mijn Zuiddrecht") means that name
- * for the area behind it too: the breadcrumb, the menu and the link in the
- * header would otherwise read "Mijn omgeving" under a button that says
- * something else. Without a name the translator is handed back as it is.
- *
- * @param {(key: string, vars?: object) => string} t The translator.
- * @param {string} name The portal's `accountLabel`, possibly empty.
- * @return {(key: string, vars?: object) => string} The translator to use.
- * @spec openspec/changes/example-site-zuiddrecht/specs/example-site/spec.md#requirement-the-own-area-must-carry-the-name-the-portal-gives-it
- */
-export function withAreaName(t, name) {
-	const own = String(name ?? '').trim()
-	if (own === '') {
-		return t
-	}
-	const translate = (key, vars) => (key === 'My area' ? own : t(key, vars))
-	if (typeof t === 'function' && t.portalWords) {
-		translate.portalWords = t.portalWords
-	}
-	return translate
-}
-
-/**
- * The top right link to the resident's own area, or null when signed out.
- *
- * @param {object|null} session The session, or null.
- * @param {(key: string) => string} t The translator.
- * @param {(route: string) => string} hrefFor A real address for a route.
- * @return {{route: string, href: string, label: string}|null} The link.
- * @spec openspec/specs/site-resident-menu/spec.md#requirement-the-header-must-hold-the-name-the-way-to-the-own-area-and-sign-out-req-srm-003
- */
-export function ownAreaLink(session, t, hrefFor) {
-	if (!session) {
-		return null
-	}
-	return {
-		route: ACCOUNT_ROUTE,
-		href: hrefFor(ACCOUNT_ROUTE),
-		label: t('My area'),
-	}
 }
 
 /**

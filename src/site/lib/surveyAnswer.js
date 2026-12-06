@@ -13,12 +13,15 @@
 // longer be answered (410, with the reason), a missing answer (400) and a
 // failure.
 //
-// Imports nothing, so tests/site-survey-answer.spec.mjs runs it as node.
+// Imports only surveyRoute.js, so tests/site-survey-answer.spec.mjs runs it as node.
+// The route test lives there, so the site's entry holds it without the rest
+// (public-bundle-budget); this module and the page load on a survey route.
 //
 // @spec openspec/specs/site-survey-answer/spec.md#requirement-a-survey-link-must-open-a-public-form-req-ssa-001
 
-/** The in-site route prefix of a survey answered by link. */
-export const SURVEY_ROUTE = '/enquete'
+import { SURVEY_ANCHOR as ANCHOR } from './surveyRoute.js'
+
+export { SURVEY_ROUTE, isSurveyRoute, surveyAnchor } from './surveyRoute.js'
 
 /**
  * OpenRegister's public survey door, before the anchor, from the instance root
@@ -26,44 +29,11 @@ export const SURVEY_ROUTE = '/enquete'
  */
 export const SURVEY_ENDPOINT = '/apps/openregister/api/public/surveys/'
 
-/** An anchor as OpenRegister makes it: 43 letters and digits; a little slack either way. */
-const ANCHOR = /^[A-Za-z0-9]{20,128}$/
-
 /** The question kinds the survey register knows. */
 const KINDS = ['scale', 'choice', 'text']
 
 /** The points of a scale question that names no options of its own. */
 export const SCALE_POINTS = ['1', '2', '3', '4', '5']
-
-/**
- * Whether a route is a survey route, with or without a valid anchor.
- *
- * @param {string} route The in-site route.
- * @return {boolean}
- * @spec openspec/specs/site-survey-answer/spec.md#requirement-a-survey-link-must-open-a-public-form-req-ssa-001
- */
-export function isSurveyRoute(route) {
-	const value = String(route || '')
-	return value === SURVEY_ROUTE || value.startsWith(`${SURVEY_ROUTE}/`)
-}
-
-/**
- * The anchor a survey route carries, or '' when it carries none OpenRegister
- * could have made.
- *
- * @param {string} route The in-site route.
- * @return {string}
- * @spec openspec/specs/site-survey-answer/spec.md#requirement-a-survey-link-must-open-a-public-form-req-ssa-001
- */
-export function surveyAnchor(route) {
-	if (!isSurveyRoute(route)) {
-		return ''
-	}
-	const anchor = String(route)
-		.slice(SURVEY_ROUTE.length + 1)
-		.replace(/\/$/, '')
-	return ANCHOR.test(anchor) ? anchor : ''
-}
 
 /**
  * The key an answer is sent under: the question's slug, else its id, as
