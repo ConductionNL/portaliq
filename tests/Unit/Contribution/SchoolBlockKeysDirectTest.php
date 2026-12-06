@@ -93,6 +93,40 @@ class SchoolBlockKeysDirectTest extends TestCase {
 	}//end testTheRowsDisplayKeepsItsDatedRowKeys()
 
 	/**
+	 * Dated rows keep `undatedWhen` only with a projected field and string
+	 * values (tasks-undated-when).
+	 *
+	 * @return void
+	 */
+	public function testUndatedWhenNeedsAProjectedFieldAndValues(): void {
+		$keys = new SchoolBlockKeys();
+		$collection = ['fields' => ['kind', 'summary']];
+		$this->assertSame(
+			expected: ['field' => 'kind', 'in' => ['verduidelijking']],
+			actual: $keys->tasksKeys(
+				block: ['display' => 'rows', 'undatedWhen' => ['field' => 'kind', 'in' => ['verduidelijking', '', 4]]],
+				collection: $collection
+			)['undatedWhen']
+		);
+		foreach ([
+			['field' => 'secret', 'in' => ['x']],
+			['field' => 'kind', 'in' => []],
+			['field' => '', 'in' => ['x']],
+			'kind',
+		] as $declared) {
+			$this->assertArrayNotHasKey(
+				key: 'undatedWhen',
+				array: $keys->tasksKeys(block: ['display' => 'rows', 'undatedWhen' => $declared], collection: $collection)
+			);
+		}
+
+		$this->assertArrayNotHasKey(
+			key: 'undatedWhen',
+			array: $keys->tasksKeys(block: ['display' => 'highlight', 'undatedWhen' => ['field' => 'kind', 'in' => ['x']]], collection: $collection)
+		);
+	}//end testUndatedWhenNeedsAProjectedFieldAndValues()
+
+	/**
 	 * A button label field is kept only when the collection projects it.
 	 *
 	 * @return void

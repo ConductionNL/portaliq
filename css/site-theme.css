@@ -5228,11 +5228,71 @@ body:has(.pq-plain__header) .pq-site__skip {
  */
 @container style(--nldesign-website-account-button-plain: on) {
 	.pq-site .pq-account .utrecht-button--primary-action,
-	.pq-site .pq-account .utrecht-button--secondary-action:not(.utrecht-button--danger) {
+	.pq-site .pq-account .utrecht-button--secondary-action:not(.utrecht-button--danger),
+	.pq-site .pq-account .utrecht-button-link--primary-action,
+	.pq-site .pq-account .utrecht-button-link--secondary-action {
 		border-width: var(--nldesign-website-account-button-border-width, 2px);
 		font-weight: var(--nldesign-website-account-button-font-weight, 500);
 		text-decoration-line: none;
 	}
+}
+
+/*
+ * AN OWN-AREA BUTTON LINK LOOKS LIKE AN OWN-AREA BUTTON
+ * (openspec/changes/own-area-button-links). Board kvk/PtMessages draws "Naar
+ * de zaak" as the same square outlined button as every own-area button, but
+ * the rules above name `.utrecht-button--*` only. The link variant reads the
+ * same tokens; each fallback is the value @utrecht/button-link-css itself
+ * uses, so a theme that sets none of them draws its button links as before.
+ */
+.pq-site .pq-account .utrecht-button-link--primary-action {
+	--_utrecht-button-appearance-background-color: var(
+		--nldesign-website-account-button-color,
+		var(--utrecht-button-primary-action-background-color)
+	);
+	--_utrecht-button-appearance-border-color: var(
+		--nldesign-website-account-button-color,
+		var(--utrecht-button-primary-action-border-color)
+	);
+}
+
+.pq-site .pq-account .utrecht-button-link--secondary-action {
+	--_utrecht-button-appearance-border-color: var(
+		--nldesign-website-account-button-color,
+		var(--utrecht-button-secondary-action-border-color)
+	);
+	--_utrecht-button-appearance-color: var(
+		--nldesign-website-account-button-color,
+		var(--utrecht-button-secondary-action-color)
+	);
+}
+
+.pq-site .pq-account .utrecht-button-link--primary-action,
+.pq-site .pq-account .utrecht-button-link--secondary-action {
+	border-radius: var(
+		--nldesign-website-account-button-radius,
+		var(--utrecht-button-border-radius)
+	);
+	min-block-size: var(
+		--nldesign-website-account-button-min-height,
+		var(--utrecht-button-min-block-size, 44px)
+	);
+	padding-inline: var(
+		--nldesign-website-account-button-padding-inline,
+		var(--utrecht-button-padding-inline-start)
+	)
+		var(
+			--nldesign-website-account-button-padding-inline,
+			var(--utrecht-button-padding-inline-end)
+		);
+	padding-block: var(
+		--nldesign-website-account-button-padding-block,
+		var(--utrecht-button-padding-block-start)
+	)
+		var(
+			--nldesign-website-account-button-padding-block,
+			var(--utrecht-button-padding-block-end)
+		);
 }
 
 .pq-site .pq-account .pq-tasks-block__row-button.utrecht-button.utrecht-button {
@@ -5677,6 +5737,22 @@ body:has(.pq-plain__header) .pq-site__skip {
 	background-color: var(--nldesign-color-primary-light, transparent);
 	font-size: 14px;
 	line-height: 1.5 !important;
+}
+
+/* A note with a mark (inbox-note-icon, board kvk/PtMessages): the 20 px mark
+   in the primary colour at the start of the first line, 12 px before the
+   text. Only a portal that declares inboxSplit.detailNoteIconPath gets it. */
+.pq-inbox-split__detail-note--icon.utrecht-paragraph {
+	display: flex;
+	align-items: flex-start;
+	gap: 12px;
+}
+
+.pq-inbox-split__detail-note-icon {
+	flex: none;
+	inline-size: 20px;
+	block-size: 20px;
+	color: var(--nldesign-color-primary, currentcolor);
 }
 
 /* My details drawn from the linked record (details-from-linked-record, board
@@ -6129,5 +6205,46 @@ body:has(.pq-plain__header) .pq-site__skip {
 
 	.pq-site .ac-footer section.pq-footer__band.pq-footer__band--content {
 		background-color: transparent;
+	}
+}
+
+/*
+ * THE HEADER MAY BE ONE BLOCK THAT HOLDS ITS BANDS (header-one-ground).
+ * Board kvk/PtHeader draws the header as one white block holding the stripe,
+ * the utility bar, the lockup and the tabs. The live header paints the colour
+ * on its lockup band and leaves the header element transparent: on a white
+ * page the same picture, but on a grey account ground the board's header is a
+ * card and the live one is not, so compdiff counts it missing.
+ *
+ *   --nldesign-website-header-one-ground: on   opt in (a style query: a set
+ *                                              that does not opt in keeps its
+ *                                              header exactly as it was)
+ *
+ * The colour moves from the lockup band to the header element; what a reader
+ * sees does not change. The utility bar and the secondary navigation keep
+ * their own colours.
+ */
+@container style(--nldesign-website-header-one-ground: on) {
+	.pq-site .ac-header.pq-site__header {
+		background-color: var(--tilburg-header-background-color, var(--nldesign-color-header-background, Canvas));
+	}
+
+	.pq-site .pq-site__header .ac-header__navigation-main {
+		background-color: transparent;
+	}
+}
+
+/*
+ * ON THE ACCOUNT GROUND THE ONE-BLOCK HEADER STANDS ON THAT GROUND TOO
+ * (header-card-on-account-ground). account-ground paints the grey on the
+ * main only, so the header's parent stays white and a white header is no
+ * card there, while boards kvk/PtHome, PtMessages and PtCompany draw the page
+ * grey with the header a white block on it. With both opt-ins the site
+ * itself takes the ground on a signed-in page (not on the sign-in page);
+ * every band paints its own colour, so what a reader sees does not change.
+ */
+@container style(--nldesign-website-header-one-ground: on) and style(--nldesign-website-account-ground: on) {
+	.pq-site:has(.pq-site__main .pq-account):not(:has(.pq-signin)) {
+		background-color: var(--nldesign-website-account-ground-color, transparent);
 	}
 }

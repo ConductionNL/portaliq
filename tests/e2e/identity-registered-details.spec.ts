@@ -4,9 +4,10 @@
  *
  * identity-registered-details: "My details" reads the caller's own BRP or KvK
  * record through OpenRegister. Driven over the same HTTP the portal page
- * (RegisteredDetailsPage.jsx) calls. The CI instance configures no
- * brp-haalcentraal source, so a resident with a BSN meets the unavailable
- * state; the mapped record itself is covered by
+ * (RegisteredDetailsPage.jsx) calls. integriq (on the CI instance through
+ * `additional-apps`) seeds the `brp-haalcentraal` source in mock mode, which
+ * answers every BSN; the down-source test takes that mock away for its own
+ * call and puts it back after. The mapped record itself is covered by
  * tests/Unit/Service/Identity/PortalRegisteredDetailsServiceTest.php.
  */
 
@@ -66,6 +67,43 @@ async function signedIn(
 	return token
 }
 
+/** The OpenRegister object route of integriq's sources. */
+const SOURCES = '/index.php/apps/openregister/api/objects/integriq/source'
+
+/**
+ * Take the `brp-haalcentraal` source's mock away, so a lookup goes to the
+ * real HaalCentraal endpoint without credentials and fails: the source is
+ * down. Answers how to put it back, or null when the instance has no such
+ * source (no integriq), where the lookup is unavailable already.
+ *
+ * @param request The request fixture.
+ * @return A function that restores the source, or null.
+ */
+async function brpSourceDown(
+	request: APIRequestContext,
+): Promise<(() => Promise<void>) | null> {
+	const list = await request.get(`${SOURCES}?_limit=500`, { headers: STAFF_HEADERS })
+	if (list.ok() === false) {
+		return null
+	}
+	const rows = ((await list.json()).results ?? []) as Array<Record<string, any>>
+	const source = rows.find((row) => row['@self']?.slug === 'brp-haalcentraal')
+	if (source === undefined || source.configuration?.mock !== true) {
+		return null
+	}
+	const url = `${SOURCES}/${source['@self'].id}`
+	const configuration = source.configuration
+	const down = await request.patch(url, {
+		headers: STAFF_HEADERS,
+		data: { configuration: { ...configuration, mock: false } },
+	})
+	expect(down.ok(), 'the brp-haalcentraal source must take a configuration change').toBeTruthy()
+	return async () => {
+		const back = await request.patch(url, { headers: STAFF_HEADERS, data: { configuration } })
+		expect(back.ok(), 'the brp-haalcentraal mock must be put back').toBeTruthy()
+	}
+}
+
 test.describe('identity-registered-details', () => {
 	test('without a bearer nothing is read', async ({ request }) => {
 		const res = await request.get(`${API_BASE}/identity/registered-details`)
@@ -106,13 +144,21 @@ test.describe('identity-registered-details', () => {
 	})
 
 	// @e2e registered-details::the-brp-source-is-down
-	test('a resident with a BSN and no BRP source reads that the details cannot be shown', async ({
+	test('a resident with a BSN and the BRP source down reads that the details cannot be shown', async ({
 		request,
 	}) => {
 		const token = await signedIn(request, 'digid', TEST_BSN)
-		const res = await request.get(`${API_BASE}/identity/registered-details`, {
-			headers: { Authorization: `Bearer ${token}` },
-		})
+		const restore = await brpSourceDown(request)
+		let res
+		try {
+			res = await request.get(`${API_BASE}/identity/registered-details`, {
+				headers: { Authorization: `Bearer ${token}` },
+			})
+		} finally {
+			if (restore !== null) {
+				await restore()
+			}
+		}
 		expect(res.ok()).toBeTruthy()
 		const body = await res.json()
 		expect(body).toEqual({ available: false, reason: 'source_unavailable' })

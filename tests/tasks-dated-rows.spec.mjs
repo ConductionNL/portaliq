@@ -14,6 +14,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { datedTaskParts } from '../src/site/components/mijn/datedTaskRows.js'
+import { taskRows } from '../src/site/components/mijn/rows.js'
 
 const today = new Date('2026-12-06T09:00:00')
 const words = {
@@ -113,4 +114,20 @@ test('a list of rows under a plain text field still yields no text', () => {
 		'nl',
 	)
 	assert.equal(parts.text, '')
+})
+
+test('undatedWhen shows a listed row without a date; other rows keep theirs (tasks-undated-when)', () => {
+	const rows = [
+		{ id: 'a', summary: 'Stuur het huurcontract mee', kind: 'aanvulling', hersteltermijn: '2026-12-10' },
+		{ id: 'b', summary: 'Kies hoe je post wilt ontvangen', kind: 'verduidelijking', hersteltermijn: '2027-01-05' },
+	]
+	const block = { dueField: 'hersteltermijn', titleFields: ['summary'], undatedWhen: { field: 'kind', in: ['verduidelijking'] } }
+	const list = taskRows(rows, block, {}, today)
+	assert.deepEqual(list.map((entry) => [entry.id, entry.due]), [['a', '2026-12-10'], ['b', '']])
+	const plain = taskRows(rows, { dueField: 'hersteltermijn', titleFields: ['summary'] }, {}, today)
+	assert.deepEqual(plain.map((entry) => entry.due), ['2026-12-10', '2027-01-05'])
+	const parts = datedTaskParts(list[1], { display: 'rows', dueInLine: true, badgeSoon: 'Wacht op jou', badgeLater: 'Geen haast' }, today, tr, 'nl')
+	assert.equal(parts.dated, false)
+	assert.equal(parts.month, 'Geen datum')
+	assert.deepEqual(parts.badge, { label: 'Geen haast', tone: 'info' })
 })

@@ -293,8 +293,18 @@
 					<p
 						v-if="splitDetailNote"
 						class="utrecht-paragraph pq-inbox-split__detail-note"
+						:class="{ 'pq-inbox-split__detail-note--icon': splitDetailNoteIcon }"
 						data-testid="inbox-detail-note">
-						{{ splitDetailNote }}
+						<svg
+							v-if="splitDetailNoteIcon"
+							class="pq-inbox-split__detail-note-icon"
+							viewBox="0 0 24 24"
+							aria-hidden="true"
+							focusable="false"
+							data-testid="inbox-detail-note-icon">
+							<path :d="splitDetailNoteIcon" fill="currentColor" />
+						</svg>
+						<span>{{ splitDetailNote }}</span>
 					</p>
 					<div class="pq-inbox-split__actions pq-inbox-split__actions--end">
 						<button
@@ -783,6 +793,19 @@ export default {
 		 */
 		splitDetailNote() {
 			return this.splitText('detailNote')
+		},
+
+		/**
+		 * The mark before the note in the open message: an SVG path on a
+		 * 24 px grid the portal declares as `inboxSplit.detailNoteIconPath`
+		 * (board kvk/PtMessages: a shield). '' draws the note without one.
+		 *
+		 * @return {string} The path, or ''.
+		 * @spec openspec/changes/inbox-note-icon/tasks.md#t01
+		 */
+		splitDetailNoteIcon() {
+			const path = this.splitConfig?.detailNoteIconPath
+			return typeof path === 'string' ? path.trim() : ''
 		},
 
 		/**

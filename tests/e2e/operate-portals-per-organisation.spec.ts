@@ -120,7 +120,17 @@ const ROUTES: Record<string, Mode> = {
 	'GET /portal/api/session/oidc/callback': SKIP_SESSION,
 	'GET /portal/api/session/broker/start': SKIP_SESSION,
 	'GET /portal/api/session/broker/callback': SKIP_SESSION,
+	'GET /portal/api/session/devices':
+		"session: lists the caller's own sign-ins, keyed to the session's subject; no record of an organisation",
+	'DELETE /portal/api/session/devices':
+		"session: signs out the caller's own other sign-ins, keyed to the session's subject",
+	'DELETE /portal/api/session/devices/{id}':
+		"session: signs out one sign-in of the caller's own subject; an id of another subject answers 404",
 	'GET /portal/api/contributions': 'read',
+	'POST /portal/api/account/export':
+		"own: gathers the caller's own records into one zip and takes no id of another organisation",
+	'GET /portal/api/account/export/{token}':
+		"own: hands out the zip only to the subject that asked for it; another subject's token answers 404",
 	'GET /portal/api/inbox': 'read',
 	'PATCH /portal/api/inbox/{register}/{schema}/{id}/read': 'crossWrite',
 	'POST /portal/api/inbox/{register}/{schema}/{id}/reply': 'crossWrite',

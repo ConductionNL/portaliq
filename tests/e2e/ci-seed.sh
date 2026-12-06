@@ -766,11 +766,15 @@ done
 # site-location-map read the Zuiddrecht example site (their default portal is
 # `zuiddrecht`), and woo-parity the open-publicaties one; neither is on a fresh
 # instance, so those 13 tests met a 404 site (live 2 Dec 2026: 0/13 without,
-# 13/13 with). Installed through the app's own command, which is idempotent
+# 13/13 with). site-french-and-german reads Mijn Lindenmark the same way: its
+# skip guard looks at the HTTP status, and the site shell answers 200 with its
+# own "Pagina niet gevonden" for an unknown portal, so without the site its 8
+# tests failed instead of skipping (live 6 Dec 2026: 0/8 without, 8/8 with).
+# Installed through the app's own command, which is idempotent
 # (a re-run reports "already there"). Best effort and reported either way, like
 # the theme app above: a runner whose install fails says so here, once.
 if [ -n "$OCC" ]; then
-	for EXAMPLE_SITE in zuiddrecht open-publicaties; do
+	for EXAMPLE_SITE in zuiddrecht open-publicaties mijn-lindenmark; do
 		if $OCC portaliq:example-site:install "$EXAMPLE_SITE" >/dev/null 2>&1; then
 			echo "[ci-seed] example site ${EXAMPLE_SITE} installed"
 		else

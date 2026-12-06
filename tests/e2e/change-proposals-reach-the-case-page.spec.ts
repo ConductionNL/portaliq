@@ -122,6 +122,43 @@ async function pageAs(
 	return page
 }
 
+/**
+ * Open the case page's Proposals panel. dossiq's case page keeps as many tabs
+ * in its strip as fit and moves the rest under "More" as menu items, so
+ * Proposals is a tab on a wide strip and a menu item on a narrow one. The
+ * entry appears once its `visibleWhen` context answer is in, so both are
+ * retried until one opens.
+ *
+ * @param page The signed-in page on the case.
+ * @return nothing
+ */
+async function openProposals(page: Page): Promise<void> {
+	const name = /Proposals|Voorstellen/
+	const tab = page.getByRole('tab', { name })
+	const more = page.getByRole('tab', { name: /^(More|Meer)$/ })
+	await expect
+		.poll(
+			async () => {
+				if (await tab.isVisible()) {
+					await tab.click()
+					return true
+				}
+				if (await more.isVisible()) {
+					await more.click()
+					const item = page.getByRole('menuitem', { name })
+					if (await item.isVisible()) {
+						await item.click()
+						return true
+					}
+					await page.keyboard.press('Escape')
+				}
+				return false
+			},
+			{ message: 'the case page lists Proposals as a tab or under More', timeout: 30_000 },
+		)
+		.toBe(true)
+}
+
 /** The id an OpenRegister or portaliq answer carries, whichever key it uses. */
 function idOf(body: Record<string, unknown>): string {
 	const self = (body['@self'] ?? {}) as Record<string, unknown>
@@ -336,7 +373,7 @@ test.describe('change proposals reach the case page', () => {
 		// dossiq lists Proposals for a reader who may propose too: it asks
 		// /api/proposals/context for `available`, not the reviewer queue, which
 		// answers a colleague 403. The panel mounts when the tab is opened.
-		await page.getByRole('tab', { name: /Proposals|Voorstellen/ }).click()
+		await openProposals(page)
 		const widget = page.locator('.portaliq-proposal-queue')
 		await expect(
 			widget.getByRole('heading', {
@@ -359,10 +396,11 @@ test.describe('change proposals reach the case page', () => {
 		const page = await pageAs(browser, ADMIN_USER, ADMIN_PASSWORD)
 		await page.goto(CASE_PATH.replace('{id}', encodeURIComponent(caseId)))
 
-		// dossiq's simple case page lists Proposals as a tab for a reader who may
-		// review or propose, with the queue's count (menu-layout.simple.json,
-		// PtReviewProposal); its panel mounts when the tab is opened.
-		await page.getByRole('tab', { name: /Proposals|Voorstellen/ }).click()
+		// dossiq's simple case page lists Proposals for a reader who may review
+		// or propose, with the queue's count (menu-layout.simple.json,
+		// PtReviewProposal), as a tab or under More; its panel mounts when it
+		// is opened.
+		await openProposals(page)
 		const widget = page.locator('.portaliq-proposal-queue')
 		await expect(widget.getByText(proposedValue)).toBeVisible()
 		await expect(

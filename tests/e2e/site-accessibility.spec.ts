@@ -148,14 +148,18 @@ test.describe('site renderer — accessibility', () => {
 						'href',
 					) ?? '',
 			}))
-			if (skip.text === 'Direct naar de inhoud') {
+			if (skip.href === '#pq-main') {
 				break
 			}
 		}
-		expect(skip.text, 'the renderer skip link was not reachable in 4 tabs').toBe(
-			'Direct naar de inhoud',
+		// Found by where it leads, not by its words: the site's own strings
+		// follow the reader's language (site-french-and-german), so the link
+		// reads "Skip to the content" to an English browser and "Direct naar de
+		// inhoud" to a Dutch one.
+		expect(skip.href, 'the renderer skip link was not reachable in 4 tabs').toBe(
+			'#pq-main',
 		)
-		expect(skip.href).toBe('#pq-main')
+		expect(skip.text).toMatch(/^(Direct naar de inhoud|Skip to the content)$/)
 
 		// Tab to the 'Over ons' menu link and activate it with the keyboard.
 		// Deliberately NOT page.click(): a link that only works with a mouse
