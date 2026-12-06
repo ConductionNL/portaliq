@@ -16,6 +16,8 @@ import {
 	openingRow,
 	pageParts,
 	placeOf,
+	stepsCount,
+	stepsShown,
 	withBlockLayout,
 } from '../src/site/lib/blockLayout.js'
 
@@ -421,4 +423,42 @@ test('a heading link out of the site, or on another block type, is left out', ()
 	assert.equal(page.blocks[0].link, undefined)
 	assert.equal(page.blocks[1].link, undefined)
 	assert.equal(page.blocks[1].display, undefined)
+})
+
+// board kvk/PtStatus draws only the steps taken, with '5 van 5 stappen klaar'.
+test('a steps block may draw only the reached steps with a count line (steps-reached-and-count)', () => {
+	const page = { id: 'mijnZaken', blocks: [{ type: 'steps', collection: 'mijnZaken' }] }
+	const entry = { type: 'steps', collection: 'mijnZaken', reached: true, count: '{done} van {total} stappen klaar', counts: { en: '{done} of {total} steps done' } }
+	const nl = withBlockLayout(page, [entry], 'dossiq', 'nl')
+	assert.equal(nl.blocks[0].reached, true)
+	assert.equal(nl.blocks[0].count, '{done} van {total} stappen klaar')
+	assert.equal(withBlockLayout(page, [entry], 'dossiq', 'en-GB').blocks[0].count, '{done} of {total} steps done')
+	// Without the keys the block is as the app wrote it.
+	const plain = withBlockLayout(page, [{ type: 'steps', collection: 'mijnZaken', label: 'Stappen' }], 'dossiq', 'nl')
+	assert.equal(plain.blocks[0].reached, undefined)
+	assert.equal(plain.blocks[0].count, undefined)
+	// Another block type does not take them.
+	const tasks = withBlockLayout({ id: 'x', blocks: [{ type: 'tasks', collection: 'v' }] }, [{ type: 'tasks', collection: 'v', reached: true, count: '{done}' }], 'dossiq', 'nl')
+	assert.equal(tasks.blocks[0].reached, undefined)
+	assert.equal(tasks.blocks[0].count, undefined)
+	const site = JSON.parse(read('lib/Settings/sites/mijn-kvk.json'))
+	const kvk = withBlockLayout(page, site.portal.blockLayout, 'dossiq', 'nl')
+	assert.equal(kvk.blocks[0].reached, true)
+})
+
+test('the reached steps are those done or current; the count fills {done} and {total}', () => {
+	const steps = [
+		{ label: 'Ontvangen', state: 'done' },
+		{ label: 'In behandeling', state: 'done' },
+		{ label: 'Beoordeling', state: 'current' },
+		{ label: 'Ingeschreven', state: 'todo' },
+		{ label: 'Geweigerd', state: 'todo' },
+	]
+	assert.equal(stepsShown(steps, false).length, 5)
+	const shown = stepsShown(steps, true)
+	assert.deepEqual(shown.map((step) => step.label), ['Ontvangen', 'In behandeling', 'Beoordeling'])
+	assert.equal(stepsCount('{done} van {total} stappen klaar', shown), '2 van 3 stappen klaar')
+	assert.equal(stepsCount('', shown), '')
+	assert.equal(stepsCount('{done} van {total}', []), '')
+	assert.deepEqual(stepsShown(null, true), [])
 })

@@ -1167,6 +1167,11 @@
 				"collection": "mijnZaken",
 				"display": "list",
 				"place": "main",
+				"reached": true,
+				"count": "{done} van {total} stappen klaar",
+				"counts": {
+					"en": "{done} of {total} steps done"
+				},
 				"label": "Zo is het gegaan",
 				"labels": {
 					"en": "How it went"

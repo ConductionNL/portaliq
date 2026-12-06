@@ -153,6 +153,16 @@ function laidOut(block, entry, locale) {
 	if (block.type === 'tasks' && entry.drafts === true) {
 		changed.drafts = true
 	}
+	// A steps block that draws only the steps reached so far (done or
+	// current), and a count line beside its heading with `{done}` and
+	// `{total}` (board kvk/PtStatus '5 van 5 stappen klaar').
+	if (block.type === 'steps' && entry.reached === true) {
+		changed.reached = true
+	}
+	const count = block.type === 'steps' ? labelIn(entry, locale, 'count', 'counts') : ''
+	if (count !== '') {
+		changed.count = count
+	}
 	// A documents block without its add button (board kvk/PtStatus lists the
 	// documents only).
 	if (block.type === 'documents' && entry.upload === false) {
@@ -175,6 +185,42 @@ function laidOut(block, entry, locale) {
 		changed.link = link
 	}
 	return changed
+}
+
+/**
+ * The steps a steps block draws: with `reached`, only those done or current
+ * (a status the case never reached, or an end it did not take, is left
+ * out); otherwise all of them, as before.
+ *
+ * @param {Array<object>|null} steps The provider's steps, in order.
+ * @param {boolean} reached Whether the block draws the reached steps only.
+ * @return {Array<object>} The steps to draw.
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-draw-only-the-steps-a-case-reached-with-a-count
+ */
+export function stepsShown(steps, reached) {
+	const list = Array.isArray(steps) ? steps : []
+	if (reached !== true) {
+		return list
+	}
+	return list.filter((step) => step?.state === 'done' || step?.state === 'current')
+}
+
+/**
+ * A steps block's count line: its template with `{done}` (the steps done)
+ * and `{total}` (the steps drawn) filled in; '' without a template.
+ *
+ * @param {string} template The block's `count`.
+ * @param {Array<object>} steps The steps drawn.
+ * @return {string} The line.
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-draw-only-the-steps-a-case-reached-with-a-count
+ */
+export function stepsCount(template, steps) {
+	const text = String(template || '').trim()
+	if (text === '' || !Array.isArray(steps) || steps.length === 0) {
+		return ''
+	}
+	const done = steps.filter((step) => step?.state === 'done').length
+	return text.replace(/\{done\}/g, String(done)).replace(/\{total\}/g, String(steps.length))
 }
 
 /**

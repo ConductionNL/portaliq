@@ -3,7 +3,7 @@
     "info": {
         "title": "Portaliq Register",
         "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry, traffic record, form and landing-page submission the app reads and writes.",
-        "version": "0.193.0"
+        "version": "0.194.0"
     },
     "x-openregister": {
         "type": "application",
@@ -20,7 +20,7 @@
                 "slug": "portaliq",
                 "title": "Portaliq Register",
                 "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry and traffic record the app reads and writes.",
-                "version": "0.193.0",
+                "version": "0.194.0",
                 "schemas": [
                     "exampleDocument",
                     "glossaryTerm",
@@ -2974,7 +2974,7 @@
             "portal": {
                 "slug": "portal",
                 "icon": "Web",
-                "version": "0.83.0",
+                "version": "0.84.0",
                 "title": "Portal",
                 "authorization": {
                     "read": [
@@ -4580,6 +4580,25 @@
                                     "type": "boolean",
                                     "description": "A documents block only: false leaves out its add button, so the block lists the documents only. Empty: as the app wrote the block.",
                                     "example": false
+                                },
+                                "reached": {
+                                    "type": "boolean",
+                                    "description": "A steps block only: true draws only the steps the case reached (done or current); a status it never reached is left out. Empty: every step, as before.",
+                                    "example": true
+                                },
+                                "count": {
+                                    "type": "string",
+                                    "maxLength": 80,
+                                    "description": "A steps block only: a count line beside its heading, with {done} (the steps done) and {total} (the steps drawn). Empty: no count line.",
+                                    "example": "{done} van {total} stappen klaar"
+                                },
+                                "counts": {
+                                    "type": "object",
+                                    "description": "The count line per language code.",
+                                    "additionalProperties": {
+                                        "type": "string",
+                                        "maxLength": 80
+                                    }
                                 }
                             }
                         },
