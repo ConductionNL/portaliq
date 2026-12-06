@@ -789,7 +789,7 @@ body:has(.pq-site) {
  * has none, and the footer's stripe then touched the last line.
  */
 .pq-site:has(.pq-site__header--designed) .pq-site__main {
-	padding-block-end: 64px;
+	padding-block-end: var(--nldesign-website-main-padding-block-end, 64px);
 }
 
 /* A page that ends in a band (board Home: the grey "Bestuur en organisatie"
@@ -2871,7 +2871,12 @@ body:has(.pq-site) {
    them (Direct regelen, the Online melden / Liever bellen halves, Nieuws);
    each run is a grid of its own, so the row gap alone left them touching. */
 .pq-site:has(.pq-site__header--designed) .pq-site__main .container:has(> .pq-grid) + .container:has(> .pq-grid) {
-	margin-block-start: 24px;
+	margin-block-start: var(--nldesign-website-row-gap, 24px);
+}
+
+/* A set may give the row after a band more room (board kvk-PtStart: 56px under the light band, 32px between rows). */
+.pq-site:has(.pq-site__header--designed) .pq-site__main .container.pq-row-band + .container:has(> .pq-grid) {
+	margin-block-start: var(--nldesign-website-row-gap-after-band, var(--nldesign-website-row-gap, 24px));
 }
 
 /* A grid inside a cell (a shared block such as Contact en openingstijden)
