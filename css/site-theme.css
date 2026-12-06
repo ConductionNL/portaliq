@@ -5936,7 +5936,11 @@ body:has(.pq-plain__header) .pq-site__skip {
 	justify-content: space-between;
 	gap: 16px;
 	padding: 14px 16px;
-	background: var(--nldesign-color-warning-light, color-mix(in srgb, var(--nldesign-color-warning, currentcolor) 12%, Canvas));
+	/* A set's warning ground (kvk: the waiting badge's #fff3e0, board PtCompany) before the mixed tint. */
+	background: var(
+		--nldesign-website-record-notice-background,
+		var(--nldesign-color-warning-light, var(--nldesign-website-account-task-badge-warning-background, color-mix(in srgb, var(--nldesign-color-warning, currentcolor) 12%, Canvas)))
+	);
 }
 
 .pq-record-card__notice-text {
