@@ -199,7 +199,7 @@
 				:session="session"
 				:route="item.block.page ? tileTarget(item.block).route || '' : ''"
 				:pageHeading="homeHeading && item.index === firstGreetingIndex"
-				:line="greetingLine"
+				:line="greetingIntro"
 				:actions="portal?.greetingActions || []"
 				:comma="portal?.greetingComma !== false"
 				:dateCapitalised="portal?.greetingDateCapitalised !== false"
@@ -800,7 +800,7 @@ import {
 } from '../../components/mijn/blockNotes.js'
 import { askBlockOf } from '../../components/mijn/caseMessages.js'
 import { eachRecordBlock, togetherRows } from '../../components/mijn/documents.js'
-import { greetingLineFor, greetingOrganisationFor, portalTextIn } from '../../components/mijn/greeting.js'
+import { greetingCountsFor, greetingLineFor, greetingOrganisationFor, portalTextIn } from '../../components/mijn/greeting.js'
 import { blocks as mijnBlocks } from '../../components/mijn/index.js'
 import { mijnTranslator, siteHref } from '../../components/mijn/rows.js'
 import { fillTemplate, recordLabel } from '../../components/mijn/template.js'
@@ -1004,6 +1004,33 @@ export default {
 				portalTextIn(this.portal?.greetingLine, this.portal?.greetingLines, this.lang),
 				this.session,
 			)
+		},
+
+		/**
+		 * The greeting line with the portal's counted sentence after it
+		 * (`greetingCounts`), counted over the page's first cases block:
+		 * "… KVK-nummer 90412736. Je inschrijving is vandaag afgerond en één
+		 * zaak wacht op jou." (board kvk/PtHome). Either part alone when the
+		 * other is empty.
+		 *
+		 * @return {string}
+		 * @spec openspec/changes/greeting-intro-and-organisation-chooser/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-add-a-counted-sentence-to-the-greeting-line
+		 */
+		greetingIntro() {
+			const cases = this.blocks.find((item) => item.kind === 'cases')
+			const counted = cases
+				? greetingCountsFor(
+					this.portal?.greetingCounts,
+					{
+						rows: this.rowsOf(cases),
+						collection: cases.collection || null,
+						yourTurn: cases.block?.yourTurn || [],
+						today: this.today || new Date(),
+					},
+					this.lang,
+				)
+				: ''
+			return [this.greetingLine, counted].filter((part) => part !== '').join(' ')
 		},
 
 		/**

@@ -237,6 +237,30 @@
 		"greetingLineStrong": [
 			"organisationName"
 		],
+		"greetingCounts": [
+			{
+				"count": "closedToday",
+				"one": "je inschrijving is vandaag afgerond",
+				"other": "{count} zaken zijn vandaag afgerond",
+				"labels": {
+					"en": {
+						"one": "your registration was completed today",
+						"other": "{count} cases were completed today"
+					}
+				}
+			},
+			{
+				"count": "yourTurn",
+				"one": "één zaak wacht op jou",
+				"other": "{count} zaken wachten op jou",
+				"labels": {
+					"en": {
+						"one": "one case is waiting for you",
+						"other": "{count} cases are waiting for you"
+					}
+				}
+			}
+		],
 		"greetingOrganisation": {
 			"label": "Organisatie: {organisationName}, eigenaar",
 			"labels": {

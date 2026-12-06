@@ -12,7 +12,7 @@
 
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { greetingLinePartsFor, greetingOrganisationFor } from '../src/site/components/mijn/greeting.js'
+import { greetingCountsFor, greetingLinePartsFor, greetingOrganisationFor } from '../src/site/components/mijn/greeting.js'
 
 const session = {
 	organisationName: 'Bakkerij De Gouden Korst',
@@ -57,4 +57,51 @@ test('no button without a label, an in-site route or a value', () => {
 	assert.equal(greetingOrganisationFor(null, session, 'nl'), null)
 	assert.equal(greetingOrganisationFor({ label: 'Organisatie', route: 'https://example.org' }, session, 'nl'), null)
 	assert.equal(greetingOrganisationFor({ label: 'Organisatie: {organisationName}', route: '/mijn' }, {}, 'nl'), null)
+})
+
+// The counted sentence after the line (greetingCounts, board kvk/PtHome).
+const clauses = [
+	{ count: 'closedToday', one: 'je inschrijving is vandaag afgerond', other: '{count} zaken zijn vandaag afgerond', labels: { en: { one: 'your registration was completed today', other: '{count} cases were completed today' } } },
+	{ count: 'yourTurn', one: 'één zaak wacht op jou', other: '{count} zaken wachten op jou', labels: { en: { one: 'one case is waiting for you', other: '{count} cases are waiting for you' } } },
+]
+const today = new Date(2026, 11, 3, 9, 30)
+const collection = { turnField: 'turn', closedField: 'closedAt' }
+const yourTurn = ['applicant']
+const boardRows = [
+	{ id: 'HR-2026-0412', closedAt: '2026-12-03T08:10:00', endDate: '2026-12-03' },
+	{ id: 'HR-2026-0431', turn: 'applicant' },
+	{ id: 'B-2026-88102', turn: 'handler' },
+]
+
+test("the board's cases say: registration closed today and one case waits on you", () => {
+	assert.equal(
+		greetingCountsFor(clauses, { rows: boardRows, collection, yourTurn, today }, 'nl'),
+		'Je inschrijving is vandaag afgerond en één zaak wacht op jou.',
+	)
+})
+
+test('the sentence follows the page language and its list joining', () => {
+	assert.equal(
+		greetingCountsFor(clauses, { rows: boardRows, collection, yourTurn, today }, 'en-GB'),
+		'Your registration was completed today and one case is waiting for you.',
+	)
+})
+
+test('more than one takes the plural with the number', () => {
+	const rows = [{ turn: 'applicant' }, { turn: 'applicant' }, { turn: 'applicant', closedAt: '2026-11-01' }]
+	assert.equal(greetingCountsFor(clauses, { rows, collection, yourTurn, today }, 'nl'), '2 zaken wachten op jou.')
+})
+
+test('a count of zero leaves its clause out; none leaves no sentence', () => {
+	const closedYesterday = [{ closedAt: '2026-12-02', endDate: '2026-12-02' }, { turn: 'handler' }]
+	assert.equal(greetingCountsFor(clauses, { rows: closedYesterday, collection, yourTurn, today }, 'nl'), '')
+	assert.equal(greetingCountsFor(clauses, { rows: [], collection, yourTurn, today }, 'nl'), '')
+	assert.equal(greetingCountsFor([], { rows: boardRows, collection, yourTurn, today }, 'nl'), '')
+	assert.equal(greetingCountsFor(null, { rows: boardRows, collection, yourTurn, today }, 'nl'), '')
+})
+
+test('a closed case never counts as waiting, and an unknown count says nothing', () => {
+	const rows = [{ _closed: true, turn: 'applicant', endDate: '2026-12-01' }]
+	assert.equal(greetingCountsFor(clauses, { rows, collection, yourTurn, today }, 'nl'), '')
+	assert.equal(greetingCountsFor([{ count: 'everything', one: 'alles' }], { rows: boardRows, collection, yourTurn, today }, 'nl'), '')
 })

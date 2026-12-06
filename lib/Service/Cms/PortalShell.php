@@ -142,6 +142,8 @@ class PortalShell {
 			// (greeting-intro-and-organisation-chooser, board kvk/PtHome).
 			'greetingLineStrong' => $this->placeholderNames(names: ($portal['greetingLineStrong'] ?? null)),
 			'greetingOrganisation' => ($this->greetingActions->project(actions: [($portal['greetingOrganisation'] ?? null)])[0] ?? null),
+			// The counted sentence after that line, counted by the site over the overview's cases.
+			'greetingCounts' => (new PortalGreetingCounts())->project(counts: ($portal['greetingCounts'] ?? null)),
 			// The company's facts on the overview, filled from the session (example-site-mijn-kvk T03).
 			'organisationCard' => $this->organisationCard->project(card: ($portal['organisationCard'] ?? null)),
 			// The facts the company checks, each with its change link, and the side column's own blocks
