@@ -1288,7 +1288,7 @@ export default {
 		 * record's own crumb; none without a trail.
 		 *
 		 * @return {Array<{label: string, route: string}>} The crumbs; the last has no route.
-		 * @spec openspec/changes/record-head-trail-and-foot/specs/portal-contribution-contract/spec.md
+		 * @spec openspec/specs/portal-contribution-contract/spec.md
 		 */
 		ownTrail() {
 			if (!this.activeRecord) {
@@ -1310,7 +1310,7 @@ export default {
 		 * The portal's links under the open record.
 		 *
 		 * @return {Array<{label: string, route: string}>} The links.
-		 * @spec openspec/changes/record-head-trail-and-foot/specs/portal-contribution-contract/spec.md
+		 * @spec openspec/specs/portal-contribution-contract/spec.md
 		 */
 		ownFoot() {
 			if (!this.activeRecord) {

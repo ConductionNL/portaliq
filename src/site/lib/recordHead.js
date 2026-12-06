@@ -182,7 +182,7 @@ export function headButtons(head, locale, actions) {
  * @param {'trail'|'foot'} key Which links.
  * @param {string} locale The page language.
  * @return {Array<{label: string, route: string}>} The links.
- * @spec openspec/changes/record-head-trail-and-foot/specs/portal-contribution-contract/spec.md
+ * @spec openspec/specs/portal-contribution-contract/spec.md
  */
 export function headLinks(head, key, locale) {
 	const links = head && Array.isArray(head[key]) ? head[key] : []
@@ -204,7 +204,7 @@ export function headLinks(head, key, locale) {
  * @param {object|null} record The open record.
  * @param {string} locale The page language.
  * @return {string} The crumb.
- * @spec openspec/changes/record-head-trail-and-foot/specs/portal-contribution-contract/spec.md
+ * @spec openspec/specs/portal-contribution-contract/spec.md
  */
 export function trailCurrentOf(head, record, locale) {
 	if (!head || !record) {

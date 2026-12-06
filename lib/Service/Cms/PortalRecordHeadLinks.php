@@ -21,7 +21,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/record-head-trail-and-foot/specs/portal-contribution-contract/spec.md
+ * @spec openspec/specs/portal-contribution-contract/spec.md
  */
 
 declare(strict_types=1);
@@ -31,7 +31,7 @@ namespace OCA\Portaliq\Service\Cms;
 /**
  * Holds a record head's trail and foot links to a fixed shape.
  *
- * @spec openspec/changes/record-head-trail-and-foot/specs/portal-contribution-contract/spec.md
+ * @spec openspec/specs/portal-contribution-contract/spec.md
  */
 class PortalRecordHeadLinks {
 
@@ -57,7 +57,7 @@ class PortalRecordHeadLinks {
 	 *
 	 * @return array<string, array<int, array<string, mixed>>> `trail` and `foot`, each when it holds a link.
 	 *
-	 * @spec openspec/changes/record-head-trail-and-foot/specs/portal-contribution-contract/spec.md
+	 * @spec openspec/specs/portal-contribution-contract/spec.md
 	 */
 	public function project(array $head): array {
 		$out = [];
