@@ -676,6 +676,7 @@ import {
 	loadPerRecordRows,
 	openTaskCount,
 	ownAreaLink as ownAreaLinkFor,
+	menuCurrentRoute,
 	residentBarMenu,
 	residentMenuGroups,
 	showsResidentMenu,
@@ -1112,14 +1113,26 @@ export default {
 
 		/**
 		 * The route the header menu marks: inside the section of the subject
-		 * on screen when a block told one, else the route.
+		 * on screen when a block told one, else the route. With the resident
+		 * menu in the header bar, a case opened from "Mijn zaken" marks that
+		 * item, as the side menu does (AccountArea's menuRoute); board
+		 * kvk/PtStatus draws the "Mijn zaken" tab current on the case page.
 		 *
 		 * @return {string} The route.
 		 *
 		 * @spec openspec/changes/archive/2026-11-29-site-article-page-follows-the-board/specs/site-look/spec.md#requirement-a-news-article-reads-like-the-article-board
+		 * @spec openspec/changes/header-menu-marks-case-list/specs/site-resident-menu/spec.md
 		 */
 		menuRoute() {
-			return menuRouteOf(this.route, this.subject)
+			const route = menuRouteOf(this.route, this.subject)
+			if (!this.ownBarMenu) {
+				return route
+			}
+			return menuCurrentRoute(route, {
+				groups: residentMenuGroups(this.nav, this.residentMenuSource),
+				nav: this.nav,
+				contributions: this.account?.contributions || null,
+			})
 		},
 
 		/**
