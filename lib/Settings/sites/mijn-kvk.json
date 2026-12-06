@@ -303,9 +303,9 @@
 					}
 				}
 			],
-			"note": "Gegevens uit het Handelsregister.",
+			"note": "Ingeschreven op {registeredOn|date}",
 			"notes": {
-				"en": "Details from the Business Register."
+				"en": "Registered on {registeredOn|date}"
 			}
 		},
 		"factsCheck": {
