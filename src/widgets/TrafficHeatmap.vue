@@ -316,9 +316,11 @@ export default {
 		 * @return {string} The label.
 		 */
 		decileLabel(index, count) {
-			return this.t(
+			return this.n(
 				'portaliq',
+				'{count} visit scrolled to at most {percent}% of the page',
 				'{count} visits scrolled to at most {percent}% of the page',
+				count,
 				{
 					count,
 					percent: (index + 1) * 10,

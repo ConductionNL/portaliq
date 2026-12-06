@@ -474,9 +474,11 @@ export default {
 					coverage.retentionDays,
 				)
 			}
-			return t(
+			return n(
 				'portaliq',
+				'Paths are built from visits of the last {days} day only. They cover {from} to {to}, not the whole period.',
 				'Paths are built from visits of the last {days} days only. They cover {from} to {to}, not the whole period.',
+				coverage.retentionDays,
 				{
 					days: coverage.retentionDays,
 					from: coverage.from,
@@ -671,12 +673,12 @@ export default {
 		 */
 		stepTotal(column) {
 			if (this.mode === 'end') {
-				return t('portaliq', '{visits} visits, {count} began here', {
+				return n('portaliq', '{visits} visit, {count} began here', '{visits} visits, {count} began here', column.sessions, {
 					visits: column.sessions,
 					count: column.dropOffs,
 				})
 			}
-			return t('portaliq', '{visits} visits, {count} ended here', {
+			return n('portaliq', '{visits} visit, {count} ended here', '{visits} visits, {count} ended here', column.sessions, {
 				visits: column.sessions,
 				count: column.dropOffs,
 			})
@@ -726,15 +728,19 @@ export default {
 				count: box.node.dropOffs,
 			}
 			if (this.mode === 'end') {
-				return t(
+				return n(
 					'portaliq',
+					'{step}, {page}: {visits} visit, {count} began here',
 					'{step}, {page}: {visits} visits, {count} began here',
+					values.visits,
 					values,
 				)
 			}
-			return t(
+			return n(
 				'portaliq',
+				'{step}, {page}: {visits} visit, {count} ended here',
 				'{step}, {page}: {visits} visits, {count} ended here',
+				values.visits,
 				values,
 			)
 		},
@@ -749,7 +755,7 @@ export default {
 		bandTitle(link) {
 			const from = this.result.columns[link.step].nodes[link.source]
 			const to = this.result.columns[link.step + 1].nodes[link.target]
-			return t('portaliq', '{from} to {to}: {visits} visits', {
+			return n('portaliq', '{from} to {to}: {visits} visit', '{from} to {to}: {visits} visits', link.sessions, {
 				from: this.pageName(from),
 				to: this.pageName(to),
 				visits: link.sessions,

@@ -1134,7 +1134,10 @@
         "running": "running",
         "stopped": "stopped",
         "winner": "winner",
-        "{count} visits scrolled to at most {percent}% of the page": "{count} visits scrolled to at most {percent}% of the page",
+        "_{count} visit scrolled to at most {percent}% of the page_::_{count} visits scrolled to at most {percent}% of the page_": [
+            "{count} visit scrolled to at most {percent}% of the page",
+            "{count} visits scrolled to at most {percent}% of the page"
+        ],
         "{first} and {more} more": "{first} and {more} more",
         "{limit} or more recordings exist": "{limit} or more recordings exist",
         "{name} wins with {confidence}% confidence.": "{name} wins with {confidence}% confidence.",
@@ -1431,17 +1434,35 @@
         "Backward from an ending point": "Backward from an ending point",
         "End of a visit": "End of a visit",
         "Start of a visit": "Start of a visit",
-        "Paths are built from visits of the last {days} days only. They cover {from} to {to}, not the whole period.": "Paths are built from visits of the last {days} days only. They cover {from} to {to}, not the whole period.",
+        "_Paths are built from visits of the last {days} day only. They cover {from} to {to}, not the whole period._::_Paths are built from visits of the last {days} days only. They cover {from} to {to}, not the whole period._": [
+            "Paths are built from visits of the last {days} day only. They cover {from} to {to}, not the whole period.",
+            "Paths are built from visits of the last {days} days only. They cover {from} to {to}, not the whole period."
+        ],
         "This shows the most recent visits only. The read stopped at {cap} events, so the paths cover {from} to {to}.": "This shows the most recent visits only. The read stopped at {cap} events, so the paths cover {from} to {to}.",
         "Visits on {day} are only partly counted.": "Visits on {day} are only partly counted.",
         "Step 0": "Step 0",
         "Step {step}": "Step {step}",
         "{title}, choose media": "{title}, choose media",
-        "{visits} visits, {count} began here": "{visits} visits, {count} began here",
-        "{visits} visits, {count} ended here": "{visits} visits, {count} ended here",
-        "{step}, {page}: {visits} visits, {count} began here": "{step}, {page}: {visits} visits, {count} began here",
-        "{step}, {page}: {visits} visits, {count} ended here": "{step}, {page}: {visits} visits, {count} ended here",
-        "{from} to {to}: {visits} visits": "{from} to {to}: {visits} visits",
+        "_{visits} visit, {count} began here_::_{visits} visits, {count} began here_": [
+            "{visits} visit, {count} began here",
+            "{visits} visits, {count} began here"
+        ],
+        "_{visits} visit, {count} ended here_::_{visits} visits, {count} ended here_": [
+            "{visits} visit, {count} ended here",
+            "{visits} visits, {count} ended here"
+        ],
+        "_{step}, {page}: {visits} visit, {count} began here_::_{step}, {page}: {visits} visits, {count} began here_": [
+            "{step}, {page}: {visits} visit, {count} began here",
+            "{step}, {page}: {visits} visits, {count} began here"
+        ],
+        "_{step}, {page}: {visits} visit, {count} ended here_::_{step}, {page}: {visits} visits, {count} ended here_": [
+            "{step}, {page}: {visits} visit, {count} ended here",
+            "{step}, {page}: {visits} visits, {count} ended here"
+        ],
+        "_{from} to {to}: {visits} visit_::_{from} to {to}: {visits} visits_": [
+            "{from} to {to}: {visits} visit",
+            "{from} to {to}: {visits} visits"
+        ],
         "_%n step_::_%n steps_": [
             "%n step",
             "%n steps"
