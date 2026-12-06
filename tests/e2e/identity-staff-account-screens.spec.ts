@@ -12,6 +12,7 @@
  */
 
 import { expect, test } from '@playwright/test'
+import { openDetailTab } from './detail-tab.ts'
 
 const ADMIN = Buffer.from('admin:admin').toString('base64')
 
@@ -156,9 +157,7 @@ test.describe('identity-staff-account-screens', () => {
 		await page.goto(`/apps/portaliq/portals/${portal.id}`)
 		// The Registration widget is on the portal page's settings tab
 		// (PortalDetail: portal-settings-registration), as the board draws it.
-		await page
-			.getByRole('tab', { name: /^\s*(Instellingen|Settings)\s*$/ })
-			.click()
+		await openDetailTab(page, /^\s*(Instellingen|Settings)\s*$/)
 		await page.getByText('Anyone, after a staff member approves').click()
 		await page.getByTestId('portal-registration-save').click()
 		await expect(page.getByText('Your choices are saved.')).toBeVisible()
@@ -175,9 +174,7 @@ test.describe('identity-staff-account-screens', () => {
 		).toBeTruthy()
 
 		await page.reload()
-		await page
-			.getByRole('tab', { name: /^\s*(Instellingen|Settings)\s*$/ })
-			.click()
+		await openDetailTab(page, /^\s*(Instellingen|Settings)\s*$/)
 		const row = page.getByTestId('portal-registration-waiting').getByText(email)
 		await expect(row).toBeVisible()
 		// This registration's own row: others may be waiting as well.

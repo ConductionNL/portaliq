@@ -48,6 +48,7 @@
 import type { APIRequestContext, Locator, Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
+import { openDetailTab } from './detail-tab.ts'
 import { devLogin, PORTAL_API, seedSiteSession, SITE_PATH } from './portal-nav.ts'
 
 const APP_BASE = '/index.php/apps/portaliq'
@@ -229,7 +230,7 @@ async function dismissOverlay(page: Page): Promise<void> {
 async function openNavigation(page: Page, portalId: string): Promise<Locator> {
 	await page.goto(`${APP_BASE}/portals/${portalId}`)
 	await dismissOverlay(page)
-	await page.getByRole('tab', { name: 'Instellingen' }).click()
+	await openDetailTab(page, 'Instellingen')
 	const group = page.getByTestId(`portal-navigation-${AUDIENCE}`)
 	await expect(
 		group,
