@@ -23,6 +23,9 @@ const DISPLAYS = {
 	steps: ['list', 'bars', 'highlight'],
 	cases: ['folder', 'compact', 'row'],
 	collection: ['list'],
+	// The facts as label-over-value pairs in two columns, without row rules
+	// (detail-facts-as-pairs, board kvk/PtStatus 'Wat KVK heeft vastgelegd').
+	detail: ['pairs'],
 }
 
 /**
@@ -165,7 +168,38 @@ function laidOut(block, entry, locale) {
 	if (block.type === 'detail' && validRowWhen(entry.opensRow)) {
 		changed.opensRow = { field: entry.opensRow.field, in: [...entry.opensRow.in] }
 	}
+	// One in-site link beside a detail block's heading (board kvk/PtStatus
+	// 'Al je gegevens'); a route out of the site is left out.
+	const link = block.type === 'detail' ? headingLinkIn(entry.link, locale) : null
+	if (link) {
+		changed.link = link
+	}
 	return changed
+}
+
+/**
+ * A layout entry's heading link in the page language: `{label, route}` when
+ * it has a label and an in-site route ('/...', not '//...'), else null.
+ *
+ * @param {object|null|undefined} link The entry's `link`.
+ * @param {string} locale The page language.
+ * @return {{label: string, route: string}|null} The link.
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-draw-a-detail-block-as-pairs-with-a-heading-link
+ */
+export function headingLinkIn(link, locale) {
+	if (
+		!link
+		|| typeof link !== 'object'
+		|| typeof link.route !== 'string'
+		|| !link.route.startsWith('/')
+		|| link.route.startsWith('//')
+	) {
+		return null
+	}
+	const lang = String(locale || '')
+	const labels = link.labels && typeof link.labels === 'object' ? link.labels : {}
+	const label = String(labels[lang] || labels[lang.split('-')[0]] || link.label || '').trim()
+	return label === '' ? null : { label, route: link.route }
 }
 
 /**
