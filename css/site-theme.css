@@ -2884,14 +2884,15 @@ body:has(.pq-site) {
 }
 
 /* The publication's aside (board Publicatie): the cards' button 48px in
-   600, their text 17px. */
+   600, their text 17px. A set may name the button's weight (board
+   kvk/PtStart: 500); a set that names none keeps 600. */
 .pq-site:has(.pq-site__header--designed)
 	.nl-signin-card--outline
 	.utrecht-button.nl-signin-card__button {
 	min-block-size: 48px;
 	padding-block: 0;
 	font-size: 1rem;
-	font-weight: 600;
+	font-weight: var(--nldesign-website-signin-button-font-weight, 600);
 }
 
 /*
