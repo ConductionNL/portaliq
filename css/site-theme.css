@@ -6095,3 +6095,31 @@ body:has(.pq-plain__header) .pq-site__skip {
 .pq-record-card--tint {
 	gap: 10px;
 }
+
+/*
+ * THE FOOTER MAY BE ONE BLOCK THAT HOLDS ITS BANDS (footer-one-ground).
+ * Board kvk/PtFooter draws the footer as one block on the footer colour,
+ * with the legal bar inside it on a deeper colour. The live footer paints the
+ * colour on its content band instead, so the legal bar stands beside that band
+ * rather than inside the footer: the same picture, a different nesting, which
+ * compdiff reads as the colophon missing on one side and extra on the other.
+ *
+ *   --nldesign-website-footer-one-ground: on   opt in (a style query: a set
+ *                                              that does not opt in keeps its
+ *                                              footer exactly as it was)
+ *
+ * The colour moves from the content band to the footer element; what a reader
+ * sees does not change.
+ */
+@container style(--nldesign-website-footer-one-ground: on) {
+	.pq-site .ac-footer.pq-site__footer {
+		background-color: var(
+			--utrecht-page-footer-background-color,
+			var(--tilburg-footer-background-color)
+		);
+	}
+
+	.pq-site .ac-footer section.pq-footer__band.pq-footer__band--content {
+		background-color: transparent;
+	}
+}
