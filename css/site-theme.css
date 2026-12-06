@@ -820,7 +820,8 @@ body:has(.pq-site) {
 	);
 	z-index: 2;
 	block-size: calc(
-		4px + var(--pq-nav-current-in-line) *
+		var(--nldesign-website-nav-current-bar-size, 4px) +
+			var(--pq-nav-current-in-line) *
 			(var(--cn-brand-stripe-height, 4px) - 4px)
 	);
 	background-color: var(
@@ -4603,6 +4604,45 @@ body:has(.pq-plain__header) .pq-site__skip {
 	> .pq-menu__item:first-child
 	> .ac-c-navigation__link-container {
 	padding-inline-start: var(--nldesign-website-nav-first-padding-inline-start, 14px);
+}
+
+/*
+ * A MENU ITEM'S BOX AND ITS MARK (openspec/changes/header-nav-item-measures).
+ * Board kvk/PtHeader draws each item as a 52 px high box with its label
+ * centred on its own line, 4 px between the items, and marks the page on
+ * screen with a 4 px inset shadow at the item's foot instead of a separate
+ * bar. Each token is optional; unset, the list keeps its gap, the item is as
+ * high as its padding makes it, and the 4 px bar stays.
+ *
+ *   --nldesign-website-nav-gap                 room between the items (the
+ *                                              design system's list gap)
+ *   --nldesign-website-nav-item-height         an item's height (auto)
+ *   --nldesign-website-nav-item-display        flex centres the label in that
+ *                                              height (block)
+ *   --nldesign-website-nav-current-bar-size    the bar under the item on screen (4px)
+ *   --nldesign-website-nav-current-shadow      a shadow on the item on screen (none)
+ */
+.pq-site .pq-site__header--designed .ac-header__navigation-secondary .pq-menu__list {
+	gap: var(
+		--nldesign-website-nav-gap,
+		var(--conduction-primary-top-nav-list-gap)
+	);
+}
+
+.pq-site .pq-site__header--designed .ac-c-navigation__link-container {
+	display: var(--nldesign-website-nav-item-display, block);
+	box-sizing: border-box;
+	block-size: var(--nldesign-website-nav-item-height, auto);
+	align-items: center;
+}
+
+.pq-site
+	.pq-site__header--designed
+	.ac-c-navigation__link-container[aria-current='true'],
+.pq-site
+	.pq-site__header--designed
+	.ac-c-navigation__link-container[aria-current='page'] {
+	box-shadow: var(--nldesign-website-nav-current-shadow, none);
 }
 
 /*
