@@ -1014,7 +1014,7 @@ export default {
 		 * other is empty.
 		 *
 		 * @return {string}
-		 * @spec openspec/changes/greeting-intro-and-organisation-chooser/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-add-a-counted-sentence-to-the-greeting-line
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-add-a-counted-sentence-to-the-greeting-line
 		 */
 		greetingIntro() {
 			const cases = this.blocks.find((item) => item.kind === 'cases')
@@ -1037,7 +1037,7 @@ export default {
 		 * The organisation button under the greeting, filled from the session.
 		 *
 		 * @return {{label: string, route: string}|null}
-		 * @spec openspec/changes/greeting-intro-and-organisation-chooser/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-name-the-organisation-under-the-greeting
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-name-the-organisation-under-the-greeting
 		 */
 		greetingOrganisation() {
 			return greetingOrganisationFor(this.portal?.greetingOrganisation, this.session, this.lang)

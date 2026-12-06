@@ -619,7 +619,7 @@ class PortalShell {
 	 *
 	 * @return array<int, string>
 	 *
-	 * @spec openspec/changes/greeting-intro-and-organisation-chooser/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-set-values-in-the-greeting-line-in-bold
+	 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-set-values-in-the-greeting-line-in-bold
 	 */
 	private function placeholderNames(mixed $names): array {
 		if (is_array($names) === false) {

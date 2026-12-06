@@ -286,7 +286,7 @@ export function overviewAsideFor(blocks, locale) {
  * @param {object|null} session The session, for the values.
  * @param {Array<string>|null} names The placeholder names to set in bold.
  * @return {Array<{text: string, strong: boolean}>} The parts; [] for an empty line.
- * @spec openspec/changes/greeting-intro-and-organisation-chooser/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-set-values-in-the-greeting-line-in-bold
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-set-values-in-the-greeting-line-in-bold
  */
 export function greetingLinePartsFor(line, session, names) {
 	const text = String(line ?? '')
@@ -341,7 +341,7 @@ export function greetingLinePartsFor(line, session, names) {
  * @param {object|null} session The session.
  * @param {string} locale The page language.
  * @return {{label: string, route: string}|null} The button.
- * @spec openspec/changes/greeting-intro-and-organisation-chooser/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-name-the-organisation-under-the-greeting
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-name-the-organisation-under-the-greeting
  */
 export function greetingOrganisationFor(organisation, session, locale) {
 	if (!organisation || typeof organisation !== 'object') {
@@ -372,7 +372,7 @@ export function greetingOrganisationFor(organisation, session, locale) {
  * @param {Date} cases.today Today.
  * @param {string} locale The page language.
  * @return {string} The sentence, or ''.
- * @spec openspec/changes/greeting-intro-and-organisation-chooser/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-add-a-counted-sentence-to-the-greeting-line
+ * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-add-a-counted-sentence-to-the-greeting-line
  */
 export function greetingCountsFor(clauses, { rows = [], collection = null, yourTurn = [], today = new Date() } = {}, locale = 'nl') {
 	if (!Array.isArray(clauses) || clauses.length === 0) {

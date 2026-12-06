@@ -197,7 +197,7 @@ export default {
 
 		/**
 		 * @return {Array<{text: string, strong: boolean}>} The line, with the portal's bold values apart.
-		 * @spec openspec/changes/greeting-intro-and-organisation-chooser/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-set-values-in-the-greeting-line-in-bold
+		 * @spec openspec/specs/portal-contribution-contract/spec.md#requirement-a-portal-may-set-values-in-the-greeting-line-in-bold
 		 */
 		lineParts() {
 			return greetingLinePartsFor(this.line, this.session, this.lineStrong)
@@ -273,8 +273,14 @@ export default {
 }
 
 /* A theme may cap the text column and set the gap between its lines
-   (board kvk/PtHome: 800 wide, gap 8). Without the tokens: today's margins. */
+   (board kvk/PtHome: 800 wide, gap 8). Without the tokens: today's margins.
+   The column gives way to the buttons beside it: capped at 800 its text
+   plus the two greeting buttons is wider than the 1164 row, so a column
+   that would not shrink sent the buttons to a row of their own (y 404
+   against the board's 340). From 20rem down it still wraps, on a phone. */
 .pq-greeting__text {
+	flex: 1 1 20rem;
+	min-inline-size: 0;
 	max-inline-size: var(--nldesign-website-account-greeting-text-max-width, none);
 }
 
@@ -356,9 +362,13 @@ h1.pq-greeting__title {
 	flex: none;
 }
 
+/* The pair of greeting buttons wraps inside its own row on a phone instead
+   of keeping the desktop width (two buttons, 397) and widening the page. */
 .pq-greeting__actions {
 	display: flex;
+	flex: 0 1 auto;
 	flex-wrap: wrap;
 	gap: 0.625rem;
+	min-inline-size: 0;
 }
 </style>

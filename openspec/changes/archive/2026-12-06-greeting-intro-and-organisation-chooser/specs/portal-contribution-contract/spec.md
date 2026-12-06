@@ -42,3 +42,17 @@ A portal MAY set `greetingCounts`: at most one clause per count, each `{count, o
 - AND no case of the resident closed today or waits on them
 - WHEN the resident opens /mijn
 - THEN the line ends after the KVK number
+
+### Requirement: The greeting buttons stay beside a capped greeting text
+When a theme caps the greeting's text column (`--nldesign-website-account-greeting-text-max-width`) and the cap plus the greeting buttons is wider than the overview, the text column MUST give way so the buttons stay beside it, bottom-aligned with the organisation button. From 20rem down the buttons wrap under the text, and on a narrow screen the buttons wrap among themselves rather than widen the page.
+
+#### Scenario: Mijn KVK keeps its two buttons beside the counted line
+- GIVEN portal mijn-kvk with the kvk token set (text column capped at 800) at 1440 wide
+- AND the greeting line with its counted sentence, which wraps to two lines
+- WHEN Fenna opens /mijn
+- THEN the organisation button stands at y 352 and both greeting buttons beside the text at y 340, 48 high (board kvk/PtHome)
+
+#### Scenario: A phone does not scroll sideways
+- GIVEN the same overview 390 wide
+- WHEN Fenna opens /mijn
+- THEN the greeting buttons stand under the text, one under the other, and the page is no wider than the screen
