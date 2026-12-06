@@ -5021,7 +5021,7 @@ body:has(.pq-plain__header) .pq-site__skip {
 
 /*
  * THE FOOTER'S BRAND COLUMN AND TEXT MAY TAKE THE SET'S MEASURES
- * (openspec/changes/footer-brand-column-measures, board kvk/PtFooter).
+ * (openspec/changes/archive/2026-12-06-footer-brand-column-measures, board kvk/PtFooter).
  *
  *   --nldesign-website-footer-name-size   the portal's name under the logo, in
  *                                         em; 0 keeps it for screen readers
@@ -5128,7 +5128,7 @@ body:has(.pq-plain__header) .pq-site__skip {
 
 /*
  * THE OWN AREA TAKES THE WEBSITE'S CONTENT EDGE AND BUTTON MEASURES
- * (openspec/changes/own-area-website-measures). Board kvk/PtHome sets the
+ * (openspec/changes/archive/2026-12-06-own-area-website-measures). Board kvk/PtHome sets the
  * signed-in content 24 px inside the header container and draws its buttons
  * square, 48 px high, in the action colour: the primary filled, the
  * secondary outlined. Every fallback is the value the button had before
@@ -5219,7 +5219,7 @@ body:has(.pq-plain__header) .pq-site__skip {
 
 /*
  * AN OWN-AREA BUTTON MAY TAKE A PLAIN FACE AND A TASK ROW ITS OWN HEIGHT
- * (openspec/changes/task-rows-measures). Board kvk/PtHome draws its buttons
+ * (openspec/changes/archive/2026-12-06-task-rows-measures). Board kvk/PtHome draws its buttons
  * with a 2px edge, 500 weight and no underline, and the buttons in a task row
  * 44px high. The face applies only where a theme sets
  * --nldesign-website-account-button-plain: on (a style query, so a theme that

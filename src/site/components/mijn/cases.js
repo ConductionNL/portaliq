@@ -250,7 +250,7 @@ function isYourTurn(row, { collection, yourTurn }) {
  *
  * @param {{position: ({current: number, total: number}|null), closed: boolean, yourTurn: boolean}} card The case card.
  * @return {Array<string>} The segment states (`done`, `current`, `turn`, `todo`).
- * @spec openspec/changes/case-tile-display/specs/portal-contribution-contract/spec.md#requirement-a-cases-block-may-draw-its-cases-as-tiles
+ * @spec openspec/changes/archive/2026-12-06-case-tile-display/specs/portal-contribution-contract/spec.md#requirement-a-cases-block-may-draw-its-cases-as-tiles
  */
 export function caseSegments(card) {
 	const total = Number(card?.position?.total) || 0

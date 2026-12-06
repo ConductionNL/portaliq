@@ -390,7 +390,7 @@ export default {
 		 * The states of a tile's step segments.
 		 *
 		 * @return {Array<string>}
-		 * @spec openspec/changes/case-tile-display/specs/portal-contribution-contract/spec.md#requirement-a-cases-block-may-draw-its-cases-as-tiles
+		 * @spec openspec/changes/archive/2026-12-06-case-tile-display/specs/portal-contribution-contract/spec.md#requirement-a-cases-block-may-draw-its-cases-as-tiles
 		 */
 		segments() {
 			return caseSegments(this.card)
@@ -401,7 +401,7 @@ export default {
 		 * the tag already reads it.
 		 *
 		 * @return {string}
-		 * @spec openspec/changes/case-tile-display/specs/portal-contribution-contract/spec.md#requirement-a-cases-block-may-draw-its-cases-as-tiles
+		 * @spec openspec/changes/archive/2026-12-06-case-tile-display/specs/portal-contribution-contract/spec.md#requirement-a-cases-block-may-draw-its-cases-as-tiles
 		 */
 		tileStepName() {
 			const status = this.card.status || ''
@@ -413,7 +413,7 @@ export default {
 		 * it is ready by, its first letter capitalised.
 		 *
 		 * @return {string}
-		 * @spec openspec/changes/case-tile-display/specs/portal-contribution-contract/spec.md#requirement-a-cases-block-may-draw-its-cases-as-tiles
+		 * @spec openspec/changes/archive/2026-12-06-case-tile-display/specs/portal-contribution-contract/spec.md#requirement-a-cases-block-may-draw-its-cases-as-tiles
 		 */
 		tileNote() {
 			const note = this.card.closed ? this.card.outcome || '' : this.card.readyBy || ''

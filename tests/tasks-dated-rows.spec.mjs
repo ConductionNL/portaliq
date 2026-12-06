@@ -8,7 +8,7 @@
 // Usage:
 //   node --test tests/tasks-dated-rows.spec.mjs
 //
-// @spec openspec/changes/tasks-as-dated-rows/specs/portal-contribution-contract/spec.md
+// @spec openspec/changes/archive/2026-12-06-tasks-as-dated-rows/specs/portal-contribution-contract/spec.md
 
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
