@@ -3,7 +3,7 @@
     "info": {
         "title": "Portaliq Register",
         "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry, traffic record, form and landing-page submission the app reads and writes.",
-        "version": "0.188.0"
+        "version": "0.189.0"
     },
     "x-openregister": {
         "type": "application",
@@ -20,7 +20,7 @@
                 "slug": "portaliq",
                 "title": "Portaliq Register",
                 "description": "Portaliq — the fleet's shared external portal for clients and suppliers (ADR-046). Holds every portal account, page, session, submission, message, notification, audit entry and traffic record the app reads and writes.",
-                "version": "0.188.0",
+                "version": "0.189.0",
                 "schemas": [
                     "exampleDocument",
                     "glossaryTerm",
@@ -1382,7 +1382,7 @@
                     ]
                 },
                 "icon": "EmailOutline",
-                "version": "0.10.0",
+                "version": "0.11.0",
                 "configuration": {
                     "linkedTypes": [
                         "talk"
@@ -1529,6 +1529,13 @@
                         "type": "string",
                         "description": "An id the sending app chooses, shared by every copy of one sending, so the readers of one letter can be listed together.",
                         "example": "brief-groep-5b-2026-10-07"
+                    },
+                    "waitsForYou": {
+                        "title": "Waits for you",
+                        "type": "boolean",
+                        "default": false,
+                        "description": "Whether the sender waits for the resident to do something about this message, such as send a document. The list beside the open message marks it Wacht op jou.",
+                        "example": true
                     },
                     "withFiles": {
                         "title": "With files",

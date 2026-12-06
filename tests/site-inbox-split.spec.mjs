@@ -114,3 +114,10 @@ test('an attachment offers Open beside Download only when the portal opts in (in
 	// The tab opens on the click, before the file is fetched.
 	assert.match(vue, /window\.open\('', '_blank'\)[\s\S]*?await this\.api\.openFile/)
 })
+
+test('a message the sender waits on the resident for is marked in the list (inbox-waits-for-you)', () => {
+	const vue = readFileSync(new URL('../src/site/pages/inbox/InboxPage.vue', import.meta.url), 'utf8')
+	assert.match(vue, /v-if="message\.waitsForYou === true"[\s\S]*?tr\('Waiting for you'\)/)
+	const strings = readFileSync(new URL('../src/site/pages/inbox/strings.js', import.meta.url), 'utf8')
+	assert.match(strings, /'Waiting for you': 'Wacht op jou'/)
+})

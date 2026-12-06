@@ -12,6 +12,7 @@ export default {
 	nl: {
 		'All messages': 'Alle berichten',
 		'With attachment': 'Met bijlage',
+		'Waiting for you': 'Wacht op jou',
 		'Received {moment}': 'Ontvangen {moment}',
 		'today {time}': 'vandaag {time} uur',
 		'yesterday {time}': 'gisteren {time} uur',
@@ -202,6 +203,7 @@ export default {
 	en: {
 		'All messages': 'All messages',
 		'With attachment': 'With attachment',
+		'Waiting for you': 'Waiting for you',
 		'Received {moment}': 'Received {moment}',
 		'today {time}': 'today {time}',
 		'yesterday {time}': 'yesterday {time}',
