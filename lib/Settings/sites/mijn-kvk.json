@@ -474,7 +474,7 @@
 							"collection": "mijnZaken",
 							"limit": 3,
 							"label": "Waar staan je zaken",
-							"display": "compact",
+							"display": "tile",
 							"showAll": true,
 							"yourTurn": [
 								"applicant"

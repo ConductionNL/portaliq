@@ -47,6 +47,11 @@ class BoardKeysTest extends TestCase {
 			expected: [],
 			actual: $keys->casesKeys(block: ['display' => 'cards', 'showAll' => 'yes', 'yourTurn' => 'applicant'])
 		);
+		// case-tile-display.
+		$this->assertSame(
+			expected: ['display' => 'tile'],
+			actual: $keys->casesKeys(block: ['display' => 'tile'])
+		);
 	}//end testACasesBlockKeepsItsBoardKeys()
 
 
