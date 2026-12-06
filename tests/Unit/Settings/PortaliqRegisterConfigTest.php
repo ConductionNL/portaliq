@@ -509,6 +509,8 @@ class PortaliqRegisterConfigTest extends TestCase {
 		$this->assertSame(expected: 'boolean', actual: self::$register['components']['schemas']['portal']['properties']['inboxSplit']['properties']['markUnread']['type']);
 		// 0.188.0 (portal 0.79.0): `inboxSplit.openFiles`, Openen beside Downloaden (inbox-open-file). Additive.
 		$this->assertSame(expected: 'boolean', actual: self::$register['components']['schemas']['portal']['properties']['inboxSplit']['properties']['openFiles']['type']);
+		// 0.189.0 (portalMessage 0.11.0): `waitsForYou`, the list marks a message the sender waits on the resident for (inbox-waits-for-you). Additive.
+		$this->assertSame(expected: 'boolean', actual: self::$register['components']['schemas']['portalMessage']['properties']['waitsForYou']['type']);
 		// 0.177.0: the world-readable read rules (menu, glossaryTerm, a published page)
 		// carry crossOrganisation true (openregister rbac-cross-organisation-is-explicit).
 		foreach (['menu', 'glossaryTerm', 'page'] as $slug) {
@@ -578,8 +580,8 @@ class PortaliqRegisterConfigTest extends TestCase {
 		// 0.149.0 (portalMessage 0.9.0): `senderRole`, who sent the message as the resident reads it (the inbox block's line names it). Additive.
 		$this->assertSame(expected: 120, actual: self::$register['components']['schemas']['portalPage']['properties']['pages']['items']['properties']['blocks']['items']['properties']['groupHeading']['maxLength']);
 		$this->assertSame(expected: 400, actual: self::$register['components']['schemas']['portalPage']['properties']['pages']['items']['properties']['blocks']['items']['properties']['iconPath']['maxLength']);
-		$this->assertSame(expected: '0.188.0', actual: self::$register['info']['version']);
-		$this->assertSame(expected: '0.188.0', actual: self::$register['components']['registers']['portaliq']['version']);
+		$this->assertSame(expected: '0.189.0', actual: self::$register['info']['version']);
+		$this->assertSame(expected: '0.189.0', actual: self::$register['components']['registers']['portaliq']['version']);
 		$this->assertSame(expected: '0.3.0', actual: self::$register['components']['schemas']['messageThread']['version']);
 		$this->assertSame(expected: 'string', actual: self::$register['components']['schemas']['messageThread']['properties']['recordUrl']['type']);
 		$this->assertSame(expected: '0.5.0', actual: self::$register['components']['schemas']['portalSubmission']['version']);
@@ -639,8 +641,8 @@ class PortaliqRegisterConfigTest extends TestCase {
 		// 0.147.0 (portal 0.44.0): `organisationCard`, the signed-in company's facts on the overview (example-site-mijn-kvk T03). Additive.
 		// 0.148.0 (portal 0.45.0): `greetingLines` and `residentMenu.cardLabels`, the greeting line and the menu card label per language (greeting-line-in-the-page-language). Additive.
 		// 0.149.0 (portalMessage 0.9.0): `senderRole`, who sent the message as the resident reads it (the inbox block's line names it). Additive.
-		$this->assertSame(expected: '0.188.0', actual: self::$register['info']['version']);
-		$this->assertSame(expected: '0.188.0', actual: self::$register['components']['registers']['portaliq']['version']);
+		$this->assertSame(expected: '0.189.0', actual: self::$register['info']['version']);
+		$this->assertSame(expected: '0.189.0', actual: self::$register['components']['registers']['portaliq']['version']);
 		$this->assertSame(expected: 'string', actual: self::$register['components']['schemas']['portalPage']['properties']['pages']['items']['properties']['blocks']['items']['properties']['messageTo']['type']);
 		$this->assertContains(needle: 'yivi', haystack: self::$register['components']['schemas']['portalAccount']['properties']['identityType']['enum']);
 		$this->assertSame(expected: 'date-time', actual: self::$register['components']['schemas']['guardianMessage']['properties']['readAt']['format']);
@@ -671,7 +673,7 @@ class PortaliqRegisterConfigTest extends TestCase {
 		$this->assertSame('date-time', self::$register['components']['schemas']['newsItem']['properties']['publishedAt']['format']);
 		$this->assertSame('0.19.0', self::$register['components']['schemas']['portalAccount']['version']);
 		$this->assertSame('date-time', self::$register['components']['schemas']['portalAccount']['properties']['activationExpiresAt']['format']);
-		$this->assertSame('0.10.0', self::$register['components']['schemas']['portalMessage']['version']);
+		$this->assertSame('0.11.0', self::$register['components']['schemas']['portalMessage']['version']);
 		$this->assertSame('string', self::$register['components']['schemas']['portalMessage']['properties']['senderRole']['type']);
 		$this->assertSame('string', self::$register['components']['schemas']['portalMessage']['properties']['ruleKey']['type']);
 		$this->assertSame('0.4.0', self::$register['components']['schemas']['portalOidcState']['version']);

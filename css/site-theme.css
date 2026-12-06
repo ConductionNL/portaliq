@@ -5587,6 +5587,20 @@ body:has(.pq-plain__header) .pq-site__skip {
 	font-weight: 300;
 }
 
+/* A message the sender waits on the resident for (inbox-waits-for-you): the
+   set's waiting badge, as on the tasks of the own area. */
+.pq-inbox-split__badge {
+	display: inline-flex;
+	align-items: center;
+	padding: var(--nldesign-website-account-task-badge-padding, 2px 8px);
+	background: var(--nldesign-website-account-task-badge-warning-background, color-mix(in srgb, var(--nldesign-color-warning, currentcolor) 12%, Canvas));
+	color: var(--nldesign-website-account-task-badge-warning-color, var(--nldesign-color-warning-dark, inherit));
+	font-size: var(--nldesign-website-account-task-badge-font-size, 13px);
+	font-weight: var(--nldesign-website-account-task-badge-font-weight, 600);
+	line-height: var(--nldesign-website-account-task-badge-line-height, 16px);
+	white-space: nowrap;
+}
+
 .pq-inbox-split__clip {
 	inline-size: 16px;
 	block-size: 16px;

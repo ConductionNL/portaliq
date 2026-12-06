@@ -187,6 +187,10 @@
 										<span class="pq-inbox-split__item-meta">
 											<span>{{ itemMeta(message) }}</span>
 											<span
+												v-if="message.waitsForYou === true"
+												class="pq-inbox-split__badge"
+												data-testid="inbox-split-waits">{{ tr('Waiting for you') }}</span>
+											<span
 												v-if="attachments(message).length > 0"
 												class="pq-inbox-split__clip"
 												role="img"
