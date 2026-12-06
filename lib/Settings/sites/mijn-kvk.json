@@ -773,7 +773,7 @@
 							"labels": {
 								"en": "Start of business"
 							},
-							"value": "{startedOn|date}"
+							"value": "{incorporatedOn|date}"
 						},
 						{
 							"label": "Datum inschrijving",
@@ -787,14 +787,14 @@
 							"labels": {
 								"en": "People working"
 							},
-							"value": "{workingPersons}"
+							"value": "{employees}"
 						},
 						{
 							"label": "Eerste inschrijving",
 							"labels": {
 								"en": "First registration"
 							},
-							"value": "{firstRegistration}"
+							"value": "{registrationChannel}"
 						}
 					]
 				},
@@ -811,10 +811,10 @@
 						"route": "/verhuizing-doorgeven",
 						"icon": "edit"
 					},
-					"lead": "{mainBranch.kind}",
-					"leadMeta": "vestigingsnummer {mainBranch.number}",
+					"lead": "Hoofdvestiging",
+					"leadMeta": "vestigingsnummer {establishments.0.identifier}",
 					"leadMetas": {
-						"en": "branch number {mainBranch.number}"
+						"en": "branch number {establishments.0.identifier}"
 					},
 					"rows": [
 						{
@@ -822,49 +822,49 @@
 							"labels": {
 								"en": "Visiting address"
 							},
-							"value": "{mainBranch.visitingAddress}"
+							"value": "{establishments.0.address.street} {establishments.0.address.houseNumber}\n{establishments.0.address.postcode} {establishments.0.address.place}"
 						},
 						{
 							"label": "Postadres",
 							"labels": {
 								"en": "Postal address"
 							},
-							"value": "{mainBranch.postalAddress}"
+							"value": "{establishments.0.postalAddress}"
 						},
 						{
 							"label": "Datum vestiging",
 							"labels": {
 								"en": "Date of establishment"
 							},
-							"value": "{mainBranch.startedOn|date}"
+							"value": "{establishments.0.startedOn|date}"
 						},
 						{
 							"label": "Handelsnamen vestiging",
 							"labels": {
 								"en": "Branch trade names"
 							},
-							"value": "{mainBranch.tradeNames}"
+							"value": "{establishments.0.tradeNames}"
 						},
 						{
 							"label": "Werkzame personen",
 							"labels": {
 								"en": "People working"
 							},
-							"value": "{mainBranch.workingPersons}"
+							"value": "{establishments.0.employees}"
 						},
 						{
 							"label": "Adres afgeschermd",
 							"labels": {
 								"en": "Address shielded"
 							},
-							"value": "{mainBranch.addressShielded}"
+							"value": "{establishments.0.addressShielding}"
 						}
 					],
 					"notice": {
-						"title": "{pendingBranch.title}",
-						"text": "Doorgegeven op {pendingBranch.reportedOn|date} · {pendingBranch.caseNumber} · verschijnt hier zodra KVK het bewijs van het adres heeft",
+						"title": "{pendingChange.title}",
+						"text": "Doorgegeven op {pendingChange.reportedOn|date} · {pendingChange.caseReference} · verschijnt hier zodra KVK het bewijs van het adres heeft",
 						"texts": {
-							"en": "Reported on {pendingBranch.reportedOn|date} · {pendingBranch.caseNumber} · appears here once KVK has the proof of the address"
+							"en": "Reported on {pendingChange.reportedOn|date} · {pendingChange.caseReference} · appears here once KVK has the proof of the address"
 						},
 						"badge": "Wacht op jou",
 						"badges": {
@@ -877,6 +877,9 @@
 							},
 							"route": "/mijn"
 						}
+					},
+					"leads": {
+						"en": "Main branch"
 					}
 				},
 				{
@@ -892,15 +895,15 @@
 						"route": "/verhuizing-doorgeven",
 						"icon": "edit"
 					},
-					"text": "Je eigen omschrijving: {ownDescription} KVK geeft elke activiteit een SBI-code; de eerste is je hoofdactiviteit.",
+					"text": "Je eigen omschrijving: {activityDescription} KVK geeft elke activiteit een SBI-code; de eerste is je hoofdactiviteit.",
 					"texts": {
-						"en": "Your own description: {ownDescription} KVK gives every activity an SBI code; the first is your main activity."
+						"en": "Your own description: {activityDescription} KVK gives every activity an SBI code; the first is your main activity."
 					},
 					"list": {
-						"path": "activities",
+						"path": "activityCodes",
 						"code": "{code}",
-						"title": "{title}",
-						"text": "{text}",
+						"title": "{description}",
+						"text": "{note}",
 						"badge": "{kind}",
 						"badgeTone": "main"
 					}
@@ -932,7 +935,7 @@
 						},
 						"tone": "info"
 					},
-					"note": "{proxiesNote}"
+					"note": "{representationNote}"
 				}
 			],
 			"aside": [
@@ -954,28 +957,28 @@
 							"labels": {
 								"en": "Phone"
 							},
-							"value": "{contact.phone}"
+							"value": "{contactDetails.phone}"
 						},
 						{
 							"label": "E-mail",
 							"labels": {
 								"en": "E-mail"
 							},
-							"value": "{contact.email}"
+							"value": "{contactDetails.email}"
 						},
 						{
 							"label": "Website",
 							"labels": {
 								"en": "Website"
 							},
-							"value": "{contact.website}"
+							"value": "{contactDetails.website}"
 						},
 						{
 							"label": "Berichtenbox",
 							"labels": {
 								"en": "Message box"
 							},
-							"value": "{contact.messageBox}"
+							"value": "{contactDetails.messageBox}"
 						}
 					],
 					"note": "Telefoon, e-mail en website staan op je uittreksel. Je Berichtenboxnaam gebruikt de overheid voor digitale post."

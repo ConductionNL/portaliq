@@ -141,16 +141,54 @@ class LinkedRecord {
 			return null;
 		}
 
-		unset($data['@self']);
-		$updated = null;
-		if (method_exists($entity, 'getUpdated') === true) {
-			$updated = $entity->getUpdated();
+		$self = [];
+		if (is_array($data['@self'] ?? null) === true) {
+			$self = $data['@self'];
 		}
 
-		if ($updated instanceof DateTimeInterface) {
-			$data['_updated'] = $updated->format(DateTimeInterface::ATOM);
+		unset($data['@self']);
+		$updated = self::momentOf(entity: $entity, method: 'getUpdated', self: $self, key: 'updated');
+		if ($updated === null) {
+			$updated = self::momentOf(entity: $entity, method: 'getCreated', self: $self, key: 'created');
+		}
+
+		if ($updated !== null) {
+			$data['_updated'] = $updated;
 		}
 
 		return $data;
 	}//end dataOf()
+
+	/**
+	 * When the entity changed, as ISO 8601: the entity's own moment (a date
+	 * or a text), else the moment its `@self` metadata names, else null. A
+	 * row of a magic table may carry its moment only in the metadata.
+	 *
+	 * @param object               $entity The entity.
+	 * @param string               $method The getter, getUpdated or getCreated.
+	 * @param array<string, mixed> $self   The object's `@self` metadata.
+	 * @param string               $key    The metadata key, updated or created.
+	 *
+	 * @return string|null
+	 */
+	private static function momentOf(object $entity, string $method, array $self, string $key): ?string {
+		$value = null;
+		if (method_exists($entity, $method) === true) {
+			$value = $entity->$method();
+		}
+
+		if ($value === null || $value === '') {
+			$value = ($self[$key] ?? null);
+		}
+
+		if ($value instanceof DateTimeInterface) {
+			return $value->format(DateTimeInterface::ATOM);
+		}
+
+		if (is_string($value) === true && trim($value) !== '' && strtotime($value) !== false) {
+			return trim($value);
+		}
+
+		return null;
+	}//end momentOf()
 }//end class
